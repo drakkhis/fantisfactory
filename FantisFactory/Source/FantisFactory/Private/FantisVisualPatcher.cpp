@@ -7,12 +7,14 @@
 #include "Buildables/FGBuildableConveyorBelt.h"
 #include "Buildables/FGBuildableFactory.h"
 #include "Buildables/FGBuildablePole.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "CoreGlobals.h"
 #include "Engine/BlueprintGeneratedClass.h"
 #include "Engine/InheritableComponentHandler.h"
 #include "Engine/SCS_Node.h"
 #include "Engine/SimpleConstructionScript.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
 #include "FGBackgroundThread.h"
@@ -21,6 +23,7 @@
 #include "FGProductionIndicatorInstanceComponent.h"
 #include "FGVertexAnimatedMeshComponent.h"
 #include "InstanceData.h"
+#include "Materials/MaterialInterface.h"
 #include "Misc/CoreMiscDefines.h"
 #include "Patching/NativeHookManager.h"
 #include "Resources/FGItemDescriptor.h"
@@ -44,6 +47,7 @@ struct FFantisResolvedOverride
 	bool bRelocateChimneyVfx = false;
 	FVector ChimneyVfxVatLocalLocation = FVector::ZeroVector;
 	FVector ChimneyVfxActorLocation = FVector::ZeroVector;
+	bool bDisableVatVfx = false;
 };
 
 namespace
@@ -66,6 +70,89 @@ TMap<TWeakObjectPtr<UClass>, FFantisResolvedOverride> GRuntimeOverridesByClass;
 FDelegateHandle GBuildableBeginPlayHandle;
 FDelegateHandle GStartProductionEffectsHandle;
 bool GbHooksInstalled = false;
+bool GbAppliedFoundationMaterial = false;
+
+bool HideAndClearWireSkelComponent(USkeletalMeshComponent* SkelComp)
+{
+	if (!IsValid(SkelComp))
+	{
+		return false;
+	}
+	const bool bHadAssetOrVisible = (SkelComp->GetSkeletalMeshAsset() != nullptr)
+		|| SkelComp->IsVisible()
+		|| !SkelComp->bHiddenInGame
+		|| SkelComp->CastShadow;
+	SkelComp->SetSkeletalMesh(nullptr);
+	SkelComp->SetVisibility(false, true);
+	SkelComp->SetHiddenInGame(true, true);
+	SkelComp->SetCastShadow(false);
+	SkelComp->bCastDynamicShadow = false;
+	SkelComp->bCastStaticShadow = false;
+	if (!SkelComp->IsTemplate())
+	{
+		SkelComp->DestroyComponent();
+	}
+	return bHadAssetOrVisible;
+}
+
+bool SuppressVatWireMesh(UStaticMeshComponent* SMC)
+{
+	if (!IsValid(SMC))
+	{
+		return false;
+	}
+
+	bool bModified = false;
+	UClass* CompClass = SMC->GetClass();
+
+	for (const TCHAR* ObjPropName : { TEXT("mWireMesh"), TEXT("mAnimationAsset") })
+	{
+		if (FObjectProperty* ObjProp = FindFProperty<FObjectProperty>(CompClass, ObjPropName))
+		{
+			if (ObjProp->GetObjectPropertyValue_InContainer(SMC) != nullptr)
+			{
+				ObjProp->SetObjectPropertyValue_InContainer(SMC, nullptr);
+				bModified = true;
+			}
+		}
+	}
+
+	for (const TCHAR* BoolPropName : { TEXT("bHasWire"), TEXT("bNeedsSimulationForWires") })
+	{
+		if (FBoolProperty* BoolProp = FindFProperty<FBoolProperty>(CompClass, BoolPropName))
+		{
+			if (BoolProp->GetPropertyValue_InContainer(SMC))
+			{
+				BoolProp->SetPropertyValue_InContainer(SMC, false);
+				bModified = true;
+			}
+		}
+	}
+
+	if (FObjectProperty* SpawnedWireProp = FindFProperty<FObjectProperty>(CompClass, TEXT("mSpawnedWireMeshComponent")))
+	{
+		if (USkeletalMeshComponent* WireComp = Cast<USkeletalMeshComponent>(SpawnedWireProp->GetObjectPropertyValue_InContainer(SMC)))
+		{
+			HideAndClearWireSkelComponent(WireComp);
+			SpawnedWireProp->SetObjectPropertyValue_InContainer(SMC, nullptr);
+			bModified = true;
+		}
+	}
+
+	const TArray<USceneComponent*> AttachChildren = SMC->GetAttachChildren();
+	for (USceneComponent* Child : AttachChildren)
+	{
+		if (USkeletalMeshComponent* ChildSkel = Cast<USkeletalMeshComponent>(Child))
+		{
+			if (HideAndClearWireSkelComponent(ChildSkel))
+			{
+				bModified = true;
+			}
+		}
+	}
+
+	return bModified;
+}
 #endif
 } // namespace
 
@@ -124,6 +211,60 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 				TEXT("/FantisFactory/Tier00/Meshes/SM_FF_WoodConveyorPole_04.SM_FF_WoodConveyorPole_04"),
 			},
 		},
+		{
+			FName(TEXT("Stage0_TimberSawmill")),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ConstructorMk1/Build_ConstructorMk1.Build_ConstructorMk1_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ConstructorMk1/Desc_ConstructorMk1.Desc_ConstructorMk1_C"),
+			TEXT("ConstructorMk1_static"),
+			{ TEXT("SM_VAT_Constructor_MK1") },
+			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TimberSawmill.SM_FF_TimberSawmill"),
+			TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberSawmill_256.T_Icon_TimberSawmill_256"),
+			TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberSawmill_512.T_Icon_TimberSawmill_512"),
+			true,
+			false,
+			{},
+			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneBloomery_VfxSockets.SM_FF_StoneBloomery_VfxSockets"),
+			true,
+			true,
+			FVector(-225.0, -365.0, 455.0),
+			FRotator::ZeroRotator,
+			false,
+			FVector::ZeroVector,
+			FVector::ZeroVector,
+			true,
+		},
+		{
+			FName(TEXT("Stage0_HearthBurner")),
+			TEXT("/Game/FactoryGame/Buildable/Factory/GeneratorBiomass/Build_GeneratorBiomass_Automated.Build_GeneratorBiomass_Automated_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/GeneratorBiomass/Desc_GeneratorBiomass_Automated.Desc_GeneratorBiomass_Automated_C"),
+			TEXT("GeneratorBiomass_static"),
+			{ TEXT("SM_VA_GeneratorBiomass") },
+			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_HearthBurner.SM_FF_HearthBurner"),
+			TEXT("/FantisFactory/Tier00/Icons/T_Icon_HearthBurner_256.T_Icon_HearthBurner_256"),
+			TEXT("/FantisFactory/Tier00/Icons/T_Icon_HearthBurner_512.T_Icon_HearthBurner_512"),
+			true,
+			false,
+			{},
+			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneBloomery_VfxSockets.SM_FF_StoneBloomery_VfxSockets"),
+			true,
+			true,
+			FVector(-195.0, 255.0, 365.0),
+			FRotator::ZeroRotator,
+			true,
+			FVector(0.0, 0.0, 635.0),
+			FVector(0.0, 0.0, 635.0),
+		},
+		{
+			FName(TEXT("Stage0_TimberPowerPostMk1")),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PowerPoleMk1/Build_PowerPoleMk1.Build_PowerPoleMk1_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PowerPoleMk1/Desc_PowerPoleMk1.Desc_PowerPoleMk1_C"),
+			TEXT("SM_PowerPole_Mk1"),
+			{},
+			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TimberPowerPost_Mk1.SM_FF_TimberPowerPost_Mk1"),
+			TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberPowerPost_Mk1_256.T_Icon_TimberPowerPost_Mk1_256"),
+			TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberPowerPost_Mk1_512.T_Icon_TimberPowerPost_Mk1_512"),
+			true,
+		},
 	};
 	return Overrides;
 }
@@ -172,6 +313,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		}
 	}
 	GbHooksInstalled = false;
+	GbAppliedFoundationMaterial = false;
 	GAppliedOverrideIds.Reset();
 	GRuntimeOverridesByClass.Reset();
 #endif
@@ -184,6 +326,11 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer() || !IsInGameThread())
 	{
 		return;
+	}
+
+	if (!GbAppliedFoundationMaterial && ApplyFoundationMaterialOverrides())
+	{
+		GbAppliedFoundationMaterial = true;
 	}
 
 	for (const FFantisVisualOverride& Override : GetOverrides())
@@ -230,6 +377,7 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 	Resolved.bRelocateChimneyVfx = Override.bRelocateChimneyVfx;
 	Resolved.ChimneyVfxVatLocalLocation = Override.ChimneyVfxVatLocalLocation;
 	Resolved.ChimneyVfxActorLocation = Override.ChimneyVfxActorLocation;
+	Resolved.bDisableVatVfx = Override.bDisableVatVfx;
 
 	if (!Override.HiddenVfxProxyMeshPath.IsEmpty())
 	{
@@ -354,13 +502,16 @@ bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent* SMC, c
 	if ((!MeshName.IsEmpty() && ShouldHideMeshName(MeshName, Resolved)) || bIsHiddenProxyMesh)
 	{
 		UStaticMesh* TargetProxyMesh = Resolved.HiddenVfxProxyMesh.Get();
-		const bool bChanged = (CurrentMesh != TargetProxyMesh);
+		bool bChanged = (CurrentMesh != TargetProxyMesh);
 		SMC->SetStaticMesh(TargetProxyMesh);
 		SMC->EmptyOverrideMaterials();
 		SMC->SetVisibility(false, true);
 		SMC->SetHiddenInGame(true, true);
+		SMC->SetCastShadow(false);
+		SMC->bCastDynamicShadow = false;
+		SMC->bCastStaticShadow = false;
 		SMC->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		if (!Resolved.bRelocateChimneyVfx)
+		if (!Resolved.bRelocateChimneyVfx && !Resolved.bDisableVatVfx)
 		{
 			SMC->bAutoActivate = false;
 			SMC->SetActive(false);
@@ -369,6 +520,10 @@ bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent* SMC, c
 		{
 			Proxy->mBlockInstancing = true;
 			Proxy->mBlockBuildableCustomizationUpdates = true;
+		}
+		if (SuppressVatWireMesh(SMC))
+		{
+			bChanged = true;
 		}
 		RelocateVatVfxNotifies(SMC, Resolved);
 		return bChanged;
@@ -636,7 +791,7 @@ int32 FFantisVisualPatcher::PatchDecoratorFogPlanes(AFGBuildable* BuildableCDO, 
 
 void FFantisVisualPatcher::RelocateVatVfxNotifies(UStaticMeshComponent* SMC, const FFantisResolvedOverride& Resolved)
 {
-	if (!Resolved.bRelocateChimneyVfx || !IsValid(SMC))
+	if ((!Resolved.bRelocateChimneyVfx && !Resolved.bDisableVatVfx) || !IsValid(SMC))
 	{
 		return;
 	}
@@ -673,8 +828,15 @@ void FFantisVisualPatcher::RelocateVatVfxNotifies(UStaticMeshComponent* SMC, con
 				}
 				if (UFGStaticVFXNotify* StaticVfx = Cast<UFGStaticVFXNotify>(Notify))
 				{
-					StaticVfx->LocalTransform.SetLocation(Resolved.ChimneyVfxVatLocalLocation);
-					StaticVfx->LocalTransform.SetRotation(FQuat::Identity);
+					if (Resolved.bDisableVatVfx)
+					{
+						StaticVfx->bEnabled = false;
+					}
+					else
+					{
+						StaticVfx->LocalTransform.SetLocation(Resolved.ChimneyVfxVatLocalLocation);
+						StaticVfx->LocalTransform.SetRotation(FQuat::Identity);
+					}
 				}
 				else if (UFGAnimatedVFXNotify* AnimVfx = Cast<UFGAnimatedVFXNotify>(Notify))
 				{
@@ -701,32 +863,54 @@ void FFantisVisualPatcher::OnFactoryProductionEffectsStarted(AFGBuildableFactory
 	const FVector ChimneyWorldLoc = Factory->GetActorTransform().TransformPosition(Resolved->ChimneyVfxActorLocation);
 	const FRotator ChimneyWorldRot = Factory->GetActorRotation();
 
-	static const TCHAR* ParticlePropNames[] = { TEXT("mBurnerParticle"), TEXT("mHeatParticle") };
-	for (const TCHAR* PropName : ParticlePropNames)
+	auto FindSceneComp = [&](const TCHAR* PropName) -> USceneComponent*
 	{
 		if (FObjectProperty* ObjProp = FindFProperty<FObjectProperty>(Factory->GetClass(), PropName))
 		{
-			if (USceneComponent* Comp = Cast<USceneComponent>(ObjProp->GetObjectPropertyValue_InContainer(Factory)))
-			{
-				Comp->SetWorldLocationAndRotation(ChimneyWorldLoc, ChimneyWorldRot, false, nullptr, ETeleportType::TeleportPhysics);
-			}
+			return Cast<USceneComponent>(ObjProp->GetObjectPropertyValue_InContainer(Factory));
+		}
+		return nullptr;
+	};
+
+	static const TCHAR* ParticlePropNames[] = { TEXT("mBurnerParticle"), TEXT("mHeatParticle"), TEXT("mBioGenVfx01") };
+	for (const TCHAR* PropName : ParticlePropNames)
+	{
+		if (USceneComponent* Comp = FindSceneComp(PropName))
+		{
+			Comp->SetWorldLocationAndRotation(ChimneyWorldLoc, ChimneyWorldRot, false, nullptr, ETeleportType::TeleportPhysics);
+			Comp->SetWorldScale3D(FVector::OneVector);
+		}
+	}
+
+	static const TCHAR* SuppressedParticlePropNames[] = { TEXT("mBioGenVfx02"), TEXT("mFunnelVfx") };
+	for (const TCHAR* PropName : SuppressedParticlePropNames)
+	{
+		if (USceneComponent* Comp = FindSceneComp(PropName))
+		{
+			Comp->Deactivate();
+			Comp->SetVisibility(false, true);
+			Comp->SetHiddenInGame(true, true);
 		}
 	}
 }
 
-bool FFantisVisualPatcher::PatchDescriptorIcons(const FFantisVisualOverride& Override)
+bool FFantisVisualPatcher::ApplyDescriptorIconsByPath(
+	const FString& DescPath,
+	const FString& SmallIconPath,
+	const FString& BigIconPath,
+	const FString& ContextLabel)
 {
-	if (Override.TargetDescriptorClassPath.IsEmpty())
+	if (DescPath.IsEmpty())
 	{
 		return false;
 	}
 
-	UClass* DescClass = LoadClass<UObject>(nullptr, *Override.TargetDescriptorClassPath);
+	UClass* DescClass = LoadClass<UObject>(nullptr, *DescPath);
 	UFGItemDescriptor* DescCDO = DescClass ? Cast<UFGItemDescriptor>(DescClass->GetDefaultObject()) : nullptr;
 	if (!IsValid(DescCDO))
 	{
 		UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher[%s]: Failed to load Descriptor CDO '%s'."),
-			*Override.Id.ToString(), *Override.TargetDescriptorClassPath);
+			*ContextLabel, *DescPath);
 		return false;
 	}
 
@@ -734,9 +918,9 @@ bool FFantisVisualPatcher::PatchDescriptorIcons(const FFantisVisualOverride& Ove
 	FFantisFactoryModule::KeepAssetAlive(DescCDO);
 
 	bool bModified = false;
-	if (!Override.ReplacementSmallIconPath.IsEmpty())
+	if (!SmallIconPath.IsEmpty())
 	{
-		if (UTexture2D* SmallIcon = LoadObject<UTexture2D>(nullptr, *Override.ReplacementSmallIconPath))
+		if (UTexture2D* SmallIcon = LoadObject<UTexture2D>(nullptr, *SmallIconPath))
 		{
 			FFantisFactoryModule::KeepAssetAlive(SmallIcon);
 			DescCDO->mSmallIcon = SmallIcon;
@@ -744,9 +928,9 @@ bool FFantisVisualPatcher::PatchDescriptorIcons(const FFantisVisualOverride& Ove
 		}
 	}
 
-	if (!Override.ReplacementBigIconPath.IsEmpty())
+	if (!BigIconPath.IsEmpty())
 	{
-		if (UTexture2D* BigIcon = LoadObject<UTexture2D>(nullptr, *Override.ReplacementBigIconPath))
+		if (UTexture2D* BigIcon = LoadObject<UTexture2D>(nullptr, *BigIconPath))
 		{
 			FFantisFactoryModule::KeepAssetAlive(BigIcon);
 			DescCDO->mPersistentBigIcon = BigIcon;
@@ -755,6 +939,209 @@ bool FFantisVisualPatcher::PatchDescriptorIcons(const FFantisVisualOverride& Ove
 	}
 
 	return bModified;
+}
+
+bool FFantisVisualPatcher::PatchDescriptorIcons(const FFantisVisualOverride& Override)
+{
+	return ApplyDescriptorIconsByPath(
+		Override.TargetDescriptorClassPath,
+		Override.ReplacementSmallIconPath,
+		Override.ReplacementBigIconPath,
+		Override.Id.ToString());
+}
+
+bool FFantisVisualPatcher::ApplyFoundationMaterialOverrides()
+{
+	static const TCHAR* TimberMatPath = TEXT("/FantisFactory/Materials/M_FF_TimberFoundation.M_FF_TimberFoundation");
+	UMaterialInterface* TimberMat = LoadObject<UMaterialInterface>(nullptr, TimberMatPath);
+	if (!IsValid(TimberMat))
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher[TimberFicsitFoundations]: Failed to load '%s'."), TimberMatPath);
+		return false;
+	}
+	FFantisFactoryModule::KeepAssetAlive(TimberMat);
+
+	auto PatchStaticMeshSlot0 = [&](UStaticMesh* Mesh) -> bool
+	{
+		if (!IsValid(Mesh))
+		{
+			return false;
+		}
+		FFantisFactoryModule::KeepAssetAlive(Mesh);
+		TArray<FStaticMaterial>& StaticMats = Mesh->GetStaticMaterials();
+		if (StaticMats.Num() > 0 && StaticMats[0].MaterialInterface != TimberMat)
+		{
+			StaticMats[0].MaterialInterface = TimberMat;
+			return true;
+		}
+		return false;
+	};
+
+	static const TCHAR* FicsitMeshPaths[] = {
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/SM_Foundation_FicsitSet_8x1_01.SM_Foundation_FicsitSet_8x1_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/SM_Foundation_FicsitSet_8x2_01.SM_Foundation_FicsitSet_8x2_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/SM_Foundation_FicsitSet_8x4_01.SM_Foundation_FicsitSet_8x4_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/SM_Foundation_FicsitSet_Corner_8x1_01.SM_Foundation_FicsitSet_Corner_8x1_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/SM_Foundation_FicsitSet_Corner_8x2_01.SM_Foundation_FicsitSet_Corner_8x2_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/SM_Foundation_FicsitSet_Corner_8x4_01.SM_Foundation_FicsitSet_Corner_8x4_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/SM_Foundation_FicsitSet_Ramp_8x1_01.SM_Foundation_FicsitSet_Ramp_8x1_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/SM_Foundation_FicsitSet_Ramp_8x2_01.SM_Foundation_FicsitSet_Ramp_8x2_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/SM_Foundation_FicsitSet_Ramp_8x4_01.SM_Foundation_FicsitSet_Ramp_8x4_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/SM_Foundation_FicsitSet_RampCorner_8x1_01.SM_Foundation_FicsitSet_RampCorner_8x1_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/SM_Foundation_FicsitSet_RampCorner_8x2_01.SM_Foundation_FicsitSet_RampCorner_8x2_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/SM_Foundation_FicsitSet_RampCorner_8x4_01.SM_Foundation_FicsitSet_RampCorner_8x4_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/SM_Foundation_FicsitSet_Stair_8x1_01.SM_Foundation_FicsitSet_Stair_8x1_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/SM_Foundation_FicsitSet_Stair_8x2_01.SM_Foundation_FicsitSet_Stair_8x2_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/SM_Foundation_FicsitSet_Stair_8x4_01.SM_Foundation_FicsitSet_Stair_8x4_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Meshes/SM_QuarterPipe_01.SM_QuarterPipe_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Meshes/SM_QuarterPipe_InCorner_01.SM_QuarterPipe_InCorner_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Meshes/SM_QuarterPipe_OutCorner_01.SM_QuarterPipe_OutCorner_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Meshes/SM_QuarterPipeMiddle_Ficsit_8x1.SM_QuarterPipeMiddle_Ficsit_8x1"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Meshes/SM_QuarterPipeMiddle_Ficsit_8x2.SM_QuarterPipeMiddle_Ficsit_8x2"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Meshes/SM_QuarterPipeMiddle_Ficsit_8x4.SM_QuarterPipeMiddle_Ficsit_8x4"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Meshes/SM_QuarterPipeMiddleInCorner_Ficsit_8x1.SM_QuarterPipeMiddleInCorner_Ficsit_8x1"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Meshes/SM_QuarterPipeMiddleInCorner_Ficsit_8x2.SM_QuarterPipeMiddleInCorner_Ficsit_8x2"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Meshes/SM_QuarterPipeMiddleInCorner_Ficsit_8x4.SM_QuarterPipeMiddleInCorner_Ficsit_8x4"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Meshes/SM_QuarterPipeMiddle_CornerOuter_Ficsit_8x1.SM_QuarterPipeMiddle_CornerOuter_Ficsit_8x1"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Meshes/SM_QuarterPipeMiddle_CornerOuter_Ficsit_8x2.SM_QuarterPipeMiddle_CornerOuter_Ficsit_8x2"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Meshes/SM_QuarterPipeMiddle_CornerOuter_Ficsit_8x4.SM_QuarterPipeMiddle_CornerOuter_Ficsit_8x4"),
+	};
+
+	int32 PatchedStaticMeshes = 0;
+	for (const TCHAR* MeshPath : FicsitMeshPaths)
+	{
+		if (PatchStaticMeshSlot0(LoadObject<UStaticMesh>(nullptr, MeshPath)))
+		{
+			++PatchedStaticMeshes;
+		}
+	}
+
+	static const TCHAR* FicsitBuildableClassPaths[] = {
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Build_Foundation_8x1_01.Build_Foundation_8x1_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Build_Foundation_8x2_01.Build_Foundation_8x2_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Build_Foundation_8x4_01.Build_Foundation_8x4_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_8x1_01.Build_Ramp_8x1_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_8x2_01.Build_Ramp_8x2_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_8x4_01.Build_Ramp_8x4_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_RampDouble_8x1.Build_RampDouble_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_RampDouble.Build_RampDouble_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_8x8x8.Build_Ramp_8x8x8_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_RampInverted_8x1.Build_RampInverted_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_RampInverted_8x2_01.Build_RampInverted_8x2_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_8x4_Inverted_01.Build_Ramp_8x4_Inverted_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_Diagonal_8x1_01.Build_Ramp_Diagonal_8x1_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_Diagonal_8x1_02.Build_Ramp_Diagonal_8x1_02_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_Diagonal_8x2_01.Build_Ramp_Diagonal_8x2_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_Diagonal_8x2_02.Build_Ramp_Diagonal_8x2_02_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_Diagonal_8x4_01.Build_Ramp_Diagonal_8x4_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_Diagonal_8x4_02.Build_Ramp_Diagonal_8x4_02_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_RampInverted_8x1_Corner_01.Build_RampInverted_8x1_Corner_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_RampInverted_8x1_Corner_02.Build_RampInverted_8x1_Corner_02_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_RampInverted_8x2_Corner_01.Build_RampInverted_8x2_Corner_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_RampInverted_8x2_Corner_02.Build_RampInverted_8x2_Corner_02_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_RampInverted_8x4_Corner_01.Build_RampInverted_8x4_Corner_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_RampInverted_8x4_Corner_02.Build_RampInverted_8x4_Corner_02_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Build_QuarterPipe.Build_QuarterPipe_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Build_QuarterPipe_02.Build_QuarterPipe_02_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Build_QuarterPipeCorner_01.Build_QuarterPipeCorner_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Build_QuarterPipeCorner_04.Build_QuarterPipeCorner_04_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Build_QuarterPipeMiddle_Ficsit_8x1.Build_QuarterPipeMiddle_Ficsit_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Build_QuarterPipeMiddle_Ficsit_8x2.Build_QuarterPipeMiddle_Ficsit_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Build_QuarterPipeMiddle_Ficsit_8x4.Build_QuarterPipeMiddle_Ficsit_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Build_QuarterPipeMiddleInCorner_Ficsit_8x1.Build_QuarterPipeMiddleInCorner_Ficsit_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Build_QuarterPipeMiddleInCorner_Ficsit_8x2.Build_QuarterPipeMiddleInCorner_Ficsit_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Build_QuarterPipeMiddleInCorner_Ficsit_8x4.Build_QuarterPipeMiddleInCorner_Ficsit_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Build_QuarterPipeMiddleOutCorner_Ficsit_4x1.Build_QuarterPipeMiddleOutCorner_Ficsit_4x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Build_QuarterPipeMiddleOutCorner_Ficsit_4x2.Build_QuarterPipeMiddleOutCorner_Ficsit_4x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Build_QuarterPipeMiddleOutCorner_Ficsit_4x4.Build_QuarterPipeMiddleOutCorner_Ficsit_4x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Build_Stair_FicsitSet_8x1_01.Build_Stair_FicsitSet_8x1_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Build_Stair_FicsitSet_8x2_01.Build_Stair_FicsitSet_8x2_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/FicsitSet/Build_Stair_FicsitSet_8x4_01.Build_Stair_FicsitSet_8x4_01_C"),
+	};
+
+	FArrayProperty* InstancesProp = FindFProperty<FArrayProperty>(UAbstractInstanceDataObject::StaticClass(), TEXT("Instances"));
+	int32 PatchedLightweightEntries = 0;
+
+	for (const TCHAR* BuildClassPath : FicsitBuildableClassPaths)
+	{
+		UClass* BuildClass = LoadClass<UObject>(nullptr, BuildClassPath);
+		AFGBuildable* BuildCDO = BuildClass ? Cast<AFGBuildable>(BuildClass->GetDefaultObject()) : nullptr;
+		if (!IsValid(BuildCDO))
+		{
+			continue;
+		}
+		FFantisFactoryModule::KeepAssetAlive(BuildClass);
+		FFantisFactoryModule::KeepAssetAlive(BuildCDO);
+
+		UAbstractInstanceDataObject* DataObj = BuildCDO->GetLightweightInstanceData();
+		if (!IsValid(DataObj) || !InstancesProp)
+		{
+			continue;
+		}
+		TArray<FInstanceData>* InstancesPtr = InstancesProp->ContainerPtrToValuePtr<TArray<FInstanceData>>(DataObj);
+		if (!InstancesPtr)
+		{
+			continue;
+		}
+		for (FInstanceData& Entry : *InstancesPtr)
+		{
+			if (!Entry.StaticMesh)
+			{
+				continue;
+			}
+			const FString MeshName = Entry.StaticMesh->GetName();
+			if (MeshName.StartsWith(TEXT("SM_Foundation_FicsitSet"), ESearchCase::IgnoreCase)
+				|| MeshName.StartsWith(TEXT("SM_QuarterPipe"), ESearchCase::IgnoreCase))
+			{
+				if (PatchStaticMeshSlot0(Entry.StaticMesh))
+				{
+					++PatchedStaticMeshes;
+				}
+				Entry.OverridenMaterials.Reset();
+				Entry.OverridenMaterials.Add(TimberMat);
+				++PatchedLightweightEntries;
+			}
+		}
+	}
+
+	int32 IconsPatched = 0;
+	const FString FoundSmall(TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberFoundation_256.T_Icon_TimberFoundation_256"));
+	const FString FoundBig(TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberFoundation_512.T_Icon_TimberFoundation_512"));
+	const FString RampSmall(TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberRamp_256.T_Icon_TimberRamp_256"));
+	const FString RampBig(TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberRamp_512.T_Icon_TimberRamp_512"));
+
+	static const TCHAR* FoundationIconDescPaths[] = {
+		TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Foundation_Default.MaterialDesc_Foundation_Default_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Desc_Foundation_8x1_01.Desc_Foundation_8x1_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Desc_Foundation_8x2_01.Desc_Foundation_8x2_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Desc_Foundation_8x4_01.Desc_Foundation_8x4_01_C"),
+	};
+	for (const TCHAR* DescPath : FoundationIconDescPaths)
+	{
+		if (ApplyDescriptorIconsByPath(DescPath, FoundSmall, FoundBig, TEXT("TimberFicsitFoundations")))
+		{
+			++IconsPatched;
+		}
+	}
+
+	static const TCHAR* RampIconDescPaths[] = {
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Desc_Ramp_8x1_01.Desc_Ramp_8x1_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Desc_Ramp_8x2_01.Desc_Ramp_8x2_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Desc_Ramp_8x4_01.Desc_Ramp_8x4_01_C"),
+	};
+	for (const TCHAR* DescPath : RampIconDescPaths)
+	{
+		if (ApplyDescriptorIconsByPath(DescPath, RampSmall, RampBig, TEXT("TimberFicsitRamps")))
+		{
+			++IconsPatched;
+		}
+	}
+
+	UE_LOG(LogFantisFactory, Log,
+		TEXT("FFantisVisualPatcher[TimberFicsitFoundations]: PatchedStaticMeshes=%d, PatchedLightweightEntries=%d, IconsPatched=%d."),
+		PatchedStaticMeshes, PatchedLightweightEntries, IconsPatched);
+
+	return PatchedStaticMeshes > 0 || PatchedLightweightEntries > 0 || IconsPatched > 0;
 }
 
 void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
@@ -786,6 +1173,28 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 		PatchStaticMeshComponent(SMC, *Resolved);
 	}
 
+	if (Resolved->HideVanillaMeshNames.Num() > 0)
+	{
+		TArray<USkeletalMeshComponent*> SkelComponents;
+		Buildable->GetComponents<USkeletalMeshComponent>(SkelComponents);
+		for (USkeletalMeshComponent* SkelComp : SkelComponents)
+		{
+			if (!IsValid(SkelComp))
+			{
+				continue;
+			}
+			const bool bAttachedToVat = SkelComp->GetAttachParent() && SkelComp->GetAttachParent()->IsA<UFGVertexAnimatedMeshComponent>();
+			const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
+			const FString SkelName = SkelAsset ? SkelAsset->GetName() : FString();
+			const bool bIsWireSkelAsset = !SkelName.IsEmpty()
+				&& (SkelName.Contains(TEXT("Cable"), ESearchCase::IgnoreCase) || SkelName.Contains(TEXT("Wire"), ESearchCase::IgnoreCase));
+			if (bAttachedToVat || bIsWireSkelAsset)
+			{
+				HideAndClearWireSkelComponent(SkelComp);
+			}
+		}
+	}
+
 	if (AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Buildable))
 	{
 		OnFactoryProductionEffectsStarted(Factory, false);
@@ -793,12 +1202,14 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 }
 #else
 bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride&) { return false; }
+bool FFantisVisualPatcher::ApplyFoundationMaterialOverrides() { return false; }
 bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent*, const FFantisResolvedOverride&) { return false; }
 int32 FFantisVisualPatcher::PatchBlueprintHierarchy(UClass*, const FFantisResolvedOverride&) { return 0; }
 int32 FFantisVisualPatcher::PatchLightweightInstances(AFGBuildable*, const FFantisResolvedOverride&) { return 0; }
 int32 FFantisVisualPatcher::PatchDecoratorFogPlanes(AFGBuildable*, const FFantisResolvedOverride&) { return 0; }
 void FFantisVisualPatcher::RelocateVatVfxNotifies(UStaticMeshComponent*, const FFantisResolvedOverride&) {}
 bool FFantisVisualPatcher::PatchDescriptorIcons(const FFantisVisualOverride&) { return false; }
+bool FFantisVisualPatcher::ApplyDescriptorIconsByPath(const FString&, const FString&, const FString&, const FString&) { return false; }
 void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable*) {}
 void FFantisVisualPatcher::OnFactoryProductionEffectsStarted(AFGBuildableFactory*, bool) {}
 #endif

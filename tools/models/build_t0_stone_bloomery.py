@@ -70,6 +70,7 @@ REF_VAT_GLB = (
     / "SM_VAT_Smelter_01.glb"
 )
 OUT_BLEND = REPO_ROOT / "assets" / "blender" / "tier00" / "SM_FF_StoneBloomery.blend"
+HERO_FBX = REPO_ROOT / "assets" / "exports" / "tier00" / "SM_FF_StoneBloomery.fbx"
 VFX_BLEND = REPO_ROOT / "assets" / "blender" / "tier00" / "SM_FF_StoneBloomery_VfxSockets.blend"
 VFX_FBX = REPO_ROOT / "assets" / "exports" / "tier00" / "SM_FF_StoneBloomery_VfxSockets.fbx"
 PREVIEW_PNG = REPO_ROOT / "build" / "preview_SM_FF_StoneBloomery.png"
@@ -306,7 +307,7 @@ def _build_port_hood(
     parts.append(_create_part(f"{prefix}_PostR", _bm_box((1.06, ym, 0.22), (0.22, 0.24, 0.44)), mats["M_FF_TimberPlanks"], col, 0.015))
 
 
-def _add_socket_empties(col: bpy.types.Collection, z_shift: float = 0.0) -> None:
+def _add_socket_empties(col: bpy.types.Collection, z_shift: float = 0.0, include_feet: bool = False) -> None:
     """Create SOCKET_* Empty nodes exported via FBX -> UE Interchange UStaticMeshSockets."""
     sockets = [
         ("burnerVfxSocket", (0.0, -0.20, 8.25 + z_shift)),
@@ -316,6 +317,13 @@ def _add_socket_empties(col: bpy.types.Collection, z_shift: float = 0.0) -> None
         ("AudioSocket_SmeltingPlate", (0.0, -0.20, 2.20 + z_shift)),
         ("AudioSocket_Tubes", (0.0, -0.20, 4.20 + z_shift)),
     ]
+    if include_feet:
+        sockets.extend([
+            ("foot_01", (1.75, -2.05, 1.00)),
+            ("foot_02", (-1.75, -2.05, 1.00)),
+            ("foot_03", (-1.75, 1.65, 1.00)),
+            ("foot_04", (1.75, 1.65, 1.00)),
+        ])
     for sname, sloc in sockets:
         empty = bpy.data.objects.new(f"SOCKET_{sname}", None)
         empty.empty_display_type = "PLAIN_AXES"
@@ -582,7 +590,7 @@ def build_stone_bloomery() -> int:
         ucx = _create_part(ucx_name, _bm_box(center, size), mats["M_FF_WroughtIron"], export_col, bevel_width=0.0)
         ucx.display_type = "WIRE"
         ucx.hide_render = True
-    _add_socket_empties(export_col, z_shift=0.0)
+    _add_socket_empties(export_col, z_shift=0.0, include_feet=True)
 
     # ------------------------------------------------------------------
     # 12. Frame Studio_Icon_Camera & Studio Lights for full 8.4m Silhouette
@@ -634,6 +642,9 @@ def build_stone_bloomery() -> int:
     scene.render.filepath = str(PREVIEW_PNG)
     bpy.ops.render.render(write_still=True)
     print(f"[OK] Rendered beauty preview -> {PREVIEW_PNG}")
+
+    if toolkit.cmd_validate_export(OUT_BLEND, HERO_FBX) != 0:
+        return 1
 
     return build_vfx_socket_proxy()
 

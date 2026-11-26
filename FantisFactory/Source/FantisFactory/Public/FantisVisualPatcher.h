@@ -33,6 +33,7 @@ struct FFantisVisualOverride
 	bool bRelocateChimneyVfx = false;
 	FVector ChimneyVfxVatLocalLocation = FVector::ZeroVector;
 	FVector ChimneyVfxActorLocation = FVector::ZeroVector;
+	bool bDisableVatVfx = false;
 };
 
 /**
@@ -51,12 +52,14 @@ public:
 
 private:
 	static bool ApplySingleOverride(const FFantisVisualOverride& Override);
+	static bool ApplyFoundationMaterialOverrides();
 	static bool PatchStaticMeshComponent(UStaticMeshComponent* SMC, const FFantisResolvedOverride& Resolved);
 	static int32 PatchBlueprintHierarchy(UClass* BuildableClass, const FFantisResolvedOverride& Resolved);
 	static int32 PatchLightweightInstances(AFGBuildable* BuildableCDO, const FFantisResolvedOverride& Resolved);
 	static int32 PatchDecoratorFogPlanes(AFGBuildable* BuildableCDO, const FFantisResolvedOverride& Resolved);
 	static void RelocateVatVfxNotifies(UStaticMeshComponent* SMC, const FFantisResolvedOverride& Resolved);
 	static bool PatchDescriptorIcons(const FFantisVisualOverride& Override);
+	static bool ApplyDescriptorIconsByPath(const FString& DescPath, const FString& SmallIconPath, const FString& BigIconPath, const FString& ContextLabel);
 	static void OnBuildableBeginPlay(AFGBuildable* Buildable);
 	static void OnFactoryProductionEffectsStarted(AFGBuildableFactory* Factory, bool bDidStartProducing);
 };

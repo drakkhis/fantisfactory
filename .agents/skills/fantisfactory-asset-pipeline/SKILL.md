@@ -1,0 +1,121 @@
+---
+name: fantisfactory-asset-pipeline
+description: >-
+  Comprehensive runbook for creating, aligning, importing, cooking, and deploying
+  FantisFactory visual-overhaul models, belts, materials, VFX, and foundation skins
+  for Satisfactory 1.1+ (UE 5.6.1-CSS, SML 3.12.0, Blender 5.3.0). Always activate
+  when building any new machine, belt, pole, foundation material, or modifying
+  FantisVisualPatcher.
+---
+
+# FantisFactory Asset, Material & Visual-Override Runbook
+
+Follow this verified workflow for every Tier 0–9 visual-overhaul target before authoring geometry, shaders, or C++ hooks.
+
+---
+
+## 1. Pre-Modeling UE5 & Spec Inspection (Mandatory First Step)
+
+Never guess class paths, mesh names, transforms, or sockets. Always inspect both the offline spec dump and live Unreal assets first:
+
+1. Query `docs/vanilla_buildable_specs.json` for `BlueprintClass`, `ConveyorConnections`, `PipeConnections`, `PowerConnections`, `Clearances`, and `extracted_glbs`.
+2. Run a headless `UnrealEditor-Cmd` read-only Python check against `tools/reference/sml/FactoryGame.uproject` to log:
+   - `FGColoredInstanceMeshProxy`: check **`RelativeLocation` and `RelativeRotation`**!
+     - Example pitfall: `Build_SmelterMk1_C` rotates its mesh proxy `Yaw = -180 deg` and translates `Y = -30 cm`, whereas `Build_ConstructorMk1_C` and `Build_GeneratorBiomass_Automated_C` have `(0,0,0)` location and `(0,0,0)` rotation.
+   - `mInstanceDataCDO->Instances`: check whether the buildable uses `AbstractInstance` lightweight instances (`LW_INSTANCES`), what StaticMeshes & `OverridenMaterials` it sets, and its `RelativeTransform`.
+   - `mDecoratorClass` (`Deco_*`): check for `BPC_PoolableFogPlane_C` (`InputFogPlane`) black conveyor port squares that must be suppressed.
+   - `FGVertexAnimatedMeshComponent` (`SM_VAT_*`) / `FGColoredVTXAnimMesh`: inspect `mAnimationStateData` notifies (`FGStaticVFXNotify`, `FGAnimatedVFXNotify`, `FGStaticSFXNotify`), particle properties (`mBurnerParticle`, `mHeatParticle`), AND **`mWireMesh` / `mAnimationAsset` / `bHasWire`** (so dangling vanilla skeletal cable meshes are never spawned!).
+   - `FGFactoryLegsComponent` (`FGFactoryLegs_GEN_VARIABLE`): inspect **`mLegSocketNames`** (`foot_01..foot_0N`) and inspect the vanilla `StaticMesh` sockets to confirm their exact `Z = +100 cm` placement & rotations.
+   - Exact `PowerInput` / `PowerConnection`, `Input*`, `Output*`, and `BP_ProductionIndicatorInstanced` locations.
+
+---
+
+## 2. Exact Blender → UE5 → Actor Coordinate Math
+
+`tools/blender_ue_toolkit.py` exports FBX with `axis_forward="X"`, `axis_up="Z"`, `global_scale=1.0`, `apply_unit_scale=True`:
+
+- **Blender meters `(bx, by, bz)` → UE Mesh Local cm `(ux, uy, uz)`:**
+  - `ux = +100.0 * bx`
+  - `uy = -100.0 * by`
+  - `uz = +100.0 * bz`
+- **Combined Actor-Space Transform:**
+  - If `FGColoredInstanceMeshProxy` has `loc=(0,0,0), rot=(0,0,0)`:
+    - `Actor (ax, ay, az) cm = (+100*bx, -100*by, +100*bz)`
+    - Inverse: `Blender (bx, by, bz) m = (+ax/100, -ay/100, +az/100)`
+  - Always derive the inverse helper from the proxy's actual `RelativeTransform` if non-identity (like `Build_SmelterMk1_C` where `rot=(0,-180,0), loc=(0,-30,0)` gives `Blender = (-ax/100, (ay+30)/100, az/100)`).
+- **Port Hood & Anchor Standards:**
+  - **Conveyor port hoods:** `1.88 m` clear interior width, sill at `Z = 0.80 m`, iron lintel at `Z = 1.98 m`, and **10–14 cm overlap past the vanilla `Input*`/`Output*` port** so connecting belts seat inside the hood cleanly with zero air gap.
+  - **Power mast:** Place vertical timber post + iron insulator ring + copper core centered at the exact `PowerInput`/`PowerConnection` Actor coordinate, anchored solidly back to the machine frame via diagonal timber/iron braces and a stone plinth.
+  - **Production indicator bracket:** Mount a wrought-iron L-bracket to the exact relocated `BP_ProductionIndicatorInstanced` coordinate so the indicator column never floats.
+  - **Underground skirt / foundation clearance:** Match vanilla Z bounds (e.g. power poles include an underground plinth down to `Z ~ -0.58 m` so hillside placements don't float).
+
+---
+
+## 3. Conveyor Belts, Splines & Materials (Zero Crash Rules)
+
+1. **NEVER duplicate `/Game/FactoryGame/MasterMaterials/MM_ConveyorBelt` into a custom `BLEND_Masked` master material.**
+   - *Why:* With `r.Shaders.RemoveUnusedInterpolators=1`, UE 5.6 `RemoveUnusedInputs` strips `FDepthOnlyPS` down to `[SV_Position, COLOR1, TEXCOORD0, SV_IsFrontFace]` while `RemoveUnusedOutputs` preserves 9 VS outputs on `TDepthOnlyVS` due to `MF_SplineDeform`'s custom HLSL. This causes a fatal D3D12 PSO mismatch (`error 80070057`, `PipelineStateCache.cpp:533`).
+2. **Always inherit from vanilla `/Game/FactoryGame/Buildable/Factory/ConveyorBeltMk1/Material/MI_ConveyorBelt_Mk1_01`** (or the tier's vanilla `MI_ConveyorBelt_Mk*_01`).
+   - Keep **only** proven simple opaque 3-texture PBR `UMaterial`s and `M_FF_EmberGlow` in `FantisFactory/Content/Materials/` (2 ShaderMaps, 18 unique shaders in `ShaderAssetInfo`).
+3. **Prevent FICSIT Orange Paint Tinting on Custom Belt Textures:**
+   - Set **BaseColor Alpha = `255`** everywhere (`Alpha=255` masks out paint tint in `MM_ConveyorBelt`).
+   - Ensure `compression_no_alpha = False` and `srgb = True` on the BaseColor texture (`ue_import_pipeline.py` enforces this for `kind="srgb"`).
+4. **Belt UV Atlas & 3D Open-Air Gaps:**
+   - **Left half (`U in [0.0, 0.5)`):** Stationary side rails (`U in [0.03, 0.34]`) and stationary iron hardware/axles (`U in [0.39, 0.485]`). Never let any UV cross `U = 0.500`.
+   - **Right half (`U in (0.5, 1.0]`):** Scrolling elements (`dV_blender / dX < 0` on top surface, matching `MM_ConveyorBelt`).
+   - For slatted / roller belts with see-through gaps, use **real 3D smooth-shaded circular rollers + stationary iron axles** over low cross-beams instead of alpha cutouts. Lock periodic drum tiles (`512 px` / `dV = 0.25`) cleanly.
+5. **Poles & HISM:**
+   - Conveyor poles use `AFGBuildablePole::mPoleVariations[0..3].StaticMesh` + `AbstractInstance` replacement.
+
+---
+
+## 4. Machine VFX, Sockets & Decorator Fog Planes
+
+1. **Remove floating black port squares (`BPC_PoolableFogPlane_C`):**
+   - Set `bSuppressDecoratorFogPlanes = true` in `FFantisVisualOverride`. `FFantisVisualPatcher::PatchDecoratorFogPlanes` strips `BPC_PoolableFogPlane_C` / `*FogPlane*` SCS nodes on `mDecoratorClass` and clears `SparseData->mFogPlaneLocations` / `FogPlaneMesh`.
+2. **Swap `SM_VAT_*` without triggering `"Missing mesh"` log spam:**
+   - Export a tiny `2 cm` stone/iron cube buried inside solid machine geometry (`SM_FF_StoneBloomery_VfxSockets` or machine-specific proxy) as `HiddenVfxProxyMeshPath`, instead of setting `StaticMesh = nullptr`.
+3. **Custom VFX/SFX & Mandatory Factory Leg Sockets (`SOCKET_*`):**
+   - `UStaticMeshSocket::SocketName` is read-only in UE Python! Always create Blender Empty nodes named `SOCKET_<ExactSocketName>` inside `Export_Model` (UE Interchange converts them into `UStaticMeshSocket`s), then snap `relative_location`, `relative_rotation` (`unreal.Rotator(pitch=..., yaw=..., roll=...)` — NEVER positional args, which are `(roll, pitch, yaw)` in UE5 Python!), and **always reset `relative_scale = (1.0, 1.0, 1.0)`** via `mesh.find_socket()` / `mesh.get_sockets_by_tag("")` in `tools/ue_import_pipeline.py`. Blender's FBX exporter (`apply_unit_scale=True`) exports `SOCKET_*` Empties with `scale = 100.0`, which otherwise causes `SpawnSystemAttached` (`KeepRelativeOffset`) to scale Niagara/Cascade emitters by `100x`!
+   - **Factory Leg Sockets (`foot_01..foot_0N`):** Every machine whose Blueprint has `UFGFactoryLegsComponent` MUST export `SOCKET_foot_01..foot_0N` matching `mLegSocketNames` (typically at `Z = +100 cm` directly beneath corner plinths) on its primary replacement `StaticMesh`. Missing `foot_*` sockets cause `HasValidLegs()` / hologram floor checks to reject flat ground with `"Ground too uneven to build"`.
+4. **Chimney Smoke, VAT Wire/Cable Suppression & Non-Chimney Machines:**
+   - When relocating smoke (Stone Bloomery): set `bRelocateChimneyVfx = true`, pass `ChimneyVfxVatLocalLocation` and `ChimneyVfxActorLocation`, update `UFGStaticVFXNotify::LocalTransform` in `mAnimationStateData`, disable `UFGAnimatedVFXNotify`, and snap `mBurnerParticle`/`mHeatParticle` inside `SUBSCRIBE_METHOD_AFTER(AFGBuildableFactory::TryStartProductionLoopEffects, ...)`.
+   - When disabling misplaced vanilla VAT welding sparks/steam (e.g. Timber Sawmill): set `bDisableVatVfx = true` so `UFGStaticVFXNotify` and `UFGAnimatedVFXNotify` are disabled while SFX notifies remain intact.
+   - **VAT Wire/Cable Suppression:** Hidden `UFGVertexAnimatedMeshComponent` / `UFGColoredVTXAnimMesh` components (e.g. `AnimatedMesh` on `Build_ConstructorMk1_C`) can carry `mWireMesh` / `mAnimationAsset` / `bHasWire` / `bNeedsSimulationForWires` and spawn animated `USkeletalMeshComponent` cables (`SetupWireMesh()` / `mSpawnedWireMeshComponent`) hanging in mid-air even after swapping their `StaticMesh`. Always clear those properties on templates and sweep attached/wire `USkeletalMeshComponent`s in `FFantisVisualPatcher`.
+
+---
+
+## 5. Foundations & Customizer Materials (`FicsitSet` / Shipping-Safe Swaps)
+
+1. **Use simple opaque PBR materials:**
+   - Define `M_FF_TimberFoundation` in `assets/packs/manifests/ue_import_manifest.json` under `"materials"` with 2048×2048 seamless `BaseColor`, `NormalDX`, and `ORM` (`R=AO, G=Roughness, B=Metallic`) textures. Because it uses the exact standard `ue_import_pipeline.py` PBR graph, it shares the `C4974182` opaque ShaderMap with **zero additional shaders**.
+2. **NEVER call `UStaticMesh::SetMaterial()` at runtime!**
+   - `UStaticMesh::SetMaterial()` is `#if WITH_EDITOR`-only and fails Shipping cross-compilation.
+   - Instead, guard under `#if !UE_SERVER`, keep the material and each `UStaticMesh` alive via `FFantisFactoryModule::KeepAssetAlive(...)`, and assign:
+     - `Mesh->GetStaticMaterials()[SlotIdx].MaterialInterface = CustomMat;`
+     - AND update `Entry.OverridenMaterials` on `UAbstractInstanceDataObject` (`mInstanceDataCDO->Instances`) for the target `Build_Foundation_*`, `Build_Ramp_*`, and `Build_QuarterPipe*` CDOs.
+   - Also override `mSmallIcon` and `mPersistentBigIcon` on `MaterialDesc_Foundation_Default_C` and `Desc_Foundation_*` / `Desc_Ramp_*`.
+
+---
+
+## 6. Verification, Packaging & Deployment Checklist
+
+Always execute in this exact order after changes:
+
+1. **Texture & Blender generation:**
+   - `.venv/bin/python tools/models/<texture_script>.py` (if applicable)
+   - `/usr/bin/blender --background --python-exit-code 1 --python tools/models/<model_script>.py`
+   - Note: `tools/blender_ue_toolkit.py` takes **positional arguments** (`validate-export <blend> <fbx>`, `render-icon <blend> <out256> <out512>`).
+   - **Visually inspect every `512px` icon PNG via `read_file`** before UE import.
+2. **Manifest & UE5 Import:**
+   - `.venv/bin/python tools/ue_import_pipeline.py --validate-only`
+   - `source tools/env.sh && "${UE_EDITOR_CMD}" "${UPROJECT}" -run=pythonscript -script="${REPO_ROOT}/tools/ue_import_pipeline.py" -unattended -nop4 -nosplash -NullRHI`
+   - Confirm `FantisFactory/Content/` remains strictly pure (`.uasset`/`.umap` only!).
+3. **C++ Build, Tests & Release Package:**
+   - `./tools/build_editor.sh` (verify Linux Editor C++ compile = 0 errors/warnings)
+   - `./tools/run_tests.sh` (pure C++20 progression core tests + Python checks)
+   - `./tools/package_release.sh` (Shipping Win64 + Win64Server + LinuxServer)
+   - Audit `tools/reference/sml/Saved/Shaders/PCD3D_SM6-PCD3D_SM6/ShaderAssetInfo-FantisFactory-PCD3D_SM6-PCD3D_SM6.assetinfo.json` -> confirm ONLY the 2 opaque ShaderMaps and zero custom belt/masked shaders.
+4. **Local Playtest Deploy & Env Sanity Check:**
+   - `./tools/deploy_local.sh` (deploys to BOTH SatisSwap `/home/drakkhis/.local/share/SatisSwap/profiles/FanyisFactory Testing/FantisFactory` AND `Game/FactoryGame/Mods/FantisFactory`)
+   - `./tools/check_env.sh` (`ALL CHECKS PASSED.`)

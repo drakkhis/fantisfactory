@@ -380,6 +380,9 @@ def run_ue_import(manifest_path: Path) -> None:
         mesh.set_editor_property("light_map_coordinate_index", 1)
         mesh.set_editor_property("light_map_resolution", int(mesh_spec.get("lightmap_res", 128)))
 
+        for existing_sock in mesh.get_sockets_by_tag(""):
+            existing_sock.set_editor_property("relative_scale", unreal.Vector(1.0, 1.0, 1.0))
+
         socket_count = 0
         for sock_spec in mesh_spec.get("sockets", []):
             sock_name = str(sock_spec["name"])
@@ -391,8 +394,13 @@ def run_ue_import(manifest_path: Path) -> None:
                 )
             loc = sock_spec["location"]
             rot = sock_spec.get("rotation", [0.0, 0.0, 0.0])
+            scl = sock_spec.get("scale", [1.0, 1.0, 1.0])
             sock.set_editor_property("relative_location", unreal.Vector(float(loc[0]), float(loc[1]), float(loc[2])))
-            sock.set_editor_property("relative_rotation", unreal.Rotator(float(rot[0]), float(rot[1]), float(rot[2])))
+            sock.set_editor_property(
+                "relative_rotation",
+                unreal.Rotator(pitch=float(rot[0]), yaw=float(rot[1]), roll=float(rot[2])),
+            )
+            sock.set_editor_property("relative_scale", unreal.Vector(float(scl[0]), float(scl[1]), float(scl[2])))
             socket_count += 1
 
         bbox = mesh.get_bounding_box()
