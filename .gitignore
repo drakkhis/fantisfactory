@@ -1,0 +1,43 @@
+# Python & Virtual Environment
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Build & Release Outputs
+build/
+dist/
+
+# Local Environment Overrides
+.env
+
+# Unreal Engine / SML Plugin Build Artifacts
+FantisFactory/Binaries/
+FantisFactory/Intermediate/
+FantisFactory/Saved/
+
+# Downloaded CC0 Asset Packs & Generated UE-Ready Textures (reproducible via tools/)
+assets/textures/pbr_packs/
+assets/textures/ue_ready/
+assets/textures/hdri/
+assets/packs/polyhaven_models/
+
+# Blender Backup Files
+assets/blender/**/*.blend1
+*.blend1
+
+# Downloaded/Symlinked Tooling & Reference Links
+tools/bin/ficsit
+tools/bin/retoc
+tools/bin/liboo2corelinux64.so.9
+tools/bin/wwise-cli
+tools/reference/
+
+# Extracted Vanilla Satisfactory Reference Models (Copyright Coffee Stain Studios — local reference only)
+assets/reference_models/
+
+# Local .NET 10 SDK & Cloned CUE4Parse Extractor Dependencies
+tools/dotnet/
+tools/vanilla_extractor/CUE4Parse/
+tools/vanilla_extractor/FantisExtractor/bin/
+tools/vanilla_extractor/FantisExtractor/obj/

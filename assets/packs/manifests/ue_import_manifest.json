@@ -1,0 +1,254 @@
+{
+  "materials": [
+    {
+      "name": "M_FF_TimberPlanks",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/TimberPlanks",
+      "base_color": "assets/textures/ue_ready/brown_planks_03/T_brown_planks_03_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/brown_planks_03/T_brown_planks_03_NormalDX.png",
+      "orm": "assets/textures/ue_ready/brown_planks_03/T_brown_planks_03_ORM.png"
+    },
+    {
+      "name": "M_FF_WarmOak",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/WarmOak",
+      "base_color": "assets/textures/custom/wood_roller_belt/T_FF_WarmOak_BC.png",
+      "normal_dx": "assets/textures/ue_ready/brown_planks_03/T_brown_planks_03_NormalDX.png",
+      "orm": "assets/textures/ue_ready/brown_planks_03/T_brown_planks_03_ORM.png"
+    },
+    {
+      "name": "M_FF_RoughStone",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/RoughStone",
+      "base_color": "assets/textures/ue_ready/old_stone_wall/T_old_stone_wall_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/old_stone_wall/T_old_stone_wall_NormalDX.png",
+      "orm": "assets/textures/ue_ready/old_stone_wall/T_old_stone_wall_ORM.png"
+    },
+    {
+      "name": "M_FF_CastleBrick",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/CastleBrick",
+      "base_color": "assets/textures/ue_ready/castle_brick_01/T_castle_brick_01_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/castle_brick_01/T_castle_brick_01_NormalDX.png",
+      "orm": "assets/textures/ue_ready/castle_brick_01/T_castle_brick_01_ORM.png"
+    },
+    {
+      "name": "M_FF_WroughtIron",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/WroughtIron",
+      "base_color": "assets/textures/ue_ready/metal_plate/T_metal_plate_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/metal_plate/T_metal_plate_NormalDX.png",
+      "orm": "assets/textures/ue_ready/metal_plate/T_metal_plate_ORM.png"
+    },
+    {
+      "name": "M_FF_Copper",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/Copper",
+      "base_color": "assets/textures/ue_ready/Metal047B/T_Metal047B_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/Metal047B/T_Metal047B_NormalDX.png",
+      "orm": "assets/textures/ue_ready/Metal047B/T_Metal047B_ORM.png"
+    },
+    {
+      "name": "M_FF_Brass",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/Brass",
+      "base_color": "assets/textures/ue_ready/Metal048A/T_Metal048A_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/Metal048A/T_Metal048A_NormalDX.png",
+      "orm": "assets/textures/ue_ready/Metal048A/T_Metal048A_ORM.png"
+    },
+    {
+      "name": "M_FF_MithrilSteel",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/MithrilSteel",
+      "base_color": "assets/textures/ue_ready/Metal055A/T_Metal055A_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/Metal055A/T_Metal055A_NormalDX.png",
+      "orm": "assets/textures/ue_ready/Metal055A/T_Metal055A_ORM.png"
+    },
+    {
+      "name": "M_FF_Leather",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/Leather",
+      "base_color": "assets/textures/ue_ready/brown_leather/T_brown_leather_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/brown_leather/T_brown_leather_NormalDX.png",
+      "orm": "assets/textures/ue_ready/brown_leather/T_brown_leather_ORM.png"
+    },
+    {
+      "name": "M_FF_EmberGlow",
+      "dest_folder": "/FantisFactory/Materials",
+      "base_color_rgb": [0.08, 0.03, 0.01],
+      "roughness": 0.65,
+      "emissive_color": [1.0, 0.28, 0.04],
+      "emissive_strength": 6.0
+    }
+  ],
+  "derived_materials": [],
+  "material_instances": [
+    {
+      "name": "MI_FF_WoodRollerBelt_Mk1",
+      "dest_folder": "/FantisFactory/Tier00/Materials",
+      "texture_folder": "/FantisFactory/Tier00/Materials/Textures",
+      "parent": "/Game/FactoryGame/Buildable/Factory/ConveyorBeltMk1/Material/MI_ConveyorBelt_Mk1_01",
+      "textures": {
+        "BaseColour": {
+          "file": "assets/textures/custom/wood_roller_belt/T_FF_WoodRollerBelt_BC.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/custom/wood_roller_belt/T_FF_WoodRollerBelt_N.png",
+          "kind": "normal"
+        },
+        "Relf": {
+          "file": "assets/textures/custom/wood_roller_belt/T_FF_WoodRollerBelt_MREO.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 0.0
+      },
+      "vectors": {
+        "ConveyorSpeed": [0.0, -0.65, 0.0, 1.0],
+        "UpVector": [0.0, 0.0, 1.0, 1.0]
+      }
+    }
+  ],
+  "icons": [
+    {
+      "name": "T_Icon_StoneBloomery_256",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_StoneBloomery_256.png"
+    },
+    {
+      "name": "T_Icon_StoneBloomery_512",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_StoneBloomery_512.png"
+    },
+    {
+      "name": "T_Icon_WoodRollerBelt_Mk1_256",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_WoodRollerBelt_Mk1_256.png"
+    },
+    {
+      "name": "T_Icon_WoodRollerBelt_Mk1_512",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_WoodRollerBelt_Mk1_512.png"
+    },
+    {
+      "name": "T_Icon_WoodConveyorPole_256",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_WoodConveyorPole_256.png"
+    },
+    {
+      "name": "T_Icon_WoodConveyorPole_512",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_WoodConveyorPole_512.png"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "SM_FF_StoneBloomery",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_StoneBloomery.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "sockets": [
+        { "name": "burnerVfxSocket", "location": [0.0, 20.0, 825.0] },
+        { "name": "pressVfxSocket", "location": [0.0, 20.0, 820.0] },
+        { "name": "barrelVfxSocket_01", "location": [0.0, 20.0, 820.0] },
+        { "name": "AudioSocket_Rotator", "location": [0.0, 20.0, 180.0] },
+        { "name": "AudioSocket_SmeltingPlate", "location": [0.0, 20.0, 220.0] },
+        { "name": "AudioSocket_Tubes", "location": [0.0, 20.0, 420.0] }
+      ],
+      "materials": {
+        "M_FF_RoughStone": "M_FF_RoughStone",
+        "M_FF_CastleBrick": "M_FF_CastleBrick",
+        "M_FF_TimberPlanks": "M_FF_TimberPlanks",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_Leather": "M_FF_Leather",
+        "M_FF_EmberGlow": "M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_StoneBloomery_VfxSockets",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_StoneBloomery_VfxSockets.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 32,
+      "sockets": [
+        { "name": "burnerVfxSocket", "location": [0.0, 20.0, 820.0] },
+        { "name": "pressVfxSocket", "location": [0.0, 20.0, 815.0] },
+        { "name": "barrelVfxSocket_01", "location": [0.0, 20.0, 815.0] },
+        { "name": "AudioSocket_Rotator", "location": [0.0, 20.0, 175.0] },
+        { "name": "AudioSocket_SmeltingPlate", "location": [0.0, 20.0, 215.0] },
+        { "name": "AudioSocket_Tubes", "location": [0.0, 20.0, 415.0] }
+      ],
+      "materials": {
+        "M_FF_WroughtIron": "M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_WoodRollerBelt_Mk1",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_WoodRollerBelt_Mk1.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_WoodRollerBelt_Mk1": "MI_FF_WoodRollerBelt_Mk1"
+      }
+    },
+    {
+      "name": "SM_FF_WoodConveyorPole_01",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_WoodConveyorPole_01.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_RoughStone": "M_FF_RoughStone"
+      }
+    },
+    {
+      "name": "SM_FF_WoodConveyorPole_02",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_WoodConveyorPole_02.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_RoughStone": "M_FF_RoughStone"
+      }
+    },
+    {
+      "name": "SM_FF_WoodConveyorPole_03",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_WoodConveyorPole_03.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_RoughStone": "M_FF_RoughStone"
+      }
+    },
+    {
+      "name": "SM_FF_WoodConveyorPole_04",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_WoodConveyorPole_04.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_RoughStone": "M_FF_RoughStone"
+      }
+    }
+  ]
+}

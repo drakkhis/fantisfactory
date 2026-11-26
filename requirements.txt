@@ -1,0 +1,7 @@
+pillow>=13.0.0
+numpy>=2.5.0
+trimesh>=5.2.0
+pygltflib>=1.16.0
+requests>=2.34.0
+pyyaml>=6.0.0
+pydantic>=2.14.0
