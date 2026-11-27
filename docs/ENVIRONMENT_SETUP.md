@@ -9,7 +9,7 @@ This guide documents the complete working environment, modding binaries, CC0 ass
 | Component | Path / Command | Purpose |
 | :--- | :--- | :--- |
 | **Unreal Engine `5.6.1-CSS`** | `/mnt/Workspace/UnrealEngineCSS` | `Build.sh`, `RunUAT.sh`, headless `UnrealEditor-Cmd` asset cooking |
-| **SML `3.12.0` (`CL517554`)** | `tools/reference/sml` | Shared Starter Project (`FactoryGame.uproject`, `Mods/FantisFactory` symlink) |
+| **SML `3.12.1` (`CL520140`)** | `tools/reference/sml` | Shared Starter Project (`FactoryGame.uproject`, `Mods/FantisFactory` symlink) |
 | **`msvc-wine`** | `/home/drakkhis/.local/share/msvc-wine` | Cross-compile Shipping `Win64` client & `WindowsServer` builds from Linux |
 | **`ficsit-cli` (`v0.7.1`)** | `tools/bin/ficsit` | CLI mod installation & profile management |
 | **`retoc` + `oo2core`** | `tools/bin/retoc` | Inspect/unpack UE5 `.utoc`/`.ucas` game asset containers |

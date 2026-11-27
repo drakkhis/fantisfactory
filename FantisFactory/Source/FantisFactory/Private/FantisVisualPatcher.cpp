@@ -1,6 +1,7 @@
 #include "FantisVisualPatcher.h"
 
 #include "FantisFactoryModule.h"
+#include "FantisFactoryProgressionCore.h"
 
 #if !UE_SERVER
 #include "Buildables/FGBuildable.h"
@@ -8,6 +9,7 @@
 #include "Buildables/FGBuildableConveyorLift.h"
 #include "Buildables/FGBuildableFactory.h"
 #include "Buildables/FGBuildablePole.h"
+#include "Buildables/FGBuildableSpaceElevator.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "CoreGlobals.h"
@@ -18,12 +20,15 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
+#include "EngineUtils.h"
 #include "Equipment/FGBuildGun.h"
 #include "FGBackgroundThread.h"
 #include "FGColoredInstanceMeshProxy.h"
 #include "FGDecorationTemplate.h"
 #include "FGFactoryLegsComponent.h"
 #include "FGFactorySettings.h"
+#include "FGGamePhase.h"
+#include "FGGamePhaseManager.h"
 #include "FGLadderComponent.h"
 #include "FGPortableMiner.h"
 #include "FGProductionIndicatorInstanceComponent.h"
@@ -68,6 +73,7 @@ struct FFantisResolvedOverride
 	TWeakObjectPtr<UStaticMesh> ReplacementLegMesh;
 	TWeakObjectPtr<UStaticMesh> ReplacementFootMesh;
 	bool bVerifyLadderOverlap = false;
+	TMap<FString, TWeakObjectPtr<UStaticMesh>> SecondaryMeshReplacements;
 };
 
 namespace
@@ -97,13 +103,21 @@ FDelegateHandle GStartProductionEffectsHandle;
 FDelegateHandle GBuildGunBeginPlayHandle;
 FDelegateHandle GBuildGunEquipHandle;
 FDelegateHandle GPortableMinerBeginPlayHandle;
+FDelegateHandle GGamePhaseBeginPlayHandle;
+FDelegateHandle GGamePhaseUpdateHandle;
+FDelegateHandle GGamePhaseOnRepHandle;
 TWeakObjectPtr<UStaticMesh> GCachedArchitectsStaffMesh;
 TWeakObjectPtr<UStaticMesh> GCachedHandDredgeRigMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpirePhase1Mesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpirePhase2Mesh;
 bool GbHooksInstalled = false;
 bool GbAppliedFoundationMaterial = false;
 bool GbAppliedWallMaterial = false;
+bool GbAppliedDressedStoneFoundationMaterial = false;
+bool GbAppliedDressedStoneWallMaterial = false;
 bool GbAppliedFactoryLegsSettings = false;
 bool GbAppliedEquipmentCaches = false;
+bool GbAppliedSpirePhaseCaches = false;
 
 bool HideAndClearWireSkelComponent(USkeletalMeshComponent* SkelComp)
 {
@@ -638,6 +652,238 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_SpireLeg.SM_FF_SpireLeg"),
 			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_SpireFoot.SM_FF_SpireFoot"),
 		},
+		{
+			FName(TEXT("Stage2_IronRollerBeltMk2")),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorBeltMk2/Build_ConveyorBeltMk2.Build_ConveyorBeltMk2_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorBeltMk2/Desc_ConveyorBeltMk2.Desc_ConveyorBeltMk2_C"),
+			TEXT("SM_ConveyorBelt_Mk2"),
+			{},
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_IronRollerBelt_Mk2.SM_FF_IronRollerBelt_Mk2"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_IronRollerBelt_Mk2_256.T_Icon_IronRollerBelt_Mk2_256"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_IronRollerBelt_Mk2_512.T_Icon_IronRollerBelt_Mk2_512"),
+			true,
+			true,
+		},
+		{
+			FName(TEXT("Stage2_IronConveyorPoleStackable")),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorPoleStackable/Build_ConveyorPoleStackable.Build_ConveyorPoleStackable_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorPoleStackable/Desc_ConveyorPoleStackable.Desc_ConveyorPoleStackable_C"),
+			TEXT("ConveyorPoleMulti_01_static"),
+			{},
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_IronConveyorPole_Stackable.SM_FF_IronConveyorPole_Stackable"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_IronConveyorPole_Stackable_256.T_Icon_IronConveyorPole_Stackable_256"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_IronConveyorPole_Stackable_512.T_Icon_IronConveyorPole_Stackable_512"),
+			true,
+			false,
+			{},
+			FString(),
+			false,
+			false,
+			FVector::ZeroVector,
+			FRotator::ZeroRotator,
+			false,
+			FVector::ZeroVector,
+			FVector::ZeroVector,
+			false,
+			{},
+			false,
+			FString(),
+			FString(),
+			FString(),
+			FString(),
+			FString(),
+			FString(),
+			false,
+			false,
+			false,
+			FString(),
+			FString(),
+			true,
+		},
+		{
+			FName(TEXT("Stage2_IronConveyorLiftMk2")),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorLiftMk2/Build_ConveyorLiftMk2.Build_ConveyorLiftMk2_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorLiftMk2/Desc_ConveyorLiftMk2.Desc_ConveyorLiftMk2_C"),
+			TEXT("SM_ConveyorLift_Bottom_01"),
+			{},
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_IronLift_Bottom.SM_FF_IronLift_Bottom"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_IronLift_Mk2_256.T_Icon_IronLift_Mk2_256"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_IronLift_Mk2_512.T_Icon_IronLift_Mk2_512"),
+			true,
+			false,
+			{},
+			FString(),
+			false,
+			false,
+			FVector::ZeroVector,
+			FRotator::ZeroRotator,
+			false,
+			FVector::ZeroVector,
+			FVector::ZeroVector,
+			false,
+			{},
+			true,
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_IronLift_Bottom.SM_FF_IronLift_Bottom"),
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_IronLift_Mid.SM_FF_IronLift_Mid"),
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_IronLift_HalfMid.SM_FF_IronLift_HalfMid"),
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_IronLift_Top.SM_FF_IronLift_Top"),
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_IronLift_Bellow.SM_FF_IronLift_Bellow"),
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_IronLift_Shelf.SM_FF_IronLift_Shelf"),
+		},
+		{
+			FName(TEXT("Stage2_StonePowerPostMk2")),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PowerPoleMk2/Build_PowerPoleMk2.Build_PowerPoleMk2_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PowerPoleMk2/Desc_PowerPoleMk2.Desc_PowerPoleMk2_C"),
+			TEXT("SM_PowerPole_Mk2"),
+			{},
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_StonePowerPost_Mk2.SM_FF_StonePowerPost_Mk2"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_StonePowerPost_Mk2_256.T_Icon_StonePowerPost_Mk2_256"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_StonePowerPost_Mk2_512.T_Icon_StonePowerPost_Mk2_512"),
+			true,
+		},
+		{
+			FName(TEXT("Stage2_CobbleGearMason")),
+			TEXT("/Game/FactoryGame/Buildable/Factory/AssemblerMk1/Build_AssemblerMk1.Build_AssemblerMk1_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/AssemblerMk1/Desc_AssemblerMk1.Desc_AssemblerMk1_C"),
+			TEXT("AssemblerMk1_static"),
+			{ TEXT("SM_Assembler_VAT") },
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_CobbleGearMason.SM_FF_CobbleGearMason"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_CobbleGearMason_256.T_Icon_CobbleGearMason_256"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_CobbleGearMason_512.T_Icon_CobbleGearMason_512"),
+			true,
+			false,
+			{},
+			FString(),
+			true,
+			false,
+			FVector::ZeroVector,
+			FRotator::ZeroRotator,
+			false,
+			FVector::ZeroVector,
+			FVector::ZeroVector,
+			true,
+			{},
+			false,
+			FString(),
+			FString(),
+			FString(),
+			FString(),
+			FString(),
+			FString(),
+			false,
+			false,
+			false,
+			FString(),
+			FString(),
+			true,
+		},
+		{
+			FName(TEXT("Stage2_CatapultJumpPad")),
+			TEXT("/Game/FactoryGame/Buildable/Factory/JumpPad/Build_JumpPadAdjustable.Build_JumpPadAdjustable_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/JumpPad/Desc_JumpPadAdjustable.Desc_JumpPadAdjustable_C"),
+			TEXT("SM_JumpPad_01"),
+			{},
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_CatapultJumpPad_Base.SM_FF_CatapultJumpPad_Base"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_CatapultJumpPad_256.T_Icon_CatapultJumpPad_256"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_CatapultJumpPad_512.T_Icon_CatapultJumpPad_512"),
+			true,
+			false,
+			{},
+			FString(),
+			false,
+			false,
+			FVector::ZeroVector,
+			FRotator::ZeroRotator,
+			false,
+			FVector::ZeroVector,
+			FVector::ZeroVector,
+			false,
+			{},
+			false,
+			FString(),
+			FString(),
+			FString(),
+			FString(),
+			FString(),
+			FString(),
+			false,
+			false,
+			false,
+			FString(),
+			FString(),
+			false,
+			{ { TEXT("SM_JumpPad_Top_01"), TEXT("/FantisFactory/Tier02/Meshes/SM_FF_CatapultJumpPad_Deck.SM_FF_CatapultJumpPad_Deck") } },
+		},
+		{
+			FName(TEXT("Stage2_HaystackLandingPad")),
+			TEXT("/Game/FactoryGame/Buildable/Factory/LandingPad/Build_LandingPad.Build_LandingPad_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/LandingPad/Desc_LandingPad.Desc_LandingPad_C"),
+			TEXT("LandingPad_static"),
+			{ TEXT("LandingPad_Jelly") },
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_HaystackLandingPad.SM_FF_HaystackLandingPad"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_HaystackLandingPad_256.T_Icon_HaystackLandingPad_256"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_HaystackLandingPad_512.T_Icon_HaystackLandingPad_512"),
+			true,
+			false,
+			{},
+			FString(),
+			false,
+			false,
+			FVector::ZeroVector,
+			FRotator::ZeroRotator,
+			false,
+			FVector::ZeroVector,
+			FVector::ZeroVector,
+			false,
+			{ TEXT("LandingPad_skl") },
+		},
+		{
+			FName(TEXT("Stage2_GuildTributeKiln")),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ResourceSink/Build_ResourceSink.Build_ResourceSink_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ResourceSink/Desc_ResourceSink.Desc_ResourceSink_C"),
+			TEXT("SM_ResourceSink"),
+			{},
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_GuildTributeKiln.SM_FF_GuildTributeKiln"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_GuildTributeKiln_256.T_Icon_GuildTributeKiln_256"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_GuildTributeKiln_512.T_Icon_GuildTributeKiln_512"),
+			true,
+			false,
+			{},
+			FString(),
+			true,
+			false,
+			FVector::ZeroVector,
+			FRotator::ZeroRotator,
+			false,
+			FVector::ZeroVector,
+			FVector::ZeroVector,
+			false,
+			{ TEXT("SK_ResourceSink") },
+			false,
+			FString(),
+			FString(),
+			FString(),
+			FString(),
+			FString(),
+			FString(),
+			false,
+			false,
+			false,
+			FString(),
+			FString(),
+			true,
+		},
+		{
+			FName(TEXT("Stage2_GuildQuartermasterStall")),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ResourceSinkShop/Build_ResourceSinkShop.Build_ResourceSinkShop_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ResourceSinkShop/Desc_ResourceSinkShop.Desc_ResourceSinkShop_C"),
+			TEXT("SM_ResourceSinkShop_01"),
+			{},
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_GuildQuartermasterStall.SM_FF_GuildQuartermasterStall"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_GuildQuartermasterStall_256.T_Icon_GuildQuartermasterStall_256"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_GuildQuartermasterStall_512.T_Icon_GuildQuartermasterStall_512"),
+			true,
+		},
 	};
 	return Overrides;
 }
@@ -664,28 +910,48 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 		{
 			OnFactoryProductionEffectsStarted(Self, bDidStartProducing);
 		});
-	GBuildGunBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD(
+	GBuildGunBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 		AFGBuildGun,
 		BeginPlay,
-		[](auto& /*Scope*/, AFGBuildGun* Self)
+		[](AFGBuildGun* Self)
 		{
 			PatchBuildGunVisuals(Self);
 		});
-	GBuildGunEquipHandle = SUBSCRIBE_METHOD_AFTER(
-		AFGBuildGun::Equip,
+	GBuildGunEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildGun,
+		Equip,
 		[](AFGBuildGun* Self, AFGCharacterPlayer* /*Character*/)
 		{
 			PatchBuildGunVisuals(Self);
 		});
-	GPortableMinerBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD(
+	GPortableMinerBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 		AFGPortableMiner,
 		BeginPlay,
-		[](auto& /*Scope*/, AFGPortableMiner* Self)
+		[](AFGPortableMiner* Self)
 		{
 			OnPortableMinerBeginPlay(Self);
 		});
+	GGamePhaseBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGGamePhaseManager,
+		BeginPlay,
+		[](AFGGamePhaseManager* Self)
+		{
+			RefreshSpirePhaseVisuals(Self);
+		});
+	GGamePhaseUpdateHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGGamePhaseManager::UpdateCurrentGamePhase,
+		[](const bool& /*bUpdated*/, AFGGamePhaseManager* Self, UFGGamePhase* /*inPhase*/, bool /*bSuppressNarrativeMessages*/)
+		{
+			RefreshSpirePhaseVisuals(Self);
+		});
+	GGamePhaseOnRepHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGGamePhaseManager::OnRep_CurrentGamePhase,
+		[](AFGGamePhaseManager* Self)
+		{
+			RefreshSpirePhaseVisuals(Self);
+		});
 	GbHooksInstalled = true;
-	UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Runtime buildable, equipment & VFX visual hooks installed."));
+	UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Runtime buildable, equipment, Spire phase & VFX visual hooks installed."));
 #endif
 }
 
@@ -711,7 +977,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		}
 		if (GBuildGunEquipHandle.IsValid())
 		{
-			UNSUBSCRIBE_METHOD(AFGBuildGun::Equip, GBuildGunEquipHandle);
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildGun, Equip, GBuildGunEquipHandle);
 			GBuildGunEquipHandle.Reset();
 		}
 		if (GPortableMinerBeginPlayHandle.IsValid())
@@ -719,14 +985,34 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGPortableMiner, BeginPlay, GPortableMinerBeginPlayHandle);
 			GPortableMinerBeginPlayHandle.Reset();
 		}
+		if (GGamePhaseBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGGamePhaseManager, BeginPlay, GGamePhaseBeginPlayHandle);
+			GGamePhaseBeginPlayHandle.Reset();
+		}
+		if (GGamePhaseUpdateHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGGamePhaseManager::UpdateCurrentGamePhase, GGamePhaseUpdateHandle);
+			GGamePhaseUpdateHandle.Reset();
+		}
+		if (GGamePhaseOnRepHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGGamePhaseManager::OnRep_CurrentGamePhase, GGamePhaseOnRepHandle);
+			GGamePhaseOnRepHandle.Reset();
+		}
 	}
 	GbHooksInstalled = false;
 	GbAppliedFoundationMaterial = false;
 	GbAppliedWallMaterial = false;
+	GbAppliedDressedStoneFoundationMaterial = false;
+	GbAppliedDressedStoneWallMaterial = false;
 	GbAppliedFactoryLegsSettings = false;
 	GbAppliedEquipmentCaches = false;
+	GbAppliedSpirePhaseCaches = false;
 	GCachedArchitectsStaffMesh.Reset();
 	GCachedHandDredgeRigMesh.Reset();
+	GCachedSpirePhase1Mesh.Reset();
+	GCachedSpirePhase2Mesh.Reset();
 	GAppliedOverrideIds.Reset();
 	GRuntimeOverridesByClass.Reset();
 #endif
@@ -753,9 +1039,21 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 	{
 		GbAppliedWallMaterial = true;
 	}
+	if (!GbAppliedDressedStoneFoundationMaterial && ApplyDressedStoneFoundationOverrides())
+	{
+		GbAppliedDressedStoneFoundationMaterial = true;
+	}
+	if (!GbAppliedDressedStoneWallMaterial && ApplyDressedStoneWallOverrides())
+	{
+		GbAppliedDressedStoneWallMaterial = true;
+	}
 	if (!GbAppliedEquipmentCaches && ApplyEquipmentVisualCaches())
 	{
 		GbAppliedEquipmentCaches = true;
+	}
+	if (!GbAppliedSpirePhaseCaches && ApplySpirePhaseVisualCaches())
+	{
+		GbAppliedSpirePhaseCaches = true;
 	}
 
 	for (const FFantisVisualOverride& Override : GetOverrides())
@@ -844,6 +1142,14 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 	if (!Override.ReplacementFootMeshPath.IsEmpty())
 	{
 		Resolved.ReplacementFootMesh = LoadAndKeepStaticMesh(Override.ReplacementFootMeshPath, TEXT("ReplacementFootMesh"));
+	}
+
+	for (const TPair<FString, FString>& SecPair : Override.SecondaryMeshReplacements)
+	{
+		if (UStaticMesh* SecMesh = LoadAndKeepStaticMesh(SecPair.Value, TEXT("SecondaryMesh")))
+		{
+			Resolved.SecondaryMeshReplacements.Add(SecPair.Key, SecMesh);
+		}
 	}
 
 	if (Override.bPatchConveyorLiftMeshes)
@@ -979,6 +1285,39 @@ bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent* SMC, c
 	};
 
 	const FString MeshName = CurrentMesh ? CurrentMesh->GetName() : FString();
+	if (CurrentMesh && Resolved.SecondaryMeshReplacements.Num() > 0)
+	{
+		for (const TPair<FString, TWeakObjectPtr<UStaticMesh>>& SecPair : Resolved.SecondaryMeshReplacements)
+		{
+			UStaticMesh* SecMesh = SecPair.Value.Get();
+			if (!IsValid(SecMesh))
+			{
+				continue;
+			}
+			if (CurrentMesh == SecMesh)
+			{
+				SMC->EmptyOverrideMaterials();
+				if (UFGColoredInstanceMeshProxy* Proxy = Cast<UFGColoredInstanceMeshProxy>(SMC))
+				{
+					Proxy->mBlockColoring = Resolved.bBlockVanillaColoring;
+					Proxy->mBlockBuildableCustomizationUpdates = Resolved.bBlockVanillaColoring;
+				}
+				return false;
+			}
+			if (!MeshName.IsEmpty() && MeshName.Equals(SecPair.Key, ESearchCase::IgnoreCase))
+			{
+				SMC->SetStaticMesh(SecMesh);
+				SMC->EmptyOverrideMaterials();
+				if (UFGColoredInstanceMeshProxy* Proxy = Cast<UFGColoredInstanceMeshProxy>(SMC))
+				{
+					Proxy->mBlockColoring = Resolved.bBlockVanillaColoring;
+					Proxy->mBlockBuildableCustomizationUpdates = Resolved.bBlockVanillaColoring;
+				}
+				return true;
+			}
+		}
+	}
+
 	const bool bIsPrimaryVanilla = !MeshName.IsEmpty()
 		&& (MeshName.Equals(Resolved.PrimaryVanillaMeshName, ESearchCase::IgnoreCase)
 			|| (Resolved.bPatchTradingPostStages && MeshName.StartsWith(TEXT("SM_Hub_Stg_"), ESearchCase::IgnoreCase)));
@@ -1195,10 +1534,25 @@ int32 FFantisVisualPatcher::PatchLightweightInstances(AFGBuildable* BuildableCDO
 			Entry.OverridenMaterials.Empty();
 			++PatchedCount;
 		}
-		else if (ShouldHideMeshName(MeshName, Resolved))
+		else
 		{
-			InstancesPtr->RemoveAt(i);
-			++PatchedCount;
+			bool bMatchedSecondary = false;
+			for (const TPair<FString, TWeakObjectPtr<UStaticMesh>>& SecPair : Resolved.SecondaryMeshReplacements)
+			{
+				if (SecPair.Value.IsValid() && MeshName.Equals(SecPair.Key, ESearchCase::IgnoreCase))
+				{
+					Entry.StaticMesh = SecPair.Value.Get();
+					Entry.OverridenMaterials.Empty();
+					++PatchedCount;
+					bMatchedSecondary = true;
+					break;
+				}
+			}
+			if (!bMatchedSecondary && ShouldHideMeshName(MeshName, Resolved))
+			{
+				InstancesPtr->RemoveAt(i);
+				++PatchedCount;
+			}
 		}
 	}
 
@@ -1510,13 +1864,14 @@ int32 FFantisVisualPatcher::PatchConveyorLiftMeshes(AFGBuildableConveyorLift* Li
 		TObjectPtr<UStaticMesh>* SparsePtr;
 		const TWeakObjectPtr<UStaticMesh>& Replacement;
 		const TCHAR* VanillaName;
+		const TCHAR* AltVanillaName;
 	} Pairs[] = {
-		{ &Lift->mBottomMesh, SparseData ? &SparseData->mBottomMesh : nullptr, Resolved.LiftBottomMesh, TEXT("SM_ConveyorLift_Bottom_01") },
-		{ &Lift->mMidMesh, SparseData ? &SparseData->mMidMesh : nullptr, Resolved.LiftMidMesh, TEXT("SM_ConveyorLiftMid_MK1_01") },
-		{ &Lift->mHalfMidMesh, SparseData ? &SparseData->mHalfMidMesh : nullptr, Resolved.LiftHalfMidMesh, TEXT("SM_ConveyorLiftMid_HalfSize_MK1_01") },
-		{ &Lift->mTopMesh, SparseData ? &SparseData->mTopMesh : nullptr, Resolved.LiftTopMesh, TEXT("SM_ConveyorLift_Top_01") },
-		{ &Lift->mBellowMesh, SparseData ? &SparseData->mBellowMesh : nullptr, Resolved.LiftBellowMesh, TEXT("ConveyorLift_Connector") },
-		{ &Lift->mShelfMesh, SparseData ? &SparseData->mShelfMesh : nullptr, Resolved.LiftShelfMesh, TEXT("SM_ConveyorLift_Lift_01") },
+		{ &Lift->mBottomMesh, SparseData ? &SparseData->mBottomMesh : nullptr, Resolved.LiftBottomMesh, TEXT("SM_ConveyorLift_Bottom_01"), nullptr },
+		{ &Lift->mMidMesh, SparseData ? &SparseData->mMidMesh : nullptr, Resolved.LiftMidMesh, TEXT("SM_ConveyorLiftMid_MK1_01"), TEXT("ConveyorLiftMid_Mk2_static_LOD0") },
+		{ &Lift->mHalfMidMesh, SparseData ? &SparseData->mHalfMidMesh : nullptr, Resolved.LiftHalfMidMesh, TEXT("SM_ConveyorLiftMid_HalfSize_MK1_01"), nullptr },
+		{ &Lift->mTopMesh, SparseData ? &SparseData->mTopMesh : nullptr, Resolved.LiftTopMesh, TEXT("SM_ConveyorLift_Top_01"), nullptr },
+		{ &Lift->mBellowMesh, SparseData ? &SparseData->mBellowMesh : nullptr, Resolved.LiftBellowMesh, TEXT("ConveyorLift_Connector"), nullptr },
+		{ &Lift->mShelfMesh, SparseData ? &SparseData->mShelfMesh : nullptr, Resolved.LiftShelfMesh, TEXT("SM_ConveyorLift_Lift_01"), nullptr },
 	};
 
 	for (const FLiftMeshPair& Pair : Pairs)
@@ -1561,7 +1916,9 @@ int32 FFantisVisualPatcher::PatchConveyorLiftMeshes(AFGBuildableConveyorLift* Li
 				{
 					continue;
 				}
-				if (CurName.Equals(Pair.VanillaName, ESearchCase::IgnoreCase) || CurMesh == NewMesh)
+				if (CurName.Equals(Pair.VanillaName, ESearchCase::IgnoreCase)
+					|| (Pair.AltVanillaName != nullptr && CurName.Equals(Pair.AltVanillaName, ESearchCase::IgnoreCase))
+					|| CurMesh == NewMesh)
 				{
 					const bool bChanged = (CurMesh != NewMesh);
 					if (bChanged)
@@ -1926,6 +2283,329 @@ bool FFantisVisualPatcher::ApplyWallMaterialOverrides()
 	return bPatchedMeshes || IconsPatched > 0;
 }
 
+bool FFantisVisualPatcher::ApplyDressedStoneFoundationOverrides()
+{
+	static const TCHAR* ConcreteMeshPaths[] = {
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcaveConcreteFoundation_8x1_01.SM_ConcaveConcreteFoundation_8x1_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteFoundation_Convex_8x4_01.SM_ConcreteFoundation_Convex_8x4_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteFoundation_Corner_8x1_01.SM_ConcreteFoundation_Corner_8x1_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteFoundation_Corner_8x2_01.SM_ConcreteFoundation_Corner_8x2_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteFoundation_Corner_8x4_01.SM_ConcreteFoundation_Corner_8x4_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteQuarterPipe.SM_ConcreteQuarterPipe"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteQuarterPipeMiddle_CornerInner_8x1.SM_ConcreteQuarterPipeMiddle_CornerInner_8x1"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteQuarterPipeMiddle_CornerInner_8x2.SM_ConcreteQuarterPipeMiddle_CornerInner_8x2"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteQuarterPipeMiddle_CornerInner_8x4.SM_ConcreteQuarterPipeMiddle_CornerInner_8x4"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteQuarterPipeMiddle_CornerOuter_8x1.SM_ConcreteQuarterPipeMiddle_CornerOuter_8x1"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteQuarterPipeMiddle_CornerOuter_8x2.SM_ConcreteQuarterPipeMiddle_CornerOuter_8x2"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteQuarterPipeMiddle_CornerOuter_8x4.SM_ConcreteQuarterPipeMiddle_CornerOuter_8x4"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteQuarterPipeStraight_8x1.SM_ConcreteQuarterPipeStraight_8x1"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteQuarterPipeStraight_8x2.SM_ConcreteQuarterPipeStraight_8x2"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteQuarterPipeStraight_8x4.SM_ConcreteQuarterPipeStraight_8x4"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteQuarterPipe_CornerInner.SM_ConcreteQuarterPipe_CornerInner"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteQuarterPipe_CornerOuter.SM_ConcreteQuarterPipe_CornerOuter"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteRamp_8x1_01.SM_ConcreteRamp_8x1_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteRamp_8x2_01.SM_ConcreteRamp_8x2_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteRamp_8x4_01.SM_ConcreteRamp_8x4_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteRamp_Corner_8x1_01.SM_ConcreteRamp_Corner_8x1_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteRamp_Corner_8x2_01.SM_ConcreteRamp_Corner_8x2_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteRamp_Corner_8x4_01.SM_ConcreteRamp_Corner_8x4_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_Foundation_Concrete_8x1.SM_Foundation_Concrete_8x1"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_Foundation_Concrete_8x2.SM_Foundation_Concrete_8x2"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_Foundation_Concrete_8x4.SM_Foundation_Concrete_8x4"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteStair_8x1_01.SM_ConcreteStair_8x1_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteStair_8x2_01.SM_ConcreteStair_8x2_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Meshes/SM_ConcreteStair_8x4_01.SM_ConcreteStair_8x4_01"),
+	};
+
+	static const TCHAR* ConcreteBuildableClassPaths[] = {
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_ConcreteConcaveRoundFoundation_8x1.Build_ConcreteConcaveRoundFoundation_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_DownQuarterPipeInCorner_Concrete_8x4.Build_DownQuarterPipeInCorner_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_DownQuarterPipeOutCorner_Concrete_8x4.Build_DownQuarterPipeOutCorner_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_DownQuarterPipe_Concrete_8x4.Build_DownQuarterPipe_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Foundation_Concrete_8x1.Build_Foundation_Concrete_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Foundation_Concrete_8x2.Build_Foundation_Concrete_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Foundation_Concrete_8x4.Build_Foundation_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_InvertedRamp_Concrete_8x1.Build_InvertedRamp_Concrete_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_InvertedRamp_Concrete_8x2.Build_InvertedRamp_Concrete_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_InvertedRamp_Concrete_8x4.Build_InvertedRamp_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_InvertedRamp_DCorner_Concrete_8x1.Build_InvertedRamp_DCorner_Concrete_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_InvertedRamp_DCorner_Concrete_8x2.Build_InvertedRamp_DCorner_Concrete_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_InvertedRamp_DCorner_Concrete_8x4.Build_InvertedRamp_DCorner_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_InvertedRamp_UCorner_Concrete_8x1.Build_InvertedRamp_UCorner_Concrete_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_InvertedRamp_UCorner_Concrete_8x2.Build_InvertedRamp_UCorner_Concrete_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_InvertedRamp_UCorner_Concrete_8x4.Build_InvertedRamp_UCorner_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Inverted_ConcreteFoundation_Convex_8x4.Build_Inverted_ConcreteFoundation_Convex_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeInCorner_Concrete_8x4.Build_QuarterPipeInCorner_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddleInCorner_Concrete_8x1.Build_QuarterPipeMiddleInCorner_Concrete_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddleInCorner_Concrete_8x2.Build_QuarterPipeMiddleInCorner_Concrete_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddleInCorner_Concrete_8x4.Build_QuarterPipeMiddleInCorner_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddleOutCorner_Concrete_4x1.Build_QuarterPipeMiddleOutCorner_Concrete_4x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddleOutCorner_Concrete_4x2.Build_QuarterPipeMiddleOutCorner_Concrete_4x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddleOutCorner_Concrete_4x4.Build_QuarterPipeMiddleOutCorner_Concrete_4x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddle_Concrete_8x1.Build_QuarterPipeMiddle_Concrete_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddle_Concrete_8x2.Build_QuarterPipeMiddle_Concrete_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddle_Concrete_8x4.Build_QuarterPipeMiddle_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeOutCorner_Concrete_8x4.Build_QuarterPipeOutCorner_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipe_Concrete_8x4.Build_QuarterPipe_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_RampDouble_Concrete_8x1.Build_RampDouble_Concrete_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_RampDouble_Concrete_8x2.Build_RampDouble_Concrete_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_RampDouble_Concrete_8x4.Build_RampDouble_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Ramp_Concrete_8x1.Build_Ramp_Concrete_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Ramp_Concrete_8x2.Build_Ramp_Concrete_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Ramp_Concrete_8x4.Build_Ramp_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Ramp_DownCorner_Concrete_8x1.Build_Ramp_DownCorner_Concrete_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Ramp_DownCorner_Concrete_8x2.Build_Ramp_DownCorner_Concrete_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Ramp_DownCorner_Concrete_8x4.Build_Ramp_DownCorner_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Ramp_UpCorner_Concrete_8x1.Build_Ramp_UpCorner_Concrete_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Ramp_UpCorner_Concrete_8x2.Build_Ramp_UpCorner_Concrete_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Ramp_UpCorner_Concrete_8x4.Build_Ramp_UpCorner_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Stair_Concrete_8x1.Build_Stair_Concrete_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Stair_Concrete_8x2.Build_Stair_Concrete_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Stair_Concrete_8x4.Build_Stair_Concrete_8x4_C"),
+	};
+
+	int32 PatchedStaticMeshes = 0;
+	int32 PatchedLightweightEntries = 0;
+	const bool bPatchedMeshes = ApplyMaterialSetOverride(
+		TEXT("/FantisFactory/Materials/M_FF_DressedStoneFoundation.M_FF_DressedStoneFoundation"),
+		MakeArrayView(ConcreteMeshPaths),
+		MakeArrayView(ConcreteBuildableClassPaths),
+		[](const FString& MeshName) -> bool
+		{
+			return MeshName.Contains(TEXT("Concrete"), ESearchCase::IgnoreCase);
+		},
+		TEXT("DressedStoneFoundations"),
+		PatchedStaticMeshes,
+		PatchedLightweightEntries);
+
+	int32 IconsPatched = 0;
+	const FString StoneSmall(TEXT("/FantisFactory/Tier02/Icons/T_Icon_DressedStoneFoundation_256.T_Icon_DressedStoneFoundation_256"));
+	const FString StoneBig(TEXT("/FantisFactory/Tier02/Icons/T_Icon_DressedStoneFoundation_512.T_Icon_DressedStoneFoundation_512"));
+	static const TCHAR* StoneFoundationIconDescPaths[] = {
+		TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Foundation_Concrete.MaterialDesc_Foundation_Concrete_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Desc_Foundation_Concrete_8x1.Desc_Foundation_Concrete_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Desc_Foundation_Concrete_8x2.Desc_Foundation_Concrete_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Desc_Foundation_Concrete_8x4.Desc_Foundation_Concrete_8x4_C"),
+	};
+	for (const TCHAR* DescPath : StoneFoundationIconDescPaths)
+	{
+		if (ApplyDescriptorIconsByPath(DescPath, StoneSmall, StoneBig, TEXT("DressedStoneFoundations")))
+		{
+			++IconsPatched;
+		}
+	}
+
+	UE_LOG(LogFantisFactory, Log,
+		TEXT("FFantisVisualPatcher[DressedStoneFoundations]: PatchedStaticMeshes=%d, PatchedLightweightEntries=%d, IconsPatched=%d."),
+		PatchedStaticMeshes, PatchedLightweightEntries, IconsPatched);
+
+	return bPatchedMeshes || IconsPatched > 0;
+}
+
+bool FFantisVisualPatcher::ApplyDressedStoneWallOverrides()
+{
+	static const TCHAR* ConcreteWallMeshPaths[] = {
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSetConcrete_8x1_01.SM_WallSetConcrete_8x1_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSetConcrete_8x2_Tris.SM_WallSetConcrete_8x2_Tris"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSetConcrete_8x4_Tris.SM_WallSetConcrete_8x4_Tris"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSetConcrete_8x8_Tris.SM_WallSetConcrete_8x8_Tris"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSet_Concrete_8x4.SM_WallSet_Concrete_8x4"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSet_Concrete_8x4_Corner.SM_WallSet_Concrete_8x4_Corner"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSet_Concrete_8x8_Corner.SM_WallSet_Concrete_8x8_Corner"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSet_Concrete_Angular_8x4.SM_WallSet_Concrete_Angular_8x4"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSet_Concrete_Angular_8x4_Inwards.SM_WallSet_Concrete_Angular_8x4_Inwards"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSet_Concrete_Angular_8x8.SM_WallSet_Concrete_Angular_8x8"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSet_Concrete_Angular_8x8_Inwards.SM_WallSet_Concrete_Angular_8x8_Inwards"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSet_Concrete_CDoor_8x4.SM_WallSet_Concrete_CDoor_8x4"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSet_Concrete_CHole1_8x4_01.SM_WallSet_Concrete_CHole1_8x4_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSet_Concrete_CHole2_8x4_01.SM_WallSet_Concrete_CHole2_8x4_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSet_Concrete_CHole3_8x4_01.SM_WallSet_Concrete_CHole3_8x4_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSet_Concrete_Gate_8x4.SM_WallSet_Concrete_Gate_8x4"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSet_Concrete_SDoor_8x4_01.SM_WallSet_Concrete_SDoor_8x4_01"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSet_Concrete_Window_8x4_01.SM_WallSet_Concrete_Window_8x4_01"),
+	};
+
+	static const TCHAR* ConcreteWallBuildableClassPaths[] = {
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x1.Build_Wall_Concrete_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4.Build_Wall_Concrete_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4_ConveyorHole_01.Build_Wall_Concrete_8x4_ConveyorHole_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4_ConveyorHole_02.Build_Wall_Concrete_8x4_ConveyorHole_02_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4_ConveyorHole_03.Build_Wall_Concrete_8x4_ConveyorHole_03_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4_Corner_01.Build_Wall_Concrete_8x4_Corner_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4_Corner_2.Build_Wall_Concrete_8x4_Corner_2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4_Window_01.Build_Wall_Concrete_8x4_Window_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4_Window_02.Build_Wall_Concrete_8x4_Window_02_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4_Window_03.Build_Wall_Concrete_8x4_Window_03_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4_Window_04.Build_Wall_Concrete_8x4_Window_04_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x8_Corner_01.Build_Wall_Concrete_8x8_Corner_01_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x8_Corner_2.Build_Wall_Concrete_8x8_Corner_2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_Angular_8x4.Build_Wall_Concrete_Angular_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_Angular_8x8.Build_Wall_Concrete_Angular_8x8_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_CDoor_8x4.Build_Wall_Concrete_CDoor_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_FlipTris_8x1.Build_Wall_Concrete_FlipTris_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_FlipTris_8x2.Build_Wall_Concrete_FlipTris_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_FlipTris_8x4.Build_Wall_Concrete_FlipTris_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_FlipTris_8x8.Build_Wall_Concrete_FlipTris_8x8_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_Gate_8x4.Build_Wall_Concrete_Gate_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_SDoor_8x4.Build_Wall_Concrete_SDoor_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_Tris_8x1.Build_Wall_Concrete_Tris_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_Tris_8x2.Build_Wall_Concrete_Tris_8x2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_Tris_8x4.Build_Wall_Concrete_Tris_8x4_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_Tris_8x8.Build_Wall_Concrete_Tris_8x8_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_Tris_Curved_8x8.Build_Wall_Concrete_Tris_Curved_8x8_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_Tris_Glass_8x8.Build_Wall_Concrete_Tris_Glass_8x8_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Inverted_Concrete_Tris_Curved_8x8.Build_Wall_Inverted_Concrete_Tris_Curved_8x8_C"),
+	};
+
+	int32 PatchedStaticMeshes = 0;
+	int32 PatchedLightweightEntries = 0;
+	const bool bPatchedMeshes = ApplyMaterialSetOverride(
+		TEXT("/FantisFactory/Materials/M_FF_DressedStoneWall.M_FF_DressedStoneWall"),
+		MakeArrayView(ConcreteWallMeshPaths),
+		MakeArrayView(ConcreteWallBuildableClassPaths),
+		[](const FString& MeshName) -> bool
+		{
+			return MeshName.StartsWith(TEXT("SM_WallSet"), ESearchCase::IgnoreCase)
+				&& MeshName.Contains(TEXT("Concrete"), ESearchCase::IgnoreCase);
+		},
+		TEXT("DressedStoneWalls"),
+		PatchedStaticMeshes,
+		PatchedLightweightEntries);
+
+	int32 IconsPatched = 0;
+	const FString WallSmall(TEXT("/FantisFactory/Tier02/Icons/T_Icon_DressedStoneWall_256.T_Icon_DressedStoneWall_256"));
+	const FString WallBig(TEXT("/FantisFactory/Tier02/Icons/T_Icon_DressedStoneWall_512.T_Icon_DressedStoneWall_512"));
+	static const TCHAR* StoneWallIconDescPaths[] = {
+		TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Wall_Concrete.MaterialDesc_Wall_Concrete_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Desc_Wall_Concrete_8x1.Desc_Wall_Concrete_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Desc_Wall_Concrete_8x4.Desc_Wall_Concrete_8x4_C"),
+	};
+	for (const TCHAR* DescPath : StoneWallIconDescPaths)
+	{
+		if (ApplyDescriptorIconsByPath(DescPath, WallSmall, WallBig, TEXT("DressedStoneWalls")))
+		{
+			++IconsPatched;
+		}
+	}
+
+	UE_LOG(LogFantisFactory, Log,
+		TEXT("FFantisVisualPatcher[DressedStoneWalls]: PatchedStaticMeshes=%d, PatchedLightweightEntries=%d, IconsPatched=%d."),
+		PatchedStaticMeshes, PatchedLightweightEntries, IconsPatched);
+
+	return bPatchedMeshes || IconsPatched > 0;
+}
+
+bool FFantisVisualPatcher::ApplySpirePhaseVisualCaches()
+{
+	auto LoadKeepSpireMesh = [](const TCHAR* AssetPath, TWeakObjectPtr<UStaticMesh>& OutCache) -> UStaticMesh*
+	{
+		if (OutCache.IsValid())
+		{
+			return OutCache.Get();
+		}
+		UStaticMesh* Loaded = LoadObject<UStaticMesh>(nullptr, AssetPath);
+		if (!IsValid(Loaded))
+		{
+			UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher: Failed to load Spire mesh '%s'."), AssetPath);
+			return nullptr;
+		}
+		FFantisFactoryModule::KeepAssetAlive(Loaded);
+		for (const FStaticMaterial& MatSlot : Loaded->GetStaticMaterials())
+		{
+			FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+		}
+		OutCache = Loaded;
+		return Loaded;
+	};
+
+	UStaticMesh* Phase1Mesh = LoadKeepSpireMesh(
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_SpireOfAscension_Phase1.SM_FF_SpireOfAscension_Phase1"),
+		GCachedSpirePhase1Mesh);
+	UStaticMesh* Phase2Mesh = LoadKeepSpireMesh(
+		TEXT("/FantisFactory/Tier02/Meshes/SM_FF_SpireOfAscension_Phase2.SM_FF_SpireOfAscension_Phase2"),
+		GCachedSpirePhase2Mesh);
+	return IsValid(Phase1Mesh) && IsValid(Phase2Mesh);
+}
+
+bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator* Elevator, const UFGGamePhase* CurrentPhase)
+{
+	if (!IsValid(Elevator) || IsRunningDedicatedServer())
+	{
+		return false;
+	}
+
+	if (!GCachedSpirePhase1Mesh.IsValid() || !GCachedSpirePhase2Mesh.IsValid())
+	{
+		ApplySpirePhaseVisualCaches();
+	}
+
+	const bool bUnlockPhase2 = CurrentPhase != nullptr
+		&& FantisFactoryCore::IsSpirePhase2UnlockedForLastTier(CurrentPhase->mLastTierOfPhase);
+	UStaticMesh* TargetMesh = bUnlockPhase2 ? GCachedSpirePhase2Mesh.Get() : GCachedSpirePhase1Mesh.Get();
+	if (!IsValid(TargetMesh))
+	{
+		return false;
+	}
+
+	bool bSwapped = false;
+	TArray<UStaticMeshComponent*> MeshComponents;
+	Elevator->GetComponents<UStaticMeshComponent>(MeshComponents);
+	for (UStaticMeshComponent* SMC : MeshComponents)
+	{
+		if (!IsValid(SMC))
+		{
+			continue;
+		}
+		const UStaticMesh* CurMesh = SMC->GetStaticMesh();
+		const FString CurName = CurMesh ? CurMesh->GetName() : FString();
+		if (CurMesh == TargetMesh)
+		{
+			SMC->EmptyOverrideMaterials();
+			continue;
+		}
+		if (CurName.Equals(TEXT("SpaceElevator"), ESearchCase::IgnoreCase)
+			|| CurName.StartsWith(TEXT("SM_FF_SpireOfAscension_Phase"), ESearchCase::IgnoreCase))
+		{
+			SMC->SetStaticMesh(TargetMesh);
+			SMC->EmptyOverrideMaterials();
+			SMC->MarkRenderStateDirty();
+			if (UFGColoredInstanceMeshProxy* Proxy = Cast<UFGColoredInstanceMeshProxy>(SMC))
+			{
+				Proxy->mBlockColoring = true;
+				Proxy->mBlockBuildableCustomizationUpdates = true;
+			}
+			bSwapped = true;
+		}
+	}
+
+	if (bSwapped)
+	{
+		UE_LOG(LogFantisFactory, Log,
+			TEXT("FFantisVisualPatcher: Updated Spire of Ascension visual to %s (mLastTierOfPhase=%d)."),
+			bUnlockPhase2 ? TEXT("Phase 2 Dark Stone Keep") : TEXT("Phase 1 Scaffolding"),
+			CurrentPhase ? CurrentPhase->mLastTierOfPhase : -1);
+	}
+	return bSwapped;
+}
+
+void FFantisVisualPatcher::RefreshSpirePhaseVisuals(AFGGamePhaseManager* Manager)
+{
+	if (!IsValid(Manager) || IsRunningDedicatedServer() || !IsInGameThread())
+	{
+		return;
+	}
+	UWorld* World = Manager->GetWorld();
+	if (!IsValid(World) || !World->IsGameWorld())
+	{
+		return;
+	}
+	const UFGGamePhase* CurrentPhase = Manager->GetCurrentGamePhase();
+	for (TActorIterator<AFGBuildableSpaceElevator> It(World); It; ++It)
+	{
+		ApplySpirePhaseVisual(*It, CurrentPhase);
+	}
+}
+
 bool FFantisVisualPatcher::ApplyFactoryLegsSettingsOverride()
 {
 	UStaticMesh* StoneLegMesh = LoadObject<UStaticMesh>(
@@ -2106,6 +2786,14 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 	if (AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Buildable))
 	{
 		OnFactoryProductionEffectsStarted(Factory, false);
+	}
+
+	if (AFGBuildableSpaceElevator* Elevator = Cast<AFGBuildableSpaceElevator>(Buildable))
+	{
+		if (AFGGamePhaseManager* PhaseMgr = AFGGamePhaseManager::Get(Elevator->GetWorld()))
+		{
+			ApplySpirePhaseVisual(Elevator, PhaseMgr->GetCurrentGamePhase());
+		}
 	}
 }
 
@@ -2293,6 +2981,8 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride&) { r
 bool FFantisVisualPatcher::ApplyMaterialSetOverride(const TCHAR*, TArrayView<const TCHAR* const>, TArrayView<const TCHAR* const>, TFunctionRef<bool(const FString&)>, const TCHAR*, int32&, int32&) { return false; }
 bool FFantisVisualPatcher::ApplyFoundationMaterialOverrides() { return false; }
 bool FFantisVisualPatcher::ApplyWallMaterialOverrides() { return false; }
+bool FFantisVisualPatcher::ApplyDressedStoneFoundationOverrides() { return false; }
+bool FFantisVisualPatcher::ApplyDressedStoneWallOverrides() { return false; }
 bool FFantisVisualPatcher::ApplyFactoryLegsSettingsOverride() { return false; }
 bool FFantisVisualPatcher::PatchFactoryLegsComponent(UFGFactoryLegsComponent*, const FFantisResolvedOverride&) { return false; }
 bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent*, const FFantisResolvedOverride&) { return false; }
@@ -2308,6 +2998,9 @@ bool FFantisVisualPatcher::ApplyDescriptorIconsByPath(const FString&, const FStr
 void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable*) {}
 void FFantisVisualPatcher::OnFactoryProductionEffectsStarted(AFGBuildableFactory*, bool) {}
 bool FFantisVisualPatcher::ApplyEquipmentVisualCaches() { return false; }
+bool FFantisVisualPatcher::ApplySpirePhaseVisualCaches() { return false; }
+bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator*, const UFGGamePhase*) { return false; }
+void FFantisVisualPatcher::RefreshSpirePhaseVisuals(AFGGamePhaseManager*) {}
 void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun*) {}
 void FFantisVisualPatcher::OnPortableMinerBeginPlay(AFGPortableMiner*) {}
 #endif

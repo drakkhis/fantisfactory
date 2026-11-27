@@ -11,7 +11,7 @@ fail() { echo "  [FAIL] $*"; FAIL=1; }
 
 echo "=== FantisFactory Development Environment Verification ==="
 
-echo "[1/8] Unreal Engine 5.6.1-CSS & SML 3.12.0"
+echo "[1/8] Unreal Engine 5.6.1-CSS & SML 3.12.1"
 [[ -x "${UE_BUILD_SH}" ]] && pass "UE Build.sh: ${UE_BUILD_SH}" || fail "Missing ${UE_BUILD_SH}"
 [[ -x "${UE_RUN_UAT}" ]] && pass "UE RunUAT.sh: ${UE_RUN_UAT}" || fail "Missing ${UE_RUN_UAT}"
 [[ -x "${UE_EDITOR_CMD}" ]] && pass "UnrealEditor-Cmd: ${UE_EDITOR_CMD}" || fail "Missing ${UE_EDITOR_CMD}"

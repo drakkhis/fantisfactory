@@ -3,7 +3,7 @@ name: fantisfactory-asset-pipeline
 description: >-
   Comprehensive runbook for creating, aligning, importing, cooking, and deploying
   FantisFactory visual-overhaul models, belts, materials, VFX, and foundation skins
-  for Satisfactory 1.1+ (UE 5.6.1-CSS, SML 3.12.0, Blender 5.3.0). Always activate
+  for Satisfactory 1.1+ (UE 5.6.1-CSS, SML 3.12.1, Blender 5.3.0). Always activate
   alongside blender-model-visual-polish and ue5-material-anti-tiling when building
   any new machine, belt, pole, foundation/wall material, or modifying
   FantisVisualPatcher.
@@ -95,6 +95,15 @@ Never guess class paths, mesh names, transforms, or sockets. Always inspect both
    - When relocating smoke (Stone Bloomery): set `bRelocateChimneyVfx = true`, pass `ChimneyVfxVatLocalLocation` and `ChimneyVfxActorLocation`, update `UFGStaticVFXNotify::LocalTransform` in `mAnimationStateData`, disable `UFGAnimatedVFXNotify`, and snap `mBurnerParticle`/`mHeatParticle` inside `SUBSCRIBE_METHOD_AFTER(AFGBuildableFactory::TryStartProductionLoopEffects, ...)`.
    - When disabling misplaced vanilla VAT welding sparks/steam (e.g. Timber Sawmill): set `bDisableVatVfx = true` so `UFGStaticVFXNotify` and `UFGAnimatedVFXNotify` are disabled while SFX notifies remain intact.
    - **VAT Wire/Cable Suppression:** Hidden `UFGVertexAnimatedMeshComponent` / `UFGColoredVTXAnimMesh` components (e.g. `AnimatedMesh` on `Build_ConstructorMk1_C`) can carry `mWireMesh` / `mAnimationAsset` / `bHasWire` / `bNeedsSimulationForWires` and spawn animated `USkeletalMeshComponent` cables (`SetupWireMesh()` / `mSpawnedWireMeshComponent`) hanging in mid-air even after swapping their `StaticMesh`. Always clear those properties on templates and sweep attached/wire `USkeletalMeshComponent`s in `FFantisVisualPatcher`.
+
+---
+
+## 4.5 Native C++ Buildables & SML Hooking Rules
+
+1. **Virtual `UObject` Hooks:** Always use `SUBSCRIBE_UOBJECT_METHOD_AFTER` / `UNSUBSCRIBE_UOBJECT_METHOD` (never `SUBSCRIBE_METHOD_AFTER`) for virtual `UObject` methods such as `AFGBuildGun::Equip` or `BeginPlay`.
+2. **Native C++ Buildable Subobjects:** Pure native C++ buildables (e.g., `AFFBuildableWindmill`) do not inherit post-construction CDO subobject edits onto spawned instances. Keep non-moving `UStaticMeshComponent`s and attached `UFGFactoryLegsComponent` at `EComponentMobility::Stationary`, bind cached meshes in `PostInitProperties()`, `OnConstruction()`, and *before* `Super::BeginPlay()`, and keep `ConfigureCDOVisuals()` populating the CDO for holograms.
+3. **3-Column Look-At Prompt Formatting:** Format `GetLookAtDecription` as a single line (`Press [%s] to ...`) so Satisfactory's 3-column `[Key]` HorizontalBox prompt aligns cleanly without wrapping `Press` below the key badge.
+4. **CL-520140 & `msvc-wine` Alignment:** Target `UE 5.6.1-css-87` + `SML 3.12.1` (`CL-520140`) and keep `WINE_MSVC_SHORT_PREFIX` (`s:`) enabled for `cl.exe`, `link.exe`, and `lib.exe` in `wine-msvc.sh` so `#pragma once` never collides across `s:\` and `z:\`.
 
 ---
 

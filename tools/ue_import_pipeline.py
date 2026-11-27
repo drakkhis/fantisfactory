@@ -513,7 +513,7 @@ def run_ue_import(manifest_path: Path) -> None:
         sm_data = options.get_editor_property("static_mesh_import_data")
         sm_data.set_editor_property("static_mesh_lod_group", mesh_spec.get("lod_group", "LargeProp"))
         sm_data.set_editor_property("combine_meshes", True)
-        sm_data.set_editor_property("auto_generate_collision", False)
+        sm_data.set_editor_property("auto_generate_collision", bool(mesh_spec.get("auto_generate_collision", False)))
         sm_data.set_editor_property("one_convex_hull_per_ucx", True)
         sm_data.set_editor_property("generate_lightmap_u_vs", False)
         sm_data.set_editor_property("convert_scene_unit", False)

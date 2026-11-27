@@ -1,0 +1,90 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Buildables/FGBuildableGenerator.h"
+#include <atomic>
+#include "FFBuildableWindmill.generated.h"
+
+class AFGCharacterPlayer;
+class UBoxComponent;
+class UFGFactoryLegsComponent;
+class UFGPowerConnectionComponent;
+class UStaticMeshComponent;
+
+/**
+ * Tier 1 fuel-free medieval timber windmill generator (AFFBuildableWindmill).
+ * Produces 14-28 MW scaled smoothly by world altitude, hilltop neighbor spacing,
+ * and gentle wind-breeze gusts, with an interactive [E] wooden brake toggle.
+ */
+UCLASS()
+class FANTISFACTORY_API AFFBuildableWindmill : public AFGBuildableGenerator
+{
+	GENERATED_BODY()
+
+public:
+	AFFBuildableWindmill();
+
+	virtual void PostInitProperties() override;
+	virtual void OnConstruction(const FTransform& Transform) override;
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	virtual void Tick(float DeltaSeconds) override;
+
+	virtual void OnUse_Implementation(AFGCharacterPlayer* byCharacter, const FUseState& state) override;
+	virtual FText GetLookAtDecription_Implementation(AFGCharacterPlayer* byCharacter, const FUseState& state) const override;
+
+	/** Loads and roots Timber Windmill tower & sail meshes on the native CDO on non-server clients. */
+	static void ConfigureCDOVisuals();
+
+protected:
+	virtual bool CanStartPowerProduction_Implementation() const override;
+	virtual void Factory_StartPowerProduction_Implementation() override;
+	virtual void Factory_TickPowerProduction_Implementation(float dt) override;
+	virtual void Factory_StopPowerProduction_Implementation() override;
+
+	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|Windmill")
+	TObjectPtr<UStaticMeshComponent> mTowerMesh;
+
+	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|Windmill")
+	TObjectPtr<UStaticMeshComponent> mSailHubMesh;
+
+	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|Windmill")
+	TObjectPtr<UBoxComponent> mCollisionBox;
+
+	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|Windmill")
+	TObjectPtr<UFGPowerConnectionComponent> mPowerConnection;
+
+	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|Windmill")
+	TObjectPtr<UFGFactoryLegsComponent> mFactoryLegs;
+
+	UPROPERTY(Replicated)
+	float mReplicatedOutputMW = 0.0f;
+
+	UPROPERTY(Replicated)
+	float mReplicatedAltitudeMult = 1.0f;
+
+	UPROPERTY(Replicated)
+	float mReplicatedSpacingMult = 1.0f;
+
+	UPROPERTY(Replicated)
+	float mReplicatedBreezeMult = 1.0f;
+
+private:
+	void RecalculateSiteEfficiencyAndNotifyNeighbors();
+	void RecomputeLocalSiteEfficiency();
+	void NotifyNearbyWindmillsOfRemoval();
+	void ApplyCachedVisualMeshes();
+
+	std::atomic<float> mAtomicAltitudeMult{1.0f};
+	std::atomic<float> mAtomicSpacingMult{1.0f};
+	std::atomic<float> mAtomicBreezeMult{1.0f};
+	std::atomic<float> mAtomicCurrentOutputMW{0.0f};
+
+	float mWindPhaseRad = 0.0f;
+	double mWindTimeSeconds = 0.0;
+	float mReplicationSyncTimer = 0.0f;
+	float mCurrentSpinDegPerSec = 0.0f;
+	float mSailAngleDeg = 0.0f;
+};

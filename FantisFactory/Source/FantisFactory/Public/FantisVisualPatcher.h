@@ -8,9 +8,12 @@ class AFGBuildGun;
 class AFGBuildable;
 class AFGBuildableConveyorLift;
 class AFGBuildableFactory;
+class AFGBuildableSpaceElevator;
+class AFGGamePhaseManager;
 class AFGPortableMiner;
 class UClass;
 class UFGFactoryLegsComponent;
+class UFGGamePhase;
 class UObject;
 class USkeletalMeshComponent;
 class UStaticMesh;
@@ -57,6 +60,7 @@ struct FFantisVisualOverride
 	FString ReplacementLegMeshPath;
 	FString ReplacementFootMeshPath;
 	bool bVerifyLadderOverlap = false;
+	TMap<FString, FString> SecondaryMeshReplacements;
 };
 
 /**
@@ -85,8 +89,13 @@ private:
 		int32& OutPatchedLightweightEntries);
 	static bool ApplyFoundationMaterialOverrides();
 	static bool ApplyWallMaterialOverrides();
+	static bool ApplyDressedStoneFoundationOverrides();
+	static bool ApplyDressedStoneWallOverrides();
 	static bool ApplyFactoryLegsSettingsOverride();
 	static bool ApplyEquipmentVisualCaches();
+	static bool ApplySpirePhaseVisualCaches();
+	static bool ApplySpirePhaseVisual(AFGBuildableSpaceElevator* Elevator, const UFGGamePhase* CurrentPhase);
+	static void RefreshSpirePhaseVisuals(AFGGamePhaseManager* Manager);
 	static void PatchBuildGunVisuals(AFGBuildGun* BuildGun);
 	static void OnPortableMinerBeginPlay(AFGPortableMiner* Miner);
 	static bool PatchFactoryLegsComponent(UFGFactoryLegsComponent* LegsComp, const FFantisResolvedOverride& Resolved);

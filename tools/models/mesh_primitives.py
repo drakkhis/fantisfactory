@@ -22,6 +22,7 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 import blender_ue_toolkit as toolkit  # noqa: E402
 
 QA_DIR = REPO_ROOT / "assets" / "exports" / "tier00" / "qa"
+QA_T2_DIR = REPO_ROOT / "assets" / "exports" / "tier02" / "qa"
 WARM_OAK_BC = REPO_ROOT / "assets" / "textures" / "custom" / "wood_roller_belt" / "T_FF_WarmOak_BC.png"
 _PRESERVE_UV_LAYER = "FF_PRESERVE_UV"
 
@@ -70,6 +71,34 @@ def ensure_t0_materials() -> dict[str, bpy.types.Material]:
         bsdf.inputs["Emission Strength"].default_value = 6.0
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     mats["M_FF_EmberGlow"] = ember
+    return mats
+
+
+def ensure_t2_materials() -> dict[str, bpy.types.Material]:
+    """Ensure all Tier 0 + Tier 2 Masonry/Basalt/Patina/Straw PBR materials exist."""
+    mats = ensure_t0_materials()
+    pack_map = dict(toolkit.STARTER_MATERIALS)
+    for name in (
+        "M_FF_MithrilSteel",
+        "M_FF_DressedStone",
+        "M_FF_DarkBasalt",
+        "M_FF_PatinaCopper",
+        "M_FF_StoneCobble",
+        "M_FF_GoldenStraw",
+        "M_FF_DressedStoneFoundation",
+        "M_FF_DressedStoneWall",
+        "M_FF_SailCanvas",
+    ):
+        mat = bpy.data.materials.get(name)
+        if mat is None:
+            if name in toolkit.CUSTOM_STARTER_MATERIALS:
+                bc, nx, orm = toolkit.CUSTOM_STARTER_MATERIALS[name]
+                mat = toolkit._build_pbr_material_from_paths(name, bc, nx, orm)
+            elif name in pack_map:
+                mat = toolkit._build_pbr_material(name, pack_map[name])
+            else:
+                raise RuntimeError(f"Missing Tier 2 material mapping for '{name}'.")
+        mats[name] = mat
     return mats
 
 
@@ -284,6 +313,155 @@ def bm_frustum(
     for k in range(8):
         kn = (k + 1) % 8
         bm.faces.new((bot[k], bot[kn], top[kn], top[k]))
+    return bm
+
+
+def center_xy_and_ground_z0(parts: list[bpy.types.Object]) -> None:
+    """Shift parts uniformly so combined XY bounds center at (0,0) and min Z rests at 0.00m."""
+    bpy.context.view_layer.update()
+    pts = [obj.matrix_world @ Vector(c) for obj in parts for c in obj.bound_box]
+    min_x = min(p.x for p in pts)
+    max_x = max(p.x for p in pts)
+    min_y = min(p.y for p in pts)
+    max_y = max(p.y for p in pts)
+    min_z = min(p.z for p in pts)
+    dx = -0.5 * (min_x + max_x)
+    dy = -0.5 * (min_y + max_y)
+    dz = -min_z
+    for obj in parts:
+        obj.location.x += dx
+        obj.location.y += dy
+        obj.location.z += dz
+    bpy.context.view_layer.update()
+
+
+def bm_faceted_rock(
+    center: tuple[float, float, float],
+    scale_xyz: tuple[float, float, float],
+    rot_deg: tuple[float, float, float],
+    seed: int,
+    jaggedness: float = 0.24,
+) -> bmesh.types.BMesh:
+    """Create a flat-bottomed faceted stone, coal, or ore clump."""
+    import random
+
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.5)
+    for v in bm.verts:
+        k = 1.0 + rng.uniform(-jaggedness, jaggedness)
+        v.co.x *= k * scale_xyz[0]
+        v.co.y *= k * scale_xyz[1]
+        v.co.z *= k * scale_xyz[2]
+        if v.co.z < -0.28 * scale_xyz[2]:
+            v.co.z = -0.28 * scale_xyz[2]
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    rot_m = Euler([math.radians(a) for a in rot_deg], "XYZ").to_matrix().to_4x4()
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(center)) @ rot_m, verts=bm.verts)
+    return bm
+
+
+def bm_spur_gear(
+    center: tuple[float, float, float],
+    outer_r: float,
+    root_r: float,
+    bore_r: float,
+    thickness: float,
+    n_teeth: int = 12,
+    axis: str = "Z",
+) -> bmesh.types.BMesh:
+    """Create a closed manifold chamfered spur gear with trapezoidal teeth and central bore."""
+    bm = bmesh.new()
+    hz = thickness * 0.5
+    n_outer = n_teeth * 4
+    outer_bot: list[bmesh.types.BMVert] = []
+    outer_top: list[bmesh.types.BMVert] = []
+    inner_bot: list[bmesh.types.BMVert] = []
+    inner_top: list[bmesh.types.BMVert] = []
+
+    step = 2.0 * math.pi / float(n_teeth)
+    # 4 outer angular stations per tooth: root_start, tip_start, tip_end, root_end
+    for t in range(n_teeth):
+        th0 = t * step
+        stations = [
+            (th0 + step * 0.08, root_r),
+            (th0 + step * 0.20, outer_r),
+            (th0 + step * 0.44, outer_r),
+            (th0 + step * 0.56, root_r),
+        ]
+        for th, rad in stations:
+            x, y = rad * math.cos(th), rad * math.sin(th)
+            outer_bot.append(bm.verts.new((x, y, -hz)))
+            outer_top.append(bm.verts.new((x, y, hz)))
+            bx, by = bore_r * math.cos(th), bore_r * math.sin(th)
+            inner_bot.append(bm.verts.new((bx, by, -hz)))
+            inner_top.append(bm.verts.new((bx, by, hz)))
+
+    for i in range(n_outer):
+        inext = (i + 1) % n_outer
+        bm.faces.new((outer_bot[i], outer_bot[inext], outer_top[inext], outer_top[i]))
+        bm.faces.new((inner_top[i], inner_top[inext], inner_bot[inext], inner_bot[i]))
+        bm.faces.new((inner_top[i], outer_top[i], outer_top[inext], inner_top[inext]))
+        bm.faces.new((outer_bot[i], inner_bot[i], inner_bot[inext], outer_bot[inext]))
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if axis == "X":
+        rot = Matrix.Rotation(math.radians(90.0), 4, "Y")
+    elif axis == "Y":
+        rot = Matrix.Rotation(math.radians(90.0), 4, "X")
+    else:
+        rot = Matrix.Identity(4)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(center)) @ rot, verts=bm.verts)
+    return bm
+
+
+def bm_coil_spring(
+    center: tuple[float, float, float],
+    coil_r: float,
+    wire_r: float,
+    height: float,
+    turns: float = 4.5,
+    steps_per_turn: int = 16,
+    wire_sides: int = 8,
+    axis: str = "Z",
+) -> bmesh.types.BMesh:
+    """Create a closed manifold helical compression coil spring."""
+    bm = bmesh.new()
+    n_steps = max(int(turns * steps_per_turn), 12)
+    z0 = -height * 0.5
+    rings: list[list[bmesh.types.BMVert]] = []
+
+    for i in range(n_steps + 1):
+        frac = i / float(n_steps)
+        th = 2.0 * math.pi * turns * frac
+        cx = coil_r * math.cos(th)
+        cy = coil_r * math.sin(th)
+        cz = z0 + frac * height
+        rad_dir = Vector((math.cos(th), math.sin(th), 0.0))
+        binorm = Vector((0.0, 0.0, 1.0))
+        ring = []
+        for j in range(wire_sides):
+            phi = 2.0 * math.pi * j / float(wire_sides)
+            p = Vector((cx, cy, cz)) + rad_dir * (wire_r * math.cos(phi)) + binorm * (wire_r * math.sin(phi))
+            ring.append(bm.verts.new(p))
+        rings.append(ring)
+
+    for i in range(n_steps):
+        r0, r1 = rings[i], rings[i + 1]
+        for j in range(wire_sides):
+            jn = (j + 1) % wire_sides
+            bm.faces.new((r0[j], r1[j], r1[jn], r0[jn]))
+    bm.faces.new(list(reversed(rings[0])))
+    bm.faces.new(rings[-1])
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if axis == "X":
+        rot = Matrix.Rotation(math.radians(90.0), 4, "Y")
+    elif axis == "Y":
+        rot = Matrix.Rotation(math.radians(90.0), 4, "X")
+    else:
+        rot = Matrix.Identity(4)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(center)) @ rot, verts=bm.verts)
     return bm
 
 

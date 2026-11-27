@@ -1,6 +1,8 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <string_view>
@@ -41,6 +43,53 @@ inline constexpr int32_t kTimberPlanksLogInput = 1;
 inline constexpr int32_t kTimberPlanksOutput = 4;
 inline constexpr int32_t kBeltMk1PlankCost = 2;
 inline constexpr uint8_t kTimberPlanksUnlockTier = 0;
+inline constexpr int32_t kTier2BeltMk2Speed = 120;
+inline constexpr int32_t kKilnCharcoalLogInput = 4;
+inline constexpr int32_t kKilnCharcoalOutput = 8;
+inline constexpr int32_t kTier2Phase1ClockworkFramingGoal = 50;
+inline constexpr int32_t kAssemblerMaxBeltInputs = 2;
+
+inline constexpr float kTier1WindmillNominalMW = 20.0f;
+inline constexpr float kTier1WindmillBaseMW = 14.0f;
+inline constexpr float kWindmillAltitudeCapCm = 24000.0f;
+inline constexpr float kWindmillMaxAltitudeBonus = 0.80f;
+inline constexpr float kWindmillSpacingRadiusCm = 2800.0f;
+inline constexpr float kWindmillMinSpacingMultiplier = 0.35f;
+inline constexpr float kWindmillBreezeAmplitude = 0.12f;
+
+[[nodiscard]] constexpr float ComputeWindmillAltitudeMultiplier(float WorldZCm) noexcept
+{
+	const float NormAlt = std::clamp(WorldZCm / kWindmillAltitudeCapCm, 0.0f, 1.0f);
+	return 1.0f + kWindmillMaxAltitudeBonus * NormAlt;
+}
+
+[[nodiscard]] constexpr float ComputeWindmillSpacingMultiplier(float CombinedOverlapWeight) noexcept
+{
+	const float SafeWeight = std::max(0.0f, CombinedOverlapWeight);
+	return std::clamp(1.0f - 0.22f * SafeWeight, kWindmillMinSpacingMultiplier, 1.0f);
+}
+
+[[nodiscard]] inline float ComputeWindmillBreezeMultiplier(float TimeSeconds, float PhaseRad) noexcept
+{
+	constexpr float kTwoPi = 6.28318530717958647692f;
+	const float Primary = std::sin(TimeSeconds * (kTwoPi / 55.0f) + PhaseRad);
+	const float Secondary = std::sin(TimeSeconds * (kTwoPi / 130.0f) + 1.7f * PhaseRad);
+	return 1.0f + 0.08f * Primary + 0.04f * Secondary;
+}
+
+[[nodiscard]] constexpr float ComputeWindmillOutputMW(
+	float BaseMW,
+	float AltitudeMult,
+	float SpacingMult,
+	float BreezeMult) noexcept
+{
+	return std::max(0.0f, BaseMW * AltitudeMult * SpacingMult * BreezeMult);
+}
+
+constexpr bool IsSpirePhase2UnlockedForLastTier(int32_t LastTierOfPhase) noexcept
+{
+	return LastTierOfPhase >= 4;
+}
 
 struct FFantisTierSpec
 {

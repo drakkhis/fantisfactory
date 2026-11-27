@@ -21,13 +21,27 @@ echo "=== [2/2] Checking Python tooling syntax & CLI help ==="
   "${REPO_ROOT}/tools/pack_pbr_for_ue.py" \
   "${REPO_ROOT}/tools/ue_import_pipeline.py" \
   "${REPO_ROOT}/tools/blender_ue_toolkit.py" \
+  "${REPO_ROOT}/tools/models/mesh_primitives.py" \
   "${REPO_ROOT}/tools/models/generate_wood_belt_textures.py" \
+  "${REPO_ROOT}/tools/models/generate_iron_belt_textures.py" \
+  "${REPO_ROOT}/tools/models/generate_t1_windmill_textures.py" \
+  "${REPO_ROOT}/tools/models/generate_t2_textures.py" \
   "${REPO_ROOT}/tools/models/build_t0_stone_bloomery.py" \
   "${REPO_ROOT}/tools/models/build_t0_wood_belt_and_poles.py" \
   "${REPO_ROOT}/tools/models/build_t0_woodcutters_axe.py" \
   "${REPO_ROOT}/tools/models/build_t0_items_pack.py" \
   "${REPO_ROOT}/tools/models/build_t0_items_pack_part2.py" \
   "${REPO_ROOT}/tools/models/build_t0_equipment_pack.py" \
+  "${REPO_ROOT}/tools/models/build_t1_timber_windmill.py" \
+  "${REPO_ROOT}/tools/models/build_t2_items_pack.py" \
+  "${REPO_ROOT}/tools/models/build_t2_iron_belt_and_stackable_pole.py" \
+  "${REPO_ROOT}/tools/models/build_t2_iron_conveyor_lift.py" \
+  "${REPO_ROOT}/tools/models/build_t2_stone_power_post_mk2.py" \
+  "${REPO_ROOT}/tools/models/build_t2_masonry_icons.py" \
+  "${REPO_ROOT}/tools/models/build_t2_cobble_mason.py" \
+  "${REPO_ROOT}/tools/models/build_t2_jump_and_landing_pads.py" \
+  "${REPO_ROOT}/tools/models/build_t2_guild_kiln_and_stall.py" \
+  "${REPO_ROOT}/tools/models/build_t2_spire_phase2.py" \
   "${REPO_ROOT}/tools/generate_buildables_registry.py" \
   "${REPO_ROOT}/tools/organize_reference_models.py"
 

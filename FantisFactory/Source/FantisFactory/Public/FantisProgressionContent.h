@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "FGRecipe.h"
 #include "FGSchematic.h"
+#include "Resources/FGBuildingDescriptor.h"
 #include "Resources/FGEquipmentDescriptor.h"
 #include "FantisProgressionContent.generated.h"
 
@@ -69,6 +70,18 @@ public:
 };
 
 /**
+ * Tier 2 kilning recipe crafting 8 Coal (charcoal) from 4 Timber Logs in a Stone Bloomery or Workbench.
+ */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_KilnCharcoal : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_KilnCharcoal();
+};
+
+/**
  * Tier 3 Milestone ("Mechanized Logging") receiving the relocated vanilla Chainsaw recipe.
  */
 UCLASS()
@@ -78,6 +91,42 @@ class FANTISFACTORY_API USchematic_FF_MechanizedLogging : public UFGSchematic
 
 public:
 	USchematic_FF_MechanizedLogging();
+};
+
+/**
+ * Building descriptor placing AFFBuildableWindmill (Tier 1 Timber Windmill).
+ */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_TimberWindmill : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_TimberWindmill();
+};
+
+/**
+ * Build Gun recipe constructing 1x Timber Windmill.
+ */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_TimberWindmill : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_TimberWindmill();
+};
+
+/**
+ * Tier 1 Milestone ("Windcraft & Timber Mills") unlocking the fuel-free Timber Windmill.
+ */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_WindPower : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_WindPower();
 };
 
 /**
@@ -126,6 +175,12 @@ private:
 	static void SetRecipeIngredients(
 		const TCHAR* RecipePath,
 		TArrayView<const FRecipeIngredientSpec> Ingredients,
+		const TCHAR* Label);
+	static void SetRecipeDefinition(
+		const TCHAR* RecipePath,
+		TArrayView<const FRecipeIngredientSpec> Ingredients,
+		TArrayView<const FRecipeIngredientSpec> Products,
+		float DurationSeconds,
 		const TCHAR* Label);
 	static void SetSchematicCostAndMetadata(
 		const TCHAR* SchematicPath,

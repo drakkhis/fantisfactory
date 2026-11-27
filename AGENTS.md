@@ -1,6 +1,6 @@
 # FantisFactory — Workspace Rules & Modding Context
 
-**FantisFactory** is a total progression and visual overhaul mod for **Satisfactory `1.0+`** built on **Satisfactory Mod Loader (`SML ^3.12.0`)** and **Unreal Engine `5.6.1-CSS`** (`C++20` + cooked UE5 assets). It transforms Satisfactory across **10 Tiers (Tiers 0–9, 50 sequential steps)** from Medieval Timber & Wrought Iron through Steampunk & Alchemy into High Arcane & Celestial Magic.
+**FantisFactory** is a total progression and visual overhaul mod for **Satisfactory `1.0+`** built on **Satisfactory Mod Loader (`SML ^3.12.1`)** and **Unreal Engine `5.6.1-CSS`** (`C++20` + cooked UE5 assets). It transforms Satisfactory across **10 Tiers (Tiers 0–9, 50 sequential steps)** from Medieval Timber & Wrought Iron through Steampunk & Alchemy into High Arcane & Celestial Magic.
 
 Authoritative design & workflow files synced from Google Drive (`18P1IftwCWoui_ztvUtbNm8K4nDyjZCs8`):
 - Master Roadmap: [`docs/PROJECT_MASTER_ROADMAP.md`](docs/PROJECT_MASTER_ROADMAP.md)
@@ -13,7 +13,7 @@ Authoritative design & workflow files synced from Google Drive (`18P1IftwCWoui_z
 - **Workspace Root:** `/mnt/Workspace/Antigravity/fantisfactory`
 - **Plugin Root:** `/mnt/Workspace/Antigravity/fantisfactory/FantisFactory`
 - **Unreal Engine `5.6.1-CSS`:** `/mnt/Workspace/UnrealEngineCSS` (`Build.sh`, `RunUAT.sh`, `UnrealEditor-Cmd`)
-- **Shared SML Starter Project (`SML 3.12.0`, `CL517554`):**
+- **Shared SML Starter Project (`SML 3.12.1`, `CL520140`):**
   - `/mnt/Workspace/Antigravity/SatisfactorySpaceElevatorMOD/tools/SatisfactoryModLoader` (symlinked at `tools/reference/sml`)
   - Plugin symlinked at `tools/reference/sml/Mods/FantisFactory` -> `/mnt/Workspace/Antigravity/fantisfactory/FantisFactory`
   - **Rule:** Never alter sibling mod symlinks or SML core files inside the shared Starter Project.

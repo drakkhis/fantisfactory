@@ -20,6 +20,7 @@
 - [ ] **Pressurized Alchemical Cauldron (Blender):** Heavy runed-iron and crystal mixing sphere combining fluids, gases, and solid reagents.
 - [ ] **Runed Steam-Rail Locomotive (Electric Train):** Ornate brass-and-mithril magical locomotive gliding along rune-etched iron rails.
 - [ ] **Aether-Wing Harness (Jetpack):** Brass-and-mithril mechanical wings powered by Distilled Aether Spirits.
+- [ ] **Aether Wind Spire (Tier 6 Wind Upgrade):** High-altitude mithril-and-runed-cloth arcane wind turbine (`150–250 MW`) reusing the native Windmill generator architecture.
 - [ ] **The Spire of Ascension — Phase 3 Visuals:** Lower sections of the tower begin levitating slightly, connected by vertical beams of cyan energy.
 
 ### Step 6.4 — Belts & Logistics

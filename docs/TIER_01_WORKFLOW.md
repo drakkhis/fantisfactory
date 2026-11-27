@@ -23,6 +23,7 @@
 - [x] **Stone Bloomery (Smelter):** Brick-and-stone chimney furnace with glowing coals and dark smoke VFX. Build cost requires `Fire Brick + Timber Planks + Wrought Iron Plates`.
 - [x] **Timber Sawmill (Constructor):** Exposed wooden frame with a reciprocating iron sawblade and belt-driven flywheel. Build cost requires `Timber Planks + Wrought Iron Plates + Iron Fittings`.
 - [x] **Timber-Frame Auger (Miner Mk.1):** Heavy wooden derrick with an iron drill head.
+- [x] **Timber Windmill (`AFFBuildableWindmill`):** Fuel-free medieval post-and-smock timber windmill (`14–28 MW` scaled by world altitude, wind-shadow spacing, and gentle breeze gusts) with spinning woven-linen sails and an interactive `[E]` wooden brake.
 
 ### Step 1.4 — Belts & Logistics
 - [x] **Mk.1 Wooden Bucket Lift (`Build_ConveyorLiftMk1`):** Vertical wooden shaft with chain-driven wooden scoops/platforms (`Timber Planks + Iron Fittings`).
@@ -33,3 +34,4 @@
 - [x] **Milestone 1.1 — Base Building:** Unlocks Timber Foundations, Ramps, Palisade Walls, and Lookout Tower (costs `Timber Planks + Cut Stone`).
 - [x] **Milestone 1.2 — Logistics:** Unlocks Timber Splitters, Mergers, and Mk.1 Wooden Bucket Lifts (costs `Timber Planks + Wrought Iron Plates + Iron Fittings`).
 - [x] **Milestone 1.3 — Field Research & Alchemy Bench (MAM):** Unlocks the **Scholar's Study / Alchemist's Desk** (MAM replacement) for researching flora, crystals, and ore samples.
+- [x] **Milestone 1.4 — Windcraft & Timber Mills (`USchematic_FF_WindPower`):** Unlocks the Timber Windmill (`Timber Planks + Wrought Iron Plates + Iron Fittings + Conduit Braid + Cut Stone`).

@@ -42,6 +42,9 @@ STARTER_MATERIALS: list[tuple[str, str]] = [
     ("M_FF_Copper", "Metal047B"),
     ("M_FF_MithrilSteel", "Metal055A"),
     ("M_FF_Leather", "brown_leather"),
+    ("M_FF_DressedStone", "monastery_stone_floor"),
+    ("M_FF_PatinaCopper", "Metal035"),
+    ("M_FF_StoneCobble", "cobblestone_01"),
 ]
 
 CUSTOM_STARTER_MATERIALS: dict[str, tuple[Path, Path, Path]] = {
@@ -64,6 +67,31 @@ CUSTOM_STARTER_MATERIALS: dict[str, tuple[Path, Path, Path]] = {
         REPO_ROOT / "assets" / "textures" / "custom" / "brass" / "T_FF_Brass_BaseColor.png",
         REPO_ROOT / "assets" / "textures" / "custom" / "brass" / "T_FF_Brass_NormalDX.png",
         REPO_ROOT / "assets" / "textures" / "custom" / "brass" / "T_FF_Brass_ORM.png",
+    ),
+    "M_FF_DarkBasalt": (
+        REPO_ROOT / "assets" / "textures" / "custom" / "dark_basalt" / "T_FF_DarkBasalt_BaseColor.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "dark_basalt" / "T_FF_DarkBasalt_NormalDX.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "dark_basalt" / "T_FF_DarkBasalt_ORM.png",
+    ),
+    "M_FF_GoldenStraw": (
+        REPO_ROOT / "assets" / "textures" / "custom" / "golden_straw" / "T_FF_GoldenStraw_BaseColor.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "golden_straw" / "T_FF_GoldenStraw_NormalDX.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "golden_straw" / "T_FF_GoldenStraw_ORM.png",
+    ),
+    "M_FF_DressedStoneFoundation": (
+        REPO_ROOT / "assets" / "textures" / "custom" / "dressed_stone_foundation" / "T_FF_DressedStoneFoundation_BaseColor.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "dressed_stone_foundation" / "T_FF_DressedStoneFoundation_NormalDX.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "dressed_stone_foundation" / "T_FF_DressedStoneFoundation_ORM.png",
+    ),
+    "M_FF_DressedStoneWall": (
+        REPO_ROOT / "assets" / "textures" / "custom" / "dressed_stone_wall" / "T_FF_DressedStoneWall_BaseColor.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "dressed_stone_wall" / "T_FF_DressedStoneWall_NormalDX.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "dressed_stone_wall" / "T_FF_DressedStoneWall_ORM.png",
+    ),
+    "M_FF_SailCanvas": (
+        REPO_ROOT / "assets" / "textures" / "custom" / "sail_canvas" / "T_FF_SailCanvas_BaseColor.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "sail_canvas" / "T_FF_SailCanvas_NormalDX.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "sail_canvas" / "T_FF_SailCanvas_ORM.png",
     ),
 }
 

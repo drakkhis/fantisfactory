@@ -8,6 +8,7 @@ UFantisFactoryGameWorldModule::UFantisFactoryGameWorldModule()
 {
 	bRootModule = true;
 	mSchematics.AddUnique(USchematic_FF_WoodcuttersAxe::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_WindPower::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_MechanizedLogging::StaticClass());
 }
 
