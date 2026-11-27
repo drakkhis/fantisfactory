@@ -36,6 +36,18 @@ int main()
 	assert(HasAutomatedWoodRecipe(4)); // Conjured Timber unlocked in Tier 4
 	assert(HasAutomatedWoodRecipe(9));
 
+	// Equipment milestone unlock tier invariants
+	static_assert(kWoodcuttersAxeUnlockTier == 0, "Woodcutter's Axe must unlock in Tier 0 (Phase 0)");
+	static_assert(kChainsawRelocatedUnlockTier == 3, "Chainsaw must relocate to Tier 3");
+	assert(IsWoodcuttersAxeAvailableAtTier(0));
+	assert(IsWoodcuttersAxeAvailableAtTier(3));
+	assert(!IsWoodcuttersAxeAvailableAtTier(10));
+	assert(!IsVanillaChainsawAvailableAtTier(0));
+	assert(!IsVanillaChainsawAvailableAtTier(2));
+	assert(IsVanillaChainsawAvailableAtTier(3));
+	assert(IsVanillaChainsawAvailableAtTier(4));
+	assert(!IsVanillaChainsawAvailableAtTier(10));
+
 	// 50-step dependency ordering checks
 	std::array<uint8_t, kTierCount> Masks{};
 	assert(IsStepDependencySatisfied(0, EFantisStepKind::Resources, Masks));

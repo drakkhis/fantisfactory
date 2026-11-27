@@ -37,6 +37,12 @@ def validate_manifest(manifest_path: Path) -> int:
     data = _load_manifest(manifest_path)
     errors: list[str] = []
 
+    macro_path = data.get("shared_macro_texture")
+    if macro_path:
+        p = REPO_ROOT / macro_path
+        if not p.exists():
+            errors.append(f"Missing shared_macro_texture file: {p}")
+
     for mat in data.get("materials", []):
         for key in ("name", "dest_folder"):
             if key not in mat:
@@ -151,6 +157,16 @@ def run_ue_import(manifest_path: Path) -> None:
     materials_by_name: dict[str, Any] = {}
     mel = unreal.MaterialEditingLibrary
 
+    macro_rel = data.get("shared_macro_texture")
+    if not macro_rel:
+        raise RuntimeError("Manifest missing required 'shared_macro_texture' for shared PBR anti-tiling.")
+    macro_tex = import_texture(
+        REPO_ROOT / macro_rel,
+        "/FantisFactory/Materials/Textures",
+        "T_FF_MacroVariation_Linear",
+        "orm",
+    )
+
     for mat_spec in data.get("materials", []):
         mat_name = mat_spec["name"]
         dest_folder = mat_spec["dest_folder"]
@@ -169,27 +185,181 @@ def run_ue_import(manifest_path: Path) -> None:
         mat.set_editor_property("used_with_instanced_static_meshes", True)
         mat.set_editor_property("used_with_spline_meshes", True)
 
+        def _connect_expr(src: Any, src_pin: str, dst: Any, dst_pin: str) -> None:
+            if not mel.connect_material_expressions(src, src_pin, dst, dst_pin):
+                raise RuntimeError(
+                    f"[{mat_name}] Failed to wire {src.get_name()}.{src_pin!r} -> {dst.get_name()}.{dst_pin!r}"
+                )
+
+        def _connect_prop(src: Any, src_pin: str, prop: Any) -> None:
+            if not mel.connect_material_property(src, src_pin, prop):
+                raise RuntimeError(f"[{mat_name}] Failed to wire {src.get_name()}.{src_pin!r} -> {prop}")
+
+        def _scalar_param(param_name: str, default_val: float, x: int, y: int) -> Any:
+            p_node = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, x, y)
+            p_node.set_editor_property("parameter_name", param_name)
+            p_node.set_editor_property("default_value", float(default_val))
+            p_node.set_editor_property("group", "AntiTiling")
+            return p_node
+
         if mat_spec.get("base_color"):
+            at = mat_spec.get("anti_tiling", {})
             bc_tex = import_texture(REPO_ROOT / mat_spec["base_color"], tex_folder, f"T_{mat_name}_BaseColor", "srgb")
             nx_tex = import_texture(REPO_ROOT / mat_spec["normal_dx"], tex_folder, f"T_{mat_name}_NormalDX", "normal")
             orm_tex = import_texture(REPO_ROOT / mat_spec["orm"], tex_folder, f"T_{mat_name}_ORM", "orm")
 
-            bc_node = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -420, -240)
+            bc_node = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -720, -340)
             bc_node.set_editor_property("texture", bc_tex)
+            bc_node.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
 
-            nx_node = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -420, 40)
+            nx_node = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -720, -20)
             nx_node.set_editor_property("texture", nx_tex)
             nx_node.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+            nx_node.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
 
-            orm_node = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -420, 320)
+            orm_node = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -720, 300)
             orm_node.set_editor_property("texture", orm_tex)
             orm_node.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+            orm_node.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
 
-            mel.connect_material_property(bc_node, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
-            mel.connect_material_property(nx_node, "RGB", unreal.MaterialProperty.MP_NORMAL)
-            mel.connect_material_property(orm_node, "R", unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
-            mel.connect_material_property(orm_node, "G", unreal.MaterialProperty.MP_ROUGHNESS)
-            mel.connect_material_property(orm_node, "B", unreal.MaterialProperty.MP_METALLIC)
+            # 3D-safe world-space diagonal UV projection for multi-scale seamless macro variation
+            wp_node = mel.create_material_expression(mat, unreal.MaterialExpressionWorldPosition, -1480, 560)
+            mask_xy = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -1280, 520)
+            mask_xy.set_editor_property("r", True)
+            mask_xy.set_editor_property("g", True)
+            mask_xy.set_editor_property("b", False)
+            mask_xy.set_editor_property("a", False)
+            _connect_expr(wp_node, "", mask_xy, "")
+
+            mask_z = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -1280, 660)
+            mask_z.set_editor_property("r", False)
+            mask_z.set_editor_property("g", False)
+            mask_z.set_editor_property("b", True)
+            mask_z.set_editor_property("a", False)
+            _connect_expr(wp_node, "", mask_z, "")
+
+            z_proj_const = mel.create_material_expression(mat, unreal.MaterialExpressionConstant2Vector, -1280, 780)
+            z_proj_const.set_editor_property("r", 0.618)
+            z_proj_const.set_editor_property("g", 0.382)
+            z_proj_mul = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -1100, 680)
+            _connect_expr(mask_z, "", z_proj_mul, "A")
+            _connect_expr(z_proj_const, "", z_proj_mul, "B")
+
+            macro_uv = mel.create_material_expression(mat, unreal.MaterialExpressionAdd, -940, 580)
+            _connect_expr(mask_xy, "", macro_uv, "A")
+            _connect_expr(z_proj_mul, "", macro_uv, "B")
+
+            p_scale_a = _scalar_param("MacroScaleA", at.get("MacroScaleA", 0.00095), -940, 440)
+            uv_a = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -780, 520)
+            _connect_expr(macro_uv, "", uv_a, "A")
+            _connect_expr(p_scale_a, "", uv_a, "B")
+
+            p_scale_b = _scalar_param("MacroScaleB", at.get("MacroScaleB", 0.0024), -940, 760)
+            uv_b_mul = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -780, 720)
+            _connect_expr(macro_uv, "", uv_b_mul, "A")
+            _connect_expr(p_scale_b, "", uv_b_mul, "B")
+            uv_b_off = mel.create_material_expression(mat, unreal.MaterialExpressionConstant2Vector, -780, 860)
+            uv_b_off.set_editor_property("r", 0.37)
+            uv_b_off.set_editor_property("g", 0.71)
+            uv_b = mel.create_material_expression(mat, unreal.MaterialExpressionAdd, -620, 740)
+            _connect_expr(uv_b_mul, "", uv_b, "A")
+            _connect_expr(uv_b_off, "", uv_b, "B")
+
+            macro_a = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -440, 520)
+            macro_a.set_editor_property("texture", macro_tex)
+            macro_a.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+            macro_a.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
+            _connect_expr(uv_a, "", macro_a, "UVs")
+
+            macro_b = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -440, 760)
+            macro_b.set_editor_property("texture", macro_tex)
+            macro_b.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+            macro_b.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
+            _connect_expr(uv_b, "", macro_b, "UVs")
+
+            one_const = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -260, 420)
+            one_const.set_editor_property("r", 1.0)
+
+            # Macro Albedo modulation: BC * (1 + ((MacroA.R + MacroB.G) - 1) * MacroColorStrength)
+            c_sum = mel.create_material_expression(mat, unreal.MaterialExpressionAdd, -220, 520)
+            _connect_expr(macro_a, "R", c_sum, "A")
+            _connect_expr(macro_b, "G", c_sum, "B")
+            c_sig = mel.create_material_expression(mat, unreal.MaterialExpressionSubtract, -80, 520)
+            _connect_expr(c_sum, "", c_sig, "A")
+            _connect_expr(one_const, "", c_sig, "B")
+            p_c_str = _scalar_param("MacroColorStrength", at.get("MacroColorStrength", 0.10), -80, 380)
+            c_scaled = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, 80, 460)
+            _connect_expr(c_sig, "", c_scaled, "A")
+            _connect_expr(p_c_str, "", c_scaled, "B")
+            bc_mul = mel.create_material_expression(mat, unreal.MaterialExpressionAdd, 220, 420)
+            _connect_expr(one_const, "", bc_mul, "A")
+            _connect_expr(c_scaled, "", bc_mul, "B")
+            bc_out = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, 380, -240)
+            _connect_expr(bc_node, "RGB", bc_out, "A")
+            _connect_expr(bc_mul, "", bc_out, "B")
+
+            # Macro Roughness + clamp + PixelDepth distance stabilization
+            r_sum = mel.create_material_expression(mat, unreal.MaterialExpressionAdd, -220, 740)
+            _connect_expr(macro_a, "G", r_sum, "A")
+            _connect_expr(macro_b, "B", r_sum, "B")
+            r_sig = mel.create_material_expression(mat, unreal.MaterialExpressionSubtract, -80, 740)
+            _connect_expr(r_sum, "", r_sig, "A")
+            _connect_expr(one_const, "", r_sig, "B")
+            p_r_str = _scalar_param("MacroRoughnessStrength", at.get("MacroRoughnessStrength", 0.12), -80, 620)
+            r_scaled = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, 80, 680)
+            _connect_expr(r_sig, "", r_scaled, "A")
+            _connect_expr(p_r_str, "", r_scaled, "B")
+            r_raw = mel.create_material_expression(mat, unreal.MaterialExpressionAdd, 220, 640)
+            _connect_expr(orm_node, "G", r_raw, "A")
+            _connect_expr(r_scaled, "", r_raw, "B")
+
+            p_r_min = _scalar_param("RoughnessMin", at.get("RoughnessMin", 0.42), 220, 760)
+            p_r_max = _scalar_param("RoughnessMax", at.get("RoughnessMax", 0.92), 220, 860)
+            r_clamp = mel.create_material_expression(mat, unreal.MaterialExpressionClamp, 380, 680)
+            _connect_expr(r_raw, "", r_clamp, "")
+            _connect_expr(p_r_min, "", r_clamp, "Min")
+            _connect_expr(p_r_max, "", r_clamp, "Max")
+
+            # PixelDepth distance mask
+            px_depth = mel.create_material_expression(mat, unreal.MaterialExpressionPixelDepth, -220, 960)
+            p_d_start = _scalar_param("DistanceBlendStart", at.get("DistanceBlendStart", 2500.0), -220, 1060)
+            p_d_range = _scalar_param("DistanceBlendRange", at.get("DistanceBlendRange", 5500.0), -220, 1160)
+            d_sub = mel.create_material_expression(mat, unreal.MaterialExpressionSubtract, -40, 1000)
+            _connect_expr(px_depth, "", d_sub, "A")
+            _connect_expr(p_d_start, "", d_sub, "B")
+            d_div = mel.create_material_expression(mat, unreal.MaterialExpressionDivide, 120, 1020)
+            _connect_expr(d_sub, "", d_div, "A")
+            _connect_expr(p_d_range, "", d_div, "B")
+            dist_alpha = mel.create_material_expression(mat, unreal.MaterialExpressionSaturate, 280, 1020)
+            _connect_expr(d_div, "", dist_alpha, "")
+
+            p_far_r = _scalar_param("FarRoughness", at.get("FarRoughness", 0.78), 380, 820)
+            p_dr_blend = _scalar_param("DistanceRoughnessBlend", at.get("DistanceRoughnessBlend", 0.35), 380, 940)
+            r_dist_w = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, 540, 940)
+            _connect_expr(dist_alpha, "", r_dist_w, "A")
+            _connect_expr(p_dr_blend, "", r_dist_w, "B")
+            r_out = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 700, 740)
+            _connect_expr(r_clamp, "", r_out, "A")
+            _connect_expr(p_far_r, "", r_out, "B")
+            _connect_expr(r_dist_w, "", r_out, "Alpha")
+
+            # Distance normal calming toward flat tangent normal (0, 0, 1)
+            flat_n = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, 380, 120)
+            flat_n.set_editor_property("constant", unreal.LinearColor(0.0, 0.0, 1.0, 1.0))
+            p_dn_fade = _scalar_param("DistanceNormalFade", at.get("DistanceNormalFade", 0.25), 380, 240)
+            n_dist_w = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, 540, 220)
+            _connect_expr(dist_alpha, "", n_dist_w, "A")
+            _connect_expr(p_dn_fade, "", n_dist_w, "B")
+            n_out = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 700, 40)
+            _connect_expr(nx_node, "RGB", n_out, "A")
+            _connect_expr(flat_n, "", n_out, "B")
+            _connect_expr(n_dist_w, "", n_out, "Alpha")
+
+            _connect_prop(bc_out, "", unreal.MaterialProperty.MP_BASE_COLOR)
+            _connect_prop(n_out, "", unreal.MaterialProperty.MP_NORMAL)
+            _connect_prop(orm_node, "R", unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
+            _connect_prop(r_out, "", unreal.MaterialProperty.MP_ROUGHNESS)
+            _connect_prop(orm_node, "B", unreal.MaterialProperty.MP_METALLIC)
         else:
             bc_rgb = mat_spec.get("base_color_rgb", [0.08, 0.03, 0.01])
             bc_const = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -420, -200)

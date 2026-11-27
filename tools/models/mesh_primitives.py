@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Shared BMesh primitive helpers, material loaders, and UE5 export pipeline glue
+Shared BMesh primitive builders, weighted-normal / smooth-shading helpers,
+architectural medieval trim builders, and UE5 export + multi-angle QA pipeline glue
 for FantisFactory procedural Blender 5.3.0 generators.
 """
 
@@ -8,17 +9,21 @@ from __future__ import annotations
 
 import math
 import sys
+import tempfile
 from pathlib import Path
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Euler, Matrix, Vector
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 import blender_ue_toolkit as toolkit  # noqa: E402
 
+QA_DIR = REPO_ROOT / "assets" / "exports" / "tier00" / "qa"
 WARM_OAK_BC = REPO_ROOT / "assets" / "textures" / "custom" / "wood_roller_belt" / "T_FF_WarmOak_BC.png"
+_PRESERVE_UV_LAYER = "FF_PRESERVE_UV"
 
 
 def ensure_t0_materials() -> dict[str, bpy.types.Material]:
@@ -28,29 +33,25 @@ def ensure_t0_materials() -> dict[str, bpy.types.Material]:
         "M_FF_RoughStone",
         "M_FF_CastleBrick",
         "M_FF_TimberPlanks",
+        "M_FF_WarmOak",
         "M_FF_WroughtIron",
         "M_FF_Copper",
         "M_FF_Brass",
+        "M_FF_Leather",
     ):
         mat = bpy.data.materials.get(name)
         if mat is None:
-            raise RuntimeError(f"Missing starter template material '{name}'.")
+            if name in toolkit.CUSTOM_STARTER_MATERIALS:
+                bc, nx, orm = toolkit.CUSTOM_STARTER_MATERIALS[name]
+                mat = toolkit._build_pbr_material_from_paths(name, bc, nx, orm)
+            elif name == "M_FF_Leather":
+                mat = toolkit._build_pbr_material("M_FF_Leather", "brown_leather")
+            else:
+                raise RuntimeError(f"Missing starter template material '{name}'. Run toolkit init-template.")
         mats[name] = mat
 
-    if "M_FF_WarmOak" not in bpy.data.materials:
-        mat_oak = toolkit._build_pbr_material("M_FF_WarmOak", "brown_planks_03")
-        if WARM_OAK_BC.exists():
-            for node in mat_oak.node_tree.nodes:
-                if node.type == "TEX_IMAGE" and node.image and "BaseColor" in node.image.name:
-                    node.image = toolkit._load_image(WARM_OAK_BC, "sRGB")
-        mats["M_FF_WarmOak"] = mat_oak
-    else:
-        mats["M_FF_WarmOak"] = bpy.data.materials["M_FF_WarmOak"]
-
-    if "M_FF_Leather" not in bpy.data.materials:
-        mats["M_FF_Leather"] = toolkit._build_pbr_material("M_FF_Leather", "brown_leather")
-    else:
-        mats["M_FF_Leather"] = bpy.data.materials["M_FF_Leather"]
+    if "M_FF_MithrilSteel" in bpy.data.materials:
+        mats["M_FF_MithrilSteel"] = bpy.data.materials["M_FF_MithrilSteel"]
 
     ember = bpy.data.materials.get("M_FF_EmberGlow") or bpy.data.materials.new("M_FF_EmberGlow")
     ember.use_nodes = True
@@ -85,13 +86,30 @@ def import_vanilla_ref(glb_path: Path, ref_col: bpy.types.Collection, prefix: st
             obj.hide_render = True
 
 
+def _apply_angle_smoothing(bm: bmesh.types.BMesh, smooth: bool, sharp_angle_deg: float) -> None:
+    if not smooth:
+        for f in bm.faces:
+            f.smooth = False
+        return
+    thresh = math.radians(sharp_angle_deg)
+    for f in bm.faces:
+        f.smooth = True
+    for e in bm.edges:
+        if len(e.link_faces) == 2:
+            e.smooth = e.calc_face_angle(0.0) <= thresh
+        else:
+            e.smooth = False
+
+
 def create_part(
     name: str,
     bm: bmesh.types.BMesh,
     mat: bpy.types.Material,
     col: bpy.types.Collection,
     bevel_width: float = 0.02,
-    smooth: bool = False,
+    smooth: bool = True,
+    bevel_segments: int = 2,
+    sharp_angle_deg: float = 38.0,
 ) -> bpy.types.Object:
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     if bevel_width > 0.0 and len(bm.edges) > 0:
@@ -99,17 +117,16 @@ def create_part(
             bm,
             geom=list(bm.edges),
             offset=bevel_width,
-            segments=1,
+            segments=bevel_segments,
             profile=0.5,
             affect="EDGES",
             clamp_overlap=True,
         )
+    _apply_angle_smoothing(bm, smooth=smooth, sharp_angle_deg=sharp_angle_deg)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
     mesh.materials.append(mat)
-    for poly in mesh.polygons:
-        poly.use_smooth = smooth
     obj = bpy.data.objects.new(name, mesh)
     toolkit._link_exclusively(obj, col)
     return obj
@@ -133,16 +150,38 @@ def bm_beam(
     p1: tuple[float, float, float],
     width_x: float,
     width_y: float,
+    uv_scale: float = 0.40,
 ) -> bmesh.types.BMesh:
+    """Create a timber/iron beam between p0..p1 with grain UVs aligned along the beam axis."""
     v0 = Vector(p0)
     v1 = Vector(p1)
     delta = v1 - v0
     length = max(delta.length, 1e-4)
     mid = (v0 + v1) * 0.5
     quat = delta.normalized().to_track_quat("Z", "X")
+
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     bmesh.ops.transform(bm, matrix=Matrix.Diagonal((width_x, width_y, length, 1.0)), verts=bm.verts)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+
+    # Author longitudinal wood-grain UVs before rotating to world orientation (V follows beam length Z)
+    uv_layer = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
+    tag_layer = bm.faces.layers.int.get(_PRESERVE_UV_LAYER) or bm.faces.layers.int.new(_PRESERVE_UV_LAYER)
+    for face in bm.faces:
+        face[tag_layer] = 1
+        n = face.normal
+        ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+        for loop in face.loops:
+            co = loop.vert.co
+            if az >= ax and az >= ay:
+                u, v = co.x * uv_scale, co.y * uv_scale
+            elif ax >= ay and ax >= az:
+                u, v = co.y * uv_scale, co.z * uv_scale
+            else:
+                u, v = co.x * uv_scale, co.z * uv_scale
+            loop[uv_layer].uv = (u, v)
+
     bmesh.ops.transform(bm, matrix=Matrix.Translation(mid) @ quat.to_matrix().to_4x4(), verts=bm.verts)
     return bm
 
@@ -151,7 +190,7 @@ def bm_cylinder(
     center: tuple[float, float, float],
     radius1: float,
     depth: float,
-    segments: int = 16,
+    segments: int = 20,
     axis: str = "Z",
     radius2: float | None = None,
 ) -> bmesh.types.BMesh:
@@ -181,7 +220,7 @@ def bm_tube_ring(
     r_outer: float,
     r_inner: float,
     depth: float,
-    segments: int = 20,
+    segments: int = 24,
     axis: str = "Z",
 ) -> bmesh.types.BMesh:
     """Create a closed manifold hollow circular ring / rim."""
@@ -248,11 +287,143 @@ def bm_frustum(
     return bm
 
 
-def apply_box_uv(mesh: bpy.types.Mesh, texels_per_meter: float = 0.42) -> None:
+def add_riveted_iron_strap(
+    parts: list[bpy.types.Object],
+    prefix: str,
+    center: tuple[float, float, float],
+    size: tuple[float, float, float],
+    mat_iron: bpy.types.Material,
+    col: bpy.types.Collection,
+    rivet_count: int = 3,
+    rivet_axis: str = "X",
+    rivet_face: str = "+Y",
+    bevel: float = 0.008,
+) -> None:
+    """Append a chamfered forged-iron strap band with subtle dome rivet bosses."""
+    parts.append(create_part(f"{prefix}_Band", bm_box(center, size), mat_iron, col, bevel))
+    if rivet_count <= 0:
+        return
+
+    axis_idx = {"X": 0, "Y": 1, "Z": 2}[rivet_axis.upper()]
+    sign = 1.0 if rivet_face.startswith("+") else -1.0
+    face_char = rivet_face[-1].upper()
+    face_idx = {"X": 0, "Y": 1, "Z": 2}[face_char]
+
+    span = max(size[axis_idx] * 0.72, 0.05)
+    rivet_r = max(min(size[0], size[1], size[2]) * 0.42, 0.014)
+    rivet_r = min(rivet_r, 0.032)
+    rivet_d = rivet_r * 0.72
+
+    for k in range(rivet_count):
+        frac = 0.0 if rivet_count == 1 else (k / float(rivet_count - 1) - 0.5)
+        pos = [center[0], center[1], center[2]]
+        pos[axis_idx] += frac * span
+        pos[face_idx] += sign * (size[face_idx] * 0.5 + rivet_d * 0.25)
+        parts.append(
+            create_part(
+                f"{prefix}_Rivet_{k}",
+                bm_cylinder((pos[0], pos[1], pos[2]), rivet_r, rivet_d, segments=8, axis=face_char, radius2=rivet_r * 0.72),
+                mat_iron,
+                col,
+                0.003,
+            )
+        )
+
+
+def add_mullioned_window(
+    parts: list[bpy.types.Object],
+    prefix: str,
+    center: tuple[float, float, float],
+    width: float,
+    height: float,
+    depth: float,
+    normal_axis: str,
+    mat_oak: bpy.types.Material,
+    mat_iron: bpy.types.Material,
+    mat_glow: bpy.types.Material,
+    col: bpy.types.Collection,
+) -> None:
+    """Append a recessed ember-lit medieval timber casement window with sill, lintel, jambs & mullions."""
+    ax = normal_axis.strip("+-").upper()
+    sgn = 1.0 if not normal_axis.startswith("-") else -1.0
+    cx, cy, cz = center
+    frame_t = min(width, height) * 0.14
+    frame_t = max(0.06, min(frame_t, 0.12))
+
+    if ax == "Y":
+        parts.append(create_part(f"{prefix}_Pane", bm_box((cx, cy, cz), (width, depth * 0.45, height)), mat_glow, col, 0.005))
+        parts.append(create_part(f"{prefix}_Lintel", bm_box((cx, cy + sgn * 0.02, cz + height * 0.5 + frame_t * 0.45), (width + frame_t * 2.2, depth * 1.25, frame_t * 1.1)), mat_oak, col, 0.012))
+        parts.append(create_part(f"{prefix}_Sill", bm_box((cx, cy + sgn * 0.03, cz - height * 0.5 - frame_t * 0.45), (width + frame_t * 2.5, depth * 1.45, frame_t)), mat_oak, col, 0.012))
+        for sx in (-1.0, 1.0):
+            parts.append(create_part(f"{prefix}_Jamb_{sx}", bm_box((cx + sx * (width * 0.5 + frame_t * 0.4), cy + sgn * 0.01, cz), (frame_t, depth * 1.1, height)), mat_oak, col, 0.01))
+        parts.append(create_part(f"{prefix}_MulV", bm_box((cx, cy + sgn * 0.018, cz), (frame_t * 0.42, depth * 0.7, height)), mat_iron, col, 0.005))
+        parts.append(create_part(f"{prefix}_MulH", bm_box((cx, cy + sgn * 0.018, cz), (width, depth * 0.7, frame_t * 0.42)), mat_iron, col, 0.005))
+    else:
+        parts.append(create_part(f"{prefix}_Pane", bm_box((cx, cy, cz), (depth * 0.45, width, height)), mat_glow, col, 0.005))
+        parts.append(create_part(f"{prefix}_Lintel", bm_box((cx + sgn * 0.02, cy, cz + height * 0.5 + frame_t * 0.45), (depth * 1.25, width + frame_t * 2.2, frame_t * 1.1)), mat_oak, col, 0.012))
+        parts.append(create_part(f"{prefix}_Sill", bm_box((cx + sgn * 0.03, cy, cz - height * 0.5 - frame_t * 0.45), (depth * 1.45, width + frame_t * 2.5, frame_t)), mat_oak, col, 0.012))
+        for sy in (-1.0, 1.0):
+            parts.append(create_part(f"{prefix}_Jamb_{sy}", bm_box((cx + sgn * 0.01, cy + sy * (width * 0.5 + frame_t * 0.4), cz), (depth * 1.1, frame_t, height)), mat_oak, col, 0.01))
+        parts.append(create_part(f"{prefix}_MulV", bm_box((cx + sgn * 0.018, cy, cz), (depth * 0.7, frame_t * 0.42, height)), mat_iron, col, 0.005))
+        parts.append(create_part(f"{prefix}_MulH", bm_box((cx + sgn * 0.018, cy, cz), (depth * 0.7, width, frame_t * 0.42)), mat_iron, col, 0.005))
+
+
+def add_gable_roof_details(
+    parts: list[bpy.types.Object],
+    prefix: str,
+    center_xy: tuple[float, float],
+    eave_z: float,
+    ridge_z: float,
+    span_w: float,
+    length_l: float,
+    ridge_axis: str,
+    mat_oak: bpy.types.Material,
+    mat_iron: bpy.types.Material,
+    col: bpy.types.Collection,
+    n_rafters: int = 5,
+    beam_t: float = 0.12,
+) -> None:
+    """Append structural ridge beam, sloped bargeboards at both gable ends, and exposed underside rafters."""
+    cx, cy = center_xy
+    half_span = span_w * 0.5
+    half_len = length_l * 0.5
+    is_y = ridge_axis.upper() == "Y"
+
+    # 1. Heavy Timber Ridge Beam + Iron Finial Caps
+    if is_y:
+        parts.append(create_part(f"{prefix}_Ridge", bm_box((cx, cy, ridge_z), (beam_t * 1.2, length_l + 0.14, beam_t * 1.3)), mat_oak, col, 0.012))
+    else:
+        parts.append(create_part(f"{prefix}_Ridge", bm_box((cx, cy, ridge_z), (length_l + 0.14, beam_t * 1.2, beam_t * 1.3)), mat_oak, col, 0.012))
+
+    # 2. Sloped Bargeboards at both ends & underside rafter beams
+    rafter_xs = [0.0] if n_rafters <= 1 else [(-0.46 + 0.92 * k / float(n_rafters - 1)) * length_l for k in range(n_rafters)]
+    for idx, off in enumerate(rafter_xs):
+        is_end = idx in (0, len(rafter_xs) - 1)
+        bw = beam_t * (1.05 if is_end else 0.78)
+        z_drop = 0.0 if is_end else -0.05
+        for side in (-1.0, 1.0):
+            if is_y:
+                p_eave = (cx + side * half_span, cy + off, eave_z + z_drop)
+                p_peak = (cx, cy + off, ridge_z + z_drop)
+            else:
+                p_eave = (cx + off, cy + side * half_span, eave_z + z_drop)
+                p_peak = (cx + off, cy, ridge_z + z_drop)
+            parts.append(create_part(f"{prefix}_Rafter_{idx}_{side}", bm_beam(p_eave, p_peak, bw, bw * 0.95), mat_oak, col, 0.008))
+
+    # End iron collar brackets tying gable peak bargeboards together
+    for end_s in (-1.0, 1.0):
+        ex, ey = (cx, cy + end_s * (half_len - 0.02)) if is_y else (cx + end_s * (half_len - 0.02), cy)
+        parts.append(create_part(f"{prefix}_PeakClamp_{end_s}", bm_box((ex, ey, ridge_z - 0.02), (beam_t * 1.4, beam_t * 1.4, beam_t * 1.6)), mat_iron, col, 0.008))
+
+
+def apply_box_uv(mesh: bpy.types.Mesh, texels_per_meter: float = 0.42, strip_tag: bool = True) -> None:
     bm = bmesh.new()
     bm.from_mesh(mesh)
     uv_layer = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
+    preserve_layer = bm.faces.layers.int.get(_PRESERVE_UV_LAYER)
     for face in bm.faces:
+        if preserve_layer is not None and face[preserve_layer] == 1:
+            continue
         n = face.normal
         ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
         for loop in face.loops:
@@ -264,8 +435,21 @@ def apply_box_uv(mesh: bpy.types.Mesh, texels_per_meter: float = 0.42) -> None:
             else:
                 u, v = co.x * texels_per_meter, co.z * texels_per_meter
             loop[uv_layer].uv = (u, v)
+    if strip_tag and preserve_layer is not None:
+        bm.faces.layers.int.remove(preserve_layer)
     bm.to_mesh(mesh)
     bm.free()
+
+
+def apply_weighted_normals(obj: bpy.types.Object) -> None:
+    """Bake face-area-weighted split vertex normals preserving sharp crease edges."""
+    if obj.type != "MESH" or len(obj.data.polygons) == 0:
+        return
+    bpy.context.view_layer.objects.active = obj
+    mod = obj.modifiers.new(name="FF_WeightedNormal", type="WEIGHTED_NORMAL")
+    mod.keep_sharp = True
+    mod.weight = 50
+    bpy.ops.object.modifier_apply(modifier=mod.name)
 
 
 def add_socket_empties(
@@ -282,6 +466,116 @@ def add_socket_empties(
         toolkit._link_exclusively(empty, export_col)
 
 
+def render_qa_sheet(
+    blend_path: Path,
+    qa_out: Path,
+    cam_loc: Vector,
+    target: Vector,
+    cam_lens: float = 45.0,
+    samples: int = 32,
+) -> None:
+    """Render Hero 3/4 + Opposite Rear 3/4 + Close-Up Detail into a 1536x512 QA inspection strip."""
+    bpy.ops.wm.open_mainfile(filepath=str(blend_path))
+    scene = bpy.context.scene
+    cam = bpy.data.objects.get("Studio_Icon_Camera")
+    if cam is None:
+        return
+
+    rig_col = toolkit._get_or_create_collection("Studio_Icon_Rig")
+    qa_cam_data = cam.data.copy()
+    qa_cam = bpy.data.objects.new("QA_Temp_Camera", qa_cam_data)
+    toolkit._link_exclusively(qa_cam, rig_col)
+    scene.camera = qa_cam
+
+    orig_samples = scene.cycles.samples
+    orig_res_x, orig_res_y = scene.render.resolution_x, scene.render.resolution_y
+    orig_trans = scene.render.film_transparent
+
+    scene.cycles.samples = samples
+    scene.render.resolution_x = 512
+    scene.render.resolution_y = 512
+    scene.render.film_transparent = False  # Dark studio floor/sky helps silhouette contrast
+
+    world = scene.world
+    orig_links = []
+    added_nodes = []
+    if world and world.use_nodes:
+        nt = world.node_tree
+        bg = nt.nodes.get("Background")
+        out_w = next((n for n in nt.nodes if n.type == "OUTPUT_WORLD"), None)
+        if bg is not None:
+            bg.inputs["Strength"].default_value = 0.95
+        if bg is not None and out_w is not None:
+            lp = nt.nodes.new("ShaderNodeLightPath")
+            cam_bg = nt.nodes.new("ShaderNodeBackground")
+            cam_bg.inputs["Color"].default_value = (0.045, 0.050, 0.058, 1.0)
+            cam_bg.inputs["Strength"].default_value = 1.0
+            mix_s = nt.nodes.new("ShaderNodeMixShader")
+            for lk in list(out_w.inputs["Surface"].links):
+                orig_links.append((lk.from_socket, lk.to_socket))
+                nt.links.remove(lk)
+            nt.links.new(lp.outputs["Is Camera Ray"], mix_s.inputs["Fac"])
+            nt.links.new(bg.outputs["Background"], mix_s.inputs[1])
+            nt.links.new(cam_bg.outputs["Background"], mix_s.inputs[2])
+            nt.links.new(mix_s.outputs["Shader"], out_w.inputs["Surface"])
+            added_nodes = [lp, cam_bg, mix_s]
+
+    offset = cam_loc - target
+    rot_rear = Matrix.Rotation(math.radians(150.0), 3, "Z") @ offset
+    rot_close = Matrix.Rotation(math.radians(-22.0), 3, "Z") @ (offset * 0.56)
+
+    views = [
+        ("hero", cam_loc, target, cam_lens),
+        ("rear", target + rot_rear, target, cam_lens),
+        ("detail", target + rot_close, target + Vector((0.0, 0.0, offset.z * 0.04)), min(cam_lens + 8.0, 62.0)),
+    ]
+
+    qa_out.parent.mkdir(parents=True, exist_ok=True)
+    panels: list[np.ndarray] = []
+    with tempfile.TemporaryDirectory() as tmpdir:
+        for vname, loc, tgt, lens in views:
+            p_path = Path(tmpdir) / f"{vname}.png"
+            qa_cam.location = loc
+            qa_cam.data.lens = lens
+            toolkit._point_at(qa_cam, tgt)
+            scene.render.filepath = str(p_path)
+            bpy.ops.render.render(write_still=True)
+
+            img = bpy.data.images.load(str(p_path), check_existing=False)
+            px = np.array(img.pixels[:], dtype=np.float32).reshape((512, 512, 4))
+            # Flip vertically because Blender Image.pixels is bottom-up
+            px = px[::-1, :, :]
+            panels.append(px)
+            bpy.data.images.remove(img)
+
+    # Restore studio defaults and remove temporary QA camera/world nodes
+    if world and world.use_nodes and added_nodes:
+        nt = world.node_tree
+        for n in added_nodes:
+            nt.nodes.remove(n)
+        for src_s, dst_s in orig_links:
+            nt.links.new(src_s, dst_s)
+    scene.camera = cam
+    scene.cycles.samples = orig_samples
+    scene.render.resolution_x = orig_res_x
+    scene.render.resolution_y = orig_res_y
+    scene.render.film_transparent = orig_trans
+    bpy.data.objects.remove(qa_cam, do_unlink=True)
+    bpy.data.cameras.remove(qa_cam_data)
+
+    # Stitch 3 panels with crisp 4px neutral slate dividers -> save as 1536x512 RGBA PNG
+    divider = np.full((512, 4, 4), (0.16, 0.17, 0.19, 1.0), dtype=np.float32)
+    strip = np.concatenate([panels[0], divider, panels[1], divider, panels[2]], axis=1)
+    h, w, _ = strip.shape
+    out_img = bpy.data.images.new("QA_Strip", width=w, height=h, alpha=True)
+    out_img.pixels[:] = strip[::-1, :, :].ravel().tolist()
+    out_img.filepath_raw = str(qa_out)
+    out_img.file_format = "PNG"
+    out_img.save()
+    bpy.data.images.remove(out_img)
+    print(f"[OK] Rendered QA 3-view sheet -> {qa_out}")
+
+
 def finalize_and_export_hero(
     mesh_name: str,
     parts: list[bpy.types.Object],
@@ -293,13 +587,14 @@ def finalize_and_export_hero(
     lights: list[tuple[str, Vector, float, float]],
     blend_out: Path,
     fbx_out: Path,
-    icon_256: Path,
-    icon_512: Path,
+    icon_256: Path | None = None,
+    icon_512: Path | None = None,
     cam_lens: float = 45.0,
     texels_per_meter: float = 0.42,
     sockets: list[tuple[str, tuple[float, float, float]]] | None = None,
+    qa_out: Path | None = None,
 ) -> None:
-    """Join parts, generate UV0/UV1, attach UCX hulls/sockets, save, export FBX, and render UI icons."""
+    """Join parts, preserve beam UVs, weight normals, attach UCX/sockets, export FBX, and render icons + QA."""
     bpy.ops.object.select_all(action="DESELECT")
     for obj in parts:
         obj.select_set(True)
@@ -311,7 +606,9 @@ def finalize_and_export_hero(
     hero.data.name = mesh_name
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
 
-    apply_box_uv(hero.data, texels_per_meter=texels_per_meter)
+    apply_box_uv(hero.data, texels_per_meter=texels_per_meter, strip_tag=True)
+    apply_weighted_normals(hero)
+
     while len(hero.data.uv_layers) < 2:
         hero.data.uv_layers.new(name="Lightmap")
     hero.data.uv_layers[0].name = "UVMap"
@@ -325,7 +622,7 @@ def finalize_and_export_hero(
     hero.data.uv_layers.active_index = 0
 
     for ucx_name, center, size in ucx_boxes:
-        ucx = create_part(ucx_name, bm_box(center, size), mat_ucx, export_col, bevel_width=0.0)
+        ucx = create_part(ucx_name, bm_box(center, size), mat_ucx, export_col, bevel_width=0.0, smooth=False)
         ucx.display_type = "WIRE"
         ucx.hide_render = True
 
@@ -360,4 +657,9 @@ def finalize_and_export_hero(
     blend_out.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_out))
     toolkit.cmd_validate_export(blend_out, fbx_out)
-    toolkit.cmd_render_icon(blend_out, icon_256, icon_512)
+    if icon_256 is not None and icon_512 is not None:
+        toolkit.cmd_render_icon(blend_out, icon_256, icon_512)
+        target_qa = qa_out if qa_out is not None else (QA_DIR / f"QA_{mesh_name}.png")
+        render_qa_sheet(blend_out, target_qa, cam_loc, target, cam_lens=cam_lens)
+    elif qa_out is not None:
+        render_qa_sheet(blend_out, qa_out, cam_loc, target, cam_lens=cam_lens)

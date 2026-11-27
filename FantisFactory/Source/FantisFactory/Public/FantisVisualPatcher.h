@@ -1,10 +1,17 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Containers/ArrayView.h"
+#include "Templates/Function.h"
 
 class AFGBuildable;
+class AFGBuildableConveyorLift;
 class AFGBuildableFactory;
 class UClass;
+class UFGFactoryLegsComponent;
+class UObject;
+class USkeletalMeshComponent;
+class UStaticMesh;
 class UStaticMeshComponent;
 struct FFantisResolvedOverride;
 
@@ -34,6 +41,20 @@ struct FFantisVisualOverride
 	FVector ChimneyVfxVatLocalLocation = FVector::ZeroVector;
 	FVector ChimneyVfxActorLocation = FVector::ZeroVector;
 	bool bDisableVatVfx = false;
+	TArray<FString> HideVanillaSkeletalMeshNames;
+	bool bPatchConveyorLiftMeshes = false;
+	FString LiftBottomMeshPath;
+	FString LiftMidMeshPath;
+	FString LiftHalfMidMeshPath;
+	FString LiftTopMeshPath;
+	FString LiftBellowMeshPath;
+	FString LiftShelfMeshPath;
+	bool bHideOtherVanillaStaticMeshes = false;
+	bool bPatchTradingPostStages = false;
+	bool bUseActorChimneyForVatLocal = false;
+	FString ReplacementLegMeshPath;
+	FString ReplacementFootMeshPath;
+	bool bVerifyLadderOverlap = false;
 };
 
 /**
@@ -52,8 +73,22 @@ public:
 
 private:
 	static bool ApplySingleOverride(const FFantisVisualOverride& Override);
+	static bool ApplyMaterialSetOverride(
+		const TCHAR* CustomMatPath,
+		TArrayView<const TCHAR* const> MeshPaths,
+		TArrayView<const TCHAR* const> BuildClassPaths,
+		TFunctionRef<bool(const FString&)> MeshNamePredicate,
+		const TCHAR* LogLabel,
+		int32& OutPatchedStaticMeshes,
+		int32& OutPatchedLightweightEntries);
 	static bool ApplyFoundationMaterialOverrides();
+	static bool ApplyWallMaterialOverrides();
+	static bool ApplyFactoryLegsSettingsOverride();
+	static bool PatchFactoryLegsComponent(UFGFactoryLegsComponent* LegsComp, const FFantisResolvedOverride& Resolved);
 	static bool PatchStaticMeshComponent(UStaticMeshComponent* SMC, const FFantisResolvedOverride& Resolved);
+	static bool PatchSkeletalMeshComponent(USkeletalMeshComponent* SkelComp, const FFantisResolvedOverride& Resolved);
+	static int32 PatchConveyorLiftMeshes(AFGBuildableConveyorLift* Lift, const FFantisResolvedOverride& Resolved);
+	static int32 PatchTradingPostStages(UObject* TargetObj, UStaticMesh* ReplacementMesh);
 	static int32 PatchBlueprintHierarchy(UClass* BuildableClass, const FFantisResolvedOverride& Resolved);
 	static int32 PatchLightweightInstances(AFGBuildable* BuildableCDO, const FFantisResolvedOverride& Resolved);
 	static int32 PatchDecoratorFogPlanes(AFGBuildable* BuildableCDO, const FFantisResolvedOverride& Resolved);

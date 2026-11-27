@@ -20,9 +20,12 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+MODELS_DIR = Path(__file__).resolve().parent
+REPO_ROOT = MODELS_DIR.parents[1]
+sys.path.insert(0, str(MODELS_DIR))
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 import blender_ue_toolkit as toolkit  # noqa: E402
+import mesh_primitives as mp  # noqa: E402
 
 BELT_TEX_DIR = REPO_ROOT / "assets" / "textures" / "custom" / "wood_roller_belt"
 REF_BELT_GLB = (
@@ -147,6 +150,7 @@ def _add_extruded_strip(
     closed: bool = True,
     v_scale: float = 0.5,
     v_sign: float = -1.0,
+    cap_ends: bool = False,
 ) -> None:
     """Extrude a (y, z, u_coord) profile across x_positions with exact UV0."""
     rings: list[list[bmesh.types.BMVert]] = []
@@ -167,12 +171,29 @@ def _add_extruded_strip(
             jp = (ip + 1) % n_pts
             u_a = profile_yz[ip][2]
             u_b = profile_yz[jp][2]
-            # Handle wrap-around on seam or interpolate U cleanly
             face = bm.faces.new((r0[ip], r1[ip], r1[jp], r0[jp]))
             face.smooth = False
             uvs = [(u_a, v0), (u_a, v1), (u_b, v1), (u_b, v0)]
             for loop, uv in zip(face.loops, uvs):
                 loop[uv_layer].uv = uv
+
+    if cap_ends and closed:
+        # Close exposed x=0 and x=L rail ends cleanly inside stationary Left-half Oak UVs [0.05..0.32]
+        ys = [pt[0] for pt in profile_yz]
+        zs = [pt[1] for pt in profile_yz]
+        cy = (min(ys) + max(ys)) * 0.5
+        cz = (min(zs) + max(zs)) * 0.5
+        dy = max(max(ys) - min(ys), 1e-4)
+        dz = max(max(zs) - min(zs), 1e-4)
+        for end_ring, rev in ((rings[0], False), (rings[-1], True)):
+            cap_verts = list(reversed(end_ring)) if rev else end_ring
+            cap = bm.faces.new(cap_verts)
+            cap.smooth = False
+            for loop in cap.loops:
+                co = loop.vert.co
+                u = 0.05 + ((co.y - cy) / dy + 0.5) * 0.27
+                v = 0.05 + ((co.z - cz) / dz + 0.5) * 0.45
+                loop[uv_layer].uv = (u, v)
 
 
 def _add_wooden_roller(
@@ -274,8 +295,9 @@ def _add_hardware_box(
     u_max: float,
     v_min: float = 0.0,
     v_max: float = 1.0,
+    bevel: float = 0.004,
 ) -> None:
-    """Create a box mapped specifically into an atlas U band [u_min, u_max]."""
+    """Create a subtly chamfered box mapped specifically into an atlas U band [u_min, u_max]."""
     tmp = bmesh.new()
     bmesh.ops.create_cube(tmp, size=1.0)
     bmesh.ops.transform(
@@ -284,8 +306,25 @@ def _add_hardware_box(
         verts=tmp.verts,
     )
     bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
+    if bevel > 0.0:
+        bmesh.ops.bevel(
+            tmp,
+            geom=list(tmp.edges),
+            offset=bevel,
+            segments=1,
+            profile=0.5,
+            affect="EDGES",
+            clamp_overlap=True,
+        )
 
-    # Subdivide long beams along X into 16-slice friendly chunks if needed
+    pts_all = [v.co for v in tmp.verts]
+    xb = (min(p.x for p in pts_all), max(p.x for p in pts_all))
+    yb = (min(p.y for p in pts_all), max(p.y for p in pts_all))
+    zb = (min(p.z for p in pts_all), max(p.z for p in pts_all))
+    dx = max(xb[1] - xb[0], 1e-4)
+    dy = max(yb[1] - yb[0], 1e-4)
+    dz = max(zb[1] - zb[0], 1e-4)
+
     vert_map: dict[bmesh.types.BMVert, bmesh.types.BMVert] = {}
     for v in tmp.verts:
         vert_map[v] = bm.verts.new(v.co)
@@ -293,24 +332,19 @@ def _add_hardware_box(
         nf = bm.faces.new([vert_map[v] for v in f.verts])
         nf.smooth = False
         n = f.normal
-        # Map local coords onto [u_min, u_max] x [v_min, v_max]
         pts = [v.co for v in f.verts]
         if abs(n.x) >= abs(n.y) and abs(n.x) >= abs(n.z):
-            c0 = [p.y for p in pts]
-            c1 = [p.z for p in pts]
+            c0 = [(p.y - yb[0]) / dy for p in pts]
+            c1 = [(p.z - zb[0]) / dz for p in pts]
         elif abs(n.y) >= abs(n.x) and abs(n.y) >= abs(n.z):
-            c0 = [p.z for p in pts]
-            c1 = [p.x for p in pts]
+            c0 = [(p.z - zb[0]) / dz for p in pts]
+            c1 = [(p.x - xb[0]) / dx for p in pts]
         else:
-            c0 = [p.y for p in pts]
-            c1 = [p.x for p in pts]
-        min0, max0 = min(c0), max(c0)
-        min1, max1 = min(c1), max(c1)
-        d0 = max(max0 - min0, 1e-4)
-        d1 = max(max1 - min1, 1e-4)
+            c0 = [(p.y - yb[0]) / dy for p in pts]
+            c1 = [(p.x - xb[0]) / dx for p in pts]
         for loop, a, b in zip(nf.loops, c0, c1):
-            u = u_min + (a - min0) / d0 * (u_max - u_min)
-            v = v_min + (b - min1) / d1 * (v_max - v_min)
+            u = u_min + a * (u_max - u_min)
+            v = v_min + b * (v_max - v_min)
             loop[uv_layer].uv = (u, v)
     tmp.free()
 
@@ -349,7 +383,7 @@ def build_wood_roller_belt() -> None:
         ]
         if side < 0:
             pts = list(reversed(pts))
-        _add_extruded_strip(bm, uv_layer, pts, x_slices, closed=True, v_scale=0.5, v_sign=1.0)
+        _add_extruded_strip(bm, uv_layer, pts, x_slices, closed=True, v_scale=0.5, v_sign=1.0, cap_ends=True)
 
     # ------------------------------------------------------------------
     # 2. 10 Real 3D Smooth-Shaded Spinning Wooden Rollers + Iron Axles
@@ -361,22 +395,25 @@ def build_wood_roller_belt() -> None:
     roller_cz = -roller_r
     for i, v_off in enumerate(roller_v_offsets):
         cx = 0.10 + 0.20 * i
-        _add_wooden_roller(bm, uv_layer, cx, roller_cz, roller_r, y_half=0.660, n_sides=12, v_offset=v_off)
-        _add_iron_axle(bm, uv_layer, cx, roller_cz, 0.022, -0.720, -0.655, n_sides=6)
-        _add_iron_axle(bm, uv_layer, cx, roller_cz, 0.022, 0.655, 0.720, n_sides=6)
+        _add_wooden_roller(bm, uv_layer, cx, roller_cz, roller_r, y_half=0.660, n_sides=16, v_offset=v_off)
+        _add_iron_axle(bm, uv_layer, cx, roller_cz, 0.024, -0.720, -0.655, n_sides=10)
+        _add_iron_axle(bm, uv_layer, cx, roller_cz, 0.024, 0.655, 0.720, n_sides=10)
 
     # ------------------------------------------------------------------
-    # 3. Underside Oak Cross-Beams & Iron Outer Rail Straps (X = 0.25, 0.75, 1.25, 1.75)
+    # 3. Underside Oak Cross-Beams & Forged Iron Outer Rail Straps (X = 0.25, 0.75, 1.25, 1.75)
     # ------------------------------------------------------------------
     for bx in (0.25, 0.75, 1.25, 1.75):
         # Structural oak tie 2mm below roller bottoms (Z in [-0.180, -0.146]) -> oak band U in [0.03, 0.34]
-        _add_hardware_box(bm, uv_layer, (bx, 0.0, -0.163), (0.14, 1.44, 0.034), 0.03, 0.34, 0.0, 0.5)
-        # Forged iron strap plates on outer faces of both oak rails -> iron band U in [0.39, 0.485]
+        _add_hardware_box(bm, uv_layer, (bx, 0.0, -0.163), (0.14, 1.44, 0.034), 0.03, 0.34, 0.0, 0.5, bevel=0.004)
+        # Forged iron strap plates on outer faces + top rail lip -> iron riveted band U in [0.382, 0.494]
         for side in (-1.0, 1.0):
-            _add_hardware_box(bm, uv_layer, (bx, side * 0.893, -0.042), (0.16, 0.022, 0.215), 0.39, 0.485, 0.05, 0.95)
-            _add_hardware_box(bm, uv_layer, (bx, side * 0.800, 0.098), (0.16, 0.13, 0.016), 0.39, 0.485, 0.05, 0.95)
+            _add_hardware_box(bm, uv_layer, (bx, side * 0.892, -0.042), (0.16, 0.024, 0.215), 0.382, 0.494, 0.04, 0.96, bevel=0.004)
+            _add_hardware_box(bm, uv_layer, (bx, side * 0.800, 0.098), (0.16, 0.125, 0.018), 0.382, 0.494, 0.04, 0.96, bevel=0.003)
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for e in bm.edges:
+        if len(e.link_faces) == 2 and e.calc_face_angle(0.0) <= math.radians(38.0):
+            e.smooth = True
 
     mesh = bpy.data.meshes.new("SM_FF_WoodRollerBelt_Mk1")
     bm.to_mesh(mesh)
@@ -388,6 +425,7 @@ def build_wood_roller_belt() -> None:
     bpy.context.view_layer.objects.active = obj
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
+    mp.apply_weighted_normals(obj)
 
     # Add packed UV1 Lightmap
     lm = mesh.uv_layers.new(name="Lightmap")
@@ -434,11 +472,10 @@ def build_wood_roller_belt() -> None:
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
 
     toolkit.cmd_validate_export(blend_path, fbx_path)
-    toolkit.cmd_render_icon(
-        blend_path,
-        ICON_DIR / "T_Icon_WoodRollerBelt_Mk1_256.png",
-        ICON_DIR / "T_Icon_WoodRollerBelt_Mk1_512.png",
-    )
+    icon_256 = ICON_DIR / "T_Icon_WoodRollerBelt_Mk1_256.png"
+    icon_512 = ICON_DIR / "T_Icon_WoodRollerBelt_Mk1_512.png"
+    toolkit.cmd_render_icon(blend_path, icon_256, icon_512)
+    mp.render_qa_sheet(blend_path, mp.QA_DIR / "QA_WoodRollerBelt_Mk1.png", Vector((3.3, -2.55, 2.15)), target, cam_lens=48.0)
 
 
 def _create_pole_part(
@@ -447,72 +484,21 @@ def _create_pole_part(
     mat: bpy.types.Material,
     col: bpy.types.Collection,
     bevel_width: float = 0.015,
+    smooth: bool = True,
 ) -> bpy.types.Object:
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    if bevel_width > 0.0 and len(bm.edges) > 0:
-        bmesh.ops.bevel(
-            bm,
-            geom=list(bm.edges),
-            offset=bevel_width,
-            segments=1,
-            profile=0.5,
-            affect="EDGES",
-            clamp_overlap=True,
-        )
-    mesh = bpy.data.meshes.new(name)
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.materials.append(mat)
-    for p in mesh.polygons:
-        p.use_smooth = False
-    obj = bpy.data.objects.new(name, mesh)
-    toolkit._link_exclusively(obj, col)
-    return obj
+    return mp.create_part(name, bm, mat, col, bevel_width=bevel_width, smooth=smooth, bevel_segments=2)
 
 
 def _bm_box(center: tuple[float, float, float], size: tuple[float, float, float]) -> bmesh.types.BMesh:
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    bmesh.ops.transform(
-        bm,
-        matrix=Matrix.Translation(Vector(center)) @ Matrix.Diagonal((size[0], size[1], size[2], 1.0)),
-        verts=bm.verts,
-    )
-    return bm
+    return mp.bm_box(center, size)
 
 
 def _bm_beam(p0: tuple[float, float, float], p1: tuple[float, float, float], width_x: float, width_y: float) -> bmesh.types.BMesh:
-    v0 = Vector(p0)
-    v1 = Vector(p1)
-    delta = v1 - v0
-    length = delta.length
-    mid = (v0 + v1) * 0.5
-    quat = delta.normalized().to_track_quat("Z", "X")
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    bmesh.ops.transform(bm, matrix=Matrix.Diagonal((width_x, width_y, length, 1.0)), verts=bm.verts)
-    bmesh.ops.transform(bm, matrix=Matrix.Translation(mid) @ quat.to_matrix().to_4x4(), verts=bm.verts)
-    return bm
+    return mp.bm_beam(p0, p1, width_x, width_y, uv_scale=0.55)
 
 
 def _add_box_uv(mesh: bpy.types.Mesh, texels_per_meter: float = 0.5) -> None:
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    uv_layer = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
-    for face in bm.faces:
-        n = face.normal
-        ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
-        for loop in face.loops:
-            co = loop.vert.co
-            if az >= ax and az >= ay:
-                u, v = co.x * texels_per_meter, co.y * texels_per_meter
-            elif ax >= ay and ax >= az:
-                u, v = co.y * texels_per_meter, co.z * texels_per_meter
-            else:
-                u, v = co.x * texels_per_meter, co.z * texels_per_meter
-            loop[uv_layer].uv = (u, v)
-    bm.to_mesh(mesh)
-    bm.free()
+    mp.apply_box_uv(mesh, texels_per_meter=texels_per_meter, strip_tag=True)
 
 
 def build_wood_conveyor_pole(variant_idx: int, height_m: float, render_icon: bool) -> None:
@@ -523,27 +509,22 @@ def build_wood_conveyor_pole(variant_idx: int, height_m: float, render_icon: boo
     ref_glb = REF_POLE_DIR / f"SM_ConveyorPole_0{variant_idx}.glb"
     _import_ref(ref_glb, ref_col)
 
-    mat_wood = toolkit._build_pbr_material("M_FF_WarmOak", "brown_planks_03")
-    warm_bc_path = BELT_TEX_DIR / "T_FF_WarmOak_BC.png"
-    if warm_bc_path.exists():
-        for node in mat_wood.node_tree.nodes:
-            if node.type == "TEX_IMAGE" and node.image and "BaseColor" in node.image.name:
-                node.image = toolkit._load_image(warm_bc_path, "sRGB")
-    mat_iron = bpy.data.materials["M_FF_WroughtIron"]
-    mat_stone = bpy.data.materials["M_FF_RoughStone"]
+    mats = mp.ensure_t0_materials()
+    mat_wood = mats["M_FF_WarmOak"]
+    mat_iron = mats["M_FF_WroughtIron"]
+    mat_stone = mats["M_FF_RoughStone"]
 
     parts: list[bpy.types.Object] = []
 
     # Top conveyor cradle sits directly below Z = height_m; belt sits inside Y in [-0.72, +0.72]
-    # Note: Keep overall footprint strictly within vanilla X in [-0.45, +0.45], Y in [-0.896, +0.896], Z in [0.0, height_m]
+    # Strict invariant: X in [-0.45, +0.45], Y in [-0.896, +0.896], Z in [0.0, height_m]
     saddle_z_bot = height_m - 0.34
     saddle_z_mid = height_m - 0.22
     leg_top_z = saddle_z_bot + 0.04
 
-    # 1. Top Oak Cross-Transom & Cheek Forks + Wrought-Iron Cradle Collar
+    # 1. Top Oak Cross-Transom & Cheek Forks + Forged-Iron Cradle Collar
     parts.append(_create_pole_part("Saddle_Transom", _bm_box((0.0, 0.0, saddle_z_mid), (0.44, 1.72, 0.16)), mat_wood, export_col, 0.015))
     for sy in (-1.0, 1.0):
-        # Side wooden cheek blocks framing belt rails (reaching exact top height_m)
         parts.append(
             _create_pole_part(
                 f"Saddle_Cheek_{sy}",
@@ -553,7 +534,6 @@ def build_wood_conveyor_pole(variant_idx: int, height_m: float, render_icon: boo
                 0.015,
             )
         )
-        # Iron strap brackets around top transom corners
         parts.append(
             _create_pole_part(
                 f"Saddle_IronClamp_{sy}",
@@ -563,13 +543,22 @@ def build_wood_conveyor_pole(variant_idx: int, height_m: float, render_icon: boo
                 0.01,
             )
         )
-    # Iron top roller rest plate at saddle_z_mid + 0.08 = height_m - 0.14
+        # Forged cheek bolt bosses on outer faces
+        parts.append(
+            _create_pole_part(
+                f"Saddle_Bolt_{sy}",
+                mp.bm_cylinder((0.0, sy * 0.885, saddle_z_mid + 0.02), 0.026, 0.02, segments=8, axis="Y"),
+                mat_iron,
+                export_col,
+                0.003,
+            )
+        )
     parts.append(_create_pole_part("Saddle_IronPlate", _bm_box((0.0, 0.0, height_m - 0.14), (0.46, 1.44, 0.04)), mat_iron, export_col, 0.008))
 
-    # 2. Rough Stone Ground Plinths (2 piers under left & right A-frame feet)
+    # 2. Chamfered Rough Stone Ground Plinths (2 piers under left & right A-frame feet)
     stone_h = min(0.24, height_m * 0.25)
     for sy in (-1.0, 1.0):
-        parts.append(_create_pole_part(f"Plinth_{sy}", _bm_box((0.0, sy * 0.68, stone_h * 0.5), (0.86, 0.38, stone_h)), mat_stone, export_col, 0.02))
+        parts.append(_create_pole_part(f"Plinth_{sy}", mp.bm_frustum(0.0, stone_h, 0.43, 0.19, 0.39, 0.16, cx=0.0, cy=sy * 0.68), mat_stone, export_col, 0.018))
         parts.append(_create_pole_part(f"IronShoe_{sy}", _bm_box((0.0, sy * 0.68, stone_h + 0.03), (0.76, 0.28, 0.06)), mat_iron, export_col, 0.008))
 
     # 3. 4 Splayed Oak A-Frame Trestle Legs (spanning X = +-0.32 at base to +-0.13 at top)
@@ -637,6 +626,7 @@ def build_wood_conveyor_pole(variant_idx: int, height_m: float, render_icon: boo
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
 
     _add_box_uv(hero.data, texels_per_meter=0.55)
+    mp.apply_weighted_normals(hero)
     while len(hero.data.uv_layers) < 2:
         hero.data.uv_layers.new(name="Lightmap")
     hero.data.uv_layers[0].name = "UVMap"
@@ -655,6 +645,7 @@ def build_wood_conveyor_pole(variant_idx: int, height_m: float, render_icon: boo
         mat_iron,
         export_col,
         bevel_width=0.0,
+        smooth=False,
     )
     ucx.display_type = "WIRE"
     ucx.hide_render = True
@@ -694,6 +685,7 @@ def build_wood_conveyor_pole(variant_idx: int, height_m: float, render_icon: boo
             ICON_DIR / "T_Icon_WoodConveyorPole_256.png",
             ICON_DIR / "T_Icon_WoodConveyorPole_512.png",
         )
+        mp.render_qa_sheet(blend_path, mp.QA_DIR / "QA_WoodConveyorPole.png", Vector((3.6, -4.0, height_m * 0.72 + 1.1)), Vector((0.0, 0.0, height_m * 0.48)), cam_lens=45.0)
 
 
 def main() -> int:

@@ -35,6 +35,8 @@ inline constexpr std::size_t kTierCount = 10;
 inline constexpr std::size_t kStepsPerTier = 5;
 inline constexpr std::size_t kTotalPipelineSteps = kTierCount * kStepsPerTier;
 inline constexpr uint8_t kAllStepsMask = 0x1F;
+inline constexpr uint8_t kWoodcuttersAxeUnlockTier = 0;
+inline constexpr uint8_t kChainsawRelocatedUnlockTier = 3;
 
 struct FFantisTierSpec
 {
@@ -76,6 +78,16 @@ struct FFantisTierSpec
 [[nodiscard]] constexpr bool HasAutomatedWoodRecipe(uint8_t Tier) noexcept
 {
 	return Tier >= 4 && Tier < kTierCount;
+}
+
+[[nodiscard]] constexpr bool IsWoodcuttersAxeAvailableAtTier(uint8_t Tier) noexcept
+{
+	return Tier >= kWoodcuttersAxeUnlockTier && Tier < kTierCount;
+}
+
+[[nodiscard]] constexpr bool IsVanillaChainsawAvailableAtTier(uint8_t Tier) noexcept
+{
+	return Tier >= kChainsawRelocatedUnlockTier && Tier < kTierCount;
 }
 
 [[nodiscard]] constexpr bool IsVerticalSliceTier(uint8_t Tier) noexcept

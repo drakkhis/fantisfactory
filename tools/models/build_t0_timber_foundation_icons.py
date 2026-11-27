@@ -20,9 +20,12 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+MODELS_DIR = Path(__file__).resolve().parent
+REPO_ROOT = MODELS_DIR.parents[1]
+sys.path.insert(0, str(MODELS_DIR))
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 import blender_ue_toolkit as toolkit  # noqa: E402
+import mesh_primitives as mp  # noqa: E402
 
 TEX_DIR = REPO_ROOT / "assets" / "textures" / "custom" / "timber_foundation"
 ICON_DIR = REPO_ROOT / "assets" / "exports" / "tier00" / "icons"
@@ -115,18 +118,9 @@ def _apply_box_uv(mesh: bpy.types.Mesh, scale: float = 0.25) -> None:
 
 
 def _create_obj(name: str, bm: bmesh.types.BMesh, mat: bpy.types.Material, col: bpy.types.Collection, bevel: float = 0.04) -> bpy.types.Object:
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    if bevel > 0.0 and len(bm.edges) > 0:
-        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=1, profile=0.5, affect="EDGES", clamp_overlap=True)
-    mesh = bpy.data.meshes.new(name)
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.materials.append(mat)
-    for p in mesh.polygons:
-        p.use_smooth = False
-    _apply_box_uv(mesh, scale=0.25)
-    obj = bpy.data.objects.new(name, mesh)
-    toolkit._link_exclusively(obj, col)
+    obj = mp.create_part(name, bm, mat, col, bevel_width=bevel, smooth=True, bevel_segments=2)
+    _apply_box_uv(obj.data, scale=0.25)
+    mp.apply_weighted_normals(obj)
     return obj
 
 
@@ -173,6 +167,8 @@ def render_foundation_icon() -> None:
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             parts.append(_create_obj(f"IronBracket_{sx}_{sy}", _bm_box((sx * 3.88, sy * 3.88, 1.02), (0.36, 0.36, 1.88)), mat_iron, export_col, bevel=0.02))
+            for rz in (0.45, 1.55):
+                parts.append(_create_obj(f"IronCornerRivetY_{sx}_{sy}_{rz:.2f}", mp.bm_cylinder((sx * 3.88, sy * 4.08, rz), 0.045, 0.028, 8, "Y"), mat_iron, export_col, bevel=0.005))
     for side in (-1.0, 1.0):
         parts.append(_create_obj(f"IronBandX_{side}", _bm_box((0.0, side * 3.98, 0.45), (7.6, 0.12, 0.22)), mat_iron, export_col, bevel=0.02))
         parts.append(_create_obj(f"IronBandY_{side}", _bm_box((side * 3.98, 0.0, 0.45), (0.12, 7.6, 0.22)), mat_iron, export_col, bevel=0.02))
@@ -186,6 +182,7 @@ def render_foundation_icon() -> None:
         ICON_DIR / "T_Icon_TimberFoundation_256.png",
         ICON_DIR / "T_Icon_TimberFoundation_512.png",
     )
+    mp.render_qa_sheet(blend_path, mp.QA_DIR / "QA_TimberFoundation.png", Vector((11.2, -11.2, 8.8)), Vector((0.0, 0.0, 1.0)), cam_lens=42.0)
 
 
 def render_ramp_icon() -> None:

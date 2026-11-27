@@ -37,14 +37,35 @@ HDRI_PATH = REPO_ROOT / "assets" / "textures" / "hdri" / "brown_photostudio_02_1
 TEMPLATE_PATH = REPO_ROOT / "assets" / "blender" / "templates" / "FantisFactory_UE5_Starter.blend"
 
 STARTER_MATERIALS: list[tuple[str, str]] = [
-    ("M_FF_TimberPlanks", "brown_planks_03"),
     ("M_FF_RoughStone", "old_stone_wall"),
     ("M_FF_CastleBrick", "castle_brick_01"),
-    ("M_FF_WroughtIron", "metal_plate"),
     ("M_FF_Copper", "Metal047B"),
-    ("M_FF_Brass", "Metal048A"),
     ("M_FF_MithrilSteel", "Metal055A"),
+    ("M_FF_Leather", "brown_leather"),
 ]
+
+CUSTOM_STARTER_MATERIALS: dict[str, tuple[Path, Path, Path]] = {
+    "M_FF_TimberPlanks": (
+        REPO_ROOT / "assets" / "textures" / "custom" / "timber_planks" / "T_FF_TimberPlanks_BaseColor.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "timber_planks" / "T_FF_TimberPlanks_NormalDX.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "timber_planks" / "T_FF_TimberPlanks_ORM.png",
+    ),
+    "M_FF_WarmOak": (
+        REPO_ROOT / "assets" / "textures" / "custom" / "wood_roller_belt" / "T_FF_WarmOak_BC.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "timber_planks" / "T_FF_TimberPlanks_NormalDX.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "timber_planks" / "T_FF_TimberPlanks_ORM.png",
+    ),
+    "M_FF_WroughtIron": (
+        REPO_ROOT / "assets" / "textures" / "custom" / "wrought_iron" / "T_FF_WroughtIron_BaseColor.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "wrought_iron" / "T_FF_WroughtIron_NormalDX.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "wrought_iron" / "T_FF_WroughtIron_ORM.png",
+    ),
+    "M_FF_Brass": (
+        REPO_ROOT / "assets" / "textures" / "custom" / "brass" / "T_FF_Brass_BaseColor.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "brass" / "T_FF_Brass_NormalDX.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "brass" / "T_FF_Brass_ORM.png",
+    ),
+}
 
 
 def _get_or_create_collection(name: str, parent: bpy.types.Collection | None = None) -> bpy.types.Collection:
@@ -70,13 +91,12 @@ def _load_image(path: Path, colorspace: str) -> bpy.types.Image:
     return img
 
 
-def _build_pbr_material(mat_name: str, pack_id: str) -> bpy.types.Material:
-    pack_dir = UE_READY_DIR / pack_id
-    bc_path = pack_dir / f"T_{pack_id}_BaseColor.png"
-    nx_path = pack_dir / f"T_{pack_id}_NormalDX.png"
-    orm_path = pack_dir / f"T_{pack_id}_ORM.png"
-    if not (bc_path.exists() and nx_path.exists() and orm_path.exists()):
-        raise FileNotFoundError(f"Missing UE-ready textures for '{pack_id}' under {pack_dir}")
+def _build_pbr_material_from_paths(
+    mat_name: str, bc_path: Path, nx_path: Path, orm_path: Path
+) -> bpy.types.Material:
+    for p in (bc_path, nx_path, orm_path):
+        if not p.exists():
+            raise FileNotFoundError(f"Missing PBR texture for '{mat_name}': {p}")
 
     mat = bpy.data.materials.get(mat_name) or bpy.data.materials.new(name=mat_name)
     mat.use_nodes = True
@@ -140,6 +160,17 @@ def _build_pbr_material(mat_name: str, pack_id: str) -> bpy.types.Material:
 
     mat.asset_mark()
     return mat
+
+
+def _build_pbr_material(mat_name: str, pack_id: str) -> bpy.types.Material:
+    if mat_name in CUSTOM_STARTER_MATERIALS:
+        bc_path, nx_path, orm_path = CUSTOM_STARTER_MATERIALS[mat_name]
+        return _build_pbr_material_from_paths(mat_name, bc_path, nx_path, orm_path)
+    pack_dir = UE_READY_DIR / pack_id
+    bc_path = pack_dir / f"T_{pack_id}_BaseColor.png"
+    nx_path = pack_dir / f"T_{pack_id}_NormalDX.png"
+    orm_path = pack_dir / f"T_{pack_id}_ORM.png"
+    return _build_pbr_material_from_paths(mat_name, bc_path, nx_path, orm_path)
 
 
 def _setup_world_hdri(scene: bpy.types.Scene) -> None:
@@ -236,6 +267,8 @@ def cmd_init_template() -> int:
 
     for mat_name, pack_id in STARTER_MATERIALS:
         _build_pbr_material(mat_name, pack_id)
+    for mat_name, (bc_path, nx_path, orm_path) in CUSTOM_STARTER_MATERIALS.items():
+        _build_pbr_material_from_paths(mat_name, bc_path, nx_path, orm_path)
 
     TEMPLATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(TEMPLATE_PATH))

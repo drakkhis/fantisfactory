@@ -37,9 +37,12 @@ import bmesh
 import bpy
 from mathutils import Euler, Matrix, Vector
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+MODELS_DIR = Path(__file__).resolve().parent
+REPO_ROOT = MODELS_DIR.parents[1]
+sys.path.insert(0, str(MODELS_DIR))
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 import blender_ue_toolkit as toolkit  # noqa: E402
+import mesh_primitives as mp  # noqa: E402
 
 REF_STATIC_GLB = (
     REPO_ROOT
@@ -73,6 +76,8 @@ OUT_BLEND = REPO_ROOT / "assets" / "blender" / "tier00" / "SM_FF_StoneBloomery.b
 HERO_FBX = REPO_ROOT / "assets" / "exports" / "tier00" / "SM_FF_StoneBloomery.fbx"
 VFX_BLEND = REPO_ROOT / "assets" / "blender" / "tier00" / "SM_FF_StoneBloomery_VfxSockets.blend"
 VFX_FBX = REPO_ROOT / "assets" / "exports" / "tier00" / "SM_FF_StoneBloomery_VfxSockets.fbx"
+ICON_256 = REPO_ROOT / "assets" / "exports" / "tier00" / "icons" / "T_Icon_StoneBloomery_256.png"
+ICON_512 = REPO_ROOT / "assets" / "exports" / "tier00" / "icons" / "T_Icon_StoneBloomery_512.png"
 PREVIEW_PNG = REPO_ROOT / "build" / "preview_SM_FF_StoneBloomery.png"
 
 
@@ -82,71 +87,17 @@ def _actor_cm_to_blender(ax: float, ay: float, az: float) -> tuple[float, float,
 
 
 def _ensure_extra_materials() -> dict[str, bpy.types.Material]:
-    """Ensure all required starter materials + Leather + EmberGlow exist."""
-    mats: dict[str, bpy.types.Material] = {}
-    for name in ("M_FF_RoughStone", "M_FF_CastleBrick", "M_FF_TimberPlanks", "M_FF_WroughtIron", "M_FF_Copper"):
-        mat = bpy.data.materials.get(name)
-        if mat is None:
-            raise RuntimeError(f"Missing material '{name}' in starter template.")
-        mats[name] = mat
-
-    if "M_FF_Leather" not in bpy.data.materials:
-        mats["M_FF_Leather"] = toolkit._build_pbr_material("M_FF_Leather", "brown_leather")
-    else:
-        mats["M_FF_Leather"] = bpy.data.materials["M_FF_Leather"]
-
-    ember = bpy.data.materials.get("M_FF_EmberGlow") or bpy.data.materials.new("M_FF_EmberGlow")
-    ember.use_nodes = True
-    ember.use_fake_user = True
-    nt = ember.node_tree
-    nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    out.location = (340, 0)
-    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.location = (60, 0)
-    bsdf.inputs["Base Color"].default_value = (0.08, 0.025, 0.008, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.72
-    if "Emission Color" in bsdf.inputs:
-        bsdf.inputs["Emission Color"].default_value = (1.0, 0.28, 0.03, 1.0)
-    if "Emission Strength" in bsdf.inputs:
-        bsdf.inputs["Emission Strength"].default_value = 6.0
-    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
-    mats["M_FF_EmberGlow"] = ember
-    return mats
+    """Delegate cleanly to mesh_primitives custom material loader."""
+    return mp.ensure_t0_materials()
 
 
 def _import_vanilla_ref(glb_path: Path, ref_col: bpy.types.Collection, prefix: str) -> None:
-    if not glb_path.exists():
-        return
-    existing = {o.as_pointer() for o in bpy.data.objects}
-    bpy.ops.import_scene.gltf(filepath=str(glb_path))
-    for obj in list(bpy.data.objects):
-        if obj.as_pointer() not in existing:
-            obj.name = f"{prefix}{obj.name}"
-            toolkit._link_exclusively(obj, ref_col)
-            obj.display_type = "WIRE"
-            obj.hide_render = True
+    mp.import_vanilla_ref(glb_path, ref_col, prefix=prefix)
 
 
 def _add_box_uv(mesh: bpy.types.Mesh, texels_per_meter: float = 0.55) -> None:
-    """Assign deterministic world-aligned cubic box UV0 across every face."""
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    uv_layer = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
-    for face in bm.faces:
-        n = face.normal
-        ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
-        for loop in face.loops:
-            co = loop.vert.co
-            if az >= ax and az >= ay:
-                u, v = co.x * texels_per_meter, co.y * texels_per_meter
-            elif ax >= ay and ax >= az:
-                u, v = co.y * texels_per_meter, co.z * texels_per_meter
-            else:
-                u, v = co.x * texels_per_meter, co.z * texels_per_meter
-            loop[uv_layer].uv = (u, v)
-    bm.to_mesh(mesh)
-    bm.free()
+    """Assign deterministic world-aligned cubic box UV0 while preserving beam-aligned grain UVs."""
+    mp.apply_box_uv(mesh, texels_per_meter=texels_per_meter, strip_tag=True)
 
 
 def _create_part(
@@ -155,27 +106,10 @@ def _create_part(
     mat: bpy.types.Material,
     col: bpy.types.Collection,
     bevel_width: float = 0.025,
+    smooth: bool = True,
+    bevel_segments: int = 1,
 ) -> bpy.types.Object:
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    if bevel_width > 0.0 and len(bm.edges) > 0:
-        bmesh.ops.bevel(
-            bm,
-            geom=list(bm.edges),
-            offset=bevel_width,
-            segments=1,
-            profile=0.5,
-            affect="EDGES",
-            clamp_overlap=True,
-        )
-    mesh = bpy.data.meshes.new(name)
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.materials.append(mat)
-    for poly in mesh.polygons:
-        poly.use_smooth = False
-    obj = bpy.data.objects.new(name, mesh)
-    toolkit._link_exclusively(obj, col)
-    return obj
+    return mp.create_part(name, bm, mat, col, bevel_width=bevel_width, smooth=smooth, bevel_segments=bevel_segments)
 
 
 def _bm_box(center: tuple[float, float, float], size: tuple[float, float, float]) -> bmesh.types.BMesh:
@@ -260,19 +194,9 @@ def _add_beam(
     col: bpy.types.Collection,
     bevel: float = 0.015,
 ) -> None:
-    v0 = Vector(p0)
-    v1 = Vector(p1)
-    delta = v1 - v0
-    length = delta.length
-    if length < 1e-4:
+    if (Vector(p1) - Vector(p0)).length < 1e-4:
         return
-    mid = (v0 + v1) * 0.5
-    quat = delta.normalized().to_track_quat("Z", "X")
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    bmesh.ops.transform(bm, matrix=Matrix.Diagonal((thickness, thickness, length, 1.0)), verts=bm.verts)
-    bmesh.ops.transform(bm, matrix=Matrix.Translation(mid) @ quat.to_matrix().to_4x4(), verts=bm.verts)
-    parts.append(_create_part(name, bm, mat, col, bevel_width=bevel))
+    parts.append(mp.create_part(name, mp.bm_beam(p0, p1, thickness, thickness), mat, col, bevel_width=bevel, bevel_segments=1))
 
 
 def _build_port_hood(
@@ -287,24 +211,26 @@ def _build_port_hood(
     """Build standardized 188cm-wide medieval iron/stone conveyor port collar at z = 1.00 m."""
     ym = (y_outer + y_inner) * 0.5
     depth = abs(y_outer - y_inner)
-    # Side jambs (iron) & top lintel leaving interior [-0.94..+0.94, z=0.80..1.68] clear for 180.8cm belt
+    # Continuous solid stone plinth sill down to Z=0 (eliminating dark ground gap below hood!)
+    # while leaving interior [-0.94..+0.94, z=0.80..1.68] clear for 180.8cm belt
     parts.append(_create_part(f"{prefix}_SideL", _bm_box((-1.06, ym, 1.06), (0.24, depth, 1.24)), mats["M_FF_WroughtIron"], col, 0.018))
     parts.append(_create_part(f"{prefix}_SideR", _bm_box((1.06, ym, 1.06), (0.24, depth, 1.24)), mats["M_FF_WroughtIron"], col, 0.018))
     parts.append(_create_part(f"{prefix}_Top", _bm_box((0.0, ym, 1.78), (2.36, depth + 0.08, 0.24)), mats["M_FF_WroughtIron"], col, 0.02))
-    parts.append(_create_part(f"{prefix}_Sill", _bm_box((0.0, ym, 0.61), (2.36, depth + 0.08, 0.38)), mats["M_FF_RoughStone"], col, 0.02))
+    parts.append(_create_part(f"{prefix}_Sill", _bm_box((0.0, ym, 0.41), (2.36, depth + 0.08, 0.78)), mats["M_FF_RoughStone"], col, 0.02))
+    parts.append(_create_part(f"{prefix}_IronPlateSill", _bm_box((0.0, ym, 0.79), (1.94, depth + 0.02, 0.06)), mats["M_FF_WroughtIron"], col, 0.008))
     # Furnace throat backing positioned cleanly inside collar behind belt endpoint
     parts.append(
         _create_part(
             f"{prefix}_Throat",
-            _bm_box((0.0, y_throat, 1.12), (1.84, 0.16, 1.12)),
+            _bm_box((0.0, y_throat, 1.10), (1.84, 0.16, 1.30)),
             mats["M_FF_EmberGlow" if "Output" in prefix else "M_FF_WroughtIron"],
             col,
             0.0,
+            smooth=False,
         )
     )
-    # Timber support legs down to ground outside belt clear zone
-    parts.append(_create_part(f"{prefix}_PostL", _bm_box((-1.06, ym, 0.22), (0.22, 0.24, 0.44)), mats["M_FF_TimberPlanks"], col, 0.015))
-    parts.append(_create_part(f"{prefix}_PostR", _bm_box((1.06, ym, 0.22), (0.22, 0.24, 0.44)), mats["M_FF_TimberPlanks"], col, 0.015))
+    parts.append(_create_part(f"{prefix}_PostL", _bm_box((-1.06, ym, 0.22), (0.22, 0.24, 0.44)), mats["M_FF_WarmOak"], col, 0.015))
+    parts.append(_create_part(f"{prefix}_PostR", _bm_box((1.06, ym, 0.22), (0.22, 0.24, 0.44)), mats["M_FF_WarmOak"], col, 0.015))
 
 
 def _add_socket_empties(col: bpy.types.Collection, z_shift: float = 0.0, include_feet: bool = False) -> None:
@@ -503,26 +429,28 @@ def build_stone_bloomery() -> int:
     # ------------------------------------------------------------------
     # 7. Timber Work-Shed Overhang & Roofed Awning Over Hearth (-X)
     # ------------------------------------------------------------------
-    _add_beam(parts, "Frame_ColNW", (-1.92, 1.70, 0.10), (-1.92, 1.70, 2.85), 0.22, mats["M_FF_TimberPlanks"], export_col)
-    _add_beam(parts, "Frame_ColSW", (-1.92, -2.10, 0.10), (-1.92, -2.10, 2.85), 0.22, mats["M_FF_TimberPlanks"], export_col)
-    _add_beam(parts, "Frame_BeamW", (-1.92, -2.25, 2.82), (-1.92, 1.85, 2.82), 0.20, mats["M_FF_TimberPlanks"], export_col)
-    _add_beam(parts, "Frame_TieWN", (-1.92, 1.70, 2.85), (-1.20, 1.70, 3.28), 0.16, mats["M_FF_TimberPlanks"], export_col)
-    _add_beam(parts, "Frame_TieWS", (-1.92, -2.10, 2.85), (-1.20, -2.10, 3.28), 0.16, mats["M_FF_TimberPlanks"], export_col)
-    _add_beam(parts, "Frame_TieWM", (-1.92, cy, 2.85), (-1.20, cy, 3.28), 0.16, mats["M_FF_TimberPlanks"], export_col)
-    _add_beam(parts, "Brace_WN", (-1.92, 1.70, 2.05), (-1.92, 1.00, 2.82), 0.12, mats["M_FF_TimberPlanks"], export_col)
-    _add_beam(parts, "Brace_WS", (-1.92, -2.10, 2.05), (-1.92, -1.40, 2.82), 0.12, mats["M_FF_TimberPlanks"], export_col)
+    # Twin heavy warm-oak awning frame over -X hearth (harmonized with walnut awning planks)
+    _add_beam(parts, "Frame_ColNW", (-1.92, 1.70, 0.10), (-1.92, 1.70, 2.85), 0.22, mats["M_FF_WarmOak"], export_col)
+    _add_beam(parts, "Frame_ColSW", (-1.92, -2.10, 0.10), (-1.92, -2.10, 2.85), 0.22, mats["M_FF_WarmOak"], export_col)
+    _add_beam(parts, "Frame_BeamW", (-1.92, -2.25, 2.82), (-1.92, 1.85, 2.82), 0.20, mats["M_FF_WarmOak"], export_col)
+    _add_beam(parts, "Frame_TieWN", (-1.92, 1.70, 2.85), (-1.20, 1.70, 3.28), 0.16, mats["M_FF_WarmOak"], export_col)
+    _add_beam(parts, "Frame_TieWS", (-1.92, -2.10, 2.85), (-1.20, -2.10, 3.28), 0.16, mats["M_FF_WarmOak"], export_col)
+    _add_beam(parts, "Frame_TieWM", (-1.92, cy, 2.85), (-1.20, cy, 3.28), 0.16, mats["M_FF_WarmOak"], export_col)
+    _add_beam(parts, "Brace_WN", (-1.92, 1.70, 2.05), (-1.92, 1.00, 2.82), 0.12, mats["M_FF_WarmOak"], export_col)
+    _add_beam(parts, "Brace_WS", (-1.92, -2.10, 2.05), (-1.92, -1.40, 2.82), 0.12, mats["M_FF_WarmOak"], export_col)
 
     # Sloped plank shed awning over the -X forge hearth
     roof_bm = _bm_box((-1.62, cy, 3.22), (1.18, 4.30, 0.11))
     bmesh.ops.rotate(roof_bm, cent=Vector((-1.62, cy, 3.22)), matrix=Matrix.Rotation(math.radians(-30.0), 3, "Y"))
     parts.append(_create_part("Hearth_AwningRoof", roof_bm, mats["M_FF_TimberPlanks"], export_col, 0.015))
+    _add_beam(parts, "Hearth_AwningEaveBeam", (-2.12, -2.35, 2.94), (-2.12, 1.95, 2.94), 0.10, mats["M_FF_WarmOak"], export_col, 0.01)
 
     for px_s, py_s in [(-1.92, 1.70), (-1.92, -2.10)]:
         parts.append(_create_part("Post_IronShoe", _bm_box((px_s, py_s, 0.20), (0.28, 0.28, 0.36)), mats["M_FF_WroughtIron"], export_col, 0.012))
 
     # Output & Input belt-hood upper timber header beams resting flush atop the iron port lintels (Z=1.90)
-    _add_beam(parts, "Hood_BeamN", (-1.22, 1.92, 1.99), (1.22, 1.92, 1.99), 0.18, mats["M_FF_TimberPlanks"], export_col)
-    _add_beam(parts, "Hood_BeamS", (-1.22, -2.32, 1.99), (1.22, -2.32, 1.99), 0.18, mats["M_FF_TimberPlanks"], export_col)
+    _add_beam(parts, "Hood_BeamN", (-1.22, 1.92, 1.99), (1.22, 1.92, 1.99), 0.18, mats["M_FF_WarmOak"], export_col)
+    _add_beam(parts, "Hood_BeamS", (-1.22, -2.32, 1.99), (1.22, -2.32, 1.99), 0.18, mats["M_FF_WarmOak"], export_col)
 
     # ------------------------------------------------------------------
     # 8. Exact Power Connection Mast (-2.20, -2.80, +4.80 m)
@@ -530,12 +458,12 @@ def build_stone_bloomery() -> int:
     # ------------------------------------------------------------------
     px, py, pz = -2.20, -2.80, 4.80
     parts.append(_create_part("PowerMast_Footing", _bm_box((px, py, 0.22), (0.56, 0.56, 0.44)), mats["M_FF_RoughStone"], export_col, 0.02))
-    _add_beam(parts, "PowerMast_Post", (px, py, 0.40), (px, py, pz), 0.20, mats["M_FF_TimberPlanks"], export_col)
-    _add_beam(parts, "PowerMast_Brace", (-1.92, -2.10, 2.82), (px, py, 3.85), 0.14, mats["M_FF_TimberPlanks"], export_col)
+    _add_beam(parts, "PowerMast_Post", (px, py, 0.40), (px, py, pz), 0.20, mats["M_FF_WarmOak"], export_col)
+    _add_beam(parts, "PowerMast_Brace", (-1.92, -2.10, 2.82), (px, py, 3.85), 0.14, mats["M_FF_WarmOak"], export_col)
     _add_beam(parts, "PowerMast_Tie", (-1.15, -1.55, 4.35), (px, py, 4.65), 0.12, mats["M_FF_WroughtIron"], export_col, 0.01)
     # Wrought-iron insulator cap & caged warm lantern beneath power wire anchor (pz = 4.80 m)
     parts.append(_create_part("PowerMast_IronCap", _bm_box((px, py, pz - 0.12), (0.36, 0.36, 0.22)), mats["M_FF_WroughtIron"], export_col, 0.015))
-    parts.append(_create_part("PowerMast_Ring", _bm_cylinder((px, py, pz + 0.02), 0.10, 0.10, 0.10, segments=12), mats["M_FF_WroughtIron"], export_col, 0.005))
+    parts.append(_create_part("PowerMast_Ring", _bm_cylinder((px, py, pz + 0.02), 0.10, 0.10, 0.10, segments=20), mats["M_FF_WroughtIron"], export_col, 0.005))
     parts.append(_create_part("PowerMast_LanternCore", _bm_box((px + 0.28, py, pz - 0.44), (0.16, 0.16, 0.22)), mats["M_FF_EmberGlow"], export_col, 0.0))
     parts.append(_create_part("PowerMast_LanternTop", _bm_box((px + 0.28, py, pz - 0.30), (0.24, 0.24, 0.06)), mats["M_FF_WroughtIron"], export_col, 0.01))
     parts.append(_create_part("PowerMast_LanternBot", _bm_box((px + 0.28, py, pz - 0.58), (0.22, 0.22, 0.06)), mats["M_FF_WroughtIron"], export_col, 0.01))
@@ -565,6 +493,7 @@ def build_stone_bloomery() -> int:
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
 
     _add_box_uv(hero.data, texels_per_meter=0.40)
+    mp.apply_weighted_normals(hero)
     while len(hero.data.uv_layers) < 2:
         hero.data.uv_layers.new(name="Lightmap")
     hero.data.uv_layers[0].name = "UVMap"
@@ -587,14 +516,13 @@ def build_stone_bloomery() -> int:
         ("UCX_SM_FF_StoneBloomery_04", (-2.20, -2.80, 2.45), (0.55, 0.55, 4.90)),
     ]
     for ucx_name, center, size in ucx_boxes:
-        ucx = _create_part(ucx_name, _bm_box(center, size), mats["M_FF_WroughtIron"], export_col, bevel_width=0.0)
+        ucx = _create_part(ucx_name, _bm_box(center, size), mats["M_FF_WroughtIron"], export_col, bevel_width=0.0, smooth=False)
         ucx.display_type = "WIRE"
         ucx.hide_render = True
     _add_socket_empties(export_col, z_shift=0.0, include_feet=True)
 
     # ------------------------------------------------------------------
     # 12. Frame Studio_Icon_Camera & Studio Lights for full 8.4m Silhouette
-    # Frame -X/-Y view so glowing hearth, power mast, and port bracket are all crisp
     # ------------------------------------------------------------------
     target = Vector((-0.2, -0.20, 3.85))
     cam_obj = bpy.data.objects.get("Studio_Icon_Camera")
@@ -616,7 +544,6 @@ def build_stone_bloomery() -> int:
             lobj.data.size = lsize
             toolkit._point_at(lobj, target)
 
-    # Report bounds & tri count
     bpy.context.view_layer.update()
     pts = [hero.matrix_world @ Vector(c) for c in hero.bound_box]
     mn = [min(p[i] for p in pts) for i in range(3)]
@@ -633,19 +560,11 @@ def build_stone_bloomery() -> int:
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT_BLEND))
     print(f"[OK] Saved -> {OUT_BLEND}")
 
-    # Render crisp beauty preview before exporting proxy
-    PREVIEW_PNG.parent.mkdir(parents=True, exist_ok=True)
-    scene.render.resolution_x = 768
-    scene.render.resolution_y = 768
-    scene.cycles.samples = 48
-    scene.render.film_transparent = True
-    scene.render.filepath = str(PREVIEW_PNG)
-    bpy.ops.render.render(write_still=True)
-    print(f"[OK] Rendered beauty preview -> {PREVIEW_PNG}")
-
     if toolkit.cmd_validate_export(OUT_BLEND, HERO_FBX) != 0:
         return 1
 
+    toolkit.cmd_render_icon(OUT_BLEND, ICON_256, ICON_512)
+    mp.render_qa_sheet(OUT_BLEND, mp.QA_DIR / "QA_SM_FF_StoneBloomery.png", Vector((-10.5, -11.2, 8.6)), target, cam_lens=45.0)
     return build_vfx_socket_proxy()
 
 
