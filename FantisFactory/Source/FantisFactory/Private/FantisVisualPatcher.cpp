@@ -18,12 +18,14 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
+#include "Equipment/FGBuildGun.h"
 #include "FGBackgroundThread.h"
 #include "FGColoredInstanceMeshProxy.h"
 #include "FGDecorationTemplate.h"
 #include "FGFactoryLegsComponent.h"
 #include "FGFactorySettings.h"
 #include "FGLadderComponent.h"
+#include "FGPortableMiner.h"
 #include "FGProductionIndicatorInstanceComponent.h"
 #include "FGVertexAnimatedMeshComponent.h"
 #include "InstanceData.h"
@@ -92,10 +94,16 @@ TSet<FName> GAppliedOverrideIds;
 TMap<TWeakObjectPtr<UClass>, FFantisResolvedOverride> GRuntimeOverridesByClass;
 FDelegateHandle GBuildableBeginPlayHandle;
 FDelegateHandle GStartProductionEffectsHandle;
+FDelegateHandle GBuildGunBeginPlayHandle;
+FDelegateHandle GBuildGunEquipHandle;
+FDelegateHandle GPortableMinerBeginPlayHandle;
+TWeakObjectPtr<UStaticMesh> GCachedArchitectsStaffMesh;
+TWeakObjectPtr<UStaticMesh> GCachedHandDredgeRigMesh;
 bool GbHooksInstalled = false;
 bool GbAppliedFoundationMaterial = false;
 bool GbAppliedWallMaterial = false;
 bool GbAppliedFactoryLegsSettings = false;
+bool GbAppliedEquipmentCaches = false;
 
 bool HideAndClearWireSkelComponent(USkeletalMeshComponent* SkelComp)
 {
@@ -656,8 +664,28 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 		{
 			OnFactoryProductionEffectsStarted(Self, bDidStartProducing);
 		});
+	GBuildGunBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD(
+		AFGBuildGun,
+		BeginPlay,
+		[](auto& /*Scope*/, AFGBuildGun* Self)
+		{
+			PatchBuildGunVisuals(Self);
+		});
+	GBuildGunEquipHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGBuildGun::Equip,
+		[](AFGBuildGun* Self, AFGCharacterPlayer* /*Character*/)
+		{
+			PatchBuildGunVisuals(Self);
+		});
+	GPortableMinerBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD(
+		AFGPortableMiner,
+		BeginPlay,
+		[](auto& /*Scope*/, AFGPortableMiner* Self)
+		{
+			OnPortableMinerBeginPlay(Self);
+		});
 	GbHooksInstalled = true;
-	UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Runtime buildable & VFX visual hooks installed."));
+	UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Runtime buildable, equipment & VFX visual hooks installed."));
 #endif
 }
 
@@ -676,11 +704,29 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_METHOD(AFGBuildableFactory::TryStartProductionLoopEffects, GStartProductionEffectsHandle);
 			GStartProductionEffectsHandle.Reset();
 		}
+		if (GBuildGunBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildGun, BeginPlay, GBuildGunBeginPlayHandle);
+			GBuildGunBeginPlayHandle.Reset();
+		}
+		if (GBuildGunEquipHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGBuildGun::Equip, GBuildGunEquipHandle);
+			GBuildGunEquipHandle.Reset();
+		}
+		if (GPortableMinerBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGPortableMiner, BeginPlay, GPortableMinerBeginPlayHandle);
+			GPortableMinerBeginPlayHandle.Reset();
+		}
 	}
 	GbHooksInstalled = false;
 	GbAppliedFoundationMaterial = false;
 	GbAppliedWallMaterial = false;
 	GbAppliedFactoryLegsSettings = false;
+	GbAppliedEquipmentCaches = false;
+	GCachedArchitectsStaffMesh.Reset();
+	GCachedHandDredgeRigMesh.Reset();
 	GAppliedOverrideIds.Reset();
 	GRuntimeOverridesByClass.Reset();
 #endif
@@ -706,6 +752,10 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 	if (!GbAppliedWallMaterial && ApplyWallMaterialOverrides())
 	{
 		GbAppliedWallMaterial = true;
+	}
+	if (!GbAppliedEquipmentCaches && ApplyEquipmentVisualCaches())
+	{
+		GbAppliedEquipmentCaches = true;
 	}
 
 	for (const FFantisVisualOverride& Override : GetOverrides())
@@ -2058,6 +2108,186 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 		OnFactoryProductionEffectsStarted(Factory, false);
 	}
 }
+
+bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
+{
+	auto LoadKeepEquipmentMesh = [](const TCHAR* AssetPath, TWeakObjectPtr<UStaticMesh>& OutCache) -> UStaticMesh*
+	{
+		if (OutCache.IsValid())
+		{
+			return OutCache.Get();
+		}
+		UStaticMesh* Loaded = LoadObject<UStaticMesh>(nullptr, AssetPath);
+		if (!IsValid(Loaded))
+		{
+			UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher: Failed to load equipment mesh '%s'."), AssetPath);
+			return nullptr;
+		}
+		FFantisFactoryModule::KeepAssetAlive(Loaded);
+		for (const FStaticMaterial& MatSlot : Loaded->GetStaticMaterials())
+		{
+			FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+		}
+		OutCache = Loaded;
+		return Loaded;
+	};
+
+	UStaticMesh* StaffMesh = LoadKeepEquipmentMesh(
+		TEXT("/FantisFactory/Tier00/Equipment/SM_FF_ArchitectsStaff.SM_FF_ArchitectsStaff"),
+		GCachedArchitectsStaffMesh);
+	UStaticMesh* DredgeMesh = LoadKeepEquipmentMesh(
+		TEXT("/FantisFactory/Tier00/Equipment/SM_FF_HandDredgeRig.SM_FF_HandDredgeRig"),
+		GCachedHandDredgeRigMesh);
+	return IsValid(StaffMesh) && IsValid(DredgeMesh);
+}
+
+void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun* BuildGun)
+{
+	if (!IsValid(BuildGun) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	if (!GCachedArchitectsStaffMesh.IsValid())
+	{
+		ApplyEquipmentVisualCaches();
+	}
+	UStaticMesh* StaffMesh = GCachedArchitectsStaffMesh.Get();
+	if (!IsValid(StaffMesh))
+	{
+		return;
+	}
+
+	TArray<USkeletalMeshComponent*> SkelComponents;
+	BuildGun->GetComponents<USkeletalMeshComponent>(SkelComponents);
+	for (USkeletalMeshComponent* SkelComp : SkelComponents)
+	{
+		if (!IsValid(SkelComp))
+		{
+			continue;
+		}
+		const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
+		const FString SkelName = SkelAsset ? SkelAsset->GetName() : FString();
+		if (!SkelName.Contains(TEXT("BuildGun"), ESearchCase::IgnoreCase)
+			|| SkelName.Contains(TEXT("ChainLoop"), ESearchCase::IgnoreCase))
+		{
+			continue;
+		}
+
+		// Hide only the vanilla pistol mesh without propagating to attached replacement children
+		SkelComp->SetVisibility(false, false);
+		SkelComp->SetHiddenInGame(true, false);
+		SkelComp->SetCastShadow(false);
+
+		UStaticMeshComponent* StaffSMC = nullptr;
+		for (USceneComponent* Child : SkelComp->GetAttachChildren())
+		{
+			if (UStaticMeshComponent* Candidate = Cast<UStaticMeshComponent>(Child))
+			{
+				if (Candidate->ComponentTags.Contains(FName(TEXT("FF_ArchitectsStaffMesh")))
+					|| Candidate->GetName().StartsWith(TEXT("FF_ArchitectsStaffMesh")))
+				{
+					StaffSMC = Candidate;
+					break;
+				}
+			}
+		}
+
+		if (!IsValid(StaffSMC))
+		{
+			const FName CompName = MakeUniqueObjectName(
+				BuildGun,
+				UStaticMeshComponent::StaticClass(),
+				TEXT("FF_ArchitectsStaffMesh"));
+			StaffSMC = NewObject<UStaticMeshComponent>(BuildGun, CompName);
+			if (!IsValid(StaffSMC))
+			{
+				continue;
+			}
+			StaffSMC->ComponentTags.AddUnique(FName(TEXT("FF_ArchitectsStaffMesh")));
+			StaffSMC->SetStaticMesh(StaffMesh);
+			StaffSMC->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			StaffSMC->SetGenerateOverlapEvents(false);
+			StaffSMC->SetOnlyOwnerSee(SkelComp->bOnlyOwnerSee);
+			StaffSMC->SetOwnerNoSee(SkelComp->bOwnerNoSee);
+			StaffSMC->SetupAttachment(SkelComp);
+			StaffSMC->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+			StaffSMC->SetRelativeScale3D(FVector::OneVector);
+			StaffSMC->RegisterComponent();
+		}
+		else
+		{
+			StaffSMC->SetOnlyOwnerSee(SkelComp->bOnlyOwnerSee);
+			StaffSMC->SetOwnerNoSee(SkelComp->bOwnerNoSee);
+			StaffSMC->SetVisibility(true, false);
+			StaffSMC->SetHiddenInGame(false, false);
+		}
+	}
+}
+
+void FFantisVisualPatcher::OnPortableMinerBeginPlay(AFGPortableMiner* Miner)
+{
+	if (!IsValid(Miner) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	if (!GCachedHandDredgeRigMesh.IsValid())
+	{
+		ApplyEquipmentVisualCaches();
+	}
+	UStaticMesh* DredgeMesh = GCachedHandDredgeRigMesh.Get();
+	if (!IsValid(DredgeMesh))
+	{
+		return;
+	}
+
+	// Hide vanilla skeletal miner visuals while leaving collision/use boxes active for E-interact
+	TArray<USkeletalMeshComponent*> SkelComponents;
+	Miner->GetComponents<USkeletalMeshComponent>(SkelComponents);
+	for (USkeletalMeshComponent* SkelComp : SkelComponents)
+	{
+		if (!IsValid(SkelComp))
+		{
+			continue;
+		}
+		SkelComp->SetVisibility(false, false);
+		SkelComp->SetHiddenInGame(true, false);
+		SkelComp->SetCastShadow(false);
+	}
+
+	TArray<UStaticMeshComponent*> StaticComponents;
+	Miner->GetComponents<UStaticMeshComponent>(StaticComponents);
+	for (UStaticMeshComponent* Existing : StaticComponents)
+	{
+		if (IsValid(Existing)
+			&& (Existing->GetFName() == FName(TEXT("FF_HandDredgeRigMesh"))
+				|| Existing->ComponentTags.Contains(FName(TEXT("FF_HandDredgeRigMesh")))))
+		{
+			Existing->SetVisibility(true, false);
+			Existing->SetHiddenInGame(false, false);
+			return;
+		}
+	}
+
+	USceneComponent* Root = Miner->GetRootComponent();
+	if (!IsValid(Root))
+	{
+		return;
+	}
+
+	if (UStaticMeshComponent* DredgeSMC = NewObject<UStaticMeshComponent>(Miner, TEXT("FF_HandDredgeRigMesh")))
+	{
+		DredgeSMC->ComponentTags.AddUnique(FName(TEXT("FF_HandDredgeRigMesh")));
+		DredgeSMC->SetStaticMesh(DredgeMesh);
+		DredgeSMC->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		DredgeSMC->SetGenerateOverlapEvents(false);
+		DredgeSMC->SetupAttachment(Root);
+		DredgeSMC->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+		DredgeSMC->SetRelativeScale3D(FVector::OneVector);
+		DredgeSMC->RegisterComponent();
+	}
+}
 #else
 bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride&) { return false; }
 bool FFantisVisualPatcher::ApplyMaterialSetOverride(const TCHAR*, TArrayView<const TCHAR* const>, TArrayView<const TCHAR* const>, TFunctionRef<bool(const FString&)>, const TCHAR*, int32&, int32&) { return false; }
@@ -2077,4 +2307,7 @@ bool FFantisVisualPatcher::PatchDescriptorIcons(const FFantisVisualOverride&) { 
 bool FFantisVisualPatcher::ApplyDescriptorIconsByPath(const FString&, const FString&, const FString&, const FString&) { return false; }
 void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable*) {}
 void FFantisVisualPatcher::OnFactoryProductionEffectsStarted(AFGBuildableFactory*, bool) {}
+bool FFantisVisualPatcher::ApplyEquipmentVisualCaches() { return false; }
+void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun*) {}
+void FFantisVisualPatcher::OnPortableMinerBeginPlay(AFGPortableMiner*) {}
 #endif

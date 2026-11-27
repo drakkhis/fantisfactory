@@ -4,9 +4,11 @@
 #include "Containers/ArrayView.h"
 #include "Templates/Function.h"
 
+class AFGBuildGun;
 class AFGBuildable;
 class AFGBuildableConveyorLift;
 class AFGBuildableFactory;
+class AFGPortableMiner;
 class UClass;
 class UFGFactoryLegsComponent;
 class UObject;
@@ -84,6 +86,9 @@ private:
 	static bool ApplyFoundationMaterialOverrides();
 	static bool ApplyWallMaterialOverrides();
 	static bool ApplyFactoryLegsSettingsOverride();
+	static bool ApplyEquipmentVisualCaches();
+	static void PatchBuildGunVisuals(AFGBuildGun* BuildGun);
+	static void OnPortableMinerBeginPlay(AFGPortableMiner* Miner);
 	static bool PatchFactoryLegsComponent(UFGFactoryLegsComponent* LegsComp, const FFantisResolvedOverride& Resolved);
 	static bool PatchStaticMeshComponent(UStaticMeshComponent* SMC, const FFantisResolvedOverride& Resolved);
 	static bool PatchSkeletalMeshComponent(USkeletalMeshComponent* SkelComp, const FFantisResolvedOverride& Resolved);
