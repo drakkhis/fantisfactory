@@ -4,13 +4,14 @@ description: >-
   Comprehensive runbook for creating, aligning, importing, cooking, and deploying
   FantisFactory visual-overhaul models, belts, materials, VFX, and foundation skins
   for Satisfactory 1.1+ (UE 5.6.1-CSS, SML 3.12.0, Blender 5.3.0). Always activate
-  when building any new machine, belt, pole, foundation material, or modifying
+  alongside blender-model-visual-polish and ue5-material-anti-tiling when building
+  any new machine, belt, pole, foundation/wall material, or modifying
   FantisVisualPatcher.
 ---
 
 # FantisFactory Asset, Material & Visual-Override Runbook
 
-Follow this verified workflow for every Tier 0–9 visual-overhaul target before authoring geometry, shaders, or C++ hooks.
+Follow this verified workflow for every Tier 0–9 visual-overhaul target before authoring geometry, shaders, or C++ hooks. Always pair this runbook with **`blender-model-visual-polish`** (geometry hygiene, bevels, `WeightedNormal`, studio QA) and **`ue5-material-anti-tiling`** (macro breakup, DX normals, distance calming), with **this runbook taking strict precedence** on coordinates, sockets, UVs, and ShaderMap invariants.
 
 ---
 
@@ -51,6 +52,18 @@ Never guess class paths, mesh names, transforms, or sockets. Always inspect both
 
 ---
 
+## 2.5 Blender Visual-Polish, Poly-Budget & Texture Hygiene
+
+1. **Shared Geometry Primitives (`tools/models/mesh_primitives.py`):**
+   - Route structural meshes through `mp.create_part()` (clean edge bevels, smooth-by-angle + baked `WeightedNormal`), `mp.bm_beam()` (`FF_PRESERVE_UV` axis-aligned UVs preserved in `apply_box_uv`), `mp.add_riveted_iron_strap()`, `mp.add_mullioned_window()`, and `mp.add_gable_roof_details()` rather than raw sharp cubes or unsmoothed cylinders.
+   - Use `bevel_segments=1` (or `bevel_width=0.0` on tiny rivets/rungs) on high-count decorative trim so silhouettes stay crisp within real-time budgets: **`<= 25k` tris** (Keep/Spire landmarks), **`<= 12k` tris** (machines/chests/towers), **`<= 5k` tris** (logistics/poles/equipment).
+   - Keep studio lights, camera rigs, and `LightPath` backdrop setups strictly outside `Export_Model` (inside `Studio_Icon_Rig` / non-exported collections).
+2. **DirectX Normal Map Orientation (`NormalDX`):**
+   - UE5 uses DirectX normals (`+Y` = `Green` down / embossed). Whenever rotating a procedural plank/belt normal patch **90° CCW** (`np.rot90(..., k=1)`), always transform `(nx', ny') = (ny, 1.0 - nx)` in `[0, 1]` float space (verify visually with oblique highlights).
+   - Keep custom roller belts seamless across `dV = 0.25` (512px) with `U=0.500` seam integrity and `Alpha = 255`.
+
+---
+
 ## 3. Conveyor Belts, Splines & Materials (Zero Crash Rules)
 
 1. **NEVER duplicate `/Game/FactoryGame/MasterMaterials/MM_ConveyorBelt` into a custom `BLEND_Masked` master material.**
@@ -85,10 +98,11 @@ Never guess class paths, mesh names, transforms, or sockets. Always inspect both
 
 ---
 
-## 5. Foundations & Customizer Materials (`FicsitSet` / Shipping-Safe Swaps)
+## 5. Foundations, Materials & Anti-Tiling (Shipping-Safe Swaps)
 
-1. **Use simple opaque PBR materials:**
-   - Define `M_FF_TimberFoundation` in `assets/packs/manifests/ue_import_manifest.json` under `"materials"` with 2048×2048 seamless `BaseColor`, `NormalDX`, and `ORM` (`R=AO, G=Roughness, B=Metallic`) textures. Because it uses the exact standard `ue_import_pipeline.py` PBR graph, it shares the `C4974182` opaque ShaderMap with **zero additional shaders**.
+1. **Shared World-Space Anti-Tiling Graph (Zero Extra ShaderMaps):**
+   - Define custom opaque PBR materials under `"materials"` in `assets/packs/manifests/ue_import_manifest.json` using 2048×2048 seamless `BaseColor`, `NormalDX`, and `ORM` (`R=AO, G=Roughness, B=Metallic`) textures plus per-material `anti_tiling` scalars and shared `T_FF_MacroVariation_Linear`.
+   - `tools/ue_import_pipeline.py` builds the identical 5-sampler world-space anti-tiling graph (`SSM_WRAP_WORLD_GROUP_SETTINGS`, dual-scale macro variation, roughness `Clamp`, `PixelDepth` distant roughness & normal calming; UE 5.6 shortened pin names `"UVs"`, `""`, `"Min"`, `"Max"`) on every opaque PBR material so **all 11+ opaque PBR materials share 1 single ShaderMapHash**, alongside `M_FF_EmberGlow` (**strictly 2 `ShaderMapHash`es total** across all platforms).
 2. **NEVER call `UStaticMesh::SetMaterial()` at runtime!**
    - `UStaticMesh::SetMaterial()` is `#if WITH_EDITOR`-only and fails Shipping cross-compilation.
    - Instead, guard under `#if !UE_SERVER`, keep the material and each `UStaticMesh` alive via `FFantisFactoryModule::KeepAssetAlive(...)`, and assign:
@@ -106,7 +120,7 @@ Always execute in this exact order after changes:
    - `.venv/bin/python tools/models/<texture_script>.py` (if applicable)
    - `/usr/bin/blender --background --python-exit-code 1 --python tools/models/<model_script>.py`
    - Note: `tools/blender_ue_toolkit.py` takes **positional arguments** (`validate-export <blend> <fbx>`, `render-icon <blend> <out256> <out512>`).
-   - **Visually inspect every `512px` icon PNG via `read_file`** before UE import.
+   - **Visually inspect EVERY regenerated `512px` icon PNG AND 3-angle `QA_*.png` strip (`Hero / Rear / Close-Up`) via `read_file`** (confirm poly budget compliance, no floating parts, Z-fighting, harsh faceting, or broken normals) before UE import.
 2. **Manifest & UE5 Import:**
    - `.venv/bin/python tools/ue_import_pipeline.py --validate-only`
    - `source tools/env.sh && "${UE_EDITOR_CMD}" "${UPROJECT}" -run=pythonscript -script="${REPO_ROOT}/tools/ue_import_pipeline.py" -unattended -nop4 -nosplash -NullRHI`
@@ -115,7 +129,7 @@ Always execute in this exact order after changes:
    - `./tools/build_editor.sh` (verify Linux Editor C++ compile = 0 errors/warnings)
    - `./tools/run_tests.sh` (pure C++20 progression core tests + Python checks)
    - `./tools/package_release.sh` (Shipping Win64 + Win64Server + LinuxServer)
-   - Audit `tools/reference/sml/Saved/Shaders/PCD3D_SM6-PCD3D_SM6/ShaderAssetInfo-FantisFactory-PCD3D_SM6-PCD3D_SM6.assetinfo.json` -> confirm ONLY the 2 opaque ShaderMaps and zero custom belt/masked shaders.
+   - Audit all 4 `tools/reference/sml/Saved/Shaders/*/ShaderAssetInfo-FantisFactory-*.assetinfo.json` (`PCD3D_SM5`, `PCD3D_SM6`, `VULKAN_SM5`, `VULKAN_SM6`) by grouping `ShaderCodeToAssets` entries by `ShaderMapHash` -> confirm **strictly 2 `ShaderMapHash`es** per platform and zero custom belt/masked shaders.
 4. **Local Playtest Deploy & Env Sanity Check:**
    - `./tools/deploy_local.sh` (deploys to BOTH SatisSwap `/home/drakkhis/.local/share/SatisSwap/profiles/FanyisFactory Testing/FantisFactory` AND `Game/FactoryGame/Mods/FantisFactory`)
    - `./tools/check_env.sh` (`ALL CHECKS PASSED.`)
