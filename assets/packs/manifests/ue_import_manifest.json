@@ -491,6 +491,56 @@
       "name": "T_Icon_WoodcuttersAxe_512",
       "dest_folder": "/FantisFactory/Tier00/Icons",
       "file": "assets/exports/tier00/icons/T_Icon_WoodcuttersAxe_512.png"
+    },
+    {
+      "name": "T_Icon_TimberPlanks_256",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_TimberPlanks_256.png"
+    },
+    {
+      "name": "T_Icon_TimberPlanks_512",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_TimberPlanks_512.png"
+    },
+    {
+      "name": "T_Icon_CutStone_256",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_CutStone_256.png"
+    },
+    {
+      "name": "T_Icon_CutStone_512",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_CutStone_512.png"
+    },
+    {
+      "name": "T_Icon_WroughtIronIngot_256",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_WroughtIronIngot_256.png"
+    },
+    {
+      "name": "T_Icon_WroughtIronIngot_512",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_WroughtIronIngot_512.png"
+    },
+    {
+      "name": "T_Icon_WroughtIronPlate_256",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_WroughtIronPlate_256.png"
+    },
+    {
+      "name": "T_Icon_WroughtIronPlate_512",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_WroughtIronPlate_512.png"
+    },
+    {
+      "name": "T_Icon_IronFittings_256",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_IronFittings_256.png"
+    },
+    {
+      "name": "T_Icon_IronFittings_512",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_IronFittings_512.png"
     }
   ],
   "meshes": [
@@ -1090,6 +1140,77 @@
         "M_FF_WarmOak": "M_FF_WarmOak",
         "M_FF_Leather": "M_FF_Leather",
         "M_FF_MithrilSteel": "M_FF_MithrilSteel",
+        "M_FF_Brass": "M_FF_Brass",
+        "M_FF_Copper": "M_FF_Copper"
+      }
+    },
+    {
+      "name": "SM_FF_TimberPlanks",
+      "dest_folder": "/FantisFactory/Tier00/Items",
+      "fbx": "assets/exports/tier00/items/SM_FF_TimberPlanks.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_TimberPlanks": "M_FF_TimberPlanks",
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_Copper": "M_FF_Copper",
+        "M_FF_Brass": "M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_CutStone",
+      "dest_folder": "/FantisFactory/Tier00/Items",
+      "fbx": "assets/exports/tier00/items/SM_FF_CutStone.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_RoughStone": "M_FF_RoughStone",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "M_FF_MithrilSteel",
+        "M_FF_Brass": "M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_WroughtIronIngot",
+      "dest_folder": "/FantisFactory/Tier00/Items",
+      "fbx": "assets/exports/tier00/items/SM_FF_WroughtIronIngot.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "M_FF_MithrilSteel",
+        "M_FF_Brass": "M_FF_Brass",
+        "M_FF_Copper": "M_FF_Copper"
+      }
+    },
+    {
+      "name": "SM_FF_WroughtIronPlate",
+      "dest_folder": "/FantisFactory/Tier00/Items",
+      "fbx": "assets/exports/tier00/items/SM_FF_WroughtIronPlate.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "M_FF_MithrilSteel",
+        "M_FF_Copper": "M_FF_Copper",
+        "M_FF_Brass": "M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_IronFittings",
+      "dest_folder": "/FantisFactory/Tier00/Items",
+      "fbx": "assets/exports/tier00/items/SM_FF_IronFittings.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_MithrilSteel": "M_FF_MithrilSteel",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
         "M_FF_Brass": "M_FF_Brass",
         "M_FF_Copper": "M_FF_Copper"
       }

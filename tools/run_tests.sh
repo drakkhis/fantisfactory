@@ -25,6 +25,7 @@ echo "=== [2/2] Checking Python tooling syntax & CLI help ==="
   "${REPO_ROOT}/tools/models/build_t0_stone_bloomery.py" \
   "${REPO_ROOT}/tools/models/build_t0_wood_belt_and_poles.py" \
   "${REPO_ROOT}/tools/models/build_t0_woodcutters_axe.py" \
+  "${REPO_ROOT}/tools/models/build_t0_items_pack.py" \
   "${REPO_ROOT}/tools/generate_buildables_registry.py" \
   "${REPO_ROOT}/tools/organize_reference_models.py"
 

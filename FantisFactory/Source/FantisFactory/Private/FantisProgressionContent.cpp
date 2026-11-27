@@ -1,5 +1,6 @@
 #include "FantisProgressionContent.h"
 
+#include "Buildables/FGBuildable.h"
 #include "CoreGlobals.h"
 #include "Equipment/FFWoodcuttersAxe.h"
 #include "FGCategory.h"
@@ -8,6 +9,7 @@
 #include "FGSchematicCategory.h"
 #include "FGSchematicManager.h"
 #include "FantisFactoryModule.h"
+#include "FantisFactoryProgressionCore.h"
 #include "Misc/CoreMiscDefines.h"
 #include "Resources/FGItemDescriptor.h"
 #include "Unlocks/FGUnlock.h"
@@ -55,12 +57,259 @@ TSubclassOf<UFGItemDescriptor> LoadItemDescriptor(const TCHAR* ClassPath, const 
 
 void AppendCostEntry(TArray<FItemAmount>& OutList, const TCHAR* DescPath, const TCHAR* Label, const int32 Amount)
 {
-	if (TSubclassOf<UFGItemDescriptor> ItemClass = LoadItemDescriptor(DescPath, Label))
+	TSubclassOf<UFGItemDescriptor> ItemClass;
+	if (FCString::Strcmp(DescPath, TEXT("FF_TimberPlanks")) == 0)
+	{
+		ItemClass = UDesc_FF_TimberPlanks::StaticClass();
+	}
+	else
+	{
+		ItemClass = LoadItemDescriptor(DescPath, Label);
+	}
+	if (ItemClass)
 	{
 		OutList.Emplace(ItemClass, Amount);
 	}
 }
+
+TSubclassOf<UFGRecipe> LoadRecipeClass(const TCHAR* AssetPath, const TCHAR* Label)
+{
+	UClass* Loaded = LoadAndKeepClass(AssetPath, Label);
+	return (Loaded && Loaded->IsChildOf(UFGRecipe::StaticClass())) ? TSubclassOf<UFGRecipe>(Loaded) : nullptr;
+}
+
+UClass* LoadGenericClass(const TCHAR* AssetPath, UClass* BaseClass, const TCHAR* Label)
+{
+	UClass* Loaded = LoadAndKeepClass(AssetPath, Label);
+	return (Loaded && (!BaseClass || Loaded->IsChildOf(BaseClass))) ? Loaded : nullptr;
+}
 } // namespace
+
+UDesc_FF_TimberPlanks::UDesc_FF_TimberPlanks()
+{
+	mDisplayName = NSLOCTEXT("FantisFactory", "Desc_TimberPlanks_Name", "Timber Planks");
+	mAbbreviatedDisplayName = NSLOCTEXT("FantisFactory", "Desc_TimberPlanks_Abbr", "Planks");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Desc_TimberPlanks_Desc",
+		"Sawn oak and timber planks bound in iron strapping. Foundational lumber for wooden roller belts, chests, walls, and timber joinery.");
+	mStackSize = EStackSize::SS_BIG;
+	mCachedStackSize = 200;
+	mCanBeDiscarded = true;
+	mRememberPickUp = true;
+	mEnergyValue = 0.0f;
+	mForm = EResourceForm::RF_SOLID;
+	mMenuPriority = 2.0f;
+}
+
+URecipe_FF_TimberPlanks::URecipe_FF_TimberPlanks()
+{
+	mDisplayNameOverride = false;
+	mManufactoringDuration = 4.0f;
+	mManualManufacturingMultiplier = 0.5f;
+	mManufacturingMenuPriority = 2.0f;
+}
+
+void FFantisProgressionPatcher::ApplyItemDescriptorMetadata(
+	const TCHAR* DescPath,
+	const TCHAR* DisplayName,
+	const TCHAR* AbbreviatedName,
+	const TCHAR* Description,
+	const TCHAR* MeshPath,
+	const TCHAR* SmallIconPath,
+	const TCHAR* BigIconPath,
+	const TCHAR* Label)
+{
+	TSubclassOf<UFGItemDescriptor> DescClass = LoadItemDescriptor(DescPath, Label);
+	if (!DescClass)
+	{
+		return;
+	}
+	UFGItemDescriptor* CDO = Cast<UFGItemDescriptor>(DescClass->GetDefaultObject());
+	if (!CDO)
+	{
+		return;
+	}
+	if (DisplayName && DisplayName[0] != TEXT('\0'))
+	{
+		CDO->mDisplayName = FText::FromString(DisplayName);
+	}
+	if (AbbreviatedName && AbbreviatedName[0] != TEXT('\0'))
+	{
+		CDO->mAbbreviatedDisplayName = FText::FromString(AbbreviatedName);
+	}
+	if (Description && Description[0] != TEXT('\0'))
+	{
+		CDO->mDescription = FText::FromString(Description);
+	}
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		if (MeshPath && MeshPath[0] != TEXT('\0'))
+		{
+			if (UStaticMesh* Mesh = LoadAndKeepAsset<UStaticMesh>(MeshPath, Label))
+			{
+				CDO->mConveyorMesh = Mesh;
+			}
+		}
+		if (SmallIconPath && SmallIconPath[0] != TEXT('\0'))
+		{
+			if (UTexture2D* SmallIcon = LoadAndKeepAsset<UTexture2D>(SmallIconPath, Label))
+			{
+				CDO->mSmallIcon = SmallIcon;
+			}
+		}
+		if (BigIconPath && BigIconPath[0] != TEXT('\0'))
+		{
+			if (UTexture2D* BigIcon = LoadAndKeepAsset<UTexture2D>(BigIconPath, Label))
+			{
+				CDO->mPersistentBigIcon = BigIcon;
+			}
+		}
+	}
+#else
+	(void)MeshPath;
+	(void)SmallIconPath;
+	(void)BigIconPath;
+#endif
+}
+
+void FFantisProgressionPatcher::ApplyBuildableMetadata(
+	const TCHAR* BuildablePath,
+	const TCHAR* DisplayName,
+	const TCHAR* Description,
+	const TCHAR* Label)
+{
+	UClass* BuildableClass = LoadGenericClass(BuildablePath, AFGBuildable::StaticClass(), Label);
+	if (!BuildableClass)
+	{
+		return;
+	}
+	AFGBuildable* CDO = Cast<AFGBuildable>(BuildableClass->GetDefaultObject());
+	if (!CDO)
+	{
+		return;
+	}
+	if (DisplayName && DisplayName[0] != TEXT('\0'))
+	{
+		CDO->mDisplayName = FText::FromString(DisplayName);
+	}
+	if (Description && Description[0] != TEXT('\0'))
+	{
+		CDO->mDescription = FText::FromString(Description);
+	}
+}
+
+void FFantisProgressionPatcher::SetRecipeIngredients(
+	const TCHAR* RecipePath,
+	TArrayView<const FRecipeIngredientSpec> Ingredients,
+	const TCHAR* Label)
+{
+	TSubclassOf<UFGRecipe> RecipeClass = LoadRecipeClass(RecipePath, Label);
+	if (!RecipeClass)
+	{
+		return;
+	}
+	UFGRecipe* RecipeCDO = Cast<UFGRecipe>(RecipeClass->GetDefaultObject());
+	if (!RecipeCDO)
+	{
+		return;
+	}
+	TArray<FItemAmount> NewIngredients;
+	NewIngredients.Reserve(Ingredients.Num());
+	for (const FRecipeIngredientSpec& Spec : Ingredients)
+	{
+		AppendCostEntry(NewIngredients, Spec.DescPath, Spec.Label, Spec.Amount);
+	}
+	if (NewIngredients.Num() > 0)
+	{
+		RecipeCDO->mIngredients = MoveTemp(NewIngredients);
+		if (RecipeCDO->mProduct.Num() > 0)
+		{
+			RecipeCDO->mDisplayNameOverride = false;
+		}
+	}
+}
+
+void FFantisProgressionPatcher::SetSchematicCostAndMetadata(
+	const TCHAR* SchematicPath,
+	const TCHAR* DisplayName,
+	const TCHAR* Description,
+	TArrayView<const FRecipeIngredientSpec> Costs,
+	const float TimeToComplete,
+	const TCHAR* Label)
+{
+	UClass* SchemClass = LoadGenericClass(SchematicPath, UFGSchematic::StaticClass(), Label);
+	if (!SchemClass)
+	{
+		return;
+	}
+	UFGSchematic* SchemCDO = Cast<UFGSchematic>(SchemClass->GetDefaultObject());
+	if (!SchemCDO)
+	{
+		return;
+	}
+	if (DisplayName && DisplayName[0] != TEXT('\0'))
+	{
+		SchemCDO->mDisplayName = FText::FromString(DisplayName);
+	}
+	if (Description && Description[0] != TEXT('\0'))
+	{
+		SchemCDO->mDescription = FText::FromString(Description);
+	}
+	if (TimeToComplete >= 0.0f)
+	{
+		SchemCDO->mTimeToComplete = TimeToComplete;
+	}
+	TArray<FItemAmount> NewCost;
+	NewCost.Reserve(Costs.Num());
+	for (const FRecipeIngredientSpec& Spec : Costs)
+	{
+		AppendCostEntry(NewCost, Spec.DescPath, Spec.Label, Spec.Amount);
+	}
+	if (NewCost.Num() > 0)
+	{
+		SchemCDO->mCost = MoveTemp(NewCost);
+	}
+}
+
+void FFantisProgressionPatcher::AppendRecipeUnlockToSchematic(
+	const TCHAR* SchematicPath,
+	UClass* UnlockRecipeBPClass,
+	const TSubclassOf<UFGRecipe>& RecipeClass,
+	const TCHAR* Label)
+{
+	if (!RecipeClass)
+	{
+		return;
+	}
+	UClass* SchemClass = LoadGenericClass(SchematicPath, UFGSchematic::StaticClass(), Label);
+	if (!SchemClass)
+	{
+		return;
+	}
+	UFGSchematic* SchemCDO = Cast<UFGSchematic>(SchemClass->GetDefaultObject());
+	if (!SchemCDO)
+	{
+		return;
+	}
+	for (TObjectPtr<UFGUnlock>& Unlock : SchemCDO->mUnlocks)
+	{
+		if (UFGUnlockRecipe* RecipeUnlock = Cast<UFGUnlockRecipe>(Unlock.Get()))
+		{
+			RecipeUnlock->mRecipes.AddUnique(RecipeClass);
+			return;
+		}
+	}
+	UClass* UnlockClass = IsValid(UnlockRecipeBPClass) ? UnlockRecipeBPClass : UFGUnlockRecipe::StaticClass();
+	UFGUnlockRecipe* NewUnlock = NewObject<UFGUnlockRecipe>(SchemCDO, UnlockClass);
+	if (NewUnlock)
+	{
+		NewUnlock->mRecipes.AddUnique(RecipeClass);
+		FFantisFactoryModule::KeepAssetAlive(NewUnlock);
+		SchemCDO->mUnlocks.Add(NewUnlock);
+	}
+}
 
 void FFantisProgressionPatcher::SetSingleRecipeUnlock(
 	UFGSchematic* SchematicCDO,
@@ -353,9 +602,458 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		}
 	}
 
+	// 5. Configure UDesc_FF_TimberPlanks & URecipe_FF_TimberPlanks + StartingRecipes unlock
+	static const TCHAR* kDescPlanksPath = TEXT("FF_TimberPlanks");
+	static const TCHAR* kDescLeavesPath = TEXT("/Game/FactoryGame/Resource/Parts/GenericBiomass/Desc_Leaves.Desc_Leaves_C");
+	static const TCHAR* kDescStonePath = TEXT("/Game/FactoryGame/Resource/RawResources/Stone/Desc_Stone.Desc_Stone_C");
+	static const TCHAR* kDescOreIronPath = TEXT("/Game/FactoryGame/Resource/RawResources/OreIron/Desc_OreIron.Desc_OreIron_C");
+	static const TCHAR* kDescOreCopperPath = TEXT("/Game/FactoryGame/Resource/RawResources/OreCopper/Desc_OreCopper.Desc_OreCopper_C");
+	static const TCHAR* kDescCementPath = TEXT("/Game/FactoryGame/Resource/Parts/Cement/Desc_Cement.Desc_Cement_C");
+	static const TCHAR* kDescIronIngotPath = TEXT("/Game/FactoryGame/Resource/Parts/IronIngot/Desc_IronIngot.Desc_IronIngot_C");
+	static const TCHAR* kDescIronScrewPath = TEXT("/Game/FactoryGame/Resource/Parts/IronScrew/Desc_IronScrew.Desc_IronScrew_C");
+	static const TCHAR* kDescCopperIngotPath = TEXT("/Game/FactoryGame/Resource/Parts/CopperIngot/Desc_CopperIngot.Desc_CopperIngot_C");
+	static const TCHAR* kDescWirePath = TEXT("/Game/FactoryGame/Resource/Parts/Wire/Desc_Wire.Desc_Wire_C");
+	static const TCHAR* kDescCablePath = TEXT("/Game/FactoryGame/Resource/Parts/Cable/Desc_Cable.Desc_Cable_C");
+	static const TCHAR* kDescPortableMinerPath = TEXT("/Game/FactoryGame/Resource/Equipment/PortableMiner/BP_ItemDescriptorPortableMiner.BP_ItemDescriptorPortableMiner_C");
+
+	if (UDesc_FF_TimberPlanks* PlanksCDO = GetMutableDefault<UDesc_FF_TimberPlanks>())
+	{
+		PlanksCDO->mStackSize = EStackSize::SS_BIG;
+		PlanksCDO->UpdateCachedStackSize();
+		if (PlanksCDO->mCachedStackSize <= 0)
+		{
+			PlanksCDO->mCachedStackSize = 200;
+		}
+		if (UClass* CatStd = LoadAndKeepClass(
+			TEXT("/Game/FactoryGame/Resource/ItemCategories/Cat_StandardParts.Cat_StandardParts_C"),
+			TEXT("Cat_StandardParts"));
+			CatStd && CatStd->IsChildOf(UFGCategory::StaticClass()))
+		{
+			PlanksCDO->mCategory = CatStd;
+		}
+#if !UE_SERVER
+		if (!IsRunningDedicatedServer())
+		{
+			if (UStaticMesh* PlanksMesh = LoadAndKeepAsset<UStaticMesh>(
+				TEXT("/FantisFactory/Tier00/Items/SM_FF_TimberPlanks.SM_FF_TimberPlanks"),
+				TEXT("SM_FF_TimberPlanks")))
+			{
+				PlanksCDO->mConveyorMesh = PlanksMesh;
+			}
+			if (UTexture2D* SmallIcon = LoadAndKeepAsset<UTexture2D>(
+				TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberPlanks_256.T_Icon_TimberPlanks_256"),
+				TEXT("T_Icon_TimberPlanks_256")))
+			{
+				PlanksCDO->mSmallIcon = SmallIcon;
+			}
+			if (UTexture2D* BigIcon = LoadAndKeepAsset<UTexture2D>(
+				TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberPlanks_512.T_Icon_TimberPlanks_512"),
+				TEXT("T_Icon_TimberPlanks_512")))
+			{
+				PlanksCDO->mPersistentBigIcon = BigIcon;
+			}
+		}
+#endif
+	}
+
+	if (URecipe_FF_TimberPlanks* PlanksRecipeCDO = GetMutableDefault<URecipe_FF_TimberPlanks>())
+	{
+		PlanksRecipeCDO->mIngredients.Reset();
+		AppendCostEntry(PlanksRecipeCDO->mIngredients, kDescWoodPath, TEXT("Desc_Wood"), FantisFactoryCore::kTimberPlanksLogInput);
+
+		PlanksRecipeCDO->mProduct.Reset();
+		PlanksRecipeCDO->mProduct.Emplace(UDesc_FF_TimberPlanks::StaticClass(), FantisFactoryCore::kTimberPlanksOutput);
+
+		PlanksRecipeCDO->mProducedIn.Reset();
+		if (UClass* ConstructorClass = LoadAndKeepClass(
+			TEXT("/Game/FactoryGame/Buildable/Factory/ConstructorMk1/Build_ConstructorMk1.Build_ConstructorMk1_C"),
+			TEXT("Build_ConstructorMk1")))
+		{
+			PlanksRecipeCDO->mProducedIn.Add(TSoftClassPtr<UObject>(ConstructorClass));
+		}
+		if (UClass* WorkBenchCompClass = LoadAndKeepClass(
+			TEXT("/Game/FactoryGame/Buildable/-Shared/WorkBench/BP_WorkBenchComponent.BP_WorkBenchComponent_C"),
+			TEXT("BP_WorkBenchComponent")))
+		{
+			PlanksRecipeCDO->mProducedIn.Add(TSoftClassPtr<UObject>(WorkBenchCompClass));
+		}
+		PlanksRecipeCDO->mProducedIn.Add(TSoftClassPtr<UObject>(FSoftObjectPath(
+			TEXT("/Script/FactoryGame.FGBuildableAutomatedWorkBench"))));
+	}
+
+	AppendRecipeUnlockToSchematic(
+		TEXT("/Game/FactoryGame/Schematics/Schematic_StartingRecipes.Schematic_StartingRecipes_C"),
+		UnlockRecipeBPClass,
+		URecipe_FF_TimberPlanks::StaticClass(),
+		TEXT("Schematic_StartingRecipes"));
+
+	// 6. Tier 0-1 fantasy descriptor renames, descriptions, conveyor meshes, and UI icons
+	struct FItemOverrideSpec
+	{
+		const TCHAR* DescPath;
+		const TCHAR* DisplayName;
+		const TCHAR* Abbrev;
+		const TCHAR* Description;
+		const TCHAR* MeshPath;
+		const TCHAR* SmallIcon;
+		const TCHAR* BigIcon;
+		const TCHAR* Label;
+	};
+	static const FItemOverrideSpec kItemOverrides[] = {
+		{ kDescWoodPath, TEXT("Timber Logs"), TEXT("Logs"),
+		  TEXT("Rough-felled forest oak logs harvested by axe. Fuels Hearth Burners or saws cleanly into Timber Planks."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_Wood") },
+		{ kDescLeavesPath, TEXT("Brushwood & Herbs"), TEXT("Brush"),
+		  TEXT("Dry twigs, forest leaves, and kindling gathered by hand to stoke campfires and hearths."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_Leaves") },
+		{ kDescStonePath, TEXT("Rough Fieldstone"), TEXT("Fieldstone"),
+		  TEXT("Quarried limestone boulders chipped from surface veins. Dressed into Cut Stone blocks for kilns and masonry."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_Stone") },
+		{ kDescOreIronPath, TEXT("Bog Iron Ore"), TEXT("Iron Ore"),
+		  TEXT("Dark rust-rich iron ore dug from shallow veins, ready for reduction inside a Stone Bloomery."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_OreIron") },
+		{ kDescOreCopperPath, TEXT("Malachite Copper Ore"), TEXT("Copper Ore"),
+		  TEXT("Green-veined copper ore smelted into ductile copper and brass fittings."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_OreCopper") },
+		{ kDescCementPath, TEXT("Cut Stone"), TEXT("Cut Stone"),
+		  TEXT("Hand-dressed ashlar stone blocks fitted with iron lifting cramps. Essential for stone bloomeries, augers, and masonry foundations."),
+		  TEXT("/FantisFactory/Tier00/Items/SM_FF_CutStone.SM_FF_CutStone"),
+		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_CutStone_256.T_Icon_CutStone_256"),
+		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_CutStone_512.T_Icon_CutStone_512"),
+		  TEXT("Desc_Cement") },
+		{ kDescIronIngotPath, TEXT("Crude Wrought Iron"), TEXT("Iron Bar"),
+		  TEXT("Poured and hammered pig-iron bloom bars drawn from a Stone Bloomery. Forged into plates and fittings."),
+		  TEXT("/FantisFactory/Tier00/Items/SM_FF_WroughtIronIngot.SM_FF_WroughtIronIngot"),
+		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_WroughtIronIngot_256.T_Icon_WroughtIronIngot_256"),
+		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_WroughtIronIngot_512.T_Icon_WroughtIronIngot_512"),
+		  TEXT("Desc_IronIngot") },
+		{ kDescIronPlatePath, TEXT("Wrought Iron Plate"), TEXT("Iron Plate"),
+		  TEXT("Hammer-flattened riveted iron plate used for kiln armoring, hoppers, and heavy timber braces."),
+		  TEXT("/FantisFactory/Tier00/Items/SM_FF_WroughtIronPlate.SM_FF_WroughtIronPlate"),
+		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_WroughtIronPlate_256.T_Icon_WroughtIronPlate_256"),
+		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_WroughtIronPlate_512.T_Icon_WroughtIronPlate_512"),
+		  TEXT("Desc_IronPlate") },
+		{ kDescIronRodPath, TEXT("Iron Fittings"), TEXT("Fittings"),
+		  TEXT("Collared tie-rods, lock-nuts, and eye-bolts forged to join medieval timber frames and stonework."),
+		  TEXT("/FantisFactory/Tier00/Items/SM_FF_IronFittings.SM_FF_IronFittings"),
+		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_IronFittings_256.T_Icon_IronFittings_256"),
+		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_IronFittings_512.T_Icon_IronFittings_512"),
+		  TEXT("Desc_IronRod") },
+		{ kDescIronScrewPath, TEXT("Iron Rivets & Bolts"), TEXT("Rivets"),
+		  TEXT("Small hammered iron rivets, pins, and threaded bolts used in precision timber joinery and mechanisms."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_IronScrew") },
+		{ kDescCopperIngotPath, TEXT("Smelted Copper Bar"), TEXT("Copper Bar"),
+		  TEXT("Purified reddish copper bar cast for drawing wire, boiler piping, and bronze alloys."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_CopperIngot") },
+		{ kDescWirePath, TEXT("Drawn Copper Wire"), TEXT("Wire"),
+		  TEXT("Hammer-drawn conductive copper strand wound into coils for galvanic and arcane conduits."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_Wire") },
+		{ kDescCablePath, TEXT("Insulated Conduit Braid"), TEXT("Braid"),
+		  TEXT("Tarred hemp and braided copper cordage rated for high-load power trunks and workshops."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_Cable") },
+		{ kDescPortableMinerPath, TEXT("Hand Dredge Rig"), TEXT("Dredge"),
+		  TEXT("Portable oak tripod auger for small-scale manual extraction over surface ore veins."),
+		  nullptr, nullptr, nullptr, TEXT("PortableMiner") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Foundation_Default.MaterialDesc_Foundation_Default_C"),
+		  TEXT("Timber-Framed"), TEXT("Timber"),
+		  TEXT("Warm oak framing and dressed fieldstone masonry platform finish."),
+		  nullptr,
+		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberFoundation_256.T_Icon_TimberFoundation_256"),
+		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberFoundation_512.T_Icon_TimberFoundation_512"),
+		  TEXT("MaterialDesc_Foundation_Default") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Wall_Orange.MaterialDesc_Wall_Orange_C"),
+		  TEXT("Timber & Plaster"), TEXT("Plaster"),
+		  TEXT("Medieval half-timbered oak posts inlaid over whitewashed wattle plaster."),
+		  nullptr,
+		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberWall_256.T_Icon_TimberWall_256"),
+		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberWall_512.T_Icon_TimberWall_512"),
+		  TEXT("MaterialDesc_Wall_Orange") },
+	};
+	for (const FItemOverrideSpec& Spec : kItemOverrides)
+	{
+		ApplyItemDescriptorMetadata(
+			Spec.DescPath, Spec.DisplayName, Spec.Abbrev, Spec.Description,
+			Spec.MeshPath, Spec.SmallIcon, Spec.BigIcon, Spec.Label);
+	}
+
+	// 7. Rename and describe Tier 0-1 fantasy buildables
+	struct FBuildableOverrideSpec
+	{
+		const TCHAR* Path;
+		const TCHAR* Name;
+		const TCHAR* Desc;
+		const TCHAR* Label;
+	};
+	static const FBuildableOverrideSpec kBuildableOverrides[] = {
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/TradingPost/Build_TradingPost.Build_TradingPost_C"),
+		  TEXT("The Keep (HUB)"),
+		  TEXT("Stone-and-timber command keep housing the Keeper's Ledger, starter Hearth Burners, and milestone charter desk."),
+		  TEXT("Build_TradingPost") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/WorkBench/Build_WorkBench.Build_WorkBench_C"),
+		  TEXT("Stone Workbench"),
+		  TEXT("Masonry and joinery bench for hand-sawing planks, dressing stone, and forging early iron fittings."),
+		  TEXT("Build_WorkBench") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/WorkBench/Build_WorkBenchIntegrated.Build_WorkBenchIntegrated_C"),
+		  TEXT("Stone Workbench"),
+		  TEXT("Built-in crafting bench inside The Keep for hand-sawing planks, dressing stone, and forging ironwork."),
+		  TEXT("Build_WorkBenchIntegrated") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/Workshop/Build_Workshop.Build_Workshop_C"),
+		  TEXT("Timber Workshop"),
+		  TEXT("Covered smithy and woodshop for assembling handheld tools like the Woodcutter's Axe and Hand Dredge Rig."),
+		  TEXT("Build_Workshop") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/GeneratorBiomass/Build_GeneratorBiomass_Automated.Build_GeneratorBiomass_Automated_C"),
+		  TEXT("Hearth Burner"),
+		  TEXT("Stone-hearth firebox that burns Timber Logs, Brushwood, or refined wood fuel to energize early beltworks."),
+		  TEXT("Build_GeneratorBiomass_Automated") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/GeneratorBiomass/Build_GeneratorIntegratedBiomass.Build_GeneratorIntegratedBiomass_C"),
+		  TEXT("Hearth Burner"),
+		  TEXT("Integrated hearth firebox powering The Keep's initial workshops."),
+		  TEXT("Build_GeneratorIntegratedBiomass") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/SmelterMk1/Build_SmelterMk1.Build_SmelterMk1_C"),
+		  TEXT("Stone Bloomery"),
+		  TEXT("Masonry blast chimney that reduces Bog Iron Ore and Malachite Copper into Crude Wrought Iron and Copper Bars."),
+		  TEXT("Build_SmelterMk1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/ConstructorMk1/Build_ConstructorMk1.Build_ConstructorMk1_C"),
+		  TEXT("Timber Sawmill"),
+		  TEXT("Water-and-line-driven saw and press framing that cuts Timber Planks, dresses Cut Stone, and shapes iron plates."),
+		  TEXT("Build_ConstructorMk1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/MinerMK1/Build_MinerMk1.Build_MinerMk1_C"),
+		  TEXT("Timber-Frame Auger"),
+		  TEXT("Heavy oak-framed vertical drill rig mounted over mineral nodes to raise ore or fieldstone continuously."),
+		  TEXT("Build_MinerMk1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorBeltMk1/Build_ConveyorBeltMk1.Build_ConveyorBeltMk1_C"),
+		  TEXT("Mk.1 Wooden Roller Belt"),
+		  TEXT("Iron-strapped wooden trough with turning hardwood rollers for moving crates, stone, and ingots across short runs."),
+		  TEXT("Build_ConveyorBeltMk1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorPole/Build_ConveyorPole.Build_ConveyorPole_C"),
+		  TEXT("Timber Roller Trestle"),
+		  TEXT("Adjustable mortised oak support trestle elevating Wooden Roller Belts across uneven terrain."),
+		  TEXT("Build_ConveyorPole") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PowerPoleMk1/Build_PowerPoleMk1.Build_PowerPoleMk1_C"),
+		  TEXT("Timber Lantern Post Mk.1"),
+		  TEXT("Copper-capped oak post carrying insulated conduit lines and warm amber forge lanterns."),
+		  TEXT("Build_PowerPoleMk1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorLiftMk1/Build_ConveyorLiftMk1.Build_ConveyorLiftMk1_C"),
+		  TEXT("Wooden Bucket Elevator Mk.1"),
+		  TEXT("Enclosed timber chute carrying materials vertically between castle floors and belt trestles."),
+		  TEXT("Build_ConveyorLiftMk1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/CA_Splitter/Build_ConveyorAttachmentSplitter.Build_ConveyorAttachmentSplitter_C"),
+		  TEXT("Timber Gate Splitter"),
+		  TEXT("Oak junction box with weighted iron diverter gates splitting incoming items across up to three roller belts."),
+		  TEXT("Build_ConveyorAttachmentSplitter") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/CA_Merger/Build_ConveyorAttachmentMerger.Build_ConveyorAttachmentMerger_C"),
+		  TEXT("Timber Hopper Merger"),
+		  TEXT("Sloped oak-and-iron collector hopper merging up to three roller belt feeds into a single trunk."),
+		  TEXT("Build_ConveyorAttachmentMerger") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/StorageContainerMk1/Build_StorageContainerMk1.Build_StorageContainerMk1_C"),
+		  TEXT("Timber Storage Chest"),
+		  TEXT("Large iron-banded strongbox chest with front and rear roller-belt ports for bulk stockpiling."),
+		  TEXT("Build_StorageContainerMk1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/StoragePlayer/Build_StoragePlayer.Build_StoragePlayer_C"),
+		  TEXT("Ironbound Footlocker"),
+		  TEXT("Compact oak chest fastened with forged iron straps for keeping personal tools, timber, and cut stone."),
+		  TEXT("Build_StoragePlayer") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/StoragePlayer/Build_StorageIntegrated.Build_StorageIntegrated_C"),
+		  TEXT("Ironbound Footlocker"),
+		  TEXT("Integrated strongbox trunk built into The Keep courtyard."),
+		  TEXT("Build_StorageIntegrated") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/HubTerminal/Build_HubTerminal.Build_HubTerminal_C"),
+		  TEXT("Keeper's Ledger"),
+		  TEXT("Guild charter terminal used to ratify Keep Upgrades and dispatch supplies toward Spire milestones."),
+		  TEXT("Build_HubTerminal") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/LookoutTower/Build_LookoutTower.Build_LookoutTower_C"),
+		  TEXT("Wooden Lookout Tower"),
+		  TEXT("Braced timber watchtower with climbable oak ladder and crenellated gallery for surveying estate layouts."),
+		  TEXT("Build_LookoutTower") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/Mam/Build_Mam.Build_Mam_C"),
+		  TEXT("Scholar's Study"),
+		  TEXT("Alchemical desk, astrolabe, and field ledger bench for examining unfamiliar relics and botanical specimens."),
+		  TEXT("Build_Mam") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/SpaceElevator/Build_SpaceElevator.Build_SpaceElevator_C"),
+		  TEXT("Spire of Ascension"),
+		  TEXT("Monumental stone-and-oak guild tower that receives tier shipments to awaken higher ages of craft and arcana."),
+		  TEXT("Build_SpaceElevator") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Build_Foundation_8x1_01.Build_Foundation_8x1_01_C"),
+		  TEXT("Timber Foundation (1m)"),
+		  TEXT("Shallow stone-and-timber courtyard deck that levels ground grids for tidy medieval workshops."),
+		  TEXT("Build_Foundation_8x1_01") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Build_Foundation_8x2_01.Build_Foundation_8x2_01_C"),
+		  TEXT("Timber Foundation (2m)"),
+		  TEXT("Heavy timber-framed masonry plinth platform for leveling hillside estates and multi-tier workshops."),
+		  TEXT("Build_Foundation_8x2_01") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Build_Foundation_8x4_01.Build_Foundation_8x4_01_C"),
+		  TEXT("Timber Foundation (4m)"),
+		  TEXT("Deep battered rough-stone bastion block topped with heavy oak decking for uneven terrain."),
+		  TEXT("Build_Foundation_8x4_01") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_8x1_01.Build_Ramp_8x1_01_C"),
+		  TEXT("Timber Ramp (1m)"),
+		  TEXT("Gentle timber-planked incline deck for walkways and terraced workshops."),
+		  TEXT("Build_Ramp_8x1_01") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_8x2_01.Build_Ramp_8x2_01_C"),
+		  TEXT("Timber Ramp (2m)"),
+		  TEXT("Masonry-and-timber sloped causeway linking stepped factory terraces."),
+		  TEXT("Build_Ramp_8x2_01") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_8x4_01.Build_Ramp_8x4_01_C"),
+		  TEXT("Timber Ramp (4m)"),
+		  TEXT("Steep timber-and-stone bastion incline climbing full 4m castle levels."),
+		  TEXT("Build_Ramp_8x4_01") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_8x4_01.Build_Wall_8x4_01_C"),
+		  TEXT("Timber-Plaster Wall (4m)"),
+		  TEXT("Full-height medieval wattle-and-daub wall framed with dark oak timbers and cross-bracing."),
+		  TEXT("Build_Wall_8x4_01") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/FicsitWallSet/Build_Wall_Orange_8x1.Build_Wall_Orange_8x1_C"),
+		  TEXT("Timber-Plaster Wall (1m)"),
+		  TEXT("Low parapet curb and half-timbered plaster trim course for balconies and workshop bays."),
+		  TEXT("Build_Wall_Orange_8x1") },
+	};
+	for (const FBuildableOverrideSpec& Spec : kBuildableOverrides)
+	{
+		ApplyBuildableMetadata(Spec.Path, Spec.Name, Spec.Desc, Spec.Label);
+	}
+
+	// 8. Timber-and-stone Tier 0-1 building & customizer recipe cost overhaul
+	auto ApplyBuildingCost = [](const TCHAR* Path, std::initializer_list<FRecipeIngredientSpec> List, const TCHAR* Label)
+	{
+		SetRecipeIngredients(Path, TArrayView<const FRecipeIngredientSpec>(List.begin(), List.size()), Label);
+	};
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorBeltMk1.Recipe_ConveyorBeltMk1_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), FantisFactoryCore::kBeltMk1PlankCost } },
+		TEXT("Recipe_ConveyorBeltMk1"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorPole.Recipe_ConveyorPole_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 2 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 1 } },
+		TEXT("Recipe_ConveyorPole"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_PowerPoleMk1.Recipe_PowerPoleMk1_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 2 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 1 }, { kDescWirePath, TEXT("Desc_Wire"), 2 } },
+		TEXT("Recipe_PowerPoleMk1"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_WorkBench.Recipe_WorkBench_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 4 }, { kDescCementPath, TEXT("Desc_Cement"), 3 } },
+		TEXT("Recipe_WorkBench"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_Workshop.Recipe_Workshop_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 6 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 4 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 2 } },
+		TEXT("Recipe_Workshop"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_StoragePlayer.Recipe_StoragePlayer_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 4 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 4 } },
+		TEXT("Recipe_StoragePlayer"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_StorageContainerMk1.Recipe_StorageContainerMk1_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 8 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 4 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 4 } },
+		TEXT("Recipe_StorageContainerMk1"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_GeneratorBiomass_Automated.Recipe_GeneratorBiomass_Automated_C"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 6 }, { kDescPlanksPath, TEXT("TimberPlanks"), 6 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 8 }, { kDescWirePath, TEXT("Desc_Wire"), 8 } },
+		TEXT("Recipe_GeneratorBiomass_Automated"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_SmelterBasicMk1.Recipe_SmelterBasicMk1_C"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 8 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 4 }, { kDescWirePath, TEXT("Desc_Wire"), 4 } },
+		TEXT("Recipe_SmelterBasicMk1"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConstructorMk1.Recipe_ConstructorMk1_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 6 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 6 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 4 }, { kDescCablePath, TEXT("Desc_Cable"), 4 } },
+		TEXT("Recipe_ConstructorMk1"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_MinerMk1.Recipe_MinerMk1_C"),
+		{ { kDescPortableMinerPath, TEXT("PortableMiner"), 1 }, { kDescPlanksPath, TEXT("TimberPlanks"), 8 }, { kDescCementPath, TEXT("Desc_Cement"), 6 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 6 } },
+		TEXT("Recipe_MinerMk1"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorLiftMk1.Recipe_ConveyorLiftMk1_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 2 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 2 } },
+		TEXT("Recipe_ConveyorLiftMk1"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorAttachmentSplitter.Recipe_ConveyorAttachmentSplitter_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 4 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 2 }, { kDescCablePath, TEXT("Desc_Cable"), 2 } },
+		TEXT("Recipe_ConveyorAttachmentSplitter"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorAttachmentMerger.Recipe_ConveyorAttachmentMerger_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 4 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 2 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 2 } },
+		TEXT("Recipe_ConveyorAttachmentMerger"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_LookoutTower.Recipe_LookoutTower_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 8 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 6 } },
+		TEXT("Recipe_LookoutTower"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_Mam.Recipe_Mam_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 8 }, { kDescCementPath, TEXT("Desc_Cement"), 6 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 4 }, { kDescWirePath, TEXT("Desc_Wire"), 10 } },
+		TEXT("Recipe_Mam"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/TowTruck/Recipe_SpaceElevator.Recipe_SpaceElevator_C"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 250 }, { kDescPlanksPath, TEXT("TimberPlanks"), 200 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 150 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 200 }, { kDescWirePath, TEXT("Desc_Wire"), 400 } },
+		TEXT("Recipe_SpaceElevator"));
+
+	// Customizer material finish + structural Timber Foundation/Ramp/Wall recipes
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Foundation_Default.Recipe_Material_Foundation_Default_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 2 } },
+		TEXT("Recipe_Material_Foundation_Default"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Wall_Orange.Recipe_Material_Wall_Orange_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 2 } },
+		TEXT("Recipe_Material_Wall_Orange"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Foundations/Recipe_Foundation_8x1_01.Recipe_Foundation_8x1_01_C"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 2 } },
+		TEXT("Recipe_Foundation_8x1_01"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Foundations/Recipe_Foundation_8x2_01.Recipe_Foundation_8x2_01_C"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 3 } },
+		TEXT("Recipe_Foundation_8x2_01"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Foundations/Recipe_Foundation_8x4_01.Recipe_Foundation_8x4_01_C"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 4 } },
+		TEXT("Recipe_Foundation_8x4_01"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Ramps/Recipe_Ramp_8x1_01.Recipe_Ramp_8x1_01_C"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 2 } },
+		TEXT("Recipe_Ramp_8x1_01"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Ramps/Recipe_Ramp_8x2_01.Recipe_Ramp_8x2_01_C"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 3 } },
+		TEXT("Recipe_Ramp_8x2_01"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Ramps/Recipe_Ramp_8x4_01.Recipe_Ramp_8x4_01_C"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 4 } },
+		TEXT("Recipe_Ramp_8x4_01"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Walls/Recipe_Wall_8x4_01.Recipe_Wall_8x4_01_C"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 2 }, { kDescPlanksPath, TEXT("TimberPlanks"), 2 } },
+		TEXT("Recipe_Wall_8x4_01"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Walls/Recipe_Wall_Orange_8x1.Recipe_Wall_Orange_8x1_C"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 1 } },
+		TEXT("Recipe_Wall_Orange_8x1"));
+
+	// 9. Keep Upgrades 3-6 (Schematic_Tutorial2..5) & Tier 1 Milestones (Schematic_1-1..1-3)
+	auto ApplyMilestone = [](
+		const TCHAR* Path,
+		const TCHAR* Name,
+		const TCHAR* Desc,
+		std::initializer_list<FRecipeIngredientSpec> Costs,
+		const float TimeSec,
+		const TCHAR* Label)
+	{
+		SetSchematicCostAndMetadata(
+			Path, Name, Desc,
+			TArrayView<const FRecipeIngredientSpec>(Costs.begin(), Costs.size()),
+			TimeSec, Label);
+	};
+	ApplyMilestone(TEXT("/Game/FactoryGame/Schematics/Tutorial/Schematic_Tutorial2.Schematic_Tutorial2_C"),
+		TEXT("Keep Upgrade 3: Sawmill & Joinery"),
+		TEXT("Equips The Keep with the Timber Sawmill, Cut Stone masonry, and illuminated Lantern Posts."),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 20 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 20 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 20 }, { kDescWirePath, TEXT("Desc_Wire"), 20 } },
+		0.0f, TEXT("Schematic_Tutorial2"));
+	ApplyMilestone(TEXT("/Game/FactoryGame/Schematics/Tutorial/Schematic_Tutorial3.Schematic_Tutorial3_C"),
+		TEXT("Keep Upgrade 4: Timber Rollers"),
+		TEXT("Grants access to Wooden Roller Belts and elevated Timber Trestles to link your yard."),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 40 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 60 }, { kDescCablePath, TEXT("Desc_Cable"), 20 }, { kDescCementPath, TEXT("Desc_Cement"), 15 } },
+		0.0f, TEXT("Schematic_Tutorial3"));
+	ApplyMilestone(TEXT("/Game/FactoryGame/Schematics/Tutorial/Schematic_Tutorial4.Schematic_Tutorial4_C"),
+		TEXT("Keep Upgrade 5: Deep Augers & Vaults"),
+		TEXT("Unlocks the automated Timber-Frame Auger and iron-strapped Timber Storage Chests."),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 60 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 60 }, { kDescCablePath, TEXT("Desc_Cable"), 40 }, { kDescCementPath, TEXT("Desc_Cement"), 25 } },
+		0.0f, TEXT("Schematic_Tutorial4"));
+	ApplyMilestone(TEXT("/Game/FactoryGame/Schematics/Tutorial/Schematic_Tutorial5.Schematic_Tutorial5_C"),
+		TEXT("Keep Upgrade 6: Charter of Ascension"),
+		TEXT("Authorizes construction of the Hearth Burner and the Spire of Ascension."),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 100 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 80 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 80 }, { kDescWirePath, TEXT("Desc_Wire"), 100 }, { kDescCementPath, TEXT("Desc_Cement"), 50 } },
+		0.0f, TEXT("Schematic_Tutorial5"));
+	ApplyMilestone(TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_1-1.Schematic_1-1_C"),
+		TEXT("Timber & Masonry Estate"),
+		TEXT("Unlocks Timber Foundations, Masonry Ramps, Timber-Plaster Walls, and the Wooden Lookout Tower."),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 150 }, { kDescCementPath, TEXT("Desc_Cement"), 150 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 80 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 80 } },
+		120.0f, TEXT("Schematic_1-1"));
+	ApplyMilestone(TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_1-2.Schematic_1-2_C"),
+		TEXT("Timber Roller Logistics"),
+		TEXT("Unlocks Timber Gate Splitters, Hopper Mergers, and vertical Bucket Elevators for multi-floor workshops."),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 120 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 120 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 120 }, { kDescWirePath, TEXT("Desc_Wire"), 250 } },
+		180.0f, TEXT("Schematic_1-2"));
+	ApplyMilestone(TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_1-3.Schematic_1-3_C"),
+		TEXT("Scholarly Inquiry"),
+		TEXT("Unlocks the Scholar's Study, Ironbound Footlocker, and relic cataloguing."),
+		{ { kDescWirePath, TEXT("Desc_Wire"), 250 }, { kDescIronScrewPath, TEXT("Desc_IronScrew"), 250 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 100 }, { kDescPlanksPath, TEXT("TimberPlanks"), 80 } },
+		180.0f, TEXT("Schematic_1-3"));
+
 	UE_LOG(LogFantisFactory, Log,
-		TEXT("FFantisProgressionPatcher: Configured Woodcutter's Axe (Tier 0, AxeStackSize=%d), renamed Schematic_2-2 to Solid Biofuel Refinement, and moved Chainsaw to Mechanized Logging (Tier 3)."),
-		UFGItemDescriptor::GetStackSize(UDesc_FF_WoodcuttersAxe::StaticClass()));
+		TEXT("FFantisProgressionPatcher: Configured Woodcutter's Axe (Tier 0, AxeStackSize=%d), Timber Planks starter chain (PlanksStackSize=%d), Tier 0-1 descriptors/buildables/recipes, Keep Upgrades 3-6, Tier 1 milestones, and Chainsaw relocation (Tier 3)."),
+		UFGItemDescriptor::GetStackSize(UDesc_FF_WoodcuttersAxe::StaticClass()),
+		UFGItemDescriptor::GetStackSize(UDesc_FF_TimberPlanks::StaticClass()));
 }
 
 void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
@@ -370,6 +1068,13 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 	if (!IsValid(SchematicManager) || !IsValid(RecipeManager) || !SchematicManager->HasAuthority())
 	{
 		return;
+	}
+
+	if (!RecipeManager->IsRecipeAvailable(URecipe_FF_TimberPlanks::StaticClass()))
+	{
+		RecipeManager->AddAvailableRecipe(URecipe_FF_TimberPlanks::StaticClass());
+		UE_LOG(LogFantisFactory, Log,
+			TEXT("FFantisProgressionPatcher: Granted URecipe_FF_TimberPlanks on loaded save."));
 	}
 
 	if (!SchematicManager->IsSchematicPurchased(USchematic_FF_MechanizedLogging::StaticClass()))

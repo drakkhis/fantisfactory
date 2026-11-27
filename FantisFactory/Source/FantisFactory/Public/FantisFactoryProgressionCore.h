@@ -37,6 +37,10 @@ inline constexpr std::size_t kTotalPipelineSteps = kTierCount * kStepsPerTier;
 inline constexpr uint8_t kAllStepsMask = 0x1F;
 inline constexpr uint8_t kWoodcuttersAxeUnlockTier = 0;
 inline constexpr uint8_t kChainsawRelocatedUnlockTier = 3;
+inline constexpr int32_t kTimberPlanksLogInput = 1;
+inline constexpr int32_t kTimberPlanksOutput = 4;
+inline constexpr int32_t kBeltMk1PlankCost = 2;
+inline constexpr uint8_t kTimberPlanksUnlockTier = 0;
 
 struct FFantisTierSpec
 {

@@ -39,6 +39,11 @@ int main()
 	// Equipment milestone unlock tier invariants
 	static_assert(kWoodcuttersAxeUnlockTier == 0, "Woodcutter's Axe must unlock in Tier 0 (Phase 0)");
 	static_assert(kChainsawRelocatedUnlockTier == 3, "Chainsaw must relocate to Tier 3");
+	static_assert(kTimberPlanksUnlockTier == 0, "Timber Planks must unlock in Tier 0");
+	static_assert(kTimberPlanksLogInput == 1, "Timber Planks recipe consumes 1 log");
+	static_assert(kTimberPlanksOutput == 4, "Timber Planks recipe outputs 4 planks");
+	static_assert(kTimberPlanksOutput > kTimberPlanksLogInput, "Sawing a log yields multiple planks");
+	static_assert(kBeltMk1PlankCost == 2, "Mk.1 Wooden Roller Belt build cost uses 2 Timber Planks");
 	assert(IsWoodcuttersAxeAvailableAtTier(0));
 	assert(IsWoodcuttersAxeAvailableAtTier(3));
 	assert(!IsWoodcuttersAxeAvailableAtTier(10));
