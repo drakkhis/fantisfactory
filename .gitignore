@@ -41,3 +41,10 @@ tools/dotnet/
 tools/vanilla_extractor/CUE4Parse/
 tools/vanilla_extractor/FantisExtractor/bin/
 tools/vanilla_extractor/FantisExtractor/obj/
+
+# Generated Voice Studio WAV segments & stitched voiceover WAVs (reproducible via tools/audio/build_ada_vo.py)
+assets/audio/ada_vo/segments/
+assets/audio/ada_vo/wav_final/
+
+# Local UE5/retoc pak oplog cache
+pakstore.json

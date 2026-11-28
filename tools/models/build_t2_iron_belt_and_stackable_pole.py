@@ -139,14 +139,15 @@ def _add_extruded_strip(
     profile_yz: list[tuple[float, float, float]],
     x_positions: list[float],
     v_scale: float = 0.5,
+    v_sign: float = 1.0,
 ) -> None:
     rings: list[list[bmesh.types.BMVert]] = [
         [bm.verts.new((x, y, z)) for (y, z, _u) in profile_yz] for x in x_positions
     ]
     n_pts = len(profile_yz)
     for ix in range(len(x_positions) - 1):
-        v0 = x_positions[ix] * v_scale
-        v1 = x_positions[ix + 1] * v_scale
+        v0 = v_sign * x_positions[ix] * v_scale
+        v1 = v_sign * x_positions[ix + 1] * v_scale
         r0, r1 = rings[ix], rings[ix + 1]
         for ip in range(n_pts):
             jp = (ip + 1) % n_pts
@@ -180,8 +181,10 @@ def _add_iron_roller(
     y_half: float,
     n_sides: int,
     v_offset: float,
+    y_stops: list[float] | None = None,
 ) -> None:
-    y_stops = [-y_half, -0.58, -0.29, 0.00, 0.29, 0.58, y_half]
+    if y_stops is None:
+        y_stops = [-y_half, -0.58, -0.29, 0.00, 0.29, 0.58, y_half]
     u_stops = [0.504 + (y + y_half) / (2.0 * y_half) * 0.492 for y in y_stops]
 
     rings: list[list[bmesh.types.BMVert]] = []
@@ -290,65 +293,87 @@ def _add_hw_box(
     tmp.free()
 
 
-def build_iron_roller_belt() -> None:
-    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
-    ref_col = toolkit._get_or_create_collection("Reference_NonExport")
-    export_col = toolkit._get_or_create_collection("Export_Model")
-
-    mp.import_vanilla_ref(REF_BELT_GLB, ref_col)
-    belt_mat = _build_iron_belt_material()
-
+def _build_iron_belt_object(
+    name: str,
+    belt_mat: bpy.types.Material,
+    export_col: bpy.types.Collection,
+    lod_level: int,
+) -> bpy.types.Object:
+    """Build one spline-preserving LOD mesh for SM_FF_IronRollerBelt_Mk2."""
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
 
-    # 16 segments across 2.00m for silky spline bending
-    x_slices = [2.0 * i / 16.0 for i in range(17)]
+    # Preserve dense longitudinal slices across all LODs so curved splines never turn blocky
+    seg_by_lod = {0: 16, 1: 16, 2: 8, 3: 4}
+    n_seg = seg_by_lod[lod_level]
+    x_slices = [2.0 * i / float(n_seg) for i in range(n_seg + 1)]
 
-    # 1. Heavy C-channel Riveted Wrought-Iron Side Rails:
-    #    Outer riveted cheek maps strictly to U in [0.10, 0.27] (where the 2 staggered rivet rows sit!)
+    # 1. Wrought-Iron Side Rails (|Y| in [0.715, 0.888], Z in [-0.178, +0.130])
     for side in (-1.0, 1.0):
-        pts = [
-            (side * 0.715, -0.155, 0.02),
-            (side * 0.715, 0.095, 0.08),
-            (side * 0.750, 0.130, 0.29),
-            (side * 0.858, 0.130, 0.36),
-            (side * 0.888, 0.092, 0.275),
-            (side * 0.888, -0.140, 0.105),
-            (side * 0.852, -0.178, 0.07),
-            (side * 0.750, -0.178, 0.02),
-        ]
+        if lod_level == 0:
+            pts = [
+                (side * 0.715, -0.155, 0.02),
+                (side * 0.715, 0.095, 0.08),
+                (side * 0.750, 0.130, 0.29),
+                (side * 0.858, 0.130, 0.36),
+                (side * 0.888, 0.092, 0.275),
+                (side * 0.888, -0.140, 0.105),
+                (side * 0.852, -0.178, 0.07),
+                (side * 0.750, -0.178, 0.02),
+            ]
+        else:
+            pts = [
+                (side * 0.715, -0.178, 0.02),
+                (side * 0.715, +0.130, 0.09),
+                (side * 0.888, +0.130, 0.275),
+                (side * 0.888, -0.178, 0.105),
+            ]
         if side < 0:
             pts = list(reversed(pts))
-        _add_extruded_strip(bm, uv_layer, pts, x_slices, v_scale=0.5)
+        _add_extruded_strip(bm, uv_layer, pts, x_slices, v_scale=0.5, v_sign=1.0)
 
-    # 2. 8 Heavy 3D Fluted Wrought-Iron Rollers + Hexagonal Axles (radius=0.080m, 25cm pitch)
-    roller_r = 0.080
-    roller_cz = -roller_r
-    v_offsets = [0.00, 0.08, 0.16, 0.04, 0.12, 0.20, 0.06, 0.14]
-    for i, v_off in enumerate(v_offsets):
-        cx = 0.125 + 0.25 * i
-        _add_iron_roller(bm, uv_layer, cx, roller_cz, roller_r, y_half=0.665, n_sides=14, v_offset=v_off)
-        _add_hex_axle(bm, uv_layer, cx, roller_cz, 0.028, -0.725, -0.660)
-        _add_hex_axle(bm, uv_layer, cx, roller_cz, 0.028, 0.660, 0.725)
+    # 2. Fluted Wrought-Iron Rollers (LOD0-1) or Animated Roller Deck Slab (LOD2-3)
+    if lod_level <= 1:
+        roller_r = 0.080
+        roller_cz = -roller_r
+        v_offsets = [0.00, 0.08, 0.16, 0.04, 0.12, 0.20, 0.06, 0.14]
+        r_sides = 14 if lod_level == 0 else 8
+        y_stops = None if lod_level == 0 else [-0.665, 0.0, 0.665]
+        for i, v_off in enumerate(v_offsets):
+            cx = 0.125 + 0.25 * i
+            _add_iron_roller(bm, uv_layer, cx, roller_cz, roller_r, y_half=0.665, n_sides=r_sides, v_offset=v_off, y_stops=y_stops)
+            if lod_level == 0:
+                _add_hex_axle(bm, uv_layer, cx, roller_cz, 0.028, -0.725, -0.660)
+                _add_hex_axle(bm, uv_layer, cx, roller_cz, 0.028, 0.660, 0.725)
 
-    # 3. Structural Wrought-Iron Under-Truss Crossbars (clear between rollers!) & Heavy Side Gussets
-    for bx in (0.25, 0.75, 1.25, 1.75):
-        _add_hw_box(bm, uv_layer, (bx, 0.0, -0.158), (0.072, 1.44, 0.042), 0.385, 0.492, bevel=0.004)
-        for side in (-1.0, 1.0):
-            _add_hw_box(bm, uv_layer, (bx, side * 0.892, -0.022), (0.14, 0.022, 0.245), 0.385, 0.492, bevel=0.004)
-            _add_hw_box(bm, uv_layer, (bx, side * 0.804, 0.136), (0.14, 0.120, 0.020), 0.385, 0.492, bevel=0.003)
+        # 3. Structural Wrought-Iron Under-Truss Crossbars & Side Gussets
+        hw_bevel = 0.004 if lod_level == 0 else 0.0
+        for bx in (0.25, 0.75, 1.25, 1.75):
+            _add_hw_box(bm, uv_layer, (bx, 0.0, -0.158), (0.072, 1.44, 0.042), 0.385, 0.492, bevel=hw_bevel)
+            for side in (-1.0, 1.0):
+                _add_hw_box(bm, uv_layer, (bx, side * 0.892, -0.022), (0.14, 0.022, 0.245), 0.385, 0.492, bevel=hw_bevel)
+                if lod_level == 0:
+                    _add_hw_box(bm, uv_layer, (bx, side * 0.804, 0.136), (0.14, 0.120, 0.020), 0.385, 0.492, bevel=0.003)
+    else:
+        slab_pts = [
+            (-0.715, -0.160, 0.504),
+            (-0.715, -0.002, 0.504),
+            (+0.715, -0.002, 0.996),
+            (+0.715, -0.160, 0.996),
+        ]
+        _add_extruded_strip(bm, uv_layer, slab_pts, x_slices, v_scale=0.5, v_sign=-1.0)
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for e in bm.edges:
         if len(e.link_faces) == 2 and e.calc_face_angle(0.0) <= math.radians(38.0):
             e.smooth = True
 
-    mesh = bpy.data.meshes.new("SM_FF_IronRollerBelt_Mk2")
+    mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
     mesh.materials.append(belt_mat)
 
-    obj = bpy.data.objects.new("SM_FF_IronRollerBelt_Mk2", mesh)
+    obj = bpy.data.objects.new(name, mesh)
     toolkit._link_exclusively(obj, export_col)
     bpy.context.view_layer.objects.active = obj
     bpy.ops.object.select_all(action="DESELECT")
@@ -362,17 +387,46 @@ def build_iron_roller_belt() -> None:
     bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.02, scale_to_bounds=True)
     bpy.ops.object.mode_set(mode="OBJECT")
     mesh.uv_layers.active_index = 0
+    return obj
+
+
+def build_iron_roller_belt() -> None:
+    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
+    ref_col = toolkit._get_or_create_collection("Reference_NonExport")
+    export_col = toolkit._get_or_create_collection("Export_Model")
+
+    mp.import_vanilla_ref(REF_BELT_GLB, ref_col)
+    belt_mat = _build_iron_belt_material()
+
+    lod_root = bpy.data.objects.new("LOD_SM_FF_IronRollerBelt_Mk2", None)
+    lod_root.empty_display_type = "PLAIN_AXES"
+    lod_root["fbx_type"] = "LodGroup"
+    toolkit._link_exclusively(lod_root, export_col)
+
+    lod_objs: list[bpy.types.Object] = []
+    for lod_level in range(4):
+        lod_obj = _build_iron_belt_object(
+            f"SM_FF_IronRollerBelt_Mk2_LOD{lod_level}",
+            belt_mat,
+            export_col,
+            lod_level,
+        )
+        lod_obj.parent = lod_root
+        if lod_level > 0:
+            lod_obj.hide_render = True
+        lod_objs.append(lod_obj)
 
     bpy.context.view_layer.update()
+    obj = lod_objs[0]
     pts = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
     mn = [min(p[i] for p in pts) for i in range(3)]
     mx = [max(p[i] for p in pts) for i in range(3)]
     sz = [mx[i] - mn[i] for i in range(3)]
-    tris = sum(len(p.vertices) - 2 for p in mesh.polygons)
+    lod_tris = [sum(len(p.vertices) - 2 for p in lo.data.polygons) for lo in lod_objs]
     print(
         f"[OK] Built SM_FF_IronRollerBelt_Mk2: size=({sz[0]:.3f} x {sz[1]:.3f} x {sz[2]:.3f}) m, "
         f"min=({mn[0]:.3f}, {mn[1]:.3f}, {mn[2]:.3f}), max=({mx[0]:.3f}, {mx[1]:.3f}, {mx[2]:.3f}), "
-        f"tris~={tris}"
+        f"lod_tris={lod_tris}"
     )
 
     target = Vector((1.0, 0.0, -0.02))

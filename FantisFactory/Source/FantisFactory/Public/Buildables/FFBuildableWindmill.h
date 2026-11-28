@@ -39,10 +39,18 @@ public:
 	static void ConfigureCDOVisuals();
 
 protected:
+	static void ConfigureCDOVisualsFor(AFFBuildableWindmill* TargetCDO);
 	virtual bool CanStartPowerProduction_Implementation() const override;
 	virtual void Factory_StartPowerProduction_Implementation() override;
 	virtual void Factory_TickPowerProduction_Implementation(float dt) override;
 	virtual void Factory_StopPowerProduction_Implementation() override;
+
+	float mWindmillBaseMW = 14.0f;
+	float mWindmillSpacingRadiusCm = 2800.0f;
+	const TCHAR* mWindmillDisplayLabel = TEXT("Timber Windmill");
+	const TCHAR* mTowerMeshAssetPath = TEXT("/FantisFactory/Tier01/Meshes/SM_FF_TimberWindmill_Tower.SM_FF_TimberWindmill_Tower");
+	const TCHAR* mSailsMeshAssetPath = TEXT("/FantisFactory/Tier01/Meshes/SM_FF_TimberWindmill_Sails.SM_FF_TimberWindmill_Sails");
+	float mSpinSpeedScale = 2.8f;
 
 	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|Windmill")
 	TObjectPtr<UStaticMeshComponent> mTowerMesh;
@@ -87,4 +95,21 @@ private:
 	float mReplicationSyncTimer = 0.0f;
 	float mCurrentSpinDegPerSec = 0.0f;
 	float mSailAngleDeg = 0.0f;
+};
+
+/**
+ * Tier 3 Tall Dressed-Stone Masonry Windmill (AFFBuildableMasonryWindmill).
+ * Produces 44-75+ MW scaled by world altitude, 36 m hilltop spacing radius,
+ * and gentle gusts with an interactive [E] iron brake toggle.
+ */
+UCLASS()
+class FANTISFACTORY_API AFFBuildableMasonryWindmill : public AFFBuildableWindmill
+{
+	GENERATED_BODY()
+
+public:
+	AFFBuildableMasonryWindmill();
+
+	/** Loads and roots Masonry Windmill tower & sail meshes on the native CDO on non-server clients. */
+	static void ConfigureMasonryCDOVisuals();
 };

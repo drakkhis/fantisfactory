@@ -1,6 +1,7 @@
 #include "FantisFactoryModule.h"
 
 #include "CoreGlobals.h"
+#include "FantisNarrativePatcher.h"
 #include "FantisVisualPatcher.h"
 #include "Misc/CoreMiscDefines.h"
 #include "UObject/GCObject.h"
@@ -49,6 +50,7 @@ void FFantisFactoryModule::StartupModule()
 	if (!bIsEditorBuild && !GIsEditor && !IsRunningCommandlet())
 	{
 		FFantisVisualPatcher::InstallRuntimeHooks();
+		FFantisNarrativePatcher::InstallRuntimeHooks();
 		UE_LOG(LogFantisFactory, Log, TEXT("FantisFactory runtime module initialized."));
 	}
 	else
@@ -72,6 +74,7 @@ void FFantisFactoryModule::KeepAssetAlive(UObject* Object)
 
 void FFantisFactoryModule::ShutdownModule()
 {
+	FFantisNarrativePatcher::UninstallRuntimeHooks();
 	FFantisVisualPatcher::UninstallRuntimeHooks();
 	if (GFantisFactoryAssetRooter)
 	{

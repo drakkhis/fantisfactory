@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
-Procedural Blender 5.3.0 generator for remaining Tier 0-1 Equipment & Item Meshes:
+Procedural Blender 5.3.0 generator for Tier 0-1 Equipment & Item Meshes:
   - SM_FF_ArchitectsStaff       -> T_Icon_ArchitectsStaff_{256,512}
+  - SM_FF_WardingRod            -> T_Icon_WardingRod_{256,512}
+  - SM_FF_WardingRod_Item       -> Conveyor/pickup mesh (shares T_Icon_WardingRod)
   - SM_FF_HandDredgeRig         -> T_Icon_HandDredgeRig_{256,512}
   - SM_FF_HandDredgeRig_Item    -> Conveyor/pickup mesh (shares T_Icon_HandDredgeRig)
 
@@ -305,9 +307,149 @@ def build_hand_dredge_rig_item() -> int:
     return 0
 
 
+def _assemble_warding_rod_parts(
+    export_col: bpy.types.Collection,
+    mats: dict[str, bpy.types.Material],
+) -> list[bpy.types.Object]:
+    """Build guild Warding Rod aligned to SK_ShockShank_01 grip origin (0,0,0)."""
+    mat_oak = mats["M_FF_WarmOak"]
+    mat_leather = mats["M_FF_Leather"]
+    mat_brass = mats["M_FF_Brass"]
+    mat_iron = mats["M_FF_WroughtIron"]
+    mat_copper = mats["M_FF_Copper"]
+    mat_steel = mats["M_FF_MithrilSteel"]
+    mat_ember = mats["M_FF_EmberGlow"]
+
+    parts: list[bpy.types.Object] = []
+
+    # 1. Tapered octagonal oak haft passing cleanly through grip origin (0,0,0)
+    parts.append(mp.create_part("RodHaft", mp.bm_cylinder((0.0, 0.0, 0.005), 0.0165, 0.220, 8, "Z", radius2=0.0205), mat_oak, export_col, 0.002, bevel_segments=1))
+
+    # 2. Stitched leather grip wrap, 3 brass bolster rings & brass knuckle-guard spine (-Y)
+    parts.append(mp.create_part("GripLeather", mp.bm_cylinder((0.0, 0.0, -0.015), 0.020, 0.114, 10, "Z"), mat_leather, export_col, 0.002, bevel_segments=1))
+    for gz in (-0.066, -0.015, 0.036):
+        parts.append(mp.create_part(f"GripRing_{gz:.3f}", mp.bm_cylinder((0.0, 0.0, gz), 0.0235, 0.013, 12, "Z"), mat_brass, export_col, 0.002, bevel_segments=1))
+
+    parts.append(mp.create_part("GuardSpineBot", mp.bm_beam((0.0, -0.019, -0.066), (0.0, -0.036, -0.044), 0.009, 0.010), mat_brass, export_col, 0.0015, bevel_segments=1))
+    parts.append(mp.create_part("GuardSpineMid", mp.bm_beam((0.0, -0.036, -0.044), (0.0, -0.036, 0.056), 0.009, 0.010), mat_brass, export_col, 0.0015, bevel_segments=1))
+    parts.append(mp.create_part("GuardSpineTop", mp.bm_beam((0.0, -0.036, 0.056), (0.0, -0.022, 0.080), 0.009, 0.010), mat_brass, export_col, 0.0015, bevel_segments=1))
+
+    # 3. Flared hexagonal brass pommel cap & forged wrought-iron spike finial
+    parts.append(mp.create_part("PommelCap", mp.bm_cylinder((0.0, 0.0, -0.106), 0.024, 0.030, 6, "Z", radius2=0.018), mat_brass, export_col, 0.002, bevel_segments=1))
+    parts.append(mp.create_part("PommelFinial", mp.bm_cylinder((0.0, 0.0, -0.133), 0.004, 0.030, 6, "Z", radius2=0.015), mat_iron, export_col, 0.0015, bevel_segments=1))
+
+    # 4. Stepped wrought-iron handguard bell collar & 4 radial brass studs
+    parts.append(mp.create_part("GuardBell", mp.bm_cylinder((0.0, 0.0, 0.095), 0.024, 0.034, 8, "Z", radius2=0.034), mat_iron, export_col, 0.0025, bevel_segments=1))
+    for deg in (0, 90, 180, 270):
+        rad = math.radians(deg)
+        axis = "X" if deg in (0, 180) else "Y"
+        parts.append(mp.create_part(f"GuardStud_{deg}", mp.bm_cylinder((0.032 * math.cos(rad), 0.032 * math.sin(rad), 0.098), 0.0055, 0.010, 6, axis), mat_brass, export_col, 0.001, bevel_segments=1))
+
+    # 5. Iron induction core barrel, 3 hammered-copper arcane coil rings & brass insulator discs
+    parts.append(mp.create_part("CoilCore", mp.bm_cylinder((0.0, 0.0, 0.147), 0.019, 0.074, 10, "Z"), mat_iron, export_col, 0.0015, bevel_segments=1))
+    for cz in (0.126, 0.148, 0.170):
+        parts.append(mp.create_part(f"CopperCoil_{cz:.3f}", mp.bm_cylinder((0.0, 0.0, cz), 0.0265, 0.013, 12, "Z"), mat_copper, export_col, 0.002, bevel_segments=1))
+    for dz in (0.115, 0.137, 0.159, 0.180):
+        parts.append(mp.create_part(f"CoilInsulator_{dz:.3f}", mp.bm_cylinder((0.0, 0.0, dz), 0.029, 0.007, 12, "Z"), mat_brass, export_col, 0.001, bevel_segments=1))
+
+    # 6. Upper brass emitter collar, twin arched mithril lightning tines & EmberGlow crystal
+    parts.append(mp.create_part("EmitterCollar", mp.bm_cylinder((0.0, 0.0, 0.188), 0.031, 0.018, 12, "Z"), mat_brass, export_col, 0.002, bevel_segments=1))
+    for sx in (-1.0, 1.0):
+        tag = "L" if sx < 0.0 else "R"
+        parts.append(mp.create_part(f"TineLower_{tag}", mp.bm_beam((sx * 0.020, -0.003, 0.186), (sx * 0.045, -0.010, 0.242), 0.010, 0.013), mat_steel, export_col, 0.0015, bevel_segments=1))
+        parts.append(mp.create_part(f"TineUpper_{tag}", mp.bm_beam((sx * 0.045, -0.010, 0.242), (sx * 0.019, -0.012, 0.302), 0.009, 0.012), mat_steel, export_col, 0.0015, bevel_segments=1))
+        parts.append(mp.create_part(f"TineLug_{tag}", mp.bm_cylinder((sx * 0.022, -0.003, 0.194), 0.011, 0.016, 8, "Z"), mat_brass, export_col, 0.0015, bevel_segments=1))
+        parts.append(mp.create_part(f"TineStud_{tag}", mp.bm_cylinder((sx * 0.047, -0.010, 0.242), 0.0085, 0.016, 8, "Y"), mat_steel, export_col, 0.001, bevel_segments=1))
+        parts.append(mp.create_part(f"SparkElectrode_{tag}", mp.bm_beam((sx * 0.034, -0.011, 0.264), (sx * 0.017, -0.010, 0.256), 0.0055, 0.0055), mat_brass, export_col, 0.001, bevel_segments=1))
+
+    parts.append(mp.create_part("ContainmentRing", mp.bm_tube_ring((0.0, -0.008, 0.238), 0.027, 0.021, 0.009, 16, "Y"), mat_brass, export_col, 0.0015, bevel_segments=1))
+    parts.append(mp.create_part("SparkCrystal", _bm_octa_crystal((0.0, -0.008, 0.238), 0.012, 0.012, 0.028), mat_ember, export_col, 0.0, smooth=False))
+
+    return parts
+
+
+def build_warding_rod() -> int:
+    """Equipped Warding Rod kept strictly in SK_ShockShank_01 grip origin (0,0,0) space."""
+    export_col, mats = _setup_scene()
+    parts = _assemble_warding_rod_parts(export_col, mats)
+
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_WardingRod",
+        parts=parts,
+        ucx_boxes=[("UCX_SM_FF_WardingRod_01", (0.0, -0.006, 0.082), (0.12, 0.10, 0.46))],
+        export_col=export_col,
+        mat_ucx=mats["M_FF_WroughtIron"],
+        cam_loc=Vector((0.46, -0.58, 0.14)),
+        target=Vector((0.0, 0.0, 0.09)),
+        lights=STAFF_LIGHTS,
+        blend_out=BLEND_DIR / "SM_FF_WardingRod.blend",
+        fbx_out=EXPORT_DIR / "SM_FF_WardingRod.fbx",
+        icon_256=None,
+        icon_512=None,
+        qa_out=mp.QA_DIR / "QA_SM_FF_WardingRod.png",
+        cam_lens=48.0,
+        texels_per_meter=2.2,
+    )
+
+    # Render angled diagonal studio icon (+34 deg camera roll like ArchitectsStaff)
+    bpy.ops.wm.open_mainfile(filepath=str(BLEND_DIR / "SM_FF_WardingRod.blend"))
+    cam = bpy.data.objects.get("Studio_Icon_Camera")
+    if cam is not None:
+        cam.location = Vector((0.46, -0.60, 0.14))
+        cam.data.lens = 54.0
+        toolkit._point_at(cam, Vector((0.0, 0.0, 0.09)))
+        roll_mat = cam.matrix_world.to_3x3() @ Euler((0.0, 0.0, math.radians(34.0)), "XYZ").to_matrix()
+        cam.rotation_euler = roll_mat.to_euler()
+    bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_DIR / "SM_FF_WardingRod.blend"))
+    toolkit.cmd_render_icon(
+        BLEND_DIR / "SM_FF_WardingRod.blend",
+        ICON_DIR / "T_Icon_WardingRod_256.png",
+        ICON_DIR / "T_Icon_WardingRod_512.png",
+    )
+    return 0
+
+
+def build_warding_rod_item() -> int:
+    """Resting belt/pickup item mesh laid horizontally and grounded cleanly at Z=0."""
+    export_col, mats = _setup_scene()
+    parts = _assemble_warding_rod_parts(export_col, mats)
+
+    rot = Euler((math.radians(90.0), 0.0, math.radians(18.0)), "XYZ").to_matrix().to_4x4()
+    for obj in parts:
+        obj.data.transform(rot)
+    _center_xy_and_ground_z0(parts)
+
+    pts = [obj.matrix_world @ Vector(c) for obj in parts for c in obj.bound_box]
+    min_pt = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    max_pt = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    ucx_center = tuple((min_pt + max_pt) * 0.5)
+    ucx_size = tuple((max_pt - min_pt) + Vector((0.02, 0.02, 0.02)))
+
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_WardingRod_Item",
+        parts=parts,
+        ucx_boxes=[("UCX_SM_FF_WardingRod_Item_01", ucx_center, ucx_size)],
+        export_col=export_col,
+        mat_ucx=mats["M_FF_WroughtIron"],
+        cam_loc=Vector((0.48, -0.52, 0.34)),
+        target=Vector(ucx_center),
+        lights=STAFF_LIGHTS,
+        blend_out=BLEND_DIR / "SM_FF_WardingRod_Item.blend",
+        fbx_out=ITEM_EXPORT_DIR / "SM_FF_WardingRod_Item.fbx",
+        icon_256=None,
+        icon_512=None,
+        qa_out=mp.QA_DIR / "QA_SM_FF_WardingRod_Item.png",
+        cam_lens=50.0,
+        texels_per_meter=2.2,
+    )
+    return 0
+
+
 def main() -> int:
     for builder in (
         build_architects_staff,
+        build_warding_rod,
+        build_warding_rod_item,
         build_hand_dredge_rig,
         build_hand_dredge_rig_item,
     ):

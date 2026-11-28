@@ -106,18 +106,17 @@ def build_timber_workshop() -> int:
     for x0, x1 in ((-4.32, -0.30), (-0.20, 4.32)):
         parts.append(mp.create_part(f"BackDiagA_{x0:.1f}", mp.bm_beam((x0, 2.36, 1.54), (x1, 2.36, 3.32), 0.16, 0.16), mat_oak, export_col, 0.012, bevel_segments=1))
 
-    # 3. Steep Gabled Timber Roof (Z = 3.42..5.35m) with Chimneystack Cutout Clear
-    # Split roof slabs neatly around the chimney at X=+2.95, Y=+1.05
+    # 3. Steep Gabled Timber Roof (Z = 3.42..5.35m) with continuous rear slope + chimney flashing collar
     roof_pitch_deg = 36.0
     slope_z = 4.36
     parts.append(mp.create_part("RoofFront", mp.bm_box((0.0, -0.98, slope_z), (9.65, 2.86, 0.16), (roof_pitch_deg, 0.0, 0.0)), mat_planks, export_col, 0.02, bevel_segments=1))
-    parts.append(mp.create_part("RoofRearLeft", mp.bm_box((-1.30, 1.42, slope_z), (7.05, 2.86, 0.16), (-roof_pitch_deg, 0.0, 0.0)), mat_planks, export_col, 0.02, bevel_segments=1))
-    parts.append(mp.create_part("RoofRearRight", mp.bm_box((4.25, 1.42, slope_z), (1.15, 2.86, 0.16), (-roof_pitch_deg, 0.0, 0.0)), mat_planks, export_col, 0.02, bevel_segments=1))
+    parts.append(mp.create_part("RoofRear", mp.bm_box((0.0, 1.42, slope_z), (9.65, 2.86, 0.16), (-roof_pitch_deg, 0.0, 0.0)), mat_planks, export_col, 0.02, bevel_segments=1))
+    parts.append(mp.create_part("ChimneyRoofFlashing", mp.bm_box((2.95, 1.18, 4.48), (1.24, 1.14, 0.16), (-roof_pitch_deg, 0.0, 0.0)), mat_iron, export_col, 0.01, bevel_segments=1))
     parts.append(mp.create_part("RoofRidge", mp.bm_box((0.0, 0.22, 5.26), (9.78, 0.30, 0.26)), mat_oak, export_col, 0.015, bevel_segments=1))
     # Gable End Triangles (chamfered frustum gables at X = +-4.42m) + oak bargeboards/rafters avoiding chimney at X=+2.95
     for sx in (-1.0, 1.0):
         px = sx * 4.42
-        parts.append(mp.create_part(f"GableFill_{sx}", mp.bm_frustum(3.45, 5.18, 0.10, 2.15, 0.10, 0.14, cx=px, cy=0.22), mat_planks, export_col, 0.02, bevel_segments=1))
+        parts.append(mp.create_part(f"GableFill_{sx}", mp.bm_frustum(3.45, 5.18, 0.12, 2.15, 0.12, 0.14, cx=px, cy=0.22), mat_planks, export_col, 0.008, bevel_segments=1))
         parts.append(mp.create_part(f"GableKingPost_{sx}", mp.bm_box((px, 0.22, 4.30), (0.24, 0.24, 1.72)), mat_oak, export_col, 0.015, bevel_segments=1))
         parts.append(mp.create_part(f"RoofPeakClamp_{sx}", mp.bm_box((px, 0.22, 5.26), (0.24, 0.34, 0.30)), mat_iron, export_col, 0.01, bevel_segments=1))
     for rx in (-4.42, -2.10, 0.25, 4.42):

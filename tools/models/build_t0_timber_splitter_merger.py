@@ -128,6 +128,18 @@ def _build_junction_unit(is_splitter: bool) -> None:
             for s in (-1.0, 1.0):
                 parts.append(mp.create_part(f"{prefix}_PortJamb_{pname}_{s}", mp.bm_box((s * 1.05, cy, 0.92), (0.22, 0.26, 1.18)), mat_port, export_col, 0.012, bevel_segments=1))
                 parts.append(mp.create_part(f"{prefix}_PortBolt_{pname}_{s}", mp.bm_cylinder((s * 1.05, cy + dy * 0.145, 1.54), 0.045, 0.025, 8, "Y"), mat_accent, export_col, 0.0))
+        n_axis = ("+X" if dx > 0 else "-X") if along_x else ("+Y" if dy > 0 else "-Y")
+        mp.add_port_void_plane(
+            parts,
+            f"{prefix}_PortVoid_{pname}",
+            (dx * 1.68, dy * 1.68, 0.895),
+            1.88,
+            1.02,
+            n_axis,
+            export_col,
+            thickness=0.06,
+            mat_void=mats["M_FF_PortVoid"],
+        )
 
     # 4. Upper Timber Deck & Pitched Walnut Cap Roof (Z = 1.66 .. 2.45 m)
     parts.append(mp.create_part(f"{prefix}_RoofPlate", mp.bm_box((0.0, 0.0, 1.82), (4.06, 4.06, 0.34)), mat_oak, export_col, 0.02, bevel_segments=1))

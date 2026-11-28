@@ -42,11 +42,22 @@ echo "=== [2/2] Checking Python tooling syntax & CLI help ==="
   "${REPO_ROOT}/tools/models/build_t2_jump_and_landing_pads.py" \
   "${REPO_ROOT}/tools/models/build_t2_guild_kiln_and_stall.py" \
   "${REPO_ROOT}/tools/models/build_t2_spire_phase2.py" \
+  "${REPO_ROOT}/tools/models/generate_t3_pipe_textures.py" \
+  "${REPO_ROOT}/tools/models/build_t3_items_pack.py" \
+  "${REPO_ROOT}/tools/models/build_t3_foundry_and_waterwheel.py" \
+  "${REPO_ROOT}/tools/models/build_t3_steam_power_and_windmill.py" \
+  "${REPO_ROOT}/tools/models/build_t3_pipes_and_cistern.py" \
+  "${REPO_ROOT}/tools/models/build_t3_coach_and_depot.py" \
   "${REPO_ROOT}/tools/generate_buildables_registry.py" \
-  "${REPO_ROOT}/tools/organize_reference_models.py"
+  "${REPO_ROOT}/tools/organize_reference_models.py" \
+  "${REPO_ROOT}/tools/audio/generate_narrative_inventory.py" \
+  "${REPO_ROOT}/tools/audio/validate_narrative_scripts.py" \
+  "${REPO_ROOT}/tools/audio/build_ada_vo.py" \
+  "${REPO_ROOT}/tools/video/build_intro_video.py"
 
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/inspect_vanilla.py" --help >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/pack_pbr_for_ue.py" --help >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --validate-only >/dev/null
+"${PYTHON_BIN}" "${REPO_ROOT}/tools/audio/validate_narrative_scripts.py" >/dev/null
 
 echo "All C++20 unit tests and Python tooling checks passed."

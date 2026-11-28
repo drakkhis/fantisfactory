@@ -164,7 +164,7 @@ def build_hearth_burner() -> int:
     #    12cm overlap past Y=-3.00 (outer face at Y=-3.12), 1.88m clear, Z=0.80 sill, Z=1.98 iron lintel
     parts.append(mp.create_part("IntakeBed", mp.bm_box((0.0, -2.62, 0.44), (2.68, 1.00, 0.74)), mat_oak, export_col, 0.02))
     parts.append(mp.create_part("IntakeChuteFloor", mp.bm_box((0.0, -2.55, 0.80), (1.88, 1.14, 0.14)), mat_iron, export_col, 0.01))
-    parts.append(mp.create_part("IntakeEmberThroat", mp.bm_box((0.0, -1.96, 1.38), (1.70, 0.18, 1.08)), mat_ember, export_col, 0.01))
+    mp.add_port_void_plane(parts, "IntakePortVoid", (0.0, -2.22, 1.365), 1.86, 0.96, "-Y", export_col, thickness=0.06, mat_void=mats["M_FF_PortVoid"])
     for sx in (-1.0, 1.0):
         parts.append(mp.create_part(f"IntakeCheek_{sx}", mp.bm_box((sx * 1.15, -2.62, 1.46), (0.42, 1.00, 1.36)), mat_oak, export_col, 0.018))
         parts.append(mp.create_part(f"IntakeStrap_{sx}", mp.bm_box((sx * 1.37, -2.62, 1.46), (0.06, 0.42, 1.15)), mat_iron, export_col, 0.008))

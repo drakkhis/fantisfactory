@@ -49,7 +49,7 @@ To prevent Unreal Engine / Satisfactory Mod Loader (SML) asset dependency errors
 - [x] **Tier 0 Complete** (Steps 0.1 – 0.5)
 - [x] **Tier 1 Complete** (Steps 1.1 – 1.5) — *Milestone: Playable Vertical Slice*
 - [x] **Tier 2 Complete** (Steps 2.1 – 2.5)
-- [ ] **Tier 3 Complete** (Steps 3.1 – 3.5)
+- [x] **Tier 3 Complete** (Steps 3.1 – 3.5)
 - [ ] **Tier 4 Complete** (Steps 4.1 – 4.5) — *Milestone: Infinite Automated Wood*
 - [ ] **Tier 5 Complete** (Steps 5.1 – 5.5)
 - [ ] **Tier 6 Complete** (Steps 6.1 – 6.5)

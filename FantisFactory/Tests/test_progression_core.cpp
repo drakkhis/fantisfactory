@@ -1,4 +1,5 @@
 #include "FantisFactoryProgressionCore.h"
+#include "FantisNarrativeCore.h"
 
 #include <array>
 #include <cassert>
@@ -118,6 +119,75 @@ int main()
 		1.0f + kWindmillBreezeAmplitude);
 	assert(PeakOutput > 28.0f && PeakOutput < 28.3f);
 
-	std::cout << "FantisFactory progression core tests passed (10 tiers, 50 pipeline steps).\n";
+	// Tier 3 Masonry Windmill (44 MW sea-level base, 60 MW nominal, up to ~88.7 MW peak)
+	const float MasonrySeaOutput = ComputeWindmillOutputMW(
+		kTier3MasonryWindmillBaseMW,
+		ComputeWindmillAltitudeMultiplier(0.0f),
+		ComputeWindmillSpacingMultiplier(0.0f),
+		1.0f);
+	assert(NearEq(MasonrySeaOutput, 44.0f));
+	const float MasonryPeakOutput = ComputeWindmillOutputMW(
+		kTier3MasonryWindmillBaseMW,
+		ComputeWindmillAltitudeMultiplier(kWindmillAltitudeCapCm),
+		ComputeWindmillSpacingMultiplier(0.0f),
+		1.0f + kWindmillBreezeAmplitude);
+	assert(MasonryPeakOutput > 88.5f && MasonryPeakOutput < 89.0f);
+
+	// Tier 3 Firetube Boiler -> Brass Steam Turbine 1:1 closed mass/energy balance (vanilla Coal energy parity)
+	const float TurbineSteamM3PerMin = ComputeFluidConsumptionM3PerMin(
+		kTier3SteamTurbineOutputMW,
+		kTier3SteamEnergyMJPerLiter);
+	const float BoilerWaterM3PerMin = ComputeFluidRateM3PerMin(
+		kTier3BoilerWaterInputLiters,
+		kTier3BoilerCycleSeconds);
+	const float BoilerSteamM3PerMin = ComputeFluidRateM3PerMin(
+		kTier3BoilerSteamOutputLiters,
+		kTier3BoilerCycleSeconds);
+	const float KindlingWaterM3PerMin = ComputeFluidRateM3PerMin(
+		kTier3BoilerKindlingWaterInputLiters,
+		kTier3BoilerKindlingCycleSeconds);
+	const float KindlingSteamM3PerMin = ComputeFluidRateM3PerMin(
+		kTier3BoilerKindlingSteamOutputLiters,
+		kTier3BoilerKindlingCycleSeconds);
+	assert(NearEq(TurbineSteamM3PerMin, 90.0f));
+	assert(NearEq(BoilerWaterM3PerMin, 90.0f));
+	assert(NearEq(BoilerSteamM3PerMin, TurbineSteamM3PerMin));
+	assert(NearEq(KindlingWaterM3PerMin, 90.0f));
+	assert(NearEq(KindlingSteamM3PerMin, TurbineSteamM3PerMin));
+	assert(NearEq(static_cast<float>(kTier3BoilerCoalInput) * (60.0f / kTier3BoilerCycleSeconds), 30.0f));
+	assert(NearEq(static_cast<float>(kTier3BoilerKindlingInput) * (60.0f / kTier3BoilerKindlingCycleSeconds), 20.0f));
+	assert(NearEq(static_cast<float>(kTier3BoilerLogsInput) * (60.0f / kTier3BoilerCycleSeconds), 90.0f));
+	assert(NearEq(ComputeFluidConsumptionM3PerMin(0.0f, 0.10f), 0.0f));
+	assert(NearEq(ComputeFluidConsumptionM3PerMin(150.0f, 0.0f), 0.0f));
+
+	// Master Aldric narrative volume & subtitle timing core checks
+	static_assert(NearEq(FantisNarrativeCore::NormalizeAudioOptionVolume(-0.5f), 0.0f));
+	static_assert(NearEq(FantisNarrativeCore::NormalizeAudioOptionVolume(0.75f), 0.75f));
+	static_assert(NearEq(FantisNarrativeCore::NormalizeAudioOptionVolume(80.0f), 0.80f));
+	static_assert(NearEq(FantisNarrativeCore::NormalizeAudioOptionVolume(150.0f), 1.0f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeEffectiveVoiceVolume(0.5f, 80.0f), 0.40f));
+
+	constexpr std::array<float, 3> SegTimes{ 0.0f, 3.25f, 7.50f };
+	static_assert(NearEq(FantisNarrativeCore::ComputeSegmentDisplayDuration(0, 3, SegTimes.data(), 11.0f), 3.25f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeSegmentDisplayDuration(1, 3, SegTimes.data(), 11.0f), 4.25f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeSegmentDisplayDuration(2, 3, SegTimes.data(), 11.0f), 3.70f));
+	static_assert(FantisNarrativeCore::IsValidWaveAudioMetrics(48000, 1, 3.5f));
+	static_assert(!FantisNarrativeCore::IsValidWaveAudioMetrics(44100, 1, 3.5f));
+	static_assert(!FantisNarrativeCore::IsValidWaveAudioMetrics(48000, 2, 3.5f));
+	static_assert(!FantisNarrativeCore::IsValidWaveAudioMetrics(48000, 1, 0.05f));
+
+	static_assert(FantisNarrativeCore::ComputeIntroVoiceStartOffset(0.0f, 5.85f) < 0.0f);
+	static_assert(FantisNarrativeCore::ComputeIntroVoiceStartOffset(5.80f, 5.85f) < 0.0f);
+	static_assert(NearEq(FantisNarrativeCore::ComputeIntroVoiceStartOffset(5.85f, 5.85f), 0.0f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeIntroVoiceStartOffset(20.85f, 5.85f), 15.0f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeIntroVoiceStartOffset(0.0f, -2.0f), 0.0f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeIntroVoiceStartOffset(1.25f, 0.0f), 1.25f));
+
+	static_assert(NearEq(FantisNarrativeCore::ComputeMixedAlienSegmentDuration(4.22f, 7.70f, true, 18.0f), 3.48f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeMixedAlienSegmentDuration(4.22f, 4.25f, true, 18.0f), 0.20f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeMixedAlienSegmentDuration(12.00f, 0.0f, false, 16.50f), 4.75f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeMixedAlienSegmentDuration(12.00f, 0.0f, false, 0.0f), 4.75f));
+
+	std::cout << "FantisFactory progression & narrative core tests passed (10 tiers, 50 pipeline steps).\n";
 	return 0;
 }

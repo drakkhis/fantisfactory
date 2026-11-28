@@ -66,46 +66,45 @@ def build_timber_power_post() -> int:
     parts: list[bpy.types.Object] = []
 
     # 1. Underground Skirt & Stepped Rough-Stone Foundation Plinth (Z = -0.58..+0.40m)
-    parts.append(mp.create_part("UndergroundPlinth", mp.bm_frustum(-0.58, 0.40, 0.34, 0.34, 0.25, 0.25), mat_stone, export_col, 0.02))
+    parts.append(mp.create_part("UndergroundPlinth", mp.bm_frustum(-0.58, 0.40, 0.34, 0.34, 0.25, 0.25), mat_stone, export_col, 0.02, bevel_segments=1))
     for k in range(4):
         ang = k * (math.pi * 0.5)
         bx = 0.24 * math.cos(ang)
         by = 0.24 * math.sin(ang)
-        parts.append(mp.create_part(f"StoneAnchor_{k}", mp.bm_frustum(-0.40, 0.34, 0.11, 0.11, 0.07, 0.07, cx=bx, cy=by), mat_stone, export_col, 0.015))
+        parts.append(mp.create_part(f"StoneAnchor_{k}", mp.bm_frustum(-0.40, 0.34, 0.11, 0.11, 0.07, 0.07, cx=bx, cy=by), mat_stone, export_col, 0.015, bevel_segments=1))
 
     # 2. Bolted Wrought-Iron Base Boot & Riveted Collars (Z = 0.38..1.24m)
-    parts.append(mp.create_part("IronBaseBoot", mp.bm_frustum(0.38, 0.96, 0.23, 0.23, 0.19, 0.19), mat_iron, export_col, 0.015))
-    mp.add_riveted_iron_strap(parts, "LowerBand", (0.0, 0.0, 1.12), (0.41, 0.41, 0.15), mat_iron, export_col, rivet_count=2, rivet_axis="X", rivet_face="-Y")
-    mp.add_riveted_iron_strap(parts, "LowerBandOpp", (0.0, 0.0, 1.12), (0.41, 0.41, 0.15), mat_iron, export_col, rivet_count=2, rivet_axis="X", rivet_face="+Y")
+    parts.append(mp.create_part("IronBaseBoot", mp.bm_frustum(0.38, 0.96, 0.23, 0.23, 0.19, 0.19), mat_iron, export_col, 0.015, bevel_segments=1))
+    parts.append(mp.create_part("LowerBand", mp.bm_box((0.0, 0.0, 1.12), (0.41, 0.41, 0.15)), mat_iron, export_col, 0.008, bevel_segments=1))
 
-    # 3. Tapered Chamfered Solid-Oak Post (Z = 0.38..6.80m) + Riveted Mid-Height & Upper Iron Cuffs
-    parts.append(mp.create_part("OakPostShaft", mp.bm_frustum(0.38, 6.80, 0.19, 0.19, 0.145, 0.145), mat_oak, export_col, 0.02))
-    mp.add_riveted_iron_strap(parts, "MidCuff", (0.0, 0.0, 3.70), (0.37, 0.37, 0.22), mat_iron, export_col, rivet_count=2, rivet_axis="X", rivet_face="-Y")
-    mp.add_riveted_iron_strap(parts, "UpperBand", (0.0, 0.0, 6.38), (0.35, 0.35, 0.18), mat_iron, export_col, rivet_count=2, rivet_axis="X", rivet_face="-Y")
+    # 3. Tapered Chamfered Solid-Oak Post (Z = 0.38..6.80m) + Iron Cuffs
+    parts.append(mp.create_part("OakPostShaft", mp.bm_frustum(0.38, 6.80, 0.19, 0.19, 0.145, 0.145), mat_oak, export_col, 0.02, bevel_segments=1))
+    parts.append(mp.create_part("MidCuff", mp.bm_box((0.0, 0.0, 3.70), (0.37, 0.37, 0.22)), mat_iron, export_col, 0.008, bevel_segments=1))
+    parts.append(mp.create_part("UpperBand", mp.bm_box((0.0, 0.0, 6.38), (0.35, 0.35, 0.18)), mat_iron, export_col, 0.008, bevel_segments=1))
 
     # Oak Cross-Arm Bracket at Z=6.38m for stronger silhouette readability
-    parts.append(mp.create_part("CrossArmBar", mp.bm_box((0.0, 0.0, 6.38), (1.02, 0.14, 0.12)), mat_oak, export_col, 0.012))
+    parts.append(mp.create_part("CrossArmBar", mp.bm_box((0.0, 0.0, 6.38), (1.02, 0.14, 0.12)), mat_oak, export_col, 0.012, bevel_segments=1))
     for sx in (-1.0, 1.0):
-        parts.append(mp.create_part(f"CrossArmBrace_{sx}", mp.bm_beam((sx * 0.13, 0.0, 5.95), (sx * 0.44, 0.0, 6.36), 0.075, 0.075), mat_oak, export_col, 0.008))
-        parts.append(mp.create_part(f"CrossArmCap_{sx}", mp.bm_cylinder((sx * 0.46, 0.0, 6.46), 0.055, 0.12, 16, "Z"), mat_copper, export_col, 0.006))
+        parts.append(mp.create_part(f"CrossArmBrace_{sx}", mp.bm_beam((sx * 0.13, 0.0, 5.95), (sx * 0.44, 0.0, 6.36), 0.075, 0.075), mat_oak, export_col, 0.008, bevel_segments=1))
+        parts.append(mp.create_part(f"CrossArmCap_{sx}", mp.bm_cylinder((sx * 0.46, 0.0, 6.46), 0.055, 0.12, 12, "Z"), mat_copper, export_col, 0.0, bevel_segments=1))
 
     # 4. Top Forged-Iron Insulator Cage Centered at Exact PowerConnection Z = 6.90m
     z_pow = 6.90
-    parts.append(mp.create_part("InsulatorRing", mp.bm_tube_ring((0.0, 0.0, z_pow), 0.39, 0.29, 0.18, segments=24, axis="Z"), mat_iron, export_col, 0.01))
+    parts.append(mp.create_part("InsulatorRing", mp.bm_tube_ring((0.0, 0.0, z_pow), 0.39, 0.29, 0.18, segments=16, axis="Z"), mat_iron, export_col, 0.008, bevel_segments=1))
     for k in range(4):
         ang = k * (math.pi * 0.5) + math.pi * 0.25
         px = 0.33 * math.cos(ang)
         py = 0.33 * math.sin(ang)
-        parts.append(mp.create_part(f"CageStrutBot_{k}", mp.bm_beam((px * 0.42, py * 0.42, 6.45), (px, py, z_pow - 0.04), 0.06, 0.06), mat_iron, export_col, 0.006))
-        parts.append(mp.create_part(f"CageStrutTop_{k}", mp.bm_beam((px, py, z_pow + 0.04), (px * 0.35, py * 0.35, 7.24), 0.055, 0.055), mat_iron, export_col, 0.006))
+        parts.append(mp.create_part(f"CageStrutBot_{k}", mp.bm_beam((px * 0.42, py * 0.42, 6.45), (px, py, z_pow - 0.04), 0.06, 0.06), mat_iron, export_col, 0.006, bevel_segments=1))
+        parts.append(mp.create_part(f"CageStrutTop_{k}", mp.bm_beam((px, py, z_pow + 0.04), (px * 0.35, py * 0.35, 7.24), 0.055, 0.055), mat_iron, export_col, 0.006, bevel_segments=1))
 
     # Smooth hammered copper insulator core + stepped brass rings + warm ember indicator band + finial crown
-    parts.append(mp.create_part("CopperInsulatorCore", mp.bm_cylinder((0.0, 0.0, z_pow), 0.17, 0.44, 24, "Z"), mat_copper, export_col, 0.01))
+    parts.append(mp.create_part("CopperInsulatorCore", mp.bm_cylinder((0.0, 0.0, z_pow), 0.17, 0.44, 16, "Z"), mat_copper, export_col, 0.0, bevel_segments=1))
     for dz in (-0.12, 0.12):
-        parts.append(mp.create_part(f"InsulatorSkirt_{dz:.2f}", mp.bm_cylinder((0.0, 0.0, z_pow + dz), 0.21, 0.05, 24, "Z"), mats["M_FF_Brass"], export_col, 0.006))
-    parts.append(mp.create_part("EmberConductorBand", mp.bm_cylinder((0.0, 0.0, z_pow), 0.185, 0.12, 24, "Z"), mat_ember, export_col, 0.006))
-    parts.append(mp.create_part("OakPostTop", mp.bm_box((0.0, 0.0, 7.20), (0.28, 0.28, 0.24)), mat_oak, export_col, 0.018))
-    parts.append(mp.create_part("IronFinialCap", mp.bm_frustum(7.30, 7.45, 0.15, 0.15, 0.04, 0.04), mat_iron, export_col, 0.01))
+        parts.append(mp.create_part(f"InsulatorSkirt_{dz:.2f}", mp.bm_cylinder((0.0, 0.0, z_pow + dz), 0.21, 0.05, 16, "Z"), mats["M_FF_Brass"], export_col, 0.0, bevel_segments=1))
+    parts.append(mp.create_part("EmberConductorBand", mp.bm_cylinder((0.0, 0.0, z_pow), 0.185, 0.12, 16, "Z"), mat_ember, export_col, 0.0, bevel_segments=1))
+    parts.append(mp.create_part("OakPostTop", mp.bm_box((0.0, 0.0, 7.20), (0.28, 0.28, 0.24)), mat_oak, export_col, 0.018, bevel_segments=1))
+    parts.append(mp.create_part("IronFinialCap", mp.bm_frustum(7.30, 7.45, 0.15, 0.15, 0.04, 0.04), mat_iron, export_col, 0.01, bevel_segments=1))
 
     ucx_boxes = [
         ("UCX_SM_FF_TimberPowerPost_Mk1_01", (0.0, 0.0, 3.70), (0.60, 0.60, 7.40)),

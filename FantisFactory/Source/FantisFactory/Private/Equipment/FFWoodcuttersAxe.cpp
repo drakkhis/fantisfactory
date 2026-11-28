@@ -1291,7 +1291,8 @@ FText AFFWoodcuttersAxe::ResolvePrimaryFireKeyText() const
 		|| KeyString.Equals(TEXT("None"), ESearchCase::IgnoreCase)
 		|| KeyString.Equals(TEXT("INVALID"), ESearchCase::IgnoreCase)
 		|| KeyString.Equals(TEXT("???"), ESearchCase::IgnoreCase)
-		|| KeyString.Equals(TEXT("{PrimaryFire}"), ESearchCase::IgnoreCase))
+		|| KeyString.Equals(TEXT("{PrimaryFire}"), ESearchCase::IgnoreCase)
+		|| KeyString.Contains(TEXT("UNKNOWN"), ESearchCase::IgnoreCase))
 	{
 		const AFGPlayerControllerBase* FGPC = Cast<AFGPlayerControllerBase>(PC);
 		KeyString = (IsValid(FGPC) && FGPC->GetIsUsingGamepad()) ? TEXT("RT") : TEXT("LMB");

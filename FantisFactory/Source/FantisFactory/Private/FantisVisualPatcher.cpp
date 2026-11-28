@@ -8,8 +8,10 @@
 #include "Buildables/FGBuildableConveyorBelt.h"
 #include "Buildables/FGBuildableConveyorLift.h"
 #include "Buildables/FGBuildableFactory.h"
+#include "Buildables/FGBuildablePipeBase.h"
 #include "Buildables/FGBuildablePole.h"
 #include "Buildables/FGBuildableSpaceElevator.h"
+#include "Components/LightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "CoreGlobals.h"
@@ -19,12 +21,20 @@
 #include "Engine/SimpleConstructionScript.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
 #include "Engine/Texture2D.h"
 #include "EngineUtils.h"
 #include "Equipment/FGBuildGun.h"
+#include "Equipment/FGEquipmentStunSpear.h"
 #include "FGBackgroundThread.h"
+#include "FGBuildablePolePipe.h"
 #include "FGColoredInstanceMeshProxy.h"
+#include "FGCrashSiteBaseActor.h"
+#include "FGCrashSiteDebris.h"
+#include "FGCrashSiteDebrisActor.h"
+#include "FGCustomizationRecipe.h"
 #include "FGDecorationTemplate.h"
+#include "FGDropPod.h"
 #include "FGFactoryLegsComponent.h"
 #include "FGFactorySettings.h"
 #include "FGGamePhase.h"
@@ -32,15 +42,21 @@
 #include "FGLadderComponent.h"
 #include "FGPortableMiner.h"
 #include "FGProductionIndicatorInstanceComponent.h"
+#include "FGRecipe.h"
+#include "FGStartingPod.h"
 #include "FGVertexAnimatedMeshComponent.h"
 #include "InstanceData.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/CoreMiscDefines.h"
+#include "Hologram/FGWheeledVehicleHologram.h"
 #include "Patching/NativeHookManager.h"
 #include "Resources/FGItemDescriptor.h"
+#include "TimerManager.h"
 #include "UObject/UObjectGlobals.h"
 #include "UObject/UObjectHash.h"
 #include "UObject/UnrealType.h"
+#include "WheeledVehicles/FGWheeledVehicle.h"
+#include "WheeledVehicles/FGWheeledVehicleProxyActor.h"
 #endif
 
 struct FFantisResolvedOverride
@@ -52,6 +68,7 @@ struct FFantisResolvedOverride
 	TWeakObjectPtr<UStaticMesh> HiddenVfxProxyMesh;
 	bool bBlockVanillaColoring = true;
 	bool bPatchConveyorBeltSplineMesh = false;
+	bool bSuppressDecoratorFogPlanes = false;
 	bool bOverrideProductionIndicatorTransform = false;
 	FVector ProductionIndicatorRelativeLocation = FVector::ZeroVector;
 	FRotator ProductionIndicatorRelativeRotation = FRotator::ZeroRotator;
@@ -74,6 +91,8 @@ struct FFantisResolvedOverride
 	TWeakObjectPtr<UStaticMesh> ReplacementFootMesh;
 	bool bVerifyLadderOverlap = false;
 	TMap<FString, TWeakObjectPtr<UStaticMesh>> SecondaryMeshReplacements;
+	bool bPatchPipelineSplineMesh = false;
+	TWeakObjectPtr<UStaticMesh> ReplacementPipeSupportHeadMesh;
 };
 
 namespace
@@ -102,14 +121,44 @@ FDelegateHandle GBuildableBeginPlayHandle;
 FDelegateHandle GStartProductionEffectsHandle;
 FDelegateHandle GBuildGunBeginPlayHandle;
 FDelegateHandle GBuildGunEquipHandle;
+FDelegateHandle GBuildGunUnEquipHandle;
+FDelegateHandle GBuildGunGotoDismantleHandle;
+FDelegateHandle GBuildGunGotoBuildHandle;
+FDelegateHandle GBuildGunGotoPaintHandle;
+FDelegateHandle GBuildGunGotoMenuHandle;
+FDelegateHandle GEquipmentBeginPlayHandle;
+FDelegateHandle GStunSpearEquipHandle;
+FDelegateHandle GStunSpearUnEquipHandle;
+FDelegateHandle GEquipmentSetVisHandle;
+FDelegateHandle GEquipmentPostCamModeHandle;
 FDelegateHandle GPortableMinerBeginPlayHandle;
 FDelegateHandle GGamePhaseBeginPlayHandle;
 FDelegateHandle GGamePhaseUpdateHandle;
 FDelegateHandle GGamePhaseOnRepHandle;
+FDelegateHandle GWheeledVehicleBeginPlayHandle;
+FDelegateHandle GWheeledVehicleProxyBeginPlayHandle;
+FDelegateHandle GWheeledVehicleHologramBeginPlayHandle;
+FDelegateHandle GStartingPodBeginPlayHandle;
+FDelegateHandle GVisualStartingPodSetupAfterHandle;
+FDelegateHandle GStartingPodEndAfterHandle;
+FDelegateHandle GDropPodBeginPlayHandle;
+FDelegateHandle GCrashSiteDebrisActorBeginPlayHandle;
+FDelegateHandle GCrashSiteDebrisBeginPlayHandle;
 TWeakObjectPtr<UStaticMesh> GCachedArchitectsStaffMesh;
+TWeakObjectPtr<UStaticMesh> GCachedWardingRodMesh;
 TWeakObjectPtr<UStaticMesh> GCachedHandDredgeRigMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpirePhase1Mesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpirePhase2Mesh;
+TWeakObjectPtr<UStaticMesh> GCachedSteamCoachBodyMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSteamCoachWheelMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSteamCoachProxyMesh;
+TWeakObjectPtr<UStaticMesh> GCachedArrivalVesselBodyMesh;
+TWeakObjectPtr<UStaticMesh> GCachedArrivalVesselDoorMesh;
+TWeakObjectPtr<UStaticMesh> GCachedArrivalVesselScreenMesh;
+TWeakObjectPtr<UStaticMesh> GCachedArrivalVesselSeatMesh;
+TWeakObjectPtr<UStaticMesh> GCachedStartingPodCrateMesh;
+TWeakObjectPtr<UStaticMesh> GCachedCrashSiteVesselMesh;
+TWeakObjectPtr<UStaticMesh> GCachedWreckDebrisMeshes[4];
 bool GbHooksInstalled = false;
 bool GbAppliedFoundationMaterial = false;
 bool GbAppliedWallMaterial = false;
@@ -118,6 +167,184 @@ bool GbAppliedDressedStoneWallMaterial = false;
 bool GbAppliedFactoryLegsSettings = false;
 bool GbAppliedEquipmentCaches = false;
 bool GbAppliedSpirePhaseCaches = false;
+bool GbAppliedVehicleCaches = false;
+bool GbAppliedDropPodCaches = false;
+
+UStaticMesh* LoadAndKeepStaticMeshAsset(const TCHAR* AssetPath, TWeakObjectPtr<UStaticMesh>& OutCache, const TCHAR* ContextLabel)
+{
+	if (OutCache.IsValid())
+	{
+		return OutCache.Get();
+	}
+	UStaticMesh* Loaded = LoadObject<UStaticMesh>(nullptr, AssetPath);
+	if (!IsValid(Loaded))
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher: Failed to load %s mesh '%s'."), ContextLabel, AssetPath);
+		return nullptr;
+	}
+	FFantisFactoryModule::KeepAssetAlive(Loaded);
+	for (const FStaticMaterial& MatSlot : Loaded->GetStaticMaterials())
+	{
+		FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+	}
+	OutCache = Loaded;
+	return Loaded;
+}
+
+void HideMeshRenderPassOnly(UMeshComponent* MeshComp)
+{
+	if (!IsValid(MeshComp))
+	{
+		return;
+	}
+	MeshComp->SetRenderInMainPass(false);
+	MeshComp->SetRenderInDepthPass(false);
+	MeshComp->SetRenderCustomDepth(false);
+	MeshComp->SetCastShadow(false);
+	MeshComp->bCastDynamicShadow = false;
+	MeshComp->bCastStaticShadow = false;
+	MeshComp->bAffectDynamicIndirectLighting = false;
+	MeshComp->bAffectDistanceFieldLighting = false;
+	MeshComp->bVisibleInRayTracing = false;
+	MeshComp->bVisibleInReflectionCaptures = false;
+	MeshComp->SetVisibility(false, false);
+	MeshComp->SetHiddenInGame(true, false);
+}
+
+UStaticMeshComponent* AttachOrRefreshVehicleStaticPart(
+	AActor* OwnerActor,
+	USceneComponent* ParentComp,
+	const FName SocketName,
+	const FName PartTag,
+	UStaticMesh* MeshAsset)
+{
+	if (!IsValid(OwnerActor) || !IsValid(ParentComp) || !IsValid(MeshAsset))
+	{
+		return nullptr;
+	}
+
+	const FString TagPrefix = PartTag.ToString();
+	UStaticMeshComponent* PartSMC = nullptr;
+	for (USceneComponent* Child : ParentComp->GetAttachChildren())
+	{
+		if (UStaticMeshComponent* Candidate = Cast<UStaticMeshComponent>(Child))
+		{
+			if (Candidate->ComponentTags.Contains(PartTag) || Candidate->GetName().StartsWith(TagPrefix))
+			{
+				PartSMC = Candidate;
+				break;
+			}
+		}
+	}
+
+	if (!IsValid(PartSMC))
+	{
+		const FName CompName = MakeUniqueObjectName(OwnerActor, UStaticMeshComponent::StaticClass(), PartTag);
+		PartSMC = NewObject<UStaticMeshComponent>(OwnerActor, CompName);
+		if (!IsValid(PartSMC))
+		{
+			return nullptr;
+		}
+		PartSMC->ComponentTags.AddUnique(PartTag);
+		PartSMC->SetStaticMesh(MeshAsset);
+		PartSMC->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		PartSMC->SetGenerateOverlapEvents(false);
+		PartSMC->SetupAttachment(ParentComp, SocketName);
+		PartSMC->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+		PartSMC->SetRelativeScale3D(FVector::OneVector);
+		PartSMC->RegisterComponent();
+	}
+	else
+	{
+		if (PartSMC->GetStaticMesh() != MeshAsset)
+		{
+			PartSMC->SetStaticMesh(MeshAsset);
+		}
+		PartSMC->SetVisibility(true, false);
+		PartSMC->SetHiddenInGame(false, false);
+	}
+	return PartSMC;
+}
+
+FTransform ComputeBoneRefComponentTransform(const USkeletalMesh* SkelMesh, const FName BoneName)
+{
+	if (!IsValid(SkelMesh) || BoneName.IsNone())
+	{
+		return FTransform::Identity;
+	}
+	const FReferenceSkeleton& RefSkel = SkelMesh->GetRefSkeleton();
+	int32 BoneIdx = RefSkel.FindBoneIndex(BoneName);
+	if (BoneIdx == INDEX_NONE)
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher: Ref bone '%s' not found on skeletal mesh '%s'."), *BoneName.ToString(), *SkelMesh->GetName());
+		return FTransform::Identity;
+	}
+	const TArray<FTransform>& RefPoses = RefSkel.GetRefBonePose();
+	FTransform CompTransform = FTransform::Identity;
+	while (BoneIdx != INDEX_NONE && RefPoses.IsValidIndex(BoneIdx))
+	{
+		CompTransform = CompTransform * RefPoses[BoneIdx];
+		BoneIdx = RefSkel.GetParentIndex(BoneIdx);
+	}
+	return CompTransform;
+}
+
+UStaticMeshComponent* AttachPartToRefBoneSpace(
+	AActor* OwnerActor,
+	USkeletalMeshComponent* SkelComp,
+	const FName BoneName,
+	const FName PartTag,
+	UStaticMesh* MeshAsset)
+{
+	if (!IsValid(OwnerActor) || !IsValid(SkelComp) || !IsValid(MeshAsset))
+	{
+		return nullptr;
+	}
+	const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
+	const FTransform RelTransform = ComputeBoneRefComponentTransform(SkelAsset, BoneName).Inverse();
+	UStaticMeshComponent* PartSMC = AttachOrRefreshVehicleStaticPart(
+		OwnerActor,
+		SkelComp,
+		BoneName,
+		PartTag,
+		MeshAsset);
+	if (IsValid(PartSMC))
+	{
+		PartSMC->SetRelativeTransform(RelTransform);
+	}
+	return PartSMC;
+}
+
+UStaticMeshComponent* ReplaceWeaponSkelWithStaticMesh(
+	AActor* OwnerActor,
+	USkeletalMeshComponent* SkelComp,
+	const FName BoneName,
+	const FName PartTag,
+	UStaticMesh* MeshAsset,
+	const bool bEnsureReplacementVisible)
+{
+	if (!IsValid(OwnerActor) || !IsValid(SkelComp) || !IsValid(MeshAsset))
+	{
+		return nullptr;
+	}
+
+	// Keep skeletal bone transforms ticking through montages while hiding vanilla render/depth passes.
+	SkelComp->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	HideMeshRenderPassOnly(SkelComp);
+
+	const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
+	UStaticMeshComponent* PartSMC = (IsValid(SkelAsset) && SkelAsset->GetRefSkeleton().FindBoneIndex(BoneName) != INDEX_NONE)
+		? AttachPartToRefBoneSpace(OwnerActor, SkelComp, BoneName, PartTag, MeshAsset)
+		: AttachOrRefreshVehicleStaticPart(OwnerActor, SkelComp, NAME_None, PartTag, MeshAsset);
+	if (IsValid(PartSMC))
+	{
+		PartSMC->SetOnlyOwnerSee(SkelComp->bOnlyOwnerSee);
+		PartSMC->SetOwnerNoSee(SkelComp->bOwnerNoSee);
+		PartSMC->SetVisibility(bEnsureReplacementVisible, false);
+		PartSMC->SetHiddenInGame(!bEnsureReplacementVisible, false);
+	}
+	return PartSMC;
+}
 
 bool HideAndClearWireSkelComponent(USkeletalMeshComponent* SkelComp)
 {
@@ -205,7 +432,9 @@ bool SuppressVatWireMesh(UStaticMeshComponent* SMC)
 
 const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 {
-	static const TArray<FFantisVisualOverride> Overrides = {
+	static const TArray<FFantisVisualOverride> Overrides = []()
+	{
+		TArray<FFantisVisualOverride> Items = {
 		{
 			FName(TEXT("Stage0_StoneBloomery")),
 			TEXT("/Game/FactoryGame/Buildable/Factory/SmelterMk1/Build_SmelterMk1.Build_SmelterMk1_C"),
@@ -885,6 +1114,168 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 			true,
 		},
 	};
+
+	auto MakeTier3Override = [](
+		const TCHAR* IdName,
+		const TCHAR* BuildPath,
+		const TCHAR* DescPath,
+		const TCHAR* PrimaryMeshName,
+		const TCHAR* MeshPath,
+		const TCHAR* SmallIconPath,
+		const TCHAR* BigIconPath) -> FFantisVisualOverride
+	{
+		FFantisVisualOverride O;
+		O.Id = FName(IdName);
+		O.TargetBuildableClassPath = BuildPath;
+		O.TargetDescriptorClassPath = DescPath;
+		O.PrimaryVanillaMeshName = PrimaryMeshName;
+		O.ReplacementStaticMeshPath = MeshPath;
+		O.ReplacementSmallIconPath = SmallIconPath;
+		O.ReplacementBigIconPath = BigIconPath;
+		return O;
+	};
+
+	// Tier 3 Early Steampunk & Brass Alloys visual overrides
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage3_BrassFoundry"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/FoundryMk1/Build_FoundryMk1.Build_FoundryMk1_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/FoundryMk1/Desc_FoundryMk1.Desc_FoundryMk1_C"),
+			TEXT("FoundryMk1_static"),
+			TEXT("/FantisFactory/Tier03/Meshes/SM_FF_BrassFoundry.SM_FF_BrassFoundry"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_BrassFoundry_256.T_Icon_BrassFoundry_256"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_BrassFoundry_512.T_Icon_BrassFoundry_512"));
+		O.HideVanillaMeshNames = { TEXT("SM_VAT_Foundry") };
+		O.bSuppressDecoratorFogPlanes = true;
+		O.bDisableVatVfx = true;
+		O.bVerifyLadderOverlap = true;
+		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
+		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
+		Items.Add(MoveTemp(O));
+	}
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage3_WaterWheelPump"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/WaterPump/Build_WaterPump.Build_WaterPump_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/WaterPump/Desc_WaterPump.Desc_WaterPump_C"),
+			TEXT("SM_WaterPump_01"),
+			TEXT("/FantisFactory/Tier03/Meshes/SM_FF_WaterWheelPump.SM_FF_WaterWheelPump"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_WaterWheelPump_256.T_Icon_WaterWheelPump_256"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_WaterWheelPump_512.T_Icon_WaterWheelPump_512"));
+		O.HideVanillaMeshNames = { TEXT("SM_VA_WaterPump") };
+		O.bDisableVatVfx = true;
+		Items.Add(MoveTemp(O));
+	}
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage3_CopperPipeMk1"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/Pipeline/Build_Pipeline.Build_Pipeline_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/Pipeline/Desc_Pipeline.Desc_Pipeline_C"),
+			TEXT("SM_Pipe"),
+			TEXT("/FantisFactory/Tier03/Meshes/SM_FF_CopperPipe_Mk1.SM_FF_CopperPipe_Mk1"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_CopperPipe_Mk1_256.T_Icon_CopperPipe_Mk1_256"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_CopperPipe_Mk1_512.T_Icon_CopperPipe_Mk1_512"));
+		O.bPatchPipelineSplineMesh = true;
+		Items.Add(MoveTemp(O));
+	}
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage3_CopperPipeMk1Clean"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/Pipeline/Build_Pipeline_NoIndicator.Build_Pipeline_NoIndicator_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/Pipeline/Desc_Pipeline_NoIndicator.Desc_Pipeline_NoIndicator_C"),
+			TEXT("SM_Pipe"),
+			TEXT("/FantisFactory/Tier03/Meshes/SM_FF_CopperPipe_Mk1.SM_FF_CopperPipe_Mk1"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_CopperPipe_Mk1_256.T_Icon_CopperPipe_Mk1_256"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_CopperPipe_Mk1_512.T_Icon_CopperPipe_Mk1_512"));
+		O.bPatchPipelineSplineMesh = true;
+		Items.Add(MoveTemp(O));
+	}
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage3_CopperPipeSupport"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Build_PipelineSupport.Build_PipelineSupport_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Desc_PipelineSupport.Desc_PipelineSupport_C"),
+			TEXT("SM_HyperTubePole_01"),
+			TEXT("/FantisFactory/Tier03/Meshes/SM_FF_CopperPipePole_01.SM_FF_CopperPipePole_01"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_CopperPipeSupport_256.T_Icon_CopperPipeSupport_256"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_CopperPipeSupport_512.T_Icon_CopperPipeSupport_512"));
+		O.ReplacementPoleVariationMeshPaths = {
+			TEXT("/FantisFactory/Tier03/Meshes/SM_FF_CopperPipePole_01.SM_FF_CopperPipePole_01"),
+			TEXT("/FantisFactory/Tier03/Meshes/SM_FF_CopperPipePole_02.SM_FF_CopperPipePole_02"),
+			TEXT("/FantisFactory/Tier03/Meshes/SM_FF_CopperPipePole_03.SM_FF_CopperPipePole_03"),
+			TEXT("/FantisFactory/Tier03/Meshes/SM_FF_CopperPipePole_04.SM_FF_CopperPipePole_04"),
+		};
+		O.ReplacementPipeSupportHeadMeshPath = TEXT("/FantisFactory/Tier03/Meshes/SM_FF_CopperPipeSupport_Head.SM_FF_CopperPipeSupport_Head");
+		Items.Add(MoveTemp(O));
+	}
+	Items.Add(MakeTier3Override(
+		TEXT("Stage3_BrassJunctionCross"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PipeJunction/Build_PipelineJunction_Cross.Build_PipelineJunction_Cross_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PipeJunction/Desc_PipelineJunction_Cross.Desc_PipelineJunction_Cross_C"),
+		TEXT("SM_Pipe_Junction_Cross_01"),
+		TEXT("/FantisFactory/Tier03/Meshes/SM_FF_BrassJunction_Cross.SM_FF_BrassJunction_Cross"),
+		TEXT("/FantisFactory/Tier03/Icons/T_Icon_BrassJunction_Cross_256.T_Icon_BrassJunction_Cross_256"),
+		TEXT("/FantisFactory/Tier03/Icons/T_Icon_BrassJunction_Cross_512.T_Icon_BrassJunction_Cross_512")));
+	Items.Add(MakeTier3Override(
+		TEXT("Stage3_BrassJunctionT"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PipeJunction/Build_PipelineJunction_T.Build_PipelineJunction_T_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PipeJunction/Desc_PipelineJunction_T.Desc_PipelineJunction_T_C"),
+		TEXT("SM_PipeJunction_T_01"),
+		TEXT("/FantisFactory/Tier03/Meshes/SM_FF_BrassJunction_T.SM_FF_BrassJunction_T"),
+		TEXT("/FantisFactory/Tier03/Icons/T_Icon_BrassJunction_T_256.T_Icon_BrassJunction_T_256"),
+		TEXT("/FantisFactory/Tier03/Icons/T_Icon_BrassJunction_T_512.T_Icon_BrassJunction_T_512")));
+	Items.Add(MakeTier3Override(
+		TEXT("Stage3_BrassValve"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PipeValve/Build_Valve.Build_Valve_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PipeValve/Desc_Valve.Desc_Valve_C"),
+		TEXT("SM_PipeValve_01"),
+		TEXT("/FantisFactory/Tier03/Meshes/SM_FF_BrassValve.SM_FF_BrassValve"),
+		TEXT("/FantisFactory/Tier03/Icons/T_Icon_BrassValve_256.T_Icon_BrassValve_256"),
+		TEXT("/FantisFactory/Tier03/Icons/T_Icon_BrassValve_512.T_Icon_BrassValve_512")));
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage3_ClockworkPump"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipePump/Build_PipelinePump.Build_PipelinePump_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipePump/Desc_PipelinePump.Desc_PipelinePump_C"),
+			TEXT("SM_PipePump"),
+			TEXT("/FantisFactory/Tier03/Meshes/SM_FF_ClockworkPump.SM_FF_ClockworkPump"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_ClockworkPump_256.T_Icon_ClockworkPump_256"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_ClockworkPump_512.T_Icon_ClockworkPump_512"));
+		O.HideVanillaMeshNames = { TEXT("SM_PowerPoleWall_MK1") };
+		Items.Add(MoveTemp(O));
+	}
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage3_StoneCistern"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/StorageTank/Build_PipeStorageTank.Build_PipeStorageTank_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/StorageTank/Desc_PipeStorageTank.Desc_PipeStorageTank_C"),
+			TEXT("SM_FluidContainer_01"),
+			TEXT("/FantisFactory/Tier03/Meshes/SM_FF_StoneCistern.SM_FF_StoneCistern"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_StoneCistern_256.T_Icon_StoneCistern_256"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_StoneCistern_512.T_Icon_StoneCistern_512"));
+		O.bVerifyLadderOverlap = true;
+		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
+		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
+		Items.Add(MoveTemp(O));
+	}
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage3_CoachDepot"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/TruckStation/Build_TruckStation.Build_TruckStation_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/TruckStation/Desc_TruckStation.Desc_TruckStation_C"),
+			TEXT("TruckStation_static"),
+			TEXT("/FantisFactory/Tier03/Meshes/SM_FF_CoachDepot.SM_FF_CoachDepot"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_CoachDepot_256.T_Icon_CoachDepot_256"),
+			TEXT("/FantisFactory/Tier03/Icons/T_Icon_CoachDepot_512.T_Icon_CoachDepot_512"));
+		O.HideVanillaSkeletalMeshNames = { TEXT("SK_TruckStation") };
+		O.bSuppressDecoratorFogPlanes = true;
+		O.bVerifyLadderOverlap = true;
+		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
+		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
+		Items.Add(MoveTemp(O));
+	}
+	return Items;
+	}();
 	return Overrides;
 }
 
@@ -915,14 +1306,104 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 		BeginPlay,
 		[](AFGBuildGun* Self)
 		{
-			PatchBuildGunVisuals(Self);
+			if (IsValid(Self))
+			{
+				PatchBuildGunVisuals(Self, Self->IsEquipped());
+			}
 		});
 	GBuildGunEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 		AFGBuildGun,
 		Equip,
 		[](AFGBuildGun* Self, AFGCharacterPlayer* /*Character*/)
 		{
-			PatchBuildGunVisuals(Self);
+			PatchBuildGunVisuals(Self, true);
+		});
+	GBuildGunUnEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildGun,
+		UnEquip,
+		[](AFGBuildGun* Self)
+		{
+			PatchBuildGunVisuals(Self, false);
+		});
+	GBuildGunGotoDismantleHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildGun,
+		GotoDismantleState,
+		[](AFGBuildGun* Self)
+		{
+			PatchBuildGunVisuals(Self, true);
+		});
+	GBuildGunGotoBuildHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildGun,
+		GotoBuildState,
+		[](AFGBuildGun* Self, TSubclassOf<UFGRecipe> /*Recipe*/)
+		{
+			PatchBuildGunVisuals(Self, true);
+		});
+	GBuildGunGotoPaintHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildGun,
+		GotoPaintState,
+		[](AFGBuildGun* Self, TSubclassOf<UFGCustomizationRecipe> /*CustomizationRecipe*/, bool /*bClearCache*/)
+		{
+			PatchBuildGunVisuals(Self, true);
+		});
+	GBuildGunGotoMenuHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildGun,
+		GotoMenuState,
+		[](AFGBuildGun* Self)
+		{
+			PatchBuildGunVisuals(Self, true);
+		});
+	GEquipmentBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGEquipment,
+		BeginPlay,
+		[](AFGEquipment* Self)
+		{
+			if (AFGEquipmentStunSpear* StunSpear = Cast<AFGEquipmentStunSpear>(Self))
+			{
+				PatchWardingRodVisuals(StunSpear, StunSpear->IsEquipped());
+			}
+		});
+	GStunSpearEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGEquipmentStunSpear,
+		Equip,
+		[](AFGEquipmentStunSpear* Self, AFGCharacterPlayer* /*Character*/)
+		{
+			PatchWardingRodVisuals(Self, true);
+		});
+	GStunSpearUnEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGEquipmentStunSpear,
+		UnEquip,
+		[](AFGEquipmentStunSpear* Self)
+		{
+			PatchWardingRodVisuals(Self, false);
+		});
+	GEquipmentSetVisHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGEquipment,
+		SetEquipmentVisibility_Implementation,
+		[](AFGEquipment* Self, bool bNewEquipmentVisible)
+		{
+			if (AFGBuildGun* BuildGun = Cast<AFGBuildGun>(Self))
+			{
+				PatchBuildGunVisuals(BuildGun, bNewEquipmentVisible && BuildGun->IsEquipped());
+			}
+			else if (AFGEquipmentStunSpear* StunSpear = Cast<AFGEquipmentStunSpear>(Self))
+			{
+				PatchWardingRodVisuals(StunSpear, bNewEquipmentVisible && StunSpear->IsEquipped());
+			}
+		});
+	GEquipmentPostCamModeHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGEquipment,
+		OnPostCameraModeChanged_Implementation,
+		[](AFGEquipment* Self, ECameraMode /*NewCameraMode*/)
+		{
+			if (AFGBuildGun* BuildGun = Cast<AFGBuildGun>(Self))
+			{
+				PatchBuildGunVisuals(BuildGun, BuildGun->IsEquipped());
+			}
+			else if (AFGEquipmentStunSpear* StunSpear = Cast<AFGEquipmentStunSpear>(Self))
+			{
+				PatchWardingRodVisuals(StunSpear, StunSpear->IsEquipped());
+			}
 		});
 	GPortableMinerBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 		AFGPortableMiner,
@@ -950,8 +1431,74 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 		{
 			RefreshSpirePhaseVisuals(Self);
 		});
+	GWheeledVehicleBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGWheeledVehicle,
+		BeginPlay,
+		[](AFGWheeledVehicle* Self)
+		{
+			OnWheeledVehicleBeginPlay(Self);
+		});
+	GWheeledVehicleProxyBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGWheeledVehicleProxyActor,
+		BeginPlay,
+		[](AFGWheeledVehicleProxyActor* Self)
+		{
+			OnWheeledVehicleProxyBeginPlay(Self);
+		});
+	GWheeledVehicleHologramBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGWheeledVehicleHologram,
+		BeginPlay,
+		[](AFGWheeledVehicleHologram* Self)
+		{
+			OnWheeledVehicleHologramBeginPlay(Self);
+		});
+	GStartingPodBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGStartingPod,
+		BeginPlay,
+		[](AFGStartingPod* Self)
+		{
+			OnStartingPodBeginPlay(Self);
+		});
+	GVisualStartingPodSetupAfterHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGStartingPod,
+		Local_SetupIntroSequence_Implementation,
+		[](AFGStartingPod* Self)
+		{
+			OnStartingPodIntroEvent(Self);
+		});
+	GStartingPodEndAfterHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGStartingPod,
+		Local_EndIntroSequence_Implementation,
+		[](AFGStartingPod* Self)
+		{
+			OnStartingPodIntroEvent(Self);
+		});
+	GDropPodBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGDropPod,
+		BeginPlay,
+		[](AFGDropPod* Self)
+		{
+			OnDropPodBeginPlay(Self);
+		});
+	GCrashSiteDebrisActorBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGCrashSiteDebrisActor,
+		BeginPlay,
+		[](AFGCrashSiteDebrisActor* Self)
+		{
+			OnCrashSiteDebrisActorBeginPlay(Self);
+		});
+	GCrashSiteDebrisBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGCrashSiteBaseActor,
+		BeginPlay,
+		[](AFGCrashSiteBaseActor* Self)
+		{
+			if (AFGCrashSiteDebris* Debris = Cast<AFGCrashSiteDebris>(Self))
+			{
+				OnCrashSiteDebrisBeginPlay(Debris);
+			}
+		});
 	GbHooksInstalled = true;
-	UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Runtime buildable, equipment, Spire phase & VFX visual hooks installed."));
+	UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Runtime buildable, equipment, vehicle, DropPod/CrashSite, Spire phase & VFX visual hooks installed."));
 #endif
 }
 
@@ -980,6 +1527,56 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildGun, Equip, GBuildGunEquipHandle);
 			GBuildGunEquipHandle.Reset();
 		}
+		if (GBuildGunUnEquipHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildGun, UnEquip, GBuildGunUnEquipHandle);
+			GBuildGunUnEquipHandle.Reset();
+		}
+		if (GBuildGunGotoDismantleHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildGun, GotoDismantleState, GBuildGunGotoDismantleHandle);
+			GBuildGunGotoDismantleHandle.Reset();
+		}
+		if (GBuildGunGotoBuildHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildGun, GotoBuildState, GBuildGunGotoBuildHandle);
+			GBuildGunGotoBuildHandle.Reset();
+		}
+		if (GBuildGunGotoPaintHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildGun, GotoPaintState, GBuildGunGotoPaintHandle);
+			GBuildGunGotoPaintHandle.Reset();
+		}
+		if (GBuildGunGotoMenuHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildGun, GotoMenuState, GBuildGunGotoMenuHandle);
+			GBuildGunGotoMenuHandle.Reset();
+		}
+		if (GEquipmentBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGEquipment, BeginPlay, GEquipmentBeginPlayHandle);
+			GEquipmentBeginPlayHandle.Reset();
+		}
+		if (GStunSpearEquipHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGEquipmentStunSpear, Equip, GStunSpearEquipHandle);
+			GStunSpearEquipHandle.Reset();
+		}
+		if (GStunSpearUnEquipHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGEquipmentStunSpear, UnEquip, GStunSpearUnEquipHandle);
+			GStunSpearUnEquipHandle.Reset();
+		}
+		if (GEquipmentSetVisHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGEquipment, SetEquipmentVisibility_Implementation, GEquipmentSetVisHandle);
+			GEquipmentSetVisHandle.Reset();
+		}
+		if (GEquipmentPostCamModeHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGEquipment, OnPostCameraModeChanged_Implementation, GEquipmentPostCamModeHandle);
+			GEquipmentPostCamModeHandle.Reset();
+		}
 		if (GPortableMinerBeginPlayHandle.IsValid())
 		{
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGPortableMiner, BeginPlay, GPortableMinerBeginPlayHandle);
@@ -1000,6 +1597,51 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_METHOD(AFGGamePhaseManager::OnRep_CurrentGamePhase, GGamePhaseOnRepHandle);
 			GGamePhaseOnRepHandle.Reset();
 		}
+		if (GWheeledVehicleBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGWheeledVehicle, BeginPlay, GWheeledVehicleBeginPlayHandle);
+			GWheeledVehicleBeginPlayHandle.Reset();
+		}
+		if (GWheeledVehicleProxyBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGWheeledVehicleProxyActor, BeginPlay, GWheeledVehicleProxyBeginPlayHandle);
+			GWheeledVehicleProxyBeginPlayHandle.Reset();
+		}
+		if (GWheeledVehicleHologramBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGWheeledVehicleHologram, BeginPlay, GWheeledVehicleHologramBeginPlayHandle);
+			GWheeledVehicleHologramBeginPlayHandle.Reset();
+		}
+		if (GStartingPodBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGStartingPod, BeginPlay, GStartingPodBeginPlayHandle);
+			GStartingPodBeginPlayHandle.Reset();
+		}
+		if (GVisualStartingPodSetupAfterHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGStartingPod, Local_SetupIntroSequence_Implementation, GVisualStartingPodSetupAfterHandle);
+			GVisualStartingPodSetupAfterHandle.Reset();
+		}
+		if (GStartingPodEndAfterHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGStartingPod, Local_EndIntroSequence_Implementation, GStartingPodEndAfterHandle);
+			GStartingPodEndAfterHandle.Reset();
+		}
+		if (GDropPodBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGDropPod, BeginPlay, GDropPodBeginPlayHandle);
+			GDropPodBeginPlayHandle.Reset();
+		}
+		if (GCrashSiteDebrisActorBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGCrashSiteDebrisActor, BeginPlay, GCrashSiteDebrisActorBeginPlayHandle);
+			GCrashSiteDebrisActorBeginPlayHandle.Reset();
+		}
+		if (GCrashSiteDebrisBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGCrashSiteBaseActor, BeginPlay, GCrashSiteDebrisBeginPlayHandle);
+			GCrashSiteDebrisBeginPlayHandle.Reset();
+		}
 	}
 	GbHooksInstalled = false;
 	GbAppliedFoundationMaterial = false;
@@ -1009,10 +1651,26 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GbAppliedFactoryLegsSettings = false;
 	GbAppliedEquipmentCaches = false;
 	GbAppliedSpirePhaseCaches = false;
+	GbAppliedVehicleCaches = false;
+	GbAppliedDropPodCaches = false;
 	GCachedArchitectsStaffMesh.Reset();
+	GCachedWardingRodMesh.Reset();
 	GCachedHandDredgeRigMesh.Reset();
 	GCachedSpirePhase1Mesh.Reset();
 	GCachedSpirePhase2Mesh.Reset();
+	GCachedSteamCoachBodyMesh.Reset();
+	GCachedSteamCoachWheelMesh.Reset();
+	GCachedSteamCoachProxyMesh.Reset();
+	GCachedArrivalVesselBodyMesh.Reset();
+	GCachedArrivalVesselDoorMesh.Reset();
+	GCachedArrivalVesselScreenMesh.Reset();
+	GCachedArrivalVesselSeatMesh.Reset();
+	GCachedStartingPodCrateMesh.Reset();
+	GCachedCrashSiteVesselMesh.Reset();
+	for (TWeakObjectPtr<UStaticMesh>& DebrisCache : GCachedWreckDebrisMeshes)
+	{
+		DebrisCache.Reset();
+	}
 	GAppliedOverrideIds.Reset();
 	GRuntimeOverridesByClass.Reset();
 #endif
@@ -1055,6 +1713,14 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 	{
 		GbAppliedSpirePhaseCaches = true;
 	}
+	if (!GbAppliedVehicleCaches && ApplyVehicleVisualCaches())
+	{
+		GbAppliedVehicleCaches = true;
+	}
+	if (!GbAppliedDropPodCaches && ApplyDropPodVisualCaches())
+	{
+		GbAppliedDropPodCaches = true;
+	}
 
 	for (const FFantisVisualOverride& Override : GetOverrides())
 	{
@@ -1094,6 +1760,8 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 	Resolved.ReplacementMesh = NewMesh;
 	Resolved.bBlockVanillaColoring = Override.bBlockVanillaColoring;
 	Resolved.bPatchConveyorBeltSplineMesh = Override.bPatchConveyorBeltSplineMesh;
+	Resolved.bPatchPipelineSplineMesh = Override.bPatchPipelineSplineMesh;
+	Resolved.bSuppressDecoratorFogPlanes = Override.bSuppressDecoratorFogPlanes;
 	Resolved.bOverrideProductionIndicatorTransform = Override.bOverrideProductionIndicatorTransform;
 	Resolved.ProductionIndicatorRelativeLocation = Override.ProductionIndicatorRelativeLocation;
 	Resolved.ProductionIndicatorRelativeRotation = Override.ProductionIndicatorRelativeRotation;
@@ -1142,6 +1810,13 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 	if (!Override.ReplacementFootMeshPath.IsEmpty())
 	{
 		Resolved.ReplacementFootMesh = LoadAndKeepStaticMesh(Override.ReplacementFootMeshPath, TEXT("ReplacementFootMesh"));
+	}
+
+	if (!Override.ReplacementPipeSupportHeadMeshPath.IsEmpty())
+	{
+		Resolved.ReplacementPipeSupportHeadMesh = LoadAndKeepStaticMesh(
+			Override.ReplacementPipeSupportHeadMeshPath,
+			TEXT("ReplacementPipeSupportHeadMesh"));
 	}
 
 	for (const TPair<FString, FString>& SecPair : Override.SecondaryMeshReplacements)
@@ -1208,6 +1883,15 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 			}
 		}
 
+		if (Override.bPatchPipelineSplineMesh)
+		{
+			if (AFGBuildablePipeBase* PipeCDO = Cast<AFGBuildablePipeBase>(BuildableCDO))
+			{
+				PipeCDO->mMesh = NewMesh;
+				++PatchedComponents;
+			}
+		}
+
 		if (Override.ReplacementPoleVariationMeshPaths.Num() > 0)
 		{
 			if (AFGBuildablePole* PoleCDO = Cast<AFGBuildablePole>(BuildableCDO))
@@ -1221,6 +1905,15 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 						++PatchedComponents;
 					}
 				}
+			}
+		}
+
+		if (Resolved.ReplacementPipeSupportHeadMesh.IsValid())
+		{
+			if (AFGBuildablePolePipe* PipePoleCDO = Cast<AFGBuildablePolePipe>(BuildableCDO))
+			{
+				PipePoleCDO->mSupportMeshInstanceData.StaticMesh = Resolved.ReplacementPipeSupportHeadMesh.Get();
+				++PatchedComponents;
 			}
 		}
 
@@ -1285,6 +1978,31 @@ bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent* SMC, c
 	};
 
 	const FString MeshName = CurrentMesh ? CurrentMesh->GetName() : FString();
+	if (Resolved.bSuppressDecoratorFogPlanes)
+	{
+		const FString CompName = SMC->GetName();
+		const FString CompClassName = SMC->GetClass() ? SMC->GetClass()->GetName() : FString();
+		const bool bIsFogPlane = SMC->IsA<UFGPoolableProxyComponentBase>()
+			|| CompName.Contains(TEXT("FogPlane"), ESearchCase::IgnoreCase)
+			|| CompClassName.Contains(TEXT("FogPlane"), ESearchCase::IgnoreCase)
+			|| MeshName.Contains(TEXT("InputFog"), ESearchCase::IgnoreCase);
+		if (bIsFogPlane)
+		{
+			const bool bNeedsSuppress = (CurrentMesh != nullptr)
+				|| SMC->IsVisible()
+				|| !SMC->bHiddenInGame
+				|| !SMC->GetRelativeScale3D().IsNearlyZero(0.001f);
+			SMC->SetStaticMesh(nullptr);
+			SMC->EmptyOverrideMaterials();
+			DisableMeshRenderingAndCollision(SMC);
+			HideMeshRenderPassOnly(SMC);
+			SMC->SetRelativeScale3D(FVector::ZeroVector);
+			SMC->bAutoActivate = false;
+			SMC->SetActive(false);
+			return bNeedsSuppress;
+		}
+	}
+
 	if (CurrentMesh && Resolved.SecondaryMeshReplacements.Num() > 0)
 	{
 		for (const TPair<FString, TWeakObjectPtr<UStaticMesh>>& SecPair : Resolved.SecondaryMeshReplacements)
@@ -1578,71 +2296,80 @@ int32 FFantisVisualPatcher::PatchDecoratorFogPlanes(AFGBuildable* BuildableCDO, 
 		}
 	}
 
-	TSubclassOf<AFGDecorationTemplate> DecoClass = BuildableCDO->GetDecorationTemplate();
-	if (!IsValid(DecoClass))
+	auto StripFogPlanesFromClassHierarchy = [&](UClass* TargetClass)
 	{
-		return RemovedCount;
-	}
-
-	FFantisFactoryModule::KeepAssetAlive(DecoClass);
-	UBlueprintGeneratedClass::ForEachGeneratedClassInHierarchy(DecoClass, [&](const UBlueprintGeneratedClass* ConstBPGC) -> bool
-	{
-		UBlueprintGeneratedClass* DecoBPGC = const_cast<UBlueprintGeneratedClass*>(ConstBPGC);
-		if (!IsValid(DecoBPGC) || !DecoBPGC->SimpleConstructionScript)
+		if (!IsValid(TargetClass))
 		{
+			return;
+		}
+		FFantisFactoryModule::KeepAssetAlive(TargetClass);
+		UBlueprintGeneratedClass::ForEachGeneratedClassInHierarchy(TargetClass, [&](const UBlueprintGeneratedClass* ConstBPGC) -> bool
+		{
+			UBlueprintGeneratedClass* TargetBPGC = const_cast<UBlueprintGeneratedClass*>(ConstBPGC);
+			if (!IsValid(TargetBPGC) || !TargetBPGC->SimpleConstructionScript)
+			{
+				return true;
+			}
+
+			bool bModifiedSCS = false;
+			const TArray<USCS_Node*> NodesCopy = TargetBPGC->SimpleConstructionScript->GetAllNodes();
+			for (USCS_Node* Node : NodesCopy)
+			{
+				if (!IsValid(Node))
+				{
+					continue;
+				}
+
+				const FString VarName = Node->GetVariableName().ToString();
+				const FString CompClassName = Node->ComponentClass ? Node->ComponentClass->GetName() : FString();
+				const bool bIsPoolableProxy = (Node->ComponentClass && Node->ComponentClass->IsChildOf(UFGPoolableProxyComponentBase::StaticClass()))
+					|| CompClassName.Contains(TEXT("FogPlane"), ESearchCase::IgnoreCase);
+				bool bMatchesFogMesh = false;
+				if (UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(Node->ComponentTemplate))
+				{
+					const UStaticMesh* Mesh = SMC->GetStaticMesh();
+					if (Mesh && Mesh->GetName().Contains(TEXT("InputFog"), ESearchCase::IgnoreCase))
+					{
+						bMatchesFogMesh = true;
+					}
+				}
+
+				if (bIsPoolableProxy || VarName.Contains(TEXT("FogPlane"), ESearchCase::IgnoreCase) || bMatchesFogMesh)
+				{
+					if (USceneComponent* SceneTpl = Cast<USceneComponent>(Node->ComponentTemplate))
+					{
+						SceneTpl->SetVisibility(false, true);
+						SceneTpl->SetHiddenInGame(true, true);
+						SceneTpl->SetRelativeScale3D(FVector::ZeroVector);
+					}
+					if (UStaticMeshComponent* SMCTpl = Cast<UStaticMeshComponent>(Node->ComponentTemplate))
+					{
+						SMCTpl->SetStaticMesh(nullptr);
+						SMCTpl->EmptyOverrideMaterials();
+					}
+					Node->CookedComponentInstancingData.bHasValidCookedData = false;
+					TargetBPGC->SimpleConstructionScript->RemoveNode(Node, false);
+					bModifiedSCS = true;
+					++RemovedCount;
+				}
+			}
+
+			if (bModifiedSCS)
+			{
+				for (auto& Pair : TargetBPGC->CookedComponentInstancingData)
+				{
+					Pair.Value.bHasValidCookedData = false;
+				}
+			}
 			return true;
-		}
+		});
+	};
 
-		bool bModifiedDeco = false;
-		const TArray<USCS_Node*> NodesCopy = DecoBPGC->SimpleConstructionScript->GetAllNodes();
-		for (USCS_Node* Node : NodesCopy)
-		{
-			if (!IsValid(Node))
-			{
-				continue;
-			}
-
-			const FString VarName = Node->GetVariableName().ToString();
-			const bool bIsPoolableProxy = Node->ComponentClass && Node->ComponentClass->IsChildOf(UFGPoolableProxyComponentBase::StaticClass());
-			bool bMatchesFogMesh = false;
-			if (UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(Node->ComponentTemplate))
-			{
-				const UStaticMesh* Mesh = SMC->GetStaticMesh();
-				if (Mesh && Mesh->GetName().Contains(TEXT("InputFog"), ESearchCase::IgnoreCase))
-				{
-					bMatchesFogMesh = true;
-				}
-			}
-
-			if (bIsPoolableProxy || VarName.Contains(TEXT("FogPlane"), ESearchCase::IgnoreCase) || bMatchesFogMesh)
-			{
-				if (USceneComponent* SceneTpl = Cast<USceneComponent>(Node->ComponentTemplate))
-				{
-					SceneTpl->SetVisibility(false, true);
-					SceneTpl->SetHiddenInGame(true, true);
-					SceneTpl->SetRelativeScale3D(FVector::ZeroVector);
-				}
-				if (UStaticMeshComponent* SMCTpl = Cast<UStaticMeshComponent>(Node->ComponentTemplate))
-				{
-					SMCTpl->SetStaticMesh(nullptr);
-					SMCTpl->EmptyOverrideMaterials();
-				}
-				Node->CookedComponentInstancingData.bHasValidCookedData = false;
-				DecoBPGC->SimpleConstructionScript->RemoveNode(Node, false);
-				bModifiedDeco = true;
-				++RemovedCount;
-			}
-		}
-
-		if (bModifiedDeco)
-		{
-			for (auto& Pair : DecoBPGC->CookedComponentInstancingData)
-			{
-				Pair.Value.bHasValidCookedData = false;
-			}
-		}
-		return true;
-	});
+	StripFogPlanesFromClassHierarchy(BuildableCDO->GetClass());
+	if (TSubclassOf<AFGDecorationTemplate> DecoClass = BuildableCDO->GetDecorationTemplate(); IsValid(DecoClass))
+	{
+		StripFogPlanesFromClassHierarchy(DecoClass);
+	}
 
 	return RemovedCount;
 }
@@ -2713,6 +3440,22 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 		}
 	}
 
+	if (Resolved->bPatchPipelineSplineMesh)
+	{
+		if (AFGBuildablePipeBase* Pipe = Cast<AFGBuildablePipeBase>(Buildable))
+		{
+			Pipe->mMesh = Resolved->ReplacementMesh.Get();
+		}
+	}
+
+	if (Resolved->ReplacementPipeSupportHeadMesh.IsValid())
+	{
+		if (AFGBuildablePolePipe* PipePole = Cast<AFGBuildablePolePipe>(Buildable))
+		{
+			PipePole->mSupportMeshInstanceData.StaticMesh = Resolved->ReplacementPipeSupportHeadMesh.Get();
+		}
+	}
+
 	if (Resolved->bPatchConveyorLiftMeshes)
 	{
 		if (AFGBuildableConveyorLift* Lift = Cast<AFGBuildableConveyorLift>(Buildable))
@@ -2823,13 +3566,16 @@ bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
 	UStaticMesh* StaffMesh = LoadKeepEquipmentMesh(
 		TEXT("/FantisFactory/Tier00/Equipment/SM_FF_ArchitectsStaff.SM_FF_ArchitectsStaff"),
 		GCachedArchitectsStaffMesh);
+	UStaticMesh* WardingRodMesh = LoadKeepEquipmentMesh(
+		TEXT("/FantisFactory/Tier00/Equipment/SM_FF_WardingRod.SM_FF_WardingRod"),
+		GCachedWardingRodMesh);
 	UStaticMesh* DredgeMesh = LoadKeepEquipmentMesh(
 		TEXT("/FantisFactory/Tier00/Equipment/SM_FF_HandDredgeRig.SM_FF_HandDredgeRig"),
 		GCachedHandDredgeRigMesh);
-	return IsValid(StaffMesh) && IsValid(DredgeMesh);
+	return IsValid(StaffMesh) && IsValid(WardingRodMesh) && IsValid(DredgeMesh);
 }
 
-void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun* BuildGun)
+void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun* BuildGun, bool bEnsureReplacementVisible)
 {
 	if (!IsValid(BuildGun) || IsRunningDedicatedServer())
 	{
@@ -2846,6 +3592,8 @@ void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun* BuildGun)
 		return;
 	}
 
+	const FName StaffTag(TEXT("FF_ArchitectsStaffMesh"));
+
 	TArray<USkeletalMeshComponent*> SkelComponents;
 	BuildGun->GetComponents<USkeletalMeshComponent>(SkelComponents);
 	for (USkeletalMeshComponent* SkelComp : SkelComponents)
@@ -2856,59 +3604,93 @@ void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun* BuildGun)
 		}
 		const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
 		const FString SkelName = SkelAsset ? SkelAsset->GetName() : FString();
-		if (!SkelName.Contains(TEXT("BuildGun"), ESearchCase::IgnoreCase)
-			|| SkelName.Contains(TEXT("ChainLoop"), ESearchCase::IgnoreCase))
+		const FString CompName = SkelComp->GetName();
+
+		if (SkelName.Contains(TEXT("ChainLoop"), ESearchCase::IgnoreCase)
+			|| CompName.Contains(TEXT("ChainLoop"), ESearchCase::IgnoreCase))
 		{
+			HideMeshRenderPassOnly(SkelComp);
 			continue;
 		}
 
-		// Hide only the vanilla pistol mesh without propagating to attached replacement children
-		SkelComp->SetVisibility(false, false);
-		SkelComp->SetHiddenInGame(true, false);
-		SkelComp->SetCastShadow(false);
-
-		UStaticMeshComponent* StaffSMC = nullptr;
-		for (USceneComponent* Child : SkelComp->GetAttachChildren())
+		if (SkelName.Contains(TEXT("BuildGun"), ESearchCase::IgnoreCase)
+			|| CompName.Contains(TEXT("BuildGun_Skl"), ESearchCase::IgnoreCase))
 		{
-			if (UStaticMeshComponent* Candidate = Cast<UStaticMeshComponent>(Child))
-			{
-				if (Candidate->ComponentTags.Contains(FName(TEXT("FF_ArchitectsStaffMesh")))
-					|| Candidate->GetName().StartsWith(TEXT("FF_ArchitectsStaffMesh")))
-				{
-					StaffSMC = Candidate;
-					break;
-				}
-			}
-		}
-
-		if (!IsValid(StaffSMC))
-		{
-			const FName CompName = MakeUniqueObjectName(
+			ReplaceWeaponSkelWithStaticMesh(
 				BuildGun,
-				UStaticMeshComponent::StaticClass(),
-				TEXT("FF_ArchitectsStaffMesh"));
-			StaffSMC = NewObject<UStaticMeshComponent>(BuildGun, CompName);
-			if (!IsValid(StaffSMC))
-			{
-				continue;
-			}
-			StaffSMC->ComponentTags.AddUnique(FName(TEXT("FF_ArchitectsStaffMesh")));
-			StaffSMC->SetStaticMesh(StaffMesh);
-			StaffSMC->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-			StaffSMC->SetGenerateOverlapEvents(false);
-			StaffSMC->SetOnlyOwnerSee(SkelComp->bOnlyOwnerSee);
-			StaffSMC->SetOwnerNoSee(SkelComp->bOwnerNoSee);
-			StaffSMC->SetupAttachment(SkelComp);
-			StaffSMC->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
-			StaffSMC->SetRelativeScale3D(FVector::OneVector);
-			StaffSMC->RegisterComponent();
+				SkelComp,
+				FName(TEXT("handle")),
+				StaffTag,
+				StaffMesh,
+				bEnsureReplacementVisible);
 		}
-		else
+	}
+
+	// Hide vanilla BuildGun floating hologram screen meshes (HoloFP / Holo3P) across Build & Dismantle states
+	TArray<UStaticMeshComponent*> StaticComponents;
+	BuildGun->GetComponents<UStaticMeshComponent>(StaticComponents);
+	for (UStaticMeshComponent* SMC : StaticComponents)
+	{
+		if (!IsValid(SMC) || SMC->ComponentTags.Contains(StaffTag))
 		{
-			StaffSMC->SetOnlyOwnerSee(SkelComp->bOnlyOwnerSee);
-			StaffSMC->SetOwnerNoSee(SkelComp->bOwnerNoSee);
-			StaffSMC->SetVisibility(true, false);
-			StaffSMC->SetHiddenInGame(false, false);
+			continue;
+		}
+		const UStaticMesh* StaticAsset = SMC->GetStaticMesh();
+		const FString CompName = SMC->GetName();
+		const FString StaticName = StaticAsset ? StaticAsset->GetName() : FString();
+		if (CompName.Contains(TEXT("Holo"), ESearchCase::IgnoreCase)
+			|| StaticName.Contains(TEXT("BuildgunHolo"), ESearchCase::IgnoreCase))
+		{
+			HideMeshRenderPassOnly(SMC);
+		}
+	}
+}
+
+void FFantisVisualPatcher::PatchWardingRodVisuals(AFGEquipmentStunSpear* StunSpear, bool bEnsureReplacementVisible)
+{
+	if (!IsValid(StunSpear) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	// Filter strictly to Xeno-Zapper (Equip_ShockShank); never alter Xeno-Basher (Equip_StunSpear) or CandyCaneBasher.
+	const bool bIsShockShankClass = StunSpear->GetClass()->GetName().Contains(TEXT("ShockShank"), ESearchCase::IgnoreCase);
+
+	if (!GCachedWardingRodMesh.IsValid())
+	{
+		ApplyEquipmentVisualCaches();
+	}
+	UStaticMesh* RodMesh = GCachedWardingRodMesh.Get();
+	if (!IsValid(RodMesh))
+	{
+		return;
+	}
+
+	const FName RodTag(TEXT("FF_WardingRodMesh"));
+
+	TArray<USkeletalMeshComponent*> SkelComponents;
+	StunSpear->GetComponents<USkeletalMeshComponent>(SkelComponents);
+	for (USkeletalMeshComponent* SkelComp : SkelComponents)
+	{
+		if (!IsValid(SkelComp))
+		{
+			continue;
+		}
+		const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
+		const FString SkelName = SkelAsset ? SkelAsset->GetName() : FString();
+		const FString CompName = SkelComp->GetName();
+
+		if (bIsShockShankClass
+			|| SkelName.Contains(TEXT("ShockShank"), ESearchCase::IgnoreCase)
+			|| CompName.Contains(TEXT("ShockShank"), ESearchCase::IgnoreCase))
+		{
+			ReplaceWeaponSkelWithStaticMesh(
+				StunSpear,
+				SkelComp,
+				FName(TEXT("handle")),
+				RodTag,
+				RodMesh,
+				bEnsureReplacementVisible);
 		}
 	}
 }
@@ -2976,6 +3758,822 @@ void FFantisVisualPatcher::OnPortableMinerBeginPlay(AFGPortableMiner* Miner)
 		DredgeSMC->RegisterComponent();
 	}
 }
+
+bool FFantisVisualPatcher::ApplyVehicleVisualCaches()
+{
+	UStaticMesh* BodyMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier03/Meshes/SM_FF_SteamCoach_Body.SM_FF_SteamCoach_Body"),
+		GCachedSteamCoachBodyMesh,
+		TEXT("vehicle"));
+	UStaticMesh* WheelMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier03/Meshes/SM_FF_SteamCoach_Wheel.SM_FF_SteamCoach_Wheel"),
+		GCachedSteamCoachWheelMesh,
+		TEXT("vehicle"));
+	UStaticMesh* ProxyMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier03/Meshes/SM_FF_SteamCoach_Proxy.SM_FF_SteamCoach_Proxy"),
+		GCachedSteamCoachProxyMesh,
+		TEXT("vehicle"));
+
+	if (IsValid(ProxyMesh))
+	{
+		if (UClass* ProxyClass = LoadObject<UClass>(nullptr, TEXT("/Game/FactoryGame/Buildable/Vehicle/Tractor/BP_Tractor_Proxy.BP_Tractor_Proxy_C")))
+		{
+			if (AFGWheeledVehicleProxyActor* ProxyCDO = Cast<AFGWheeledVehicleProxyActor>(ProxyClass->GetDefaultObject()))
+			{
+				if (UStaticMeshComponent* ProxySMC = ProxyCDO->GetStaticMeshComponent())
+				{
+					ProxySMC->SetStaticMesh(ProxyMesh);
+					ProxySMC->EmptyOverrideMaterials();
+				}
+			}
+		}
+	}
+
+	return IsValid(BodyMesh) && IsValid(WheelMesh) && IsValid(ProxyMesh);
+}
+
+void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle)
+{
+	if (!IsValid(Vehicle) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	if (!Vehicle->GetClass()->GetName().Contains(TEXT("Tractor"), ESearchCase::IgnoreCase))
+	{
+		return;
+	}
+	Vehicle->mDisplayName = FText::FromString(TEXT("Steam Coach"));
+
+	if (!GCachedSteamCoachBodyMesh.IsValid() || !GCachedSteamCoachWheelMesh.IsValid())
+	{
+		ApplyVehicleVisualCaches();
+	}
+	UStaticMesh* BodyMesh = GCachedSteamCoachBodyMesh.Get();
+	UStaticMesh* WheelMesh = GCachedSteamCoachWheelMesh.Get();
+	USkeletalMeshComponent* VehicleMesh = Vehicle->GetMesh();
+	if (!IsValid(BodyMesh) || !IsValid(WheelMesh) || !IsValid(VehicleMesh))
+	{
+		return;
+	}
+
+	// Keep skeletal pose/wheel bones ticking cleanly while hiding the vanilla mesh draw pass
+	VehicleMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	HideMeshRenderPassOnly(VehicleMesh);
+
+	TArray<USkeletalMeshComponent*> SkelComponents;
+	Vehicle->GetComponents<USkeletalMeshComponent>(SkelComponents);
+	for (USkeletalMeshComponent* SkelComp : SkelComponents)
+	{
+		if (!IsValid(SkelComp) || SkelComp == VehicleMesh)
+		{
+			continue;
+		}
+		const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
+		const FString SkelName = SkelAsset ? SkelAsset->GetName() : FString();
+		if (SkelName.Contains(TEXT("SK_Tractor"), ESearchCase::IgnoreCase))
+		{
+			HideMeshRenderPassOnly(SkelComp);
+		}
+	}
+
+	TArray<UStaticMeshComponent*> StaticComponents;
+	Vehicle->GetComponents<UStaticMeshComponent>(StaticComponents);
+	for (UStaticMeshComponent* SMC : StaticComponents)
+	{
+		if (!IsValid(SMC)
+			|| SMC->GetName().StartsWith(TEXT("FF_SteamCoach"))
+			|| SMC->ComponentTags.Contains(FName(TEXT("FF_SteamCoach_Body"))))
+		{
+			continue;
+		}
+		if (IsValid(SMC->GetStaticMesh()))
+		{
+			HideMeshRenderPassOnly(SMC);
+		}
+	}
+
+	struct FCoachPartMount
+	{
+		FName BoneSocket;
+		FName CompTag;
+		UStaticMesh* Mesh;
+	};
+	const FCoachPartMount Mounts[] = {
+		{ FName(TEXT("BodyJoint")),     FName(TEXT("FF_SteamCoach_Body")),     BodyMesh },
+		{ FName(TEXT("wheel_front_l")), FName(TEXT("FF_SteamCoach_Wheel_FL")), WheelMesh },
+		{ FName(TEXT("wheel_front_r")), FName(TEXT("FF_SteamCoach_Wheel_FR")), WheelMesh },
+		{ FName(TEXT("wheel_back_l")),  FName(TEXT("FF_SteamCoach_Wheel_BL")), WheelMesh },
+		{ FName(TEXT("wheel_back_r")),  FName(TEXT("FF_SteamCoach_Wheel_BR")), WheelMesh },
+	};
+	for (const FCoachPartMount& Mount : Mounts)
+	{
+		AttachOrRefreshVehicleStaticPart(Vehicle, VehicleMesh, Mount.BoneSocket, Mount.CompTag, Mount.Mesh);
+	}
+}
+
+void FFantisVisualPatcher::OnWheeledVehicleProxyBeginPlay(AFGWheeledVehicleProxyActor* Proxy)
+{
+	if (!IsValid(Proxy) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	if (!Proxy->GetClass()->GetName().Contains(TEXT("Tractor"), ESearchCase::IgnoreCase))
+	{
+		return;
+	}
+	if (!GCachedSteamCoachProxyMesh.IsValid())
+	{
+		ApplyVehicleVisualCaches();
+	}
+	UStaticMesh* ProxyMesh = GCachedSteamCoachProxyMesh.Get();
+	UStaticMeshComponent* ProxySMC = Proxy->GetStaticMeshComponent();
+	if (IsValid(ProxyMesh) && IsValid(ProxySMC))
+	{
+		ProxySMC->SetStaticMesh(ProxyMesh);
+		ProxySMC->EmptyOverrideMaterials();
+	}
+}
+
+void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHologram* Hologram)
+{
+	if (!IsValid(Hologram) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	bool bIsTractorHolo = Hologram->GetClass()->GetName().Contains(TEXT("Tractor"), ESearchCase::IgnoreCase);
+	TArray<UMeshComponent*> VanillaMeshes;
+	USceneComponent* TargetParent = Hologram->GetRootComponent();
+	UMaterialInterface* HoloMat = nullptr;
+
+	TArray<USkeletalMeshComponent*> SkelComponents;
+	Hologram->GetComponents<USkeletalMeshComponent>(SkelComponents);
+	for (USkeletalMeshComponent* SkelComp : SkelComponents)
+	{
+		if (!IsValid(SkelComp))
+		{
+			continue;
+		}
+		const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
+		const FString SkelName = SkelAsset ? SkelAsset->GetName() : FString();
+		if (bIsTractorHolo || SkelName.Contains(TEXT("SK_Tractor"), ESearchCase::IgnoreCase))
+		{
+			bIsTractorHolo = true;
+			VanillaMeshes.Add(SkelComp);
+			if (!IsValid(HoloMat))
+			{
+				HoloMat = SkelComp->GetMaterial(0);
+			}
+		}
+	}
+
+	TArray<UStaticMeshComponent*> StaticComponents;
+	Hologram->GetComponents<UStaticMeshComponent>(StaticComponents);
+	for (UStaticMeshComponent* SMC : StaticComponents)
+	{
+		if (!IsValid(SMC) || SMC->GetName().StartsWith(TEXT("FF_SteamCoach")))
+		{
+			continue;
+		}
+		const UStaticMesh* StaticAsset = SMC->GetStaticMesh();
+		const FString StaticName = StaticAsset ? StaticAsset->GetName() : FString();
+		if (StaticName.Contains(TEXT("SM_Tractor"), ESearchCase::IgnoreCase)
+			|| StaticName.Contains(TEXT("Tractor"), ESearchCase::IgnoreCase))
+		{
+			bIsTractorHolo = true;
+			VanillaMeshes.Add(SMC);
+			if (!IsValid(HoloMat))
+			{
+				HoloMat = SMC->GetMaterial(0);
+			}
+		}
+	}
+
+	if (!bIsTractorHolo)
+	{
+		return;
+	}
+	if (!GCachedSteamCoachProxyMesh.IsValid())
+	{
+		ApplyVehicleVisualCaches();
+	}
+	UStaticMesh* ProxyMesh = GCachedSteamCoachProxyMesh.Get();
+	if (!IsValid(ProxyMesh) || !IsValid(TargetParent))
+	{
+		return;
+	}
+
+	for (UMeshComponent* VanillaComp : VanillaMeshes)
+	{
+		HideMeshRenderPassOnly(VanillaComp);
+	}
+
+	if (UStaticMeshComponent* HoloSMC = AttachOrRefreshVehicleStaticPart(
+		Hologram,
+		TargetParent,
+		NAME_None,
+		FName(TEXT("FF_SteamCoach_HoloMesh")),
+		ProxyMesh))
+	{
+		if (IsValid(HoloMat))
+		{
+			const int32 NumMats = FMath::Max(HoloSMC->GetNumMaterials(), ProxyMesh->GetStaticMaterials().Num());
+			for (int32 SlotIdx = 0; SlotIdx < NumMats; ++SlotIdx)
+			{
+				HoloSMC->SetMaterial(SlotIdx, HoloMat);
+			}
+		}
+	}
+}
+
+namespace
+{
+UStaticMesh* SelectWreckDebrisMesh(const FString& VanillaMeshName)
+{
+	int32 Index = -1;
+	if (VanillaMeshName.Contains(TEXT("01")) || VanillaMeshName.Contains(TEXT("05")))
+	{
+		Index = 0;
+	}
+	else if (VanillaMeshName.Contains(TEXT("02")) || VanillaMeshName.Contains(TEXT("06")))
+	{
+		Index = 1;
+	}
+	else if (VanillaMeshName.Contains(TEXT("03")) || VanillaMeshName.Contains(TEXT("07")))
+	{
+		Index = 2;
+	}
+	else if (VanillaMeshName.Contains(TEXT("04")) || VanillaMeshName.Contains(TEXT("08")))
+	{
+		Index = 3;
+	}
+	else
+	{
+		Index = static_cast<int32>(GetTypeHash(VanillaMeshName) % 4u);
+	}
+	return GCachedWreckDebrisMeshes[Index].Get();
+}
+} // namespace
+
+void FFantisVisualPatcher::PatchStartingPodVisuals(AFGStartingPod* Pod, int32 RetryAttempt)
+{
+	if (!IsValid(Pod) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	Pod->mDisplayName = FText::FromString(TEXT("Arrival Vessel"));
+
+	// Warm amber lantern-gold tint for cabin & exterior pod lights
+	TArray<ULightComponent*> Lights;
+	Pod->GetComponents<ULightComponent>(Lights);
+	for (ULightComponent* LightComp : Lights)
+	{
+		if (IsValid(LightComp))
+		{
+			LightComp->SetLightColor(FLinearColor(1.0f, 0.72f, 0.36f), true);
+		}
+	}
+
+	if (!GCachedArrivalVesselBodyMesh.IsValid()
+		|| !GCachedArrivalVesselDoorMesh.IsValid()
+		|| !GCachedArrivalVesselScreenMesh.IsValid()
+		|| !GCachedArrivalVesselSeatMesh.IsValid())
+	{
+		FFantisVisualPatcher::ApplyDropPodVisualCaches();
+	}
+
+	USkeletalMeshComponent* PodSkel = Pod->mDropPodMeshComponent;
+	if (!IsValid(PodSkel))
+	{
+		return;
+	}
+
+	if (!IsValid(PodSkel->GetSkeletalMeshAsset()) && !Pod->mDropModSkeletalMesh.IsNull())
+	{
+		if (USkeletalMesh* LoadedSkel = Pod->mDropModSkeletalMesh.LoadSynchronous())
+		{
+			PodSkel->SetSkeletalMeshAsset(LoadedSkel);
+		}
+	}
+
+	if (!IsValid(PodSkel->GetSkeletalMeshAsset()))
+	{
+		if (RetryAttempt < 30 && IsValid(Pod->GetWorld()))
+		{
+			const TWeakObjectPtr<AFGStartingPod> WeakPod(Pod);
+			FTimerHandle RetryHandle;
+			Pod->GetWorld()->GetTimerManager().SetTimer(
+				RetryHandle,
+				[WeakPod, NextAttempt = RetryAttempt + 1]()
+				{
+					if (AFGStartingPod* ResolvedPod = WeakPod.Get())
+					{
+						FFantisVisualPatcher::PatchStartingPodVisuals(ResolvedPod, NextAttempt);
+					}
+				},
+				0.1f,
+				false);
+		}
+		return;
+	}
+
+	// Capture live Cutscene_Video_Mat before hiding vanilla skeletal render passes
+	UMaterialInterface* VideoMat = nullptr;
+	const TArray<FName> SlotNames = PodSkel->GetMaterialSlotNames();
+	const int32 NumPodMats = PodSkel->GetNumMaterials();
+	for (int32 SlotIdx = 0; SlotIdx < NumPodMats; ++SlotIdx)
+	{
+		const FName SlotName = SlotNames.IsValidIndex(SlotIdx)
+			? SlotNames[SlotIdx]
+			: NAME_None;
+		UMaterialInterface* CandidateMat = PodSkel->GetMaterial(SlotIdx);
+		const FString SlotStr = SlotName.ToString();
+		const FString MatStr = IsValid(CandidateMat) ? CandidateMat->GetName() : FString();
+		if (SlotStr.Contains(TEXT("Cutscene_Video"), ESearchCase::IgnoreCase)
+			|| SlotStr.Contains(TEXT("Video"), ESearchCase::IgnoreCase)
+			|| MatStr.Contains(TEXT("Cutscene_Video"), ESearchCase::IgnoreCase)
+			|| MatStr.Contains(TEXT("Video"), ESearchCase::IgnoreCase))
+		{
+			if (IsValid(CandidateMat))
+			{
+				FFantisFactoryModule::KeepAssetAlive(CandidateMat);
+				VideoMat = CandidateMat;
+				break;
+			}
+		}
+	}
+
+	// Keep bone animations & collision ticking cleanly while hiding vanilla render/depth passes
+	PodSkel->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	HideMeshRenderPassOnly(PodSkel);
+
+	AttachPartToRefBoneSpace(
+		Pod,
+		PodSkel,
+		FName(TEXT("droppodmoveable")),
+		FName(TEXT("FF_ArrivalVessel_Body")),
+		GCachedArrivalVesselBodyMesh.Get());
+	AttachPartToRefBoneSpace(
+		Pod,
+		PodSkel,
+		FName(TEXT("door_04")),
+		FName(TEXT("FF_ArrivalVessel_Door")),
+		GCachedArrivalVesselDoorMesh.Get());
+	UStaticMeshComponent* ScreenSMC = AttachPartToRefBoneSpace(
+		Pod,
+		PodSkel,
+		FName(TEXT("screen_rotation")),
+		FName(TEXT("FF_ArrivalVessel_Screen")),
+		GCachedArrivalVesselScreenMesh.Get());
+	AttachPartToRefBoneSpace(
+		Pod,
+		PodSkel,
+		FName(TEXT("droppod")),
+		FName(TEXT("FF_ArrivalVessel_Seat")),
+		GCachedArrivalVesselSeatMesh.Get());
+
+	if (IsValid(ScreenSMC) && IsValid(VideoMat))
+	{
+		UStaticMesh* ScreenSM = ScreenSMC->GetStaticMesh();
+		int32 VideoSlotIdx = INDEX_NONE;
+		if (IsValid(ScreenSM))
+		{
+			const TArray<FStaticMaterial>& StaticMats = ScreenSM->GetStaticMaterials();
+			for (int32 SlotIdx = 0; SlotIdx < StaticMats.Num(); ++SlotIdx)
+			{
+				const FString SlotName = StaticMats[SlotIdx].MaterialSlotName.ToString();
+				const FString MatName = IsValid(StaticMats[SlotIdx].MaterialInterface)
+					? StaticMats[SlotIdx].MaterialInterface->GetName()
+					: FString();
+				if (SlotName.Contains(TEXT("M_FF_DarkBasalt"), ESearchCase::IgnoreCase)
+					|| MatName.Contains(TEXT("M_FF_DarkBasalt"), ESearchCase::IgnoreCase))
+				{
+					VideoSlotIdx = SlotIdx;
+					break;
+				}
+			}
+		}
+		if (VideoSlotIdx == INDEX_NONE)
+		{
+			const int32 NumScreenMats = ScreenSMC->GetNumMaterials();
+			for (int32 SlotIdx = 0; SlotIdx < NumScreenMats; ++SlotIdx)
+			{
+				UMaterialInterface* Mat = ScreenSMC->GetMaterial(SlotIdx);
+				if (IsValid(Mat) && Mat->GetName().Contains(TEXT("M_FF_DarkBasalt"), ESearchCase::IgnoreCase))
+				{
+					VideoSlotIdx = SlotIdx;
+					break;
+				}
+			}
+		}
+		if (VideoSlotIdx != INDEX_NONE)
+		{
+			ScreenSMC->SetMaterial(VideoSlotIdx, VideoMat);
+		}
+	}
+
+	PatchStartingPodCrates(Pod);
+	PatchStartingPodBuildGun(Pod);
+
+	// Blueprint Local_SetupIntroSequence / ReceiveBeginPlay spawns the 6 interior crates & wall BuildGun after C++ Super returns
+	if (IsValid(Pod->GetWorld()))
+	{
+		const TWeakObjectPtr<AFGStartingPod> WeakPod(Pod);
+		FTimerManager& TimerMgr = Pod->GetWorld()->GetTimerManager();
+		TimerMgr.SetTimerForNextTick([WeakPod]()
+		{
+			if (AFGStartingPod* ResolvedPod = WeakPod.Get())
+			{
+				FFantisVisualPatcher::PatchStartingPodCrates(ResolvedPod);
+				FFantisVisualPatcher::PatchStartingPodBuildGun(ResolvedPod);
+			}
+		});
+		for (const float DelaySec : { 0.25f, 1.0f, 2.5f })
+		{
+			FTimerHandle SweepHandle;
+			TimerMgr.SetTimer(
+				SweepHandle,
+				[WeakPod]()
+				{
+					if (AFGStartingPod* ResolvedPod = WeakPod.Get())
+					{
+						FFantisVisualPatcher::PatchStartingPodCrates(ResolvedPod);
+						FFantisVisualPatcher::PatchStartingPodBuildGun(ResolvedPod);
+					}
+				},
+				DelaySec,
+				false);
+		}
+	}
+}
+
+void FFantisVisualPatcher::PatchStartingPodCrates(AFGStartingPod* Pod)
+{
+	if (!IsValid(Pod) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	if (!GCachedStartingPodCrateMesh.IsValid())
+	{
+		ApplyDropPodVisualCaches();
+	}
+	UStaticMesh* CrateMesh = GCachedStartingPodCrateMesh.Get();
+	if (!IsValid(CrateMesh))
+	{
+		return;
+	}
+
+	TSet<UStaticMeshComponent*> CandidateSMCs;
+	TArray<UStaticMeshComponent*> OwnedSMCs;
+	Pod->GetComponents<UStaticMeshComponent>(OwnedSMCs);
+	for (UStaticMeshComponent* SMC : OwnedSMCs)
+	{
+		CandidateSMCs.Add(SMC);
+	}
+	if (USkeletalMeshComponent* PodSkel = Pod->mDropPodMeshComponent)
+	{
+		TArray<USceneComponent*> ChildComps;
+		PodSkel->GetChildrenComponents(true, ChildComps);
+		for (USceneComponent* Child : ChildComps)
+		{
+			if (UStaticMeshComponent* ChildSMC = Cast<UStaticMeshComponent>(Child))
+			{
+				CandidateSMCs.Add(ChildSMC);
+			}
+		}
+	}
+
+	for (UStaticMeshComponent* SMC : CandidateSMCs)
+	{
+		if (!IsValid(SMC))
+		{
+			continue;
+		}
+		bool bIsArrivalVesselPart = false;
+		for (const FName& Tag : SMC->ComponentTags)
+		{
+			if (Tag.ToString().StartsWith(TEXT("FF_ArrivalVessel_")))
+			{
+				bIsArrivalVesselPart = true;
+				break;
+			}
+		}
+		if (bIsArrivalVesselPart)
+		{
+			continue;
+		}
+
+		const UStaticMesh* CurrentSM = SMC->GetStaticMesh();
+		const FString MeshName = CurrentSM ? CurrentSM->GetName() : FString();
+		const FString SocketName = SMC->GetAttachSocketName().ToString();
+		if (CurrentSM != CrateMesh
+			&& (MeshName.Contains(TEXT("StoragePlayer"), ESearchCase::IgnoreCase)
+				|| SocketName.Contains(TEXT("Box0"), ESearchCase::IgnoreCase)))
+		{
+			SMC->SetStaticMesh(CrateMesh);
+			SMC->EmptyOverrideMaterials();
+		}
+	}
+}
+
+void FFantisVisualPatcher::PatchStartingPodBuildGun(AFGStartingPod* Pod)
+{
+	if (!IsValid(Pod) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	if (!GCachedArchitectsStaffMesh.IsValid())
+	{
+		ApplyEquipmentVisualCaches();
+	}
+	UStaticMesh* StaffMesh = GCachedArchitectsStaffMesh.Get();
+	if (!IsValid(StaffMesh))
+	{
+		return;
+	}
+
+	TSet<USkeletalMeshComponent*> CandidateSkels;
+	TArray<USkeletalMeshComponent*> OwnedSkels;
+	Pod->GetComponents<USkeletalMeshComponent>(OwnedSkels);
+	for (USkeletalMeshComponent* SkelComp : OwnedSkels)
+	{
+		CandidateSkels.Add(SkelComp);
+	}
+	if (USkeletalMeshComponent* PodSkel = Pod->mDropPodMeshComponent)
+	{
+		TArray<USceneComponent*> ChildComps;
+		PodSkel->GetChildrenComponents(true, ChildComps);
+		for (USceneComponent* Child : ChildComps)
+		{
+			if (USkeletalMeshComponent* ChildSkel = Cast<USkeletalMeshComponent>(Child))
+			{
+				CandidateSkels.Add(ChildSkel);
+			}
+		}
+	}
+
+	for (USkeletalMeshComponent* SkelComp : CandidateSkels)
+	{
+		if (!IsValid(SkelComp) || SkelComp == Pod->mDropPodMeshComponent)
+		{
+			continue;
+		}
+
+		const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
+		const FString SkelName = SkelAsset ? SkelAsset->GetName() : FString();
+		const FString CompName = SkelComp->GetName();
+		const FString SocketName = SkelComp->GetAttachSocketName().ToString();
+
+		if (SkelName.Contains(TEXT("ChainLoop"), ESearchCase::IgnoreCase)
+			|| CompName.Contains(TEXT("ChainLoop"), ESearchCase::IgnoreCase))
+		{
+			HideMeshRenderPassOnly(SkelComp);
+			continue;
+		}
+
+		if (SkelName.Contains(TEXT("BuildGun"), ESearchCase::IgnoreCase)
+			|| SocketName.Contains(TEXT("BuildGun"), ESearchCase::IgnoreCase))
+		{
+			// Keep handle bone animating through intro spin/landing while hiding vanilla pistol render passes
+			SkelComp->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+			HideMeshRenderPassOnly(SkelComp);
+
+			const FName StaffTag(TEXT("FF_ArrivalVessel_ArchitectsStaff"));
+			if (IsValid(SkelAsset) && SkelAsset->GetRefSkeleton().FindBoneIndex(FName(TEXT("handle"))) != INDEX_NONE)
+			{
+				AttachPartToRefBoneSpace(
+					Pod,
+					SkelComp,
+					FName(TEXT("handle")),
+					StaffTag,
+					StaffMesh);
+			}
+			else
+			{
+				AttachOrRefreshVehicleStaticPart(
+					Pod,
+					SkelComp,
+					NAME_None,
+					StaffTag,
+					StaffMesh);
+			}
+		}
+	}
+}
+
+bool FFantisVisualPatcher::ApplyDropPodVisualCaches()
+{
+	UStaticMesh* BodyMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_ArrivalVessel_Body.SM_FF_ArrivalVessel_Body"),
+		GCachedArrivalVesselBodyMesh,
+		TEXT("arrival_vessel"));
+	UStaticMesh* DoorMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_ArrivalVessel_Door.SM_FF_ArrivalVessel_Door"),
+		GCachedArrivalVesselDoorMesh,
+		TEXT("arrival_vessel"));
+	UStaticMesh* ScreenMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_ArrivalVessel_Screen.SM_FF_ArrivalVessel_Screen"),
+		GCachedArrivalVesselScreenMesh,
+		TEXT("arrival_vessel"));
+	UStaticMesh* SeatMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_ArrivalVessel_Seat.SM_FF_ArrivalVessel_Seat"),
+		GCachedArrivalVesselSeatMesh,
+		TEXT("arrival_vessel"));
+	UStaticMesh* CrateMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_HubStorageBox.SM_FF_HubStorageBox"),
+		GCachedStartingPodCrateMesh,
+		TEXT("arrival_vessel_crate"));
+	UStaticMesh* CrashVesselMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_CrashSite_Vessel.SM_FF_CrashSite_Vessel"),
+		GCachedCrashSiteVesselMesh,
+		TEXT("crash_site"));
+
+	const TCHAR* DebrisPaths[4] = {
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_WreckDebris_01.SM_FF_WreckDebris_01"),
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_WreckDebris_02.SM_FF_WreckDebris_02"),
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_WreckDebris_03.SM_FF_WreckDebris_03"),
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_WreckDebris_04.SM_FF_WreckDebris_04"),
+	};
+	bool bDebrisOk = true;
+	for (int32 i = 0; i < 4; ++i)
+	{
+		UStaticMesh* Loaded = LoadAndKeepStaticMeshAsset(DebrisPaths[i], GCachedWreckDebrisMeshes[i], TEXT("crash_debris"));
+		bDebrisOk = bDebrisOk && IsValid(Loaded);
+	}
+
+	if (UClass* StartPodClass = LoadObject<UClass>(nullptr, TEXT("/Game/FactoryGame/Buildable/Factory/TradingPost/BP_StartingPod.BP_StartingPod_C")))
+	{
+		if (AFGStartingPod* StartPodCDO = Cast<AFGStartingPod>(StartPodClass->GetDefaultObject()))
+		{
+			StartPodCDO->mDisplayName = FText::FromString(TEXT("Arrival Vessel"));
+		}
+	}
+	if (UClass* DropPodClass = LoadObject<UClass>(nullptr, TEXT("/Game/FactoryGame/World/Benefit/DropPod/BP_DropPod.BP_DropPod_C")))
+	{
+		if (AFGCrashSiteBaseActor* CrashCDO = Cast<AFGCrashSiteBaseActor>(DropPodClass->GetDefaultObject()))
+		{
+			CrashCDO->mDisplayName = FText::FromString(TEXT("Fallen Guild Vessel"));
+		}
+	}
+	for (const TCHAR* DebrisBPPath : {
+		TEXT("/Game/FactoryGame/World/Benefit/DropPod/BP_DebrisActor_01.BP_DebrisActor_01_C"),
+		TEXT("/Game/FactoryGame/World/Benefit/DropPod/BP_DebrisActor_02.BP_DebrisActor_02_C"),
+		TEXT("/Game/FactoryGame/World/Benefit/DropPod/BP_DebrisActor_03.BP_DebrisActor_03_C") })
+	{
+		if (UClass* DebrisClass = LoadObject<UClass>(nullptr, DebrisBPPath))
+		{
+			if (AFGCrashSiteBaseActor* DebrisCDO = Cast<AFGCrashSiteBaseActor>(DebrisClass->GetDefaultObject()))
+			{
+				DebrisCDO->mDisplayName = FText::FromString(TEXT("Guild Vessel Wreckage"));
+			}
+		}
+	}
+
+	return IsValid(BodyMesh)
+		&& IsValid(DoorMesh)
+		&& IsValid(ScreenMesh)
+		&& IsValid(SeatMesh)
+		&& IsValid(CrateMesh)
+		&& IsValid(CrashVesselMesh)
+		&& bDebrisOk;
+}
+
+void FFantisVisualPatcher::OnStartingPodBeginPlay(AFGStartingPod* StartingPod)
+{
+	PatchStartingPodVisuals(StartingPod, 0);
+}
+
+void FFantisVisualPatcher::OnStartingPodIntroEvent(AFGStartingPod* StartingPod)
+{
+	PatchStartingPodVisuals(StartingPod, 0);
+}
+
+void FFantisVisualPatcher::OnDropPodBeginPlay(AFGDropPod* DropPod)
+{
+	if (!IsValid(DropPod) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	DropPod->mDisplayName = FText::FromString(TEXT("Fallen Guild Vessel"));
+
+	if (!GCachedCrashSiteVesselMesh.IsValid())
+	{
+		ApplyDropPodVisualCaches();
+	}
+	UStaticMesh* CrashVesselMesh = GCachedCrashSiteVesselMesh.Get();
+	if (IsValid(CrashVesselMesh))
+	{
+		TArray<UStaticMeshComponent*> StaticComponents;
+		DropPod->GetComponents<UStaticMeshComponent>(StaticComponents);
+		for (UStaticMeshComponent* SMC : StaticComponents)
+		{
+			if (!IsValid(SMC))
+			{
+				continue;
+			}
+			const UStaticMesh* VanillaSM = SMC->GetStaticMesh();
+			const FString MeshName = VanillaSM ? VanillaSM->GetName() : FString();
+			if (VanillaSM != CrashVesselMesh && MeshName.Contains(TEXT("DropPod"), ESearchCase::IgnoreCase))
+			{
+				SMC->SetStaticMesh(CrashVesselMesh);
+				SMC->EmptyOverrideMaterials();
+			}
+		}
+	}
+
+	if (AFGCrashSiteDebris* LinkedDebris = DropPod->GetCrashSiteDebrisActor())
+	{
+		OnCrashSiteDebrisBeginPlay(LinkedDebris);
+	}
+}
+
+void FFantisVisualPatcher::OnCrashSiteDebrisActorBeginPlay(AFGCrashSiteDebrisActor* DebrisActor)
+{
+	if (!IsValid(DebrisActor) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	DebrisActor->mDisplayName = FText::FromString(TEXT("Guild Vessel Wreckage"));
+
+	if (!GCachedWreckDebrisMeshes[0].IsValid())
+	{
+		ApplyDropPodVisualCaches();
+	}
+	UStaticMeshComponent* MeshComp = DebrisActor->GetMeshComponent();
+	if (!IsValid(MeshComp))
+	{
+		return;
+	}
+	const UStaticMesh* VanillaSM = MeshComp->GetStaticMesh();
+	const FString MeshName = VanillaSM ? VanillaSM->GetName() : FString();
+	if (!MeshName.Contains(TEXT("Spaceship_Debris"), ESearchCase::IgnoreCase)
+		&& !MeshName.Contains(TEXT("Debris"), ESearchCase::IgnoreCase))
+	{
+		return;
+	}
+	if (UStaticMesh* Replacement = SelectWreckDebrisMesh(MeshName))
+	{
+		if (VanillaSM != Replacement)
+		{
+			MeshComp->SetStaticMesh(Replacement);
+			MeshComp->EmptyOverrideMaterials();
+		}
+	}
+}
+
+void FFantisVisualPatcher::OnCrashSiteDebrisBeginPlay(AFGCrashSiteDebris* CrashDebris)
+{
+	if (!IsValid(CrashDebris) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	if (!GCachedWreckDebrisMeshes[0].IsValid())
+	{
+		ApplyDropPodVisualCaches();
+	}
+
+	for (const TSoftObjectPtr<AActor>& SoftActor : CrashDebris->mSavedSimulatedDebrisActors)
+	{
+		// Only inspect already-loaded actors; never stall World Partition streaming with LoadSynchronous()
+		AActor* LoadedActor = SoftActor.Get();
+		if (!IsValid(LoadedActor))
+		{
+			continue;
+		}
+		TArray<UStaticMeshComponent*> StaticComponents;
+		LoadedActor->GetComponents<UStaticMeshComponent>(StaticComponents);
+		for (UStaticMeshComponent* SMC : StaticComponents)
+		{
+			if (!IsValid(SMC))
+			{
+				continue;
+			}
+			const UStaticMesh* VanillaSM = SMC->GetStaticMesh();
+			const FString MeshName = VanillaSM ? VanillaSM->GetName() : FString();
+			if (!MeshName.Contains(TEXT("Spaceship_Debris"), ESearchCase::IgnoreCase))
+			{
+				continue;
+			}
+			UStaticMesh* Replacement = SelectWreckDebrisMesh(MeshName);
+			if (IsValid(Replacement) && VanillaSM != Replacement)
+			{
+				const float OldRadius = FMath::Max(1.0f, VanillaSM->GetBounds().SphereRadius);
+				const float NewRadius = FMath::Max(1.0f, Replacement->GetBounds().SphereRadius);
+				SMC->SetStaticMesh(Replacement);
+				SMC->EmptyOverrideMaterials();
+				// Keep smaller simulated debris chunks (e.g., Spaceship_Debris_05..08) physically scaled
+				if (NewRadius > 1.35f * OldRadius)
+				{
+					const float ScaleRatio = FMath::Clamp(OldRadius / NewRadius, 0.08f, 1.0f);
+					SMC->SetRelativeScale3D(SMC->GetRelativeScale3D() * ScaleRatio);
+				}
+			}
+		}
+	}
+}
 #else
 bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride&) { return false; }
 bool FFantisVisualPatcher::ApplyMaterialSetOverride(const TCHAR*, TArrayView<const TCHAR* const>, TArrayView<const TCHAR* const>, TFunctionRef<bool(const FString&)>, const TCHAR*, int32&, int32&) { return false; }
@@ -2999,8 +4597,22 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable*) {}
 void FFantisVisualPatcher::OnFactoryProductionEffectsStarted(AFGBuildableFactory*, bool) {}
 bool FFantisVisualPatcher::ApplyEquipmentVisualCaches() { return false; }
 bool FFantisVisualPatcher::ApplySpirePhaseVisualCaches() { return false; }
+bool FFantisVisualPatcher::ApplyVehicleVisualCaches() { return false; }
+bool FFantisVisualPatcher::ApplyDropPodVisualCaches() { return false; }
 bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator*, const UFGGamePhase*) { return false; }
 void FFantisVisualPatcher::RefreshSpirePhaseVisuals(AFGGamePhaseManager*) {}
-void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun*) {}
+void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun*, bool) {}
+void FFantisVisualPatcher::PatchWardingRodVisuals(AFGEquipmentStunSpear*, bool) {}
 void FFantisVisualPatcher::OnPortableMinerBeginPlay(AFGPortableMiner*) {}
+void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle*) {}
+void FFantisVisualPatcher::OnWheeledVehicleProxyBeginPlay(AFGWheeledVehicleProxyActor*) {}
+void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHologram*) {}
+void FFantisVisualPatcher::OnStartingPodBeginPlay(AFGStartingPod*) {}
+void FFantisVisualPatcher::OnStartingPodIntroEvent(AFGStartingPod*) {}
+void FFantisVisualPatcher::PatchStartingPodVisuals(AFGStartingPod*, int32) {}
+void FFantisVisualPatcher::PatchStartingPodCrates(AFGStartingPod*) {}
+void FFantisVisualPatcher::PatchStartingPodBuildGun(AFGStartingPod*) {}
+void FFantisVisualPatcher::OnDropPodBeginPlay(AFGDropPod*) {}
+void FFantisVisualPatcher::OnCrashSiteDebrisActorBeginPlay(AFGCrashSiteDebrisActor*) {}
+void FFantisVisualPatcher::OnCrashSiteDebrisBeginPlay(AFGCrashSiteDebris*) {}
 #endif

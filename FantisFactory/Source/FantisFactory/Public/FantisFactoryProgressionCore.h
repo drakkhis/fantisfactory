@@ -86,6 +86,46 @@ inline constexpr float kWindmillBreezeAmplitude = 0.12f;
 	return std::max(0.0f, BaseMW * AltitudeMult * SpacingMult * BreezeMult);
 }
 
+// Tier 3 Early Steampunk Power & Brass Metallurgy specs
+inline constexpr float kTier3MasonryWindmillNominalMW = 60.0f;
+inline constexpr float kTier3MasonryWindmillBaseMW = 44.0f;
+inline constexpr float kTier3MasonryWindmillSpacingRadiusCm = 3600.0f;
+
+inline constexpr float kTier3SteamEnergyMJPerLiter = 0.10f; // 100 MJ/m^3
+inline constexpr float kTier3SteamTurbineOutputMW = 150.0f;
+
+inline constexpr float kTier3BoilerCycleSeconds = 4.0f;
+inline constexpr int32_t kTier3BoilerWaterInputLiters = 6000;   // 90 m^3/min
+inline constexpr int32_t kTier3BoilerSteamOutputLiters = 6000;  // 90 m^3/min (1:1 per 150 MW Steam Turbine)
+inline constexpr int32_t kTier3BoilerCoalInput = 2;             // 30/min (9,000 MJ/min = 150 MW, exact vanilla Coal parity)
+inline constexpr float kTier3BoilerKindlingCycleSeconds = 6.0f;
+inline constexpr int32_t kTier3BoilerKindlingInput = 2;         // 20/min (9,000 MJ/min = 150 MW)
+inline constexpr int32_t kTier3BoilerKindlingWaterInputLiters = 9000;   // 90 m^3/min
+inline constexpr int32_t kTier3BoilerKindlingSteamOutputLiters = 9000;  // 90 m^3/min
+inline constexpr int32_t kTier3BoilerLogsInput = 6;             // 90/min (9,000 MJ/min = 150 MW)
+
+[[nodiscard]] constexpr float ComputeFluidConsumptionM3PerMin(
+	float OutputMW,
+	float EnergyMJPerLiter) noexcept
+{
+	if (OutputMW <= 0.0f || EnergyMJPerLiter <= 0.0f)
+	{
+		return 0.0f;
+	}
+	return (OutputMW / (EnergyMJPerLiter * 1000.0f)) * 60.0f;
+}
+
+[[nodiscard]] constexpr float ComputeFluidRateM3PerMin(
+	int32_t LitersPerCycle,
+	float CycleSeconds) noexcept
+{
+	if (LitersPerCycle <= 0 || CycleSeconds <= 0.0f)
+	{
+		return 0.0f;
+	}
+	return (static_cast<float>(LitersPerCycle) / 1000.0f) * (60.0f / CycleSeconds);
+}
+
 constexpr bool IsSpirePhase2UnlockedForLastTier(int32_t LastTierOfPhase) noexcept
 {
 	return LastTierOfPhase >= 4;

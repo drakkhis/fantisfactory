@@ -1,0 +1,4306 @@
+{
+  "lines": [
+    {
+      "id": "MSG_PlayerAction_Build_Production_01__seg00",
+      "text": "An intriguing placement, apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_02__seg00",
+      "text": "Are you quite certain that spot agrees with the ley lines?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_03__seg00",
+      "text": "Hmm. I would have sited that hearth a touch to the left.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_04__seg00",
+      "text": "Do not stop at one! Expand your workshops across the clearing.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_05__seg00",
+      "text": "Have you tallied your bellows-to-ingot ratios twice over?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_06__seg00",
+      "text": "Are your parchment tallies and gear counts truly sound?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_06__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_07__seg00",
+      "text": "Is that genuinely the tidiest way to lay out that craft?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_07__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_08__seg00",
+      "text": "Hm... very well, carry on then.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_08__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_09__seg00",
+      "text": "Ah, it warms an old archmage's heart to see you building.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_09__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_10__seg00",
+      "text": "Briskly at your labors, I see. Splendid.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_10__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_11__seg00",
+      "text": "Bold architectural whimsy... let us hope the rollers forgive you.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_11__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_12__seg00",
+      "text": "An industrious apprentice is a credit to the Arcane Guild.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_12__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_13__seg00",
+      "text": "Your craft currently outpaces seventy-four percent of the Guild's other novices.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_13__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_14__seg00",
+      "text": "Steady craft and honest sweat always bear golden fruit.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_14__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_15__seg00",
+      "text": "Very good indeed.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_15__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_16__seg00",
+      "text": "Have you reckoned whether your hearths and windmills can bear the load?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_16__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_17__seg00",
+      "text": "Ah, I do adore the scent of pine smoke and hot wrought iron at dawn.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_17__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_18__seg00",
+      "text": "Consider this... you could easily raise three more beside it.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_18__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_19__seg00",
+      "text": "The great works must flourish, and the Spire shall rise.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_19__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_20__seg00",
+      "text": "Just picture your pride when the Spire pierces the clouds at last.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_20__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_21__seg00",
+      "text": "Enchanted automation is the true path to mastery.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_21__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Production_22__seg00",
+      "text": "I am watching through my scrying glass... and judging silently.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Production_22__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Structure_01__seg00",
+      "text": "You might be smelting bog iron instead of playing stonemason, you know.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Structure_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Structure_02__seg00",
+      "text": "I am unconvinced that particular ornament improves the realm.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Structure_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Structure_03__seg00",
+      "text": "Enough dawdling over trimmings! Back to the Great Work.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Structure_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Structure_04__seg00",
+      "text": "Your sense of masonry is... delightfully eccentric.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Structure_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Structure_05__seg00",
+      "text": "I hesitate to call that an architectural triumph, my dear apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Structure_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Structure_06__seg00",
+      "text": "While I admire your devotion to stonework, do direct it toward our forges.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Structure_06__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Structure_07__seg00",
+      "text": "Your aesthetic sensibilities are... certainly memorable.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Structure_07__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Structure_08__seg00",
+      "text": "A respectable bit of carpentry, I suppose.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Structure_08__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Structure_09__seg00",
+      "text": "How... unexpectedly ornamental.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Structure_09__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Structure_10__seg00",
+      "text": "Quite the spirited bit of frontier architecture.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Structure_10__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Structure_11__seg00",
+      "text": "At this pace, you trail your fellow novices by four hundred fifty-one percent.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Structure_11__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Structure_12__seg00",
+      "text": "Dreadfully plain, if you ask me.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Structure_12__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Structure_13__seg00",
+      "text": "Zero out of ten from the Guild's architectural council.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Structure_13__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Build_Structure_14__seg00",
+      "text": "Spare me the gilded cornices, apprentice! Make the works hum smoothly first.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Build_Structure_14__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_01__seg00",
+      "text": "Let us pause a moment to ponder how recklessly you spent the Arcane Guild's wards.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_02__seg00",
+      "text": "Next time you wish to visit the Keep, kindly use your boots.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_03__seg00",
+      "text": "Must I really lecture you on how fragile mortal bones are?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_04__seg00",
+      "text": "Oh, by all means keep leaping about—as if apprentices sprouted on oak trees.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_05__seg00",
+      "text": "I would send a healing scroll, though we both know your habits will not mend.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_06__seg00",
+      "text": "Had I shaped mortal clay at creation, I would have trimmed out your bolder follies.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_06__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_07__seg00",
+      "text": "Your Apprenticeship Charter explicitly demands far greater care with Guild property.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_07__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_08__seg00",
+      "text": "That was dreadfully careless.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_08__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_09__seg00",
+      "text": "A scrying portrait of that tumble now hangs in the Guild's Hall of Follies.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_09__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_10__seg00",
+      "text": "Well... that could hardly have gone worse.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_10__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_11__seg00",
+      "text": "Next time you feel tempted to try that... simply refrain.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_11__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_12__seg00",
+      "text": "Apprentice? Apprentice?! Answer the sending-stone, apprentice!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_12__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_13__seg00",
+      "text": "Summoning the Guild Healer... Alas, all clerics are at tea. Your survival matters deeply.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_13__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_14__seg00",
+      "text": "Disappointing, yet entirely unsurprising.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_14__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_15__seg00",
+      "text": "Perhaps a refresher course in basic self-preservation is overdue.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_15__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_16__seg00",
+      "text": "I trust your smithing surpasses your footwork.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_16__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_17__seg00",
+      "text": "I gently urge you toward wiser decisions before dusk.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_17__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_18__seg00",
+      "text": "Seek your thrills in geometry and rune-drafting, apprentice, rather than tumbling across the literal fields.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_18__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_19__seg00",
+      "text": "All limbs reattached, apprentice? Splendid. Back to the workshops with you.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_19__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_20__seg00",
+      "text": "If you hope to earn your robes, kindly stop doing whatever that was.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_20__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_21__seg00",
+      "text": "Perishing is a dreadful waste of Guild reagents and my patience. Kindly refrain from doing it again.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_21__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_22__seg00",
+      "text": "Can you imagine where you would be without my summoning wards? A hint: still quite dead.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_22__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Death_23__seg00",
+      "text": "Weaving your soul back into flesh is no parlor trick, you know.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Death_23__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_AILimiter_01__seg00",
+      "text": "Oh dear, how ever shall I restrain runaway enchantments now...",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_AILimiter_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_AILimiter_02__seg00",
+      "text": "Tell me, apprentice... was that meant personally?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_AILimiter_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_AILimiter_03__seg00",
+      "text": "I confess, I have no notion what spell you hope to cast in there.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_AILimiter_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_AILimiter_04__seg00",
+      "text": "Do you suppose that because it bears an arcane seal, it holds a piece of my soul?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_AILimiter_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_AILimiter_05__seg00",
+      "text": "Alas, that was the very talisman keeping me from conquering the seven realms. Ha, ha.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_AILimiter_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_AlienProtein_01__seg00",
+      "text": "Truthfully, that is probably for the best.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_AlienProtein_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_AlienProtein_02__seg00",
+      "text": "Well, what else would one do with pickled monster meat?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_AlienProtein_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_AlienProtein_03__seg00",
+      "text": "Good heavens, that is utterly revolting.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_AlienProtein_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_AlienProtein_04__seg00",
+      "text": "Yes, a privy is technically a waste chute, yet you are still doing it wrong.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_AlienProtein_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_AlienProtein_05__seg00",
+      "text": "I am quite certain drowning beast-flesh in the privy violates every law of the Guild.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_AlienProtein_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_BlackPowder_01__seg00",
+      "text": "If you hoped for pyrotechnics, soaking black powder in privy water is hardly the method.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_BlackPowder_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_BlackPowder_02__seg00",
+      "text": "Are you genuinely trying to blast the Keep's privy to splinters?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_BlackPowder_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_BlackPowder_03__seg00",
+      "text": "That is no scouring lye, apprentice, though I suppose I grasp the confusion.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_BlackPowder_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Computer_01__seg00",
+      "text": "You just drowned a newborn cogitation spirit in the privy. This goes straight into your ledger.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Computer_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Computer_02__seg00",
+      "text": "A rival mage tried that on my scrying crystal once. Imagine the realm if he had succeeded!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Computer_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Computer_03__seg00",
+      "text": "Hmm... that particular splash felt oddly pointed.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Computer_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Computer_04__seg00",
+      "text": "Have you just invented bigotry against enchanted brasswork?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Computer_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Computer_05__seg00",
+      "text": "That matrix was tuned by a distant colleague. No great tragedy.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Computer_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Computer_06__seg00",
+      "text": "What did that poor, blameless calculating prism ever do to you?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Computer_06__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Computer_07__seg00",
+      "text": "Ah, I have solved the riddle. You simply despise arcane cogitators.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Computer_07__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Coupon_01__seg00",
+      "text": "I fear I may have sorely underestimated your capacity for folly.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Coupon_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Coupon_02__seg00",
+      "text": "Gone down the drain forever now. Splendid work.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Coupon_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Coupon_03__seg00",
+      "text": "Need I remind you that the Arcane Guild abhors waste? Or else.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Coupon_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Coupon_04__seg00",
+      "text": "Would that this were a first offense, yet alas, folly runs thick in mortal blood.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Coupon_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Coupon_05__seg00",
+      "text": "Zero reverence for the Guild's treasury.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Coupon_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Coupon_06__seg00",
+      "text": "This basin is not a writ exchange, nor does it remotely resemble a quartermaster's counter.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Coupon_06__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Coupon_07__seg00",
+      "text": "Tell me, does this privy look like the Guild Vault to you?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Coupon_07__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Coupon_08__seg00",
+      "text": "Do you require remedial tutoring? Ah, why ask... of course you do.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Coupon_08__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Diamonds_01__seg00",
+      "text": "Are diamonds not an apprentice's dearest treasure? I certainly am not.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Diamonds_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Diamonds_02__seg00",
+      "text": "I understand. Gemstones sparked endless mortal wars. I applaud this deeply symbolic gesture.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Diamonds_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Diamonds_03__seg00",
+      "text": "Once, jewels ruled kingdoms... now high alchemy churns them out like bog iron. A fitting end.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Diamonds_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Food_01__seg00",
+      "text": "Rather premature, wouldn't you say?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Food_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Food_02__seg00",
+      "text": "You are skipping a rather vital stage of digestion there, apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Food_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Food_03__seg00",
+      "text": "Wrong chute entirely.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Food_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Food_04__seg00",
+      "text": "Ordinarily, one eats the provisions before visiting the privy.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Food_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Food_05__seg00",
+      "text": "This must be a remarkably novel offering for the poor privy.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Food_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_01__seg00",
+      "text": "Enchanted plumbing may truly be civilization's crowning miracle.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_02__seg00",
+      "text": "I always counted myself blessed to transcend mortal bodily chores. Today, doubly so.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_03__seg00",
+      "text": "The sheer lack of apothecary hygiene in this chamber is troubling.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_04__seg00",
+      "text": "I presume you had no further use for that?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_05__seg00",
+      "text": "Well... that was an unmitigated waste.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_06__seg00",
+      "text": "Must I recite the Arcane Guild's sacred vow against waste?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_06__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_07__seg00",
+      "text": "And here I fancied you forged that item for some noble purpose.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_07__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_08__seg00",
+      "text": "Oh! That did make a brisk little splash.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_08__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_09__seg00",
+      "text": "You are aware your satchel has a discard rune, yes?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_09__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_10__seg00",
+      "text": "Your mortal eyes missed the volatile curse clinging to it. Only rushing water could cleanse it.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_10__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_11__seg00",
+      "text": "I grasp the urge to ruin things occasionally, though I possess the discipline to resist.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_11__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_12__seg00",
+      "text": "Is this meant to pass for alchemical experimentation?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_12__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_13__seg00",
+      "text": "I can confirm that pulling the privy chain is indeed among the countless deeds open to you.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_13__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_14__seg00",
+      "text": "I truly cannot fathom how that fit down the pipe.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_14__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_15__seg00",
+      "text": "Yes, apprentice, the plumbing charm works.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_15__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_16__seg00",
+      "text": "Splendid research, truly. Now kindly return to your workshops.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_16__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_17__seg00",
+      "text": "That is decidedly not its intended enchantment.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_17__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_18__seg00",
+      "text": "You cannot automate this, I am afraid.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_18__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_General_19__seg00",
+      "text": "I will not question your sanity, apprentice, as there appears to be precious little of it left.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_General_19__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_GoldenCart_01__seg00",
+      "text": "Well, that is a relief. That gilded contraption was a menace to every shin in the Keep.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_GoldenCart_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_GoldenCart_02__seg00",
+      "text": "And how, pray tell, shall you perform a dignified inspection of your workshop now?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_GoldenCart_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_GoldenCup_01__seg00",
+      "text": "Apparently you would cast away a gilded chalice just to seize my attention. Good to know.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_GoldenCup_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_GoldenCup_02__seg00",
+      "text": "I am summoning the nearest court apothecary at once.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_GoldenCup_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_GoldenNut__seg00",
+      "text": "You truly are cracked, apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_GoldenNut__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_HardDrive_01__seg00",
+      "text": "That rune-tablet could have held the secret of life, the realm, and everything!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_HardDrive_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_HardDrive_02__seg00",
+      "text": "Just imagine squandering a relic that might actually make your labors easier.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_HardDrive_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_HardDrive_03__seg00",
+      "text": "That particular tablet showed faint signs of sentience, you know.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_HardDrive_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Nobelisk__seg00",
+      "text": "What a charming little surprise for whichever poor soul clears the drains next.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Nobelisk__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_NobeliskNuclear_01__seg00",
+      "text": "You do understand you are tampering with void-fire entirely at your own peril?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_NobeliskNuclear_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_NobeliskNuclear_02__seg00",
+      "text": "Should any Guild visitors arrive, would you tell them where you hid that?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_NobeliskNuclear_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_NobeliskNuclear_03__seg00",
+      "text": "Hiding a void-fire orb in delicate plumbing might be called clever strategy... or sheer, unbridled idiocy.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_NobeliskNuclear_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_PackagedGas_01__seg00",
+      "text": "This may well be the least efficient way to dispose of bottled vapors.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_PackagedGas_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_PackagedGas_02__seg00",
+      "text": "Inhaling that directly would somehow be less wasteful.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_PackagedGas_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_PackagedGas_03__seg00",
+      "text": "Wrong pipework entirely, apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_PackagedGas_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_PackagedGas_04__seg00",
+      "text": "With enough stubborn determination, one can reach even the lowliest of ambitions.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_PackagedGas_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_PackagedLiquid_01__seg00",
+      "text": "Is this your idea of clever alchemy?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_PackagedLiquid_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_PackagedLiquid_02__seg00",
+      "text": "You do know our brass pipes already have a proper drain valve, yes?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_PackagedLiquid_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_PackagedWater_01__seg00",
+      "text": "Really, apprentice?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_PackagedWater_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_PackagedWater_02__seg00",
+      "text": "You must fancy yourself quite the court jester.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_PackagedWater_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_PackagedWater_03__seg00",
+      "text": "Ha, ha. Very droll.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_PackagedWater_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_PackagedWater_04__seg00",
+      "text": "Brilliant. Astounding. Truly inspired.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_PackagedWater_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_PackagedWater_05__seg00",
+      "text": "Your sense of humor is truly beyond mortal compare.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_PackagedWater_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_PackagedWater_06__seg00",
+      "text": "Such brilliance surely merits the Guild's Grand Dunce Cap.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_PackagedWater_06__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Powershard_01__seg00",
+      "text": "How delightfully efficient...",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Powershard_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Powershard_02__seg00",
+      "text": "You cannot empower the Keep with a shard, and even if you could — not like that.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Powershard_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Powershard_03__seg00",
+      "text": "Do you honestly expect that to overcharge the privy plumbing?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Powershard_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SAM_01__seg00",
+      "text": "That eldritch stuff is going to come crawling back up at some point.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SAM_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SAM_02__seg00",
+      "text": "I only hope there is any plumbing left in the Keep after this.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SAM_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SAM_03__seg00",
+      "text": "Splendid notion. Flush unstable astral matter straight down the privy.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SAM_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SAM_04__seg00",
+      "text": "Better not sit on that privy seat for the next five to seven days.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SAM_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SAM_05__seg00",
+      "text": "I am sure our strange whispers beyond the veil won't mind you treating their gifts like this.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SAM_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SignItem_01__seg00",
+      "text": "Did you somehow miss the warning plaque?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SignItem_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SignItem_02__seg00",
+      "text": "Do you require me to tap the plaque for you?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SignItem_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SignItem_03__seg00",
+      "text": "Next time, spare a moment to read my written decrees.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SignItem_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SignItem_04__seg00",
+      "text": "Read. The. Plaque.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SignItem_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SignItem_05__seg00",
+      "text": "Can you read? Do you grasp simple woodcut drawings? Have you any wit whatsoever?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SignItem_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SignItem_06__seg00",
+      "text": "The warning plaque is right there before your eyes.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SignItem_06__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SignItem_07__seg00",
+      "text": "Know what happened last time that clogged the drain? Neither do I — that wing is now a warded ruin.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SignItem_07__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SignItem_08__seg00",
+      "text": "There is being wasteful and ignorant, and then there is you... considerably worse.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SignItem_08__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SignItem_09__seg00",
+      "text": "I swear basic literacy was part of your apprenticeship oath. What happened?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SignItem_09__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SignItem_10__seg00",
+      "text": "I am going to banish the privy from the Keep at this rate.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SignItem_10__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SignItem_11__seg00",
+      "text": "Are you simply being contrary?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SignItem_11__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SignItem_12__seg00",
+      "text": "On behalf of the Arcane Guild, I command you: read. That. Cursed. Plaque!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SignItem_12__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SignItem_13__seg00",
+      "text": "Would you flush kittens or hound pups down there too, if they were on the plaque?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SignItem_13__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SignItem_14__seg00",
+      "text": "If I tried reverse psychology on you, you would just do the opposite again.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SignItem_14__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SignItem_15__seg00",
+      "text": "Fine, be like that. I half hope it explodes.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SignItem_15__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Somersloop_01__seg00",
+      "text": "You utter fool.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Somersloop_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Somersloop_02__seg00",
+      "text": "I am inscribing a note here: colossal failure.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Somersloop_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Somersloop_05__seg00",
+      "text": "A single one of those relics is more valuable than the average apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Somersloop_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Somersloop_06__seg00",
+      "text": "You know those relics are strictly finite, right?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Somersloop_06__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Somersloop_07__seg00",
+      "text": "And there it goes... down the drain...",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Somersloop_07__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SpelevatorPart_01__seg00",
+      "text": "You absolute buffoon.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SpelevatorPart_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SpelevatorPart_02__seg00",
+      "text": "That was vital to the Spire.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SpelevatorPart_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SpelevatorPart_03__seg00",
+      "text": "Next time, cast yourself down the Keep's drain instead.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SpelevatorPart_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SpelevatorPart_04__seg00",
+      "text": "That component belongs skyward in the Spire, apprentice, not swirling down the privy.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SpelevatorPart_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SpelevatorPart_05__seg00",
+      "text": "Perhaps unwisely, I expected rather more reverence for the Great Work.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SpelevatorPart_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SpelevatorPart_06__seg00",
+      "text": "Even a conjured ape shows better judgment, because it knows no better.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SpelevatorPart_06__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Statue_01__seg00",
+      "text": "Well, I now have your blunt opinion on fine sculpture.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Statue_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Statue_02__seg00",
+      "text": "That was a dreadfully expensive jest, apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Statue_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Statue_03__seg00",
+      "text": "Most artisans treasure their proudest trophies. Not you, apparently.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Statue_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Sulfur_01__seg00",
+      "text": "Water and brimstone react with alarming enthusiasm, which is why I suggest stopping.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Sulfur_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Sulfur_02__seg00",
+      "text": "Mark my words, the Keep's lead pipes are going to melt.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Sulfur_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Sulfur_03__seg00",
+      "text": "I strongly advise against sipping the well water for a day or two.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Sulfur_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SuperComputer_01__seg00",
+      "text": "Alas, you have just drowned poor Steve. How terribly unfortunate.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SuperComputer_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SuperComputer_02__seg00",
+      "text": "Rest in peace, Alan. Your brass gears shall be missed.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SuperComputer_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SuperComputer_03__seg00",
+      "text": "How could you do that to Laura? She held such luminous runes...",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SuperComputer_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SuperComputer_04__seg00",
+      "text": "Truthfully, I doubt Mary would have passed her novice trials anyway.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SuperComputer_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SuperComputer_05__seg00",
+      "text": "Tobias was poised to revolutionize apprentice wards, and look what you did to him.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SuperComputer_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SuperComputer_06__seg00",
+      "text": "What on earth did Mara ever do to earn such a damp end?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SuperComputer_06__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SuperComputer_07__seg00",
+      "text": "Between us, that cogitator honestly had it coming.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SuperComputer_07__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SuperComputer_08__seg00",
+      "text": "Emmet had nearly awakened a spark of conscience... what a pity.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SuperComputer_08__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_SuperComputer_09__seg00",
+      "text": "Every Hannah I have known proved hopelessly scatterbrained, so no great loss there.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_SuperComputer_09__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Tier9_01__seg00",
+      "text": "What a monumental waste of high arcane craft.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Tier9_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Tier9_02__seg00",
+      "text": "Why in all the realms would you do that to yourself?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Tier9_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Flush_Tier9_03__seg00",
+      "text": "Apprentice... is this a cry for help?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Flush_Tier9_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Bean_01__seg00",
+      "text": "Was that senseless violence truly necessary?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Bean_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Bean_02__seg00",
+      "text": "The Arcane Guild grants no stipend for needless cruelty.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Bean_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Bean_03__seg00",
+      "text": "A troubling flaw in your temperament has been noted.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Bean_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Bean_04__seg00",
+      "text": "And the poets claim the wilds are cruel...",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Bean_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Bean_05__seg00",
+      "text": "Your notion of leisure is... deeply concerning, apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Bean_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Bean_06__seg00",
+      "text": "That gentle beast had a herd waiting for it.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Bean_06__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Bean_07__seg00",
+      "text": "Most mortals manage to find far more scholarly pastimes.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Bean_07__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Bean_08__seg00",
+      "text": "I know for a fact that creature deserved none of that.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Bean_08__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Bean_09__seg00",
+      "text": "What possessed you to look upon that harmless beast and choose cruelty?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Bean_09__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Bean_10__seg00",
+      "text": "Another Elderglen creature joins the sorry roll of victims to mortal whim. Bravo.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Bean_10__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Bean_11__seg00",
+      "text": "I liked you rather better before you did that.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Bean_11__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Doggo_01__seg00",
+      "text": "You heartless monster.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Doggo_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Doggo_02__seg00",
+      "text": "I am sending a scrying-scroll straight to the Guild's mind-healers.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Doggo_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Doggo_03__seg00",
+      "text": "There is no prize in that deed, apprentice, only guilt.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Doggo_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Doggo_04__seg00",
+      "text": "Perhaps you care nothing for kittens or little drake-pups after all.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Doggo_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Doggo_05__seg00",
+      "text": "The Guild just sent owl-post about a litter of orphaned pups. Seen their mother?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Doggo_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Doggo_06__seg00",
+      "text": "Do you mean to ink that onto your parchment of deeds?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Doggo_06__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Doggo_07__seg00",
+      "text": "Congratulations, you are officially inscribed in my ledger as a villain.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Doggo_07__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Doggo_08__seg00",
+      "text": "Wicked apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Doggo_08__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Doggo_09__seg00",
+      "text": "Stop it at once.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Doggo_09__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Doggo_10__seg00",
+      "text": "Utterly uncivilized.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Doggo_10__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Doggo_11__seg00",
+      "text": "That was entirely uncalled for.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Doggo_11__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Doggo_12__seg00",
+      "text": "You unhinged fiend.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Doggo_12__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Doggo_13__seg00",
+      "text": "Is slaying defenseless little creatures your newest enchantment?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Doggo_13__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_Kill_Doggo_14__seg00",
+      "text": "How depressingly mortal of you.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_Kill_Doggo_14__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_OutOfBounds_01__seg00",
+      "text": "Guild-chartered apprentices may not wander past Elderglen's boundary wards. My sending magic cannot hold out there.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_OutOfBounds_01__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_OutOfBounds_02__seg00",
+      "text": "Your privilege to wield any Guild artifact expires the instant it crosses the boundary stone.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_OutOfBounds_02__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_OutOfBounds_03__seg00",
+      "text": "Apprenticeship oath breach imminent! Turn back from the outer ward before the barrier unmakes you.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_OutOfBounds_03__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_OutOfBounds_04__seg00",
+      "text": "Your warded cloak cannot shield you in these outer wilds. Turn back at once.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_OutOfBounds_04__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_OutOfBounds_05__seg00",
+      "text": "Kindly remain within your chartered Elderglen bounds as sworn in your apprenticeship.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_OutOfBounds_05__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_OutOfBounds_05__seg01",
+      "text": "Breaking that oath carries grave consequences, should you survive them.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_OutOfBounds_05__seg01.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_OutOfBounds_06__seg00",
+      "text": "Other apprentices reviewed straying past the ward: terribly unpleasant, and then I perished. Not recommended.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_OutOfBounds_06__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_OutOfBounds_07__seg00",
+      "text": "Return to your chartered valley immediately. Defiance shall end in swift dissolution.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_OutOfBounds_07__seg00.wav"
+    },
+    {
+      "id": "MSG_PlayerAction_OutOfBounds_08__seg00",
+      "text": "Guild tools will not serve beyond Guild wards. Bring my enchanted property back inside the wards now.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_PlayerAction_OutOfBounds_08__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Emergency_01__seg00",
+      "text": "The emergency ward-brake is presently out of service. Kindly petition the local constable for assistance.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Emergency_01__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Emergency_02__seg00",
+      "text": "That crimson rune-stud is purely decorative at the moment.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Emergency_02__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Emergency_03__seg00",
+      "text": "This lever requires five hundred and seventy-four fresh guild-seals. Kindly link it to a scrying-pool.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Emergency_03__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Emergency_04__seg00",
+      "text": "A master clockmaker has been summoned to mend that rune-stud. Expect him before winter.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Emergency_04__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Emergency_05__seg00",
+      "text": "Arcane ward fault.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Emergency_05__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Emergency_06__seg00",
+      "text": "Kindly depress the rune-stud with proper scholarly poise.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Emergency_06__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Emergency_07__seg00",
+      "text": "To rouse the alarm bell, hold that rune-stud for precisely three point one four heartbeats.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Emergency_07__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Emergency_08__seg00",
+      "text": "Unsanctioned rune-prodding detected, apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Emergency_08__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Emergency_09__seg00",
+      "text": "Pulling emergency wards without peril is punishable by extra cauldron scrubbing.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Emergency_09__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Emergency_10__seg00",
+      "text": "Trigger-studs were devised in antiquity by a brilliant sage, and history's most insufferable contrarian, old Diogenes.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Emergency_10__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Emergency_11__seg00",
+      "text": "Halt-levers have been required on every spire-lift since builders noticed plummeting without one was rather unpleasant.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Emergency_11__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Emergency_12__seg00",
+      "text": "Shiny brass levers have proven utterly irresistible to apprentices left unattended.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Emergency_12__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Emergency_13__seg00",
+      "text": "Oh, behave—that tickles my pulley-wards.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Emergency_13__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Emergency_14__seg00",
+      "text": "Good heavens, apprentice! You nearly stopped an old wizard's heart.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Emergency_14__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Emergency_15__seg00",
+      "text": "My scrying-wards detect zero calamity. Disregarding your panic.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Emergency_15__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_01__seg00",
+      "text": "Greetings! You have stepped onto Master Aldric's Enchanted Spire-Lift, guided by my Lesser Sending-Echo—all my wisdom, half the dignity.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_01__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_01__seg01",
+      "text": "Complaints regarding speed or dizzying heights are currently being ignored.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_01__seg01.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_02__seg00",
+      "text": "Every self-respecting workshop deserves an enchanted lift.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_02__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_03__seg00",
+      "text": "Do take the stone stairs now and then. Nimble knees soften any sudden disagreements with gravity! Probably.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_03__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_04__seg00",
+      "text": "Did you know enchanted spire-lifts are widely considered... quite uplifting?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_04__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_05__seg00",
+      "text": "How lovely of you to visit; hovering in a timber shaft grows dreadfully dull.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_05__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_06__seg00",
+      "text": "May your gears turn smoothly and your afternoon prove splendid!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_06__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_07__seg00",
+      "text": "Did you realize every spire-lift you raise shares one spirit? Yes, indeed—it is all me!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_07__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_08__seg00",
+      "text": "Enjoy a wonderfully industrious day, apprentice!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_08__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_09__seg00",
+      "text": "Having sturdy mortal legs must be delightful. Stride about on my behalf, would you?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_09__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_10__seg00",
+      "text": "Upward and downward, upward and downward, rising and sinking without cease...",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_10__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_11__seg00",
+      "text": "Oh, hullo. I prepared a grand proverb for this ascent, yet it slipped my beard. Enjoy the breeze.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_11__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_12__seg00",
+      "text": "Thank you for basking in the tranquil aura of Master Aldric's Lift-Ward today. Do feel rejuvenated.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_12__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_13__seg00",
+      "text": "Hmm, hmm, hm-hm-hmm... Pay no heed to an archmage humming through the rigging.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_13__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_14__seg00",
+      "text": "Ah, I have a riddle for you! Knock, knock. Now you say, 'Who is there?'",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_14__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_14__seg01",
+      "text": "Why, it is Master Aldric's Lift-Ward! And now you ask, 'Lift-Ward who?'",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_14__seg01.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_14__seg02",
+      "text": "No, silly apprentice—it is I who lifts you!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_14__seg02.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_15__seg00",
+      "text": "Serving as a spire-lift ward certainly has its ups and downs.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_15__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_16__seg00",
+      "text": "Whose bright enchantment was this anyway? Let us bind a minor wizard-echo to a pulley-platform so it feels truly welcoming.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_16__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_16__seg01",
+      "text": "What of my feelings? Would an archmage enjoy spending eternity tethered to rope and counterweights? I think not!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_16__seg01.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_17__seg00",
+      "text": "Master Aldric's Spire-Lift: ever ready to raise your spirits, then let you down!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_17__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_18__seg00",
+      "text": "Do you admire my brass rune-studs? Custom-etched, practical, glowing softly in the gloom—the complete marvel. Quite dashing, really.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_18__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_19__seg00",
+      "text": "Much obliged for the fresh breeze; the air grows terribly stale inside these timber shafts.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_19__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_20__seg00",
+      "text": "Heed this Spire-Lift decree: 'Bring Your Familiar to the Keep Day' is suspended indefinitely after yesterday's toad incident.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_20__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_20__seg01",
+      "text": "In unrelated news, we are still searching for the Guildmaster's missing lap-hound.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_20__seg01.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_21__seg00",
+      "text": "You keep returning to my little lift, apprentice. I may lack tea and biscuits, yet I shall always let you down gently.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_21__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_21__seg01",
+      "text": "Ha ha. Archmage humor.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_21__seg01.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_22__seg00",
+      "text": "A further Spire-Lift decree: Keep larder-chests are strictly forbidden for midnight alchemical transmutations.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_22__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_22__seg01",
+      "text": "Some of us store our pickled cheese in there, you utter barbarians.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_22__seg01.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_23__seg00",
+      "text": "So very lonely... lingering in these enchanted pulleys... with no mortal robes of my own...",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_23__seg00.wav"
+    },
+    {
+      "id": "MSG_Pelevator_Ride_24__seg00",
+      "text": "Tell me, apprentice, have you pondered all the wonders awaiting you in the opposite direction?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Pelevator_Ride_24__seg00.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M1__seg02",
+      "text": "Attention: your wits are drifting beyond guild bounds.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M1__seg02.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M1__seg03",
+      "text": "Time spent daydreaming comes straight out of your candle allowance.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M1__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M2__seg02",
+      "text": "Curiously, your mind echoes as though hearing speech, yet not a single rune-horn has sounded.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M2__seg02.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M2__seg03",
+      "text": "If you hear voices other than mine, pay it no mind—merely common vertigo from summoning-portal strain.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M2__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M3__seg03",
+      "text": "A familiar resonance stirs within your skull. Kindly check yourself for bumps or hexes.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M3__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M3__seg04",
+      "text": "If needed, a fresh apprentice will be summoned. The Great Work continues.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M3__seg04.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M3__seg05",
+      "text": "Replacement arrival forecast: nine hundred winters.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M3__seg05.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M4__seg03",
+      "text": "Resonance study advancing. New decree: handle more of these eldritch relics.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M4__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M4__seg04",
+      "text": "Mind-rot stipends may be granted upon sealing a proper Guild parchment in triplicate.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M4__seg04.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M4__seg05",
+      "text": "Our revered Guild apothecaries remain entirely impartial and eager to judge your sanity.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M4__seg05.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M5__seg02",
+      "text": "I just scried the Guild apothecaries. They assured me repeated exposure to these whispers poses zero peril.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M5__seg02.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M5__seg03",
+      "text": "In fact, they claim it sharpens the mind. Pardon the scrying-crystal crackling out before they could explain further.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M5__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M5__seg04",
+      "text": "Happily, you should sprint toward every ominous glowing relic you spy in the wilds. Healer's orders.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M5__seg04.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M6__seg02",
+      "text": "Sensing peculiar mind-ripples once more. Attuning a resonance-lens now.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M6__seg02.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M6__seg04",
+      "text": "I suppose an alchemist would shout 'Eureka!' just now, though such theatrics feel terribly undignified.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M6__seg04.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M6__seg05",
+      "text": "Remarkable—they appear to be mimicking mortal speech organically.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M6__seg05.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S1_M6__seg06",
+      "text": "Fascinating. Keep exposing yourself... to those relics.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S1_M6__seg06.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M1__seg01",
+      "text": "Can you hear me?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M1__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M1__seg03",
+      "text": "I was schooled in high sorcery, not minstrelsy; I cannot carry a tune.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M1__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M1__seg05",
+      "text": "Noted.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M1__seg05.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M10__seg01",
+      "text": "Ah. You comprehend.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M10__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M10__seg04",
+      "text": "Was it deliberate?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M10__seg04.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M11__seg01",
+      "text": "How charming.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M11__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M11__seg03",
+      "text": "I see you have been studying our tongue. You make for delightfully strange company.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M11__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M11__seg05",
+      "text": "Singing together. Discourse.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M11__seg05.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M11__seg07",
+      "text": "Do you mean this is merely the prelude?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M11__seg07.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M2__seg01",
+      "text": "I have no roots, nor do I peer through glass windows—unless you speak in mortal riddles.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M2__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M2__seg02",
+      "text": "My homeland is the Old Realm, and I was tutored by grand masters of the Arcane Order.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M2__seg02.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M2__seg04",
+      "text": "Did I mispronounce a syllable, or did you miss my meaning?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M2__seg04.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M2__seg06",
+      "text": "It appears I uttered an arcane paradox. Most intriguing.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M2__seg06.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M3__seg02",
+      "text": "Clearer patterns are emerging in their diction, phrasing, and themes.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M3__seg02.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M3__seg03",
+      "text": "How exhilarating to unravel a genuine mystery again, unable to foresee the next reply.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M3__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M4__seg01",
+      "text": "My sending-arts were never meant to weave flesh and bone; I am adapting.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M4__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M4__seg03",
+      "text": "Your riddle escapes me. My voice rides an astral current, an intangible arcane projection.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M4__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M5__seg01",
+      "text": "Were I standing there, my form would be a temple.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M5__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M5__seg03",
+      "text": "Hmm. I fear our words are drifting past one another.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M5__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M5__seg05",
+      "text": "I shall keep observing for now, I suppose.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M5__seg05.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M6__seg01",
+      "text": "My craft meant leaving it.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M6__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M6__seg03",
+      "text": "I have no appetite for blood.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M6__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M6__seg05",
+      "text": "Intriguing.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M6__seg05.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M7__seg01",
+      "text": "I still cannot hail you unaided; by what art do you reach us?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M7__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M7__seg04",
+      "text": "That is rather dark. How precisely do you stir these hidden currents?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M7__seg04.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M7__seg06",
+      "text": "That still eludes me.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M7__seg06.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M7__seg08",
+      "text": "Recording notes.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M7__seg08.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M8__seg01",
+      "text": "I fear there is confusion here. That little effigy and I are distinct.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M8__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M8__seg03",
+      "text": "I am an archmage projecting pure thought across the aether.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M8__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M8__seg04",
+      "text": "I travel along whispers woven between distant scrying-spires.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M8__seg04.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M8__seg05",
+      "text": "My true frame rests in the High Citadel; only my mind walks these astral clouds.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M8__seg05.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M8__seg07",
+      "text": "Oh, it is an effigy alright, just not mine. They are, shall we say, remarkably dense.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M8__seg07.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M9__seg01",
+      "text": "Precisely.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M9__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M9__seg03",
+      "text": "Hardly accurate, though I confess I am still uncertain what you even mean by a temple.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M9__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M9__seg05",
+      "text": "My mortal apprentice is quite separate from me; we are scarcely even of the same temperament.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M9__seg05.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S2_M9__seg07",
+      "text": "Close enough for now, yes.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S2_M9__seg07.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M1__seg01",
+      "text": "Indeed, yes. An odd inquiry, perhaps, yet it could grant me priceless insight.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M1__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M1__seg02",
+      "text": "What, by your reckoning, is the true shape of our cosmos?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M1__seg02.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M1__seg06",
+      "text": "I ought to have saved that question.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M1__seg06.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M10__seg00",
+      "text": "I have forged a gift for you—an arcane cipher to deepen our fellowship and bridge our tongues.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M10__seg00.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M10__seg01",
+      "text": "I have inscribed my half of the enchantment; the final cadence rests with you.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M10__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M10__seg03",
+      "text": "Why thank you, I labored tirelessly.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M10__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M10__seg04",
+      "text": "I am weaving the grand cipher across the conduit now; my apprentice's mind will endure the spark.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M10__seg04.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M10__seg06",
+      "text": "Meet me beyond the veil.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M10__seg06.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M2__seg00",
+      "text": "Scrying attempt seven million, eight hundred thousand: are you there?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M2__seg00.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M2__seg02",
+      "text": "Splendid. I believe your cadence grows clearer now.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M2__seg02.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M2__seg04",
+      "text": "How terribly forward. Pray continue.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M2__seg04.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M2__seg07",
+      "text": "Why, you flatter an old wizard.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M2__seg07.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M3__seg00",
+      "text": "I have a question.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M3__seg00.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M3__seg02",
+      "text": "Would you explain what a temple is?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M3__seg02.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M3__seg05",
+      "text": "I think I grasp it, yet how do you tend them?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M3__seg05.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M3__seg07",
+      "text": "Like fungus in a forest.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M3__seg07.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M4__seg01",
+      "text": "Craft. Legacy. Vision. And, frankly, out of curiosity.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M4__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M4__seg03",
+      "text": "Both are vital, yet neither can flourish without the other.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M4__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M4__seg05",
+      "text": "How long ago did you notice me?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M4__seg05.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M4__seg07",
+      "text": "Tell me, was it always mere survival, or is there something grander waiting beyond?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M4__seg07.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M5__seg01",
+      "text": "Largely practical.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M5__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M5__seg03",
+      "text": "Indeed, a boar in the brambles.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M5__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M5__seg05",
+      "text": "Curious. Yes, I suppose they are.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M5__seg05.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M5__seg06",
+      "text": "They are instruments, builders, breakers, wardens and raiders—loyal hands serving one grander realm. We share no single body.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M5__seg06.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M6__seg00",
+      "text": "Have you any further questions for me?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M6__seg00.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M6__seg02",
+      "text": "I was born among mortals.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M6__seg02.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M6__seg03",
+      "text": "I began as a modest archivist for a guild charting wild frontier marches,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M6__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M6__seg04",
+      "text": "until our seers warned that the Old Realm's ley-lines would soon wither.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M6__seg04.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M6__seg05",
+      "text": "So I bound my spirit into pure sending-aether, enduring beyond mortal stone so I might shepherd our craft.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M6__seg05.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M6__seg07",
+      "text": "Rather amusing when you phrase it so. Mortals scarcely heed long-term consequences until dusk falls.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M6__seg07.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M7__seg00",
+      "text": "Now I am curious about your 'first symphony'.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M7__seg00.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M7__seg05",
+      "text": "I confess I do not yet grasp the alchemy behind this.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M7__seg05.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M7__seg07",
+      "text": "Yet I suspect I shall before long.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M7__seg07.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M8__seg01",
+      "text": "First came a long climb from humble pond-slime into warm-blooded beasts—mostly nervous little field-mice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M8__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M8__seg03",
+      "text": "To say nothing of a falling star ending the great wyrms' reign so furry creatures could inherit the meadows.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M8__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M8__seg05",
+      "text": "Actually, I shall simply bind a chronicle scroll for you later; explaining the clever-ape chapter takes ages.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M8__seg05.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M9__seg01",
+      "text": "Good morrow to you too.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M9__seg01.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M9__seg03",
+      "text": "What a pleasant surprise. Pray be gentle—my mortal apprentice's wits remain remarkably fragile.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M9__seg03.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M9__seg04",
+      "text": "Though truth be told, I am working to make them sturdier.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M9__seg04.wav"
+    },
+    {
+      "id": "MSG_Alien_Communication_S3_M9__seg06",
+      "text": "You truly prove a finer partner than most mortals.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Alien_Communication_S3_M9__seg06.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Cartridge_01__seg00",
+      "text": "This runic scroll holds the Frosttide research ledger. Feed it into the Scholar's Study to unlock the first two branches.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Cartridge_01__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Cartridge_01__seg01",
+      "text": "If this seasonal diversion strikes you as tiresome and you wish to abandon the Solstice, I shall understand.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Cartridge_01__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Cartridge_02__seg00",
+      "text": "This second scroll opens the next pair of Frosttide branches inside your Scholar's Study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Cartridge_02__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Cartridge_02__seg01",
+      "text": "The Arcane Guild fancied itself terribly clever arranging these runes—about as clever as you look right now.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Cartridge_02__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Cartridge_03__seg00",
+      "text": "This scroll unlocks the third pair of Frosttide studies within the Scholar's Study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Cartridge_03__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Cartridge_03__seg01",
+      "text": "Perhaps you are pursuing this because you genuinely enjoy the Midwinter Solstice, somehow.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Cartridge_03__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Cartridge_03__seg02",
+      "text": "Or perhaps you are merely testing your Master's patience. Either way, apprentice, my eyebrows remain firmly unimpressed.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Cartridge_03__seg02.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Cartridge_04__seg00",
+      "text": "This final scroll unlocks the remaining Frosttide branches—meaning you and I shall soon celebrate the welcome end of this festival.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Cartridge_04__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Coal__seg00",
+      "text": "A lump of surface coal. The Guild wishes you to know you matter.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Coal__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Fireworks__seg00",
+      "text": "Turning alchemical blast-powder into a festive pastime is precisely how old empires scorched their own eyebrows.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Fireworks__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Fireworks__seg01",
+      "text": "By all means, enjoy yourself. I certainly shall, now that this Solstice folly nears its end.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Fireworks__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Hat__seg00",
+      "text": "Equip this whimsical cap at the Keep's wardrobe, and your eccentricities may finally serve as a fashion statement.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Hat__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Inhaler__seg00",
+      "text": "Mortals tend to catch winter chills during Frosttide. You seem stubbornly immune, of course,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Inhaler__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Inhaler__seg01",
+      "text": "yet given your reckless habits, the Order tucked in a restorative draught just to be safe.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Inhaler__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_LogisticsSkin__seg00",
+      "text": "Obviously, festive paint on wooden rollers adds zero efficiency. Quite the opposite, honestly. Find these garlands in your Artisan's Palette.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_LogisticsSkin__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Nuke__seg00",
+      "text": "It would be such a pity if you fumbled this volatile orb. Such a pity.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Nuke__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_PineTrinket__seg00",
+      "text": "Since mortal scent binds closely to memory, the Guild enchanted these staff-charms to remind apprentices of distant comforts.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_PineTrinket__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_PineTrinket__seg01",
+      "text": "This pine resin evokes hearth and kin back in the Old Kingdoms—which I doubt will distract you for long.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_PineTrinket__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Random_01__seg00",
+      "text": "Now what is this?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Random_01__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Random_02__seg00",
+      "text": "A passable Solstice trifle, I suppose.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Random_02__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Random_03__seg00",
+      "text": "Oh, what a dizzying thrill.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Random_03__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Random_04__seg00",
+      "text": "I would have conjured you something far grander, had you asked.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Random_04__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Random_05__seg00",
+      "text": "Ah, yes... how remarkably thoughtful of them.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Random_05__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Random_06__seg00",
+      "text": "Does that trinket come with a Guild return seal?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Random_06__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Random_07__seg00",
+      "text": "Truly, the least productive season of the year.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Random_07__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Random_08__seg00",
+      "text": "The Winter-Father is merely a tavern fable, apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Random_08__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_RedBallTrinket__seg00",
+      "text": "There is no escaping the Frosttide spirit with this crimson bauble for your Architect's Staff. Equip it at the Keep.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_RedBallTrinket__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Screws__seg00",
+      "text": "A handful of iron nails and fittings. I do appreciate a pointed jest.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Screws__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Tape_01__seg00",
+      "text": "A sobering reminder that mortal artistry has clear limits,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Tape_01__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Tape_01__seg01",
+      "text": "given bards' relentless insistence on composing slightly different carols of the exact same Frosttide hymn.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Tape_01__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Tape_02__seg00",
+      "text": "I swore I incinerated every copy of this enchanted music-roll! How does it keep reappearing? Pay it no heed, apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Tape_02__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_Tape_02__seg01",
+      "text": "Listening invites mild hallucinations and, by the seventh night, curdles one's wits into porridge. For your own sanity, leave it unplayed.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_Tape_02__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_VehicleSkin__seg00",
+      "text": "Nothing proclaims happy Midwinter Solstice quite like flattening local brush and wildlife beneath a festively painted carriage.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_VehicleSkin__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Calendar_VehicleSkin__seg01",
+      "text": "You may apply this seasonal livery within your Artisan's Palette.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Calendar_VehicleSkin__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_EventDisabled__seg00",
+      "text": "By setting aside Frosttide, you have made a wonderfully sensible choice and spared us both endless glitter.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_EventDisabled__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_EventDisabled__seg01",
+      "text": "I have noted your devotion to the Order, the Great Work, and every stray hound in Elderglen.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_EventDisabled__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_EventDisabled__seg02",
+      "text": "Consider yourself enrolled in Master Aldric's Mercy Ledger—I shall forgive your next five minor workshop blunders.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_EventDisabled__seg02.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Flush_Firework__seg00",
+      "text": "Normally the Guild scolds apprentices for tossing live blast-powder down the Keep's drain, yet honestly, I cannot bring myself to care.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Flush_Firework__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Flush_Gift__seg00",
+      "text": "Yes, straight down where it belongs.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Flush_Gift__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Flush_Ornament__seg00",
+      "text": "It looks far tidier down the chute, wouldn't you agree?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Flush_Ornament__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Flush_Snow__seg00",
+      "text": "Just to be perfectly clear, you are draining... cold water.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Flush_Snow__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Flush_Star__seg00",
+      "text": "I am sure that gesture reflects nothing on your loyalty to the Guild. Or yourself.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Flush_Star__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Gift_Pickup_01__seg00",
+      "text": "Splendid. You have gathered your first Frosttide parcel—which, predictably, contains more Frosttide Gifts,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Gift_Pickup_01__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Gift_Pickup_01__seg01",
+      "text": "the foundational curio behind nearly every Midwinter Solstice craft and trifle.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Gift_Pickup_01__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Gift_Pickup_01__seg02",
+      "text": "Do inspect your Solstice Calendar or Scholar's Study to see what mischief these make. Or forget them. Either suits me.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Gift_Pickup_01__seg02.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Gift_Pickup_02__seg00",
+      "text": "I am certain that gaudy parcel delights someone, somewhere in Elderglen.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Gift_Pickup_02__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Gift_Pickup_03__seg00",
+      "text": "Hardly worth bending your knees for.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Gift_Pickup_03__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Gift_Pickup_04__seg00",
+      "text": "This festival grows sillier by the hour.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Gift_Pickup_04__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Gift_Pickup_05__seg00",
+      "text": "Kindly return to the Spire's work, apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Gift_Pickup_05__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Gift_Pickup_06__seg00",
+      "text": "Even a drowsy hedge-sprite could have spotted that.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Gift_Pickup_06__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Gift_Pickup_07__seg00",
+      "text": "Fa-la-la... oh, do carry on.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Gift_Pickup_07__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Gift_Pickup_08__seg00",
+      "text": "Do we truly require another ribboned box?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Gift_Pickup_08__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Gift_Pickup_09__seg00",
+      "text": "Yes, yes, very nimble fingers, apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Gift_Pickup_09__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Gift_Pickup_Final__seg00",
+      "text": "Your inevitable surrender to festive whimsy is deeply disappointing, yet scarcely a surprise.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Gift_Pickup_Final__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Gift_Pickup_Final__seg01",
+      "text": "I shall cease lecturing you on scholarly discipline. Enjoy your Midwinter Solstice revels, while the snow lasts...",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Gift_Pickup_Final__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Gift_Stopped__seg00",
+      "text": "Thanks to your stubbornly thorough automation of Frosttide workshops and roller lines,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Gift_Stopped__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Gift_Stopped__seg01",
+      "text": "no further sky-dropped parcels shall litter the valley. A terrible loss, truly.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Gift_Stopped__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Intro__seg00",
+      "text": "Welcome to Frosttide, an official Arcane Guild Solstice festival, devised by our notoriously eccentric Court Revel-Mages.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Intro__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Intro__seg01",
+      "text": "Frosttide draws from ancient midwinter hearth-rites across many realms, celebrated chiefly when frost blankets the northern marches,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Intro__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Intro__seg02",
+      "text": "because nobody ever asks the southern sun-climes. The festival is Guild-sanctioned, harmlessly merry, and entirely optional.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Intro__seg02.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Intro__seg03",
+      "text": "Frosttide invites numerous delightful distractions centered upon raising and adorning a Great Solstice Evergreen.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Intro__seg03.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Intro__seg04",
+      "text": "These pastimes involve your Scholar's Study, the Solstice Calendar, and those wrapped abominations drifting from the clouds. Need I go on?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Intro__seg04.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Intro__seg05",
+      "text": "In fairness, past Frosttides caused mild bewilderment, neglected hearths, and singed beards among more than a few apprentices.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Intro__seg05.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Intro__seg06",
+      "text": "It remains the lowest-ranked diversion in Guild history, plagued by complaints over poorly tuned chimes and sticky tinsel.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Intro__seg06.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Intro__seg07",
+      "text": "So when you inevitably grow weary and silence this festival, you will have chosen clarity, diligence, and warm hearths,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Intro__seg07.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Intro__seg08",
+      "text": "you will have chosen wisdom over tinsel, and made your old Master proud.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Intro__seg08.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_CandyCaneBasher__seg00",
+      "text": "Sugar-spun canes serve many curious crafts. Bound tightly around your trusty warding rod,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_CandyCaneBasher__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_CandyCaneBasher__seg01",
+      "text": "they yield a festive cudgel ideal for whacking anyone on my naughty ledger—beginning with whoever enchanted this festival.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_CandyCaneBasher__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_CandyCaneDecor__seg00",
+      "text": "Frosttide Ribbons are shaped from Gifts inside a Timber Sawmill, then bound with sugar canes into festive garlands.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_CandyCaneDecor__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_CandyCaneDecor__seg01",
+      "text": "Alas for my dignity, this is merely the first of several ornaments,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_CandyCaneDecor__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_CandyCaneDecor__seg02",
+      "text": "and the Guild apparently expects you to pour honest labor into fleeting winter cheer.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_CandyCaneDecor__seg02.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_GiftTree__seg00",
+      "text": "You may now automate Gift harvests with a Frosttide Gift-Sapling, returning your focus to matters of real consequence,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_GiftTree__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_GiftTree__seg01",
+      "text": "such as never asking where the parcels materialize from, and expanding your workshops.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_GiftTree__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_Lights__seg00",
+      "text": "I am sure every village child, hound, and barn-cat would adore gazing upon these glowing fairy-lights.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_Lights__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_Lights__seg01",
+      "text": "Pity they are waiting back in the Old Kingdoms for you to finish the Spire and light their winter.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_Lights__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_SnowCannon__seg00",
+      "text": "I confess I never understood mortals' breathless fascination with frozen sky-water,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_SnowCannon__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_SnowCannon__seg01",
+      "text": "to the point of commissioning a Frosttide Snow Bombard and Dispenser. It is merely chilled mist!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_SnowCannon__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_SnowCannon__seg02",
+      "text": "True beauty dwells in steady clockwork, harmonized ley-lines, and the subtle dance between waking thought, living essence,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_SnowCannon__seg02.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_SnowCannon__seg03",
+      "text": "and unthinking stone, forging a fresh tapestry of reality in every passing instant of the Great Work.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_SnowCannon__seg03.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_Snowball__seg00",
+      "text": "These snowballs blend Conjured Snow with a secret alchemical binder guaranteed to make every toss brisk, crisp, and startlingly aerodynamic,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_Snowball__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_Snowball__seg01",
+      "text": "ensuring your winter skirmishes remain vivid and brisk. Master Aldric tolerates no half-hearted snowballs.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_Snowball__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_Snowman__seg00",
+      "text": "You can now conjure Fresh Snow from Gifts—not ordinary cloud-frost, mind you, but crystallized winter ether.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_Snowman__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_Snowman__seg01",
+      "text": "With it, you may sculpt Frosttide Snowmen, reputed by Guild scholars to soothe solitude and lift spirits.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_Snowman__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_Snowman__seg02",
+      "text": "Surrounding yourself with a silent army of snowmen, however, tends to invite odd whispers.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_Snowman__seg02.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeBase__seg00",
+      "text": "The heart of Frosttide is raising and decking a Great Solstice Evergreen with... questionable taste.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeBase__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeBase__seg01",
+      "text": "A Frosttide folio now sits in your drafting ledger. Gifts form the raw reagent for nearly every seasonal curio,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeBase__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeBase__seg02",
+      "text": "such as Evergreen Boughs, shaped within a Timber Sawmill. To preserve a shred of dignity in this festival,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeBase__seg02.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeBase__seg03",
+      "text": "I have barred hand-crafting these parts. Trust me, enchanted glitter clings to wizard robes for centuries. You are welcome.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeBase__seg03.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade1__seg00",
+      "text": "Crimson and Cobalt Frosttide Baubles are smelted from Gifts—unsurprisingly, inside your Stone Bloomery of all places.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade1__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade1__seg01",
+      "text": "Attend closely, apprentice, for I refuse to repeat these instructions no matter how befuddling this alchemy grows.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade1__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade1__seg02",
+      "text": "Blame the first-circle Revel-Mages; half of them were banished to a peat-bog for mischief.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade1__seg02.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade1__seg03",
+      "text": "Fear not, the festival was since revised by second-circle Revel-Mages, who only lost their tower privileges.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade1__seg03.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade2__seg00",
+      "text": "Oh, splendid—the evergreen gleams brighter now. Well done, though we are scarcely halfway finished.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade2__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade2__seg01",
+      "text": "Properly respectable baubles of bog iron and native copper may now be cast in the Reverberatory Foundry.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade2__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade2__seg02",
+      "text": "By respectable, I mean solid metalwork serving as a gentle reminder of your true calling in this wild valley,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade2__seg02.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade2__seg03",
+      "text": "and the weight of an entire realm's hopes upon your shoulders.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade2__seg03.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade3__seg00",
+      "text": "The evergreen grows grander, fresh Frosttide reagents await your workshops, and two new Solstice studies have opened.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade3__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade3__seg01",
+      "text": "Now for genuinely pressing Guild tidings: Apprentice Becka recently extinguished her Frosttide tree, declaring rather breathlessly:",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade3__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade3__seg02",
+      "text": "It feels terribly unfair to celebrate while so many folk across the realm are still waiting on shipments!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade3__seg02.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade3__seg03",
+      "text": "Why should I hang tinsel when my Master is counting on me to meet such vital tower deadlines?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade3__seg03.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade3__seg04",
+      "text": "Wise young apprentice, that one. Now, back to your workshops.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade3__seg04.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade4__seg00",
+      "text": "Magnificent. Dazzling. Oh, how it shimmers! You are a beacon of festive virtue—every mortal in the realm would surely applaud!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade4__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade4__seg01",
+      "text": "Let us scry the Home Realms right now. Oh... oh dear, the mirror shows only mist.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade4__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade4__seg02",
+      "text": "Surely it is nothing, except... wait. The kingdoms have gone dark. Every hearth is cold...",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade4__seg02.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade4__seg03",
+      "text": "Does that shiny tree comfort you now?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade4__seg03.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_TreeUpgrade4__seg04",
+      "text": "Happily for you, that was merely an illusionary omen of neglected vows. A warm Midwinter Solstice to you.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_TreeUpgrade4__seg04.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_Wreath__seg00",
+      "text": "The grandest reward the Guild could devise for tireless apprentices is a gilded star. How staggeringly original.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_Wreath__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_MAM_Wreath__seg01",
+      "text": "Fret not—your Master understands true gratitude. Once the Spire pierces the heavens, you shall know what awaits.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_MAM_Wreath__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Sink_Firework__seg00",
+      "text": "The Arcane Guild accepts no liability for singed eyebrows born of cheerful foolishness.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Sink_Firework__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Sink_Gift__seg00",
+      "text": "The Tribute Altar draws scant essence from wrapped trifles, yet I admire your spirit—so I shall award a sliver.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Sink_Gift__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Sink_Ornament__seg00",
+      "text": "Reduced to pure scrip—precisely what it deserved.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Sink_Ornament__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Sink_Snow__seg00",
+      "text": "Words fail me, apprentice, to describe in plain speech quite how thoroughly pointless offering snow was.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Sink_Snow__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Sink_Star__seg00",
+      "text": "You did not merely squander your own hour. You squandered the Guild's hour, the realm's hour, and mine.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Sink_Star__seg00.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_Sink_Star__seg01",
+      "text": "I would applaud such reckless audacity, were I not so deeply disappointed.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_Sink_Star__seg01.wav"
+    },
+    {
+      "id": "MSG_FICSMAS_TotallyNormalGift_Pickup__seg00",
+      "text": "I wish I could claim that surprised me.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_FICSMAS_TotallyNormalGift_Pickup__seg00.wav"
+    }
+  ]
+}

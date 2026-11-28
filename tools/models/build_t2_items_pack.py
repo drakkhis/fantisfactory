@@ -428,15 +428,182 @@ def build_pressed_kindling() -> None:
     _finalize_item("SM_FF_PressedKindling", parts, col, leather, "T_Icon_PressedKindling", (1.14, -1.16, 0.90), 0.13)
 
 
+def build_riveted_iron_plate() -> None:
+    col, mats = _setup_item_scene()
+    iron, steel, brass = mats["M_FF_WroughtIron"], mats["M_FF_MithrilSteel"], mats["M_FF_Brass"]
+    parts: list[bpy.types.Object] = []
+
+    # Heavy hammered wrought-iron base plate + stepped crucible-steel inner armor deck (zero wood)
+    parts.append(mp.create_part("RivPlate_Base", mp.bm_box((0.0, 0.0, 0.024), (0.58, 0.44, 0.044)), iron, col, 0.006, bevel_segments=1))
+    parts.append(mp.create_part("RivPlate_Deck", mp.bm_box((0.0, 0.0, 0.052), (0.48, 0.34, 0.022)), steel, col, 0.005, bevel_segments=1))
+
+    # Stepped bevelled steel cross-reinforcement ribs + central bolted diamond/octagon plate
+    parts.append(mp.create_part("RivPlate_RibX", mp.bm_box((0.0, 0.0, 0.072), (0.52, 0.088, 0.024)), steel, col, 0.005, bevel_segments=1))
+    parts.append(mp.create_part("RivPlate_RibY", mp.bm_box((0.0, 0.0, 0.072), (0.088, 0.38, 0.024)), steel, col, 0.005, bevel_segments=1))
+    parts.append(mp.create_part("RivPlate_CenterBoss", mp.bm_cylinder((0.0, 0.0, 0.088), 0.068, 0.022, 8, "Z", radius2=0.056), iron, col, 0.004, bevel_segments=1))
+    parts.append(mp.create_part("RivPlate_CenterStud", mp.bm_cylinder((0.0, 0.0, 0.102), 0.024, 0.016, 6, "Z"), brass, col, 0.002, bevel_segments=1))
+
+    # 4 corner wrought-iron flange gussets + 8 domed forged steel rivets
+    for sx in (-1.0, 1.0):
+        for sy in (-1.0, 1.0):
+            parts.append(
+                mp.create_part(
+                    f"RivPlate_Corner_{sx}_{sy}",
+                    mp.bm_box((sx * 0.250, sy * 0.180, 0.036), (0.110, 0.110, 0.064)),
+                    iron,
+                    col,
+                    0.006,
+                    bevel_segments=1,
+                )
+            )
+            parts.append(
+                mp.create_part(
+                    f"RivPlate_CornerRivet_{sx}_{sy}",
+                    mp.bm_cylinder((sx * 0.248, sy * 0.178, 0.074), 0.018, 0.016, 8, "Z", radius2=0.010),
+                    steel,
+                    col,
+                    0.003,
+                    bevel_segments=1,
+                )
+            )
+
+    for rx, ry in ((-0.19, 0.0), (0.19, 0.0), (0.0, -0.135), (0.0, 0.135)):
+        parts.append(
+            mp.create_part(
+                f"RivPlate_RibRivet_{rx:.2f}_{ry:.2f}",
+                mp.bm_cylinder((rx, ry, 0.089), 0.016, 0.016, 8, "Z", radius2=0.009),
+                steel,
+                col,
+                0.003,
+                bevel_segments=1,
+            )
+        )
+
+    _finalize_item("SM_FF_RivetedIronPlate", parts, col, iron, "T_Icon_RivetedIronPlate", (1.06, -1.06, 0.86), 0.05)
+
+
+def _bm_sack_torso() -> bmesh.types.BMesh:
+    """Create a smooth, plump, pinched-neck burlap sack body grounded at Z=0."""
+    bm = bmesh.new()
+    segs = 22
+    profile = [
+        (0.000, 0.115),
+        (0.025, 0.178),
+        (0.085, 0.218),
+        (0.155, 0.206),
+        (0.215, 0.146),
+        (0.245, 0.158),
+        (0.285, 0.184),
+        (0.285, 0.142),
+        (0.230, 0.125),
+    ]
+    rings = []
+    for z_val, rad in profile:
+        ring = []
+        for i in range(segs):
+            th = 2.0 * math.pi * i / segs
+            # Subtle organic cloth ripple in radial bulge
+            wobble = 1.0 + (0.045 * math.sin(th * 5.0) if 0.04 < z_val < 0.27 else 0.0)
+            ring.append(bm.verts.new((rad * wobble * math.cos(th), rad * wobble * math.sin(th), z_val)))
+        rings.append(ring)
+
+    # Bottom cap
+    bot_center = bm.verts.new((0.0, 0.0, 0.0))
+    for i in range(segs):
+        inext = (i + 1) % segs
+        bm.faces.new((bot_center, rings[0][inext], rings[0][i]))
+    # Body quads
+    for r_idx in range(len(rings) - 1):
+        r0, r1 = rings[r_idx], rings[r_idx + 1]
+        for i in range(segs):
+            inext = (i + 1) % segs
+            bm.faces.new((r0[i], r0[inext], r1[inext], r1[i]))
+    # Inner bottom floor
+    inner_center = bm.verts.new((0.0, 0.0, 0.220))
+    for i in range(segs):
+        inext = (i + 1) % segs
+        bm.faces.new((inner_center, rings[-1][i], rings[-1][inext]))
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def build_mulched_biomass() -> None:
+    col, mats = _setup_item_scene()
+    canvas = mats["M_FF_SailCanvas"]
+    leather = mats["M_FF_Leather"]
+    oak = mats["M_FF_WarmOak"]
+    planks = mats["M_FF_TimberPlanks"]
+    straw = mats["M_FF_GoldenStraw"]
+    parts: list[bpy.types.Object] = []
+
+    # Smooth plump lathed burlap sack grounded cleanly at Z=0
+    parts.append(mp.create_part("Mulch_SackBody", _bm_sack_torso(), canvas, col, 0.0, sharp_angle_deg=180.0))
+
+    # Tightly knotted leather drawstring collar & trailing tie tails
+    parts.append(mp.create_part("Mulch_Drawstring", mp.bm_tube_ring((0.0, 0.0, 0.218), 0.160, 0.136, 0.024, 20, "Z"), leather, col, 0.004, bevel_segments=1, sharp_angle_deg=180.0))
+    parts.append(mp.create_part("Mulch_Knot", mp.bm_box((0.0, -0.156, 0.218), (0.044, 0.036, 0.036), (12.0, 8.0, 0.0)), leather, col, 0.008, bevel_segments=1))
+    for sx in (-0.018, 0.018):
+        parts.append(mp.create_part(f"Mulch_Tail_{sx:.3f}", mp.bm_beam((sx, -0.160, 0.210), (sx * 2.1, -0.194, 0.140), 0.016, 0.012), leather, col, 0.003, bevel_segments=1))
+
+    # Brimming organic mulch mound (matte loam, shredded oak chips, sawdust, and golden straw — zero metal)
+    parts.append(mp.create_part("Mulch_MoundCore", mp.bm_cylinder((0.0, 0.0, 0.246), 0.138, 0.090, 16, "Z", radius2=0.074), straw, col, 0.014, bevel_segments=1, sharp_angle_deg=180.0))
+    chips = [
+        ((-0.045, -0.035, 0.292), (0.115, 0.040, 0.022), (18.0, -24.0, 32.0), oak),
+        ((0.050, 0.020, 0.300), (0.105, 0.036, 0.020), (-22.0, 18.0, -40.0), planks),
+        ((0.005, -0.055, 0.284), (0.095, 0.036, 0.020), (30.0, 12.0, 75.0), oak),
+        ((-0.020, 0.050, 0.288), (0.100, 0.038, 0.020), (-15.0, -28.0, 15.0), leather),
+        ((0.002, 0.004, 0.320), (0.085, 0.038, 0.022), (14.0, -18.0, 58.0), oak),
+        ((-0.042, 0.024, 0.304), (0.072, 0.034, 0.018), (22.0, 14.0, -25.0), leather),
+    ]
+    for i, (c, sz, rot, mat_use) in enumerate(chips):
+        parts.append(mp.create_part(f"Mulch_Chip_{i}", mp.bm_box(c, sz, rot), mat_use, col, 0.005, bevel_segments=1))
+
+    _finalize_item("SM_FF_MulchedBiomass", parts, col, canvas, "T_Icon_MulchedBiomass", (0.98, -1.02, 0.84), 0.17)
+
+
+def build_guild_writ() -> None:
+    col, mats = _setup_item_scene()
+    canvas = mats["M_FF_SailCanvas"]
+    oak = mats["M_FF_WarmOak"]
+    brass = mats["M_FF_Brass"]
+    copper = mats["M_FF_Copper"]
+    leather = mats["M_FF_Leather"]
+    parts: list[bpy.types.Object] = []
+
+    # Partially unfurled royal guild charter scroll: thick parchment sheet + twin scroll rolls
+    parts.append(mp.create_part("Writ_ParchmentSheet", mp.bm_box((0.0, 0.0, 0.030), (0.44, 0.34, 0.018)), canvas, col, 0.005, bevel_segments=1))
+    for sx in (-0.215, 0.215):
+        parts.append(mp.create_part(f"Writ_ScrollRoll_{sx:.3f}", mp.bm_cylinder((sx, 0.0, 0.056), 0.054, 0.36, 18, "Y"), canvas, col, 0.005, bevel_segments=1, sharp_angle_deg=180.0))
+        parts.append(mp.create_part(f"Writ_Dowel_{sx:.3f}", mp.bm_cylinder((sx, 0.0, 0.056), 0.022, 0.44, 12, "Y"), oak, col, 0.003, bevel_segments=1, sharp_angle_deg=180.0))
+        for sy in (-0.228, 0.228):
+            parts.append(mp.create_part(f"Writ_Finial_{sx:.3f}_{sy:.3f}", mp.bm_cylinder((sx, sy, 0.056), 0.032, 0.032, 12, "Y", radius2=0.022), brass, col, 0.004, bevel_segments=1, sharp_angle_deg=180.0))
+
+    # Crossed leather binding strap & crisp warm burnished-copper/brass guild signet seal
+    parts.append(mp.create_part("Writ_Strap", mp.bm_box((0.0, -0.02, 0.044), (0.38, 0.055, 0.014)), leather, col, 0.003, bevel_segments=1))
+    parts.append(mp.create_part("Writ_RibbonA", mp.bm_box((0.055, -0.115, 0.043), (0.042, 0.145, 0.012), (0.0, 0.0, -22.0)), leather, col, 0.002, bevel_segments=1))
+    parts.append(mp.create_part("Writ_RibbonB", mp.bm_box((-0.045, -0.115, 0.043), (0.042, 0.135, 0.012), (0.0, 0.0, 26.0)), leather, col, 0.002, bevel_segments=1))
+
+    parts.append(mp.create_part("Writ_SealDisc", mp.bm_cylinder((0.01, -0.035, 0.060), 0.092, 0.024, 18, "Z", radius2=0.086), copper, col, 0.006, bevel_segments=1, sharp_angle_deg=180.0))
+    parts.append(mp.create_part("Writ_SealRim", mp.bm_tube_ring((0.01, -0.035, 0.072), 0.088, 0.068, 0.016, 18, "Z"), copper, col, 0.004, bevel_segments=1, sharp_angle_deg=180.0))
+    parts.append(mp.create_part("Writ_CrestRing", mp.bm_tube_ring((0.01, -0.035, 0.076), 0.054, 0.034, 0.012, 16, "Z"), brass, col, 0.002, bevel_segments=1))
+    parts.append(mp.create_part("Writ_CrestBoss", mp.bm_cylinder((0.01, -0.035, 0.078), 0.022, 0.014, 6, "Z"), brass, col, 0.002, bevel_segments=1))
+
+    _finalize_item("SM_FF_GuildWrit", parts, col, canvas, "T_Icon_GuildWrit", (0.94, -0.96, 0.82), 0.06)
+
+
 def main() -> int:
     build_anthracite_coal()
     build_iron_gear()
     build_reinforced_timber()
+    build_riveted_iron_plate()
     build_dressed_stone_frame()
     build_copper_sheet()
     build_kiln_charcoal()
     build_clockwork_framing()
     build_pressed_kindling()
+    build_mulched_biomass()
+    build_guild_writ()
     return 0
 
 

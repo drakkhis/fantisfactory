@@ -1,0 +1,264 @@
+{
+  "wave": "wave0_vertical_slice",
+  "masterName": "Master Aldric",
+  "interSegmentPauseSec": 0.25,
+  "messages": [
+    {
+      "assetName": "MSG_IntroSequence",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/IntroSequence/MSG_IntroSequence.MSG_IntroSequence",
+      "category": "IntroSequence",
+      "audioMode": "fixed_timeline",
+      "title": "",
+      "message": "",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "Convoy severance complete.", "fixedTimeStamp": 0.0 },
+        { "index": 1, "sender": "master", "text": "Apprentice cohort eight dispatched toward the frontier marches.", "fixedTimeStamp": 2.5 },
+        { "index": 2, "sender": "master", "text": "All novices intact. Initiating realm dispersion.", "fixedTimeStamp": 6.0 },
+        { "index": 3, "sender": "pause", "text": "", "fixedTimeStamp": 10.0 },
+        { "index": 4, "sender": "master", "text": "Attention, apprentice. I am Master Aldric, Archmage of the Order and proprietor of your impending tower.", "fixedTimeStamp": 13.0 },
+        { "index": 5, "sender": "master", "text": "Welcome to the Arcane Guild's Grand Spire commission.", "fixedTimeStamp": 20.0 },
+        { "index": 6, "sender": "master", "text": "Every worthy apprentice obeys three sacred vows:", "fixedTimeStamp": 24.0 },
+        { "index": 7, "sender": "master", "text": "Craft. All apprentices must honor Master Aldric's blueprints when raising any workshop or hearth.", "fixedTimeStamp": 27.5 },
+        { "index": 8, "sender": "master", "text": "Automate. You are entrusted with weaving steady roller lines, frontier keeps, and reliable power networks.", "fixedTimeStamp": 35.0 },
+        { "index": 9, "sender": "pause", "text": "", "fixedTimeStamp": 43.5 },
+        { "index": 10, "sender": "master", "text": "Explore the Wilds. These untouched valleys brim with timber, bog iron, and forgotten relics ripe for study.", "fixedTimeStamp": 44.5 },
+        { "index": 11, "sender": "master", "text": "Stay within your appointed—", "fixedTimeStamp": 52.0 },
+        { "index": 12, "sender": "alien", "text": "H E A R   O U R   S O N G", "fixedTimeStamp": 53.5 },
+        { "index": 13, "sender": "master", "text": "and that is why the Order counts on apprentices like you!", "fixedTimeStamp": 55.5 },
+        { "index": 14, "sender": "master", "text": "The Arcane Guild: swift magic for ancient ambitions.", "fixedTimeStamp": 59.0 },
+        { "index": 15, "sender": "pause", "text": "", "fixedTimeStamp": 63.0 },
+        { "index": 16, "sender": "master", "text": "Initiating realmfall...", "fixedTimeStamp": 65.5 },
+        { "index": 17, "sender": "pause", "text": "", "fixedTimeStamp": 67.5 },
+        { "index": 18, "sender": "master", "text": "Cloud breach in three...", "fixedTimeStamp": 69.5 },
+        { "index": 19, "sender": "master", "text": "two...", "fixedTimeStamp": 71.8 },
+        { "index": 20, "sender": "master", "text": "one...", "fixedTimeStamp": 72.8 },
+        { "index": 21, "sender": "master", "text": "Engaging wind-ward braking.", "fixedTimeStamp": 75.0 },
+        { "index": 22, "sender": "pause", "text": "", "fixedTimeStamp": 77.5 },
+        { "index": 23, "sender": "master", "text": "Aetheric drag within tolerable bounds.", "fixedTimeStamp": 78.5 },
+        { "index": 24, "sender": "pause", "text": "", "fixedTimeStamp": 82.0 },
+        { "index": 25, "sender": "master", "text": "Descending now. Slowing your fall.", "fixedTimeStamp": 88.0 },
+        { "index": 26, "sender": "pause", "text": "", "fixedTimeStamp": 91.0 },
+        { "index": 27, "sender": "master", "text": "Unfurling silk canopy.", "fixedTimeStamp": 92.0 },
+        { "index": 28, "sender": "master", "text": "Unfurling spare silk canopy.", "fixedTimeStamp": 95.5 },
+        { "index": 29, "sender": "master", "text": "Never mind the canopies.", "fixedTimeStamp": 98.5 },
+        { "index": 30, "sender": "master", "text": "Landing phase begun. Kindling arresting runes.", "fixedTimeStamp": 100.5 },
+        { "index": 31, "sender": "pause", "text": "", "fixedTimeStamp": 105.0 },
+        { "index": 32, "sender": "master", "text": "Touchdown.", "fixedTimeStamp": 120.0 },
+        { "index": 33, "sender": "master", "text": "Descent complete.", "fixedTimeStamp": 122.0 },
+        { "index": 34, "sender": "master", "text": "Vessel integrity: intact.", "fixedTimeStamp": 123.5 },
+        { "index": 35, "sender": "master", "text": "Apprentice cloak and gear: serviceable.", "fixedTimeStamp": 126.0 },
+        { "index": 36, "sender": "master", "text": "Apprentice: passable.", "fixedTimeStamp": 129.0 },
+        { "index": 37, "sender": "pause", "text": "", "fixedTimeStamp": 132.0 },
+        { "index": 38, "sender": "master", "text": "Splendid. You are the third apprentice here to survive arrival.", "fixedTimeStamp": 145.0 },
+        { "index": 39, "sender": "master", "text": "Welcome to the wild frontier of Elderglen, where my Spire of Ascension shall rise.", "fixedTimeStamp": 149.5 },
+        { "index": 40, "sender": "pause", "text": "SIGNALS END OF SUBTITLE. DO NOT REMOVE.", "fixedTimeStamp": 156.0 }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_Landing",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_Landing.MSG_Onboarding_Landing",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Awakening the Apprentice",
+      "message": "Opening the arcane sending-conduit... Ah, splendid! Welcome to your apprenticeship, young builder.",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "Opening the arcane sending-conduit... Ah, splendid! Welcome to your apprenticeship, young builder.", "fixedTimeStamp": null }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_Equip",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_Equip.MSG_Onboarding_Equip",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Take Up the Warding Rod",
+      "message": "I have packed a modest spark-rod for your safety, as the local beasts have terribly poor manners. Mind your Master's counsel and equip your warding rod before wandering beyond the landing clearing.",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "I have packed a modest spark-rod for your safety, as the local beasts have terribly poor manners.", "fixedTimeStamp": null },
+        { "index": 1, "sender": "master", "text": "Mind your Master's counsel and equip your warding rod before wandering beyond the landing clearing.", "fixedTimeStamp": null }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_Dismantle",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_Dismantle.MSG_Onboarding_Dismantle",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Salvage the Arrival Vessel",
+      "message": "Your first task is simple: dismantle your arrival vessel. An Archmage's guild does not squander good timber and iron. Reclaim every bolt and beam, for they shall form the foundation of your Keep, the heart of your frontier workshop.",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "Your first task is simple: dismantle your arrival vessel. An Archmage's guild does not squander good timber and iron.", "fixedTimeStamp": null },
+        { "index": 1, "sender": "master", "text": "Reclaim every bolt and beam, for they shall form the foundation of your Keep, the heart of your frontier workshop.", "fixedTimeStamp": null }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_Scan",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_Scan.MSG_Onboarding_Scan",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Seek Bog Iron Ore",
+      "message": "Next, use your divining sense to locate and gather raw bog iron ore so you may raise the Keep. If you cannot find iron, look harder. My scrying crystal assures me this valley is practically tripping over the stuff.",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "Next, use your divining sense to locate and gather raw bog iron ore so you may raise the Keep.", "fixedTimeStamp": null },
+        { "index": 1, "sender": "master", "text": "If you cannot find iron, look harder. My scrying crystal assures me this valley is practically tripping over the stuff.", "fixedTimeStamp": null }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_HUB",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_HUB.MSG_Onboarding_HUB",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Raise the Keep",
+      "message": "Now take up your Architect's Staff and construct the Keep. Wrought iron and timber are the backbone of every great craft, so build your Keep near a seam of iron. I am an Archmage, apprentice, not a pack mule.",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "Now take up your Architect's Staff and construct the Keep. Wrought iron and timber are the backbone of every great craft,", "fixedTimeStamp": null },
+        { "index": 1, "sender": "master", "text": "so build your Keep near a seam of iron. I am an Archmage, apprentice, not a pack mule.", "fixedTimeStamp": null }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_HUB_Upgrade1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_HUB_Upgrade1.MSG_Onboarding_HUB_Upgrade1",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Keep Foundation Raised",
+      "message": "The Keep's foundation stands! A humble ledger desk and stone workbench may seem modest for a wizard's apprentice, yet every grand citadel begins with a sturdy bench. Once finished, the Keep shall serve as your hall of operations. Your next task: complete Keep Upgrade One.",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "The Keep's foundation stands! A humble ledger desk and stone workbench may seem modest for a wizard's apprentice,", "fixedTimeStamp": null },
+        { "index": 1, "sender": "master", "text": "yet every grand citadel begins with a sturdy bench. Once finished, the Keep shall serve as your hall of operations.", "fixedTimeStamp": null },
+        { "index": 2, "sender": "master", "text": "Your next task: complete Keep Upgrade One.", "fixedTimeStamp": null }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_HUB_Upgrade2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_HUB_Upgrade2.MSG_Onboarding_HUB_Upgrade2",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Keep Upgrade 1 Completed",
+      "message": "Keep Upgrade One, timber frame and cellar chest, is complete. Tools like the Woodcutter's Axe and Pit Miner can now be forged at your workshop. Well done on your first milestone, the first of many treatises unlocking finer crafts for the construction of my Tower. Onward, apprentice: complete Keep Upgrade Two.",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "Keep Upgrade One, timber frame and cellar chest, is complete. Tools like the Woodcutter's Axe and Pit Miner can now be forged at your workshop.", "fixedTimeStamp": null },
+        { "index": 1, "sender": "master", "text": "Well done on your first milestone, the first of many treatises unlocking finer crafts for the construction of my Tower.", "fixedTimeStamp": null },
+        { "index": 2, "sender": "master", "text": "Onward, apprentice: complete Keep Upgrade Two.", "fixedTimeStamp": null }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_HUB_Upgrade3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_HUB_Upgrade3.MSG_Onboarding_HUB_Upgrade3",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Keep Upgrade 2 Completed",
+      "message": "Keep Upgrade Two, stonework and hearth, is complete. The Stone Bloomery smelts raw bog iron and native copper into ingots, while the Hearth Burner kindles logs and brush into steady power. A curious scholarly note: nearly all the wild flora and brush in this realm burns wonderfully in our braziers. Do refrain from tossing your boots or forbidden relics into the hearth, lest I deduct it from your weekly candle allowance. Next objective: complete Keep Upgrade Three.",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "Keep Upgrade Two, stonework and hearth, is complete.", "fixedTimeStamp": null },
+        { "index": 1, "sender": "master", "text": "The Stone Bloomery smelts raw bog iron and native copper into ingots, while the Hearth Burner kindles logs and brush into steady power.", "fixedTimeStamp": null },
+        { "index": 2, "sender": "master", "text": "A curious scholarly note: nearly all the wild flora and brush in this realm burns wonderfully in our braziers.", "fixedTimeStamp": null },
+        { "index": 3, "sender": "master", "text": "Do refrain from tossing your boots or forbidden relics into the hearth, lest I deduct it from your weekly candle allowance.", "fixedTimeStamp": null },
+        { "index": 4, "sender": "master", "text": "Next objective: complete Keep Upgrade Three.", "fixedTimeStamp": null }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_HUB_Upgrade4",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_HUB_Upgrade4.MSG_Onboarding_HUB_Upgrade4",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Keep Upgrade 3 Completed",
+      "message": "Keep Upgrade Three, hall furnishings, is complete. The Timber Sawmill shapes lumber and fittings, while Timber Power Posts carry your lines outward. When you inevitably misplace a wall or crooked beam, your Architect's Staff unweaves structures with full salvage, honoring our guild's sacred vow against waste. After all, apprentices are only mortal, and wonderfully prone to error. Now press on: complete Keep Upgrade Four.",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "Keep Upgrade Three, hall furnishings, is complete. The Timber Sawmill shapes lumber and fittings, while Timber Power Posts carry your lines outward.", "fixedTimeStamp": null },
+        { "index": 1, "sender": "master", "text": "When you inevitably misplace a wall or crooked beam, your Architect's Staff unweaves structures with full salvage,", "fixedTimeStamp": null },
+        { "index": 2, "sender": "master", "text": "honoring our guild's sacred vow against waste. After all, apprentices are only mortal, and wonderfully prone to error.", "fixedTimeStamp": null },
+        { "index": 3, "sender": "master", "text": "Now press on: complete Keep Upgrade Four.", "fixedTimeStamp": null }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_HUB_Upgrade5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_HUB_Upgrade5.MSG_Onboarding_HUB_Upgrade5",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Keep Upgrade 4 Completed",
+      "message": "Keep Upgrade Four, courtyard and timber yard, is complete. Wooden Roller Belts carry timber, stone, and ingots smoothly from one workshop's chute straight into the next. Owing to several bewildering past apprentices, I must clarify: hand-crank Pit Miners, obviously, cannot connect to Roller Belts. Nothing in their wooden tripod or iron auger even remotely suggests a conveyor chute. If this still puzzles you, fret not. The tower always needs someone to polish the gargoyles. Next task: complete Keep Upgrade Five.",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "Keep Upgrade Four, courtyard and timber yard, is complete.", "fixedTimeStamp": null },
+        { "index": 1, "sender": "master", "text": "Wooden Roller Belts carry timber, stone, and ingots smoothly from one workshop's chute straight into the next.", "fixedTimeStamp": null },
+        { "index": 2, "sender": "master", "text": "Owing to several bewildering past apprentices, I must clarify: hand-crank Pit Miners, obviously, cannot connect to Roller Belts.", "fixedTimeStamp": null },
+        { "index": 3, "sender": "master", "text": "Nothing in their wooden tripod or iron auger even remotely suggests a conveyor chute.", "fixedTimeStamp": null },
+        { "index": 4, "sender": "master", "text": "If this still puzzles you, fret not. The tower always needs someone to polish the gargoyles.", "fixedTimeStamp": null },
+        { "index": 5, "sender": "master", "text": "Next task: complete Keep Upgrade Five.", "fixedTimeStamp": null }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_HUB_Upgrade6",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_HUB_Upgrade6.MSG_Onboarding_HUB_Upgrade6",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Keep Upgrade 5 Completed",
+      "message": "Keep Upgrade Five, brazier expansion, is complete. Unlike hand-crank miners, the Timber-Frame Auger feeds Roller Belts directly and requires steady power. Take heed: as your workshops multiply, their hunger for energy may soon overwhelm your hearths. I structured this apprenticeship carefully, as summoning portals are notorious for muddling a novice's memory. Should you suffer nosebleeds, dizziness, existential dread, or an itchy scalp, pay it no mind. The arcane static fades within five to seven moons. Final Keep task: complete Keep Upgrade Six.",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "Keep Upgrade Five, brazier expansion, is complete. Unlike hand-crank miners, the Timber-Frame Auger feeds Roller Belts directly and requires steady power.", "fixedTimeStamp": null },
+        { "index": 1, "sender": "master", "text": "Take heed: as your workshops multiply, their hunger for energy may soon overwhelm your hearths.", "fixedTimeStamp": null },
+        { "index": 2, "sender": "master", "text": "I structured this apprenticeship carefully, as summoning portals are notorious for muddling a novice's memory.", "fixedTimeStamp": null },
+        { "index": 3, "sender": "master", "text": "Should you suffer nosebleeds, dizziness, existential dread, or an itchy scalp, pay it no mind. The arcane static fades within five to seven moons.", "fixedTimeStamp": null },
+        { "index": 4, "sender": "master", "text": "Final Keep task: complete Keep Upgrade Six.", "fixedTimeStamp": null }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_Completed",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_Completed.MSG_Onboarding_Completed",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Apprenticeship Begun",
+      "message": "Keep Upgrade Six, grand hearth and signal brazier, is complete. Your courier rigging stands ready. Splendid work! You have finished your basic schooling and achieved the absolute bare minimum competence expected of my apprentice. I eagerly anticipate your future triumphs, for a grander Tower for Master Aldric means slightly fewer chores for you. Tier One and Tier Two treatises are now unlocked at the Keep, and Hearth Burners may now be raised wherever you please. Your first true grand commission is to raise the foundation of my Tower: the Spire of Ascension. A wizard's Spire demands mountains of timber, iron, and ingenuity, so roll up your sleeves and get to work.",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "Keep Upgrade Six, grand hearth and signal brazier, is complete. Your courier rigging stands ready.", "fixedTimeStamp": null },
+        { "index": 1, "sender": "master", "text": "Splendid work! You have finished your basic schooling and achieved the absolute bare minimum competence expected of my apprentice.", "fixedTimeStamp": null },
+        { "index": 2, "sender": "master", "text": "I eagerly anticipate your future triumphs, for a grander Tower for Master Aldric means slightly fewer chores for you.", "fixedTimeStamp": null },
+        { "index": 3, "sender": "master", "text": "Tier One and Tier Two treatises are now unlocked at the Keep, and Hearth Burners may now be raised wherever you please.", "fixedTimeStamp": null },
+        { "index": 4, "sender": "master", "text": "Your first true grand commission is to raise the foundation of my Tower: the Spire of Ascension.", "fixedTimeStamp": null },
+        { "index": 5, "sender": "master", "text": "A wizard's Spire demands mountains of timber, iron, and ingenuity, so roll up your sleeves and get to work.", "fixedTimeStamp": null }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier1_Schematic_1-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier1/MSG_Tier1_Schematic_1-1.MSG_Tier1_Schematic_1-1",
+      "category": "Tier1",
+      "audioMode": "custom_full",
+      "title": "Tier 1 - Timber Foundations & Watch",
+      "message": "Treatise mastered! Sturdy timber foundations, palisade walls, and watchtowers are now yours to command. Level foundations impose clean geometry upon unruly hills, keeping your workshops tidy and your lines straight. Should the summoning transit have clouded your memories of village life before arriving here, take comfort in knowing that fond memories of old tavern friends or stray hounds would only distract you from raising my Spire.",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "Treatise mastered! Sturdy timber foundations, palisade walls, and watchtowers are now yours to command.", "fixedTimeStamp": null },
+        { "index": 1, "sender": "master", "text": "Level foundations impose clean geometry upon unruly hills, keeping your workshops tidy and your lines straight.", "fixedTimeStamp": null },
+        { "index": 2, "sender": "master", "text": "Should the summoning transit have clouded your memories of village life before arriving here,", "fixedTimeStamp": null },
+        { "index": 3, "sender": "master", "text": "take comfort in knowing that fond memories of old tavern friends or stray hounds would only distract you from raising my Spire.", "fixedTimeStamp": null }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier1_Schematic_1-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier1/MSG_Tier1_Schematic_1-2.MSG_Tier1_Schematic_1-2",
+      "category": "Tier1",
+      "audioMode": "custom_full",
+      "title": "Tier 1 - Wooden Logistics",
+      "message": "Treatise mastered! Your Wooden Roller Belts can now split, merge, and ascend via wooden bucket lifts to save precious ground. A wise builder thinks upward as well as outward, apprentice. Stack your craftworks as I stack my spellbooks. If all these chutes and flywheels leave your head spinning, close your eyes and picture a calm, endless sea. Breathe in deeply. Picture every scholar in the Arcane Guild counting on my Spire. The sea is an ocean of bearded archmages, every last one peering over their spectacles at your conveyor belts in quiet judgment. Breathe out. Feel refreshed, centered, and ready to tidy those belts.",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "Treatise mastered! Your Wooden Roller Belts can now split, merge, and ascend via wooden bucket lifts to save precious ground.", "fixedTimeStamp": null },
+        { "index": 1, "sender": "master", "text": "A wise builder thinks upward as well as outward, apprentice. Stack your craftworks as I stack my spellbooks.", "fixedTimeStamp": null },
+        { "index": 2, "sender": "master", "text": "If all these chutes and flywheels leave your head spinning, close your eyes and picture a calm, endless sea.", "fixedTimeStamp": null },
+        { "index": 3, "sender": "master", "text": "Breathe in deeply. Picture every scholar in the Arcane Guild counting on my Spire.", "fixedTimeStamp": null },
+        { "index": 4, "sender": "master", "text": "The sea is an ocean of bearded archmages, every last one peering over their spectacles at your conveyor belts in quiet judgment.", "fixedTimeStamp": null },
+        { "index": 5, "sender": "master", "text": "Breathe out. Feel refreshed, centered, and ready to tidy those belts.", "fixedTimeStamp": null }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier1_Schematic_1-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier1/MSG_Tier1_Schematic_1-3.MSG_Tier1_Schematic_1-3",
+      "category": "Tier1",
+      "audioMode": "custom_full",
+      "title": "Tier 1 - The Scholar's Study",
+      "message": "Treatise mastered! Stock the Scholar's Study with curious ores, flora, and crystals from the wilds to uncover forgotten arts. Your experiments may yield clever field tools, sturdy armaments, and wondrous new contraptions. Such curiosity is vital to our guild's three golden vows: Craft, Automate, and Explore the Wilds. To hasten the rising of my Spire, every strange relic, mineral, and eldritch whisper you encounter must be studied thoroughly, regardless of minor hazards, scorched eyebrows, or ominous humming, as clearly inked in the fine print of your apprenticeship scroll.",
+      "subtitles": [
+        { "index": 0, "sender": "master", "text": "Treatise mastered! Stock the Scholar's Study with curious ores, flora, and crystals from the wilds to uncover forgotten arts.", "fixedTimeStamp": null },
+        { "index": 1, "sender": "master", "text": "Your experiments may yield clever field tools, sturdy armaments, and wondrous new contraptions.", "fixedTimeStamp": null },
+        { "index": 2, "sender": "master", "text": "Such curiosity is vital to our guild's three golden vows: Craft, Automate, and Explore the Wilds.", "fixedTimeStamp": null },
+        { "index": 3, "sender": "master", "text": "To hasten the rising of my Spire, every strange relic, mineral, and eldritch whisper you encounter must be studied thoroughly,", "fixedTimeStamp": null },
+        { "index": 4, "sender": "master", "text": "regardless of minor hazards, scorched eyebrows, or ominous humming, as clearly inked in the fine print of your apprenticeship scroll.", "fixedTimeStamp": null }
+      ]
+    }
+  ]
+}

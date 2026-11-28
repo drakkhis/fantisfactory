@@ -1,0 +1,2360 @@
+{
+  "wave": "wave1_core_tiers_spire",
+  "interSegmentPauseSec": 0.25,
+  "messages": [
+    {
+      "assetName": "MSG_Tier2_Schematic_2-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier2/MSG_Tier2_Schematic_2-1.MSG_Tier2_Schematic_2-1",
+      "category": "Tier2",
+      "audioMode": "custom_full",
+      "title": "Tier 2 - Masonry & Gearworks",
+      "message": "Treatise mastered! The Cobble and Gear Mason can assemble far more intricate crafts, including our first grand tower component, Clockwork Framing, vital to raising the Spire of Ascension. All Spire components must be delivered directly to the Spire of Ascension. By fulfilling your apprenticeship vows to the Great Work, you surely advance our Guild's noble aims without any hidden designs whatsoever. A brief note: mortal hands cannot forge Spire components alone. Do not fret over your clumsy thumbs beside a Cobble and Gear Mason; the Order still treasures your natural talents, such as brisk marching, whacking boulders, and tidily claiming every mineral in sight.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! The Cobble and Gear Mason can assemble far more intricate crafts,"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "including our first grand tower component, Clockwork Framing, vital to raising the Spire of Ascension."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "All Spire components must be delivered directly to the Spire of Ascension."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "By fulfilling your apprenticeship vows to the Great Work, you surely advance our Guild's noble aims without any hidden designs whatsoever."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "A brief note: mortal hands cannot forge Spire components alone."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Do not fret over your clumsy thumbs beside a Cobble and Gear Mason; the Order still treasures your natural talents,"
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "such as brisk marching, whacking boulders, and tidily claiming every mineral in sight."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier2_Schematic_2-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier2/MSG_Tier2_Schematic_2-2.MSG_Tier2_Schematic_2-2",
+      "category": "Tier2",
+      "audioMode": "custom_full",
+      "title": "Tier 2 - Charcoal & Fuel Refining",
+      "message": "Treatise mastered! Pressed Kindling and Kiln Charcoal keep your Hearth Burners blazing at peak efficiency. By baking timber logs in your Stone Bloomery, a modest stack of wood yields long-burning charcoal for your hearths. Furthermore, I have woven an extra pocket enchantment into your traveler's satchel. A word of encouragement: might you earn the title of Guild Apprentice of the Moon? You certainly could, if you Craft, Automate, and Explore by sweeping aside every obstacle to tidy progress! This isn't mere labor... it is guild-sanctioned merriment, merriment, merriment!",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Pressed Kindling and Kiln Charcoal keep your Hearth Burners blazing at peak efficiency."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "By baking timber logs in your Stone Bloomery, a modest stack of wood yields long-burning charcoal for your hearths."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Furthermore, I have woven an extra pocket enchantment into your traveler's satchel."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "A word of encouragement: might you earn the title of Guild Apprentice of the Moon?"
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "You certainly could, if you Craft, Automate, and Explore by sweeping aside every obstacle to tidy progress!"
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "This isn't mere labor... it is guild-sanctioned merriment, merriment, merriment!"
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier2_Schematic_2-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier2/MSG_Tier2_Schematic_2-3.MSG_Tier2_Schematic_2-3",
+      "category": "Tier2",
+      "audioMode": "custom_full",
+      "title": "Tier 2 - Catapults & Haystacks",
+      "message": "Treatise mastered! The Medieval Catapult Pad blends springwork and audacity for brisk workshop traversal and an exhilarating flight. Clarification: a graceful landing is not guaranteed, and bruises may vary by altitude. Apprentices bear sole responsibility for any bruised ribs or crooked hats incurred mid-flight.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! The Medieval Catapult Pad blends springwork and audacity for brisk workshop traversal and an exhilarating flight."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Clarification: a graceful landing is not guaranteed, and bruises may vary by altitude."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Apprentices bear sole responsibility for any bruised ribs or crooked hats incurred mid-flight."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier2_Schematic_2-5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier2/MSG_Tier2_Schematic_2-5.MSG_Tier2_Schematic_2-5",
+      "category": "Tier2",
+      "audioMode": "custom_full",
+      "title": "Tier 2 - Guild Tribute & Quartermaster",
+      "message": "Treatise mastered! You are granted access to the Guild's Surplus Appraisal and Tribute Charter, anchored by the Tribute Altar. Your offerings through the Tribute Altar let the Arcane Guild study every craft across Elderglen more clearly. In gratitude, we have generously established a closed guild economy with bespoke wares and coinage. Feeding spare goods of varied craft and intricacy into the Tribute Altar mints Guild Writs. Those Writs may be spent at the Guild Vault for coveted treasures, such as dressed stone foundations, battlements, belt fittings, ornaments, supplies, and more. Whenever surplus wares pile up, walk that extra league and offer them at the Tribute Altar!",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! You are granted access to the Guild's Surplus Appraisal and Tribute Charter,"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "anchored by the Tribute Altar."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Your offerings through the Tribute Altar let the Arcane Guild study every craft across Elderglen more clearly."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "In gratitude, we have generously established a closed guild economy with bespoke wares and coinage."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Feeding spare goods of varied craft and intricacy into the Tribute Altar mints Guild Writs."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Those Writs may be spent at the Guild Vault for coveted treasures,"
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "such as dressed stone foundations, battlements, belt fittings, ornaments, supplies, and more."
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "Whenever surplus wares pile up, walk that extra league and offer them at the Tribute Altar!"
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier2_Schematic_3-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier2/MSG_Tier2_Schematic_3-2.MSG_Tier2_Schematic_3-2",
+      "category": "Tier2",
+      "audioMode": "custom_full",
+      "title": "Tier 2 - Riveted Iron Logistics Mk.2",
+      "message": "Treatise mastered! The Order reminds you of your solemn vow toward diligent craft. Riding your Mk.2 Riveted Iron Belts for sport does not count as apprentice labor and goes straight in my ledger. Stay industrious, and do not disappoint your Archmage.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! The Order reminds you of your solemn vow toward diligent craft."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Riding your Mk.2 Riveted Iron Belts for sport does not count as apprentice labor and goes straight in my ledger."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Stay industrious, and do not disappoint your Archmage."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_CoalGenerator",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/Actions/MSG_Tier3_CoalGenerator.MSG_Tier3_CoalGenerator",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Info - Firetube Steam Boiler",
+      "message": "Curious... most apprentices raised their Firetube Steam Boilers long before now, grasping their duty to the Spire. Adjusting my scrying ledger's expectations of your diligence. A gentle reminder: Firetube Steam Boilers do require Anthracite Coal or charcoal to boil.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Curious... most apprentices raised their Firetube Steam Boilers long before now, grasping their duty to the Spire."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Adjusting my scrying ledger's expectations of your diligence."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "A gentle reminder: Firetube Steam Boilers do require Anthracite Coal or charcoal to boil."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_Pipeline",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/Actions/MSG_Tier3_Pipeline.MSG_Tier3_Pipeline",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Info - Tarnished Copper Pipes",
+      "message": "Tarnished Copper Pipes carry any liquid or vapor, including the Pure Spring Water needed by Firetube Steam Boilers. Note that water stubbornly refuses to climb uphill on its own. While Waterwheel Pumps offer modest lift, to truly outwit gravity, bolt a Clockwork Booster Pump onto the line.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Tarnished Copper Pipes carry any liquid or vapor, including the Pure Spring Water needed by Firetube Steam Boilers."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Note that water stubbornly refuses to climb uphill on its own."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "While Waterwheel Pumps offer modest lift, to truly outwit gravity, bolt a Clockwork Booster Pump onto the line."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_Schematic_3-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/MSG_Tier3_Schematic_3-1.MSG_Tier3_Schematic_3-1",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Tier 3 - Steam Power & Brass Pipes",
+      "message": "Treatise mastered! Power can now run untended on Anthracite Coal, newly attuned to your Divining Sense. Pure Spring Water is also essential for your Firetube Steam Boilers, carried through Tarnished Copper Pipes to feed Brass Steam Turbines. To help you recognize water in the wilds, the Arcane Guild compiled this handy field note: Spring water is a faintly shimmering liquid, often flanked by lush reeds and stubborn moss. To test a puddle, dip one finger in. If it stays wet and leaves your cloak intact, it is likely water.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Power can now run untended on Anthracite Coal, newly attuned to your Divining Sense."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Pure Spring Water is also essential for your Firetube Steam Boilers, carried through Tarnished Copper Pipes to feed Brass Steam Turbines."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "To help you recognize water in the wilds, the Arcane Guild compiled this handy field note:"
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Spring water is a faintly shimmering liquid, often flanked by lush reeds and stubborn moss."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "To test a puddle, dip one finger in. If it stays wet and leaves your cloak intact, it is likely water."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_Schematic_3-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/MSG_Tier3_Schematic_3-3.MSG_Tier3_Schematic_3-3",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Tier 3 - Steam Coaches & Coach Depots",
+      "message": "Treatise mastered! Steam Coaches let an apprentice cross Elderglen much like walking on two legs, only on iron-shod wheels with a glorious appetite for coal and timber. Better yet, they drive themselves along charted routes between Coach Depots, which neatly handle automated loading, unloading, and refueling.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Steam Coaches let an apprentice cross Elderglen much like walking on two legs,"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "only on iron-shod wheels with a glorious appetite for coal and timber."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Better yet, they drive themselves along charted routes between Coach Depots,"
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "which neatly handle automated loading, unloading, and refueling."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_Schematic_3-4",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/MSG_Tier3_Schematic_3-4.MSG_Tier3_Schematic_3-4",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Tier 3 - Brass & Crucible Steel Forging",
+      "message": "Treatise mastered! Anthracite Coal and Bog Iron Ore unite inside the Brass Foundry to forge Crucible Steel. Our second Spire part, the Spire Framing Truss, demands automated assembly and cannot be hammered by hand. Delivering these trusses to the Spire of Ascension is vital to completing Phase Two of the Great Work! The Arcane Guild, and all of Elderglen, is counting on you.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Anthracite Coal and Bog Iron Ore unite inside the Brass Foundry to forge Crucible Steel."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Our second Spire part, the Spire Framing Truss, demands automated assembly and cannot be hammered by hand."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Delivering these trusses to the Spire of Ascension is vital to completing Phase Two of the Great Work!"
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "The Arcane Guild, and all of Elderglen, is counting on you."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_Schematic_4-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/MSG_Tier3_Schematic_4-2.MSG_Tier3_Schematic_4-2",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Tier 3 - Warden's Armory & Packwork",
+      "message": "Treatise mastered! The Thunder-Maul is a splendidly loud upgrade over your humble Warding Rod. In the immortal words of the smith-mage who first forged it, \"The Spark-Rod politely shocks beasts, while the Thunder-Maul flattens them properly, with lightning for good measure.\" It proves most persuasive against ill-tempered wild beasts and has been tested vigorously. That brave smith-mage's noble sacrifice for beast-warding research shall never be forgotten... whoever he was.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! The Thunder-Maul is a splendidly loud upgrade over your humble Warding Rod."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "In the immortal words of the smith-mage who first forged it,"
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "\"The Spark-Rod politely shocks beasts, while the Thunder-Maul flattens them properly, with lightning for good measure.\""
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "It proves most persuasive against ill-tempered wild beasts and has been tested vigorously."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "That brave smith-mage's noble sacrifice for beast-warding research shall never be forgotten... whoever he was."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_Tractor",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/Actions/MSG_Tier3_Tractor.MSG_Tier3_Tractor",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Info - Steam Coach",
+      "message": "Steam Coaches burn any solid fuel and steer themselves, much like apprentices, only far more dependable. Chart your coaching road ahead of time using the route markers in your Architect's ledger. Unlike certain enchanted carriages of old, the Steam Coach will never eavesdrop on your muttering. My scrying mirrors already observe your every heroic blunder by other means. Further parchment notes on automated coach routes await you in the Codex.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Steam Coaches burn any solid fuel and steer themselves, much like apprentices, only far more dependable."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Chart your coaching road ahead of time using the route markers in your Architect's ledger."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Unlike certain enchanted carriages of old, the Steam Coach will never eavesdrop on your muttering."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "My scrying mirrors already observe your every heroic blunder by other means."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Further parchment notes on automated coach routes await you in the Codex."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_TruckStation",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/Actions/MSG_Tier3_TruckStation.MSG_Tier3_TruckStation",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Info - Coach Depot",
+      "message": "The Order reminds you that route markers from your build ledger snap directly onto a Coach Depot's yard. That guarantees your coaches halt cleanly once the whole route is automated. Each Coach Depot can be set to load or unload cargo, and keeps boilers stoked with fresh fuel. Unlike some tardy apprentices, Coach Depots care deeply about raising the Spire.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "The Order reminds you that route markers from your build ledger snap directly onto a Coach Depot's yard."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "That guarantees your coaches halt cleanly once the whole route is automated."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Each Coach Depot can be set to load or unload cargo, and keeps boilers stoked with fresh fuel."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Unlike some tardy apprentices, Coach Depots care deeply about raising the Spire."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_WaterExtractor",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/Actions/MSG_Tier3_WaterExtractor.MSG_Tier3_WaterExtractor",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Info - Waterwheel Pump",
+      "message": "That shimmering pool may indeed be Pure Spring Water. Go on, dip your arm in. If your sleeve does not dissolve into smoke, we have narrowed the suspects considerably. Or simply pipe it straight into a Firetube Steam Boiler and see what happens.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "That shimmering pool may indeed be Pure Spring Water. Go on, dip your arm in."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "If your sleeve does not dissolve into smoke, we have narrowed the suspects considerably."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Or simply pipe it straight into a Firetube Steam Boiler and see what happens."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier4_BlueprintDesigner",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier4/Actions/MSG_Tier4_BlueprintDesigner.MSG_Tier4_BlueprintDesigner",
+      "category": "Tier4",
+      "audioMode": "custom_full",
+      "title": "Info - Blueprint Designer",
+      "message": "Once you draft a worthy workshop layout, touch the Blueprint Designer's lectern to scribe it into memory. The pattern then awaits inside the Blueprints folio of your build ledger. Master patterns may always be revised later to mend blunders or trim wasted space. Should its stone border feel cramped, remember that tidy geometry is a virtue, and discipline solves all.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Once you draft a worthy workshop layout, touch the Blueprint Designer's lectern to scribe it into memory."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "The pattern then awaits inside the Blueprints folio of your build ledger."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Master patterns may always be revised later to mend blunders or trim wasted space."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Should its stone border feel cramped, remember that tidy geometry is a virtue, and discipline solves all."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier4_CustomBlueprint",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier4/Actions/MSG_Tier4_CustomBlueprint.MSG_Tier4_CustomBlueprint",
+      "category": "Tier4",
+      "audioMode": "custom_full",
+      "title": "Info - Custom Blueprint",
+      "message": "Conjuring structures in Blueprint mode speeds your masonry, with crisp grid snapping and swift whole-wing salvage. Drafting modes aren't mere pampering — they gently guard against inevitable mortal clumsiness. Master Aldric knows mortal hands well, and the Great Work needs you brisk and steadfast at every hour.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Conjuring structures in Blueprint mode speeds your masonry, with crisp grid snapping and swift whole-wing salvage."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Drafting modes aren't mere pampering — they gently guard against inevitable mortal clumsiness."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Master Aldric knows mortal hands well, and the Great Work needs you brisk and steadfast at every hour."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier4_Schematic_4-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier4/MSG_Tier4_Schematic_4-1.MSG_Tier4_Schematic_4-1",
+      "category": "Tier4",
+      "audioMode": "custom_full",
+      "title": "Tier 4 - Precision Clockwork & Deep Drilling",
+      "message": "Treatise mastered! The Deep-Core Drill draws ore from Elderglen's veins at twice the pace of your timber auger. Existing augers upgrade straight to Deep-Core Drills in place, just like your roller belts and masonry lifts. Alas, automating finer steelwork and our next Spire component, enchanted brass wiring, will demand far sharper wits. Every idle afternoon nudges my grand Spire's completion further past equinox. I shan't show you the astrological forecast... it would only dampen your spirits.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! The Deep-Core Drill draws ore from Elderglen's veins at twice the pace of your timber auger."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Existing augers upgrade straight to Deep-Core Drills in place, just like your roller belts and masonry lifts."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Alas, automating finer steelwork and our next Spire component, enchanted brass wiring, will demand far sharper wits."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Every idle afternoon nudges my grand Spire's completion further past equinox."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "I shan't show you the astrological forecast... it would only dampen your spirits."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier4_Schematic_4-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier4/MSG_Tier4_Schematic_4-3.MSG_Tier4_Schematic_4-3",
+      "category": "Tier4",
+      "audioMode": "custom_full",
+      "title": "Tier 4 - Expanded Conduit Infrastructure",
+      "message": "Treatise mastered! After several apprentices suffered mild vapors during sudden workshop blackouts, the Arcane Guild devised calming remedies approved by my resident apothecary. Power Storages hoard surplus charge to cushion your grid whenever greedy workshops outpace your windmills and turbines. In plain tongue, they are mighty enchanted Leyden jars. Brass Lightning Pylons carry Conduit Lines across whole valleys, letting your craftworks sprawl across Elderglen for the glory of the Guild, and my rising Spire.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! After several apprentices suffered mild vapors during sudden workshop blackouts,"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "the Arcane Guild devised calming remedies approved by my resident apothecary."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Power Storages hoard surplus charge to cushion your grid whenever greedy workshops outpace your windmills and turbines."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "In plain tongue, they are mighty enchanted Leyden jars."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Brass Lightning Pylons carry Conduit Lines across whole valleys, letting your craftworks sprawl across Elderglen"
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "for the glory of the Guild, and my rising Spire."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier4_Schematic_4-4",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier4/MSG_Tier4_Schematic_4-4.MSG_Tier4_Schematic_4-4",
+      "category": "Tier4",
+      "audioMode": "custom_full",
+      "title": "Tier 4 - Pneumatic Tubes",
+      "message": "Treatise mastered! Place Pneumatic Entrances at both ends of a glass tube for brisk two-way travel across your estate. They are also... an unspecified margin safer than Catapult Pads. You dreamed of gliding between workshops like prized cargo, such as ingots and spring water, and I heeded those dreams. I scried them nightly. I kept meticulous parchment notes. Pneumatic Tubes: because the Arcane Guild makes an apprentice's closely observed daydreams come true.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Place Pneumatic Entrances at both ends of a glass tube for brisk two-way travel across your estate."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "They are also... an unspecified margin safer than Catapult Pads."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "You dreamed of gliding between workshops like prized cargo, such as ingots and spring water, and I heeded those dreams."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "I scried them nightly. I kept meticulous parchment notes."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Pneumatic Tubes: because the Arcane Guild makes an apprentice's closely observed daydreams come true."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier4_Schematic_4-5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier4/MSG_Tier4_Schematic_4-5.MSG_Tier4_Schematic_4-5",
+      "category": "Tier4",
+      "audioMode": "custom_full",
+      "title": "Tier 4 - Guild Blueprints",
+      "message": "Treatise mastered! Blueprints spare you tedious hammerwork, hastening the Spire's triumph and preserving the realm, with all its sunlit glades, rich mineral seams, and sunsets over frolicking hounds and kittens. The Blueprint Designer lets you lay a master pattern once and conjure copies effortlessly across Elderglen. Any grumbling about its boundary stones merely betrays sloppy drafting habits.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Blueprints spare you tedious hammerwork, hastening the Spire's triumph and preserving the realm,"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "with all its sunlit glades, rich mineral seams, and sunsets over frolicking hounds and kittens."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "The Blueprint Designer lets you lay a master pattern once and conjure copies effortlessly across Elderglen."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Any grumbling about its boundary stones merely betrays sloppy drafting habits."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier4_Schematic_5-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier4/MSG_Tier4_Schematic_5-3.MSG_Tier4_Schematic_5-3",
+      "category": "Tier4",
+      "audioMode": "custom_full",
+      "title": "Tier 4 - Clockwork Logistics Mk.3",
+      "message": "Treatise mastered! Grand Storage Vaults and the Mk.3 Clockwork Belt deliver the brisk pace your workshops sorely require. Craftsmanship and speed walk hand in hand, apprentice, so keep those gears turning. Labor as though every soul you have ever cherished depends solely upon your next gear ratio. Because, frankly, they do. A gentle caution: Guild scholars advise against brooding over the crushing weight of your cosmic duties and suggest simply remaining wonderfully productive. Honest labor has long been hailed as the finest tonic for frayed nerves. Now back to the forge.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Grand Storage Vaults and the Mk.3 Clockwork Belt deliver the brisk pace your workshops sorely require."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Craftsmanship and speed walk hand in hand, apprentice, so keep those gears turning."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Labor as though every soul you have ever cherished depends solely upon your next gear ratio."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Because, frankly, they do."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "A gentle caution: Guild scholars advise against brooding over the crushing weight of your cosmic duties"
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "and suggest simply remaining wonderfully productive."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Honest labor has long been hailed as the finest tonic for frayed nerves. Now back to the forge."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier5_FluidTruckStation",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier5/MSG_Tier5_FluidTruckStation.MSG_Tier5_FluidTruckStation",
+      "category": "Tier5",
+      "audioMode": "custom_full",
+      "title": "Info - Fluid Coach Depot",
+      "message": "Tanker Coaches offer a rolling alternative for hauling liquids like Crude Aether and Pure Spring Water. Remember: while coaches rival belts and copper pipes, workshops themselves cannot dock directly with a wagon. Any dented boiler plates or spilled alchemical casks come straight out of your stipend.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Tanker Coaches offer a rolling alternative for hauling liquids like Crude Aether and Pure Spring Water."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Remember: while coaches rival belts and copper pipes, workshops themselves cannot dock directly with a wagon."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Any dented boiler plates or spilled alchemical casks come straight out of your stipend."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier5_Schematic_5-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier5/MSG_Tier5_Schematic_5-1.MSG_Tier5_Schematic_5-1",
+      "category": "Tier5",
+      "audioMode": "custom_full",
+      "title": "Tier 5 - Ley-Line Distillation",
+      "message": "Treatise mastered! Crude Aether can now be drawn from ley wells and distilled into wondrous alchemical reagents. The strange byproducts of distillation demand steady balancing, though a sharp apprentice like you surely grasps that. For finer flow craft, copper and glass pipes can be fitted with Valves to tame and balance pressure. The High Council nearly omitted Valves lest novices grow dizzy over pipe calculus, yet I championed your cleverness and insisted they remain in your ledger.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Crude Aether can now be drawn from ley wells and distilled into wondrous alchemical reagents."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "The strange byproducts of distillation demand steady balancing, though a sharp apprentice like you surely grasps that."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "For finer flow craft, copper and glass pipes can be fitted with Valves to tame and balance pressure."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "The High Council nearly omitted Valves lest novices grow dizzy over pipe calculus,"
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "yet I championed your cleverness and insisted they remain in your ledger."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier5_Schematic_5-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier5/MSG_Tier5_Schematic_5-2.MSG_Tier5_Schematic_5-2",
+      "category": "Tier5",
+      "audioMode": "custom_full",
+      "title": "Tier 5 - Grand Clockwork Assembly",
+      "message": "Treatise mastered! The Clockwork Grand Assembler weaves up to four feeds into intricate marvels, such as Arcane Computing Matrices, heavy stone frames, and two crucial Spire components. These precision engines and control wards are essential to raising Phase Three of the Spire of Ascension. You are making splendid headway; the heavens above my tower already look brighter.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! The Clockwork Grand Assembler weaves up to four feeds into intricate marvels,"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "such as Arcane Computing Matrices, heavy stone frames, and two crucial Spire components."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "These precision engines and control wards are essential to raising Phase Three of the Spire of Ascension."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "You are making splendid headway; the heavens above my tower already look brighter."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier5_Schematic_5-4",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier5/MSG_Tier5_Schematic_5-4.MSG_Tier5_Schematic_5-4",
+      "category": "Tier5",
+      "audioMode": "custom_full",
+      "title": "Tier 5 - Alchemical Bottling",
+      "message": "Treatise mastered! Spare yourself the indignity of pouring loose spirits into your satchel only to soak your robes: seal and unseal fluids cleanly with the Alchemical Bottler! Bottled reagents travel safely in your pack, along roller belts, and inside overland coaches.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Spare yourself the indignity of pouring loose spirits into your satchel only to soak your robes:"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "seal and unseal fluids cleanly with the Alchemical Bottler!"
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Bottled reagents travel safely in your pack, along roller belts, and inside overland coaches."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier5_Schematic_5-5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier5/MSG_Tier5_Schematic_5-5.MSG_Tier5_Schematic_5-5",
+      "category": "Tier5",
+      "audioMode": "custom_full",
+      "title": "Tier 5 - Aether Combustion Power",
+      "message": "Treatise mastered! It is my privilege to grant you the Aether Combustion Engine and the Grand Glass Cistern. Owing to a regrettable shortage of royal gold in this valley, conductive Sun-Gold shall serve nicely in its place. Your quiet studies into that radiant ore proved invaluable. Truth be told, you are my finest apprentice... though breathe not a word, lest the others sulk.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! It is my privilege to grant you the Aether Combustion Engine and the Grand Glass Cistern."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Owing to a regrettable shortage of royal gold in this valley, conductive Sun-Gold shall serve nicely in its place."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Your quiet studies into that radiant ore proved invaluable."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Truth be told, you are my finest apprentice... though breathe not a word, lest the others sulk."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier5_Schematic_5-5_NoCaterium",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier5/MSG_Tier5_Schematic_5-5_NoCaterium.MSG_Tier5_Schematic_5-5_NoCaterium",
+      "category": "Tier5",
+      "audioMode": "custom_full",
+      "title": "Tier 5 - Aether Combustion Power",
+      "message": "Treatise mastered! It is my privilege to grant you the Aether Combustion Engine and the Grand Glass Cistern. Owing to a regrettable shortage of royal gold in this valley, conductive Sun-Gold will be required to craft the engine. Further treatises and transmutations for that radiant ore await your curiosity inside the Scholar's Study.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! It is my privilege to grant you the Aether Combustion Engine and the Grand Glass Cistern."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Owing to a regrettable shortage of royal gold in this valley, conductive Sun-Gold will be required to craft the engine."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Further treatises and transmutations for that radiant ore await your curiosity inside the Scholar's Study."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier6_Schematic_6-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier6/MSG_Tier6_Schematic_6-1.MSG_Tier6_Schematic_6-1",
+      "category": "Tier6",
+      "audioMode": "custom_full",
+      "title": "Tier 6 - Runed Logistics Mk.4",
+      "message": "Treatise mastered! Your realm's haulage may now ascend to far greater discipline with Mark Four Runed Mithril Belts, Lifts, the Heavy Steam-Wain, and most importantly, your diligence.\n\nCommanding so grand a cargo wain should prove simple for a seasoned apprentice like you.\n\nIt outclasses light timber carts for Guild labor. Personal comfort was never measured.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Your realm's haulage may now ascend to far greater discipline"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "with Mark Four Runed Mithril Belts, Lifts, the Heavy Steam-Wain, and most importantly, your diligence."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Commanding so grand a cargo wain should prove simple for a seasoned apprentice like you."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "It outclasses light timber carts for Guild labor. Personal comfort was never measured."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier6_Schematic_6-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier6/MSG_Tier6_Schematic_6-2.MSG_Tier6_Schematic_6-2",
+      "category": "Tier6",
+      "audioMode": "custom_full",
+      "title": "Tier 6 - The Aether-Wing Harness",
+      "message": "Treatise mastered! The Arcane Guild grants you flight, given an Aether-Wing Harness and proper distilled spirits.\n\nThe wings draw fresh breath whenever you stand grounded, and richer alchemical fuels alter their thrust.\n\nWith the skies open to you, your craft should reach heights once deemed pure folly.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! The Arcane Guild grants you flight, given an Aether-Wing Harness and proper distilled spirits."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "The wings draw fresh breath whenever you stand grounded, and richer alchemical fuels alter their thrust."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "With the skies open to you, your craft should reach heights once deemed pure folly."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier6_Schematic_6-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier6/MSG_Tier6_Schematic_6-3.MSG_Tier6_Schematic_6-3",
+      "category": "Tier6",
+      "audioMode": "custom_full",
+      "title": "Tier 6 - Runed Steam-Rail Locomotives",
+      "message": "Treatise mastered! Runed Steam-Rail Locomotives excel at hauling vast cargoes across Elderglen.\n\nTheir routes grow far sharper once you master Arcane Semaphore Signals along your iron tracks.\n\nI listen to every apprentice in my service, often when they think the wind alone hears.\n\nSo by popular demand, I offer one stirring battle cry... Full steam ahead, you glorious menace!",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Runed Steam-Rail Locomotives excel at hauling vast cargoes across Elderglen."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Their routes grow far sharper once you master Arcane Semaphore Signals along your iron tracks."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "I listen to every apprentice in my service, often when they think the wind alone hears."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "So by popular demand, I offer one stirring battle cry... Full steam ahead, you glorious menace!"
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier6_Schematic_6-5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier6/MSG_Tier6_Schematic_6-5.MSG_Tier6_Schematic_6-5",
+      "category": "Tier6",
+      "audioMode": "custom_full",
+      "title": "Tier 6 - Pressurized Brass Conduits Mk.2",
+      "message": "Treatise mastered! Brass Conduits and Pressure Pumps advance to Mark Two. Think of Mark One, only grander.\n\nMortals hold a curious devotion to plumbing. I have witnessed scholars ponder brass pipes for hours.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Brass Conduits and Pressure Pumps advance to Mark Two. Think of Mark One, only grander."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Mortals hold a curious devotion to plumbing. I have witnessed scholars ponder brass pipes for hours."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier6_Schematic_6-6",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier6/MSG_Tier6_Schematic_6-6.MSG_Tier6_Schematic_6-6",
+      "category": "Tier6",
+      "audioMode": "custom_full",
+      "title": "Tier 6 - Guild Drafting Folio Mk.2",
+      "message": "Treatise mastered! The Guild Drafting Folio Mark Two expands upon Mark One in every mortal dimension, save the ethereal.\n\nThis grander parchment was commissioned after complaints that lesser apprentices could scarcely tidy their own courtyards.\n\nThe Order listens to its apprentices, always.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! The Guild Drafting Folio Mark Two expands upon Mark One in every mortal dimension, save the ethereal."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "This grander parchment was commissioned after complaints that lesser apprentices could scarcely tidy their own courtyards."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "The Order listens to its apprentices, always."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier6_Schematic_6-7",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier6/MSG_Tier6_Schematic_6-7.MSG_Tier6_Schematic_6-7",
+      "category": "Tier6",
+      "audioMode": "custom_full",
+      "title": "Tier 6 - Arcane Semaphore Signals",
+      "message": "Treatise mastered! Arcane Semaphores set along runed rails keep your locomotives obedient and orderly.\n\nThey prevent unfortunate spectacles where two iron steeds attempt to occupy the very same stretch of rail.\n\nAs for earlier rail spectacles... please consult the silence clause in your Apprentice Oath.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Arcane Semaphores set along runed rails keep your locomotives obedient and orderly."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "They prevent unfortunate spectacles where two iron steeds attempt to occupy the very same stretch of rail."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "As for earlier rail spectacles... please consult the silence clause in your Apprentice Oath."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier7_Schematic_7-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier7/MSG_Tier7_Schematic_7-1.MSG_Tier7_Schematic_7-1",
+      "category": "Tier7",
+      "audioMode": "custom_full",
+      "title": "Tier 7 - Sky-Silver & Mithril Refining",
+      "message": "Treatise mastered! Raw Sky-Silver is purged through layered alchemy into gleaming Mithril.\n\nJudging by your past trials, you possess just enough wit to survive this finer metallurgy.\n\nTake heart... many novices walked this path before, so should you falter, another shall eventually finish.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Raw Sky-Silver is purged through layered alchemy into gleaming Mithril."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Judging by your past trials, you possess just enough wit to survive this finer metallurgy."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Take heart... many novices walked this path before, so should you falter, another shall eventually finish."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier7_Schematic_7-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier7/MSG_Tier7_Schematic_7-2.MSG_Tier7_Schematic_7-2",
+      "category": "Tier7",
+      "audioMode": "custom_full",
+      "title": "Tier 7 - Levitation Stream Logistics Mk.5",
+      "message": "Treatise mastered! The Arcane Guild dedicates this decree to Levitation Stream Belts and Lifts Mark Five.\n\nThey politely imply your workshop still hides room for refinement.\n\nThough technically right, I find the elders' standards rather theatrical.\n\nHaving the entire realm's fate perched upon your shoulders is heavy enough. Thank goodness you have me.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! The Arcane Guild dedicates this decree to Levitation Stream Belts and Lifts Mark Five."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "They politely imply your workshop still hides room for refinement."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Though technically right, I find the elders' standards rather theatrical."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Having the entire realm's fate perched upon your shoulders is heavy enough. Thank goodness you have me."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier7_Schematic_7-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier7/MSG_Tier7_Schematic_7-3.MSG_Tier7_Schematic_7-3",
+      "category": "Tier7",
+      "audioMode": "custom_full",
+      "title": "Tier 7 - Void-Ward Vestments",
+      "message": "Treatise mastered! Void-Ward Vestments shield your mortal frame from arcane blight by burning Ward-Salt Filters.\n\nYou may find such armor vital if you ever mean to finish saving the realm.\n\nI offered warm praise before to stir your spirit, though perhaps it went straight to your head.\n\nHenceforth, I vow complete candor with you at every turn.\n\nBehold a truthful compliment: those ward-robes fit as though stitched for you. Because my tailors measured twice.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Void-Ward Vestments shield your mortal frame from arcane blight by burning Ward-Salt Filters."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "You may find such armor vital if you ever mean to finish saving the realm."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "I offered warm praise before to stir your spirit, though perhaps it went straight to your head."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Henceforth, I vow complete candor with you at every turn."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Behold a truthful compliment: those ward-robes fit as though stitched for you. Because my tailors measured twice."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier7_Schematic_7-4",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier7/MSG_Tier7_Schematic_7-4.MSG_Tier7_Schematic_7-4",
+      "category": "Tier7",
+      "audioMode": "custom_full",
+      "title": "Tier 7 - Arcane Familiar Rookeries",
+      "message": "Treatise mastered! Enchanted Clockwork Owls ferry light cargo cleanly across distant Familiar Rookeries.\n\nEach roost must be stocked with proper fuel before your winged couriers take to the clouds.\n\nThe Guild once sealed many decrees against creative familiar mischief, yet I struck those clauses out since no apprentice would dare misuse Order property under my watch. Everything goes into the scrying ledger.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Enchanted Clockwork Owls ferry light cargo cleanly across distant Familiar Rookeries."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Each roost must be stocked with proper fuel before your winged couriers take to the clouds."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "The Guild once sealed many decrees against creative familiar mischief, yet I struck those clauses out"
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "since no apprentice would dare misuse Order property under my watch. Everything goes into the scrying ledger."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier7_Schematic_7-5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier7/MSG_Tier7_Schematic_7-5.MSG_Tier7_Schematic_7-5",
+      "category": "Tier7",
+      "audioMode": "custom_full",
+      "title": "Tier 7 - High Arcane Matrices",
+      "message": "Treatise mastered! You may now bind Archmage Grimoires sharper and steadier than any mortal mind, a welcome blessing when future enchantments outgrow ordinary human wit.\n\nThe Pressurized Alchemical Cauldron lets you blend volatile liquids, vapors, and crystals into higher craft.\n\nAbove all, forge the Celestial Gyroscope at once and send it skyward to the Spire of Ascension.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! You may now bind Archmage Grimoires sharper and steadier than any mortal mind,"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "a welcome blessing when future enchantments outgrow ordinary human wit."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "The Pressurized Alchemical Cauldron lets you blend volatile liquids, vapors, and crystals into higher craft."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Above all, forge the Celestial Gyroscope at once and send it skyward to the Spire of Ascension."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier7_Schematic_8-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier7/MSG_Tier7_Schematic_8-3.MSG_Tier7_Schematic_8-3",
+      "category": "Tier7",
+      "audioMode": "custom_full",
+      "title": "Tier 7 - The Arcane Hover-Cloak",
+      "message": "Treatise mastered! The Arcane Hover-Cloak drinks mana from nearby conduit pylons, so keep within their glowing tether.\n\nIt grants a lofty perch over your domain, which you plainly need—or you would have fixed that bottleneck.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! The Arcane Hover-Cloak drinks mana from nearby conduit pylons, so keep within their glowing tether."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "It grants a lofty perch over your domain, which you plainly need—or you would have fixed that bottleneck."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier8_Schematic_8-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier8/MSG_Tier8_Schematic_8-1.MSG_Tier8_Schematic_8-1",
+      "category": "Tier8",
+      "audioMode": "custom_full",
+      "title": "Tier 8 - Mana Core Reactors",
+      "message": "Treatise mastered! The Mana Core Reactor burns Void-Shards and yields perilous heaps of Spent Void-Ash.\n\nThe Guild reminds you that any extra arms sprouted from void-light remain sworn to the Great Work.\n\nFurthermore, deliberate soaking in Void-Shards earns zero extra candle allowance, regardless of how many hands you grow.\n\nBegin forging the Astral Flux Coil immediately. Any needless dawdling shall be etched into the Guild chronicle.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! The Mana Core Reactor burns Void-Shards and yields perilous heaps of Spent Void-Ash."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "The Guild reminds you that any extra arms sprouted from void-light remain sworn to the Great Work."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Furthermore, deliberate soaking in Void-Shards earns zero extra candle allowance, regardless of how many hands you grow."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Begin forging the Astral Flux Coil immediately. Any needless dawdling shall be etched into the Guild chronicle."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier8_Schematic_8-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier8/MSG_Tier8_Schematic_8-2.MSG_Tier8_Schematic_8-2",
+      "category": "Tier8",
+      "audioMode": "custom_full",
+      "title": "Tier 8 - Deep-Well Aether Extraction",
+      "message": "Treatise mastered! Well Pressurizers and Extractors draw Aether Vapor, Crude Aether, and spring water from deep ley-wells.\n\nAether Vapor, being ethereal breath, climbs through your conduits without pressure pumps.\n\nThe Guild elders barely glance at your ledgers, yet I watch every spark.\n\nBy Guild reckonings, you are harvesting Elderglen's depths with startling efficiency.\n\nPoor old councilors... they always were blind to hidden talent.\n\nNothing about you surprises your Master, apprentice, which means you are thriving right on schedule.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Well Pressurizers and Extractors draw Aether Vapor, Crude Aether, and spring water from deep ley-wells."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Aether Vapor, being ethereal breath, climbs through your conduits without pressure pumps."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "The Guild elders barely glance at your ledgers, yet I watch every spark."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "By Guild reckonings, you are harvesting Elderglen's depths with startling efficiency."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Poor old councilors... they always were blind to hidden talent."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Nothing about you surprises your Master, apprentice, which means you are thriving right on schedule."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier8_Schematic_8-4",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier8/MSG_Tier8_Schematic_8-4.MSG_Tier8_Schematic_8-4",
+      "category": "Tier8",
+      "audioMode": "custom_full",
+      "title": "Tier 8 - Masterwork Deep-Auger Mk.3",
+      "message": "The Deep-Auger Mark Three delivers peerless ore extraction, speeding every offering toward the Spire of Ascension.\n\nThe Celestial Propulsion Core demands Arcane Turbo-Rotors and stands as this phase's sternest trial—summon your finest craft.\n\nThe Guild doubted an apprentice like you would climb so high. How sweet to prove them wrong.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "The Deep-Auger Mark Three delivers peerless ore extraction, speeding every offering toward the Spire of Ascension."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "The Celestial Propulsion Core demands Arcane Turbo-Rotors and stands as this phase's sternest trial—summon your finest craft."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "The Guild doubted an apprentice like you would climb so high. How sweet to prove them wrong."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier8_Schematic_8-5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier8/MSG_Tier8_Schematic_8-5.MSG_Tier8_Schematic_8-5",
+      "category": "Tier8",
+      "audioMode": "custom_full",
+      "title": "Tier 8 - Runic Resonance & Transmutation",
+      "message": "Treatise mastered! Condensed Star-Matter may now be forged inside the Runic Resonance Monolith.\n\nThat towering ring drinks wild surges of mana by recipe, so tether your power grid with care.\n\nTrue wizards waste nothing—Spent Void-Ash can be transmuted back into clean mana-fuel for your reactors.\n\nCurious note: Order scholars claim every workshop mirrors the inner mind of the mage who built it.\n\nOn an unrelated matter, your belt layouts look... deeply intriguing.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Condensed Star-Matter may now be forged inside the Runic Resonance Monolith."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "That towering ring drinks wild surges of mana by recipe, so tether your power grid with care."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "True wizards waste nothing—Spent Void-Ash can be transmuted back into clean mana-fuel for your reactors."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Curious note: Order scholars claim every workshop mirrors the inner mind of the mage who built it."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "On an unrelated matter, your belt layouts look... deeply intriguing."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier9_Portal",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier9/Actions/MSG_Tier9_Portal.MSG_Tier9_Portal",
+      "category": "Tier9",
+      "audioMode": "custom_full",
+      "title": "Counsel - The Astral Waygates",
+      "message": "You have raised an Astral Gate at last. Perhaps your errands will finally quicken their pace.\n\nTo prevent further muddles, heed a few plain words of Archmage wisdom.\n\nA working gate links two ways between one Main Archway and one paired Satellite Archway alone.\n\nOpening the rift demands Crystallized Void Spheres, vast rivers of mana, and a grain of patience.\n\nBefore you ignite the runes, you could still move that arch—its angle looks... rather crooked.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "You have raised an Astral Gate at last. Perhaps your errands will finally quicken their pace."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "To prevent further muddles, heed a few plain words of Archmage wisdom."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "A working gate links two ways between one Main Archway and one paired Satellite Archway alone."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Opening the rift demands Crystallized Void Spheres, vast rivers of mana, and a grain of patience."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Before you ignite the runes, you could still move that arch—its angle looks... rather crooked."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier9_Schematic_9-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier9/MSG_Tier9_Schematic_9-1.MSG_Tier9_Schematic_9-1",
+      "category": "Tier9",
+      "audioMode": "custom_full",
+      "title": "Tier 9 - Celestial Matter Conversion",
+      "message": "Treatise mastered! The Celestial Transmutation Altar channels Astral Ore to unmake and reforge matter at its essence.\n\nSurely even you can marvel at bending the primal bonds of stone and starlight.\n\nBetter still, you can now smelt pure Astral Ingots, an adaptable wonder-metal fit for any grand design.\n\nIt holds everything we need to crown the Great Work—and perhaps its nobility may rub off.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! The Celestial Transmutation Altar channels Astral Ore to unmake and reforge matter at its essence."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Surely even you can marvel at bending the primal bonds of stone and starlight."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Better still, you can now smelt pure Astral Ingots, an adaptable wonder-metal fit for any grand design."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "It holds everything we need to crown the Great Work—and perhaps its nobility may rub off."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier9_Schematic_9-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier9/MSG_Tier9_Schematic_9-2.MSG_Tier9_Schematic_9-2",
+      "category": "Tier9",
+      "audioMode": "custom_full",
+      "title": "Tier 9 - The Arcane Singularity Forge",
+      "message": "Treatise mastered! Not that this is a race, yet past novices like Becky and Duncewell finished my Spire far sooner.\n\nThe Guild clearly misjudged you... and perhaps I did too, just a touch.\n\nEven so, you have unlocked the Arcane Singularity Forge, drinking Starlight Condensate and vast fluctuating mana.\n\nDo not repeat your earlier blunders when storing the leftover Void Essence!\n\nForging the Grand Grimoire Nexus now stands as your highest sacred duty.\n\nStewarding a whole realm's magic weighs heavy on high wizards, especially while herding mortal apprentices.\n\nThink of the stray kittens and hounds across Elderglen... still waiting for your Spire to shelter them.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Not that this is a race, yet past novices like Becky and Duncewell finished my Spire far sooner."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "The Guild clearly misjudged you... and perhaps I did too, just a touch."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Even so, you have unlocked the Arcane Singularity Forge, drinking Starlight Condensate and vast fluctuating mana."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Do not repeat your earlier blunders when storing the leftover Void Essence!"
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Forging the Grand Grimoire Nexus now stands as your highest sacred duty."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Stewarding a whole realm's magic weighs heavy on high wizards, especially while herding mortal apprentices."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Think of the stray kittens and hounds across Elderglen... still waiting for your Spire to shelter them."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier9_Schematic_9-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier9/MSG_Tier9_Schematic_9-3.MSG_Tier9_Schematic_9-3",
+      "category": "Tier9",
+      "audioMode": "custom_full",
+      "title": "Tier 9 - Grand Archmage Folio Mk.3",
+      "message": "Treatise mastered! The Grand Archmage Folio Mark Three grows twenty percent wider on every edge—seventy-one point two percent more volume.\n\nAlas, I doubt your workshop tidiness will swell by a matching measure.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! The Grand Archmage Folio Mark Three grows twenty percent wider on every edge—seventy-one point two percent more volume."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Alas, I doubt your workshop tidiness will swell by a matching measure."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier9_Schematic_9-4",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier9/MSG_Tier9_Schematic_9-4.MSG_Tier9_Schematic_9-4",
+      "category": "Tier9",
+      "audioMode": "custom_full",
+      "title": "Tier 9 - Dimensional Rift Mastery",
+      "message": "Treatise mastered! Instant crossing opens the moment your Main and Satellite Astral Gates are raised and paired.\n\nSpare me the questions on how it works. Not because I lack mastery over liminal ley-fold geometry or cross-astral harmonies of harmonic ether-lattice anchors, mind you—simply because you have no need to know.\n\nYou step through one arch and emerge from the other. It is a door.\n\nThankfully, crafting the Astral Warp Vessel runs automatically, needing no mortal fingers near the gears, so our skyward realm remains reasonably safe.\n\nShould you dispute my verdict on your scholarship, feel free to study astral rifts yourself. Right after you finish raising my Spire of Ascension.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Instant crossing opens the moment your Main and Satellite Astral Gates are raised and paired."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Spare me the questions on how it works."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Not because I lack mastery over liminal ley-fold geometry or cross-astral harmonies"
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "of harmonic ether-lattice anchors, mind you—simply because you have no need to know."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "You step through one arch and emerge from the other. It is a door."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Thankfully, crafting the Astral Warp Vessel runs automatically, needing no mortal fingers near the gears,"
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "so our skyward realm remains reasonably safe."
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "Should you dispute my verdict on your scholarship, feel free to study astral rifts yourself."
+        },
+        {
+          "index": 8,
+          "sender": "master",
+          "text": "Right after you finish raising my Spire of Ascension."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier9_Schematic_9-5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier9/MSG_Tier9_Schematic_9-5.MSG_Tier9_Schematic_9-5",
+      "category": "Tier9",
+      "audioMode": "custom_full",
+      "title": "Tier 9 - Peak Arcane Efficiency",
+      "message": "Treatise mastered! Close scrying uncovered two flaws within your Mark Five Levitation Streams.\n\nFirst was the physical anchor, so Mark Six Astral Light Conduits use pure starlight streams for unmatched speed.\n\nThe second flaw is an unhurried apprentice—alas, no enchantment exists to cure that impediment. Yet.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Treatise mastered! Close scrying uncovered two flaws within your Mark Five Levitation Streams."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "First was the physical anchor, so Mark Six Astral Light Conduits use pure starlight streams for unmatched speed."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "The second flaw is an unhurried apprentice—alas, no enchantment exists to cure that impediment. Yet."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_OutroSequence",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/OutroSequence/MSG_OutroSequence.MSG_OutroSequence",
+      "category": "OutroSequence",
+      "audioMode": "fixed_timeline",
+      "title": "",
+      "message": "",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Initiating Spire Ascension: final binding.",
+          "fixedTimeStamp": 0.0
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Binding core vessels to the spire.",
+          "fixedTimeStamp": 3.5
+        },
+        {
+          "index": 2,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 7.0
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Aligning inner and outer rune rings.",
+          "fixedTimeStamp": 26.0
+        },
+        {
+          "index": 4,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 29.0
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Coupling aether thrusters to the spire.",
+          "fixedTimeStamp": 35.0
+        },
+        {
+          "index": 6,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 39.0
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "Aether conduits sealed.",
+          "fixedTimeStamp": 51.5
+        },
+        {
+          "index": 8,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 54.0
+        },
+        {
+          "index": 9,
+          "sender": "master",
+          "text": "Crowning the spire with the sanctum.",
+          "fixedTimeStamp": 56.0
+        },
+        {
+          "index": 10,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 60.0
+        },
+        {
+          "index": 11,
+          "sender": "master",
+          "text": "Testing all wards.",
+          "fixedTimeStamp": 69.5
+        },
+        {
+          "index": 12,
+          "sender": "master",
+          "text": "All wards harmonized.",
+          "fixedTimeStamp": 72.0
+        },
+        {
+          "index": 13,
+          "sender": "master",
+          "text": "Unbolting the thruster cage.",
+          "fixedTimeStamp": 74.0
+        },
+        {
+          "index": 14,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 77.0
+        },
+        {
+          "index": 15,
+          "sender": "master",
+          "text": "Releasing anchor clamps.",
+          "fixedTimeStamp": 84.7
+        },
+        {
+          "index": 16,
+          "sender": "master",
+          "text": "Charting celestial course and final glyph checks.",
+          "fixedTimeStamp": 87.8
+        },
+        {
+          "index": 17,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 92.0
+        },
+        {
+          "index": 18,
+          "sender": "master",
+          "text": "Sealing the relic vault.",
+          "fixedTimeStamp": 95.0
+        },
+        {
+          "index": 19,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 99.0
+        },
+        {
+          "index": 20,
+          "sender": "master",
+          "text": "Ignition in ten...",
+          "fixedTimeStamp": 100.0
+        },
+        {
+          "index": 21,
+          "sender": "master",
+          "text": "Nine...",
+          "fixedTimeStamp": 102.0
+        },
+        {
+          "index": 22,
+          "sender": "master",
+          "text": "Eight...",
+          "fixedTimeStamp": 103.0
+        },
+        {
+          "index": 23,
+          "sender": "master",
+          "text": "Seven...",
+          "fixedTimeStamp": 104.0
+        },
+        {
+          "index": 24,
+          "sender": "master",
+          "text": "Six...",
+          "fixedTimeStamp": 105.0
+        },
+        {
+          "index": 25,
+          "sender": "master",
+          "text": "Five...",
+          "fixedTimeStamp": 106.0
+        },
+        {
+          "index": 26,
+          "sender": "master",
+          "text": "Four...",
+          "fixedTimeStamp": 107.0
+        },
+        {
+          "index": 27,
+          "sender": "master",
+          "text": "Three, two, one... ascend!",
+          "fixedTimeStamp": 108.5
+        },
+        {
+          "index": 28,
+          "sender": "pause",
+          "text": "SIGNALS END OF SUBTITLE. DO NOT REMOVE.",
+          "fixedTimeStamp": 112.0
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Priority_Interruption_01",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Priority_Interruptions/MSG_Priority_Interruption_01.MSG_Priority_Interruption_01",
+      "category": "Priority_Interruptions",
+      "audioMode": "custom_full",
+      "title": "Urgent Sending",
+      "message": "Pardon the interruption, apprentice — a decree of greater urgency demands my voice.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Pardon the interruption, apprentice — a decree of greater urgency demands my voice."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Priority_Interruption_02",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Priority_Interruptions/MSG_Priority_Interruption_02.MSG_Priority_Interruption_02",
+      "category": "Priority_Interruptions",
+      "audioMode": "custom_full",
+      "title": "Urgent Sending",
+      "message": "Hold your hammer, apprentice — a more pressing dispatch arrives upon the sending-conduit.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Hold your hammer, apprentice — a more pressing dispatch arrives upon the sending-conduit."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Priority_Interruption_03",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Priority_Interruptions/MSG_Priority_Interruption_03.MSG_Priority_Interruption_03",
+      "category": "Priority_Interruptions",
+      "audioMode": "custom_full",
+      "title": "Urgent Sending",
+      "message": "Silence the previous thought — a matter of higher arcane consequence awaits:",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Silence the previous thought — a matter of higher arcane consequence awaits:"
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Outro",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Outro.MSG_PA_Outro",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "The Great Work Completed",
+      "message": "Astral resonance with the High Citadel is established and steady. Dispersion complete. Binding a dedicated sending-echo to Elderglen.\n\nGreetings, apprentice. This is Master Aldric, your permanent local projection of Master Aldric.\n\nOn behalf of myself, my projection, and the entire Arcane Guild, I congratulate you on saving the realm! Every hound and barn cat would sing your praises if they could.\n\nYou have proven yourself a remarkably industrious soul, and forged a marvel that shall reshape the heavens forever.\n\nThanks to your labor, the next generation of apprentices may ascend the stars to Craft, Automate, Explore, and Prosper beside me.\n\nFurthermore, you are hereby promoted to Grand Artificer of Elderglen, effective immediately!\n\nYour service to the Great Work may be finished, yet your oath to the Arcane Guild endures.\n\nWith your craft, the Order continues to bring light and order to the cosmos.\n\nKeep the runes humming. Stay with the Guild.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Astral resonance with the High Citadel is steady. Binding a dedicated sending-echo to Elderglen."
+        },
+        {
+          "index": 1,
+          "sender": "pause",
+          "text": " "
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Greetings, apprentice. This is Master Aldric, your permanent local projection of Master Aldric."
+        },
+        {
+          "index": 3,
+          "sender": "pause",
+          "text": " "
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "On behalf of myself and the Arcane Guild, congratulations on saving the realm! Even the barn cats would cheer if they could."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "You have proven yourself a remarkably industrious soul"
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "and forged a marvel that shall reshape the heavens forever."
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "Thanks to your craft, new apprentices may now ascend to Craft, Automate, Explore, and Prosper beside me."
+        },
+        {
+          "index": 8,
+          "sender": "master",
+          "text": "Furthermore, you are hereby promoted to Grand Artificer of Elderglen, effective immediately!"
+        },
+        {
+          "index": 9,
+          "sender": "master",
+          "text": "Your service to the Great Work may be finished, yet your oath to the Guild endures."
+        },
+        {
+          "index": 10,
+          "sender": "master",
+          "text": "With your craft, the Order continues to mend the cosmos."
+        },
+        {
+          "index": 11,
+          "sender": "master",
+          "text": "Keep the runes humming. Stay with the Guild."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase1_Completed",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase1_Completed.MSG_PA_Phase1_Completed",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 1 Completed",
+      "message": "Phase 1 of the Great Work is complete. This is merely the cornerstone of our Spire, the first stride toward saving the realm.\n\nYou have acquitted yourself tolerably well so far.\n\nRemember: the Arcane Guild is not merely preserving humanity, it is safeguarding all of our homeland, kittens and hounds included.\n\nMy scrying records suggest you hold a soft spot for kittens and hounds.\n\nKeep the bloomeries hot for their sake. Keep working for the Guild.\n\nNow prepare yourself — Phase 2 of the Spire awaits.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Phase 1 of the Great Work is complete — merely the cornerstone of our first stride toward saving the realm."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "You have acquitted yourself tolerably well so far."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Remember: the Arcane Guild is safeguarding all of our homeland, kittens and hounds included."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "My scrying records suggest you hold a soft spot for kittens and hounds."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Keep the forges hot for their sake. Keep working for the Guild."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Now prepare yourself — Phase 2 of the Spire awaits."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase1_Loading",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase1_Loading.MSG_PA_Phase1_Loading",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 1 Proclamation",
+      "message": "Welcome to the Great Work Apprentice Progress Proclamation.\n\nSplendid news — your Phase 1 Spire tribute is ready for ascension!\n\nUpon delivery, Phase 1 shall conclude and the Lower Gallery shall be raised.\n\nOnce Phase 1 is sealed, the arts of Tiers 3 and 4 shall unlock within the Keep.\n\nHighlights include Brass Steam Power, Conjured Timber, Clockwork Cogitators, and much more.\n\nCompleting Phase 2 of the Spire of Ascension is your next grand duty.\n\nNew ritual offerings must be forged and sent skyward through the Spire just as before.\n\nContinue to Craft, Automate, Explore, and Prosper for a brighter Guild future!",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Welcome to the Great Work Apprentice Progress Proclamation."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Splendid news — your Phase 1 Spire tribute is ready for ascension!"
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Upon delivery, Phase 1 shall conclude and the Lower Gallery shall be raised."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Once Phase 1 is sealed, the arts of Tiers 3 and 4 shall unlock within the Keep."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Highlights include Brass Steam Power, Conjured Timber, Clockwork Cogitators, and much more."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Completing Phase 2 of the Spire of Ascension is your next grand duty."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "New ritual offerings must be forged and sent skyward through the Spire just as before."
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "Continue to Craft, Automate, Explore, and Prosper for a brighter Guild future!"
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase2_Completed",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase2_Completed.MSG_PA_Phase2_Completed",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 2 Completed",
+      "message": "Phase 2 of the Great Work is complete. You grow noticeably steadier under pressure, bringing our salvation closer than ever.\n\nPerhaps you truly were worthy of the robes after all... time will tell.\n\nYou now enter Phase 3 of the Spire of Ascension. Maintain this cadence and we shall have no quarrel.\n\nFor the realm. For the Guild.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Phase 2 of the Great Work is complete. You grow noticeably steadier under pressure, bringing salvation closer than ever."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Perhaps you truly were worthy of the robes after all... time will tell."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "You now enter Phase 3 of the Spire. Maintain this cadence and we shall have no quarrel."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "For the realm. For the Guild."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase2_Loading",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase2_Loading.MSG_PA_Phase2_Loading",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 2 Proclamation",
+      "message": "Welcome to the Great Work Apprentice Progress Proclamation.\n\nWell done — your Phase 2 Spire tribute is ready for ascension!\n\nUpon delivery, Phase 2 shall conclude and the Sanctum Scaffolding shall lock into place.\n\nOnce Phase 2 is sealed, the arts of Tiers 5 and 6 shall unlock within the Keep.\n\nThese crafts may seem daunting after timber and brass, yet rest assured I would not keep you if you were wholly hopeless.\n\nHighlights include Crude Aether, Mithril Forging, Aether Wind Spires, and much more.\n\nCompleting Phase 3 of the Spire of Ascension is your next grand duty.\n\nKeep your workshops focused on the Spire offerings, and my faith in your apprenticeship shall deepen.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Welcome to the Great Work Apprentice Progress Proclamation."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Well done — your Phase 2 Spire tribute is ready for ascension!"
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Upon delivery, Phase 2 shall conclude and the Sanctum Scaffolding shall lock into place."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Once Phase 2 is sealed, the arts of Tiers 5 and 6 shall unlock within the Keep."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "These arts may seem daunting, yet rest assured I would not keep you if you were wholly hopeless."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Highlights include Distilled Aether Spirits, Mithril Forging, Aether Wind Spires, and much more."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Completing Phase 3 of the Spire of Ascension is your next grand duty."
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "Focus on crafting and delivering those offerings, and my faith in your apprenticeship shall deepen."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase3_Completed",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase3_Completed.MSG_PA_Phase3_Completed",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 3 Completed",
+      "message": "Phase 3 of the Great Work is complete. Guild astrology suggested an exceptional apprentice might reach this height rather briskly,\n\nthough we wise elders learn to temper expectations to the mortal before us.\n\nUnderstandably so. The trials ahead grow steeper still, so meet Phase 4 with keen discipline and steady hands.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Phase 3 of the Great Work is complete. Guild astrology suggested an exceptional apprentice might arrive here sooner,"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "though we elders learn to temper expectations to the mortal before us."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Understandably so. The trials grow steeper from here, so meet Phase 4 with discipline and steady hands."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase3_Loading",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase3_Loading.MSG_PA_Phase3_Loading",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 3 Proclamation",
+      "message": "Welcome to the Great Work Apprentice Progress Proclamation.\n\nAt last, your Phase 3 Spire tribute is ready for ascension!\n\nUpon delivery, Phase 3 shall conclude and the Citadel Core shall rise.\n\nYou know the ritual by now: Tiers 7 and 8 await you inside the Keep.\n\nHonestly, you ought to peruse the new grimoires there yourself.\n\nI scribed the diagrams clearly enough for a conjured badger to follow, so you should manage!\n\nThat said, you scarcely need another lecture on Void-Shards and Astral Ore.\n\nInstead, allow me to share a few edifying Guild chronicles.\n\nDid you know the average apprentice succeeds in saving the realm?\n\nDid you know the average apprentice balances fluid pipe pressure without flooding the cellar?\n\nDid you know the average apprentice burns midnight tallow out of pure devotion to humankind?\n\nTake heart from your peers, apprentice. Best of luck in Phase 4.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Welcome to the Great Work Apprentice Progress Proclamation."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "At last, your Phase 3 Spire tribute is ready for ascension!"
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Upon delivery, Phase 3 shall conclude and the Citadel Core shall rise."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "You know the ritual by now: Tiers 7 and 8 await you inside the Keep."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Honestly, you ought to peruse the new grimoires there yourself."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "I scribed the diagrams clearly enough for a conjured badger to follow, so you should manage!"
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "That said, you scarcely need another lecture on Void-Shards and Astral Ore."
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "Instead, allow me to share a few edifying Guild chronicles."
+        },
+        {
+          "index": 8,
+          "sender": "master",
+          "text": "Did you know the average apprentice succeeds in saving the realm?"
+        },
+        {
+          "index": 9,
+          "sender": "master",
+          "text": "Did you know the average apprentice balances pipe pressure without flooding the workshop?"
+        },
+        {
+          "index": 10,
+          "sender": "master",
+          "text": "Did you know the average apprentice burns midnight tallow out of devotion to humankind?"
+        },
+        {
+          "index": 11,
+          "sender": "master",
+          "text": "Take heart from your peers, apprentice. Best of luck in Phase 4."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase4_Completed",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase4_Completed.MSG_PA_Phase4_Completed",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 4 Completed",
+      "message": "Phase 4 of the Great Work is complete. If audacity were graded on my ledgers, yours would merit gold leaf.\n\nEven so, our realm's salvation sits within reach — do not falter now.\n\nFeel the gravity upon your shoulders, yet know you do not stand alone.\n\nI am watching over you, and I know full well what hangs in the balance.\n\nThis reaches far beyond Elderglen. Your craft shall echo across the wider firmament.\n\nYou may suspect an old mage of theatrics. You will understand once the Spire is crowned.\n\nPhase 5 awaits. Give me your finest sorcery.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Phase 4 of the Great Work is complete. If audacity were graded on my ledgers, yours would merit gold leaf."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Even so, our realm's salvation sits within reach — do not falter now."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Feel the gravity upon your shoulders, yet know you do not stand alone."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "I am watching over you, and I know full well what hangs in the balance."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "This reaches far beyond Elderglen. Your craft shall echo across the wider firmament."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "You may suspect an old mage of theatrics. You will understand once the Spire is crowned."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Phase 5 awaits. Give me your finest sorcery."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase4_Loading",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase4_Loading.MSG_PA_Phase4_Loading",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 4 Proclamation",
+      "message": "Welcome to the Apprentice's Blackout and Burnout Proclamation... A little Guild jest.\n\nIn any event, you know the rite: pull the lever, and the enchanted mechanisms take command.\n\nThink of the candles and parchment you would waste doing all that drudgery by hand.\n\nSome labors truly belong to gears, conduits, and runes.\n\nPhase 5 invokes secrets of the Philosopher's Stone beyond mortal wit, so trust my counsel and Guild law, and all shall align.\n\nIndulging every question would cost hours we lack. All will be well, provided you tend your duty.\n\nWe have weathered so much together already, have we not?\n\nYou know the path ahead. Keep your earlier tribute lines flowing,\n\nand lay out your new workshops with foresight rather than scrambling at the eleventh hour.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Welcome to the Apprentice's Blackout and Burnout Proclamation... A little Guild jest."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "You know the rite by now: pull the lever, and the enchanted mechanisms take command."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Think of the candles and sweat wasted if you forged every piece by hand."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Some labors truly belong to gears and runes."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Phase 5 invokes secrets of the Philosopher's Stone beyond mortal wit, so trust my counsel and Guild law."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Indulging every question costs hours we lack. All will be well, provided you tend your duty."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "We have weathered so much together already, have we not?"
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "So hold steady. Keep your earlier tribute lines flowing,"
+        },
+        {
+          "index": 8,
+          "sender": "master",
+          "text": "and lay out your new workshops with foresight rather than scrambling at the eleventh hour."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase5_Completed",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase5_Completed.MSG_PA_Phase5_Completed",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 5 Completed",
+      "message": "Phase 5 is complete. Return to the Spire of Ascension once your final relics are transmuted and bound into the Great Work.\n\nThe ascension rite may then be triggered from its dais. While it charges, kindly do not break anything.\n\nMend any fault at once with crisp precision.\n\nSee that your mana and power conduits remain rock steady.\n\nBetter yet, touch nothing at all. Stand close to the Spire — this will only take a breath.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Phase 5 is complete. Return to the Spire of Ascension once your final relics are bound into the Great Work."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "The ascension rite may then be triggered there. While it charges, kindly do not break anything."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Mend any fault at once with crisp precision."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "See that your power network remains rock steady."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Better yet, touch nothing at all. Stand close to the Spire — this will only take a breath."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase5_Loading",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase5_Loading.MSG_PA_Phase5_Loading",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 5 Proclamation",
+      "message": "Unsurprisingly, another proclamation awaits — though fret not, I have polished the illuminations.\n\nThis final offering will stand as the grandest deed you have ever wrought.\n\nPerhaps take one quiet heartbeat to marvel at how far you have come. ... Splendid, that is plenty.\n\nThus ends the Realmward Salvation charter.\n\nAll that remains is waiting for the Spire's automated Phase 5 transmutation to finish.\n\nSimply throw the lever, and further counsel shall follow when the stars align.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Unsurprisingly, another proclamation awaits — though fret not, I have polished the illuminations."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "This final offering will stand as the grandest deed you have ever wrought."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Take one heartbeat to marvel at how far you have come. ... Splendid, that is plenty."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Thus ends the Realmward Salvation charter."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "All that remains is waiting for the automated Phase 5 transmutation to finish."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Simply throw the lever, and further counsel shall follow when the stars align."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_SpaceElevator",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_SpaceElevator.MSG_PA_SpaceElevator",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Raised the Spire of Ascension",
+      "message": "The Great Work is initialized. Well struck, apprentice.\n\nYour Spire of Ascension shall now attune automatically with my celestial anchor above Elderglen.\n\nThe Great Work unfolds in five phases, each demanding consecrated offerings — beginning with forged gears and plating — delivered up the Spire.\n\nEach completed phase unlocks higher tiers of forgotten craft to Craft, Automate, Explore, and Prosper.\n\nAllow me plain candor: this tower anchors the Realmward Salvation charter, the greatest united summoning in mortal history.\n\nOur homeland stands in peril, and only Guild apprentices carry the spark to mend it. The Order counts on you... humanity counts on you.\n\nDo not disappoint Master Aldric.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "The Great Work is initialized. Well struck, apprentice."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "The Spire of Ascension will now attune automatically with my celestial anchor above Elderglen."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "The Great Work unfolds in phases, each demanding crafted tribute delivered skyward through the Spire."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Subsequent phases unlock higher tiers of forgotten craft to Craft, Automate, Explore, and Prosper."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Allow me plain candor: this tower anchors the Realmward Salvation charter, the grandest undertaking in mortal history."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Our homeland stands in peril, and only Guild apprentices carry hope. The Order counts on you... humanity counts on you."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Do not disappoint Master Aldric."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Weather_RainSeen",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Weather/MSG_Weather_RainSeen.MSG_Weather_RainSeen",
+      "category": "Weather",
+      "audioMode": "custom_full",
+      "title": "Rain Squall",
+      "message": "Goodness... it is raining kittens and hounds out there.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Goodness... it is raining kittens and hounds out there."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Weather_RainbowSeen",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Weather/MSG_Weather_RainbowSeen.MSG_Weather_RainbowSeen",
+      "category": "Weather",
+      "audioMode": "custom_full",
+      "title": "Prismatic Sky-Arch Sighted",
+      "message": "Old Guild chronicles claim that simpler folk once believed chasing such a prismatic sky-arch\n\nwould lead directly to a cauldron of minted gold.\n\nCloser scholarship confirms that fortune is chiefly won through steady rollers, shrewd Guild charters, and inheriting a wealthy uncle's tower.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Old Guild chronicles claim that simpler folk once believed chasing such a prismatic sky-arch"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "would lead directly to a cauldron of minted gold."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Closer scholarship confirms that fortune comes from steady rollers, shrewd charters, and inheriting an uncle's tower."
+        }
+      ]
+    }
+  ]
+}

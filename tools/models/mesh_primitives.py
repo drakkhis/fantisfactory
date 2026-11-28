@@ -39,6 +39,7 @@ def ensure_t0_materials() -> dict[str, bpy.types.Material]:
         "M_FF_Copper",
         "M_FF_Brass",
         "M_FF_Leather",
+        "M_FF_PortVoid",
     ):
         mat = bpy.data.materials.get(name)
         if mat is None:
@@ -544,6 +545,53 @@ def add_mullioned_window(
             parts.append(create_part(f"{prefix}_Jamb_{sy}", bm_box((cx + sgn * 0.01, cy + sy * (width * 0.5 + frame_t * 0.4), cz), (depth * 1.1, frame_t, height)), mat_oak, col, 0.01))
         parts.append(create_part(f"{prefix}_MulV", bm_box((cx + sgn * 0.018, cy, cz), (depth * 0.7, frame_t * 0.42, height)), mat_iron, col, 0.005))
         parts.append(create_part(f"{prefix}_MulH", bm_box((cx + sgn * 0.018, cy, cz), (depth * 0.7, width, frame_t * 0.42)), mat_iron, col, 0.005))
+
+
+def add_port_void_plane(
+    parts: list[bpy.types.Object],
+    name: str,
+    center: tuple[float, float, float],
+    width: float,
+    height: float,
+    normal_axis: str,
+    col: bpy.types.Collection,
+    thickness: float = 0.06,
+    mat_void: bpy.types.Material | None = None,
+) -> bpy.types.Object:
+    """Append a recessed matte-black conveyor port void plane (M_FF_PortVoid)
+    inside a machine's input/output hood so belt items cleanly enter/exit darkness."""
+    mat = mat_void or bpy.data.materials.get("M_FF_PortVoid")
+    if mat is None:
+        bc, nx, orm = toolkit.CUSTOM_STARTER_MATERIALS["M_FF_PortVoid"]
+        mat = toolkit._build_pbr_material_from_paths("M_FF_PortVoid", bc, nx, orm)
+    ax = normal_axis.strip("+-").upper()
+    size = (thickness, width, height) if ax == "X" else (width, thickness, height)
+    obj = create_part(name, bm_box(center, size), mat, col, bevel_width=0.0, smooth=False)
+    parts.append(obj)
+    return obj
+
+
+def add_pipe_port_void_disc(
+    parts: list[bpy.types.Object],
+    name: str,
+    center: tuple[float, float, float],
+    radius: float,
+    normal_axis: str,
+    col: bpy.types.Collection,
+    thickness: float = 0.04,
+    segments: int = 20,
+    mat_void: bpy.types.Material | None = None,
+) -> bpy.types.Object:
+    """Append a recessed matte-black circular void disc (M_FF_PortVoid) inside
+    a flanged pipe input/output port so pipes terminate into dark interior shadow."""
+    mat = mat_void or bpy.data.materials.get("M_FF_PortVoid")
+    if mat is None:
+        bc, nx, orm = toolkit.CUSTOM_STARTER_MATERIALS["M_FF_PortVoid"]
+        mat = toolkit._build_pbr_material_from_paths("M_FF_PortVoid", bc, nx, orm)
+    ax = normal_axis.strip("+-").upper()
+    obj = create_part(name, bm_cylinder(center, radius, thickness, segments, ax), mat, col, bevel_width=0.0, smooth=False)
+    parts.append(obj)
+    return obj
 
 
 def add_gable_roof_details(

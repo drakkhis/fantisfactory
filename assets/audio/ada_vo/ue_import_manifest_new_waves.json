@@ -1,0 +1,3676 @@
+{
+  "sound_waves": [
+    {
+      "name": "VO_MSG_Tier2_Schematic_2-1",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier2_Schematic_2-1.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier2_Schematic_2-2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier2_Schematic_2-2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier2_Schematic_2-3",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier2_Schematic_2-3.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier2_Schematic_2-5",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier2_Schematic_2-5.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier2_Schematic_3-2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier2_Schematic_3-2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier3_CoalGenerator",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier3_CoalGenerator.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier3_Pipeline",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier3_Pipeline.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier3_Schematic_3-1",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier3_Schematic_3-1.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier3_Schematic_3-3",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier3_Schematic_3-3.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier3_Schematic_3-4",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier3_Schematic_3-4.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier3_Schematic_4-2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier3_Schematic_4-2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier3_Tractor",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier3_Tractor.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier3_TruckStation",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier3_TruckStation.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier3_WaterExtractor",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier3_WaterExtractor.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier4_BlueprintDesigner",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier4_BlueprintDesigner.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier4_CustomBlueprint",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier4_CustomBlueprint.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier4_Schematic_4-1",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier4_Schematic_4-1.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier4_Schematic_4-3",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier4_Schematic_4-3.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier4_Schematic_4-4",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier4_Schematic_4-4.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier4_Schematic_4-5",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier4_Schematic_4-5.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier4_Schematic_5-3",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier4_Schematic_5-3.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier5_FluidTruckStation",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier5_FluidTruckStation.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier5_Schematic_5-1",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier5_Schematic_5-1.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier5_Schematic_5-2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier5_Schematic_5-2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier5_Schematic_5-4",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier5_Schematic_5-4.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier5_Schematic_5-5",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier5_Schematic_5-5.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier5_Schematic_5-5_NoCaterium",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier5_Schematic_5-5_NoCaterium.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier6_Schematic_6-1",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier6_Schematic_6-1.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier6_Schematic_6-2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier6_Schematic_6-2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier6_Schematic_6-3",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier6_Schematic_6-3.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier6_Schematic_6-5",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier6_Schematic_6-5.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier6_Schematic_6-6",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier6_Schematic_6-6.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier6_Schematic_6-7",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier6_Schematic_6-7.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier7_Schematic_7-1",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier7_Schematic_7-1.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier7_Schematic_7-2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier7_Schematic_7-2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier7_Schematic_7-3",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier7_Schematic_7-3.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier7_Schematic_7-4",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier7_Schematic_7-4.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier7_Schematic_7-5",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier7_Schematic_7-5.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier7_Schematic_8-3",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier7_Schematic_8-3.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier8_Schematic_8-1",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier8_Schematic_8-1.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier8_Schematic_8-2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier8_Schematic_8-2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier8_Schematic_8-4",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier8_Schematic_8-4.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier8_Schematic_8-5",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier8_Schematic_8-5.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier9_Portal",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier9_Portal.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier9_Schematic_9-1",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier9_Schematic_9-1.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier9_Schematic_9-2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier9_Schematic_9-2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier9_Schematic_9-3",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier9_Schematic_9-3.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier9_Schematic_9-4",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier9_Schematic_9-4.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Tier9_Schematic_9-5",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Tier9_Schematic_9-5.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_OutroSequence",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_OutroSequence.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Priority_Interruption_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Priority_Interruption_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Priority_Interruption_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Priority_Interruption_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Priority_Interruption_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Priority_Interruption_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PA_Outro",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PA_Outro.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PA_Phase1_Completed",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PA_Phase1_Completed.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PA_Phase1_Loading",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PA_Phase1_Loading.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PA_Phase2_Completed",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PA_Phase2_Completed.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PA_Phase2_Loading",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PA_Phase2_Loading.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PA_Phase3_Completed",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PA_Phase3_Completed.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PA_Phase3_Loading",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PA_Phase3_Loading.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PA_Phase4_Completed",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PA_Phase4_Completed.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PA_Phase4_Loading",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PA_Phase4_Loading.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PA_Phase5_Completed",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PA_Phase5_Completed.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PA_Phase5_Loading",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PA_Phase5_Loading.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PA_SpaceElevator",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PA_SpaceElevator.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Weather_RainSeen",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Weather_RainSeen.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Weather_RainbowSeen",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Weather_RainbowSeen.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_MercerSphere_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_MercerSphere_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_MercerSphere_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_MercerSphere_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_SAM_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_SAM_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_SAM_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_SAM_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_Somersloop_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_Somersloop_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_Somersloop_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_Somersloop_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_AILimiter",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_AILimiter.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_Caterium",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_Caterium.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_DaisyChaining",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_DaisyChaining.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_Electronics",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_Electronics.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_GeothermalGenerator",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_GeothermalGenerator.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_HighspeedConnector",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_HighspeedConnector.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_HomingAmmo",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_HomingAmmo.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_Ingot",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_Ingot.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_PowerPoleMk2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_PowerPoleMk2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_PowerPoleMk3",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_PowerPoleMk3.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_PowerSwitch",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_PowerSwitch.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_PrioritySwitch",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_PrioritySwitch.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_ProgrammableSplitter",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_ProgrammableSplitter.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_Quickwire",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_Quickwire.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_SmartSplitter",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_SmartSplitter.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_StunRebar",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_StunRebar.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_SuperComputer",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_SuperComputer.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Caterium_Zipline",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_Zipline.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_HardDrive_Collected_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_HardDrive_Collected_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_HardDrive_Collected_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_HardDrive_Collected_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_HardDrive_Collected_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_HardDrive_Collected_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_HardDrive_Collected_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_HardDrive_Collected_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_HardDrive_Collected_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_HardDrive_Collected_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_HardDrive_Collected_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_HardDrive_Collected_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_HardDrive_Collected_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_HardDrive_Collected_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_HardDrive_Collected_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_HardDrive_Collected_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_HardDrive_Collected_09",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_HardDrive_Collected_09.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_HardDrive_Collected_10",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_HardDrive_Collected_10.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_HardDrive_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_HardDrive_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_HardDrive_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_HardDrive_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_HardDrive_Scanned_Default",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_HardDrive_Scanned_Default.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_HardDrive_Scanned_First",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_HardDrive_Scanned_First.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_MAM_Interrupt_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_MAM_Interrupt_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_MAM_Interrupt_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_MAM_Interrupt_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_MAM_Interrupt_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_MAM_Interrupt_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_MAM_Interrupt_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_MAM_Interrupt_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_MAM_Interrupt_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_MAM_Interrupt_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_MAM_Interrupt_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_MAM_Interrupt_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_MAM_Interrupt_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_MAM_Interrupt_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_MAM_Interrupt_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_MAM_Interrupt_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_MAM_Interrupt_09",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_MAM_Interrupt_09.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_MAM_Interrupt_10",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_MAM_Interrupt_10.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Mycelia_Fabric",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Mycelia_Fabric.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Mycelia_GasMask",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Mycelia_GasMask.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Mycelia_GasNobelisk",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Mycelia_GasNobelisk.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Mycelia_MedicalProperties",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Mycelia_MedicalProperties.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Mycelia_Mycelia",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Mycelia_Mycelia.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Mycelia_Parachute",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Mycelia_Parachute.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Mycelia_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Mycelia_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Mycelia_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Mycelia_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Mycelia_PolyesterFabric",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Mycelia_PolyesterFabric.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Mycelia_TherapeuticInhaler",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Mycelia_TherapeuticInhaler.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Mycelia_Toolbelt",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Mycelia_Toolbelt.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Mycelia_VitaminInhaler",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Mycelia_VitaminInhaler.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Nutrients_BaconAgaric",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Nutrients_BaconAgaric.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Nutrients_Berry_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Nutrients_Berry_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Nutrients_Berry_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Nutrients_Berry_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Nutrients_BerylNut",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Nutrients_BerylNut.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Nutrients_Nut_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Nutrients_Nut_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Nutrients_Nut_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Nutrients_Nut_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Nutrients_NutritionalInhaler",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Nutrients_NutritionalInhaler.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Nutrients_NutritionalProcessor",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Nutrients_NutritionalProcessor.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Nutrients_Paleberry",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Nutrients_Paleberry.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Nutrients_Shroom_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Nutrients_Shroom_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Nutrients_Shroom_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Nutrients_Shroom_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_CreatureScanning",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_CreatureScanning.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_DNACapsule",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_DNACapsule.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_Hatcher",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Hatcher.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_Hatcher_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Hatcher_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_Hatcher_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Hatcher_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_Hog",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Hog.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_Hog_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Hog_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_Hog_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Hog_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_Inventory",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Inventory.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_PreRebar",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_PreRebar.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_ProteinInhaler",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_ProteinInhaler.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_RebarGun",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_RebarGun.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_Spitter",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Spitter.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_Spitter_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Spitter_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_Spitter_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Spitter_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_Stinger",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Stinger.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_Stinger_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Stinger_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_Stinger_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Stinger_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Organism_Toolbelt",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Toolbelt.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Quartz_BladeRunners",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Quartz_BladeRunners.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Quartz_CrystalOscillator",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Quartz_CrystalOscillator.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Quartz_Crystals",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Quartz_Crystals.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Quartz_Explorer",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Quartz_Explorer.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Quartz_HardDriveScanning",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Quartz_HardDriveScanning.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Quartz_Inventory",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Quartz_Inventory.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Quartz_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Quartz_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Quartz_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Quartz_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Quartz_PriorityMerger",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Quartz_PriorityMerger.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Quartz_PulseNobelisk",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Quartz_PulseNobelisk.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Quartz_Quartz",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Quartz_Quartz.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Quartz_RadarTower",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Quartz_RadarTower.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Quartz_ShatterRebar",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Quartz_ShatterRebar.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Quartz_Silica",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Quartz_Silica.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Slugs_Blue",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_Blue.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Slugs_Overclocking",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_Overclocking.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Slugs_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Slugs_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Slugs_Purple",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_Purple.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Slugs_Scanning",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_Scanning.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Slugs_SyntheticPowerShard",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_SyntheticPowerShard.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Slugs_Yellow",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_Yellow.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Suflur_ExperimentalPower",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Suflur_ExperimentalPower.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_BlackPowder",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_BlackPowder.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_ClusterNobelisk",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_ClusterNobelisk.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_CompactedCoal",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_CompactedCoal.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_ExplosiveRebar",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_ExplosiveRebar.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_Inventory",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_Inventory.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_IonizedFuel",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_IonizedFuel.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_NobeliskDetonator",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_NobeliskDetonator.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_NukeNobelisk",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_NukeNobelisk.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_Pickup_PostMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_Pickup_PostMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_Pickup_PreMAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_Pickup_PreMAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_Rifle",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_Rifle.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_RocketFuel",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_RocketFuel.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_SmokelessPowder",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_SmokelessPowder.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_Sulfur",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_Sulfur.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_Toolbelt",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_Toolbelt.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_TurboAmmo",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_TurboAmmo.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Sulfur_TurboFuel",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Sulfur_TurboFuel.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_AlienEnergy_Stage1",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_AlienEnergy_Stage1.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_DepotExpansion_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_DepotExpansion_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_DepotExpansion_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_DepotExpansion_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_DepotExpansion_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_DepotExpansion_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_DepotExpansion_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_DepotExpansion_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_DimensionalDepot",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_DimensionalDepot.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_ManualDepotUploading",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_ManualDepotUploading.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_MercerSphere_Stage1",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_MercerSphere_Stage1.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_MercerSphere_Stage2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_MercerSphere_Stage2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_PortalPotty",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_PortalPotty.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_PowerAugmenter",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_PowerAugmenter.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_PowerMatrix",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_PowerMatrix.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_ProductionAmplifier",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_ProductionAmplifier.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_SAM",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_SAM.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_SAMFluctuator",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_SAMFluctuator.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_SAMReanimation",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_SAMReanimation.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_Somersloop_Stage1",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_Somersloop_Stage1.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_Somersloop_Stage2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_Somersloop_Stage2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_UploadUpgrade_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_UploadUpgrade_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_UploadUpgrade_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_UploadUpgrade_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_UploadUpgrade_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_UploadUpgrade_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech_UploadUpgrade_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_UploadUpgrade_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_AlienTech__AlienEnergy_Stage2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech__AlienEnergy_Stage2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Ammunition_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Ammunition_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Architecture_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Architecture_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Boombox",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Boombox.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_CoffeeCup",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_CoffeeCup.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Consumable_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Consumable_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_ConveyorThroughput",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_ConveyorThroughput.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Customizer_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Customizer_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_CyberWagon_Available",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_CyberWagon_Available.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_CyberWagon_Purchased",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_CyberWagon_Purchased.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_FactoryCart",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_FactoryCart.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_First_Lights",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_First_Lights.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_First_Signs",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_First_Signs.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Foundations_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Foundations_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Generic_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Generic_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Generic_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Generic_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Generic_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Generic_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Generic_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Generic_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Generic_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Generic_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Generic_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Generic_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Generic_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Generic_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Generic_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Generic_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Generic_09",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Generic_09.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Generic_10",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Generic_10.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_GoldenCart_Available",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_GoldenCart_Available.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_GoldenCart_Purchased",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_GoldenCart_Purchased.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_GoldenCup",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_GoldenCup.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Management_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Management_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Materials_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Materials_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Parts_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Parts_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Patterns_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Patterns_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_PersonnelElevator",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_PersonnelElevator.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Statue_Any",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Statue_Any.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Statue_Nut",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Statue_Nut.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Tape_AbsoluteFicsit",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Tape_AbsoluteFicsit.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Tape_ClassicMichael",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Tape_ClassicMichael.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Tape_GoatSim",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Tape_GoatSim.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Tape_JoelSyntholm",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Tape_JoelSyntholm.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Tape_Sanctum_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Tape_Sanctum_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Tape_Sanctum_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Tape_Sanctum_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Shop_Walls_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Shop_Walls_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_09",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_09.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_10",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_10.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_11",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_11.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_12",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_12.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_13",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_13.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_14",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_14.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_15",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_15.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_16",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_16.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_17",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_17.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_18",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_18.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_19",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_19.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_20",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_20.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_21",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_21.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Production_22",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Production_22.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Structure_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Structure_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Structure_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Structure_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Structure_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Structure_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Structure_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Structure_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Structure_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Structure_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Structure_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Structure_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Structure_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Structure_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Structure_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Structure_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Structure_09",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Structure_09.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Structure_10",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Structure_10.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Structure_11",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Structure_11.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Structure_12",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Structure_12.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Structure_13",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Structure_13.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Build_Structure_14",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Build_Structure_14.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_09",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_09.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_10",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_10.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_11",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_11.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_12",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_12.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_13",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_13.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_14",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_14.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_15",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_15.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_16",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_16.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_17",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_17.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_18",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_18.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_19",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_19.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_20",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_20.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_21",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_21.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_22",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_22.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Death_23",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Death_23.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_AILimiter_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_AILimiter_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_AILimiter_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_AILimiter_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_AILimiter_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_AILimiter_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_AILimiter_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_AILimiter_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_AILimiter_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_AILimiter_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_AlienProtein_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_AlienProtein_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_AlienProtein_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_AlienProtein_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_AlienProtein_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_AlienProtein_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_AlienProtein_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_AlienProtein_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_AlienProtein_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_AlienProtein_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_BlackPowder_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_BlackPowder_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_BlackPowder_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_BlackPowder_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_BlackPowder_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_BlackPowder_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Computer_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Computer_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Computer_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Computer_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Computer_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Computer_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Computer_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Computer_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Computer_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Computer_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Computer_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Computer_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Computer_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Computer_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Coupon_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Coupon_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Coupon_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Coupon_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Coupon_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Coupon_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Coupon_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Coupon_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Coupon_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Coupon_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Coupon_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Coupon_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Coupon_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Coupon_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Coupon_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Coupon_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Diamonds_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Diamonds_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Diamonds_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Diamonds_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Diamonds_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Diamonds_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Food_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Food_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Food_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Food_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Food_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Food_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Food_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Food_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Food_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Food_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_09",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_09.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_10",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_10.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_11",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_11.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_12",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_12.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_13",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_13.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_14",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_14.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_15",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_15.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_16",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_16.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_17",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_17.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_18",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_18.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_General_19",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_General_19.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_GoldenCart_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_GoldenCart_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_GoldenCart_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_GoldenCart_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_GoldenCup_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_GoldenCup_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_GoldenCup_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_GoldenCup_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_GoldenNut",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_GoldenNut.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_HardDrive_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_HardDrive_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_HardDrive_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_HardDrive_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_HardDrive_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_HardDrive_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Nobelisk",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Nobelisk.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_NobeliskNuclear_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_NobeliskNuclear_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_NobeliskNuclear_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_NobeliskNuclear_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_NobeliskNuclear_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_NobeliskNuclear_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_PackagedGas_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_PackagedGas_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_PackagedGas_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_PackagedGas_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_PackagedGas_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_PackagedGas_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_PackagedGas_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_PackagedGas_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_PackagedLiquid_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_PackagedLiquid_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_PackagedLiquid_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_PackagedLiquid_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_PackagedWater_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_PackagedWater_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_PackagedWater_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_PackagedWater_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_PackagedWater_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_PackagedWater_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_PackagedWater_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_PackagedWater_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_PackagedWater_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_PackagedWater_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_PackagedWater_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_PackagedWater_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Powershard_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Powershard_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Powershard_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Powershard_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Powershard_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Powershard_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SAM_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SAM_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SAM_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SAM_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SAM_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SAM_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SAM_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SAM_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SAM_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SAM_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SignItem_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SignItem_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SignItem_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SignItem_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SignItem_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SignItem_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SignItem_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SignItem_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SignItem_09",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_09.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SignItem_10",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_10.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SignItem_11",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_11.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SignItem_12",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_12.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SignItem_13",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_13.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SignItem_14",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_14.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SignItem_15",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_15.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Somersloop_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Somersloop_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Somersloop_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Somersloop_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Somersloop_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Somersloop_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Somersloop_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Somersloop_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Somersloop_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Somersloop_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SpelevatorPart_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SpelevatorPart_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SpelevatorPart_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SpelevatorPart_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SpelevatorPart_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SpelevatorPart_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SpelevatorPart_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SpelevatorPart_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SpelevatorPart_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SpelevatorPart_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SpelevatorPart_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SpelevatorPart_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Statue_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Statue_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Statue_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Statue_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Statue_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Statue_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Sulfur_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Sulfur_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Sulfur_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Sulfur_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Sulfur_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Sulfur_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SuperComputer_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SuperComputer_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SuperComputer_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SuperComputer_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SuperComputer_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SuperComputer_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SuperComputer_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SuperComputer_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SuperComputer_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SuperComputer_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SuperComputer_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SuperComputer_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SuperComputer_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SuperComputer_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SuperComputer_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SuperComputer_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_SuperComputer_09",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SuperComputer_09.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Tier9_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Tier9_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Tier9_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Tier9_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Flush_Tier9_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Tier9_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Bean_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Bean_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Bean_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Bean_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Bean_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Bean_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Bean_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Bean_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Bean_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Bean_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Bean_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Bean_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Bean_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Bean_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Bean_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Bean_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Bean_09",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Bean_09.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Bean_10",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Bean_10.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Bean_11",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Bean_11.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Doggo_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Doggo_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Doggo_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Doggo_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Doggo_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Doggo_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Doggo_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Doggo_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Doggo_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Doggo_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Doggo_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Doggo_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Doggo_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Doggo_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Doggo_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Doggo_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Doggo_09",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Doggo_09.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Doggo_10",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Doggo_10.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Doggo_11",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Doggo_11.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Doggo_12",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Doggo_12.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Doggo_13",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Doggo_13.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_Kill_Doggo_14",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Kill_Doggo_14.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_OutOfBounds_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_OutOfBounds_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_OutOfBounds_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_OutOfBounds_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_OutOfBounds_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_OutOfBounds_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_OutOfBounds_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_OutOfBounds_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_OutOfBounds_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_OutOfBounds_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_OutOfBounds_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_OutOfBounds_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_OutOfBounds_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_OutOfBounds_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_PlayerAction_OutOfBounds_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_OutOfBounds_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Emergency_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Emergency_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Emergency_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Emergency_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Emergency_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Emergency_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Emergency_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Emergency_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Emergency_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Emergency_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Emergency_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Emergency_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Emergency_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Emergency_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Emergency_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Emergency_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Emergency_09",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Emergency_09.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Emergency_10",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Emergency_10.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Emergency_11",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Emergency_11.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Emergency_12",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Emergency_12.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Emergency_13",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Emergency_13.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Emergency_14",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Emergency_14.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Emergency_15",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Emergency_15.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_09",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_09.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_10",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_10.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_11",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_11.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_12",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_12.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_13",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_13.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_14",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_14.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_15",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_15.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_16",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_16.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_17",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_17.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_18",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_18.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_19",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_19.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_20",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_20.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_21",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_21.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_22",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_22.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_23",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_23.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Pelevator_Ride_24",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Pelevator_Ride_24.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S1_M1",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S1_M1.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S1_M2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S1_M2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S1_M3",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S1_M3.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S1_M4",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S1_M4.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S1_M5",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S1_M5.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S1_M6",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S1_M6.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S2_M1",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S2_M1.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S2_M10",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S2_M10.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S2_M11",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S2_M11.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S2_M2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S2_M2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S2_M3",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S2_M3.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S2_M4",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S2_M4.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S2_M5",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S2_M5.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S2_M6",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S2_M6.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S2_M7",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S2_M7.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S2_M8",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S2_M8.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S2_M9",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S2_M9.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S3_M1",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S3_M1.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S3_M10",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S3_M10.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S3_M2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S3_M2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S3_M3",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S3_M3.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S3_M4",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S3_M4.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S3_M5",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S3_M5.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S3_M6",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S3_M6.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S3_M7",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S3_M7.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S3_M8",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S3_M8.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_Alien_Communication_S3_M9",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Alien_Communication_S3_M9.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Cartridge_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Cartridge_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Cartridge_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Cartridge_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Cartridge_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Cartridge_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Cartridge_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Cartridge_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Coal",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Coal.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Fireworks",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Fireworks.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Hat",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Hat.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Inhaler",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Inhaler.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_LogisticsSkin",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_LogisticsSkin.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Nuke",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Nuke.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_PineTrinket",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_PineTrinket.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Random_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Random_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Random_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Random_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Random_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Random_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Random_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Random_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Random_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Random_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Random_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Random_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Random_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Random_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Random_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Random_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_RedBallTrinket",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_RedBallTrinket.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Screws",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Screws.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Tape_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Tape_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_Tape_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_Tape_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Calendar_VehicleSkin",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Calendar_VehicleSkin.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_EventDisabled",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_EventDisabled.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Flush_Firework",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Flush_Firework.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Flush_Gift",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Flush_Gift.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Flush_Ornament",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Flush_Ornament.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Flush_Snow",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Flush_Snow.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Flush_Star",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Flush_Star.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Gift_Pickup_01",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Gift_Pickup_01.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Gift_Pickup_02",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Gift_Pickup_02.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Gift_Pickup_03",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Gift_Pickup_03.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Gift_Pickup_04",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Gift_Pickup_04.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Gift_Pickup_05",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Gift_Pickup_05.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Gift_Pickup_06",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Gift_Pickup_06.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Gift_Pickup_07",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Gift_Pickup_07.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Gift_Pickup_08",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Gift_Pickup_08.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Gift_Pickup_09",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Gift_Pickup_09.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Gift_Pickup_Final",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Gift_Pickup_Final.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Gift_Stopped",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Gift_Stopped.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Intro",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Intro.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_MAM_CandyCaneBasher",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_MAM_CandyCaneBasher.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_MAM_CandyCaneDecor",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_MAM_CandyCaneDecor.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_MAM_GiftTree",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_MAM_GiftTree.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_MAM_Lights",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_MAM_Lights.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_MAM_SnowCannon",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_MAM_SnowCannon.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_MAM_Snowball",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_MAM_Snowball.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_MAM_Snowman",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_MAM_Snowman.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_MAM_TreeBase",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_MAM_TreeBase.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_MAM_TreeUpgrade1",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_MAM_TreeUpgrade1.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_MAM_TreeUpgrade2",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_MAM_TreeUpgrade2.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_MAM_TreeUpgrade3",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_MAM_TreeUpgrade3.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_MAM_TreeUpgrade4",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_MAM_TreeUpgrade4.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_MAM_Wreath",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_MAM_Wreath.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Sink_Firework",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Sink_Firework.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Sink_Gift",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Sink_Gift.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Sink_Ornament",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Sink_Ornament.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Sink_Snow",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Sink_Snow.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_Sink_Star",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_Sink_Star.wav",
+      "compression_quality": 50
+    },
+    {
+      "name": "VO_MSG_FICSMAS_TotallyNormalGift_Pickup",
+      "dest_folder": "/FantisFactory/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_TotallyNormalGift_Pickup.wav",
+      "compression_quality": 50
+    }
+  ]
+}

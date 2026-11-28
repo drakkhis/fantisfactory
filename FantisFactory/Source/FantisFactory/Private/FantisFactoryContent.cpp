@@ -1,6 +1,7 @@
 #include "FantisFactoryContent.h"
 
 #include "FantisFactoryModule.h"
+#include "FantisNarrativePatcher.h"
 #include "FantisProgressionContent.h"
 #include "FantisVisualPatcher.h"
 
@@ -18,9 +19,11 @@ void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase
 	{
 		FFantisVisualPatcher::ApplyAllVisualOverrides();
 		FFantisProgressionPatcher::ApplyAllProgressionOverrides();
+		FFantisNarrativePatcher::ApplyAllNarrativeOverrides();
 	}
 	else if (Phase == ELifecyclePhase::INITIALIZATION)
 	{
+		FFantisProgressionPatcher::RegisterResourceSinkPoints(GetWorld(), GetOwnerModReference());
 		UE_LOG(LogFantisFactory, Log, TEXT("FantisFactory GameWorldModule initialized."));
 	}
 
@@ -29,6 +32,7 @@ void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase
 	if (Phase == ELifecyclePhase::POST_INITIALIZATION)
 	{
 		FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(GetWorld());
+		FFantisProgressionPatcher::SyncAwesomeShopSchematicsInWorld(GetWorld());
 	}
 }
 
@@ -43,6 +47,7 @@ void UFantisFactoryGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Ph
 	{
 		FFantisVisualPatcher::ApplyAllVisualOverrides();
 		FFantisProgressionPatcher::ApplyAllProgressionOverrides();
+		FFantisNarrativePatcher::ApplyAllNarrativeOverrides();
 	}
 
 	Super::DispatchLifecycleEvent(Phase);

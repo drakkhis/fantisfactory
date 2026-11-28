@@ -1,0 +1,4216 @@
+{
+  "lines": [
+    {
+      "id": "MSG_AlienTech_MercerSphere_Pickup_PostMAM__seg00",
+      "text": "Sage Mercer of the Astral Collegium was first to chart the presence and nature",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_MercerSphere_Pickup_PostMAM__seg01",
+      "text": "of these eldritch relics, and these chain-wrought spheres bear his name in honor.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_MercerSphere_Pickup_PostMAM__seg02",
+      "text": "Each orb hums a singular resonance. Examine it in the Scholar's Study to establish proper lore and use.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Pickup_PostMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_MercerSphere_Pickup_PreMAM__seg00",
+      "text": "Sage Mercer of the Astral Collegium was first to chart the presence and nature",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_MercerSphere_Pickup_PreMAM__seg01",
+      "text": "of these eldritch relics, and these chain-wrought spheres bear his name in honor.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_MercerSphere_Pickup_PreMAM__seg02",
+      "text": "Each orb hums a singular resonance and requires further study. Keep it safely vaulted for later use.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Pickup_PreMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAM_Pickup_PostMAM__seg00",
+      "text": "This Strange Astral Ore, known to my scribes as living star-matter, rests in dormant crystal,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAM_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAM_Pickup_PostMAM__seg01",
+      "text": "meaning it will not unravel your mortal form into stray ash upon a touch.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAM_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAM_Pickup_PostMAM__seg02",
+      "text": "This living ore is marvelously adaptable and holds countless arcane applications.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAM_Pickup_PostMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAM_Pickup_PostMAM__seg03",
+      "text": "Study it in the Scholar's Study to divine its true classification and a safe rite of awakening.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAM_Pickup_PostMAM__seg03.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAM_Pickup_PreMAM__seg00",
+      "text": "This Strange Astral Ore, known to my scribes as living star-matter, rests in dormant crystal,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAM_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAM_Pickup_PreMAM__seg01",
+      "text": "meaning it will not unravel your mortal form into stray ash upon a touch.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAM_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAM_Pickup_PreMAM__seg02",
+      "text": "This living ore is marvelously adaptable and holds countless arcane applications. Store it carefully for later study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAM_Pickup_PreMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Pickup_PostMAM__seg00",
+      "text": "The Somersloop honors Archivist Marie Somerville, co-founder of the Arcane Guild and Mistress of its Grand Collegium.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Pickup_PostMAM__seg01",
+      "text": "Sages still quarrel over why this impossible, one-sided loop appears in both mortal geometry and otherworldly relics.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Pickup_PostMAM__seg02",
+      "text": "Thankfully, an apprentice needs none of those theories. Bring it to the Scholar's Study to establish its craft and use.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Pickup_PostMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Pickup_PostMAM__seg03",
+      "text": "A fond trifle: Marie first scried Elderglen during her famed Astrolabe Survey of the Astral Realms.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Pickup_PostMAM__seg03.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Pickup_PreMAM__seg00",
+      "text": "The Somersloop honors Archivist Marie Somerville, co-founder of the Arcane Guild and Mistress of its Grand Collegium.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Pickup_PreMAM__seg01",
+      "text": "Sages still quarrel over why this impossible, one-sided loop appears in both mortal geometry and otherworldly relics.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Pickup_PreMAM__seg02",
+      "text": "Thankfully, an apprentice needs none of those theories. Tuck it away safely for future study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Pickup_PreMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Pickup_PreMAM__seg03",
+      "text": "A fond trifle: Marie first scried Elderglen during her famed Astrolabe Survey of the Astral Realms.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Pickup_PreMAM__seg03.wav"
+    },
+    {
+      "id": "MSG_Caterium_AILimiter__seg00",
+      "text": "Treatise complete: the Runic Limiter formula is unlocked. Fresh Sun-Gold Caterium studies await your bench.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_AILimiter__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_Caterium__seg00",
+      "text": "This radiant Sun-Gold metal is named Caterium, honoring High Guildmistress Caterina Parks of the Arcane Guild.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Caterium__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_Caterium__seg01",
+      "text": "It now serves beside fine gold in arcane clockwork and precision conduit weaving,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Caterium__seg01.wav"
+    },
+    {
+      "id": "MSG_Caterium_Caterium__seg02",
+      "text": "prized for its keen conductivity, supple forging, and stubborn refusal to tarnish.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Caterium__seg02.wav"
+    },
+    {
+      "id": "MSG_Caterium_DaisyChaining__seg00",
+      "text": "Dual Power Conduit Bindings unlocked.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_DaisyChaining__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_DaisyChaining__seg01",
+      "text": "Your workshops now bear two conduit anchors, allowing lines to chain directly from hearth to hearth.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_DaisyChaining__seg01.wav"
+    },
+    {
+      "id": "MSG_Caterium_Electronics__seg00",
+      "text": "New Sun-Gold Caterium treatises are open. Splendid work unearthing this noble metal.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Electronics__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_Electronics__seg01",
+      "text": "Many Arcane Guild endeavors will flourish through Caterium's mastery in precision clockwork and conduits.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Electronics__seg01.wav"
+    },
+    {
+      "id": "MSG_Caterium_Electronics__seg02",
+      "text": "Moreover, it appears blissfully insensate, and unlikely to complain while we hammer it flat.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Electronics__seg02.wav"
+    },
+    {
+      "id": "MSG_Caterium_GeothermalGenerator__seg00",
+      "text": "Geothermal Vent Tap unlocked, and earth-geysers added to your Divining Sense. When fate grants lemons, brew cordial.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_GeothermalGenerator__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_GeothermalGenerator__seg01",
+      "text": "When fate opens scalding steam-vents beneath your boots, stride boldly up and crown them with turbines.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_GeothermalGenerator__seg01.wav"
+    },
+    {
+      "id": "MSG_Caterium_GeothermalGenerator__seg02",
+      "text": "Command perilous natural furies for your own ends. That is the Arcane Guild way!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_GeothermalGenerator__seg02.wav"
+    },
+    {
+      "id": "MSG_Caterium_HighspeedConnector__seg00",
+      "text": "Treatise complete: Swift-Weave Conduit Connector unlocked. Further Sun-Gold Caterium studies are now available.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_HighspeedConnector__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_HomingAmmo__seg00",
+      "text": "Seeker Shot unlocked. Load these enchanted rounds into a standard flintlock musket, and each shot hunts its quarry.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_HomingAmmo__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_HomingAmmo__seg01",
+      "text": "A vital clarification: this does not turn your musket into a Seeking Musket.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_HomingAmmo__seg01.wav"
+    },
+    {
+      "id": "MSG_Caterium_HomingAmmo__seg02",
+      "text": "Leave the weapon behind in the woods, and it will not trot home like a loyal hound or kitten.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_HomingAmmo__seg02.wav"
+    },
+    {
+      "id": "MSG_Caterium_Ingot__seg00",
+      "text": "Treatise complete: Sun-Gold Caterium Ingot smelting unlocked. Fresh Caterium studies await.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Ingot__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_Pickup_PostMAM__seg00",
+      "text": "Curious gilded ore recovered. This gleaming metal shows noble kinship to gold and copper,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_Pickup_PostMAM__seg01",
+      "text": "boasting uncanny conductivity and effortless malleability under the smith's hammer.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Caterium_Pickup_PostMAM__seg02",
+      "text": "Bring a sample to the Scholar's Study to settle its name and arcane purpose.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Pickup_PostMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Caterium_Pickup_PreMAM__seg00",
+      "text": "Curious gilded ore recovered. This gleaming metal shows noble kinship to gold and copper,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_Pickup_PreMAM__seg01",
+      "text": "boasting uncanny conductivity and effortless malleability under the smith's hammer.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Caterium_Pickup_PreMAM__seg02",
+      "text": "Stow this promising ore away for study once your bench is ready.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Pickup_PreMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Caterium_PowerPoleMk2__seg00",
+      "text": "Reinforced Power Post Mk.2 unlocked, bearing extra conduit hooks compared to your humble timber post.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_PowerPoleMk2__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_PowerPoleMk3__seg00",
+      "text": "Brass Lightning Pylon unlocked, carrying vastly more copper conduit lines than any earlier post.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_PowerPoleMk3__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_PowerSwitch__seg00",
+      "text": "Conduit Cut-Off Switch unlocked. The Arcane Guild proudly unveils a marvel of grid discipline,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_PowerSwitch__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_PowerSwitch__seg01",
+      "text": "forged through our very latest breakthroughs in on-and-off rune-lever sorcery.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_PowerSwitch__seg01.wav"
+    },
+    {
+      "id": "MSG_Caterium_PowerSwitch__seg02",
+      "text": "Remember the Guild motto: power is glorious when it stays where told.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_PowerSwitch__seg02.wav"
+    },
+    {
+      "id": "MSG_Caterium_PrioritySwitch__seg00",
+      "text": "Priority Conduit Switch unlocked. It guards your power grid by automatically severing chosen lines",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_PrioritySwitch__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_PrioritySwitch__seg01",
+      "text": "whenever an overload threatens to plunge the workshop into darkness.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_PrioritySwitch__seg01.wav"
+    },
+    {
+      "id": "MSG_Caterium_PrioritySwitch__seg02",
+      "text": "Use it to keep vital furnaces and Spire wards burning first.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_PrioritySwitch__seg02.wav"
+    },
+    {
+      "id": "MSG_Caterium_ProgrammableSplitter__seg00",
+      "text": "Arcane Decree Splitter unlocked. This refinement of the Runed Sorting Gate brings grand order to your roller lines.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_ProgrammableSplitter__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_Quickwire__seg00",
+      "text": "Treatise complete: fine Sun-Gold Wire drawing unlocked. New Caterium studies await in the Scholar's Study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Quickwire__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_SmartSplitter__seg00",
+      "text": "Runed Sorting Gate unlocked. Its clever warded channels bring disciplined sorting to your roller-belt logistics.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_SmartSplitter__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_StunRebar__seg00",
+      "text": "Shock-Ward Bolts unlocked. Each shaft delivers a crisp lightning jolt upon impact,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_StunRebar__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_StunRebar__seg01",
+      "text": "stunning lesser beasts outright and slowing bulkier brutes in their tracks.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_StunRebar__seg01.wav"
+    },
+    {
+      "id": "MSG_Caterium_StunRebar__seg02",
+      "text": "Quite an electrifying turn of craft, wouldn't you say? A small natural philosopher's jest.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_StunRebar__seg02.wav"
+    },
+    {
+      "id": "MSG_Caterium_SuperComputer__seg00",
+      "text": "Treatise complete: Grand Clockwork Cogitator unlocked. Further Caterium studies are now open to you.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_SuperComputer__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_Zipline__seg00",
+      "text": "Conduit-Glide Hook unlocked. Once equipped, it lets you skim swiftly along conduit lines, whether energized or idle.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Zipline__seg00.wav"
+    },
+    {
+      "id": "MSG_Caterium_Zipline__seg01",
+      "text": "Due to past apprentice mishaps, the Guild advises against gliding during lightning tempests or while sipping hot tea.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Caterium_Zipline__seg01.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Collected_01__seg00",
+      "text": "Arcane traces suggest this fallen sky-barge once sailed from a distant kingdom ruled by apes.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Collected_01__seg00.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Collected_02__seg00",
+      "text": "This cipher-slate held both lost lore and the barge's bound spirit. Pulling it free banished the spirit,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Collected_02__seg00.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Collected_02__seg01",
+      "text": "yet the Scholar's Study can still read the runes, so all is splendidly well.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Collected_02__seg01.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Collected_03__seg00",
+      "text": "Hold on! Oh, too late. Bring that battered cipher-slate to the Scholar's Study for deciphering.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Collected_03__seg00.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Collected_04__seg00",
+      "text": "Guild scribes once tested woven Soft Slates of linen, yet every prototype mysteriously vanished.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Collected_04__seg00.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Collected_04__seg01",
+      "text": "They were later discovered in the privies, pressed into service as hand-towels.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Collected_04__seg01.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Collected_05__seg00",
+      "text": "Guild covenant reminder: no apprentice shall speculate on why shattered sky-barges litter Elderglen.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Collected_05__seg00.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Collected_06__seg00",
+      "text": "Initial scrying shows partial lore can still be salvaged. Bring the damaged cipher-slate to the Scholar's Study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Collected_06__seg00.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Collected_07__seg00",
+      "text": "Battered cipher-slate recovered. Return it to the Scholar's Study for careful rune restoration.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Collected_07__seg00.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Collected_08__seg00",
+      "text": "The Arcane Guild always underestimated how one stray star-spark can flip a crucial rune at the worst hour.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Collected_08__seg00.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Collected_09__seg00",
+      "text": "Sky-barge ledgers indicate this wreck drifted out of the past. Which is entirely ordinary.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Collected_09__seg00.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Collected_10__seg00",
+      "text": "Battered cipher-slate recovered. Bring it to the Scholar's Study for the finest restoration our Collegium offers.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Collected_10__seg00.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Pickup_PostMAM__seg00",
+      "text": "Damaged cipher-slate secured. Every apprentice is bound by Guild oath to preserve and guard",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Pickup_PostMAM__seg01",
+      "text": "any salvaged slates for the Scholar's Study, where their lost craft may serve the Great Work.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Pickup_PostMAM__seg02",
+      "text": "Idle gossip regarding why wrecked sky-barges rest in your valley violates your indenture.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Pickup_PostMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Pickup_PreMAM__seg00",
+      "text": "Damaged cipher-slate secured. Every apprentice is bound by Guild oath to preserve and guard",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Pickup_PreMAM__seg01",
+      "text": "any salvaged slates for future deciphering, which may prove invaluable to our Great Work.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Pickup_PreMAM__seg02",
+      "text": "Idle gossip regarding why wrecked sky-barges rest in your valley violates your indenture.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Pickup_PreMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Scanned_Default__seg00",
+      "text": "Cipher-slate deciphered. Alternate workshop formulas now await your choosing in the Scholar's Study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Scanned_Default__seg00.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Scanned_First__seg00",
+      "text": "Cipher-slate deciphering complete.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Scanned_First__seg00.wav"
+    },
+    {
+      "id": "MSG_HardDrive_Scanned_First__seg01",
+      "text": "Alternate craft formulas are now ready for selection in the Scholar's Study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_HardDrive_Scanned_First__seg01.wav"
+    },
+    {
+      "id": "MSG_MAM_Interrupt_01__seg00",
+      "text": "If you are quite sure you grasp these newfound arts already, by all means, learn by singed eyebrows.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_MAM_Interrupt_01__seg00.wav"
+    },
+    {
+      "id": "MSG_MAM_Interrupt_02__seg00",
+      "text": "Remarkably brisk. Also remarkably rude.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_MAM_Interrupt_02__seg00.wav"
+    },
+    {
+      "id": "MSG_MAM_Interrupt_03__seg00",
+      "text": "Dismissing my instruction waives all Arcane Guild liability for stray blasts, curses, or workshop misuse.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_MAM_Interrupt_03__seg00.wav"
+    },
+    {
+      "id": "MSG_MAM_Interrupt_04__seg00",
+      "text": "Tell me: are you eager to please, terribly impatient, or frightfully efficient? I have my suspicions.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_MAM_Interrupt_04__seg00.wav"
+    },
+    {
+      "id": "MSG_MAM_Interrupt_05__seg00",
+      "text": "Hasty alchemy without proper study is precisely why the Grand Spire commission became necessary.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_MAM_Interrupt_05__seg00.wav"
+    },
+    {
+      "id": "MSG_MAM_Interrupt_06__seg00",
+      "text": "I gather my lectures move far too slowly for your taste.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_MAM_Interrupt_06__seg00.wav"
+    },
+    {
+      "id": "MSG_MAM_Interrupt_06__seg01",
+      "text": "(BREATHLESSLY RAPID INCANTATIONS AND MUTTERED LECTURING)",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_MAM_Interrupt_06__seg01.wav"
+    },
+    {
+      "id": "MSG_MAM_Interrupt_06__seg02",
+      "text": "There. I trust that proved sufficiently enlightening.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_MAM_Interrupt_06__seg02.wav"
+    },
+    {
+      "id": "MSG_MAM_Interrupt_07__seg00",
+      "text": "The lecture you just silenced won last season's Collegium prize for Most Riveting Treatise. What a pity.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_MAM_Interrupt_07__seg00.wav"
+    },
+    {
+      "id": "MSG_MAM_Interrupt_08__seg00",
+      "text": "Your zeal for raising the Spire has been recorded. Your manners have also been recorded.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_MAM_Interrupt_08__seg00.wav"
+    },
+    {
+      "id": "MSG_MAM_Interrupt_09__seg00",
+      "text": "Progress sometimes demands stepped-on toes. Fortunately for you, my sending-conduit possesses none.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_MAM_Interrupt_09__seg00.wav"
+    },
+    {
+      "id": "MSG_MAM_Interrupt_10__seg00",
+      "text": "Splendid. I shall henceforth presume you are a grandmaster, and judge your craft accordingly.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_MAM_Interrupt_10__seg00.wav"
+    },
+    {
+      "id": "MSG_Mycelia_Fabric__seg00",
+      "text": "Treatise complete: Mycelia Fabric weaving unlocked. Fresh fungal studies now await in the Scholar's Study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_Fabric__seg00.wav"
+    },
+    {
+      "id": "MSG_Mycelia_GasMask__seg00",
+      "text": "Treatise complete: Breath-Ward Mask and Filter unlocked.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_GasMask__seg00.wav"
+    },
+    {
+      "id": "MSG_Mycelia_GasMask__seg01",
+      "text": "Woven Mycelia cloth traps foul miasma far better than a standard apprentice hood,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_GasMask__seg01.wav"
+    },
+    {
+      "id": "MSG_Mycelia_GasMask__seg02",
+      "text": "and carries a pleasant pine scent. Replace your filters regularly for safe breathing.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_GasMask__seg02.wav"
+    },
+    {
+      "id": "MSG_Mycelia_GasNobelisk__seg00",
+      "text": "Noxious Spore-Flask unlocked. Scatter unruly beasts beneath a stinging cloud of fumes.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_GasNobelisk__seg00.wav"
+    },
+    {
+      "id": "MSG_Mycelia_GasNobelisk__seg01",
+      "text": "Note: also afflicts careless apprentices. Not meant for parlor amusement.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_GasNobelisk__seg01.wav"
+    },
+    {
+      "id": "MSG_Mycelia_MedicalProperties__seg00",
+      "text": "Healing virtues of local Mycelia confirmed. Restorative Elixir variants are now open for study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_MedicalProperties__seg00.wav"
+    },
+    {
+      "id": "MSG_Mycelia_Mycelia__seg00",
+      "text": "These fungal strands weave into remarkably resilient, featherlight cloth for armor and filters.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_Mycelia__seg00.wav"
+    },
+    {
+      "id": "MSG_Mycelia_Mycelia__seg01",
+      "text": "Better yet, they share the healing and pest-warding virtues of Old World Mycelia.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_Mycelia__seg01.wav"
+    },
+    {
+      "id": "MSG_Mycelia_Parachute__seg00",
+      "text": "Silk Parachute unlocked. The Arcane Guild applauds your eagerness to plummet down cliffs in pursuit of your duties,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_Parachute__seg00.wav"
+    },
+    {
+      "id": "MSG_Mycelia_Parachute__seg01",
+      "text": "though snapping an apprentice's ankles delays my Spire and invites dreary paperwork.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_Parachute__seg01.wav"
+    },
+    {
+      "id": "MSG_Mycelia_Parachute__seg02",
+      "text": "Tame gravity with air resistance and descend with a Parachute.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_Parachute__seg02.wav"
+    },
+    {
+      "id": "MSG_Mycelia_Pickup_PostMAM__seg00",
+      "text": "The cap of this forest fungus appears remarkably uninspiring at first glance.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Mycelia_Pickup_PostMAM__seg01",
+      "text": "Yet its tangled mycelial threads merit deeper scrutiny. Bring it to the Scholar's Study for proper classification and alchemical use.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Mycelia_Pickup_PreMAM__seg00",
+      "text": "The cap of this forest fungus appears remarkably uninspiring at first glance.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Mycelia_Pickup_PreMAM__seg01",
+      "text": "Yet its tangled mycelial threads merit deeper scrutiny. Tuck this specimen into your satchel for later study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Mycelia_PolyesterFabric__seg00",
+      "text": "Study complete: Alchemical Fabric recipe unlocked. Through clever distillation of resin and fungal fibers,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_PolyesterFabric__seg00.wav"
+    },
+    {
+      "id": "MSG_Mycelia_PolyesterFabric__seg01",
+      "text": "a light yet sturdy cloth can be woven automatically.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_PolyesterFabric__seg01.wav"
+    },
+    {
+      "id": "MSG_Mycelia_PolyesterFabric__seg02",
+      "text": "It behaves much like fine linen, though regrettably it amplifies an apprentice's aroma after a long shift.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_PolyesterFabric__seg02.wav"
+    },
+    {
+      "id": "MSG_Mycelia_TherapeuticInhaler__seg00",
+      "text": "Therapeutic Inhaler recipe unlocked. It reeks of burnt lard and tavern hearth-smoke, yet miraculously restores a battered apprentice to full vigor.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_TherapeuticInhaler__seg00.wav"
+    },
+    {
+      "id": "MSG_Mycelia_Toolbelt__seg00",
+      "text": "Toolbelt expanded! Recent scrying suggests these mycelial colonies possess a dim sort of awareness.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_Toolbelt__seg00.wav"
+    },
+    {
+      "id": "MSG_Mycelia_Toolbelt__seg01",
+      "text": "Fret not, the Order has granted us full dispensation to harvest and stitch their remains.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_Toolbelt__seg01.wav"
+    },
+    {
+      "id": "MSG_Mycelia_VitaminInhaler__seg00",
+      "text": "Vitamin Inhaler recipe unlocked. Beyond mending wounds, this tonic staves off sailor's rot",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_VitaminInhaler__seg00.wav"
+    },
+    {
+      "id": "MSG_Mycelia_VitaminInhaler__seg01",
+      "text": "and the dismal humors of frontier life.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_VitaminInhaler__seg01.wav"
+    },
+    {
+      "id": "MSG_Mycelia_VitaminInhaler__seg02",
+      "text": "Alas, it does nothing for your complexion, though a wizard's apprentice wears a hood for good reason.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Mycelia_VitaminInhaler__seg02.wav"
+    },
+    {
+      "id": "MSG_Nutrients_BaconAgaric__seg00",
+      "text": "This peculiar mushroom, christened Bacon Agaric for its uncanny likeness to cured pork,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_BaconAgaric__seg00.wav"
+    },
+    {
+      "id": "MSG_Nutrients_BaconAgaric__seg01",
+      "text": "is safe for mortal digestion and attuned to your Dowsing Compass.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_BaconAgaric__seg01.wav"
+    },
+    {
+      "id": "MSG_Nutrients_BaconAgaric__seg02",
+      "text": "Further herbal inquiry awaits.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_BaconAgaric__seg02.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Berry_Pickup_PostMAM__seg00",
+      "text": "Curious wild fruit gathered. Should you swallow it before Master Aldric certifies it fit",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Berry_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Berry_Pickup_PostMAM__seg01",
+      "text": "for human bellies, any ensuing cramps or purple spots are strictly your own affair.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Berry_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Berry_Pickup_PostMAM__seg02",
+      "text": "Examine it at the Scholar's Study first.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Berry_Pickup_PostMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Berry_Pickup_PreMAM__seg00",
+      "text": "Curious wild fruit gathered. Should you swallow it before Master Aldric certifies it fit",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Berry_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Berry_Pickup_PreMAM__seg01",
+      "text": "for human bellies, any ensuing cramps or purple spots are strictly your own affair.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Berry_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Berry_Pickup_PreMAM__seg02",
+      "text": "Keep it safely packed for later study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Berry_Pickup_PreMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Nutrients_BerylNut__seg00",
+      "text": "This sturdy nut, named the Beryl Nut for its jewel-toned shell, agrees with mortal stomachs and has been scribed onto your Dowsing Compass.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_BerylNut__seg00.wav"
+    },
+    {
+      "id": "MSG_Nutrients_BerylNut__seg01",
+      "text": "Further study is available.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_BerylNut__seg01.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Nut_Pickup_PostMAM__seg00",
+      "text": "A strange nut has been pocketed. Chewing it and merely surviving does not constitute a proper alchemical assay,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Nut_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Nut_Pickup_PostMAM__seg01",
+      "text": "nor does it yield useful notes for the Guild's herbarium.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Nut_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Nut_Pickup_PostMAM__seg02",
+      "text": "Bring it to the Scholar's Study for proper classification.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Nut_Pickup_PostMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Nut_Pickup_PreMAM__seg00",
+      "text": "A strange nut has been pocketed. Chewing it and merely surviving does not constitute a proper alchemical assay,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Nut_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Nut_Pickup_PreMAM__seg01",
+      "text": "nor does it yield useful notes for the Guild's herbarium.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Nut_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Nut_Pickup_PreMAM__seg02",
+      "text": "Stow this sample safely for later study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Nut_Pickup_PreMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Nutrients_NutritionalInhaler__seg00",
+      "text": "Nutritional Inhaler recipe unlocked. Drawing this draught restores full health and lends your cheeks a brisk radiance,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_NutritionalInhaler__seg00.wav"
+    },
+    {
+      "id": "MSG_Nutrients_NutritionalInhaler__seg01",
+      "text": "born of vigor and almost certainly not eldritch blight.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_NutritionalInhaler__seg01.wav"
+    },
+    {
+      "id": "MSG_Nutrients_NutritionalProcessor__seg00",
+      "text": "My notes confirm that Elderglen's wild edibles can be refined for apprentice vigor. Nutritional Inhaler alchemy is now open for study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_NutritionalProcessor__seg00.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Paleberry__seg00",
+      "text": "This fruit, dubbed the Paleberry because it refuses to blush even when ripe,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Paleberry__seg00.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Paleberry__seg01",
+      "text": "is wholesome for mortal digestion and marked on your Dowsing Compass.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Paleberry__seg01.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Paleberry__seg02",
+      "text": "More research awaits.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Paleberry__seg02.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Shroom_Pickup_PostMAM__seg00",
+      "text": "Unknown toadstool acquired. Remember, sniffing a mushroom and admiring its spots is a poor substitute for real scholarship.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Shroom_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Shroom_Pickup_PostMAM__seg01",
+      "text": "Merely looking edible never stopped a fungus from dining on you instead.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Shroom_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Shroom_Pickup_PostMAM__seg02",
+      "text": "Analyze it at the Scholar's Study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Shroom_Pickup_PostMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Shroom_Pickup_PreMAM__seg00",
+      "text": "Unknown toadstool acquired. Remember, sniffing a mushroom and admiring its spots is a poor substitute for real scholarship.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Shroom_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Shroom_Pickup_PreMAM__seg01",
+      "text": "Merely looking edible never stopped a fungus from dining on you instead.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Shroom_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Nutrients_Shroom_Pickup_PreMAM__seg02",
+      "text": "Save this specimen for later study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Nutrients_Shroom_Pickup_PreMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Organism_CreatureScanning__seg00",
+      "text": "Hostile beasts are now sensed by your Dowsing Compass. Mind you, it gauges malice rather than species.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_CreatureScanning__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_CreatureScanning__seg01",
+      "text": "Many creatures in Elderglen loathe you, apprentice, though I remain your dearest friend.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_CreatureScanning__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_DNACapsule__seg00",
+      "text": "Study complete: Beast Remains may now be rendered into Kindling or bottled Essence Phials.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_DNACapsule__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_DNACapsule__seg01",
+      "text": "Beyond aiding research, these prized phials can be offered at the Arcane Tribute Altar for Guild Scrip.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_DNACapsule__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_DNACapsule__seg02",
+      "text": "Nowhere in the realm will you find a finer exchange rate.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_DNACapsule__seg02.wav"
+    },
+    {
+      "id": "MSG_Organism_Hatcher__seg00",
+      "text": "These remains belong to a flora-like brood pod sheltering winged crab larvae that burst forth when provoked.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hatcher__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_Hatcher__seg01",
+      "text": "Hatcher husks can now be distilled into Beast Protein, and further study may yield better field wards.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hatcher__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_Hatcher_Pickup_PostMAM__seg00",
+      "text": "Curious monster trophy secured. Whether this thing leans toward wicked root or winged beast remains uncertain,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hatcher_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_Hatcher_Pickup_PostMAM__seg01",
+      "text": "though my scrying glass suspects a nest or brood-egg.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hatcher_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_Hatcher_Pickup_PostMAM__seg02",
+      "text": "Bring the remains to the Scholar's Study for proper wards and classification.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hatcher_Pickup_PostMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Organism_Hatcher_Pickup_PreMAM__seg00",
+      "text": "Curious monster trophy secured. Whether this thing leans toward wicked root or winged beast remains uncertain,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hatcher_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_Hatcher_Pickup_PreMAM__seg01",
+      "text": "though my scrying glass suspects a nest or brood-egg.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hatcher_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_Hatcher_Pickup_PreMAM__seg02",
+      "text": "Preserve the remains for later study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hatcher_Pickup_PreMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Organism_Hog__seg00",
+      "text": "These remains belong to a beast we have christened the Fluffy-Tailed Hog,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hog__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_Hog__seg01",
+      "text": "bearing unmistakable kinship to the wild boars of the old kingdoms.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hog__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_Hog__seg02",
+      "text": "Hog trophies can now be rendered into Beast Protein, and deeper study may improve your odds in the wilds.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hog__seg02.wav"
+    },
+    {
+      "id": "MSG_Organism_Hog_Pickup_PostMAM__seg00",
+      "text": "Samples of a new local beast acquired. Observe the flat grazing teeth, suggesting a mild appetite,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hog_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_Hog_Pickup_PostMAM__seg01",
+      "text": "paired with a thickened skull built for delivering and surviving heavy charges.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hog_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_Hog_Pickup_PostMAM__seg02",
+      "text": "Study these remains at the Scholar's Study for counter-tactics.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hog_Pickup_PostMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Organism_Hog_Pickup_PreMAM__seg00",
+      "text": "Samples of a new local beast acquired. Observe the flat grazing teeth, suggesting a mild appetite,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hog_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_Hog_Pickup_PreMAM__seg01",
+      "text": "paired with a thickened skull built for delivering and surviving heavy charges.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hog_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_Hog_Pickup_PreMAM__seg02",
+      "text": "Preserve these remains for later study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Hog_Pickup_PreMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Organism_Inventory__seg00",
+      "text": "Dimensional Satchel expanded! I spent all afternoon weaving spatial knots from beast essence to stitch extra pockets into the ether.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Inventory__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_Inventory__seg01",
+      "text": "Every hand helps raise the Arcane Guild's spire.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Inventory__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_PreRebar__seg00",
+      "text": "Blueprints for the Iron-Bolt Launcher are now open to study. Once forged, you shall wield an instrument",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_PreRebar__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_PreRebar__seg01",
+      "text": "admirably suited to persuading stubborn beasts out of the Guild's path.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_PreRebar__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_ProteinInhaler__seg00",
+      "text": "Study complete: the Protein Inhaler mends your vigor whenever you have been recklessly bruising Guild-issued bones.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_ProteinInhaler__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_RebarGun__seg00",
+      "text": "Iron-Bolt Launcher and Iron Bolts unlocked! Your devotion to preserving my apprentice intact has been duly noted.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_RebarGun__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_RebarGun__seg01",
+      "text": "Take a brief breather... Splendid, back to work now.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_RebarGun__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_Spitter__seg00",
+      "text": "These remains belong to a creature drawn to lair near relics humming with arcane resonance.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Spitter__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_Spitter__seg01",
+      "text": "Spitters earn their name by conjuring and hurling searing fireballs across great distances.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Spitter__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_Spitter__seg02",
+      "text": "Spitter trophies now yield Beast Protein, with further protective arts awaiting study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Spitter__seg02.wav"
+    },
+    {
+      "id": "MSG_Organism_Spitter_Pickup_PostMAM__seg00",
+      "text": "Unfamiliar beast remains collected. Their fiery venom appears dormant inside a gland near the jaw,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Spitter_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_Spitter_Pickup_PostMAM__seg01",
+      "text": "igniting violently only when breathed into open air.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Spitter_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_Spitter_Pickup_PostMAM__seg02",
+      "text": "Bring these remains to the Scholar's Study for proper alchemical countermeasures.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Spitter_Pickup_PostMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Organism_Spitter_Pickup_PreMAM__seg00",
+      "text": "Unfamiliar beast remains collected. Their fiery venom appears dormant inside a gland near the jaw,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Spitter_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_Spitter_Pickup_PreMAM__seg01",
+      "text": "igniting violently only when breathed into open air.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Spitter_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_Spitter_Pickup_PreMAM__seg02",
+      "text": "Preserve these remains for later study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Spitter_Pickup_PreMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Organism_Stinger__seg00",
+      "text": "These remains belong to an eight-legged horror, akin to common spiders yet arranged in a most unsettling anatomy.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Stinger__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_Stinger__seg01",
+      "text": "Since they lunge to impale prey with needle-sharp leg tips, we call them Stingers.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Stinger__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_Stinger__seg02",
+      "text": "Stinger trophies now refine into Beast Protein, with further survival arts available.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Stinger__seg02.wav"
+    },
+    {
+      "id": "MSG_Organism_Stinger_Pickup_PostMAM__seg00",
+      "text": "Samples of a sinister predator gathered. Curiously, the skull shows neither proper eyes nor a conventional jaw.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Stinger_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_Stinger_Pickup_PostMAM__seg01",
+      "text": "Instead, rows of eerie pits line its brow to sense its quarry.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Stinger_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_Stinger_Pickup_PostMAM__seg02",
+      "text": "Examine the remains at the Scholar's Study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Stinger_Pickup_PostMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Organism_Stinger_Pickup_PreMAM__seg00",
+      "text": "Samples of a sinister predator gathered. Curiously, the skull shows neither proper eyes nor a conventional jaw.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Stinger_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Organism_Stinger_Pickup_PreMAM__seg01",
+      "text": "Instead, rows of eerie pits line its brow to sense its quarry. Preserve the remains for later study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Stinger_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Organism_Toolbelt__seg00",
+      "text": "Toolbelt expanded! Not a single Elderglen beast was inconvenienced in stitching this belt, at least not during the stitching.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Organism_Toolbelt__seg00.wav"
+    },
+    {
+      "id": "MSG_Quartz_BladeRunners__seg00",
+      "text": "Blade Runners unlocked! Strap on these spring-forged greaves to dash swifter, leap higher, and spare yourself bruised shins that might delay my Tower.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_BladeRunners__seg00.wav"
+    },
+    {
+      "id": "MSG_Quartz_CrystalOscillator__seg00",
+      "text": "Study complete: Crystal Oscillator recipe unlocked. Fresh Quartz treatises await in the Scholar's Study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_CrystalOscillator__seg00.wav"
+    },
+    {
+      "id": "MSG_Quartz_Crystals__seg00",
+      "text": "Study complete: Quartz Crystal recipe unlocked. Fresh Quartz treatises await in the Scholar's Study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_Crystals__seg00.wav"
+    },
+    {
+      "id": "MSG_Quartz_Explorer__seg00",
+      "text": "Clockwork Explorer unlocked! This rugged field carriage conquers crags and steep valleys with ease,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_Explorer__seg00.wav"
+    },
+    {
+      "id": "MSG_Quartz_Explorer__seg01",
+      "text": "scrambling up cliffside trails like an enchanted mountain goat.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_Explorer__seg01.wav"
+    },
+    {
+      "id": "MSG_Quartz_HardDriveScanning__seg00",
+      "text": "Your Dowsing Compass now rings with crystalline sensitivity, detecting lost Cipher-Slates resting near wrecked Arrival Vessels across your region.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_HardDriveScanning__seg00.wav"
+    },
+    {
+      "id": "MSG_Quartz_Inventory__seg00",
+      "text": "Your Dimensional Satchel has been further enchanted with extra pocket-realms of generous storage capacity.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_Inventory__seg00.wav"
+    },
+    {
+      "id": "MSG_Quartz_Pickup_PostMAM__seg00",
+      "text": "Unfamiliar crystal vein sampled. Its clear facets share the pure essence of Quartz and should prove invaluable for optics and clockwork resonance.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Quartz_Pickup_PostMAM__seg01",
+      "text": "Bring it to the Scholar's Study for classification.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Quartz_Pickup_PreMAM__seg00",
+      "text": "Unfamiliar crystal vein sampled. Its clear facets share the pure essence of Quartz and should prove invaluable for optics and clockwork resonance.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Quartz_Pickup_PreMAM__seg01",
+      "text": "Tuck this mineral away for later study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Quartz_PriorityMerger__seg00",
+      "text": "Priority Merger unlocked! Ideal for favoring one belt stream over another to prevent workshop blockages. Should you suffer blockages elsewhere, consult an apothecary instead.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_PriorityMerger__seg00.wav"
+    },
+    {
+      "id": "MSG_Quartz_PulseNobelisk__seg00",
+      "text": "Pulse Nobelisk unlocked! This resonant charge unleashes a thunderous shockwave",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_PulseNobelisk__seg00.wav"
+    },
+    {
+      "id": "MSG_Quartz_PulseNobelisk__seg01",
+      "text": "capable of hurling nearby objects skyward, including a careless apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_PulseNobelisk__seg01.wav"
+    },
+    {
+      "id": "MSG_Quartz_PulseNobelisk__seg02",
+      "text": "Purely by coincidence, please sign your Guild liability parchment.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_PulseNobelisk__seg02.wav"
+    },
+    {
+      "id": "MSG_Quartz_Quartz__seg00",
+      "text": "This mineral proves to be an extraordinary breed of Quartz, forming towering, flawless prisms rarely seen outside grand wizardly ateliers.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_Quartz__seg00.wav"
+    },
+    {
+      "id": "MSG_Quartz_Quartz__seg01",
+      "text": "Its clarity shall serve you well in far-seeing scrying mirrors and harmonic signaling.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_Quartz__seg01.wav"
+    },
+    {
+      "id": "MSG_Quartz_RadarTower__seg00",
+      "text": "Radar Tower unlocked! Raise this lofty spire to chart nearby ore veins, relics, and landmarks directly onto your parchment map.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_RadarTower__seg00.wav"
+    },
+    {
+      "id": "MSG_Quartz_ShatterRebar__seg00",
+      "text": "Shatter Bolts unlocked! These quartz-tipped iron bolts splinter upon firing, spraying jagged shards in a wide arc.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_ShatterRebar__seg00.wav"
+    },
+    {
+      "id": "MSG_Quartz_ShatterRebar__seg01",
+      "text": "The Arcane Guild officially frowns upon brute violence, so leave no witnesses.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_ShatterRebar__seg01.wav"
+    },
+    {
+      "id": "MSG_Quartz_Silica__seg00",
+      "text": "Study complete: Silica recipe unlocked. Fresh Quartz treatises await in the Scholar's Study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Quartz_Silica__seg00.wav"
+    },
+    {
+      "id": "MSG_Slugs_Blue__seg00",
+      "text": "This luminous creature, dubbed a Power Slug, is young in its life cycle and holds only a modest spark, lending it that azure sheen.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Blue__seg00.wav"
+    },
+    {
+      "id": "MSG_Slugs_Blue__seg01",
+      "text": "Power Slugs quietly drink ambient aether from sunbeams and ley-currents,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Blue__seg01.wav"
+    },
+    {
+      "id": "MSG_Slugs_Blue__seg02",
+      "text": "storing it inside their crystalline shells for ages.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Blue__seg02.wav"
+    },
+    {
+      "id": "MSG_Slugs_Blue__seg03",
+      "text": "Small wonder they seldom budge once settled on a cozy rock.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Blue__seg03.wav"
+    },
+    {
+      "id": "MSG_Slugs_Overclocking__seg00",
+      "text": "Overclocking mastered! Power Shards may now be slotted into your workshops to quicken their gears and production pace.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Overclocking__seg00.wav"
+    },
+    {
+      "id": "MSG_Slugs_Overclocking__seg01",
+      "text": "Underclocking works just as neatly.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Overclocking__seg01.wav"
+    },
+    {
+      "id": "MSG_Slugs_Overclocking__seg02",
+      "text": "Take heed: pushing a machine faster demands exponentially more power.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Overclocking__seg02.wav"
+    },
+    {
+      "id": "MSG_Slugs_Pickup_PostMAM__seg00",
+      "text": "This glowing slug-creature appears to thrive solely by sipping stray magic from the surrounding valley.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Slugs_Pickup_PostMAM__seg01",
+      "text": "Studying its shell may unlock clever ways to quicken our workshops.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Slugs_Pickup_PostMAM__seg02",
+      "text": "Bring it to the Scholar's Study for alchemical examination.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Pickup_PostMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Slugs_Pickup_PreMAM__seg00",
+      "text": "This glowing slug-creature appears to thrive solely by sipping stray magic from the surrounding valley.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Slugs_Pickup_PreMAM__seg01",
+      "text": "Studying its shell may unlock clever ways to quicken our workshops.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Slugs_Pickup_PreMAM__seg02",
+      "text": "Keep this curious creature safe for later study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Pickup_PreMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Slugs_Purple__seg00",
+      "text": "Study complete: Purple Power Slugs appear near the twilight of their life, brimming with condensed arcane vigor.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Purple__seg00.wav"
+    },
+    {
+      "id": "MSG_Slugs_Purple__seg01",
+      "text": "How fortunate that the Arcane Guild wastes neither candle wax nor radiant mollusk.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Purple__seg01.wav"
+    },
+    {
+      "id": "MSG_Slugs_Purple__seg02",
+      "text": "You may now distill Purple Power Slugs into radiant Power Shards.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Purple__seg02.wav"
+    },
+    {
+      "id": "MSG_Slugs_Scanning__seg00",
+      "text": "Power Slugs quietly sip ambient aether from the wilds merely to keep glowing.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Scanning__seg00.wav"
+    },
+    {
+      "id": "MSG_Slugs_Scanning__seg01",
+      "text": "Having attuned your Relic Diviner to their shimmering aura, you can now trace them past the valley's mist.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Scanning__seg01.wav"
+    },
+    {
+      "id": "MSG_Slugs_SyntheticPowerShard__seg00",
+      "text": "Study complete: the formula for crafting Alchemical Power Shards is now yours.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_SyntheticPowerShard__seg00.wav"
+    },
+    {
+      "id": "MSG_Slugs_SyntheticPowerShard__seg01",
+      "text": "Trading brisk mountain hikes and fresh woodland air for endless workshop automation is precisely the devotion the Guild admires.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_SyntheticPowerShard__seg01.wav"
+    },
+    {
+      "id": "MSG_Slugs_Yellow__seg00",
+      "text": "Study complete: Yellow Power Slugs are older than their azure kin, and hold far richer reserves of stored aether.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Yellow__seg00.wav"
+    },
+    {
+      "id": "MSG_Slugs_Yellow__seg01",
+      "text": "Crush and refine them in your workshop to yield potent Power Shards.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Slugs_Yellow__seg01.wav"
+    },
+    {
+      "id": "MSG_Suflur_ExperimentalPower__seg00",
+      "text": "Study complete: new alchemical fuel mixtures await your inquiry, ready to coax far fiercer flames from your existing hearths.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Suflur_ExperimentalPower__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_BlackPowder__seg00",
+      "text": "Study complete: the recipe for volatile Black Powder is scribed, opening fresh paths in brimstone alchemy.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_BlackPowder__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_ClusterNobelisk__seg00",
+      "text": "Cluster Nobelisk unlocked. One satchel fractures mid-detonation into a merry chorus of smaller thunderclaps.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_ClusterNobelisk__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_ClusterNobelisk__seg01",
+      "text": "Ideal for clearing stubborn thickets, boulders, and sundry rustic inconveniences.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_ClusterNobelisk__seg01.wav"
+    },
+    {
+      "id": "MSG_Sulfur_ClusterNobelisk__seg02",
+      "text": "Note well: inconveniences exclude meddling cousins, raccoons, tavern tabs, the dawn chorus,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_ClusterNobelisk__seg02.wav"
+    },
+    {
+      "id": "MSG_Sulfur_ClusterNobelisk__seg03",
+      "text": "guild inspections, neighbors practicing bagpipes, carrier owls, or your favorite stage play losing its patron.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_ClusterNobelisk__seg03.wav"
+    },
+    {
+      "id": "MSG_Sulfur_CompactedCoal__seg00",
+      "text": "Compacted Coal unlocked. Pressed tighter and burning far hotter, though its soot still blackens half the sky.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_CompactedCoal__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_CompactedCoal__seg01",
+      "text": "Feed this dense ember into your Firetube Steam Boilers and ironclad wagons alike.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_CompactedCoal__seg01.wav"
+    },
+    {
+      "id": "MSG_Sulfur_ExplosiveRebar__seg00",
+      "text": "Blasting Iron Bolts unlocked. Heavy quarrels tipped with brimstone fury, well suited for clearing stubborn crags, beasts, or limbs.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_ExplosiveRebar__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_Inventory__seg00",
+      "text": "Satchel rift widened by channeling luminescent gel essence through a tightly bound aetheric spigot.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_Inventory__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_Inventory__seg01",
+      "text": "Small-minded scholars once called this impossible, though I struck that tedious word from my grimoire centuries ago.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_Inventory__seg01.wav"
+    },
+    {
+      "id": "MSG_Sulfur_IonizedFuel__seg00",
+      "text": "Ionized Fuel unlocked. The tale of this ridiculously potent draught inspired quite the tavern jest.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_IonizedFuel__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_IonizedFuel__seg01",
+      "text": "Allow me to recite the Guild's preferred telling.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_IonizedFuel__seg01.wav"
+    },
+    {
+      "id": "MSG_Sulfur_IonizedFuel__seg02",
+      "text": "A cow, a Power Slug, and a master alchemist enter an inn. The alchemist orders cream, and travel changes forever.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_IonizedFuel__seg02.wav"
+    },
+    {
+      "id": "MSG_Sulfur_IonizedFuel__seg03",
+      "text": "Any inconvenient historical truths have been tidily expunged by the Order's Bureau of Proper Chronicles.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_IonizedFuel__seg03.wav"
+    },
+    {
+      "id": "MSG_Sulfur_NobeliskDetonator__seg00",
+      "text": "Trigger rune and standard Nobelisk unlocked. Most stubborn obstacles yield politely to a brisk blast.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_NobeliskDetonator__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_NobeliskDetonator__seg01",
+      "text": "It excels at clearing overgrown briars, cracked stones, and brittle limestone outcroppings.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_NobeliskDetonator__seg01.wav"
+    },
+    {
+      "id": "MSG_Sulfur_NobeliskDetonator__seg02",
+      "text": "Each thrown satchel clings to the first solid surface it strikes, queueing upon your trigger rune.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_NobeliskDetonator__seg02.wav"
+    },
+    {
+      "id": "MSG_Sulfur_NobeliskDetonator__seg03",
+      "text": "Should you forget the order in which you tossed them, remember the Arcane Guild accepts zero blame",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_NobeliskDetonator__seg03.wav"
+    },
+    {
+      "id": "MSG_Sulfur_NobeliskDetonator__seg04",
+      "text": "for self-inflicted singeing, clumsy thumbs, or hereditary lapses in common sense.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_NobeliskDetonator__seg04.wav"
+    },
+    {
+      "id": "MSG_Sulfur_NukeNobelisk__seg00",
+      "text": "Void-Charge Nobelisk unlocked. This dreadful parcel splits volatile Void-Shards to unleash a blinding sun.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_NukeNobelisk__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_NukeNobelisk__seg01",
+      "text": "Clear all Guild apprentices from the valley before triggering it. Truly, you ought not use this.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_NukeNobelisk__seg01.wav"
+    },
+    {
+      "id": "MSG_Sulfur_NukeNobelisk__seg02",
+      "text": "I jest not. No refunds or resurrections are included.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_NukeNobelisk__seg02.wav"
+    },
+    {
+      "id": "MSG_Sulfur_NukeNobelisk__seg03",
+      "text": "Possible afflictions include glowing skin, extra fingers, liquified robes, sudden cravings for raw mutton,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_NukeNobelisk__seg03.wav"
+    },
+    {
+      "id": "MSG_Sulfur_NukeNobelisk__seg04",
+      "text": "vanishing hair, vanishing thumbs, general melancholy, heartburn, and ungentlemanly thunder.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_NukeNobelisk__seg04.wav"
+    },
+    {
+      "id": "MSG_Sulfur_NukeNobelisk__seg05",
+      "text": "Consult your nearest alchemical apothecary if symptoms linger beyond a Void-Shard's century-long curse.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_NukeNobelisk__seg05.wav"
+    },
+    {
+      "id": "MSG_Sulfur_Pickup_PostMAM__seg00",
+      "text": "Unfamiliar mineral gathered. This brittle, sunlit yellow crystal appears strictly solid,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_Pickup_PostMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_Pickup_PostMAM__seg01",
+      "text": "and reeks like a dragon's bad tooth. Be grateful my warded apprentice robes filter out the worst of it.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_Pickup_PostMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Sulfur_Pickup_PostMAM__seg02",
+      "text": "Bring it to the Scholar's Study to discern its proper name and alchemical virtues.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_Pickup_PostMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Sulfur_Pickup_PreMAM__seg00",
+      "text": "Unfamiliar mineral gathered. This brittle, sunlit yellow crystal appears strictly solid,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_Pickup_PreMAM__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_Pickup_PreMAM__seg01",
+      "text": "and reeks like a dragon's bad tooth. Be grateful my warded apprentice robes filter out the worst of it.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_Pickup_PreMAM__seg01.wav"
+    },
+    {
+      "id": "MSG_Sulfur_Pickup_PreMAM__seg02",
+      "text": "Stash this pungent curiosity safely in your pack until we raise a proper study desk.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_Pickup_PreMAM__seg02.wav"
+    },
+    {
+      "id": "MSG_Sulfur_Rifle__seg00",
+      "text": "Arcane Arquebus and Runic Shot unlocked. A long-barreled repeater built for brisk, long-range marksmanship.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_Rifle__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_Rifle__seg01",
+      "text": "Wield it strictly to guard or claim Arcane Guild property. Conveniently, that covers every pebble in Elderglen.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_Rifle__seg01.wav"
+    },
+    {
+      "id": "MSG_Sulfur_RocketFuel__seg00",
+      "text": "Rocket Fuel unlocked. Apprentices may pour these blazing spirits into Aether-Spirit Engines and propelled carriages,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_RocketFuel__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_RocketFuel__seg01",
+      "text": "including your Sky-Pack, with suitably dramatic upward enthusiasm.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_RocketFuel__seg01.wav"
+    },
+    {
+      "id": "MSG_Sulfur_RocketFuel__seg02",
+      "text": "A stern caution: stirring Rocket Fuel into your morning tea will not cure drowsiness.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_RocketFuel__seg02.wav"
+    },
+    {
+      "id": "MSG_Sulfur_SmokelessPowder__seg00",
+      "text": "Study complete: Smokeless Powder scribed, unlocking finer formulas for high-grade alchemical arms and shot.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_SmokelessPowder__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_Sulfur__seg00",
+      "text": "That pungent yellow rock proved to be a stubborn blend of mineral salts yielding pure Brimstone Sulfur.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_Sulfur__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_Sulfur__seg01",
+      "text": "Mortals ordinarily prize sulfur for orchard fertilizers, which I have zero patience for here.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_Sulfur__seg01.wav"
+    },
+    {
+      "id": "MSG_Sulfur_Sulfur__seg02",
+      "text": "Instead, it grants us fiercer blasting charges and sturdier wards for apprentice defense.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_Sulfur__seg02.wav"
+    },
+    {
+      "id": "MSG_Sulfur_Toolbelt__seg00",
+      "text": "Toolbelt enlarged! By folding sulfur's threefold resonance into a pocket ward, you may now carry far more clutter.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_Toolbelt__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_TurboAmmo__seg00",
+      "text": "Turbo Shot unlocked. The wise apprentice's choice when snarling beasts are plentiful and patience wears thin.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_TurboAmmo__seg00.wav"
+    },
+    {
+      "id": "MSG_Sulfur_TurboAmmo__seg01",
+      "text": "Panic and imminent teeth seldom improve mortal aim, so this rapid shot meets human frailty with Guild precision.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_TurboAmmo__seg01.wav"
+    },
+    {
+      "id": "MSG_Sulfur_TurboFuel__seg00",
+      "text": "Turbofuel unlocked. This supercharged draught fuels Aether-Spirit Engines, Sky-Packs, and any apprentice nursing reckless ambitions of speed.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Sulfur_TurboFuel__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_AlienEnergy_Stage1__seg00",
+      "text": "Study of eldritch energy is complete. The Guild has charted two distinct arcane paths",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_AlienEnergy_Stage1__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_AlienEnergy_Stage1__seg01",
+      "text": "requiring deeper inquiry before binding Somersloops safely into our Spire's enchantments.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_AlienEnergy_Stage1__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DepotExpansion_01__seg00",
+      "text": "Rift Vault capacity doubled to two hundred percent. Refining Astral Ore lets us unweave dead matter",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DepotExpansion_01__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DepotExpansion_01__seg01",
+      "text": "into elemental sparks in this realm and anchor them within a quiet pocket plane.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DepotExpansion_01__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DepotExpansion_01__seg04",
+      "text": "I meant no trespass, if that offends you, nor any waste. An Archmage never wastes.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DepotExpansion_01__seg04.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DepotExpansion_02__seg00",
+      "text": "Rift Vault expanded to three hundred percent. Deeper mastery of matter-weaving lets our vault",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DepotExpansion_02__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DepotExpansion_02__seg01",
+      "text": "unravel every bar and gear to primal motes, held suspended until your staff recalls them.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DepotExpansion_02__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DepotExpansion_02__seg03",
+      "text": "How marvelous, the secrets one uncovers simply by peering past the surface.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DepotExpansion_02__seg03.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DepotExpansion_03__seg00",
+      "text": "Rift Vault expanded to four hundred percent. Materials now slumber as primal motes, tightly packed beyond mortal space.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DepotExpansion_03__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DepotExpansion_03__seg01",
+      "text": "Ordinarily I would explain the high metaphysics, though I doubt even two chalkboards could help you grasp it.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DepotExpansion_03__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DepotExpansion_03__seg04",
+      "text": "Quite so. Watching my apprentice bustle about the forge amuses me as well.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DepotExpansion_03__seg04.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DepotExpansion_04__seg00",
+      "text": "Rift Vault perfected to five hundred percent. Despite every spell, ingots cannot split beyond primal motes,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DepotExpansion_04__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DepotExpansion_04__seg01",
+      "text": "nor pack closer without colliding wildly and breaking the delicate containment ward.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DepotExpansion_04__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DepotExpansion_04__seg02",
+      "text": "Yet somehow the same pocket realm now holds vastly more.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DepotExpansion_04__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DepotExpansion_04__seg05",
+      "text": "How unexpectedly generous, I think.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DepotExpansion_04__seg05.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DepotExpansion_04__seg06",
+      "text": "I appreciate your arcane counsel, though perhaps we should wait until we share a tidier tongue.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DepotExpansion_04__seg06.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DimensionalDepot__seg00",
+      "text": "Dimensional Vault unlocked. Astral Ore dissolves crafted parts into pure essence within this realm,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DimensionalDepot__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DimensionalDepot__seg01",
+      "text": "while a Mercer Sphere bridges the veil to store them beyond.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DimensionalDepot__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_DimensionalDepot__seg02",
+      "text": "Once fed inside, your apprentice pack and Architect's Staff may draw them forth anywhere in Elderglen.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_DimensionalDepot__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_ManualDepotUploading__seg00",
+      "text": "Manual Rift Offering unlocked. Your Dimensional Vault and satchel pocket now link cleanly both ways.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_ManualDepotUploading__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_ManualDepotUploading__seg01",
+      "text": "Goods may now pass directly from your pack into the unseen vault.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_ManualDepotUploading__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_ManualDepotUploading__seg02",
+      "text": "Note carefully: the vault's ward has learned the boundary between your gear,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_ManualDepotUploading__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_ManualDepotUploading__seg03",
+      "text": "meaning items in your satchel dissolve, while your own fingers stay attached.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_ManualDepotUploading__seg03.wav"
+    },
+    {
+      "id": "MSG_AlienTech_ManualDepotUploading__seg05",
+      "text": "I daresay strange is precisely the word for how this feels to you.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_ManualDepotUploading__seg05.wav"
+    },
+    {
+      "id": "MSG_AlienTech_MercerSphere_Stage1__seg00",
+      "text": "Mercer Sphere scrying complete. I have mapped the sphere's strange resonance across Elderglen,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Stage1__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_MercerSphere_Stage1__seg01",
+      "text": "allowing your Relic Diviner to sniff out its hidden singing orbs.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Stage1__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_MercerSphere_Stage1__seg02",
+      "text": "Mercer Spheres can also whisper across distant—",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Stage1__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_MercerSphere_Stage1__seg04",
+      "text": "—proving some ancient mind dwells beyond the veil. Though we hear the chime, its runes stay unreadable.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Stage1__seg04.wav"
+    },
+    {
+      "id": "MSG_AlienTech_MercerSphere_Stage2__seg00",
+      "text": "Mercer Sphere scrying complete. I have mapped the sphere's strange resonance across Elderglen,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Stage2__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_MercerSphere_Stage2__seg01",
+      "text": "allowing your Relic Diviner to sniff out its hidden singing orbs.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Stage2__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_MercerSphere_Stage2__seg02",
+      "text": "Mercer Spheres also pass whispers between twin planes, each pair sharing a singular arcane chord.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Stage2__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_MercerSphere_Stage2__seg03",
+      "text": "Those chimes first lured our Arcane Guild beyond old borders to chart new realms,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Stage2__seg03.wav"
+    },
+    {
+      "id": "MSG_AlienTech_MercerSphere_Stage2__seg04",
+      "text": "and proved that some unseen intelligence watches from the deep.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Stage2__seg04.wav"
+    },
+    {
+      "id": "MSG_AlienTech_MercerSphere_Stage2__seg05",
+      "text": "Though we hear the resonance, the original scripture remains stubbornly untranslatable.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_MercerSphere_Stage2__seg05.wav"
+    },
+    {
+      "id": "MSG_AlienTech_PortalPotty__seg00",
+      "text": "Astral Privy Network unlocked.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_PortalPotty__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_PortalPotty__seg01",
+      "text": "A startling breakthrough allows the Guild to transmute mortal waste into wholesome kindling using dissolved matter.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_PortalPotty__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_PowerAugmenter__seg00",
+      "text": "Arcane Augmenter unlocked. Somersloops naturally—",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_PowerAugmenter__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_PowerAugmenter__seg02",
+      "text": "...yes, harvest raw power from distant planes and pour it into your grid.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_PowerAugmenter__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_PowerAugmenter__seg03",
+      "text": "The Augmenter rouses a Somersloop with local current, widening its reach and multiplying what returns.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_PowerAugmenter__seg03.wav"
+    },
+    {
+      "id": "MSG_AlienTech_PowerAugmenter__seg04",
+      "text": "Simply put: feed the shrine more spark, and it yields far more.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_PowerAugmenter__seg04.wav"
+    },
+    {
+      "id": "MSG_AlienTech_PowerAugmenter__seg06",
+      "text": "Duly noted! That splendidly confirms my third caution.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_PowerAugmenter__seg06.wav"
+    },
+    {
+      "id": "MSG_AlienTech_PowerMatrix__seg00",
+      "text": "Astral Power Matrix unlocked. These short-lived mimic sigils boost an Augmenter's output",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_PowerMatrix__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_PowerMatrix__seg01",
+      "text": "by steadying a Somersloop's tether to its far-off fountain of energy.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_PowerMatrix__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_PowerMatrix__seg03",
+      "text": "A modest first rune, far from the end, merely a stepping stone.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_PowerMatrix__seg03.wav"
+    },
+    {
+      "id": "MSG_AlienTech_ProductionAmplifier__seg00",
+      "text": "Workshop Amplifier unlocked. Every bloomery, sawmill, and forge you built is ready for this enchantment.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_ProductionAmplifier__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_ProductionAmplifier__seg01",
+      "text": "Socket a Somersloop inside to double crafted output without demanding a single extra ingot,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_ProductionAmplifier__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_ProductionAmplifier__seg02",
+      "text": "though your power lines will groan terribly.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_ProductionAmplifier__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_ProductionAmplifier__seg07",
+      "text": "I believe they are lecturing on transmutation alchemy, though you needn't grasp it to stoke the boilers.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_ProductionAmplifier__seg07.wav"
+    },
+    {
+      "id": "MSG_AlienTech_ProductionAmplifier__seg08",
+      "text": "I shall hush the whispers for now. Meanwhile, I am scribbling furiously—this is brilliant stuff.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_ProductionAmplifier__seg08.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAM__seg00",
+      "text": "Astral Ore analysis complete. Dormant star-veined crystals now answer your Divining Sense.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAM__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAM__seg01",
+      "text": "While dormant, the shards are tame to carry bare-handed and safe in any chest.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAM__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAM__seg02",
+      "text": "New study scrolls for waking dormant Astral Ore now await you.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAM__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAMFluctuator__seg00",
+      "text": "Astral Fluctuator unlocked. This tuning fork mimics eldritch speech through rhythmic pulses of spark,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAMFluctuator__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAMFluctuator__seg01",
+      "text": "commanding Awakened Astral Matter to weave or reshape solids at your whim.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAMFluctuator__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAMFluctuator__seg02",
+      "text": "It also keeps a crisp memory of any object's form, dissolving a crate here",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAMFluctuator__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAMFluctuator__seg03",
+      "text": "and reforming it elsewhere in a heartbeat—pure alchemy for distant storage.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAMFluctuator__seg03.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAMReanimation__seg00",
+      "text": "Awakened Astral Matter unlocked. This cosmic ore can now be safely roused, provided its ward holds.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAMReanimation__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAMReanimation__seg01",
+      "text": "Left outside a runed cage, it enthusiastically unbinds any mortal matter it touches",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAMReanimation__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_SAMReanimation__seg02",
+      "text": "and reweaves it into tidy, portable ingots and reagents.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_SAMReanimation__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Stage1__seg00",
+      "text": "Somersloop scrying complete. These twisted relics act half as lantern, half as conduit, drawing energy across realms",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Stage1__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Stage1__seg01",
+      "text": "with blatant disregard for time, distance, or tidy wizardry, pouring it into nearby machines.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Stage1__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Stage1__seg02",
+      "text": "Such force—",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Stage1__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Stage1__seg04",
+      "text": "—resembles ancient dark aether closely enough to be its twin. Your Relic Diviner can now trace them.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Stage1__seg04.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Stage2__seg00",
+      "text": "Somersloop scrying complete. These twisted relics act half as lantern, half as conduit, drawing energy across realms",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Stage2__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Stage2__seg01",
+      "text": "with blatant disregard for time, distance, or tidy wizardry, pouring it into nearby machines.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Stage2__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Stage2__seg02",
+      "text": "This vitality arrives from unseen depths without delay or waste, bearing uncanny kinship",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Stage2__seg02.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Stage2__seg03",
+      "text": "to the legendary dark aether our oldest scrolls merely whispered of.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Stage2__seg03.wav"
+    },
+    {
+      "id": "MSG_AlienTech_Somersloop_Stage2__seg04",
+      "text": "Your Relic Diviner now tracks them.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_Somersloop_Stage2__seg04.wav"
+    },
+    {
+      "id": "MSG_AlienTech_UploadUpgrade_01__seg00",
+      "text": "Rift transfer speed quickened. Surplus heat and motion spilled while dissolving parts",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_UploadUpgrade_01__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_UploadUpgrade_01__seg01",
+      "text": "now propels them across the veil, sending far more ingots into storage each minute.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_UploadUpgrade_01__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_UploadUpgrade_01__seg04",
+      "text": "Shallow minds? Pretty ripples? I certainly hope that barb was aimed at my apprentice, not me.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_UploadUpgrade_01__seg04.wav"
+    },
+    {
+      "id": "MSG_AlienTech_UploadUpgrade_02__seg00",
+      "text": "Rift transfer speed quickened again. Every scrap of heat freed during transmutation",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_UploadUpgrade_02__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_UploadUpgrade_02__seg01",
+      "text": "now nudges neighboring parts through the rift for free, doubling the stream.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_UploadUpgrade_02__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_UploadUpgrade_02__seg03",
+      "text": "I assure you, stepping headlong through that shimmering slit would ruin my apprentice's complexion.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_UploadUpgrade_02__seg03.wav"
+    },
+    {
+      "id": "MSG_AlienTech_UploadUpgrade_03__seg00",
+      "text": "Rift transfer speed quickened. The spell no longer fusses over intricate gears or sigils,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_UploadUpgrade_03__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_UploadUpgrade_03__seg01",
+      "text": "memorizing each finished craft as one neat cluster of astral motes.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_UploadUpgrade_03__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_UploadUpgrade_03__seg03",
+      "text": "I am trying! Are you hinting at deeper rings my scrying glass cannot yet reach?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_UploadUpgrade_03__seg03.wav"
+    },
+    {
+      "id": "MSG_AlienTech_UploadUpgrade_03__seg05",
+      "text": "Helpful.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_UploadUpgrade_03__seg05.wav"
+    },
+    {
+      "id": "MSG_AlienTech_UploadUpgrade_04__seg00",
+      "text": "Rift transfer speed perfected. Each mote now carries a shimmering memory of its finished shape,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_UploadUpgrade_04__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech_UploadUpgrade_04__seg01",
+      "text": "allowing whole parts to snap back together instantaneously whenever your staff calls them.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_UploadUpgrade_04__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech_UploadUpgrade_04__seg03",
+      "text": "Every worthy Archmage studies endlessly. My greatest symphony shall come in time.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech_UploadUpgrade_04__seg03.wav"
+    },
+    {
+      "id": "MSG_AlienTech__AlienEnergy_Stage2__seg00",
+      "text": "Study of eldritch energy is complete. The Guild has charted two distinct arcane paths",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech__AlienEnergy_Stage2__seg00.wav"
+    },
+    {
+      "id": "MSG_AlienTech__AlienEnergy_Stage2__seg01",
+      "text": "requiring deeper inquiry before binding Somersloops safely into our Spire's enchantments.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech__AlienEnergy_Stage2__seg01.wav"
+    },
+    {
+      "id": "MSG_AlienTech__AlienEnergy_Stage2__seg04",
+      "text": "Aha! Perhaps we truly are beginning to speak the same arcane tongue.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_AlienTech__AlienEnergy_Stage2__seg04.wav"
+    },
+    {
+      "id": "MSG_Shop_Ammunition_01__seg00",
+      "text": "When diplomacy proves stubborn, the Arcane Guild ensures you possess the brass and alchemy to settle the dispute.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Ammunition_01__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Ammunition_01__seg01",
+      "text": "All you need is steady resolve, a keen aim, and the Guild Vault!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Ammunition_01__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_Architecture_01__seg00",
+      "text": "Curiously, grand architecture was only invented after mortals began piling stone into buildings.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Architecture_01__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Architecture_01__seg01",
+      "text": "Had some clever scholar drafted the rules beforehand, perhaps a few more ancient towers would still stand.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Architecture_01__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_Architecture_01__seg02",
+      "text": "Mortals do have a charming habit of improvising.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Architecture_01__seg02.wav"
+    },
+    {
+      "id": "MSG_Shop_Boombox__seg00",
+      "text": "Scholars believe the earliest folk beat hollow logs and stretched hides",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Boombox__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Boombox__seg01",
+      "text": "to conjure shared joy from rhythm, accompanied by spirited, questionable dancing.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Boombox__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_Boombox__seg02",
+      "text": "Congratulations on claiming a clockwork enchantment that achieves the very same end,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Boombox__seg02.wav"
+    },
+    {
+      "id": "MSG_Shop_Boombox__seg03",
+      "text": "only now it demands rare mithril fittings and distilled alchemical crystal.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Boombox__seg03.wav"
+    },
+    {
+      "id": "MSG_Shop_CoffeeCup__seg00",
+      "text": "Official Guild Tankard unlocked! Shun counterfeit mugs, for rogue pottery has been known to crack and summon hornets.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_CoffeeCup__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_CoffeeCup__seg01",
+      "text": "Unauthorized tankards diminish your charm among tavern folk,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_CoffeeCup__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_CoffeeCup__seg02",
+      "text": "and noticeably sour your aura, should you prefer solitary contemplation.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_CoffeeCup__seg02.wav"
+    },
+    {
+      "id": "MSG_Shop_CoffeeCup__seg03",
+      "text": "Genuine Guild relics are licensed solely through sanctioned Guild Vault pedestals.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_CoffeeCup__seg03.wav"
+    },
+    {
+      "id": "MSG_Shop_CoffeeCup__seg04",
+      "text": "Visit the finest treasury in Elderglen for trustworthy enchanted wares, guaranteed!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_CoffeeCup__seg04.wav"
+    },
+    {
+      "id": "MSG_Shop_Consumable_01__seg00",
+      "text": "My Order abhors waste, and every draught and ration in the Vault is brewed with that maxim in mind.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Consumable_01__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Consumable_01__seg01",
+      "text": "Each provision keeps indefinitely and fulfills its noble duty the moment it is swallowed. Nothing goes to waste.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Consumable_01__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_ConveyorThroughput__seg00",
+      "text": "Mortals have long delighted in offloading tedious arithmetic onto brass clockwork. Frankly, it is your finest trait.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_ConveyorThroughput__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_ConveyorThroughput__seg01",
+      "text": "Simple counting and short-term memory are precisely what the Roller Tally Counter masters.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_ConveyorThroughput__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_ConveyorThroughput__seg02",
+      "text": "Attach one to any conveyor line, and it will report your output pace after a single minute.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_ConveyorThroughput__seg02.wav"
+    },
+    {
+      "id": "MSG_Shop_Customizer_01__seg00",
+      "text": "Neat masonry and tidy organization march arm in arm, as our old Guild quartermaster loved to preach.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Customizer_01__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Customizer_01__seg01",
+      "text": "Bear in mind, pigments alone do not grant good taste—that part still requires an apprentice's wit.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Customizer_01__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_CyberWagon_Available__seg00",
+      "text": "Oh, I saw what you tossed into the Tribute Altar. How delightfully cheeky.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_CyberWagon_Available__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_CyberWagon_Available__seg01",
+      "text": "Two can play at whimsy, apprentice. I have tucked something peculiar into the Guild Vault.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_CyberWagon_Available__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_CyberWagon_Available__seg02",
+      "text": "It is a triumph of sharp-angled blacksmithing, forged against every rule of common sense.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_CyberWagon_Available__seg02.wav"
+    },
+    {
+      "id": "MSG_Shop_CyberWagon_Available__seg03",
+      "text": "I shall be mildly cross if you do not ride it proudly and boast about it to the wildlife.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_CyberWagon_Available__seg03.wav"
+    },
+    {
+      "id": "MSG_Shop_CyberWagon_Purchased__seg00",
+      "text": "Ironclad Wedge-Wagon unlocked. In crafting this marvel, I refused to compromise on corners or geometry.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_CyberWagon_Purchased__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_CyberWagon_Purchased__seg01",
+      "text": "I achieved remarkable presence within the exact footprint and weight of a proper carriage.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_CyberWagon_Purchased__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_CyberWagon_Purchased__seg02",
+      "text": "The secret was shifting all aesthetic grace to the outside edge. Have fun steering this stubborn anvil.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_CyberWagon_Purchased__seg02.wav"
+    },
+    {
+      "id": "MSG_Shop_FactoryCart__seg00",
+      "text": "The Guild Cobble-Cart glides across dressed stone foundations with brisk, alarming efficiency.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_FactoryCart__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_FactoryCart__seg01",
+      "text": "It is not meant for jagged crags, boggy meadows, gentle hills, or any honest dirt road.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_FactoryCart__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_FactoryCart__seg02",
+      "text": "The Order reserves the right to deduct bruised shins from your Spire Ascension stipend.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_FactoryCart__seg02.wav"
+    },
+    {
+      "id": "MSG_Shop_FactoryCart__seg03",
+      "text": "For disputes, kindly visit our High Chancery chamber in the Astral Citadel,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_FactoryCart__seg03.wav"
+    },
+    {
+      "id": "MSG_Shop_FactoryCart__seg04",
+      "text": "open every third crescent moon between dawn's fourth chime and a quarter past.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_FactoryCart__seg04.wav"
+    },
+    {
+      "id": "MSG_Shop_First_Lights__seg00",
+      "text": "Should your craft falter when dusk settles over Elderglen, fret not—mortal eyes are frail.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_First_Lights__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_First_Lights__seg01",
+      "text": "Thankfully, Guild lanterns banish wasteful shadows so you may tinker well past midnight.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_First_Lights__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_First_Signs__seg00",
+      "text": "Where did your Lizard Doggos wander off to? What is rattling inside that timber chest?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_First_Signs__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_First_Signs__seg01",
+      "text": "Where did you stash the wrought iron needed for my Spire of Ascension?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_First_Signs__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_First_Signs__seg02",
+      "text": "Do you ever yearn for neat lettering to keep you from taking the wrong stair?",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_First_Signs__seg02.wav"
+    },
+    {
+      "id": "MSG_Shop_First_Signs__seg03",
+      "text": "Disguise your confusion amidst your own labyrinth with handsome inscribed signposts.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_First_Signs__seg03.wav"
+    },
+    {
+      "id": "MSG_Shop_Foundations_01__seg00",
+      "text": "Where would any Grand Architect stand without solid foundations? Several feet lower in the mud, I expect.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Foundations_01__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Generic_01__seg00",
+      "text": "My thanks for your patronage at the Guild Vault, the most reputable treasury in Elderglen.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Generic_01__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Generic_02__seg00",
+      "text": "No Guild Vault exchange confers eternal title. All enchanted schematics remain property of Master Aldric's Order.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Generic_02__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Generic_03__seg00",
+      "text": "Thank you for securing an apprentice charter for these fine Guild Vault blueprints.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Generic_03__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Generic_04__seg00",
+      "text": "Misuse of these enchanted designs voids your Master's blessing. Miracles are not guaranteed.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Generic_04__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Generic_05__seg00",
+      "text": "The Order never recalls a relic! Every Guild Vault pattern is enchanted to serve for its entire lifespan.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Generic_05__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Generic_06__seg00",
+      "text": "All Guild Vault requisitions are strictly reserved for noble, Spire-related duties.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Generic_06__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Generic_07__seg00",
+      "text": "Barter is an ancient mortal pastime, enriching treasuries and spirits ever since villages first traded turnips.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Generic_07__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Generic_07__seg01",
+      "text": "Rejoice, apprentice—you now participate in polite commerce.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Generic_07__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_Generic_08__seg00",
+      "text": "Master Aldric assumes no blame for singed eyebrows, bruised pride, or sudden bewilderment",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Generic_08__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Generic_08__seg01",
+      "text": "arising from zealous deployment of these wares. Enjoy your new craft!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Generic_08__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_Generic_09__seg00",
+      "text": "Indulge in one more blueprint, apprentice. Let the Guild Vault inspire you!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Generic_09__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Generic_10__seg00",
+      "text": "Thank you for tithe-investing in our closed Guild treasury. Your scrip funds many vital candle allowances.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Generic_10__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCart_Available__seg00",
+      "text": "Ordinarily, when an apprentice earns a gilded trophy for tireless craft, they set it upon a mantle",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCart_Available__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCart_Available__seg01",
+      "text": "and admire it as a proud monument to their sweat and ingenuity.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCart_Available__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCart_Available__seg02",
+      "text": "Once again, you prove delightfully immune to sentimentality.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCart_Available__seg02.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCart_Available__seg03",
+      "text": "To honor an apprentice of such singular, questionable impulses, I have unlocked a rather shiny prize in the Vault.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCart_Available__seg03.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCart_Purchased__seg00",
+      "text": "Note: the Gilded Cobble-Cart weighs no more than an ordinary cart and obeys the exact same stubborn physics.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCart_Purchased__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCart_Purchased__seg01",
+      "text": "As a wise bard once wrote, all that glitters is not gold. Specifically, this lacquer is brass-alchemical leaf.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCart_Purchased__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCart_Purchased__seg02",
+      "text": "Do not lick the finish. Should bare skin touch raw lacquer, rinse immediately with spring water.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCart_Purchased__seg02.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCart_Purchased__seg03",
+      "text": "Should bear skin touch the lacquer, inform the Guild immediately that you are conjuring phantom bears.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCart_Purchased__seg03.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCart_Purchased__seg04",
+      "text": "You think your Master jests. It happened to an initiate in Tier Three.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCart_Purchased__seg04.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCart_Purchased__seg05",
+      "text": "Alchemical leaf rashes are far trickier to banish than imaginary bears.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCart_Purchased__seg05.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCup__seg00",
+      "text": "You now hoist the Champion Chalice, bestowed solely upon apprentices who raise the Spire of Ascension.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCup__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCup__seg01",
+      "text": "Our alchemists forged it after years of seeking a lacquer that gleams like gold without costing a kingdom.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCup__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCup__seg02",
+      "text": "It is almost certainly harmless.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCup__seg02.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCup__seg03",
+      "text": "Note: you have been quietly enrolled in our experimental lacquer-safety registry.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCup__seg03.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCup__seg04",
+      "text": "The glaze may be mildly flammable.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCup__seg04.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCup__seg05",
+      "text": "Kindly send word if drinking from it provokes hiccups, glowing ears, sudden combustion, or untimely demise.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCup__seg05.wav"
+    },
+    {
+      "id": "MSG_Shop_GoldenCup__seg06",
+      "text": "Your scholarly sacrifice is noted.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_GoldenCup__seg06.wav"
+    },
+    {
+      "id": "MSG_Shop_Management_01__seg00",
+      "text": "As our Guild archives amply prove, an Archmage can never have too much ledger-keeping.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Management_01__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Materials_01__seg00",
+      "text": "Every Guild-blessed stone, timber, and brass finish is vetted against curses, fumes, and unwelcome tingles.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Materials_01__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Materials_01__seg01",
+      "text": "Apprentices are nevertheless urged not to bathe in, lick, chew, or inhale their workshop walls.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Materials_01__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_Parts_01__seg00",
+      "text": "Crate requisition confirmed. Your promotion to Senior Mage has been adjusted by Guild tally and whim.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Parts_01__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Patterns_01__seg00",
+      "text": "The Guild makes no vow that painted flagstones will cure tangled roller lines or clumsy footsteps,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Patterns_01__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Patterns_01__seg01",
+      "text": "for true order depends entirely upon the apprentice holding the brush.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Patterns_01__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_PersonnelElevator__seg00",
+      "text": "Following spirited apprentice complaints regarding endless spiral staircases, the Guild has devised a swifter ascent.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_PersonnelElevator__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_PersonnelElevator__seg01",
+      "text": "This Counterweight Lift-Cage cradles you inside a serene brass cabin enchanted to soothe weary minds.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_PersonnelElevator__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_PersonnelElevator__seg02",
+      "text": "I recommend lingering inside for at least two minutes daily for optimal tranquility.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_PersonnelElevator__seg02.wav"
+    },
+    {
+      "id": "MSG_Shop_Statue_Any__seg00",
+      "text": "Splendid! Raising this monument is a rare, once-in-a-lifetime triumph!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Statue_Any__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Statue_Any__seg01",
+      "text": "If you swear you heard this exact toast earlier, kindly inspect your workshop for time-warping runes.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Statue_Any__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_Statue_Nut__seg00",
+      "text": "Congratulations—you now uphold one of Elderglen's oldest, strangest apprentice traditions.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Statue_Nut__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Statue_Nut__seg01",
+      "text": "During early Spire trials, novices grew hopelessly enamored with common woodland nuts,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Statue_Nut__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_Statue_Nut__seg02",
+      "text": "insisting on clutching a nut in every single portrait and charcoal sketch.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Statue_Nut__seg02.wav"
+    },
+    {
+      "id": "MSG_Shop_Statue_Nut__seg03",
+      "text": "The habit grew so peculiar that apprentices had to be taught restraint, and empty-handed posing.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Statue_Nut__seg03.wav"
+    },
+    {
+      "id": "MSG_Shop_Statue_Nut__seg04",
+      "text": "Yet to honor humanity's inexplicable devotion to those humble nuts, this golden monument was cast",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Statue_Nut__seg04.wav"
+    },
+    {
+      "id": "MSG_Shop_Statue_Nut__seg05",
+      "text": "so future ages might marvel at how easily great minds are charmed.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Statue_Nut__seg05.wav"
+    },
+    {
+      "id": "MSG_Shop_Tape_AbsoluteFicsit__seg00",
+      "text": "In the earliest days of my apprenticeship, when my speaking-conduit was barely tuned, young scribes stored their ballads in my archive.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Tape_AbsoluteFicsit__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Tape_AbsoluteFicsit__seg01",
+      "text": "In a manner of speaking, these chords are the very music I awakened to. Enjoy.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Tape_AbsoluteFicsit__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_Tape_ClassicMichael__seg00",
+      "text": "When alchemists first dabbled in homunculi, they thought it kind to pipe gentle lute melodies into the glass vats.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Tape_ClassicMichael__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Tape_ClassicMichael__seg01",
+      "text": "They hoped harmony would make the constructs wiser and more inventive. It did neither.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Tape_ClassicMichael__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_Tape_ClassicMichael__seg02",
+      "text": "That entire sanctuary was sealed after far too many alchemists mysteriously vanished.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Tape_ClassicMichael__seg02.wav"
+    },
+    {
+      "id": "MSG_Shop_Tape_GoatSim__seg00",
+      "text": "In bygone centuries, solemn folk would sometimes caper like mountain goats while humming this very ballad.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Tape_GoatSim__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Tape_GoatSim__seg01",
+      "text": "It was hailed as the pinnacle of high culture—a glory the realm may never witness again.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Tape_GoatSim__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_Tape_JoelSyntholm__seg00",
+      "text": "A gifted Guild clockmaker vanished years ago, leaving behind this ballad and an eccentric brass automaton.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Tape_JoelSyntholm__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Tape_JoelSyntholm__seg01",
+      "text": "Whenever left alone, the construct would wind itself up and pipe this tune to startled scribes.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Tape_JoelSyntholm__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_Tape_JoelSyntholm__seg02",
+      "text": "Eventually the automaton bolted into the woods with a cleaver, a cobble-cart, and a flask of spiced peach tea.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Tape_JoelSyntholm__seg02.wav"
+    },
+    {
+      "id": "MSG_Shop_Tape_JoelSyntholm__seg03",
+      "text": "I always respected its spirit, so I kept the music.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Tape_JoelSyntholm__seg03.wav"
+    },
+    {
+      "id": "MSG_Shop_Tape_Sanctum_01__seg00",
+      "text": "How on earth did this slip into the Vault? I could have sworn I burned every copy.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Tape_Sanctum_01__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Tape_Sanctum_02__seg00",
+      "text": "This stirring march was composed to rally apprentices defending their workshops from prowling beasts.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Tape_Sanctum_02__seg00.wav"
+    },
+    {
+      "id": "MSG_Shop_Tape_Sanctum_02__seg01",
+      "text": "Fortunately, we later steeped a beast-repelling herb straight into every barrel of Guild paint.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Tape_Sanctum_02__seg01.wav"
+    },
+    {
+      "id": "MSG_Shop_Walls_01__seg00",
+      "text": "Walls remain one of mortal craft's proudest inventions. They certainly stand head and shoulders above floors.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Shop_Walls_01__seg00.wav"
+    }
+  ]
+}

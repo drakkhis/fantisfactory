@@ -12,6 +12,11 @@ using CUE4Parse.UE4.Assets.Exports.Engine;
 using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 using CUE4Parse.UE4.Assets.Exports.StaticMesh;
 using CUE4Parse.UE4.Assets.Exports.Texture;
+using CUE4Parse.UE4.Assets.Exports.Wwise;
+using CUE4Parse.UE4.Assets.Objects;
+using CUE4Parse.UE4.Assets.Objects.Properties;
+using CUE4Parse.UE4.Localization;
+using CUE4Parse.UE4.Objects.Core.i18N;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Objects.Core.Serialization;
@@ -77,6 +82,7 @@ internal static class Program
 
         string? filter = null;
         string? dumpSpecsOut = null;
+        string? dumpNarrativeOut = null;
         string? inspectTex = null;
         string? outDir = Path.Combine(repoRoot, "assets", "reference_models", "raw_glbs");
 
@@ -86,15 +92,17 @@ internal static class Program
                 filter = args[++i];
             else if (args[i].Equals("--dump-specs", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                 dumpSpecsOut = args[++i];
+            else if (args[i].Equals("--dump-narrative", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                dumpNarrativeOut = args[++i];
             else if (args[i].Equals("--inspect-tex", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                 inspectTex = args[++i];
             else if (args[i].Equals("--out", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                 outDir = args[++i];
         }
 
-        if (!smokeTest && !extractAll && filter is null && dumpSpecsOut is null && inspectTex is null)
+        if (!smokeTest && !extractAll && filter is null && dumpSpecsOut is null && dumpNarrativeOut is null && inspectTex is null)
         {
-            Console.WriteLine("Usage: FantisExtractor [--smoke-test] [--extract-all] [--filter <sub>] [--with-materials] [--out <dir>] [--dump-specs <json_out>] [--inspect-tex <sub>]");
+            Console.WriteLine("Usage: FantisExtractor [--smoke-test] [--extract-all] [--filter <sub>] [--with-materials] [--out <dir>] [--dump-specs <json_out>] [--dump-narrative <json_out>] [--inspect-tex <sub>]");
             return 1;
         }
 
@@ -120,6 +128,80 @@ internal static class Program
         provider.LoadVirtualPaths();
 
         Console.WriteLine($"Mounted provider with {provider.Files.Count} virtual files.");
+
+        int locEntriesLoaded = 0;
+        var locFallback = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+        if (dumpNarrativeOut is not null)
+        {
+            var locFiles = provider.Files.Values
+                .Where(f => f.Path.EndsWith(".locres", StringComparison.OrdinalIgnoreCase)
+                         || f.Path.EndsWith(".locmeta", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            Console.WriteLine($"Found {locFiles.Count} .locres/.locmeta file(s) in mounted containers.");
+            foreach (var lf in locFiles.Where(f => f.Path.EndsWith(".locmeta", StringComparison.OrdinalIgnoreCase)))
+            {
+                if (lf.TryCreateReader(out var metaAr))
+                {
+                    using (metaAr)
+                    {
+                        var meta = new FTextLocalizationMetaDataResource(metaAr);
+                        Console.WriteLine($"  LocMeta {lf.Path}: Native={meta.NativeCulture}, Cultures=[{string.Join(", ", meta.CompiledCultures ?? [])}]");
+                    }
+                }
+            }
+
+            try
+            {
+                provider.LoadLocalization(ELanguage.English);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Info: provider.LoadLocalization(English) skipped: {ex.Message}");
+            }
+
+            locEntriesLoaded = provider.Internationalization.Values.Sum(d => d.Count);
+            if (locEntriesLoaded == 0)
+            {
+                foreach (var culture in new[] { "en-US", "en", "en-GB" })
+                {
+                    if (provider.TryChangeCulture(culture))
+                    {
+                        locEntriesLoaded = provider.Internationalization.Values.Sum(d => d.Count);
+                        if (locEntriesLoaded > 0) break;
+                    }
+                }
+            }
+
+            // Direct .locres fallback for English when Internationalization.AvailableCultures wasn't populated
+            foreach (var lf in locFiles.Where(f =>
+                f.Path.EndsWith(".locres", StringComparison.OrdinalIgnoreCase)
+                && (f.Path.Contains("/en/", StringComparison.OrdinalIgnoreCase)
+                    || f.Path.Contains("/en-US/", StringComparison.OrdinalIgnoreCase))))
+            {
+                if (!lf.TryCreateReader(out var locAr)) continue;
+                using (locAr)
+                {
+                    var res = new FTextLocalizationResource(locAr);
+                    foreach (var (nsKey, entries) in res.Entries)
+                    {
+                        if (!locFallback.TryGetValue(nsKey.Str, out var dict))
+                        {
+                            dict = new Dictionary<string, string>(StringComparer.Ordinal);
+                            locFallback[nsKey.Str] = dict;
+                        }
+                        foreach (var (strKey, entry) in entries)
+                        {
+                            dict[strKey.Str] = entry.LocalizedString;
+                        }
+                    }
+                }
+            }
+
+            var fallbackCount = locFallback.Values.Sum(d => d.Count);
+            locEntriesLoaded = Math.Max(locEntriesLoaded, fallbackCount);
+            Console.WriteLine($"Loaded {locEntriesLoaded} English localization entries ({locFallback.Count} fallback namespaces).");
+        }
 
         if (smokeTest)
         {
@@ -152,6 +234,11 @@ internal static class Program
         if (dumpSpecsOut is not null)
         {
             DumpBuildableSpecs(provider, dumpSpecsOut, errorsLogPath);
+        }
+
+        if (dumpNarrativeOut is not null)
+        {
+            DumpNarrativeCatalog(provider, dumpNarrativeOut, locEntriesLoaded, locFallback, errorsLogPath);
         }
 
         if (inspectTex is not null)
@@ -716,5 +803,932 @@ internal static class Program
                 }
             }
         }
+    }
+
+    private sealed class NarrativeSenderInfo
+    {
+        public string AssetName { get; set; } = "";
+        public string PackagePath { get; set; } = "";
+        public string UeClassPath { get; set; } = "";
+        public string SenderName { get; set; } = "";
+        public string SenderNameNamespace { get; set; } = "";
+        public string SenderNameKey { get; set; } = "";
+        public string ImportTag { get; set; } = "";
+        public string MessageJingle { get; set; } = "";
+        public string PresentationMusic { get; set; } = "";
+        public string LogoMaterial { get; set; } = "";
+    }
+
+    private sealed class NarrativeSubtitleSegment
+    {
+        public int Index { get; set; }
+        public string Subtitle { get; set; } = "";
+        public string Namespace { get; set; } = "";
+        public string Key { get; set; } = "";
+        public string SenderClass { get; set; } = "";
+        public float TimeStamp { get; set; }
+        public string PresentationSlide { get; set; } = "";
+    }
+
+    private sealed class NarrativeMediaEntry
+    {
+        public uint MediaId { get; set; }
+        public string DebugName { get; set; } = "";
+        public string MediaPathName { get; set; } = "";
+        public bool Streaming { get; set; }
+        public string PackagedFilePath { get; set; } = "";
+    }
+
+    private sealed class NarrativeSoundBankEntry
+    {
+        public uint SoundBankId { get; set; }
+        public string DebugName { get; set; } = "";
+        public string SoundBankPathName { get; set; } = "";
+        public string PackagedFilePath { get; set; } = "";
+    }
+
+    private sealed class NarrativeAudioEventInfo
+    {
+        public string ObjectPath { get; set; } = "";
+        public string PackagePath { get; set; } = "";
+        public bool Loaded { get; set; }
+        public uint? EventId { get; set; }
+        public string DebugName { get; set; } = "";
+        public float? MinimumDuration { get; set; }
+        public float? MaximumDuration { get; set; }
+        public bool? IsInfinite { get; set; }
+        public float? MaxAttenuationRadius { get; set; }
+        public Dictionary<string, List<NarrativeMediaEntry>> MediaByLanguage { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, List<NarrativeSoundBankEntry>> SoundBanksByLanguage { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+        public string? Error { get; set; }
+    }
+
+    private sealed class NarrativeMessageEntry
+    {
+        public string AssetName { get; set; } = "";
+        public string ExportType { get; set; } = "";
+        public string PackagePath { get; set; } = "";
+        public string UeObjectPath { get; set; } = "";
+        public string Category { get; set; } = "";
+        public string SubCategory { get; set; } = "";
+        public bool IsLegacy { get; set; }
+        public string Title { get; set; } = "";
+        public string TitleNamespace { get; set; } = "";
+        public string TitleKey { get; set; } = "";
+        public string Message { get; set; } = "";
+        public string MessageNamespace { get; set; } = "";
+        public string MessageKey { get; set; } = "";
+        public string AudioEventPath { get; set; } = "";
+        public NarrativeAudioEventInfo? AudioEventInfo { get; set; }
+        public List<NarrativeSubtitleSegment> Subtitles { get; set; } = [];
+        public string SpeakerClassification { get; set; } = "";
+        public string TriggerClass { get; set; } = "";
+        public Dictionary<string, object?> TriggerSummary { get; set; } = [];
+        public List<Dictionary<string, object?>> Conditions { get; set; } = [];
+        public string BarkMessageType { get; set; } = "";
+        public float Priority { get; set; }
+        public float TriggerDelay { get; set; }
+        public bool CanBeQueued { get; set; }
+        public bool CanBeRepeated { get; set; }
+        public bool CanInterrupt { get; set; }
+        public bool PlayInterruptMessage { get; set; }
+        public bool BlockedByCooldown { get; set; }
+        public string MessageSharing { get; set; } = "";
+        public float MessageSharingDistanceOverride { get; set; }
+        public string OnboardingStep { get; set; } = "";
+        public string LegacySenderClass { get; set; } = "";
+        public string OverrideText { get; set; } = "";
+    }
+
+    private sealed class ExtraTextSnippet
+    {
+        public string ExportName { get; set; } = "";
+        public string ExportType { get; set; } = "";
+        public string PropertyPath { get; set; } = "";
+        public string Text { get; set; } = "";
+        public string Namespace { get; set; } = "";
+        public string Key { get; set; } = "";
+    }
+
+    private sealed class ExtraSubtitleAssetEntry
+    {
+        public string AssetName { get; set; } = "";
+        public string PackagePath { get; set; } = "";
+        public string UeObjectPath { get; set; } = "";
+        public List<ExtraTextSnippet> Texts { get; set; } = [];
+    }
+
+    private sealed class ExtractedFText
+    {
+        public string Text { get; init; } = "";
+        public string Namespace { get; init; } = "";
+        public string Key { get; init; } = "";
+    }
+
+    private static Dictionary<string, Dictionary<string, string>> s_locFallback = new(StringComparer.OrdinalIgnoreCase);
+
+    private static void DumpNarrativeCatalog(
+        DefaultFileProvider provider,
+        string jsonOut,
+        int locEntriesLoaded,
+        Dictionary<string, Dictionary<string, string>> locFallback,
+        string errorsLogPath)
+    {
+        s_locFallback = locFallback;
+        var candidateFiles = provider.Files.Values
+            .Where(f => IsNarrativeCandidatePackage(f.Path))
+            .OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        Console.WriteLine($"Scanning {candidateFiles.Count} narrative/message/cinematic candidate packages...");
+
+        var senders = new List<NarrativeSenderInfo>();
+        var messages = new List<NarrativeMessageEntry>();
+        var extraAssets = new List<ExtraSubtitleAssetEntry>();
+        var errors = new List<string>();
+        var audioCache = new Dictionary<string, NarrativeAudioEventInfo>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var gf in candidateFiles)
+        {
+            try
+            {
+                if (!provider.TryLoadPackage(gf, out var pkg))
+                {
+                    errors.Add($"[NARRATIVE_LOAD] {gf.Path}: TryLoadPackage returned false");
+                    continue;
+                }
+
+                var pkgExports = pkg.GetExports().ToList();
+                var handledAsMessageOrSender = false;
+
+                if (gf.Path.StartsWith("FactoryGame/Content/FactoryGame/Interface/UI/Message/Sender/", StringComparison.OrdinalIgnoreCase))
+                {
+                    var bpClass = pkgExports.OfType<UBlueprintGeneratedClass>().FirstOrDefault();
+                    if (bpClass != null)
+                    {
+                        var senderInfo = ExtractSenderInfo(bpClass, gf.Path);
+                        if (senderInfo != null)
+                        {
+                            senders.Add(senderInfo);
+                            handledAsMessageOrSender = true;
+                        }
+                    }
+                }
+
+                foreach (var exp in pkgExports)
+                {
+                    var expType = exp.ExportType ?? "";
+                    var isFGMessage = expType.Equals("FGMessage", StringComparison.OrdinalIgnoreCase)
+                        || HasProperty(exp, "mSubtitles")
+                        || HasProperty(exp, "mDialogueData");
+
+                    if (isFGMessage)
+                    {
+                        var entry = ExtractNarrativeMessage(provider, exp, gf.Path, audioCache);
+                        messages.Add(entry);
+                        handledAsMessageOrSender = true;
+                    }
+                }
+
+                if (!handledAsMessageOrSender &&
+                    (gf.Path.StartsWith("FactoryGame/Content/FactoryGame/Interface/UI/Message/", StringComparison.OrdinalIgnoreCase)
+                     || gf.Path.StartsWith("FactoryGame/Content/FactoryGame/Cinematics/", StringComparison.OrdinalIgnoreCase)
+                     || gf.Path.StartsWith("FactoryGame/Content/FactoryGame/Narrative/", StringComparison.OrdinalIgnoreCase)))
+                {
+                    var extra = ExtractExtraSubtitleAsset(provider, gf.Path, pkgExports);
+                    if (extra != null && extra.Texts.Count > 0)
+                    {
+                        extraAssets.Add(extra);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                errors.Add($"[NARRATIVE] {gf.Path}: {ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        messages = messages
+            .OrderBy(m => m.IsLegacy)
+            .ThenBy(m => m.Category, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(m => m.SubCategory, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(m => m.AssetName, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var activeMessages = messages.Where(m => !m.IsLegacy).ToList();
+        var activeByCategory = activeMessages
+            .GroupBy(m => m.Category)
+            .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.Count());
+        var activeBySpeaker = activeMessages
+            .GroupBy(m => m.SpeakerClassification)
+            .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        var totalAdaSegments = activeMessages
+            .SelectMany(m => m.Subtitles)
+            .Count(s => IsAdaSender(s.SenderClass));
+        var totalAlienSegments = activeMessages
+            .SelectMany(m => m.Subtitles)
+            .Count(s => IsAlienSender(s.SenderClass));
+        var totalAdaWords = activeMessages
+            .SelectMany(m => m.Subtitles)
+            .Where(s => IsAdaSender(s.SenderClass))
+            .Sum(s => CountWords(s.Subtitle));
+
+        var catalog = new
+        {
+            generatedAtUtc = DateTime.UtcNow.ToString("O"),
+            localizationEntriesLoaded = locEntriesLoaded,
+            summary = new
+            {
+                totalMessages = messages.Count,
+                activeMessages = activeMessages.Count,
+                legacyMessages = messages.Count - activeMessages.Count,
+                sendersCount = senders.Count,
+                extraSubtitleAssetsCount = extraAssets.Count,
+                uniqueAudioEventsLoaded = audioCache.Values.Count(a => a.Loaded),
+                activeByCategory,
+                activeBySpeakerClassification = activeBySpeaker,
+                totalActiveAdaSegments = totalAdaSegments,
+                totalActiveAlienSegments = totalAlienSegments,
+                totalActiveAdaWords = totalAdaWords,
+                errorsCount = errors.Count,
+            },
+            senders,
+            messages,
+            extraSubtitleAssets = extraAssets,
+            errors,
+        };
+
+        var fullOutPath = Path.GetFullPath(jsonOut);
+        Directory.CreateDirectory(Path.GetDirectoryName(fullOutPath)!);
+        var json = JsonSerializer.Serialize(
+            catalog,
+            new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+            });
+        File.WriteAllText(fullOutPath, json);
+
+        if (errors.Count > 0)
+            File.AppendAllLines(errorsLogPath, errors);
+
+        Console.WriteLine(
+            $"Narrative dump complete: total={messages.Count} (active={activeMessages.Count}, legacy={messages.Count - activeMessages.Count}), " +
+            $"senders={senders.Count}, extra={extraAssets.Count}, adaSegments={totalAdaSegments}, adaWords={totalAdaWords}, errors={errors.Count} -> {jsonOut}");
+    }
+
+    private static bool IsNarrativeCandidatePackage(string path)
+    {
+        if (!path.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase))
+            return false;
+        if (!path.StartsWith("FactoryGame/Content/FactoryGame/", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        if (path.StartsWith("FactoryGame/Content/FactoryGame/Narrative/", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("FactoryGame/Content/FactoryGame/Interface/UI/Message/", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("FactoryGame/Content/FactoryGame/Cinematics/", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        var fileName = Path.GetFileName(path);
+        return fileName.StartsWith("MSG_", StringComparison.OrdinalIgnoreCase)
+            || fileName.StartsWith("Message_", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string PackagePathToUeObjectPath(string packagePath, string assetName)
+    {
+        var withoutExt = packagePath.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)
+            ? packagePath[..^".uasset".Length]
+            : packagePath;
+        const string prefix = "FactoryGame/Content/";
+        var uePkg = withoutExt.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+            ? "/Game/" + withoutExt[prefix.Length..]
+            : "/" + withoutExt;
+        return $"{uePkg}.{assetName}";
+    }
+
+    private static string? UeObjectPathToPackagePath(string ueObjectPath)
+    {
+        if (string.IsNullOrWhiteSpace(ueObjectPath))
+            return null;
+
+        var clean = ueObjectPath.Trim();
+        var colonIdx = clean.IndexOf(':');
+        if (colonIdx >= 0)
+            clean = clean[..colonIdx];
+
+        var lastSlash = clean.LastIndexOf('/');
+        var dotIdx = clean.LastIndexOf('.');
+        if (dotIdx > lastSlash && dotIdx >= 0)
+            clean = clean[..dotIdx];
+
+        if (!clean.StartsWith("/Game/", StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        return "FactoryGame/Content/" + clean["/Game/".Length..] + ".uasset";
+    }
+
+    private static FPropertyTag? FindProperty(IPropertyHolder holder, string propName) =>
+        holder.Properties?.FirstOrDefault(p => p.Name.Text != null && p.Name.Text.Equals(propName, StringComparison.OrdinalIgnoreCase));
+
+    private static bool HasProperty(IPropertyHolder holder, string propName) => FindProperty(holder, propName) != null;
+
+    private static ExtractedFText ReadExtractedFText(DefaultFileProvider provider, IPropertyHolder holder, string propName)
+    {
+        var prop = FindProperty(holder, propName);
+        if (prop?.Tag is TextProperty tp)
+            return ExtractFromFText(provider, tp.Value);
+        if (prop?.Tag?.GenericValue is FText ft)
+            return ExtractFromFText(provider, ft);
+        return new ExtractedFText();
+    }
+
+    private static ExtractedFText ExtractFromFText(DefaultFileProvider provider, FText? ft)
+    {
+        if (ft is null)
+            return new ExtractedFText();
+
+        var ns = "";
+        var key = "";
+        var text = ft.Text ?? "";
+
+        if (ft.TextHistory is FTextHistory.Base b)
+        {
+            ns = b.Namespace ?? "";
+            key = b.Key ?? "";
+            if (string.IsNullOrEmpty(text))
+                text = provider.Internationalization.SafeGet(ns, key, b.SourceString);
+            if (string.IsNullOrEmpty(text) && s_locFallback.TryGetValue(ns, out var nsDict) && nsDict.TryGetValue(key, out var locVal))
+                text = locVal;
+            if (string.IsNullOrEmpty(text))
+                text = b.SourceString ?? "";
+        }
+        else if (ft.TextHistory is FTextHistory.StringTableEntry st)
+        {
+            ns = st.TableId.Text ?? "";
+            key = st.Key ?? "";
+            if (string.IsNullOrEmpty(text))
+                text = !string.IsNullOrEmpty(st.LocalizedString) ? st.LocalizedString : (st.SourceString ?? "");
+            if (string.IsNullOrEmpty(text) && s_locFallback.TryGetValue(ns, out var nsDict) && nsDict.TryGetValue(key, out var locVal))
+                text = locVal;
+        }
+
+        return new ExtractedFText
+        {
+            Text = text,
+            Namespace = ns,
+            Key = key,
+        };
+    }
+
+    private static string ReadSoftObjectPathString(IPropertyHolder holder, string propName)
+    {
+        var prop = FindProperty(holder, propName);
+        if (prop?.Tag is SoftObjectProperty sop)
+        {
+            var assetPath = sop.Value.AssetPathName.Text ?? "";
+            if (string.IsNullOrEmpty(assetPath) || assetPath.Equals("None", StringComparison.OrdinalIgnoreCase))
+                return "";
+            return string.IsNullOrEmpty(sop.Value.SubPathString) ? assetPath : $"{assetPath}:{sop.Value.SubPathString}";
+        }
+        if (prop?.Tag is ObjectProperty op && op.Value is { IsNull: false })
+        {
+            return op.Value.ResolvedObject?.GetPathName() ?? "";
+        }
+        return "";
+    }
+
+    private static string ReadObjectPathString(IPropertyHolder holder, string propName)
+    {
+        var prop = FindProperty(holder, propName);
+        if (prop?.Tag is ObjectProperty op && op.Value is { IsNull: false })
+            return op.Value.ResolvedObject?.GetPathName() ?? "";
+        if (prop?.Tag is ClassProperty cp && cp.Value is { IsNull: false })
+            return cp.Value.ResolvedObject?.GetPathName() ?? "";
+        return "";
+    }
+
+    private static bool ReadBoolProp(IPropertyHolder holder, string propName, bool defaultVal = false)
+    {
+        var prop = FindProperty(holder, propName);
+        if (prop?.Tag is BoolProperty bp)
+            return bp.Value;
+        return holder.GetOrDefault(propName, defaultVal, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static float ReadFloatProp(IPropertyHolder holder, string propName, float defaultVal = 0f)
+    {
+        var prop = FindProperty(holder, propName);
+        if (prop?.Tag is FloatProperty fp)
+            return fp.Value;
+        if (prop?.Tag is DoubleProperty dp)
+            return (float)dp.Value;
+        return holder.GetOrDefault(propName, defaultVal, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static NarrativeSenderInfo? ExtractSenderInfo(UBlueprintGeneratedClass bpClass, string packagePath)
+    {
+        if (bpClass.ClassDefaultObject is not { IsNull: false } cdoPtr || !cdoPtr.TryLoad(out var cdo) || cdo is null)
+            return null;
+
+        var provider = (cdo.Owner?.Provider as DefaultFileProvider)!;
+        var senderName = ReadExtractedFText(provider, cdo, "mSenderName");
+        var importTag = cdo.GetOrDefault<FName>("mImportTag", comparisonType: StringComparison.OrdinalIgnoreCase);
+        var assetName = Path.GetFileNameWithoutExtension(packagePath);
+
+        return new NarrativeSenderInfo
+        {
+            AssetName = assetName,
+            PackagePath = packagePath,
+            UeClassPath = PackagePathToUeObjectPath(packagePath, bpClass.Name ?? (assetName + "_C")),
+            SenderName = senderName.Text,
+            SenderNameNamespace = senderName.Namespace,
+            SenderNameKey = senderName.Key,
+            ImportTag = importTag.IsNone ? "" : (importTag.Text ?? ""),
+            MessageJingle = ReadObjectPathString(cdo, "mMessageJingle"),
+            PresentationMusic = ReadObjectPathString(cdo, "mPresentationMusic"),
+            LogoMaterial = ReadObjectPathString(cdo, "mLogoMaterial"),
+        };
+    }
+
+    private static NarrativeMessageEntry ExtractNarrativeMessage(
+        DefaultFileProvider provider,
+        UObject exp,
+        string packagePath,
+        Dictionary<string, NarrativeAudioEventInfo> audioCache)
+    {
+        var assetName = exp.Name ?? Path.GetFileNameWithoutExtension(packagePath);
+        var (category, subCategory) = ParseNarrativeCategory(packagePath);
+
+        var title = ReadExtractedFText(provider, exp, "mTitle");
+        var message = ReadExtractedFText(provider, exp, "mMessage");
+        var overrideText = ReadExtractedFText(provider, exp, "mOverrideText");
+
+        var isLegacyFlag = ReadBoolProp(exp, "mIsLegacyMessage", false);
+        var isLegacy = isLegacyFlag
+            || packagePath.Contains("/LegacyMessages/", StringComparison.OrdinalIgnoreCase)
+            || !(exp.ExportType ?? "").Equals("FGMessage", StringComparison.OrdinalIgnoreCase);
+
+        var audioEventPath = ReadSoftObjectPathString(exp, "mAudioEvent");
+        NarrativeAudioEventInfo? audioInfo = null;
+        if (!string.IsNullOrEmpty(audioEventPath))
+        {
+            audioInfo = InspectAkAudioEvent(provider, audioEventPath, audioCache);
+        }
+
+        var subtitles = new List<NarrativeSubtitleSegment>();
+        var subProp = FindProperty(exp, "mSubtitles");
+        if (subProp?.Tag is ArrayProperty ap && ap.Value?.Properties is { } subItems)
+        {
+            var idx = 0;
+            foreach (var item in subItems)
+            {
+                if (item is StructProperty sp && sp.Value?.StructType is FStructFallback sf)
+                {
+                    var subText = ReadExtractedFText(provider, sf, "Subtitle");
+                    var senderClass = ReadObjectPathString(sf, "SenderClass");
+                    var timeStamp = ReadFloatProp(sf, "TimeStamp", 0f);
+                    var slide = ReadObjectPathString(sf, "PresentationSlideWidget");
+
+                    subtitles.Add(new NarrativeSubtitleSegment
+                    {
+                        Index = idx,
+                        Subtitle = subText.Text,
+                        Namespace = subText.Namespace,
+                        Key = subText.Key,
+                        SenderClass = senderClass,
+                        TimeStamp = timeStamp,
+                        PresentationSlide = slide,
+                    });
+                }
+                idx++;
+            }
+        }
+
+        // Also capture legacy mDialogueData subtitles if present and mSubtitles was empty
+        if (subtitles.Count == 0)
+        {
+            var dlgProp = FindProperty(exp, "mDialogueData");
+            if (dlgProp?.Tag is ArrayProperty dap && dap.Value?.Properties is { } dlgItems)
+            {
+                var idx = 0;
+                foreach (var dlgItem in dlgItems)
+                {
+                    if (dlgItem is StructProperty dsp && dsp.Value?.StructType is FStructFallback dsf)
+                    {
+                        var dlgSubProp = FindProperty(dsf, "MessageSubtitles");
+                        if (dlgSubProp?.Tag is ArrayProperty msAp && msAp.Value?.Properties is { } msgSubItems)
+                        {
+                            foreach (var subItem in msgSubItems)
+                            {
+                                if (subItem is StructProperty ssp && ssp.Value?.StructType is FStructFallback ssf)
+                                {
+                                    var subText = ReadExtractedFText(provider, ssf, "Subtitle");
+                                    subtitles.Add(new NarrativeSubtitleSegment
+                                    {
+                                        Index = idx++,
+                                        Subtitle = subText.Text,
+                                        Namespace = subText.Namespace,
+                                        Key = subText.Key,
+                                        SenderClass = ReadObjectPathString(ssf, "SenderClass"),
+                                        TimeStamp = ReadFloatProp(ssf, "TimeStamp", 0f),
+                                        PresentationSlide = ReadObjectPathString(ssf, "PresentationSlideWidget"),
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        var legacySender = ReadSoftObjectPathString(exp, "mSenderClass");
+        if (string.IsNullOrEmpty(legacySender))
+            legacySender = ReadObjectPathString(exp, "mSenderClass");
+
+        var (triggerClass, triggerSummary) = ExtractDependencySummary(provider, FindProperty(exp, "mTrigger")?.Tag);
+
+        var conditions = new List<Dictionary<string, object?>>();
+        var condProp = FindProperty(exp, "mConditions");
+        if (condProp?.Tag is ArrayProperty cap && cap.Value?.Properties is { } condItems)
+        {
+            foreach (var cItem in condItems)
+            {
+                var (cClass, cSummary) = ExtractDependencySummary(provider, cItem);
+                if (!string.IsNullOrEmpty(cClass) || cSummary.Count > 0)
+                {
+                    cSummary["dependencyClass"] = cClass;
+                    conditions.Add(cSummary);
+                }
+            }
+        }
+
+        return new NarrativeMessageEntry
+        {
+            AssetName = assetName,
+            ExportType = exp.ExportType ?? "",
+            PackagePath = packagePath,
+            UeObjectPath = PackagePathToUeObjectPath(packagePath, assetName),
+            Category = category,
+            SubCategory = subCategory,
+            IsLegacy = isLegacy,
+            Title = title.Text,
+            TitleNamespace = title.Namespace,
+            TitleKey = title.Key,
+            Message = message.Text,
+            MessageNamespace = message.Namespace,
+            MessageKey = message.Key,
+            AudioEventPath = audioEventPath,
+            AudioEventInfo = audioInfo,
+            Subtitles = subtitles,
+            SpeakerClassification = ClassifySpeakers(subtitles, legacySender, packagePath),
+            TriggerClass = triggerClass,
+            TriggerSummary = triggerSummary,
+            Conditions = conditions,
+            BarkMessageType = ReadObjectPathString(exp, "mBarkMessageType"),
+            Priority = ReadFloatProp(exp, "mPriority", 0f),
+            TriggerDelay = ReadFloatProp(exp, "mTriggerDelay", 0f),
+            CanBeQueued = ReadBoolProp(exp, "mCanBeQueued", false),
+            CanBeRepeated = ReadBoolProp(exp, "mCanBeRepeated", false),
+            CanInterrupt = ReadBoolProp(exp, "mCanInterrupt", false),
+            PlayInterruptMessage = ReadBoolProp(exp, "mPlayInterruptMessage", true),
+            BlockedByCooldown = ReadBoolProp(exp, "mBlockedByCooldown", false),
+            MessageSharing = ReadPropertyString(exp, "mMessageSharing"),
+            MessageSharingDistanceOverride = ReadFloatProp(exp, "mMessageSharingDistanceOverride", 0f),
+            OnboardingStep = ReadObjectPathString(exp, "mOnboardingStep"),
+            LegacySenderClass = legacySender,
+            OverrideText = overrideText.Text,
+        };
+    }
+
+    private static (string Category, string SubCategory) ParseNarrativeCategory(string packagePath)
+    {
+        const string narrPrefix = "FactoryGame/Content/FactoryGame/Narrative/";
+        if (packagePath.StartsWith(narrPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            var rel = packagePath[narrPrefix.Length..];
+            var parts = rel.Split('/');
+            var cat = parts.Length >= 2 ? parts[0] : "Root";
+            var sub = parts.Length >= 3 ? string.Join("/", parts[1..^1]) : "";
+            return (cat, sub);
+        }
+
+        const string fgPrefix = "FactoryGame/Content/FactoryGame/";
+        if (packagePath.StartsWith(fgPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            var rel = packagePath[fgPrefix.Length..];
+            var parts = rel.Split('/');
+            return (parts.Length >= 2 ? parts[0] : "Other", parts.Length >= 3 ? string.Join("/", parts[1..^1]) : "");
+        }
+
+        return ("Other", "");
+    }
+
+    private static bool IsAdaSender(string? senderClass)
+    {
+        if (string.IsNullOrEmpty(senderClass))
+            return true;
+        return senderClass.Contains("Sender_ADA", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsAlienSender(string? senderClass) =>
+        !string.IsNullOrEmpty(senderClass) && senderClass.Contains("Sender_Aliens", StringComparison.OrdinalIgnoreCase);
+
+    private static string ClassifySpeakers(List<NarrativeSubtitleSegment> subtitles, string legacySender, string packagePath)
+    {
+        if (subtitles.Count == 0)
+            return "no_subtitles";
+
+        bool hasAda = false;
+        bool hasAlien = false;
+        bool hasOther = false;
+
+        foreach (var seg in subtitles)
+        {
+            var sc = string.IsNullOrEmpty(seg.SenderClass) ? legacySender : seg.SenderClass;
+            if (IsAlienSender(sc))
+                hasAlien = true;
+            else if (string.IsNullOrEmpty(sc))
+            {
+                if (packagePath.Contains("/Alien/", StringComparison.OrdinalIgnoreCase))
+                    hasAlien = true;
+                else
+                    hasAda = true;
+            }
+            else if (sc.Contains("Sender_ADA", StringComparison.OrdinalIgnoreCase))
+                hasAda = true;
+            else
+                hasOther = true;
+        }
+
+        if (hasAda && hasAlien) return "mixed_ada_alien";
+        if (hasAda && !hasOther) return "ada_only";
+        if (hasAlien && !hasAda && !hasOther) return "alien_only";
+        if (hasAda) return "mixed_ada_other";
+        return "other";
+    }
+
+    private static NarrativeAudioEventInfo InspectAkAudioEvent(
+        DefaultFileProvider provider,
+        string audioEventPath,
+        Dictionary<string, NarrativeAudioEventInfo> cache)
+    {
+        if (cache.TryGetValue(audioEventPath, out var existing))
+            return existing;
+
+        var pkgPath = UeObjectPathToPackagePath(audioEventPath) ?? "";
+        var info = new NarrativeAudioEventInfo
+        {
+            ObjectPath = audioEventPath,
+            PackagePath = pkgPath,
+        };
+
+        try
+        {
+            if (string.IsNullOrEmpty(pkgPath) || !provider.TryGetGameFile(pkgPath, out var gf) || !provider.TryLoadPackage(gf, out var pkg))
+            {
+                info.Error = "AudioEvent package not found or failed to load";
+                cache[audioEventPath] = info;
+                return info;
+            }
+
+            var exports = pkg.GetExports().ToList();
+            var akEvent = exports.OfType<CUE4Parse.UE4.Assets.Exports.Wwise.UAkAudioEvent>().FirstOrDefault();
+            if (akEvent != null)
+            {
+                info.Loaded = true;
+                info.MinimumDuration = akEvent.MinimumDuration;
+                info.MaximumDuration = akEvent.MaximumDuration;
+                info.IsInfinite = akEvent.IsInfinite;
+                info.MaxAttenuationRadius = akEvent.MaxAttenuationRadius;
+
+                if (akEvent.EventCookedData is { } cooked)
+                {
+                    info.EventId = cooked.EventId;
+                    info.DebugName = cooked.DebugName.IsNone ? "" : (cooked.DebugName.Text ?? "");
+
+                    foreach (var (lang, evData) in cooked.EventLanguageMap)
+                    {
+                        if (evData is null) continue;
+                        var langKey = lang.LanguageName.IsNone ? $"Lang_{lang.LanguageId}" : (lang.LanguageName.Text ?? $"Lang_{lang.LanguageId}");
+                        var data = evData.Value;
+
+                        if (data.Media.Length > 0)
+                        {
+                            var mediaList = new List<NarrativeMediaEntry>();
+                            foreach (var m in data.Media)
+                            {
+                                mediaList.Add(new NarrativeMediaEntry
+                                {
+                                    MediaId = m.MediaId,
+                                    DebugName = m.DebugName.IsNone ? "" : (m.DebugName.Text ?? ""),
+                                    MediaPathName = m.MediaPathName.IsNone ? "" : (m.MediaPathName.Text ?? ""),
+                                    Streaming = m.bStreaming,
+                                    PackagedFilePath = m.PackagedFile is { PathName.IsNone: false } ? (m.PackagedFile.PathName.Text ?? "") : "",
+                                });
+                            }
+                            info.MediaByLanguage[langKey] = mediaList;
+                        }
+
+                        if (data.SoundBanks.Length > 0)
+                        {
+                            var sbList = new List<NarrativeSoundBankEntry>();
+                            foreach (var sb in data.SoundBanks)
+                            {
+                                sbList.Add(new NarrativeSoundBankEntry
+                                {
+                                    SoundBankId = sb.SoundBankId,
+                                    DebugName = sb.DebugName.IsNone ? "" : (sb.DebugName.Text ?? ""),
+                                    SoundBankPathName = sb.SoundBankPathName.IsNone ? "" : (sb.SoundBankPathName.Text ?? ""),
+                                    PackagedFilePath = sb.PackagedFile is { PathName.IsNone: false } ? (sb.PackagedFile.PathName.Text ?? "") : "",
+                                });
+                            }
+                            info.SoundBanksByLanguage[langKey] = sbList;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                var first = exports.FirstOrDefault();
+                info.Error = first != null ? $"Unexpected export type {first.ExportType}" : "No exports";
+            }
+        }
+        catch (Exception ex)
+        {
+            info.Error = $"{ex.GetType().Name}: {ex.Message}";
+        }
+
+        cache[audioEventPath] = info;
+        return info;
+    }
+
+    private static (string ClassName, Dictionary<string, object?> Summary) ExtractDependencySummary(
+        DefaultFileProvider provider,
+        FPropertyTagType? tag)
+    {
+        var summary = new Dictionary<string, object?>();
+        if (tag is not ObjectProperty op || op.Value is not { IsNull: false } pkgIdx)
+            return ("", summary);
+
+        var className = pkgIdx.ResolvedObject?.Name.Text ?? "";
+        if (!pkgIdx.TryLoad(out var depObj) || depObj is null)
+            return (className, summary);
+
+        className = depObj.ExportType ?? className;
+        foreach (var p in depObj.Properties)
+        {
+            var pName = p.Name.Text ?? "";
+            if (string.IsNullOrEmpty(pName) || p.Tag is null) continue;
+            summary[pName] = SimplifyPropertyTag(provider, p.Tag, depth: 0);
+        }
+
+        return (className, summary);
+    }
+
+    private static object? SimplifyPropertyTag(DefaultFileProvider provider, FPropertyTagType tag, int depth)
+    {
+        if (depth > 3) return "...";
+
+        return tag switch
+        {
+            BoolProperty bp => bp.Value,
+            IntProperty ip => ip.Value,
+            Int64Property i64 => i64.Value,
+            UInt32Property u32 => u32.Value,
+            FloatProperty fp => fp.Value,
+            DoubleProperty dp => dp.Value,
+            StrProperty sp => sp.Value,
+            NameProperty np => np.Value.IsNone ? "" : (np.Value.Text ?? ""),
+            ByteProperty bp => bp.Value.ToString(),
+            EnumProperty ep => ep.Value.Text ?? "",
+            TextProperty tp => ExtractFromFText(provider, tp.Value).Text,
+            SoftObjectProperty sop => sop.Value.AssetPathName.Text ?? "",
+            ObjectProperty op => op.Value is { IsNull: false } ? (op.Value.ResolvedObject?.GetPathName() ?? op.Value.Name) : null,
+            ArrayProperty ap => ap.Value?.Properties.Select(e => SimplifyPropertyTag(provider, e, depth + 1)).ToList(),
+            StructProperty stp when stp.Value?.StructType is FStructFallback sf => sf.Properties
+                .Where(p => p.Tag != null && p.Name.Text != null)
+                .ToDictionary(p => p.Name.Text!, p => SimplifyPropertyTag(provider, p.Tag!, depth + 1)),
+            _ => tag.GenericValue?.ToString()
+        };
+    }
+
+    private static ExtraSubtitleAssetEntry? ExtractExtraSubtitleAsset(
+        DefaultFileProvider provider,
+        string packagePath,
+        List<UObject> exports)
+    {
+        var snippets = new List<ExtraTextSnippet>();
+        foreach (var exp in exports)
+        {
+            var expName = exp.Name ?? "";
+            var expType = exp.ExportType ?? "";
+            if (exp is UDataTable dt && dt.RowMap != null)
+            {
+                foreach (var (rowKey, rowVal) in dt.RowMap)
+                {
+                    CollectFTextRecursive(provider, expName, expType, $"Row[{rowKey.Text}]", rowVal.Properties, snippets, 0);
+                }
+            }
+            if (exp.Properties != null)
+            {
+                CollectFTextRecursive(provider, expName, expType, "", exp.Properties, snippets, 0);
+            }
+        }
+
+        if (snippets.Count == 0)
+            return null;
+
+        var assetName = Path.GetFileNameWithoutExtension(packagePath);
+        return new ExtraSubtitleAssetEntry
+        {
+            AssetName = assetName,
+            PackagePath = packagePath,
+            UeObjectPath = PackagePathToUeObjectPath(packagePath, assetName),
+            Texts = snippets,
+        };
+    }
+
+    private static void CollectFTextRecursive(
+        DefaultFileProvider provider,
+        string exportName,
+        string exportType,
+        string prefix,
+        List<FPropertyTag> props,
+        List<ExtraTextSnippet> outList,
+        int depth)
+    {
+        if (depth > 5) return;
+        foreach (var p in props)
+        {
+            if (p.Tag is null) continue;
+            var propName = p.Name.Text ?? "Prop";
+            var path = string.IsNullOrEmpty(prefix) ? propName : $"{prefix}.{propName}";
+            CollectFTextFromTag(provider, exportName, exportType, path, p.Tag, outList, depth + 1);
+        }
+    }
+
+    private static void CollectFTextFromTag(
+        DefaultFileProvider provider,
+        string exportName,
+        string exportType,
+        string path,
+        FPropertyTagType tag,
+        List<ExtraTextSnippet> outList,
+        int depth)
+    {
+        if (depth > 6) return;
+
+        if (tag is TextProperty tp)
+        {
+            var ex = ExtractFromFText(provider, tp.Value);
+            if (!string.IsNullOrWhiteSpace(ex.Text))
+            {
+                outList.Add(new ExtraTextSnippet
+                {
+                    ExportName = exportName,
+                    ExportType = exportType,
+                    PropertyPath = path,
+                    Text = ex.Text,
+                    Namespace = ex.Namespace,
+                    Key = ex.Key,
+                });
+            }
+            return;
+        }
+
+        if (tag is ArrayProperty ap && ap.Value?.Properties is { } arrItems)
+        {
+            for (var i = 0; i < arrItems.Count; i++)
+                CollectFTextFromTag(provider, exportName, exportType, $"{path}[{i}]", arrItems[i], outList, depth + 1);
+            return;
+        }
+
+        if (tag is StructProperty sp && sp.Value?.StructType is FStructFallback sf)
+        {
+            CollectFTextRecursive(provider, exportName, exportType, path, sf.Properties, outList, depth + 1);
+            return;
+        }
+
+        if (tag is MapProperty mp && mp.Value?.Properties is { } mapEntries)
+        {
+            foreach (var (k, v) in mapEntries)
+            {
+                CollectFTextFromTag(provider, exportName, exportType, $"{path}.Key", k, outList, depth + 1);
+                if (v != null)
+                    CollectFTextFromTag(provider, exportName, exportType, $"{path}[{k.GenericValue}]", v, outList, depth + 1);
+            }
+        }
+    }
+
+    private static int CountWords(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return 0;
+        return text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
     }
 }

@@ -205,9 +205,11 @@ def _add_wooden_roller(
     y_half: float,
     n_sides: int,
     v_offset: float,
+    y_stops: list[float] | None = None,
 ) -> None:
     """Create a smooth-shaded 3D circular wooden roller drum with iron end caps."""
-    y_stops = [-y_half, -0.605, -0.300, 0.000, 0.300, 0.605, y_half]
+    if y_stops is None:
+        y_stops = [-y_half, -0.605, -0.300, 0.000, 0.300, 0.605, y_half]
     u_stops = [0.504 + (y + y_half) / (2.0 * y_half) * 0.492 for y in y_stops]
 
     rings: list[list[bmesh.types.BMVert]] = []
@@ -349,102 +351,142 @@ def _add_hardware_box(
     tmp.free()
 
 
-def build_wood_roller_belt() -> None:
-    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
-    scene = bpy.context.scene
-    ref_col = toolkit._get_or_create_collection("Reference_NonExport")
-    export_col = toolkit._get_or_create_collection("Export_Model")
-
-    _import_ref(REF_BELT_GLB, ref_col)
-    belt_mat = _build_wood_belt_material()
-
+def _build_wood_belt_object(
+    name: str,
+    belt_mat: bpy.types.Material,
+    export_col: bpy.types.Collection,
+    lod_level: int,
+) -> bpy.types.Object:
+    """Build one spline-preserving LOD mesh for SM_FF_WoodRollerBelt_Mk1."""
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
 
-    # 16 longitudinal segments across 2.00m for silky-smooth MF_SplineDeform curves
-    n_seg = 16
+    # Preserve dense longitudinal slices across all LODs so curved splines never turn blocky
+    seg_by_lod = {0: 16, 1: 16, 2: 8, 3: 4}
+    n_seg = seg_by_lod[lod_level]
     x_slices = [2.0 * i / n_seg for i in range(n_seg + 1)]
 
-    # ------------------------------------------------------------------
-    # 1. Left & Right Chamfered Oak Side Rails (|Y| in [0.71, 0.89], Z in [-0.18, +0.095])
-    #    Mapped to Left half Oak band U in [0.03, 0.34]
-    # ------------------------------------------------------------------
+    # 1. Left & Right Oak Side Rails (|Y| in [0.710, 0.890], Z in [-0.180, +0.095], Oak band U in [0.03, 0.34])
     for side in (-1.0, 1.0):
-        # Cross-section vertices ordered so face normals point outward
-        pts = [
-            (side * 0.710, -0.155, 0.03),
-            (side * 0.710, 0.070, 0.22),
-            (side * 0.745, 0.095, 0.28),
-            (side * 0.855, 0.095, 0.34),
-            (side * 0.890, 0.062, 0.03),
-            (side * 0.890, -0.145, 0.22),
-            (side * 0.855, -0.180, 0.30),
-            (side * 0.745, -0.180, 0.14),
-        ]
+        if lod_level == 0:
+            pts = [
+                (side * 0.710, -0.155, 0.03),
+                (side * 0.710, 0.070, 0.22),
+                (side * 0.745, 0.095, 0.28),
+                (side * 0.855, 0.095, 0.34),
+                (side * 0.890, 0.062, 0.03),
+                (side * 0.890, -0.145, 0.22),
+                (side * 0.855, -0.180, 0.30),
+                (side * 0.745, -0.180, 0.14),
+            ]
+        else:
+            pts = [
+                (side * 0.710, -0.180, 0.03),
+                (side * 0.710, +0.095, 0.20),
+                (side * 0.890, +0.095, 0.34),
+                (side * 0.890, -0.180, 0.16),
+            ]
         if side < 0:
             pts = list(reversed(pts))
         _add_extruded_strip(bm, uv_layer, pts, x_slices, closed=True, v_scale=0.5, v_sign=1.0, cap_ends=True)
 
-    # ------------------------------------------------------------------
-    # 2. 10 Real 3D Smooth-Shaded Spinning Wooden Rollers + Iron Axles
-    #    cx = 0.10..1.90m (20cm pitch), r = 7.2cm -> 5.6cm real open-air gaps,
-    #    top tangent at exact Z = 0.000m, U in [0.504, 0.996], dV = 0.25 per rev
-    # ------------------------------------------------------------------
-    roller_v_offsets = [0.00, 0.09, 0.17, 0.04, 0.13, 0.21, 0.06, 0.15, 0.23, 0.11]
-    roller_r = 0.072
-    roller_cz = -roller_r
-    for i, v_off in enumerate(roller_v_offsets):
-        cx = 0.10 + 0.20 * i
-        _add_wooden_roller(bm, uv_layer, cx, roller_cz, roller_r, y_half=0.660, n_sides=16, v_offset=v_off)
-        _add_iron_axle(bm, uv_layer, cx, roller_cz, 0.024, -0.720, -0.655, n_sides=10)
-        _add_iron_axle(bm, uv_layer, cx, roller_cz, 0.024, 0.655, 0.720, n_sides=10)
+    # 2. Rollers (LOD0-1) or Animated Roller Deck Slab (LOD2-3)
+    if lod_level <= 1:
+        roller_v_offsets = [0.00, 0.09, 0.17, 0.04, 0.13, 0.21, 0.06, 0.15, 0.23, 0.11]
+        roller_r = 0.072
+        roller_cz = -roller_r
+        r_sides = 16 if lod_level == 0 else 8
+        y_stops = None if lod_level == 0 else [-0.660, 0.0, 0.660]
+        for i, v_off in enumerate(roller_v_offsets):
+            cx = 0.10 + 0.20 * i
+            _add_wooden_roller(bm, uv_layer, cx, roller_cz, roller_r, y_half=0.660, n_sides=r_sides, v_offset=v_off, y_stops=y_stops)
+            if lod_level == 0:
+                _add_iron_axle(bm, uv_layer, cx, roller_cz, 0.024, -0.720, -0.655, n_sides=10)
+                _add_iron_axle(bm, uv_layer, cx, roller_cz, 0.024, 0.655, 0.720, n_sides=10)
 
-    # ------------------------------------------------------------------
-    # 3. Underside Oak Cross-Beams & Forged Iron Outer Rail Straps (X = 0.25, 0.75, 1.25, 1.75)
-    # ------------------------------------------------------------------
-    for bx in (0.25, 0.75, 1.25, 1.75):
-        # Structural oak tie 2mm below roller bottoms (Z in [-0.180, -0.146]) -> oak band U in [0.03, 0.34]
-        _add_hardware_box(bm, uv_layer, (bx, 0.0, -0.163), (0.14, 1.44, 0.034), 0.03, 0.34, 0.0, 0.5, bevel=0.004)
-        # Forged iron strap plates on outer faces + top rail lip -> iron riveted band U in [0.382, 0.494]
-        for side in (-1.0, 1.0):
-            _add_hardware_box(bm, uv_layer, (bx, side * 0.892, -0.042), (0.16, 0.024, 0.215), 0.382, 0.494, 0.04, 0.96, bevel=0.004)
-            _add_hardware_box(bm, uv_layer, (bx, side * 0.800, 0.098), (0.16, 0.125, 0.018), 0.382, 0.494, 0.04, 0.96, bevel=0.003)
+        # 3. Underside Oak Cross-Beams & Forged Iron Outer Rail Straps
+        hw_bevel = 0.004 if lod_level == 0 else 0.0
+        for bx in (0.25, 0.75, 1.25, 1.75):
+            _add_hardware_box(bm, uv_layer, (bx, 0.0, -0.163), (0.14, 1.44, 0.034), 0.03, 0.34, 0.0, 0.5, bevel=hw_bevel)
+            for side in (-1.0, 1.0):
+                _add_hardware_box(bm, uv_layer, (bx, side * 0.892, -0.042), (0.16, 0.024, 0.215), 0.382, 0.494, 0.04, 0.96, bevel=hw_bevel)
+                if lod_level == 0:
+                    _add_hardware_box(bm, uv_layer, (bx, side * 0.800, 0.098), (0.16, 0.125, 0.018), 0.382, 0.494, 0.04, 0.96, bevel=0.003)
+    else:
+        # Closed manifold animated roller deck preserving spline curvature & +X scroll direction (dV/dX < 0)
+        slab_pts = [
+            (-0.710, -0.144, 0.504),
+            (-0.710, -0.002, 0.504),
+            (+0.710, -0.002, 0.996),
+            (+0.710, -0.144, 0.996),
+        ]
+        _add_extruded_strip(bm, uv_layer, slab_pts, x_slices, closed=True, v_scale=0.5, v_sign=-1.0, cap_ends=True)
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for e in bm.edges:
         if len(e.link_faces) == 2 and e.calc_face_angle(0.0) <= math.radians(38.0):
             e.smooth = True
 
-    mesh = bpy.data.meshes.new("SM_FF_WoodRollerBelt_Mk1")
+    mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
     mesh.materials.append(belt_mat)
 
-    obj = bpy.data.objects.new("SM_FF_WoodRollerBelt_Mk1", mesh)
+    obj = bpy.data.objects.new(name, mesh)
     toolkit._link_exclusively(obj, export_col)
     bpy.context.view_layer.objects.active = obj
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     mp.apply_weighted_normals(obj)
 
-    # Add packed UV1 Lightmap
-    lm = mesh.uv_layers.new(name="Lightmap")
+    mesh.uv_layers.new(name="Lightmap")
     mesh.uv_layers.active_index = 1
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.02, scale_to_bounds=True)
     bpy.ops.object.mode_set(mode="OBJECT")
     mesh.uv_layers.active_index = 0
+    return obj
+
+
+def build_wood_roller_belt() -> None:
+    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
+    ref_col = toolkit._get_or_create_collection("Reference_NonExport")
+    export_col = toolkit._get_or_create_collection("Export_Model")
+
+    _import_ref(REF_BELT_GLB, ref_col)
+    belt_mat = _build_wood_belt_material()
+
+    lod_root = bpy.data.objects.new("LOD_SM_FF_WoodRollerBelt_Mk1", None)
+    lod_root.empty_display_type = "PLAIN_AXES"
+    lod_root["fbx_type"] = "LodGroup"
+    toolkit._link_exclusively(lod_root, export_col)
+
+    lod_objs: list[bpy.types.Object] = []
+    for lod_level in range(4):
+        lod_obj = _build_wood_belt_object(
+            f"SM_FF_WoodRollerBelt_Mk1_LOD{lod_level}",
+            belt_mat,
+            export_col,
+            lod_level,
+        )
+        lod_obj.parent = lod_root
+        if lod_level > 0:
+            lod_obj.hide_render = True
+        lod_objs.append(lod_obj)
 
     bpy.context.view_layer.update()
+    obj = lod_objs[0]
+    mesh = obj.data
     pts = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
     mn = [min(p[i] for p in pts) for i in range(3)]
     mx = [max(p[i] for p in pts) for i in range(3)]
     sz = [mx[i] - mn[i] for i in range(3)]
+    lod_tris = [sum(len(p.vertices) - 2 for p in lo.data.polygons) for lo in lod_objs]
     print(
         f"[OK] Built SM_FF_WoodRollerBelt_Mk1: size=({sz[0]:.3f} x {sz[1]:.3f} x {sz[2]:.3f}) m, "
         f"min=({mn[0]:.3f}, {mn[1]:.3f}, {mn[2]:.3f}), max=({mx[0]:.3f}, {mx[1]:.3f}, {mx[2]:.3f}), "
-        f"verts={len(mesh.vertices)}, polys={len(mesh.polygons)}, uvs={len(mesh.uv_layers)}"
+        f"verts={len(mesh.vertices)}, lod_tris={lod_tris}, uvs={len(mesh.uv_layers)}"
     )
 
     # Frame Studio_Icon_Camera for crisp 2m belt icon
@@ -486,7 +528,7 @@ def _create_pole_part(
     bevel_width: float = 0.015,
     smooth: bool = True,
 ) -> bpy.types.Object:
-    return mp.create_part(name, bm, mat, col, bevel_width=bevel_width, smooth=smooth, bevel_segments=2)
+    return mp.create_part(name, bm, mat, col, bevel_width=bevel_width, smooth=smooth, bevel_segments=1)
 
 
 def _bm_box(center: tuple[float, float, float], size: tuple[float, float, float]) -> bmesh.types.BMesh:

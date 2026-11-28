@@ -72,7 +72,7 @@ def _add_chest_port_hood(
     depth = 0.80  # spans |Y| in [3.32, 4.12]
     parts.append(mp.create_part(f"{prefix}_Plinth", mp.bm_box((0.0, ym, 0.40), (2.68, depth, 0.78)), mat_stone, col, 0.025))
     parts.append(mp.create_part(f"{prefix}_Sill", mp.bm_box((0.0, ym, 0.80), (2.60, depth + 0.04, 0.14)), mat_iron, col, 0.01))
-    parts.append(mp.create_part(f"{prefix}_Throat", mp.bm_box((0.0, y_sign * 3.36, 1.38), (1.84, 0.18, 1.12)), mat_iron, col, 0.01))
+    mp.add_port_void_plane(parts, f"{prefix}_Throat", (0.0, y_sign * 3.42, 1.365), 1.86, 0.96, "+Y" if y_sign > 0 else "-Y", col, thickness=0.06)
     for sx in (-1.0, 1.0):
         parts.append(mp.create_part(f"{prefix}_Cheek_{sx}", mp.bm_box((sx * 1.15, ym, 1.46), (0.42, depth, 1.36)), mat_oak, col, 0.018, bevel_segments=1))
         parts.append(mp.create_part(f"{prefix}_CornerStrap_{sx}", mp.bm_box((sx * 1.36, y_sign * 3.92, 1.46), (0.08, 0.36, 1.24)), mat_iron, col, 0.008, bevel_segments=1))

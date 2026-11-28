@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -29,7 +30,7 @@ DEFAULT_MANIFEST = REPO_ROOT / "assets" / "packs" / "manifests" / "ue_import_man
 
 def _load_manifest(manifest_path: Path) -> dict[str, Any]:
     if not manifest_path.exists():
-        return {"materials": [], "derived_materials": [], "material_instances": [], "icons": [], "meshes": []}
+        return {"materials": [], "derived_materials": [], "material_instances": [], "icons": [], "meshes": [], "sound_waves": []}
     return json.loads(manifest_path.read_text(encoding="utf-8"))
 
 
@@ -97,18 +98,32 @@ def validate_manifest(manifest_path: Path) -> int:
             if not (isinstance(loc, list) and len(loc) == 3 and all(isinstance(v, (int, float)) for v in loc)):
                 errors.append(f"Mesh '{mesh.get('name')}' socket '{sock.get('name')}' location must be [x, y, z], got: {loc}")
 
+    for sw in data.get("sound_waves", []):
+        for key in ("name", "dest_folder", "wav"):
+            if key not in sw:
+                errors.append(f"SoundWave entry missing '{key}': {sw}")
+        if "wav" in sw and not (REPO_ROOT / sw["wav"]).exists():
+            errors.append(f"Missing WAV file for SoundWave {sw.get('name')}: {REPO_ROOT / sw['wav']}")
+
     if errors:
         for err in errors:
             print(f"[ERROR] {err}", file=sys.stderr)
         return 1
 
+    resolved_manifest = manifest_path.resolve()
+    try:
+        manifest_label = str(resolved_manifest.relative_to(REPO_ROOT))
+    except ValueError:
+        manifest_label = str(resolved_manifest)
+
     print(
-        f"[OK] UE import manifest valid ({manifest_path.relative_to(REPO_ROOT)}): "
+        f"[OK] UE import manifest valid ({manifest_label}): "
         f"{len(data.get('materials', []))} materials, "
         f"{len(data.get('derived_materials', []))} derived materials, "
         f"{len(data.get('material_instances', []))} material instances, "
         f"{len(data.get('icons', []))} icons, "
-        f"{len(data.get('meshes', []))} meshes."
+        f"{len(data.get('meshes', []))} meshes, "
+        f"{len(data.get('sound_waves', []))} sound_waves."
     )
     return 0
 
@@ -116,6 +131,7 @@ def validate_manifest(manifest_path: Path) -> int:
 def run_ue_import(manifest_path: Path) -> None:
     import unreal  # type: ignore[import-not-found]
 
+    unreal.log(f"[FantisFactory] Using manifest: {manifest_path}")
     data = _load_manifest(manifest_path)
     unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(["/FantisFactory"], True)
 
@@ -158,14 +174,16 @@ def run_ue_import(manifest_path: Path) -> None:
     mel = unreal.MaterialEditingLibrary
 
     macro_rel = data.get("shared_macro_texture")
-    if not macro_rel:
+    macro_tex = None
+    if macro_rel:
+        macro_tex = import_texture(
+            REPO_ROOT / macro_rel,
+            "/FantisFactory/Materials/Textures",
+            "T_FF_MacroVariation_Linear",
+            "orm",
+        )
+    elif data.get("materials"):
         raise RuntimeError("Manifest missing required 'shared_macro_texture' for shared PBR anti-tiling.")
-    macro_tex = import_texture(
-        REPO_ROOT / macro_rel,
-        "/FantisFactory/Materials/Textures",
-        "T_FF_MacroVariation_Linear",
-        "orm",
-    )
 
     for mat_spec in data.get("materials", []):
         mat_name = mat_spec["name"]
@@ -467,6 +485,13 @@ def run_ue_import(manifest_path: Path) -> None:
                 asset_class=unreal.MaterialInstanceConstant,
                 factory=unreal.MaterialInstanceConstantFactoryNew(),
             )
+        else:
+            if hasattr(mel, "clear_all_material_instance_parameters"):
+                mel.clear_all_material_instance_parameters(mic)
+            else:
+                mic.set_editor_property("scalar_parameter_values", [])
+                mic.set_editor_property("vector_parameter_values", [])
+                mic.set_editor_property("texture_parameter_values", [])
         mel.set_material_instance_parent(mic, parent_obj)
 
         for param_name, tex_spec in mi_spec.get("textures", {}).items():
@@ -490,6 +515,12 @@ def run_ue_import(manifest_path: Path) -> None:
 
         mel.update_material_instance(mic)
         unreal.EditorAssetLibrary.save_loaded_asset(mic)
+        actual_scalars = len(mic.get_editor_property("scalar_parameter_values"))
+        expected_scalars = len(mi_spec.get("scalars", {}))
+        if actual_scalars != expected_scalars:
+            raise RuntimeError(
+                f"Expected {expected_scalars} scalar override(s) on MaterialInstance '{mi_name}', got {actual_scalars}"
+            )
         materials_by_name[mi_name] = mic
         unreal.log(f"[FantisFactory] Built UE MaterialInstance: {mic.get_path_name()}")
 
@@ -502,6 +533,14 @@ def run_ue_import(manifest_path: Path) -> None:
         )
 
     for mesh_spec in data.get("meshes", []):
+        import_lods = bool(mesh_spec.get("import_lods", False))
+        lod_screen_sizes = mesh_spec.get("lod_screen_sizes")
+        target_asset_path = f"{mesh_spec['dest_folder']}/{mesh_spec['name']}"
+
+        # Clean-reimport custom FBX LodGroup meshes so previous Auto-LOD group settings never block custom LODs
+        if import_lods and unreal.EditorAssetLibrary.does_asset_exist(target_asset_path):
+            unreal.EditorAssetLibrary.delete_asset(target_asset_path)
+
         options = unreal.FbxImportUI()
         options.set_editor_property("import_mesh", True)
         options.set_editor_property("import_as_skeletal", False)
@@ -510,8 +549,20 @@ def run_ue_import(manifest_path: Path) -> None:
         options.set_editor_property("automated_import_should_detect_type", False)
         options.set_editor_property("mesh_type_to_import", unreal.FBXImportType.FBXIT_STATIC_MESH)
 
+        if isinstance(lod_screen_sizes, list) and len(lod_screen_sizes) > 0:
+            options.set_editor_property("auto_compute_lod_distances", False)
+            for lod_i, ss_val in enumerate(lod_screen_sizes[:8]):
+                options.set_editor_property(f"lod_distance{lod_i}", float(ss_val))
+        else:
+            options.set_editor_property("auto_compute_lod_distances", True)
+
         sm_data = options.get_editor_property("static_mesh_import_data")
-        sm_data.set_editor_property("static_mesh_lod_group", mesh_spec.get("lod_group", "LargeProp"))
+        if import_lods:
+            sm_data.set_editor_property("import_mesh_lods", True)
+            sm_data.set_editor_property("static_mesh_lod_group", "None")
+        else:
+            sm_data.set_editor_property("import_mesh_lods", False)
+            sm_data.set_editor_property("static_mesh_lod_group", mesh_spec.get("lod_group", "LargeProp"))
         sm_data.set_editor_property("combine_meshes", True)
         sm_data.set_editor_property("auto_generate_collision", bool(mesh_spec.get("auto_generate_collision", False)))
         sm_data.set_editor_property("one_convex_hull_per_ucx", True)
@@ -531,7 +582,7 @@ def run_ue_import(manifest_path: Path) -> None:
         task.options = options
 
         unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
-        mesh = unreal.EditorAssetLibrary.load_asset(f"{mesh_spec['dest_folder']}/{mesh_spec['name']}")
+        mesh = unreal.EditorAssetLibrary.load_asset(target_asset_path)
         if not isinstance(mesh, unreal.StaticMesh):
             raise RuntimeError(f"Failed to import StaticMesh {mesh_spec['name']}")
 
@@ -578,18 +629,62 @@ def run_ue_import(manifest_path: Path) -> None:
         if size.x <= 0.0 or size.y <= 0.0 or size.z <= 0.0:
             raise RuntimeError(f"Degenerate bounding box on {mesh_spec['name']}: {size}")
 
+        num_lods = mesh.get_num_lods()
+        lod_tris = [mesh.get_num_triangles(i) for i in range(num_lods)]
+        auto_ss = mesh.is_lod_screen_size_auto_computed()
+        if import_lods and isinstance(lod_screen_sizes, list) and len(lod_screen_sizes) > 0:
+            if num_lods != len(lod_screen_sizes):
+                raise RuntimeError(
+                    f"Expected {len(lod_screen_sizes)} custom FBX LODs on {mesh_spec['name']}, got {num_lods} (tris={lod_tris})"
+                )
+            if auto_ss:
+                raise RuntimeError(
+                    f"Expected manual LOD screen sizes (AutoSS=False) on {mesh_spec['name']}, got AutoSS=True"
+                )
+
         unreal.EditorAssetLibrary.save_loaded_asset(mesh)
         unreal.log(
             f"[FantisFactory] Imported StaticMesh {mesh_spec['name']}: "
-            f"Size=({size.x:.1f}, {size.y:.1f}, {size.z:.1f}) cm, LODs={mesh.get_num_lods()}, Sockets={socket_count}"
+            f"Size=({size.x:.1f}, {size.y:.1f}, {size.z:.1f}) cm, LODs={num_lods}, AutoSS={auto_ss}, Tris={lod_tris}, Sockets={socket_count}"
         )
+
+    for sw_spec in data.get("sound_waves", []):
+        target_asset_path = f"{sw_spec['dest_folder']}/{sw_spec['name']}"
+        task = unreal.AssetImportTask()
+        task.filename = str(REPO_ROOT / sw_spec["wav"])
+        task.destination_path = sw_spec["dest_folder"]
+        task.destination_name = sw_spec["name"]
+        task.replace_existing = True
+        task.replace_existing_settings = True
+        task.automated = True
+        task.save = False
+
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+        imported = task.get_objects()
+        sw = imported[0] if imported else unreal.EditorAssetLibrary.load_asset(target_asset_path)
+        if not isinstance(sw, unreal.SoundWave):
+            raise RuntimeError(f"Failed to import SoundWave at {target_asset_path}")
+
+        dur = float(sw.get_editor_property("duration"))
+        if dur <= 0.0:
+            raise RuntimeError(f"Imported SoundWave {sw_spec['name']} has non-positive duration: {dur}")
+
+        try:
+            sw.set_editor_property("compression_quality", int(sw_spec.get("compression_quality", 50)))
+        except Exception as exc:
+            unreal.log_warning(f"[FantisFactory] Could not set compression_quality on {sw_spec['name']}: {exc}")
+
+        unreal.EditorAssetLibrary.save_loaded_asset(sw)
+        unreal.log(f"[FantisFactory] Imported SoundWave {sw_spec['name']}: duration={dur:.3f}s")
 
     unreal.EditorAssetLibrary.save_directory("/FantisFactory", only_if_is_dirty=False, recursive=True)
 
 
 def main() -> int:
+    env_manifest = os.environ.get("FANTIS_UE_MANIFEST", "").strip()
+    default_manifest = Path(env_manifest) if env_manifest else DEFAULT_MANIFEST
     parser = argparse.ArgumentParser(description="FantisFactory UE5 headless asset import pipeline.")
-    parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST, help="Path to import manifest JSON.")
+    parser.add_argument("--manifest", type=Path, default=default_manifest, help="Path to import manifest JSON.")
     parser.add_argument("--validate-only", action="store_true", help="Validate manifest paths outside UE5.")
     args, _unknown = parser.parse_known_args()
 

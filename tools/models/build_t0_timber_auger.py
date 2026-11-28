@@ -188,7 +188,7 @@ def build_timber_auger() -> int:
     for sx in (-1.0, 1.0):
         parts.append(mp.create_part(f"OutHoodCheek_{sx}", mp.bm_box((sx * 1.15, -6.70, 1.46), (0.42, 2.84, 1.36)), mat_oak, export_col, 0.02, bevel_segments=1))
         parts.append(mp.create_part(f"OutHoodIronStrap_{sx}", mp.bm_box((sx * 1.38, -7.85, 1.46), (0.08, 0.42, 1.22)), mat_iron, export_col, 0.008, bevel_segments=1))
-    parts.append(mp.create_part("OutHoodThroat", mp.bm_box((0.0, -5.92, 1.42), (1.84, 0.24, 1.12)), mat_iron, export_col, 0.01, bevel_segments=1))
+    mp.add_port_void_plane(parts, "OutHoodThroat", (0.0, -6.00, 1.365), 1.86, 0.96, "-Y", export_col, thickness=0.06, mat_void=mats["M_FF_PortVoid"])
     parts.append(mp.create_part("OutHoodLintel", mp.bm_box((0.0, -6.70, 1.98), (2.76, 2.86, 0.24)), mat_iron, export_col, 0.012, bevel_segments=1))
     parts.append(mp.create_part("OutHoodCap", mp.bm_box((0.0, -6.68, 2.42), (2.82, 2.84, 0.68)), mat_planks, export_col, 0.025, bevel_segments=1))
 

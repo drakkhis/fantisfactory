@@ -221,13 +221,24 @@ def build_timber_sawmill() -> int:
         # Forged iron port lintel at Z = 1.98m + timber apron hood above
         parts.append(mp.create_part(f"PortLintel_{tag}", mp.bm_box((0.0, y_center, 1.98), (2.74, y_len + 0.04, 0.24)), mat_iron, export_col, 0.012, bevel_segments=1))
         parts.append(mp.create_part(f"PortHoodRoof_{tag}", mp.bm_box((0.0, y_center, 2.26), (2.78, y_len + 0.08, 0.34)), mat_oak, export_col, 0.02, bevel_segments=1))
+        mp.add_port_void_plane(
+            parts,
+            f"PortVoid_{tag}",
+            (0.0, sy * 2.38, 1.36),
+            1.86,
+            0.98,
+            "+Y" if sy > 0 else "-Y",
+            export_col,
+            thickness=0.06,
+            mat_void=mats["M_FF_PortVoid"],
+        )
 
     # 4. Log-Feed Trough Cradle, Sawdust Bin, Crosshead & 3-Blade Gang-Saw Frame
     # Continuous timber feed trough running Y = -3.05..+3.05 at Z = 0.78..1.25m
     parts.append(mp.create_part("LogBedFloor", mp.bm_box((0.0, 0.0, 0.78), (1.72, 6.10, 0.14)), mat_oak, export_col, 0.015, bevel_segments=1))
     for sx in (-1.0, 1.0):
-        parts.append(mp.create_part(f"LogBedCheek_{sx}", mp.bm_box((sx * 0.80, 0.0, 1.06), (0.18, 5.20, 0.44)), mat_oak, export_col, 0.015, bevel_segments=1))
-        parts.append(mp.create_part(f"LogIronRail_{sx}", mp.bm_box((sx * 0.70, 0.0, 1.24), (0.08, 4.95, 0.10)), mat_iron, export_col, 0.008, bevel_segments=1))
+        parts.append(mp.create_part(f"LogBedCheek_{sx}", mp.bm_box((sx * 0.80, 0.0, 1.06), (0.18, 4.46, 0.44)), mat_oak, export_col, 0.015, bevel_segments=1))
+        parts.append(mp.create_part(f"LogIronRail_{sx}", mp.bm_box((sx * 0.70, 0.0, 1.24), (0.08, 4.36, 0.10)), mat_iron, export_col, 0.008, bevel_segments=1))
     # Sawdust catch box & iron-reinforced workbench belly beneath feed trough
     parts.append(mp.create_part("SawdustBinBox", mp.bm_box((0.0, 0.0, 0.36), (1.85, 2.15, 0.68)), mat_oak, export_col, 0.02, bevel_segments=1))
     parts.append(mp.create_part("SawdustMound", mp.bm_frustum(0.65, 0.88, 0.75, 0.85, 0.45, 0.55), mat_planks, export_col, 0.03, bevel_segments=1))

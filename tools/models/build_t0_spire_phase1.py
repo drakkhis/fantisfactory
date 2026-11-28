@@ -99,6 +99,16 @@ def _add_conveyor_gatehouse(
         parts.append(mp.create_part(f"GateKeystone_{label}_{idx}", mp.bm_box((bx, face_y + sign_y * 0.14, 2.38), (0.48, 0.34, 0.30)), mat_copper, col, 0.012, True, 1))
         parts.append(mp.create_part(f"GateChuteWallL_{label}_{idx}", mp.bm_box((bx - 0.98, face_y - sign_y * 0.65, 1.32), (0.18, 1.65, 1.75)), mat_iron, col, 0.01, True, 1))
         parts.append(mp.create_part(f"GateChuteWallR_{label}_{idx}", mp.bm_box((bx + 0.98, face_y - sign_y * 0.65, 1.32), (0.18, 1.65, 1.75)), mat_iron, col, 0.01, True, 1))
+        mp.add_port_void_plane(
+            parts,
+            f"GatePortVoid_{label}_{idx}",
+            (bx, face_y - sign_y * 1.15, 1.28),
+            1.78,
+            1.66,
+            "+Y" if sign_y > 0 else "-Y",
+            col,
+            thickness=0.08,
+        )
     # Upper masonry entablature, chamfered gables & crenellated gatehouse top (Z = 2.38..7.85m)
     parts.append(mp.create_part(f"GateLintel_{label}", mp.bm_box((15.0, cy, 4.00), (10.68, 5.42, 3.24)), mat_brick, col, 0.03, True, 1))
     parts.append(mp.create_part(f"GateCornice_{label}", mp.bm_box((15.0, cy, 5.70), (11.10, 5.72, 0.34)), mat_stone, col, 0.025, True, 1))

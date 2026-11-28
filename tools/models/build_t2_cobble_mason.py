@@ -85,6 +85,17 @@ def _add_hood_channel(
         parts.append(mp.create_part(f"Mason_PortPost_{tag}_{sx}", mp.bm_box((cx + sx * 1.24, y_outer - dir_y * 0.16, 1.62), (0.16, 0.28, 1.28)), oak, col, 0.012, bevel_segments=1))
     parts.append(mp.create_part(f"Mason_PortLintel_{tag}", mp.bm_box((cx, y_mid, 2.24), (2.56, y_len + 0.06, 0.22)), iron, col, 0.012, bevel_segments=1))
     parts.append(mp.create_part(f"Mason_PortHood_{tag}", mp.bm_box((cx, y_mid, 2.48), (2.50, y_len, 0.28)), oak, col, 0.02, bevel_segments=1))
+    mp.add_port_void_plane(
+        parts,
+        f"Mason_PortVoid_{tag}",
+        (cx, y_outer - dir_y * 0.88, 1.60),
+        1.86,
+        1.02,
+        "+Y" if dir_y > 0 else "-Y",
+        col,
+        thickness=0.06,
+        mat_void=mats["M_FF_PortVoid"],
+    )
 
 
 def build_cobble_gear_mason() -> int:

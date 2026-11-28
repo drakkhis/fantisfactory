@@ -120,6 +120,7 @@ def build_guild_tribute_kiln() -> None:
         parts.append(mp.create_part(f"Kiln_InCheek_{sx}", mp.bm_box((sx * 1.10, -4.42, 1.42), (0.32, 1.44, 1.18)), iron, col, 0.015, bevel_segments=1))
     parts.append(mp.create_part("Kiln_InLintel", mp.bm_box((0.0, -4.42, 2.04), (2.54, 1.48, 0.22)), iron, col, 0.012, bevel_segments=1))
     parts.append(mp.create_part("Kiln_InRoof", mp.bm_box((0.0, -4.35, 2.30), (2.48, 1.42, 0.30)), stone, col, 0.02, bevel_segments=1))
+    mp.add_port_void_plane(parts, "Kiln_InPortVoid", (0.0, -4.22, 1.40), 1.86, 1.02, "-Y", col, thickness=0.06, mat_void=mats["M_FF_PortVoid"])
 
     # 5. Corner Power Mast & Bracing to exact FGPowerConnection = Blender (-3.611, +3.207, 8.985)
     pm_x, pm_y, pm_z = -3.611, 3.207, 8.985

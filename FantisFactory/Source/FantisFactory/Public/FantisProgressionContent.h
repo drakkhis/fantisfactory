@@ -129,6 +129,146 @@ public:
 	USchematic_FF_WindPower();
 };
 
+/** Tier 3 gaseous working fluid produced by Firetube Steam Boilers and consumed by Brass Steam Turbines (0.10 MJ/L = 100 MJ/m^3). */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_Steam : public UFGItemDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_Steam();
+};
+
+/** Tier 3 copper-coal alloy ingot forged in the Brass Foundry. */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_BrassIngot : public UFGItemDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_BrassIngot();
+};
+
+/** Tier 3 heavy riveted brass-clad structural plate stamped from Brass Ingots. */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_BoilerPlate : public UFGItemDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_BoilerPlate();
+};
+
+/** Building descriptor placing AFFBuildableSteamBoiler. */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_SteamBoiler : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_SteamBoiler();
+};
+
+/** Building descriptor placing AFFBuildableSteamTurbine. */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_SteamTurbine : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_SteamTurbine();
+};
+
+/** Building descriptor placing AFFBuildableMasonryWindmill. */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_MasonryWindmill : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_MasonryWindmill();
+};
+
+/** BuildGun recipe placing Firetube Steam Boiler. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_SteamBoiler : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_SteamBoiler();
+};
+
+/** BuildGun recipe placing Brass Steam Turbine. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_SteamTurbine : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_SteamTurbine();
+};
+
+/** BuildGun recipe placing Masonry Windmill. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_MasonryWindmill : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_MasonryWindmill();
+};
+
+/** Firetube Steam Boiler recipe: Anthracite Coal/Charcoal + Pure Spring Water -> High-Pressure Steam. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Steam_Coal : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Steam_Coal();
+};
+
+/** Firetube Steam Boiler recipe: Pressed Kindling + Pure Spring Water -> High-Pressure Steam. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Steam_Kindling : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Steam_Kindling();
+};
+
+/** Firetube Steam Boiler recipe: Timber Logs + Pure Spring Water -> High-Pressure Steam. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Steam_Logs : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Steam_Logs();
+};
+
+/** Brass Foundry recipe alloying Copper Ore + Anthracite Coal -> Brass Ingots. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_BrassIngot : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_BrassIngot();
+};
+
+/** Timber Sawmill recipe pressing Brass Ingots -> Boiler Plates. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_BoilerPlate : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_BoilerPlate();
+};
+
 /**
  * Populates FantisFactory equipment/recipe/schematic CDOs, configures Tier 0-1
  * item/buildable identities and build costs, moves Recipe_Chainsaw from Tier 2
@@ -139,7 +279,9 @@ class FANTISFACTORY_API FFantisProgressionPatcher
 {
 public:
 	static void ApplyAllProgressionOverrides();
+	static void RegisterResourceSinkPoints(UWorld* World, FName ModReference);
 	static void ReconcileLoadedSaveRecipes(UWorld* World);
+	static void SyncAwesomeShopSchematicsInWorld(UWorld* World);
 
 	struct FRecipeIngredientSpec
 	{
@@ -157,6 +299,10 @@ private:
 		const TCHAR* SchematicPath,
 		UClass* UnlockRecipeBPClass,
 		const TSubclassOf<UFGRecipe>& RecipeClass,
+		const TCHAR* Label);
+	static void RemoveRecipeUnlockFromSchematic(
+		const TCHAR* SchematicPath,
+		const TCHAR* RecipePath,
 		const TCHAR* Label);
 	static void ApplyItemDescriptorMetadata(
 		const TCHAR* DescPath,
@@ -189,6 +335,13 @@ private:
 		TArrayView<const FRecipeIngredientSpec> Costs,
 		float TimeToComplete,
 		const TCHAR* Label);
+	static void ApplyCategoryOverride(
+		const TCHAR* CategoryPath,
+		const TCHAR* DisplayName,
+		const TCHAR* IconPath,
+		const TCHAR* Label);
+	static bool SyncShopSchematicFromUnlock(UFGSchematic* SchematicCDO, bool bSyncDisplayName);
+	static void ApplyAwesomeShopOverrides();
 #if !UE_SERVER
 	static void ApplySchematicIcons(
 		UFGSchematic* SchematicCDO,
@@ -196,5 +349,6 @@ private:
 		const TCHAR* SmallIconPath,
 		const FVector2f& BrushSize,
 		const TCHAR* Label);
+	static void PatchAwesomeShopWidgetChrome();
 #endif
 };

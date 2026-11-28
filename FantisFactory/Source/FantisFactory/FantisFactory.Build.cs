@@ -1,4 +1,5 @@
 using UnrealBuildTool;
+using System.IO;
 
 public class FantisFactory : ModuleRules
 {
@@ -14,6 +15,7 @@ public class FantisFactory : ModuleRules
 			"PhysicsCore",
 			"InputCore",
 			"AssetRegistry",
+			"Projects",
 			"SlateCore", "Slate", "UMG",
 			"RenderCore",
 			"NetCore",
@@ -25,6 +27,27 @@ public class FantisFactory : ModuleRules
 			"SML",
 			"AbstractInstance"
 		});
+
+		if (Target.Type != TargetRules.TargetType.Server)
+		{
+			PrivateDependencyModuleNames.AddRange(new string[] {
+				"MediaAssets",
+				"LevelSequence",
+				"MovieScene",
+				"AkAudio"
+			});
+
+			string IntroFramesDir = Path.Combine(PluginDirectory, "Movies", "IntroFrames");
+			if (Directory.Exists(IntroFramesDir))
+			{
+				string[] FrameFiles = Directory.GetFiles(IntroFramesDir, "*.jpg");
+				System.Array.Sort(FrameFiles);
+				foreach (string FrameFile in FrameFiles)
+				{
+					RuntimeDependencies.Add(FrameFile, StagedFileType.NonUFS);
+				}
+			}
+		}
 
 		if (Target.Type == TargetRules.TargetType.Editor)
 		{

@@ -219,15 +219,16 @@ def _build_port_hood(
     parts.append(_create_part(f"{prefix}_Sill", _bm_box((0.0, ym, 0.41), (2.36, depth + 0.08, 0.78)), mats["M_FF_RoughStone"], col, 0.02))
     parts.append(_create_part(f"{prefix}_IronPlateSill", _bm_box((0.0, ym, 0.79), (1.94, depth + 0.02, 0.06)), mats["M_FF_WroughtIron"], col, 0.008))
     # Furnace throat backing positioned cleanly inside collar behind belt endpoint
-    parts.append(
-        _create_part(
-            f"{prefix}_Throat",
-            _bm_box((0.0, y_throat, 1.10), (1.84, 0.16, 1.30)),
-            mats["M_FF_EmberGlow" if "Output" in prefix else "M_FF_WroughtIron"],
-            col,
-            0.0,
-            smooth=False,
-        )
+    mp.add_port_void_plane(
+        parts,
+        f"{prefix}_Throat",
+        (0.0, y_throat, 1.24),
+        1.86,
+        0.82,
+        "+Y" if y_outer > y_inner else "-Y",
+        col,
+        thickness=0.06,
+        mat_void=mats["M_FF_PortVoid"],
     )
     parts.append(_create_part(f"{prefix}_PostL", _bm_box((-1.06, ym, 0.22), (0.22, 0.24, 0.44)), mats["M_FF_WarmOak"], col, 0.015))
     parts.append(_create_part(f"{prefix}_PostR", _bm_box((1.06, ym, 0.22), (0.22, 0.24, 0.44)), mats["M_FF_WarmOak"], col, 0.015))
@@ -422,9 +423,9 @@ def build_stone_bloomery() -> int:
     # 6. Standardized Conveyor Port Hoods (Exact Input0 & Output2 Alignment)
     # ------------------------------------------------------------------
     # Input0 @ Actor (0, -300, 100) -> Blender (0, -2.70, 1.00); hood overlaps by 14 cm to -2.84
-    _build_port_hood(parts, "Port_Input0", y_outer=-2.84, y_inner=-1.80, y_throat=-2.52, mats=mats, col=export_col)
+    _build_port_hood(parts, "Port_Input0", y_outer=-2.84, y_inner=-1.80, y_throat=-2.46, mats=mats, col=export_col)
     # Output2 @ Actor (0, +200, 100) -> Blender (0, +2.30, 1.00); hood overlaps by 14 cm to +2.44
-    _build_port_hood(parts, "Port_Output2", y_outer=2.44, y_inner=1.40, y_throat=2.12, mats=mats, col=export_col)
+    _build_port_hood(parts, "Port_Output2", y_outer=2.44, y_inner=1.40, y_throat=2.06, mats=mats, col=export_col)
 
     # ------------------------------------------------------------------
     # 7. Timber Work-Shed Overhang & Roofed Awning Over Hearth (-X)

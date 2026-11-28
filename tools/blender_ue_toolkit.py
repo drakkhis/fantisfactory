@@ -48,6 +48,11 @@ STARTER_MATERIALS: list[tuple[str, str]] = [
 ]
 
 CUSTOM_STARTER_MATERIALS: dict[str, tuple[Path, Path, Path]] = {
+    "M_FF_PortVoid": (
+        REPO_ROOT / "assets" / "textures" / "custom" / "port_void" / "T_FF_PortVoid_BaseColor.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "port_void" / "T_FF_PortVoid_NormalDX.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "port_void" / "T_FF_PortVoid_ORM.png",
+    ),
     "M_FF_TimberPlanks": (
         REPO_ROOT / "assets" / "textures" / "custom" / "timber_planks" / "T_FF_TimberPlanks_BaseColor.png",
         REPO_ROOT / "assets" / "textures" / "custom" / "timber_planks" / "T_FF_TimberPlanks_NormalDX.png",
@@ -328,8 +333,8 @@ def cmd_validate_export(blend_path: Path, fbx_out: Path) -> int:
     bpy.ops.object.select_all(action="DESELECT")
 
     for obj in export_col.objects:
-        if not obj.name.startswith(("SM_", "UCX_", "SOCKET_")):
-            errors.append(f"Invalid Export_Model object prefix: {obj.name} (expected SM_*, UCX_*, or SOCKET_*)")
+        if not obj.name.startswith(("SM_", "UCX_", "SOCKET_", "LOD_")):
+            errors.append(f"Invalid Export_Model object prefix: {obj.name} (expected SM_*, UCX_*, SOCKET_*, or LOD_*)")
         if any(abs(s - 1.0) > 1e-3 for s in obj.scale):
             errors.append(f"Unapplied non-unit scale on {obj.name}: {tuple(obj.scale)}")
         if obj.type == "MESH" and obj.name.startswith("SM_"):

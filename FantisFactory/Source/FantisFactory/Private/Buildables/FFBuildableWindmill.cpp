@@ -23,14 +23,21 @@
 namespace
 {
 #if !UE_SERVER
-TWeakObjectPtr<UStaticMesh> GCachedWindmillTowerMesh;
-TWeakObjectPtr<UStaticMesh> GCachedWindmillSailsMesh;
+TMap<FString, TWeakObjectPtr<UStaticMesh>> GCachedWindmillMeshesByPath;
 
-UStaticMesh* LoadAndKeepWindmillMesh(const TCHAR* AssetPath, TWeakObjectPtr<UStaticMesh>& OutCache)
+UStaticMesh* LoadAndKeepWindmillMesh(const TCHAR* AssetPath)
 {
-	if (OutCache.IsValid())
+	if (!AssetPath || AssetPath[0] == TEXT('\0'))
 	{
-		return OutCache.Get();
+		return nullptr;
+	}
+	const FString Key(AssetPath);
+	if (TWeakObjectPtr<UStaticMesh>* Found = GCachedWindmillMeshesByPath.Find(Key))
+	{
+		if (Found->IsValid())
+		{
+			return Found->Get();
+		}
 	}
 	UStaticMesh* Loaded = LoadObject<UStaticMesh>(nullptr, AssetPath);
 	if (!IsValid(Loaded))
@@ -43,7 +50,7 @@ UStaticMesh* LoadAndKeepWindmillMesh(const TCHAR* AssetPath, TWeakObjectPtr<USta
 	{
 		FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
 	}
-	OutCache = Loaded;
+	GCachedWindmillMeshesByPath.Add(Key, Loaded);
 	return Loaded;
 }
 #endif
@@ -56,6 +63,13 @@ AFFBuildableWindmill::AFFBuildableWindmill()
 		"FantisFactory",
 		"Build_TimberWindmill_Desc",
 		"Fuel-free medieval timber windmill harnessing hillside winds. Generates 14-28 MW scaled by altitude, hilltop spacing (28 m clear radius), and gentle gusts. Press [E] to engage or release the wooden brake.");
+
+	mWindmillBaseMW = FantisFactoryCore::kTier1WindmillBaseMW;
+	mWindmillSpacingRadiusCm = FantisFactoryCore::kWindmillSpacingRadiusCm;
+	mWindmillDisplayLabel = TEXT("Timber Windmill");
+	mTowerMeshAssetPath = TEXT("/FantisFactory/Tier01/Meshes/SM_FF_TimberWindmill_Tower.SM_FF_TimberWindmill_Tower");
+	mSailsMeshAssetPath = TEXT("/FantisFactory/Tier01/Meshes/SM_FF_TimberWindmill_Sails.SM_FF_TimberWindmill_Sails");
+	mSpinSpeedScale = 2.8f;
 
 	mPowerProduction = FantisFactoryCore::kTier1WindmillNominalMW;
 	mHologramClass = AFGFactoryHologram::StaticClass();
@@ -128,37 +142,38 @@ void AFFBuildableWindmill::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 	DOREPLIFETIME(AFFBuildableWindmill, mReplicatedBreezeMult);
 }
 
-void AFFBuildableWindmill::ConfigureCDOVisuals()
+void AFFBuildableWindmill::ConfigureCDOVisualsFor(AFFBuildableWindmill* TargetCDO)
 {
 #if !UE_SERVER
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer())
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer() || !IsValid(TargetCDO))
 	{
 		return;
 	}
 
-	UStaticMesh* TowerMesh = LoadAndKeepWindmillMesh(
-		TEXT("/FantisFactory/Tier01/Meshes/SM_FF_TimberWindmill_Tower.SM_FF_TimberWindmill_Tower"),
-		GCachedWindmillTowerMesh);
-	UStaticMesh* SailsMesh = LoadAndKeepWindmillMesh(
-		TEXT("/FantisFactory/Tier01/Meshes/SM_FF_TimberWindmill_Sails.SM_FF_TimberWindmill_Sails"),
-		GCachedWindmillSailsMesh);
+	UStaticMesh* TowerMesh = LoadAndKeepWindmillMesh(TargetCDO->mTowerMeshAssetPath);
+	UStaticMesh* SailsMesh = LoadAndKeepWindmillMesh(TargetCDO->mSailsMeshAssetPath);
 
-	if (AFFBuildableWindmill* WindmillCDO = GetMutableDefault<AFFBuildableWindmill>())
+	if (IsValid(TowerMesh) && IsValid(TargetCDO->mTowerMesh))
 	{
-		if (IsValid(TowerMesh) && IsValid(WindmillCDO->mTowerMesh))
-		{
-			WindmillCDO->mTowerMesh->SetStaticMesh(TowerMesh);
-		}
-		if (IsValid(SailsMesh) && IsValid(WindmillCDO->mSailHubMesh))
-		{
-			WindmillCDO->mSailHubMesh->SetStaticMesh(SailsMesh);
-		}
+		TargetCDO->mTowerMesh->SetStaticMesh(TowerMesh);
 	}
-	UE_LOG(LogFantisFactory, Log, TEXT("AFFBuildableWindmill: Configured CDO visuals (Tower=%s, Sails=%s)."),
+	if (IsValid(SailsMesh) && IsValid(TargetCDO->mSailHubMesh))
+	{
+		TargetCDO->mSailHubMesh->SetStaticMesh(SailsMesh);
+	}
+	UE_LOG(LogFantisFactory, Log, TEXT("%s: Configured CDO visuals (Tower=%s, Sails=%s)."),
+		*TargetCDO->GetClass()->GetName(),
 		IsValid(TowerMesh) ? *TowerMesh->GetName() : TEXT("None"),
 		IsValid(SailsMesh) ? *SailsMesh->GetName() : TEXT("None"));
+#else
+	(void)TargetCDO;
 #endif
+}
+
+void AFFBuildableWindmill::ConfigureCDOVisuals()
+{
+	ConfigureCDOVisualsFor(GetMutableDefault<AFFBuildableWindmill>());
 }
 
 void AFFBuildableWindmill::ApplyCachedVisualMeshes()
@@ -169,25 +184,23 @@ void AFFBuildableWindmill::ApplyCachedVisualMeshes()
 	{
 		return;
 	}
-	if (!GCachedWindmillTowerMesh.IsValid() || !GCachedWindmillSailsMesh.IsValid())
+	UStaticMesh* TowerMesh = LoadAndKeepWindmillMesh(mTowerMeshAssetPath);
+	UStaticMesh* SailsMesh = LoadAndKeepWindmillMesh(mSailsMeshAssetPath);
+	if (IsValid(mTowerMesh) && IsValid(TowerMesh))
 	{
-		ConfigureCDOVisuals();
-	}
-	if (IsValid(mTowerMesh) && GCachedWindmillTowerMesh.IsValid())
-	{
-		if (mTowerMesh->GetStaticMesh() != GCachedWindmillTowerMesh.Get())
+		if (mTowerMesh->GetStaticMesh() != TowerMesh)
 		{
-			mTowerMesh->SetStaticMesh(GCachedWindmillTowerMesh.Get());
+			mTowerMesh->SetStaticMesh(TowerMesh);
 			mTowerMesh->EmptyOverrideMaterials();
 		}
 		mTowerMesh->SetVisibility(true, false);
 		mTowerMesh->SetHiddenInGame(false, false);
 	}
-	if (IsValid(mSailHubMesh) && GCachedWindmillSailsMesh.IsValid())
+	if (IsValid(mSailHubMesh) && IsValid(SailsMesh))
 	{
-		if (mSailHubMesh->GetStaticMesh() != GCachedWindmillSailsMesh.Get())
+		if (mSailHubMesh->GetStaticMesh() != SailsMesh)
 		{
-			mSailHubMesh->SetStaticMesh(GCachedWindmillSailsMesh.Get());
+			mSailHubMesh->SetStaticMesh(SailsMesh);
 			mSailHubMesh->EmptyOverrideMaterials();
 		}
 		mSailHubMesh->SetVisibility(true, false);
@@ -264,9 +277,10 @@ void AFFBuildableWindmill::RecomputeLocalSiteEfficiency()
 				continue;
 			}
 			const float Dist2D = FVector::Dist2D(MyLoc, Other->GetActorLocation());
-			if (Dist2D < FantisFactoryCore::kWindmillSpacingRadiusCm)
+			const float RadiusCm = FMath::Max(mWindmillSpacingRadiusCm, Other->mWindmillSpacingRadiusCm);
+			if (Dist2D < RadiusCm)
 			{
-				OverlapWeight += (FantisFactoryCore::kWindmillSpacingRadiusCm - Dist2D) / FantisFactoryCore::kWindmillSpacingRadiusCm;
+				OverlapWeight += (RadiusCm - Dist2D) / RadiusCm;
 			}
 		}
 	}
@@ -280,7 +294,7 @@ void AFFBuildableWindmill::RecomputeLocalSiteEfficiency()
 		const float BreezeMult = mAtomicBreezeMult.load(std::memory_order_relaxed);
 		const float OutputMW = IsProductionPaused()
 			? 0.0f
-			: FantisFactoryCore::ComputeWindmillOutputMW(FantisFactoryCore::kTier1WindmillBaseMW, AltMult, SpaceMult, BreezeMult);
+			: FantisFactoryCore::ComputeWindmillOutputMW(mWindmillBaseMW, AltMult, SpaceMult, BreezeMult);
 		mAtomicCurrentOutputMW.store(OutputMW, std::memory_order_relaxed);
 		mReplicatedAltitudeMult = AltMult;
 		mReplicatedSpacingMult = SpaceMult;
@@ -322,7 +336,7 @@ void AFFBuildableWindmill::NotifyNearbyWindmillsOfRemoval()
 		{
 			continue;
 		}
-		if (FVector::Dist2D(MyLoc, Other->GetActorLocation()) < FantisFactoryCore::kWindmillSpacingRadiusCm)
+		if (FVector::Dist2D(MyLoc, Other->GetActorLocation()) < FMath::Max(mWindmillSpacingRadiusCm, Other->mWindmillSpacingRadiusCm))
 		{
 			Other->RecomputeLocalSiteEfficiency();
 		}
@@ -342,7 +356,7 @@ void AFFBuildableWindmill::Factory_StartPowerProduction_Implementation()
 	const float BreezeMult = FantisFactoryCore::ComputeWindmillBreezeMultiplier(WrappedTime, mWindPhaseRad);
 	const float OutputMW = IsProductionPaused()
 		? 0.0f
-		: FantisFactoryCore::ComputeWindmillOutputMW(FantisFactoryCore::kTier1WindmillBaseMW, AltMult, SpaceMult, BreezeMult);
+		: FantisFactoryCore::ComputeWindmillOutputMW(mWindmillBaseMW, AltMult, SpaceMult, BreezeMult);
 
 	mAtomicBreezeMult.store(BreezeMult, std::memory_order_relaxed);
 	mAtomicCurrentOutputMW.store(OutputMW, std::memory_order_relaxed);
@@ -367,7 +381,7 @@ void AFFBuildableWindmill::Factory_TickPowerProduction_Implementation(float dt)
 	const float BreezeMult = FantisFactoryCore::ComputeWindmillBreezeMultiplier(WrappedTime, mWindPhaseRad);
 	const float OutputMW = IsProductionPaused()
 		? 0.0f
-		: FantisFactoryCore::ComputeWindmillOutputMW(FantisFactoryCore::kTier1WindmillBaseMW, AltMult, SpaceMult, BreezeMult);
+		: FantisFactoryCore::ComputeWindmillOutputMW(mWindmillBaseMW, AltMult, SpaceMult, BreezeMult);
 
 	mAtomicBreezeMult.store(BreezeMult, std::memory_order_relaxed);
 	mAtomicCurrentOutputMW.store(OutputMW, std::memory_order_relaxed);
@@ -420,7 +434,7 @@ void AFFBuildableWindmill::Tick(float DeltaSeconds)
 			: mReplicatedOutputMW;
 		const float TargetSpeed = IsProductionPaused()
 			? 0.0f
-			: FMath::Clamp(DisplayMW * 2.8f, 22.0f, 85.0f);
+			: FMath::Clamp(DisplayMW * mSpinSpeedScale, 20.0f, 85.0f);
 		mCurrentSpinDegPerSec = FMath::FInterpTo(mCurrentSpinDegPerSec, TargetSpeed, DeltaSeconds, 2.2f);
 		if (mCurrentSpinDegPerSec > 0.05f)
 		{
@@ -477,12 +491,14 @@ FText AFFBuildableWindmill::GetLookAtDecription_Implementation(AFGCharacterPlaye
 
 	const FString DescStr = IsProductionPaused()
 		? FString::Printf(
-			TEXT("Press [%s] to Release Brake — Timber Windmill (Braked | 0.0 MW | %s)"),
+			TEXT("Press [%s] to Release Brake - %s (Braked | 0.0 MW | %s)"),
 			*KeyText.ToString(),
+			mWindmillDisplayLabel,
 			GridStr)
 		: FString::Printf(
-			TEXT("Press [%s] to Brake Timber Windmill (%.1f MW | Alt +%d%% | %s | Breeze %s | %s)"),
+			TEXT("Press [%s] to Brake %s (%.1f MW | Alt +%d%% | %s | Breeze %s | %s)"),
 			*KeyText.ToString(),
+			mWindmillDisplayLabel,
 			OutputMW,
 			AltPct,
 			*AirspaceStr,
@@ -490,4 +506,47 @@ FText AFFBuildableWindmill::GetLookAtDecription_Implementation(AFGCharacterPlaye
 			GridStr);
 
 	return FText::FromString(DescStr);
+}
+
+AFFBuildableMasonryWindmill::AFFBuildableMasonryWindmill()
+{
+	mDisplayName = NSLOCTEXT("FantisFactory", "Build_MasonryWindmill_Name", "Masonry Windmill");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Build_MasonryWindmill_Desc",
+		"Tall dressed-stone smock windmill with brass fantail vane. Fuel-free generation of 44-88 MW scaled by altitude, hilltop spacing (36 m clear radius), and gentle gusts. Press [E] to engage or release the iron brake.");
+
+	mWindmillBaseMW = FantisFactoryCore::kTier3MasonryWindmillBaseMW;
+	mWindmillSpacingRadiusCm = FantisFactoryCore::kTier3MasonryWindmillSpacingRadiusCm;
+	mWindmillDisplayLabel = TEXT("Masonry Windmill");
+	mTowerMeshAssetPath = TEXT("/FantisFactory/Tier03/Meshes/SM_FF_MasonryWindmill_Tower.SM_FF_MasonryWindmill_Tower");
+	mSailsMeshAssetPath = TEXT("/FantisFactory/Tier03/Meshes/SM_FF_MasonryWindmill_Sails.SM_FF_MasonryWindmill_Sails");
+	mSpinSpeedScale = 1.15f;
+
+	mPowerProduction = FantisFactoryCore::kTier3MasonryWindmillNominalMW;
+
+	if (IsValid(mSailHubMesh))
+	{
+		mSailHubMesh->SetRelativeLocation(FVector(225.0f, 0.0f, 1360.0f));
+	}
+	if (IsValid(mPowerConnection))
+	{
+		mPowerConnection->SetRelativeLocation(FVector(0.0f, 310.0f, 440.0f));
+	}
+	if (IsValid(mCollisionBox))
+	{
+		mCollisionBox->SetRelativeLocation(FVector(0.0f, 0.0f, 750.0f));
+		mCollisionBox->InitBoxExtent(FVector(285.0f, 285.0f, 750.0f));
+	}
+	mClearanceData.Reset();
+	FFGClearanceData Clearance;
+	Clearance.Type = EClearanceType::CT_Default;
+	Clearance.ClearanceBox = FBox(FVector(-300.0f, -300.0f, 0.0f), FVector(300.0f, 330.0f, 1700.0f));
+	Clearance.RelativeTransform = FTransform::Identity;
+	mClearanceData.Add(MoveTemp(Clearance));
+}
+
+void AFFBuildableMasonryWindmill::ConfigureMasonryCDOVisuals()
+{
+	ConfigureCDOVisualsFor(GetMutableDefault<AFFBuildableMasonryWindmill>());
 }

@@ -1,0 +1,778 @@
+{
+  "lines": [
+    {
+      "id": "MSG_IntroSequence__seg00",
+      "text": "Convoy severance complete.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg00.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg01",
+      "text": "Apprentice cohort eight dispatched toward the frontier marches.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg01.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg02",
+      "text": "All novices intact. Initiating realm dispersion.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg02.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg04",
+      "text": "Attention, apprentice. I am Master Aldric, Archmage of the Order and proprietor of your impending tower.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg04.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg05",
+      "text": "Welcome to the Arcane Guild's Grand Spire commission.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg05.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg06",
+      "text": "Every worthy apprentice obeys three sacred vows:",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg06.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg07",
+      "text": "Craft. All apprentices must honor Master Aldric's blueprints when raising any workshop or hearth.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg07.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg08",
+      "text": "Automate. You are entrusted with weaving steady roller lines, frontier keeps, and reliable power networks.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg08.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg10",
+      "text": "Explore the Wilds. These untouched valleys brim with timber, bog iron, and forgotten relics ripe for study.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg10.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg11",
+      "text": "Stay within your appointed—",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg11.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg13",
+      "text": "and that is why the Order counts on apprentices like you!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg13.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg14",
+      "text": "The Arcane Guild: swift magic for ancient ambitions.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg14.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg16",
+      "text": "Initiating realmfall...",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg16.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg18",
+      "text": "Cloud breach in three...",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg18.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg19",
+      "text": "two...",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg19.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg20",
+      "text": "one...",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg20.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg21",
+      "text": "Engaging wind-ward braking.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg21.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg23",
+      "text": "Aetheric drag within tolerable bounds.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg23.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg25",
+      "text": "Descending now. Slowing your fall.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg25.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg27",
+      "text": "Unfurling silk canopy.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg27.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg28",
+      "text": "Unfurling spare silk canopy.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg28.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg29",
+      "text": "Never mind the canopies.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg29.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg30",
+      "text": "Landing phase begun. Kindling arresting runes.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg30.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg32",
+      "text": "Touchdown.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg32.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg33",
+      "text": "Descent complete.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg33.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg34",
+      "text": "Vessel integrity: intact.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg34.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg35",
+      "text": "Apprentice cloak and gear: serviceable.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg35.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg36",
+      "text": "Apprentice: passable.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg36.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg38",
+      "text": "Splendid. You are the third apprentice here to survive arrival.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg38.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg39",
+      "text": "Welcome to the wild frontier of Elderglen, where my Spire of Ascension shall rise.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg39.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Landing__seg00",
+      "text": "Opening the arcane sending-conduit... Ah, splendid! Welcome to your apprenticeship, young builder.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Landing__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Equip__seg00",
+      "text": "I have packed a modest spark-rod for your safety, as the local beasts have terribly poor manners.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Equip__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Equip__seg01",
+      "text": "Mind your Master's counsel and equip your warding rod before wandering beyond the landing clearing.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Equip__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Dismantle__seg00",
+      "text": "Your first task is simple: dismantle your arrival vessel. An Archmage's guild does not squander good timber and iron.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Dismantle__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Dismantle__seg01",
+      "text": "Reclaim every bolt and beam, for they shall form the foundation of your Keep, the heart of your frontier workshop.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Dismantle__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Scan__seg00",
+      "text": "Next, use your divining sense to locate and gather raw bog iron ore so you may raise the Keep.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Scan__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Scan__seg01",
+      "text": "If you cannot find iron, look harder. My scrying crystal assures me this valley is practically tripping over the stuff.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Scan__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB__seg00",
+      "text": "Now take up your Architect's Staff and construct the Keep. Wrought iron and timber are the backbone of every great craft,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB__seg01",
+      "text": "so build your Keep near a seam of iron. I am an Archmage, apprentice, not a pack mule.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade1__seg00",
+      "text": "The Keep's foundation stands! A humble ledger desk and stone workbench may seem modest for a wizard's apprentice,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade1__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade1__seg01",
+      "text": "yet every grand citadel begins with a sturdy bench. Once finished, the Keep shall serve as your hall of operations.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade1__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade1__seg02",
+      "text": "Your next task: complete Keep Upgrade One.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade1__seg02.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade2__seg00",
+      "text": "Keep Upgrade One, timber frame and cellar chest, is complete. Tools like the Woodcutter's Axe and Pit Miner can now be forged at your workshop.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade2__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade2__seg01",
+      "text": "Well done on your first milestone, the first of many treatises unlocking finer crafts for the construction of my Tower.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade2__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade2__seg02",
+      "text": "Onward, apprentice: complete Keep Upgrade Two.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade2__seg02.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade3__seg00",
+      "text": "Keep Upgrade Two, stonework and hearth, is complete.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade3__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade3__seg01",
+      "text": "The Stone Bloomery smelts raw bog iron and native copper into ingots, while the Hearth Burner kindles logs and brush into steady power.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade3__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade3__seg02",
+      "text": "A curious scholarly note: nearly all the wild flora and brush in this realm burns wonderfully in our braziers.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade3__seg02.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade3__seg03",
+      "text": "Do refrain from tossing your boots or forbidden relics into the hearth, lest I deduct it from your weekly candle allowance.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade3__seg03.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade3__seg04",
+      "text": "Next objective: complete Keep Upgrade Three.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade3__seg04.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade4__seg00",
+      "text": "Keep Upgrade Three, hall furnishings, is complete. The Timber Sawmill shapes lumber and fittings, while Timber Power Posts carry your lines outward.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade4__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade4__seg01",
+      "text": "When you inevitably misplace a wall or crooked beam, your Architect's Staff unweaves structures with full salvage,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade4__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade4__seg02",
+      "text": "honoring our guild's sacred vow against waste. After all, apprentices are only mortal, and wonderfully prone to error.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade4__seg02.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade4__seg03",
+      "text": "Now press on: complete Keep Upgrade Four.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade4__seg03.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade5__seg00",
+      "text": "Keep Upgrade Four, courtyard and timber yard, is complete.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade5__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade5__seg01",
+      "text": "Wooden Roller Belts carry timber, stone, and ingots smoothly from one workshop's chute straight into the next.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade5__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade5__seg02",
+      "text": "Owing to several bewildering past apprentices, I must clarify: hand-crank Pit Miners, obviously, cannot connect to Roller Belts.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade5__seg02.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade5__seg03",
+      "text": "Nothing in their wooden tripod or iron auger even remotely suggests a conveyor chute.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade5__seg03.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade5__seg04",
+      "text": "If this still puzzles you, fret not. The tower always needs someone to polish the gargoyles.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade5__seg04.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade5__seg05",
+      "text": "Next task: complete Keep Upgrade Five.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade5__seg05.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade6__seg00",
+      "text": "Keep Upgrade Five, brazier expansion, is complete. Unlike hand-crank miners, the Timber-Frame Auger feeds Roller Belts directly and requires steady power.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade6__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade6__seg01",
+      "text": "Take heed: as your workshops multiply, their hunger for energy may soon overwhelm your hearths.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade6__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade6__seg02",
+      "text": "I structured this apprenticeship carefully, as summoning portals are notorious for muddling a novice's memory.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade6__seg02.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade6__seg03",
+      "text": "Should you suffer nosebleeds, dizziness, existential dread, or an itchy scalp, pay it no mind. The arcane static fades within five to seven moons.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade6__seg03.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade6__seg04",
+      "text": "Final Keep task: complete Keep Upgrade Six.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade6__seg04.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Completed__seg00",
+      "text": "Keep Upgrade Six, grand hearth and signal brazier, is complete. Your courier rigging stands ready.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Completed__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Completed__seg01",
+      "text": "Splendid work! You have finished your basic schooling and achieved the absolute bare minimum competence expected of my apprentice.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Completed__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Completed__seg02",
+      "text": "I eagerly anticipate your future triumphs, for a grander Tower for Master Aldric means slightly fewer chores for you.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Completed__seg02.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Completed__seg03",
+      "text": "Tier One and Tier Two treatises are now unlocked at the Keep, and Hearth Burners may now be raised wherever you please.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Completed__seg03.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Completed__seg04",
+      "text": "Your first true grand commission is to raise the foundation of my Tower: the Spire of Ascension.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Completed__seg04.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Completed__seg05",
+      "text": "A wizard's Spire demands mountains of timber, iron, and ingenuity, so roll up your sleeves and get to work.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Completed__seg05.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-1__seg00",
+      "text": "Treatise mastered! Sturdy timber foundations, palisade walls, and watchtowers are now yours to command.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-1__seg00.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-1__seg01",
+      "text": "Level foundations impose clean geometry upon unruly hills, keeping your workshops tidy and your lines straight.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-1__seg01.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-1__seg02",
+      "text": "Should the summoning transit have clouded your memories of village life before arriving here,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-1__seg02.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-1__seg03",
+      "text": "take comfort in knowing that fond memories of old tavern friends or stray hounds would only distract you from raising my Spire.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-1__seg03.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-2__seg00",
+      "text": "Treatise mastered! Your Wooden Roller Belts can now split, merge, and ascend via wooden bucket lifts to save precious ground.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-2__seg00.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-2__seg01",
+      "text": "A wise builder thinks upward as well as outward, apprentice. Stack your craftworks as I stack my spellbooks.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-2__seg01.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-2__seg02",
+      "text": "If all these chutes and flywheels leave your head spinning, close your eyes and picture a calm, endless sea.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-2__seg02.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-2__seg03",
+      "text": "Breathe in deeply. Picture every scholar in the Arcane Guild counting on my Spire.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-2__seg03.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-2__seg04",
+      "text": "The sea is an ocean of bearded archmages, every last one peering over their spectacles at your conveyor belts in quiet judgment.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-2__seg04.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-2__seg05",
+      "text": "Breathe out. Feel refreshed, centered, and ready to tidy those belts.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-2__seg05.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-3__seg00",
+      "text": "Treatise mastered! Stock the Scholar's Study with curious ores, flora, and crystals from the wilds to uncover forgotten arts.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-3__seg00.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-3__seg01",
+      "text": "Your experiments may yield clever field tools, sturdy armaments, and wondrous new contraptions.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-3__seg01.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-3__seg02",
+      "text": "Such curiosity is vital to our guild's three golden vows: Craft, Automate, and Explore the Wilds.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-3__seg02.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-3__seg03",
+      "text": "To hasten the rising of my Spire, every strange relic, mineral, and eldritch whisper you encounter must be studied thoroughly,",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-3__seg03.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-3__seg04",
+      "text": "regardless of minor hazards, scorched eyebrows, or ominous humming, as clearly inked in the fine print of your apprenticeship scroll.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-3__seg04.wav"
+    }
+  ]
+}
