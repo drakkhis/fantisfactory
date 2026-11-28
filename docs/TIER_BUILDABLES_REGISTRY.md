@@ -1,4 +1,4 @@
-# FantisFactory — Master Tier-by-Tier Buildables Registry (Satisfactory 1.1+)
+# FantisFactory — Master Tier-by-Tier Buildables Registry (Satisfactory 1.2+)
 
 Exhaustive inventory of every player-placeable buildable extracted from Satisfactory `CL517554` (`CommunityResources/Docs/en-US.json`), grouped strictly by the **earliest Tier (`0–9`) where it is first accessed** (accounting for HUB Milestones, MAM research cost/recipe chains, and AWESOME Shop dependencies), then categorized by functional role and cross-referenced against [`TIER_00_WORKFLOW.md`](TIER_00_WORKFLOW.md)–[`TIER_09_WORKFLOW.md`](TIER_09_WORKFLOW.md).
 
@@ -614,7 +614,7 @@ Exhaustive inventory of every player-placeable buildable extracted from Satisfac
 
 ## FantisFactory Workflow Alignment & Gap Summary
 
-### 1. Tier Mismatches Between Vanilla Satisfactory 1.1+ and `TIER_00`–`TIER_09_WORKFLOW.md`
+### 1. Tier Mismatches Between Vanilla Satisfactory 1.2+ and `TIER_00`–`TIER_09_WORKFLOW.md`
 
 | Vanilla Buildable | Vanilla First-Access | Workflow Doc Tier | FantisFactory Replacement | Notes |
 | :--- | :---: | :---: | :--- | :--- |

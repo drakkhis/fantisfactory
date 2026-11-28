@@ -1,6 +1,8 @@
 # FantisFactory — Satisfactory Medieval Fantasy & Magic Overhaul
 
-**FantisFactory** is a 10-tier total progression and visual overhaul mod for **Satisfactory `1.0+`** built with **C++20**, **SML `^3.12.0`**, **Unreal Engine `5.6.1-CSS`**, and **Blender `5.3.0`**.
+**FantisFactory** is a 10-tier total progression and visual overhaul mod for **Satisfactory `1.2+`** built with **C++20**, **SML `^3.12.1`**, **Unreal Engine `5.6.1-CSS`**, and **Blender `5.3.0`**.
+
+[![FantisFactory: Realmfall — Watch First Look on YouTube](https://img.youtube.com/vi/5yreaq3duyQ/maxresdefault.jpg)](https://youtu.be/5yreaq3duyQ)
 
 Progression spans **Tiers 0–9 (50 sequential steps)**:
 1. **Tiers 0–1 (Vertical Slice):** Frontier Timber & Wrought Iron — fuel-free **Woodcutter's Axe**, **Timber Planks**, **Hearth Burner**, **Mk.1 Wooden Rollers**, **Stone Bloomery**, **Timber Sawmill**, and **The Spire of Ascension (Phase 1)**.

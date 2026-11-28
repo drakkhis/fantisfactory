@@ -1,4 +1,4 @@
-# UE5 AAA Mesh Checklist (FantisFactory / Satisfactory 1.1+)
+# UE5 AAA Mesh Checklist (FantisFactory / Satisfactory 1.2+)
 
 Use this checklist for both new asset authoring and upgrading legacy Tier 0–3 `.blend` assets identified by `audit_ue5_meshes.py`.
 

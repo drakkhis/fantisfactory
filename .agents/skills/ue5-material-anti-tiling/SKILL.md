@@ -42,7 +42,7 @@ Guides Antigravity to design Unreal Engine 5 materials and texturing graphs that
 
 ## FantisFactory Project Constraints
 
-* Defer to [fantisfactory-asset-pipeline](../fantisfactory-asset-pipeline/SKILL.md) for Satisfactory 1.1+ (`UE 5.6.1-CSS`) constraints: **never** duplicate `MM_ConveyorBelt` or author custom `BLEND_Masked` / custom-HLSL spline-deform master materials (causes fatal D3D12 PSO mismatch crashes).
+* Defer to [fantisfactory-asset-pipeline](../fantisfactory-asset-pipeline/SKILL.md) for Satisfactory 1.2+ (`UE 5.6.1-CSS`) constraints: **never** duplicate `MM_ConveyorBelt` or author custom `BLEND_Masked` / custom-HLSL spline-deform master materials (causes fatal D3D12 PSO mismatch crashes).
 * Keep textures aligned with FantisFactory's `ORM` (`R=AO, G=Roughness, B=Metallic`) + `NormalDX` conventions, prefer `MaterialInstance` overrides or opaque PBR masters to avoid shader bloat, and audit `ShaderAssetInfo` whenever adding a new Master Material.
 
 ## Gotchas

@@ -48,3 +48,6 @@ assets/audio/ada_vo/wav_final/
 
 # Local UE5/retoc pak oplog cache
 pakstore.json
+
+# Local showcase / recording videos (too large for GitHub)
+*.mp4

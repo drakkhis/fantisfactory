@@ -3,7 +3,7 @@ name: fantisfactory-asset-pipeline
 description: >-
   Comprehensive runbook for creating, aligning, importing, cooking, and deploying
   FantisFactory visual-overhaul models, belts, materials, VFX, and foundation skins
-  for Satisfactory 1.1+ (UE 5.6.1-CSS, SML 3.12.1, Blender 5.3.0). Always activate
+  for Satisfactory 1.2+ (UE 5.6.1-CSS, SML 3.12.1, Blender 5.3.0). Always activate
   alongside blender-model-visual-polish and ue5-material-anti-tiling when building
   any new machine, belt, pole, foundation/wall material, or modifying
   FantisVisualPatcher.

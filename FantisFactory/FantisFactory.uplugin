@@ -31,7 +31,8 @@
 		},
 		{
 			"Name": "AbstractInstance",
-			"Enabled": true
+			"Enabled": true,
+			"BasePlugin": true
 		}
 	]
 }

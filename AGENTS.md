@@ -1,6 +1,6 @@
 # FantisFactory — Workspace Rules & Modding Context
 
-**FantisFactory** is a total progression and visual overhaul mod for **Satisfactory `1.0+`** built on **Satisfactory Mod Loader (`SML ^3.12.1`)** and **Unreal Engine `5.6.1-CSS`** (`C++20` + cooked UE5 assets). It transforms Satisfactory across **10 Tiers (Tiers 0–9, 50 sequential steps)** from Medieval Timber & Wrought Iron through Steampunk & Alchemy into High Arcane & Celestial Magic.
+**FantisFactory** is a total progression and visual overhaul mod for **Satisfactory `1.2+`** built on **Satisfactory Mod Loader (`SML ^3.12.1`)** and **Unreal Engine `5.6.1-CSS`** (`C++20` + cooked UE5 assets). It transforms Satisfactory across **10 Tiers (Tiers 0–9, 50 sequential steps)** from Medieval Timber & Wrought Iron through Steampunk & Alchemy into High Arcane & Celestial Magic.
 
 Authoritative design & workflow files synced from Google Drive (`18P1IftwCWoui_ztvUtbNm8K4nDyjZCs8`):
 - Master Roadmap: [`docs/PROJECT_MASTER_ROADMAP.md`](docs/PROJECT_MASTER_ROADMAP.md)
