@@ -474,7 +474,7 @@ def _make_junction_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Col
 
 
 def _make_branch_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
-    """T-Branch matching SM_HyperJunction_02 (open arms at 0, 180, and 270 deg [-Y in Blender = +Y UE])."""
+    """T-Branch matching SM_HyperJunction_02 mounted w/ Yaw=+90 deg (arms along Blender 90, 270, 0 deg)."""
     basalt = mats["M_FF_DarkBasalt"]
     iron = mats["M_FF_WroughtIron"]
     brass = mats["M_FF_Brass"]
@@ -484,19 +484,19 @@ def _make_branch_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Colle
 
     parts.append(_p("JB_FloorPlinth", mp.bm_cylinder((0.0, 0.0, -0.92), 1.28, 0.30, 12, "Z"), basalt, col, 0.02))
     parts.append(_p("JB_RoofDeck", mp.bm_cylinder((0.0, 0.0, +0.86), 1.28, 0.24, 12, "Z"), iron, col, 0.02))
-    parts.append(_p("JB_DivVane", mp.bm_box((0.0, -0.10, +1.01), (0.96, 0.24, 0.14)), gold, col, 0.01))
+    parts.append(_p("JB_DivVane", mp.bm_box((+0.10, 0.0, +1.01), (0.24, 0.96, 0.14)), gold, col, 0.01))
     parts.append(_p("JB_BeaconGem", mp.bm_cylinder((0.0, 0.0, +1.04), 0.20, 0.10, 8, "Z"), cyan, col))
 
-    # Solid curved rear bastion backing +Y wall (at Y = +0.92, safely outside X and -Y bores!)
-    parts.append(_p("JB_BackWall", mp.bm_box((0.0, +0.92, 0.0), (1.76, 0.24, 1.72)), iron, col, 0.015))
-    parts.append(_p("JB_BackTrim", mp.bm_box((0.0, +1.01, 0.0), (1.54, 0.10, 0.26)), brass, col, 0.01))
-    for sx in (-0.90, +0.90):
-        parts.append(_p(f"JB_CornerPil_{sx:.1f}", mp.bm_box((sx, -0.82, 0.0), (0.30, 0.30, 1.72)), iron, col, 0.015))
+    # Solid curved rear bastion backing -X wall (at X = -0.92, safely outside Y and +X bores!)
+    parts.append(_p("JB_BackWall", mp.bm_box((-0.92, 0.0, 0.0), (0.24, 1.76, 1.72)), iron, col, 0.015))
+    parts.append(_p("JB_BackTrim", mp.bm_box((-1.01, 0.0, 0.0), (0.10, 1.54, 0.26)), brass, col, 0.01))
+    for sy in (-0.90, +0.90):
+        parts.append(_p(f"JB_CornerPil_{sy:.1f}", mp.bm_box((+0.82, sy, 0.0), (0.30, 0.30, 1.72)), iron, col, 0.015))
 
     parts.append(_p("JB_RingTop", mp.bm_tube_ring((0.0, 0.0, +0.76), 1.20, 0.88, 0.14, 20, "Z"), gold, col))
     parts.append(_p("JB_RingBot", mp.bm_tube_ring((0.0, 0.0, -0.76), 1.20, 0.88, 0.14, 20, "Z"), brass, col))
 
-    for idx, ang in enumerate((0.0, 180.0, 270.0)):
+    for idx, ang in enumerate((90.0, 270.0, 0.0)):
         _add_rotated_tube_arm(parts, f"JB_Arm_{idx}", ang, mats, col)
     return parts
 
@@ -612,7 +612,11 @@ def main() -> int:
     _export_static(
         "SM_FF_PneumaticTubePole_Stackable",
         lambda m, c: _make_stackable_frame_parts(m, c, half_x=0.58, top_z=4.82, is_tube=True),
-        [("UCX_SM_FF_PneumaticTubePole_Stackable_01", (0.0, 0.0, 2.35), (1.16, 2.42, 4.82))],
+        [
+            ("UCX_SM_FF_PneumaticTubePole_Stackable_Left", (0.0, -1.04, 2.41), (1.04, 0.34, 4.82)),
+            ("UCX_SM_FF_PneumaticTubePole_Stackable_Right", (0.0, +1.04, 2.41), (1.04, 0.34, 4.82)),
+            ("UCX_SM_FF_PneumaticTubePole_Stackable_Top", (0.0, 0.0, 4.66), (0.86, 2.12, 0.32)),
+        ],
         Vector((5.8, -6.2, 4.4)),
         Vector((0.0, 0.0, 2.35)),
         icon_name="T_Icon_PneumaticTubeStackable",
@@ -621,7 +625,11 @@ def main() -> int:
     _export_static(
         "SM_FF_CopperPipePole_Stackable",
         lambda m, c: _make_stackable_frame_parts(m, c, half_x=0.45, top_z=4.75, is_tube=False),
-        [("UCX_SM_FF_CopperPipePole_Stackable_01", (0.0, 0.0, 2.30), (0.92, 2.42, 4.75))],
+        [
+            ("UCX_SM_FF_CopperPipePole_Stackable_Left", (0.0, -1.04, 2.375), (0.82, 0.34, 4.75)),
+            ("UCX_SM_FF_CopperPipePole_Stackable_Right", (0.0, +1.04, 2.375), (0.82, 0.34, 4.75)),
+            ("UCX_SM_FF_CopperPipePole_Stackable_Top", (0.0, 0.0, 4.59), (0.72, 2.12, 0.32)),
+        ],
         Vector((5.8, -6.2, 4.4)),
         Vector((0.0, 0.0, 2.30)),
         icon_name="T_Icon_CopperPipeStackable",
@@ -639,9 +647,12 @@ def main() -> int:
     _export_static(
         "SM_FF_PneumaticTube_Branch",
         _make_branch_parts,
-        [("UCX_SM_FF_PneumaticTube_Branch_01", (0.0, -0.80, 0.0), (5.10, 3.60, 2.05))],
+        [
+            ("UCX_SM_FF_PneumaticTube_Branch_Run", (0.0, 0.0, 0.0), (1.90, 5.10, 2.05)),
+            ("UCX_SM_FF_PneumaticTube_Branch_Side", (+1.65, 0.0, 0.0), (1.80, 1.90, 2.05)),
+        ],
         Vector((6.4, -6.8, 5.0)),
-        Vector((0.0, -0.7, 0.0)),
+        Vector((+0.5, 0.0, 0.0)),
         icon_name="T_Icon_PneumaticTubeBranch",
         qa_name="SM_FF_PneumaticTube_Branch",
     )

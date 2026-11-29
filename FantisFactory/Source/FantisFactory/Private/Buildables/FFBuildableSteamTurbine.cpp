@@ -186,6 +186,10 @@ void AFFBuildableSteamTurbine::ApplyCachedVisualMeshes()
 		}
 		mBodyMesh->SetVisibility(true, false);
 		mBodyMesh->SetHiddenInGame(false, false);
+		if (IsValid(mCollisionBox))
+		{
+			mCollisionBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		}
 	}
 	if (IsValid(mFlywheelMesh) && GCachedTurbineFlywheelMesh.IsValid())
 	{

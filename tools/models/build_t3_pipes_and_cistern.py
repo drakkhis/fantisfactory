@@ -619,7 +619,10 @@ def build_clockwork_pump() -> None:
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_ClockworkPump",
         parts=parts,
-        ucx_boxes=[("UCX_SM_FF_ClockworkPump_01", (+0.22, 0.0, +0.35), (3.45, 2.00, 2.85))],
+        ucx_boxes=[
+            ("UCX_SM_FF_ClockworkPump_Pipe", (+0.22, 0.0, 0.0), (3.45, 1.56, 1.56)),
+            ("UCX_SM_FF_ClockworkPump_Volute", (-0.10, -0.05, +0.42), (2.10, 1.85, 2.55)),
+        ],
         export_col=col,
         mat_ucx=iron,
         cam_loc=Vector((4.6, -4.8, 2.8)),

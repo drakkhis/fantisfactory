@@ -866,6 +866,7 @@ def finalize_and_export_hero(
     texels_per_meter: float = 0.42,
     sockets: list[tuple[str, tuple[float, float, float]]] | None = None,
     qa_out: Path | None = None,
+    ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] | None = None,
 ) -> None:
     """Join parts, preserve beam UVs, weight normals, attach UCX/sockets, export FBX, and render icons + QA."""
     bpy.ops.object.select_all(action="DESELECT")
@@ -898,6 +899,17 @@ def finalize_and_export_hero(
         ucx = create_part(ucx_name, bm_box(center, size), mat_ucx, export_col, bevel_width=0.0, smooth=False)
         ucx.display_type = "WIRE"
         ucx.hide_render = True
+
+    if ucx_bmeshes:
+        prefix = f"UCX_{mesh_name}_"
+        for ucx_name, ucx_bm in ucx_bmeshes:
+            if not ucx_name.startswith(prefix) or "_" in ucx_name[len(prefix):]:
+                raise ValueError(
+                    f"Invalid UCX name '{ucx_name}' for '{mesh_name}': must match '{prefix}<AlnumToken>' with no extra underscores"
+                )
+            ucx = create_part(ucx_name, ucx_bm, mat_ucx, export_col, bevel_width=0.0, smooth=False)
+            ucx.display_type = "WIRE"
+            ucx.hide_render = True
 
     if sockets:
         add_socket_empties(export_col, sockets)

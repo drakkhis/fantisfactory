@@ -333,6 +333,7 @@ def build_timber_windmill() -> int:
         ("UCX_SM_FF_TimberWindmill_Tower_01", (0.0, 0.0, 1.05), (4.20, 4.20, 2.10)),
         ("UCX_SM_FF_TimberWindmill_Tower_02", (0.0, 0.0, 5.20), (3.40, 3.40, 6.20)),
         ("UCX_SM_FF_TimberWindmill_Tower_03", (0.0, -2.45, 1.70), (0.60, 0.60, 3.40)),
+        ("UCX_SM_FF_TimberWindmill_Tower_Cap", (0.0, 0.0, 9.80), (2.70, 2.70, 3.00)),
     ]
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_TimberWindmill_Tower",

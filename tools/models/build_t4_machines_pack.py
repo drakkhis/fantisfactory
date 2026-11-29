@@ -163,14 +163,14 @@ def _add_ladder(
 
 
 def _make_grand_asm_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
-    basalt = mats["M_FF_DarkBasalt"]
     stone = mats["M_FF_DressedStone"]
+    basalt = mats["M_FF_DarkBasalt"]
     mahog = mats["M_FF_Mahogany"]
     oak = mats["M_FF_WarmOak"]
     iron = mats["M_FF_WroughtIron"]
     brass = mats["M_FF_Brass"]
     gold = mats["M_FF_SunGold"]
-    cyan = mats["MI_FF_ArcaneCyanGlow"]
+    ember = mats["M_FF_EmberGlow"]
     parts: list[bpy.types.Object] = []
 
     # 1. Monumental Basalt & Stone Foundation Plinth (X: +-8.6, Y: -7.9..+8.4) + 11 Anchor Piers
@@ -187,16 +187,26 @@ def _make_grand_asm_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Co
             parts.append(_p(f"Asm_Pilaster_{bx:.1f}_{sy:.1f}", mp.bm_box((bx, sy, 4.35), (0.85, 0.75, 5.45)), stone, col, 0.0))
             parts.append(_p(f"Asm_PilCollar_{bx:.1f}_{sy:.1f}", mp.bm_box((bx, sy, 6.85), (1.02, 0.90, 0.36)), brass, col, 0.0))
 
-    # Illuminated Arcane Clerestory Gallery Windows centered cleanly between pilasters
+    # Warm hearth-amber mullioned clerestory windows + arched dressed-stone hoods centered between pilasters
     for wx in (-4.90, 0.0, 4.90):
         for sy_str, wy in (("+Y", 5.80), ("-Y", -6.50)):
-            mp.add_mullioned_window(parts, f"Asm_Win_{sy_str}_{wx:.0f}", (wx, wy, 4.80), 2.10, 2.10, 0.26, sy_str, oak, brass, cyan, col)
+            s_dir = 1.0 if sy_str == "+Y" else -1.0
+            mp.add_mullioned_window(parts, f"Asm_Win_{sy_str}_{wx:.0f}", (wx, wy, 4.80), 2.10, 2.10, 0.26, sy_str, oak, brass, ember, col)
+            parts.append(_p(f"Asm_WinHood_{sy_str}_{wx:.0f}", mp.bm_frustum(5.96, 6.34, 1.25, 0.22, 0.78, 0.22, wx, wy + s_dir * 0.04), stone, col, 0.0))
     for sx_str, wx in (("+X", 7.25), ("-X", -7.25)):
+        s_dir = 1.0 if sx_str == "+X" else -1.0
         for wy in (-3.20, 2.20):
-            mp.add_mullioned_window(parts, f"Asm_Win_{sx_str}_{wy:.0f}", (wx, wy, 4.80), 2.20, 2.10, 0.26, sx_str, oak, brass, cyan, col)
+            mp.add_mullioned_window(parts, f"Asm_Win_{sx_str}_{wy:.0f}", (wx, wy, 4.80), 2.20, 2.10, 0.26, sx_str, oak, brass, ember, col)
+            parts.append(_p(f"Asm_WinHood_{sx_str}_{wy:.0f}", mp.bm_frustum(5.96, 6.34, 0.22, 1.28, 0.22, 0.80, wx + s_dir * 0.04, wy), stone, col, 0.0))
 
-    # 3. Open Upper Clockwork Automaton Bridge & Twin Pressurized Dome Turrets (Z = 6.90 .. 11.2 m)
+    # 3. Open Upper Clockwork Automaton Bridge, Roof Parapet Coping & Twin Pressurized Dome Turrets (Z = 6.90 .. 11.2 m)
     parts.append(_p("Asm_RoofDeck", mp.bm_box((0.0, -0.35, 7.12), (14.80, 12.60, 0.44)), basalt, col, 0.0))
+    for sy_trim in (-6.65, +5.95):
+        parts.append(_p(f"Asm_RoofCopingY_{sy_trim:.1f}", mp.bm_box((0.0, sy_trim, 7.46), (15.10, 0.34, 0.34)), stone, col, 0.015))
+        parts.append(_p(f"Asm_RoofTrimY_{sy_trim:.1f}", mp.bm_box((0.0, sy_trim, 7.66), (15.16, 0.40, 0.12)), brass, col, 0.0))
+    for sx_trim in (-7.40, +7.40):
+        parts.append(_p(f"Asm_RoofCopingX_{sx_trim:.1f}", mp.bm_box((sx_trim, -0.35, 7.46), (0.34, 12.90, 0.34)), stone, col, 0.015))
+        parts.append(_p(f"Asm_RoofTrimX_{sx_trim:.1f}", mp.bm_box((sx_trim, -0.35, 7.66), (0.40, 12.96, 0.12)), brass, col, 0.0))
     for sx in (-5.60, 5.60):
         parts.append(_p(f"Asm_TurretBase_{sx:.1f}", mp.bm_cylinder((sx, -0.35, 8.60), 2.15, 2.80, 10, "Z"), stone, col, 0.02))
         parts.append(_p(f"Asm_TurretDome_{sx:.1f}", mp.bm_cylinder((sx, -0.35, 10.65), 1.95, 1.50, 10, "Z", radius2=0.55), brass, col, 0.015))
@@ -255,6 +265,9 @@ def _make_grand_asm_cams_parts(mats: dict[str, bpy.types.Material], col: bpy.typ
 def _make_drill_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
     stone = mats["M_FF_DressedStone"]
     basalt = mats["M_FF_DarkBasalt"]
+    mahog = mats["M_FF_Mahogany"]
+    oak = mats["M_FF_WarmOak"]
+    patina = mats["M_FF_PatinaCopper"]
     iron = mats["M_FF_WroughtIron"]
     brass = mats["M_FF_Brass"]
     gold = mats["M_FF_SunGold"]
@@ -262,77 +275,179 @@ def _make_drill_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collec
     ember = mats["M_FF_EmberGlow"]
     parts: list[bpy.types.Object] = []
 
-    # 1. Stepped Derrick Bed & 4 Anchor Leg Piers (foot_01..04)
-    parts.append(_p("Drill_Plinth", mp.bm_box((0.0, -2.40, 0.55), (5.40, 9.60, 1.10)), basalt, col, 0.03))
-    parts.append(_p("Drill_WellCollar", mp.bm_tube_ring((0.0, 0.0, 0.65), 2.35, 1.45, 1.30, 16, "Z"), stone, col, 0.02))
-    for sname, (fx, fy, _fz) in DRILL_SOCKETS:
-        parts.append(_p(f"Drill_Pier_{sname}", mp.bm_frustum(0.0, 1.35, 0.58, 0.58, 0.44, 0.44, fx, fy), stone, col, 0.02))
+    # 1. Stepped Dressed-Stone & Riveted-Iron Derrick Foundation Bed + Octagonal Well Collar
+    parts.append(_p("Drill_ToeSkirt", mp.bm_box((0.0, -2.40, -0.04), (5.85, 10.05, 0.56)), basalt, col, 0.02))
+    parts.append(_p("Drill_Plinth", mp.bm_box((0.0, -2.40, 0.70), (5.50, 9.70, 0.94)), stone, col, 0.03))
+    parts.append(_p("Drill_DeckSlab", mp.bm_box((0.0, -2.40, 1.24), (5.68, 9.86, 0.20)), basalt, col, 0.015))
+    mp.add_riveted_iron_strap(parts, "Drill_PlinthStrapE", (2.78, -2.40, 0.72), (0.08, 9.40, 0.26), iron, col, rivet_count=4, rivet_axis="Y", rivet_face="+X", bevel=0.0)
+    mp.add_riveted_iron_strap(parts, "Drill_PlinthStrapW", (-2.78, -2.40, 0.72), (0.08, 9.40, 0.26), iron, col, rivet_count=4, rivet_axis="Y", rivet_face="-X", bevel=0.0)
+    mp.add_riveted_iron_strap(parts, "Drill_PlinthStrapN", (0.0, 2.48, 0.72), (5.20, 0.08, 0.26), iron, col, rivet_count=3, rivet_axis="X", rivet_face="+Y", bevel=0.0)
 
-    # 2. Rear Ore Hopper & Output Chute extending to Output0 at (0, -8.00, 1.00)
-    parts.append(_p("Drill_ChuteBody", mp.bm_box((0.0, -5.20, 1.65), (2.75, 4.90, 2.20)), basalt, col, 0.03))
+    parts.append(_p("Drill_WellCollar", mp.bm_tube_ring((0.0, 0.0, 1.48), 2.42, 1.38, 0.48, 12, "Z"), stone, col, 0.015))
+    parts.append(_p("Drill_WellBrass", mp.bm_tube_ring((0.0, 0.0, 1.76), 2.15, 1.36, 0.18, 12, "Z"), brass, col, 0.0))
+    for k in range(6):
+        th = math.radians(k * 60.0 + 30.0)
+        parts.append(_p(f"Drill_WellEmber_{k}", mp.bm_box((1.34 * math.cos(th), 1.34 * math.sin(th), 1.56), (0.14, 0.34, 0.24), (0.0, 0.0, math.degrees(th))), ember, col, 0.0))
+
+    for sname, (fx, fy, _fz) in DRILL_SOCKETS:
+        parts.append(_p(f"Drill_Pier_{sname}", mp.bm_frustum(-0.10, 1.42, 0.66, 0.66, 0.46, 0.46, fx, fy), stone, col, 0.015))
+        parts.append(_p(f"Drill_Quoin_{sname}", mp.bm_box((fx, fy, 1.46), (0.92, 0.92, 0.22)), brass, col, 0.0))
+
+    # 2. Enclosed Gothic Stone & Mahogany Steam-Crusher House (Y = -2.2 .. -7.1 m) + Output Hood
+    parts.append(_p("Drill_HouseCore", mp.bm_box((0.0, -4.60, 2.38), (2.96, 4.70, 2.16)), mahog, col, 0.02))
+    for px in (-1.45, 1.45):
+        for py in (-2.35, -4.60, -6.85):
+            parts.append(_p(f"Drill_HousePil_{px:.1f}_{py:.1f}", mp.bm_box((px, py, 2.40), (0.38, 0.42, 2.28)), stone, col, 0.0))
+    for sx_str, fx_w in (("-X", -1.48), ("+X", 1.48)):
+        mp.add_mullioned_window(parts, f"Drill_FurnWin_{sx_str}", (fx_w, -3.50, 2.35), 1.15, 0.95, 0.20, sx_str, oak, iron, ember, col)
+        mp.add_mullioned_window(parts, f"Drill_FurnWinB_{sx_str}", (fx_w, -5.75, 2.35), 1.15, 0.95, 0.20, sx_str, oak, iron, ember, col)
+    # Pitched patina-copper gable roof over crusher house (ridge along Y) + flared copper exhaust stacks
+    for sx_r, ang_y in ((-1.0, -26.0), (1.0, 26.0)):
+        parts.append(_p(f"Drill_HouseRoof_{sx_r}", mp.bm_box((sx_r * 0.88, -4.60, 3.86), (1.92, 5.10, 0.16), (0.0, ang_y, 0.0)), patina, col, 0.015))
+    parts.append(_p("Drill_HouseRidge", mp.bm_box((0.0, -4.60, 4.28), (0.28, 5.20, 0.22)), brass, col, 0.0))
+    parts.append(_p("Drill_HouseCornice", mp.bm_box((0.0, -4.60, 3.44), (3.30, 5.05, 0.20)), stone, col, 0.015))
+    for sx_st in (-0.98, 0.98):
+        parts.append(_p(f"Drill_Stack_{sx_st:.1f}", mp.bm_cylinder((sx_st, -5.95, 5.10), 0.22, 2.20, 10, "Z", radius2=0.17), copper, col, 0.0))
+        parts.append(_p(f"Drill_StackRim_{sx_st:.1f}", mp.bm_tube_ring((sx_st, -5.95, 6.20), 0.28, 0.14, 0.14, 10, "Z"), brass, col, 0.0))
     _add_conveyor_hood(parts, "Drill_Out0", 0.00, -8.00, 0.0, -1.0, mats, col)
 
-    # 3. Twin Brass & Copper Steam Piston Cylinders flanking central bore well
+    # 3. Twin Heavy Copper Steam Boilers, Brass Banding Rings, Pressure Gauges & Steam Manifold Pipes
     for sx in (-1.95, 1.95):
-        parts.append(_p(f"Drill_Cyl_{sx:.1f}", mp.bm_cylinder((sx, -1.80, 4.10), 0.72, 4.60, 14, "Z"), copper, col, 0.02))
-        parts.append(_p(f"Drill_CylCap_{sx:.1f}", mp.bm_cylinder((sx, -1.80, 6.55), 0.84, 0.50, 14, "Z"), brass, col, 0.02))
-        parts.append(_p(f"Drill_FurnaceBox_{sx:.1f}", mp.bm_box((sx, -1.80, 1.50), (1.42, 1.52, 1.64)), iron, col, 0.02))
-        parts.append(_p(f"Drill_FurnaceGlow_{sx:.1f}", mp.bm_box((sx, -1.80, 1.45), (1.48, 0.84, 0.62)), ember, col, 0.0))
+        parts.append(_p(f"Drill_FurnaceBox_{sx:.1f}", mp.bm_box((sx, -1.80, 1.55), (1.46, 1.54, 1.50)), basalt, col, 0.015))
+        parts.append(_p(f"Drill_FurnaceGlow_{sx:.1f}", mp.bm_box((sx, -1.80, 1.52), (1.52, 0.78, 0.56)), ember, col, 0.0))
+        parts.append(_p(f"Drill_Cyl_{sx:.1f}", mp.bm_cylinder((sx, -1.80, 4.15), 0.72, 4.40, 12, "Z"), copper, col, 0.015))
+        for rz in (2.55, 4.05, 5.55):
+            parts.append(_p(f"Drill_CylBand_{sx:.1f}_{rz:.1f}", mp.bm_tube_ring((sx, -1.80, rz), 0.78, 0.70, 0.16, 12, "Z"), brass, col, 0.0))
+        parts.append(_p(f"Drill_CylCap_{sx:.1f}", mp.bm_cylinder((sx, -1.80, 6.45), 0.84, 0.44, 12, "Z"), brass, col, 0.015))
+        # Forward pressure gauge + brass steam manifold feeding the central boring gearbox bridge
+        parts.append(_p(f"Drill_GaugeRim_{sx:.1f}", mp.bm_cylinder((sx, -2.56, 3.35), 0.22, 0.12, 8, "Y"), brass, col, 0.0))
+        parts.append(_p(f"Drill_GaugeDial_{sx:.1f}", mp.bm_cylinder((sx, -2.62, 3.35), 0.16, 0.06, 8, "Y"), ember, col, 0.0))
+        parts.append(_p(f"Drill_SteamPipe_{sx:.1f}", mp.bm_beam((sx, -1.80, 6.20), (sx * 0.52, -0.35, 6.05), 0.24, 0.24), copper, col, 0.0))
+        parts.append(_p(f"Drill_GuideRod_{sx:.1f}", mp.bm_beam((sx, -1.80, 6.50), (sx * 0.78, -0.40, 8.20), 0.14, 0.14), brass, col, 0.0))
 
-    # 4. Towering 18.0m Wrought-Iron & Brass Boring Derrick A-Frame
-    leg_bases = [(-2.30, +0.20, 1.05), (+2.30, +0.20, 1.05), (+2.30, -5.20, 1.05), (-2.30, -5.20, 1.05)]
-    leg_tops = [(-0.75, +0.40, 16.40), (+0.75, +0.40, 16.40), (+0.75, -1.40, 16.40), (-0.75, -1.40, 16.40)]
-    for idx in range(4):
-        parts.append(_p(f"Drill_DerrickLeg_{idx}", mp.bm_beam(leg_bases[idx], leg_tops[idx], 0.42, 0.42), iron, col, 0.02))
-        p_mid = tuple(0.55 * leg_bases[idx][i] + 0.45 * leg_tops[idx][i] for i in range(3))
-        inext = (idx + 1) % 4
-        p_mid_next = tuple(0.55 * leg_bases[inext][i] + 0.45 * leg_tops[inext][i] for i in range(3))
-        parts.append(_p(f"Drill_LegCollar_{idx}", mp.bm_box(p_mid, (0.56, 0.56, 0.42)), iron, col, 0.015))
-        parts.append(_p(f"Drill_Brace_{idx}", mp.bm_beam(p_mid, p_mid_next, 0.24, 0.24), brass, col, 0.01))
+    # 4. Cast-Iron & Brass Boring Gearbox Bridge above Drill Chuck (Z = 5.35..6.85m, clears Bit_Chuck <= 5.20m!)
+    parts.append(_p("Drill_GearBridge", mp.bm_box((0.0, -0.40, 5.95), (3.65, 1.85, 1.05)), iron, col, 0.02))
+    parts.append(_p("Drill_GearHousing", mp.bm_cylinder((0.0, 0.0, 5.95), 1.28, 1.28, 12, "Z"), brass, col, 0.015))
+    parts.append(_p("Drill_GearCrown", mp.bm_cylinder((0.0, 0.0, 6.72), 0.88, 0.42, 10, "Z", radius2=0.66), gold, col, 0.0))
+    parts.append(_p("Drill_GearTopShaft", mp.bm_cylinder((0.0, 0.0, 11.40), 0.24, 9.60, 8, "Z"), iron, col, 0.0))
 
-    # Crown Pulley Headframe + Exact Power Finial at (+1.39, -0.21, 17.98)
-    parts.append(_p("Drill_CrownDeck", mp.bm_box((0.0, -0.50, 16.55), (2.40, 2.40, 0.52)), stone, col, 0.02))
-    parts.append(_p("Drill_CrownWheel", mp.bm_spur_gear((0.0, -0.50, 17.25), 1.05, 0.88, 0.28, 0.34, n_teeth=12, axis="X"), gold, col, 0.0))
-    parts.append(_p("Drill_PowArm", mp.bm_beam((0.50, -0.21, 16.65), (1.39, -0.21, 17.85), 0.24, 0.24), brass, col, 0.01))
-    parts.append(_p("Drill_PowFinial", mp.bm_tube_ring((1.39, -0.21, 17.95), 0.34, 0.16, 0.16, 12, "Z"), gold, col, 0.008))
+    # 5. 4-Bay Cross-Braced Victorian-Gothic Derrick Tower (Z = 1.2 .. 16.45 m)
+    bays = [
+        ((-2.35, +0.35), (+2.35, +0.35), (+2.35, -5.10), (-2.35, -5.10), 1.15, 0.42),
+        ((-1.95, +0.38), (+1.95, +0.38), (+1.95, -4.15), (-1.95, -4.15), 4.65, 0.36),
+        ((-1.55, +0.40), (+1.55, +0.40), (+1.55, -3.20), (-1.55, -3.20), 8.40, 0.32),
+        ((-1.18, +0.42), (+1.18, +0.42), (+1.18, -2.28), (-1.18, -2.28), 12.40, 0.28),
+        ((-0.82, +0.44), (+0.82, +0.44), (+0.82, -1.42), (-0.82, -1.42), 16.45, 0.26),
+    ]
+    for b_idx in range(len(bays) - 1):
+        row0, row1 = bays[b_idx], bays[b_idx + 1]
+        z0, w0 = row0[4], row0[5]
+        z1, w1 = row1[4], row1[5]
+        for idx in range(4):
+            inext = (idx + 1) % 4
+            p0 = (row0[idx][0], row0[idx][1], z0)
+            p1 = (row1[idx][0], row1[idx][1], z1)
+            q0 = (row0[inext][0], row0[inext][1], z0)
+            q1 = (row1[inext][0], row1[inext][1], z1)
+            parts.append(_p(f"Drill_Leg_{b_idx}_{idx}", mp.bm_beam(p0, p1, w0, w0), iron, col, 0.0))
+            parts.append(_p(f"Drill_Collar_{b_idx}_{idx}", mp.bm_box(p1, (w1 * 1.45, w1 * 1.45, 0.30)), stone if b_idx == 1 else iron, col, 0.0))
+            parts.append(_p(f"Drill_Tie_{b_idx}_{idx}", mp.bm_beam(p1, q1, 0.20, 0.20), iron, col, 0.0))
+            parts.append(_p(f"Drill_DiagA_{b_idx}_{idx}", mp.bm_beam(p0, q1, 0.14, 0.14), brass, col, 0.0))
+            parts.append(_p(f"Drill_DiagB_{b_idx}_{idx}", mp.bm_beam(q0, p1, 0.14, 0.14), iron, col, 0.0))
 
-    # Maintenance Ladder at (+2.50, -3.10, 0.4..5.4) & Indicator Mount at (0.00, -7.65, 2.85)
-    _add_ladder(parts, "Drill_Lad", +2.50, -3.10, 0.30, 5.40, +1.0, brass, iron, col)
-    parts.append(_p("Drill_IndBracket", mp.bm_box((0.0, -7.65, 2.75), (0.58, 0.58, 0.22)), brass, col, 0.015))
+    # Mid-height Inspection Gallery @ Z=8.40m + Open Handrail + Extended Maintenance Ladder
+    parts.append(_p("Drill_GalleryDeck", mp.bm_box((0.0, -1.40, 8.38), (3.85, 4.10, 0.22)), oak, col, 0.015))
+    for rx, ry in ((-1.88, -3.40), (+1.88, -3.40), (+1.88, +0.60), (-1.88, +0.60)):
+        parts.append(_p(f"Drill_GalPost_{rx:.1f}_{ry:.1f}", mp.bm_box((rx, ry, 8.95), (0.14, 0.14, 1.05)), iron, col, 0.0))
+    for sx_rail in (-1.88, +1.88):
+        parts.append(_p(f"Drill_GalRailX_{sx_rail:.1f}", mp.bm_box((sx_rail, -1.40, 9.42), (0.10, 4.10, 0.10)), brass, col, 0.0))
+    parts.append(_p("Drill_GalRailS", mp.bm_box((0.0, -3.40, 9.42), (3.86, 0.10, 0.10)), brass, col, 0.0))
+    parts.append(_p("Drill_GalRailN", mp.bm_box((0.0, +0.60, 9.42), (3.86, 0.10, 0.10)), brass, col, 0.0))
+
+    # Crown Pulley Headframe + A-Frame Gantry + Beacon + Exact Power Finial at (+1.39, -0.21, 17.98)
+    parts.append(_p("Drill_CrownDeck", mp.bm_box((0.0, -0.50, 16.55), (2.45, 2.45, 0.48)), stone, col, 0.015))
+    parts.append(_p("Drill_CrownCornice", mp.bm_box((0.0, -0.50, 16.86), (2.60, 2.60, 0.18)), brass, col, 0.0))
+    for sx_sheave in (-0.52, +0.52):
+        parts.append(_p(f"Drill_SheaveArch_{sx_sheave:.1f}", mp.bm_beam((sx_sheave, -1.35, 16.85), (sx_sheave, -0.50, 17.95), 0.18, 0.18), iron, col, 0.0))
+        parts.append(_p(f"Drill_SheaveArchB_{sx_sheave:.1f}", mp.bm_beam((sx_sheave, +0.35, 16.85), (sx_sheave, -0.50, 17.95), 0.18, 0.18), iron, col, 0.0))
+    parts.append(_p("Drill_CrownWheel", mp.bm_spur_gear((-0.24, -0.50, 17.45), 1.00, 0.84, 0.24, 0.30, n_teeth=12, axis="X"), gold, col, 0.0))
+    parts.append(_p("Drill_CrownWheelB", mp.bm_spur_gear((+0.24, -0.50, 17.45), 1.00, 0.84, 0.24, 0.30, n_teeth=12, axis="X"), brass, col, 0.0))
+    parts.append(_p("Drill_CrownBeacon", mp.bm_cylinder((0.0, -0.50, 18.22), 0.22, 0.38, 8, "Z"), ember, col, 0.0))
+    parts.append(_p("Drill_PowArm", mp.bm_beam((0.50, -0.21, 16.65), (1.39, -0.21, 17.85), 0.24, 0.24), brass, col, 0.0))
+    parts.append(_p("Drill_PowFinial", mp.bm_tube_ring((1.39, -0.21, 17.95), 0.34, 0.16, 0.16, 10, "Z"), gold, col, 0.0))
+
+    # Maintenance Ladder rising cleanly to Z=8.55m Inspection Gallery + Indicator Mount at (0.00, -7.65, 2.85)
+    _add_ladder(parts, "Drill_Lad", +2.50, -3.10, 0.30, 8.55, +1.0, brass, iron, col)
+    parts.append(_p("Drill_IndBracket", mp.bm_box((0.0, -7.65, 2.75), (0.58, 0.58, 0.22)), brass, col, 0.0))
     return parts
 
 
 def _make_drill_bit_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
-    """Centered spinning fluted Sun-Gold & steel drill bit around (0,0,0) spanning Z=-2.4..+3.8m."""
-    steel = mats["M_FF_MithrilSteel"]
+    """Heavy wrought-iron & Sun-Gold rock-crushing twin-helix auger bit around (0,0,0) spanning Z=-2.4..+3.0m."""
+    iron = mats["M_FF_WroughtIron"]
     gold = mats["M_FF_SunGold"]
     brass = mats["M_FF_Brass"]
+    copper = mats["M_FF_Copper"]
     parts: list[bpy.types.Object] = []
 
-    parts.append(_p("Bit_Shaft", mp.bm_cylinder((0.0, 0.0, 0.65), 0.56, 6.20, 12, "Z"), steel, col, 0.015))
-    parts.append(_p("Bit_Helix", mp.bm_coil_spring((0.0, 0.0, -0.45), 0.88, 0.22, 3.60, turns=3.2, steps_per_turn=14, wire_sides=6, axis="Z"), gold, col, 0.0, True, 180.0))
-    parts.append(_p("Bit_Chuck", mp.bm_spur_gear((0.0, 0.0, 2.35), 1.35, 1.12, 0.52, 0.42, n_teeth=10, axis="Z"), brass, col, 0.0))
+    parts.append(_p("Bit_Shaft", mp.bm_cylinder((0.0, 0.0, 0.40), 0.44, 5.40, 12, "Z"), iron, col, 0.015))
+    for bz in (-0.30, 1.35):
+        parts.append(_p(f"Bit_Sleeve_{bz:.1f}", mp.bm_cylinder((0.0, 0.0, bz), 0.56, 0.34, 12, "Z"), brass, col, 0.0))
+    # Tightly-hugging twin Sun-Gold & copper auger helices (offset 180 deg)
+    bm_h1 = mp.bm_coil_spring((0.0, 0.0, -0.35), 0.62, 0.16, 3.20, turns=3.6, steps_per_turn=10, wire_sides=6, axis="Z")
+    parts.append(_p("Bit_HelixA", bm_h1, gold, col, 0.0, True, 180.0))
+    bm_h2 = mp.bm_coil_spring((0.0, 0.0, -0.35), 0.58, 0.14, 3.20, turns=3.6, steps_per_turn=10, wire_sides=6, axis="Z")
+    bmesh.ops.transform(bm_h2, matrix=Matrix.Rotation(math.radians(180.0), 4, "Z"), verts=bm_h2.verts)
+    parts.append(_p("Bit_HelixB", bm_h2, copper, col, 0.0, True, 180.0))
+
+    # Heavy toothed iron & brass rock-breaker cutting crown at base (Z = -2.25 .. -1.35 m)
+    parts.append(_p("Bit_CrownRing", mp.bm_cylinder((0.0, 0.0, -1.78), 0.84, 0.68, 12, "Z", radius2=0.58), iron, col, 0.0))
+    for k in range(6):
+        th = 2.0 * math.pi * k / 6.0
+        tx, ty = 0.78 * math.cos(th), 0.78 * math.sin(th)
+        parts.append(_p(f"Bit_Tooth_{k}", mp.bm_box((tx, ty, -1.98), (0.32, 0.18, 0.42), (0.0, 0.0, math.degrees(th))), gold, col, 0.0))
+
+    # Stepped riveted brass & Sun-Gold bevel drive chuck at top (Z = +2.35 m -> world +4.95 m)
+    parts.append(_p("Bit_ChuckCollar", mp.bm_cylinder((0.0, 0.0, 2.02), 0.92, 0.30, 12, "Z"), iron, col, 0.0))
+    parts.append(_p("Bit_Chuck", mp.bm_spur_gear((0.0, 0.0, 2.35), 1.32, 1.10, 0.48, 0.42, n_teeth=12, axis="Z"), brass, col, 0.0))
+    parts.append(_p("Bit_ChuckCap", mp.bm_cylinder((0.0, 0.0, 2.66), 0.72, 0.24, 12, "Z"), gold, col, 0.0))
     return parts
 
 
 def _make_vault_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
     basalt = mats["M_FF_DarkBasalt"]
     stone = mats["M_FF_DressedStoneWall"]
+    patina = mats["M_FF_PatinaCopper"]
     mahog = mats["M_FF_Mahogany"]
     iron = mats["M_FF_WroughtIron"]
     brass = mats["M_FF_Brass"]
     gold = mats["M_FF_SunGold"]
     parts: list[bpy.types.Object] = []
 
-    # Heavy Two-Story Fortress Masonry Treasury Vault (4.8m x 7.2m core + protruding port hoods) + 4 Foot_01..04 piers
+    # Heavy Two-Story Fortress Masonry Treasury Vault (4.8m x 7.2m core + pitched vaulted gable roof) + 4 Foot_01..04 piers
     parts.append(_p("Vault_Core", mp.bm_box((0.0, 0.0, 4.00), (4.60, 7.20, 7.80)), mahog, col, 0.04))
     parts.append(_p("Vault_BasePlinth", mp.bm_box((0.0, 0.0, 0.35), (5.05, 7.80, 0.70)), basalt, col, 0.03))
-    parts.append(_p("Vault_RoofCornice", mp.bm_box((0.0, 0.0, 7.85), (5.10, 7.85, 0.52)), stone, col, 0.03))
+    parts.append(_p("Vault_RoofCornice", mp.bm_box((0.0, 0.0, 7.85), (5.20, 7.95, 0.52)), stone, col, 0.03))
+
+    # Pitched Patina-Copper & Basalt Vaulted Gable Roof (Z = 8.05 .. 9.35 m, ridge along Y) + 4 Sun-Gold finials
+    for sx_r, ang_y in ((-1.0, -24.0), (1.0, 24.0)):
+        parts.append(_p(f"Vault_Roof_{sx_r}", mp.bm_box((sx_r * 1.28, 0.0, 8.62), (2.82, 7.90, 0.22), (0.0, ang_y, 0.0)), patina, col, 0.02))
+    for end_y in (-3.65, 3.65):
+        parts.append(_p(f"Vault_Gable_{end_y:.1f}", mp.bm_frustum(8.05, 9.22, 2.35, 0.22, 0.14, 0.18, 0.0, end_y), basalt, col, 0.02))
+    parts.append(_p("Vault_RidgeBeam", mp.bm_box((0.0, 0.0, 9.24), (0.34, 8.05, 0.28)), iron, col, 0.015))
+    for fx in (-2.25, 2.25):
+        for fy in (-3.45, 3.45):
+            parts.append(_p(f"Vault_CornerSpire_{fx:.1f}_{fy:.1f}", mp.bm_cylinder((fx, fy, 8.62), 0.24, 1.05, 8, "Z", radius2=0.05), gold, col, 0.01))
 
     for sx in (-2.25, 2.25):
         out_dir = 1.0 if sx > 0 else -1.0
         for sy in (-3.35, 0.0, 3.35):
             parts.append(_p(f"Vault_Quoin_{sx:.1f}_{sy:.1f}", mp.bm_box((sx, sy, 4.00), (0.68, 0.78, 7.60)), stone, col, 0.025))
+        # 3 Horizontal riveted wrought-iron chest straps flanking side lock wheel (clear of +-1.55m lock radius & ladders)
+        for sz_band in (1.75, 6.25):
+            mp.add_riveted_iron_strap(parts, f"Vault_Band_{sx:.1f}_{sz_band:.1f}", (sx + out_dir * 0.08, 0.0, sz_band), (0.14, 6.10, 0.26), iron, col, rivet_count=5, rivet_axis="Y", rivet_face="+X" if out_dir > 0 else "-X")
+        for sy_mid in (-2.28, +2.28):
+            parts.append(_p(f"Vault_MidBand_{sx:.1f}_{sy_mid:.1f}", mp.bm_box((sx + out_dir * 0.08, sy_mid, 4.00), (0.14, 1.50, 0.26)), iron, col, 0.01))
         # Side ornate clockwork vault wheel locks seated cleanly proud of +-2.59m pilaster face
         parts.append(_p(f"Vault_LockBack_{sx:.1f}", mp.bm_cylinder((sx + out_dir * 0.36, 0.0, 4.00), 1.48, 0.14, 16, "X"), basalt, col, 0.01))
         parts.append(_p(f"Vault_LockRing_{sx:.1f}", mp.bm_tube_ring((sx + out_dir * 0.44, 0.0, 4.00), 1.45, 1.10, 0.26, 20, "X"), brass, col, 0.015))
@@ -435,24 +550,38 @@ def _render_composite(
 def main() -> int:
     # 1. Clockwork Grand Assembler (Body + Cams + Composite Icon/QA)
     asm_ucx = [
-        ("UCX_SM_FF_ClockworkGrandAssembler_01", (0.0, 0.15, 3.80), (16.40, 15.60, 7.60)),
-        ("UCX_SM_FF_ClockworkGrandAssembler_02", (0.0, -0.35, 9.20), (13.60, 8.00, 4.20)),
+        ("UCX_SM_FF_ClockworkGrandAssembler_PlinthMain", (0.0, +0.95, 0.84), (16.80, 14.60, 1.68)),
+        ("UCX_SM_FF_ClockworkGrandAssembler_PlinthRearW", (-1.65, -7.10, 0.84), (13.50, 1.50, 1.68)),
+        ("UCX_SM_FF_ClockworkGrandAssembler_Hall", (0.0, -0.20, 4.54), (15.00, 12.60, 5.72)),
+        ("UCX_SM_FF_ClockworkGrandAssembler_FrontDeck", (0.0, +7.45, 2.40), (15.40, 2.70, 1.55)),
+        ("UCX_SM_FF_ClockworkGrandAssembler_RearOut", (0.0, -7.30, 1.40), (3.00, 1.60, 2.80)),
+        ("UCX_SM_FF_ClockworkGrandAssembler_Upper", (0.0, -0.35, 9.60), (14.60, 4.40, 4.40)),
+        ("UCX_SM_FF_ClockworkGrandAssembler_PowMast", (+8.40, -4.95, 5.10), (1.10, 1.10, 10.20)),
     ]
     _export_single("SM_FF_ClockworkGrandAssembler", _make_grand_asm_parts, asm_ucx, Vector((22.0, -24.0, 17.5)), Vector((0.0, 0.0, 5.2)), sockets=GRAND_ASM_SOCKETS)
     _export_single("SM_FF_ClockworkGrandAssembler_Cams", _make_grand_asm_cams_parts, [], Vector((8.5, -8.5, 4.5)), Vector((0.0, 0.0, 0.0)), qa_out=QA_DIR / "QA_SM_FF_ClockworkGrandAssembler_Cams.png", texels=0.48)
     _render_composite("T_Icon_ClockworkGrandAssembler", "SM_FF_ClockworkGrandAssembler", _make_grand_asm_parts, _make_grand_asm_cams_parts, GRAND_ASM_CAMS_MOUNT, Vector((22.0, -24.0, 17.5)), Vector((0.0, 0.0, 5.2)))
 
-    # 2. Deep-Core Drill (Body + Bit + Composite Icon/QA)
+    # 2. Deep-Core Drill (Body + Bit + Composite Icon/QA) — 6 single-token UCX hulls clearing ladder!
     drill_ucx = [
-        ("UCX_SM_FF_DeepCoreDrill_01", (0.0, -2.50, 2.20), (5.20, 9.80, 4.40)),
-        ("UCX_SM_FF_DeepCoreDrill_02", (0.0, -0.90, 11.20), (4.00, 4.80, 13.60)),
+        ("UCX_SM_FF_DeepCoreDrill_PlinthMain", (-0.30, -2.65, 0.70), (5.10, 10.40, 1.40)),
+        ("UCX_SM_FF_DeepCoreDrill_PlinthS", (+2.55, -5.95, 0.70), (0.60, 3.60, 1.40)),
+        ("UCX_SM_FF_DeepCoreDrill_PlinthN", (+2.55, +0.25, 0.70), (0.60, 4.60, 1.40)),
+        ("UCX_SM_FF_DeepCoreDrill_CrusherHouse", (0.0, -5.00, 2.75), (3.40, 5.90, 3.10)),
+        ("UCX_SM_FF_DeepCoreDrill_DerrickLower", (0.0, -2.00, 5.20), (4.40, 5.40, 6.80)),
+        ("UCX_SM_FF_DeepCoreDrill_DerrickUpper", (0.0, -0.90, 13.40), (3.20, 3.80, 9.70)),
     ]
     _export_single("SM_FF_DeepCoreDrill", _make_drill_parts, drill_ucx, Vector((19.0, -21.0, 14.5)), Vector((0.0, -1.8, 7.6)), sockets=DRILL_SOCKETS)
     _export_single("SM_FF_DeepCoreDrill_Bit", _make_drill_bit_parts, [], Vector((5.5, -5.5, 3.5)), Vector((0.0, 0.0, 0.5)), qa_out=QA_DIR / "QA_SM_FF_DeepCoreDrill_Bit.png", texels=0.45)
     _render_composite("T_Icon_DeepCoreDrill", "SM_FF_DeepCoreDrill", _make_drill_parts, _make_drill_bit_parts, DRILL_BIT_MOUNT, Vector((19.0, -21.0, 14.5)), Vector((0.0, -1.8, 7.6)))
 
     # 3. Grand Storage Vault
-    vault_ucx = [("UCX_SM_FF_GrandStorageVault_01", (0.0, 0.0, 4.00), (5.00, 8.20, 8.00))]
+    vault_ucx = [
+        ("UCX_SM_FF_GrandStorageVault_01", (0.0, 0.0, 4.00), (5.00, 8.20, 8.00)),
+        ("UCX_SM_FF_GrandStorageVault_Roof", (0.0, 0.0, 8.68), (4.30, 7.30, 1.36)),
+        ("UCX_SM_FF_GrandStorageVault_HoodN", (0.0, +4.48, 3.40), (2.90, 0.80, 6.80)),
+        ("UCX_SM_FF_GrandStorageVault_HoodS", (0.0, -4.48, 3.40), (2.90, 0.80, 6.80)),
+    ]
     _export_single("SM_FF_GrandStorageVault", _make_vault_parts, vault_ucx, Vector((12.5, -13.5, 9.8)), Vector((0.0, 0.0, 3.8)), sockets=VAULT_SOCKETS, icon_name="T_Icon_GrandStorageVault", qa_out=QA_DIR / "QA_SM_FF_GrandStorageVault.png")
     return 0
 

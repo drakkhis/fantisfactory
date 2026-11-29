@@ -18,6 +18,7 @@ import math
 import sys
 from pathlib import Path
 
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -123,23 +124,34 @@ def build_spire_phase2() -> int:
     parts.append(mp.create_part("Spire2_ApexBeacon", mp.bm_cylinder((0.0, 0.0, 43.80), 0.72, 1.80, 12, "Z", radius2=0.14), ember, export_col, 0.015, True, 1))
     parts.append(mp.create_part("Spire2_ApexNeedle", mp.bm_cylinder((0.0, 0.0, 45.40), 0.16, 2.40, 8, "Z", radius2=0.02), copper, export_col, 0.008, True, 1))
 
-    ucx_boxes = [
-        ("UCX_SM_FF_SpireOfAscension_Phase2_CoreFloor", (0.0, 0.0, 2.75), (25.0, 25.0, 5.50)),
-        ("UCX_SM_FF_SpireOfAscension_Phase2_RingW", (-15.5, 0.0, 2.95), (7.0, 24.0, 5.90)),
-        ("UCX_SM_FF_SpireOfAscension_Phase2_RingE", (15.5, 0.0, 2.95), (7.0, 22.0, 5.90)),
-        ("UCX_SM_FF_SpireOfAscension_Phase2_GateN_Top", (15.0, 17.6, 4.10), (10.6, 5.2, 3.4)),
-        ("UCX_SM_FF_SpireOfAscension_Phase2_GateS_Top", (15.0, -17.6, 4.10), (10.6, 5.2, 3.4)),
-        ("UCX_SM_FF_SpireOfAscension_Phase2_Keep", (0.0, 0.0, 18.0), (15.0, 15.0, 24.0)),
+    mesh_name = "SM_FF_SpireOfAscension_Phase2"
+    phase2_upper_ucx: list[tuple[str, bmesh.types.BMesh]] = [
+        (f"UCX_{mesh_name}_KeepTier0", mp.bm_cylinder((0.0, 0.0, 10.30), 9.25, 8.40, 8, "Z", radius2=8.45)),
+        (f"UCX_{mesh_name}_KeepTier1", mp.bm_cylinder((0.0, 0.0, 18.65), 7.65, 8.30, 8, "Z", radius2=6.80)),
+        (f"UCX_{mesh_name}_KeepTier2", mp.bm_cylinder((0.0, 0.0, 26.30), 5.95, 7.00, 8, "Z", radius2=5.00)),
+        (f"UCX_{mesh_name}_NeedleBase", mp.bm_cylinder((0.0, 0.0, 34.00), 4.70, 8.40, 8, "Z", radius2=2.00)),
+        (f"UCX_{mesh_name}_ApexCone", mp.bm_cylinder((0.0, 0.0, 42.00), 2.00, 8.00, 8, "Z", radius2=0.25)),
     ]
+    for idx in range(8):
+        th = math.radians(idx * 45.0)
+        c, s = math.cos(th), math.sin(th)
+        px, py = 15.80 * c, 15.80 * s
+        phase2_upper_ucx.extend([
+            (f"UCX_{mesh_name}_Pier{idx}", mp.bm_frustum(6.10, 18.80, 1.58, 1.58, 0.35, 0.35, px, py)),
+            (f"UCX_{mesh_name}_FlyerBot{idx}", mp.bm_beam((px, py, 10.20), (8.20 * c, 8.20 * s, 14.40), 1.08, 1.38)),
+            (f"UCX_{mesh_name}_FlyerTop{idx}", mp.bm_beam((px, py, 14.20), (6.50 * c, 6.50 * s, 21.80), 0.95, 1.24)),
+        ])
+    ucx_bmeshes = spire1.build_spire_base_ucx(mesh_name) + phase2_upper_ucx
+
     lights = [
         ("Studio_Key_Light", Vector((-45.0, -52.0, 58.0)), 110000.0, 28.0),
         ("Studio_Fill_Light", Vector((45.0, -38.0, 36.0)), 48000.0, 32.0),
         ("Studio_Rim_Light", Vector((32.0, 52.0, 52.0)), 62000.0, 28.0),
     ]
     mp.finalize_and_export_hero(
-        mesh_name="SM_FF_SpireOfAscension_Phase2",
+        mesh_name=mesh_name,
         parts=parts,
-        ucx_boxes=ucx_boxes,
+        ucx_boxes=[],
         export_col=export_col,
         mat_ucx=iron,
         cam_loc=Vector((46.0, -52.0, 36.0)),
@@ -153,6 +165,7 @@ def build_spire_phase2() -> int:
         texels_per_meter=0.18,
         sockets=spire1.SPIRE_SOCKETS,
         qa_out=mp.QA_T2_DIR / "QA_SM_FF_SpireOfAscension_Phase2.png",
+        ucx_bmeshes=ucx_bmeshes,
     )
     return 0
 

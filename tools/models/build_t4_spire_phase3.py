@@ -256,8 +256,8 @@ def _make_astrolabe_inner_parts(mats: dict[str, bpy.types.Material], col: bpy.ty
 
     rot_deg = (-32.0, 16.0, 25.0)
     rot_m = Euler([math.radians(a) for a in rot_deg], "XYZ").to_matrix().to_4x4()
-    parts.append(_p("AstroIn_MainRing", _bm_tilted_ring(8.40, 7.60, 0.64, rot_deg, 40), gold, col, 0.0, True, 50.0))
-    parts.append(_p("AstroIn_OrthoRing", _bm_tilted_ring(8.20, 7.65, 0.42, (rot_deg[0] + 58.0, -rot_deg[1], 15.0), 36), brass, col, 0.0, True, 50.0))
+    parts.append(_p("AstroIn_MainRing", _bm_tilted_ring(8.40, 7.60, 0.64, rot_deg, 40), gold, col, 0.015, True, 50.0))
+    parts.append(_p("AstroIn_OrthoRing", _bm_tilted_ring(8.20, 7.65, 0.42, (rot_deg[0] + 58.0, -rot_deg[1], 15.0), 36), brass, col, 0.015, True, 50.0))
     for k in range(8):
         th = 2.0 * math.pi * k / 8.0
         p = rot_m @ Vector((8.48 * math.cos(th), 8.48 * math.sin(th), 0.0))
@@ -296,8 +296,8 @@ def _make_phase2_halo_parts(mats: dict[str, bpy.types.Material], col: bpy.types.
 
     rot_deg = (16.0, -8.0, 0.0)
     rot_m = Euler([math.radians(a) for a in rot_deg], "XYZ").to_matrix().to_4x4()
-    parts.append(_p("P2Halo_Ring", _bm_tilted_ring(7.60, 6.90, 0.58, rot_deg, 40), brass, col, 0.0, True, 50.0))
-    parts.append(_p("P2Halo_InnerBand", _bm_tilted_ring(7.10, 6.70, 0.72, rot_deg, 36), copper, col, 0.0, True, 50.0))
+    parts.append(_p("P2Halo_Ring", _bm_tilted_ring(7.60, 6.90, 0.58, rot_deg, 40), brass, col, 0.015, True, 50.0))
+    parts.append(_p("P2Halo_InnerBand", _bm_tilted_ring(7.10, 6.70, 0.72, rot_deg, 36), copper, col, 0.015, True, 50.0))
     for k in range(8):
         th = 2.0 * math.pi * k / 8.0
         p = rot_m @ Vector((7.72 * math.cos(th), 7.72 * math.sin(th), 0.0))
@@ -315,6 +315,7 @@ def _export_submesh(
     sockets: list[tuple[str, tuple[float, float, float]]] | None = None,
     texels: float = 0.22,
     qa_out: Path | None = None,
+    ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] | None = None,
 ) -> None:
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     col = toolkit._get_or_create_collection("Export_Model")
@@ -340,6 +341,7 @@ def _export_submesh(
         texels_per_meter=texels,
         sockets=sockets,
         qa_out=qa_out,
+        ucx_bmeshes=ucx_bmeshes,
     )
 
 
@@ -390,24 +392,36 @@ def _render_assembled_phase3_showcase() -> None:
 
 
 def main() -> int:
-    core_ucx = [
-        ("UCX_SM_FF_SpireOfAscension_Phase3_CoreFloor", (0.0, 0.0, 2.75), (25.0, 25.0, 5.50)),
-        ("UCX_SM_FF_SpireOfAscension_Phase3_RingW", (-15.5, 0.0, 2.95), (7.0, 24.0, 5.90)),
-        ("UCX_SM_FF_SpireOfAscension_Phase3_RingE", (15.5, 0.0, 2.95), (7.0, 22.0, 5.90)),
-        ("UCX_SM_FF_SpireOfAscension_Phase3_GateN_Top", (15.0, 17.6, 4.10), (10.6, 5.2, 3.4)),
-        ("UCX_SM_FF_SpireOfAscension_Phase3_GateS_Top", (15.0, -17.6, 4.10), (10.6, 5.2, 3.4)),
-        ("UCX_SM_FF_SpireOfAscension_Phase3_Keep", (0.0, 0.0, 26.0), (14.5, 14.5, 42.0)),
+    core_name = "SM_FF_SpireOfAscension_Phase3"
+    phase3_upper_ucx: list[tuple[str, bmesh.types.BMesh]] = [
+        (f"UCX_{core_name}_KeepTier0", mp.bm_cylinder((0.0, 0.0, 12.15), 9.65, 12.10, 8, "Z", radius2=8.25)),
+        (f"UCX_{core_name}_KeepTier1", mp.bm_cylinder((0.0, 0.0, 24.60), 7.55, 12.80, 8, "Z", radius2=6.05)),
+        (f"UCX_{core_name}_KeepTier2", mp.bm_cylinder((0.0, 0.0, 37.10), 5.45, 12.20, 8, "Z", radius2=4.35)),
+        (f"UCX_{core_name}_KeepTier3", mp.bm_cylinder((0.0, 0.0, 48.60), 3.95, 10.80, 8, "Z", radius2=2.90)),
+        (f"UCX_{core_name}_CrownDrum", mp.bm_cylinder((0.0, 0.0, 56.80), 2.75, 5.60, 8, "Z", radius2=1.95)),
+        (f"UCX_{core_name}_CrownApex", mp.bm_cylinder((0.0, 0.0, 65.80), 1.90, 12.40, 8, "Z", radius2=0.40)),
     ]
+    for idx in range(8):
+        th = math.radians(idx * 45.0)
+        c, s = math.cos(th), math.sin(th)
+        px, py = 16.00 * c, 16.00 * s
+        phase3_upper_ucx.extend([
+            (f"UCX_{core_name}_OuterPier{idx}", mp.bm_frustum(6.10, 22.60, 1.68, 1.68, 0.35, 0.35, px, py)),
+            (f"UCX_{core_name}_FlyerLow{idx}", mp.bm_beam((px, py, 11.40), (8.20 * c, 8.20 * s, 16.80), 1.08, 1.34)),
+            (f"UCX_{core_name}_FlyerHigh{idx}", mp.bm_beam((px, py, 16.20), (6.10 * c, 6.10 * s, 26.20), 0.94, 1.20)),
+        ])
+    core_ucx_bmeshes = spire1.build_spire_base_ucx(core_name) + phase3_upper_ucx
     _export_submesh(
-        "SM_FF_SpireOfAscension_Phase3",
+        core_name,
         _make_spire3_core_parts,
-        core_ucx,
+        [],
         Vector((62.0, -70.0, 48.0)),
         Vector((1.0, 0.0, 29.0)),
         SPIRE_LIGHTS,
         sockets=spire1.SPIRE_SOCKETS,
         texels=0.16,
         qa_out=QA_DIR / "QA_SM_FF_SpireOfAscension_Phase3.png",
+        ucx_bmeshes=core_ucx_bmeshes,
     )
     _export_submesh("SM_FF_SpireP3_FloatingButtresses", _make_floating_buttress_parts, [], Vector((28.0, -30.0, 14.0)), Vector((0.0, 0.0, 0.0)), SUB_LIGHTS, qa_out=QA_DIR / "QA_SM_FF_SpireP3_FloatingButtresses.png")
     _export_submesh("SM_FF_SpireP3_AstrolabeOuter", _make_astrolabe_outer_parts, [], Vector((22.0, -24.0, 14.0)), Vector((0.0, 0.0, 0.0)), SUB_LIGHTS, qa_out=QA_DIR / "QA_SM_FF_SpireP3_AstrolabeOuter.png")

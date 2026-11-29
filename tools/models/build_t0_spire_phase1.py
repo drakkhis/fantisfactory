@@ -21,6 +21,7 @@ import math
 import sys
 from pathlib import Path
 
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -118,6 +119,68 @@ def _add_conveyor_gatehouse(
     for sx, ang in ((-1.0, -26.0), (1.0, 26.0)):
         parts.append(mp.create_part(f"GateRoof_{label}_{sx}", mp.bm_box((15.0 + sx * 2.55, cy, 6.70), (5.50, 5.60, 0.18), (0.0, ang, 0.0)), mat_planks, col, 0.02, True, 1))
     mp.add_gable_roof_details(parts, f"GateRoofDetail_{label}", (15.0, cy), 5.56, 7.88, 10.04, 5.60, "Y", mat_oak, mat_iron, col, n_rafters=3, beam_t=0.18)
+
+
+def _bm_stair_wedge(y0: float, y1: float) -> bmesh.types.BMesh:
+    """Convex stair wedge spanning X=[18.65..21.85], sloping Z=5.30 (rear) -> 3.15 (nose) below sloped ladder corridor."""
+    bm = bmesh.new()
+    verts = [
+        bm.verts.new((18.65, y0, 0.0)),
+        bm.verts.new((21.85, y0, 0.0)),
+        bm.verts.new((21.85, y1, 0.0)),
+        bm.verts.new((18.65, y1, 0.0)),
+        bm.verts.new((18.65, y0, 5.30)),
+        bm.verts.new((21.85, y0, 3.15)),
+        bm.verts.new((21.85, y1, 3.15)),
+        bm.verts.new((18.65, y1, 5.30)),
+    ]
+    faces = [
+        (0, 3, 2, 1),  # bottom (-Z)
+        (4, 5, 6, 7),  # sloped stair top (+Z)
+        (0, 1, 5, 4),  # side y0
+        (3, 7, 6, 2),  # side y1
+        (0, 4, 7, 3),  # back (X=18.65)
+        (1, 2, 6, 5),  # front nose (X=21.85)
+    ]
+    for f in faces:
+        bm.faces.new([verts[i] for i in f])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def build_spire_base_ucx(mesh_name: str) -> list[tuple[str, bmesh.types.BMesh]]:
+    """Shared 28 convex hulls sealing the R=19.55m citadel deck, both 3-bay conveyor
+    gatehouses (without blocking conveyor snaps or GatePortVoid), sloped entry stair
+    wedges (clearing sloped ladders at X=21.00, Y=+-12.80), and all 9 outer leg anchor spurs."""
+    hulls: list[tuple[str, bmesh.types.BMesh]] = [
+        (f"UCX_{mesh_name}_CitadelBase", mp.bm_cylinder((0.0, 0.0, 3.09), 19.55, 6.18, 16, "Z")),
+        (f"UCX_{mesh_name}_EntryStairN", _bm_stair_wedge(11.40, 14.20)),
+        (f"UCX_{mesh_name}_EntryStairS", _bm_stair_wedge(-14.20, -11.40)),
+    ]
+
+    for sign_y, tag in ((1.0, "N"), (-1.0, "S")):
+        cy = sign_y * 17.60
+        hulls.extend([
+            (f"UCX_{mesh_name}_Gate{tag}Sill", mp.bm_box((15.0, cy, 0.21), (10.64, 5.56, 0.42))),
+            (f"UCX_{mesh_name}_Gate{tag}Back", mp.bm_box((15.0, sign_y * 16.65, 1.42), (10.64, 3.66, 2.04))),
+            (f"UCX_{mesh_name}_Gate{tag}Upper", mp.bm_box((15.0, cy, 4.15), (10.80, 5.56, 3.50))),
+            (f"UCX_{mesh_name}_Gate{tag}Roof", mp.bm_frustum(5.70, 7.85, 5.05, 2.80, 0.45, 2.80, cx=15.0, cy=cy)),
+        ])
+        for idx, px in enumerate((10.25, 13.50, 16.50, 19.75)):
+            hulls.append(
+                (f"UCX_{mesh_name}_Gate{tag}Pier{idx}", mp.bm_box((px, sign_y * 19.35, 1.42), (1.08, 1.80, 2.04)))
+            )
+
+    spur_i = 0
+    for _sname, (fx, fy, _fz) in SPIRE_SOCKETS:
+        r_foot = math.hypot(fx, fy)
+        if r_foot > 19.5:
+            ox, oy = fx * ((r_foot + 0.95) / r_foot), fy * ((r_foot + 0.95) / r_foot)
+            ix, iy = fx * (18.2 / r_foot), fy * (18.2 / r_foot)
+            hulls.append((f"UCX_{mesh_name}_Spur{spur_i}", mp.bm_beam((ox, oy, 0.65), (ix, iy, 2.40), 1.50, 1.35)))
+            spur_i += 1
+
+    return hulls
 
 
 def build_spire_phase1() -> int:
@@ -270,15 +333,40 @@ def build_spire_phase1() -> int:
         )
     parts.append(mp.create_part("SpireUpperCrownRing", mp.bm_tube_ring((0.0, 0.0, 38.65), 1.22, 0.92, 0.28, 24, "Z"), mat_copper, export_col, 0.015, True, 1))
 
-    # Clean convex UCX collision hulls (base ring + gatehouse piers/lintels + central altar, belts clear!)
-    ucx_boxes = [
-        ("UCX_SM_FF_SpireOfAscension_Phase1_CoreFloor", (0.0, 0.0, 2.75), (25.0, 25.0, 5.50)),
-        ("UCX_SM_FF_SpireOfAscension_Phase1_RingW", (-15.5, 0.0, 2.95), (7.0, 24.0, 5.90)),
-        ("UCX_SM_FF_SpireOfAscension_Phase1_RingE", (15.5, 0.0, 2.95), (7.0, 22.0, 5.90)),
-        ("UCX_SM_FF_SpireOfAscension_Phase1_GateN_Top", (15.0, 17.6, 4.10), (10.6, 5.2, 3.4)),
-        ("UCX_SM_FF_SpireOfAscension_Phase1_GateS_Top", (15.0, -17.6, 4.10), (10.6, 5.2, 3.4)),
-        ("UCX_SM_FF_SpireOfAscension_Phase1_Altar", (0.0, 0.0, 11.4), (11.5, 11.5, 11.0)),
+    mesh_name = "SM_FF_SpireOfAscension_Phase1"
+    phase1_upper_ucx: list[tuple[str, bmesh.types.BMesh]] = [
+        (f"UCX_{mesh_name}_AltarStep1", mp.bm_cylinder((0.0, 0.0, 7.10), 7.40, 2.00, 12, "Z", radius2=6.60)),
+        (f"UCX_{mesh_name}_AltarStep2", mp.bm_cylinder((0.0, 0.0, 10.05), 5.80, 3.90, 12, "Z", radius2=4.95)),
+        (f"UCX_{mesh_name}_BrazierBowl", mp.bm_cylinder((0.0, 0.0, 15.25), 3.60, 6.50, 12, "Z", radius2=5.65)),
+        (f"UCX_{mesh_name}_CrownTop", mp.bm_cylinder((0.0, 0.0, 37.30), 3.45, 3.00, 12, "Z", radius2=1.40)),
     ]
+    for idx in range(3):
+        th = math.radians(idx * 120.0 + 30.0)
+        c, s = math.cos(th), math.sin(th)
+        phase1_upper_ucx.append(
+            (f"UCX_{mesh_name}_PylonLow{idx}", mp.bm_beam((10.6 * c, 10.6 * s, 5.80), (6.8 * c, 6.8 * s, 21.00), 1.40, 1.40))
+        )
+        phase1_upper_ucx.append(
+            (f"UCX_{mesh_name}_PylonHigh{idx}", mp.bm_beam((6.8 * c, 6.8 * s, 21.00), (2.8 * c, 2.8 * s, 36.20), 1.04, 1.04))
+        )
+    jib_i = 0
+    for idx, deg in enumerate(scaf_angles_deg):
+        th0 = math.radians(deg)
+        th1 = math.radians(scaf_angles_deg[(idx + 1) % len(scaf_angles_deg)])
+        c, s = math.cos(th0), math.sin(th0)
+        z_top = 20.6 if idx % 2 == 1 else 12.8
+        phase1_upper_ucx.append(
+            (f"UCX_{mesh_name}_ScafTower{idx}", mp.bm_box((16.7 * c, 16.7 * s, 6.1 + (z_top - 6.1) * 0.5), (3.45, 0.90, z_top - 6.1), (0.0, 0.0, deg)))
+        )
+        phase1_upper_ucx.append(
+            (f"UCX_{mesh_name}_ScafWalk{idx}", mp.bm_beam((16.7 * math.cos(th0), 16.7 * math.sin(th0), 9.45), (16.7 * math.cos(th1), 16.7 * math.sin(th1), 9.45), 1.85, 0.28))
+        )
+        if idx % 2 == 1:
+            phase1_upper_ucx.append(
+                (f"UCX_{mesh_name}_CraneJib{jib_i}", mp.bm_beam((15.2 * c, 15.2 * s, 14.5), (9.6 * c, 9.6 * s, 23.4), 0.50, 0.50))
+            )
+            jib_i += 1
+    ucx_bmeshes = build_spire_base_ucx(mesh_name) + phase1_upper_ucx
 
     lights = [
         ("Studio_Key_Light", Vector((-45.0, -52.0, 55.0)), 95000.0, 26.0),
@@ -286,9 +374,9 @@ def build_spire_phase1() -> int:
         ("Studio_Rim_Light", Vector((32.0, 52.0, 48.0)), 54000.0, 26.0),
     ]
     mp.finalize_and_export_hero(
-        mesh_name="SM_FF_SpireOfAscension_Phase1",
+        mesh_name=mesh_name,
         parts=parts,
-        ucx_boxes=ucx_boxes,
+        ucx_boxes=[],
         export_col=export_col,
         mat_ucx=mat_iron,
         cam_loc=Vector((42.0, -48.0, 32.0)),
@@ -301,6 +389,7 @@ def build_spire_phase1() -> int:
         cam_lens=35.0,
         texels_per_meter=0.20,
         sockets=SPIRE_SOCKETS,
+        ucx_bmeshes=ucx_bmeshes,
     )
     return 0
 

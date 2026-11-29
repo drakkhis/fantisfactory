@@ -206,6 +206,18 @@ def build_sungold_ore() -> None:
     parts.append(mp.create_part("SunOre_RibA", mp.bm_beam((-0.14, -0.06, 0.17), (0.14, 0.05, 0.22), 0.036, 0.030), gold, col, 0.004, bevel_segments=1))
     parts.append(mp.create_part("SunOre_RibB", mp.bm_beam((-0.05, 0.11, 0.15), (0.08, -0.10, 0.19), 0.030, 0.026), gold, col, 0.004, bevel_segments=1))
 
+    # Clean rock n-gons and degenerate zero-area faces for AAA Stage 1 hygiene
+    for obj in parts:
+        bm_clean = bmesh.new()
+        bm_clean.from_mesh(obj.data)
+        bmesh.ops.dissolve_degenerate(bm_clean, dist=1e-4, edges=bm_clean.edges)
+        ngons = [f for f in bm_clean.faces if len(f.verts) > 4]
+        if ngons:
+            bmesh.ops.triangulate(bm_clean, faces=ngons)
+        bmesh.ops.recalc_face_normals(bm_clean, faces=bm_clean.faces)
+        bm_clean.to_mesh(obj.data)
+        bm_clean.free()
+
     _finalize_item("SM_FF_SunGoldOre", parts, col, rock, "T_Icon_SunGoldOre", (0.76, -0.78, 0.56), 0.15)
 
 

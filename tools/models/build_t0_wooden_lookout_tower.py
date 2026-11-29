@@ -223,6 +223,11 @@ def build_wooden_lookout_tower() -> int:
         ("UCX_SM_FF_WoodenLookoutTower_RailS", (0.0, -2.44, 20.18), (5.05, 0.22, 1.10)),
         ("UCX_SM_FF_WoodenLookoutTower_RailE", (2.44, 0.0, 20.18), (0.22, 5.05, 1.10)),
         ("UCX_SM_FF_WoodenLookoutTower_RailW", (-2.44, 0.0, 20.18), (0.22, 5.05, 1.10)),
+        ("UCX_SM_FF_WoodenLookoutTower_Foot0", (-1.60, -3.75, 0.75), (1.10, 1.10, 1.50)),
+        ("UCX_SM_FF_WoodenLookoutTower_Foot1", (+1.60, -3.75, 0.75), (1.10, 1.10, 1.50)),
+        ("UCX_SM_FF_WoodenLookoutTower_Foot2", (-1.60, +3.75, 0.75), (1.10, 1.10, 1.50)),
+        ("UCX_SM_FF_WoodenLookoutTower_Foot3", (+1.60, +3.75, 0.75), (1.10, 1.10, 1.50)),
+        ("UCX_SM_FF_WoodenLookoutTower_Roof", (0.0, 0.0, 22.90), (5.40, 5.40, 1.60)),
     ]
 
     lights = [

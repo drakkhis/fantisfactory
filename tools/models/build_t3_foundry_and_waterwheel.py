@@ -200,8 +200,11 @@ def build_brass_foundry() -> None:
 
     ucx_boxes = [
         ("UCX_SM_FF_BrassFoundry_01", (0.0, -0.10, 1.45), (7.80, 5.40, 2.90)),
-        ("UCX_SM_FF_BrassFoundry_02", (-1.60, 0.00, 5.30), (3.80, 3.80, 4.80)),
+        ("UCX_SM_FF_BrassFoundry_02", (-1.60, 0.00, 5.80), (3.80, 3.80, 5.80)),
         ("UCX_SM_FF_BrassFoundry_03", (+4.20, +3.60, 2.75), (0.90, 0.90, 5.50)),
+        ("UCX_SM_FF_BrassFoundry_HoodIn0", (-2.00, -2.215, 1.35), (2.20, 1.09, 2.70)),
+        ("UCX_SM_FF_BrassFoundry_HoodIn1", (+2.00, -2.215, 1.35), (2.20, 1.09, 2.70)),
+        ("UCX_SM_FF_BrassFoundry_HoodOut2", (+2.00, +2.015, 1.35), (2.20, 1.09, 2.70)),
     ]
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_BrassFoundry",
@@ -356,8 +359,10 @@ def build_water_wheel_pump() -> None:
     ucx_boxes = [
         ("UCX_SM_FF_WaterWheelPump_01", (-5.25, -2.40, 0.50), (3.20, 12.00, 4.20)),
         ("UCX_SM_FF_WaterWheelPump_02", (+5.25, -2.40, 0.50), (3.20, 12.00, 4.20)),
-        ("UCX_SM_FF_WaterWheelPump_03", (0.00, -6.40, 4.20), (7.80, 4.00, 5.80)),
+        ("UCX_SM_FF_WaterWheelPump_03", (0.00, -6.40, 4.60), (7.80, 4.00, 6.60)),
         ("UCX_SM_FF_WaterWheelPump_04", (0.00, +1.50, 2.50), (5.00, 6.20, 3.80)),
+        ("UCX_SM_FF_WaterWheelPump_Turret", (-3.132, -3.339, 6.90), (2.50, 2.50, 11.00)),
+        ("UCX_SM_FF_WaterWheelPump_PowMast", (-5.93, -3.22, 5.95), (0.65, 0.65, 9.10)),
     ]
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_WaterWheelPump",

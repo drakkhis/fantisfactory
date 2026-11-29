@@ -201,7 +201,9 @@ def build_hearth_burner() -> int:
     parts.append(mp.create_part("Indicator_Pad", mp.bm_box((ind_x, ind_y, ind_z - 0.04), (0.28, 0.28, 0.12)), mat_iron, export_col, 0.01))
 
     ucx_boxes = [
-        ("UCX_SM_FF_HearthBurner_01", (0.0, 0.0, 2.08), (5.20, 5.20, 4.16)),
+        ("UCX_SM_FF_HearthBurner_Plinth", (0.0, 0.0, 0.24), (5.00, 5.00, 0.48)),
+        ("UCX_SM_FF_HearthBurner_Core", (0.0, 0.0, 2.32), (4.30, 4.30, 3.68)),
+        ("UCX_SM_FF_HearthBurner_InChute", (0.0, -2.62, 1.22), (2.74, 1.04, 2.44)),
         ("UCX_SM_FF_HearthBurner_02", (0.0, 0.0, 5.28), (2.60, 2.60, 2.25)),
         ("UCX_SM_FF_HearthBurner_03", (pm_x, pm_y, pm_z * 0.5), (0.58, 0.58, pm_z + 0.25)),
     ]

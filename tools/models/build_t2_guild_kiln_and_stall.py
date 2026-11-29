@@ -132,9 +132,15 @@ def build_guild_tribute_kiln() -> None:
     parts.append(mp.create_part("Kiln_PowCoil", mp.bm_cylinder((pm_x, pm_y, pm_z), 0.13, 0.30, 14, "Z"), copper, col, 0.008, bevel_segments=1))
 
     ucx_boxes = [
-        ("UCX_SM_FF_GuildTributeKiln_01", (0.0, 0.0, 4.60), (9.00, 7.60, 9.20)),
         ("UCX_SM_FF_GuildTributeKiln_02", (6.85, 0.0, 0.90), (4.50, 7.00, 1.80)),
         ("UCX_SM_FF_GuildTributeKiln_03", (pm_x, pm_y, 4.50), (0.70, 0.70, 9.00)),
+        ("UCX_SM_FF_GuildTributeKiln_InHood", (0.0, -4.45, 1.22), (2.52, 1.44, 2.44)),
+    ]
+    ucx_bmeshes = [
+        ("UCX_SM_FF_GuildTributeKiln_DomeBot", mp.bm_cylinder((0.0, 0.0, 2.95), 4.20, 5.90, 10, "Z")),
+        ("UCX_SM_FF_GuildTributeKiln_DomeMid", mp.bm_cylinder((0.0, 0.0, 7.05), 3.45, 2.30, 10, "Z")),
+        ("UCX_SM_FF_GuildTributeKiln_DomeTop", mp.bm_cylinder((0.0, 0.0, 9.70), 2.15, 3.00, 10, "Z")),
+        ("UCX_SM_FF_GuildTributeKiln_Chimney", mp.bm_cylinder((0.0, 0.0, 12.60), 1.22, 2.80, 10, "Z")),
     ]
     lights = [
         ("Studio_Key_Light", Vector((16.5, -18.5, 18.0)), 6200.0, 9.0),
@@ -158,6 +164,7 @@ def build_guild_tribute_kiln() -> None:
         texels_per_meter=0.32,
         sockets=KILN_SOCKETS,
         qa_out=mp.QA_T2_DIR / "QA_SM_FF_GuildTributeKiln.png",
+        ucx_bmeshes=ucx_bmeshes,
     )
 
 

@@ -5,6 +5,7 @@
 
 #if !UE_SERVER
 #include "Buildables/FGBuildable.h"
+#include "Buildables/FGBuildableBlueprintDesigner.h"
 #include "Buildables/FGBuildableConveyorBelt.h"
 #include "Buildables/FGBuildableConveyorLift.h"
 #include "Buildables/FGBuildableFactory.h"
@@ -12,6 +13,7 @@
 #include "Buildables/FGBuildablePole.h"
 #include "Buildables/FGBuildablePowerStorage.h"
 #include "Buildables/FGBuildableSpaceElevator.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/LightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -206,6 +208,54 @@ struct FFantisAnimatedAttachment
 
 TArray<FFantisAnimatedAttachment> GAnimatedAttachments;
 FTSTicker::FDelegateHandle GAnimTickerHandle;
+
+int32 PatchBlueprintDesignerMeshes(AFGBuildable* Buildable, const FFantisResolvedOverride& Resolved)
+{
+	AFGBuildableBlueprintDesigner* Designer = Cast<AFGBuildableBlueprintDesigner>(Buildable);
+	if (!IsValid(Designer))
+	{
+		return 0;
+	}
+
+	int32 Patched = 0;
+	if (const TWeakObjectPtr<UStaticMesh>* FoundFloorTile = Resolved.SecondaryMeshReplacements.Find(TEXT("SM_BlueprintDesigner_BaseCenter_01")))
+	{
+		if (UStaticMesh* FloorTileMesh = FoundFloorTile->Get())
+		{
+			if (Designer->mFloorMeshTile != FloorTileMesh)
+			{
+				Designer->mFloorMeshTile = FloorTileMesh;
+				++Patched;
+			}
+			if (IsValid(Designer->mFloorMeshComponent))
+			{
+				if (Designer->mFloorMeshComponent->GetStaticMesh() != FloorTileMesh)
+				{
+					Designer->mFloorMeshComponent->SetStaticMesh(FloorTileMesh);
+					++Patched;
+				}
+				Designer->mFloorMeshComponent->EmptyOverrideMaterials();
+			}
+		}
+	}
+
+	if (IsValid(Designer->mTerminalMesh))
+	{
+		if (UStaticMesh* LecternMesh = Resolved.ReplacementMesh.Get())
+		{
+			if (Designer->mTerminalMesh->GetStaticMesh() != LecternMesh)
+			{
+				Designer->mTerminalMesh->SetStaticMesh(LecternMesh);
+				++Patched;
+			}
+			Designer->mTerminalMesh->EmptyOverrideMaterials();
+			Designer->mTerminalMesh->mBlockColoring = Resolved.bBlockVanillaColoring;
+			Designer->mTerminalMesh->mBlockBuildableCustomizationUpdates = Resolved.bBlockVanillaColoring;
+		}
+	}
+
+	return Patched;
+}
 
 void DestroyAnimatedComponentsByPrefix(AActor* Owner, const TCHAR* Prefix)
 {
@@ -684,27 +734,27 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 	static const TArray<FFantisVisualOverride> Overrides = []()
 	{
 		TArray<FFantisVisualOverride> Items = {
-		{
-			FName(TEXT("Stage0_StoneBloomery")),
-			TEXT("/Game/FactoryGame/Buildable/Factory/SmelterMk1/Build_SmelterMk1.Build_SmelterMk1_C"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/SmelterMk1/Desc_SmelterMk1.Desc_SmelterMk1_C"),
-			TEXT("SmelterMk1_static"),
-			{ TEXT("SM_VAT_Smelter_01") },
-			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneBloomery.SM_FF_StoneBloomery"),
-			TEXT("/FantisFactory/Tier00/Icons/T_Icon_StoneBloomery_256.T_Icon_StoneBloomery_256"),
-			TEXT("/FantisFactory/Tier00/Icons/T_Icon_StoneBloomery_512.T_Icon_StoneBloomery_512"),
-			true,
-			false,
-			{},
-			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneBloomery_VfxSockets.SM_FF_StoneBloomery_VfxSockets"),
-			true,
-			true,
-			FVector(-125.0, -238.0, 245.0),
-			FRotator::ZeroRotator,
-			true,
-			FVector(0.0, 20.0, 820.0),
-			FVector(0.0, -50.0, 825.0),
-		},
+		[]() {
+			FFantisVisualOverride O;
+			O.Id = FName(TEXT("Stage0_StoneBloomery"));
+			O.TargetBuildableClassPath = TEXT("/Game/FactoryGame/Buildable/Factory/SmelterMk1/Build_SmelterMk1.Build_SmelterMk1_C");
+			O.TargetDescriptorClassPath = TEXT("/Game/FactoryGame/Buildable/Factory/SmelterMk1/Desc_SmelterMk1.Desc_SmelterMk1_C");
+			O.PrimaryVanillaMeshName = TEXT("SmelterMk1_static");
+			O.HideVanillaMeshNames = { TEXT("SM_VAT_Smelter_01") };
+			O.ReplacementStaticMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneBloomery.SM_FF_StoneBloomery");
+			O.ReplacementSmallIconPath = TEXT("/FantisFactory/Tier00/Icons/T_Icon_StoneBloomery_256.T_Icon_StoneBloomery_256");
+			O.ReplacementBigIconPath = TEXT("/FantisFactory/Tier00/Icons/T_Icon_StoneBloomery_512.T_Icon_StoneBloomery_512");
+			O.bBlockVanillaColoring = true;
+			O.HiddenVfxProxyMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneBloomery_VfxSockets.SM_FF_StoneBloomery_VfxSockets");
+			O.bSuppressDecoratorFogPlanes = true;
+			O.bOverrideProductionIndicatorTransform = true;
+			O.ProductionIndicatorRelativeLocation = FVector(-125.0, -238.0, 245.0);
+			O.bRelocateChimneyVfx = true;
+			O.ChimneyVfxVatLocalLocation = FVector(0.0, 20.0, 820.0);
+			O.ChimneyVfxActorLocation = FVector(0.0, -50.0, 825.0);
+			O.bVerifyLadderOverlap = true;
+			return O;
+		}(),
 		{
 			FName(TEXT("Stage0_WoodRollerBeltMk1")),
 			TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorBeltMk1/Build_ConveyorBeltMk1.Build_ConveyorBeltMk1_C"),
@@ -736,49 +786,46 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 				TEXT("/FantisFactory/Tier00/Meshes/SM_FF_WoodConveyorPole_04.SM_FF_WoodConveyorPole_04"),
 			},
 		},
-		{
-			FName(TEXT("Stage0_TimberSawmill")),
-			TEXT("/Game/FactoryGame/Buildable/Factory/ConstructorMk1/Build_ConstructorMk1.Build_ConstructorMk1_C"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/ConstructorMk1/Desc_ConstructorMk1.Desc_ConstructorMk1_C"),
-			TEXT("ConstructorMk1_static"),
-			{ TEXT("SM_VAT_Constructor_MK1") },
-			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TimberSawmill.SM_FF_TimberSawmill"),
-			TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberSawmill_256.T_Icon_TimberSawmill_256"),
-			TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberSawmill_512.T_Icon_TimberSawmill_512"),
-			true,
-			false,
-			{},
-			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneBloomery_VfxSockets.SM_FF_StoneBloomery_VfxSockets"),
-			true,
-			true,
-			FVector(-225.0, -365.0, 455.0),
-			FRotator::ZeroRotator,
-			false,
-			FVector::ZeroVector,
-			FVector::ZeroVector,
-			true,
-		},
-		{
-			FName(TEXT("Stage0_HearthBurner")),
-			TEXT("/Game/FactoryGame/Buildable/Factory/GeneratorBiomass/Build_GeneratorBiomass_Automated.Build_GeneratorBiomass_Automated_C"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/GeneratorBiomass/Desc_GeneratorBiomass_Automated.Desc_GeneratorBiomass_Automated_C"),
-			TEXT("GeneratorBiomass_static"),
-			{ TEXT("SM_VA_GeneratorBiomass") },
-			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_HearthBurner.SM_FF_HearthBurner"),
-			TEXT("/FantisFactory/Tier00/Icons/T_Icon_HearthBurner_256.T_Icon_HearthBurner_256"),
-			TEXT("/FantisFactory/Tier00/Icons/T_Icon_HearthBurner_512.T_Icon_HearthBurner_512"),
-			true,
-			false,
-			{},
-			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneBloomery_VfxSockets.SM_FF_StoneBloomery_VfxSockets"),
-			true,
-			true,
-			FVector(-195.0, 255.0, 365.0),
-			FRotator::ZeroRotator,
-			true,
-			FVector(0.0, 0.0, 635.0),
-			FVector(0.0, 0.0, 635.0),
-		},
+		[]() {
+			FFantisVisualOverride O;
+			O.Id = FName(TEXT("Stage0_TimberSawmill"));
+			O.TargetBuildableClassPath = TEXT("/Game/FactoryGame/Buildable/Factory/ConstructorMk1/Build_ConstructorMk1.Build_ConstructorMk1_C");
+			O.TargetDescriptorClassPath = TEXT("/Game/FactoryGame/Buildable/Factory/ConstructorMk1/Desc_ConstructorMk1.Desc_ConstructorMk1_C");
+			O.PrimaryVanillaMeshName = TEXT("ConstructorMk1_static");
+			O.HideVanillaMeshNames = { TEXT("SM_VAT_Constructor_MK1") };
+			O.ReplacementStaticMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TimberSawmill.SM_FF_TimberSawmill");
+			O.ReplacementSmallIconPath = TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberSawmill_256.T_Icon_TimberSawmill_256");
+			O.ReplacementBigIconPath = TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberSawmill_512.T_Icon_TimberSawmill_512");
+			O.bBlockVanillaColoring = true;
+			O.HiddenVfxProxyMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneBloomery_VfxSockets.SM_FF_StoneBloomery_VfxSockets");
+			O.bSuppressDecoratorFogPlanes = true;
+			O.bOverrideProductionIndicatorTransform = true;
+			O.ProductionIndicatorRelativeLocation = FVector(-225.0, -365.0, 455.0);
+			O.bDisableVatVfx = true;
+			O.bVerifyLadderOverlap = true;
+			return O;
+		}(),
+		[]() {
+			FFantisVisualOverride O;
+			O.Id = FName(TEXT("Stage0_HearthBurner"));
+			O.TargetBuildableClassPath = TEXT("/Game/FactoryGame/Buildable/Factory/GeneratorBiomass/Build_GeneratorBiomass_Automated.Build_GeneratorBiomass_Automated_C");
+			O.TargetDescriptorClassPath = TEXT("/Game/FactoryGame/Buildable/Factory/GeneratorBiomass/Desc_GeneratorBiomass_Automated.Desc_GeneratorBiomass_Automated_C");
+			O.PrimaryVanillaMeshName = TEXT("GeneratorBiomass_static");
+			O.HideVanillaMeshNames = { TEXT("SM_VA_GeneratorBiomass") };
+			O.ReplacementStaticMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_HearthBurner.SM_FF_HearthBurner");
+			O.ReplacementSmallIconPath = TEXT("/FantisFactory/Tier00/Icons/T_Icon_HearthBurner_256.T_Icon_HearthBurner_256");
+			O.ReplacementBigIconPath = TEXT("/FantisFactory/Tier00/Icons/T_Icon_HearthBurner_512.T_Icon_HearthBurner_512");
+			O.bBlockVanillaColoring = true;
+			O.HiddenVfxProxyMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneBloomery_VfxSockets.SM_FF_StoneBloomery_VfxSockets");
+			O.bSuppressDecoratorFogPlanes = true;
+			O.bOverrideProductionIndicatorTransform = true;
+			O.ProductionIndicatorRelativeLocation = FVector(-195.0, 255.0, 365.0);
+			O.bRelocateChimneyVfx = true;
+			O.ChimneyVfxVatLocalLocation = FVector(0.0, 0.0, 635.0);
+			O.ChimneyVfxActorLocation = FVector(0.0, 0.0, 635.0);
+			O.bVerifyLadderOverlap = true;
+			return O;
+		}(),
 		{
 			FName(TEXT("Stage0_TimberPowerPostMk1")),
 			TEXT("/Game/FactoryGame/Buildable/Factory/PowerPoleMk1/Build_PowerPoleMk1.Build_PowerPoleMk1_C"),
@@ -824,22 +871,22 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 			false,
 			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg"),
 			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot"),
-		},
-		{
-			FName(TEXT("Stage0_TimberStorageChest")),
-			TEXT("/Game/FactoryGame/Buildable/Factory/StorageContainerMk1/Build_StorageContainerMk1.Build_StorageContainerMk1_C"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/StorageContainerMk1/Desc_StorageContainerMk1.Desc_StorageContainerMk1_C"),
-			TEXT("StorageContainerMk1_static"),
-			{},
-			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TimberStorageChest.SM_FF_TimberStorageChest"),
-			TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberStorageChest_256.T_Icon_TimberStorageChest_256"),
-			TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberStorageChest_512.T_Icon_TimberStorageChest_512"),
-			true,
-			false,
-			{},
-			FString(),
 			true,
 		},
+		[]() {
+			FFantisVisualOverride O;
+			O.Id = FName(TEXT("Stage0_TimberStorageChest"));
+			O.TargetBuildableClassPath = TEXT("/Game/FactoryGame/Buildable/Factory/StorageContainerMk1/Build_StorageContainerMk1.Build_StorageContainerMk1_C");
+			O.TargetDescriptorClassPath = TEXT("/Game/FactoryGame/Buildable/Factory/StorageContainerMk1/Desc_StorageContainerMk1.Desc_StorageContainerMk1_C");
+			O.PrimaryVanillaMeshName = TEXT("StorageContainerMk1_static");
+			O.ReplacementStaticMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TimberStorageChest.SM_FF_TimberStorageChest");
+			O.ReplacementSmallIconPath = TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberStorageChest_256.T_Icon_TimberStorageChest_256");
+			O.ReplacementBigIconPath = TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberStorageChest_512.T_Icon_TimberStorageChest_512");
+			O.bBlockVanillaColoring = true;
+			O.bSuppressDecoratorFogPlanes = true;
+			O.bVerifyLadderOverlap = true;
+			return O;
+		}(),
 		{
 			FName(TEXT("Stage0_TimberSplitter")),
 			TEXT("/Game/FactoryGame/Buildable/Factory/CA_Splitter/Build_ConveyorAttachmentSplitter.Build_ConveyorAttachmentSplitter_C"),
@@ -911,21 +958,20 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 			TEXT("/FantisFactory/Tier00/Icons/T_Icon_StoneWorkbench_512.T_Icon_StoneWorkbench_512"),
 			true,
 		},
-		{
-			FName(TEXT("Stage0_TimberWorkshop")),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Workshop/Build_Workshop.Build_Workshop_C"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Workshop/Desc_Workshop.Desc_Workshop_C"),
-			TEXT("SM_WorkShop"),
-			{},
-			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TimberWorkshop.SM_FF_TimberWorkshop"),
-			TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberWorkshop_256.T_Icon_TimberWorkshop_256"),
-			TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberWorkshop_512.T_Icon_TimberWorkshop_512"),
-			true,
-			false,
-			{},
-			FString(),
-			true,
-		},
+		[]() {
+			FFantisVisualOverride O;
+			O.Id = FName(TEXT("Stage0_TimberWorkshop"));
+			O.TargetBuildableClassPath = TEXT("/Game/FactoryGame/Buildable/Factory/Workshop/Build_Workshop.Build_Workshop_C");
+			O.TargetDescriptorClassPath = TEXT("/Game/FactoryGame/Buildable/Factory/Workshop/Desc_Workshop.Desc_Workshop_C");
+			O.PrimaryVanillaMeshName = TEXT("SM_WorkShop");
+			O.ReplacementStaticMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TimberWorkshop.SM_FF_TimberWorkshop");
+			O.ReplacementSmallIconPath = TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberWorkshop_256.T_Icon_TimberWorkshop_256");
+			O.ReplacementBigIconPath = TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberWorkshop_512.T_Icon_TimberWorkshop_512");
+			O.bBlockVanillaColoring = true;
+			O.bSuppressDecoratorFogPlanes = true;
+			O.bVerifyLadderOverlap = true;
+			return O;
+		}(),
 		{
 			FName(TEXT("Stage0_ScholarsStudy")),
 			TEXT("/Game/FactoryGame/Buildable/Factory/Mam/Build_Mam.Build_Mam_C"),
@@ -1011,6 +1057,7 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 			false,
 			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg"),
 			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot"),
+			true,
 		},
 		{
 			FName(TEXT("Stage0_HubWorkbench")),
@@ -1129,6 +1176,7 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 			false,
 			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_SpireLeg.SM_FF_SpireLeg"),
 			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_SpireFoot.SM_FF_SpireFoot"),
+			true,
 		},
 		{
 			FName(TEXT("Stage2_IronRollerBeltMk2")),
@@ -1626,14 +1674,58 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_BrassLightningPylon_Mk3.SM_FF_BrassLightningPylon_Mk3"),
 		TEXT("/FantisFactory/Tier04/Icons/T_Icon_BrassLightningPylon_Mk3_256.T_Icon_BrassLightningPylon_Mk3_256"),
 		TEXT("/FantisFactory/Tier04/Icons/T_Icon_BrassLightningPylon_Mk3_512.T_Icon_BrassLightningPylon_Mk3_512")));
-	Items.Add(MakeTier3Override(
-		TEXT("Stage4_DraftingLectern"),
+	auto AddDraftingPavilionOverride = [&](const TCHAR* IdName, const TCHAR* BuildPath, const TCHAR* DescPath)
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			IdName,
+			BuildPath,
+			DescPath,
+			TEXT("SM_BluerpintDesigner_Computer"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_DraftingLectern.SM_FF_DraftingLectern"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_DraftingPavilion_256.T_Icon_DraftingPavilion_256"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_DraftingPavilion_512.T_Icon_DraftingPavilion_512"));
+		O.SecondaryMeshReplacements.Add(
+			TEXT("SM_BlueprintDesigner_BaseCorner_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_DraftingPavilion_BaseCorner.SM_FF_DraftingPavilion_BaseCorner"));
+		O.SecondaryMeshReplacements.Add(
+			TEXT("SM_BlueprintDesigner_BaseBetween_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_DraftingPavilion_BaseBetween.SM_FF_DraftingPavilion_BaseBetween"));
+		O.SecondaryMeshReplacements.Add(
+			TEXT("SM_BlueprintDesigner_BaseCenter_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_DraftingPavilion_BaseCenter.SM_FF_DraftingPavilion_BaseCenter"));
+		O.SecondaryMeshReplacements.Add(
+			TEXT("SM_Foundation_Concrete_8x1"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_DraftingPavilion_BaseCenter.SM_FF_DraftingPavilion_BaseCenter"));
+		O.SecondaryMeshReplacements.Add(
+			TEXT("SM_BlueprintDesigner_TopCorner_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_DraftingPavilion_TopCorner.SM_FF_DraftingPavilion_TopCorner"));
+		O.SecondaryMeshReplacements.Add(
+			TEXT("SM_BlueprintDesigner_Beam_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_DraftingPavilion_Beam.SM_FF_DraftingPavilion_Beam"));
+		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
+		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
+		Items.Add(MoveTemp(O));
+	};
+	AddDraftingPavilionOverride(
+		TEXT("Stage4_DraftingPavilion"),
 		TEXT("/Game/FactoryGame/Buildable/Factory/BlueprintDesigner/Build_BlueprintDesigner.Build_BlueprintDesigner_C"),
-		TEXT("/Game/FactoryGame/Buildable/Factory/BlueprintDesigner/Desc_BlueprintDesigner.Desc_BlueprintDesigner_C"),
-		TEXT("SM_BluerpintDesigner_Computer"),
-		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_DraftingLectern.SM_FF_DraftingLectern"),
-		TEXT("/FantisFactory/Tier04/Icons/T_Icon_DraftingPavilion_256.T_Icon_DraftingPavilion_256"),
-		TEXT("/FantisFactory/Tier04/Icons/T_Icon_DraftingPavilion_512.T_Icon_DraftingPavilion_512")));
+		TEXT("/Game/FactoryGame/Buildable/Factory/BlueprintDesigner/Desc_BlueprintDesigner.Desc_BlueprintDesigner_C"));
+	AddDraftingPavilionOverride(
+		TEXT("Stage4_DraftingPavilionMk2"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/BlueprintDesigner/Build_BlueprintDesigner_MK2.Build_BlueprintDesigner_MK2_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/BlueprintDesigner/Desc_BlueprintDesigner_MK2.Desc_BlueprintDesigner_MK2_C"));
+	AddDraftingPavilionOverride(
+		TEXT("Stage4_DraftingPavilionMk3"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/BlueprintDesigner/Build_BlueprintDesigner_Mk3.Build_BlueprintDesigner_Mk3_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/BlueprintDesigner/Desc_BlueprintDesigner_MK3.Desc_BlueprintDesigner_MK3_C"));
+	Items.Add(MakeTier3Override(
+		TEXT("Stage4_DraftingSupplyChest"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/StoragePlayer/Build_StorageBlueprint.Build_StorageBlueprint_C"),
+		TEXT(""),
+		TEXT("StoragePlayer_static"),
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_HubStorageBox.SM_FF_HubStorageBox"),
+		TEXT(""),
+		TEXT("")));
 	{
 		FFantisVisualOverride O = MakeTier3Override(
 			TEXT("Stage4_ClockworkTrackBeltMk3"),
@@ -1702,22 +1794,30 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		O.ReplacementPipeSupportHeadMeshPath = TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTube_SupportHead.SM_FF_PneumaticTube_SupportHead");
 		Items.Add(MoveTemp(O));
 	}
-	Items.Add(MakeTier3Override(
-		TEXT("Stage4_PneumaticTubeStackable"),
-		TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Build_HyperPoleStackable.Build_HyperPoleStackable_C"),
-		TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Desc_HyperPoleStackable.Desc_HyperPoleStackable_C"),
-		TEXT("SM_HyperTubePoleMulti_01"),
-		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTubePole_Stackable.SM_FF_PneumaticTubePole_Stackable"),
-		TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTubeStackable_256.T_Icon_PneumaticTubeStackable_256"),
-		TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTubeStackable_512.T_Icon_PneumaticTubeStackable_512")));
-	Items.Add(MakeTier3Override(
-		TEXT("Stage4_CopperPipeStackable"),
-		TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Build_PipeSupportStackable.Build_PipeSupportStackable_C"),
-		TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Desc_PipeSupportStackable.Desc_PipeSupportStackable_C"),
-		TEXT("SM_PipePoleMulti_01"),
-		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_CopperPipePole_Stackable.SM_FF_CopperPipePole_Stackable"),
-		TEXT("/FantisFactory/Tier04/Icons/T_Icon_CopperPipeStackable_256.T_Icon_CopperPipeStackable_256"),
-		TEXT("/FantisFactory/Tier04/Icons/T_Icon_CopperPipeStackable_512.T_Icon_CopperPipeStackable_512")));
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage4_PneumaticTubeStackable"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Build_HyperPoleStackable.Build_HyperPoleStackable_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Desc_HyperPoleStackable.Desc_HyperPoleStackable_C"),
+			TEXT("SM_HyperTubePoleMulti_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTubePole_Stackable.SM_FF_PneumaticTubePole_Stackable"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTubeStackable_256.T_Icon_PneumaticTubeStackable_256"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTubeStackable_512.T_Icon_PneumaticTubeStackable_512"));
+		O.bVerifyLadderOverlap = true;
+		Items.Add(MoveTemp(O));
+	}
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage4_CopperPipeStackable"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Build_PipeSupportStackable.Build_PipeSupportStackable_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Desc_PipeSupportStackable.Desc_PipeSupportStackable_C"),
+			TEXT("SM_PipePoleMulti_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_CopperPipePole_Stackable.SM_FF_CopperPipePole_Stackable"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_CopperPipeStackable_256.T_Icon_CopperPipeStackable_256"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_CopperPipeStackable_512.T_Icon_CopperPipeStackable_512"));
+		O.bVerifyLadderOverlap = true;
+		Items.Add(MoveTemp(O));
+	}
 	Items.Add(MakeTier3Override(
 		TEXT("Stage4_PneumaticTubeJunction"),
 		TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperJunction/Build_HyperTubeJunction.Build_HyperTubeJunction_C"),
@@ -2356,6 +2456,7 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 
 		PatchedComponents = PatchBlueprintHierarchy(BuildableClass, Resolved);
 		PatchedInstances = PatchLightweightInstances(BuildableCDO, Resolved);
+		PatchedComponents += PatchBlueprintDesignerMeshes(BuildableCDO, Resolved);
 		if (Override.bSuppressDecoratorFogPlanes)
 		{
 			PatchedFogPlanes = PatchDecoratorFogPlanes(BuildableCDO, Resolved);
@@ -4140,6 +4241,8 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 			}
 		}
 	}
+
+	PatchBlueprintDesignerMeshes(Buildable, *Resolved);
 
 	if (AFGBuildableSpaceElevator* Elevator = Cast<AFGBuildableSpaceElevator>(Buildable))
 	{

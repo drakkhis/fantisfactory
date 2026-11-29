@@ -127,7 +127,7 @@ AFFBuildableWindmill::AFFBuildableWindmill()
 
 	FFGClearanceData Clearance;
 	Clearance.Type = EClearanceType::CT_Default;
-	Clearance.ClearanceBox = FBox(FVector(-240.0f, -240.0f, 0.0f), FVector(240.0f, 270.0f, 1400.0f));
+	Clearance.ClearanceBox = FBox(FVector(-245.0f, -245.0f, 0.0f), FVector(245.0f, 295.0f, 1400.0f));
 	Clearance.RelativeTransform = FTransform::Identity;
 	mClearanceData.Add(MoveTemp(Clearance));
 }
@@ -195,6 +195,10 @@ void AFFBuildableWindmill::ApplyCachedVisualMeshes()
 		}
 		mTowerMesh->SetVisibility(true, false);
 		mTowerMesh->SetHiddenInGame(false, false);
+		if (IsValid(mCollisionBox))
+		{
+			mCollisionBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		}
 	}
 	if (IsValid(mSailHubMesh) && IsValid(SailsMesh))
 	{
@@ -541,7 +545,7 @@ AFFBuildableMasonryWindmill::AFFBuildableMasonryWindmill()
 	mClearanceData.Reset();
 	FFGClearanceData Clearance;
 	Clearance.Type = EClearanceType::CT_Default;
-	Clearance.ClearanceBox = FBox(FVector(-300.0f, -300.0f, 0.0f), FVector(300.0f, 330.0f, 1700.0f));
+	Clearance.ClearanceBox = FBox(FVector(-340.0f, -340.0f, 0.0f), FVector(340.0f, 370.0f, 1700.0f));
 	Clearance.RelativeTransform = FTransform::Identity;
 	mClearanceData.Add(MoveTemp(Clearance));
 }

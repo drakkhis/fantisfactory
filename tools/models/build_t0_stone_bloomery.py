@@ -513,7 +513,7 @@ def build_stone_bloomery() -> int:
     ucx_boxes = [
         ("UCX_SM_FF_StoneBloomery_01", (0.0, cy, 2.55), (4.20, 4.40, 5.10)),
         ("UCX_SM_FF_StoneBloomery_02", (0.0, cy, 6.95), (2.10, 2.30, 2.85)),
-        ("UCX_SM_FF_StoneBloomery_03", (0.0, cy, 1.15), (4.60, 5.10, 2.30)),
+        ("UCX_SM_FF_StoneBloomery_03", (0.0, +0.05, 1.15), (4.40, 4.50, 2.30)),
         ("UCX_SM_FF_StoneBloomery_04", (-2.20, -2.80, 2.45), (0.55, 0.55, 4.90)),
     ]
     for ucx_name, center, size in ucx_boxes:

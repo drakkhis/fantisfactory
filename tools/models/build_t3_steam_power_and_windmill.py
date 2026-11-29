@@ -359,6 +359,7 @@ def build_steam_turbine() -> None:
         ("UCX_SM_FF_SteamTurbine_Body_01", (0.0, 0.0, 1.35), (7.20, 8.20, 2.70)),
         ("UCX_SM_FF_SteamTurbine_Body_02", (0.0, +0.40, 3.60), (5.60, 4.80, 3.80)),
         ("UCX_SM_FF_SteamTurbine_Body_03", (+2.80, +3.60, 2.70), (0.85, 0.85, 5.40)),
+        ("UCX_SM_FF_SteamTurbine_Body_Crown", (0.0, +0.20, 6.25), (3.20, 3.60, 1.55)),
     ]
     cam_loc = Vector((13.2, -13.8, 9.2))
     target = Vector((-0.2, 0.0, 3.2))
@@ -601,6 +602,7 @@ def build_masonry_windmill() -> None:
         ("UCX_SM_FF_MasonryWindmill_Tower_01", (0.0, 0.0, 2.40), (5.80, 5.80, 4.80)),
         ("UCX_SM_FF_MasonryWindmill_Tower_02", (0.0, 0.0, 9.20), (4.40, 4.40, 8.80)),
         ("UCX_SM_FF_MasonryWindmill_Tower_03", (0.0, -3.10, 2.20), (0.80, 0.80, 4.40)),
+        ("UCX_SM_FF_MasonryWindmill_Tower_Cap", (0.0, 0.0, 15.00), (3.40, 3.40, 2.90)),
     ]
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_MasonryWindmill_Tower",

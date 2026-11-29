@@ -226,7 +226,9 @@ def build_cobble_gear_mason() -> int:
 
     ucx_boxes = [
         ("UCX_SM_FF_CobbleGearMason_01", (0.0, 0.0, 1.40), (7.80, 9.60, 2.80)),
-        ("UCX_SM_FF_CobbleGearMason_02", (0.0, 0.0, 4.80), (7.60, 9.20, 4.10)),
+        ("UCX_SM_FF_CobbleGearMason_02", (0.0, 0.0, 3.95), (7.60, 9.20, 2.30)),
+        ("UCX_SM_FF_CobbleGearMason_Upper", (+0.95, 0.0, 6.10), (5.70, 9.20, 2.00)),
+        ("UCX_SM_FF_CobbleGearMason_Crown", (0.0, 0.0, 7.50), (2.90, 2.90, 0.85)),
         ("UCX_SM_FF_CobbleGearMason_03", (pm_x, pm_y, 3.60), (0.65, 0.65, 7.20)),
     ]
 

@@ -6237,7 +6237,7 @@
         "M_FF_DressedStone": "M_FF_DressedStone",
         "M_FF_Mahogany": "M_FF_Mahogany",
         "M_FF_Brass": "M_FF_Brass",
-        "MI_FF_ArcaneCyanGlow": "MI_FF_ArcaneCyanGlow",
+        "M_FF_EmberGlow": "M_FF_EmberGlow",
         "M_FF_WarmOak": "M_FF_WarmOak",
         "M_FF_SunGold": "M_FF_SunGold",
         "M_FF_WroughtIron": "M_FF_WroughtIron",
@@ -6345,10 +6345,13 @@
         "M_FF_DressedStone": "M_FF_DressedStone",
         "M_FF_WroughtIron": "M_FF_WroughtIron",
         "M_FF_Brass": "M_FF_Brass",
-        "M_FF_SunGold": "M_FF_SunGold",
-        "M_FF_PortVoid": "M_FF_PortVoid",
+        "M_FF_EmberGlow": "M_FF_EmberGlow",
+        "M_FF_Mahogany": "M_FF_Mahogany",
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_PatinaCopper": "M_FF_PatinaCopper",
         "M_FF_Copper": "M_FF_Copper",
-        "M_FF_EmberGlow": "M_FF_EmberGlow"
+        "M_FF_SunGold": "M_FF_SunGold",
+        "M_FF_PortVoid": "M_FF_PortVoid"
       }
     },
     {
@@ -6359,9 +6362,10 @@
       "lod_group": "SmallProp",
       "lightmap_res": 64,
       "materials": {
-        "M_FF_MithrilSteel": "M_FF_MithrilSteel",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_Brass": "M_FF_Brass",
         "M_FF_SunGold": "M_FF_SunGold",
-        "M_FF_Brass": "M_FF_Brass"
+        "M_FF_Copper": "M_FF_Copper"
       }
     },
     {
@@ -6449,10 +6453,11 @@
         "M_FF_Mahogany": "M_FF_Mahogany",
         "M_FF_DarkBasalt": "M_FF_DarkBasalt",
         "M_FF_DressedStoneWall": "M_FF_DressedStoneWall",
-        "M_FF_Brass": "M_FF_Brass",
-        "M_FF_SunGold": "M_FF_SunGold",
-        "M_FF_DressedStone": "M_FF_DressedStone",
+        "M_FF_PatinaCopper": "M_FF_PatinaCopper",
         "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_SunGold": "M_FF_SunGold",
+        "M_FF_Brass": "M_FF_Brass",
+        "M_FF_DressedStone": "M_FF_DressedStone",
         "M_FF_PortVoid": "M_FF_PortVoid"
       }
     },
@@ -6643,10 +6648,11 @@
       ],
       "materials": {
         "M_FF_DressedStone": "M_FF_DressedStone",
-        "M_FF_WroughtIron": "M_FF_WroughtIron",
         "M_FF_DarkBasalt": "M_FF_DarkBasalt",
         "M_FF_Brass": "M_FF_Brass",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
         "M_FF_SunGold": "M_FF_SunGold",
+        "M_FF_Copper": "M_FF_Copper",
         "MI_FF_ArcaneCyanGlow": "MI_FF_ArcaneCyanGlow"
       }
     },
@@ -6660,8 +6666,11 @@
       "materials": {
         "M_FF_TimberPlanks": "M_FF_TimberPlanks",
         "M_FF_DressedStone": "M_FF_DressedStone",
+        "M_FF_DarkBasalt": "M_FF_DarkBasalt",
         "M_FF_WroughtIron": "M_FF_WroughtIron",
-        "M_FF_Brass": "M_FF_Brass"
+        "M_FF_Brass": "M_FF_Brass",
+        "M_FF_SunGold": "M_FF_SunGold",
+        "M_FF_EmberGlow": "M_FF_EmberGlow"
       }
     },
     {
@@ -6688,13 +6697,88 @@
       "lod_group": "SmallProp",
       "lightmap_res": 64,
       "materials": {
+        "M_FF_DarkBasalt": "M_FF_DarkBasalt",
         "M_FF_DressedStone": "M_FF_DressedStone",
         "M_FF_Mahogany": "M_FF_Mahogany",
-        "M_FF_DarkBasalt": "M_FF_DarkBasalt",
-        "M_FF_Brass": "M_FF_Brass",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
         "M_FF_WarmOak": "M_FF_WarmOak",
         "M_FF_SunGold": "M_FF_SunGold",
-        "MI_FF_ArcaneCyanGlow": "MI_FF_ArcaneCyanGlow"
+        "M_FF_Brass": "M_FF_Brass",
+        "M_FF_EmberGlow": "M_FF_EmberGlow",
+        "M_FF_PatinaCopper": "M_FF_PatinaCopper"
+      }
+    },
+    {
+      "name": "SM_FF_DraftingPavilion_BaseCorner",
+      "dest_folder": "/FantisFactory/Tier04/Meshes",
+      "fbx": "assets/exports/tier04/meshes/SM_FF_DraftingPavilion_BaseCorner.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_DressedStone": "M_FF_DressedStone",
+        "M_FF_Brass": "M_FF_Brass",
+        "M_FF_DarkBasalt": "M_FF_DarkBasalt",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_Mahogany": "M_FF_Mahogany",
+        "M_FF_SunGold": "M_FF_SunGold",
+        "M_FF_EmberGlow": "M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_DraftingPavilion_BaseBetween",
+      "dest_folder": "/FantisFactory/Tier04/Meshes",
+      "fbx": "assets/exports/tier04/meshes/SM_FF_DraftingPavilion_BaseBetween.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_DressedStone": "M_FF_DressedStone",
+        "M_FF_Brass": "M_FF_Brass",
+        "M_FF_DarkBasalt": "M_FF_DarkBasalt",
+        "M_FF_WroughtIron": "M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_DraftingPavilion_BaseCenter",
+      "dest_folder": "/FantisFactory/Tier04/Meshes",
+      "fbx": "assets/exports/tier04/meshes/SM_FF_DraftingPavilion_BaseCenter.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DarkBasalt": "M_FF_DarkBasalt",
+        "M_FF_DressedStone": "M_FF_DressedStone",
+        "M_FF_Brass": "M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_DraftingPavilion_TopCorner",
+      "dest_folder": "/FantisFactory/Tier04/Meshes",
+      "fbx": "assets/exports/tier04/meshes/SM_FF_DraftingPavilion_TopCorner.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_Mahogany": "M_FF_Mahogany",
+        "M_FF_SunGold": "M_FF_SunGold",
+        "M_FF_DressedStone": "M_FF_DressedStone",
+        "M_FF_Brass": "M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_DraftingPavilion_Beam",
+      "dest_folder": "/FantisFactory/Tier04/Meshes",
+      "fbx": "assets/exports/tier04/meshes/SM_FF_DraftingPavilion_Beam.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_Mahogany": "M_FF_Mahogany",
+        "M_FF_Brass": "M_FF_Brass",
+        "M_FF_SunGold": "M_FF_SunGold"
       }
     },
     {

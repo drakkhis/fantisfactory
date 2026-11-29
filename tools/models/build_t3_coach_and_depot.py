@@ -346,11 +346,13 @@ def build_coach_depot() -> None:
     _add_lantern(parts, "Dep_LanternBayL", (-1.35, -2.95, 7.82), mats, export_col, scale=1.20)
     _add_lantern(parts, "Dep_LanternBayR", (+5.15, -2.95, 7.82), mats, export_col, scale=1.20)
 
-    # UCX collision: hall behind Y >= +4.70 (and clear of Y=10.05 belt ports) + high gantry strictly Z >= +7.55m!
+    # UCX collision: grounded Freight Hall & East/West wings behind Y >= +4.75 (clear of Y=11.00 ladder!) + high gantry strictly Z >= +7.65m!
     ucx_boxes = [
-        ("UCX_SM_FF_CoachDepot_01", (+2.20, +7.10, 4.25), (13.60, 4.65, 6.45)),
-        ("UCX_SM_FF_CoachDepot_02", (+1.90, +5.38, 0.80), (7.60, 1.48, 0.60)),
+        ("UCX_SM_FF_CoachDepot_01", (+2.40, +7.20, 3.725), (14.80, 4.90, 7.45)),
+        ("UCX_SM_FF_CoachDepot_02", (+1.90, +5.38, 0.55), (7.60, 1.48, 1.10)),
         ("UCX_SM_FF_CoachDepot_03", (+1.90, +1.45, 8.65), (7.20, 9.30, 2.00)),
+        ("UCX_SM_FF_CoachDepot_HallRoof", (+1.90, +7.65, 8.35), (7.50, 3.40, 1.80)),
+        ("UCX_SM_FF_CoachDepot_EastChimney", (+8.95, +8.20, 7.40), (1.20, 1.20, 4.00)),
     ]
 
     cam_loc = Vector((+18.5, -15.0, +11.6))
