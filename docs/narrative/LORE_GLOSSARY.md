@@ -37,9 +37,9 @@
 | **Power Pole / Power Line** | **Timber Power Post / Copper Conduit Line** | Power distribution |
 | **MAM (Molecular Analysis Machine)** | **Scholar's Study** | Field research & alchemy desk |
 | **AWESOME Sink / Shop** | **Arcane Tribute Altar / Guild Vault** | Offering surplus crafts for Guild Scrip |
-| **Iron Ore / Limestone / Concrete** | **Bog Iron Ore / Rough Stone / Cut Stone** | Core Tier 0–1 mineral names |
+| **Iron Ore / Copper Ore / Limestone / Concrete** | **Bog Iron / Malachite / Rough Stone / Cut Stone** | Core Tier 0–1 mineral names |
 | **Wood / Leaves / Biomass** | **Timber Logs / Wild Brush / Kindling** | Early fuel & building materials |
-| **Copper Ore / Copper Ingot / Wire / Cable** | **Native Copper Ore / Copper Ingot / Drawn Copper Wire / Braided Copper Cable** | Tier 0–1 metallurgy |
+| **Copper Ingot / Wire / Cable** | **Smelted Copper Bar / Drawn Copper Wire / Insulated Conduit Braid** | Tier 0–1 metallurgy |
 | **Iron Plate / Iron Rod / Screw** | **Wrought Iron Plate / Iron Nails & Fittings** | Tier 0–1 ironwork |
 | **Rotors / Reinforced Iron Plate** | **Iron Gear / Reinforced Iron-Banded Timber** | Tier 2 mechanics |
 | **Steel / Coal / Oil / Fuel / Aluminum / Uranium / SAM** | **High-Heat Steel / Surface Coal / Crude Aether / Distilled Aether Spirits / Mithril / Void-Shards / Astral Ore** | Tiers 3–9 |

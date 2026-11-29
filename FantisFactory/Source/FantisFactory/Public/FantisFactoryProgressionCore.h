@@ -131,6 +131,44 @@ constexpr bool IsSpirePhase2UnlockedForLastTier(int32_t LastTierOfPhase) noexcep
 	return LastTierOfPhase >= 4;
 }
 
+constexpr bool IsSpirePhase3UnlockedForLastTier(int32_t LastTierOfPhase) noexcept
+{
+	return LastTierOfPhase >= 6;
+}
+
+[[nodiscard]] constexpr uint8_t ComputeSpireVisualPhase(int32_t LastTierOfPhase) noexcept
+{
+	if (IsSpirePhase3UnlockedForLastTier(LastTierOfPhase))
+	{
+		return 3;
+	}
+	if (IsSpirePhase2UnlockedForLastTier(LastTierOfPhase))
+	{
+		return 2;
+	}
+	return 1;
+}
+
+// Tier 4 High Clockwork & Conjured Timber specs
+inline constexpr int32_t kTier4BeltMk3Speed = 270;
+inline constexpr int32_t kConjuredTimberStoneInput = 2;
+inline constexpr int32_t kConjuredTimberWireInput = 1;
+inline constexpr int32_t kConjuredTimberLogOutput = 4;
+inline constexpr float kConjuredTimberCycleSeconds = 4.0f; // 60 Timber Logs/min in Cobble & Gear Mason
+inline constexpr int32_t kClockworkCogitatorWireInput = 6;
+inline constexpr int32_t kClockworkCogitatorBoilerPlateInput = 2;
+inline constexpr int32_t kClockworkCogitatorOutput = 1;
+inline constexpr float kClockworkCogitatorCycleSeconds = 8.0f; // 7.5 Clockwork Cogitators/min
+
+[[nodiscard]] constexpr float ComputeItemsPerMin(int32_t CountPerCycle, float CycleSeconds) noexcept
+{
+	if (CountPerCycle <= 0 || CycleSeconds <= 0.0f)
+	{
+		return 0.0f;
+	}
+	return static_cast<float>(CountPerCycle) * (60.0f / CycleSeconds);
+}
+
 struct FFantisTierSpec
 {
 	uint8_t TierIndex;

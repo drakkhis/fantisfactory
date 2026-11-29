@@ -213,11 +213,34 @@ def run_ue_import(manifest_path: Path) -> None:
             if not mel.connect_material_property(src, src_pin, prop):
                 raise RuntimeError(f"[{mat_name}] Failed to wire {src.get_name()}.{src_pin!r} -> {prop}")
 
-        def _scalar_param(param_name: str, default_val: float, x: int, y: int) -> Any:
+        def _scalar_param(
+            param_name: str,
+            default_val: float,
+            x: int,
+            y: int,
+            group: str = "AntiTiling",
+        ) -> Any:
             p_node = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, x, y)
             p_node.set_editor_property("parameter_name", param_name)
             p_node.set_editor_property("default_value", float(default_val))
-            p_node.set_editor_property("group", "AntiTiling")
+            p_node.set_editor_property("group", group)
+            return p_node
+
+        def _vector_param(
+            param_name: str,
+            default_rgba: list[float],
+            x: int,
+            y: int,
+            group: str = "Emissive",
+        ) -> Any:
+            p_node = mel.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, x, y)
+            p_node.set_editor_property("parameter_name", param_name)
+            alpha = float(default_rgba[3]) if len(default_rgba) >= 4 else 1.0
+            p_node.set_editor_property(
+                "default_value",
+                unreal.LinearColor(float(default_rgba[0]), float(default_rgba[1]), float(default_rgba[2]), alpha),
+            )
+            p_node.set_editor_property("group", group)
             return p_node
 
         if mat_spec.get("base_color"):
@@ -380,31 +403,24 @@ def run_ue_import(manifest_path: Path) -> None:
             _connect_prop(orm_node, "B", unreal.MaterialProperty.MP_METALLIC)
         else:
             bc_rgb = mat_spec.get("base_color_rgb", [0.08, 0.03, 0.01])
-            bc_const = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -420, -200)
-            bc_const.set_editor_property(
-                "constant",
-                unreal.LinearColor(float(bc_rgb[0]), float(bc_rgb[1]), float(bc_rgb[2]), 1.0),
-            )
-            rough_const = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -420, 80)
-            rough_const.set_editor_property("r", float(mat_spec.get("roughness", 0.65)))
-            mel.connect_material_property(bc_const, "", unreal.MaterialProperty.MP_BASE_COLOR)
-            mel.connect_material_property(rough_const, "", unreal.MaterialProperty.MP_ROUGHNESS)
+            bc_param = _vector_param("BaseColor", list(bc_rgb), -420, -200, "Emissive")
+            rough_param = _scalar_param("Roughness", float(mat_spec.get("roughness", 0.65)), -420, 80, "Emissive")
+            _connect_prop(bc_param, "", unreal.MaterialProperty.MP_BASE_COLOR)
+            _connect_prop(rough_param, "", unreal.MaterialProperty.MP_ROUGHNESS)
 
         if mat_spec.get("emissive"):
             em_tex = import_texture(REPO_ROOT / mat_spec["emissive"], tex_folder, f"T_{mat_name}_Emissive", "srgb")
             em_node = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -420, 600)
             em_node.set_editor_property("texture", em_tex)
-            mel.connect_material_property(em_node, "RGB", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+            _connect_prop(em_node, "RGB", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
         elif mat_spec.get("emissive_color"):
             ec = mat_spec["emissive_color"]
-            ec_node = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -420, 560)
-            ec_node.set_editor_property("constant", unreal.LinearColor(float(ec[0]), float(ec[1]), float(ec[2]), 1.0))
-            es_node = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -420, 740)
-            es_node.set_editor_property("r", float(mat_spec.get("emissive_strength", 1.0)))
+            ec_param = _vector_param("EmissiveColor", list(ec), -420, 560, "Emissive")
+            es_param = _scalar_param("EmissiveStrength", float(mat_spec.get("emissive_strength", 1.0)), -420, 740, "Emissive")
             mul_node = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -180, 620)
-            mel.connect_material_expressions(ec_node, "", mul_node, "A")
-            mel.connect_material_expressions(es_node, "", mul_node, "B")
-            mel.connect_material_property(mul_node, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+            _connect_expr(ec_param, "", mul_node, "A")
+            _connect_expr(es_param, "", mul_node, "B")
+            _connect_prop(mul_node, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 
         mel.layout_material_expressions(mat)
         mel.recompile_material(mat)

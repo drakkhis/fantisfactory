@@ -53,9 +53,21 @@ int main()
 	static_assert(!IsSpirePhase2UnlockedForLastTier(0), "Tier 0 does not unlock Spire Phase 2");
 	static_assert(!IsSpirePhase2UnlockedForLastTier(2), "Tier 2 does not unlock Spire Phase 2");
 	static_assert(IsSpirePhase2UnlockedForLastTier(4), "Entering Tier 3-4 (lastTier >= 4) awakens Spire Phase 2");
+	static_assert(!IsSpirePhase3UnlockedForLastTier(4), "Phase 2 (lastTier == 4) does not unlock Spire Phase 3");
+	static_assert(IsSpirePhase3UnlockedForLastTier(6), "Completing Phase 2 (lastTier >= 6) awakens Spire Phase 3");
+	static_assert(ComputeSpireVisualPhase(0) == 1 && ComputeSpireVisualPhase(2) == 1);
+	static_assert(ComputeSpireVisualPhase(4) == 2);
+	static_assert(ComputeSpireVisualPhase(6) == 3 && ComputeSpireVisualPhase(8) == 3);
+	static_assert(kTier4BeltMk3Speed == 270, "Mk.3 Clockwork Track Belt speed is 270 items/min");
 	assert(!IsSpirePhase2UnlockedForLastTier(3));
 	assert(IsSpirePhase2UnlockedForLastTier(4));
 	assert(IsSpirePhase2UnlockedForLastTier(6));
+	assert(!IsSpirePhase3UnlockedForLastTier(4));
+	assert(IsSpirePhase3UnlockedForLastTier(6));
+	assert(ComputeSpireVisualPhase(2) == 1);
+	assert(ComputeSpireVisualPhase(4) == 2);
+	assert(ComputeSpireVisualPhase(6) == 3);
+	assert(ComputeSpireVisualPhase(8) == 3);
 	assert(IsWoodcuttersAxeAvailableAtTier(0));
 	assert(IsWoodcuttersAxeAvailableAtTier(3));
 	assert(!IsWoodcuttersAxeAvailableAtTier(10));
@@ -159,6 +171,15 @@ int main()
 	assert(NearEq(static_cast<float>(kTier3BoilerLogsInput) * (60.0f / kTier3BoilerCycleSeconds), 90.0f));
 	assert(NearEq(ComputeFluidConsumptionM3PerMin(0.0f, 0.10f), 0.0f));
 	assert(NearEq(ComputeFluidConsumptionM3PerMin(150.0f, 0.0f), 0.0f));
+
+	// Tier 4 Conjured Timber (Cobble & Gear Mason) & Clockwork Cogitator production rates
+	static_assert(NearEq(ComputeItemsPerMin(kConjuredTimberLogOutput, kConjuredTimberCycleSeconds), 60.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kConjuredTimberStoneInput, kConjuredTimberCycleSeconds), 30.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kConjuredTimberWireInput, kConjuredTimberCycleSeconds), 15.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kClockworkCogitatorOutput, kClockworkCogitatorCycleSeconds), 7.5f));
+	static_assert(NearEq(ComputeItemsPerMin(kClockworkCogitatorWireInput, kClockworkCogitatorCycleSeconds), 45.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kClockworkCogitatorBoilerPlateInput, kClockworkCogitatorCycleSeconds), 15.0f));
+	static_assert(NearEq(ComputeItemsPerMin(0, 4.0f), 0.0f) && NearEq(ComputeItemsPerMin(1, 0.0f), 0.0f));
 
 	// Master Aldric narrative volume & subtitle timing core checks
 	static_assert(NearEq(FantisNarrativeCore::NormalizeAudioOptionVolume(-0.5f), 0.0f));

@@ -269,6 +269,16 @@ public:
 	URecipe_FF_BoilerPlate();
 };
 
+/** Tier 4 Cobble & Gear Mason recipe transmuting Dressed Stone + Sun-Gold Wire -> Timber Logs (60/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_ConjuredTimber : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_ConjuredTimber();
+};
+
 /**
  * Populates FantisFactory equipment/recipe/schematic CDOs, configures Tier 0-1
  * item/buildable identities and build costs, moves Recipe_Chainsaw from Tier 2

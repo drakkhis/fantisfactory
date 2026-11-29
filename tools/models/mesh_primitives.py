@@ -27,6 +27,32 @@ WARM_OAK_BC = REPO_ROOT / "assets" / "textures" / "custom" / "wood_roller_belt" 
 _PRESERVE_UV_LAYER = "FF_PRESERVE_UV"
 
 
+def _ensure_emissive_material(
+    name: str,
+    base_rgba: tuple[float, float, float, float],
+    roughness: float,
+    emissive_rgba: tuple[float, float, float, float],
+    strength: float,
+) -> bpy.types.Material:
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat.use_nodes = True
+    mat.use_fake_user = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    out.location = (340, 0)
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.location = (60, 0)
+    bsdf.inputs["Base Color"].default_value = base_rgba
+    bsdf.inputs["Roughness"].default_value = roughness
+    if "Emission Color" in bsdf.inputs:
+        bsdf.inputs["Emission Color"].default_value = emissive_rgba
+    if "Emission Strength" in bsdf.inputs:
+        bsdf.inputs["Emission Strength"].default_value = strength
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+
+
 def ensure_t0_materials() -> dict[str, bpy.types.Material]:
     """Ensure all Tier 0 architectural PBR & emissive materials exist in bpy.data.materials."""
     mats: dict[str, bpy.types.Material] = {}
@@ -55,23 +81,13 @@ def ensure_t0_materials() -> dict[str, bpy.types.Material]:
     if "M_FF_MithrilSteel" in bpy.data.materials:
         mats["M_FF_MithrilSteel"] = bpy.data.materials["M_FF_MithrilSteel"]
 
-    ember = bpy.data.materials.get("M_FF_EmberGlow") or bpy.data.materials.new("M_FF_EmberGlow")
-    ember.use_nodes = True
-    ember.use_fake_user = True
-    nt = ember.node_tree
-    nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    out.location = (340, 0)
-    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.location = (60, 0)
-    bsdf.inputs["Base Color"].default_value = (0.08, 0.025, 0.008, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.72
-    if "Emission Color" in bsdf.inputs:
-        bsdf.inputs["Emission Color"].default_value = (1.0, 0.28, 0.03, 1.0)
-    if "Emission Strength" in bsdf.inputs:
-        bsdf.inputs["Emission Strength"].default_value = 6.0
-    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
-    mats["M_FF_EmberGlow"] = ember
+    mats["M_FF_EmberGlow"] = _ensure_emissive_material(
+        "M_FF_EmberGlow",
+        (0.08, 0.025, 0.008, 1.0),
+        0.72,
+        (1.0, 0.28, 0.03, 1.0),
+        6.0,
+    )
     return mats
 
 
@@ -100,6 +116,37 @@ def ensure_t2_materials() -> dict[str, bpy.types.Material]:
             else:
                 raise RuntimeError(f"Missing Tier 2 material mapping for '{name}'.")
         mats[name] = mat
+    return mats
+
+
+def ensure_t4_materials() -> dict[str, bpy.types.Material]:
+    """Ensure all Tier 0-3 materials plus Tier 4 Sun-Gold, Brimstone, Mahogany, and Glow instances exist."""
+    mats = ensure_t2_materials()
+    custom_dir = REPO_ROOT / "assets" / "textures" / "custom"
+    t4_pbr = {
+        "M_FF_SunGold": ("sungold", "T_FF_SunGold"),
+        "M_FF_Brimstone": ("brimstone", "T_FF_Brimstone"),
+        "M_FF_Mahogany": ("mahogany", "T_FF_Mahogany"),
+    }
+    for name, (folder, prefix) in t4_pbr.items():
+        mat = bpy.data.materials.get(name)
+        if mat is None:
+            tex_dir = custom_dir / folder
+            mat = toolkit._build_pbr_material_from_paths(
+                name,
+                tex_dir / f"{prefix}_BaseColor.png",
+                tex_dir / f"{prefix}_NormalDX.png",
+                tex_dir / f"{prefix}_ORM.png",
+            )
+        mats[name] = mat
+
+    t4_emissives = {
+        "MI_FF_ArcaneCyanGlow": ((0.02, 0.09, 0.14, 1.0), 0.24, (0.06, 0.62, 0.98, 1.0), 3.6),
+        "MI_FF_SunGoldGlow": ((0.14, 0.09, 0.02, 1.0), 0.28, (1.0, 0.68, 0.10, 1.0), 3.2),
+        "MI_FF_EmeraldRuneGlow": ((0.02, 0.10, 0.04, 1.0), 0.30, (0.08, 0.82, 0.24, 1.0), 3.2),
+    }
+    for name, (base_rgba, rough, em_rgba, strength) in t4_emissives.items():
+        mats[name] = _ensure_emissive_material(name, base_rgba, rough, em_rgba, strength)
     return mats
 
 

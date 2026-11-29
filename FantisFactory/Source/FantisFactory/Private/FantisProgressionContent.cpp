@@ -706,6 +706,15 @@ URecipe_FF_BoilerPlate::URecipe_FF_BoilerPlate()
 	mManufacturingMenuPriority = 3.4f;
 }
 
+URecipe_FF_ConjuredTimber::URecipe_FF_ConjuredTimber()
+{
+	mDisplayNameOverride = true;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Recipe_ConjuredTimber_Name", "Conjured Timber");
+	mManufactoringDuration = FantisFactoryCore::kConjuredTimberCycleSeconds;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 4.0f;
+}
+
 void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 {
 	if (IsRunningCommandlet())
@@ -916,6 +925,17 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	static const TCHAR* kDescBiomassPath = TEXT("/Game/FactoryGame/Resource/Parts/GenericBiomass/Desc_GenericBiomass.Desc_GenericBiomass_C");
 	static const TCHAR* kDescWaterPath = TEXT("/Game/FactoryGame/Resource/RawResources/Water/Desc_Water.Desc_Water_C");
 	static const TCHAR* kDescSteelIngotPath = TEXT("/Game/FactoryGame/Resource/Parts/SteelIngot/Desc_SteelIngot.Desc_SteelIngot_C");
+	static const TCHAR* kDescSulfurPath = TEXT("/Game/FactoryGame/Resource/RawResources/Sulfur/Desc_Sulfur.Desc_Sulfur_C");
+	static const TCHAR* kDescOreGoldPath = TEXT("/Game/FactoryGame/Resource/RawResources/OreGold/Desc_OreGold.Desc_OreGold_C");
+	static const TCHAR* kDescGoldIngotPath = TEXT("/Game/FactoryGame/Resource/Parts/GoldIngot/Desc_GoldIngot.Desc_GoldIngot_C");
+	static const TCHAR* kDescHighSpeedWirePath = TEXT("/Game/FactoryGame/Resource/Parts/HighSpeedWire/Desc_HighSpeedWire.Desc_HighSpeedWire_C");
+	static const TCHAR* kDescGunpowderPath = TEXT("/Game/FactoryGame/Resource/Parts/GunPowder/Desc_Gunpowder.Desc_Gunpowder_C");
+	static const TCHAR* kDescSteelPlateReinforcedPath = TEXT("/Game/FactoryGame/Resource/Parts/SteelPlateReinforced/Desc_SteelPlateReinforced.Desc_SteelPlateReinforced_C");
+	static const TCHAR* kDescStatorPath = TEXT("/Game/FactoryGame/Resource/Parts/Stator/Desc_Stator.Desc_Stator_C");
+	static const TCHAR* kDescMotorPath = TEXT("/Game/FactoryGame/Resource/Parts/Motor/Desc_Motor.Desc_Motor_C");
+	static const TCHAR* kDescCircuitBoardPath = TEXT("/Game/FactoryGame/Resource/Parts/CircuitBoard/Desc_CircuitBoard.Desc_CircuitBoard_C");
+	static const TCHAR* kDescPhase3PartPath = TEXT("/Game/FactoryGame/Resource/Parts/SpaceElevatorParts/Desc_SpaceElevatorPart_3.Desc_SpaceElevatorPart_3_C");
+	static const TCHAR* kDescModularFrameHeavyPath = TEXT("/Game/FactoryGame/Resource/Parts/ModularFrameHeavy/Desc_ModularFrameHeavy.Desc_ModularFrameHeavy_C");
 	static const TCHAR* kDescSteamPath = TEXT("FF_Steam");
 	static const TCHAR* kDescBrassIngotPath = TEXT("FF_BrassIngot");
 	static const TCHAR* kDescBoilerPlatePath = TEXT("FF_BoilerPlate");
@@ -1264,6 +1284,19 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		if (WorkBenchCompClass) { PlateRecipeCDO->mProducedIn.Add(TSoftClassPtr<UObject>(WorkBenchCompClass)); }
 		PlateRecipeCDO->mProducedIn.Add(TSoftClassPtr<UObject>(FSoftObjectPath(TEXT("/Script/FactoryGame.FGBuildableAutomatedWorkBench"))));
 	}
+	UClass* AssemblerClass = LoadAndKeepClass(
+		TEXT("/Game/FactoryGame/Buildable/Factory/AssemblerMk1/Build_AssemblerMk1.Build_AssemblerMk1_C"),
+		TEXT("Build_AssemblerMk1"));
+	if (URecipe_FF_ConjuredTimber* TimberRecipeCDO = GetMutableDefault<URecipe_FF_ConjuredTimber>())
+	{
+		TimberRecipeCDO->mIngredients.Reset();
+		AppendCostEntry(TimberRecipeCDO->mIngredients, kDescCementPath, TEXT("Desc_Cement"), FantisFactoryCore::kConjuredTimberStoneInput);
+		AppendCostEntry(TimberRecipeCDO->mIngredients, kDescHighSpeedWirePath, TEXT("Desc_HighSpeedWire"), FantisFactoryCore::kConjuredTimberWireInput);
+		TimberRecipeCDO->mProduct.Reset();
+		AppendCostEntry(TimberRecipeCDO->mProduct, kDescWoodPath, TEXT("Desc_Wood"), FantisFactoryCore::kConjuredTimberLogOutput);
+		TimberRecipeCDO->mProducedIn.Reset();
+		if (AssemblerClass) { TimberRecipeCDO->mProducedIn.Add(TSoftClassPtr<UObject>(AssemblerClass)); }
+	}
 
 	// 5c. Configure Tier 1 Windmill descriptor & recipe (preserved cleanly)
 	AFFBuildableWindmill::ConfigureCDOVisuals();
@@ -1377,18 +1410,24 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_RoughFieldstone_256.T_Icon_RoughFieldstone_256"),
 		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_RoughFieldstone_512.T_Icon_RoughFieldstone_512"),
 		  TEXT("Desc_Stone") },
-		{ kDescOreIronPath, TEXT("Bog Iron Ore"), TEXT("Iron Ore"),
-		  TEXT("Dark rust-rich iron ore dug from shallow veins, ready for reduction inside a Stone Bloomery."),
+		{ kDescOreIronPath, TEXT("Bog Iron"), TEXT("Bog Iron"),
+		  TEXT("Dark rust-rich bog iron dug from shallow veins, ready for reduction inside a Stone Bloomery."),
 		  TEXT("/FantisFactory/Tier00/Items/SM_FF_BogIronOre.SM_FF_BogIronOre"),
 		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_BogIronOre_256.T_Icon_BogIronOre_256"),
 		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_BogIronOre_512.T_Icon_BogIronOre_512"),
 		  TEXT("Desc_OreIron") },
-		{ kDescOreCopperPath, TEXT("Malachite Copper Ore"), TEXT("Copper Ore"),
-		  TEXT("Green-veined copper ore smelted into ductile copper and brass fittings."),
+		{ kDescOreCopperPath, TEXT("Malachite"), TEXT("Malachite"),
+		  TEXT("Banded green malachite mineral smelted into ductile copper and brass fittings."),
 		  TEXT("/FantisFactory/Tier00/Items/SM_FF_MalachiteCopperOre.SM_FF_MalachiteCopperOre"),
 		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_MalachiteCopperOre_256.T_Icon_MalachiteCopperOre_256"),
 		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_MalachiteCopperOre_512.T_Icon_MalachiteCopperOre_512"),
 		  TEXT("Desc_OreCopper") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/HUBParts/Desc_HUBParts.Desc_HUBParts_C"), TEXT("Keep Foundation Kit"), TEXT("Keep Kit"),
+		  TEXT("Reclaimed keystone timbers and guild charter hardware salvaged from the Arrival Vessel to raise The Keep."),
+		  nullptr,
+		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_TheKeep_HUB_256.T_Icon_TheKeep_HUB_256"),
+		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_TheKeep_HUB_512.T_Icon_TheKeep_HUB_512"),
+		  TEXT("Desc_HUBParts") },
 		{ kDescCementPath, TEXT("Cut Stone"), TEXT("Cut Stone"),
 		  TEXT("Hand-dressed ashlar stone blocks fitted with iron lifting cramps. Essential for stone bloomeries, augers, and masonry foundations."),
 		  TEXT("/FantisFactory/Tier00/Items/SM_FF_CutStone.SM_FF_CutStone"),
@@ -1571,7 +1610,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/Tier03/Icons/T_Icon_SpringWater_512.T_Icon_SpringWater_512"),
 		  TEXT("Desc_Water") },
 		{ kDescSteelIngotPath, TEXT("Crucible Steel Ingot"), TEXT("Steel Bar"),
-		  TEXT("High-carbon crucible steel smelted from Bog Iron Ore and Anthracite Coal inside a Brass Foundry."),
+		  TEXT("High-carbon crucible steel smelted from Bog Iron and Anthracite Coal inside a Brass Foundry."),
 		  TEXT("/FantisFactory/Tier03/Items/SM_FF_CrucibleSteelIngot.SM_FF_CrucibleSteelIngot"),
 		  TEXT("/FantisFactory/Tier03/Icons/T_Icon_CrucibleSteelIngot_256.T_Icon_CrucibleSteelIngot_256"),
 		  TEXT("/FantisFactory/Tier03/Icons/T_Icon_CrucibleSteelIngot_512.T_Icon_CrucibleSteelIngot_512"),
@@ -1594,6 +1633,72 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/Tier03/Icons/T_Icon_SpireFramingTruss_256.T_Icon_SpireFramingTruss_256"),
 		  TEXT("/FantisFactory/Tier03/Icons/T_Icon_SpireFramingTruss_512.T_Icon_SpireFramingTruss_512"),
 		  TEXT("Desc_SpaceElevatorPart_2") },
+		{ kDescSulfurPath, TEXT("Brimstone Ore"), TEXT("Brimstone"),
+		  TEXT("Vibrant crystalline sulfur chunk prized by alchemists for blasting powder and volatile catalytics."),
+		  TEXT("/FantisFactory/Tier04/Items/SM_FF_BrimstoneOre.SM_FF_BrimstoneOre"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_BrimstoneOre_256.T_Icon_BrimstoneOre_256"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_BrimstoneOre_512.T_Icon_BrimstoneOre_512"),
+		  TEXT("Desc_Sulfur") },
+		{ kDescOreGoldPath, TEXT("Sun-Gold Ore"), TEXT("Sun-Gold"),
+		  TEXT("Lustrous gold-veined quartz ore resonant with astral current for precision clockwork conduits."),
+		  TEXT("/FantisFactory/Tier04/Items/SM_FF_SunGoldOre.SM_FF_SunGoldOre"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldOre_256.T_Icon_SunGoldOre_256"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldOre_512.T_Icon_SunGoldOre_512"),
+		  TEXT("Desc_OreGold") },
+		{ kDescGoldIngotPath, TEXT("Sun-Gold Ingot"), TEXT("Sun-Gold Bar"),
+		  TEXT("Refined radiant Sun-Gold bullion cast for arcane coils, lightning pylons, and grand escapements."),
+		  TEXT("/FantisFactory/Tier04/Items/SM_FF_SunGoldIngot.SM_FF_SunGoldIngot"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldIngot_256.T_Icon_SunGoldIngot_256"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldIngot_512.T_Icon_SunGoldIngot_512"),
+		  TEXT("Desc_GoldIngot") },
+		{ kDescHighSpeedWirePath, TEXT("Sun-Gold Wire"), TEXT("Sun-Gold Wire"),
+		  TEXT("Ultra-fine conductive Sun-Gold filament spool used to wind cogitators, capacitors, and conjuring runes."),
+		  TEXT("/FantisFactory/Tier04/Items/SM_FF_SunGoldWire.SM_FF_SunGoldWire"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldWire_256.T_Icon_SunGoldWire_256"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldWire_512.T_Icon_SunGoldWire_512"),
+		  TEXT("Desc_HighSpeedWire") },
+		{ kDescGunpowderPath, TEXT("Blasting Powder"), TEXT("Powder"),
+		  TEXT("Stabilized alchemical charge compounded from Brimstone Ore and Anthracite Coal."),
+		  TEXT("/FantisFactory/Tier04/Items/SM_FF_BlastingPowder.SM_FF_BlastingPowder"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_BlastingPowder_256.T_Icon_BlastingPowder_256"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_BlastingPowder_512.T_Icon_BlastingPowder_512"),
+		  TEXT("Desc_Gunpowder") },
+		{ kDescSteelPlateReinforcedPath, TEXT("Mortared Steel Beam"), TEXT("Mortared Beam"),
+		  TEXT("Crucible-steel structural beam jacketed in kiln-cured dressed stone for deep mines and grand spans."),
+		  TEXT("/FantisFactory/Tier04/Items/SM_FF_MortaredSteelBeam.SM_FF_MortaredSteelBeam"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_MortaredSteelBeam_256.T_Icon_MortaredSteelBeam_256"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_MortaredSteelBeam_512.T_Icon_MortaredSteelBeam_512"),
+		  TEXT("Desc_SteelPlateReinforced") },
+		{ kDescStatorPath, TEXT("Mainspring Drum"), TEXT("Mainspring"),
+		  TEXT("Tightly coiled clockwork mainspring barrel wound with copper field coils inside a cast brass housing."),
+		  TEXT("/FantisFactory/Tier04/Items/SM_FF_MainspringDrum.SM_FF_MainspringDrum"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_MainspringDrum_256.T_Icon_MainspringDrum_256"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_MainspringDrum_512.T_Icon_MainspringDrum_512"),
+		  TEXT("Desc_Stator") },
+		{ kDescMotorPath, TEXT("Clockwork Escapement"), TEXT("Escapement"),
+		  TEXT("Synchronized brass balance-wheel and spur-gear escapement assembly driving heavy automatons."),
+		  TEXT("/FantisFactory/Tier04/Items/SM_FF_ClockworkEscapement.SM_FF_ClockworkEscapement"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkEscapement_256.T_Icon_ClockworkEscapement_256"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkEscapement_512.T_Icon_ClockworkEscapement_512"),
+		  TEXT("Desc_Motor") },
+		{ kDescCircuitBoardPath, TEXT("Clockwork Cogitator"), TEXT("Cogitator"),
+		  TEXT("Precision mechanical computing slate etched with Sun-Gold traces over riveted Boiler Plate."),
+		  TEXT("/FantisFactory/Tier04/Items/SM_FF_ClockworkCogitator.SM_FF_ClockworkCogitator"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkCogitator_256.T_Icon_ClockworkCogitator_256"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkCogitator_512.T_Icon_ClockworkCogitator_512"),
+		  TEXT("Desc_CircuitBoard") },
+		{ kDescPhase3PartPath, TEXT("Astral Astrolabe"), TEXT("Astrolabe"),
+		  TEXT("Gyroscopic brass-and-arcane-crystal celestial instrument crowning Phase 2/3 elevation of the Spire of Ascension."),
+		  TEXT("/FantisFactory/Tier04/Items/SM_FF_AstralAstrolabe.SM_FF_AstralAstrolabe"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_AstralAstrolabe_256.T_Icon_AstralAstrolabe_256"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_AstralAstrolabe_512.T_Icon_AstralAstrolabe_512"),
+		  TEXT("Desc_SpaceElevatorPart_3") },
+		{ kDescModularFrameHeavyPath, TEXT("Guild Trussing"), TEXT("Guild Truss"),
+		  TEXT("Heavy quadruple-braced steel and brass space-frame truss forged inside the Clockwork Grand Assembler."),
+		  TEXT("/FantisFactory/Tier04/Items/SM_FF_GuildTrussing.SM_FF_GuildTrussing"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_GuildTrussing_256.T_Icon_GuildTrussing_256"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_GuildTrussing_512.T_Icon_GuildTrussing_512"),
+		  TEXT("Desc_ModularFrameHeavy") },
 	};
 	for (const FItemOverrideSpec& Spec : kItemOverrides)
 	{
@@ -1601,17 +1706,51 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 			Spec.DescPath, Spec.DisplayName, Spec.Abbrev, Spec.Description,
 			Spec.MeshPath, Spec.SmallIcon, Spec.BigIcon, Spec.Label);
 	}
-	if (UFGOnboardingStep* EquipZapperStep = LoadAndKeepAsset<UFGOnboardingStep>(
-		TEXT("/Game/FactoryGame/OnboardingSteps/OS_EquipXenoZapper.OS_EquipXenoZapper"),
-		TEXT("OS_EquipXenoZapper")))
 	{
-		EquipZapperStep->Title = FText::FromString(TEXT("Equip the Warding Rod"));
-	}
-	if (UFGOnboardingStep* DismantlePodStep = LoadAndKeepAsset<UFGOnboardingStep>(
-		TEXT("/Game/FactoryGame/OnboardingSteps/OS_DismantleDropPod.OS_DismantleDropPod"),
-		TEXT("OS_DismantleDropPod")))
-	{
-		DismantlePodStep->Title = FText::FromString(TEXT("Dismantle the Arrival Vessel"));
+		auto ScrubOnboardingTextArray = [](TArray<FText>& Texts)
+		{
+			for (FText& Entry : Texts)
+			{
+				FString Str = Entry.ToString();
+				Str.ReplaceInline(TEXT("HUB Parts"), TEXT("Keep Foundation Kit"), ESearchCase::IgnoreCase);
+				Str.ReplaceInline(TEXT("The HUB"), TEXT("The Keep"), ESearchCase::CaseSensitive);
+				Str.ReplaceInline(TEXT("the HUB"), TEXT("The Keep"), ESearchCase::CaseSensitive);
+				Str.ReplaceInline(TEXT("HUB"), TEXT("Keep"), ESearchCase::CaseSensitive);
+				Str.ReplaceInline(TEXT("Iron Ore"), TEXT("Bog Iron"), ESearchCase::IgnoreCase);
+				Str.ReplaceInline(TEXT("Drop Pod"), TEXT("Arrival Vessel"), ESearchCase::IgnoreCase);
+				Str.ReplaceInline(TEXT("Xeno-Zapper"), TEXT("Warding Rod"), ESearchCase::IgnoreCase);
+				Entry = FText::FromString(MoveTemp(Str));
+			}
+		};
+		struct FOnboardingStepSpec
+		{
+			const TCHAR* Path;
+			const TCHAR* Label;
+			const TCHAR* FantasyTitle;
+		};
+		static const FOnboardingStepSpec kOnboardingSpecs[] = {
+			{ TEXT("/Game/FactoryGame/OnboardingSteps/OS_EquipXenoZapper.OS_EquipXenoZapper"), TEXT("OS_EquipXenoZapper"), TEXT("Equip the Warding Rod") },
+			{ TEXT("/Game/FactoryGame/OnboardingSteps/OS_DismantleDropPod.OS_DismantleDropPod"), TEXT("OS_DismantleDropPod"), TEXT("Dismantle the Arrival Vessel") },
+			{ TEXT("/Game/FactoryGame/OnboardingSteps/OS_PickupIronOre.OS_PickupIronOre"), TEXT("OS_PickupIronOre"), TEXT("Gather Bog Iron") },
+			{ TEXT("/Game/FactoryGame/OnboardingSteps/OS_BuildHub.OS_BuildHub"), TEXT("OS_BuildHub"), TEXT("Build The Keep") },
+			{ TEXT("/Game/FactoryGame/OnboardingSteps/OS_HubUpgrade1.OS_HubUpgrade1"), TEXT("OS_HubUpgrade1"), TEXT("Complete Keep Upgrade 1") },
+			{ TEXT("/Game/FactoryGame/OnboardingSteps/OS_HubUpgrade2.OS_HubUpgrade2"), TEXT("OS_HubUpgrade2"), TEXT("Complete Keep Upgrade 2") },
+			{ TEXT("/Game/FactoryGame/OnboardingSteps/OS_HubUpgrade3.OS_HubUpgrade3"), TEXT("OS_HubUpgrade3"), TEXT("Complete Keep Upgrade 3") },
+			{ TEXT("/Game/FactoryGame/OnboardingSteps/OS_HubUpgrade4.OS_HubUpgrade4"), TEXT("OS_HubUpgrade4"), TEXT("Complete Keep Upgrade 4") },
+			{ TEXT("/Game/FactoryGame/OnboardingSteps/OS_HubUpgrade5.OS_HubUpgrade5"), TEXT("OS_HubUpgrade5"), TEXT("Complete Keep Upgrade 5") },
+			{ TEXT("/Game/FactoryGame/OnboardingSteps/OS_HubUpgrade6.OS_HubUpgrade6"), TEXT("OS_HubUpgrade6"), TEXT("Complete Keep Upgrade 6") },
+		};
+		for (const FOnboardingStepSpec& StepSpec : kOnboardingSpecs)
+		{
+			if (UFGOnboardingStep* Step = LoadAndKeepAsset<UFGOnboardingStep>(StepSpec.Path, StepSpec.Label))
+			{
+				Step->Title = FText::FromString(StepSpec.FantasyTitle);
+				ScrubOnboardingTextArray(Step->Objectives);
+				ScrubOnboardingTextArray(Step->ObjectivesGamepad);
+				ScrubOnboardingTextArray(Step->Hints);
+				ScrubOnboardingTextArray(Step->HintsGamepad);
+			}
+		}
 	}
 	if (TSubclassOf<UFGItemDescriptor> WaterDescClass = LoadItemDescriptor(kDescWaterPath, TEXT("Desc_WaterColor")))
 	{
@@ -1631,7 +1770,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	};
 	static const FBuildableOverrideSpec kBuildableOverrides[] = {
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/TradingPost/Build_TradingPost.Build_TradingPost_C"),
-		  TEXT("The Keep (HUB)"),
+		  TEXT("The Keep"),
 		  TEXT("Stone-and-timber command keep housing the Keeper's Ledger, starter Hearth Burners, and milestone charter desk."),
 		  TEXT("Build_TradingPost") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/WorkBench/Build_WorkBench.Build_WorkBench_C"),
@@ -1656,7 +1795,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Build_GeneratorIntegratedBiomass") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/SmelterMk1/Build_SmelterMk1.Build_SmelterMk1_C"),
 		  TEXT("Stone Bloomery"),
-		  TEXT("Masonry blast chimney that reduces Bog Iron Ore and Malachite Copper into Crude Wrought Iron and Copper Bars."),
+		  TEXT("Masonry blast chimney that reduces Bog Iron and Malachite into Crude Wrought Iron and Copper Bars."),
 		  TEXT("Build_SmelterMk1") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/ConstructorMk1/Build_ConstructorMk1.Build_ConstructorMk1_C"),
 		  TEXT("Timber Sawmill"),
@@ -1854,6 +1993,74 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Coach Depot"),
 		  TEXT("Timber-and-brick overland freight depot engineered to load, unload, and fuel motorized Steam Coaches and heavy freight wagons."),
 		  TEXT("Build_TruckStation") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/ManufacturerMk1/Build_ManufacturerMk1.Build_ManufacturerMk1_C"),
+		  TEXT("Clockwork Grand Assembler"),
+		  TEXT("Four-input mahogany-and-brass automaton hall driven by an overhead rotating cam shaft to weave complex assemblies."),
+		  TEXT("Build_ManufacturerMk1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/MinerMk2/Build_MinerMk2.Build_MinerMk2_C"),
+		  TEXT("Deep-Core Drill Mk.2"),
+		  TEXT("Reinforced derrick excavator driving a counter-weighted brass-and-steel auger into rich mineral seams at double output."),
+		  TEXT("Build_MinerMk2") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/StorageContainerMk2/Build_StorageContainerMk2.Build_StorageContainerMk2_C"),
+		  TEXT("Grand Storage Vault"),
+		  TEXT("Double-deck mahogany and brass strongbox vault featuring stacked input/output ports and twin lockwork doors."),
+		  TEXT("Build_StorageContainerMk2") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PowerStorage/Build_PowerStorageMk1.Build_PowerStorageMk1_C"),
+		  TEXT("Aether Capacitor"),
+		  TEXT("Arcane-core fly-coil vessel buffering up to 100 MWh of surplus grid power behind an orbiting levitation rotor."),
+		  TEXT("Build_PowerStorageMk1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PowerTower/Build_PowerTower.Build_PowerTower_C"),
+		  TEXT("High-Tension Power Tower"),
+		  TEXT("Monumental ashlar stone and wrought-iron transmission pylon carrying twin-circuit Sun-Gold catenaries across valleys."),
+		  TEXT("Build_PowerTower") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PowerTower/Build_PowerTowerPlatform.Build_PowerTowerPlatform_C"),
+		  TEXT("Power Tower Watch-Platform"),
+		  TEXT("High-Tension Power Tower outfitted with a cantilevered oak and brass survey gallery and climbable iron ladder."),
+		  TEXT("Build_PowerTowerPlatform") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PowerPoleMk3/Build_PowerPoleMk3.Build_PowerPoleMk3_C"),
+		  TEXT("Brass Lightning Pylon Mk.3"),
+		  TEXT("Tall brass spire crowned with tiered Sun-Gold Tesla rings supporting up to ten high-tension conduit links."),
+		  TEXT("Build_PowerPoleMk3") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/BlueprintDesigner/Build_BlueprintDesigner.Build_BlueprintDesigner_C"),
+		  TEXT("Guild Drafting Pavilion"),
+		  TEXT("Stone-flagged guild design floor anchored by an illuminated basalt Drafting Lectern for recording repeatable blueprints."),
+		  TEXT("Build_BlueprintDesigner") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorBeltMk3/Build_ConveyorBeltMk3.Build_ConveyorBeltMk3_C"),
+		  TEXT("Mk.3 Clockwork Track Belt"),
+		  TEXT("Interlocking articulated trackway inlaid with glowing arcane chevrons moving cargo at 270 items/min."),
+		  TEXT("Build_ConveyorBeltMk3") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorLiftMk3/Build_ConveyorLiftMk3.Build_ConveyorLiftMk3_C"),
+		  TEXT("Mk.3 Clockwork Chain Lift"),
+		  TEXT("Mahogany-and-brass spur-geared vertical chain hoist elevating up to 270 items/min cleanly between floors."),
+		  TEXT("Build_ConveyorLiftMk3") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyper/Build_PipeHyper.Build_PipeHyper_C"),
+		  TEXT("Aether-Vane Pneumatic Tube"),
+		  TEXT("Ribbed crystal-glass and brass pneumatic transit conduit propelling Pioneers at high speed across the realm."),
+		  TEXT("Build_PipeHyper") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperStart/Build_PipeHyperStart.Build_PipeHyperStart_C"),
+		  TEXT("Pneumatic Intake Bell"),
+		  TEXT("Aether-charged flared brass bell mouth accelerating Pioneers seamlessly into Aether-Vane Pneumatic Tubes."),
+		  TEXT("Build_PipeHyperStart") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperSupport/Build_PipeHyperSupport.Build_PipeHyperSupport_C"),
+		  TEXT("Pneumatic Tube Support"),
+		  TEXT("Adjustable ashlar plinth and Sun-Gold circular clamp cradling elevated Pneumatic Tube runs."),
+		  TEXT("Build_PipeHyperSupport") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Build_HyperPoleStackable.Build_HyperPoleStackable_C"),
+		  TEXT("Stackable Pneumatic Tube Gantry"),
+		  TEXT("Climbable wrought-iron and brass gantry frame for routing multi-tier Pneumatic Tube corridors."),
+		  TEXT("Build_HyperPoleStackable") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Build_PipeSupportStackable.Build_PipeSupportStackable_C"),
+		  TEXT("Stackable Copper Pipe Gantry"),
+		  TEXT("Tall climbable iron-and-copper gantry frame stacking Tarnished Copper Pipes in dense manifold corridors."),
+		  TEXT("Build_PipeSupportStackable") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperJunction/Build_HyperTubeJunction.Build_HyperTubeJunction_C"),
+		  TEXT("Pneumatic 3-Way Junction"),
+		  TEXT("Symmetrical three-way cast-brass pneumatic diverter routing transit tubes at 120-degree branches."),
+		  TEXT("Build_HyperTubeJunction") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperTJunction/Build_HypertubeTJunction.Build_HypertubeTJunction_C"),
+		  TEXT("Pneumatic Branch Manifold"),
+		  TEXT("Orthogonal brass-and-basalt T-manifold splitting a lateral transit spur off an existing Pneumatic Tube trunk."),
+		  TEXT("Build_HypertubeTJunction") },
 	};
 	for (const FBuildableOverrideSpec& Spec : kBuildableOverrides)
 	{
@@ -2010,7 +2217,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		0.0f, TEXT("Schematic_Tutorial1"));
 	ApplyMilestone(TEXT("/Game/FactoryGame/Schematics/Tutorial/Schematic_Tutorial1_5.Schematic_Tutorial1_5_C"),
 		TEXT("Keep Upgrade 2: Bloomery & Copper"),
-		TEXT("Equips The Keep with the Stone Bloomery, Malachite Copper reduction, and Drawn Copper Wire craft."),
+		TEXT("Equips The Keep with the Stone Bloomery, Malachite reduction, and Drawn Copper Wire craft."),
 		{ { kDescIronRodPath, TEXT("Desc_IronRod"), 20 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 10 } },
 		0.0f, TEXT("Schematic_Tutorial1_5"));
 	ApplyMilestone(TEXT("/Game/FactoryGame/Schematics/Tutorial/Schematic_Tutorial2.Schematic_Tutorial2_C"),
@@ -2252,6 +2459,114 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ { kDescReinforcedPlatePath, TEXT("Desc_IronPlateReinforced"), 80 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 500 }, { kDescWirePath, TEXT("Desc_Wire"), 1000 } },
 		240.0f, TEXT("Schematic_4-2"));
 
+	// 12. Tier 4 ("High Clockwork & Conjured Timber") Relocations, Re-recipes, Milestones & MAM
+	static const TCHAR* kSchematic4_1Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_4-1.Schematic_4-1_C");
+	static const TCHAR* kSchematic4_3Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_4-3.Schematic_4-3_C");
+	static const TCHAR* kSchematic4_4Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_4-4.Schematic_4-4_C");
+	static const TCHAR* kSchematic4_5Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_4-5.Schematic_4-5_C");
+	static const TCHAR* kSchematic5_2Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_5-2.Schematic_5-2_C");
+	static const TCHAR* kSchematic5_3Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_5-3.Schematic_5-3_C");
+	static const TCHAR* kRecipeManufacturerPath = TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ManufacturerMk1.Recipe_ManufacturerMk1_C");
+	static const TCHAR* kRecipeCircuitBoardPath = TEXT("/Game/FactoryGame/Recipes/Assembler/Recipe_CircuitBoard.Recipe_CircuitBoard_C");
+	static const TCHAR* kRecipePowerPoleMk3Path = TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_PowerPoleMk3.Recipe_PowerPoleMk3_C");
+	static const TCHAR* kResearchCaterium0Path = TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_0.Research_Caterium_0_C");
+	static const TCHAR* kResearchCaterium1Path = TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_1.Research_Caterium_1_C");
+	static const TCHAR* kResearchCaterium2Path = TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_2.Research_Caterium_2_C");
+	static const TCHAR* kResearchCaterium6_2Path = TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_6_2.Research_Caterium_6_2_C");
+	static const TCHAR* kResearchSulfur0Path = TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_0.Research_Sulfur_0_C");
+	static const TCHAR* kResearchSulfur1Path = TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_1.Research_Sulfur_1_C");
+	static const TCHAR* kResearchSulfur2Path = TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_2.Research_Sulfur_2_C");
+
+	// Pull Clockwork Grand Assembler & Clockwork Cogitator forward into Tier 4 Schematic_4-1 alongside Conjured Timber
+	RemoveRecipeUnlockFromSchematic(kSchematic5_2Path, kRecipeManufacturerPath, TEXT("Schematic_5-2_RemoveManufacturer"));
+	RemoveRecipeUnlockFromSchematic(kSchematic5_1Path, kRecipeCircuitBoardPath, TEXT("Schematic_5-1_RemoveCircuitBoard"));
+
+	const TSubclassOf<UFGRecipe> ManufacturerRecipeClass = LoadRecipeClass(kRecipeManufacturerPath, TEXT("Recipe_ManufacturerMk1"));
+	const TSubclassOf<UFGRecipe> CircuitBoardRecipeClass = LoadRecipeClass(kRecipeCircuitBoardPath, TEXT("Recipe_CircuitBoard"));
+	const TSubclassOf<UFGRecipe> kSchematic4_1AddedUnlocks[] = {
+		URecipe_FF_ConjuredTimber::StaticClass(),
+		ManufacturerRecipeClass,
+		CircuitBoardRecipeClass,
+	};
+	for (const TSubclassOf<UFGRecipe>& UnlockCls : kSchematic4_1AddedUnlocks)
+	{
+		AppendRecipeUnlockToSchematic(kSchematic4_1Path, UnlockRecipeBPClass, UnlockCls, TEXT("Schematic_4-1_Unlock"));
+	}
+
+	// Re-recipe Clockwork Cogitator (Desc_CircuitBoard) to Sun-Gold Wire + Boiler Plates (eliminating Tier 5 Plastic)
+	ApplyPartRecipe(
+		kRecipeCircuitBoardPath,
+		{ { kDescHighSpeedWirePath, TEXT("Desc_HighSpeedWire"), FantisFactoryCore::kClockworkCogitatorWireInput },
+		  { kDescBoilerPlatePath, TEXT("FF_BoilerPlate"), FantisFactoryCore::kClockworkCogitatorBoilerPlateInput } },
+		{ { kDescCircuitBoardPath, TEXT("Desc_CircuitBoard"), FantisFactoryCore::kClockworkCogitatorOutput } },
+		FantisFactoryCore::kClockworkCogitatorCycleSeconds,
+		TEXT("Recipe_ClockworkCogitator"));
+
+	// Re-price Clockwork Grand Assembler & Brass Lightning Pylon Mk.3 to remove Tier 5 Plastic/Rubber/HighSpeedConnector dependencies
+	ApplyBuildingCost(kRecipeManufacturerPath,
+		{ { kDescMotorPath, TEXT("Desc_Motor"), 10 }, { kDescModularFramePath, TEXT("Desc_ModularFrame"), 20 }, { kDescCircuitBoardPath, TEXT("Desc_CircuitBoard"), 12 }, { kDescCablePath, TEXT("Desc_Cable"), 50 } },
+		TEXT("Recipe_ManufacturerMk1"));
+	ApplyBuildingCost(kRecipePowerPoleMk3Path,
+		{ { kDescCircuitBoardPath, TEXT("Desc_CircuitBoard"), 2 }, { kDescSteelPipePath, TEXT("Desc_SteelPipe"), 2 }, { kDescHighSpeedWirePath, TEXT("Desc_HighSpeedWire"), 10 } },
+		TEXT("Recipe_PowerPoleMk3"));
+
+	ApplyMilestone(kSchematic4_1Path,
+		TEXT("High Clockwork & Grand Assembly"),
+		TEXT("Unlocks the four-input Clockwork Grand Assembler, Conjured Timber automation, Clockwork Cogitators, Deep-Core Drills, Mortared Steel Beams, Mainspring Drums, Clockwork Escapements, and Astral Astrolabes."),
+		{ { kDescSteelPipePath, TEXT("Desc_SteelPipe"), 100 }, { kDescModularFramePath, TEXT("Desc_ModularFrame"), 100 }, { kDescRotorPath, TEXT("Desc_Rotor"), 200 }, { kDescCementPath, TEXT("Desc_Cement"), 500 } },
+		240.0f, TEXT("Schematic_4-1"));
+	ApplyMilestone(kSchematic4_3Path,
+		TEXT("Aether Grid & High-Tension Towers"),
+		TEXT("Unlocks Aether Capacitor power banks, High-Tension Power Towers, and cantilevered Watch-Platforms for kingdom-wide conduits."),
+		{ { kDescSteelPlateReinforcedPath, TEXT("Desc_SteelPlateReinforced"), 50 }, { kDescSteelBeamPath, TEXT("Desc_SteelPlate"), 100 }, { kDescModularFramePath, TEXT("Desc_ModularFrame"), 200 }, { kDescWirePath, TEXT("Desc_Wire"), 2000 } },
+		240.0f, TEXT("Schematic_4-3"));
+	ApplyMilestone(kSchematic4_4Path,
+		TEXT("Aether-Vane Pneumatic Tubes"),
+		TEXT("Unlocks crystal-and-brass Aether-Vane Pneumatic Tubes, Intake Bells, Yoke Supports, Stackable Gantries, 3-Way Junctions, and Branch Manifolds."),
+		{ { kDescSteelPlateReinforcedPath, TEXT("Desc_SteelPlateReinforced"), 50 }, { kDescSteelPipePath, TEXT("Desc_SteelPipe"), 300 }, { kDescCopperSheetPath, TEXT("Desc_CopperSheet"), 500 } },
+		240.0f, TEXT("Schematic_4-4"));
+	ApplyMilestone(kSchematic4_5Path,
+		TEXT("Guild Drafting Pavilion"),
+		TEXT("Unlocks the Guild Drafting Pavilion and basalt Drafting Lectern for recording and replicating modular workshop blueprints."),
+		{ { kDescModularFramePath, TEXT("Desc_ModularFrame"), 100 }, { kDescSteelBeamPath, TEXT("Desc_SteelPlate"), 200 }, { kDescCablePath, TEXT("Desc_Cable"), 500 }, { kDescCementPath, TEXT("Desc_Cement"), 1000 } },
+		300.0f, TEXT("Schematic_4-5"));
+	ApplyMilestone(kSchematic5_3Path,
+		TEXT("Clockwork Logistics Mk.3"),
+		TEXT("Unlocks 270 items/min Mk.3 Clockwork Track Belts, Mk.3 Clockwork Chain Lifts, Grand Storage Vaults, and Stackable Copper Pipe Gantries."),
+		{ { kDescSteelBeamPath, TEXT("Desc_SteelPlate"), 200 }, { kDescSteelPipePath, TEXT("Desc_SteelPipe"), 200 }, { kDescReinforcedPlatePath, TEXT("Desc_IronPlateReinforced"), 400 } },
+		240.0f, TEXT("Schematic_5-3"));
+
+	// Tier 4 MAM Research Nodes (Scholar's Study)
+	ApplyMilestone(kResearchCaterium0Path,
+		TEXT("Sun-Gold Prospection"),
+		TEXT("Registers luminous Sun-Gold Ore seams with your Scholar's Study and arcane surveying compass."),
+		{}, -1.0f, TEXT("Research_Caterium_0"));
+	ApplyMilestone(kResearchCaterium1Path,
+		TEXT("Sun-Gold Refining"),
+		TEXT("Refines raw Sun-Gold Ore inside Blast Bloomeries into radiant Sun-Gold Ingots."),
+		{}, -1.0f, TEXT("Research_Caterium_1"));
+	ApplyMilestone(kResearchCaterium2Path,
+		TEXT("Sun-Gold Wire Drawing"),
+		TEXT("Draws conductive Sun-Gold Wire essential for Clockwork Cogitators and Conjured Timber alchemy."),
+		{}, -1.0f, TEXT("Research_Caterium_2"));
+	ApplyMilestone(kResearchCaterium6_2Path,
+		TEXT("Brass Lightning Pylons Mk.3"),
+		TEXT("Unlocks tall Tesla-crowned Brass Lightning Pylons Mk.3 capable of linking up to ten arcane conduit spans."),
+		{ { kDescCircuitBoardPath, TEXT("Desc_CircuitBoard"), 25 }, { kDescSteelPipePath, TEXT("Desc_SteelPipe"), 200 }, { kDescHighSpeedWirePath, TEXT("Desc_HighSpeedWire"), 200 } },
+		-1.0f, TEXT("Research_Caterium_6_2"));
+	ApplyMilestone(kResearchSulfur0Path,
+		TEXT("Brimstone Prospection"),
+		TEXT("Registers crystalline Brimstone Ore veins on your prospecting compass."),
+		{}, -1.0f, TEXT("Research_Sulfur_0"));
+	ApplyMilestone(kResearchSulfur1Path,
+		TEXT("Blasting Powder"),
+		TEXT("Compounds volatile Brimstone Ore with Anthracite Coal to produce Blasting Powder."),
+		{}, -1.0f, TEXT("Research_Sulfur_1"));
+	ApplyMilestone(kResearchSulfur2Path,
+		TEXT("Pyrotechnic Ordnance"),
+		TEXT("Adapts Blasting Powder charges for guild siege demolition and alchemical boosters."),
+		{}, -1.0f, TEXT("Research_Sulfur_2"));
+
 	struct FMilestoneIconSpec
 	{
 		const TCHAR* Path;
@@ -2328,6 +2643,54 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/Tier02/Icons/T_Icon_RivetedIronPlate_512.T_Icon_RivetedIronPlate_512"),
 		  TEXT("/FantisFactory/Tier02/Icons/T_Icon_RivetedIronPlate_256.T_Icon_RivetedIronPlate_256"),
 		  TEXT("Icon_4_2") },
+		{ kSchematic4_1Path,
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkGrandAssembler_512.T_Icon_ClockworkGrandAssembler_512"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkGrandAssembler_256.T_Icon_ClockworkGrandAssembler_256"),
+		  TEXT("Icon_4_1") },
+		{ kSchematic4_3Path,
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_AetherCapacitor_512.T_Icon_AetherCapacitor_512"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_AetherCapacitor_256.T_Icon_AetherCapacitor_256"),
+		  TEXT("Icon_4_3") },
+		{ kSchematic4_4Path,
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTube_512.T_Icon_PneumaticTube_512"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTube_256.T_Icon_PneumaticTube_256"),
+		  TEXT("Icon_4_4") },
+		{ kSchematic4_5Path,
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_DraftingPavilion_512.T_Icon_DraftingPavilion_512"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_DraftingPavilion_256.T_Icon_DraftingPavilion_256"),
+		  TEXT("Icon_4_5") },
+		{ kSchematic5_3Path,
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkTrackBelt_Mk3_512.T_Icon_ClockworkTrackBelt_Mk3_512"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkTrackBelt_Mk3_256.T_Icon_ClockworkTrackBelt_Mk3_256"),
+		  TEXT("Icon_5_3") },
+		{ kResearchCaterium0Path,
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldOre_512.T_Icon_SunGoldOre_512"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldOre_256.T_Icon_SunGoldOre_256"),
+		  TEXT("Icon_Research_Caterium_0") },
+		{ kResearchCaterium1Path,
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldIngot_512.T_Icon_SunGoldIngot_512"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldIngot_256.T_Icon_SunGoldIngot_256"),
+		  TEXT("Icon_Research_Caterium_1") },
+		{ kResearchCaterium2Path,
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldWire_512.T_Icon_SunGoldWire_512"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldWire_256.T_Icon_SunGoldWire_256"),
+		  TEXT("Icon_Research_Caterium_2") },
+		{ kResearchCaterium6_2Path,
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_BrassLightningPylon_Mk3_512.T_Icon_BrassLightningPylon_Mk3_512"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_BrassLightningPylon_Mk3_256.T_Icon_BrassLightningPylon_Mk3_256"),
+		  TEXT("Icon_Research_Caterium_6_2") },
+		{ kResearchSulfur0Path,
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_BrimstoneOre_512.T_Icon_BrimstoneOre_512"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_BrimstoneOre_256.T_Icon_BrimstoneOre_256"),
+		  TEXT("Icon_Research_Sulfur_0") },
+		{ kResearchSulfur1Path,
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_BlastingPowder_512.T_Icon_BlastingPowder_512"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_BlastingPowder_256.T_Icon_BlastingPowder_256"),
+		  TEXT("Icon_Research_Sulfur_1") },
+		{ kResearchSulfur2Path,
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_BlastingPowder_512.T_Icon_BlastingPowder_512"),
+		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_BlastingPowder_256.T_Icon_BlastingPowder_256"),
+		  TEXT("Icon_Research_Sulfur_2") },
 	};
 	for (const FMilestoneIconSpec& ISpec : kMilestoneIcons)
 	{
@@ -2337,7 +2700,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	ApplyAwesomeShopOverrides();
 
 	UE_LOG(LogFantisFactory, Log,
-		TEXT("FFantisProgressionPatcher: Configured Tier 0-3 items, Steam Boiler/Turbine, Masonry Windmill, Copper Pipes, Brass Foundry, Milestones, and AWESOME Shop (AxeStackSize=%d, PlanksStackSize=%d)."),
+		TEXT("FFantisProgressionPatcher: Configured Tier 0-4 items, Grand Assembler, Cogitator, Conjured Timber, Pneumatic Tubes, Milestones, MAM, and AWESOME Shop (AxeStackSize=%d, PlanksStackSize=%d)."),
 		UFGItemDescriptor::GetStackSize(UDesc_FF_WoodcuttersAxe::StaticClass()),
 		UFGItemDescriptor::GetStackSize(UDesc_FF_TimberPlanks::StaticClass()));
 }
@@ -3064,6 +3427,16 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_3-4.Schematic_3-4_C"),
 		Schem3_4Recipes,
 		TEXT("Schematic_3-4"));
+
+	const TSubclassOf<UFGRecipe> Schem4_1Recipes[] = {
+		URecipe_FF_ConjuredTimber::StaticClass(),
+		LoadRecipeClass(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ManufacturerMk1.Recipe_ManufacturerMk1_C"), TEXT("Reconcile_Manufacturer")),
+		LoadRecipeClass(TEXT("/Game/FactoryGame/Recipes/Assembler/Recipe_CircuitBoard.Recipe_CircuitBoard_C"), TEXT("Reconcile_CircuitBoard")),
+	};
+	EnsureRecipesForPurchasedSchematic(
+		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_4-1.Schematic_4-1_C"),
+		Schem4_1Recipes,
+		TEXT("Schematic_4-1"));
 
 	// Ensure legacy Coal-Powered Generator is revoked on loaded saves
 	if (TSubclassOf<UFGRecipe> CoalGenRecipeSub = LoadRecipeClass(

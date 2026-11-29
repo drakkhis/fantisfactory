@@ -8,7 +8,8 @@
 ### Step 0.1 — Resources
 - [x] **Timber Logs (`Desc_TimberLog`):** Update or wrap vanilla Wood descriptor with fantasy icon/lore; ensure harvesting trees and brush yields reliable log quantities.
 - [x] **Rough Stone (`Desc_RoughStone`):** Reskin/rename Limestone node and raw item as Rough Stone.
-- [x] **Bog Iron Ore (`Desc_BogIronOre`):** Reskin/rename Iron Ore node and raw item as Crude/Bog Iron Ore.
+- [x] **Bog Iron (`Desc_OreIron`):** Reskin/rename Iron Ore node and raw item as Bog Iron.
+- [x] **Malachite (`Desc_OreCopper`):** Reskin/rename Copper Ore node and raw item as Malachite.
 - [x] **Wild Herbs & Brush (`Desc_WildBrush`):** Reskin Leaves for early hearth kindling.
 
 ### Step 0.2 — Items & Equipment
@@ -24,7 +25,7 @@
 - [x] **Architect's Staff (`Equip_BuildStaff`):** Reskin the vanilla Build Gun into a wooden/iron-capped drafting staff.
 
 ### Step 0.3 — Machines & Camp Structures
-- [x] **The Keep / Outpost Camp (HUB Replacement):** Reskin the vanilla HUB into a timber-and-stone timber-framed lodge with a central signal brazier instead of a space pod.
+- [x] **The Keep (TradingPost Replacement):** Reskin `Build_TradingPost` (`mStages` and `OS_*` onboarding strings) into a timber-and-stone Keep with sealed `18`-hull collision around the lodge, palisade walls, posts, parapets, chimney, and courtyard Signal Brazier.
 - [x] **Stone Workbench (Craft Bench):** Timber table with anvil and woodworking vise.
 - [x] **Hearth Burner (Biomass Burner):** Stone-lined firepit/brazier that burns Timber Logs, Wild Brush, and Kindling to generate early kinetic/spark power.
 - [x] **Primitive Hand-Crank / Pit Miner (Portable Miner):** Wooden tripod frame with an iron auger.
@@ -37,10 +38,10 @@
 - [x] **Hemp/Copper Power Line:** Braided copper-core line connecting posts.
 - [x] **Timber Foundations & Walls:** Basic wooden plank floors and palisade walls (`Timber Planks + Cut Stone`).
 
-### Step 0.5 — Recipes & Milestones (HUB Upgrades 1–6)
-- [x] **HUB Upgrade 1:** Unlocks Woodcutter's Axe, Timber Planks, Cut Stone, and Workbench.
-- [x] **HUB Upgrade 2:** Unlocks Hearth Burner, Timber Power Posts, and Bog Iron smelting.
-- [x] **HUB Upgrade 3:** Unlocks Iron Fittings and Timber Storage Chest (Storage Container reskin).
-- [x] **HUB Upgrade 4:** Unlocks Mk.1 Wooden Roller Belts and Timber Foundations.
-- [x] **HUB Upgrade 5:** Unlocks Pit Miner and Hearth Burner automation ports.
-- [x] **HUB Upgrade 6:** Unlocks Tier 1 progression and sets up the Spire of Ascension foundation.
+### Step 0.5 — Recipes & Milestones (Keep Upgrades 1–6)
+- [x] **Keep Upgrade 1:** Unlocks Woodcutter's Axe, Timber Planks, Cut Stone, and Workbench.
+- [x] **Keep Upgrade 2:** Unlocks Hearth Burner, Timber Power Posts, Malachite reduction, and Bog Iron smelting.
+- [x] **Keep Upgrade 3:** Unlocks Iron Fittings and Timber Storage Chest (Storage Container reskin).
+- [x] **Keep Upgrade 4:** Unlocks Mk.1 Wooden Roller Belts and Timber Foundations.
+- [x] **Keep Upgrade 5:** Unlocks Pit Miner and Hearth Burner automation ports.
+- [x] **Keep Upgrade 6:** Unlocks Tier 1 progression and sets up the Spire of Ascension foundation.

@@ -44,7 +44,7 @@ fantisfactory/
 │   ├── ASSET_PACKS_INVENTORY.md     # Curated CC0 textures, 3D models & HDRI
 │   ├── ENVIRONMENT_SETUP.md         # Full modding, Blender & UE5 pipeline guide
 │   └── gdrive_manifest.json         # Drive folder & document ID mapping
-├── FantisFactory/                   # SML ^3.12.0 C++20 Unreal Engine 5.6.1-CSS plugin
+├── FantisFactory/                   # SML ^3.12.1 C++20 Unreal Engine 5.6.1-CSS plugin
 │   ├── FantisFactory.uplugin
 │   ├── Config/                      # AccessTransformers.ini, Alpakit.ini, PluginSettings.ini
 │   ├── Content/                     # Cooked .uasset/.umap assets only (kept clean)
@@ -77,7 +77,11 @@ fantisfactory/
 
 ---
 
-## Next Milestones (Vertical Slice — Tiers 0 & 1)
-1. Implement **Step 0.1–0.2:** `Equip_WoodAxe` (fuel-free `AFGChainsaw` derivative + custom axe mesh), `Desc_TimberLog`, `Desc_TimberPlanks`, `Desc_CutStone`, `Desc_WroughtIronIngot`, `Desc_IronFittings`, and `Equip_BuildStaff`.
-2. Implement **Step 0.3–0.5:** The Keep (HUB reskin), Stone Workbench, Hearth Burner, Pit Miner, Mk.1 Wooden Roller Belt, Timber Power Post, and HUB Upgrades 1–6.
-3. Implement **Step 1.1–1.5:** Native Copper, Clay/Silt, Stone Bloomery, Timber Sawmill, Mk.1 Wooden Bucket Lift, Timber Splitter/Merger, Scholar's Study (MAM), and Spire of Ascension Phase 1.
+## Current Release Status & Next Milestones
+
+- **Completed (v0.2.0 — Tiers 0–4, Satisfactory `1.2+`):**
+  1. **Tiers 0–1 (Vertical Slice):** Frontier Timber & Wrought Iron — fuel-free **Woodcutter's Axe**, **Timber Planks**, **Architect's Staff**, **Warding Rod**, **Arrival Vessel**, **The Keep**, **Hearth Burner**, **Mk.1 Wooden Rollers**, **Stone Bloomery**, **Timber Sawmill**, **Timber Windmill**, and **The Spire of Ascension (Phase 1)**.
+  2. **Tier 2:** Stone Masonry, Iron Gears, Charcoal Kilns, **Mk.2 Brass-Strapped Rollers & Lifts**, and Masonry upgrades.
+  3. **Tier 3:** Brass Alloys, **Steam Boilers & Turbines**, **Masonry Windmills**, **Water Wheel Pump**, **Stone Cistern**, **Copper Fluid Pipes**, and **The Spire of Ascension (Phase 2)**.
+  4. **Tier 4:** High Clockwork & Conjured Timber — infinite automated **Conjured Timber**, **Clockwork Grand Assembler**, **Clockwork Cogitator**, **Mk.3 Clockwork Track Rollers & Lifts**, **Pneumatic Tubes**, **Deep-Core Drill**, **Aether Capacitor**, **Drafting Table (Blueprint Designer)**, and **Animated Spire of Ascension (Phase 2 & 3)**.
+- **Next Milestones:** **Tier 5** (Alchemical Distillation & Crude Oil/Aether Refining) through **Tier 9** (Void-Shard Mana Reactors, Astral Transmutation, Philosopher's Stone, and Final Spire Ascension).

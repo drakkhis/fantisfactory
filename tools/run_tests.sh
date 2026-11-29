@@ -27,6 +27,7 @@ echo "=== [2/2] Checking Python tooling syntax & CLI help ==="
   "${REPO_ROOT}/tools/models/generate_t1_windmill_textures.py" \
   "${REPO_ROOT}/tools/models/generate_t2_textures.py" \
   "${REPO_ROOT}/tools/models/build_t0_stone_bloomery.py" \
+  "${REPO_ROOT}/tools/models/build_t0_the_keep_hub.py" \
   "${REPO_ROOT}/tools/models/build_t0_wood_belt_and_poles.py" \
   "${REPO_ROOT}/tools/models/build_t0_woodcutters_axe.py" \
   "${REPO_ROOT}/tools/models/build_t0_items_pack.py" \
@@ -48,6 +49,14 @@ echo "=== [2/2] Checking Python tooling syntax & CLI help ==="
   "${REPO_ROOT}/tools/models/build_t3_steam_power_and_windmill.py" \
   "${REPO_ROOT}/tools/models/build_t3_pipes_and_cistern.py" \
   "${REPO_ROOT}/tools/models/build_t3_coach_and_depot.py" \
+  "${REPO_ROOT}/tools/models/generate_t4_textures.py" \
+  "${REPO_ROOT}/tools/models/generate_t4_belt_and_tube_textures.py" \
+  "${REPO_ROOT}/tools/models/build_t4_items_pack.py" \
+  "${REPO_ROOT}/tools/models/build_t4_spire_phase3.py" \
+  "${REPO_ROOT}/tools/models/build_t4_machines_pack.py" \
+  "${REPO_ROOT}/tools/models/build_t4_power_and_drafting.py" \
+  "${REPO_ROOT}/tools/models/build_t4_belt_and_lift.py" \
+  "${REPO_ROOT}/tools/models/build_t4_pneumatic_tubes.py" \
   "${REPO_ROOT}/tools/generate_buildables_registry.py" \
   "${REPO_ROOT}/tools/organize_reference_models.py" \
   "${REPO_ROOT}/tools/audio/generate_narrative_inventory.py" \

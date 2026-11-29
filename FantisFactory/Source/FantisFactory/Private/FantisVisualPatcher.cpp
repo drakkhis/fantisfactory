@@ -10,10 +10,12 @@
 #include "Buildables/FGBuildableFactory.h"
 #include "Buildables/FGBuildablePipeBase.h"
 #include "Buildables/FGBuildablePole.h"
+#include "Buildables/FGBuildablePowerStorage.h"
 #include "Buildables/FGBuildableSpaceElevator.h"
 #include "Components/LightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Containers/Ticker.h"
 #include "CoreGlobals.h"
 #include "Engine/BlueprintGeneratedClass.h"
 #include "Engine/InheritableComponentHandler.h"
@@ -149,6 +151,15 @@ TWeakObjectPtr<UStaticMesh> GCachedWardingRodMesh;
 TWeakObjectPtr<UStaticMesh> GCachedHandDredgeRigMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpirePhase1Mesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpirePhase2Mesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpirePhase3Mesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpireP2AstrolabeMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpireP3ButtressesMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpireP3AstrolabeOuterMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpireP3AstrolabeInnerMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpireP3BeaconsMesh;
+TWeakObjectPtr<UStaticMesh> GCachedGrandAssemblerCamsMesh;
+TWeakObjectPtr<UStaticMesh> GCachedDeepCoreDrillBitMesh;
+TWeakObjectPtr<UStaticMesh> GCachedAetherCapacitorRotorMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSteamCoachBodyMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSteamCoachWheelMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSteamCoachProxyMesh;
@@ -169,6 +180,244 @@ bool GbAppliedEquipmentCaches = false;
 bool GbAppliedSpirePhaseCaches = false;
 bool GbAppliedVehicleCaches = false;
 bool GbAppliedDropPodCaches = false;
+
+enum class EAnimatedVisualKind : uint8
+{
+	SpireP2Halo,
+	SpireP3Buttresses,
+	SpireP3AstroOuter,
+	SpireP3AstroInner,
+	SpireP3Beacons,
+	GrandAssemblerCams,
+	DeepCoreDrillBit,
+	AetherCapacitorRotor,
+};
+
+struct FFantisAnimatedAttachment
+{
+	TWeakObjectPtr<AActor> Owner;
+	TWeakObjectPtr<UStaticMeshComponent> Comp;
+	EAnimatedVisualKind Kind = EAnimatedVisualKind::SpireP2Halo;
+	FVector BaseLocation = FVector::ZeroVector;
+	float PhaseSec = 0.0f;
+	float AngleDeg = 0.0f;
+	float SpeedBlend = 0.0f;
+};
+
+TArray<FFantisAnimatedAttachment> GAnimatedAttachments;
+FTSTicker::FDelegateHandle GAnimTickerHandle;
+
+void DestroyAnimatedComponentsByPrefix(AActor* Owner, const TCHAR* Prefix)
+{
+	if (!IsValid(Owner))
+	{
+		return;
+	}
+	TArray<UStaticMeshComponent*> MeshComps;
+	Owner->GetComponents<UStaticMeshComponent>(MeshComps);
+	for (UStaticMeshComponent* SMC : MeshComps)
+	{
+		if (IsValid(SMC) && SMC->GetName().StartsWith(Prefix, ESearchCase::IgnoreCase))
+		{
+			for (int32 i = GAnimatedAttachments.Num() - 1; i >= 0; --i)
+			{
+				if (GAnimatedAttachments[i].Comp.Get() == SMC)
+				{
+					GAnimatedAttachments.RemoveAtSwap(i);
+				}
+			}
+			SMC->DestroyComponent();
+		}
+	}
+}
+
+void AttachOrSyncAnimatedComponent(
+	AActor* Owner,
+	const FName CompName,
+	UStaticMesh* Mesh,
+	const FVector& BaseLocalLoc,
+	const EAnimatedVisualKind Kind)
+{
+	if (!IsValid(Owner) || !IsValid(Mesh) || IsRunningDedicatedServer() || Owner->IsTemplate())
+	{
+		return;
+	}
+	USceneComponent* RootComp = Owner->GetRootComponent();
+	UWorld* World = Owner->GetWorld();
+	if (!IsValid(RootComp) || !IsValid(World) || !World->IsGameWorld())
+	{
+		return;
+	}
+
+	UStaticMeshComponent* TargetSMC = nullptr;
+	TArray<UStaticMeshComponent*> MeshComps;
+	Owner->GetComponents<UStaticMeshComponent>(MeshComps);
+	for (UStaticMeshComponent* Existing : MeshComps)
+	{
+		if (IsValid(Existing) && Existing->GetFName() == CompName)
+		{
+			TargetSMC = Existing;
+			break;
+		}
+	}
+
+	if (!IsValid(TargetSMC))
+	{
+		TargetSMC = NewObject<UStaticMeshComponent>(Owner, CompName, RF_Transient);
+		if (!IsValid(TargetSMC))
+		{
+			return;
+		}
+		TargetSMC->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		TargetSMC->SetGenerateOverlapEvents(false);
+		TargetSMC->SetCastShadow(true);
+		TargetSMC->bCastStaticShadow = false;
+		TargetSMC->SetComponentTickEnabled(false);
+		TargetSMC->SetupAttachment(RootComp);
+		TargetSMC->SetRelativeLocationAndRotation(BaseLocalLoc, FRotator::ZeroRotator);
+		TargetSMC->RegisterComponent();
+	}
+	else if (TargetSMC->GetAttachParent() != RootComp)
+	{
+		TargetSMC->AttachToComponent(RootComp, FAttachmentTransformRules::KeepRelativeTransform);
+		TargetSMC->SetRelativeLocationAndRotation(BaseLocalLoc, FRotator::ZeroRotator);
+	}
+
+	if (TargetSMC->GetStaticMesh() != Mesh)
+	{
+		TargetSMC->SetStaticMesh(Mesh);
+	}
+	TargetSMC->EmptyOverrideMaterials();
+	TargetSMC->SetVisibility(true, false);
+	TargetSMC->SetHiddenInGame(false, false);
+	TargetSMC->MarkRenderStateDirty();
+
+	for (FFantisAnimatedAttachment& Entry : GAnimatedAttachments)
+	{
+		if (Entry.Comp.Get() == TargetSMC)
+		{
+			Entry.Owner = Owner;
+			Entry.Kind = Kind;
+			Entry.BaseLocation = BaseLocalLoc;
+			return;
+		}
+	}
+
+	FFantisAnimatedAttachment NewEntry;
+	NewEntry.Owner = Owner;
+	NewEntry.Comp = TargetSMC;
+	NewEntry.Kind = Kind;
+	NewEntry.BaseLocation = BaseLocalLoc;
+	NewEntry.PhaseSec = FMath::Abs(FMath::Fmod(Owner->GetActorLocation().X * 0.0017f + Owner->GetActorLocation().Y * 0.0023f, 6.283185f));
+	GAnimatedAttachments.Add(MoveTemp(NewEntry));
+}
+
+bool TickVisualAnimations(float DeltaTime)
+{
+	if (!IsInGameThread() || IsRunningDedicatedServer())
+	{
+		return true;
+	}
+
+	const float Dt = FMath::Clamp(DeltaTime, 0.0f, 0.1f);
+	if (Dt <= 0.0f)
+	{
+		return true;
+	}
+
+	for (int32 i = GAnimatedAttachments.Num() - 1; i >= 0; --i)
+	{
+		FFantisAnimatedAttachment& Entry = GAnimatedAttachments[i];
+		AActor* Owner = Entry.Owner.Get();
+		UStaticMeshComponent* Comp = Entry.Comp.Get();
+		if (!IsValid(Owner) || !IsValid(Comp) || !Comp->IsRegistered() || !IsValid(Owner->GetWorld()))
+		{
+			GAnimatedAttachments.RemoveAtSwap(i);
+			continue;
+		}
+
+		Entry.PhaseSec += Dt;
+		FVector NewLoc = Entry.BaseLocation;
+		FRotator NewRot = FRotator::ZeroRotator;
+
+		switch (Entry.Kind)
+		{
+		case EAnimatedVisualKind::SpireP2Halo:
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 9.0f * Dt, 360.0f);
+			NewRot.Yaw = Entry.AngleDeg;
+			break;
+
+		case EAnimatedVisualKind::SpireP3Buttresses:
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 4.0f * Dt, 360.0f);
+			NewRot.Yaw = Entry.AngleDeg;
+			NewLoc.Z += 55.0f * FMath::Sin(0.65f * Entry.PhaseSec);
+			break;
+
+		case EAnimatedVisualKind::SpireP3AstroOuter:
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 14.0f * Dt, 360.0f);
+			NewRot.Yaw = Entry.AngleDeg;
+			NewRot.Pitch = 8.0f * FMath::Sin(0.45f * Entry.PhaseSec);
+			break;
+
+		case EAnimatedVisualKind::SpireP3AstroInner:
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg - 24.0f * Dt + 360.0f, 360.0f);
+			NewRot.Yaw = Entry.AngleDeg;
+			NewRot.Roll = 12.0f * FMath::Cos(0.70f * Entry.PhaseSec);
+			break;
+
+		case EAnimatedVisualKind::SpireP3Beacons:
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 18.0f * Dt, 360.0f);
+			NewRot.Yaw = Entry.AngleDeg;
+			NewLoc.Z += 25.0f * FMath::Sin(1.10f * Entry.PhaseSec);
+			break;
+
+		case EAnimatedVisualKind::GrandAssemblerCams:
+		{
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.5f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 110.0f * Entry.SpeedBlend * Dt, 360.0f);
+			NewRot.Roll = Entry.AngleDeg;
+			break;
+		}
+
+		case EAnimatedVisualKind::DeepCoreDrillBit:
+		{
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 3.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 240.0f * Entry.SpeedBlend * Dt, 360.0f);
+			NewRot.Yaw = Entry.AngleDeg;
+			NewLoc.Z += 18.0f * Entry.SpeedBlend * FMath::Sin(3.2f * Entry.PhaseSec);
+			break;
+		}
+
+		case EAnimatedVisualKind::AetherCapacitorRotor:
+		{
+			const AFGBuildablePowerStorage* Storage = Cast<AFGBuildablePowerStorage>(Owner);
+			float TargetBlend = 0.25f;
+			if (Storage)
+			{
+				const EBatteryStatus Status = Storage->GetBatteryStatus();
+				if (Status == EBatteryStatus::BS_PowerIn
+					|| Status == EBatteryStatus::BS_PowerOut
+					|| Storage->GetPowerStorePercent() > 0.01f)
+				{
+					TargetBlend = 1.0f;
+				}
+			}
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 110.0f * Entry.SpeedBlend * Dt, 360.0f);
+			NewRot.Yaw = Entry.AngleDeg;
+			break;
+		}
+		}
+
+		Comp->SetRelativeLocationAndRotation(NewLoc, NewRot, false, nullptr, ETeleportType::None);
+	}
+
+	return true;
+}
 
 UStaticMesh* LoadAndKeepStaticMeshAsset(const TCHAR* AssetPath, TWeakObjectPtr<UStaticMesh>& OutCache, const TCHAR* ContextLabel)
 {
@@ -1269,9 +1518,226 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 			TEXT("/FantisFactory/Tier03/Icons/T_Icon_CoachDepot_512.T_Icon_CoachDepot_512"));
 		O.HideVanillaSkeletalMeshNames = { TEXT("SK_TruckStation") };
 		O.bSuppressDecoratorFogPlanes = true;
+		O.bDisableVatVfx = false;
 		O.bVerifyLadderOverlap = true;
 		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
 		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
+		Items.Add(MoveTemp(O));
+	}
+
+	// Tier 4 High Clockwork & Conjured Timber visual overrides
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage4_ClockworkGrandAssembler"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ManufacturerMk1/Build_ManufacturerMk1.Build_ManufacturerMk1_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ManufacturerMk1/Desc_ManufacturerMk1.Desc_ManufacturerMk1_C"),
+			TEXT("SM_Manufacturer"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_ClockworkGrandAssembler.SM_FF_ClockworkGrandAssembler"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkGrandAssembler_256.T_Icon_ClockworkGrandAssembler_256"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkGrandAssembler_512.T_Icon_ClockworkGrandAssembler_512"));
+		O.HideVanillaMeshNames = { TEXT("SM_VAT_Manufacturer") };
+		O.bSuppressDecoratorFogPlanes = true;
+		O.bDisableVatVfx = true;
+		O.bVerifyLadderOverlap = true;
+		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
+		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
+		Items.Add(MoveTemp(O));
+	}
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage4_DeepCoreDrill"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/MinerMk2/Build_MinerMk2.Build_MinerMk2_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/MinerMk2/Desc_MinerMk2.Desc_MinerMk2_C"),
+			TEXT("MinerMk2_static"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_DeepCoreDrill.SM_FF_DeepCoreDrill"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_DeepCoreDrill_256.T_Icon_DeepCoreDrill_256"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_DeepCoreDrill_512.T_Icon_DeepCoreDrill_512"));
+		O.HideVanillaSkeletalMeshNames = { TEXT("SK_MinerMk2") };
+		O.bSuppressDecoratorFogPlanes = true;
+		O.bVerifyLadderOverlap = true;
+		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
+		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
+		Items.Add(MoveTemp(O));
+	}
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage4_GrandStorageVault"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/StorageContainerMk2/Build_StorageContainerMk2.Build_StorageContainerMk2_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/StorageContainerMk2/Desc_StorageContainerMk2.Desc_StorageContainerMk2_C"),
+			TEXT("StorageContainerMk2_static"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_GrandStorageVault.SM_FF_GrandStorageVault"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_GrandStorageVault_256.T_Icon_GrandStorageVault_256"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_GrandStorageVault_512.T_Icon_GrandStorageVault_512"));
+		O.bSuppressDecoratorFogPlanes = true;
+		O.bVerifyLadderOverlap = true;
+		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
+		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
+		Items.Add(MoveTemp(O));
+	}
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage4_AetherCapacitor"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PowerStorage/Build_PowerStorageMk1.Build_PowerStorageMk1_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PowerStorage/Desc_PowerStorageMk1.Desc_PowerStorageMk1_C"),
+			TEXT("SM_PowerStorage_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_AetherCapacitor.SM_FF_AetherCapacitor"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_AetherCapacitor_256.T_Icon_AetherCapacitor_256"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_AetherCapacitor_512.T_Icon_AetherCapacitor_512"));
+		O.HideVanillaSkeletalMeshNames = { TEXT("SK_PowerStorage_01") };
+		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
+		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
+		Items.Add(MoveTemp(O));
+	}
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage4_PowerTower"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PowerTower/Build_PowerTower.Build_PowerTower_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PowerTower/Desc_PowerTower.Desc_PowerTower_C"),
+			TEXT("SM_PowerTower_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PowerTower.SM_FF_PowerTower"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_PowerTower_256.T_Icon_PowerTower_256"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_PowerTower_512.T_Icon_PowerTower_512"));
+		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
+		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
+		Items.Add(MoveTemp(O));
+	}
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage4_PowerTowerPlatform"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PowerTower/Build_PowerTowerPlatform.Build_PowerTowerPlatform_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PowerTower/Desc_PowerTowerPlatform.Desc_PowerTowerPlatform_C"),
+			TEXT("SM_PowerTower_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PowerTower.SM_FF_PowerTower"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_PowerTowerPlatform_256.T_Icon_PowerTowerPlatform_256"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_PowerTowerPlatform_512.T_Icon_PowerTowerPlatform_512"));
+		O.SecondaryMeshReplacements.Add(
+			TEXT("SM_PowerTower_Platform_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PowerTower_Platform.SM_FF_PowerTower_Platform"));
+		O.bVerifyLadderOverlap = true;
+		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
+		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
+		Items.Add(MoveTemp(O));
+	}
+	Items.Add(MakeTier3Override(
+		TEXT("Stage4_BrassLightningPylonMk3"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PowerPoleMk3/Build_PowerPoleMk3.Build_PowerPoleMk3_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PowerPoleMk3/Desc_PowerPoleMk3.Desc_PowerPoleMk3_C"),
+		TEXT("SM_PowerPole_Mk3"),
+		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_BrassLightningPylon_Mk3.SM_FF_BrassLightningPylon_Mk3"),
+		TEXT("/FantisFactory/Tier04/Icons/T_Icon_BrassLightningPylon_Mk3_256.T_Icon_BrassLightningPylon_Mk3_256"),
+		TEXT("/FantisFactory/Tier04/Icons/T_Icon_BrassLightningPylon_Mk3_512.T_Icon_BrassLightningPylon_Mk3_512")));
+	Items.Add(MakeTier3Override(
+		TEXT("Stage4_DraftingLectern"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/BlueprintDesigner/Build_BlueprintDesigner.Build_BlueprintDesigner_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/BlueprintDesigner/Desc_BlueprintDesigner.Desc_BlueprintDesigner_C"),
+		TEXT("SM_BluerpintDesigner_Computer"),
+		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_DraftingLectern.SM_FF_DraftingLectern"),
+		TEXT("/FantisFactory/Tier04/Icons/T_Icon_DraftingPavilion_256.T_Icon_DraftingPavilion_256"),
+		TEXT("/FantisFactory/Tier04/Icons/T_Icon_DraftingPavilion_512.T_Icon_DraftingPavilion_512")));
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage4_ClockworkTrackBeltMk3"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorBeltMk3/Build_ConveyorBeltMk3.Build_ConveyorBeltMk3_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorBeltMk3/Desc_ConveyorBeltMk3.Desc_ConveyorBeltMk3_C"),
+			TEXT("SM_ConveyorBelt_Mk3"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_ClockworkTrackBelt_Mk3.SM_FF_ClockworkTrackBelt_Mk3"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkTrackBelt_Mk3_256.T_Icon_ClockworkTrackBelt_Mk3_256"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkTrackBelt_Mk3_512.T_Icon_ClockworkTrackBelt_Mk3_512"));
+		O.bPatchConveyorBeltSplineMesh = true;
+		Items.Add(MoveTemp(O));
+	}
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage4_ClockworkLiftMk3"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorLiftMk3/Build_ConveyorLiftMk3.Build_ConveyorLiftMk3_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorLiftMk3/Desc_ConveyorLiftMk3.Desc_ConveyorLiftMk3_C"),
+			TEXT("SM_ConveyorLift_Bottom_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_ClockworkLift_Bottom.SM_FF_ClockworkLift_Bottom"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkLift_Mk3_256.T_Icon_ClockworkLift_Mk3_256"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkLift_Mk3_512.T_Icon_ClockworkLift_Mk3_512"));
+		O.bPatchConveyorLiftMeshes = true;
+		O.LiftBottomMeshPath = TEXT("/FantisFactory/Tier04/Meshes/SM_FF_ClockworkLift_Bottom.SM_FF_ClockworkLift_Bottom");
+		O.LiftMidMeshPath = TEXT("/FantisFactory/Tier04/Meshes/SM_FF_ClockworkLift_Mid.SM_FF_ClockworkLift_Mid");
+		O.LiftHalfMidMeshPath = TEXT("/FantisFactory/Tier04/Meshes/SM_FF_ClockworkLift_HalfMid.SM_FF_ClockworkLift_HalfMid");
+		O.LiftTopMeshPath = TEXT("/FantisFactory/Tier04/Meshes/SM_FF_ClockworkLift_Top.SM_FF_ClockworkLift_Top");
+		O.LiftBellowMeshPath = TEXT("/FantisFactory/Tier04/Meshes/SM_FF_ClockworkLift_Bellow.SM_FF_ClockworkLift_Bellow");
+		O.LiftShelfMeshPath = TEXT("/FantisFactory/Tier04/Meshes/SM_FF_ClockworkLift_Shelf.SM_FF_ClockworkLift_Shelf");
+		Items.Add(MoveTemp(O));
+	}
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage4_PneumaticTubeMk1"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyper/Build_PipeHyper.Build_PipeHyper_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyper/Desc_PipeHyper.Desc_PipeHyper_C"),
+			TEXT("SM_HyperTube_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTube_Mk1.SM_FF_PneumaticTube_Mk1"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTube_256.T_Icon_PneumaticTube_256"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTube_512.T_Icon_PneumaticTube_512"));
+		O.bPatchPipelineSplineMesh = true;
+		Items.Add(MoveTemp(O));
+	}
+	Items.Add(MakeTier3Override(
+		TEXT("Stage4_PneumaticTubeIntake"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperStart/Build_PipeHyperStart.Build_PipeHyperStart_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperStart/Desc_PipeHyperStart.Desc_PipeHyperStart_C"),
+		TEXT("SM_HyperTubeStart_01"),
+		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTube_Intake.SM_FF_PneumaticTube_Intake"),
+		TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTubeIntake_256.T_Icon_PneumaticTubeIntake_256"),
+		TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTubeIntake_512.T_Icon_PneumaticTubeIntake_512")));
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage4_PneumaticTubeSupport"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperSupport/Build_PipeHyperSupport.Build_PipeHyperSupport_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperSupport/Desc_PipeHyperSupport.Desc_PipeHyperSupport_C"),
+			TEXT("SM_HyperTubePole_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTubePole_01.SM_FF_PneumaticTubePole_01"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTubeSupport_256.T_Icon_PneumaticTubeSupport_256"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTubeSupport_512.T_Icon_PneumaticTubeSupport_512"));
+		O.ReplacementPoleVariationMeshPaths = {
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTubePole_01.SM_FF_PneumaticTubePole_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTubePole_02.SM_FF_PneumaticTubePole_02"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTubePole_03.SM_FF_PneumaticTubePole_03"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTubePole_04.SM_FF_PneumaticTubePole_04"),
+		};
+		O.ReplacementPipeSupportHeadMeshPath = TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTube_SupportHead.SM_FF_PneumaticTube_SupportHead");
+		Items.Add(MoveTemp(O));
+	}
+	Items.Add(MakeTier3Override(
+		TEXT("Stage4_PneumaticTubeStackable"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Build_HyperPoleStackable.Build_HyperPoleStackable_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Desc_HyperPoleStackable.Desc_HyperPoleStackable_C"),
+		TEXT("SM_HyperTubePoleMulti_01"),
+		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTubePole_Stackable.SM_FF_PneumaticTubePole_Stackable"),
+		TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTubeStackable_256.T_Icon_PneumaticTubeStackable_256"),
+		TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTubeStackable_512.T_Icon_PneumaticTubeStackable_512")));
+	Items.Add(MakeTier3Override(
+		TEXT("Stage4_CopperPipeStackable"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Build_PipeSupportStackable.Build_PipeSupportStackable_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PipelineSupport/Desc_PipeSupportStackable.Desc_PipeSupportStackable_C"),
+		TEXT("SM_PipePoleMulti_01"),
+		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_CopperPipePole_Stackable.SM_FF_CopperPipePole_Stackable"),
+		TEXT("/FantisFactory/Tier04/Icons/T_Icon_CopperPipeStackable_256.T_Icon_CopperPipeStackable_256"),
+		TEXT("/FantisFactory/Tier04/Icons/T_Icon_CopperPipeStackable_512.T_Icon_CopperPipeStackable_512")));
+	Items.Add(MakeTier3Override(
+		TEXT("Stage4_PneumaticTubeJunction"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperJunction/Build_HyperTubeJunction.Build_HyperTubeJunction_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperJunction/Desc_HyperTubeJunction.Desc_HyperTubeJunction_C"),
+		TEXT("SM_HyperTubeJunction_01"),
+		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTube_Junction.SM_FF_PneumaticTube_Junction"),
+		TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTubeJunction_256.T_Icon_PneumaticTubeJunction_256"),
+		TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTubeJunction_512.T_Icon_PneumaticTubeJunction_512")));
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage4_PneumaticTubeBranch"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperTJunction/Build_HypertubeTJunction.Build_HypertubeTJunction_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperTJunction/Desc_HypertubeTJunction.Desc_HypertubeTJunction_C"),
+			TEXT("SM_HyperJunction_02"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTube_Branch.SM_FF_PneumaticTube_Branch"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTubeBranch_256.T_Icon_PneumaticTubeBranch_256"),
+			TEXT("/FantisFactory/Tier04/Icons/T_Icon_PneumaticTubeBranch_512.T_Icon_PneumaticTubeBranch_512"));
+		O.SecondaryMeshReplacements.Add(
+			TEXT("SM_HyperTubeJunction_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTube_Branch.SM_FF_PneumaticTube_Branch"));
 		Items.Add(MoveTemp(O));
 	}
 	return Items;
@@ -1497,8 +1963,15 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 				OnCrashSiteDebrisBeginPlay(Debris);
 			}
 		});
+	GAnimTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
+		TEXT("FF_VisualAnim"),
+		0.0f,
+		[](float DeltaTime) -> bool
+		{
+			return TickVisualAnimations(DeltaTime);
+		});
 	GbHooksInstalled = true;
-	UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Runtime buildable, equipment, vehicle, DropPod/CrashSite, Spire phase & VFX visual hooks installed."));
+	UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Runtime buildable, equipment, vehicle, DropPod/CrashSite, Spire phase & animation hooks installed."));
 #endif
 }
 
@@ -1643,6 +2116,12 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			GCrashSiteDebrisBeginPlayHandle.Reset();
 		}
 	}
+	if (GAnimTickerHandle.IsValid())
+	{
+		FTSTicker::RemoveTicker(GAnimTickerHandle);
+		GAnimTickerHandle.Reset();
+	}
+	GAnimatedAttachments.Reset();
 	GbHooksInstalled = false;
 	GbAppliedFoundationMaterial = false;
 	GbAppliedWallMaterial = false;
@@ -1658,6 +2137,15 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedHandDredgeRigMesh.Reset();
 	GCachedSpirePhase1Mesh.Reset();
 	GCachedSpirePhase2Mesh.Reset();
+	GCachedSpirePhase3Mesh.Reset();
+	GCachedSpireP2AstrolabeMesh.Reset();
+	GCachedSpireP3ButtressesMesh.Reset();
+	GCachedSpireP3AstrolabeOuterMesh.Reset();
+	GCachedSpireP3AstrolabeInnerMesh.Reset();
+	GCachedSpireP3BeaconsMesh.Reset();
+	GCachedGrandAssemblerCamsMesh.Reset();
+	GCachedDeepCoreDrillBitMesh.Reset();
+	GCachedAetherCapacitorRotorMesh.Reset();
 	GCachedSteamCoachBodyMesh.Reset();
 	GCachedSteamCoachWheelMesh.Reset();
 	GCachedSteamCoachProxyMesh.Reset();
@@ -2592,13 +3080,14 @@ int32 FFantisVisualPatcher::PatchConveyorLiftMeshes(AFGBuildableConveyorLift* Li
 		const TWeakObjectPtr<UStaticMesh>& Replacement;
 		const TCHAR* VanillaName;
 		const TCHAR* AltVanillaName;
+		const TCHAR* AltVanillaName2;
 	} Pairs[] = {
-		{ &Lift->mBottomMesh, SparseData ? &SparseData->mBottomMesh : nullptr, Resolved.LiftBottomMesh, TEXT("SM_ConveyorLift_Bottom_01"), nullptr },
-		{ &Lift->mMidMesh, SparseData ? &SparseData->mMidMesh : nullptr, Resolved.LiftMidMesh, TEXT("SM_ConveyorLiftMid_MK1_01"), TEXT("ConveyorLiftMid_Mk2_static_LOD0") },
-		{ &Lift->mHalfMidMesh, SparseData ? &SparseData->mHalfMidMesh : nullptr, Resolved.LiftHalfMidMesh, TEXT("SM_ConveyorLiftMid_HalfSize_MK1_01"), nullptr },
-		{ &Lift->mTopMesh, SparseData ? &SparseData->mTopMesh : nullptr, Resolved.LiftTopMesh, TEXT("SM_ConveyorLift_Top_01"), nullptr },
-		{ &Lift->mBellowMesh, SparseData ? &SparseData->mBellowMesh : nullptr, Resolved.LiftBellowMesh, TEXT("ConveyorLift_Connector"), nullptr },
-		{ &Lift->mShelfMesh, SparseData ? &SparseData->mShelfMesh : nullptr, Resolved.LiftShelfMesh, TEXT("SM_ConveyorLift_Lift_01"), nullptr },
+		{ &Lift->mBottomMesh, SparseData ? &SparseData->mBottomMesh : nullptr, Resolved.LiftBottomMesh, TEXT("SM_ConveyorLift_Bottom_01"), nullptr, nullptr },
+		{ &Lift->mMidMesh, SparseData ? &SparseData->mMidMesh : nullptr, Resolved.LiftMidMesh, TEXT("SM_ConveyorLiftMid_MK1_01"), TEXT("ConveyorLiftMid_Mk2_static_LOD0"), TEXT("ConveyorLiftMid_Mk3_static_LOD0") },
+		{ &Lift->mHalfMidMesh, SparseData ? &SparseData->mHalfMidMesh : nullptr, Resolved.LiftHalfMidMesh, TEXT("SM_ConveyorLiftMid_HalfSize_MK1_01"), nullptr, nullptr },
+		{ &Lift->mTopMesh, SparseData ? &SparseData->mTopMesh : nullptr, Resolved.LiftTopMesh, TEXT("SM_ConveyorLift_Top_01"), nullptr, nullptr },
+		{ &Lift->mBellowMesh, SparseData ? &SparseData->mBellowMesh : nullptr, Resolved.LiftBellowMesh, TEXT("ConveyorLift_Connector"), nullptr, nullptr },
+		{ &Lift->mShelfMesh, SparseData ? &SparseData->mShelfMesh : nullptr, Resolved.LiftShelfMesh, TEXT("SM_ConveyorLift_Lift_01"), nullptr, nullptr },
 	};
 
 	for (const FLiftMeshPair& Pair : Pairs)
@@ -2645,6 +3134,7 @@ int32 FFantisVisualPatcher::PatchConveyorLiftMeshes(AFGBuildableConveyorLift* Li
 				}
 				if (CurName.Equals(Pair.VanillaName, ESearchCase::IgnoreCase)
 					|| (Pair.AltVanillaName != nullptr && CurName.Equals(Pair.AltVanillaName, ESearchCase::IgnoreCase))
+					|| (Pair.AltVanillaName2 != nullptr && CurName.Equals(Pair.AltVanillaName2, ESearchCase::IgnoreCase))
 					|| CurMesh == NewMesh)
 				{
 					const bool bChanged = (CurMesh != NewMesh);
@@ -3224,34 +3714,53 @@ bool FFantisVisualPatcher::ApplyDressedStoneWallOverrides()
 
 bool FFantisVisualPatcher::ApplySpirePhaseVisualCaches()
 {
-	auto LoadKeepSpireMesh = [](const TCHAR* AssetPath, TWeakObjectPtr<UStaticMesh>& OutCache) -> UStaticMesh*
-	{
-		if (OutCache.IsValid())
-		{
-			return OutCache.Get();
-		}
-		UStaticMesh* Loaded = LoadObject<UStaticMesh>(nullptr, AssetPath);
-		if (!IsValid(Loaded))
-		{
-			UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher: Failed to load Spire mesh '%s'."), AssetPath);
-			return nullptr;
-		}
-		FFantisFactoryModule::KeepAssetAlive(Loaded);
-		for (const FStaticMaterial& MatSlot : Loaded->GetStaticMaterials())
-		{
-			FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
-		}
-		OutCache = Loaded;
-		return Loaded;
-	};
-
-	UStaticMesh* Phase1Mesh = LoadKeepSpireMesh(
+	UStaticMesh* Phase1Mesh = LoadAndKeepStaticMeshAsset(
 		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_SpireOfAscension_Phase1.SM_FF_SpireOfAscension_Phase1"),
-		GCachedSpirePhase1Mesh);
-	UStaticMesh* Phase2Mesh = LoadKeepSpireMesh(
+		GCachedSpirePhase1Mesh,
+		TEXT("SpirePhase1"));
+	UStaticMesh* Phase2Mesh = LoadAndKeepStaticMeshAsset(
 		TEXT("/FantisFactory/Tier02/Meshes/SM_FF_SpireOfAscension_Phase2.SM_FF_SpireOfAscension_Phase2"),
-		GCachedSpirePhase2Mesh);
-	return IsValid(Phase1Mesh) && IsValid(Phase2Mesh);
+		GCachedSpirePhase2Mesh,
+		TEXT("SpirePhase2"));
+	UStaticMesh* Phase3Mesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireOfAscension_Phase3.SM_FF_SpireOfAscension_Phase3"),
+		GCachedSpirePhase3Mesh,
+		TEXT("SpirePhase3"));
+
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireP2_AstrolabeRing.SM_FF_SpireP2_AstrolabeRing"),
+		GCachedSpireP2AstrolabeMesh,
+		TEXT("SpireP2AstrolabeRing"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireP3_FloatingButtresses.SM_FF_SpireP3_FloatingButtresses"),
+		GCachedSpireP3ButtressesMesh,
+		TEXT("SpireP3FloatingButtresses"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireP3_AstrolabeOuter.SM_FF_SpireP3_AstrolabeOuter"),
+		GCachedSpireP3AstrolabeOuterMesh,
+		TEXT("SpireP3AstrolabeOuter"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireP3_AstrolabeInner.SM_FF_SpireP3_AstrolabeInner"),
+		GCachedSpireP3AstrolabeInnerMesh,
+		TEXT("SpireP3AstrolabeInner"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireP3_ArcaneBeacons.SM_FF_SpireP3_ArcaneBeacons"),
+		GCachedSpireP3BeaconsMesh,
+		TEXT("SpireP3ArcaneBeacons"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_ClockworkGrandAssembler_Cams.SM_FF_ClockworkGrandAssembler_Cams"),
+		GCachedGrandAssemblerCamsMesh,
+		TEXT("GrandAssemblerCams"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_DeepCoreDrill_Bit.SM_FF_DeepCoreDrill_Bit"),
+		GCachedDeepCoreDrillBitMesh,
+		TEXT("DeepCoreDrillBit"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_AetherCapacitor_Rotor.SM_FF_AetherCapacitor_Rotor"),
+		GCachedAetherCapacitorRotorMesh,
+		TEXT("AetherCapacitorRotor"));
+
+	return IsValid(Phase1Mesh) && IsValid(Phase2Mesh) && IsValid(Phase3Mesh);
 }
 
 bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator* Elevator, const UFGGamePhase* CurrentPhase)
@@ -3261,14 +3770,23 @@ bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator* Elev
 		return false;
 	}
 
-	if (!GCachedSpirePhase1Mesh.IsValid() || !GCachedSpirePhase2Mesh.IsValid())
+	if (!GCachedSpirePhase1Mesh.IsValid() || !GCachedSpirePhase2Mesh.IsValid() || !GCachedSpirePhase3Mesh.IsValid())
 	{
 		ApplySpirePhaseVisualCaches();
 	}
 
-	const bool bUnlockPhase2 = CurrentPhase != nullptr
-		&& FantisFactoryCore::IsSpirePhase2UnlockedForLastTier(CurrentPhase->mLastTierOfPhase);
-	UStaticMesh* TargetMesh = bUnlockPhase2 ? GCachedSpirePhase2Mesh.Get() : GCachedSpirePhase1Mesh.Get();
+	const uint8 VisualPhase = CurrentPhase
+		? FantisFactoryCore::ComputeSpireVisualPhase(CurrentPhase->mLastTierOfPhase)
+		: 1;
+	UStaticMesh* TargetMesh = GCachedSpirePhase1Mesh.Get();
+	if (VisualPhase >= 3 && GCachedSpirePhase3Mesh.IsValid())
+	{
+		TargetMesh = GCachedSpirePhase3Mesh.Get();
+	}
+	else if (VisualPhase >= 2 && GCachedSpirePhase2Mesh.IsValid())
+	{
+		TargetMesh = GCachedSpirePhase2Mesh.Get();
+	}
 	if (!IsValid(TargetMesh))
 	{
 		return false;
@@ -3280,6 +3798,10 @@ bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator* Elev
 	for (UStaticMeshComponent* SMC : MeshComponents)
 	{
 		if (!IsValid(SMC))
+		{
+			continue;
+		}
+		if (SMC->GetName().StartsWith(TEXT("FF_SpireAnim_"), ESearchCase::IgnoreCase))
 		{
 			continue;
 		}
@@ -3305,11 +3827,58 @@ bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator* Elev
 		}
 	}
 
+	// Synchronize live animated orbital & levitating Spire sub-meshes
+	if (VisualPhase <= 1)
+	{
+		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_"));
+	}
+	else if (VisualPhase == 2)
+	{
+		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P3"));
+		AttachOrSyncAnimatedComponent(
+			Elevator,
+			FName(TEXT("FF_SpireAnim_P2Halo")),
+			GCachedSpireP2AstrolabeMesh.Get(),
+			FVector(0.0, 0.0, 3280.0),
+			EAnimatedVisualKind::SpireP2Halo);
+	}
+	else
+	{
+		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P2"));
+		AttachOrSyncAnimatedComponent(
+			Elevator,
+			FName(TEXT("FF_SpireAnim_P3Buttresses")),
+			GCachedSpireP3ButtressesMesh.Get(),
+			FVector(0.0, 0.0, 3100.0),
+			EAnimatedVisualKind::SpireP3Buttresses);
+		AttachOrSyncAnimatedComponent(
+			Elevator,
+			FName(TEXT("FF_SpireAnim_P3AstroOuter")),
+			GCachedSpireP3AstrolabeOuterMesh.Get(),
+			FVector(0.0, 0.0, 4600.0),
+			EAnimatedVisualKind::SpireP3AstroOuter);
+		AttachOrSyncAnimatedComponent(
+			Elevator,
+			FName(TEXT("FF_SpireAnim_P3AstroInner")),
+			GCachedSpireP3AstrolabeInnerMesh.Get(),
+			FVector(0.0, 0.0, 4600.0),
+			EAnimatedVisualKind::SpireP3AstroInner);
+		AttachOrSyncAnimatedComponent(
+			Elevator,
+			FName(TEXT("FF_SpireAnim_P3Beacons")),
+			GCachedSpireP3BeaconsMesh.Get(),
+			FVector(0.0, 0.0, 5850.0),
+			EAnimatedVisualKind::SpireP3Beacons);
+	}
+
 	if (bSwapped)
 	{
+		const TCHAR* PhaseLabel = (VisualPhase >= 3)
+			? TEXT("Phase 3 Clockwork Citadel & Arcane Beacons")
+			: ((VisualPhase == 2) ? TEXT("Phase 2 Dark Stone Keep & Astrolabe") : TEXT("Phase 1 Scaffolding"));
 		UE_LOG(LogFantisFactory, Log,
 			TEXT("FFantisVisualPatcher: Updated Spire of Ascension visual to %s (mLastTierOfPhase=%d)."),
-			bUnlockPhase2 ? TEXT("Phase 2 Dark Stone Keep") : TEXT("Phase 1 Scaffolding"),
+			PhaseLabel,
 			CurrentPhase ? CurrentPhase->mLastTierOfPhase : -1);
 	}
 	return bSwapped;
@@ -3529,6 +4098,47 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 	if (AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Buildable))
 	{
 		OnFactoryProductionEffectsStarted(Factory, false);
+	}
+
+	if (!Buildable->IsTemplate())
+	{
+		static const FName kGrandAssemblerId(TEXT("Stage4_ClockworkGrandAssembler"));
+		static const FName kDeepCoreDrillId(TEXT("Stage4_DeepCoreDrill"));
+		static const FName kAetherCapacitorId(TEXT("Stage4_AetherCapacitor"));
+		if (Resolved->Id == kGrandAssemblerId || Resolved->Id == kDeepCoreDrillId || Resolved->Id == kAetherCapacitorId)
+		{
+			if (!GCachedGrandAssemblerCamsMesh.IsValid() || !GCachedDeepCoreDrillBitMesh.IsValid() || !GCachedAetherCapacitorRotorMesh.IsValid())
+			{
+				ApplySpirePhaseVisualCaches();
+			}
+			if (Resolved->Id == kGrandAssemblerId)
+			{
+				AttachOrSyncAnimatedComponent(
+					Buildable,
+					FName(TEXT("FF_Anim_GrandAssemblerCams")),
+					GCachedGrandAssemblerCamsMesh.Get(),
+					FVector(0.0, 0.0, 740.0),
+					EAnimatedVisualKind::GrandAssemblerCams);
+			}
+			else if (Resolved->Id == kDeepCoreDrillId)
+			{
+				AttachOrSyncAnimatedComponent(
+					Buildable,
+					FName(TEXT("FF_Anim_DeepCoreDrillBit")),
+					GCachedDeepCoreDrillBitMesh.Get(),
+					FVector(0.0, 0.0, 260.0),
+					EAnimatedVisualKind::DeepCoreDrillBit);
+			}
+			else if (Resolved->Id == kAetherCapacitorId)
+			{
+				AttachOrSyncAnimatedComponent(
+					Buildable,
+					FName(TEXT("FF_Anim_AetherCapacitorRotor")),
+					GCachedAetherCapacitorRotorMesh.Get(),
+					FVector(0.0, 0.0, 560.0),
+					EAnimatedVisualKind::AetherCapacitorRotor);
+			}
+		}
 	}
 
 	if (AFGBuildableSpaceElevator* Elevator = Cast<AFGBuildableSpaceElevator>(Buildable))

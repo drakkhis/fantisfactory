@@ -94,7 +94,7 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_Scan.MSG_Onboarding_Scan",
       "category": "Onboarding",
       "audioMode": "custom_full",
-      "title": "Seek Bog Iron Ore",
+      "title": "Seek Bog Iron",
       "message": "Next, use your divining sense to locate and gather raw bog iron ore so you may raise the Keep. If you cannot find iron, look harder. My scrying crystal assures me this valley is practically tripping over the stuff.",
       "subtitles": [
         { "index": 0, "sender": "master", "text": "Next, use your divining sense to locate and gather raw bog iron ore so you may raise the Keep.", "fixedTimeStamp": null },

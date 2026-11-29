@@ -235,14 +235,26 @@ def build_the_keep_hub() -> int:
         parts.append(mp.create_part(f"SidePalisadeRail_{sx}", mp.bm_box((px, -10.10, 0.92), (0.22, 4.40, 1.05)), mat_planks, export_col, 0.02, True, 1))
         parts.append(mp.create_part(f"SidePalisadeCap_{sx}", mp.bm_box((px, -10.10, 1.48), (0.28, 4.46, 0.12)), mat_oak, export_col, 0.015, True, 1))
 
-    # Collision hulls: decks walkable everywhere, solid Keep Lodge + Generator Parapets + Signal Brazier
+    # Collision hulls: decks walkable everywhere, solid Keep Lodge + Chimney + Palisade Walls + Posts + Generator Parapets + Signal Brazier
     ucx_boxes = [
         ("UCX_SM_FF_TheKeep_HUB_CourtDeck", (-0.30, -7.65, 0.19), (11.30, 10.10, 0.38)),
         ("UCX_SM_FF_TheKeep_HUB_PorchDeck", (-0.35, -0.95, 0.34), (11.20, 3.08, 0.68)),
         ("UCX_SM_FF_TheKeep_HUB_GenDeck", (-0.20, 10.75, 0.44), (10.20, 4.20, 0.88)),
-        ("UCX_SM_FF_TheKeep_HUB_Lodge", (0.05, 4.62, 4.35), (9.00, 7.60, 8.70)),
-        ("UCX_SM_FF_TheKeep_HUB_Brazier", (0.0, -10.35, 1.45), (3.80, 3.80, 2.20)),
+        ("UCX_SM_FF_TheKeep_HUB_WestDeck", (-6.35, 5.05, 0.30), (3.10, 8.30, 0.60)),
+        ("UCX_SM_FF_TheKeep_HUB_Lodge", (0.05, 4.62, 4.35), (9.20, 7.80, 8.70)),
+        ("UCX_SM_FF_TheKeep_HUB_Chimney", (4.55, 4.55, 4.50), (1.65, 1.85, 9.00)),
+        ("UCX_SM_FF_TheKeep_HUB_Brazier", (0.0, -10.35, 1.65), (4.10, 4.10, 2.60)),
+        ("UCX_SM_FF_TheKeep_HUB_FrontPalisadeL", (-3.40, -12.45, 0.96), (4.26, 0.30, 1.16)),
+        ("UCX_SM_FF_TheKeep_HUB_FrontPalisadeR", (2.80, -12.45, 0.96), (4.26, 0.30, 1.16)),
+        ("UCX_SM_FF_TheKeep_HUB_SidePalisadeL", (-5.50, -10.10, 0.96), (0.36, 4.90, 1.16)),
+        ("UCX_SM_FF_TheKeep_HUB_SidePalisadeR", (4.90, -10.10, 0.96), (0.36, 4.90, 1.16)),
+        ("UCX_SM_FF_TheKeep_HUB_RearPostL", (-5.50, -3.15, 2.15), (0.36, 0.36, 3.60)),
+        ("UCX_SM_FF_TheKeep_HUB_RearPostR", (4.90, -3.15, 2.15), (0.36, 0.36, 3.60)),
+        ("UCX_SM_FF_TheKeep_HUB_PorchPostL", (-2.95, -1.12, 1.95), (0.30, 0.30, 2.55)),
+        ("UCX_SM_FF_TheKeep_HUB_PorchPostR", (3.05, -1.12, 1.95), (0.30, 0.30, 2.55)),
         ("UCX_SM_FF_TheKeep_HUB_GenRearWall", (-0.20, 12.72, 1.32), (10.20, 0.36, 0.88)),
+        ("UCX_SM_FF_TheKeep_HUB_GenSideWallL", (-5.15, 10.85, 1.32), (0.36, 3.90, 0.88)),
+        ("UCX_SM_FF_TheKeep_HUB_GenSideWallR", (4.75, 10.85, 1.32), (0.36, 3.90, 0.88)),
     ]
 
     lights = [
