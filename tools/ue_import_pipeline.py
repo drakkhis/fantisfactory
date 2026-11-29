@@ -163,6 +163,13 @@ def run_ue_import(manifest_path: Path) -> None:
             tex.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI)
             tex.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
             tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_EDITOR_ICON)
+        elif kind == "ui_clamp":
+            tex.set_editor_property("srgb", True)
+            tex.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI)
+            tex.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
+            tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_EDITOR_ICON)
+            tex.set_editor_property("address_x", unreal.TextureAddress.TA_CLAMP)
+            tex.set_editor_property("address_y", unreal.TextureAddress.TA_CLAMP)
         else:
             tex.set_editor_property("srgb", True)
             tex.set_editor_property("compression_no_alpha", False)

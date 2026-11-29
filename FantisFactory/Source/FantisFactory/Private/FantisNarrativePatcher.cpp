@@ -22,6 +22,7 @@
 #include "LevelSequence.h"
 #include "LevelSequenceActor.h"
 #include "LevelSequencePlayer.h"
+#include "Materials/MaterialInterface.h"
 #include "MediaPlayer.h"
 #include "Misc/CoreMiscDefines.h"
 #include "Misc/Paths.h"
@@ -87,6 +88,7 @@ FDelegateHandle GPostAkEventBeforeHandle;
 
 bool GbNarrativeHooksInstalled = false;
 bool GbSpecsIndexed = false;
+bool GbSendersPatched = false;
 
 bool IsRuntimeGameContext()
 {
@@ -239,26 +241,94 @@ USoundWave* LoadAndKeepSoundWave(const TCHAR* AssetPath)
 
 void PatchSenderAssets()
 {
-	static const TCHAR* SenderClassPaths[] = {
+	if (GbSendersPatched)
+	{
+		return;
+	}
+
+	static const TCHAR* MasterLogoPath = TEXT("/FantisFactory/UI/MI_FF_UI_MasterAldricLogo.MI_FF_UI_MasterAldricLogo");
+	static const TCHAR* EldritchLogoPath = TEXT("/FantisFactory/UI/MI_FF_UI_EldritchLogo.MI_FF_UI_EldritchLogo");
+
+	UMaterialInterface* MasterLogoMat = LoadObject<UMaterialInterface>(nullptr, MasterLogoPath);
+	if (IsValid(MasterLogoMat))
+	{
+		FFantisFactoryModule::KeepAssetAlive(MasterLogoMat);
+	}
+	else
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("[Narrative] Failed to load Master Aldric logo material '%s'"), MasterLogoPath);
+	}
+
+	UMaterialInterface* EldritchLogoMat = LoadObject<UMaterialInterface>(nullptr, EldritchLogoPath);
+	if (IsValid(EldritchLogoMat))
+	{
+		FFantisFactoryModule::KeepAssetAlive(EldritchLogoMat);
+	}
+	else
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("[Narrative] Failed to load Eldritch logo material '%s'"), EldritchLogoPath);
+	}
+
+	static const TCHAR* MasterSenderClassPaths[] = {
 		TEXT("/Game/FactoryGame/Interface/UI/Message/Sender/Sender_ADA.Sender_ADA_C"),
 		TEXT("/Game/FactoryGame/Interface/UI/Message/Sender/Sender_ADA_Ficsmas.Sender_ADA_Ficsmas_C"),
 		TEXT("/Game/FactoryGame/Interface/UI/Message/Sender/Sender_ADA_Pelevator.Sender_ADA_Pelevator_C"),
 	};
 
+	bool bAllPatched = IsValid(MasterLogoMat) && IsValid(EldritchLogoMat);
 	const FText MasterDisplayName = FText::FromString(TEXT("Master Aldric"));
-	for (const TCHAR* ClassPath : SenderClassPaths)
+	for (const TCHAR* ClassPath : MasterSenderClassPaths)
 	{
 		UClass* SenderClass = LoadClass<UFGMessageSender>(nullptr, ClassPath);
 		if (!IsValid(SenderClass))
 		{
+			bAllPatched = false;
 			continue;
 		}
 		FFantisFactoryModule::KeepAssetAlive(SenderClass);
 		if (UFGMessageSender* CDO = Cast<UFGMessageSender>(SenderClass->GetDefaultObject()))
 		{
 			CDO->mSenderName = MasterDisplayName;
+			if (IsValid(MasterLogoMat))
+			{
+				CDO->mLogoMaterial = MasterLogoMat;
+			}
+		}
+		else
+		{
+			bAllPatched = false;
 		}
 	}
+
+	static const TCHAR* AlienSenderClassPath = TEXT("/Game/FactoryGame/Interface/UI/Message/Sender/Sender_Aliens.Sender_Aliens_C");
+	if (UClass* AlienSenderClass = LoadClass<UFGMessageSender>(nullptr, AlienSenderClassPath))
+	{
+		FFantisFactoryModule::KeepAssetAlive(AlienSenderClass);
+		if (UFGMessageSender* AlienCDO = Cast<UFGMessageSender>(AlienSenderClass->GetDefaultObject()))
+		{
+			if (IsValid(EldritchLogoMat))
+			{
+				AlienCDO->mLogoMaterial = EldritchLogoMat;
+			}
+		}
+		else
+		{
+			bAllPatched = false;
+		}
+	}
+	else
+	{
+		bAllPatched = false;
+	}
+
+	GbSendersPatched = bAllPatched;
+	UE_LOG(
+		LogFantisFactory,
+		Log,
+		TEXT("[Narrative] Patched sender logos (MasterAldric=%s, Eldritch=%s, AllPatched=%s)."),
+		IsValid(MasterLogoMat) ? TEXT("ok") : TEXT("missing"),
+		IsValid(EldritchLogoMat) ? TEXT("ok") : TEXT("missing"),
+		bAllPatched ? TEXT("true") : TEXT("false"));
 }
 
 void PatchSingleMessageAsset(UFGMessage* Message, const FFantisNarrativeOverrideSpec& Spec)
@@ -959,6 +1029,7 @@ void FFantisNarrativePatcher::InstallRuntimeHooks()
 		UFGAudioMessage::InitMessage,
 		[](auto& /*Scope*/, UFGAudioMessage* /*Self*/, UFGMessage* Message)
 		{
+			PatchSenderAssets();
 			if (const FFantisNarrativeOverrideSpec* Spec = FindSpecForMessage(Message))
 			{
 				PatchSingleMessageAsset(Message, *Spec);
@@ -1104,6 +1175,7 @@ void FFantisNarrativePatcher::UninstallRuntimeHooks()
 		return;
 	}
 	GbNarrativeHooksInstalled = false;
+	GbSendersPatched = false;
 
 	StopActiveIntroVoice();
 	PruneAndStopActivePlayback(nullptr);

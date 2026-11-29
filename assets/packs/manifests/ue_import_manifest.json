@@ -743,6 +743,44 @@
           1.0
         ]
       }
+    },
+    {
+      "name": "MI_FF_UI_MasterAldricLogo",
+      "dest_folder": "/FantisFactory/UI",
+      "texture_folder": "/FantisFactory/UI/Textures",
+      "parent": "/Game/FactoryGame/Interface/UI/Message/MI_UI_ADALogo_Standard",
+      "textures": {
+        "AdaLogoTexture": {
+          "file": "assets/textures/custom/ui_sender/T_UI_MasterAldric_Logo.png",
+          "kind": "ui_clamp"
+        },
+        "SppechBubbleTexture": {
+          "file": "assets/textures/custom/ui_sender/T_UI_MasterAldric_Scroll.png",
+          "kind": "ui_clamp"
+        }
+      },
+      "scalars": {
+        "BubbleStaticScale": 1.15
+      }
+    },
+    {
+      "name": "MI_FF_UI_EldritchLogo",
+      "dest_folder": "/FantisFactory/UI",
+      "texture_folder": "/FantisFactory/UI/Textures",
+      "parent": "/Game/FactoryGame/Interface/UI/Message/MI_UI_ADALogo_Standard",
+      "textures": {
+        "AdaLogoTexture": {
+          "file": "assets/textures/custom/ui_sender/T_UI_Eldritch_Logo.png",
+          "kind": "ui_clamp"
+        },
+        "SppechBubbleTexture": {
+          "file": "assets/textures/custom/ui_sender/T_UI_Eldritch_Rune.png",
+          "kind": "ui_clamp"
+        }
+      },
+      "scalars": {
+        "BubbleStaticScale": 1.15
+      }
     }
   ],
   "icons": [

@@ -79,7 +79,7 @@ fantisfactory/
 
 ## Current Release Status & Next Milestones
 
-- **Completed (v0.2.1 — Tiers 0–4, Satisfactory `1.2+`):**
+- **Completed (v0.2.2 — Tiers 0–4, Satisfactory `1.2+`):**
   1. **Tiers 0–1 (Vertical Slice):** Frontier Timber & Wrought Iron — fuel-free **Woodcutter's Axe**, **Timber Planks**, **Architect's Staff**, **Warding Rod**, **Arrival Vessel**, **The Keep**, **Hearth Burner**, **Mk.1 Wooden Rollers**, **Stone Bloomery**, **Timber Sawmill**, **Timber Windmill**, and **The Spire of Ascension (Phase 1)**.
   2. **Tier 2:** Stone Masonry, Iron Gears, Charcoal Kilns, **Mk.2 Brass-Strapped Rollers & Lifts**, and Masonry upgrades.
   3. **Tier 3:** Brass Alloys, **Steam Boilers & Turbines**, **Masonry Windmills**, **Water Wheel Pump**, **Stone Cistern**, **Copper Fluid Pipes**, and **The Spire of Ascension (Phase 2)**.
