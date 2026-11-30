@@ -1,0 +1,23 @@
+# FantisFactory Changelog
+
+## [0.2.4] - 2026-11-30
+
+### Added & Changed
+- **Sky Dragon & Hatchlings (Manta Replacement):**
+  - Replaced the vanilla ambient Manta (`BP_Manta`) and its 8 trailing baby birds with a black Mountain Dragon (`SK_FF_Dragon`, 12k tris) and 8 animated skeletal hatchlings (`SK_FF_DragonHatchling`, 3k tris) using `MI_FF_BlackDragon` (parented to vanilla `MM_Creature` — zero extra mod ShaderMaps).
+  - Authored seamless, zero-pop composite Fly+Glide flight loops (`8.00s` adult, `4.80s` staggered hatchlings) with streamlined swept-back limbs in flight.
+  - Hooked `AFGManta::BeginPlay` (`OnMantaBeginPlay`) in `FantisVisualPatcher` so world-placed `BP_Manta` actors swap cleanly on load.
+- **Handheld Portable Miner:**
+  - Hooked `AFGPortableMinerDispenser` (`PatchHandheldPortableMiner`) to hide the vanilla first/third-person `SK_1PportableMiner_01` mesh and attach `SM_FF_HandDredgeRig_Item`.
+- **The Keep (HUB) Sci-Fi Prop Cleanup:**
+  - Suppressed remaining vanilla sci-fi HUB props (`HubCamera` / `HubCamera1` Niagara spheres, `SM_HubComputer_01`, `SM_HubMonitor_01`, `mMiniGame`, and `BP_NewtonsCradle` interactable actor) on `Build_TradingPost_C` and live `AFGBuildableTradingPost` instances.
+- **AWESOME Shop Tier Overhaul (Phase 1 + Ladder & Walkways):**
+  - Added data-driven per-class `ApplyShopTierSkins()` engine (`tools/generate_shop_skin_rules.py` -> `FantisShopSkinRulesGenerated.inl`, 100 Tier 2/3 rules) converting architecture families (ramps, stairs, quarter pipes, walls, roofs, pillars, barriers, fences, and all 6 `Build_Catwalk*` variants in `M_FF_WroughtIron`) to tier-appropriate materials.
+  - Built custom Tier 2 medieval `SM_FF_Ladder` (oak rungs + wrought-iron side rails/brackets, 1,048 tris) and 5 `SM_FF_Walkway_{Straight,Turn,T,Cross,Ramp}` meshes (timber plank decks + wrought-iron railings, 660–1,452 tris) with 256/512px icons, wired to `Build_Ladder` and `Build_Walkway*` (`SM_Catwalk_*_01` instances).
+- **Tooling:**
+  - Added `tools/audit_shop_coverage.py`, `tools/generate_shop_skin_rules.py`, `tools/unity_unpack.py`, `tools/inspect_fbx.py`, `tools/render_clay.py`, `tools/models/dragon_textures.py`, `tools/models/dragon_mesh.py`, and `tools/models/build_t2_ladder_and_walkways.py`.
+  - Extended `tools/ue_import_pipeline.py` with `skeletal_meshes` import + `skip_full_save`, and `FantisExtractor` with `--dump-assets`.
+
+### Technical
+- Maintained **strictly 2 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6`.
+- All C++20 progression core tests, Python tooling checks, and `./tools/check_env.sh` pass.

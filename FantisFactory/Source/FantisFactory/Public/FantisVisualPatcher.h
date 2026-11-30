@@ -14,7 +14,9 @@ class AFGCrashSiteDebrisActor;
 class AFGDropPod;
 class AFGEquipmentStunSpear;
 class AFGGamePhaseManager;
+class AFGManta;
 class AFGPortableMiner;
+class AFGPortableMinerDispenser;
 class AFGStartingPod;
 class AFGWheeledVehicle;
 class AFGWheeledVehicleHologram;
@@ -111,6 +113,7 @@ private:
 	static void PatchBuildGunVisuals(AFGBuildGun* BuildGun, bool bEnsureReplacementVisible = true);
 	static void PatchWardingRodVisuals(AFGEquipmentStunSpear* StunSpear, bool bEnsureReplacementVisible = true);
 	static void OnPortableMinerBeginPlay(AFGPortableMiner* Miner);
+	static void PatchHandheldPortableMiner(AFGPortableMinerDispenser* Dispenser, bool bEnsureReplacementVisible = true);
 	static void OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle);
 	static void OnWheeledVehicleProxyBeginPlay(AFGWheeledVehicleProxyActor* Proxy);
 	static void OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHologram* Hologram);
@@ -122,6 +125,7 @@ private:
 	static void OnDropPodBeginPlay(AFGDropPod* DropPod);
 	static void OnCrashSiteDebrisActorBeginPlay(AFGCrashSiteDebrisActor* DebrisActor);
 	static void OnCrashSiteDebrisBeginPlay(AFGCrashSiteDebris* CrashDebris);
+	static void OnMantaBeginPlay(AFGManta* Manta);
 	static bool PatchFactoryLegsComponent(UFGFactoryLegsComponent* LegsComp, const FFantisResolvedOverride& Resolved);
 	static bool PatchStaticMeshComponent(UStaticMeshComponent* SMC, const FFantisResolvedOverride& Resolved);
 	static bool PatchSkeletalMeshComponent(USkeletalMeshComponent* SkelComp, const FFantisResolvedOverride& Resolved);

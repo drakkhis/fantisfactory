@@ -84,6 +84,7 @@ internal static class Program
         string? dumpSpecsOut = null;
         string? dumpNarrativeOut = null;
         string? inspectTex = null;
+        string? dumpAssets = null;
         string? outDir = Path.Combine(repoRoot, "assets", "reference_models", "raw_glbs");
 
         for (var i = 0; i < args.Length; i++)
@@ -96,11 +97,13 @@ internal static class Program
                 dumpNarrativeOut = args[++i];
             else if (args[i].Equals("--inspect-tex", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                 inspectTex = args[++i];
+            else if (args[i].Equals("--dump-assets", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                dumpAssets = args[++i];
             else if (args[i].Equals("--out", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                 outDir = args[++i];
         }
 
-        if (!smokeTest && !extractAll && filter is null && dumpSpecsOut is null && dumpNarrativeOut is null && inspectTex is null)
+        if (!smokeTest && !extractAll && filter is null && dumpSpecsOut is null && dumpNarrativeOut is null && inspectTex is null && dumpAssets is null)
         {
             Console.WriteLine("Usage: FantisExtractor [--smoke-test] [--extract-all] [--filter <sub>] [--with-materials] [--out <dir>] [--dump-specs <json_out>] [--dump-narrative <json_out>] [--inspect-tex <sub>]");
             return 1;
@@ -246,7 +249,35 @@ internal static class Program
             InspectTextureChannels(provider, inspectTex);
         }
 
+        if (dumpAssets is not null)
+        {
+            DumpAssetsGeneric(provider, dumpAssets, outDir);
+        }
+
         return 0;
+    }
+
+    /// <summary>Lists every package whose path contains <paramref name="sub"/> and dumps all exports as JSON (read-only research aid).</summary>
+    private static void DumpAssetsGeneric(DefaultFileProvider provider, string sub, string outDir)
+    {
+        Directory.CreateDirectory(outDir);
+        var files = provider.Files.Values
+            .Where(f => f.Path.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)
+                     && f.Path.Contains(sub, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToList();
+        Console.WriteLine($"dump-assets: {files.Count} package(s) match '{sub}'");
+        foreach (var f in files)
+        {
+            Console.WriteLine("  " + f.Path);
+            try
+            {
+                if (!provider.TryLoadPackage(f, out var pkg)) { Console.WriteLine("    ! load failed"); continue; }
+                var objs = pkg.GetExports().ToList();
+                var json = Newtonsoft.Json.JsonConvert.SerializeObject(objs, Newtonsoft.Json.Formatting.Indented);
+                File.WriteAllText(Path.Combine(outDir, f.Path.Replace("/", "__") + ".json"), json);
+            }
+            catch (Exception ex) { Console.WriteLine("    ! " + ex.Message); }
+        }
     }
 
     private static FCustomVersionContainer LoadCustomVersions(string path)

@@ -13,6 +13,8 @@
 #include "Buildables/FGBuildablePole.h"
 #include "Buildables/FGBuildablePowerStorage.h"
 #include "Buildables/FGBuildableSpaceElevator.h"
+#include "Buildables/FGBuildableTradingPost.h"
+#include "Animation/AnimSequence.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/LightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -44,7 +46,9 @@
 #include "FGGamePhase.h"
 #include "FGGamePhaseManager.h"
 #include "FGLadderComponent.h"
+#include "FGManta.h"
 #include "FGPortableMiner.h"
+#include "Equipment/FGPortableMinerDispenser.h"
 #include "FGProductionIndicatorInstanceComponent.h"
 #include "FGRecipe.h"
 #include "FGStartingPod.h"
@@ -148,9 +152,16 @@ FDelegateHandle GStartingPodEndAfterHandle;
 FDelegateHandle GDropPodBeginPlayHandle;
 FDelegateHandle GCrashSiteDebrisActorBeginPlayHandle;
 FDelegateHandle GCrashSiteDebrisBeginPlayHandle;
+FDelegateHandle GMantaBeginPlayHandle;
 TWeakObjectPtr<UStaticMesh> GCachedArchitectsStaffMesh;
 TWeakObjectPtr<UStaticMesh> GCachedWardingRodMesh;
 TWeakObjectPtr<UStaticMesh> GCachedHandDredgeRigMesh;
+TWeakObjectPtr<UStaticMesh> GCachedHandDredgeRigItemMesh;
+TWeakObjectPtr<USkeletalMesh> GCachedDragonMesh;
+TWeakObjectPtr<UAnimSequence> GCachedDragonGlideAnim;
+TWeakObjectPtr<UStaticMesh> GCachedDragonHatchMesh;
+TWeakObjectPtr<USkeletalMesh> GCachedDragonHatchSkelMesh;
+TWeakObjectPtr<UAnimSequence> GCachedDragonHatchAnim;
 TWeakObjectPtr<UStaticMesh> GCachedSpirePhase1Mesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpirePhase2Mesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpirePhase3Mesh;
@@ -182,6 +193,8 @@ bool GbAppliedEquipmentCaches = false;
 bool GbAppliedSpirePhaseCaches = false;
 bool GbAppliedVehicleCaches = false;
 bool GbAppliedDropPodCaches = false;
+bool GbAppliedMantaDragon = false;
+bool GbAppliedShopTierSkins = false;
 
 enum class EAnimatedVisualKind : uint8
 {
@@ -1840,6 +1853,58 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTube_Branch.SM_FF_PneumaticTube_Branch"));
 		Items.Add(MoveTemp(O));
 	}
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage2_Ladder"),
+			TEXT("/Game/FactoryGame/Buildable/Building/Ladder/Build_Ladder.Build_Ladder_C"),
+			TEXT("/Game/FactoryGame/Buildable/Building/Ladder/Desc_Ladder.Desc_Ladder_C"),
+			TEXT("SM_Ladder_2m_01"),
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_Ladder.SM_FF_Ladder"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_Ladder_256.T_Icon_Ladder_256"),
+			TEXT("/FantisFactory/Tier02/Icons/T_Icon_Ladder_512.T_Icon_Ladder_512"));
+		O.bVerifyLadderOverlap = true;
+		Items.Add(MoveTemp(O));
+	}
+	Items.Add(MakeTier3Override(
+		TEXT("Stage2_WalkwayStraight"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Walkway/Build_WalkwayStraight.Build_WalkwayStraight_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Walkway/Desc_WalkwayStraight.Desc_WalkwayStraight_C"),
+		TEXT("SM_Catwalk_Straight_01"),
+		TEXT("/FantisFactory/Tier02/Meshes/SM_FF_Walkway_Straight.SM_FF_Walkway_Straight"),
+		TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_Straight_256.T_Icon_Walkway_Straight_256"),
+		TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_Straight_512.T_Icon_Walkway_Straight_512")));
+	Items.Add(MakeTier3Override(
+		TEXT("Stage2_WalkwayTurn"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Walkway/Build_WalkwayTrun.Build_WalkwayTrun_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Walkway/Desc_WalkwayTurn.Desc_WalkwayTurn_C"),
+		TEXT("SM_Catwalk_Turn_01"),
+		TEXT("/FantisFactory/Tier02/Meshes/SM_FF_Walkway_Turn.SM_FF_Walkway_Turn"),
+		TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_Turn_256.T_Icon_Walkway_Turn_256"),
+		TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_Turn_512.T_Icon_Walkway_Turn_512")));
+	Items.Add(MakeTier3Override(
+		TEXT("Stage2_WalkwayT"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Walkway/Build_WalkwayT.Build_WalkwayT_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Walkway/Desc_WalkwayT.Desc_WalkwayT_C"),
+		TEXT("SM_Catwalk_T_01"),
+		TEXT("/FantisFactory/Tier02/Meshes/SM_FF_Walkway_T.SM_FF_Walkway_T"),
+		TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_T_256.T_Icon_Walkway_T_256"),
+		TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_T_512.T_Icon_Walkway_T_512")));
+	Items.Add(MakeTier3Override(
+		TEXT("Stage2_WalkwayCross"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Walkway/Build_WalkwayCross.Build_WalkwayCross_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Walkway/Desc_WalkwayCross.Desc_WalkwayCross_C"),
+		TEXT("SM_Catwalk_Cross_01"),
+		TEXT("/FantisFactory/Tier02/Meshes/SM_FF_Walkway_Cross.SM_FF_Walkway_Cross"),
+		TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_Cross_256.T_Icon_Walkway_Cross_256"),
+		TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_Cross_512.T_Icon_Walkway_Cross_512")));
+	Items.Add(MakeTier3Override(
+		TEXT("Stage2_WalkwayRamp"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Walkway/Build_WalkwayRamp.Build_WalkwayRamp_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Walkway/Desc_WalkwayRamp.Desc_WalkwayRamp_C"),
+		TEXT("SM_Catwalk_Ramp_01"),
+		TEXT("/FantisFactory/Tier02/Meshes/SM_FF_Walkway_Ramp.SM_FF_Walkway_Ramp"),
+		TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_Ramp_256.T_Icon_Walkway_Ramp_256"),
+		TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_Ramp_512.T_Icon_Walkway_Ramp_512")));
 	return Items;
 	}();
 	return Overrides;
@@ -1928,6 +1993,10 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			{
 				PatchWardingRodVisuals(StunSpear, StunSpear->IsEquipped());
 			}
+			else if (AFGPortableMinerDispenser* MinerDispenser = Cast<AFGPortableMinerDispenser>(Self))
+			{
+				PatchHandheldPortableMiner(MinerDispenser, MinerDispenser->IsEquipped());
+			}
 		});
 	GStunSpearEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 		AFGEquipmentStunSpear,
@@ -1956,6 +2025,10 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			{
 				PatchWardingRodVisuals(StunSpear, bNewEquipmentVisible && StunSpear->IsEquipped());
 			}
+			else if (AFGPortableMinerDispenser* MinerDispenser = Cast<AFGPortableMinerDispenser>(Self))
+			{
+				PatchHandheldPortableMiner(MinerDispenser, bNewEquipmentVisible && MinerDispenser->IsEquipped());
+			}
 		});
 	GEquipmentPostCamModeHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 		AFGEquipment,
@@ -1969,6 +2042,10 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			else if (AFGEquipmentStunSpear* StunSpear = Cast<AFGEquipmentStunSpear>(Self))
 			{
 				PatchWardingRodVisuals(StunSpear, StunSpear->IsEquipped());
+			}
+			else if (AFGPortableMinerDispenser* MinerDispenser = Cast<AFGPortableMinerDispenser>(Self))
+			{
+				PatchHandheldPortableMiner(MinerDispenser, MinerDispenser->IsEquipped());
 			}
 		});
 	GPortableMinerBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
@@ -2062,6 +2139,13 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			{
 				OnCrashSiteDebrisBeginPlay(Debris);
 			}
+		});
+	GMantaBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGManta,
+		BeginPlay,
+		[](AFGManta* Self)
+		{
+			OnMantaBeginPlay(Self);
 		});
 	GAnimTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
 		TEXT("FF_VisualAnim"),
@@ -2215,6 +2299,11 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGCrashSiteBaseActor, BeginPlay, GCrashSiteDebrisBeginPlayHandle);
 			GCrashSiteDebrisBeginPlayHandle.Reset();
 		}
+		if (GMantaBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGManta, BeginPlay, GMantaBeginPlayHandle);
+			GMantaBeginPlayHandle.Reset();
+		}
 	}
 	if (GAnimTickerHandle.IsValid())
 	{
@@ -2232,9 +2321,17 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GbAppliedSpirePhaseCaches = false;
 	GbAppliedVehicleCaches = false;
 	GbAppliedDropPodCaches = false;
+	GbAppliedMantaDragon = false;
+	GbAppliedShopTierSkins = false;
 	GCachedArchitectsStaffMesh.Reset();
 	GCachedWardingRodMesh.Reset();
 	GCachedHandDredgeRigMesh.Reset();
+	GCachedHandDredgeRigItemMesh.Reset();
+	GCachedDragonMesh.Reset();
+	GCachedDragonGlideAnim.Reset();
+	GCachedDragonHatchMesh.Reset();
+	GCachedDragonHatchSkelMesh.Reset();
+	GCachedDragonHatchAnim.Reset();
 	GCachedSpirePhase1Mesh.Reset();
 	GCachedSpirePhase2Mesh.Reset();
 	GCachedSpirePhase3Mesh.Reset();
@@ -2263,6 +2360,486 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GRuntimeOverridesByClass.Reset();
 #endif
 }
+
+#if !UE_SERVER
+namespace
+{
+// Dragon replacement for the vanilla wildlife Manta (BP_Manta): one skeletal adult + 8 small static "baby" components.
+// BP_Manta is client-local (RemoteRole=ROLE_None) so this is a pure client-side template swap.
+// Tuning knobs (mesh space of SK_FF_Dragon: nose = +Y, wing axis = X, up = Z; applied before the adult scale).
+constexpr float kDragonAdultScale = 1.6f;      // ~19 m wingspan mesh -> ~30 m in the sky
+constexpr float kDragonYawFixDeg = -90.0f;     // mesh nose is +Y; Manta forward is +X
+constexpr float kHatchlingBaseScale = 0.20f;   // hatchling mesh is the full dragon pose; shrink it
+
+struct FHatchSlot { FVector Loc; float Scale; float YawDeg; float RollDeg; };
+// Loose V-formation trailing the adult (cm, adult mesh space).
+const FHatchSlot GHatchSlots[8] = {
+	{ FVector(-1500.f, -1700.f,  120.f), 1.00f,   8.f,   6.f },
+	{ FVector( 1500.f, -1900.f, -140.f), 0.95f,  -6.f,  -8.f },
+	{ FVector(-2400.f, -3000.f,  260.f), 0.85f,  14.f,   4.f },
+	{ FVector( 2300.f, -3400.f,  -60.f), 0.90f, -12.f,  -5.f },
+	{ FVector(-3300.f, -4600.f, -220.f), 0.80f,   5.f,  10.f },
+	{ FVector( 3200.f, -4900.f,  180.f), 0.75f,  -9.f,  -9.f },
+	{ FVector(-1000.f, -6200.f,  300.f), 0.70f,  10.f,   3.f },
+	{ FVector( 1100.f, -6600.f, -280.f), 0.65f, -14.f,  -3.f },
+};
+
+bool EnsureDragonAssetsLoaded(
+	USkeletalMesh*& OutDragonMesh,
+	UAnimSequence*& OutGlideAnim,
+	UStaticMesh*& OutHatchMesh,
+	USkeletalMesh*& OutHatchSkelMesh,
+	UAnimSequence*& OutHatchAnim)
+{
+	if (!GCachedDragonMesh.IsValid())
+	{
+		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactory/Creatures/Dragon/SK_FF_Dragon.SK_FF_Dragon")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Loaded);
+			for (const FSkeletalMaterial& Slot : Loaded->GetMaterials())
+			{
+				FFantisFactoryModule::KeepAssetAlive(Slot.MaterialInterface);
+			}
+			GCachedDragonMesh = Loaded;
+		}
+	}
+	if (!GCachedDragonGlideAnim.IsValid())
+	{
+		if (UAnimSequence* Loaded = LoadObject<UAnimSequence>(nullptr, TEXT("/FantisFactory/Creatures/Dragon/SK_FF_Dragon_Anim.SK_FF_Dragon_Anim")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Loaded);
+			GCachedDragonGlideAnim = Loaded;
+		}
+	}
+	if (!GCachedDragonHatchMesh.IsValid())
+	{
+		if (UStaticMesh* Loaded = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Creatures/Dragon/SM_FF_DragonHatchling.SM_FF_DragonHatchling")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Loaded);
+			for (const FStaticMaterial& Slot : Loaded->GetStaticMaterials())
+			{
+				FFantisFactoryModule::KeepAssetAlive(Slot.MaterialInterface);
+			}
+			GCachedDragonHatchMesh = Loaded;
+		}
+	}
+	if (!GCachedDragonHatchSkelMesh.IsValid())
+	{
+		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactory/Creatures/Dragon/SK_FF_DragonHatchling.SK_FF_DragonHatchling")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Loaded);
+			for (const FSkeletalMaterial& Slot : Loaded->GetMaterials())
+			{
+				FFantisFactoryModule::KeepAssetAlive(Slot.MaterialInterface);
+			}
+			GCachedDragonHatchSkelMesh = Loaded;
+		}
+	}
+	if (!GCachedDragonHatchAnim.IsValid())
+	{
+		if (UAnimSequence* Loaded = LoadObject<UAnimSequence>(nullptr, TEXT("/FantisFactory/Creatures/Dragon/SK_FF_DragonHatchling_Anim.SK_FF_DragonHatchling_Anim")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Loaded);
+			GCachedDragonHatchAnim = Loaded;
+		}
+	}
+	OutDragonMesh = GCachedDragonMesh.Get();
+	OutGlideAnim = GCachedDragonGlideAnim.Get();
+	OutHatchMesh = GCachedDragonHatchMesh.Get();
+	OutHatchSkelMesh = GCachedDragonHatchSkelMesh.Get();
+	OutHatchAnim = GCachedDragonHatchAnim.Get();
+	return IsValid(OutDragonMesh) && IsValid(OutGlideAnim) && IsValid(OutHatchMesh);
+}
+
+void ConfigureDragonSkeletalComponent(USkeletalMeshComponent* Skel, USkeletalMesh* DragonMesh, UAnimSequence* GlideAnim, const bool bLiveInstance)
+{
+	if (!IsValid(Skel) || !IsValid(DragonMesh) || !IsValid(GlideAnim))
+	{
+		return;
+	}
+	Skel->SetSkeletalMesh(DragonMesh, true);
+	Skel->EmptyOverrideMaterials();
+	if (bLiveInstance)
+	{
+		Skel->SetAnimInstanceClass(nullptr);
+		Skel->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+		Skel->PlayAnimation(GlideAnim, true);
+	}
+	else
+	{
+		Skel->AnimClass = nullptr; // BP_MantaAnim is bound to the Manta skeleton
+		Skel->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+		Skel->AnimationData.AnimToPlay = GlideAnim;
+		Skel->AnimationData.bSavedLooping = true;
+		Skel->AnimationData.bSavedPlaying = true;
+	}
+	Skel->SetRelativeRotation(FRotator(0.f, kDragonYawFixDeg, 0.f));
+	Skel->SetRelativeScale3D(FVector(kDragonAdultScale));
+}
+
+void ConfigureDragonHatchlingComponent(UStaticMeshComponent* Baby, UStaticMesh* HatchMesh, const FString& CompName)
+{
+	if (!IsValid(Baby) || !IsValid(HatchMesh))
+	{
+		return;
+	}
+	const FString Digits = CompName.RightChop(FString(TEXT("StaticMesh")).Len());
+	const int32 SlotIdx = FMath::Clamp(Digits.IsEmpty() ? 0 : FCString::Atoi(*Digits), 0, 7);
+	const FHatchSlot& Slot = GHatchSlots[SlotIdx];
+	Baby->SetStaticMesh(HatchMesh);
+	Baby->EmptyOverrideMaterials();
+	Baby->SetRelativeLocation(Slot.Loc);
+	Baby->SetRelativeRotation(FRotator(0.f, Slot.YawDeg, Slot.RollDeg));
+	Baby->SetRelativeScale3D(FVector(kHatchlingBaseScale * Slot.Scale));
+}
+
+void OnMantaBeginPlayInternal(AFGManta* Manta)
+{
+	if (!IsValid(Manta) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	USkeletalMesh* DragonMesh = nullptr;
+	UAnimSequence* GlideAnim = nullptr;
+	UStaticMesh* HatchMesh = nullptr;
+	USkeletalMesh* HatchSkelMesh = nullptr;
+	UAnimSequence* HatchAnim = nullptr;
+	if (!EnsureDragonAssetsLoaded(DragonMesh, GlideAnim, HatchMesh, HatchSkelMesh, HatchAnim))
+	{
+		return;
+	}
+
+	const FName HatchTag(TEXT("FF_DragonHatchlingSkel"));
+	int32 SkeletalPatched = 0;
+	int32 BabiesPatched = 0;
+	USkeletalMeshComponent* AdultSkel = nullptr;
+	TArray<USkeletalMeshComponent*> SkelComponents;
+	Manta->GetComponents<USkeletalMeshComponent>(SkelComponents);
+	for (USkeletalMeshComponent* Skel : SkelComponents)
+	{
+		if (IsValid(Skel) && !Skel->ComponentTags.Contains(HatchTag))
+		{
+			ConfigureDragonSkeletalComponent(Skel, DragonMesh, GlideAnim, true);
+			AdultSkel = Skel;
+			++SkeletalPatched;
+		}
+	}
+
+	const bool bUseSkeletalHatchlings = IsValid(HatchSkelMesh) && IsValid(HatchAnim);
+	TArray<UStaticMeshComponent*> StaticComponents;
+	Manta->GetComponents<UStaticMeshComponent>(StaticComponents);
+	for (UStaticMeshComponent* Baby : StaticComponents)
+	{
+		if (!IsValid(Baby))
+		{
+			continue;
+		}
+		if (bUseSkeletalHatchlings)
+		{
+			const FString CompName = Baby->GetName();
+			const FString Digits = CompName.RightChop(FString(TEXT("StaticMesh")).Len());
+			const int32 SlotIdx = FMath::Clamp(Digits.IsEmpty() ? 0 : FCString::Atoi(*Digits), 0, 7);
+			const FHatchSlot& Slot = GHatchSlots[SlotIdx];
+
+			HideMeshRenderPassOnly(Baby);
+			Baby->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+			const FName HatchCompName(*FString::Printf(TEXT("FF_DragonHatchling_%d"), SlotIdx));
+			USkeletalMeshComponent* HatchSkel = nullptr;
+			for (USkeletalMeshComponent* Existing : SkelComponents)
+			{
+				if (IsValid(Existing) && Existing->GetFName() == HatchCompName)
+				{
+					HatchSkel = Existing;
+					break;
+				}
+			}
+			if (!IsValid(HatchSkel))
+			{
+				HatchSkel = NewObject<USkeletalMeshComponent>(Manta, HatchCompName);
+				if (IsValid(HatchSkel))
+				{
+					HatchSkel->ComponentTags.AddUnique(HatchTag);
+					USceneComponent* AttachTarget = IsValid(AdultSkel) ? static_cast<USceneComponent*>(AdultSkel) : Manta->GetRootComponent();
+					if (IsValid(AttachTarget))
+					{
+						HatchSkel->AttachToComponent(AttachTarget, FAttachmentTransformRules::KeepRelativeTransform, NAME_None);
+					}
+					HatchSkel->RegisterComponent();
+				}
+			}
+			if (IsValid(HatchSkel))
+			{
+				HatchSkel->SetSkeletalMesh(HatchSkelMesh, true);
+				HatchSkel->EmptyOverrideMaterials();
+				HatchSkel->SetAnimInstanceClass(nullptr);
+				HatchSkel->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+				HatchSkel->PlayAnimation(HatchAnim, true);
+				HatchSkel->SetPosition(FMath::Fmod(SlotIdx * 0.67f, 4.5f), false);
+				HatchSkel->SetPlayRate(0.88f + (SlotIdx % 4) * 0.08f);
+				HatchSkel->SetRelativeLocation(Slot.Loc);
+				HatchSkel->SetRelativeRotation(FRotator(0.f, Slot.YawDeg, Slot.RollDeg));
+				HatchSkel->SetRelativeScale3D(FVector(kHatchlingBaseScale * Slot.Scale));
+				HatchSkel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				HatchSkel->SetGenerateOverlapEvents(false);
+				++BabiesPatched;
+			}
+		}
+		else
+		{
+			if (Baby->GetAttachSocketName() != NAME_None && Baby->GetAttachParent())
+			{
+				Baby->AttachToComponent(Baby->GetAttachParent(), FAttachmentTransformRules::KeepRelativeTransform, NAME_None);
+			}
+			ConfigureDragonHatchlingComponent(Baby, HatchMesh, Baby->GetName());
+			++BabiesPatched;
+		}
+	}
+	UE_LOG(LogFantisFactory, Log, TEXT("MantaDragon: OnMantaBeginPlay patched '%s' (adult skeletal=%d, hatchlings=%d, skelHatch=%d)."),
+		*Manta->GetName(), SkeletalPatched, BabiesPatched, bUseSkeletalHatchlings ? 1 : 0);
+}
+
+bool ApplyMantaDragonOverride()
+{
+	USkeletalMesh* DragonMesh = nullptr;
+	UAnimSequence* GlideAnim = nullptr;
+	UStaticMesh* HatchMesh = nullptr;
+	USkeletalMesh* HatchSkelMesh = nullptr;
+	UAnimSequence* HatchAnim = nullptr;
+	UClass* MantaClass = LoadObject<UClass>(nullptr, TEXT("/Game/FactoryGame/Character/Creature/Wildlife/Manta/BP_Manta.BP_Manta_C"));
+	UBlueprintGeneratedClass* MantaBPGC = Cast<UBlueprintGeneratedClass>(MantaClass);
+	if (!EnsureDragonAssetsLoaded(DragonMesh, GlideAnim, HatchMesh, HatchSkelMesh, HatchAnim) || !IsValid(MantaBPGC) || !MantaBPGC->SimpleConstructionScript)
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("MantaDragon: assets/class not ready (mesh=%d anim=%d hatch=%d manta=%d); will retry."),
+			IsValid(DragonMesh), IsValid(GlideAnim), IsValid(HatchMesh), IsValid(MantaBPGC));
+		return false;
+	}
+
+	int32 SkeletalPatched = 0;
+	int32 BabiesPatched = 0;
+	for (USCS_Node* Node : MantaBPGC->SimpleConstructionScript->GetAllNodes())
+	{
+		if (!IsValid(Node))
+		{
+			continue;
+		}
+		UActorComponent* Template = Node->GetActualComponentTemplate(MantaBPGC);
+		if (!Template)
+		{
+			Template = Node->ComponentTemplate;
+		}
+		if (USkeletalMeshComponent* Skel = Cast<USkeletalMeshComponent>(Template))
+		{
+			ConfigureDragonSkeletalComponent(Skel, DragonMesh, GlideAnim, false);
+			Node->CookedComponentInstancingData.bHasValidCookedData = false;
+			++SkeletalPatched;
+		}
+		else if (UStaticMeshComponent* Baby = Cast<UStaticMeshComponent>(Template))
+		{
+			ConfigureDragonHatchlingComponent(Baby, HatchMesh, Node->GetVariableName().ToString());
+			// Manta babies hang on spine_01/spine_02; the dragon skeleton has no such bones -> attach to the component origin.
+			Node->AttachToName = NAME_None;
+			Node->CookedComponentInstancingData.bHasValidCookedData = false;
+			++BabiesPatched;
+		}
+	}
+	for (auto& Pair : MantaBPGC->CookedComponentInstancingData)
+	{
+		Pair.Value.bHasValidCookedData = false;
+	}
+	UE_LOG(LogFantisFactory, Log, TEXT("MantaDragon: patched BP_Manta templates (adult skeletal=%d, hatchlings=%d)."), SkeletalPatched, BabiesPatched);
+	return SkeletalPatched > 0;
+}
+} // namespace
+
+void FFantisVisualPatcher::OnMantaBeginPlay(AFGManta* Manta)
+{
+	OnMantaBeginPlayInternal(Manta);
+}
+
+namespace
+{
+// ---- AWESOME Shop tier skins (Lane A: material-only re-skin) -------------------------------------------------
+// Rule table is generated by tools/generate_shop_skin_rules.py from docs/tier_buildables_registry.json.
+// Unlike ApplyMaterialSetOverride (which edits shared mesh slot 0), these rules are *per buildable class*, so a mesh shared with a
+// differently-tiered item is not affected. Applied after the Timber / Dressed Stone sets so they win for the listed classes.
+struct FShopSkinRule
+{
+	const TCHAR* ClassPath;
+	const TCHAR* MaterialPath;
+	const TCHAR* Label;
+};
+
+const FShopSkinRule GShopSkinRules[] = {
+#include "FantisShopSkinRulesGenerated.inl"
+};
+
+// Slots whose current material looks like glass/light/screen/decal keep their look (windows, lamps).
+bool ShouldKeepShopSlotMaterial(const UMaterialInterface* Existing)
+{
+	if (!Existing)
+	{
+		return false;
+	}
+	const FString Name = Existing->GetName();
+	for (const TCHAR* Needle : { TEXT("glass"), TEXT("emissive"), TEXT("lamp"), TEXT("light"), TEXT("screen"), TEXT("hologram"), TEXT("transparent"), TEXT("decal") })
+	{
+		if (Name.Contains(Needle, ESearchCase::IgnoreCase))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool ApplyShopTierSkins()
+{
+	const double StartTime = FPlatformTime::Seconds();
+	FArrayProperty* InstancesProp = FindFProperty<FArrayProperty>(UAbstractInstanceDataObject::StaticClass(), TEXT("Instances"));
+	TMap<FString, UMaterialInterface*> MaterialCache;
+
+	int32 ClassesTouched = 0;
+	int32 ClassesMissing = 0;
+	int32 LightweightEntries = 0;
+	int32 TemplateComponents = 0;
+
+	for (const FShopSkinRule& Rule : GShopSkinRules)
+	{
+		UMaterialInterface*& Mat = MaterialCache.FindOrAdd(Rule.MaterialPath);
+		if (!Mat)
+		{
+			Mat = LoadObject<UMaterialInterface>(nullptr, Rule.MaterialPath);
+			if (!IsValid(Mat))
+			{
+				UE_LOG(LogFantisFactory, Warning, TEXT("ShopTierSkins: failed to load material '%s'."), Rule.MaterialPath);
+				continue;
+			}
+			FFantisFactoryModule::KeepAssetAlive(Mat);
+		}
+
+		UClass* BuildClass = LoadClass<UObject>(nullptr, Rule.ClassPath);
+		AFGBuildable* CDO = BuildClass ? Cast<AFGBuildable>(BuildClass->GetDefaultObject()) : nullptr;
+		if (!IsValid(CDO))
+		{
+			++ClassesMissing;
+			UE_LOG(LogFantisFactory, Verbose, TEXT("ShopTierSkins: class not found for '%s' (%s)."), Rule.Label, Rule.ClassPath);
+			continue;
+		}
+		FFantisFactoryModule::KeepAssetAlive(BuildClass);
+		FFantisFactoryModule::KeepAssetAlive(CDO);
+		bool bTouched = false;
+
+		// 1. Lightweight (instanced) buildables: per-entry material overrides on this class's data object only.
+		UAbstractInstanceDataObject* DataObj = CDO->GetLightweightInstanceData();
+		if (IsValid(DataObj) && InstancesProp)
+		{
+			if (TArray<FInstanceData>* Instances = InstancesProp->ContainerPtrToValuePtr<TArray<FInstanceData>>(DataObj))
+			{
+				for (FInstanceData& Entry : *Instances)
+				{
+					if (!Entry.StaticMesh)
+					{
+						continue;
+					}
+					FFantisFactoryModule::KeepAssetAlive(Entry.StaticMesh);
+					TArray<FStaticMaterial>& MeshMats = Entry.StaticMesh->GetStaticMaterials();
+					TArray<TObjectPtr<UMaterialInterface>> NewMats;
+					for (int32 SlotIdx = 0; SlotIdx < MeshMats.Num(); ++SlotIdx)
+					{
+						UMaterialInterface* Base = (Entry.OverridenMaterials.IsValidIndex(SlotIdx) && Entry.OverridenMaterials[SlotIdx])
+							? Entry.OverridenMaterials[SlotIdx].Get()
+							: MeshMats[SlotIdx].MaterialInterface.Get();
+						UMaterialInterface* Chosen = ShouldKeepShopSlotMaterial(Base) ? Base : Mat;
+						NewMats.Add(Chosen);
+						if (!ShouldKeepShopSlotMaterial(MeshMats[SlotIdx].MaterialInterface))
+						{
+							MeshMats[SlotIdx].MaterialInterface = Chosen;
+						}
+					}
+					Entry.OverridenMaterials = MoveTemp(NewMats);
+					++LightweightEntries;
+					bTouched = true;
+				}
+			}
+		}
+
+		// 2. Static mesh component templates owned by this class (CDO subobjects, own SCS nodes, ICH overrides).
+		auto PatchTemplate = [&](UObject* CompObj) -> bool
+		{
+			UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(CompObj);
+			if (!SMC || !SMC->GetStaticMesh())
+			{
+				return false;
+			}
+			bool bChanged = false;
+			const int32 NumSlots = SMC->GetNumMaterials();
+			for (int32 SlotIdx = 0; SlotIdx < NumSlots; ++SlotIdx)
+			{
+				if (!ShouldKeepShopSlotMaterial(SMC->GetMaterial(SlotIdx)))
+				{
+					SMC->SetMaterial(SlotIdx, Mat);
+					bChanged = true;
+				}
+			}
+			return bChanged;
+		};
+		TArray<UObject*> Subobjects;
+		GetObjectsWithOuter(CDO, Subobjects, true);
+		for (UObject* Sub : Subobjects)
+		{
+			if (PatchTemplate(Sub))
+			{
+				++TemplateComponents;
+				bTouched = true;
+			}
+		}
+		if (UBlueprintGeneratedClass* BPGC = Cast<UBlueprintGeneratedClass>(BuildClass))
+		{
+			if (BPGC->SimpleConstructionScript)
+			{
+				for (USCS_Node* Node : BPGC->SimpleConstructionScript->GetAllNodes())
+				{
+					if (IsValid(Node) && PatchTemplate(Node->ComponentTemplate))
+					{
+						Node->CookedComponentInstancingData.bHasValidCookedData = false;
+						++TemplateComponents;
+						bTouched = true;
+					}
+				}
+			}
+			if (UInheritableComponentHandler* ICH = BPGC->GetInheritableComponentHandler(false))
+			{
+				for (auto It = ICH->CreateRecordIterator(); It; ++It)
+				{
+					if (PatchTemplate(It->ComponentTemplate))
+					{
+						It->CookedComponentInstancingData.bHasValidCookedData = false;
+						++TemplateComponents;
+						bTouched = true;
+					}
+				}
+			}
+			if (bTouched)
+			{
+				for (auto& Pair : BPGC->CookedComponentInstancingData)
+				{
+					Pair.Value.bHasValidCookedData = false;
+				}
+			}
+		}
+		if (bTouched)
+		{
+			++ClassesTouched;
+		}
+	}
+
+	UE_LOG(LogFantisFactory, Log,
+		TEXT("ShopTierSkins: rules=%d, classes patched=%d, class not found=%d, lightweight entries=%d, template components=%d (%.2fs)."),
+		UE_ARRAY_COUNT(GShopSkinRules), ClassesTouched, ClassesMissing, LightweightEntries, TemplateComponents, FPlatformTime::Seconds() - StartTime);
+	return ClassesTouched > 0;
+}
+} // namespace
+#endif // !UE_SERVER
 
 void FFantisVisualPatcher::ApplyAllVisualOverrides()
 {
@@ -2293,6 +2870,10 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 	{
 		GbAppliedDressedStoneWallMaterial = true;
 	}
+	if (!GbAppliedShopTierSkins && ApplyShopTierSkins())
+	{
+		GbAppliedShopTierSkins = true;
+	}
 	if (!GbAppliedEquipmentCaches && ApplyEquipmentVisualCaches())
 	{
 		GbAppliedEquipmentCaches = true;
@@ -2308,6 +2889,10 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 	if (!GbAppliedDropPodCaches && ApplyDropPodVisualCaches())
 	{
 		GbAppliedDropPodCaches = true;
+	}
+	if (!GbAppliedMantaDragon && ApplyMantaDragonOverride())
+	{
+		GbAppliedMantaDragon = true;
 	}
 
 	for (const FFantisVisualOverride& Override : GetOverrides())
@@ -2325,6 +2910,8 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 }
 
 #if !UE_SERVER
+int32 SuppressTradingPostSciFiProps(UObject* TargetObj);
+
 bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Override)
 {
 	UStaticMesh* NewMesh = LoadObject<UStaticMesh>(nullptr, *Override.ReplacementStaticMeshPath);
@@ -2517,6 +3104,15 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 		if (Override.bPatchTradingPostStages)
 		{
 			PatchedComponents += PatchTradingPostStages(BuildableCDO, NewMesh);
+			PatchedComponents += SuppressTradingPostSciFiProps(BuildableClass);
+		}
+		if (Override.Id == FName(TEXT("Stage2_Ladder")))
+		{
+			if (FObjectProperty* SegProp = FindFProperty<FObjectProperty>(BuildableCDO->GetClass(), TEXT("mLadderSegmentMesh")))
+			{
+				SegProp->SetObjectPropertyValue_InContainer(BuildableCDO, NewMesh);
+				++PatchedComponents;
+			}
 		}
 
 		GRuntimeOverridesByClass.Add(BuildableClass, Resolved);
@@ -3257,6 +3853,178 @@ int32 FFantisVisualPatcher::PatchConveyorLiftMeshes(AFGBuildableConveyorLift* Li
 	}
 
 	return PatchedCount;
+}
+
+bool IsUnwantedHubSciFiProp(const UPrimitiveComponent* Prim)
+{
+	if (!IsValid(Prim))
+	{
+		return false;
+	}
+	const FString CompName = Prim->GetName();
+	FString AssetName;
+	if (const UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(Prim))
+	{
+		if (const UStaticMesh* Mesh = SMC->GetStaticMesh())
+		{
+			AssetName = Mesh->GetName();
+		}
+	}
+	for (const TCHAR* Needle : {
+		TEXT("HubCamera"), TEXT("Disco"), TEXT("HubComputer"), TEXT("HubMonitor"),
+		TEXT("Newton"), TEXT("Cradle"), TEXT("Spotlight"), TEXT("SmokeMachine"),
+		TEXT("Speaker"), TEXT("Joystick"), TEXT("LavaLamp"), TEXT("Meseeks"),
+		TEXT("MicroWave"), TEXT("CoffeeMachine"), TEXT("Blender"), TEXT("RubiksCube"),
+		TEXT("FicsitManual"), TEXT("SnusDosa"), TEXT("FicsitMug"), TEXT("FicssitCola") })
+	{
+		if (CompName.Contains(Needle, ESearchCase::IgnoreCase) || AssetName.Contains(Needle, ESearchCase::IgnoreCase))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool HideHubSciFiPrimitive(UPrimitiveComponent* Prim)
+{
+	if (!IsValid(Prim))
+	{
+		return false;
+	}
+	const bool bWasActive = Prim->IsVisible() || !Prim->bHiddenInGame || Prim->IsActive();
+	Prim->SetVisibility(false, true);
+	Prim->SetHiddenInGame(true, true);
+	Prim->SetCastShadow(false);
+	Prim->bCastDynamicShadow = false;
+	Prim->bCastStaticShadow = false;
+	Prim->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Prim->SetGenerateOverlapEvents(false);
+	Prim->SetRelativeScale3D(FVector::ZeroVector);
+	Prim->Deactivate();
+	Prim->SetComponentTickEnabled(false);
+	return bWasActive;
+}
+
+int32 SuppressTradingPostSciFiProps(UObject* TargetObj)
+{
+	if (!IsValid(TargetObj))
+	{
+		return 0;
+	}
+	int32 HiddenCount = 0;
+
+	if (AActor* Actor = Cast<AActor>(TargetObj))
+	{
+		TArray<UPrimitiveComponent*> PrimComps;
+		Actor->GetComponents<UPrimitiveComponent>(PrimComps);
+		for (UPrimitiveComponent* Prim : PrimComps)
+		{
+			if (IsUnwantedHubSciFiProp(Prim) && HideHubSciFiPrimitive(Prim))
+			{
+				++HiddenCount;
+			}
+		}
+		if (AFGBuildableTradingPost* TradingPost = Cast<AFGBuildableTradingPost>(Actor))
+		{
+			TradingPost->mMiniGameAndCalendarVisibilityLevel = 999;
+			if (IsValid(TradingPost->mMiniGame))
+			{
+				TArray<UPrimitiveComponent*> MiniPrims;
+				TradingPost->mMiniGame->GetComponents<UPrimitiveComponent>(MiniPrims);
+				for (UPrimitiveComponent* MiniPrim : MiniPrims)
+				{
+					HideHubSciFiPrimitive(MiniPrim);
+				}
+				TradingPost->mMiniGame->SetActorHiddenInGame(true);
+				TradingPost->mMiniGame->SetActorEnableCollision(false);
+				++HiddenCount;
+			}
+			TArray<AActor*> AttachedActors;
+			TradingPost->GetAttachedActors(AttachedActors, true, true);
+			for (AActor* Attached : AttachedActors)
+			{
+				if (IsValid(Attached) && Attached->GetClass()->GetName().Contains(TEXT("NewtonsCradle"), ESearchCase::IgnoreCase))
+				{
+					TArray<UPrimitiveComponent*> CradlePrims;
+					Attached->GetComponents<UPrimitiveComponent>(CradlePrims);
+					for (UPrimitiveComponent* CradlePrim : CradlePrims)
+					{
+						HideHubSciFiPrimitive(CradlePrim);
+					}
+					Attached->SetActorHiddenInGame(true);
+					Attached->SetActorEnableCollision(false);
+					++HiddenCount;
+				}
+			}
+		}
+		return HiddenCount;
+	}
+
+	if (UClass* BuildClass = Cast<UClass>(TargetObj))
+	{
+		if (UClass* CradleClass = LoadClass<UObject>(nullptr, TEXT("/Game/FactoryGame/Buildable/Factory/TradingPost/InteractableProps/BP_NewtonsCradle.BP_NewtonsCradle_C")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(CradleClass);
+			if (AActor* CradleCDO = Cast<AActor>(CradleClass->GetDefaultObject()))
+			{
+				CradleCDO->SetActorHiddenInGame(true);
+				CradleCDO->SetActorEnableCollision(false);
+			}
+			if (UBlueprintGeneratedClass* CradleBPGC = Cast<UBlueprintGeneratedClass>(CradleClass))
+			{
+				if (CradleBPGC->SimpleConstructionScript)
+				{
+					for (USCS_Node* Node : CradleBPGC->SimpleConstructionScript->GetAllNodes())
+					{
+						if (!IsValid(Node))
+						{
+							continue;
+						}
+						UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(Node->GetActualComponentTemplate(CradleBPGC));
+						if (!Prim)
+						{
+							Prim = Cast<UPrimitiveComponent>(Node->ComponentTemplate);
+						}
+						if (Prim)
+						{
+							HideHubSciFiPrimitive(Prim);
+							Node->CookedComponentInstancingData.bHasValidCookedData = false;
+							++HiddenCount;
+						}
+					}
+				}
+				for (auto& Pair : CradleBPGC->CookedComponentInstancingData)
+				{
+					Pair.Value.bHasValidCookedData = false;
+				}
+			}
+		}
+		if (UBlueprintGeneratedClass* BPGC = Cast<UBlueprintGeneratedClass>(BuildClass))
+		{
+			if (BPGC->SimpleConstructionScript)
+			{
+				for (USCS_Node* Node : BPGC->SimpleConstructionScript->GetAllNodes())
+				{
+					if (!IsValid(Node))
+					{
+						continue;
+					}
+					UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(Node->GetActualComponentTemplate(BPGC));
+					if (!Prim)
+					{
+						Prim = Cast<UPrimitiveComponent>(Node->ComponentTemplate);
+					}
+					if (IsUnwantedHubSciFiProp(Prim))
+					{
+						HideHubSciFiPrimitive(Prim);
+						Node->CookedComponentInstancingData.bHasValidCookedData = false;
+						++HiddenCount;
+					}
+				}
+			}
+		}
+	}
+	return HiddenCount;
 }
 
 int32 FFantisVisualPatcher::PatchTradingPostStages(UObject* TargetObj, UStaticMesh* ReplacementMesh)
@@ -4137,6 +4905,18 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 	if (Resolved->bPatchTradingPostStages)
 	{
 		PatchTradingPostStages(Buildable, Resolved->ReplacementMesh.Get());
+		SuppressTradingPostSciFiProps(Buildable);
+	}
+	if (Buildable->GetClass()->GetName().Contains(TEXT("MiniGame"), ESearchCase::IgnoreCase))
+	{
+		TArray<UPrimitiveComponent*> MiniPrims;
+		Buildable->GetComponents<UPrimitiveComponent>(MiniPrims);
+		for (UPrimitiveComponent* MiniPrim : MiniPrims)
+		{
+			HideHubSciFiPrimitive(MiniPrim);
+		}
+		Buildable->SetActorHiddenInGame(true);
+		Buildable->SetActorEnableCollision(false);
 	}
 
 	if (Resolved->ReplacementLegMesh.IsValid() || Resolved->ReplacementFootMesh.IsValid())
@@ -4151,6 +4931,13 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 
 	if (Resolved->bVerifyLadderOverlap)
 	{
+		if (Resolved->Id == FName(TEXT("Stage2_Ladder")) && Resolved->ReplacementMesh.IsValid())
+		{
+			if (FObjectProperty* SegProp = FindFProperty<FObjectProperty>(Buildable->GetClass(), TEXT("mLadderSegmentMesh")))
+			{
+				SegProp->SetObjectPropertyValue_InContainer(Buildable, Resolved->ReplacementMesh.Get());
+			}
+		}
 		TArray<UFGLadderComponent*> LadderComponents;
 		Buildable->GetComponents<UFGLadderComponent>(LadderComponents);
 		for (UFGLadderComponent* LadderComp : LadderComponents)
@@ -4285,6 +5072,10 @@ bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
 	UStaticMesh* DredgeMesh = LoadKeepEquipmentMesh(
 		TEXT("/FantisFactory/Tier00/Equipment/SM_FF_HandDredgeRig.SM_FF_HandDredgeRig"),
 		GCachedHandDredgeRigMesh);
+	// Hand-held (first/third person) Portable Miner uses the smaller item-scale rig; optional, never blocks the cache flag.
+	LoadKeepEquipmentMesh(
+		TEXT("/FantisFactory/Tier00/Items/SM_FF_HandDredgeRig_Item.SM_FF_HandDredgeRig_Item"),
+		GCachedHandDredgeRigItemMesh);
 	return IsValid(StaffMesh) && IsValid(WardingRodMesh) && IsValid(DredgeMesh);
 }
 
@@ -4404,6 +5195,49 @@ void FFantisVisualPatcher::PatchWardingRodVisuals(AFGEquipmentStunSpear* StunSpe
 				RodTag,
 				RodMesh,
 				bEnsureReplacementVisible);
+		}
+	}
+}
+
+void FFantisVisualPatcher::PatchHandheldPortableMiner(AFGPortableMinerDispenser* Dispenser, bool bEnsureReplacementVisible)
+{
+	if (!IsValid(Dispenser) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	if (!GCachedHandDredgeRigItemMesh.IsValid())
+	{
+		ApplyEquipmentVisualCaches();
+	}
+	UStaticMesh* ItemMesh = GCachedHandDredgeRigItemMesh.Get();
+	if (!IsValid(ItemMesh))
+	{
+		return;
+	}
+
+	// Tuning (component space of SK_1PportableMiner_01, cm): vanilla folded miner is centred at (30.4, 11.7, -18) and is ~75 cm tall,
+	// so the item rig (origin at the base centre, 72 cm tall) sits with its base at z = -54.
+	const FVector HeldOffsetCm(30.4f, 11.7f, -54.0f);
+	const FRotator HeldRotation(0.0f, 0.0f, 0.0f);
+	const FName PartTag(TEXT("FF_HandDredgeItemMesh"));
+
+	TArray<USkeletalMeshComponent*> SkelComponents;
+	Dispenser->GetComponents<USkeletalMeshComponent>(SkelComponents);
+	for (USkeletalMeshComponent* SkelComp : SkelComponents)
+	{
+		if (!IsValid(SkelComp) || SkelComp->GetName().Contains(TEXT("Hologram"), ESearchCase::IgnoreCase))
+		{
+			continue;
+		}
+		const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
+		const FString AssetName = SkelAsset ? SkelAsset->GetName() : FString();
+		if (!AssetName.Contains(TEXT("1PportableMiner"), ESearchCase::IgnoreCase) && !SkelComp->GetName().Equals(TEXT("PortableMiner")))
+		{
+			continue;
+		}
+		if (UStaticMeshComponent* Part = ReplaceWeaponSkelWithStaticMesh(Dispenser, SkelComp, FName(TEXT("base")), PartTag, ItemMesh, bEnsureReplacementVisible))
+		{
+			Part->SetRelativeTransform(FTransform(HeldRotation, HeldOffsetCm) * Part->GetRelativeTransform());
 		}
 	}
 }
@@ -5317,6 +6151,7 @@ void FFantisVisualPatcher::RefreshSpirePhaseVisuals(AFGGamePhaseManager*) {}
 void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun*, bool) {}
 void FFantisVisualPatcher::PatchWardingRodVisuals(AFGEquipmentStunSpear*, bool) {}
 void FFantisVisualPatcher::OnPortableMinerBeginPlay(AFGPortableMiner*) {}
+void FFantisVisualPatcher::PatchHandheldPortableMiner(AFGPortableMinerDispenser*, bool) {}
 void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle*) {}
 void FFantisVisualPatcher::OnWheeledVehicleProxyBeginPlay(AFGWheeledVehicleProxyActor*) {}
 void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHologram*) {}
@@ -5328,4 +6163,5 @@ void FFantisVisualPatcher::PatchStartingPodBuildGun(AFGStartingPod*) {}
 void FFantisVisualPatcher::OnDropPodBeginPlay(AFGDropPod*) {}
 void FFantisVisualPatcher::OnCrashSiteDebrisActorBeginPlay(AFGCrashSiteDebrisActor*) {}
 void FFantisVisualPatcher::OnCrashSiteDebrisBeginPlay(AFGCrashSiteDebris*) {}
+void FFantisVisualPatcher::OnMantaBeginPlay(AFGManta*) {}
 #endif

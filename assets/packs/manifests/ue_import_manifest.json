@@ -2148,6 +2148,66 @@
       "name": "T_Icon_PneumaticTubeBranch_512",
       "dest_folder": "/FantisFactory/Tier04/Icons",
       "file": "assets/exports/tier04/icons/T_Icon_PneumaticTubeBranch_512.png"
+    },
+    {
+      "name": "T_Icon_Ladder_256",
+      "dest_folder": "/FantisFactory/Tier02/Icons",
+      "file": "assets/exports/tier02/icons/T_Icon_Ladder_256.png"
+    },
+    {
+      "name": "T_Icon_Ladder_512",
+      "dest_folder": "/FantisFactory/Tier02/Icons",
+      "file": "assets/exports/tier02/icons/T_Icon_Ladder_512.png"
+    },
+    {
+      "name": "T_Icon_Walkway_Straight_256",
+      "dest_folder": "/FantisFactory/Tier02/Icons",
+      "file": "assets/exports/tier02/icons/T_Icon_Walkway_Straight_256.png"
+    },
+    {
+      "name": "T_Icon_Walkway_Straight_512",
+      "dest_folder": "/FantisFactory/Tier02/Icons",
+      "file": "assets/exports/tier02/icons/T_Icon_Walkway_Straight_512.png"
+    },
+    {
+      "name": "T_Icon_Walkway_Turn_256",
+      "dest_folder": "/FantisFactory/Tier02/Icons",
+      "file": "assets/exports/tier02/icons/T_Icon_Walkway_Turn_256.png"
+    },
+    {
+      "name": "T_Icon_Walkway_Turn_512",
+      "dest_folder": "/FantisFactory/Tier02/Icons",
+      "file": "assets/exports/tier02/icons/T_Icon_Walkway_Turn_512.png"
+    },
+    {
+      "name": "T_Icon_Walkway_T_256",
+      "dest_folder": "/FantisFactory/Tier02/Icons",
+      "file": "assets/exports/tier02/icons/T_Icon_Walkway_T_256.png"
+    },
+    {
+      "name": "T_Icon_Walkway_T_512",
+      "dest_folder": "/FantisFactory/Tier02/Icons",
+      "file": "assets/exports/tier02/icons/T_Icon_Walkway_T_512.png"
+    },
+    {
+      "name": "T_Icon_Walkway_Cross_256",
+      "dest_folder": "/FantisFactory/Tier02/Icons",
+      "file": "assets/exports/tier02/icons/T_Icon_Walkway_Cross_256.png"
+    },
+    {
+      "name": "T_Icon_Walkway_Cross_512",
+      "dest_folder": "/FantisFactory/Tier02/Icons",
+      "file": "assets/exports/tier02/icons/T_Icon_Walkway_Cross_512.png"
+    },
+    {
+      "name": "T_Icon_Walkway_Ramp_256",
+      "dest_folder": "/FantisFactory/Tier02/Icons",
+      "file": "assets/exports/tier02/icons/T_Icon_Walkway_Ramp_256.png"
+    },
+    {
+      "name": "T_Icon_Walkway_Ramp_512",
+      "dest_folder": "/FantisFactory/Tier02/Icons",
+      "file": "assets/exports/tier02/icons/T_Icon_Walkway_Ramp_512.png"
     }
   ],
   "meshes": [
@@ -7110,6 +7170,84 @@
         "MI_FF_ArcaneCyanGlow": "MI_FF_ArcaneCyanGlow",
         "M_FF_Brass": "M_FF_Brass",
         "M_FF_Copper": "M_FF_Copper"
+      }
+    },
+    {
+      "name": "SM_FF_Ladder",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_Ladder.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_TimberPlanks": "M_FF_TimberPlanks",
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_WroughtIron": "M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_Walkway_Straight",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_Walkway_Straight.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_TimberPlanks": "M_FF_TimberPlanks",
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_WroughtIron": "M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_Walkway_Turn",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_Walkway_Turn.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_TimberPlanks": "M_FF_TimberPlanks",
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_WroughtIron": "M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_Walkway_T",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_Walkway_T.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_TimberPlanks": "M_FF_TimberPlanks",
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_WroughtIron": "M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_Walkway_Cross",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_Walkway_Cross.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_TimberPlanks": "M_FF_TimberPlanks",
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_WroughtIron": "M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_Walkway_Ramp",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_Walkway_Ramp.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_TimberPlanks": "M_FF_TimberPlanks",
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_WroughtIron": "M_FF_WroughtIron"
       }
     }
   ]

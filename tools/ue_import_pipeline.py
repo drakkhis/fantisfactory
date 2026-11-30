@@ -98,6 +98,13 @@ def validate_manifest(manifest_path: Path) -> int:
             if not (isinstance(loc, list) and len(loc) == 3 and all(isinstance(v, (int, float)) for v in loc)):
                 errors.append(f"Mesh '{mesh.get('name')}' socket '{sock.get('name')}' location must be [x, y, z], got: {loc}")
 
+    for sk in data.get("skeletal_meshes", []):
+        for key in ("name", "dest_folder", "fbx", "materials"):
+            if key not in sk:
+                errors.append(f"Skeletal mesh entry missing '{key}': {sk}")
+        if "fbx" in sk and not (REPO_ROOT / sk["fbx"]).exists():
+            errors.append(f"Missing skeletal FBX file: {REPO_ROOT / sk['fbx']}")
+
     for sw in data.get("sound_waves", []):
         for key in ("name", "dest_folder", "wav"):
             if key not in sw:
@@ -123,6 +130,7 @@ def validate_manifest(manifest_path: Path) -> int:
         f"{len(data.get('material_instances', []))} material instances, "
         f"{len(data.get('icons', []))} icons, "
         f"{len(data.get('meshes', []))} meshes, "
+        f"{len(data.get('skeletal_meshes', []))} skeletal meshes, "
         f"{len(data.get('sound_waves', []))} sound_waves."
     )
     return 0
@@ -671,6 +679,80 @@ def run_ue_import(manifest_path: Path) -> None:
             f"Size=({size.x:.1f}, {size.y:.1f}, {size.z:.1f}) cm, LODs={num_lods}, AutoSS={auto_ss}, Tris={lod_tris}, Sockets={socket_count}"
         )
 
+    for sk_spec in data.get("skeletal_meshes", []):
+        target_asset_path = f"{sk_spec['dest_folder']}/{sk_spec['name']}"
+        for suffix in ("", "_Anim", "_PhysicsAsset", "_Skeleton"):
+            ap = f"{target_asset_path}{suffix}"
+            if unreal.EditorAssetLibrary.does_asset_exist(ap):
+                unreal.EditorAssetLibrary.delete_asset(ap)
+        options = unreal.FbxImportUI()
+        options.set_editor_property("import_mesh", True)
+        options.set_editor_property("import_as_skeletal", True)
+        options.set_editor_property("import_animations", True)
+        options.set_editor_property("import_materials", False)
+        options.set_editor_property("import_textures", False)
+        options.set_editor_property("automated_import_should_detect_type", False)
+        options.set_editor_property("mesh_type_to_import", unreal.FBXImportType.FBXIT_SKELETAL_MESH)
+        sk_data = options.get_editor_property("skeletal_mesh_import_data")
+        sk_data.set_editor_property("import_morph_targets", False)
+        sk_data.set_editor_property("import_mesh_lo_ds", False)
+        sk_data.set_editor_property("convert_scene_unit", False)
+        sk_data.set_editor_property("import_uniform_scale", float(sk_spec.get("scale", 1.0)))
+        rot = sk_spec.get("import_rotation", [0.0, 0.0, 0.0])
+        sk_data.set_editor_property("import_rotation", unreal.Rotator(pitch=float(rot[0]), yaw=float(rot[1]), roll=float(rot[2])))
+        anim_data = options.get_editor_property("anim_sequence_import_data")
+        anim_data.set_editor_property("import_bone_tracks", True)
+        anim_data.set_editor_property("convert_scene_unit", False)
+        anim_data.set_editor_property("import_uniform_scale", float(sk_spec.get("scale", 1.0)))
+        anim_data.set_editor_property("import_rotation", unreal.Rotator(pitch=float(rot[0]), yaw=float(rot[1]), roll=float(rot[2])))
+
+        task = unreal.AssetImportTask()
+        task.filename = str(REPO_ROOT / sk_spec["fbx"])
+        task.destination_path = sk_spec["dest_folder"]
+        task.destination_name = sk_spec["name"]
+        task.replace_existing = True
+        task.replace_existing_settings = True
+        task.automated = True
+        task.save = False
+        task.options = options
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+
+        skm = unreal.EditorAssetLibrary.load_asset(target_asset_path)
+        if not isinstance(skm, unreal.SkeletalMesh):
+            raise RuntimeError(f"Failed to import SkeletalMesh {sk_spec['name']}")
+
+        slot_map = sk_spec.get("materials", {})
+        new_mats = []
+        for slot in skm.get_editor_property("materials"):
+            slot_name = str(slot.material_slot_name)
+            target_mat_name = slot_map.get(slot_name, slot_name)
+            mat_obj = materials_by_name.get(target_mat_name) or unreal.load_asset(target_mat_name)
+            if mat_obj is None:
+                raise RuntimeError(f"Unmatched material slot '{slot_name}' on {sk_spec['name']}")
+            slot.set_editor_property("material_interface", mat_obj)
+            new_mats.append(slot)
+        skm.set_editor_property("materials", new_mats)
+
+        bbox = skm.get_bounds()
+        ext = bbox.box_extent
+        bone_names: list[str] = []
+        try:
+            modifier = unreal.SkeletonModifier()
+            modifier.set_skeletal_mesh(skm)
+            bone_names = [str(b) for b in modifier.get_all_bone_names()]
+        except Exception as exc:  # noqa: BLE001 - diagnostic only
+            unreal.log_warning(f"[FantisFactory] Could not list bones on {sk_spec['name']}: {exc}")
+        anims = [
+            str(a.asset_name)
+            for a in unreal.AssetRegistryHelpers.get_asset_registry().get_assets_by_path(sk_spec["dest_folder"], recursive=False)
+            if str(a.asset_class_path.asset_name) == "AnimSequence"
+        ]
+        unreal.EditorAssetLibrary.save_loaded_asset(skm)
+        unreal.log(
+            f"[FantisFactory] Imported SkeletalMesh {sk_spec['name']}: BoxExtent=({ext.x:.1f}, {ext.y:.1f}, {ext.z:.1f}) cm, "
+            f"Bones={len(bone_names)} {bone_names[:12]}, AnimSequences={anims}"
+        )
+
     for sw_spec in data.get("sound_waves", []):
         target_asset_path = f"{sw_spec['dest_folder']}/{sw_spec['name']}"
         task = unreal.AssetImportTask()
@@ -700,7 +782,11 @@ def run_ue_import(manifest_path: Path) -> None:
         unreal.EditorAssetLibrary.save_loaded_asset(sw)
         unreal.log(f"[FantisFactory] Imported SoundWave {sw_spec['name']}: duration={dur:.3f}s")
 
-    unreal.EditorAssetLibrary.save_directory("/FantisFactory", only_if_is_dirty=False, recursive=True)
+    if data.get("skip_full_save"):
+        # Partial manifest (e.g. dragon): assets were saved individually; don't re-save every existing mod asset.
+        unreal.EditorAssetLibrary.save_directory("/FantisFactory/Creatures", only_if_is_dirty=False, recursive=True)
+    else:
+        unreal.EditorAssetLibrary.save_directory("/FantisFactory", only_if_is_dirty=False, recursive=True)
 
 
 def main() -> int:

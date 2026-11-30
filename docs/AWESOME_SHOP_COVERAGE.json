@@ -1,0 +1,3798 @@
+[
+ {
+  "tier": 2,
+  "name": "Double Wall Outlet Mk.1",
+  "bundle": "Wall Power Outlets Mk.1",
+  "category": "Power Generation & Distribution",
+  "recipe": "Recipe_PowerPoleWallDouble_C",
+  "build_class": "Build_PowerPoleWallDouble_C",
+  "meshes": [
+   "SM_PowerPoleWallDouble_MK1"
+  ],
+  "tris": 2304,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 2
+  },
+  "lane": "B",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Double Wall Outlet Mk.2",
+  "bundle": "Wall Power Outlets Mk.2 [req: Power Poles Mk.2]",
+  "category": "Power Generation & Distribution",
+  "recipe": "Recipe_PowerPoleWallDoubleMk2_C",
+  "build_class": "Build_PowerPoleWallDouble_Mk2_C",
+  "meshes": [
+   "SM_PowerPoleWallDouble_MK2"
+  ],
+  "tris": 2812,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 2
+  },
+  "lane": "B",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Wall Outlet Mk.1",
+  "bundle": "Wall Power Outlets Mk.1",
+  "category": "Power Generation & Distribution",
+  "recipe": "Recipe_PowerPoleWall_C",
+  "build_class": "Build_PowerPoleWall_C",
+  "meshes": [
+   "SM_PowerPoleWall_MK1"
+  ],
+  "tris": 1152,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 1
+  },
+  "lane": "B",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Wall Outlet Mk.2",
+  "bundle": "Wall Power Outlets Mk.2 [req: Power Poles Mk.2]",
+  "category": "Power Generation & Distribution",
+  "recipe": "Recipe_PowerPoleWallMk2_C",
+  "build_class": "Build_PowerPoleWall_Mk2_C",
+  "meshes": [
+   "SM_PowerPoleWall_MK2"
+  ],
+  "tris": 1406,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 1
+  },
+  "lane": "B",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Conveyor Ceiling Mount",
+  "bundle": "Conveyor Ceiling Mount",
+  "category": "Conveyors, Belts & Item Logistics",
+  "recipe": "Recipe_ConveyorCeilingAttachment_C",
+  "build_class": "Build_ConveyorCeilingAttachment_C",
+  "meshes": [
+   "SM_CeilingConveyorAttachment_01"
+  ],
+  "tris": 988,
+  "ports": {
+   "ConveyorConnections": 1,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Conveyor Lift Floor Hole",
+  "bundle": "Conveyor Lift Floor Hole",
+  "category": "Conveyors, Belts & Item Logistics",
+  "recipe": "Recipe_FoundationPassthrough_Lift_C",
+  "build_class": "Build_FoundationPassthrough_Lift_C",
+  "meshes": [
+   "SM_FloorHole_01"
+  ],
+  "tris": 178,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Conveyor Throughput Monitor",
+  "bundle": "Conveyor Throughput Monitor [req: Crystal Oscillator]",
+  "category": "Conveyors, Belts & Item Logistics",
+  "recipe": "Recipe_ConveyorMonitor_C",
+  "build_class": "Build_ConveyorMonitor_C",
+  "meshes": [
+   "SM_ThroughputDisplay_01"
+  ],
+  "tris": 948,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Conveyor Wall Hole",
+  "bundle": "Conveyor Wall Hole",
+  "category": "Conveyors, Belts & Item Logistics",
+  "recipe": "Recipe_ConveyorWallHole_C",
+  "build_class": "Build_ConveyorWallHole_C",
+  "meshes": [
+   "SM_ConveyorWallHole"
+  ],
+  "tris": 1336,
+  "ports": {
+   "ConveyorConnections": 1,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Conveyor Wall Mount",
+  "bundle": "Conveyor Wall Mount",
+  "category": "Conveyors, Belts & Item Logistics",
+  "recipe": "Recipe_ConveyorPoleWall_C",
+  "build_class": "Build_ConveyorPoleWall_C",
+  "meshes": [
+   "SM_CPWall"
+  ],
+  "tris": 846,
+  "ports": {
+   "ConveyorConnections": 1,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Conveyor Wall x\u202f1",
+  "bundle": "Conveyor Walls",
+  "category": "Conveyors, Belts & Item Logistics",
+  "recipe": "Recipe_Wall_Conveyor_8x4_03_C",
+  "build_class": "Build_Wall_Conveyor_8x4_03_C",
+  "meshes": [
+   "Wall_Conveyor_8x4_04"
+  ],
+  "tris": 1402,
+  "ports": {
+   "ConveyorConnections": 1,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Conveyor Wall x\u202f2",
+  "bundle": "Conveyor Walls",
+  "category": "Conveyors, Belts & Item Logistics",
+  "recipe": "Recipe_Wall_Conveyor_8x4_02_C",
+  "build_class": "Build_Wall_Conveyor_8x4_02_C",
+  "meshes": [
+   "Wall_Conveyor_8x4_04"
+  ],
+  "tris": 1402,
+  "ports": {
+   "ConveyorConnections": 2,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Conveyor Wall x\u202f3",
+  "bundle": "Conveyor Walls",
+  "category": "Conveyors, Belts & Item Logistics",
+  "recipe": "Recipe_Wall_Conveyor_8x4_01_C",
+  "build_class": "Build_Wall_Conveyor_8x4_01_C",
+  "meshes": [
+   "Wall_Conveyor_8x4_04"
+  ],
+  "tris": 1402,
+  "ports": {
+   "ConveyorConnections": 3,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Hazard Storage Box",
+  "bundle": "Hazard Box - Personal Storage Skin",
+  "category": "Storage, Special & Progression",
+  "recipe": "Recipe_StorageHazard_C",
+  "build_class": "Build_StorageHazard_C",
+  "meshes": [
+   "StoragePlayer_static"
+  ],
+  "tris": 4004,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Medical Storage Box",
+  "bundle": "Medical Box - Personal Storage Skin",
+  "category": "Storage, Special & Progression",
+  "recipe": "Recipe_StorageMedkit_C",
+  "build_class": "Build_StorageMedkit_C",
+  "meshes": [
+   "StoragePlayer_static"
+  ],
+  "tris": 4004,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Factory Cart\u2122 (Workshop Placeable)",
+  "bundle": "FICSIT Factory Cart\u2122",
+  "category": "Transportation & Traversal",
+  "recipe": "Recipe_FactoryCart_C",
+  "build_class": "BP_Golfcart_C",
+  "meshes": [
+   "SK_Golfcart_01"
+  ],
+  "tris": 12126,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Ladder",
+  "bundle": "Factory Ladder",
+  "category": "Transportation & Traversal",
+  "recipe": "Recipe_Ladder_C",
+  "build_class": "Build_Ladder_C",
+  "meshes": [
+   "SM_Ladder_2m_01"
+  ],
+  "tris": 288,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Automated Gate",
+  "bundle": "Gates",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Gate_Automated_8x4_C",
+  "build_class": "Build_Gate_Automated_8x4_C",
+  "meshes": [
+   "SM_BigDoor_01"
+  ],
+  "tris": 2324,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Basic Shelf Unit",
+  "bundle": "Basic Shelf Unit",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_StackableShelf_C",
+  "build_class": "Build_StackableShelf_C",
+  "meshes": [
+   "SM_StorageShelf_01"
+  ],
+  "tris": 732,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Big Concrete Pillar",
+  "bundle": "Concrete Pillar Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_PillarMiddle_Concrete_C",
+  "build_class": "Build_PillarMiddle_Concrete_C",
+  "meshes": [
+   "SM_FoundationFrame_01",
+   "SM_FoundationGlass_01",
+   "SM_FrameFoundation_01",
+   "SM_FrameRamp_01",
+   "SM_FrameWall_01"
+  ],
+  "tris": 10336,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Big Metal Pillar",
+  "bundle": "Metal Pillar Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_PillarMiddle_C",
+  "build_class": "Build_PillarMiddle_C",
+  "meshes": [
+   "SM_FoundationFrame_01",
+   "SM_FoundationGlass_01",
+   "SM_FrameFoundation_01",
+   "SM_FrameRamp_01",
+   "SM_FrameWall_01"
+  ],
+  "tris": 10336,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Big Pillar Support",
+  "bundle": "Concrete Pillar Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_PillarBase_C",
+  "build_class": "Build_PillarBase_C",
+  "meshes": [
+   "SM_FoundationFrame_01",
+   "SM_FoundationGlass_01",
+   "SM_FrameFoundation_01",
+   "SM_FrameRamp_01",
+   "SM_FrameWall_01"
+  ],
+  "tris": 10336,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Catwalk Corner",
+  "bundle": "Modern Catwalks",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Catwalk_Turn_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Catwalk Intersection",
+  "bundle": "Modern Catwalks",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Catwalk_Cross_C",
+  "build_class": "Build_CatwalkCross_C",
+  "meshes": [
+   "SM_Catwalk_Cross_01"
+  ],
+  "tris": 1760,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Catwalk Ramp",
+  "bundle": "Modern Catwalks",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Catwalk_Ramp_C",
+  "build_class": "Build_CatwalkRamp_C",
+  "meshes": [
+   "SM_Catwalk_Ramp_01"
+  ],
+  "tris": 7496,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Catwalk Stairs",
+  "bundle": "Modern Catwalks",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Catwalk_Stairs_C",
+  "build_class": "Build_CatwalkStairs_C",
+  "meshes": [],
+  "tris": 0,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Catwalk T-Junction",
+  "bundle": "Modern Catwalks",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Catwalk_T_C",
+  "build_class": "Build_CatwalkT_C",
+  "meshes": [
+   "SM_Catwalk_T_01"
+  ],
+  "tris": 3561,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Center Door Wall",
+  "bundle": "Door Walls",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Door_8x4_01_C",
+  "build_class": "Build_Wall_Door_8x4_01_C",
+  "meshes": [
+   "SM_Door_Basic_01"
+  ],
+  "tris": 456,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Construction Fence",
+  "bundle": "Construction Fences",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_ChainLinkFence_C",
+  "build_class": "Build_ChainLinkFence_C",
+  "meshes": [
+   "SM_TarpFence_01",
+   "SM_TarpFence_02"
+  ],
+  "tris": 3448,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Corner Road Barrier",
+  "bundle": "Road Barriers",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Barrier_Corner_C",
+  "build_class": "Build_Barrier_Corner_C",
+  "meshes": [
+   "Fence_01",
+   "SM_Industrial_Railing_Ramp_1m",
+   "SM_Industrial_Railing_Ramp_1m_Left",
+   "SM_Industrial_Railing_Ramp_2m",
+   "SM_Industrial_Railing_Ramp_2m_Left",
+   "SM_Industrial_Railing_Ramp_4m",
+   "SM_Industrial_Railing_Ramp_4m_Left"
+  ],
+  "tris": 18172,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Display Sign",
+  "bundle": "Display Sign Bundle [req: Quartz Crystals]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_StandaloneWidgetSign_Medium_C",
+  "build_class": "Build_StandaloneWidgetSign_Medium_C",
+  "meshes": [
+   "SM_MediumDigitalSign_01",
+   "SM_PoleHolder_01"
+  ],
+  "tris": 286,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Double Ramp (2\u202fm)",
+  "bundle": "Double Ramp Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_RampDouble_8x1_C",
+  "build_class": "Build_RampDouble_8x1_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Double Ramp (4\u202fm)",
+  "bundle": "Double Ramp Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_RampDouble_C",
+  "build_class": "Build_RampDouble_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Double Ramp (8\u202fm)",
+  "bundle": "Double Ramp Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Ramp_8x8x8_C",
+  "build_class": "Build_Ramp_8x8x8_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Down Corner Ramp (1\u202fm)",
+  "bundle": "Corner Ramp Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Ramp_Diagonal_8x1_01_C",
+  "build_class": "Build_Ramp_Diagonal_8x1_01_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Down Corner Ramp (2\u202fm)",
+  "bundle": "Corner Ramp Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Ramp_Diagonal_8x2_01_C",
+  "build_class": "Build_Ramp_Diagonal_8x2_01_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Down Corner Ramp (4\u202fm)",
+  "bundle": "Corner Ramp Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Ramp_Diagonal_8x4_01_C",
+  "build_class": "Build_Ramp_Diagonal_8x4_01_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Flat Roof",
+  "bundle": "FICSIT Roofs",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Roof_Orange_01_C",
+  "build_class": "Build_Roof_Orange_01_C",
+  "meshes": [
+   "SM_Roof_Orange_01",
+   "SM_Roof_Orange_02",
+   "SM_Roof_Orange_02_Inwards_01",
+   "SM_Roof_Orange_02_Outwards_01",
+   "SM_Roof_Orange_03",
+   "SM_Roof_Orange_03_Inwards_01",
+   "SM_Roof_Orange_03_Outwards_01",
+   "SM_Roof_Orange_04",
+   "SM_Roof_Orange_04_Inwards_01",
+   "SM_Roof_Orange_04_Outwards_01",
+   "SM_Roof_Steel_01",
+   "SM_Roof_Steel_02",
+   "SM_Roof_Steel_02_Inwards_01",
+   "SM_Roof_Steel_02_Outwards_01",
+   "SM_Roof_Steel_03",
+   "SM_Roof_Steel_03_Inwards_01",
+   "SM_Roof_Steel_03_Outwards_01",
+   "SM_Roof_Steel_04",
+   "SM_Roof_Steel_04_Inwards_01",
+   "SM_Roof_Steel_04_Outwards",
+   "SM_Roof_Tar_01",
+   "SM_Roof_Tar_02",
+   "SM_Roof_Tar_02_Inwards_01",
+   "SM_Roof_Tar_02_Outwards_01",
+   "SM_Roof_Tar_03",
+   "SM_Roof_Tar_03_Inwards_01",
+   "SM_Roof_Tar_03_Outwards_01",
+   "SM_Roof_Tar_04",
+   "SM_Roof_Tar_04_Inwards_01",
+   "SM_Roof_Tar_04_Outwards_01",
+   "SM_Roof_Window_01",
+   "SM_Roof_Window_02",
+   "SM_Roof_Window_02_Inwards_01",
+   "SM_Roof_Window_02_Outwards_01",
+   "SM_Roof_Window_03",
+   "SM_Roof_Window_03_Inwards",
+   "SM_Roof_Window_03_Outwards",
+   "SM_Roof_Window_04",
+   "SM_Roof_Window_04_Inwards",
+   "SM_Roof_Window_04_Outwards"
+  ],
+  "tris": 20122,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Foundation Stairs (1 m)",
+  "bundle": "Foundation Stairs Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Stair_FicsitSet_8x1_01_C",
+  "build_class": "Build_Stair_FicsitSet_8x1_01_C",
+  "meshes": [
+   "SM_Foundation_FicsitSet_Stair_8x1_01",
+   "SM_Foundation_FicsitSet_Stair_8x2_01",
+   "SM_Foundation_FicsitSet_Stair_8x4_01"
+  ],
+  "tris": 2030,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Foundation Stairs (2 m)",
+  "bundle": "Foundation Stairs Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Stair_FicsitSet_8x2_01_C",
+  "build_class": "Build_Stair_FicsitSet_8x2_01_C",
+  "meshes": [
+   "SM_Foundation_FicsitSet_Stair_8x1_01",
+   "SM_Foundation_FicsitSet_Stair_8x2_01",
+   "SM_Foundation_FicsitSet_Stair_8x4_01"
+  ],
+  "tris": 2030,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Foundation Stairs (4 m)",
+  "bundle": "Foundation Stairs Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Stair_FicsitSet_8x4_01_C",
+  "build_class": "Build_Stair_FicsitSet_8x4_01_C",
+  "meshes": [
+   "SM_Foundation_FicsitSet_Stair_8x1_01",
+   "SM_Foundation_FicsitSet_Stair_8x2_01",
+   "SM_Foundation_FicsitSet_Stair_8x4_01"
+  ],
+  "tris": 2030,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Frame Window",
+  "bundle": "Windowed Walls [req: Silica]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Window_8x4_02_C",
+  "build_class": "Build_Wall_Window_8x4_02_C",
+  "meshes": [
+   "SM_Wall_Window_8x4_05",
+   "SM_Wall_Window_8x4_06",
+   "SM_Wall_Window_8x4_07",
+   "SM_Wall_Window_Thin_8x4_01",
+   "SM_Wall_Window_Thin_8x4_02"
+  ],
+  "tris": 2750,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Gate Hole Wall",
+  "bundle": "Gates",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Gate_8x4_01_C",
+  "build_class": "Build_Wall_Gate_8x4_01_C",
+  "meshes": [],
+  "tris": 0,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Half Foundation (1\u202fm)",
+  "bundle": "Half Foundation Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_QuarterPipeMiddle_Ficsit_4x1_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Half Foundation (2\u202fm)",
+  "bundle": "Half Foundation Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_QuarterPipeMiddle_Ficsit_4x2_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Half Foundation (4\u202fm)",
+  "bundle": "Half Foundation Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_QuarterPipeMiddle_Ficsit_4x4_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "High Barrier",
+  "bundle": "Metal Barriers",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Barrier_Tall_01_C",
+  "build_class": "Build_Barrier_Tall_01_C",
+  "meshes": [
+   "SM_Barrier_tall_01"
+  ],
+  "tris": 348,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Industrial Railing",
+  "bundle": "Industrial Railing",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Fence_01_C",
+  "build_class": "Build_Fence_01_C",
+  "meshes": [
+   "Fence_01"
+  ],
+  "tris": 2596,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inner Corner Extension (1\u202fm)",
+  "bundle": "Quarter Pipe Extensions Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_QuarterPipeMiddleInCorner_Ficsit_8x1_C",
+  "build_class": "Build_QuarterPipeMiddleInCorner_Ficsit_8x1_C",
+  "meshes": [
+   "SM_QuarterPipeMiddleInCorner_Ficsit_8x1"
+  ],
+  "tris": 1126,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inner Corner Extension (2\u202fm)",
+  "bundle": "Quarter Pipe Extensions Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_QuarterPipeMiddleInCorner_Ficsit_8x2_C",
+  "build_class": "Build_QuarterPipeMiddleInCorner_Ficsit_8x2_C",
+  "meshes": [
+   "SM_QuarterPipeMiddleInCorner_Ficsit_8x2"
+  ],
+  "tris": 1126,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inner Corner Extension (4\u202fm)",
+  "bundle": "Quarter Pipe Extensions Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_QuarterPipeMiddleInCorner_Ficsit_8x4_C",
+  "build_class": "Build_QuarterPipeMiddleInCorner_Ficsit_8x4_C",
+  "meshes": [
+   "SM_QuarterPipeMiddleInCorner_Ficsit_8x4"
+  ],
+  "tris": 1126,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inner Corner Quarter Pipe",
+  "bundle": "Quarter Pipes Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_QuarterPipeCorner_01_C",
+  "build_class": "Build_QuarterPipeCorner_01_C",
+  "meshes": [
+   "SM_FoundationFrame_01",
+   "SM_FoundationGlass_01",
+   "SM_FrameFoundation_01",
+   "SM_FrameRamp_01",
+   "SM_FrameWall_01"
+  ],
+  "tris": 10336,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inner Corner Roof (1\u202fm)",
+  "bundle": "FICSIT Roof Corners",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Roof_Orange_InCorner_01_C",
+  "build_class": "Build_Roof_Orange_InCorner_01_C",
+  "meshes": [],
+  "tris": 0,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inner Corner Roof (2\u202fm)",
+  "bundle": "FICSIT Roof Corners",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Roof_Orange_InCorner_02_C",
+  "build_class": "Build_Roof_Orange_InCorner_02_C",
+  "meshes": [],
+  "tris": 0,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inner Corner Roof (4\u202fm)",
+  "bundle": "FICSIT Roof Corners",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Roof_Orange_InCorner_03_C",
+  "build_class": "Build_Roof_Orange_InCorner_03_C",
+  "meshes": [],
+  "tris": 0,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Down Corner (1\u202fm)",
+  "bundle": "Inverted Corner Ramp Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_RampInverted_8x1_Corner_02_C",
+  "build_class": "Build_RampInverted_8x1_Corner_02_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Down Corner (2\u202fm)",
+  "bundle": "Inverted Corner Ramp Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_RampInverted_8x2_Corner_02_C",
+  "build_class": "Build_RampInverted_8x2_Corner_02_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Down Corner (4\u202fm)",
+  "bundle": "Inverted Corner Ramp Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_RampInverted_8x4_Corner_02_C",
+  "build_class": "Build_RampInverted_8x4_Corner_02_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Inner Corner Quarter Pipe",
+  "bundle": "Quarter Pipes Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_QuarterPipeCorner_02_C",
+  "build_class": "Build_QuarterPipeCorner_02_C",
+  "meshes": [
+   "SM_FoundationFrame_01",
+   "SM_FoundationGlass_01",
+   "SM_FrameFoundation_01",
+   "SM_FrameRamp_01",
+   "SM_FrameWall_01"
+  ],
+  "tris": 10336,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Outer Corner Quarter Pipe",
+  "bundle": "Quarter Pipes Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_QuarterPipeCorner_04_C",
+  "build_class": "Build_QuarterPipeCorner_04_C",
+  "meshes": [
+   "SM_FoundationFrame_01",
+   "SM_FoundationGlass_01",
+   "SM_FrameFoundation_01",
+   "SM_FrameRamp_01",
+   "SM_FrameWall_01"
+  ],
+  "tris": 10336,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Quarter Pipe",
+  "bundle": "Quarter Pipes Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_QuarterPipe_02_C",
+  "build_class": "Build_QuarterPipe_02_C",
+  "meshes": [
+   "SM_FoundationFrame_01",
+   "SM_FoundationGlass_01",
+   "SM_FrameFoundation_01",
+   "SM_FrameRamp_01",
+   "SM_FrameWall_01"
+  ],
+  "tris": 10336,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Ramp (1\u202fm)",
+  "bundle": "Inverted Ramp Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_RampInverted_8x1_C",
+  "build_class": "Build_RampInverted_8x1_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Ramp (2\u202fm)",
+  "bundle": "Inverted Ramp Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_RampInverted_8x2_01_C",
+  "build_class": "Build_RampInverted_8x2_01_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Ramp (4\u202fm)",
+  "bundle": "Inverted Ramp Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Ramp_8x4_Inverted_01_C",
+  "build_class": "Build_Ramp_8x4_Inverted_01_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Ramp Wall (1\u202fm)",
+  "bundle": "Inverted Ramp Wall Bundle",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Orange_FlipTris_8x1_C",
+  "build_class": "Build_Wall_Orange_FlipTris_8x1_C",
+  "meshes": [
+   "SM_WallSet_Orange_8x1_01"
+  ],
+  "tris": 32,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Ramp Wall (2\u202fm)",
+  "bundle": "Inverted Ramp Wall Bundle",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Orange_FlipTris_8x2_C",
+  "build_class": "Build_Wall_Orange_FlipTris_8x2_C",
+  "meshes": [
+   "SM_WallSet_Orange_8x2_Tris_01"
+  ],
+  "tris": 32,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Ramp Wall (4\u202fm)",
+  "bundle": "Inverted Ramp Wall Bundle",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Orange_FlipTris_8x4_C",
+  "build_class": "Build_Wall_Orange_FlipTris_8x4_C",
+  "meshes": [
+   "SM_WallSet_Orange_8x4",
+   "SM_WallSet_Orange_8x4_Corner_01",
+   "SM_WallSet_Orange_8x4_Tris_01",
+   "SM_WallSet_Orange_Angular_8x4",
+   "SM_WallSet_Orange_Angular_8x4_Inwards",
+   "SM_WallSet_Orange_CDoor_8x4",
+   "SM_WallSet_Orange_CHole1_8x4_01",
+   "SM_WallSet_Orange_CHole2_8x4",
+   "SM_WallSet_Orange_CHole3_8x4",
+   "SM_WallSet_Orange_Gate_8x4",
+   "SM_WallSet_Orange_SDoor_8x4",
+   "SM_WallSet_Orange_Window_8x4_01"
+  ],
+  "tris": 1470,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Ramp Wall (8\u202fm)",
+  "bundle": "Inverted Ramp Wall Bundle",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Orange_FlipTris_8x8_C",
+  "build_class": "Build_Wall_Orange_FlipTris_8x8_C",
+  "meshes": [
+   "SM_WallSet_Orange_8x8_Corner_01",
+   "SM_WallSet_Orange_8x8_Tris_01",
+   "SM_WallSet_Orange_Angular_8x8",
+   "SM_WallSet_Orange_Angular_8x8_Inwards"
+  ],
+  "tris": 498,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Up Corner (1\u202fm)",
+  "bundle": "Inverted Corner Ramp Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_RampInverted_8x1_Corner_01_C",
+  "build_class": "Build_RampInverted_8x1_Corner_01_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Up Corner (2\u202fm)",
+  "bundle": "Inverted Corner Ramp Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_RampInverted_8x2_Corner_01_C",
+  "build_class": "Build_RampInverted_8x2_Corner_01_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Inverted Up Corner (4\u202fm)",
+  "bundle": "Inverted Corner Ramp Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_RampInverted_8x4_Corner_01_C",
+  "build_class": "Build_RampInverted_8x4_Corner_01_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Label Sign (2\u202fm)",
+  "bundle": "Label Sign Bundle [req: Quartz Crystals]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_StandaloneWidgetSign_Small_C",
+  "build_class": "Build_StandaloneWidgetSign_Small_C",
+  "meshes": [
+   "SM_SmallDigitalSign_01",
+   "SM_PoleHolder_01"
+  ],
+  "tris": 286,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Label Sign (3\u202fm)",
+  "bundle": "Label Sign Bundle [req: Quartz Crystals]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_StandaloneWidgetSign_SmallWide_C",
+  "build_class": "Build_StandaloneWidgetSign_SmallWide_C",
+  "meshes": [
+   "SM_SmallDigitalSign_01",
+   "SM_PoleHolder_01"
+  ],
+  "tris": 286,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Label Sign (4\u202fm)",
+  "bundle": "Label Sign Bundle [req: Quartz Crystals]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_StandaloneWidgetSign_SmallVeryWide_C",
+  "build_class": "Build_StandaloneWidgetSign_SmallVeryWide_C",
+  "meshes": [
+   "SM_SmallDigitalSign_01",
+   "SM_PoleHolder_01"
+  ],
+  "tris": 286,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Large Fan",
+  "bundle": "Ventilation Bundle",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_LargeFan_C",
+  "build_class": "Build_LargeFan_C",
+  "meshes": [
+   "SM_LargeFan_01",
+   "SM_LargeVent_01"
+  ],
+  "tris": 6268,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Large Vent",
+  "bundle": "Ventilation Bundle",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_LargeVent_C",
+  "build_class": "Build_LargeVent_C",
+  "meshes": [
+   "SM_LargeVent_01"
+  ],
+  "tris": 1928,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Light Control Panel",
+  "bundle": "Light Control Panel [req: Quickwire]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_LightsControlPanel_C",
+  "build_class": "Build_LightsControlPanel_C",
+  "meshes": [
+   "SM_LightControlPanel_01"
+  ],
+  "tris": 5066,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 2
+  },
+  "lane": "B",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Low Barrier",
+  "bundle": "Metal Barriers",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Barrier_Low_01_C",
+  "build_class": "Build_Barrier_Low_01_C",
+  "meshes": [
+   "SM_Barrier_low_01"
+  ],
+  "tris": 348,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Modern Railing",
+  "bundle": "Modern Railing",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Railing_01_C",
+  "build_class": "Build_Railing_01_C",
+  "meshes": [
+   "SM_Industrial_Railing_Ramp_1m",
+   "SM_Industrial_Railing_Ramp_1m_Left",
+   "SM_Industrial_Railing_Ramp_2m",
+   "SM_Industrial_Railing_Ramp_2m_Left",
+   "SM_Industrial_Railing_Ramp_4m",
+   "SM_Industrial_Railing_Ramp_4m_Left"
+  ],
+  "tris": 15576,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Outer Corner Extension (1\u202fm)",
+  "bundle": "Quarter Pipe Extensions Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_QuarterPipeMiddleOutCorner_Ficsit_4x1_C",
+  "build_class": "Build_QuarterPipeMiddleOutCorner_Ficsit_4x1_C",
+  "meshes": [],
+  "tris": 0,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Outer Corner Extension (2\u202fm)",
+  "bundle": "Quarter Pipe Extensions Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_QuarterPipeMiddleOutCorner_Ficsit_4x2_C",
+  "build_class": "Build_QuarterPipeMiddleOutCorner_Ficsit_4x2_C",
+  "meshes": [],
+  "tris": 0,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Outer Corner Extension (4\u202fm)",
+  "bundle": "Quarter Pipe Extensions Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_QuarterPipeMiddleOutCorner_Ficsit_4x4_C",
+  "build_class": "Build_QuarterPipeMiddleOutCorner_Ficsit_4x4_C",
+  "meshes": [],
+  "tris": 0,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Outer Corner Quarter Pipe",
+  "bundle": "Quarter Pipes Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_QuarterPipeCorner_03_C",
+  "build_class": "Build_QuarterPipeCorner_03_C",
+  "meshes": [
+   "SM_FoundationFrame_01",
+   "SM_FoundationGlass_01",
+   "SM_FrameFoundation_01",
+   "SM_FrameRamp_01",
+   "SM_FrameWall_01"
+  ],
+  "tris": 10336,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Outer Corner Roof (1\u202fm)",
+  "bundle": "FICSIT Roof Corners",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Roof_Orange_OutCorner_01_C",
+  "build_class": "Build_Roof_Orange_OutCorner_01_C",
+  "meshes": [],
+  "tris": 0,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Outer Corner Roof (2\u202fm)",
+  "bundle": "FICSIT Roof Corners",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Roof_Orange_OutCorner_02_C",
+  "build_class": "Build_Roof_Orange_OutCorner_02_C",
+  "meshes": [],
+  "tris": 0,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Outer Corner Roof (4\u202fm)",
+  "bundle": "FICSIT Roof Corners",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Roof_Orange_OutCorner_03_C",
+  "build_class": "Build_Roof_Orange_OutCorner_03_C",
+  "meshes": [],
+  "tris": 0,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Panel Window",
+  "bundle": "Windowed Walls [req: Silica]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Window_8x4_03_C",
+  "build_class": "Build_Wall_Window_8x4_03_C",
+  "meshes": [
+   "SM_Wall_Window_8x4_05",
+   "SM_Wall_Window_8x4_06",
+   "SM_Wall_Window_8x4_07",
+   "SM_Wall_Window_Thin_8x4_01",
+   "SM_Wall_Window_Thin_8x4_02"
+  ],
+  "tris": 2750,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Portrait Sign",
+  "bundle": "Display Sign Bundle [req: Quartz Crystals]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_StandaloneWidgetSign_Portrait_C",
+  "build_class": "Build_StandaloneWidgetSign_Portrait_C",
+  "meshes": [
+   "SM_MediumDigitalSign_01",
+   "SM_PoleHolder_01"
+  ],
+  "tris": 286,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Quarter Pipe",
+  "bundle": "Quarter Pipes Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_QuarterPipe_C",
+  "build_class": "Build_QuarterPipe_C",
+  "meshes": [
+   "SM_FoundationFrame_01",
+   "SM_FoundationGlass_01",
+   "SM_FrameFoundation_01",
+   "SM_FrameRamp_01",
+   "SM_FrameWall_01"
+  ],
+  "tris": 10336,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Ramp Wall (1\u202fm)",
+  "bundle": "Ramp Wall Bundle",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Orange_Tris_8x1_C",
+  "build_class": "Build_Wall_Orange_Tris_8x1_C",
+  "meshes": [
+   "SM_WallSet_Orange_8x1_01"
+  ],
+  "tris": 32,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Ramp Wall (2\u202fm)",
+  "bundle": "Ramp Wall Bundle",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Orange_Tris_8x2_C",
+  "build_class": "Build_Wall_Orange_Tris_8x2_C",
+  "meshes": [
+   "SM_WallSet_Orange_8x2_Tris_01"
+  ],
+  "tris": 32,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Ramp Wall (4\u202fm)",
+  "bundle": "Ramp Wall Bundle",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Orange_Tris_8x4_C",
+  "build_class": "Build_Wall_Orange_Tris_8x4_C",
+  "meshes": [
+   "SM_WallSet_Orange_8x4",
+   "SM_WallSet_Orange_8x4_Corner_01",
+   "SM_WallSet_Orange_8x4_Tris_01",
+   "SM_WallSet_Orange_Angular_8x4",
+   "SM_WallSet_Orange_Angular_8x4_Inwards",
+   "SM_WallSet_Orange_CDoor_8x4",
+   "SM_WallSet_Orange_CHole1_8x4_01",
+   "SM_WallSet_Orange_CHole2_8x4",
+   "SM_WallSet_Orange_CHole3_8x4",
+   "SM_WallSet_Orange_Gate_8x4",
+   "SM_WallSet_Orange_SDoor_8x4",
+   "SM_WallSet_Orange_Window_8x4_01"
+  ],
+  "tris": 1470,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Ramp Wall (8\u202fm)",
+  "bundle": "Ramp Wall Bundle",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Orange_Tris_8x8_C",
+  "build_class": "Build_Wall_Orange_Tris_8x8_C",
+  "meshes": [
+   "SM_WallSet_Orange_8x8_Corner_01",
+   "SM_WallSet_Orange_8x8_Tris_01",
+   "SM_WallSet_Orange_Angular_8x8",
+   "SM_WallSet_Orange_Angular_8x8_Inwards"
+  ],
+  "tris": 498,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Reinforced Window",
+  "bundle": "Windowed Walls [req: Silica]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Window_8x4_04_C",
+  "build_class": "Build_Wall_Window_8x4_04_C",
+  "meshes": [
+   "SM_Wall_Window_8x4_05",
+   "SM_Wall_Window_8x4_06",
+   "SM_Wall_Window_8x4_07",
+   "SM_Wall_Window_Thin_8x4_01",
+   "SM_Wall_Window_Thin_8x4_02"
+  ],
+  "tris": 2750,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Road Barrier",
+  "bundle": "Road Barriers",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Concrete_Barrier_01_C",
+  "build_class": "Build_Concrete_Barrier_01_C",
+  "meshes": [
+   "Fence_01",
+   "SM_Industrial_Railing_Ramp_1m",
+   "SM_Industrial_Railing_Ramp_1m_Left",
+   "SM_Industrial_Railing_Ramp_2m",
+   "SM_Industrial_Railing_Ramp_2m_Left",
+   "SM_Industrial_Railing_Ramp_4m",
+   "SM_Industrial_Railing_Ramp_4m_Left"
+  ],
+  "tris": 18172,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Roll-Up Gate",
+  "bundle": "Gates",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_BigGarageDoor_16x8_C",
+  "build_class": "Build_BigGarageDoor_16x8_C",
+  "meshes": [
+   "SM_BigGarageDoor_2x2_01"
+  ],
+  "tris": 1608,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Roof (1\u202fm)",
+  "bundle": "FICSIT Roofs",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Roof_Orange_02_C",
+  "build_class": "Build_Roof_Orange_02_C",
+  "meshes": [
+   "SM_Roof_Orange_01",
+   "SM_Roof_Orange_02",
+   "SM_Roof_Orange_02_Inwards_01",
+   "SM_Roof_Orange_02_Outwards_01",
+   "SM_Roof_Orange_03",
+   "SM_Roof_Orange_03_Inwards_01",
+   "SM_Roof_Orange_03_Outwards_01",
+   "SM_Roof_Orange_04",
+   "SM_Roof_Orange_04_Inwards_01",
+   "SM_Roof_Orange_04_Outwards_01",
+   "SM_Roof_Steel_01",
+   "SM_Roof_Steel_02",
+   "SM_Roof_Steel_02_Inwards_01",
+   "SM_Roof_Steel_02_Outwards_01",
+   "SM_Roof_Steel_03",
+   "SM_Roof_Steel_03_Inwards_01",
+   "SM_Roof_Steel_03_Outwards_01",
+   "SM_Roof_Steel_04",
+   "SM_Roof_Steel_04_Inwards_01",
+   "SM_Roof_Steel_04_Outwards",
+   "SM_Roof_Tar_01",
+   "SM_Roof_Tar_02",
+   "SM_Roof_Tar_02_Inwards_01",
+   "SM_Roof_Tar_02_Outwards_01",
+   "SM_Roof_Tar_03",
+   "SM_Roof_Tar_03_Inwards_01",
+   "SM_Roof_Tar_03_Outwards_01",
+   "SM_Roof_Tar_04",
+   "SM_Roof_Tar_04_Inwards_01",
+   "SM_Roof_Tar_04_Outwards_01",
+   "SM_Roof_Window_01",
+   "SM_Roof_Window_02",
+   "SM_Roof_Window_02_Inwards_01",
+   "SM_Roof_Window_02_Outwards_01",
+   "SM_Roof_Window_03",
+   "SM_Roof_Window_03_Inwards",
+   "SM_Roof_Window_03_Outwards",
+   "SM_Roof_Window_04",
+   "SM_Roof_Window_04_Inwards",
+   "SM_Roof_Window_04_Outwards"
+  ],
+  "tris": 20122,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Roof (2\u202fm)",
+  "bundle": "FICSIT Roofs",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Roof_Orange_03_C",
+  "build_class": "Build_Roof_Orange_03_C",
+  "meshes": [
+   "SM_Roof_Orange_01",
+   "SM_Roof_Orange_02",
+   "SM_Roof_Orange_02_Inwards_01",
+   "SM_Roof_Orange_02_Outwards_01",
+   "SM_Roof_Orange_03",
+   "SM_Roof_Orange_03_Inwards_01",
+   "SM_Roof_Orange_03_Outwards_01",
+   "SM_Roof_Orange_04",
+   "SM_Roof_Orange_04_Inwards_01",
+   "SM_Roof_Orange_04_Outwards_01",
+   "SM_Roof_Steel_01",
+   "SM_Roof_Steel_02",
+   "SM_Roof_Steel_02_Inwards_01",
+   "SM_Roof_Steel_02_Outwards_01",
+   "SM_Roof_Steel_03",
+   "SM_Roof_Steel_03_Inwards_01",
+   "SM_Roof_Steel_03_Outwards_01",
+   "SM_Roof_Steel_04",
+   "SM_Roof_Steel_04_Inwards_01",
+   "SM_Roof_Steel_04_Outwards",
+   "SM_Roof_Tar_01",
+   "SM_Roof_Tar_02",
+   "SM_Roof_Tar_02_Inwards_01",
+   "SM_Roof_Tar_02_Outwards_01",
+   "SM_Roof_Tar_03",
+   "SM_Roof_Tar_03_Inwards_01",
+   "SM_Roof_Tar_03_Outwards_01",
+   "SM_Roof_Tar_04",
+   "SM_Roof_Tar_04_Inwards_01",
+   "SM_Roof_Tar_04_Outwards_01",
+   "SM_Roof_Window_01",
+   "SM_Roof_Window_02",
+   "SM_Roof_Window_02_Inwards_01",
+   "SM_Roof_Window_02_Outwards_01",
+   "SM_Roof_Window_03",
+   "SM_Roof_Window_03_Inwards",
+   "SM_Roof_Window_03_Outwards",
+   "SM_Roof_Window_04",
+   "SM_Roof_Window_04_Inwards",
+   "SM_Roof_Window_04_Outwards"
+  ],
+  "tris": 20122,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Roof (4\u202fm)",
+  "bundle": "FICSIT Roofs",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Roof_Orange_04_C",
+  "build_class": "Build_Roof_Orange_04_C",
+  "meshes": [
+   "SM_Roof_Orange_01",
+   "SM_Roof_Orange_02",
+   "SM_Roof_Orange_02_Inwards_01",
+   "SM_Roof_Orange_02_Outwards_01",
+   "SM_Roof_Orange_03",
+   "SM_Roof_Orange_03_Inwards_01",
+   "SM_Roof_Orange_03_Outwards_01",
+   "SM_Roof_Orange_04",
+   "SM_Roof_Orange_04_Inwards_01",
+   "SM_Roof_Orange_04_Outwards_01",
+   "SM_Roof_Steel_01",
+   "SM_Roof_Steel_02",
+   "SM_Roof_Steel_02_Inwards_01",
+   "SM_Roof_Steel_02_Outwards_01",
+   "SM_Roof_Steel_03",
+   "SM_Roof_Steel_03_Inwards_01",
+   "SM_Roof_Steel_03_Outwards_01",
+   "SM_Roof_Steel_04",
+   "SM_Roof_Steel_04_Inwards_01",
+   "SM_Roof_Steel_04_Outwards",
+   "SM_Roof_Tar_01",
+   "SM_Roof_Tar_02",
+   "SM_Roof_Tar_02_Inwards_01",
+   "SM_Roof_Tar_02_Outwards_01",
+   "SM_Roof_Tar_03",
+   "SM_Roof_Tar_03_Inwards_01",
+   "SM_Roof_Tar_03_Outwards_01",
+   "SM_Roof_Tar_04",
+   "SM_Roof_Tar_04_Inwards_01",
+   "SM_Roof_Tar_04_Outwards_01",
+   "SM_Roof_Window_01",
+   "SM_Roof_Window_02",
+   "SM_Roof_Window_02_Inwards_01",
+   "SM_Roof_Window_02_Outwards_01",
+   "SM_Roof_Window_03",
+   "SM_Roof_Window_03_Inwards",
+   "SM_Roof_Window_03_Outwards",
+   "SM_Roof_Window_04",
+   "SM_Roof_Window_04_Inwards",
+   "SM_Roof_Window_04_Outwards"
+  ],
+  "tris": 20122,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Side Door Wall",
+  "bundle": "Door Walls",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Door_8x4_03_C",
+  "build_class": "Build_Wall_Door_8x4_03_C",
+  "meshes": [
+   "SM_Door_Basic_01"
+  ],
+  "tris": 456,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Single Window",
+  "bundle": "Windowed Walls [req: Silica]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Window_8x4_01_C",
+  "build_class": "Build_Wall_Window_8x4_01_C",
+  "meshes": [
+   "SM_Wall_Window_8x4_05",
+   "SM_Wall_Window_8x4_06",
+   "SM_Wall_Window_8x4_07",
+   "SM_Wall_Window_Thin_8x4_01",
+   "SM_Wall_Window_Thin_8x4_02"
+  ],
+  "tris": 2750,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Small Concrete Pillar",
+  "bundle": "Concrete Pillar Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Pillar_Small_Concrete_C",
+  "build_class": "Build_Pillar_Small_Concrete_C",
+  "meshes": [
+   "SM_Pillar_SmallMiddleFrame",
+   "SM_SmallPillarbase_01",
+   "SM_SmallestPillarBase_01"
+  ],
+  "tris": 3936,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Small Metal Pillar",
+  "bundle": "Metal Pillar Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Pillar_Small_Metal_C",
+  "build_class": "Build_Pillar_Small_Metal_C",
+  "meshes": [
+   "SM_Pillar_SmallMiddleFrame",
+   "SM_SmallPillarbase_01",
+   "SM_SmallestPillarBase_01"
+  ],
+  "tris": 3936,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Small Pillar Support",
+  "bundle": "Concrete Pillar Set",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_PillarBase_Small_C",
+  "build_class": "Build_PillarBase_Small_C",
+  "meshes": [
+   "SM_SmallPillarbase_01",
+   "SM_SmallestPillarBase_01"
+  ],
+  "tris": 1200,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Square Sign (0.5\u202fm)",
+  "bundle": "Label Sign Bundle [req: Quartz Crystals]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_StandaloneWidgetSign_Square_Tiny_C",
+  "build_class": "Build_StandaloneWidgetSign_Square_Tiny_C",
+  "meshes": [
+   "SM_MediumDigitalSign_01",
+   "SM_PoleHolder_01"
+  ],
+  "tris": 286,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Square Sign (1\u202fm)",
+  "bundle": "Display Sign Bundle [req: Quartz Crystals]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_StandaloneWidgetSign_Square_Small_C",
+  "build_class": "Build_StandaloneWidgetSign_Square_Small_C",
+  "meshes": [
+   "SM_MediumDigitalSign_01",
+   "SM_PoleHolder_01"
+  ],
+  "tris": 286,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Square Sign (2\u202fm)",
+  "bundle": "Display Sign Bundle [req: Quartz Crystals]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_StandaloneWidgetSign_Square_C",
+  "build_class": "Build_StandaloneWidgetSign_Square_C",
+  "meshes": [
+   "SM_MediumDigitalSign_01",
+   "SM_PoleHolder_01"
+  ],
+  "tris": 286,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Straight Catwalk",
+  "bundle": "Modern Catwalks",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Catwalk_Straight_C",
+  "build_class": "Build_CatwalkStraight_C",
+  "meshes": [
+   "SM_Catwalk_Straight_01"
+  ],
+  "tris": 4108,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Straight Walkway",
+  "bundle": "Industrial Walkways",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Walkway_Straight_C",
+  "build_class": "Build_WalkwayStraight_C",
+  "meshes": [
+   "Walkway_Straight"
+  ],
+  "tris": 1716,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Street Light",
+  "bundle": "Street Light [req: Quickwire]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_StreetLight_C",
+  "build_class": "Build_StreetLight_C",
+  "meshes": [
+   "StreetLight_static"
+  ],
+  "tris": 3863,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 1
+  },
+  "lane": "B",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Tarp Construction Fence",
+  "bundle": "Construction Fences",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_TarpFence_C",
+  "build_class": "Build_TarpFence_C",
+  "meshes": [
+   "SM_TarpFence_01",
+   "SM_TarpFence_02"
+  ],
+  "tris": 3448,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Tilted Concave Wall (4\u202fm)",
+  "bundle": "Tilted Walls",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Orange_8x4_Corner_02_C",
+  "build_class": "Build_Wall_Orange_8x4_Corner_02_C",
+  "meshes": [
+   "SM_WallSet_Orange_Angular_8x4_Inwards"
+  ],
+  "tris": 266,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Tilted Concave Wall (8\u202fm)",
+  "bundle": "Tilted Walls",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Orange_8x8_Corner_02_C",
+  "build_class": "Build_Wall_Orange_8x8_Corner_02_C",
+  "meshes": [
+   "SM_WallSet_Orange_Angular_8x8_Inwards"
+  ],
+  "tris": 262,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Tilted Corner Wall (4\u202fm)",
+  "bundle": "Tilted Walls",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Orange_8x4_Corner_01_C",
+  "build_class": "Build_Wall_Orange_8x4_Corner_01_C",
+  "meshes": [
+   "SM_WallSet_Orange_8x4_Corner_01"
+  ],
+  "tris": 38,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Tilted Corner Wall (8\u202fm)",
+  "bundle": "Tilted Walls",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Orange_8x8_Corner_01_C",
+  "build_class": "Build_Wall_Orange_8x8_Corner_01_C",
+  "meshes": [
+   "SM_WallSet_Orange_8x8_Corner_01"
+  ],
+  "tris": 38,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Tilted Wall (4\u202fm)",
+  "bundle": "Tilted Walls",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Orange_Angular_8x4_C",
+  "build_class": "Build_Wall_Orange_Angular_8x4_C",
+  "meshes": [
+   "SM_WallSet_Orange_Angular_8x4",
+   "SM_WallSet_Orange_Angular_8x4_Inwards",
+   "SM_WallSet_Orange_Angular_8x8",
+   "SM_WallSet_Orange_Angular_8x8_Inwards"
+  ],
+  "tris": 870,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Tilted Wall (8\u202fm)",
+  "bundle": "Tilted Walls",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Orange_Angular_8x8_C",
+  "build_class": "Build_Wall_Orange_Angular_8x8_C",
+  "meshes": [
+   "SM_WallSet_Orange_Angular_8x4",
+   "SM_WallSet_Orange_Angular_8x4_Inwards",
+   "SM_WallSet_Orange_Angular_8x8",
+   "SM_WallSet_Orange_Angular_8x8_Inwards"
+  ],
+  "tris": 870,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Up Corner Ramp (1\u202fm)",
+  "bundle": "Corner Ramp Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Ramp_Diagonal_8x1_02_C",
+  "build_class": "Build_Ramp_Diagonal_8x1_02_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Up Corner Ramp (2\u202fm)",
+  "bundle": "Corner Ramp Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Ramp_Diagonal_8x2_02_C",
+  "build_class": "Build_Ramp_Diagonal_8x2_02_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Up Corner Ramp (4\u202fm)",
+  "bundle": "Corner Ramp Pack",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Ramp_Diagonal_8x4_02_C",
+  "build_class": "Build_Ramp_Diagonal_8x4_02_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Walkway Corner",
+  "bundle": "Industrial Walkways",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Walkway_Turn_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Walkway Intersection",
+  "bundle": "Industrial Walkways",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Walkway_Cross_C",
+  "build_class": "Build_WalkwayCross_C",
+  "meshes": [
+   "Walkway_Cross"
+  ],
+  "tris": 216,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Walkway Ramp",
+  "bundle": "Industrial Walkways",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Walkway_Ramp_C",
+  "build_class": "Build_WalkwayRamp_C",
+  "meshes": [
+   "Walkway_Ramp"
+  ],
+  "tris": 1780,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 2,
+  "name": "Walkway T-Junction",
+  "bundle": "Industrial Walkways",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Walkway_T_C",
+  "build_class": "Build_WalkwayT_C",
+  "meshes": [
+   "Walkway_T"
+  ],
+  "tris": 958,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Clean Pipeline Mk.1",
+  "bundle": "Clean Pipeline Mk.1 [req: Coal Power]",
+  "category": "Pipelines & Fluid Logistics",
+  "recipe": "Recipe_Pipeline_NoIndicator_C",
+  "build_class": "Build_Pipeline_NoIndicator_C",
+  "meshes": [
+   "SM_Pipe"
+  ],
+  "tris": 448,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 2,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Pipeline Floor Hole",
+  "bundle": "Pipeline Floor Hole [req: Coal Power]",
+  "category": "Pipelines & Fluid Logistics",
+  "recipe": "Recipe_FoundationPassthrough_Pipe_C",
+  "build_class": "Build_FoundationPassthrough_Pipe_C",
+  "meshes": [
+   "SM_FloorHole_01"
+  ],
+  "tris": 178,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Pipeline Wall Hole",
+  "bundle": "Pipeline Wall Attachments [req: Coal Power]",
+  "category": "Pipelines & Fluid Logistics",
+  "recipe": "Recipe_PipeSupportWallHole_C",
+  "build_class": "Build_PipelineSupportWallHole_C",
+  "meshes": [
+   "SM_PipelineSupport_01"
+  ],
+  "tris": 2400,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 1,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Pipeline Wall Support",
+  "bundle": "Pipeline Wall Attachments [req: Coal Power]",
+  "category": "Pipelines & Fluid Logistics",
+  "recipe": "Recipe_PipeSupportWall_C",
+  "build_class": "Build_PipelineSupportWall_C",
+  "meshes": [
+   "PipelineWallSupport_static"
+  ],
+  "tris": 2640,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 1,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Angled Frame Window",
+  "bundle": "Steel-Framed Windows [req: Silica, Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Window_8x4_05_C",
+  "build_class": "Build_Wall_Window_8x4_05_C",
+  "meshes": [
+   "SM_Wall_Window_8x4_05",
+   "SM_Wall_Window_8x4_06",
+   "SM_Wall_Window_8x4_07",
+   "SM_Wall_Window_Thin_8x4_01",
+   "SM_Wall_Window_Thin_8x4_02"
+  ],
+  "tris": 2750,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": true
+ },
+ {
+  "tier": 3,
+  "name": "Beam Connector",
+  "bundle": "Structural Beam Pack [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Beam_Connector_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Beam Support",
+  "bundle": "Structural Beam Pack [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Beam_Support_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Big Frame Pillar",
+  "bundle": "Frame Pillar Set [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_PillarMiddle_Frame_C",
+  "build_class": "Build_PillarMiddle_Frame_C",
+  "meshes": [
+   "SM_FoundationFrame_01",
+   "SM_FoundationGlass_01",
+   "SM_FrameFoundation_01",
+   "SM_FrameRamp_01",
+   "SM_FrameWall_01"
+  ],
+  "tris": 10336,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Braided Cable",
+  "bundle": "Structural Cable Pack [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Beam_Cable_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Braided Cable Cluster",
+  "bundle": "Structural Cable Pack [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Beam_Cable_Cluster_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Ceiling Light",
+  "bundle": "Indoor Lighting [req: Quickwire, Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_CeilingLight_C",
+  "build_class": "Build_CeilingLight_C",
+  "meshes": [
+   "SM_CeilingLights_01"
+  ],
+  "tris": 1504,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 1
+  },
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Cross Beam",
+  "bundle": "Beam Expansion Pack [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Beam_Cross_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Double Beam Connector",
+  "bundle": "Structural Beam Pack [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Beam_Connector_Double_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Frame Floor",
+  "bundle": "Structural Frame Set [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Flat_Frame_01_C",
+  "build_class": "Build_Flat_Frame_01_C",
+  "meshes": [
+   "SM_FoundationFrame_01",
+   "SM_FoundationGlass_01",
+   "SM_FrameFoundation_01",
+   "SM_FrameRamp_01",
+   "SM_FrameWall_01"
+  ],
+  "tris": 10336,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Frame Foundation",
+  "bundle": "Structural Frame Set [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Foundation_Frame_01_C",
+  "build_class": "Build_Foundation_Frame_01_C",
+  "meshes": [
+   "SM_FoundationFrame_01",
+   "SM_FrameFoundation_01"
+  ],
+  "tris": 6352,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Frame Ramp",
+  "bundle": "Structural Frame Set [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Ramp_Frame_01_C",
+  "build_class": "Build_Ramp_Frame_01_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": true
+ },
+ {
+  "tier": 3,
+  "name": "Frame Wall",
+  "bundle": "Structural Frame Set [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Frame_01_C",
+  "build_class": "Build_Wall_Frame_01_C",
+  "meshes": [],
+  "tris": 0,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": true
+ },
+ {
+  "tier": 3,
+  "name": "Full Frame Window",
+  "bundle": "Steel-Framed Windows [req: Silica, Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Window_Thin_8x4_01_C",
+  "build_class": "Build_Wall_Window_Thin_8x4_01_C",
+  "meshes": [
+   "SM_Wall_Window_8x4_05",
+   "SM_Wall_Window_8x4_06",
+   "SM_Wall_Window_8x4_07",
+   "SM_Wall_Window_Thin_8x4_01",
+   "SM_Wall_Window_Thin_8x4_02"
+  ],
+  "tris": 2750,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": true
+ },
+ {
+  "tier": 3,
+  "name": "Glass Frame Foundation",
+  "bundle": "Structural Frame Set [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_FoundationGlass_01_C",
+  "build_class": "Build_FoundationGlass_01_C",
+  "meshes": [
+   "SM_FoundationGlass_01"
+  ],
+  "tris": 1416,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "H-Beam",
+  "bundle": "Beam Expansion Pack [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Beam_H_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Hex Frame Window",
+  "bundle": "Steel-Framed Windows [req: Silica, Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Window_Thin_8x4_02_C",
+  "build_class": "Build_Wall_Window_Thin_8x4_02_C",
+  "meshes": [
+   "SM_Wall_Window_8x4_05",
+   "SM_Wall_Window_8x4_06",
+   "SM_Wall_Window_8x4_07",
+   "SM_Wall_Window_Thin_8x4_01",
+   "SM_Wall_Window_Thin_8x4_02"
+  ],
+  "tris": 2750,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": true
+ },
+ {
+  "tier": 3,
+  "name": "Honeycomb Frame Window",
+  "bundle": "Steel-Framed Windows [req: Silica, Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Window_8x4_06_C",
+  "build_class": "Build_Wall_Window_8x4_06_C",
+  "meshes": [
+   "SM_Wall_Window_8x4_05",
+   "SM_Wall_Window_8x4_06",
+   "SM_Wall_Window_8x4_07",
+   "SM_Wall_Window_Thin_8x4_01",
+   "SM_Wall_Window_Thin_8x4_02"
+  ],
+  "tris": 2750,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": true
+ },
+ {
+  "tier": 3,
+  "name": "Inverted Frame Ramp",
+  "bundle": "Structural Frame Set [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Ramp_Frame_Inverted_01_C",
+  "build_class": "Build_Ramp_Frame_Inverted_01_C",
+  "meshes": [
+   "SM_QuarterPipeCorner_02",
+   "SM_QuarterPipe_Corner_04"
+  ],
+  "tris": 3970,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
+  "look_matches_tier": true
+ },
+ {
+  "tier": 3,
+  "name": "Metal Beam",
+  "bundle": "Structural Beam Pack [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Beam_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Painted Beam",
+  "bundle": "Structural Beam Pack [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Beam_Painted_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Round Concrete Beam",
+  "bundle": "Beam Expansion Pack [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Beam_Concrete_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Shelf Beam",
+  "bundle": "Beam Expansion Pack [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Beam_Shelf_C",
+  "build_class": null,
+  "meshes": [],
+  "tris": 0,
+  "ports": {},
+  "lane": "C",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Small Frame Pillar",
+  "bundle": "Frame Pillar Set [req: Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Pillar_Small_Frame_C",
+  "build_class": "Build_Pillar_Small_Frame_C",
+  "meshes": [
+   "SM_Pillar_SmallMiddleFrame",
+   "SM_SmallPillarbase_01",
+   "SM_SmallestPillarBase_01"
+  ],
+  "tris": 3936,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 3,
+  "name": "Triple Frame Window",
+  "bundle": "Steel-Framed Windows [req: Silica, Basic Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_Wall_Window_8x4_07_C",
+  "build_class": "Build_Wall_Window_8x4_07_C",
+  "meshes": [
+   "SM_Wall_Window_8x4_05",
+   "SM_Wall_Window_8x4_06",
+   "SM_Wall_Window_8x4_07",
+   "SM_Wall_Window_Thin_8x4_01",
+   "SM_Wall_Window_Thin_8x4_02"
+  ],
+  "tris": 2750,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "A",
+  "target_look": "Steel-strapped frames, patina copper, brass fittings",
+  "current_cover": [
+   "M_FF_TimberWall (T0 timber)"
+  ],
+  "look_matches_tier": true
+ },
+ {
+  "tier": 4,
+  "name": "Elevator Floor Stop",
+  "bundle": "Personnel Elevator [req: Silica, Advanced Steel Production]",
+  "category": "Transportation & Traversal",
+  "recipe": "Recipe_ElevatorFloorStop_C",
+  "build_class": "Build_ElevatorFloorStop_C",
+  "meshes": [
+   "SM_ElevatorButton_01",
+   "SM_ElevatorFloorStop",
+   "SM_Elevator_Door_L",
+   "SM_Elevator_Door_R",
+   "SM_PowerPoleWall_MK1"
+  ],
+  "tris": 5615,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 1
+  },
+  "lane": "B",
+  "target_look": "Polished brass + glass, clockwork",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 4,
+  "name": "Hypertube Floor Hole",
+  "bundle": "Hypertube Floor Hole [req: Hypertubes]",
+  "category": "Transportation & Traversal",
+  "recipe": "Recipe_FoundationPassthrough_Hypertube_C",
+  "build_class": "Build_FoundationPassthrough_Hypertube_C",
+  "meshes": [
+   "SM_FloorHole_01"
+  ],
+  "tris": 178,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 2,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Polished brass + glass, clockwork",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 4,
+  "name": "Hypertube Wall Hole",
+  "bundle": "Hypertube Wall Attachments [req: Hypertubes]",
+  "category": "Transportation & Traversal",
+  "recipe": "Recipe_HyperTubeWallHole_C",
+  "build_class": "Build_HyperTubeWallHole_C",
+  "meshes": [
+   "SM_HyperPipe_WallHole_01"
+  ],
+  "tris": 4764,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 1,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Polished brass + glass, clockwork",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 4,
+  "name": "Hypertube Wall Support",
+  "bundle": "Hypertube Wall Attachments [req: Hypertubes]",
+  "category": "Transportation & Traversal",
+  "recipe": "Recipe_HyperTubeWallSupport_C",
+  "build_class": "Build_HyperTubeWallSupport_C",
+  "meshes": [
+   "SM_HyperPipe_WallSupport_01"
+  ],
+  "tris": 4786,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 1,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Polished brass + glass, clockwork",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 4,
+  "name": "Personnel Elevator",
+  "bundle": "Personnel Elevator [req: Silica, Advanced Steel Production]",
+  "category": "Transportation & Traversal",
+  "recipe": "Recipe_Elevator_C",
+  "build_class": "Build_Elevator_C",
+  "meshes": [
+   "SM_ElevatorButton_01",
+   "SM_ElevatorCabin_01",
+   "SM_ElevatorCap_01",
+   "SM_ElevatorConsole_01",
+   "SM_ElevatorFloorStop",
+   "SM_ElevatorShaft_1m",
+   "SM_ElevatorShaft_4m",
+   "SM_Elevator_Door_L",
+   "SM_Elevator_Door_R"
+  ],
+  "tris": 20575,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 1
+  },
+  "lane": "B",
+  "target_look": "Polished brass + glass, clockwork",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 4,
+  "name": "Flood Light Tower",
+  "bundle": "Flood Lights [req: Quickwire, Advanced Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_FloodlightPole_C",
+  "build_class": "Build_FloodlightPole_C",
+  "meshes": [
+   "SM_FloodLightTower_01",
+   "SM_FloodLight_02"
+  ],
+  "tris": 10369,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 1
+  },
+  "lane": "B",
+  "target_look": "Polished brass + glass, clockwork",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 4,
+  "name": "Large Billboard",
+  "bundle": "Billboard Set [req: Quartz Crystals, Advanced Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_StandaloneWidgetSign_Huge_C",
+  "build_class": "Build_StandaloneWidgetSign_Huge_C",
+  "meshes": [
+   "SM_DigitalBillboard_01"
+  ],
+  "tris": 278,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Polished brass + glass, clockwork",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 4,
+  "name": "Small Billboard",
+  "bundle": "Billboard Set [req: Quartz Crystals, Advanced Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_StandaloneWidgetSign_Large_C",
+  "build_class": "Build_StandaloneWidgetSign_Large_C",
+  "meshes": [
+   "SM_DigitalBillboard_01"
+  ],
+  "tris": 278,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 0
+  },
+  "lane": "C",
+  "target_look": "Polished brass + glass, clockwork",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 4,
+  "name": "Wall-Mounted Flood Light",
+  "bundle": "Flood Lights [req: Quickwire, Advanced Steel Production]",
+  "category": "Architecture, Lighting & Signs",
+  "recipe": "Recipe_FloodlightWall_C",
+  "build_class": "Build_FloodlightWall_C",
+  "meshes": [
+   "SM_FloodLightWallMount_01",
+   "SM_FloodLight_02"
+  ],
+  "tris": 598,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 1
+  },
+  "lane": "B",
+  "target_look": "Polished brass + glass, clockwork",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 5,
+  "name": "Double Wall Outlet Mk.3",
+  "bundle": "Wall Power Outlets Mk.3 [req: Power Poles Mk.3]",
+  "category": "Power Generation & Distribution",
+  "recipe": "Recipe_PowerPoleWallDoubleMk3_C",
+  "build_class": "Build_PowerPoleWallDouble_Mk3_C",
+  "meshes": [
+   "SM_PowerPoleWallDouble_MK3"
+  ],
+  "tris": 3160,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 2
+  },
+  "lane": "B",
+  "target_look": "Runed brass / mithril",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 5,
+  "name": "Wall Outlet Mk.3",
+  "bundle": "Wall Power Outlets Mk.3 [req: Power Poles Mk.3]",
+  "category": "Power Generation & Distribution",
+  "recipe": "Recipe_PowerPoleWallMk3_C",
+  "build_class": "Build_PowerPoleWall_Mk3_C",
+  "meshes": [
+   "SM_PowerPoleWall_MK3"
+  ],
+  "tris": 1580,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 0,
+   "PowerConnections": 1
+  },
+  "lane": "B",
+  "target_look": "Runed brass / mithril",
+  "current_cover": [],
+  "look_matches_tier": false
+ },
+ {
+  "tier": 6,
+  "name": "Clean Pipeline Mk.2",
+  "bundle": "Clean Pipeline Mk.2 [req: Pipeline Engineering Mk.2]",
+  "category": "Pipelines & Fluid Logistics",
+  "recipe": "Recipe_PipelineMK2_NoIndicator_C",
+  "build_class": "Build_PipelineMK2_NoIndicator_C",
+  "meshes": [
+   "SM_Pipe"
+  ],
+  "tris": 448,
+  "ports": {
+   "ConveyorConnections": 0,
+   "PipeConnections": 2,
+   "PowerConnections": 0
+  },
+  "lane": "B",
+  "target_look": "Runed brass / mithril",
+  "current_cover": [],
+  "look_matches_tier": false
+ }
+]

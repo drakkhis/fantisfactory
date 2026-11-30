@@ -1,0 +1,61 @@
+{
+  "material_instances": [
+    {
+      "name": "MI_FF_BlackDragon",
+      "dest_folder": "/FantisFactory/Creatures/Dragon",
+      "texture_folder": "/FantisFactory/Creatures/Dragon/Textures",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {
+          "file": "build/unity_dragons/out/T_FF_Dragon_BaseColor.png",
+          "kind": "srgb"
+        },
+        "TX_Normal": {
+          "file": "build/unity_dragons/out/T_FF_Dragon_NormalDX.png",
+          "kind": "normal"
+        },
+        "TX_AOMasks": {
+          "file": "build/unity_dragons/out/T_FF_Dragon_AOMasks.png",
+          "kind": "orm"
+        },
+        "TX_Relf": {
+          "file": "build/unity_dragons/out/T_FF_Dragon_Refl.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {}
+    }
+  ],
+  "meshes": [],
+  "skeletal_meshes": [
+    {
+      "name": "SK_FF_Dragon",
+      "dest_folder": "/FantisFactory/Creatures/Dragon",
+      "fbx": "build/unity_dragons/out/SK_FF_Dragon.fbx",
+      "scale": 1.0,
+      "import_rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "materials": {
+        "MI_FF_BlackDragon": "MI_FF_BlackDragon"
+      }
+    },
+    {
+      "name": "SK_FF_DragonHatchling",
+      "dest_folder": "/FantisFactory/Creatures/Dragon",
+      "fbx": "build/unity_dragons/out/SK_FF_DragonHatchling.fbx",
+      "scale": 1.0,
+      "import_rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "materials": {
+        "MI_FF_BlackDragon": "MI_FF_BlackDragon"
+      }
+    }
+  ],
+  "skip_full_save": true
+}
