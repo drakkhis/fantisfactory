@@ -288,6 +288,8 @@ public:
 class FANTISFACTORY_API FFantisProgressionPatcher
 {
 public:
+	static void InstallRuntimeHooks();
+	static void UninstallRuntimeHooks();
 	static void ApplyAllProgressionOverrides();
 	static void RegisterResourceSinkPoints(UWorld* World, FName ModReference);
 	static void ReconcileLoadedSaveRecipes(UWorld* World);
@@ -301,6 +303,9 @@ public:
 	};
 
 private:
+	static void OnGatherAdditionalConveyorItemDescriptors(
+		UWorld* WorldContext,
+		TSet<TSubclassOf<UFGItemDescriptor>>& OutItemDescriptors);
 	static void SetSingleRecipeUnlock(
 		UFGSchematic* SchematicCDO,
 		UClass* UnlockRecipeBPClass,

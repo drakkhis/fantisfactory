@@ -10,6 +10,7 @@
 #include "EngineUtils.h"
 #include "Equipment/FFWoodcuttersAxe.h"
 #include "FGCategory.h"
+#include "FGConveyorChainSubsystem.h"
 #include "FGItemCategory.h"
 #include "FGOnboardingStep.h"
 #include "FGRecipeManager.h"
@@ -112,6 +113,8 @@ UClass* LoadGenericClass(const TCHAR* AssetPath, UClass* BaseClass, const TCHAR*
 	UClass* Loaded = LoadAndKeepClass(AssetPath, Label);
 	return (Loaded && (!BaseClass || Loaded->IsChildOf(BaseClass))) ? Loaded : nullptr;
 }
+
+FDelegateHandle GConveyorItemDescriptorsHandle;
 } // namespace
 
 UDesc_FF_TimberPlanks::UDesc_FF_TimberPlanks()
@@ -3504,5 +3507,96 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 					TEXT("FFantisProgressionPatcher: Revoked premature Recipe_Chainsaw_C on loaded save until Tier 3 Mechanized Logging is unlocked."));
 			}
 		}
+	}
+}
+
+void FFantisProgressionPatcher::OnGatherAdditionalConveyorItemDescriptors(
+	UWorld* WorldContext,
+	TSet<TSubclassOf<UFGItemDescriptor>>& OutItemDescriptors)
+{
+	(void)WorldContext;
+
+	struct FConveyorItemEntry
+	{
+		UClass* DescriptorClass;
+		const TCHAR* MeshPath;
+		const TCHAR* Label;
+	};
+	const FConveyorItemEntry kConveyorItems[] = {
+		{
+			UDesc_FF_TimberPlanks::StaticClass(),
+			TEXT("/FantisFactory/Tier00/Items/SM_FF_TimberPlanks.SM_FF_TimberPlanks"),
+			TEXT("SM_FF_TimberPlanks"),
+		},
+		{
+			UDesc_FF_WoodcuttersAxe::StaticClass(),
+			TEXT("/FantisFactory/Tier00/Equipment/SM_FF_WoodcuttersAxe.SM_FF_WoodcuttersAxe"),
+			TEXT("SM_FF_WoodcuttersAxe"),
+		},
+		{
+			UDesc_FF_BrassIngot::StaticClass(),
+			TEXT("/FantisFactory/Tier03/Items/SM_FF_BrassIngot.SM_FF_BrassIngot"),
+			TEXT("SM_FF_BrassIngot"),
+		},
+		{
+			UDesc_FF_BoilerPlate::StaticClass(),
+			TEXT("/FantisFactory/Tier03/Items/SM_FF_BoilerPlate.SM_FF_BoilerPlate"),
+			TEXT("SM_FF_BoilerPlate"),
+		},
+	};
+
+	int32 AddedCount = 0;
+	for (const FConveyorItemEntry& Entry : kConveyorItems)
+	{
+		if (!IsValid(Entry.DescriptorClass))
+		{
+			continue;
+		}
+#if !UE_SERVER
+		if (!IsRunningDedicatedServer() && IsInGameThread())
+		{
+			if (UFGItemDescriptor* DescCDO = Cast<UFGItemDescriptor>(Entry.DescriptorClass->GetDefaultObject()))
+			{
+				if (!IsValid(DescCDO->mConveyorMesh))
+				{
+					if (UStaticMesh* Mesh = LoadAndKeepAsset<UStaticMesh>(Entry.MeshPath, Entry.Label))
+					{
+						DescCDO->mConveyorMesh = Mesh;
+					}
+				}
+			}
+		}
+#endif
+		OutItemDescriptors.Add(TSubclassOf<UFGItemDescriptor>(Entry.DescriptorClass));
+		++AddedCount;
+	}
+
+	UE_LOG(
+		LogFantisFactory,
+		Log,
+		TEXT("FFantisProgressionPatcher: Registered %d custom C++ conveyor item descriptors with AFGConveyorChainSubsystem."),
+		AddedCount);
+}
+
+void FFantisProgressionPatcher::InstallRuntimeHooks()
+{
+	if (IsRunningCommandlet() || GConveyorItemDescriptorsHandle.IsValid())
+	{
+		return;
+	}
+	GConveyorItemDescriptorsHandle = AFGConveyorChainSubsystem::GetAdditionalItemDescriptors.AddStatic(
+		&FFantisProgressionPatcher::OnGatherAdditionalConveyorItemDescriptors);
+	UE_LOG(
+		LogFantisFactory,
+		Log,
+		TEXT("FFantisProgressionPatcher: Bound AFGConveyorChainSubsystem::GetAdditionalItemDescriptors for custom C++ conveyor items."));
+}
+
+void FFantisProgressionPatcher::UninstallRuntimeHooks()
+{
+	if (GConveyorItemDescriptorsHandle.IsValid())
+	{
+		AFGConveyorChainSubsystem::GetAdditionalItemDescriptors.Remove(GConveyorItemDescriptorsHandle);
+		GConveyorItemDescriptorsHandle.Reset();
 	}
 }
