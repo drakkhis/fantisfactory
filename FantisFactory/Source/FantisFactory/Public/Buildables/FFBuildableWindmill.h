@@ -6,6 +6,7 @@
 #include "FFBuildableWindmill.generated.h"
 
 class AFGCharacterPlayer;
+class UAudioComponent;
 class UBoxComponent;
 class UFGFactoryLegsComponent;
 class UFGPowerConnectionComponent;
@@ -62,6 +63,8 @@ protected:
 	const TCHAR* mSailsMeshAssetPath = TEXT("/FantisFactory/Tier01/Meshes/SM_FF_TimberWindmill_Sails.SM_FF_TimberWindmill_Sails");
 	float mSpinSpeedScale = 2.8f;
 
+	virtual const TCHAR* GetWindmillLoopAudioAssetPath() const;
+
 	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|Windmill")
 	TObjectPtr<UStaticMeshComponent> mTowerMesh;
 
@@ -105,6 +108,10 @@ private:
 	float mReplicationSyncTimer = 0.0f;
 	float mCurrentSpinDegPerSec = 0.0f;
 	float mSailAngleDeg = 0.0f;
+	bool bPrevWindmillPausedForAudio = false;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UAudioComponent> mWindmillAudioComp;
 };
 
 /**
@@ -122,4 +129,7 @@ public:
 
 	/** Loads and roots Masonry Windmill tower & sail meshes on the native CDO on non-server clients. */
 	static void ConfigureMasonryCDOVisuals();
+
+protected:
+	virtual const TCHAR* GetWindmillLoopAudioAssetPath() const override;
 };

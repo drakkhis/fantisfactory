@@ -73,6 +73,7 @@ private:
 	void ResetTransientChopState();
 	void PlayChopMontage();
 	void StopChopMontage();
+	void PlayAxeOneShot(const TCHAR* AssetPath, float Gain = 1.0f, float Pitch = 1.0f);
 
 #if !UE_SERVER
 	void EnsureAxeHUDCreated();
@@ -86,6 +87,7 @@ private:
 	bool bPrimaryFireHeld = false;
 	bool bPendingChopImpact = false;
 	bool bEquipmentVisible = true;
+	bool bPlayUnequipSfxOnce = false;
 	float PendingChopImpactTimer = 0.0f;
 	float ChopCooldownRemaining = 0.0f;
 	float RemoteChopSwingTimer = 0.0f;

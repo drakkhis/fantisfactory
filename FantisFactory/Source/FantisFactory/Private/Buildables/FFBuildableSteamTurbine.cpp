@@ -1,9 +1,12 @@
 #include "Buildables/FFBuildableSteamTurbine.h"
 
+#include "FantisAudioCore.h"
+#include "FantisAudioPatcher.h"
 #include "FantisFactoryModule.h"
 #include "FantisFactoryProgressionCore.h"
 #include "FantisProgressionContent.h"
 
+#include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "CoreGlobals.h"
@@ -243,12 +246,24 @@ void AFFBuildableSteamTurbine::BeginPlay()
 	}
 }
 
+void AFFBuildableSteamTurbine::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+#if !UE_SERVER
+	if (IsValid(mTurbineAudioComp))
+	{
+		FFantisAudioPatcher::StopTrackedLoop(mTurbineAudioComp.Get(), 0.1f);
+		mTurbineAudioComp = nullptr;
+	}
+#endif
+	Super::EndPlay(EndPlayReason);
+}
+
 void AFFBuildableSteamTurbine::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
 #if !UE_SERVER
-	if (!IsRunningDedicatedServer() && IsValid(mFlywheelMesh))
+	if (!IsRunningDedicatedServer() && !IsRunningCommandlet() && IsValid(mFlywheelMesh))
 	{
 		const bool bRunning = IsProducing() && !IsProductionPaused();
 		const float TargetSpeed = bRunning ? 240.0f : 0.0f;
@@ -257,6 +272,33 @@ void AFFBuildableSteamTurbine::Tick(float DeltaSeconds)
 		{
 			mFlywheelAngleDeg = static_cast<float>(FMath::Fmod(mFlywheelAngleDeg + mCurrentFlywheelDegPerSec * DeltaSeconds, 360.0));
 			mFlywheelMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, mFlywheelAngleDeg));
+		}
+
+		float VolScale = 0.0f;
+		float PitchScale = 1.0f;
+		FantisAudioCore::ComputeTurbineAudioParams(mCurrentFlywheelDegPerSec, 240.0f, VolScale, PitchScale);
+		if (VolScale > 0.01f)
+		{
+			if (!IsValid(mTurbineAudioComp))
+			{
+				mTurbineAudioComp = FFantisAudioPatcher::CreateTrackedLoop(
+					this,
+					mBodyMesh.Get(),
+					TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamTurbine_Active_Loop.SW_FF_SteamTurbine_Active_Loop"),
+					EFantisAudioBus::GeneratorCoal,
+					EFantisAttenuationPreset::MachineLarge,
+					0.90f,
+					false);
+			}
+			if (IsValid(mTurbineAudioComp))
+			{
+				FFantisAudioPatcher::UpdateTrackedLoop(mTurbineAudioComp.Get(), VolScale, PitchScale);
+			}
+		}
+		else if (IsValid(mTurbineAudioComp))
+		{
+			FFantisAudioPatcher::StopTrackedLoop(mTurbineAudioComp.Get(), 0.40f);
+			mTurbineAudioComp = nullptr;
 		}
 	}
 #endif

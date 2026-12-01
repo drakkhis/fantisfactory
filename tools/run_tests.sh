@@ -7,14 +7,20 @@ source "${SCRIPT_DIR}/env.sh"
 
 mkdir -p "${BUILD_DIR}"
 
-echo "=== [1/2] Compiling & running standalone C++20 progression core tests ==="
+echo "=== [1/3] Compiling & running standalone C++20 core tests ==="
 g++ -std=c++20 -Wall -Wextra -Werror \
   -I "${PLUGIN_DIR}/Source/FantisFactory/Public" \
   "${PLUGIN_DIR}/Tests/test_progression_core.cpp" \
   -o "${BUILD_DIR}/test_progression_core"
 "${BUILD_DIR}/test_progression_core"
 
-echo "=== [2/2] Checking Python tooling syntax & CLI help ==="
+g++ -std=c++20 -Wall -Wextra -Werror \
+  -I "${PLUGIN_DIR}/Source/FantisFactory/Public" \
+  "${PLUGIN_DIR}/Tests/test_audio_core.cpp" \
+  -o "${BUILD_DIR}/test_audio_core"
+"${BUILD_DIR}/test_audio_core"
+
+echo "=== [2/3] Checking Python tooling syntax ==="
 "${PYTHON_BIN}" -m py_compile \
   "${REPO_ROOT}/tools/inspect_vanilla.py" \
   "${REPO_ROOT}/tools/download_asset_packs.py" \
@@ -63,11 +69,22 @@ echo "=== [2/2] Checking Python tooling syntax & CLI help ==="
   "${REPO_ROOT}/tools/audio/generate_narrative_inventory.py" \
   "${REPO_ROOT}/tools/audio/validate_narrative_scripts.py" \
   "${REPO_ROOT}/tools/audio/build_ada_vo.py" \
+  "${REPO_ROOT}/tools/audio/fetch_cc_audio.py" \
+  "${REPO_ROOT}/tools/audio/build_sfx_pack.py" \
+  "${REPO_ROOT}/tools/audio/build_boombox_tape.py" \
   "${REPO_ROOT}/tools/video/build_intro_video.py"
 
+echo "=== [3/3] Checking Python CLI help & audio verification ==="
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/inspect_vanilla.py" --help >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/pack_pbr_for_ue.py" --help >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --validate-only >/dev/null
+"${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --manifest "${REPO_ROOT}/assets/packs/manifests/audio_pass_manifest.json" --validate-only >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/audio/validate_narrative_scripts.py" >/dev/null
+if [ -d "${REPO_ROOT}/assets/audio/sfx_mastered" ]; then
+  "${PYTHON_BIN}" "${REPO_ROOT}/tools/audio/build_sfx_pack.py" --verify-only >/dev/null
+fi
+if [ -d "${REPO_ROOT}/assets/audio/boombox_mastered" ]; then
+  "${PYTHON_BIN}" "${REPO_ROOT}/tools/audio/build_boombox_tape.py" --verify-only >/dev/null
+fi
 
 echo "All C++20 unit tests and Python tooling checks passed."

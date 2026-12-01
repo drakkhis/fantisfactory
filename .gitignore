@@ -47,6 +47,12 @@ tools/vanilla_extractor/FantisExtractor/obj/
 assets/audio/ada_vo/segments/
 assets/audio/ada_vo/wav_final/
 
+# Downloaded CC0/CC-BY audio sources & mastered WAVs (reproducible via tools/audio/)
+assets/audio/sfx_raw/
+assets/audio/sfx_mastered/
+assets/audio/boombox_raw/
+assets/audio/boombox_mastered/*.wav
+
 # Local UE5/retoc pak oplog cache
 pakstore.json
 

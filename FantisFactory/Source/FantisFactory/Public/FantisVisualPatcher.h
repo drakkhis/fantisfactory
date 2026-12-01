@@ -7,11 +7,13 @@
 class AFGBuildGun;
 class AFGBuildable;
 class AFGBuildableConveyorLift;
+class AFGBuildableElevator;
 class AFGBuildableFactory;
 class AFGBuildableSpaceElevator;
 class AFGCrashSiteDebris;
 class AFGCrashSiteDebrisActor;
 class AFGDropPod;
+class AFGElevatorCabin;
 class AFGEquipmentStunSpear;
 class AFGGamePhaseManager;
 class AFGManta;
@@ -73,6 +75,9 @@ struct FFantisVisualOverride
 	TMap<FString, FString> SecondaryMeshReplacements;
 	bool bPatchPipelineSplineMesh = false;
 	FString ReplacementPipeSupportHeadMeshPath;
+	FString PassthroughMidMeshPath;
+	bool bOwnClassBlueprintOnly = false;
+	bool bDisableVatSfx = false;
 };
 
 /**
@@ -108,10 +113,16 @@ private:
 	static bool ApplySpirePhaseVisualCaches();
 	static bool ApplyVehicleVisualCaches();
 	static bool ApplyDropPodVisualCaches();
+	static bool ApplyElevatorVisualOverrides();
+	static void PatchElevatorSparseData(AFGBuildableElevator* Elevator);
+	static void PatchElevatorCabinVisuals(AFGElevatorCabin* Cabin);
+	static void OnElevatorCabinBeginPlay(AFGElevatorCabin* Cabin);
 	static bool ApplySpirePhaseVisual(AFGBuildableSpaceElevator* Elevator, const UFGGamePhase* CurrentPhase);
 	static void RefreshSpirePhaseVisuals(AFGGamePhaseManager* Manager);
 	static void PatchBuildGunVisuals(AFGBuildGun* BuildGun, bool bEnsureReplacementVisible = true);
 	static void PatchWardingRodVisuals(AFGEquipmentStunSpear* StunSpear, bool bEnsureReplacementVisible = true);
+	static void PatchMamEquipmentVisuals(class AFGEquipment* Equipment, bool bEnsureReplacementVisible = true);
+	static void PatchMamEquipmentChildVisuals(class AFGEquipmentChild* EquipChild, bool bEnsureReplacementVisible = true);
 	static void OnPortableMinerBeginPlay(AFGPortableMiner* Miner);
 	static void PatchHandheldPortableMiner(AFGPortableMinerDispenser* Dispenser, bool bEnsureReplacementVisible = true);
 	static void OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle);

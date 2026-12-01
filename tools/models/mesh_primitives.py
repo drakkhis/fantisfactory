@@ -144,6 +144,8 @@ def ensure_t4_materials() -> dict[str, bpy.types.Material]:
         "MI_FF_ArcaneCyanGlow": ((0.02, 0.09, 0.14, 1.0), 0.24, (0.06, 0.62, 0.98, 1.0), 3.6),
         "MI_FF_SunGoldGlow": ((0.14, 0.09, 0.02, 1.0), 0.28, (1.0, 0.68, 0.10, 1.0), 3.2),
         "MI_FF_EmeraldRuneGlow": ((0.02, 0.10, 0.04, 1.0), 0.30, (0.08, 0.82, 0.24, 1.0), 3.2),
+        "MI_FF_AstralVioletGlow": ((0.09, 0.02, 0.14, 1.0), 0.24, (0.64, 0.16, 0.98, 1.0), 3.6),
+        "MI_FF_RubyBerryGlow": ((0.15, 0.02, 0.04, 1.0), 0.26, (0.95, 0.14, 0.24, 1.0), 3.2),
     }
     for name, (base_rgba, rough, em_rgba, strength) in t4_emissives.items():
         mats[name] = _ensure_emissive_material(name, base_rgba, rough, em_rgba, strength)

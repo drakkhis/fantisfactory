@@ -85,3 +85,18 @@ fantisfactory/
   3. **Tier 3:** Brass Alloys, **Steam Boilers & Turbines**, **Masonry Windmills**, **Water Wheel Pump**, **Stone Cistern**, **Copper Fluid Pipes**, and **The Spire of Ascension (Phase 2)**.
   4. **Tier 4:** High Clockwork & Conjured Timber — infinite automated **Conjured Timber**, **Clockwork Grand Assembler**, **Clockwork Cogitator**, **Mk.3 Clockwork Track Rollers & Lifts**, **Pneumatic Tubes**, **Deep-Core Drill**, **Aether Capacitor**, **Drafting Table (Blueprint Designer)**, and **Animated Spire of Ascension (Phase 2 & 3)**.
 - **Next Milestones:** **Tier 5** (Alchemical Distillation & Crude Oil/Aether Refining) through **Tier 9** (Void-Shard Mana Reactors, Astral Transmutation, Philosopher's Stone, and Final Spire Ascension).
+
+---
+
+## Audio & Music Credits
+
+FantisFactory replaces sci-fi industrial sounds with real-world acoustic recordings and includes a free medieval Boombox mixtape (*Bard's Guild: Songs of the Realm*). Full per-file provenance and license links are documented in [`assets/audio/LICENSES.md`](assets/audio/LICENSES.md).
+
+### Boombox Mixtape — *Bard's Guild: Songs of the Realm*
+- **RandomMind** — *"The Old Tower Inn"*, *"Market Day"*, *"The Bard's Tale"*, and *"Minstrel Dance"* (**CC0 1.0 Universal**).
+- **Kevin MacLeod** ([incompetech.com](https://incompetech.com)) — *"Minstrel Guild"*, *"The Britons"*, and *"Midnight Tale"* (**Creative Commons: By Attribution 4.0**, [creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)).
+
+### Acoustic Foley & Industrial Heritage Recordings
+- **Work With Sounds & Partner Museums** (Technical Museum of Slovenia, Museum of Municipal Engineering, La Fonderie, Torsten Nilsson, Konrad Gutkowski) (**CC BY 4.0**).
+- **Glaneur de sons**, **rockseller**, and **Marcelo Fernandez (`marcelofg55`)** (**CC BY 3.0**).
+- **milo**, **Nostrifikator**, **gsb1039**, **Barina**, **NoirPhantom89**, **qubodup**, **StarNinjas**, **Stoner Games**, **kheetor**, **XilliX**, **SketchMan3**, **WolfTech**, and **rubberduck** (**CC0 1.0 Universal**).

@@ -779,10 +779,30 @@ def run_ue_import(manifest_path: Path) -> None:
         except Exception as exc:
             unreal.log_warning(f"[FantisFactory] Could not set compression_quality on {sw_spec['name']}: {exc}")
 
-        unreal.EditorAssetLibrary.save_loaded_asset(sw)
-        unreal.log(f"[FantisFactory] Imported SoundWave {sw_spec['name']}: duration={dur:.3f}s")
+        if "looping" in sw_spec:
+            sw.set_editor_property("looping", bool(sw_spec["looping"]))
 
-    if data.get("skip_full_save"):
+        if "sound_group" in sw_spec:
+            sg_name = str(sw_spec["sound_group"]).strip().upper()
+            sg_val = getattr(unreal.SoundGroup, sg_name, None)
+            if sg_val is None and not sg_name.startswith("SOUNDGROUP_"):
+                sg_val = getattr(unreal.SoundGroup, f"SOUNDGROUP_{sg_name}", None)
+            if sg_val is not None:
+                sw.set_editor_property("sound_group", sg_val)
+            else:
+                unreal.log_warning(f"[FantisFactory] Unknown SoundGroup '{sg_name}' for {sw_spec['name']}")
+
+        unreal.EditorAssetLibrary.save_loaded_asset(sw)
+        unreal.log(
+            f"[FantisFactory] Imported SoundWave {sw_spec['name']}: duration={dur:.3f}s, "
+            f"looping={bool(sw.get_editor_property('looping'))}"
+        )
+
+    save_dirs = data.get("save_dirs")
+    if isinstance(save_dirs, list) and save_dirs:
+        for save_dir in save_dirs:
+            unreal.EditorAssetLibrary.save_directory(str(save_dir), only_if_is_dirty=False, recursive=True)
+    elif data.get("skip_full_save"):
         # Partial manifest (e.g. dragon): assets were saved individually; don't re-save every existing mod asset.
         unreal.EditorAssetLibrary.save_directory("/FantisFactory/Creatures", only_if_is_dirty=False, recursive=True)
     else:

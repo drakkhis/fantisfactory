@@ -1,8 +1,11 @@
 #include "Buildables/FFBuildableWindmill.h"
 
+#include "FantisAudioCore.h"
+#include "FantisAudioPatcher.h"
 #include "FantisFactoryModule.h"
 #include "FantisFactoryProgressionCore.h"
 
+#include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "CoreGlobals.h"
@@ -256,10 +259,23 @@ void AFFBuildableWindmill::BeginPlay()
 	{
 		PrimaryActorTick.TickInterval = 0.5f;
 	}
+#if !UE_SERVER
+	else
+	{
+		bPrevWindmillPausedForAudio = IsProductionPaused();
+	}
+#endif
 }
 
 void AFFBuildableWindmill::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+#if !UE_SERVER
+	if (IsValid(mWindmillAudioComp))
+	{
+		FFantisAudioPatcher::StopTrackedLoop(mWindmillAudioComp.Get(), 0.1f);
+		mWindmillAudioComp = nullptr;
+	}
+#endif
 	NotifyNearbyWindmillsOfRemoval();
 	Super::EndPlay(EndPlayReason);
 }
@@ -431,12 +447,26 @@ void AFFBuildableWindmill::Tick(float DeltaSeconds)
 	}
 
 #if !UE_SERVER
-	if (!IsRunningDedicatedServer() && IsValid(mSailHubMesh))
+	if (!IsRunningDedicatedServer() && !IsRunningCommandlet() && IsValid(mSailHubMesh))
 	{
+		const bool bNowPaused = IsProductionPaused();
+		if (bNowPaused != bPrevWindmillPausedForAudio)
+		{
+			bPrevWindmillPausedForAudio = bNowPaused;
+			FFantisAudioPatcher::PlayOneShotAtLocation(
+				GetWorld(),
+				TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Windmill_Brake.SW_FF_Windmill_Brake"),
+				GetActorLocation(),
+				EFantisAudioBus::GeneratorBiomass,
+				EFantisAttenuationPreset::MachineSmall,
+				0.95f,
+				1.0f);
+		}
+
 		const float DisplayMW = HasAuthority()
 			? mAtomicCurrentOutputMW.load(std::memory_order_relaxed)
 			: mReplicatedOutputMW;
-		const float TargetSpeed = IsProductionPaused()
+		const float TargetSpeed = bNowPaused
 			? 0.0f
 			: FMath::Clamp(DisplayMW * mSpinSpeedScale, 20.0f, 85.0f);
 		mCurrentSpinDegPerSec = FMath::FInterpTo(mCurrentSpinDegPerSec, TargetSpeed, DeltaSeconds, 2.2f);
@@ -444,6 +474,33 @@ void AFFBuildableWindmill::Tick(float DeltaSeconds)
 		{
 			mSailAngleDeg = static_cast<float>(FMath::Fmod(mSailAngleDeg + mCurrentSpinDegPerSec * DeltaSeconds, 360.0));
 			mSailHubMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, mSailAngleDeg));
+		}
+
+		float VolScale = 0.0f;
+		float PitchScale = 1.0f;
+		FantisAudioCore::ComputeWindmillAudioParams(mCurrentSpinDegPerSec, 85.0f, VolScale, PitchScale);
+		if (VolScale > 0.01f)
+		{
+			if (!IsValid(mWindmillAudioComp))
+			{
+				mWindmillAudioComp = FFantisAudioPatcher::CreateTrackedLoop(
+					this,
+					mTowerMesh.Get(),
+					GetWindmillLoopAudioAssetPath(),
+					EFantisAudioBus::GeneratorBiomass,
+					EFantisAttenuationPreset::MachineMedium,
+					0.80f,
+					false);
+			}
+			if (IsValid(mWindmillAudioComp))
+			{
+				FFantisAudioPatcher::UpdateTrackedLoop(mWindmillAudioComp.Get(), VolScale, PitchScale);
+			}
+		}
+		else if (IsValid(mWindmillAudioComp))
+		{
+			FFantisAudioPatcher::StopTrackedLoop(mWindmillAudioComp.Get(), 0.35f);
+			mWindmillAudioComp = nullptr;
 		}
 	}
 #endif
@@ -550,7 +607,17 @@ AFFBuildableMasonryWindmill::AFFBuildableMasonryWindmill()
 	mClearanceData.Add(MoveTemp(Clearance));
 }
 
+const TCHAR* AFFBuildableWindmill::GetWindmillLoopAudioAssetPath() const
+{
+	return TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Windmill_Timber_Loop.SW_FF_Windmill_Timber_Loop");
+}
+
 void AFFBuildableMasonryWindmill::ConfigureMasonryCDOVisuals()
 {
 	ConfigureCDOVisualsFor(GetMutableDefault<AFFBuildableMasonryWindmill>());
+}
+
+const TCHAR* AFFBuildableMasonryWindmill::GetWindmillLoopAudioAssetPath() const
+{
+	return TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Windmill_Masonry_Loop.SW_FF_Windmill_Masonry_Loop");
 }

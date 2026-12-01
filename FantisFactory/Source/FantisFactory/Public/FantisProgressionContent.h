@@ -5,6 +5,7 @@
 #include "FGSchematic.h"
 #include "Resources/FGBuildingDescriptor.h"
 #include "Resources/FGEquipmentDescriptor.h"
+#include "Resources/FGTapeData.h"
 #include "FantisProgressionContent.generated.h"
 
 class UWorld;
@@ -277,6 +278,16 @@ class FANTISFACTORY_API URecipe_FF_ConjuredTimber : public UFGRecipe
 
 public:
 	URecipe_FF_ConjuredTimber();
+};
+
+/** Free medieval Boombox mixtape featuring CC0 & CC BY 4.0 tavern, bard, and minstrel music. */
+UCLASS()
+class FANTISFACTORY_API UTape_FF_MedievalMixtape : public UFGTapeData
+{
+	GENERATED_BODY()
+
+public:
+	UTape_FF_MedievalMixtape();
 };
 
 /**

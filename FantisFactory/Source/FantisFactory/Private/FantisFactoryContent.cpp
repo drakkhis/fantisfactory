@@ -1,5 +1,6 @@
 #include "FantisFactoryContent.h"
 
+#include "FantisAudioPatcher.h"
 #include "FantisFactoryModule.h"
 #include "FantisNarrativePatcher.h"
 #include "FantisProgressionContent.h"
@@ -18,6 +19,7 @@ void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase
 	if (Phase == ELifecyclePhase::CONSTRUCTION)
 	{
 		FFantisVisualPatcher::ApplyAllVisualOverrides();
+		FFantisAudioPatcher::ApplyAllAudioOverrides();
 		FFantisProgressionPatcher::ApplyAllProgressionOverrides();
 		FFantisNarrativePatcher::ApplyAllNarrativeOverrides();
 	}
@@ -46,6 +48,7 @@ void UFantisFactoryGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Ph
 	if (Phase == ELifecyclePhase::INITIALIZATION)
 	{
 		FFantisVisualPatcher::ApplyAllVisualOverrides();
+		FFantisAudioPatcher::ApplyAllAudioOverrides();
 		FFantisProgressionPatcher::ApplyAllProgressionOverrides();
 		FFantisNarrativePatcher::ApplyAllNarrativeOverrides();
 	}

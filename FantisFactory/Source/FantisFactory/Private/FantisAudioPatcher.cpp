@@ -1,0 +1,2122 @@
+#include "FantisAudioPatcher.h"
+
+#include "FantisAudioCore.h"
+#include "FantisFactoryModule.h"
+#include "FantisProgressionContent.h"
+
+#include "CoreGlobals.h"
+#include "HAL/PlatformTime.h"
+
+namespace
+{
+struct FMixtapeTrackEntry
+{
+	const TCHAR* AssetPath;
+	float DurationSeconds;
+};
+
+constexpr FMixtapeTrackEntry kMedievalTapeTracks[] = {
+	{ TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_01.SW_FF_Tape_Medieval_01"), 98.487f },
+	{ TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_02.SW_FF_Tape_Medieval_02"), 136.774f },
+	{ TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_03.SW_FF_Tape_Medieval_03"), 152.246f },
+	{ TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_04.SW_FF_Tape_Medieval_04"), 137.628f },
+	{ TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_05.SW_FF_Tape_Medieval_05"), 184.715f },
+	{ TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_06.SW_FF_Tape_Medieval_06"), 305.994f },
+	{ TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_07.SW_FF_Tape_Medieval_07"), 155.455f },
+};
+} // namespace
+
+int32 FFantisAudioPatcher::GetMedievalTapeTrackCount()
+{
+	return static_cast<int32>(UE_ARRAY_COUNT(kMedievalTapeTracks));
+}
+
+const TCHAR* FFantisAudioPatcher::GetMedievalTapeTrackPath(const int32 SongIndex)
+{
+	if (SongIndex < 0 || SongIndex >= GetMedievalTapeTrackCount())
+	{
+		return nullptr;
+	}
+	return kMedievalTapeTracks[SongIndex].AssetPath;
+}
+
+float FFantisAudioPatcher::GetMedievalTapeTrackDuration(const int32 SongIndex)
+{
+	if (SongIndex < 0 || SongIndex >= GetMedievalTapeTrackCount())
+	{
+		return 0.0f;
+	}
+	return kMedievalTapeTracks[SongIndex].DurationSeconds;
+}
+
+#if !UE_SERVER
+#include "AkAudioEvent.h"
+#include "AkComponent.h"
+#include "AkGameplayTypes.h"
+#include "Animation/AnimNotifies/AnimNotify.h"
+#include "Animation/AnimNotifies/AnimNotifyState.h"
+#include "Animation/AnimSequence.h"
+#include "Animation/AnimSequenceBase.h"
+#include "Buildables/FGBuildableConveyorBelt.h"
+#include "Buildables/FGBuildableFactory.h"
+#include "Components/AudioComponent.h"
+#include "Components/SplineComponent.h"
+#include "Containers/Ticker.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "FGBoomBoxPlayer.h"
+#include "FGGameUserSettings.h"
+#include "FGPortableMiner.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/App.h"
+#include "Misc/CoreMiscDefines.h"
+#include "Patching/NativeHookManager.h"
+#include "Sound/SoundAttenuation.h"
+#include "Sound/SoundConcurrency.h"
+#include "Sound/SoundWave.h"
+#include "TimerManager.h"
+
+namespace
+{
+constexpr uint32 kMedievalBoomboxPlayingIdSentinel = 0x46464242u;
+constexpr double kGuildBellCooldownSec = 2.0;
+constexpr double kPneumaticIntakeCooldownSec = 0.6;
+constexpr double kBeltStartCheckRadiusSq = 1900.0 * 1900.0;
+constexpr double kBeltKeepAliveRadiusSq = 2200.0 * 2200.0;
+
+struct FTrackedLoopMeta
+{
+	TWeakObjectPtr<AActor> Owner;
+	EFantisAudioBus Bus = EFantisAudioBus::FactoryGeneric;
+	float BaseGain = 1.0f;
+	float DynamicGainScale = 1.0f;
+	float DynamicPitch = 1.0f;
+	bool bIsFactory = false;
+	bool bIsBelt = false;
+};
+
+struct FBoomboxRuntimePlayback
+{
+	TWeakObjectPtr<UAudioComponent> AudioComp;
+	int32 SongIndex = INDEX_NONE;
+	double StartedWorldSeconds = 0.0;
+	float StartOffsetSeconds = 0.0f;
+	float DurationSeconds = 0.0f;
+};
+
+struct FFactoryAudioProfile
+{
+	const TCHAR* ClassMatch;
+	const TCHAR* ActiveWavePath;
+	const TCHAR* IdleWavePath;
+	EFantisAudioBus Bus;
+	EFantisAttenuationPreset Attenuation;
+	float ActiveGain;
+	float IdleGain;
+};
+
+const FFactoryAudioProfile kFactoryAudioProfiles[] = {
+	{
+		TEXT("Build_GeneratorBiomass"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Hearth_Burn_Loop.SW_FF_Hearth_Burn_Loop"),
+		nullptr,
+		EFantisAudioBus::GeneratorBiomass,
+		EFantisAttenuationPreset::MachineSmall,
+		0.85f,
+		0.0f,
+	},
+	{
+		TEXT("Build_GeneratorIntegratedBiomass"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Hearth_Burn_Loop.SW_FF_Hearth_Burn_Loop"),
+		nullptr,
+		EFantisAudioBus::GeneratorBiomass,
+		EFantisAttenuationPreset::MachineSmall,
+		0.78f,
+		0.0f,
+	},
+	{
+		TEXT("Build_SmelterMk1"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Bloomery_Active_Loop.SW_FF_Bloomery_Active_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Bloomery_Idle_Loop.SW_FF_Bloomery_Idle_Loop"),
+		EFantisAudioBus::Smelter,
+		EFantisAttenuationPreset::MachineMedium,
+		0.85f,
+		0.45f,
+	},
+	{
+		TEXT("Build_ConstructorMk1"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Sawmill_Active_Loop.SW_FF_Sawmill_Active_Loop"),
+		nullptr,
+		EFantisAudioBus::Constructor,
+		EFantisAttenuationPreset::MachineMedium,
+		0.85f,
+		0.0f,
+	},
+	{
+		TEXT("Build_MinerMk1"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_TimberAuger_Active_Loop.SW_FF_TimberAuger_Active_Loop"),
+		nullptr,
+		EFantisAudioBus::Miner,
+		EFantisAttenuationPreset::MachineMedium,
+		0.88f,
+		0.0f,
+	},
+	{
+		TEXT("Build_MinerMk2"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_DeepDrill_Active_Loop.SW_FF_DeepDrill_Active_Loop"),
+		nullptr,
+		EFantisAudioBus::Miner,
+		EFantisAttenuationPreset::MachineLarge,
+		0.92f,
+		0.0f,
+	},
+	{
+		TEXT("Build_Mam"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Study_Idle_Loop.SW_FF_Study_Idle_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Study_Idle_Loop.SW_FF_Study_Idle_Loop"),
+		EFantisAudioBus::Mam,
+		EFantisAttenuationPreset::MachineSmall,
+		0.65f,
+		0.55f,
+	},
+	{
+		TEXT("Build_AssemblerMk1"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Mason_Active_Loop.SW_FF_Mason_Active_Loop"),
+		nullptr,
+		EFantisAudioBus::Assembler,
+		EFantisAttenuationPreset::MachineMedium,
+		0.88f,
+		0.0f,
+	},
+	{
+		TEXT("Build_ResourceSink"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_GuildKiln_Active_Loop.SW_FF_GuildKiln_Active_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_GuildKiln_Idle_Loop.SW_FF_GuildKiln_Idle_Loop"),
+		EFantisAudioBus::AwesomeSink,
+		EFantisAttenuationPreset::MachineMedium,
+		0.88f,
+		0.45f,
+	},
+	{
+		TEXT("Build_FoundryMk1"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Foundry_Active_Loop.SW_FF_Foundry_Active_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Bloomery_Idle_Loop.SW_FF_Bloomery_Idle_Loop"),
+		EFantisAudioBus::Foundry,
+		EFantisAttenuationPreset::MachineLarge,
+		0.92f,
+		0.45f,
+	},
+	{
+		TEXT("Build_WaterPump"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_WaterWheel_Active_Loop.SW_FF_WaterWheel_Active_Loop"),
+		nullptr,
+		EFantisAudioBus::WaterExtractor,
+		EFantisAttenuationPreset::MachineMedium,
+		0.85f,
+		0.0f,
+	},
+	{
+		TEXT("Build_PipelinePump"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_ClockworkPump_Active_Loop.SW_FF_ClockworkPump_Active_Loop"),
+		nullptr,
+		EFantisAudioBus::PipelinePump,
+		EFantisAttenuationPreset::MachineSmall,
+		0.82f,
+		0.0f,
+	},
+	{
+		TEXT("Build_ManufacturerMk1"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_ClockworkAssembler_Active_Loop.SW_FF_ClockworkAssembler_Active_Loop"),
+		nullptr,
+		EFantisAudioBus::Manufacturer,
+		EFantisAttenuationPreset::MachineLarge,
+		0.90f,
+		0.0f,
+	},
+	{
+		TEXT("Build_PowerStorageMk1"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop"),
+		EFantisAudioBus::PowerStorage,
+		EFantisAttenuationPreset::MachineSmall,
+		0.55f,
+		0.42f,
+	},
+	{
+		TEXT("FFBuildableSteamBoiler"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamBoiler_Active_Loop.SW_FF_SteamBoiler_Active_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamBoiler_Idle_Loop.SW_FF_SteamBoiler_Idle_Loop"),
+		EFantisAudioBus::GeneratorCoal,
+		EFantisAttenuationPreset::MachineLarge,
+		0.92f,
+		0.48f,
+	},
+};
+
+bool GbAudioHooksInstalled = false;
+bool GbRocketAnimScrubbed = false;
+
+TMap<FString, TWeakObjectPtr<USoundWave>> GSoundWaveCache;
+TMap<EFantisAttenuationPreset, TWeakObjectPtr<USoundAttenuation>> GAttenuationCache;
+TWeakObjectPtr<USoundConcurrency> GConcurrencyMachines;
+TWeakObjectPtr<USoundConcurrency> GConcurrencyBelts;
+TWeakObjectPtr<USoundConcurrency> GConcurrencyAxe;
+
+TMap<TWeakObjectPtr<UAudioComponent>, FTrackedLoopMeta> GTrackedLoops;
+TMap<TWeakObjectPtr<AActor>, TWeakObjectPtr<UAudioComponent>> GFactoryLoopComps;
+TMap<TWeakObjectPtr<AActor>, bool> GFactoryLoopIsActiveState;
+TMap<TWeakObjectPtr<AActor>, TWeakObjectPtr<UAudioComponent>> GBeltLoopComps;
+TMap<TWeakObjectPtr<AActor>, TWeakObjectPtr<UAudioComponent>> GPortableMinerComps;
+TMap<TWeakObjectPtr<AFGBoomBoxPlayer>, FBoomboxRuntimePlayback> GBoomboxPlaybacks;
+
+double GLastGuildBellWallSec = -10.0;
+double GLastPneumaticIntakeWallSec = -10.0;
+
+FTSTicker::FDelegateHandle GRefreshTickerHandle;
+FDelegateHandle GAkPostGameObjectHandle;
+FDelegateHandle GAkPostAtLocationHandle;
+FDelegateHandle GAkPostGameObjectIdHandle;
+FDelegateHandle GFactoryStartProdHandle;
+FDelegateHandle GFactoryStopProdHandle;
+FDelegateHandle GFactoryStartIdleHandle;
+FDelegateHandle GFactoryStopIdleHandle;
+FDelegateHandle GFactoryGainSigHandle;
+FDelegateHandle GFactoryLostSigHandle;
+FDelegateHandle GFactoryEndPlayHandle;
+FDelegateHandle GPortableMinerStopHandle;
+FDelegateHandle GBeltGainSigHandle;
+FDelegateHandle GBeltLostSigHandle;
+FDelegateHandle GBeltEndPlayHandle;
+FDelegateHandle GBoomboxStartHandle;
+FDelegateHandle GBoomboxStopHandle;
+FDelegateHandle GBoomboxGetPosHandle;
+FDelegateHandle GBoomboxFetchOffsetHandle;
+FDelegateHandle GBoomboxSetVolHandle;
+FDelegateHandle GBoomboxModeChangedHandle;
+FDelegateHandle GBoomboxEndPlayHandle;
+
+float ReadFloatAudioOption(const UFGGameUserSettings* Settings, const TCHAR* OptionId)
+{
+	if (!Settings || !Settings->HasInitialized())
+	{
+		return 1.0f;
+	}
+	const FVariant Raw = Settings->GetOptionValue(OptionId, FVariant(1.0f));
+	switch (Raw.GetType())
+	{
+	case EVariantTypes::Float:
+		return Raw.GetValue<float>();
+	case EVariantTypes::Double:
+		return static_cast<float>(Raw.GetValue<double>());
+	case EVariantTypes::Int32:
+		return static_cast<float>(Raw.GetValue<int32>());
+	default:
+		return 1.0f;
+	}
+}
+
+bool ShouldMuteWhenUnfocused(const UFGGameUserSettings* Settings)
+{
+	if (!Settings || !Settings->HasInitialized())
+	{
+		return false;
+	}
+	const FVariant Raw = Settings->GetOptionValue(TEXT("FG.MuteWhenMinimized"), FVariant(true));
+	const bool bMuteSetting = (Raw.GetType() == EVariantTypes::Bool) ? Raw.GetValue<bool>() : true;
+	return bMuteSetting && !FApp::HasFocus();
+}
+
+void GetBusOptionKeys(const EFantisAudioBus Bus, const TCHAR*& OutCategoryKey, const TCHAR*& OutItemKey)
+{
+	OutItemKey = nullptr;
+	switch (Bus)
+	{
+	case EFantisAudioBus::MasterOnly:
+		OutCategoryKey = nullptr;
+		break;
+	case EFantisAudioBus::Equipment:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Equipment");
+		break;
+	case EFantisAudioBus::Chainsaw:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Equipment");
+		OutItemKey = TEXT("RTPC.Chainsaw_Bus_Volume");
+		break;
+	case EFantisAudioBus::Boombox:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Equipment");
+		OutItemKey = TEXT("RTPC.Boombox_Bus_Volume");
+		break;
+	case EFantisAudioBus::Smelter:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Smelter_Bus_Volume");
+		break;
+	case EFantisAudioBus::Constructor:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Constructor_Bus_Volume");
+		break;
+	case EFantisAudioBus::Assembler:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Assembler_Bus_Volume");
+		break;
+	case EFantisAudioBus::Foundry:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Foundry_Bus_Volume");
+		break;
+	case EFantisAudioBus::Manufacturer:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Manufacturer_Bus_Volume");
+		break;
+	case EFantisAudioBus::Miner:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Miner_Bus_Volume");
+		break;
+	case EFantisAudioBus::PortableMiner:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Portable_Miner_Bus_Volume");
+		break;
+	case EFantisAudioBus::GeneratorBiomass:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Generator_Biomass_Bus_Volume");
+		break;
+	case EFantisAudioBus::GeneratorCoal:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Generator_Coal_Bus_Volume");
+		break;
+	case EFantisAudioBus::WaterExtractor:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Water_Extractor_Bus_Volume");
+		break;
+	case EFantisAudioBus::PipelinePump:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Pipeline_Pump_Bus_Volume");
+		break;
+	case EFantisAudioBus::PowerStorage:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Power_Storage_Bus_Volume");
+		break;
+	case EFantisAudioBus::AwesomeSink:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.AWESOME_Sink_Bus_Volume");
+		break;
+	case EFantisAudioBus::Mam:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.MAM_Bus_Volume");
+		break;
+	case EFantisAudioBus::JumpPad:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Jump_Pad_Bus_Volume");
+		break;
+	case EFantisAudioBus::HyperTube:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Hyper_Tube_Bus_Volume");
+		break;
+	case EFantisAudioBus::FactoryGeneric:
+	default:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		break;
+	}
+}
+
+float ComputeEffectiveVolumeForBus(const EFantisAudioBus Bus, const float ExtraGain)
+{
+	const UFGGameUserSettings* Settings = UFGGameUserSettings::GetFGGameUserSettings();
+	if (ShouldMuteWhenUnfocused(Settings))
+	{
+		return 0.0f;
+	}
+
+	const float Master = ReadFloatAudioOption(Settings, TEXT("RTPC.Menu_Volume_Master"));
+	const float Sfx = ReadFloatAudioOption(Settings, TEXT("RTPC.Menu_Volume_SoundEffects"));
+
+	const TCHAR* CatKey = nullptr;
+	const TCHAR* ItemKey = nullptr;
+	GetBusOptionKeys(Bus, CatKey, ItemKey);
+
+	const float CategoryVol = CatKey ? ReadFloatAudioOption(Settings, CatKey) : 1.0f;
+	const float ItemVol = ItemKey ? ReadFloatAudioOption(Settings, ItemKey) : 1.0f;
+	return FantisAudioCore::ComputeEffectiveVolume(Master, Sfx, CategoryVol, ItemVol, ExtraGain);
+}
+
+USoundWave* LoadSoundWaveCached(const TCHAR* AssetPath)
+{
+	if (!AssetPath || AssetPath[0] == TEXT('\0'))
+	{
+		return nullptr;
+	}
+	const FString Key(AssetPath);
+	if (const TWeakObjectPtr<USoundWave>* Found = GSoundWaveCache.Find(Key))
+	{
+		if (Found->IsValid())
+		{
+			return Found->Get();
+		}
+	}
+	USoundWave* Loaded = LoadObject<USoundWave>(nullptr, AssetPath);
+	if (IsValid(Loaded))
+	{
+		FFantisFactoryModule::KeepAssetAlive(Loaded);
+		GSoundWaveCache.Add(Key, Loaded);
+	}
+	return Loaded;
+}
+
+USoundAttenuation* GetAttenuationPreset(const EFantisAttenuationPreset Preset)
+{
+	if (Preset == EFantisAttenuationPreset::None2D)
+	{
+		return nullptr;
+	}
+	if (const TWeakObjectPtr<USoundAttenuation>* Found = GAttenuationCache.Find(Preset))
+	{
+		if (Found->IsValid())
+		{
+			return Found->Get();
+		}
+	}
+
+	USoundAttenuation* Att = NewObject<USoundAttenuation>(GetTransientPackage());
+	if (!IsValid(Att))
+	{
+		return nullptr;
+	}
+
+	FSoundAttenuationSettings& S = Att->Attenuation;
+	S.bAttenuate = true;
+	S.bSpatialize = true;
+	S.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound;
+	S.AttenuationShape = EAttenuationShape::Sphere;
+	S.dBAttenuationAtMax = -56.0f;
+	S.bAttenuateWithLPF = true;
+
+	switch (Preset)
+	{
+	case EFantisAttenuationPreset::MachineSmall:
+		S.AttenuationShapeExtents = FVector(240.0f, 0.0f, 0.0f);
+		S.FalloffDistance = 2600.0f;
+		S.LPFRadiusMin = 500.0f;
+		S.LPFRadiusMax = 2600.0f;
+		S.LPFFrequencyAtMax = 2800.0f;
+		break;
+	case EFantisAttenuationPreset::MachineMedium:
+		S.AttenuationShapeExtents = FVector(340.0f, 0.0f, 0.0f);
+		S.FalloffDistance = 3600.0f;
+		S.LPFRadiusMin = 700.0f;
+		S.LPFRadiusMax = 3600.0f;
+		S.LPFFrequencyAtMax = 2400.0f;
+		break;
+	case EFantisAttenuationPreset::MachineLarge:
+		S.AttenuationShapeExtents = FVector(500.0f, 0.0f, 0.0f);
+		S.FalloffDistance = 4800.0f;
+		S.LPFRadiusMin = 900.0f;
+		S.LPFRadiusMax = 4800.0f;
+		S.LPFFrequencyAtMax = 2000.0f;
+		break;
+	case EFantisAttenuationPreset::Belt:
+		S.AttenuationShapeExtents = FVector(150.0f, 0.0f, 0.0f);
+		S.FalloffDistance = 1600.0f;
+		S.LPFRadiusMin = 400.0f;
+		S.LPFRadiusMax = 1600.0f;
+		S.LPFFrequencyAtMax = 2600.0f;
+		break;
+	case EFantisAttenuationPreset::DistantBell:
+		S.AttenuationShapeExtents = FVector(800.0f, 0.0f, 0.0f);
+		S.FalloffDistance = 14000.0f;
+		S.dBAttenuationAtMax = -44.0f;
+		S.LPFRadiusMin = 1500.0f;
+		S.LPFRadiusMax = 14000.0f;
+		S.LPFFrequencyAtMax = 1400.0f;
+		break;
+	case EFantisAttenuationPreset::Boombox3D:
+		S.AttenuationShapeExtents = FVector(280.0f, 0.0f, 0.0f);
+		S.FalloffDistance = 4200.0f;
+		S.LPFRadiusMin = 800.0f;
+		S.LPFRadiusMax = 4200.0f;
+		S.LPFFrequencyAtMax = 2400.0f;
+		break;
+	default:
+		break;
+	}
+
+	FFantisFactoryModule::KeepAssetAlive(Att);
+	GAttenuationCache.Add(Preset, Att);
+	return Att;
+}
+
+USoundConcurrency* GetConcurrencyPreset(TWeakObjectPtr<USoundConcurrency>& CacheSlot, const int32 MaxCount, const EMaxConcurrentResolutionRule::Type Rule)
+{
+	if (CacheSlot.IsValid())
+	{
+		return CacheSlot.Get();
+	}
+	USoundConcurrency* Conc = NewObject<USoundConcurrency>(GetTransientPackage());
+	if (IsValid(Conc))
+	{
+		Conc->Concurrency.MaxCount = MaxCount;
+		Conc->Concurrency.ResolutionRule = Rule;
+		FFantisFactoryModule::KeepAssetAlive(Conc);
+		CacheSlot = Conc;
+	}
+	return Conc;
+}
+
+USoundConcurrency* GetMachineLoopConcurrency()
+{
+	return GetConcurrencyPreset(GConcurrencyMachines, 10, EMaxConcurrentResolutionRule::StopFarthestThenPreventNew);
+}
+
+USoundConcurrency* GetBeltLoopConcurrency()
+{
+	return GetConcurrencyPreset(GConcurrencyBelts, 3, EMaxConcurrentResolutionRule::StopFarthestThenPreventNew);
+}
+
+USoundConcurrency* GetAxeOneShotConcurrency()
+{
+	return GetConcurrencyPreset(GConcurrencyAxe, 3, EMaxConcurrentResolutionRule::StopOldest);
+}
+
+bool FindLocalListenerLocation(UWorld* World, FVector& OutLocation)
+{
+	if (!IsValid(World))
+	{
+		return false;
+	}
+	if (APlayerController* PC = World->GetFirstPlayerController())
+	{
+		FRotator UnusedRot;
+		PC->GetPlayerViewPoint(OutLocation, UnusedRot);
+		return true;
+	}
+	return false;
+}
+
+const FFactoryAudioProfile* FindFactoryAudioProfile(const AActor* Actor)
+{
+	if (!IsValid(Actor))
+	{
+		return nullptr;
+	}
+	const FString ClsName = Actor->GetClass()->GetName();
+	for (const FFactoryAudioProfile& Profile : kFactoryAudioProfiles)
+	{
+		if (ClsName.Contains(Profile.ClassMatch))
+		{
+			return &Profile;
+		}
+	}
+	return nullptr;
+}
+
+bool IsOverriddenWwiseActor(const AActor* Actor, FString& OutClassName)
+{
+	if (!IsValid(Actor))
+	{
+		return false;
+	}
+	OutClassName = Actor->GetClass()->GetName();
+	if (FindFactoryAudioProfile(Actor) != nullptr)
+	{
+		return true;
+	}
+	static const TCHAR* kAdditionalClasses[] = {
+		TEXT("PortableMiner"),
+		TEXT("Build_ConveyorBeltMk1"),
+		TEXT("Build_ConveyorBeltMk2"),
+		TEXT("Build_ConveyorBeltMk3"),
+		TEXT("Build_PowerPoleMk1"),
+		TEXT("Build_PowerPoleMk2"),
+		TEXT("Build_JumpPad"),
+		TEXT("Build_LandingPad"),
+		TEXT("Build_PipeHyper"),
+		TEXT("Build_SpaceElevator"),
+	};
+	for (const TCHAR* Key : kAdditionalClasses)
+	{
+		if (OutClassName.Contains(Key))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool ShouldAlwaysAllowAkEvent(const FString& EventName)
+{
+	if (EventName.Contains(TEXT("AlienOverclocking")))
+	{
+		return true;
+	}
+	if (EventName.StartsWith(TEXT("Stop_"))
+		|| EventName.StartsWith(TEXT("Play_UI_"))
+		|| EventName.StartsWith(TEXT("Play_F_UI_"))
+		|| EventName.StartsWith(TEXT("Play_BuildGun_"))
+		|| EventName.StartsWith(TEXT("Play_F_BuildGun_"))
+		|| EventName.StartsWith(TEXT("Play_Music_"))
+		|| EventName.StartsWith(TEXT("Play_Player_")))
+	{
+		return true;
+	}
+	return false;
+}
+
+bool IsSpaceShipEventName(const FString& EventName)
+{
+	return EventName.Contains(TEXT("Play_Vehicle_SpaceShip"));
+}
+
+void TriggerDistantGuildBell(UWorld* World, const FVector& SourceLoc)
+{
+	const double NowSec = FPlatformTime::Seconds();
+	if ((NowSec - GLastGuildBellWallSec) < kGuildBellCooldownSec)
+	{
+		return;
+	}
+	GLastGuildBellWallSec = NowSec;
+
+	const TCHAR* BellPath = TEXT("/FantisFactory/Audio/SFX/Keep/SW_FF_Keep_GuildBell.SW_FF_Keep_GuildBell");
+	if (!SourceLoc.IsNearlyZero())
+	{
+		FFantisAudioPatcher::PlayOneShotAtLocation(
+			World,
+			BellPath,
+			SourceLoc,
+			EFantisAudioBus::MasterOnly,
+			EFantisAttenuationPreset::DistantBell,
+			1.10f,
+			1.0f);
+	}
+	else if (IsValid(World))
+	{
+		FFantisAudioPatcher::PlayOneShot2D(World, BellPath, EFantisAudioBus::MasterOnly, 0.70f, 1.0f);
+	}
+}
+
+void StartPortableMinerLoopIfNeeded(AFGPortableMiner* Miner)
+{
+	if (!IsValid(Miner) || Miner->IsActorBeingDestroyed())
+	{
+		return;
+	}
+	if (const TWeakObjectPtr<UAudioComponent>* Existing = GPortableMinerComps.Find(Miner))
+	{
+		if (Existing->IsValid() && (*Existing)->IsPlaying())
+		{
+			return;
+		}
+	}
+	UAudioComponent* Comp = FFantisAudioPatcher::CreateTrackedLoop(
+		Miner,
+		Miner->GetRootComponent(),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_HandDredge_Active_Loop.SW_FF_HandDredge_Active_Loop"),
+		EFantisAudioBus::PortableMiner,
+		EFantisAttenuationPreset::MachineSmall,
+		0.80f,
+		false);
+	if (IsValid(Comp))
+	{
+		GPortableMinerComps.Add(Miner, Comp);
+	}
+}
+
+void StopPortableMinerLoop(AFGPortableMiner* Miner)
+{
+	if (TWeakObjectPtr<UAudioComponent>* Found = GPortableMinerComps.Find(Miner))
+	{
+		FFantisAudioPatcher::StopTrackedLoop(Found->Get(), 0.2f);
+		GPortableMinerComps.Remove(Miner);
+	}
+}
+
+bool ShouldScrubRocketNotifyName(const FString& Name)
+{
+	if (Name.Contains(TEXT("ShipLeftTakeoffNotify")) || Name.Contains(TEXT("OnInitialLand")))
+	{
+		return false;
+	}
+	return Name.Contains(TEXT("ShipThrustBurst"))
+		|| Name.Contains(TEXT("ShipExhaust"))
+		|| Name.Contains(TEXT("Play_Vehicle_SpaceShip"));
+}
+
+FString BuildBeltWavePath(const AFGBuildableConveyorBelt* Belt)
+{
+	const FString Cls = IsValid(Belt) ? Belt->GetClass()->GetName() : FString();
+	if (Cls.Contains(TEXT("Mk3")))
+	{
+		return TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_Belt_Clockwork_Loop.SW_FF_Belt_Clockwork_Loop");
+	}
+	if (Cls.Contains(TEXT("Mk2")))
+	{
+		return TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_Belt_IronRiveted_Loop.SW_FF_Belt_IronRiveted_Loop");
+	}
+	return TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_Belt_WoodRollers_Loop.SW_FF_Belt_WoodRollers_Loop");
+}
+} // namespace
+
+bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
+	UAkAudioEvent* AkEvent,
+	AActor* OwnerActor,
+	const FVector& Location,
+	UWorld* World)
+{
+	if (!IsInGameThread() || !IsValid(AkEvent))
+	{
+		return false;
+	}
+
+	const FString EventName = AkEvent->GetName();
+	if (ShouldAlwaysAllowAkEvent(EventName))
+	{
+		return false;
+	}
+
+	UWorld* ResolvedWorld = IsValid(World) ? World : (IsValid(OwnerActor) ? OwnerActor->GetWorld() : nullptr);
+	const FVector ResolvedLoc = (!Location.IsNearlyZero())
+		? Location
+		: (IsValid(OwnerActor) ? OwnerActor->GetActorLocation() : FVector::ZeroVector);
+
+	// 1. Silence all TradingPost / Keep milestone rocket events and trigger distant Guild Bell on Launch.
+	if (IsSpaceShipEventName(EventName))
+	{
+		if (EventName.Equals(TEXT("Play_Vehicle_SpaceShip_Rework_LiftOff"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("LiftOff_Impact")))
+		{
+			TriggerDistantGuildBell(ResolvedWorld, ResolvedLoc);
+		}
+		return true;
+	}
+
+	// 2. Player-mounted Hypertube travel cues (owner may be character or world location).
+	if (EventName.Contains(TEXT("HyperTube")) || EventName.Contains(TEXT("PipeHyper")))
+	{
+		if (EventName.Contains(TEXT("Enter")) || EventName.Contains(TEXT("Push")) || EventName.Contains(TEXT("Boost")))
+		{
+			const double NowSec = FPlatformTime::Seconds();
+			if ((NowSec - GLastPneumaticIntakeWallSec) >= kPneumaticIntakeCooldownSec)
+			{
+				GLastPneumaticIntakeWallSec = NowSec;
+				FFantisAudioPatcher::PlayOneShotAtLocation(
+					ResolvedWorld,
+					TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_PneumaticIntake_Whoosh.SW_FF_PneumaticIntake_Whoosh"),
+					ResolvedLoc,
+					EFantisAudioBus::HyperTube,
+					EFantisAttenuationPreset::MachineMedium,
+					0.90f,
+					1.0f);
+			}
+		}
+		return true;
+	}
+
+	// 3. Overridden Tier 0-4 buildings & logistics actors.
+	FString OwnerClass;
+	if (!IsOverriddenWwiseActor(OwnerActor, OwnerClass))
+	{
+		return false;
+	}
+
+	if (AFGBuildableConveyorBelt* Belt = Cast<AFGBuildableConveyorBelt>(OwnerActor))
+	{
+		if (EventName.Contains(TEXT("Conveyor")) || EventName.Contains(TEXT("Belt")))
+		{
+			FFantisAudioPatcher::HandleBeltStart(Belt);
+			return true;
+		}
+		return false;
+	}
+
+	if (AFGPortableMiner* PortableMiner = Cast<AFGPortableMiner>(OwnerActor))
+	{
+		if (EventName.Contains(TEXT("Miner")) || EventName.Contains(TEXT("Portable")) || EventName.Contains(TEXT("Loop")))
+		{
+			StartPortableMinerLoopIfNeeded(PortableMiner);
+			return true;
+		}
+		return false;
+	}
+
+	if (OwnerClass.Contains(TEXT("Build_JumpPad")))
+	{
+		if (EventName.Contains(TEXT("Jump")) || EventName.Contains(TEXT("Launch")) || EventName.Contains(TEXT("Bounce")))
+		{
+			FFantisAudioPatcher::PlayOneShotAtLocation(
+				ResolvedWorld,
+				TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_Catapult_Launch.SW_FF_Catapult_Launch"),
+				ResolvedLoc,
+				EFantisAudioBus::JumpPad,
+				EFantisAttenuationPreset::MachineMedium,
+				0.95f,
+				1.0f);
+			return true;
+		}
+		return EventName.Contains(TEXT("Hum")) || EventName.Contains(TEXT("Idle"));
+	}
+
+	if (OwnerClass.Contains(TEXT("Build_LandingPad")))
+	{
+		if (EventName.Contains(TEXT("Landing")) || EventName.Contains(TEXT("Gel")) || EventName.Contains(TEXT("Pad")))
+		{
+			FFantisAudioPatcher::PlayOneShotAtLocation(
+				ResolvedWorld,
+				TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_Haystack_Land.SW_FF_Haystack_Land"),
+				ResolvedLoc,
+				EFantisAudioBus::JumpPad,
+				EFantisAttenuationPreset::MachineMedium,
+				0.95f,
+				1.0f);
+			return true;
+		}
+	}
+
+	if (OwnerClass.Contains(TEXT("Build_Mam")))
+	{
+		if (EventName.Contains(TEXT("Complete")) || EventName.Contains(TEXT("Finish")) || EventName.Contains(TEXT("Unlock")))
+		{
+			FFantisAudioPatcher::PlayOneShotAtLocation(
+				ResolvedWorld,
+				TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Study_Complete.SW_FF_Study_Complete"),
+				ResolvedLoc,
+				EFantisAudioBus::Mam,
+				EFantisAttenuationPreset::MachineSmall,
+				0.90f,
+				1.0f);
+			return true;
+		}
+		if (EventName.Contains(TEXT("Mam")) || EventName.Contains(TEXT("MAM")))
+		{
+			if (AFGBuildableFactory* MamFactory = Cast<AFGBuildableFactory>(OwnerActor))
+			{
+				FFantisAudioPatcher::HandleFactoryStateRefresh(MamFactory, false);
+			}
+			return true;
+		}
+	}
+
+	if (OwnerClass.Contains(TEXT("Build_SpaceElevator")))
+	{
+		if (EventName.Contains(TEXT("Send")) || EventName.Contains(TEXT("Launch")) || EventName.Contains(TEXT("Seal"))
+			|| EventName.Contains(TEXT("Start")) || EventName.Contains(TEXT("Complete")))
+		{
+			FFantisAudioPatcher::PlayOneShotAtLocation(
+				ResolvedWorld,
+				TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Spire_SendOff.SW_FF_Spire_SendOff"),
+				ResolvedLoc,
+				EFantisAudioBus::FactoryGeneric,
+				EFantisAttenuationPreset::DistantBell,
+				1.10f,
+				1.0f);
+		}
+		return true;
+	}
+
+	if (OwnerClass.Contains(TEXT("Build_PipeHyper")))
+	{
+		if (EventName.Contains(TEXT("Start")) || EventName.Contains(TEXT("Enter")) || EventName.Contains(TEXT("Push")))
+		{
+			const double NowSec = FPlatformTime::Seconds();
+			if ((NowSec - GLastPneumaticIntakeWallSec) >= kPneumaticIntakeCooldownSec)
+			{
+				GLastPneumaticIntakeWallSec = NowSec;
+				FFantisAudioPatcher::PlayOneShotAtLocation(
+					ResolvedWorld,
+					TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_PneumaticIntake_Whoosh.SW_FF_PneumaticIntake_Whoosh"),
+					ResolvedLoc,
+					EFantisAudioBus::HyperTube,
+					EFantisAttenuationPreset::MachineMedium,
+					0.90f,
+					1.0f);
+			}
+		}
+		return true;
+	}
+
+	if (OwnerClass.Contains(TEXT("Build_PowerPoleMk1")) || OwnerClass.Contains(TEXT("Build_PowerPoleMk2")))
+	{
+		return true;
+	}
+
+	// Any other overridden factory machine event (active/idle/windup Wwise cues) is replaced by native loops.
+	return true;
+}
+
+void FFantisAudioPatcher::ScrubTradingPostRocketNotifies()
+{
+	if (GbRocketAnimScrubbed)
+	{
+		return;
+	}
+
+	static const TCHAR* kAnimPaths[] = {
+		TEXT("/Game/FactoryGame/Buildable/Factory/TradingPost/Animation/TakingOff_01.TakingOff_01"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/TradingPost/Animation/Land_01.Land_01"),
+	};
+
+	int32 TotalRemoved = 0;
+	for (const TCHAR* AnimPath : kAnimPaths)
+	{
+		UAnimSequenceBase* Seq = LoadObject<UAnimSequence>(nullptr, AnimPath);
+		if (!IsValid(Seq))
+		{
+			continue;
+		}
+		FFantisFactoryModule::KeepAssetAlive(Seq);
+
+		const int32 RemovedThisSeq = Seq->Notifies.RemoveAll([](const FAnimNotifyEvent& Ev)
+		{
+			if (ShouldScrubRocketNotifyName(Ev.NotifyName.ToString()))
+			{
+				return true;
+			}
+			if (IsValid(Ev.Notify))
+			{
+				if (ShouldScrubRocketNotifyName(Ev.Notify->GetName())
+					|| ShouldScrubRocketNotifyName(Ev.Notify->GetClass()->GetName()))
+				{
+					return true;
+				}
+			}
+			if (IsValid(Ev.NotifyStateClass))
+			{
+				if (ShouldScrubRocketNotifyName(Ev.NotifyStateClass->GetName())
+					|| ShouldScrubRocketNotifyName(Ev.NotifyStateClass->GetClass()->GetName()))
+				{
+					return true;
+				}
+			}
+			return false;
+		});
+
+		if (RemovedThisSeq > 0)
+		{
+			Seq->SortNotifies();
+			TotalRemoved += RemovedThisSeq;
+		}
+	}
+
+	if (TotalRemoved > 0)
+	{
+		GbRocketAnimScrubbed = true;
+		UE_LOG(LogFantisFactory, Log,
+			TEXT("FFantisAudioPatcher: Scrubbed %d rocket thruster/audio notifies from Keep TakingOff_01/Land_01 (gameplay notifies preserved)."),
+			TotalRemoved);
+	}
+}
+
+void FFantisAudioPatcher::ApplyAllAudioOverrides()
+{
+	if (IsRunningDedicatedServer() || IsRunningCommandlet())
+	{
+		return;
+	}
+	ScrubTradingPostRocketNotifies();
+}
+
+void FFantisAudioPatcher::PlayOneShot2D(
+	UWorld* World,
+	const TCHAR* AssetPath,
+	const EFantisAudioBus Bus,
+	const float BaseGain,
+	const float Pitch)
+{
+	if (IsRunningDedicatedServer() || IsRunningCommandlet() || !IsInGameThread() || !IsValid(World))
+	{
+		return;
+	}
+	USoundWave* Wave = LoadSoundWaveCached(AssetPath);
+	if (!IsValid(Wave))
+	{
+		return;
+	}
+	const float Volume = ComputeEffectiveVolumeForBus(Bus, BaseGain);
+	if (Volume <= 0.001f)
+	{
+		return;
+	}
+	USoundConcurrency* Conc = (Bus == EFantisAudioBus::Equipment || Bus == EFantisAudioBus::Chainsaw)
+		? GetAxeOneShotConcurrency()
+		: nullptr;
+	UGameplayStatics::SpawnSound2D(World, Wave, Volume, Pitch, 0.0f, Conc, false, true);
+}
+
+void FFantisAudioPatcher::PlayOneShotAtLocation(
+	UWorld* World,
+	const TCHAR* AssetPath,
+	const FVector& Location,
+	const EFantisAudioBus Bus,
+	const EFantisAttenuationPreset Preset,
+	const float BaseGain,
+	const float Pitch)
+{
+	if (IsRunningDedicatedServer() || IsRunningCommandlet() || !IsInGameThread() || !IsValid(World))
+	{
+		return;
+	}
+	USoundWave* Wave = LoadSoundWaveCached(AssetPath);
+	if (!IsValid(Wave))
+	{
+		return;
+	}
+	const float Volume = ComputeEffectiveVolumeForBus(Bus, BaseGain);
+	if (Volume <= 0.001f)
+	{
+		return;
+	}
+	USoundAttenuation* Att = GetAttenuationPreset(Preset);
+	USoundConcurrency* Conc = (Bus == EFantisAudioBus::Equipment || Bus == EFantisAudioBus::Chainsaw)
+		? GetAxeOneShotConcurrency()
+		: nullptr;
+	UGameplayStatics::SpawnSoundAtLocation(World, Wave, Location, FRotator::ZeroRotator, Volume, Pitch, 0.0f, Att, Conc, true);
+}
+
+void FFantisAudioPatcher::PlayOneShotAttached(
+	USceneComponent* AttachTo,
+	const TCHAR* AssetPath,
+	const EFantisAudioBus Bus,
+	const EFantisAttenuationPreset Preset,
+	const float BaseGain,
+	const float Pitch)
+{
+	if (IsRunningDedicatedServer() || IsRunningCommandlet() || !IsInGameThread() || !IsValid(AttachTo))
+	{
+		return;
+	}
+	USoundWave* Wave = LoadSoundWaveCached(AssetPath);
+	if (!IsValid(Wave))
+	{
+		return;
+	}
+	const float Volume = ComputeEffectiveVolumeForBus(Bus, BaseGain);
+	if (Volume <= 0.001f)
+	{
+		return;
+	}
+	USoundAttenuation* Att = GetAttenuationPreset(Preset);
+	USoundConcurrency* Conc = (Bus == EFantisAudioBus::Equipment || Bus == EFantisAudioBus::Chainsaw)
+		? GetAxeOneShotConcurrency()
+		: nullptr;
+	UGameplayStatics::SpawnSoundAttached(
+		Wave,
+		AttachTo,
+		NAME_None,
+		FVector::ZeroVector,
+		FRotator::ZeroRotator,
+		EAttachLocation::KeepRelativeOffset,
+		true,
+		Volume,
+		Pitch,
+		0.0f,
+		Att,
+		Conc,
+		true);
+}
+
+UAudioComponent* FFantisAudioPatcher::CreateTrackedLoop(
+	AActor* Owner,
+	USceneComponent* AttachTo,
+	const TCHAR* AssetPath,
+	const EFantisAudioBus Bus,
+	const EFantisAttenuationPreset Preset,
+	const float BaseGain,
+	const bool bUseBeltConcurrency)
+{
+	if (IsRunningDedicatedServer() || IsRunningCommandlet() || !IsInGameThread() || !IsValid(Owner))
+	{
+		return nullptr;
+	}
+	USoundWave* Wave = LoadSoundWaveCached(AssetPath);
+	if (!IsValid(Wave))
+	{
+		return nullptr;
+	}
+
+	USceneComponent* TargetParent = IsValid(AttachTo) ? AttachTo : Owner->GetRootComponent();
+	if (!IsValid(TargetParent))
+	{
+		return nullptr;
+	}
+
+	UAudioComponent* Comp = NewObject<UAudioComponent>(Owner);
+	if (!IsValid(Comp))
+	{
+		return nullptr;
+	}
+
+	Comp->bAutoDestroy = false;
+	Comp->bAutoActivate = false;
+	Comp->SetupAttachment(TargetParent);
+	Comp->SetSound(Wave);
+	Comp->bAllowSpatialization = (Preset != EFantisAttenuationPreset::None2D);
+	Comp->SetAttenuationSettings(GetAttenuationPreset(Preset));
+	if (USoundConcurrency* Conc = bUseBeltConcurrency ? GetBeltLoopConcurrency() : GetMachineLoopConcurrency())
+	{
+		Comp->ConcurrencySet.Add(Conc);
+	}
+	Comp->RegisterComponent();
+
+	FTrackedLoopMeta Meta;
+	Meta.Owner = Owner;
+	Meta.Bus = Bus;
+	Meta.BaseGain = BaseGain;
+	Meta.DynamicGainScale = 1.0f;
+	Meta.DynamicPitch = 1.0f;
+	Meta.bIsFactory = Owner->IsA<AFGBuildableFactory>();
+	Meta.bIsBelt = bUseBeltConcurrency;
+	GTrackedLoops.Add(Comp, Meta);
+
+	Comp->SetVolumeMultiplier(ComputeEffectiveVolumeForBus(Bus, BaseGain));
+	Comp->SetPitchMultiplier(1.0f);
+	Comp->Play(0.0f);
+	return Comp;
+}
+
+void FFantisAudioPatcher::UpdateTrackedLoop(
+	UAudioComponent* Comp,
+	const float DynamicGainScale,
+	const float DynamicPitch)
+{
+	if (!IsInGameThread() || !IsValid(Comp))
+	{
+		return;
+	}
+	FTrackedLoopMeta* Meta = GTrackedLoops.Find(Comp);
+	if (!Meta)
+	{
+		return;
+	}
+	Meta->DynamicGainScale = FMath::Max(0.0f, DynamicGainScale);
+	Meta->DynamicPitch = FMath::Clamp(DynamicPitch, 0.5f, 1.8f);
+
+	const float TargetVol = ComputeEffectiveVolumeForBus(Meta->Bus, Meta->BaseGain * Meta->DynamicGainScale);
+	Comp->SetVolumeMultiplier(TargetVol);
+	Comp->SetPitchMultiplier(Meta->DynamicPitch);
+	if (TargetVol > 0.001f && !Comp->IsPlaying())
+	{
+		Comp->Play(0.0f);
+	}
+}
+
+void FFantisAudioPatcher::StopTrackedLoop(UAudioComponent* Comp, const float FadeOutSec)
+{
+	if (!IsInGameThread() || !IsValid(Comp))
+	{
+		return;
+	}
+	GTrackedLoops.Remove(Comp);
+	if (Comp->IsPlaying() && FadeOutSec > 0.01f)
+	{
+		Comp->bAutoDestroy = true;
+		Comp->StopDelayed(FadeOutSec);
+	}
+	else
+	{
+		Comp->Stop();
+		Comp->DestroyComponent();
+	}
+}
+
+void FFantisAudioPatcher::HandleFactoryStateRefresh(AFGBuildableFactory* Factory, const bool bShouldBeActive)
+{
+	if (!IsInGameThread() || !IsValid(Factory) || Factory->IsActorBeingDestroyed())
+	{
+		return;
+	}
+	const FFactoryAudioProfile* Profile = FindFactoryAudioProfile(Factory);
+	if (!Profile)
+	{
+		return;
+	}
+
+	const bool bActuallyActive = bShouldBeActive || Factory->IsProducing();
+	const TCHAR* DesiredPath = bActuallyActive ? Profile->ActiveWavePath : Profile->IdleWavePath;
+	const float DesiredGain = bActuallyActive ? Profile->ActiveGain : Profile->IdleGain;
+
+	if (!DesiredPath || DesiredGain <= 0.001f)
+	{
+		HandleFactoryStop(Factory);
+		return;
+	}
+
+	UAudioComponent* ExistingComp = nullptr;
+	if (const TWeakObjectPtr<UAudioComponent>* Found = GFactoryLoopComps.Find(Factory))
+	{
+		ExistingComp = Found->Get();
+	}
+
+	const bool* PrevActivePtr = GFactoryLoopIsActiveState.Find(Factory);
+	const bool bStateChanged = (!PrevActivePtr) || (*PrevActivePtr != bActuallyActive);
+
+	if (IsValid(ExistingComp) && !bStateChanged && ExistingComp->IsPlaying())
+	{
+		const float Pitch = FantisAudioCore::ComputeOverclockPitch(Factory->GetCurrentPotential());
+		UpdateTrackedLoop(ExistingComp, 1.0f, Pitch);
+		return;
+	}
+
+	// Replace active vs idle loop cleanly if wave asset changed
+	if (IsValid(ExistingComp))
+	{
+		const TCHAR* PrevPath = (PrevActivePtr && *PrevActivePtr) ? Profile->ActiveWavePath : Profile->IdleWavePath;
+		if (PrevPath && FCString::Strcmp(PrevPath, DesiredPath) == 0 && ExistingComp->IsPlaying())
+		{
+			GFactoryLoopIsActiveState.Add(Factory, bActuallyActive);
+			if (FTrackedLoopMeta* Meta = GTrackedLoops.Find(ExistingComp))
+			{
+				Meta->BaseGain = DesiredGain;
+			}
+			const float Pitch = FantisAudioCore::ComputeOverclockPitch(Factory->GetCurrentPotential());
+			UpdateTrackedLoop(ExistingComp, 1.0f, Pitch);
+			return;
+		}
+		StopTrackedLoop(ExistingComp, 0.2f);
+	}
+
+	UAudioComponent* NewComp = CreateTrackedLoop(
+		Factory,
+		Factory->GetRootComponent(),
+		DesiredPath,
+		Profile->Bus,
+		Profile->Attenuation,
+		DesiredGain,
+		false);
+	if (IsValid(NewComp))
+	{
+		const float Pitch = FantisAudioCore::ComputeOverclockPitch(Factory->GetCurrentPotential());
+		UpdateTrackedLoop(NewComp, 1.0f, Pitch);
+		GFactoryLoopComps.Add(Factory, NewComp);
+		GFactoryLoopIsActiveState.Add(Factory, bActuallyActive);
+	}
+}
+
+void FFantisAudioPatcher::HandleFactoryStop(AFGBuildableFactory* Factory)
+{
+	if (!IsInGameThread())
+	{
+		return;
+	}
+	if (const TWeakObjectPtr<UAudioComponent>* Found = GFactoryLoopComps.Find(Factory))
+	{
+		StopTrackedLoop(Found->Get(), 0.25f);
+		GFactoryLoopComps.Remove(Factory);
+	}
+	GFactoryLoopIsActiveState.Remove(Factory);
+}
+
+void FFantisAudioPatcher::HandleBeltStart(AFGBuildableConveyorBelt* Belt)
+{
+	if (!IsInGameThread() || !IsValid(Belt) || Belt->IsActorBeingDestroyed() || !IsValid(Belt->mSplineComponent))
+	{
+		return;
+	}
+	const FString BeltClass = Belt->GetClass()->GetName();
+	if (!BeltClass.Contains(TEXT("Mk1")) && !BeltClass.Contains(TEXT("Mk2")) && !BeltClass.Contains(TEXT("Mk3")))
+	{
+		return;
+	}
+
+	FVector ListenerLoc = FVector::ZeroVector;
+	if (!FindLocalListenerLocation(Belt->GetWorld(), ListenerLoc))
+	{
+		return;
+	}
+
+	const FVector NearestLoc = Belt->mSplineComponent->FindLocationClosestToWorldLocation(
+		ListenerLoc,
+		ESplineCoordinateSpace::World);
+	if (FVector::DistSquared(ListenerLoc, NearestLoc) > kBeltStartCheckRadiusSq)
+	{
+		return;
+	}
+
+	if (const TWeakObjectPtr<UAudioComponent>* Found = GBeltLoopComps.Find(Belt))
+	{
+		if (UAudioComponent* Comp = Found->Get())
+		{
+			Comp->SetWorldLocation(NearestLoc);
+			if (!Comp->IsPlaying())
+			{
+				Comp->Play(0.0f);
+			}
+			return;
+		}
+	}
+
+	const FString WavePath = BuildBeltWavePath(Belt);
+	UAudioComponent* Comp = CreateTrackedLoop(
+		Belt,
+		Belt->GetRootComponent(),
+		*WavePath,
+		EFantisAudioBus::FactoryGeneric,
+		EFantisAttenuationPreset::Belt,
+		0.72f,
+		true);
+	if (IsValid(Comp))
+	{
+		Comp->SetUsingAbsoluteLocation(true);
+		Comp->SetWorldLocation(NearestLoc);
+		GBeltLoopComps.Add(Belt, Comp);
+	}
+}
+
+void FFantisAudioPatcher::HandleBeltRefresh(AFGBuildableConveyorBelt* Belt, const FVector& ListenerLoc)
+{
+	const TWeakObjectPtr<UAudioComponent>* Found = GBeltLoopComps.Find(Belt);
+	if (!Found)
+	{
+		return;
+	}
+	UAudioComponent* Comp = Found->Get();
+	if (!IsValid(Belt) || Belt->IsActorBeingDestroyed() || !IsValid(Belt->mSplineComponent) || !IsValid(Comp))
+	{
+		StopTrackedLoop(Comp, 0.15f);
+		GBeltLoopComps.Remove(Belt);
+		return;
+	}
+
+	const FVector NearestLoc = Belt->mSplineComponent->FindLocationClosestToWorldLocation(
+		ListenerLoc,
+		ESplineCoordinateSpace::World);
+	if (FVector::DistSquared(ListenerLoc, NearestLoc) > kBeltKeepAliveRadiusSq)
+	{
+		StopTrackedLoop(Comp, 0.25f);
+		GBeltLoopComps.Remove(Belt);
+		return;
+	}
+
+	Comp->SetWorldLocation(NearestLoc);
+}
+
+void FFantisAudioPatcher::HandleBoomboxStart(AFGBoomBoxPlayer* Player, const int32 SongIndex, const int32 OffsetMs)
+{
+	if (!IsInGameThread() || !IsValid(Player))
+	{
+		return;
+	}
+	UWorld* World = Player->GetWorld();
+	if (!IsValid(World))
+	{
+		return;
+	}
+
+	const TCHAR* TrackPath = GetMedievalTapeTrackPath(SongIndex);
+	const float TrackDur = GetMedievalTapeTrackDuration(SongIndex);
+	USoundWave* Wave = LoadSoundWaveCached(TrackPath);
+	if (!IsValid(Wave) || TrackDur <= 0.1f)
+	{
+		return;
+	}
+
+	HandleBoomboxStop(Player);
+
+	const float OffsetSec = FMath::Clamp(static_cast<float>(OffsetMs) * 0.001f, 0.0f, FMath::Max(0.0f, TrackDur - 0.15f));
+	const float RemainingSec = FMath::Max(0.15f, TrackDur - OffsetSec);
+
+	USceneComponent* AttachTarget = IsValid(Player->mSceneRoot) ? Player->mSceneRoot.Get() : Player->GetRootComponent();
+	UAudioComponent* Comp = NewObject<UAudioComponent>(Player);
+	if (!IsValid(Comp))
+	{
+		return;
+	}
+
+	const bool bEquipment = Player->IsInEquipmentMode();
+	Comp->bAutoDestroy = false;
+	Comp->bAutoActivate = false;
+	if (IsValid(AttachTarget))
+	{
+		Comp->SetupAttachment(AttachTarget);
+	}
+	Comp->SetSound(Wave);
+	Comp->bAllowSpatialization = !bEquipment;
+	Comp->SetAttenuationSettings(bEquipment ? nullptr : GetAttenuationPreset(EFantisAttenuationPreset::Boombox3D));
+	Comp->RegisterComponent();
+
+	const float EffectiveVol = ComputeEffectiveVolumeForBus(EFantisAudioBus::Boombox, FMath::Clamp(Player->mState.mVolume, 0.0f, 1.0f));
+	Comp->SetVolumeMultiplier(EffectiveVol);
+	Comp->Play(OffsetSec);
+
+	Player->mState.mCurrentSongIx = SongIndex;
+	Player->mState.mSongOffsetMS = FMath::RoundToInt(OffsetSec * 1000.0f);
+	Player->mOffsetInSecondsWhenPlaybackStarted = OffsetSec;
+	Player->mPlayingId = static_cast<AkPlayingID>(kMedievalBoomboxPlayingIdSentinel);
+
+	World->GetTimerManager().ClearTimer(Player->mPlaybackEndTimerHandle);
+	World->GetTimerManager().SetTimer(
+		Player->mPlaybackEndTimerHandle,
+		Player,
+		&AFGBoomBoxPlayer::OnSongDurationTimerElapsed,
+		RemainingSec,
+		false);
+
+	FBoomboxRuntimePlayback State;
+	State.AudioComp = Comp;
+	State.SongIndex = SongIndex;
+	State.StartedWorldSeconds = World->GetTimeSeconds();
+	State.StartOffsetSeconds = OffsetSec;
+	State.DurationSeconds = TrackDur;
+	GBoomboxPlaybacks.Add(Player, State);
+}
+
+void FFantisAudioPatcher::HandleBoomboxStop(AFGBoomBoxPlayer* Player)
+{
+	if (!IsInGameThread() || !IsValid(Player))
+	{
+		return;
+	}
+	if (UWorld* World = Player->GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(Player->mPlaybackEndTimerHandle);
+	}
+	if (FBoomboxRuntimePlayback* Found = GBoomboxPlaybacks.Find(Player))
+	{
+		if (UAudioComponent* Comp = Found->AudioComp.Get())
+		{
+			Comp->Stop();
+			Comp->DestroyComponent();
+		}
+		GBoomboxPlaybacks.Remove(Player);
+	}
+	if (Player->mPlayingId == static_cast<AkPlayingID>(kMedievalBoomboxPlayingIdSentinel))
+	{
+		Player->mPlayingId = AK_INVALID_PLAYING_ID;
+	}
+}
+
+void FFantisAudioPatcher::HandleBoomboxModeChanged(AFGBoomBoxPlayer* Player)
+{
+	if (!IsInGameThread() || !IsValid(Player))
+	{
+		return;
+	}
+	FBoomboxRuntimePlayback* Found = GBoomboxPlaybacks.Find(Player);
+	if (!Found || !Found->AudioComp.IsValid())
+	{
+		return;
+	}
+
+	float CurPos = Found->StartOffsetSeconds;
+	float UnusedDur = Found->DurationSeconds;
+	HandleBoomboxGetPosition(Player, CurPos, UnusedDur);
+
+	UAudioComponent* Comp = Found->AudioComp.Get();
+	const bool bEquipment = Player->IsInEquipmentMode();
+	const bool bPlaying = Comp->IsPlaying();
+	Comp->bAllowSpatialization = !bEquipment;
+	Comp->SetAttenuationSettings(bEquipment ? nullptr : GetAttenuationPreset(EFantisAttenuationPreset::Boombox3D));
+	if (bPlaying)
+	{
+		// Re-seek cleanly at current timestamp so UE5 applies 2D <-> 3D spatialization switch immediately
+		if (UWorld* World = Player->GetWorld())
+		{
+			Found->StartedWorldSeconds = World->GetTimeSeconds();
+		}
+		Found->StartOffsetSeconds = CurPos;
+		Comp->Stop();
+		Comp->Play(CurPos);
+	}
+}
+
+void FFantisAudioPatcher::HandleBoomboxVolumeChanged(AFGBoomBoxPlayer* Player)
+{
+	if (!IsInGameThread() || !IsValid(Player))
+	{
+		return;
+	}
+	if (FBoomboxRuntimePlayback* Found = GBoomboxPlaybacks.Find(Player))
+	{
+		if (UAudioComponent* Comp = Found->AudioComp.Get())
+		{
+			const float EffectiveVol = ComputeEffectiveVolumeForBus(
+				EFantisAudioBus::Boombox,
+				FMath::Clamp(Player->mState.mVolume, 0.0f, 1.0f));
+			Comp->SetVolumeMultiplier(EffectiveVol);
+		}
+	}
+}
+
+bool FFantisAudioPatcher::HandleBoomboxGetPosition(AFGBoomBoxPlayer* Player, float& OutCurrentPos, float& OutMaxDur)
+{
+	if (!IsInGameThread() || !IsValid(Player))
+	{
+		return false;
+	}
+	if (const FBoomboxRuntimePlayback* Found = GBoomboxPlaybacks.Find(Player))
+	{
+		const UWorld* World = Player->GetWorld();
+		const double Elapsed = IsValid(World) ? FMath::Max(0.0, World->GetTimeSeconds() - Found->StartedWorldSeconds) : 0.0;
+		OutMaxDur = FMath::Max(0.1f, Found->DurationSeconds);
+		OutCurrentPos = FMath::Clamp(Found->StartOffsetSeconds + static_cast<float>(Elapsed), 0.0f, OutMaxDur);
+		return true;
+	}
+	return false;
+}
+
+bool FFantisAudioPatcher::HandleBoomboxFetchOffsetMs(AFGBoomBoxPlayer* Player)
+{
+	float CurPos = 0.0f;
+	float MaxDur = 0.0f;
+	if (!HandleBoomboxGetPosition(Player, CurPos, MaxDur))
+	{
+		return false;
+	}
+	Player->mState.mSongOffsetMS = FMath::RoundToInt(CurPos * 1000.0f);
+	return true;
+}
+
+bool FFantisAudioPatcher::OnAudioRefreshTick(const float /*DeltaTime*/)
+{
+	if (!IsInGameThread() || IsRunningDedicatedServer() || IsRunningCommandlet())
+	{
+		return true;
+	}
+
+	// 1. Prune stale tracked loops & refresh volumes / factory pitches
+	TArray<TWeakObjectPtr<UAudioComponent>> StaleComps;
+	for (auto& Pair : GTrackedLoops)
+	{
+		UAudioComponent* Comp = Pair.Key.Get();
+		AActor* Owner = Pair.Value.Owner.Get();
+		if (!IsValid(Comp) || !IsValid(Owner) || Owner->IsActorBeingDestroyed())
+		{
+			StaleComps.Add(Pair.Key);
+			continue;
+		}
+		if (Pair.Value.bIsFactory)
+		{
+			if (const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner))
+			{
+				Pair.Value.DynamicPitch = FantisAudioCore::ComputeOverclockPitch(Factory->GetCurrentPotential());
+			}
+		}
+		const float Vol = ComputeEffectiveVolumeForBus(Pair.Value.Bus, Pair.Value.BaseGain * Pair.Value.DynamicGainScale);
+		Comp->SetVolumeMultiplier(Vol);
+		Comp->SetPitchMultiplier(Pair.Value.DynamicPitch);
+	}
+	for (const TWeakObjectPtr<UAudioComponent>& Stale : StaleComps)
+	{
+		GTrackedLoops.Remove(Stale);
+	}
+
+	// 2. Clean up stopped Portable Miners
+	TArray<TWeakObjectPtr<AActor>> StaleMiners;
+	for (const auto& Pair : GPortableMinerComps)
+	{
+		AFGPortableMiner* Miner = Cast<AFGPortableMiner>(Pair.Key.Get());
+		if (!IsValid(Miner) || Miner->IsActorBeingDestroyed() || !Miner->IsProducing() || !Pair.Value.IsValid())
+		{
+			if (Pair.Value.IsValid())
+			{
+				StopTrackedLoop(Pair.Value.Get(), 0.2f);
+			}
+			StaleMiners.Add(Pair.Key);
+		}
+	}
+	for (const TWeakObjectPtr<AActor>& Key : StaleMiners)
+	{
+		GPortableMinerComps.Remove(Key);
+	}
+
+	// 3. Refresh nearest spline locations on active conveyor belt loops
+	if (!GBeltLoopComps.IsEmpty())
+	{
+		UWorld* BeltWorld = nullptr;
+		for (const auto& Pair : GBeltLoopComps)
+		{
+			if (AActor* Belt = Pair.Key.Get())
+			{
+				BeltWorld = Belt->GetWorld();
+				break;
+			}
+		}
+		FVector ListenerLoc = FVector::ZeroVector;
+		const bool bHasListener = FindLocalListenerLocation(BeltWorld, ListenerLoc);
+		TArray<TWeakObjectPtr<AActor>> BeltsToCheck;
+		GBeltLoopComps.GetKeys(BeltsToCheck);
+		for (const TWeakObjectPtr<AActor>& BeltPtr : BeltsToCheck)
+		{
+			if (AFGBuildableConveyorBelt* Belt = Cast<AFGBuildableConveyorBelt>(BeltPtr.Get()); IsValid(Belt) && bHasListener)
+			{
+				HandleBeltRefresh(Belt, ListenerLoc);
+			}
+			else
+			{
+				if (const TWeakObjectPtr<UAudioComponent>* Found = GBeltLoopComps.Find(BeltPtr))
+				{
+					StopTrackedLoop(Found->Get(), 0.15f);
+				}
+				GBeltLoopComps.Remove(BeltPtr);
+			}
+		}
+	}
+
+	// 4. Refresh live Boombox volumes
+	TArray<TWeakObjectPtr<AFGBoomBoxPlayer>> StaleBoomboxes;
+	for (const auto& Pair : GBoomboxPlaybacks)
+	{
+		AFGBoomBoxPlayer* Player = Pair.Key.Get();
+		if (!IsValid(Player) || Player->IsActorBeingDestroyed() || !Pair.Value.AudioComp.IsValid())
+		{
+			if (Pair.Value.AudioComp.IsValid())
+			{
+				Pair.Value.AudioComp->Stop();
+				Pair.Value.AudioComp->DestroyComponent();
+			}
+			StaleBoomboxes.Add(Pair.Key);
+			continue;
+		}
+		HandleBoomboxVolumeChanged(Player);
+	}
+	for (const TWeakObjectPtr<AFGBoomBoxPlayer>& Key : StaleBoomboxes)
+	{
+		GBoomboxPlaybacks.Remove(Key);
+	}
+
+	return true;
+}
+
+void FFantisAudioPatcher::InstallRuntimeHooks()
+{
+	if (IsRunningDedicatedServer() || IsRunningCommandlet() || GbAudioHooksInstalled)
+	{
+		return;
+	}
+	GbAudioHooksInstalled = true;
+
+	using FPostOnGameObjectSig = AkPlayingID(UAkAudioEvent::*)(
+		UAkGameObject*,
+		const FOnAkPostEventCallback*,
+		AkCallbackFunc,
+		void*,
+		const AkCallbackType,
+		FWaitEndOfEventAction*,
+		const EAkAudioContext);
+
+	using FPostAtLocationSig = AkPlayingID(UAkAudioEvent::*)(
+		const FVector&,
+		const FRotator&,
+		const UWorld*,
+		const FOnAkPostEventCallback*,
+		AkCallbackFunc,
+		void*,
+		const AkCallbackType,
+		FWaitEndOfEventAction*,
+		const EAkAudioContext);
+
+	GAkPostGameObjectHandle = SUBSCRIBE_METHOD_EXPLICIT(
+		FPostOnGameObjectSig,
+		UAkAudioEvent::PostOnGameObject,
+		[](auto& Scope, UAkAudioEvent* Self, UAkGameObject* GameObject,
+		   const FOnAkPostEventCallback* /*Delegate*/, AkCallbackFunc /*Callback*/, void* /*Cookie*/,
+		   const AkCallbackType /*CallbackMask*/, FWaitEndOfEventAction* /*LatentAction*/,
+		   const EAkAudioContext /*AudioContext*/)
+		{
+			AActor* OwnerActor = IsValid(GameObject) ? GameObject->GetOwner() : nullptr;
+			const FVector Loc = IsValid(GameObject) ? GameObject->GetComponentLocation() : FVector::ZeroVector;
+			UWorld* World = IsValid(GameObject) ? GameObject->GetWorld() : nullptr;
+			if (InterceptAndHandleAkEvent(Self, OwnerActor, Loc, World))
+			{
+				Scope.Override(AK_INVALID_PLAYING_ID);
+			}
+		});
+
+	GAkPostAtLocationHandle = SUBSCRIBE_METHOD_EXPLICIT(
+		FPostAtLocationSig,
+		UAkAudioEvent::PostAtLocation,
+		[](auto& Scope, UAkAudioEvent* Self, const FVector& Location, const FRotator& /*Orientation*/,
+		   const UWorld* World, const FOnAkPostEventCallback* /*Delegate*/, AkCallbackFunc /*Callback*/,
+		   void* /*Cookie*/, const AkCallbackType /*CallbackMask*/, FWaitEndOfEventAction* /*LatentAction*/,
+		   const EAkAudioContext /*AudioContext*/)
+		{
+			if (InterceptAndHandleAkEvent(Self, nullptr, Location, const_cast<UWorld*>(World)))
+			{
+				Scope.Override(AK_INVALID_PLAYING_ID);
+			}
+		});
+
+	GAkPostGameObjectIdHandle = SUBSCRIBE_UOBJECT_METHOD(
+		UAkAudioEvent,
+		PostOnGameObjectID,
+		[](auto& Scope, UAkAudioEvent* Self, const AkGameObjectID /*GameObjectID*/,
+		   const FOnAkPostEventCallback* /*Delegate*/, AkCallbackFunc /*Callback*/, void* /*Cookie*/,
+		   const AkCallbackType /*CallbackMask*/, FWaitEndOfEventAction* /*LatentAction*/,
+		   const EAkAudioContext /*AudioContext*/)
+		{
+			if (!IsInGameThread() || !IsValid(Self))
+			{
+				return;
+			}
+			const FString EventName = Self->GetName();
+			if (ShouldAlwaysAllowAkEvent(EventName))
+			{
+				return;
+			}
+			if (IsSpaceShipEventName(EventName))
+			{
+				if (EventName.Equals(TEXT("Play_Vehicle_SpaceShip_Rework_LiftOff"), ESearchCase::IgnoreCase))
+				{
+					UWorld* World = GEngine ? GEngine->GetCurrentPlayWorld() : nullptr;
+					TriggerDistantGuildBell(World, FVector::ZeroVector);
+				}
+				Scope.Override(AK_INVALID_PLAYING_ID);
+			}
+		});
+
+	GFactoryStartProdHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGBuildableFactory::TryStartProductionLoopEffects,
+		[](AFGBuildableFactory* Self, const bool /*didStartProducing*/)
+		{
+			HandleFactoryStateRefresh(Self, true);
+		});
+
+	GFactoryStopProdHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGBuildableFactory::TryStopProductionLoopEffects,
+		[](AFGBuildableFactory* Self, const bool /*didStopProducing*/)
+		{
+			if (IsValid(Self))
+			{
+				HandleFactoryStateRefresh(Self, false);
+			}
+		});
+
+	GFactoryStartIdleHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGBuildableFactory::TryStartIdlingLoopEffects,
+		[](AFGBuildableFactory* Self, const bool /*didGainPower*/)
+		{
+			if (IsValid(Self))
+			{
+				HandleFactoryStateRefresh(Self, Self->IsProducing());
+			}
+		});
+
+	GFactoryStopIdleHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGBuildableFactory::TryStopIdlingLoopEffects,
+		[](AFGBuildableFactory* Self, const bool /*didLosePower*/)
+		{
+			if (IsValid(Self))
+			{
+				if (Self->IsProducing())
+				{
+					HandleFactoryStateRefresh(Self, true);
+				}
+				else
+				{
+					HandleFactoryStop(Self);
+				}
+			}
+		});
+
+	GFactoryGainSigHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildableFactory,
+		GainedSignificance_Implementation,
+		[](AFGBuildableFactory* Self)
+		{
+			if (IsValid(Self) && (Self->IsProducing() || Self->HasPower()))
+			{
+				HandleFactoryStateRefresh(Self, Self->IsProducing());
+			}
+		});
+
+	GFactoryLostSigHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildableFactory,
+		LostSignificance_Implementation,
+		[](AFGBuildableFactory* Self)
+		{
+			HandleFactoryStop(Self);
+		});
+
+	GFactoryEndPlayHandle = SUBSCRIBE_UOBJECT_METHOD(
+		AFGBuildableFactory,
+		EndPlay,
+		[](auto& /*Scope*/, AFGBuildableFactory* Self, const EEndPlayReason::Type /*EndPlayReason*/)
+		{
+			HandleFactoryStop(Self);
+		});
+
+	GPortableMinerStopHandle = SUBSCRIBE_METHOD(
+		AFGPortableMiner::StopProducing,
+		[](auto& /*Scope*/, AFGPortableMiner* Self)
+		{
+			StopPortableMinerLoop(Self);
+		});
+
+	GBeltGainSigHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildableConveyorBelt,
+		GainedSignificance_Implementation,
+		[](AFGBuildableConveyorBelt* Self)
+		{
+			HandleBeltStart(Self);
+		});
+
+	GBeltLostSigHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildableConveyorBelt,
+		LostSignificance_Implementation,
+		[](AFGBuildableConveyorBelt* Self)
+		{
+			if (const TWeakObjectPtr<UAudioComponent>* Found = GBeltLoopComps.Find(Self))
+			{
+				StopTrackedLoop(Found->Get(), 0.2f);
+				GBeltLoopComps.Remove(Self);
+			}
+		});
+
+	GBeltEndPlayHandle = SUBSCRIBE_UOBJECT_METHOD(
+		AFGBuildableConveyorBelt,
+		EndPlay,
+		[](auto& /*Scope*/, AFGBuildableConveyorBelt* Self, const EEndPlayReason::Type /*EndPlayReason*/)
+		{
+			if (const TWeakObjectPtr<UAudioComponent>* Found = GBeltLoopComps.Find(Self))
+			{
+				StopTrackedLoop(Found->Get(), 0.1f);
+				GBeltLoopComps.Remove(Self);
+			}
+		});
+
+	GBoomboxStartHandle = SUBSCRIBE_METHOD(
+		AFGBoomBoxPlayer::StartPlayingNoNotify,
+		[](auto& Scope, AFGBoomBoxPlayer* Self, const int32 song, const int32 offsetMs)
+		{
+			if (IsValid(Self) && Self->mState.mCurrentTape == UTape_FF_MedievalMixtape::StaticClass())
+			{
+				HandleBoomboxStart(Self, song, offsetMs);
+				Scope.Cancel();
+			}
+		});
+
+	GBoomboxStopHandle = SUBSCRIBE_METHOD(
+		AFGBoomBoxPlayer::StopPlayingNoNotify,
+		[](auto& Scope, AFGBoomBoxPlayer* Self)
+		{
+			if (IsValid(Self)
+				&& (Self->mState.mCurrentTape == UTape_FF_MedievalMixtape::StaticClass()
+					|| GBoomboxPlaybacks.Contains(Self)))
+			{
+				HandleBoomboxStop(Self);
+				Scope.Cancel();
+			}
+		});
+
+	GBoomboxGetPosHandle = SUBSCRIBE_METHOD(
+		AFGBoomBoxPlayer::GetCurrentPlaybackPosition,
+		[](auto& Scope, AFGBoomBoxPlayer* Self, float& out_currentPosition, float& out_maxDuration)
+		{
+			if (HandleBoomboxGetPosition(Self, out_currentPosition, out_maxDuration))
+			{
+				Scope.Cancel();
+			}
+		});
+
+	GBoomboxFetchOffsetHandle = SUBSCRIBE_METHOD(
+		AFGBoomBoxPlayer::FetchCurrentSongOffsetMS,
+		[](auto& Scope, AFGBoomBoxPlayer* Self)
+		{
+			if (HandleBoomboxFetchOffsetMs(Self))
+			{
+				Scope.Cancel();
+			}
+		});
+
+	GBoomboxSetVolHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGBoomBoxPlayer::SetAudioVolumeLocally,
+		[](AFGBoomBoxPlayer* Self, float /*normalizedVolume*/, bool /*notifyListeners*/)
+		{
+			HandleBoomboxVolumeChanged(Self);
+		});
+
+	GBoomboxModeChangedHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBoomBoxPlayer,
+		OnModeChanged_Implementation,
+		[](AFGBoomBoxPlayer* Self)
+		{
+			HandleBoomboxModeChanged(Self);
+		});
+
+	GBoomboxEndPlayHandle = SUBSCRIBE_UOBJECT_METHOD(
+		AFGBoomBoxPlayer,
+		EndPlay,
+		[](auto& /*Scope*/, AFGBoomBoxPlayer* Self, const EEndPlayReason::Type /*EndPlayReason*/)
+		{
+			HandleBoomboxStop(Self);
+		});
+
+	GRefreshTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
+		FTickerDelegate::CreateStatic(&FFantisAudioPatcher::OnAudioRefreshTick),
+		0.25f);
+
+	UE_LOG(LogFantisFactory, Log, TEXT("FFantisAudioPatcher: Installed acoustic audio runtime hooks."));
+}
+
+void FFantisAudioPatcher::UninstallRuntimeHooks()
+{
+	if (!GbAudioHooksInstalled)
+	{
+		return;
+	}
+	GbAudioHooksInstalled = false;
+	GbRocketAnimScrubbed = false;
+
+	if (GRefreshTickerHandle.IsValid())
+	{
+		FTSTicker::GetCoreTicker().RemoveTicker(GRefreshTickerHandle);
+		GRefreshTickerHandle.Reset();
+	}
+
+	TArray<TWeakObjectPtr<UAudioComponent>> LoopsToStop;
+	GTrackedLoops.GetKeys(LoopsToStop);
+	for (const TWeakObjectPtr<UAudioComponent>& CompPtr : LoopsToStop)
+	{
+		StopTrackedLoop(CompPtr.Get(), 0.0f);
+	}
+	GTrackedLoops.Reset();
+	GFactoryLoopComps.Reset();
+	GFactoryLoopIsActiveState.Reset();
+	GBeltLoopComps.Reset();
+	GPortableMinerComps.Reset();
+
+	TArray<TWeakObjectPtr<AFGBoomBoxPlayer>> BoomboxesToStop;
+	GBoomboxPlaybacks.GetKeys(BoomboxesToStop);
+	for (const TWeakObjectPtr<AFGBoomBoxPlayer>& PlayerPtr : BoomboxesToStop)
+	{
+		HandleBoomboxStop(PlayerPtr.Get());
+	}
+	GBoomboxPlaybacks.Reset();
+
+	using FPostOnGameObjectSig = AkPlayingID(UAkAudioEvent::*)(
+		UAkGameObject*,
+		const FOnAkPostEventCallback*,
+		AkCallbackFunc,
+		void*,
+		const AkCallbackType,
+		FWaitEndOfEventAction*,
+		const EAkAudioContext);
+
+	using FPostAtLocationSig = AkPlayingID(UAkAudioEvent::*)(
+		const FVector&,
+		const FRotator&,
+		const UWorld*,
+		const FOnAkPostEventCallback*,
+		AkCallbackFunc,
+		void*,
+		const AkCallbackType,
+		FWaitEndOfEventAction*,
+		const EAkAudioContext);
+
+	if (GAkPostGameObjectHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD_EXPLICIT(FPostOnGameObjectSig, UAkAudioEvent::PostOnGameObject, GAkPostGameObjectHandle);
+		GAkPostGameObjectHandle.Reset();
+	}
+	if (GAkPostAtLocationHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD_EXPLICIT(FPostAtLocationSig, UAkAudioEvent::PostAtLocation, GAkPostAtLocationHandle);
+		GAkPostAtLocationHandle.Reset();
+	}
+	if (GAkPostGameObjectIdHandle.IsValid())
+	{
+		UNSUBSCRIBE_UOBJECT_METHOD(UAkAudioEvent, PostOnGameObjectID, GAkPostGameObjectIdHandle);
+		GAkPostGameObjectIdHandle.Reset();
+	}
+	if (GFactoryStartProdHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGBuildableFactory::TryStartProductionLoopEffects, GFactoryStartProdHandle);
+		GFactoryStartProdHandle.Reset();
+	}
+	if (GFactoryStopProdHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGBuildableFactory::TryStopProductionLoopEffects, GFactoryStopProdHandle);
+		GFactoryStopProdHandle.Reset();
+	}
+	if (GFactoryStartIdleHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGBuildableFactory::TryStartIdlingLoopEffects, GFactoryStartIdleHandle);
+		GFactoryStartIdleHandle.Reset();
+	}
+	if (GFactoryStopIdleHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGBuildableFactory::TryStopIdlingLoopEffects, GFactoryStopIdleHandle);
+		GFactoryStopIdleHandle.Reset();
+	}
+	if (GFactoryGainSigHandle.IsValid())
+	{
+		UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableFactory, GainedSignificance_Implementation, GFactoryGainSigHandle);
+		GFactoryGainSigHandle.Reset();
+	}
+	if (GFactoryLostSigHandle.IsValid())
+	{
+		UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableFactory, LostSignificance_Implementation, GFactoryLostSigHandle);
+		GFactoryLostSigHandle.Reset();
+	}
+	if (GFactoryEndPlayHandle.IsValid())
+	{
+		UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableFactory, EndPlay, GFactoryEndPlayHandle);
+		GFactoryEndPlayHandle.Reset();
+	}
+	if (GPortableMinerStopHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGPortableMiner::StopProducing, GPortableMinerStopHandle);
+		GPortableMinerStopHandle.Reset();
+	}
+	if (GBeltGainSigHandle.IsValid())
+	{
+		UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableConveyorBelt, GainedSignificance_Implementation, GBeltGainSigHandle);
+		GBeltGainSigHandle.Reset();
+	}
+	if (GBeltLostSigHandle.IsValid())
+	{
+		UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableConveyorBelt, LostSignificance_Implementation, GBeltLostSigHandle);
+		GBeltLostSigHandle.Reset();
+	}
+	if (GBeltEndPlayHandle.IsValid())
+	{
+		UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableConveyorBelt, EndPlay, GBeltEndPlayHandle);
+		GBeltEndPlayHandle.Reset();
+	}
+	if (GBoomboxStartHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGBoomBoxPlayer::StartPlayingNoNotify, GBoomboxStartHandle);
+		GBoomboxStartHandle.Reset();
+	}
+	if (GBoomboxStopHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGBoomBoxPlayer::StopPlayingNoNotify, GBoomboxStopHandle);
+		GBoomboxStopHandle.Reset();
+	}
+	if (GBoomboxGetPosHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGBoomBoxPlayer::GetCurrentPlaybackPosition, GBoomboxGetPosHandle);
+		GBoomboxGetPosHandle.Reset();
+	}
+	if (GBoomboxFetchOffsetHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGBoomBoxPlayer::FetchCurrentSongOffsetMS, GBoomboxFetchOffsetHandle);
+		GBoomboxFetchOffsetHandle.Reset();
+	}
+	if (GBoomboxSetVolHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGBoomBoxPlayer::SetAudioVolumeLocally, GBoomboxSetVolHandle);
+		GBoomboxSetVolHandle.Reset();
+	}
+	if (GBoomboxModeChangedHandle.IsValid())
+	{
+		UNSUBSCRIBE_UOBJECT_METHOD(AFGBoomBoxPlayer, OnModeChanged_Implementation, GBoomboxModeChangedHandle);
+		GBoomboxModeChangedHandle.Reset();
+	}
+	if (GBoomboxEndPlayHandle.IsValid())
+	{
+		UNSUBSCRIBE_UOBJECT_METHOD(AFGBoomBoxPlayer, EndPlay, GBoomboxEndPlayHandle);
+		GBoomboxEndPlayHandle.Reset();
+	}
+
+	GSoundWaveCache.Reset();
+	GAttenuationCache.Reset();
+}
+
+#else
+
+void FFantisAudioPatcher::ApplyAllAudioOverrides() {}
+void FFantisAudioPatcher::InstallRuntimeHooks() {}
+void FFantisAudioPatcher::UninstallRuntimeHooks() {}
+void FFantisAudioPatcher::PlayOneShot2D(UWorld*, const TCHAR*, EFantisAudioBus, float, float) {}
+void FFantisAudioPatcher::PlayOneShotAtLocation(UWorld*, const TCHAR*, const FVector&, EFantisAudioBus, EFantisAttenuationPreset, float, float) {}
+void FFantisAudioPatcher::PlayOneShotAttached(USceneComponent*, const TCHAR*, EFantisAudioBus, EFantisAttenuationPreset, float, float) {}
+UAudioComponent* FFantisAudioPatcher::CreateTrackedLoop(AActor*, USceneComponent*, const TCHAR*, EFantisAudioBus, EFantisAttenuationPreset, float, bool) { return nullptr; }
+void FFantisAudioPatcher::UpdateTrackedLoop(UAudioComponent*, float, float) {}
+void FFantisAudioPatcher::StopTrackedLoop(UAudioComponent*, float) {}
+
+#endif

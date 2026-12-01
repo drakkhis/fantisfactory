@@ -35,6 +35,7 @@ To prevent Unreal Engine / Satisfactory Mod Loader (SML) asset dependency errors
 | **Tier 7** | High Arcane | Void-Shards (Uranium), Mana Reactors, Runic Monoliths, Mk.5 Levitation Stream Belts | `TIER_07_WORKFLOW.md` |
 | **Tier 8** | Celestial Magic | Astral Ore (SAM), Celestial Converters, Starlight Condensate, Mk.6 Astral Conduits | `TIER_08_WORKFLOW.md` |
 | **Tier 9** | Ascendant | Void Essence, Philosopher's Stone, Arcane Singularity Forge, Final Spire Ascension | `TIER_09_WORKFLOW.md` |
+| **Post-Tiers** | Artisan's Palette | Full Customizer Painting (Swatches, Custom Colors, Paint Finishes), all 14 Architectural Materials, Foundation Patterns & Machine Skins (Unpainted = handcrafted default) | `CUSTOMIZER_PAINT_PLAN.md` |
 
 ---
 
@@ -56,3 +57,4 @@ To prevent Unreal Engine / Satisfactory Mod Loader (SML) asset dependency errors
 - [ ] **Tier 7 Complete** (Steps 7.1 – 7.5)
 - [ ] **Tier 8 Complete** (Steps 8.1 – 8.5)
 - [ ] **Tier 9 Complete** (Steps 9.1 – 9.5) — *Milestone: Full Overhaul Release*
+- [ ] **Post-Tiers: Customizer, Swatches, Materials & Skins Overhaul** (Phases 1 – 5) — *Pinned for after Tier 9 completion; see [CUSTOMIZER_PAINT_PLAN.md](CUSTOMIZER_PAINT_PLAN.md)*

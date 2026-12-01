@@ -1,5 +1,7 @@
 #include "Equipment/FFWoodcuttersAxe.h"
 
+#include "FantisAudioCore.h"
+#include "FantisAudioPatcher.h"
 #include "FantisFactoryModule.h"
 
 #include "Animation/AnimInstance.h"
@@ -674,18 +676,27 @@ void AFFWoodcuttersAxe::Equip(AFGCharacterPlayer* character)
 
 void AFFWoodcuttersAxe::UnEquip()
 {
+#if !UE_SERVER
+	if (bPlayUnequipSfxOnce)
+	{
+		bPlayUnequipSfxOnce = false;
+		PlayAxeOneShot(TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_Unequip_01.SW_FF_Axe_Unequip_01"), 0.85f, FMath::FRandRange(0.96f, 1.04f));
+	}
+#endif
 	ResetTransientChopState();
 	Super::UnEquip();
 }
 
 void AFFWoodcuttersAxe::DisableEquipment()
 {
+	bPlayUnequipSfxOnce = false;
 	ResetTransientChopState();
 	Super::DisableEquipment();
 }
 
 void AFFWoodcuttersAxe::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	bPlayUnequipSfxOnce = false;
 	ResetTransientChopState();
 	Super::EndPlay(EndPlayReason);
 }
@@ -707,6 +718,13 @@ void AFFWoodcuttersAxe::WasEquipped_Implementation()
 	}
 
 	EnsureAxeHUDCreated();
+	bPlayUnequipSfxOnce = true;
+
+	static const TCHAR* kEquipSounds[] = {
+		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_Equip_01.SW_FF_Axe_Equip_01"),
+		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_Equip_02.SW_FF_Axe_Equip_02"),
+	};
+	PlayAxeOneShot(kEquipSounds[FMath::RandRange(0, 1)], 0.90f, FMath::FRandRange(0.96f, 1.04f));
 
 	UAnimMontage* Equip1P = LoadAndKeepAsset(
 		GCachedEquipMontage1P,
@@ -1049,6 +1067,34 @@ void AFFWoodcuttersAxe::ApplyChopImpact()
 
 	if (!Target.IsValid())
 	{
+#if !UE_SERVER
+		if (!IsRunningDedicatedServer() && !IsRunningCommandlet())
+		{
+			if (AFGCharacterPlayer* Player = GetInstigatorCharacter())
+			{
+				if (UWorld* World = GetWorld())
+				{
+					FVector EyeLoc = FVector::ZeroVector;
+					FRotator EyeRot = FRotator::ZeroRotator;
+					Player->GetActorEyesViewPoint(EyeLoc, EyeRot);
+					const FVector EndLoc = EyeLoc + EyeRot.Vector() * kAxeChopReachCm;
+					FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(WoodcuttersAxeStoneMiss), false, Player);
+					FHitResult MissHit;
+					if (World->LineTraceSingleByChannel(MissHit, EyeLoc, EndLoc, ECC_Visibility, QueryParams) && MissHit.bBlockingHit)
+					{
+						FFantisAudioPatcher::PlayOneShotAtLocation(
+							World,
+							TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_HitStone_01.SW_FF_Axe_HitStone_01"),
+							MissHit.ImpactPoint,
+							EFantisAudioBus::Chainsaw,
+							EFantisAttenuationPreset::MachineSmall,
+							0.85f,
+							FMath::FRandRange(0.94f, 1.06f));
+					}
+				}
+			}
+		}
+#endif
 		return;
 	}
 
@@ -1063,6 +1109,67 @@ void AFFWoodcuttersAxe::ApplyChopImpact()
 		TrackedChopHits = 1;
 	}
 	TrackedChopMemoryTimer = kChopMemoryDecaySeconds;
+
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer() && !IsRunningCommandlet())
+	{
+		const FVector AudioLoc = !Target.ImpactLocation.IsNearlyZero()
+			? Target.ImpactLocation
+			: (IsValid(GetInstigatorCharacter()) ? GetInstigatorCharacter()->GetActorLocation() : GetActorLocation());
+		if (Target.bIsSmallPickupable)
+		{
+			static const TCHAR* kBrushSounds[] = {
+				TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_BrushClear_01.SW_FF_Axe_BrushClear_01"),
+				TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_BrushClear_02.SW_FF_Axe_BrushClear_02"),
+			};
+			FFantisAudioPatcher::PlayOneShotAtLocation(
+				GetWorld(),
+				kBrushSounds[FMath::RandRange(0, 1)],
+				AudioLoc,
+				EFantisAudioBus::Chainsaw,
+				EFantisAttenuationPreset::MachineSmall,
+				0.92f,
+				FMath::FRandRange(0.94f, 1.06f));
+		}
+		else
+		{
+			static const TCHAR* kChopSounds[] = {
+				TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_ChopWood_01.SW_FF_Axe_ChopWood_01"),
+				TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_ChopWood_02.SW_FF_Axe_ChopWood_02"),
+				TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_ChopWood_03.SW_FF_Axe_ChopWood_03"),
+				TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_ChopWood_04.SW_FF_Axe_ChopWood_04"),
+			};
+			const float ChopPitch = FantisAudioCore::ComputeAxeChopPitch(
+				TrackedChopHits,
+				RequiredChops,
+				FMath::FRandRange(-0.04f, 0.04f));
+			FFantisAudioPatcher::PlayOneShotAtLocation(
+				GetWorld(),
+				kChopSounds[FMath::RandRange(0, 3)],
+				AudioLoc,
+				EFantisAudioBus::Chainsaw,
+				EFantisAttenuationPreset::MachineSmall,
+				1.0f,
+				ChopPitch);
+
+			if (TrackedChopHits >= RequiredChops)
+			{
+				static const TCHAR* kFellSounds[] = {
+					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_TreeFell_01.SW_FF_Axe_TreeFell_01"),
+					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_TreeFell_02.SW_FF_Axe_TreeFell_02"),
+				};
+				FFantisAudioPatcher::PlayOneShotAtLocation(
+					GetWorld(),
+					kFellSounds[FMath::RandRange(0, 1)],
+					AudioLoc,
+					EFantisAudioBus::Chainsaw,
+					EFantisAttenuationPreset::MachineMedium,
+					1.05f,
+					FMath::FRandRange(0.96f, 1.04f));
+			}
+		}
+	}
+#endif
 
 	UE_LOG(LogFantisFactory, Log,
 		TEXT("AFFWoodcuttersAxe: Chop %d/%d (%s)."),
@@ -1227,6 +1334,43 @@ void AFFWoodcuttersAxe::PlayChopMontage()
 		ChopMontage.Montage_3P = Selected3P;
 		PlayEquipmentMontage(ChopMontage);
 	}
+
+	static const TCHAR* kSwingSounds[] = {
+		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_Swing_01.SW_FF_Axe_Swing_01"),
+		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_Swing_02.SW_FF_Axe_Swing_02"),
+		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_Swing_03.SW_FF_Axe_Swing_03"),
+	};
+	PlayAxeOneShot(kSwingSounds[FMath::RandRange(0, 2)], 0.85f, FMath::FRandRange(0.95f, 1.05f));
+#endif
+}
+
+void AFFWoodcuttersAxe::PlayAxeOneShot(const TCHAR* AssetPath, const float Gain, const float Pitch)
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || IsRunningCommandlet())
+	{
+		return;
+	}
+	AFGCharacterPlayer* Player = GetInstigatorCharacter();
+	if (IsValid(Player) && Player->IsLocallyControlled())
+	{
+		FFantisAudioPatcher::PlayOneShot2D(GetWorld(), AssetPath, EFantisAudioBus::Chainsaw, Gain, Pitch);
+		return;
+	}
+	USceneComponent* AttachTarget = (IsValid(Player) && IsValid(Player->GetMesh3P()))
+		? static_cast<USceneComponent*>(Player->GetMesh3P())
+		: static_cast<USceneComponent*>(GetRootComponent());
+	FFantisAudioPatcher::PlayOneShotAttached(
+		AttachTarget,
+		AssetPath,
+		EFantisAudioBus::Chainsaw,
+		EFantisAttenuationPreset::MachineSmall,
+		Gain,
+		Pitch);
+#else
+	(void)AssetPath;
+	(void)Gain;
+	(void)Pitch;
 #endif
 }
 

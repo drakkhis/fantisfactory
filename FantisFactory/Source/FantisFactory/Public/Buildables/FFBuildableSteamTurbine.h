@@ -4,6 +4,7 @@
 #include "Buildables/FGBuildableGeneratorFuel.h"
 #include "FFBuildableSteamTurbine.generated.h"
 
+class UAudioComponent;
 class UBoxComponent;
 class UFGFactoryLegsComponent;
 class UFGPipeConnectionFactory;
@@ -26,6 +27,7 @@ public:
 	virtual void PostInitProperties() override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void Tick(float DeltaSeconds) override;
 
 	/** Loads and roots Steam Turbine body & flywheel meshes on the native CDO on non-server clients. */
@@ -55,4 +57,7 @@ private:
 
 	float mCurrentFlywheelDegPerSec = 0.0f;
 	float mFlywheelAngleDeg = 0.0f;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UAudioComponent> mTurbineAudioComp;
 };
