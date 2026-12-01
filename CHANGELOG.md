@@ -1,5 +1,26 @@
 # FantisFactory Changelog
 
+## [0.3.0] - 2026-12-01
+
+### Audio Overhaul & Medieval Boombox Mixtape
+- **Native Acoustic SFX Engine (`FFantisAudioPatcher` / `FantisAudioCore`):** Replaced vanilla sci-fi machine, logistics, and tool audio with 47 mastered CC0/CC-BY acoustic SFX assets, Woodcutter's Axe harvesting foley, dynamic Windmill & Steam Turbine RPM pitch/volume scaling across Tiers 0–4, and Keep rocket SFX silencing paired with a distant Guild Bell launch toll.
+- **"Bard's Guild: Songs of the Realm" Boombox Mixtape:** Added a 7-track medieval & fantasy Boombox cassette (by RandomMind & Kevin MacLeod) with custom cassette artwork and full licensing in `assets/audio/LICENSES.md`.
+
+### Scholar's Study (MAM) Tier 0–4 & Runic Cipher-Slate Overhaul
+- **Scholar's Study Item, Node & Equipment Overhaul:** Rebuilt meshes, 256/512px icons, lore, and recipes across all Tier 0–4 Scholar's Study research nodes and field equipment — including the hand-crossbow **Iron-Bolt Launcher** (with Iron, Shatter, and Shock-Ward Bolts), **Dowsing Compass**, **Nobelisk Trigger**, **Conduit-Glide Hook**, **Restorative Elixir**, **Breath-Ward Mask**, **Blade Runners**, **Silk Parachute**, and the **Clockwork Explorer** off-road carriage.
+- **Runic Cipher-Slates & Alternate Recipes:** Re-themed Hard Drives into **Runic Cipher-Slates** and overhauled 30+ Tier 0–4 Alternate Recipes with automatic save-game reconciliation (`ReconcileLoadedSaveRecipes`), bringing **Alternate: Quartz-Faced Cogitator** down into Tier 4.
+
+### Quartermaster Stall (AWESOME Shop) Structural, Logistics & Architecture Sweep
+- **92 Custom Meshes & 83 Icon Pairs:** Overhauled conveyor/pipe/hypertube floor & wall pass-throughs, power outlets/switches/storage, lanterns/floodlights/gates, clockwork iron catwalks, structural beams/pillars/cross-trusses, timber roofs, and framed display signs, plus 39 Shop pack metadata & category overrides (`ResourceSink_HeavyModularFrame` Tier 6 gating included).
+- **Clockwork Personnel Elevator:** Replaced all 9 Elevator modular parts with framed mullioned crystal-glass & dressed-stone shafts, a 4-way open-doorway mahogany cabin with brass handrails and non-blocking collision, a corner clockwork button lectern (`ConsoleMeshComp`), and an outward-facing glowing call button & escutcheon.
+
+### HUD & Dependencies
+- Split hover item tooltips into the standalone `HudItemTooltips` (`^1.0.0`) dependency alongside `SML` (`^3.12.1`).
+
+### Technical
+- Maintained **strictly 2 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6`.
+- All C++20 standalone progression/audio tests, Python tooling checks, and environment checks pass.
+
 ## [0.2.5] - 2026-12-01
 
 ### Bug Fixes
