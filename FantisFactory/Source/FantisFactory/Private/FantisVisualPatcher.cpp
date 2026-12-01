@@ -6,6 +6,7 @@
 #if !UE_SERVER
 #include "Buildables/FGBuildable.h"
 #include "Buildables/FGBuildableBlueprintDesigner.h"
+#include "Buildables/FGBuildableCalendar.h"
 #include "Buildables/FGBuildableConveyorBelt.h"
 #include "Buildables/FGBuildableConveyorLift.h"
 #include "Buildables/FGBuildableFactory.h"
@@ -29,10 +30,16 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/Texture2D.h"
+#include "Engine/World.h"
+#include "Engine/Engine.h"
 #include "EngineUtils.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
 #include "Equipment/FGBuildGun.h"
 #include "Equipment/FGEquipmentStunSpear.h"
 #include "FGBackgroundThread.h"
+#include "FGBuildableSubsystem.h"
 #include "FGBuildablePolePipe.h"
 #include "FGColoredInstanceMeshProxy.h"
 #include "FGCrashSiteBaseActor.h"
@@ -41,6 +48,7 @@
 #include "FGCustomizationRecipe.h"
 #include "FGDecorationTemplate.h"
 #include "FGDropPod.h"
+#include "FGEventSubsystem.h"
 #include "FGFactoryLegsComponent.h"
 #include "FGFactorySettings.h"
 #include "FGGamePhase.h"
@@ -65,6 +73,7 @@
 #include "UObject/UnrealType.h"
 #include "WheeledVehicles/FGWheeledVehicle.h"
 #include "WheeledVehicles/FGWheeledVehicleProxyActor.h"
+#include "FantisTitleScreenDiorama.inl"
 #endif
 
 struct FFantisResolvedOverride
@@ -1905,10 +1914,93 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		TEXT("/FantisFactory/Tier02/Meshes/SM_FF_Walkway_Ramp.SM_FF_Walkway_Ramp"),
 		TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_Ramp_256.T_Icon_Walkway_Ramp_256"),
 		TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_Ramp_512.T_Icon_Walkway_Ramp_512")));
+	Items.Add(MakeTier3Override(
+		TEXT("Stage2_DressedStoneBattlement1m"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x1.Build_Wall_Concrete_8x1_C"),
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Desc_Wall_Concrete_8x1.Desc_Wall_Concrete_8x1_C"),
+		TEXT("SM_WallSetConcrete_8x1_01"),
+		TEXT("/FantisFactory/Tier02/Meshes/SM_FF_DressedStoneBattlement_1m.SM_FF_DressedStoneBattlement_1m"),
+		TEXT("/FantisFactory/Tier02/Icons/T_Icon_DressedStoneBattlement_1m_256.T_Icon_DressedStoneBattlement_1m_256"),
+		TEXT("/FantisFactory/Tier02/Icons/T_Icon_DressedStoneBattlement_1m_512.T_Icon_DressedStoneBattlement_1m_512")));
 	return Items;
 	}();
 	return Overrides;
 }
+
+#if !UE_SERVER
+static IConsoleObject* GSpawnTitleScreenCmd = nullptr;
+
+static void SpawnTitleScreenDiorama(const TArray<FString>& Args, UWorld* World)
+{
+	if (!World)
+	{
+		return;
+	}
+	AFGBuildableSubsystem* Subsystem = AFGBuildableSubsystem::Get(World);
+	if (!Subsystem)
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("ff.SpawnTitleScreen: AFGBuildableSubsystem unavailable (load into a playable save first)."));
+		if (GEngine)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 6.0f, FColor::Yellow, TEXT("Load into a playable save first, then run ff.SpawnTitleScreen"));
+		}
+		return;
+	}
+
+	const bool bUseWorldCoords = Args.ContainsByPredicate([](const FString& Arg)
+	{
+		return Arg.Equals(TEXT("world"), ESearchCase::IgnoreCase);
+	});
+
+	APlayerController* PC = World->GetFirstPlayerController();
+	APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+	const FVector Origin = bUseWorldCoords
+		? FVector(446.4059, -174416.67, 395.50705)
+		: (Pawn ? Pawn->GetActorLocation() : FVector(0.0, 0.0, 2000.0));
+
+	TArray<TSubclassOf<AFGBuildable>> LoadedClasses;
+	LoadedClasses.SetNum(UE_ARRAY_COUNT(GTitleDioramaClasses));
+	for (int32 i = 0; i < UE_ARRAY_COUNT(GTitleDioramaClasses); ++i)
+	{
+		LoadedClasses[i] = LoadClass<AFGBuildable>(nullptr, GTitleDioramaClasses[i]);
+		if (!LoadedClasses[i])
+		{
+			UE_LOG(LogFantisFactory, Warning, TEXT("ff.SpawnTitleScreen: Failed to load class %s"), GTitleDioramaClasses[i]);
+		}
+	}
+
+	int32 Spawned = 0;
+	for (const FTitleDioramaItem& Item : GTitleDioramaItems)
+	{
+		if (Item.ClassIdx >= LoadedClasses.Num() || !LoadedClasses[Item.ClassIdx])
+		{
+			continue;
+		}
+		const FTransform Xform(
+			FRotator(Item.Pitch, Item.Yaw, Item.Roll).Quaternion(),
+			Origin + FVector(Item.X, Item.Y, Item.Z));
+		if (AFGBuildable* Buildable = Subsystem->BeginSpawnBuildable(LoadedClasses[Item.ClassIdx], Xform))
+		{
+			Buildable->FinishSpawning(Xform);
+			++Spawned;
+		}
+	}
+
+	if (!bUseWorldCoords && PC)
+	{
+		PC->SetControlRotation(FRotator(18.16f, 66.62f, 0.0f));
+	}
+
+	const FString Msg = FString::Printf(
+		TEXT("ff.SpawnTitleScreen: Spawned %d buildables at (%.0f, %.0f, %.0f). Press P for Photo Mode or Esc -> Save."),
+		Spawned, Origin.X, Origin.Y, Origin.Z);
+	UE_LOG(LogFantisFactory, Log, TEXT("%s"), *Msg);
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 8.0f, FColor::Green, Msg);
+	}
+}
+#endif
 
 void FFantisVisualPatcher::InstallRuntimeHooks()
 {
@@ -2154,6 +2246,11 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 		{
 			return TickVisualAnimations(DeltaTime);
 		});
+	GSpawnTitleScreenCmd = IConsoleManager::Get().RegisterConsoleCommand(
+		TEXT("ff.SpawnTitleScreen"),
+		TEXT("Spawn the 1.2 main title screen factory diorama with FantisFactory assets at your location (or pass 'world' for original Map_Menu_1_02 coordinates)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&SpawnTitleScreenDiorama),
+		ECVF_Default);
 	GbHooksInstalled = true;
 	UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Runtime buildable, equipment, vehicle, DropPod/CrashSite, Spire phase & animation hooks installed."));
 #endif
@@ -2309,6 +2406,11 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	{
 		FTSTicker::RemoveTicker(GAnimTickerHandle);
 		GAnimTickerHandle.Reset();
+	}
+	if (GSpawnTitleScreenCmd)
+	{
+		IConsoleManager::Get().UnregisterConsoleObject(GSpawnTitleScreenCmd);
+		GSpawnTitleScreenCmd = nullptr;
 	}
 	GAnimatedAttachments.Reset();
 	GbHooksInstalled = false;
@@ -3926,7 +4028,6 @@ int32 SuppressTradingPostSciFiProps(UObject* TargetObj)
 		}
 		if (AFGBuildableTradingPost* TradingPost = Cast<AFGBuildableTradingPost>(Actor))
 		{
-			TradingPost->mMiniGameAndCalendarVisibilityLevel = 999;
 			if (IsValid(TradingPost->mMiniGame))
 			{
 				TArray<UPrimitiveComponent*> MiniPrims;
@@ -3943,13 +4044,20 @@ int32 SuppressTradingPostSciFiProps(UObject* TargetObj)
 			TradingPost->GetAttachedActors(AttachedActors, true, true);
 			for (AActor* Attached : AttachedActors)
 			{
-				if (IsValid(Attached) && Attached->GetClass()->GetName().Contains(TEXT("NewtonsCradle"), ESearchCase::IgnoreCase))
+				if (!IsValid(Attached) || Cast<AFGBuildableCalendar>(Attached))
 				{
-					TArray<UPrimitiveComponent*> CradlePrims;
-					Attached->GetComponents<UPrimitiveComponent>(CradlePrims);
-					for (UPrimitiveComponent* CradlePrim : CradlePrims)
+					continue;
+				}
+				const FString AttachedClassName = Attached->GetClass()->GetName();
+				if (AttachedClassName.Contains(TEXT("NewtonsCradle"), ESearchCase::IgnoreCase)
+					|| AttachedClassName.Contains(TEXT("TetrominoGame"), ESearchCase::IgnoreCase)
+					|| AttachedClassName.Contains(TEXT("MiniGame"), ESearchCase::IgnoreCase))
+				{
+					TArray<UPrimitiveComponent*> PropPrims;
+					Attached->GetComponents<UPrimitiveComponent>(PropPrims);
+					for (UPrimitiveComponent* PropPrim : PropPrims)
 					{
-						HideHubSciFiPrimitive(CradlePrim);
+						HideHubSciFiPrimitive(PropPrim);
 					}
 					Attached->SetActorHiddenInGame(true);
 					Attached->SetActorEnableCollision(false);
@@ -3962,43 +4070,48 @@ int32 SuppressTradingPostSciFiProps(UObject* TargetObj)
 
 	if (UClass* BuildClass = Cast<UClass>(TargetObj))
 	{
-		if (UClass* CradleClass = LoadClass<UObject>(nullptr, TEXT("/Game/FactoryGame/Buildable/Factory/TradingPost/InteractableProps/BP_NewtonsCradle.BP_NewtonsCradle_C")))
+		auto HideBlueprintActorClass = [&](const TCHAR* ClassPath)
 		{
-			FFantisFactoryModule::KeepAssetAlive(CradleClass);
-			if (AActor* CradleCDO = Cast<AActor>(CradleClass->GetDefaultObject()))
+			if (UClass* ActorClass = LoadClass<UObject>(nullptr, ClassPath))
 			{
-				CradleCDO->SetActorHiddenInGame(true);
-				CradleCDO->SetActorEnableCollision(false);
-			}
-			if (UBlueprintGeneratedClass* CradleBPGC = Cast<UBlueprintGeneratedClass>(CradleClass))
-			{
-				if (CradleBPGC->SimpleConstructionScript)
+				FFantisFactoryModule::KeepAssetAlive(ActorClass);
+				if (AActor* ActorCDO = Cast<AActor>(ActorClass->GetDefaultObject()))
 				{
-					for (USCS_Node* Node : CradleBPGC->SimpleConstructionScript->GetAllNodes())
+					ActorCDO->SetActorHiddenInGame(true);
+					ActorCDO->SetActorEnableCollision(false);
+				}
+				if (UBlueprintGeneratedClass* ActorBPGC = Cast<UBlueprintGeneratedClass>(ActorClass))
+				{
+					if (ActorBPGC->SimpleConstructionScript)
 					{
-						if (!IsValid(Node))
+						for (USCS_Node* Node : ActorBPGC->SimpleConstructionScript->GetAllNodes())
 						{
-							continue;
-						}
-						UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(Node->GetActualComponentTemplate(CradleBPGC));
-						if (!Prim)
-						{
-							Prim = Cast<UPrimitiveComponent>(Node->ComponentTemplate);
-						}
-						if (Prim)
-						{
-							HideHubSciFiPrimitive(Prim);
-							Node->CookedComponentInstancingData.bHasValidCookedData = false;
-							++HiddenCount;
+							if (!IsValid(Node))
+							{
+								continue;
+							}
+							UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(Node->GetActualComponentTemplate(ActorBPGC));
+							if (!Prim)
+							{
+								Prim = Cast<UPrimitiveComponent>(Node->ComponentTemplate);
+							}
+							if (Prim)
+							{
+								HideHubSciFiPrimitive(Prim);
+								Node->CookedComponentInstancingData.bHasValidCookedData = false;
+								++HiddenCount;
+							}
 						}
 					}
-				}
-				for (auto& Pair : CradleBPGC->CookedComponentInstancingData)
-				{
-					Pair.Value.bHasValidCookedData = false;
+					for (auto& Pair : ActorBPGC->CookedComponentInstancingData)
+					{
+						Pair.Value.bHasValidCookedData = false;
+					}
 				}
 			}
-		}
+		};
+		HideBlueprintActorClass(TEXT("/Game/FactoryGame/Buildable/Factory/TradingPost/InteractableProps/BP_NewtonsCradle.BP_NewtonsCradle_C"));
+		HideBlueprintActorClass(TEXT("/Game/FactoryGame/Prototype/TetrominoRecipeDesigner/Build_TetrominoGame_Computer.Build_TetrominoGame_Computer_C"));
 		if (UBlueprintGeneratedClass* BPGC = Cast<UBlueprintGeneratedClass>(BuildClass))
 		{
 			if (BPGC->SimpleConstructionScript)
@@ -4491,7 +4604,6 @@ bool FFantisVisualPatcher::ApplyDressedStoneFoundationOverrides()
 bool FFantisVisualPatcher::ApplyDressedStoneWallOverrides()
 {
 	static const TCHAR* ConcreteWallMeshPaths[] = {
-		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSetConcrete_8x1_01.SM_WallSetConcrete_8x1_01"),
 		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSetConcrete_8x2_Tris.SM_WallSetConcrete_8x2_Tris"),
 		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSetConcrete_8x4_Tris.SM_WallSetConcrete_8x4_Tris"),
 		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/SM_WallSetConcrete_8x8_Tris.SM_WallSetConcrete_8x8_Tris"),
@@ -4512,7 +4624,6 @@ bool FFantisVisualPatcher::ApplyDressedStoneWallOverrides()
 	};
 
 	static const TCHAR* ConcreteWallBuildableClassPaths[] = {
-		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x1.Build_Wall_Concrete_8x1_C"),
 		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4.Build_Wall_Concrete_8x4_C"),
 		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4_ConveyorHole_01.Build_Wall_Concrete_8x4_ConveyorHole_01_C"),
 		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4_ConveyorHole_02.Build_Wall_Concrete_8x4_ConveyorHole_02_C"),
@@ -4552,7 +4663,8 @@ bool FFantisVisualPatcher::ApplyDressedStoneWallOverrides()
 		[](const FString& MeshName) -> bool
 		{
 			return MeshName.StartsWith(TEXT("SM_WallSet"), ESearchCase::IgnoreCase)
-				&& MeshName.Contains(TEXT("Concrete"), ESearchCase::IgnoreCase);
+				&& MeshName.Contains(TEXT("Concrete"), ESearchCase::IgnoreCase)
+				&& !MeshName.Equals(TEXT("SM_WallSetConcrete_8x1_01"), ESearchCase::IgnoreCase);
 		},
 		TEXT("DressedStoneWalls"),
 		PatchedStaticMeshes,
@@ -4563,7 +4675,6 @@ bool FFantisVisualPatcher::ApplyDressedStoneWallOverrides()
 	const FString WallBig(TEXT("/FantisFactory/Tier02/Icons/T_Icon_DressedStoneWall_512.T_Icon_DressedStoneWall_512"));
 	static const TCHAR* StoneWallIconDescPaths[] = {
 		TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Wall_Concrete.MaterialDesc_Wall_Concrete_C"),
-		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Desc_Wall_Concrete_8x1.Desc_Wall_Concrete_8x1_C"),
 		TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Desc_Wall_Concrete_8x4.Desc_Wall_Concrete_8x4_C"),
 	};
 	for (const TCHAR* DescPath : StoneWallIconDescPaths)
@@ -4863,6 +4974,35 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 		return;
 	}
 
+	if (!Cast<AFGBuildableCalendar>(Buildable))
+	{
+		const FString BuildableClassName = Buildable->GetClass()->GetName();
+		bool bIsHubMiniGame = BuildableClassName.Contains(TEXT("TetrominoGame"), ESearchCase::IgnoreCase)
+			|| BuildableClassName.Contains(TEXT("MiniGame"), ESearchCase::IgnoreCase);
+		if (!bIsHubMiniGame)
+		{
+			if (AFGEventSubsystem* EventSub = AFGEventSubsystem::Get(Buildable->GetWorld()))
+			{
+				if (UClass* MiniGameClass = EventSub->GetHubMiniGameClassForCurrentEvent())
+				{
+					bIsHubMiniGame = Buildable->IsA(MiniGameClass);
+				}
+			}
+		}
+		if (bIsHubMiniGame)
+		{
+			TArray<UPrimitiveComponent*> MiniPrims;
+			Buildable->GetComponents<UPrimitiveComponent>(MiniPrims);
+			for (UPrimitiveComponent* MiniPrim : MiniPrims)
+			{
+				HideHubSciFiPrimitive(MiniPrim);
+			}
+			Buildable->SetActorHiddenInGame(true);
+			Buildable->SetActorEnableCollision(false);
+			return;
+		}
+	}
+
 	const FFantisResolvedOverride* Resolved = GRuntimeOverridesByClass.Find(Buildable->GetClass());
 	if (!Resolved || !Resolved->ReplacementMesh.IsValid())
 	{
@@ -4906,17 +5046,6 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 	{
 		PatchTradingPostStages(Buildable, Resolved->ReplacementMesh.Get());
 		SuppressTradingPostSciFiProps(Buildable);
-	}
-	if (Buildable->GetClass()->GetName().Contains(TEXT("MiniGame"), ESearchCase::IgnoreCase))
-	{
-		TArray<UPrimitiveComponent*> MiniPrims;
-		Buildable->GetComponents<UPrimitiveComponent>(MiniPrims);
-		for (UPrimitiveComponent* MiniPrim : MiniPrims)
-		{
-			HideHubSciFiPrimitive(MiniPrim);
-		}
-		Buildable->SetActorHiddenInGame(true);
-		Buildable->SetActorEnableCollision(false);
 	}
 
 	if (Resolved->ReplacementLegMesh.IsValid() || Resolved->ReplacementFootMesh.IsValid())

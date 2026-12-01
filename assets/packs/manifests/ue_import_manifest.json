@@ -2208,6 +2208,16 @@
       "name": "T_Icon_Walkway_Ramp_512",
       "dest_folder": "/FantisFactory/Tier02/Icons",
       "file": "assets/exports/tier02/icons/T_Icon_Walkway_Ramp_512.png"
+    },
+    {
+      "name": "T_Icon_DressedStoneBattlement_1m_256",
+      "dest_folder": "/FantisFactory/Tier02/Icons",
+      "file": "assets/exports/tier02/icons/T_Icon_DressedStoneBattlement_1m_256.png"
+    },
+    {
+      "name": "T_Icon_DressedStoneBattlement_1m_512",
+      "dest_folder": "/FantisFactory/Tier02/Icons",
+      "file": "assets/exports/tier02/icons/T_Icon_DressedStoneBattlement_1m_512.png"
     }
   ],
   "meshes": [
@@ -7247,6 +7257,19 @@
       "materials": {
         "M_FF_TimberPlanks": "M_FF_TimberPlanks",
         "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_WroughtIron": "M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_DressedStoneBattlement_1m",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_DressedStoneBattlement_1m.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DressedStoneWall": "M_FF_DressedStoneWall",
+        "M_FF_DressedStone": "M_FF_DressedStone",
         "M_FF_WroughtIron": "M_FF_WroughtIron"
       }
     }

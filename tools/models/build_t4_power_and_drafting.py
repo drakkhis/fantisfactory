@@ -447,7 +447,50 @@ def _render_capacitor_composite() -> None:
     mp.render_qa_sheet(comp, QA_DIR / "QA_SM_FF_AetherCapacitor.png", cam_loc, target, cam_lens=38.0)
 
 
+def _render_power_tower_platform_composite() -> None:
+    """Render composite Build_PowerTowerPlatform icon showing the full Power Tower + Gallery Platform + Ladder."""
+    cam_loc = Vector((-27.5, -29.0, 22.5))
+    target = Vector((-0.6, 0.0, 14.5))
+    comp_lights = [
+        ("Studio_Key_Light", Vector((-26.0, -28.0, 32.0)), 22000.0, 16.0),
+        ("Studio_Fill_Light", Vector((24.0, -18.0, 16.0)), 9500.0, 18.0),
+        ("Studio_Rim_Light", Vector((16.0, 26.0, 26.0)), 12500.0, 15.0),
+    ]
+    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
+    col = toolkit._get_or_create_collection("Export_Model")
+    mats = mp.ensure_t4_materials()
+    for o in _make_power_tower_parts(mats, col):
+        mp.apply_box_uv(o.data, 0.25, True)
+        mp.apply_weighted_normals(o)
+    for o in _make_power_tower_platform_parts(mats, col):
+        mp.apply_box_uv(o.data, 0.34, True)
+        mp.apply_weighted_normals(o)
+
+    cam = bpy.data.objects.get("Studio_Icon_Camera")
+    if cam is not None:
+        cam.location = cam_loc
+        cam.data.lens = 38.0
+        toolkit._point_at(cam, target)
+    for lname, loc, energy, lsize in comp_lights:
+        lo = bpy.data.objects.get(lname)
+        if lo is not None:
+            lo.location = loc
+            lo.data.energy = energy
+            lo.data.size = lsize
+            toolkit._point_at(lo, target)
+
+    SCRATCH_BLEND_DIR.mkdir(parents=True, exist_ok=True)
+    comp = SCRATCH_BLEND_DIR / "Icon_PowerTowerPlatform.blend"
+    bpy.ops.wm.save_as_mainfile(filepath=str(comp))
+    toolkit.cmd_render_icon(comp, ICON_DIR / "T_Icon_PowerTowerPlatform_256.png", ICON_DIR / "T_Icon_PowerTowerPlatform_512.png")
+    mp.render_qa_sheet(comp, QA_DIR / "QA_SM_FF_PowerTower_Platform.png", cam_loc, target, cam_lens=38.0)
+
+
 def main() -> int:
+    cli_args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if "--only-platform-icon" in cli_args:
+        _render_power_tower_platform_composite()
+        return 0
     # 1. Aether Capacitor + Spinning Rotor
     _export_asset(
         "SM_FF_AetherCapacitor",
@@ -506,9 +549,8 @@ def main() -> int:
         Vector((14.5, -16.5, 22.8)),
         Vector((-1.0, 0.0, 14.5)),
         POWER_LIGHTS,
-        icon_name="T_Icon_PowerTowerPlatform",
-        qa_out=QA_DIR / "QA_SM_FF_PowerTower_Platform.png",
     )
+    _render_power_tower_platform_composite()
 
     # 3. Brass Lightning Pylon Mk.3
     _export_asset(

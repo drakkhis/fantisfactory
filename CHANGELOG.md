@@ -1,5 +1,21 @@
 # FantisFactory Changelog
 
+## [0.2.5] - 2026-12-01
+
+### Bug Fixes
+- **Firetube Steam Boiler:** Fixed solid fuel (Anthracite Coal / Pressed Kindling / Timber Logs) stopping at the belt input port due to a vanilla `AFGBuildableManufacturer::BeginPlay()` flag check on belt-input / pipe-only-output manufacturers.
+- **Timber & Masonry Windmills:** Fixed crash when placing a second Windmill via middle-click sampling (`AFGBuildableGenerator::PasteSettings_Implementation` assert on windmills without overclock slots), while keeping middle-click sampling/building fully functional.
+- **Frosttide (FICSMAS) Solstice Advent Calendar:** Fixed the Advent Calendar being hidden on The Keep's South front porch wall so players can open Day 1 and unlock the Frosttide research tree in the Scholar's Study while keeping the sci-fi HUB MiniGame hidden.
+
+### Visual, Architecture & UI Improvements
+- **Dressed Stone Battlement (1m):** Replaced the 1m concrete wall (`Build_Wall_Concrete_8x1_C`) with a custom crenellated castle battlement mesh (`SM_FF_DressedStoneBattlement_1m`, 4 bevelled merlons with seamless 80 cm embrasure spacing across snapped 8m wall joints, wrought-iron tie cramps, 5 convex collision hulls) and dedicated build-menu icon; updated the 4m Dressed Stone Wall icon to be flat-topped to match in-game 4m walls.
+- **Power Tower with Platform Icon:** Updated the build-menu icon to show the complete Power Tower with its elevated oak-and-iron gallery platform and climbable ladder.
+- **Kiln Charcoal Recipe Naming:** Renamed the recipe from `Kiln Charcoal` to `Anthracite Coal (Kiln Charcoal)` so its shared output with mined Anthracite Coal is clear.
+- **Frosttide Seasonal Naming:** Aligned Frosttide items, buildables, recipes, and the Scholar's Study research tree (`BPD_ResearchTree_XMas`) with Master Aldric's voiced Solstice narrative (all seasonal recipes work natively with Tiers 0–3 workshops and materials).
+
+### Technical
+- Maintained **strictly 2 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6`.
+
 ## [0.2.4] - 2026-11-30
 
 ### Added & Changed

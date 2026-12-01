@@ -35,6 +35,16 @@ public:
 	virtual void OnUse_Implementation(AFGCharacterPlayer* byCharacter, const FUseState& state) override;
 	virtual FText GetLookAtDecription_Implementation(AFGCharacterPlayer* byCharacter, const FUseState& state) const override;
 
+	//~ Begin IFGFactoryClipboardInterface
+	// Windmills do not use overclock/potential slots (mHasInventoryPotential = false),
+	// so disable generator clipboard copy/paste to prevent AFGBuildableGenerator::PasteSettings_Implementation
+	// from asserting on an uninitialized potential map during middle-click sample placement.
+	// Middle-click sampling/building itself continues working normally via BuiltWithRecipe.
+	virtual bool CanUseFactoryClipboard_Implementation() override { return false; }
+	virtual UFGFactoryClipboardSettings* CopySettings_Implementation() override { return nullptr; }
+	virtual bool PasteSettings_Implementation(UFGFactoryClipboardSettings* factoryClipboard, class AFGPlayerController* player) override { return false; }
+	//~ End IFGFactoryClipboardInterface
+
 	/** Loads and roots Timber Windmill tower & sail meshes on the native CDO on non-server clients. */
 	static void ConfigureCDOVisuals();
 

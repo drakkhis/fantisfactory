@@ -191,5 +191,9 @@ void AFFBuildableSteamBoiler::BeginPlay()
 {
 	ApplyCachedVisualMeshes();
 	Super::BeginPlay();
+	// Workaround for vanilla CL520140 AFGBuildableManufacturer::BeginPlay() typo:
+	// mHasSolidInput checks mFactoryOutputConnections.Num() instead of mFactoryInputConnections.Num(),
+	// leaving belt-input / pipe-only-output manufacturers unable to pull items off belts.
+	mHasSolidInput = (mFactoryInputConnections.Num() > 0) ? 1 : 0;
 	ApplyCachedVisualMeshes();
 }

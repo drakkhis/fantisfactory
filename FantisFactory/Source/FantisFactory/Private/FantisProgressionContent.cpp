@@ -14,6 +14,7 @@
 #include "FGItemCategory.h"
 #include "FGOnboardingStep.h"
 #include "FGRecipeManager.h"
+#include "FGResearchTree.h"
 #include "FGResourceSinkSettings.h"
 #include "FGResourceSinkSubsystem.h"
 #include "FGSchematicCategory.h"
@@ -30,6 +31,7 @@
 #include "Unlocks/FGUnlockSchematic.h"
 #include "UObject/Package.h"
 #include "UObject/UObjectGlobals.h"
+#include "UObject/UnrealType.h"
 
 #if !UE_SERVER
 #include "Blueprint/WidgetBlueprintGeneratedClass.h"
@@ -145,7 +147,7 @@ URecipe_FF_TimberPlanks::URecipe_FF_TimberPlanks()
 URecipe_FF_KilnCharcoal::URecipe_FF_KilnCharcoal()
 {
 	mDisplayNameOverride = true;
-	mDisplayName = NSLOCTEXT("FantisFactory", "Recipe_KilnCharcoal_Name", "Kiln Charcoal");
+	mDisplayName = NSLOCTEXT("FantisFactory", "Recipe_KilnCharcoal_Name", "Anthracite Coal (Kiln Charcoal)");
 	mManufactoringDuration = 6.0f;
 	mManualManufacturingMultiplier = 0.5f;
 	mManufacturingMenuPriority = 2.5f;
@@ -1702,6 +1704,91 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_GuildTrussing_256.T_Icon_GuildTrussing_256"),
 		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_GuildTrussing_512.T_Icon_GuildTrussing_512"),
 		  TEXT("Desc_ModularFrameHeavy") },
+		// Frosttide (Midwinter Solstice) seasonal parts
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_Gift.Desc_Gift_C"),
+		  TEXT("Frosttide Gift"), TEXT("Gift"),
+		  TEXT("Festive ribboned parcel drifting down from winter skies or harvested from a Frosttide Gift-Sapling. Foundational reagent for Midwinter Solstice crafts."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_Gift") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasDataCartridge1.Desc_XmasDataCartridge1_C"),
+		  TEXT("First Day Solstice Scroll"), TEXT("Scroll I"),
+		  TEXT("Runic Frosttide research ledger recovered from Day 1 of the Solstice Advent Calendar on The Keep's front porch. Feed into the Scholar's Study to unlock Frosttide research."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_XmasDataCartridge1") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasDataCartridge2.Desc_XmasDataCartridge2_C"),
+		  TEXT("Fourth Day Solstice Scroll"), TEXT("Scroll II"),
+		  TEXT("Second Frosttide research scroll from Day 4 of the Solstice Advent Calendar. Unlocks First Adornment studies in the Scholar's Study."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_XmasDataCartridge2") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasDataCartridge3.Desc_XmasDataCartridge3_C"),
+		  TEXT("Eighth Day Solstice Scroll"), TEXT("Scroll III"),
+		  TEXT("Third Frosttide research scroll from Day 8 of the Solstice Advent Calendar. Unlocks Second Adornment metallurgy studies in the Scholar's Study."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_XmasDataCartridge3") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasDataCartridge4.Desc_XmasDataCartridge4_C"),
+		  TEXT("Fourteenth Day Solstice Scroll"), TEXT("Scroll IV"),
+		  TEXT("Final Frosttide research scroll from Day 14 of the Solstice Advent Calendar. Unlocks Third Adornment wreath and Wonder-Star studies in the Scholar's Study."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_XmasDataCartridge4") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasBranch.Desc_XmasBranch_C"),
+		  TEXT("Evergreen Bough"), TEXT("Bough"),
+		  TEXT("Fragrant pine bough shaped from Frosttide Gifts inside a Timber Sawmill."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_XmasBranch") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_CandyCane.Desc_CandyCane_C"),
+		  TEXT("Sugar-Spun Cane"), TEXT("Candy Cane"),
+		  TEXT("Striped peppermint sugar cane turned from Frosttide Gifts inside a Timber Sawmill."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_CandyCane") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasBow.Desc_XmasBow_C"),
+		  TEXT("Frosttide Ribbon"), TEXT("Ribbon"),
+		  TEXT("Woven crimson ribbon tied from Frosttide Gifts inside a Timber Sawmill."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_XmasBow") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasBall1.Desc_XmasBall1_C"),
+		  TEXT("Crimson Frosttide Bauble"), TEXT("Crimson Bauble"),
+		  TEXT("Lacquered red glass ornament fired from Frosttide Gifts inside a Stone Bloomery."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_XmasBall1") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasBall2.Desc_XmasBall2_C"),
+		  TEXT("Cobalt Frosttide Bauble"), TEXT("Cobalt Bauble"),
+		  TEXT("Deep winter-blue glass ornament fired from Frosttide Gifts inside a Stone Bloomery."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_XmasBall2") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasBall3.Desc_XmasBall3_C"),
+		  TEXT("Copper Frosttide Bauble"), TEXT("Copper Bauble"),
+		  TEXT("Burnished copper holiday ornament cast from Crimson Baubles and Copper Bars inside a Brass Foundry."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_XmasBall3") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasBall4.Desc_XmasBall4_C"),
+		  TEXT("Bog Iron Frosttide Bauble"), TEXT("Iron Bauble"),
+		  TEXT("Hammered iron winter ornament cast from Cobalt Baubles and Bog Iron Bars inside a Brass Foundry."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_XmasBall4") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasBallCluster.Desc_XmasBallCluster_C"),
+		  TEXT("Frosttide Bauble Cluster"), TEXT("Bauble Cluster"),
+		  TEXT("Matched pair of Copper and Bog Iron Frosttide Baubles assembled inside a Cobble Gear-Mason."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_XmasBallCluster") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasWreath.Desc_XmasWreath_C"),
+		  TEXT("Frosttide Wreath"), TEXT("Wreath"),
+		  TEXT("Festive ring of Evergreen Boughs and Bauble Clusters bound inside a Cobble Gear-Mason."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_XmasWreath") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasStar.Desc_XmasStar_C"),
+		  TEXT("Solstice Wonder-Star"), TEXT("Wonder-Star"),
+		  TEXT("Gilded pinnacle star crafted from Frosttide Wreaths and Sugar-Spun Canes inside a Cobble Gear-Mason to crown the Great Solstice Evergreen."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_XmasStar") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_Snow.Desc_Snow_C"),
+		  TEXT("Conjured Snow"), TEXT("Snow"),
+		  TEXT("Crystallized winter ether refined from Frosttide Gifts inside a Timber Sawmill."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_Snow") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/SnowballProjectile/Desc_SnowballProjectile.Desc_SnowballProjectile_C"),
+		  TEXT("Packed Snowball"), TEXT("Snowball"),
+		  TEXT("Alchemically bound snowball pressed from Conjured Snow inside a Timber Sawmill."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_SnowballProjectile") },
+		{ TEXT("/Game/FactoryGame/Resource/Equipment/StunSpear/BP_EquipmentDescriptorCandyCane.BP_EquipmentDescriptorCandyCane_C"),
+		  TEXT("Peppermint Cudgel"), TEXT("Cudgel"),
+		  TEXT("Festive peppermint-bound cudgel forged from Warding Rods and Sugar-Spun Canes at the Artisan's Anvil."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_CandyCaneBasher") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Fireworks/Desc_Fireworks_Projectile_01.Desc_Fireworks_Projectile_01_C"),
+		  TEXT("Sweet Solstice Spark-Rockets"), TEXT("Spark-Rocket"),
+		  TEXT("Festive alchemical spark-rockets bundled from Evergreen Boughs and Sugar-Spun Canes."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_Fireworks_01") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Fireworks/Desc_Fireworks_Projectile_02.Desc_Fireworks_Projectile_02_C"),
+		  TEXT("Fancy Solstice Spark-Rockets"), TEXT("Spark-Rocket"),
+		  TEXT("Ornate alchemical spark-rockets bundled from Evergreen Boughs and Frosttide Ribbons."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_Fireworks_02") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Fireworks/Desc_Fireworks_Projectile_03.Desc_Fireworks_Projectile_03_C"),
+		  TEXT("Sparkly Solstice Spark-Rockets"), TEXT("Spark-Rocket"),
+		  TEXT("Glittering winter spark-rockets bundled from Evergreen Boughs and Conjured Snow."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_Fireworks_03") },
 	};
 	for (const FItemOverrideSpec& Spec : kItemOverrides)
 	{
@@ -1941,8 +2028,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Monumental ashlar limestone bastion plinth (4m) for tall masonry fortresses and catwalks."),
 		  TEXT("Build_Foundation_Concrete_8x4") },
 		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x1.Build_Wall_Concrete_8x1_C"),
-		  TEXT("Dressed Stone Wall (1m)"),
-		  TEXT("Low dressed-limestone parapet course for fortifying factory decks and walkways."),
+		  TEXT("Dressed Stone Battlement (1m)"),
+		  TEXT("Crenellated dressed-limestone castle battlement parapet (1m) with bevelled merlons and iron tie cramps."),
 		  TEXT("Build_Wall_Concrete_8x1") },
 		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4.Build_Wall_Concrete_8x4_C"),
 		  TEXT("Dressed Stone Wall (4m)"),
@@ -2064,6 +2151,43 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Pneumatic Branch Manifold"),
 		  TEXT("Orthogonal brass-and-basalt T-manifold splitting a lateral transit spur off an existing Pneumatic Tube trunk."),
 		  TEXT("Build_HypertubeTJunction") },
+		// Frosttide (Midwinter Solstice) seasonal buildables
+		{ TEXT("/Game/FactoryGame/Events/Christmas/UI/Calendar/BP_ChristmasCalendar.BP_ChristmasCalendar_C"),
+		  TEXT("Solstice Advent Calendar"),
+		  TEXT("Daily Midwinter Solstice advent board mounted on The Keep's front porch wall. Open each day's panel to claim Frosttide Scrolls and festive curios."),
+		  TEXT("BP_ChristmasCalendar") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Buildings/TreeDecor/Build_XmassTree.Build_XmassTree_C"),
+		  TEXT("Great Solstice Evergreen"),
+		  TEXT("Monumental centerpiece evergreen raised and adorned across four Frosttide research stages in the Scholar's Study."),
+		  TEXT("Build_XmassTree") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/Holiday/Build_TreeGiftProducer/Build_TreeGiftProducer.Build_TreeGiftProducer_C"),
+		  TEXT("Frosttide Gift-Sapling"),
+		  TEXT("Enchanted evergreen sapling that automatically produces 15 Frosttide Gifts/min onto an attached roller belt."),
+		  TEXT("Build_TreeGiftProducer") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Buildings/CandyCaneDecor/Build_CandyCaneDecor.Build_CandyCaneDecor_C"),
+		  TEXT("Peppermint Garland"),
+		  TEXT("Festive oversized peppermint candy-cane ornament for decorating your workshops."),
+		  TEXT("Build_CandyCaneDecor") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Buildings/WreathDecor/Build_WreathDecor.Build_WreathDecor_C"),
+		  TEXT("Frosttide Wreath Garland"),
+		  TEXT("Ornamental evergreen and ribbon wreath for adorning castle walls and halls."),
+		  TEXT("Build_WreathDecor") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Buildings/SnowmanDecor/Build_Snowman.Build_Snowman_C"),
+		  TEXT("Frosttide Snowman"),
+		  TEXT("Cheerful conjured-snow companion sculpted to brighten winter workshops."),
+		  TEXT("Build_Snowman") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Buildings/PowerLineLights/Build_XmassLightsLine.Build_XmassLightsLine_C"),
+		  TEXT("Solstice Lantern-Strings"),
+		  TEXT("Glowing festive lantern-strung arcane power line connecting pylons and workshops."),
+		  TEXT("Build_XmassLightsLine") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Buildings/SnowDispenser/Build_SnowDispenser.Build_SnowDispenser_C"),
+		  TEXT("Frosttide Snow Dispenser"),
+		  TEXT("Enchanted winter emitter that gently blankets nearby workshops in falling snow."),
+		  TEXT("Build_SnowDispenser") },
+		{ TEXT("/Game/FactoryGame/Events/Christmas/Buildings/SnowCannon/Build_SnowCannon.Build_SnowCannon_C"),
+		  TEXT("Flurry Bombard"),
+		  TEXT("Festive winter bombard firing celebratory bursts of conjured snow."),
+		  TEXT("Build_SnowCannon") },
 	};
 	for (const FBuildableOverrideSpec& Spec : kBuildableOverrides)
 	{
@@ -2569,6 +2693,146 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		TEXT("Pyrotechnic Ordnance"),
 		TEXT("Adapts Blasting Powder charges for guild siege demolition and alchemical boosters."),
 		{}, -1.0f, TEXT("Research_Sulfur_2"));
+
+	// Frosttide (Midwinter Solstice) MAM Research Tree & Nodes
+	if (UClass* XmasTreeClass = LoadGenericClass(
+		TEXT("/Game/FactoryGame/Schematics/Research/BPD_ResearchTree_XMas.BPD_ResearchTree_XMas_C"),
+		UFGResearchTree::StaticClass(),
+		TEXT("BPD_ResearchTree_XMas")))
+	{
+		if (UFGResearchTree* TreeCDO = Cast<UFGResearchTree>(XmasTreeClass->GetDefaultObject()))
+		{
+			FFantisFactoryModule::KeepAssetAlive(TreeCDO);
+			auto SetTreeTextProp = [&](const TCHAR* PropName, const TCHAR* TextValue)
+			{
+				if (FTextProperty* Prop = FindFProperty<FTextProperty>(UFGResearchTree::StaticClass(), PropName))
+				{
+					Prop->SetPropertyValue_InContainer(TreeCDO, FText::FromString(TextValue));
+				}
+			};
+			SetTreeTextProp(TEXT("mPreUnlockDisplayName"), TEXT("Frosttide (Midwinter Solstice)"));
+			SetTreeTextProp(TEXT("mDisplayName"), TEXT("Frosttide (Midwinter Solstice)"));
+			SetTreeTextProp(
+				TEXT("mPreUnlockDescription"),
+				TEXT("Gather a Frosttide Gift or open Day 1 on the Solstice Advent Calendar mounted on The Keep's front porch wall to begin Midwinter Solstice studies."));
+			SetTreeTextProp(
+				TEXT("mPostUnlockDescription"),
+				TEXT("Midwinter Solstice studies in the Scholar's Study. Open Days 1, 4, 8, and 14 on the Solstice Advent Calendar on The Keep's front porch wall to claim the Solstice Scrolls required to unlock each tier."));
+		}
+	}
+
+	ApplyMilestone(
+		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_1.Research_XMas_1_C"),
+		TEXT("Great Solstice Evergreen: Foundation"),
+		TEXT("Claim the First Day Solstice Scroll from Panel 1 of the Solstice Advent Calendar on The Keep's front porch wall to begin Frosttide studies and shape Evergreen Boughs in the Timber Sawmill."),
+		{}, -1.0f, TEXT("Research_XMas_1"));
+	ApplyMilestone(
+		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_1-1.Research_XMas_1-1_C"),
+		TEXT("Peppermint Cudgel"),
+		TEXT("Unlocks Sugar-Spun Cane refining in the Timber Sawmill and the Peppermint Cudgel craft at the Artisan's Anvil."),
+		{}, -1.0f, TEXT("Research_XMas_1-1"));
+	ApplyMilestone(
+		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_1-2.Research_XMas_1-2_C"),
+		TEXT("Peppermint Garlands"),
+		TEXT("Unlocks Frosttide Ribbon weaving in the Timber Sawmill and oversized Peppermint Garlands."),
+		{}, -1.0f, TEXT("Research_XMas_1-2"));
+	ApplyMilestone(
+		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_2.Research_XMas_2_C"),
+		TEXT("Great Solstice Evergreen: First Adornment"),
+		TEXT("Adorns the Great Solstice Evergreen and unlocks Crimson and Cobalt Frosttide Bauble firing inside your Stone Bloomery."),
+		{}, -1.0f, TEXT("Research_XMas_2"));
+	ApplyMilestone(
+		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_2-1.Research_XMas_2-1_C"),
+		TEXT("A Frosty Companion"),
+		TEXT("Unlocks Conjured Snow refining in the Timber Sawmill and Frosttide Snowman sculpting."),
+		{}, -1.0f, TEXT("Research_XMas_2-1"));
+	ApplyMilestone(
+		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_2-2.Research_XMas_2-2_C"),
+		TEXT("Frosttide Gift-Sapling"),
+		TEXT("Unlocks enchanted Frosttide Gift-Saplings that harvest Frosttide Gifts directly onto your roller belts."),
+		{}, -1.0f, TEXT("Research_XMas_2-2"));
+	ApplyMilestone(
+		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_3.Research_XMas_3_C"),
+		TEXT("Great Solstice Evergreen: Second Adornment"),
+		TEXT("Elevates the Great Solstice Evergreen and unlocks Copper and Bog Iron Frosttide Baubles cast inside the Brass Foundry."),
+		{}, -1.0f, TEXT("Research_XMas_3"));
+	ApplyMilestone(
+		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_3-1.Research_XMas_3-1_C"),
+		TEXT("Solstice Lantern-Strings"),
+		TEXT("Unlocks Frosttide Bauble Clusters in the Cobble Gear-Mason and festive Solstice Lantern-Strings for your power grid."),
+		{}, -1.0f, TEXT("Research_XMas_3-1"));
+	ApplyMilestone(
+		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_3-2.Research_XMas_3-2_C"),
+		TEXT("Flurry Bombard & Snow Dispenser"),
+		TEXT("Unlocks Frosttide Snow Dispensers and celebratory Flurry Bombards."),
+		{}, -1.0f, TEXT("Research_XMas_3-2"));
+	ApplyMilestone(
+		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_4.Research_XMas_4_C"),
+		TEXT("Great Solstice Evergreen: Third Adornment"),
+		TEXT("Expands the Great Solstice Evergreen and unlocks Frosttide Wreath assembly inside your Cobble Gear-Mason."),
+		{}, -1.0f, TEXT("Research_XMas_4"));
+	ApplyMilestone(
+		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_4-1.Research_XMas_4-1_C"),
+		TEXT("Frosttide Wreaths & Wonder-Star"),
+		TEXT("Unlocks Solstice Wonder-Stars in the Cobble Gear-Mason along with wall-mounted Frosttide Wreath Garlands."),
+		{}, -1.0f, TEXT("Research_XMas_4-1"));
+	ApplyMilestone(
+		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_4-2.Research_XMas_4-2_C"),
+		TEXT("Packed Snowballs!"),
+		TEXT("Unlocks Packed Snowball pressing in the Timber Sawmill for brisk winter skirmishes."),
+		{}, -1.0f, TEXT("Research_XMas_4-2"));
+	ApplyMilestone(
+		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_5.Research_XMas_5_C"),
+		TEXT("Great Solstice Evergreen: Final Adornment"),
+		TEXT("Crowns the Great Solstice Evergreen in full glory and unlocks seasonal Wonder-Star glamour trims."),
+		{}, -1.0f, TEXT("Research_XMas_5"));
+
+	// Ensure all seasonal Frosttide recipes derive display names from the updated descriptors above
+	// without altering any vanilla ingredients, products, or production machines.
+	static const TCHAR* kFrosttideRecipePaths[] = {
+		TEXT("/Game/FactoryGame/Events/Christmas/Parts/Recipe_XmasDataCartridge1.Recipe_XmasDataCartridge1_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Parts/Recipe_XmasDataCartridge2.Recipe_XmasDataCartridge2_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Parts/Recipe_XmasDataCartridge3.Recipe_XmasDataCartridge3_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Parts/Recipe_XmasDataCartridge4.Recipe_XmasDataCartridge4_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Parts/Recipe_XmasBranch.Recipe_XmasBranch_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Parts/Recipe_CandyCane.Recipe_CandyCane_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Parts/Recipe_XmasBow.Recipe_XmasBow_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Parts/Recipe_XmasBall1.Recipe_XmasBall1_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Parts/Recipe_XmasBall2.Recipe_XmasBall2_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Parts/Recipe_XmasBall3.Recipe_XmasBall3_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Parts/Recipe_XmasBall4.Recipe_XmasBall4_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Parts/Recipe_XmasBallCluster.Recipe_XmasBallCluster_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Parts/Recipe_XmasWreath.Recipe_XmasWreath_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Parts/Recipe_XmasStar.Recipe_XmasStar_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Parts/Recipe_Snow.Recipe_Snow_C"),
+		TEXT("/Game/FactoryGame/Recipes/Holiday/Recipe_Snowball.Recipe_Snowball_C"),
+		TEXT("/Game/FactoryGame/Recipes/Equipment/Recipe_CandyCaneBasher.Recipe_CandyCaneBasher_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Fireworks/Recipe_Fireworks_01.Recipe_Fireworks_01_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Fireworks/Recipe_Fireworks_02.Recipe_Fireworks_02_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Fireworks/Recipe_Fireworks_03.Recipe_Fireworks_03_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Buildings/TreeDecor/Recipe_XMassTree.Recipe_XMassTree_C"),
+		TEXT("/Game/FactoryGame/Recipes/Holiday/Recipe_TreeGiftProducer.Recipe_TreeGiftProducer_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Buildings/CandyCaneDecor/Recipe_CandyCaneDecor.Recipe_CandyCaneDecor_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Buildings/WreathDecor/Recipe_WreathDecor.Recipe_WreathDecor_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Buildings/SnowmanDecor/Recipe_Snowman.Recipe_Snowman_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Buildings/PowerLineLights/Recipe_xmassLights.Recipe_xmassLights_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Buildings/SnowDispenser/Recipe_SnowDispenser.Recipe_SnowDispenser_C"),
+		TEXT("/Game/FactoryGame/Events/Christmas/Buildings/SnowCannon/Recipe_SnowCannon.Recipe_SnowCannon_C"),
+	};
+	for (const TCHAR* RecipePath : kFrosttideRecipePaths)
+	{
+		if (TSubclassOf<UFGRecipe> RecipeClass = LoadRecipeClass(RecipePath, TEXT("FrosttideRecipe")))
+		{
+			if (UFGRecipe* RecipeCDO = Cast<UFGRecipe>(RecipeClass->GetDefaultObject()))
+			{
+				FFantisFactoryModule::KeepAssetAlive(RecipeCDO);
+				if (RecipeCDO->mProduct.Num() > 0)
+				{
+					RecipeCDO->mDisplayNameOverride = false;
+				}
+			}
+		}
+	}
 
 	struct FMilestoneIconSpec
 	{

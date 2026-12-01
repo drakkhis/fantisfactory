@@ -83,33 +83,31 @@ def render_dressed_stone_wall_icon() -> None:
     mats = mp.ensure_t2_materials()
     stone_w, stone, iron = mats["M_FF_DressedStoneWall"], mats["M_FF_DressedStone"], mats["M_FF_WroughtIron"]
 
-    panel = mp.create_part("DSWall_Panel", mp.bm_box((0.0, 0.0, 1.88), (7.60, 0.46, 3.24)), stone_w, col, bevel_width=0.04, bevel_segments=2)
+    panel = mp.create_part("DSWall_Panel", mp.bm_box((0.0, 0.0, 2.00), (7.60, 0.46, 3.16)), stone_w, col, bevel_width=0.04, bevel_segments=2)
     _set_box_uv(panel, 0.25)
     sill = mp.create_part("DSWall_Plinth", mp.bm_box((0.0, 0.0, 0.22), (8.04, 0.60, 0.44)), stone, col, bevel_width=0.03, bevel_segments=2)
     _set_box_uv(sill, 0.35)
-    # Fortress battlements crenels along top wall course matching T2_01 moodboard
-    for k in range(4):
-        cx = -3.0 + k * 2.0
-        merlon = mp.create_part(f"DSWall_Merlon_{k}", mp.bm_box((cx, 0.0, 3.82), (1.30, 0.56, 0.64)), stone_w, col, bevel_width=0.03, bevel_segments=2)
-        _set_box_uv(merlon, 0.30)
-        cop = mp.create_part(f"DSWall_Coping_{k}", mp.bm_box((cx, 0.0, 4.16), (1.42, 0.64, 0.12)), stone, col, bevel_width=0.02, bevel_segments=1)
-        _set_box_uv(cop, 0.35)
+    # Continuous flat-topped dressed stone coping course matching 4m Dressed Stone Walls in-game
+    coping = mp.create_part("DSWall_TopCoping", mp.bm_box((0.0, 0.0, 3.74), (8.04, 0.62, 0.34)), stone, col, bevel_width=0.03, bevel_segments=2)
+    _set_box_uv(coping, 0.35)
     for sx in (-1.0, 1.0):
-        pier = mp.create_part(f"DSWall_Pier_{sx}", mp.bm_box((sx * 3.82, 0.0, 1.92), (0.48, 0.56, 3.30)), stone, col, bevel_width=0.03, bevel_segments=1)
+        pier = mp.create_part(f"DSWall_Pier_{sx}", mp.bm_box((sx * 3.82, 0.0, 2.00), (0.48, 0.56, 3.18)), stone, col, bevel_width=0.03, bevel_segments=1)
         _set_box_uv(pier, 0.35)
-        band = mp.create_part(f"DSWall_Iron_{sx}", mp.bm_box((sx * 3.82, 0.0, 2.0), (0.52, 0.60, 0.20)), iron, col, bevel_width=0.015, bevel_segments=1)
+        band = mp.create_part(f"DSWall_Iron_{sx}", mp.bm_box((sx * 3.82, 0.0, 2.00), (0.52, 0.60, 0.20)), iron, col, bevel_width=0.015, bevel_segments=1)
         _set_box_uv(band, 0.45)
 
-    _frame(Vector((0.0, 0.0, 2.05)), Vector((6.2, -9.2, 4.7)))
+    _frame(Vector((0.0, 0.0, 1.95)), Vector((6.2, -9.2, 4.5)))
     SCRATCH_BLEND_DIR.mkdir(parents=True, exist_ok=True)
     bp = SCRATCH_BLEND_DIR / "Icon_DressedStoneWall.blend"
     bpy.ops.wm.save_as_mainfile(filepath=str(bp))
     toolkit.cmd_render_icon(bp, ICON_DIR / "T_Icon_DressedStoneWall_256.png", ICON_DIR / "T_Icon_DressedStoneWall_512.png")
-    mp.render_qa_sheet(bp, mp.QA_T2_DIR / "QA_DressedStoneWall.png", Vector((6.2, -9.2, 4.7)), Vector((0.0, 0.0, 2.05)), cam_lens=42.0)
+    mp.render_qa_sheet(bp, mp.QA_T2_DIR / "QA_DressedStoneWall.png", Vector((6.2, -9.2, 4.5)), Vector((0.0, 0.0, 1.95)), cam_lens=42.0)
 
 
 def main() -> int:
-    render_dressed_stone_foundation_icon()
+    cli_args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if "--only-wall-icon" not in cli_args:
+        render_dressed_stone_foundation_icon()
     render_dressed_stone_wall_icon()
     return 0
 

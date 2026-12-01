@@ -262,7 +262,8 @@ internal static class Program
     {
         Directory.CreateDirectory(outDir);
         var files = provider.Files.Values
-            .Where(f => f.Path.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)
+            .Where(f => (f.Path.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)
+                      || f.Path.EndsWith(".umap", StringComparison.OrdinalIgnoreCase))
                      && f.Path.Contains(sub, StringComparison.OrdinalIgnoreCase))
             .OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToList();
         Console.WriteLine($"dump-assets: {files.Count} package(s) match '{sub}'");
