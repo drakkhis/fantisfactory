@@ -1,4 +1,5 @@
 #include "FantisFactoryProgressionCore.h"
+#include "FantisHudTooltipCore.h"
 #include "FantisNarrativeCore.h"
 
 #include <array>
@@ -208,6 +209,68 @@ int main()
 	static_assert(NearEq(FantisNarrativeCore::ComputeMixedAlienSegmentDuration(4.22f, 4.25f, true, 18.0f), 0.20f));
 	static_assert(NearEq(FantisNarrativeCore::ComputeMixedAlienSegmentDuration(12.00f, 0.0f, false, 16.50f), 4.75f));
 	static_assert(NearEq(FantisNarrativeCore::ComputeMixedAlienSegmentDuration(12.00f, 0.0f, false, 0.0f), 4.75f));
+
+	// HUD hover tooltip rect & placement tests
+	constexpr FHudRect2D EmptyRect{};
+	static_assert(!EmptyRect.IsValid());
+	static_assert(!EmptyRect.ContainsPoint(0.0f, 0.0f));
+
+	constexpr FHudRect2D DegenerateRect{ 100.0f, 100.0f, 100.0f, 150.0f };
+	static_assert(!DegenerateRect.IsValid());
+
+	constexpr FHudRect2D IconRect{ 1600.0f, 120.0f, 1664.0f, 184.0f };
+	static_assert(IconRect.IsValid());
+	static_assert(IconRect.ContainsPoint(1632.0f, 152.0f));
+	static_assert(IconRect.ContainsPoint(1600.0f, 120.0f));
+	static_assert(IconRect.ContainsPoint(1664.0f, 184.0f));
+	static_assert(!IconRect.ContainsPoint(1599.9f, 152.0f));
+	static_assert(!IconRect.ContainsPoint(1632.0f, 184.1f));
+
+	constexpr FHudRect2D ScrollViewport{ 1520.0f, 260.0f, 1900.0f, 540.0f };
+	constexpr FHudRect2D PartialRow{ 1530.0f, 510.0f, 1880.0f, 570.0f };
+	constexpr FHudRect2D ClippedRow = PartialRow.Intersect(ScrollViewport);
+	static_assert(ClippedRow.IsValid());
+	static_assert(NearEq(ClippedRow.Left, 1530.0f));
+	static_assert(NearEq(ClippedRow.Top, 510.0f));
+	static_assert(NearEq(ClippedRow.Right, 1880.0f));
+	static_assert(NearEq(ClippedRow.Bottom, 540.0f));
+	static_assert(ClippedRow.ContainsPoint(1600.0f, 530.0f));
+	static_assert(!ClippedRow.ContainsPoint(1600.0f, 555.0f));
+
+	constexpr FHudRect2D OffscreenRow{ 1530.0f, 560.0f, 1880.0f, 610.0f };
+	static_assert(!OffscreenRow.Intersect(ScrollViewport).IsValid());
+
+	// Upper-right HUD icon -> placed cleanly to the left of the icon
+	constexpr FHudTooltipPlacementInput RightHudInput{
+		IconRect, 380.0f, 260.0f, 1920.0f, 1080.0f, 14.0f, 12.0f
+	};
+	constexpr FHudPoint2D RightHudPos = ComputeHudTooltipPosition(RightHudInput);
+	static_assert(NearEq(RightHudPos.X, 1600.0f - 14.0f - 380.0f));
+	static_assert(NearEq(RightHudPos.Y, 120.0f));
+
+	// Icon near left edge -> flips to the right of the icon
+	constexpr FHudTooltipPlacementInput LeftEdgeInput{
+		FHudRect2D{ 20.0f, 120.0f, 84.0f, 184.0f }, 380.0f, 260.0f, 1920.0f, 1080.0f, 14.0f, 12.0f
+	};
+	constexpr FHudPoint2D LeftEdgePos = ComputeHudTooltipPosition(LeftEdgeInput);
+	static_assert(NearEq(LeftEdgePos.X, 84.0f + 14.0f));
+	static_assert(NearEq(LeftEdgePos.Y, 120.0f));
+
+	// Tall tooltip near bottom edge -> Y clamps upward cleanly
+	constexpr FHudTooltipPlacementInput BottomEdgeInput{
+		FHudRect2D{ 1600.0f, 920.0f, 1664.0f, 984.0f }, 380.0f, 400.0f, 1920.0f, 1080.0f, 14.0f, 12.0f
+	};
+	constexpr FHudPoint2D BottomEdgePos = ComputeHudTooltipPosition(BottomEdgeInput);
+	static_assert(NearEq(BottomEdgePos.X, 1600.0f - 14.0f - 380.0f));
+	static_assert(NearEq(BottomEdgePos.Y, 1080.0f - 400.0f - 12.0f));
+
+	// Oversized tooltip taller/wider than viewport -> safely clamps to EdgeMargin
+	constexpr FHudTooltipPlacementInput OversizedInput{
+		FHudRect2D{ 100.0f, 100.0f, 160.0f, 160.0f }, 800.0f, 900.0f, 640.0f, 480.0f, 14.0f, 12.0f
+	};
+	constexpr FHudPoint2D OversizedPos = ComputeHudTooltipPosition(OversizedInput);
+	static_assert(NearEq(OversizedPos.X, 12.0f));
+	static_assert(NearEq(OversizedPos.Y, 12.0f));
 
 	std::cout << "FantisFactory progression & narrative core tests passed (10 tiers, 50 pipeline steps).\n";
 	return 0;
