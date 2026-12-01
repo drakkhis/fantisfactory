@@ -33,6 +33,11 @@
 			"Name": "AbstractInstance",
 			"Enabled": true,
 			"BasePlugin": true
+		},
+		{
+			"Name": "HudItemTooltips",
+			"Enabled": true,
+			"SemVersion": "^1.0.0"
 		}
 	]
 }
