@@ -1,5 +1,30 @@
 # FantisFactory Changelog
 
+## [0.4.0] - 2026-12-02
+
+### Tier 5 — The Alchemical Era
+- **New Alchemical Machines, Logistics, Vehicles & Equipment:** Added **Ley-Line Extractor**, **Distillation Alembic**, **Alchemical Bottler**, **Aether Combustion Engine**, **Grand Glass Cistern**, **Mk.4 Runed Mithril-Inlaid Conveyors & Lifts**, **Heavy Steam-Wain**, **Tanker Coach**, **Fluid Coach Depot**, **Priority Cut-Off Lever**, **Geothermal Vent Tap**, **Aether-Wing Harness**, and **Arcane Arquebus** (with **Runic Shot**, **Seeker Shot**, **Blasting Iron Bolts**, **Cluster Nobelisk**, **Smokeless Powder**, and full Tier 5 fluids, resins, and flasks).
+- **Tier 5 Progression:** Added Tier 5 Milestones, Scholar's Study (MAM) research and equipment unlocks, and Alchemical Alternate Recipes.
+
+### Live Clear-Glass Volumetric Fluid Visuals
+- **Shared Translucent Fluid & Glass Shaders:** Added `M_FF_ClearCisternGlass`, `M_FF_CisternLiquid`, and `M_FF_CisternGas` powering real-time animated liquid slosh, wave surface, and rising gas plumes inside the **Grand Glass Cistern**, **Stone Cistern**, and **Pipe Flow Sight Rings**.
+
+### Tier 6 — Grand Railways, High-Pressure Mithril Conduits & Phase 3 Spire
+- **Aether Wind Spire (`AFFBuildableAetherWindSpire`):** Native Tier 6 wind turbine delivering 140–252 MW of altitude-scaled power with animated wooden sails and dynamic acoustic audio.
+- **High-Pressure Mithril Pipelines:** Added **Mithril-Banded Pipe Mk.2** (600 m³/min) and **Arcane Pressure Pump Mk.2** (50 m head lift) with full spline material replacement.
+- **Grand Railways Overhaul:** Added **Runed Rail Track**, **Runed Steam Locomotive**, **Guild Freight Carriage** (solid crate and fluid tank cargo meshes), **Grand Railway Terminal**, **Solid & Fluid Rail Platforms**, **Stone & Catwalk Rail Platforms**, **Arcane Block & Path Semaphores** (with live signal aspect tinting), **Iron Buffer Stop**, and **Grand Drafting Hall Mk.2**.
+- **Phase 3 Spire Payloads, Milestones, MAM & Shop:** Added **Arcane Computing Matrix**, **Clockwork Drive Engine**, **Celestial Gyroscope**, all 5 Tier 6 Milestones, 6 Tier 6 Scholar's Study unlocks (**Arcane Programmable Splitter & Lift**, **Astral Scrying Spire**, **Astral Ley-Line Augmenter**, **Master Alchemist's Satchel**, **Manual Rift Uploader**, **Daisy-Chain Conduit**), 8 additional Alternate Recipes (plus `Computer1` description fix), Quartermaster Stall additions, and new Tier 6 acoustic audio profiles.
+
+### Visual Polish, Hardening & Bug Fixes
+- **Vanilla-Parity Icon Sizing:** Normalized all 313 square icon pairs (626 PNGs and `.uasset` imports) to `0.89–0.92` frame fill (`violations=0`) so inventory, hotbar, and build-menu icons match vanilla Satisfactory readability above stack numbers.
+- **Save-Load Crash Fix:** Deferred initial fluid cistern and flow-indicator synchronization past `Super::BeginPlay()` with guarded pipe connection reads.
+- **Distillation Alembic Polish:** Fixed furnace grate Z-fighting, relocated all chimney and vent VFX sockets cleanly onto the chimney crowns (with runtime production, idling, and significance VFX hooks), and aligned the power wire connection to the SCS mesh-local attachment point.
+- **Arcane Arquebus Magazine Fix:** Hooked `AFGWeapon::Equip` and `AFGWeapon::InitializeMagazineObject` so magazine sub-meshes never spawn duplicate weapon attachments and vanilla FICSIT rifle magazine clips are hidden cleanly on the Arcane Arquebus.
+
+### Technical
+- Maintained **strictly 5 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6`.
+- All C++20 standalone progression/audio tests, UE5 packaging, content purity, and environment checks pass.
+
 ## [0.3.0] - 2026-12-01
 
 ### Audio Overhaul & Medieval Boombox Mixtape

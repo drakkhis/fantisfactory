@@ -79,12 +79,15 @@ fantisfactory/
 
 ## Current Release Status & Next Milestones
 
-- **Completed (v0.2.3 — Tiers 0–4, Satisfactory `1.2+`):**
+- **Completed (v0.4.0 — Tiers 0–6, Satisfactory `1.2+`):**
   1. **Tiers 0–1 (Vertical Slice):** Frontier Timber & Wrought Iron — fuel-free **Woodcutter's Axe**, **Timber Planks**, **Architect's Staff**, **Warding Rod**, **Arrival Vessel**, **The Keep**, **Hearth Burner**, **Mk.1 Wooden Rollers**, **Stone Bloomery**, **Timber Sawmill**, **Timber Windmill**, and **The Spire of Ascension (Phase 1)**.
   2. **Tier 2:** Stone Masonry, Iron Gears, Charcoal Kilns, **Mk.2 Brass-Strapped Rollers & Lifts**, and Masonry upgrades.
-  3. **Tier 3:** Brass Alloys, **Steam Boilers & Turbines**, **Masonry Windmills**, **Water Wheel Pump**, **Stone Cistern**, **Copper Fluid Pipes**, and **The Spire of Ascension (Phase 2)**.
+  3. **Tier 3:** Brass Alloys, **Steam Boilers & Turbines**, **Masonry Windmills**, **Water Wheel Pump**, **Stone Cistern** (with live volumetric fluid visuals), **Copper Fluid Pipes** & **Pipe Flow Sight Rings**, and **The Spire of Ascension (Phase 2)**.
   4. **Tier 4:** High Clockwork & Conjured Timber — infinite automated **Conjured Timber**, **Clockwork Grand Assembler**, **Clockwork Cogitator**, **Mk.3 Clockwork Track Rollers & Lifts**, **Pneumatic Tubes**, **Deep-Core Drill**, **Aether Capacitor**, **Drafting Table (Blueprint Designer)**, and **Animated Spire of Ascension (Phase 2 & 3)**.
-- **Next Milestones:** **Tier 5** (Alchemical Distillation & Crude Oil/Aether Refining) through **Tier 9** (Void-Shard Mana Reactors, Astral Transmutation, Philosopher's Stone, and Final Spire Ascension).
+  5. **Tier 5 (The Alchemical Era):** **Ley-Line Extractor**, **Distillation Alembic**, **Alchemical Bottler**, **Aether Combustion Engine**, **Grand Glass Cistern** (volumetric clear glass), **Mk.4 Runed Mithril-Inlaid Rollers & Lifts**, **Heavy Steam-Wain**, **Tanker Coach**, **Fluid Coach Depot**, **Priority Cut-Off Lever**, **Geothermal Vent Tap**, **Aether-Wing Harness**, and **Arcane Arquebus**.
+  6. **Tier 6 (Grand Railways & High-Pressure Conduits):** Native **Aether Wind Spire** (140–252 MW), **Mithril-Banded Pipe Mk.2**, **Arcane Pressure Pump Mk.2**, **Runed Rail Track**, **Runed Steam Locomotive**, **Guild Freight Carriage**, **Grand Railway Terminal & Platforms**, **Arcane Block & Path Semaphores**, **Grand Drafting Hall Mk.2**, and **Phase 3 Spire Payloads** (**Arcane Computing Matrix**, **Clockwork Drive Engine**, **Celestial Gyroscope**).
+  - Also includes full Tier 0–6 **Scholar's Study (MAM)** research trees & Runic Cipher-Slate Alternate Recipes, **Quartermaster Stall (AWESOME Shop)** architectural/logistics overhauls, **Clockwork Personnel Elevator**, real-world acoustic SFX & the *Bard's Guild* Boombox mixtape, and vanilla-parity build/inventory icons.
+- **Next Milestones:** **Tier 7** through **Tier 9** (Void-Shard Mana Reactors, Astral Transmutation, Philosopher's Stone, and Final Spire Ascension).
 
 ---
 
