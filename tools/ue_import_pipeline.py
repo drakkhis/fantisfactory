@@ -903,7 +903,7 @@ def run_ue_import(manifest_path: Path) -> None:
             REPO_ROOT / icon_spec["file"],
             icon_spec["dest_folder"],
             icon_spec["name"],
-            "icon",
+            icon_spec.get("kind", "icon"),
         )
 
     for mesh_spec in data.get("meshes", []):

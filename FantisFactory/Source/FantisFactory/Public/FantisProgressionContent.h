@@ -416,5 +416,6 @@ private:
 		const FVector2f& BrushSize,
 		const TCHAR* Label);
 	static void PatchAwesomeShopWidgetChrome();
+	static void PatchHubLaunchButtonWidgetChrome();
 #endif
 };

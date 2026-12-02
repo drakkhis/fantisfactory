@@ -1,0 +1,49 @@
+{
+  "icons": [
+    {
+      "name": "T_UI_HubCrystal_Inactive",
+      "dest_folder": "/FantisFactory/Tier00/UI",
+      "kind": "ui_clamp",
+      "file": "assets/exports/tier00/ui/T_UI_HubCrystal_Inactive.png"
+    },
+    {
+      "name": "T_UI_HubCrystal_Active",
+      "dest_folder": "/FantisFactory/Tier00/UI",
+      "kind": "ui_clamp",
+      "file": "assets/exports/tier00/ui/T_UI_HubCrystal_Active.png"
+    },
+    {
+      "name": "T_UI_HubCrystal_Hover",
+      "dest_folder": "/FantisFactory/Tier00/UI",
+      "kind": "ui_clamp",
+      "file": "assets/exports/tier00/ui/T_UI_HubCrystal_Hover.png"
+    },
+    {
+      "name": "T_UI_HubTutorialCrystal_Off",
+      "dest_folder": "/FantisFactory/Tier00/UI",
+      "kind": "ui_clamp",
+      "file": "assets/exports/tier00/ui/T_UI_HubTutorialCrystal_Off.png"
+    },
+    {
+      "name": "T_UI_HubTutorialCrystal_Inactive",
+      "dest_folder": "/FantisFactory/Tier00/UI",
+      "kind": "ui_clamp",
+      "file": "assets/exports/tier00/ui/T_UI_HubTutorialCrystal_Inactive.png"
+    },
+    {
+      "name": "T_UI_HubTutorialCrystal_Active",
+      "dest_folder": "/FantisFactory/Tier00/UI",
+      "kind": "ui_clamp",
+      "file": "assets/exports/tier00/ui/T_UI_HubTutorialCrystal_Active.png"
+    },
+    {
+      "name": "T_UI_HubTutorialCrystal_Hover",
+      "dest_folder": "/FantisFactory/Tier00/UI",
+      "kind": "ui_clamp",
+      "file": "assets/exports/tier00/ui/T_UI_HubTutorialCrystal_Hover.png"
+    }
+  ],
+  "save_dirs": [
+    "/FantisFactory/Tier00/UI"
+  ]
+}

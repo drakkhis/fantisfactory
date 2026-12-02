@@ -294,6 +294,7 @@ TMap<TWeakObjectPtr<UAudioComponent>, FTrackedLoopMeta> GTrackedLoops;
 TMap<TWeakObjectPtr<AActor>, TWeakObjectPtr<UAudioComponent>> GFactoryLoopComps;
 TMap<TWeakObjectPtr<AActor>, bool> GFactoryLoopIsActiveState;
 TMap<TWeakObjectPtr<AActor>, TWeakObjectPtr<UAudioComponent>> GBeltLoopComps;
+TSet<TWeakObjectPtr<AFGBuildableConveyorBelt>> GKnownAudioBelts;
 TMap<TWeakObjectPtr<AActor>, TWeakObjectPtr<UAudioComponent>> GPortableMinerComps;
 TMap<TWeakObjectPtr<AFGBoomBoxPlayer>, FBoomboxRuntimePlayback> GBoomboxPlaybacks;
 
@@ -304,17 +305,27 @@ FTSTicker::FDelegateHandle GRefreshTickerHandle;
 FDelegateHandle GAkPostGameObjectHandle;
 FDelegateHandle GAkPostAtLocationHandle;
 FDelegateHandle GAkPostGameObjectIdHandle;
+FDelegateHandle GFactoryBeginPlayHandle;
 FDelegateHandle GFactoryStartProdHandle;
 FDelegateHandle GFactoryStopProdHandle;
 FDelegateHandle GFactoryStartIdleHandle;
 FDelegateHandle GFactoryStopIdleHandle;
-FDelegateHandle GFactoryGainSigHandle;
-FDelegateHandle GFactoryLostSigHandle;
 FDelegateHandle GFactoryEndPlayHandle;
 FDelegateHandle GPortableMinerStopHandle;
-FDelegateHandle GBeltGainSigHandle;
-FDelegateHandle GBeltLostSigHandle;
+FDelegateHandle GBeltBeginPlayHandle;
 FDelegateHandle GBeltEndPlayHandle;
+
+bool IsAudioTrackedBeltClass(const AFGBuildableConveyorBelt* Belt)
+{
+	if (!IsValid(Belt))
+	{
+		return false;
+	}
+	const FString BeltClass = Belt->GetClass()->GetName();
+	return BeltClass.Contains(TEXT("Mk1"))
+		|| BeltClass.Contains(TEXT("Mk2"))
+		|| BeltClass.Contains(TEXT("Mk3"));
+}
 FDelegateHandle GBoomboxStartHandle;
 FDelegateHandle GBoomboxStopHandle;
 FDelegateHandle GBoomboxGetPosHandle;
@@ -1329,12 +1340,7 @@ void FFantisAudioPatcher::HandleFactoryStop(AFGBuildableFactory* Factory)
 
 void FFantisAudioPatcher::HandleBeltStart(AFGBuildableConveyorBelt* Belt)
 {
-	if (!IsInGameThread() || !IsValid(Belt) || Belt->IsActorBeingDestroyed() || !IsValid(Belt->mSplineComponent))
-	{
-		return;
-	}
-	const FString BeltClass = Belt->GetClass()->GetName();
-	if (!BeltClass.Contains(TEXT("Mk1")) && !BeltClass.Contains(TEXT("Mk2")) && !BeltClass.Contains(TEXT("Mk3")))
+	if (!IsInGameThread() || !IsAudioTrackedBeltClass(Belt) || Belt->IsActorBeingDestroyed() || !IsValid(Belt->mSplineComponent))
 	{
 		return;
 	}
@@ -1391,7 +1397,7 @@ void FFantisAudioPatcher::HandleBeltRefresh(AFGBuildableConveyorBelt* Belt, cons
 		return;
 	}
 	UAudioComponent* Comp = Found->Get();
-	if (!IsValid(Belt) || Belt->IsActorBeingDestroyed() || !IsValid(Belt->mSplineComponent) || !IsValid(Comp))
+	if (!IsValid(Belt) || Belt->IsActorBeingDestroyed() || !Belt->GetIsSignificant() || !IsValid(Belt->mSplineComponent) || !IsValid(Comp))
 	{
 		StopTrackedLoop(Comp, 0.15f);
 		GBeltLoopComps.Remove(Belt);
@@ -1596,6 +1602,7 @@ bool FFantisAudioPatcher::OnAudioRefreshTick(const float /*DeltaTime*/)
 
 	// 1. Prune stale tracked loops & refresh volumes / factory pitches
 	TArray<TWeakObjectPtr<UAudioComponent>> StaleComps;
+	TArray<AFGBuildableFactory*> FactoriesLostSignificance;
 	for (auto& Pair : GTrackedLoops)
 	{
 		UAudioComponent* Comp = Pair.Key.Get();
@@ -1607,8 +1614,13 @@ bool FFantisAudioPatcher::OnAudioRefreshTick(const float /*DeltaTime*/)
 		}
 		if (Pair.Value.bIsFactory)
 		{
-			if (const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner))
+			if (AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner))
 			{
+				if (!Factory->GetIsSignificant())
+				{
+					FactoriesLostSignificance.Add(Factory);
+					continue;
+				}
 				Pair.Value.DynamicPitch = FantisAudioCore::ComputeOverclockPitch(Factory->GetCurrentPotential());
 			}
 		}
@@ -1619,6 +1631,10 @@ bool FFantisAudioPatcher::OnAudioRefreshTick(const float /*DeltaTime*/)
 	for (const TWeakObjectPtr<UAudioComponent>& Stale : StaleComps)
 	{
 		GTrackedLoops.Remove(Stale);
+	}
+	for (AFGBuildableFactory* Factory : FactoriesLostSignificance)
+	{
+		HandleFactoryStop(Factory);
 	}
 
 	// 2. Clean up stopped Portable Miners
@@ -1640,8 +1656,8 @@ bool FFantisAudioPatcher::OnAudioRefreshTick(const float /*DeltaTime*/)
 		GPortableMinerComps.Remove(Key);
 	}
 
-	// 3. Refresh nearest spline locations on active conveyor belt loops
-	if (!GBeltLoopComps.IsEmpty())
+	// 3. Refresh nearest spline locations on active conveyor belt loops & start nearby significant belts
+	if (!GBeltLoopComps.IsEmpty() || !GKnownAudioBelts.IsEmpty())
 	{
 		UWorld* BeltWorld = nullptr;
 		for (const auto& Pair : GBeltLoopComps)
@@ -1652,6 +1668,22 @@ bool FFantisAudioPatcher::OnAudioRefreshTick(const float /*DeltaTime*/)
 				break;
 			}
 		}
+		if (!BeltWorld)
+		{
+			for (const TWeakObjectPtr<AFGBuildableConveyorBelt>& BeltPtr : GKnownAudioBelts)
+			{
+				if (AFGBuildableConveyorBelt* Belt = BeltPtr.Get(); IsValid(Belt))
+				{
+					BeltWorld = Belt->GetWorld();
+					break;
+				}
+			}
+		}
+		if (!BeltWorld && GEngine)
+		{
+			BeltWorld = GEngine->GetCurrentPlayWorld();
+		}
+
 		FVector ListenerLoc = FVector::ZeroVector;
 		const bool bHasListener = FindLocalListenerLocation(BeltWorld, ListenerLoc);
 		TArray<TWeakObjectPtr<AActor>> BeltsToCheck;
@@ -1669,6 +1701,32 @@ bool FFantisAudioPatcher::OnAudioRefreshTick(const float /*DeltaTime*/)
 					StopTrackedLoop(Found->Get(), 0.15f);
 				}
 				GBeltLoopComps.Remove(BeltPtr);
+			}
+		}
+
+		if (!GKnownAudioBelts.IsEmpty())
+		{
+			TArray<TWeakObjectPtr<AFGBuildableConveyorBelt>> StaleBelts;
+			for (const TWeakObjectPtr<AFGBuildableConveyorBelt>& BeltPtr : GKnownAudioBelts)
+			{
+				AFGBuildableConveyorBelt* Belt = BeltPtr.Get();
+				if (!IsValid(Belt) || Belt->IsActorBeingDestroyed())
+				{
+					StaleBelts.Add(BeltPtr);
+					continue;
+				}
+				if (bHasListener && Belt->GetIsSignificant() && !GBeltLoopComps.Contains(Belt) && IsValid(Belt->mSplineComponent))
+				{
+					const double CoarseRadius = Belt->mSplineComponent->Bounds.SphereRadius + 1900.0;
+					if (FVector::DistSquared(ListenerLoc, Belt->mSplineComponent->Bounds.Origin) <= CoarseRadius * CoarseRadius)
+					{
+						HandleBeltStart(Belt);
+					}
+				}
+			}
+			for (const TWeakObjectPtr<AFGBuildableConveyorBelt>& Stale : StaleBelts)
+			{
+				GKnownAudioBelts.Remove(Stale);
 			}
 		}
 	}
@@ -1829,23 +1887,16 @@ void FFantisAudioPatcher::InstallRuntimeHooks()
 			}
 		});
 
-	GFactoryGainSigHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+	// TryStart*/TryStop* hooks have ThisAdjustment == 0 and fire on significance changes; OnAudioRefreshTick prunes !GetIsSignificant().
+	GFactoryBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 		AFGBuildableFactory,
-		GainedSignificance_Implementation,
+		BeginPlay,
 		[](AFGBuildableFactory* Self)
 		{
-			if (IsValid(Self) && (Self->IsProducing() || Self->HasPower()))
+			if (IsValid(Self) && Self->GetIsSignificant() && (Self->IsProducing() || Self->HasPower()))
 			{
 				HandleFactoryStateRefresh(Self, Self->IsProducing());
 			}
-		});
-
-	GFactoryLostSigHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGBuildableFactory,
-		LostSignificance_Implementation,
-		[](AFGBuildableFactory* Self)
-		{
-			HandleFactoryStop(Self);
 		});
 
 	GFactoryEndPlayHandle = SUBSCRIBE_UOBJECT_METHOD(
@@ -1863,23 +1914,18 @@ void FFantisAudioPatcher::InstallRuntimeHooks()
 			StopPortableMinerLoop(Self);
 		});
 
-	GBeltGainSigHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+	GBeltBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 		AFGBuildableConveyorBelt,
-		GainedSignificance_Implementation,
+		BeginPlay,
 		[](AFGBuildableConveyorBelt* Self)
 		{
-			HandleBeltStart(Self);
-		});
-
-	GBeltLostSigHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGBuildableConveyorBelt,
-		LostSignificance_Implementation,
-		[](AFGBuildableConveyorBelt* Self)
-		{
-			if (const TWeakObjectPtr<UAudioComponent>* Found = GBeltLoopComps.Find(Self))
+			if (IsAudioTrackedBeltClass(Self) && !Self->IsActorBeingDestroyed())
 			{
-				StopTrackedLoop(Found->Get(), 0.2f);
-				GBeltLoopComps.Remove(Self);
+				GKnownAudioBelts.Add(Self);
+				if (Self->GetIsSignificant())
+				{
+					HandleBeltStart(Self);
+				}
 			}
 		});
 
@@ -1893,6 +1939,7 @@ void FFantisAudioPatcher::InstallRuntimeHooks()
 				StopTrackedLoop(Found->Get(), 0.1f);
 				GBeltLoopComps.Remove(Self);
 			}
+			GKnownAudioBelts.Remove(Self);
 		});
 
 	GBoomboxStartHandle = SUBSCRIBE_METHOD(
@@ -1994,6 +2041,7 @@ void FFantisAudioPatcher::UninstallRuntimeHooks()
 	GFactoryLoopComps.Reset();
 	GFactoryLoopIsActiveState.Reset();
 	GBeltLoopComps.Reset();
+	GKnownAudioBelts.Reset();
 	GPortableMinerComps.Reset();
 
 	TArray<TWeakObjectPtr<AFGBoomBoxPlayer>> BoomboxesToStop;
@@ -2059,15 +2107,10 @@ void FFantisAudioPatcher::UninstallRuntimeHooks()
 		UNSUBSCRIBE_METHOD(AFGBuildableFactory::TryStopIdlingLoopEffects, GFactoryStopIdleHandle);
 		GFactoryStopIdleHandle.Reset();
 	}
-	if (GFactoryGainSigHandle.IsValid())
+	if (GFactoryBeginPlayHandle.IsValid())
 	{
-		UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableFactory, GainedSignificance_Implementation, GFactoryGainSigHandle);
-		GFactoryGainSigHandle.Reset();
-	}
-	if (GFactoryLostSigHandle.IsValid())
-	{
-		UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableFactory, LostSignificance_Implementation, GFactoryLostSigHandle);
-		GFactoryLostSigHandle.Reset();
+		UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableFactory, BeginPlay, GFactoryBeginPlayHandle);
+		GFactoryBeginPlayHandle.Reset();
 	}
 	if (GFactoryEndPlayHandle.IsValid())
 	{
@@ -2079,15 +2122,10 @@ void FFantisAudioPatcher::UninstallRuntimeHooks()
 		UNSUBSCRIBE_METHOD(AFGPortableMiner::StopProducing, GPortableMinerStopHandle);
 		GPortableMinerStopHandle.Reset();
 	}
-	if (GBeltGainSigHandle.IsValid())
+	if (GBeltBeginPlayHandle.IsValid())
 	{
-		UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableConveyorBelt, GainedSignificance_Implementation, GBeltGainSigHandle);
-		GBeltGainSigHandle.Reset();
-	}
-	if (GBeltLostSigHandle.IsValid())
-	{
-		UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableConveyorBelt, LostSignificance_Implementation, GBeltLostSigHandle);
-		GBeltLostSigHandle.Reset();
+		UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableConveyorBelt, BeginPlay, GBeltBeginPlayHandle);
+		GBeltBeginPlayHandle.Reset();
 	}
 	if (GBeltEndPlayHandle.IsValid())
 	{

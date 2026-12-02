@@ -1,0 +1,532 @@
+{
+  "meshes": [
+    {
+      "name": "SM_FF_TheKeep_HUB_Stg01",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_TheKeep_HUB_Stg01.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 256,
+      "sockets": [
+        {
+          "name": "foot_01",
+          "location": [
+            395.0,
+            -125.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_02",
+          "location": [
+            395.0,
+            -810.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_03",
+          "location": [
+            485.0,
+            1220.0,
+            96.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_04",
+          "location": [
+            -545.0,
+            1220.0,
+            96.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_05",
+          "location": [
+            -695.0,
+            -185.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_06",
+          "location": [
+            -695.0,
+            -815.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "materials": {
+        "M_FF_StoneCobble": "/FantisFactory/Materials/M_FF_StoneCobble",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks",
+        "M_FF_SlateShingles": "/FantisFactory/Materials/M_FF_SlateShingles",
+        "M_FF_LimePlaster": "/FantisFactory/Materials/M_FF_LimePlaster",
+        "M_FF_HubPortal": "/FantisFactory/Tier00/Materials/M_FF_HubPortal",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_CastleBrick": "/FantisFactory/Materials/M_FF_CastleBrick",
+        "M_FF_HubWardrobe": "/FantisFactory/Tier00/Materials/M_FF_HubWardrobe",
+        "M_FF_HubToilet": "/FantisFactory/Tier00/Materials/M_FF_HubToilet",
+        "M_FF_HubBrazier": "/FantisFactory/Tier00/Materials/M_FF_HubBrazier",
+        "M_FF_HubLantern": "/FantisFactory/Tier00/Materials/M_FF_HubLantern"
+      }
+    },
+    {
+      "name": "SM_FF_TheKeep_HUB_Stg02",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_TheKeep_HUB_Stg02.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 256,
+      "sockets": [
+        {
+          "name": "foot_01",
+          "location": [
+            395.0,
+            -125.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_02",
+          "location": [
+            395.0,
+            -810.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_03",
+          "location": [
+            485.0,
+            1220.0,
+            96.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_04",
+          "location": [
+            -545.0,
+            1220.0,
+            96.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_05",
+          "location": [
+            -695.0,
+            -185.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_06",
+          "location": [
+            -695.0,
+            -815.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "materials": {
+        "M_FF_StoneCobble": "/FantisFactory/Materials/M_FF_StoneCobble",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks",
+        "M_FF_SlateShingles": "/FantisFactory/Materials/M_FF_SlateShingles",
+        "M_FF_LimePlaster": "/FantisFactory/Materials/M_FF_LimePlaster",
+        "M_FF_HubPortal": "/FantisFactory/Tier00/Materials/M_FF_HubPortal",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_CastleBrick": "/FantisFactory/Materials/M_FF_CastleBrick",
+        "M_FF_HubWardrobe": "/FantisFactory/Tier00/Materials/M_FF_HubWardrobe",
+        "M_FF_HubToilet": "/FantisFactory/Tier00/Materials/M_FF_HubToilet",
+        "M_FF_HubBrazier": "/FantisFactory/Tier00/Materials/M_FF_HubBrazier",
+        "M_FF_HubLantern": "/FantisFactory/Tier00/Materials/M_FF_HubLantern"
+      }
+    },
+    {
+      "name": "SM_FF_TheKeep_HUB_Stg03",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_TheKeep_HUB_Stg03.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 256,
+      "sockets": [
+        {
+          "name": "foot_01",
+          "location": [
+            395.0,
+            -125.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_02",
+          "location": [
+            395.0,
+            -810.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_03",
+          "location": [
+            485.0,
+            1220.0,
+            96.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_04",
+          "location": [
+            -545.0,
+            1220.0,
+            96.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_05",
+          "location": [
+            -695.0,
+            -185.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_06",
+          "location": [
+            -695.0,
+            -815.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "materials": {
+        "M_FF_StoneCobble": "/FantisFactory/Materials/M_FF_StoneCobble",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks",
+        "M_FF_SlateShingles": "/FantisFactory/Materials/M_FF_SlateShingles",
+        "M_FF_LimePlaster": "/FantisFactory/Materials/M_FF_LimePlaster",
+        "M_FF_HubPortal": "/FantisFactory/Tier00/Materials/M_FF_HubPortal",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_CastleBrick": "/FantisFactory/Materials/M_FF_CastleBrick",
+        "M_FF_HubWardrobe": "/FantisFactory/Tier00/Materials/M_FF_HubWardrobe",
+        "M_FF_HubToilet": "/FantisFactory/Tier00/Materials/M_FF_HubToilet",
+        "M_FF_HubBrazier": "/FantisFactory/Tier00/Materials/M_FF_HubBrazier",
+        "M_FF_HubLantern": "/FantisFactory/Tier00/Materials/M_FF_HubLantern"
+      }
+    },
+    {
+      "name": "SM_FF_TheKeep_HUB_Stg04",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_TheKeep_HUB_Stg04.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 256,
+      "sockets": [
+        {
+          "name": "foot_01",
+          "location": [
+            395.0,
+            -125.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_02",
+          "location": [
+            395.0,
+            -810.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_03",
+          "location": [
+            485.0,
+            1220.0,
+            96.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_04",
+          "location": [
+            -545.0,
+            1220.0,
+            96.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_05",
+          "location": [
+            -695.0,
+            -185.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_06",
+          "location": [
+            -695.0,
+            -815.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "materials": {
+        "M_FF_StoneCobble": "/FantisFactory/Materials/M_FF_StoneCobble",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks",
+        "M_FF_SlateShingles": "/FantisFactory/Materials/M_FF_SlateShingles",
+        "M_FF_LimePlaster": "/FantisFactory/Materials/M_FF_LimePlaster",
+        "M_FF_HubPortal": "/FantisFactory/Tier00/Materials/M_FF_HubPortal",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_CastleBrick": "/FantisFactory/Materials/M_FF_CastleBrick",
+        "M_FF_HubWardrobe": "/FantisFactory/Tier00/Materials/M_FF_HubWardrobe",
+        "M_FF_HubToilet": "/FantisFactory/Tier00/Materials/M_FF_HubToilet",
+        "M_FF_HubBrazier": "/FantisFactory/Tier00/Materials/M_FF_HubBrazier",
+        "M_FF_HubLantern": "/FantisFactory/Tier00/Materials/M_FF_HubLantern"
+      }
+    },
+    {
+      "name": "SM_FF_TheKeep_HUB_Stg05",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_TheKeep_HUB_Stg05.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 256,
+      "sockets": [
+        {
+          "name": "foot_01",
+          "location": [
+            395.0,
+            -125.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_02",
+          "location": [
+            395.0,
+            -810.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_03",
+          "location": [
+            485.0,
+            1220.0,
+            96.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_04",
+          "location": [
+            -545.0,
+            1220.0,
+            96.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_05",
+          "location": [
+            -695.0,
+            -185.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_06",
+          "location": [
+            -695.0,
+            -815.0,
+            100.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "materials": {
+        "M_FF_StoneCobble": "/FantisFactory/Materials/M_FF_StoneCobble",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks",
+        "M_FF_SlateShingles": "/FantisFactory/Materials/M_FF_SlateShingles",
+        "M_FF_LimePlaster": "/FantisFactory/Materials/M_FF_LimePlaster",
+        "M_FF_HubPortal": "/FantisFactory/Tier00/Materials/M_FF_HubPortal",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_CastleBrick": "/FantisFactory/Materials/M_FF_CastleBrick",
+        "M_FF_HubWardrobe": "/FantisFactory/Tier00/Materials/M_FF_HubWardrobe",
+        "M_FF_HubToilet": "/FantisFactory/Tier00/Materials/M_FF_HubToilet",
+        "M_FF_HubBrazier": "/FantisFactory/Tier00/Materials/M_FF_HubBrazier",
+        "M_FF_HubLantern": "/FantisFactory/Tier00/Materials/M_FF_HubLantern"
+      }
+    }
+  ],
+  "save_dirs": [
+    "/FantisFactory/Tier00/Meshes"
+  ]
+}

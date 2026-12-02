@@ -1,5 +1,22 @@
 # FantisFactory Changelog
 
+## [0.4.1] - 2026-12-02
+
+### Bug Fixes & Stability
+- **Critical Crash Fix (Save Load & HUB Placement on Satisfactory `1.2.6` / `CL-523335`):** Removed all 5 secondary-base `IFGSignificanceInterface` (`ThisAdjustment = 1552`) SML hooks across `FantisAudioPatcher` and `FantisVisualPatcher` that caused `EXCEPTION_ACCESS_VIOLATION` (`AActor::GetNetOwningPlayerAnyRole`) when loading saves with factories or placing the HUB; replaced with safe primary-vtable (`ThisAdjustment == 0`) `BeginPlay` + `TryStart*`/`TryStop*` hooks and `GetIsSignificant()` polling in `OnAudioRefreshTick`.
+
+### The Keep (HUB) Overhaul & UI
+- **Redesigned Courtyard & Progressive Phase 0 Construction:** Rebuilt **The Keep (HUB)** with an open timber-and-stone courtyard, half-timbered lodge, walkable staircase collision, interior arcane toilet and medieval guild wardrobe, stone hearth burners, forge workbench, lectern terminal, and integrated stone platform curb.
+- **Progressive Stages & Build Hologram (`Holo_TradingPost_C`):** Added progressive 6-stage Phase 0 construction (`SM_FF_TheKeep_HUB_Stg01`–`Stg05` + `SM_FF_TheKeep_HUB`) and matching **`Holo_TradingPost_C`** build hologram stages while suppressing the vanilla freighter silhouette (`SM_TradingPostMeshBF_01`).
+- **Arcane Aether Crystal Terminal Button:** Replaced the HUB terminal's red milestone launch button and Tier 0 upgrade button with 3D-rendered glowing **Arcane Aether Crystal** UI graphics.
+
+### Tier 6 — Grand Railways Visual Pass (Early Testing)
+- Added custom meshes, PBR materials, and build/inventory icons for **Runed Rail Track**, **Runed Steam Locomotive**, **Guild Freight Carriage**, **Grand Railway Terminal**, **Solid & Fluid Freight Platforms**, **Stone & Catwalk Rail Platforms**, **Arcane Block & Path Semaphores**, and **Iron Buffer Stop** *(further railway polish planned for the next release)*.
+
+### Technical
+- Verified `0` non-zero `ThisAdjustment` hooks across all 68 Win64 Shipping hooks and maintained **strictly 5 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6`.
+- All C++20 standalone progression/audio tests, UE5 packaging, content purity, and environment checks pass.
+
 ## [0.4.0] - 2026-12-02
 
 ### Tier 5 — The Alchemical Era

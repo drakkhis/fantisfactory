@@ -38,12 +38,15 @@
 #include "UObject/UnrealType.h"
 
 #if !UE_SERVER
+#include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetBlueprintGeneratedClass.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Image.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
 #include "Styling/SlateBrush.h"
+#include "Styling/SlateColor.h"
+#include "UObject/UObjectIterator.h"
 #endif
 
 namespace
@@ -2420,15 +2423,15 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Runed Steam Locomotive"), TEXT("Locomotive"),
 		  TEXT("Articulated mithril-and-copper traction engine drawing power from electrified Runed Rail Tracks to haul massive guild freight consists."),
 		  nullptr,
-		  nullptr,
-		  nullptr,
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_RunedLocomotive_256.T_Icon_RunedLocomotive_256"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_RunedLocomotive_512.T_Icon_RunedLocomotive_512"),
 		  TEXT("Desc_Locomotive") },
 		{ TEXT("/Game/FactoryGame/Buildable/Vehicle/Train/Wagon/Desc_FreightWagon.Desc_FreightWagon_C"),
 		  TEXT("Guild Freight Carriage"), TEXT("Freight Car"),
 		  TEXT("Heavy oak-and-mithril flatcar bogie automatically cradling either bound oak crates for solid wares or glass cistern tanks for bulk fluids."),
 		  nullptr,
-		  nullptr,
-		  nullptr,
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_FreightCarriage_256.T_Icon_FreightCarriage_256"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_FreightCarriage_512.T_Icon_FreightCarriage_512"),
 		  TEXT("Desc_FreightWagon") },
 	};
 	for (const FItemOverrideSpec& Spec : kItemOverrides)
@@ -5307,6 +5310,10 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_ArcaneComputingMatrix_512.T_Icon_ArcaneComputingMatrix_512"),
 		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_ArcaneComputingMatrix_256.T_Icon_ArcaneComputingMatrix_256"),
 		  TEXT("Icon_5_2") },
+		{ kSchematic6_3Path,
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_RunedLocomotive_512.T_Icon_RunedLocomotive_512"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_RunedLocomotive_256.T_Icon_RunedLocomotive_256"),
+		  TEXT("Icon_6_3") },
 		{ kSchematic6_5Path,
 		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_MithrilPipe_Mk2_512.T_Icon_MithrilPipe_Mk2_512"),
 		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_MithrilPipe_Mk2_256.T_Icon_MithrilPipe_Mk2_256"),
@@ -5315,6 +5322,10 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_GrandDraftingHall_Mk2_512.T_Icon_GrandDraftingHall_Mk2_512"),
 		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_GrandDraftingHall_Mk2_256.T_Icon_GrandDraftingHall_Mk2_256"),
 		  TEXT("Icon_6_6") },
+		{ kSchematic6_7Path,
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_ArcanePathSemaphore_512.T_Icon_ArcanePathSemaphore_512"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_ArcanePathSemaphore_256.T_Icon_ArcanePathSemaphore_256"),
+		  TEXT("Icon_6_7") },
 		{ kResearchCaterium0Path,
 		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldOre_512.T_Icon_SunGoldOre_512"),
 		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldOre_256.T_Icon_SunGoldOre_256"),
@@ -5709,6 +5720,9 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	}
 
 	ApplyAwesomeShopOverrides();
+#if !UE_SERVER
+	PatchHubLaunchButtonWidgetChrome();
+#endif
 
 	UE_LOG(LogFantisFactory, Log,
 		TEXT("FFantisProgressionPatcher: Configured Tier 0-5 items, Alembics, Aether Power, Heavy Wagons, Milestones, MAM, Alternates, and AWESOME Shop (AxeStackSize=%d, PlanksStackSize=%d)."),
@@ -5901,6 +5915,203 @@ void FFantisProgressionPatcher::PatchAwesomeShopWidgetChrome()
 		TEXT("FFantisProgressionPatcher: Patched AWESOME Shop UI chrome (CouponImages=%d, BannerImages=%d)."),
 		SwappedCouponImages,
 		SwappedLogoImages);
+}
+
+void FFantisProgressionPatcher::PatchHubLaunchButtonWidgetChrome()
+{
+	if (WITH_EDITOR || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	auto LoadKeepResidentTex = [](const TCHAR* AssetPath, const TCHAR* Label) -> UTexture2D*
+	{
+		UTexture2D* Tex = LoadAndKeepAsset<UTexture2D>(AssetPath, Label);
+		if (IsValid(Tex))
+		{
+			Tex->bForceMiplevelsToBeResident = true;
+			Tex->bIgnoreStreamingMipBias = true;
+		}
+		return Tex;
+	};
+
+	UTexture2D* CrystalInactiveTex = LoadKeepResidentTex(
+		TEXT("/FantisFactory/Tier00/UI/T_UI_HubCrystal_Inactive.T_UI_HubCrystal_Inactive"),
+		TEXT("HubCrystal_Inactive"));
+	UTexture2D* CrystalActiveTex = LoadKeepResidentTex(
+		TEXT("/FantisFactory/Tier00/UI/T_UI_HubCrystal_Active.T_UI_HubCrystal_Active"),
+		TEXT("HubCrystal_Active"));
+	UTexture2D* CrystalHoverTex = LoadKeepResidentTex(
+		TEXT("/FantisFactory/Tier00/UI/T_UI_HubCrystal_Hover.T_UI_HubCrystal_Hover"),
+		TEXT("HubCrystal_Hover"));
+	UTexture2D* TutOffTex = LoadKeepResidentTex(
+		TEXT("/FantisFactory/Tier00/UI/T_UI_HubTutorialCrystal_Off.T_UI_HubTutorialCrystal_Off"),
+		TEXT("HubTutorialCrystal_Off"));
+	UTexture2D* TutInactiveTex = LoadKeepResidentTex(
+		TEXT("/FantisFactory/Tier00/UI/T_UI_HubTutorialCrystal_Inactive.T_UI_HubTutorialCrystal_Inactive"),
+		TEXT("HubTutorialCrystal_Inactive"));
+	UTexture2D* TutActiveTex = LoadKeepResidentTex(
+		TEXT("/FantisFactory/Tier00/UI/T_UI_HubTutorialCrystal_Active.T_UI_HubTutorialCrystal_Active"),
+		TEXT("HubTutorialCrystal_Active"));
+	UTexture2D* TutHoverTex = LoadKeepResidentTex(
+		TEXT("/FantisFactory/Tier00/UI/T_UI_HubTutorialCrystal_Hover.T_UI_HubTutorialCrystal_Hover"),
+		TEXT("HubTutorialCrystal_Hover"));
+
+	if (!CrystalInactiveTex && !CrystalActiveTex && !CrystalHoverTex && !TutOffTex && !TutInactiveTex && !TutActiveTex && !TutHoverTex)
+	{
+		return;
+	}
+
+	int32 SwappedImages = 0;
+	int32 RecoloredGlows = 0;
+	int32 PatchedLiveInstances = 0;
+
+	auto SwapImageKeepSize = [&SwappedImages](UImage* Img, UTexture2D* Tex)
+	{
+		if (IsValid(Img) && IsValid(Tex))
+		{
+			Img->SetBrushFromTexture(Tex, /*bMatchSize=*/false);
+			++SwappedImages;
+		}
+	};
+
+	auto PatchLaunchButtonTree = [&](UWidgetTree* Tree)
+	{
+		if (!IsValid(Tree))
+		{
+			return;
+		}
+		Tree->ForEachWidget([&](UWidget* Widget)
+		{
+			UImage* Img = Cast<UImage>(Widget);
+			if (!IsValid(Img))
+			{
+				return;
+			}
+			const UObject* ResObj = Img->GetBrush().GetResourceObject();
+			const FString ResName = ResObj ? ResObj->GetName() : FString();
+			const FString WidgetName = Img->GetName();
+
+			if (WidgetName.Equals(TEXT("ButtonImageHovered"), ESearchCase::IgnoreCase)
+				|| ResName.Contains(TEXT("HubPayoff_ButtonActive_Hover")))
+			{
+				SwapImageKeepSize(Img, CrystalHoverTex);
+			}
+			else if (WidgetName.Equals(TEXT("ButtonImage"), ESearchCase::IgnoreCase)
+				|| ResName.Contains(TEXT("HubPayoff_ButtonActive")))
+			{
+				SwapImageKeepSize(Img, CrystalActiveTex);
+			}
+			else if (WidgetName.Equals(TEXT("Image_1"), ESearchCase::IgnoreCase)
+				|| WidgetName.Equals(TEXT("Image_171"), ESearchCase::IgnoreCase))
+			{
+				Img->SetBrushTintColor(FSlateColor(FLinearColor(0.10f, 0.74f, 1.0f, 0.85f)));
+				Img->SetColorAndOpacity(FLinearColor(0.10f, 0.74f, 1.0f, 1.0f));
+				++RecoloredGlows;
+			}
+			else if (WidgetName.Equals(TEXT("Image_172"), ESearchCase::IgnoreCase)
+				|| WidgetName.Equals(TEXT("Image_2"), ESearchCase::IgnoreCase))
+			{
+				Img->SetBrushTintColor(FSlateColor(FLinearColor(0.70f, 0.96f, 1.0f, 0.90f)));
+				++RecoloredGlows;
+			}
+		});
+	};
+
+	auto PatchPlatformTree = [&](UWidgetTree* Tree)
+	{
+		if (!IsValid(Tree))
+		{
+			return;
+		}
+		Tree->ForEachWidget([&](UWidget* Widget)
+		{
+			UImage* Img = Cast<UImage>(Widget);
+			if (!IsValid(Img))
+			{
+				return;
+			}
+			const UObject* ResObj = Img->GetBrush().GetResourceObject();
+			const FString ResName = ResObj ? ResObj->GetName() : FString();
+			const FString WidgetName = Img->GetName();
+
+			if (WidgetName.Equals(TEXT("Image_189"), ESearchCase::IgnoreCase)
+				|| ResName.Contains(TEXT("HubPayoff_ButtonInactive")))
+			{
+				SwapImageKeepSize(Img, CrystalInactiveTex);
+			}
+			else if (WidgetName.Equals(TEXT("ButtonGlow"), ESearchCase::IgnoreCase)
+				|| ResName.Contains(TEXT("Gradient_SmallCircle")))
+			{
+				Img->SetBrushTintColor(FSlateColor(FLinearColor(0.12f, 0.78f, 1.0f, 0.85f)));
+				++RecoloredGlows;
+			}
+			else if (WidgetName.Equals(TEXT("TutorialButtonHover"), ESearchCase::IgnoreCase)
+				|| ResName.Contains(TEXT("HubPayoff_TutorialUpgradeButton_Hovered")))
+			{
+				SwapImageKeepSize(Img, TutHoverTex);
+			}
+			else if (WidgetName.Equals(TEXT("TutorialButtonActive"), ESearchCase::IgnoreCase)
+				|| ResName.Contains(TEXT("HubPayoff_TutorialUpgradeButton_Active")))
+			{
+				SwapImageKeepSize(Img, TutActiveTex);
+			}
+			else if (WidgetName.Equals(TEXT("TutorialButtonOff"), ESearchCase::IgnoreCase)
+				|| ResName.Contains(TEXT("HubPayoff_TutorialUpgradeButton_Off")))
+			{
+				SwapImageKeepSize(Img, TutOffTex);
+			}
+			else if (WidgetName.Equals(TEXT("TutorialButton"), ESearchCase::IgnoreCase)
+				|| ResName.Contains(TEXT("HubPayoff_TutorialUpgradeButton_Inactive")))
+			{
+				SwapImageKeepSize(Img, TutInactiveTex);
+			}
+		});
+	};
+
+	UClass* LaunchBtnCls = LoadAndKeepClass(
+		TEXT("/Game/FactoryGame/Buildable/Factory/TradingPost/Widget_TradingPost_LaunchButton.Widget_TradingPost_LaunchButton_C"),
+		TEXT("HubLaunchButtonWidgetBP"));
+	if (UWidgetBlueprintGeneratedClass* LaunchWBPGC = Cast<UWidgetBlueprintGeneratedClass>(LaunchBtnCls))
+	{
+		PatchLaunchButtonTree(LaunchWBPGC->GetWidgetTreeArchetype());
+	}
+
+	UClass* PlatformCls = LoadAndKeepClass(
+		TEXT("/Game/FactoryGame/Buildable/Factory/TradingPost/Widget_TradingPost_LanuchButtonPlatform.Widget_TradingPost_LanuchButtonPlatform_C"),
+		TEXT("HubLaunchButtonPlatformWidgetBP"));
+	if (UWidgetBlueprintGeneratedClass* PlatformWBPGC = Cast<UWidgetBlueprintGeneratedClass>(PlatformCls))
+	{
+		PatchPlatformTree(PlatformWBPGC->GetWidgetTreeArchetype());
+	}
+
+	if (LaunchBtnCls || PlatformCls)
+	{
+		for (TObjectIterator<UUserWidget> It; It; ++It)
+		{
+			UUserWidget* WidgetInst = *It;
+			if (!IsValid(WidgetInst) || WidgetInst->HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject))
+			{
+				continue;
+			}
+			if (LaunchBtnCls && WidgetInst->IsA(LaunchBtnCls))
+			{
+				PatchLaunchButtonTree(WidgetInst->WidgetTree);
+				++PatchedLiveInstances;
+			}
+			else if (PlatformCls && WidgetInst->IsA(PlatformCls))
+			{
+				PatchPlatformTree(WidgetInst->WidgetTree);
+				++PatchedLiveInstances;
+			}
+		}
+	}
+
+	UE_LOG(LogFantisFactory, Log,
+		TEXT("FFantisProgressionPatcher: Patched HUB Crystal Launch Button UI (SwappedImages=%d, RecoloredGlows=%d, LiveInstances=%d)."),
+		SwappedImages,
+		RecoloredGlows,
+		PatchedLiveInstances);
 }
 #endif
 

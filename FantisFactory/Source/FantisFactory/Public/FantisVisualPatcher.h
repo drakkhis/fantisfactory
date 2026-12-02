@@ -9,6 +9,7 @@ class AFGBuildable;
 class AFGBuildableConveyorLift;
 class AFGBuildableElevator;
 class AFGBuildableFactory;
+class AFGBuildableRailroadSignal;
 class AFGBuildableSpaceElevator;
 class AFGCrashSiteDebris;
 class AFGCrashSiteDebrisActor;
@@ -19,6 +20,8 @@ class AFGGamePhaseManager;
 class AFGManta;
 class AFGPortableMiner;
 class AFGPortableMinerDispenser;
+class AFGRailroadVehicle;
+class AFGRailroadVehicleHologram;
 class AFGStartingPod;
 class AFGWheeledVehicle;
 class AFGWheeledVehicleHologram;
@@ -79,6 +82,8 @@ struct FFantisVisualOverride
 	bool bOwnClassBlueprintOnly = false;
 	bool bDisableVatSfx = false;
 	TArray<FString> SuppressVfxPropertyNames;
+	bool bPatchRailroadTrackSplineMesh = false;
+	FString LeftHandedSignalMeshPath;
 };
 
 /**
@@ -132,6 +137,9 @@ private:
 	static void OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle);
 	static void OnWheeledVehicleProxyBeginPlay(AFGWheeledVehicleProxyActor* Proxy);
 	static void OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHologram* Hologram);
+	static void PatchRailroadSignalVisuals(AFGBuildableRailroadSignal* Signal);
+	static void OnRailroadVehicleBeginPlay(AFGRailroadVehicle* Vehicle);
+	static void OnRailroadVehicleHologramBeginPlay(AFGRailroadVehicleHologram* Hologram);
 	static void OnStartingPodBeginPlay(AFGStartingPod* StartingPod);
 	static void OnStartingPodIntroEvent(AFGStartingPod* StartingPod);
 	static void PatchStartingPodVisuals(AFGStartingPod* StartingPod, int32 RetryAttempt = 0);
@@ -146,6 +154,8 @@ private:
 	static bool PatchSkeletalMeshComponent(USkeletalMeshComponent* SkelComp, const FFantisResolvedOverride& Resolved);
 	static int32 PatchConveyorLiftMeshes(AFGBuildableConveyorLift* Lift, const FFantisResolvedOverride& Resolved);
 	static int32 PatchTradingPostStages(UObject* TargetObj, UStaticMesh* ReplacementMesh);
+	static int32 PatchTradingPostHologramClass(UStaticMesh* FallbackReplacementMesh);
+	static void OnTradingPostHologramBeginPlay(class AFGTradingPostHologram* Hologram);
 	static int32 PatchBlueprintHierarchy(UClass* BuildableClass, const FFantisResolvedOverride& Resolved);
 	static int32 PatchLightweightInstances(AFGBuildable* BuildableCDO, const FFantisResolvedOverride& Resolved);
 	static int32 PatchDecoratorFogPlanes(AFGBuildable* BuildableCDO, const FFantisResolvedOverride& Resolved);
