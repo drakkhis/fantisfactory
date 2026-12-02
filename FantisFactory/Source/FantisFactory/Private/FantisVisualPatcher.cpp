@@ -18,19 +18,11 @@
 #include "Buildables/FGBuildablePipeReservoir.h"
 #include "Buildables/FGBuildablePole.h"
 #include "Buildables/FGBuildablePowerStorage.h"
-#include "Buildables/FGBuildableRailroadSignal.h"
-#include "Buildables/FGBuildableRailroadTrack.h"
 #include "Buildables/FGBuildableSpaceElevator.h"
 #include "Buildables/FGBuildableTradingPost.h"
-#include "Buildables/FGBuildableTrainPlatformCargo.h"
 #include "Buildables/FGBuildableWallPassthrough.h"
 #include "FGElevatorCabin.h"
 #include "FGElevatorTypes.h"
-#include "FGFreightWagon.h"
-#include "FGLocomotive.h"
-#include "FGRailroadSignalBlock.h"
-#include "FGRailroadVehicle.h"
-#include "Hologram/FGRailroadVehicleHologram.h"
 #include "Animation/AnimSequence.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/LightComponent.h"
@@ -139,8 +131,6 @@ struct FFantisResolvedOverride
 	bool bOwnClassBlueprintOnly = false;
 	bool bDisableVatSfx = false;
 	TArray<FString> SuppressVfxPropertyNames;
-	bool bPatchRailroadTrackSplineMesh = false;
-	TWeakObjectPtr<UStaticMesh> LeftHandedSignalMesh;
 };
 
 namespace
@@ -197,9 +187,6 @@ FDelegateHandle GGamePhaseOnRepHandle;
 FDelegateHandle GWheeledVehicleBeginPlayHandle;
 FDelegateHandle GWheeledVehicleProxyBeginPlayHandle;
 FDelegateHandle GWheeledVehicleHologramBeginPlayHandle;
-FDelegateHandle GRailroadSignalApplyStateHandle;
-FDelegateHandle GRailroadVehicleBeginPlayHandle;
-FDelegateHandle GRailroadVehicleHologramBeginPlayHandle;
 FDelegateHandle GStartingPodBeginPlayHandle;
 FDelegateHandle GVisualStartingPodSetupAfterHandle;
 FDelegateHandle GStartingPodEndAfterHandle;
@@ -255,10 +242,6 @@ TWeakObjectPtr<UStaticMesh> GCachedHeavySteamWainWheelMesh;
 TWeakObjectPtr<UStaticMesh> GCachedHeavySteamWainProxyMesh;
 TWeakObjectPtr<UStaticMesh> GCachedTankerCoachBodyMesh;
 TWeakObjectPtr<UStaticMesh> GCachedTankerCoachProxyMesh;
-TWeakObjectPtr<UStaticMesh> GCachedRunedLocomotiveBodyMesh;
-TWeakObjectPtr<UStaticMesh> GCachedFreightCarriageBodyMesh;
-TWeakObjectPtr<UStaticMesh> GCachedFreightCargoCrateMesh;
-TWeakObjectPtr<UStaticMesh> GCachedFreightCargoTankMesh;
 TWeakObjectPtr<UStaticMesh> GCachedArrivalVesselBodyMesh;
 TWeakObjectPtr<UStaticMesh> GCachedArrivalVesselDoorMesh;
 TWeakObjectPtr<UStaticMesh> GCachedArrivalVesselScreenMesh;
@@ -3150,145 +3133,6 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 	}
 	{
 		FFantisVisualOverride O = MakeTier3Override(
-			TEXT("Stage6_RunedRailTrack"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Track/Build_RailroadTrack.Build_RailroadTrack_C"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Track/Desc_RailroadTrack.Desc_RailroadTrack_C"),
-			TEXT("SM_TrainTrack_02"),
-			TEXT("/FantisFactory/Tier06/Meshes/SM_FF_RunedRailTrack.SM_FF_RunedRailTrack"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_RunedRailTrack_256.T_Icon_RunedRailTrack_256"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_RunedRailTrack_512.T_Icon_RunedRailTrack_512"));
-		O.bPatchRailroadTrackSplineMesh = true;
-		Items.Add(MoveTemp(O));
-	}
-	{
-		FFantisVisualOverride O = MakeTier3Override(
-			TEXT("Stage6_RunedRailTrackIntegrated"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Track/Build_RailroadTrackIntegrated.Build_RailroadTrackIntegrated_C"),
-			TEXT(""),
-			TEXT("SM_TrainTrack_02"),
-			TEXT("/FantisFactory/Tier06/Meshes/SM_FF_RunedRailTrack.SM_FF_RunedRailTrack"),
-			TEXT(""),
-			TEXT(""));
-		O.bPatchRailroadTrackSplineMesh = true;
-		Items.Add(MoveTemp(O));
-	}
-	{
-		FFantisVisualOverride O = MakeTier3Override(
-			TEXT("Stage6_GrandRailwayTerminal"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainStation.Build_TrainStation_C"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Desc_TrainStation.Desc_TrainStation_C"),
-			TEXT("SM_Trainstation_01"),
-			TEXT("/FantisFactory/Tier06/Meshes/SM_FF_GrandRailwayTerminal.SM_FF_GrandRailwayTerminal"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_GrandRailwayTerminal_256.T_Icon_GrandRailwayTerminal_256"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_GrandRailwayTerminal_512.T_Icon_GrandRailwayTerminal_512"));
-		O.bVerifyLadderOverlap = true;
-		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
-		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
-		Items.Add(MoveTemp(O));
-	}
-	{
-		FFantisVisualOverride O = MakeTier3Override(
-			TEXT("Stage6_SolidFreightPlatform"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainDockingStation.Build_TrainDockingStation_C"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Desc_TrainDockingStation.Desc_TrainDockingStation_C"),
-			TEXT("SM_DockingPlatform_01"),
-			TEXT("/FantisFactory/Tier06/Meshes/SM_FF_SolidFreightPlatform.SM_FF_SolidFreightPlatform"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_SolidFreightPlatform_256.T_Icon_SolidFreightPlatform_256"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_SolidFreightPlatform_512.T_Icon_SolidFreightPlatform_512"));
-		O.HideVanillaMeshNames = { TEXT("SM_DockingPlatform_SKProxy_01"), TEXT("SM_DockingContainer_01") };
-		O.HideVanillaSkeletalMeshNames = { TEXT("SK_DockingPlatform_01") };
-		O.SecondaryMeshReplacements.Add(
-			TEXT("SM_Freight_Cargo"),
-			TEXT("/FantisFactory/Tier06/Meshes/SM_FF_FreightCargoCrate.SM_FF_FreightCargoCrate"));
-		O.bSuppressDecoratorFogPlanes = true;
-		O.bVerifyLadderOverlap = true;
-		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
-		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
-		Items.Add(MoveTemp(O));
-	}
-	{
-		FFantisVisualOverride O = MakeTier3Override(
-			TEXT("Stage6_FluidFreightPlatform"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainDockingStationLiquid.Build_TrainDockingStationLiquid_C"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Desc_TrainDockingStationLiquid.Desc_TrainDockingStationLiquid_C"),
-			TEXT("SM_DockingPlatform_01"),
-			TEXT("/FantisFactory/Tier06/Meshes/SM_FF_FluidFreightPlatform.SM_FF_FluidFreightPlatform"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_FluidFreightPlatform_256.T_Icon_FluidFreightPlatform_256"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_FluidFreightPlatform_512.T_Icon_FluidFreightPlatform_512"));
-		O.HideVanillaMeshNames = { TEXT("SM_DockingPlatform_SKProxy_01"), TEXT("SM_DockingContainerLiquid_01") };
-		O.HideVanillaSkeletalMeshNames = { TEXT("SK_DockingPlatform_01") };
-		O.SecondaryMeshReplacements.Add(
-			TEXT("SM_Freight_Fuel"),
-			TEXT("/FantisFactory/Tier06/Meshes/SM_FF_FreightCargoTank.SM_FF_FreightCargoTank"));
-		O.bSuppressDecoratorFogPlanes = true;
-		O.bVerifyLadderOverlap = true;
-		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
-		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
-		Items.Add(MoveTemp(O));
-	}
-	{
-		FFantisVisualOverride O = MakeTier3Override(
-			TEXT("Stage6_StoneRailPlatform"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainPlatformEmpty.Build_TrainPlatformEmpty_C"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Desc_TrainPlatformEmpty.Desc_TrainPlatformEmpty_C"),
-			TEXT("SM_TrainPlatformEmpty"),
-			TEXT("/FantisFactory/Tier06/Meshes/SM_FF_StoneRailPlatform.SM_FF_StoneRailPlatform"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_StoneRailPlatform_256.T_Icon_StoneRailPlatform_256"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_StoneRailPlatform_512.T_Icon_StoneRailPlatform_512"));
-		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
-		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
-		Items.Add(MoveTemp(O));
-	}
-	{
-		FFantisVisualOverride O = MakeTier3Override(
-			TEXT("Stage6_CatwalkRailPlatform"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainPlatformEmpty_02.Build_TrainPlatformEmpty_02_C"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Desc_TrainPlatformEmpty_02.Desc_TrainPlatformEmpty_02_C"),
-			TEXT("SM_TrainPlatformEmpty"),
-			TEXT("/FantisFactory/Tier06/Meshes/SM_FF_StoneRailPlatform.SM_FF_StoneRailPlatform"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_CatwalkRailPlatform_256.T_Icon_CatwalkRailPlatform_256"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_CatwalkRailPlatform_512.T_Icon_CatwalkRailPlatform_512"));
-		O.SecondaryMeshReplacements.Add(
-			TEXT("SM_TrainCatwalk_02"),
-			TEXT("/FantisFactory/Tier06/Meshes/SM_FF_CatwalkRailPlatform.SM_FF_CatwalkRailPlatform"));
-		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
-		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
-		Items.Add(MoveTemp(O));
-	}
-	{
-		FFantisVisualOverride O = MakeTier3Override(
-			TEXT("Stage6_ArcaneBlockSemaphore"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Signal/Build_RailroadBlockSignal.Build_RailroadBlockSignal_C"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Signal/Desc_RailroadBlockSignal.Desc_RailroadBlockSignal_C"),
-			TEXT("SM_TrainSignalType01_01"),
-			TEXT("/FantisFactory/Tier06/Meshes/SM_FF_ArcaneBlockSemaphore_R.SM_FF_ArcaneBlockSemaphore_R"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_ArcaneBlockSemaphore_256.T_Icon_ArcaneBlockSemaphore_256"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_ArcaneBlockSemaphore_512.T_Icon_ArcaneBlockSemaphore_512"));
-		O.LeftHandedSignalMeshPath = TEXT("/FantisFactory/Tier06/Meshes/SM_FF_ArcaneBlockSemaphore_L.SM_FF_ArcaneBlockSemaphore_L");
-		Items.Add(MoveTemp(O));
-	}
-	{
-		FFantisVisualOverride O = MakeTier3Override(
-			TEXT("Stage6_ArcanePathSemaphore"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Signal/Build_RailroadPathSignal.Build_RailroadPathSignal_C"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/Train/Signal/Desc_RailroadPathSignal.Desc_RailroadPathSignal_C"),
-			TEXT("SM_TrainSignalType02_01"),
-			TEXT("/FantisFactory/Tier06/Meshes/SM_FF_ArcanePathSemaphore_R.SM_FF_ArcanePathSemaphore_R"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_ArcanePathSemaphore_256.T_Icon_ArcanePathSemaphore_256"),
-			TEXT("/FantisFactory/Tier06/Icons/T_Icon_ArcanePathSemaphore_512.T_Icon_ArcanePathSemaphore_512"));
-		O.LeftHandedSignalMeshPath = TEXT("/FantisFactory/Tier06/Meshes/SM_FF_ArcanePathSemaphore_L.SM_FF_ArcanePathSemaphore_L");
-		Items.Add(MoveTemp(O));
-	}
-	Items.Add(MakeTier3Override(
-		TEXT("Stage6_IronBufferStop"),
-		TEXT("/Game/FactoryGame/Buildable/Factory/Train/EndStop/Build_RailroadEndStop.Build_RailroadEndStop_C"),
-		TEXT("/Game/FactoryGame/Buildable/Factory/Train/EndStop/Desc_RailroadEndStop.Desc_RailroadEndStop_C"),
-		TEXT("SM_RailwayEndStop_01"),
-		TEXT("/FantisFactory/Tier06/Meshes/SM_FF_IronBufferStop.SM_FF_IronBufferStop"),
-		TEXT("/FantisFactory/Tier06/Icons/T_Icon_IronBufferStop_256.T_Icon_IronBufferStop_256"),
-		TEXT("/FantisFactory/Tier06/Icons/T_Icon_IronBufferStop_512.T_Icon_IronBufferStop_512")));
-	{
-		FFantisVisualOverride O = MakeTier3Override(
 			TEXT("Stage6_ArcaneProgrammableSplitter"),
 			TEXT("/Game/FactoryGame/Buildable/Factory/CA_SplitterProgrammable/Build_ConveyorAttachmentSplitterProgrammable.Build_ConveyorAttachmentSplitterProgrammable_C"),
 			TEXT("/Game/FactoryGame/Buildable/Factory/CA_SplitterProgrammable/Desc_ConveyorAttachmentSplitterProgrammable.Desc_ConveyorAttachmentSplitterProgrammable_C"),
@@ -3731,26 +3575,6 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 		{
 			OnWheeledVehicleHologramBeginPlay(Self);
 		});
-	GRailroadSignalApplyStateHandle = SUBSCRIBE_METHOD_AFTER(
-		AFGBuildableRailroadSignal::ApplyVisualState,
-		[](AFGBuildableRailroadSignal* Self, int16 /*State*/)
-		{
-			PatchRailroadSignalVisuals(Self);
-		});
-	GRailroadVehicleBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGRailroadVehicle,
-		BeginPlay,
-		[](AFGRailroadVehicle* Self)
-		{
-			OnRailroadVehicleBeginPlay(Self);
-		});
-	GRailroadVehicleHologramBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGRailroadVehicleHologram,
-		BeginPlay,
-		[](AFGRailroadVehicleHologram* Self)
-		{
-			OnRailroadVehicleHologramBeginPlay(Self);
-		});
 	GStartingPodBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 		AFGStartingPod,
 		BeginPlay,
@@ -3992,21 +3816,6 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGWheeledVehicleHologram, BeginPlay, GWheeledVehicleHologramBeginPlayHandle);
 			GWheeledVehicleHologramBeginPlayHandle.Reset();
 		}
-		if (GRailroadSignalApplyStateHandle.IsValid())
-		{
-			UNSUBSCRIBE_METHOD(AFGBuildableRailroadSignal::ApplyVisualState, GRailroadSignalApplyStateHandle);
-			GRailroadSignalApplyStateHandle.Reset();
-		}
-		if (GRailroadVehicleBeginPlayHandle.IsValid())
-		{
-			UNSUBSCRIBE_UOBJECT_METHOD(AFGRailroadVehicle, BeginPlay, GRailroadVehicleBeginPlayHandle);
-			GRailroadVehicleBeginPlayHandle.Reset();
-		}
-		if (GRailroadVehicleHologramBeginPlayHandle.IsValid())
-		{
-			UNSUBSCRIBE_UOBJECT_METHOD(AFGRailroadVehicleHologram, BeginPlay, GRailroadVehicleHologramBeginPlayHandle);
-			GRailroadVehicleHologramBeginPlayHandle.Reset();
-		}
 		if (GStartingPodBeginPlayHandle.IsValid())
 		{
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGStartingPod, BeginPlay, GStartingPodBeginPlayHandle);
@@ -4123,10 +3932,6 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedHeavySteamWainProxyMesh.Reset();
 	GCachedTankerCoachBodyMesh.Reset();
 	GCachedTankerCoachProxyMesh.Reset();
-	GCachedRunedLocomotiveBodyMesh.Reset();
-	GCachedFreightCarriageBodyMesh.Reset();
-	GCachedFreightCargoCrateMesh.Reset();
-	GCachedFreightCargoTankMesh.Reset();
 	GCachedAetherWingHarnessMesh.Reset();
 	GCachedArcaneArquebusMesh.Reset();
 	GCachedArrivalVesselBodyMesh.Reset();
@@ -4727,7 +4532,6 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 	Resolved.bBlockVanillaColoring = Override.bBlockVanillaColoring;
 	Resolved.bPatchConveyorBeltSplineMesh = Override.bPatchConveyorBeltSplineMesh;
 	Resolved.bPatchPipelineSplineMesh = Override.bPatchPipelineSplineMesh;
-	Resolved.bPatchRailroadTrackSplineMesh = Override.bPatchRailroadTrackSplineMesh;
 	Resolved.bSuppressDecoratorFogPlanes = Override.bSuppressDecoratorFogPlanes;
 	Resolved.bOverrideProductionIndicatorTransform = Override.bOverrideProductionIndicatorTransform;
 	Resolved.ProductionIndicatorRelativeLocation = Override.ProductionIndicatorRelativeLocation;
@@ -4792,13 +4596,6 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 		Resolved.ReplacementPipeSupportHeadMesh = LoadAndKeepStaticMesh(
 			Override.ReplacementPipeSupportHeadMeshPath,
 			TEXT("ReplacementPipeSupportHeadMesh"));
-	}
-
-	if (!Override.LeftHandedSignalMeshPath.IsEmpty())
-	{
-		Resolved.LeftHandedSignalMesh = LoadAndKeepStaticMesh(
-			Override.LeftHandedSignalMeshPath,
-			TEXT("LeftHandedSignalMesh"));
 	}
 
 	for (const TPair<FString, FString>& SecPair : Override.SecondaryMeshReplacements)
@@ -4875,30 +4672,6 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 				{
 					FFantisFactoryModule::KeepAssetAlive(SplineMat);
 					PipeCDO->mSplineMeshMaterial = SplineMat;
-				}
-				++PatchedComponents;
-			}
-		}
-
-		if (Override.bPatchRailroadTrackSplineMesh)
-		{
-			if (AFGBuildableRailroadTrack* TrackCDO = Cast<AFGBuildableRailroadTrack>(BuildableCDO))
-			{
-				TrackCDO->mMesh = NewMesh;
-				TrackCDO->mMeshLength = 1200.0f;
-				++PatchedComponents;
-			}
-		}
-
-		if (AFGBuildableRailroadSignal* SignalCDO = Cast<AFGBuildableRailroadSignal>(BuildableCDO))
-		{
-			if (UFGBuildableRailroadSignalSparseData* Sparse = SignalCDO->mRailroadSignalSparesDataCDO)
-			{
-				FFantisFactoryModule::KeepAssetAlive(Sparse);
-				Sparse->mRightHandedMesh = NewMesh;
-				if (Resolved.LeftHandedSignalMesh.IsValid())
-				{
-					Sparse->mLeftHandedMesh = Resolved.LeftHandedSignalMesh.Get();
 				}
 				++PatchedComponents;
 			}
@@ -6998,15 +6771,6 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 		}
 	}
 
-	if (Resolved->bPatchRailroadTrackSplineMesh)
-	{
-		if (AFGBuildableRailroadTrack* Track = Cast<AFGBuildableRailroadTrack>(Buildable))
-		{
-			Track->mMesh = Resolved->ReplacementMesh.Get();
-			Track->mMeshLength = 1200.0f;
-		}
-	}
-
 	if (Resolved->ReplacementPipeSupportHeadMesh.IsValid())
 	{
 		if (AFGBuildablePolePipe* PipePole = Cast<AFGBuildablePolePipe>(Buildable))
@@ -7164,11 +6928,6 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 					FVector(0.0, 0.0, 1550.0),
 					EAnimatedVisualKind::PowerAugmenterCore);
 			}
-		}
-
-		if (AFGBuildableRailroadSignal* Signal = Cast<AFGBuildableRailroadSignal>(Buildable))
-		{
-			PatchRailroadSignalVisuals(Signal);
 		}
 
 		if (Resolved->Id == FName(TEXT("Stage3_PipeSightRing")))
@@ -7760,36 +7519,6 @@ bool FFantisVisualPatcher::ApplyVehicleVisualCaches()
 		TEXT("/FantisFactory/Tier05/Meshes/SM_FF_TankerCoach_Proxy.SM_FF_TankerCoach_Proxy"),
 		GCachedTankerCoachProxyMesh,
 		TEXT("tankercoach"));
-	UStaticMesh* LocoBodyMesh = LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier06/Meshes/SM_FF_RunedLocomotive_Body.SM_FF_RunedLocomotive_Body"),
-		GCachedRunedLocomotiveBodyMesh,
-		TEXT("locomotive"));
-	UStaticMesh* WagonBodyMesh = LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier06/Meshes/SM_FF_FreightCarriage_Body.SM_FF_FreightCarriage_Body"),
-		GCachedFreightCarriageBodyMesh,
-		TEXT("freightwagon"));
-	UStaticMesh* CargoCrateMesh = LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier06/Meshes/SM_FF_FreightCargoCrate.SM_FF_FreightCargoCrate"),
-		GCachedFreightCargoCrateMesh,
-		TEXT("freightcargo_crate"));
-	UStaticMesh* CargoTankMesh = LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier06/Meshes/SM_FF_FreightCargoTank.SM_FF_FreightCargoTank"),
-		GCachedFreightCargoTankMesh,
-		TEXT("freightcargo_tank"));
-
-	if (IsValid(CargoCrateMesh) && IsValid(CargoTankMesh))
-	{
-		if (UClass* WagonClass = LoadObject<UClass>(nullptr, TEXT("/Game/FactoryGame/Buildable/Vehicle/Train/Wagon/BP_FreightWagon.BP_FreightWagon_C")))
-		{
-			FFantisFactoryModule::KeepAssetAlive(WagonClass);
-			if (AFGFreightWagon* WagonCDO = Cast<AFGFreightWagon>(WagonClass->GetDefaultObject()))
-			{
-				FFantisFactoryModule::KeepAssetAlive(WagonCDO);
-				WagonCDO->mContainerMeshStandard = CargoCrateMesh;
-				WagonCDO->mContainerMeshLiquid = CargoTankMesh;
-			}
-		}
-	}
 
 	auto PatchProxyCDO = [](const TCHAR* ProxyBpPath, UStaticMesh* TargetProxyMesh)
 	{
@@ -7817,8 +7546,7 @@ bool FFantisVisualPatcher::ApplyVehicleVisualCaches()
 	return IsValid(BodyMesh) && IsValid(WheelMesh) && IsValid(ProxyMesh)
 		&& IsValid(ExpBodyMesh) && IsValid(ExpWheelMesh) && IsValid(ExpProxyMesh)
 		&& IsValid(WainBodyMesh) && IsValid(WainWheelMesh) && IsValid(WainProxyMesh)
-		&& IsValid(TankerBodyMesh) && IsValid(TankerProxyMesh)
-		&& IsValid(LocoBodyMesh) && IsValid(WagonBodyMesh) && IsValid(CargoCrateMesh) && IsValid(CargoTankMesh);
+		&& IsValid(TankerBodyMesh) && IsValid(TankerProxyMesh);
 }
 
 void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle)
@@ -8107,246 +7835,6 @@ void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHo
 		if (IsValid(HoloMat))
 		{
 			const int32 NumMats = FMath::Max(HoloSMC->GetNumMaterials(), ProxyMesh->GetStaticMaterials().Num());
-			for (int32 SlotIdx = 0; SlotIdx < NumMats; ++SlotIdx)
-			{
-				HoloSMC->SetMaterial(SlotIdx, HoloMat);
-			}
-		}
-	}
-}
-
-void FFantisVisualPatcher::PatchRailroadSignalVisuals(AFGBuildableRailroadSignal* Signal)
-{
-	if (!IsValid(Signal) || IsRunningDedicatedServer() || Signal->IsTemplate())
-	{
-		return;
-	}
-	UFGColoredInstanceMeshProxy* SignalSMC = Signal->mSignalComponent;
-	if (!IsValid(SignalSMC))
-	{
-		return;
-	}
-
-	if (const UFGBuildableRailroadSignalSparseData* Sparse = Signal->GetRailroadSignalSparesData())
-	{
-		UStaticMesh* TargetMesh = Signal->IsLeftHanded() ? Sparse->mLeftHandedMesh.Get() : Sparse->mRightHandedMesh.Get();
-		if (IsValid(TargetMesh) && SignalSMC->GetStaticMesh() != TargetMesh)
-		{
-			SignalSMC->SetStaticMesh(TargetMesh);
-			SignalSMC->EmptyOverrideMaterials();
-		}
-	}
-
-	SignalSMC->mBlockInstancing = true;
-	SignalSMC->mBlockBuildableCustomizationUpdates = true;
-	SignalSMC->mBlockColoring = true;
-
-	UStaticMesh* SigMesh = SignalSMC->GetStaticMesh();
-	if (!IsValid(SigMesh))
-	{
-		return;
-	}
-
-	const ERailroadBlockValidation Validation = Signal->GetBlockValidation();
-	const ERailroadSignalAspect Aspect = Signal->GetAspect();
-	FLinearColor AspectColor(1.0f, 0.65f, 0.04f, 1.0f);
-	float AspectStrength = 6.5f;
-	if (Validation == ERailroadBlockValidation::RBV_Valid && Aspect != ERailroadSignalAspect::RSA_None)
-	{
-		switch (Aspect)
-		{
-		case ERailroadSignalAspect::RSA_Clear:
-			AspectColor = FLinearColor(0.08f, 0.95f, 0.25f, 1.0f);
-			AspectStrength = 7.5f;
-			break;
-		case ERailroadSignalAspect::RSA_Stop:
-			AspectColor = FLinearColor(1.0f, 0.08f, 0.05f, 1.0f);
-			AspectStrength = 8.0f;
-			break;
-		case ERailroadSignalAspect::RSA_Dock:
-			AspectColor = FLinearColor(0.15f, 0.75f, 1.0f, 1.0f);
-			AspectStrength = 7.5f;
-			break;
-		default:
-			break;
-		}
-	}
-
-	const TArray<FStaticMaterial>& StaticMats = SigMesh->GetStaticMaterials();
-	for (int32 SlotIdx = 0; SlotIdx < StaticMats.Num(); ++SlotIdx)
-	{
-		UMaterialInterface* BaseMat = StaticMats[SlotIdx].MaterialInterface;
-		if (!IsValid(BaseMat) || !BaseMat->GetName().Contains(TEXT("EmberGlow"), ESearchCase::IgnoreCase))
-		{
-			continue;
-		}
-		UMaterialInstanceDynamic* MID = Cast<UMaterialInstanceDynamic>(SignalSMC->GetMaterial(SlotIdx));
-		if (!IsValid(MID))
-		{
-			MID = SignalSMC->CreateDynamicMaterialInstance(SlotIdx, BaseMat);
-		}
-		if (IsValid(MID))
-		{
-			MID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), AspectColor);
-			MID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), AspectStrength);
-		}
-	}
-}
-
-void FFantisVisualPatcher::OnRailroadVehicleBeginPlay(AFGRailroadVehicle* Vehicle)
-{
-	if (!IsValid(Vehicle) || IsRunningDedicatedServer())
-	{
-		return;
-	}
-	const bool bIsLoco = Vehicle->IsA<AFGLocomotive>()
-		|| Vehicle->GetClass()->GetName().Contains(TEXT("Locomotive"), ESearchCase::IgnoreCase);
-	const bool bIsWagon = !bIsLoco && (Vehicle->IsA<AFGFreightWagon>()
-		|| Vehicle->GetClass()->GetName().Contains(TEXT("FreightWagon"), ESearchCase::IgnoreCase));
-	if (!bIsLoco && !bIsWagon)
-	{
-		return;
-	}
-
-	if (!GCachedRunedLocomotiveBodyMesh.IsValid()
-		|| !GCachedFreightCarriageBodyMesh.IsValid()
-		|| !GCachedFreightCargoCrateMesh.IsValid()
-		|| !GCachedFreightCargoTankMesh.IsValid())
-	{
-		ApplyVehicleVisualCaches();
-	}
-
-	Vehicle->mDisplayName = FText::FromString(bIsLoco ? TEXT("Runed Steam Locomotive") : TEXT("Guild Freight Carriage"));
-	UStaticMesh* BodyMesh = bIsLoco ? GCachedRunedLocomotiveBodyMesh.Get() : GCachedFreightCarriageBodyMesh.Get();
-	USkeletalMeshComponent* VehicleMesh = Vehicle->GetMesh();
-	if (!IsValid(BodyMesh) || !IsValid(VehicleMesh))
-	{
-		return;
-	}
-
-	VehicleMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
-	HideMeshRenderPassOnly(VehicleMesh);
-
-	const FName BodyTag(bIsLoco ? TEXT("FF_RunedLocomotive_Body") : TEXT("FF_FreightCarriage_Body"));
-	TArray<UStaticMeshComponent*> StaticComponents;
-	Vehicle->GetComponents<UStaticMeshComponent>(StaticComponents);
-	for (UStaticMeshComponent* SMC : StaticComponents)
-	{
-		if (!IsValid(SMC) || SMC->ComponentTags.Contains(BodyTag))
-		{
-			continue;
-		}
-		const UStaticMesh* CurMesh = SMC->GetStaticMesh();
-		const FString MeshName = CurMesh ? CurMesh->GetName() : FString();
-		if (bIsWagon && (MeshName.Equals(TEXT("SM_Freight_Cargo"), ESearchCase::IgnoreCase)
-			|| MeshName.Equals(TEXT("SM_Freight_Fuel"), ESearchCase::IgnoreCase)))
-		{
-			UStaticMesh* CargoReplacement = MeshName.Equals(TEXT("SM_Freight_Fuel"), ESearchCase::IgnoreCase)
-				? GCachedFreightCargoTankMesh.Get()
-				: GCachedFreightCargoCrateMesh.Get();
-			if (IsValid(CargoReplacement))
-			{
-				SMC->SetStaticMesh(CargoReplacement);
-				SMC->EmptyOverrideMaterials();
-			}
-			continue;
-		}
-		if (MeshName.Contains(bIsLoco ? TEXT("Locomotive") : TEXT("Freight_Wagon"), ESearchCase::IgnoreCase))
-		{
-			HideMeshRenderPassOnly(SMC);
-		}
-	}
-
-	AttachOrRefreshVehicleStaticPart(Vehicle, VehicleMesh, NAME_None, BodyTag, BodyMesh);
-}
-
-void FFantisVisualPatcher::OnRailroadVehicleHologramBeginPlay(AFGRailroadVehicleHologram* Hologram)
-{
-	if (!IsValid(Hologram) || IsRunningDedicatedServer())
-	{
-		return;
-	}
-	const FString HoloClassName = Hologram->GetClass()->GetName();
-	bool bIsLocoHolo = HoloClassName.Contains(TEXT("Locomotive"), ESearchCase::IgnoreCase);
-	bool bIsWagonHolo = !bIsLocoHolo && HoloClassName.Contains(TEXT("FreightWagon"), ESearchCase::IgnoreCase);
-
-	TArray<UMeshComponent*> VanillaMeshes;
-	USceneComponent* TargetParent = Hologram->GetRootComponent();
-	UMaterialInterface* HoloMat = nullptr;
-
-	TArray<USkeletalMeshComponent*> SkelComponents;
-	Hologram->GetComponents<USkeletalMeshComponent>(SkelComponents);
-	for (USkeletalMeshComponent* SkelComp : SkelComponents)
-	{
-		if (!IsValid(SkelComp))
-		{
-			continue;
-		}
-		const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
-		const FString SkelName = SkelAsset ? SkelAsset->GetName() : FString();
-		const bool bMatchLoco = bIsLocoHolo || SkelName.Contains(TEXT("Locomotive"), ESearchCase::IgnoreCase);
-		const bool bMatchWagon = !bMatchLoco && (bIsWagonHolo || SkelName.Contains(TEXT("Freight_Wagon"), ESearchCase::IgnoreCase));
-		if (bMatchLoco || bMatchWagon)
-		{
-			bIsLocoHolo |= bMatchLoco;
-			bIsWagonHolo |= bMatchWagon;
-			VanillaMeshes.Add(SkelComp);
-			if (!IsValid(HoloMat))
-			{
-				HoloMat = SkelComp->GetMaterial(0);
-			}
-		}
-	}
-
-	TArray<UStaticMeshComponent*> StaticComponents;
-	Hologram->GetComponents<UStaticMeshComponent>(StaticComponents);
-	for (UStaticMeshComponent* SMC : StaticComponents)
-	{
-		if (!IsValid(SMC)
-			|| SMC->GetName().StartsWith(TEXT("FF_RunedLocomotive"))
-			|| SMC->GetName().StartsWith(TEXT("FF_FreightCarriage")))
-		{
-			continue;
-		}
-		const UStaticMesh* StaticAsset = SMC->GetStaticMesh();
-		const FString StaticName = StaticAsset ? StaticAsset->GetName() : FString();
-		const bool bMatchLoco = StaticName.Contains(TEXT("Locomotive"), ESearchCase::IgnoreCase);
-		const bool bMatchWagon = !bMatchLoco && StaticName.Contains(TEXT("Freight"), ESearchCase::IgnoreCase);
-		if (bMatchLoco || bMatchWagon)
-		{
-			bIsLocoHolo |= bMatchLoco;
-			bIsWagonHolo |= bMatchWagon;
-			VanillaMeshes.Add(SMC);
-			if (!IsValid(HoloMat))
-			{
-				HoloMat = SMC->GetMaterial(0);
-			}
-		}
-	}
-
-	if (!bIsLocoHolo && !bIsWagonHolo)
-	{
-		return;
-	}
-	if (!GCachedRunedLocomotiveBodyMesh.IsValid() || !GCachedFreightCarriageBodyMesh.IsValid())
-	{
-		ApplyVehicleVisualCaches();
-	}
-	UStaticMesh* HoloMesh = bIsLocoHolo ? GCachedRunedLocomotiveBodyMesh.Get() : GCachedFreightCarriageBodyMesh.Get();
-	const FName HoloTag(bIsLocoHolo ? TEXT("FF_RunedLocomotive_HoloMesh") : TEXT("FF_FreightCarriage_HoloMesh"));
-	if (!IsValid(HoloMesh) || !IsValid(TargetParent))
-	{
-		return;
-	}
-	for (UMeshComponent* VanillaComp : VanillaMeshes)
-	{
-		HideMeshRenderPassOnly(VanillaComp);
-	}
-	if (UStaticMeshComponent* HoloSMC = AttachOrRefreshVehicleStaticPart(Hologram, TargetParent, NAME_None, HoloTag, HoloMesh))
-	{
-		if (IsValid(HoloMat))
-		{
-			const int32 NumMats = FMath::Max(HoloSMC->GetNumMaterials(), HoloMesh->GetStaticMaterials().Num());
 			for (int32 SlotIdx = 0; SlotIdx < NumMats; ++SlotIdx)
 			{
 				HoloSMC->SetMaterial(SlotIdx, HoloMat);
@@ -9559,9 +9047,6 @@ void FFantisVisualPatcher::PatchHandheldPortableMiner(AFGPortableMinerDispenser*
 void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle*) {}
 void FFantisVisualPatcher::OnWheeledVehicleProxyBeginPlay(AFGWheeledVehicleProxyActor*) {}
 void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHologram*) {}
-void FFantisVisualPatcher::PatchRailroadSignalVisuals(AFGBuildableRailroadSignal*) {}
-void FFantisVisualPatcher::OnRailroadVehicleBeginPlay(AFGRailroadVehicle*) {}
-void FFantisVisualPatcher::OnRailroadVehicleHologramBeginPlay(AFGRailroadVehicleHologram*) {}
 void FFantisVisualPatcher::OnStartingPodBeginPlay(AFGStartingPod*) {}
 void FFantisVisualPatcher::OnStartingPodIntroEvent(AFGStartingPod*) {}
 void FFantisVisualPatcher::PatchStartingPodVisuals(AFGStartingPod*, int32) {}

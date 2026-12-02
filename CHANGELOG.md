@@ -9,10 +9,10 @@
 ### Live Clear-Glass Volumetric Fluid Visuals
 - **Shared Translucent Fluid & Glass Shaders:** Added `M_FF_ClearCisternGlass`, `M_FF_CisternLiquid`, and `M_FF_CisternGas` powering real-time animated liquid slosh, wave surface, and rising gas plumes inside the **Grand Glass Cistern**, **Stone Cistern**, and **Pipe Flow Sight Rings**.
 
-### Tier 6 — Grand Railways, High-Pressure Mithril Conduits & Phase 3 Spire
+### Tier 6 — Grand Railways Progression, High-Pressure Mithril Conduits & Phase 3 Spire
 - **Aether Wind Spire (`AFFBuildableAetherWindSpire`):** Native Tier 6 wind turbine delivering 140–252 MW of altitude-scaled power with animated wooden sails and dynamic acoustic audio.
-- **High-Pressure Mithril Pipelines:** Added **Mithril-Banded Pipe Mk.2** (600 m³/min) and **Arcane Pressure Pump Mk.2** (50 m head lift) with full spline material replacement.
-- **Grand Railways Overhaul:** Added **Runed Rail Track**, **Runed Steam Locomotive**, **Guild Freight Carriage** (solid crate and fluid tank cargo meshes), **Grand Railway Terminal**, **Solid & Fluid Rail Platforms**, **Stone & Catwalk Rail Platforms**, **Arcane Block & Path Semaphores** (with live signal aspect tinting), **Iron Buffer Stop**, and **Grand Drafting Hall Mk.2**.
+- **High-Pressure Mithril Pipelines:** Added **Mithril-Banded Pipe Mk.2** (600 m³/min) and **Arcane Pressure Pump Mk.2** (50 m head lift) with full spline material replacement, plus **Grand Drafting Hall Mk.2**.
+- **Grand Railways Progression:** Added all Tier 6 railway recipes, milestones, and fantasy display names/descriptions (**Runed Rail Track**, **Runed Steam Locomotive**, **Guild Freight Carriage**, **Grand Railway Terminal**, **Solid & Fluid Freight Platforms**, **Stone & Catwalk Rail Platforms**, **Arcane Block & Path Semaphores**, and **Iron Buffer Stop**). Railway tracks, trains, stations, platforms, and signals temporarily use vanilla meshes/icons pending a full custom railway mesh overhaul.
 - **Phase 3 Spire Payloads, Milestones, MAM & Shop:** Added **Arcane Computing Matrix**, **Clockwork Drive Engine**, **Celestial Gyroscope**, all 5 Tier 6 Milestones, 6 Tier 6 Scholar's Study unlocks (**Arcane Programmable Splitter & Lift**, **Astral Scrying Spire**, **Astral Ley-Line Augmenter**, **Master Alchemist's Satchel**, **Manual Rift Uploader**, **Daisy-Chain Conduit**), 8 additional Alternate Recipes (plus `Computer1` description fix), Quartermaster Stall additions, and new Tier 6 acoustic audio profiles.
 
 ### Visual Polish, Hardening & Bug Fixes
