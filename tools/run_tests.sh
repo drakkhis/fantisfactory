@@ -27,6 +27,7 @@ echo "=== [2/3] Checking Python tooling syntax ==="
   "${REPO_ROOT}/tools/pack_pbr_for_ue.py" \
   "${REPO_ROOT}/tools/ue_import_pipeline.py" \
   "${REPO_ROOT}/tools/blender_ue_toolkit.py" \
+  "${REPO_ROOT}/tools/normalize_icons.py" \
   "${REPO_ROOT}/tools/models/mesh_primitives.py" \
   "${REPO_ROOT}/tools/models/generate_wood_belt_textures.py" \
   "${REPO_ROOT}/tools/models/generate_iron_belt_textures.py" \
@@ -64,6 +65,16 @@ echo "=== [2/3] Checking Python tooling syntax ==="
   "${REPO_ROOT}/tools/models/build_t4_drafting_pavilion.py" \
   "${REPO_ROOT}/tools/models/build_t4_belt_and_lift.py" \
   "${REPO_ROOT}/tools/models/build_t4_pneumatic_tubes.py" \
+  "${REPO_ROOT}/tools/models/generate_t5_belt_textures.py" \
+  "${REPO_ROOT}/tools/models/build_t5_items_pack.py" \
+  "${REPO_ROOT}/tools/models/build_t5_machines_pack.py" \
+  "${REPO_ROOT}/tools/models/build_t5_logistics_vehicles.py" \
+  "${REPO_ROOT}/tools/models/build_t5_mam_pack.py" \
+  "${REPO_ROOT}/tools/generate_t6_textures.py" \
+  "${REPO_ROOT}/tools/models/build_t6_items_pack.py" \
+  "${REPO_ROOT}/tools/models/build_t6_pipes_and_spire.py" \
+  "${REPO_ROOT}/tools/models/build_t6_railways_pack.py" \
+  "${REPO_ROOT}/tools/models/build_t6_mam_pack.py" \
   "${REPO_ROOT}/tools/generate_buildables_registry.py" \
   "${REPO_ROOT}/tools/organize_reference_models.py" \
   "${REPO_ROOT}/tools/audio/generate_narrative_inventory.py" \
@@ -79,6 +90,7 @@ echo "=== [3/3] Checking Python CLI help & audio verification ==="
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/pack_pbr_for_ue.py" --help >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --validate-only >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --manifest "${REPO_ROOT}/assets/packs/manifests/audio_pass_manifest.json" --validate-only >/dev/null
+"${PYTHON_BIN}" "${REPO_ROOT}/tools/normalize_icons.py" --audit --no-qa >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/audio/validate_narrative_scripts.py" >/dev/null
 if [ -d "${REPO_ROOT}/assets/audio/sfx_mastered" ]; then
   "${PYTHON_BIN}" "${REPO_ROOT}/tools/audio/build_sfx_pack.py" --verify-only >/dev/null

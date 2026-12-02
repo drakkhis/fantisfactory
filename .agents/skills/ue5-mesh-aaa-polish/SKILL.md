@@ -12,7 +12,7 @@ description: >-
 
 # ue5-mesh-aaa-polish
 
-Upgrades FantisFactory UE5 StaticMeshes (buildings, machines, logistics, pipes, vehicles, items, and equipment) from blocky/workbench-checked geometry to crisp AAA real-time game assets calibrated for Satisfactory (`UE 5.6.1-CSS`), DirectX PBR textures, `UCX_*` collision hulls, `SOCKET_*` mounts, and FantisFactory's strict **2-`ShaderMapHash`** budget.
+Upgrades FantisFactory UE5 StaticMeshes (buildings, machines, logistics, pipes, vehicles, items, and equipment) from blocky/workbench-checked geometry to crisp AAA real-time game assets calibrated for Satisfactory (`UE 5.6.1-CSS`), DirectX PBR textures, `UCX_*` collision hulls, `SOCKET_*` mounts, and FantisFactory's strict **5-`ShaderMapHash`** budget (`1` shared opaque PBR + `1` `M_FF_EmberGlow` + `3` shared translucent fluid/glass shaders).
 
 > **Companion skills & precedence:** Always activate alongside [`fantisfactory-asset-pipeline`](../fantisfactory-asset-pipeline/SKILL.md), `blender-model-visual-polish`, and [`ue5-material-anti-tiling`](../ue5-material-anti-tiling/SKILL.md). **`fantisfactory-asset-pipeline` always takes strict precedence on engine contracts, vanilla proxy offsets, port coordinates, `SOCKET_*` transforms, and packaging/deploy gates.**
 
@@ -73,17 +73,19 @@ Follow [`references/ue5-aaa-mesh-checklist.md`](./references/ue5-aaa-mesh-checkl
 - Route boxes/frames through `mp.create_part(..., bevel_width=..., bevel_segments=1..2)` and beams through `mp.bm_beam(...)` (`FF_PRESERVE_UV` axis-aligned grain).
 - Break large flat facades (`>= 2.0 m`) with secondary depth: stone plinth skirts, buttress pilasters, forged iron straps/rivets, mullioned ember windows, gauge bezels, pipe flanges, and timber framing.
 - Apply `WeightedNormal` (`has_custom_normals == True`) and angle-split smoothing (`35°–45°`) so bevels never pillow-shade across flat faces.
+- Enforce **zero coplanar Z-fighting** (exterior trim/grates/emissives strictly `>= 2–6 cm` proud or recessed), keep every belt/pipe port collar **unburied** (`>= 0.15 m` clear approach corridor), use single-walled `M_FF_ClearCisternGlass` (`bm_open_cylinder(..., recalc_normals=False)`, never `MI_FF_PneumaticTube_Glass`) around unobstructed lantern bays/siphons, and check SCS parent-space (`FGColoredInstanceMeshProxy` vs `RootComponent`) power/indicator coordinates.
 - *(Optional future master-material upgrade)* Bake crevice **Contact AO (`R`)** + convex **Edge Wear (`G`)** into vertex colors at export time for zero extra `ShaderMapHash`es.
 
 ---
 
-### Stage 4 — UE5 Manifest Validation, 2-ShaderMap Audit & Content Purity Gate
+### Stage 4 — UE5 Manifest Validation, Icon Parity, 5-ShaderMap Audit & Content Purity Gate
 
 Before shipping any polished mesh:
 1. Validate manifest: `.venv/bin/python tools/ue_import_pipeline.py --validate-only`
-2. Import into UE5 cleanly (no `--manifest` override, `-run=pythonscript -script=...`).
-3. Keep `FantisFactory/Content/` strictly pure (`.uasset` / `.umap` only).
-4. Verify cooked `ShaderAssetInfo-FantisFactory-*.assetinfo.json` maintains **strictly `2` unique `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `VULKAN_SM5`, and `VULKAN_SM6`.
+2. Verify icon sizing parity: `.venv/bin/python tools/normalize_icons.py --audit` (`0.89–0.95` fill, `cy = 0.46`, `0` edge clipping).
+3. Import into UE5 cleanly (`UnrealEditor-Cmd ... -DisablePlugins=LaserPointer -run=pythonscript -script=...`).
+4. Keep `FantisFactory/Content/` strictly pure (`.uasset` / `.umap` only).
+5. Verify cooked `FantisFactory/Saved/Cooked/Windows/FactoryGame/Mods/FantisFactory/Metadata/ShaderLibrarySource/ShaderAssetInfo-FantisFactory-*.assetinfo.json` maintains **strictly `5` unique `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6` with `0` shader compile errors.
 
 ---
 

@@ -133,3 +133,21 @@ public:
 protected:
 	virtual const TCHAR* GetWindmillLoopAudioAssetPath() const override;
 };
+
+/**
+ * Tier 6 Grand Wind Generator ("Aether Wind Spire") - 140-252 MW altitude-scaled fuel-free generation (45 m spacing).
+ */
+UCLASS()
+class FANTISFACTORY_API AFFBuildableAetherWindSpire : public AFFBuildableWindmill
+{
+	GENERATED_BODY()
+
+public:
+	AFFBuildableAetherWindSpire();
+
+	/** Loads and roots Aether Wind Spire tower & sail meshes on the native CDO on non-server clients. */
+	static void ConfigureAetherSpireCDOVisuals();
+
+protected:
+	virtual const TCHAR* GetWindmillLoopAudioAssetPath() const override;
+};

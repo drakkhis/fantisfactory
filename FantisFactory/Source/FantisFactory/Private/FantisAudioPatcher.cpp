@@ -252,6 +252,33 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		0.92f,
 		0.48f,
 	},
+	{
+		TEXT("Build_PipelinePumpMk2"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_ClockworkPump_Active_Loop.SW_FF_ClockworkPump_Active_Loop"),
+		nullptr,
+		EFantisAudioBus::PipelinePump,
+		EFantisAttenuationPreset::MachineSmall,
+		0.86f,
+		0.0f,
+	},
+	{
+		TEXT("Build_AlienPowerBuilding"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop"),
+		EFantisAudioBus::PowerStorage,
+		EFantisAttenuationPreset::MachineLarge,
+		0.78f,
+		0.50f,
+	},
+	{
+		TEXT("Build_RadarTower"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Study_Idle_Loop.SW_FF_Study_Idle_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Study_Idle_Loop.SW_FF_Study_Idle_Loop"),
+		EFantisAudioBus::Mam,
+		EFantisAttenuationPreset::MachineLarge,
+		0.62f,
+		0.45f,
+	},
 };
 
 bool GbAudioHooksInstalled = false;

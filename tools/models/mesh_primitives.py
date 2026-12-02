@@ -91,6 +91,39 @@ def ensure_t0_materials() -> dict[str, bpy.types.Material]:
     return mats
 
 
+def ensure_cistern_fluid_materials() -> dict[str, bpy.types.Material]:
+    """Create local Blender preview materials matching UE5 M_FF_ClearCisternGlass / Liquid / Gas."""
+    specs = {
+        "M_FF_ClearCisternGlass": ((0.86, 0.94, 0.98, 1.0), 0.06, 0.90, 0.22, 1.45, (0.86, 0.94, 0.98, 1.0), 0.03),
+        "M_FF_CisternLiquid": ((0.10, 0.50, 0.85, 1.0), 0.08, 0.65, 0.82, 1.33, (0.10, 0.50, 0.85, 1.0), 0.16),
+        "M_FF_CisternGas": ((0.76, 0.88, 0.96, 1.0), 0.65, 0.00, 0.35, 1.05, (0.76, 0.88, 0.96, 1.0), 0.20),
+    }
+    out: dict[str, bpy.types.Material] = {}
+    for name, (bc, rough, trans, alpha, ior, em, em_str) in specs.items():
+        mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+        mat.use_nodes = True
+        mat.use_fake_user = True
+        nt = mat.node_tree
+        nt.nodes.clear()
+        node_out = nt.nodes.new("ShaderNodeOutputMaterial")
+        node_out.location = (340, 0)
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        bsdf.location = (60, 0)
+        bsdf.inputs["Base Color"].default_value = bc
+        bsdf.inputs["Roughness"].default_value = rough
+        if "Transmission Weight" in bsdf.inputs:
+            bsdf.inputs["Transmission Weight"].default_value = trans
+        bsdf.inputs["Alpha"].default_value = alpha
+        bsdf.inputs["IOR"].default_value = ior
+        if "Emission Color" in bsdf.inputs:
+            bsdf.inputs["Emission Color"].default_value = em
+        if "Emission Strength" in bsdf.inputs:
+            bsdf.inputs["Emission Strength"].default_value = em_str
+        nt.links.new(bsdf.outputs["BSDF"], node_out.inputs["Surface"])
+        out[name] = mat
+    return out
+
+
 def ensure_t2_materials() -> dict[str, bpy.types.Material]:
     """Ensure all Tier 0 + Tier 2 Masonry/Basalt/Patina/Straw PBR materials exist."""
     mats = ensure_t0_materials()
@@ -116,6 +149,7 @@ def ensure_t2_materials() -> dict[str, bpy.types.Material]:
             else:
                 raise RuntimeError(f"Missing Tier 2 material mapping for '{name}'.")
         mats[name] = mat
+    mats.update(ensure_cistern_fluid_materials())
     return mats
 
 
@@ -189,8 +223,10 @@ def create_part(
     smooth: bool = True,
     bevel_segments: int = 2,
     sharp_angle_deg: float = 38.0,
+    recalc_normals: bool = True,
 ) -> bpy.types.Object:
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if recalc_normals:
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     if bevel_width > 0.0 and len(bm.edges) > 0:
         bmesh.ops.bevel(
             bm,
@@ -319,6 +355,104 @@ def bm_tube_ring(
             k_next = (k + 1) % segments
             bm.faces.new((r0[k], r0[k_next], r1[k_next], r1[k]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if axis == "X":
+        rot = Matrix.Rotation(math.radians(90.0), 4, "Y")
+    elif axis == "Y":
+        rot = Matrix.Rotation(math.radians(90.0), 4, "X")
+    else:
+        rot = Matrix.Identity(4)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(center)) @ rot, verts=bm.verts)
+    return bm
+
+
+def bm_open_cylinder(
+    center: tuple[float, float, float],
+    radius: float,
+    depth: float,
+    segments: int = 24,
+    axis: str = "Z",
+    uv_scale_u: float = 2.0,
+    uv_scale_v: float = 1.0,
+) -> bmesh.types.BMesh:
+    """Create an uncapped single-wall cylinder with strictly outward normals and preserved seam-free cylindrical UV0."""
+    bm = bmesh.new()
+    hz = depth * 0.5
+    bot_ring: list[bmesh.types.BMVert] = []
+    top_ring: list[bmesh.types.BMVert] = []
+    for k in range(segments):
+        th = 2.0 * math.pi * k / float(segments)
+        cx, sy = radius * math.cos(th), radius * math.sin(th)
+        bot_ring.append(bm.verts.new((cx, sy, -hz)))
+        top_ring.append(bm.verts.new((cx, sy, +hz)))
+
+    uv_layer = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
+    tag_layer = bm.faces.layers.int.get(_PRESERVE_UV_LAYER) or bm.faces.layers.int.new(_PRESERVE_UV_LAYER)
+    for k in range(segments):
+        kn = (k + 1) % segments
+        u0 = (k / float(segments)) * uv_scale_u
+        u1 = ((k + 1) / float(segments)) * uv_scale_u
+        face = bm.faces.new((bot_ring[k], bot_ring[kn], top_ring[kn], top_ring[k]))
+        face[tag_layer] = 1
+        face.smooth = True
+        uvs = ((u0, 0.0), (u1, 0.0), (u1, uv_scale_v), (u0, uv_scale_v))
+        for loop, uv in zip(face.loops, uvs):
+            loop[uv_layer].uv = uv
+
+    if axis == "X":
+        rot = Matrix.Rotation(math.radians(90.0), 4, "Y")
+    elif axis == "Y":
+        rot = Matrix.Rotation(math.radians(90.0), 4, "X")
+    else:
+        rot = Matrix.Identity(4)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(center)) @ rot, verts=bm.verts)
+    return bm
+
+
+def bm_planar_disc(
+    center: tuple[float, float, float],
+    radius: float,
+    segments: int = 24,
+    rings: int = 5,
+    axis: str = "Z",
+) -> bmesh.types.BMesh:
+    """Create a multi-ring circular disc with +normal facing and centered [0..1] planar UV0."""
+    bm = bmesh.new()
+    v_center = bm.verts.new((0.0, 0.0, 0.0))
+    ring_verts: list[list[bmesh.types.BMVert]] = []
+    for r_idx in range(1, rings + 1):
+        rad = radius * (r_idx / float(rings))
+        ring = []
+        for k in range(segments):
+            th = 2.0 * math.pi * k / float(segments)
+            ring.append(bm.verts.new((rad * math.cos(th), rad * math.sin(th), 0.0)))
+        ring_verts.append(ring)
+
+    uv_layer = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
+    tag_layer = bm.faces.layers.int.get(_PRESERVE_UV_LAYER) or bm.faces.layers.int.new(_PRESERVE_UV_LAYER)
+
+    inv_d = 0.5 / max(radius, 1e-6)
+    first_ring = ring_verts[0]
+    for k in range(segments):
+        kn = (k + 1) % segments
+        f = bm.faces.new((v_center, first_ring[k], first_ring[kn]))
+        f[tag_layer] = 1
+        f.smooth = True
+        for loop in f.loops:
+            co = loop.vert.co
+            loop[uv_layer].uv = (0.5 + co.x * inv_d, 0.5 + co.y * inv_d)
+
+    for r_idx in range(rings - 1):
+        r0 = ring_verts[r_idx]
+        r1 = ring_verts[r_idx + 1]
+        for k in range(segments):
+            kn = (k + 1) % segments
+            f = bm.faces.new((r0[k], r1[k], r1[kn], r0[kn]))
+            f[tag_layer] = 1
+            f.smooth = True
+            for loop in f.loops:
+                co = loop.vert.co
+                loop[uv_layer].uv = (0.5 + co.x * inv_d, 0.5 + co.y * inv_d)
+
     if axis == "X":
         rot = Matrix.Rotation(math.radians(90.0), 4, "Y")
     elif axis == "Y":
@@ -513,6 +647,318 @@ def bm_coil_spring(
         rot = Matrix.Identity(4)
     bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(center)) @ rot, verts=bm.verts)
     return bm
+
+
+def sample_cubic_bezier(
+    p0: tuple[float, float, float],
+    p1: tuple[float, float, float],
+    p2: tuple[float, float, float],
+    p3: tuple[float, float, float],
+    steps: int = 8,
+) -> list[tuple[float, float, float]]:
+    """Sample a smooth cubic Bezier curve from p0 to p3 using control handles p1, p2."""
+    v0, v1, v2, v3 = Vector(p0), Vector(p1), Vector(p2), Vector(p3)
+    pts: list[tuple[float, float, float]] = []
+    n = max(int(steps), 2)
+    for i in range(n + 1):
+        t = i / float(n)
+        u = 1.0 - t
+        p = (u * u * u) * v0 + (3.0 * u * u * t) * v1 + (3.0 * u * t * t) * v2 + (t * t * t) * v3
+        pts.append((float(p.x), float(p.y), float(p.z)))
+    return pts
+
+
+def _append_bm(dst: bmesh.types.BMesh, src: bmesh.types.BMesh) -> None:
+    """Append src BMesh geometry into dst and free src."""
+    mesh = bpy.data.meshes.new("_tmp_append_bm")
+    src.to_mesh(mesh)
+    src.free()
+    dst.from_mesh(mesh)
+    bpy.data.meshes.remove(mesh)
+
+
+def bm_curved_pipe(
+    points: list[tuple[float, float, float]],
+    radius: float,
+    segs: int = 12,
+    collar_indices: list[int] | None = None,
+    collar_radius_mult: float = 1.30,
+    collar_len: float = 0.16,
+    cap_ends: bool = True,
+) -> bmesh.types.BMesh:
+    """Sweep a smooth circular tube along a 3D polyline with parallel-transport frames and optional collars."""
+    clean_pts: list[Vector] = []
+    for pt in points:
+        v = Vector(pt)
+        if not clean_pts or (v - clean_pts[-1]).length > 1e-4:
+            clean_pts.append(v)
+    if len(clean_pts) < 2:
+        raise ValueError("bm_curved_pipe requires at least 2 distinct points")
+
+    n_pts = len(clean_pts)
+    tangents: list[Vector] = []
+    for i in range(n_pts):
+        if i == 0:
+            t = (clean_pts[1] - clean_pts[0]).normalized()
+        elif i == n_pts - 1:
+            t = (clean_pts[-1] - clean_pts[-2]).normalized()
+        else:
+            t0 = (clean_pts[i] - clean_pts[i - 1]).normalized()
+            t1 = (clean_pts[i + 1] - clean_pts[i]).normalized()
+            s = t0 + t1
+            t = s.normalized() if s.length > 1e-4 else t1
+        tangents.append(t)
+
+    # Parallel transport frame avoiding twist flip
+    t0 = tangents[0]
+    ref = Vector((0.0, 0.0, 1.0)) if abs(t0.z) < 0.9 else Vector((1.0, 0.0, 0.0))
+    n_vec = t0.cross(ref).normalized()
+    b_vec = t0.cross(n_vec).normalized()
+
+    bm = bmesh.new()
+    rings: list[list[bmesh.types.BMVert]] = []
+    for i, pos in enumerate(clean_pts):
+        ti = tangents[i]
+        if i > 0:
+            rot_q = tangents[i - 1].rotation_difference(ti)
+            n_vec = (rot_q @ n_vec).normalized()
+            n_vec = (n_vec - ti * n_vec.dot(ti)).normalized()
+            b_vec = ti.cross(n_vec).normalized()
+        ring: list[bmesh.types.BMVert] = []
+        for k in range(segs):
+            th = 2.0 * math.pi * k / float(segs)
+            off = n_vec * (radius * math.cos(th)) + b_vec * (radius * math.sin(th))
+            ring.append(bm.verts.new(pos + off))
+        rings.append(ring)
+
+    for i in range(n_pts - 1):
+        r0, r1 = rings[i], rings[i + 1]
+        for k in range(segs):
+            kn = (k + 1) % segs
+            bm.faces.new((r0[k], r0[kn], r1[kn], r1[k]))
+
+    if cap_ends:
+        bm.faces.new(list(reversed(rings[0])))
+        bm.faces.new(rings[-1])
+
+    if collar_indices:
+        c_rad = radius * collar_radius_mult
+        in_rad = radius * 0.90
+        for raw_idx in collar_indices:
+            idx = max(0, min(n_pts - 1, int(raw_idx)))
+            pos = clean_pts[idx]
+            ti = tangents[idx]
+            ring_bm = bm_tube_ring((0.0, 0.0, 0.0), c_rad, in_rad, collar_len, max(segs, 10), "Z")
+            rot_m = ti.to_track_quat("Z", "X").to_matrix().to_4x4()
+            bmesh.ops.transform(ring_bm, matrix=Matrix.Translation(pos) @ rot_m, verts=ring_bm.verts)
+            _append_bm(bm, ring_bm)
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def bm_spoked_wheel(
+    center: tuple[float, float, float],
+    axis: str,
+    outer_r: float,
+    rim_w: float,
+    hub_r: float,
+    spoke_count: int = 8,
+    spoke_r: float = 0.055,
+    segs: int = 20,
+    hub_w: float | None = None,
+) -> bmesh.types.BMesh:
+    """Create a spoked wooden/iron heavy carriage or machine flywheel centered at `center` along `axis`."""
+    bm = bmesh.new()
+    tire_inner = outer_r * 0.83
+    felloe_inner = outer_r * 0.72
+    hw = rim_w * 1.18 if hub_w is None else hub_w
+
+    _append_bm(bm, bm_tube_ring((0.0, 0.0, 0.0), outer_r, tire_inner, rim_w, segs, "Z"))
+    _append_bm(bm, bm_tube_ring((0.0, 0.0, 0.0), tire_inner * 1.01, felloe_inner, rim_w * 0.80, segs, "Z"))
+    _append_bm(bm, bm_cylinder((0.0, 0.0, 0.0), hub_r, hw, max(12, segs - 4), "Z"))
+    _append_bm(bm, bm_tube_ring((0.0, 0.0, 0.0), hub_r * 1.24, hub_r * 0.75, rim_w * 0.56, max(12, segs - 4), "Z"))
+
+    spoke_len = max((felloe_inner + 0.03) - (hub_r * 0.78), 0.05)
+    mid_r = 0.5 * ((felloe_inner + 0.03) + (hub_r * 0.78))
+    for k in range(spoke_count):
+        th = 2.0 * math.pi * k / float(spoke_count)
+        sp_bm = bm_cylinder((0.0, 0.0, 0.0), spoke_r * 1.12, spoke_len, 6, "Z", radius2=spoke_r * 0.86)
+        dir_vec = Vector((math.cos(th), math.sin(th), 0.0))
+        rot_m = dir_vec.to_track_quat("Z", "X").to_matrix().to_4x4()
+        bmesh.ops.transform(sp_bm, matrix=Matrix.Translation(dir_vec * mid_r) @ rot_m, verts=sp_bm.verts)
+        _append_bm(bm, sp_bm)
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ax = axis.upper()
+    if ax == "X":
+        rot = Matrix.Rotation(math.radians(90.0), 4, "Y")
+    elif ax == "Y":
+        rot = Matrix.Rotation(math.radians(90.0), 4, "X")
+    else:
+        rot = Matrix.Identity(4)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(center)) @ rot, verts=bm.verts)
+    return bm
+
+
+def bm_arched_alcove_frame(
+    center: tuple[float, float, float],
+    width: float,
+    height: float,
+    depth: float,
+    wall_thick: float,
+    facing_axis: str = "+Y",
+    segs: int = 8,
+) -> bmesh.types.BMesh:
+    """Create a Romanesque arched stone/iron surround (jambs + voussoir arch + keystone + sill)."""
+    bm = bmesh.new()
+    arch_r_in = width * 0.5
+    arch_r_out = arch_r_in + wall_thick
+    spring_z = height * 0.5 - arch_r_in * 0.85
+    bot_z = -height * 0.5
+    jamb_h = max(spring_z - bot_z, 0.15)
+    jamb_cz = 0.5 * (bot_z + spring_z)
+
+    for sx in (-1.0, 1.0):
+        _append_bm(bm, bm_box((sx * (arch_r_in + wall_thick * 0.5), 0.0, jamb_cz), (wall_thick, depth, jamb_h)))
+    _append_bm(bm, bm_box((0.0, 0.0, bot_z - wall_thick * 0.35), (width + wall_thick * 2.4, depth * 1.18, wall_thick * 0.72)))
+
+    hy = depth * 0.52
+    for i in range(segs):
+        a0 = math.pi * (i / float(segs))
+        a1 = math.pi * ((i + 1) / float(segs))
+        v_bm = bmesh.new()
+        pts_front = [
+            (arch_r_in * math.cos(a0), -hy, spring_z + arch_r_in * math.sin(a0)),
+            (arch_r_out * math.cos(a0), -hy, spring_z + arch_r_out * math.sin(a0)),
+            (arch_r_out * math.cos(a1), -hy, spring_z + arch_r_out * math.sin(a1)),
+            (arch_r_in * math.cos(a1), -hy, spring_z + arch_r_in * math.sin(a1)),
+        ]
+        pts_back = [(x, hy, z) for x, _, z in pts_front]
+        vf = [v_bm.verts.new(p) for p in pts_front]
+        vb = [v_bm.verts.new(p) for p in pts_back]
+        v_bm.faces.new(vf)
+        v_bm.faces.new(list(reversed(vb)))
+        for k in range(4):
+            kn = (k + 1) % 4
+            v_bm.faces.new((vf[k], vb[k], vb[kn], vf[kn]))
+        _append_bm(bm, v_bm)
+
+    _append_bm(bm, bm_box((0.0, 0.0, spring_z + arch_r_in + wall_thick * 0.58), (wall_thick * 1.15, depth * 1.24, wall_thick * 1.32)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+
+    fa = facing_axis.strip().upper()
+    if fa in ("+X", "X"):
+        rot = Matrix.Rotation(math.radians(-90.0), 4, "Z")
+    elif fa == "-X":
+        rot = Matrix.Rotation(math.radians(90.0), 4, "Z")
+    elif fa == "-Y":
+        rot = Matrix.Rotation(math.radians(180.0), 4, "Z")
+    else:
+        rot = Matrix.Identity(4)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(center)) @ rot, verts=bm.verts)
+    return bm
+
+
+def add_handwheel_valve(
+    parts: list[bpy.types.Object],
+    prefix: str,
+    pos: tuple[float, float, float],
+    axis: str,
+    radius: float,
+    mat_wheel: bpy.types.Material,
+    mat_stem: bpy.types.Material,
+    col: bpy.types.Collection,
+) -> None:
+    """Append a compact 4-spoke brass/iron valve wheel, stem, and gland bonnet."""
+    ax = axis.strip("+-").upper()
+    sgn = -1.0 if axis.startswith("-") else 1.0
+    stem_len = radius * 1.05
+    d = [0.0, 0.0, 0.0]
+    idx = {"X": 0, "Y": 1, "Z": 2}[ax]
+    d[idx] = sgn
+
+    stem_c = (pos[0] - d[0] * stem_len * 0.5, pos[1] - d[1] * stem_len * 0.5, pos[2] - d[2] * stem_len * 0.5)
+    parts.append(create_part(f"{prefix}_Stem", bm_cylinder(stem_c, radius * 0.22, stem_len, 8, ax), mat_stem, col, bevel_width=0.0, smooth=True))
+    parts.append(create_part(f"{prefix}_Bonnet", bm_cylinder(pos, radius * 0.34, radius * 0.26, 8, ax), mat_stem, col, bevel_width=0.0, smooth=True))
+    parts.append(create_part(f"{prefix}_Rim", bm_tube_ring(pos, radius, radius * 0.76, radius * 0.24, 12, ax), mat_wheel, col, bevel_width=0.0, smooth=True))
+    if ax == "Z":
+        sp_dims = ((radius * 1.72, radius * 0.16, radius * 0.16), (radius * 0.16, radius * 1.72, radius * 0.16))
+    elif ax == "Y":
+        sp_dims = ((radius * 1.72, radius * 0.16, radius * 0.16), (radius * 0.16, radius * 0.16, radius * 1.72))
+    else:
+        sp_dims = ((radius * 0.16, radius * 1.72, radius * 0.16), (radius * 0.16, radius * 0.16, radius * 1.72))
+    parts.append(create_part(f"{prefix}_SpokeA", bm_box(pos, sp_dims[0]), mat_wheel, col, bevel_width=0.0, smooth=False))
+    parts.append(create_part(f"{prefix}_SpokeB", bm_box(pos, sp_dims[1]), mat_wheel, col, bevel_width=0.0, smooth=False))
+
+
+def add_pressure_gauge(
+    parts: list[bpy.types.Object],
+    prefix: str,
+    pos: tuple[float, float, float],
+    normal: str,
+    radius: float,
+    mat_bezel: bpy.types.Material,
+    mat_face: bpy.types.Material,
+    mat_needle: bpy.types.Material,
+    col: bpy.types.Collection,
+) -> None:
+    """Append a brass dial pressure gauge facing along `normal` (+X/-X/+Y/-Y/+Z/-Z)."""
+    ax = normal.strip("+-").upper()
+    sgn = -1.0 if normal.startswith("-") else 1.0
+    idx = {"X": 0, "Y": 1, "Z": 2}[ax]
+
+    def _off(dist: float) -> tuple[float, float, float]:
+        p = [pos[0], pos[1], pos[2]]
+        p[idx] += sgn * dist
+        return (p[0], p[1], p[2])
+
+    parts.append(create_part(f"{prefix}_Case", bm_cylinder(_off(-radius * 0.18), radius * 1.04, radius * 0.42, 12, ax), mat_bezel, col, bevel_width=0.0, smooth=True))
+    parts.append(create_part(f"{prefix}_Bezel", bm_tube_ring(_off(radius * 0.04), radius * 1.08, radius * 0.80, radius * 0.16, 12, ax), mat_bezel, col, bevel_width=0.0, smooth=True))
+    parts.append(create_part(f"{prefix}_Face", bm_cylinder(_off(radius * 0.02), radius * 0.82, radius * 0.08, 12, ax), mat_face, col, bevel_width=0.0, smooth=False))
+    needle_pos = _off(radius * 0.08)
+    if ax == "Z":
+        n_rot = (0.0, 0.0, 35.0)
+        n_sz = (radius * 0.82, radius * 0.10, radius * 0.06)
+    elif ax == "Y":
+        n_rot = (0.0, 35.0, 0.0)
+        n_sz = (radius * 0.82, radius * 0.06, radius * 0.10)
+    else:
+        n_rot = (35.0, 0.0, 0.0)
+        n_sz = (radius * 0.06, radius * 0.82, radius * 0.10)
+    parts.append(create_part(f"{prefix}_Needle", bm_box(needle_pos, n_sz, n_rot), mat_needle, col, bevel_width=0.0, smooth=False))
+
+
+def add_catwalk_railing(
+    parts: list[bpy.types.Object],
+    prefix: str,
+    waypoints: list[tuple[float, float, float]],
+    mat_iron: bpy.types.Material,
+    col: bpy.types.Collection,
+    height: float = 0.98,
+    mid_rail: bool = True,
+    closed: bool = True,
+    post_w: float = 0.09,
+    rail_w: float = 0.075,
+) -> None:
+    """Append continuous wrought-iron catwalk stanchion posts and top/mid handrails along waypoints."""
+    if len(waypoints) < 2:
+        return
+    # Combined single BMesh keeps part count & draw/join overhead minimal
+    bm = bmesh.new()
+    for x, y, z in waypoints:
+        _append_bm(bm, bm_box((x, y, z + height * 0.5), (post_w, post_w, height)))
+    n_seg = len(waypoints) if closed else len(waypoints) - 1
+    for i in range(n_seg):
+        p0 = waypoints[i]
+        p1 = waypoints[(i + 1) % len(waypoints)]
+        if (Vector(p1) - Vector(p0)).length < 0.05:
+            continue
+        _append_bm(bm, bm_beam((p0[0], p0[1], p0[2] + height), (p1[0], p1[1], p1[2] + height), rail_w, rail_w))
+        if mid_rail:
+            _append_bm(bm, bm_beam((p0[0], p0[1], p0[2] + height * 0.52), (p1[0], p1[1], p1[2] + height * 0.52), rail_w * 0.78, rail_w * 0.78))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    parts.append(create_part(prefix, bm, mat_iron, col, bevel_width=0.0, smooth=False))
 
 
 def add_riveted_iron_strap(
@@ -950,3 +1396,51 @@ def finalize_and_export_hero(
         render_qa_sheet(blend_out, target_qa, cam_loc, target, cam_lens=cam_lens)
     elif qa_out is not None:
         render_qa_sheet(blend_out, qa_out, cam_loc, target, cam_lens=cam_lens)
+
+
+def export_simple_auxiliary_mesh(
+    mesh_name: str,
+    bm: bmesh.types.BMesh,
+    mat_name: str,
+    blend_out: Path,
+    fbx_out: Path,
+    cam_loc: Vector,
+    target: Vector,
+    lights: list[tuple[str, Vector, float, float]],
+    smooth: bool = True,
+    sharp_angle_deg: float = 45.0,
+    recalc_normals: bool = True,
+    texels_per_meter: float = 0.40,
+) -> None:
+    """Open template scene, build single-mesh auxiliary geometry (glass shell / fluid primitive), and export .blend + .fbx with no UCX."""
+    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
+    col = toolkit._get_or_create_collection("Export_Model")
+    fluid_mats = ensure_cistern_fluid_materials()
+    resolved_mat = fluid_mats.get(mat_name) or ensure_t2_materials().get(mat_name)
+    if resolved_mat is None:
+        raise KeyError(f"Material '{mat_name}' not found for auxiliary mesh {mesh_name}")
+    ucx_dummy_mat = bpy.data.materials.get("M_FF_WroughtIron") or resolved_mat
+    part = create_part(
+        mesh_name,
+        bm,
+        resolved_mat,
+        col,
+        bevel_width=0.0,
+        smooth=smooth,
+        sharp_angle_deg=sharp_angle_deg,
+        recalc_normals=recalc_normals,
+    )
+    finalize_and_export_hero(
+        mesh_name=mesh_name,
+        parts=[part],
+        ucx_boxes=[],
+        export_col=col,
+        mat_ucx=ucx_dummy_mat,
+        cam_loc=cam_loc,
+        target=target,
+        lights=lights,
+        blend_out=blend_out,
+        fbx_out=fbx_out,
+        cam_lens=44.0,
+        texels_per_meter=texels_per_meter,
+    )

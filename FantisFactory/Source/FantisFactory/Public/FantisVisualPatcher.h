@@ -9,6 +9,7 @@ class AFGBuildable;
 class AFGBuildableConveyorLift;
 class AFGBuildableElevator;
 class AFGBuildableFactory;
+class AFGBuildableRailroadSignal;
 class AFGBuildableSpaceElevator;
 class AFGCrashSiteDebris;
 class AFGCrashSiteDebrisActor;
@@ -19,6 +20,8 @@ class AFGGamePhaseManager;
 class AFGManta;
 class AFGPortableMiner;
 class AFGPortableMinerDispenser;
+class AFGRailroadVehicle;
+class AFGRailroadVehicleHologram;
 class AFGStartingPod;
 class AFGWheeledVehicle;
 class AFGWheeledVehicleHologram;
@@ -78,6 +81,9 @@ struct FFantisVisualOverride
 	FString PassthroughMidMeshPath;
 	bool bOwnClassBlueprintOnly = false;
 	bool bDisableVatSfx = false;
+	TArray<FString> SuppressVfxPropertyNames;
+	bool bPatchRailroadTrackSplineMesh = false;
+	FString LeftHandedSignalMeshPath;
 };
 
 /**
@@ -93,6 +99,7 @@ public:
 	static void InstallRuntimeHooks();
 	static void UninstallRuntimeHooks();
 	static void ApplyAllVisualOverrides();
+	static bool ReadReservoirIndicatorData(const class AFGBuildablePipeReservoir* Reservoir, float& OutContentPct, float& OutFlowPct);
 
 private:
 	static bool ApplySingleOverride(const FFantisVisualOverride& Override);
@@ -114,6 +121,8 @@ private:
 	static bool ApplyVehicleVisualCaches();
 	static bool ApplyDropPodVisualCaches();
 	static bool ApplyElevatorVisualOverrides();
+	static bool ApplyFluidVisualCaches();
+	static void AttachFluidVisualsIfApplicable(AFGBuildable* Buildable, FName OverrideId);
 	static void PatchElevatorSparseData(AFGBuildableElevator* Elevator);
 	static void PatchElevatorCabinVisuals(AFGElevatorCabin* Cabin);
 	static void OnElevatorCabinBeginPlay(AFGElevatorCabin* Cabin);
@@ -128,6 +137,9 @@ private:
 	static void OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle);
 	static void OnWheeledVehicleProxyBeginPlay(AFGWheeledVehicleProxyActor* Proxy);
 	static void OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHologram* Hologram);
+	static void PatchRailroadSignalVisuals(AFGBuildableRailroadSignal* Signal);
+	static void OnRailroadVehicleBeginPlay(AFGRailroadVehicle* Vehicle);
+	static void OnRailroadVehicleHologramBeginPlay(AFGRailroadVehicleHologram* Hologram);
 	static void OnStartingPodBeginPlay(AFGStartingPod* StartingPod);
 	static void OnStartingPodIntroEvent(AFGStartingPod* StartingPod);
 	static void PatchStartingPodVisuals(AFGStartingPod* StartingPod, int32 RetryAttempt = 0);

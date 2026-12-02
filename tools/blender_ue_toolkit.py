@@ -26,9 +26,11 @@ from __future__ import annotations
 
 import math
 import sys
+import tempfile
 from pathlib import Path
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -366,28 +368,193 @@ def cmd_validate_export(blend_path: Path, fbx_out: Path) -> int:
     return 0
 
 
+def configure_fast_cycles_device(scene: bpy.types.Scene) -> str:
+    """Enable Cycles OptiX/CUDA GPU rendering when available, with CPU fallback."""
+    scene.render.engine = "CYCLES"
+    try:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        for dev_type in ("OPTIX", "CUDA"):
+            try:
+                prefs.compute_device_type = dev_type
+                prefs.get_devices()
+                devs = [d for d in prefs.devices if d.type == dev_type]
+                if devs:
+                    for d in prefs.devices:
+                        d.use = d.type == dev_type
+                    scene.cycles.device = "GPU"
+                    return dev_type
+            except Exception:
+                continue
+    except Exception:
+        pass
+    scene.cycles.device = "CPU"
+    return "CPU"
+
+
+def auto_frame_icon_camera(
+    scene: bpy.types.Scene,
+    cam: bpy.types.Object,
+    fill_ndc: float = 0.86,
+) -> bool:
+    """Analytically re-position icon camera along its current view axis to fill [-fill_ndc, +fill_ndc] NDC."""
+    if cam is None or cam.data is None:
+        return False
+
+    export_col = bpy.data.collections.get("Export_Model")
+    pool = list(export_col.objects) if export_col is not None else list(scene.objects)
+    mesh_objs = [
+        o
+        for o in pool
+        if o.type == "MESH"
+        and not o.hide_render
+        and not o.name.startswith(("UCX_", "SOCKET_", "LOD_", "REF_"))
+    ]
+    if not mesh_objs and export_col is not None:
+        mesh_objs = [
+            o
+            for o in scene.objects
+            if o.type == "MESH"
+            and not o.hide_render
+            and not o.name.startswith(("UCX_", "SOCKET_", "LOD_", "REF_"))
+        ]
+    if not mesh_objs:
+        return False
+
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    all_pts: list[np.ndarray] = []
+    for obj in mesh_objs:
+        eval_obj = obj.evaluated_get(depsgraph)
+        me = eval_obj.to_mesh()
+        try:
+            n_verts = len(me.vertices)
+            if n_verts == 0:
+                continue
+            raw = np.empty(n_verts * 3, dtype=np.float64)
+            me.vertices.foreach_get("co", raw)
+            verts = raw.reshape((n_verts, 3))
+            mw = np.asarray(eval_obj.matrix_world, dtype=np.float64)
+            all_pts.append(verts @ mw[:3, :3].T + mw[:3, 3])
+        finally:
+            eval_obj.to_mesh_clear()
+
+    if not all_pts:
+        return False
+    pts = np.vstack(all_pts)
+    if len(pts) < 2:
+        return False
+
+    cam_mw = cam.matrix_world.copy()
+    rot_quat = cam_mw.to_quaternion()
+    for con in cam.constraints:
+        con.mute = True
+
+    rot3 = cam_mw.to_3x3()
+    right = np.asarray((rot3 @ Vector((1.0, 0.0, 0.0))).normalized(), dtype=np.float64)
+    up = np.asarray((rot3 @ Vector((0.0, 1.0, 0.0))).normalized(), dtype=np.float64)
+    forward = np.asarray((rot3 @ Vector((0.0, 0.0, -1.0))).normalized(), dtype=np.float64)
+
+    center = (pts.min(axis=0) + pts.max(axis=0)) * 0.5
+    rel = pts - center
+    u = rel @ right
+    v = rel @ up
+    w = rel @ forward
+
+    span_uv = max(float(u.max() - u.min()), float(v.max() - v.min()), 1e-4)
+    w_min = float(w.min())
+    w_max = float(w.max())
+
+    if cam.data.type == "ORTHO":
+        cam.data.ortho_scale = span_uv / fill_ndc
+        du = 0.5 * float(u.min() + u.max())
+        dv = 0.5 * float(v.min() + v.max())
+        dist = max(5.0, (w_max - w_min) * 2.0) - w_min
+    else:
+        sensor = cam.data.sensor_height if cam.data.sensor_fit == "VERTICAL" else cam.data.sensor_width
+        tan_half = max((float(sensor) * 0.5) / float(cam.data.lens), 1e-4)
+
+        def eval_ndc_half_span(dist_val: float) -> tuple[float, float, float]:
+            depth = np.maximum(w + dist_val, 1e-4)
+            inv_z = 1.0 / (depth * tan_half)
+            du_v = 0.5 * float(u.min() + u.max())
+            dv_v = 0.5 * float(v.min() + v.max())
+            mean_inv = float(inv_z.mean())
+            for _ in range(8):
+                nx = (u - du_v) * inv_z
+                ny = (v - dv_v) * inv_z
+                du_v += 0.35 * float(nx.min() + nx.max()) / mean_inv
+                dv_v += 0.35 * float(ny.min() + ny.max()) / mean_inv
+            nx = (u - du_v) * inv_z
+            ny = (v - dv_v) * inv_z
+            half_span = max(0.5 * float(nx.max() - nx.min()), 0.5 * float(ny.max() - ny.min()))
+            return half_span, du_v, dv_v
+
+        d_lo = -w_min + max(0.04, span_uv * 0.02)
+        d_hi = max(d_lo * 2.0, -w_min + span_uv / (fill_ndc * tan_half))
+        while eval_ndc_half_span(d_hi)[0] > fill_ndc and d_hi < 1e5:
+            d_hi *= 2.0
+
+        for _ in range(24):
+            d_mid = 0.5 * (d_lo + d_hi)
+            hs, _, _ = eval_ndc_half_span(d_mid)
+            if hs > fill_ndc:
+                d_lo = d_mid
+            else:
+                d_hi = d_mid
+
+        dist = 0.5 * (d_lo + d_hi)
+        _, du, dv = eval_ndc_half_span(dist)
+
+    cam.location = Vector(center - dist * forward + du * right + dv * up)
+    if cam.rotation_mode == "QUATERNION":
+        cam.rotation_quaternion = rot_quat
+    else:
+        cam.rotation_euler = rot_quat.to_euler(cam.rotation_mode)
+
+    near_dist = max(0.01, dist + w_min)
+    far_dist = max(near_dist + 10.0, dist + w_max)
+    cam.data.clip_start = min(float(cam.data.clip_start), max(0.01, near_dist * 0.25))
+    cam.data.clip_end = max(float(cam.data.clip_end), far_dist * 4.0)
+    return True
+
+
 def cmd_render_icon(blend_path: Path, out_256: Path, out_512: Path) -> int:
+    tools_dir = str(Path(__file__).resolve().parent)
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    from normalize_icons import normalize_icon_pair  # noqa: E402
+
     bpy.ops.wm.open_mainfile(filepath=str(blend_path))
     scene = bpy.context.scene
-    cam = bpy.data.objects.get("Studio_Icon_Camera")
+    cam = bpy.data.objects.get("Studio_Icon_Camera") or scene.camera
     if cam is not None:
         scene.camera = cam
+        auto_frame_icon_camera(scene, cam, fill_ndc=0.86)
+
+    configure_fast_cycles_device(scene)
+    scene.cycles.samples = 48
+    scene.cycles.use_denoising = True
+    scene.render.resolution_x = 640
+    scene.render.resolution_y = 640
+    scene.render.resolution_percentage = 100
+    scene.render.film_transparent = True
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
 
     out_512.parent.mkdir(parents=True, exist_ok=True)
     out_256.parent.mkdir(parents=True, exist_ok=True)
 
-    scene.render.resolution_x = 512
-    scene.render.resolution_y = 512
-    scene.render.film_transparent = True
-    scene.render.filepath = str(out_512)
-    bpy.ops.render.render(write_still=True)
+    with tempfile.TemporaryDirectory(prefix="ff_icon_render_") as tmpdir_str:
+        tmp_png = Path(tmpdir_str) / "raw_640.png"
+        scene.render.filepath = str(tmp_png)
+        try:
+            bpy.ops.render.render(write_still=True)
+        except Exception:
+            scene.cycles.device = "CPU"
+            bpy.ops.render.render(write_still=True)
+        normalize_icon_pair(tmp_png, out_512, out_256)
 
-    img = bpy.data.images.load(str(out_512))
-    img.scale(256, 256)
-    img.filepath_raw = str(out_256)
-    img.file_format = "PNG"
-    img.save()
-    print(f"[OK] Rendered icons: {out_512} & {out_256}")
+    print(f"[OK] Rendered & normalized icons (~92% fill): {out_512} & {out_256}")
     return 0
 
 

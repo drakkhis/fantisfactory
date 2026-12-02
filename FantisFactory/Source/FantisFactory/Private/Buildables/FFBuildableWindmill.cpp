@@ -621,3 +621,51 @@ const TCHAR* AFFBuildableMasonryWindmill::GetWindmillLoopAudioAssetPath() const
 {
 	return TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Windmill_Masonry_Loop.SW_FF_Windmill_Masonry_Loop");
 }
+
+AFFBuildableAetherWindSpire::AFFBuildableAetherWindSpire()
+{
+	mDisplayName = NSLOCTEXT("FantisFactory", "Build_AetherWindSpire_Name", "Aether Wind Spire");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Build_AetherWindSpire_Desc",
+		"Monumental mithril-trussed arcane spire with glowing aether-vein sails. Fuel-free generation of 140-252 MW scaled by elevation, clear tower spacing (45 m radius), and mountain gusts. Press [E] to engage or release the iron brake.");
+
+	mWindmillBaseMW = FantisFactoryCore::kTier6AetherWindSpireBaseMW;
+	mWindmillSpacingRadiusCm = FantisFactoryCore::kTier6AetherWindSpireSpacingRadiusCm;
+	mWindmillDisplayLabel = TEXT("Aether Wind Spire");
+	mTowerMeshAssetPath = TEXT("/FantisFactory/Tier06/Meshes/SM_FF_AetherWindSpire_Tower.SM_FF_AetherWindSpire_Tower");
+	mSailsMeshAssetPath = TEXT("/FantisFactory/Tier06/Meshes/SM_FF_AetherWindSpire_Sails.SM_FF_AetherWindSpire_Sails");
+	mSpinSpeedScale = 1.30f;
+
+	mPowerProduction = FantisFactoryCore::kTier6AetherWindSpireBaseMW;
+
+	if (IsValid(mSailHubMesh))
+	{
+		mSailHubMesh->SetRelativeLocation(FVector(280.0f, 0.0f, 1780.0f));
+	}
+	if (IsValid(mPowerConnection))
+	{
+		mPowerConnection->SetRelativeLocation(FVector(0.0f, 370.0f, 520.0f));
+	}
+	if (IsValid(mCollisionBox))
+	{
+		mCollisionBox->SetRelativeLocation(FVector(0.0f, 0.0f, 1050.0f));
+		mCollisionBox->InitBoxExtent(FVector(360.0f, 360.0f, 1050.0f));
+	}
+	mClearanceData.Reset();
+	FFGClearanceData Clearance;
+	Clearance.Type = EClearanceType::CT_Default;
+	Clearance.ClearanceBox = FBox(FVector(-400.0f, -400.0f, 0.0f), FVector(400.0f, 440.0f, 2250.0f));
+	Clearance.RelativeTransform = FTransform::Identity;
+	mClearanceData.Add(MoveTemp(Clearance));
+}
+
+void AFFBuildableAetherWindSpire::ConfigureAetherSpireCDOVisuals()
+{
+	ConfigureCDOVisualsFor(GetMutableDefault<AFFBuildableAetherWindSpire>());
+}
+
+const TCHAR* AFFBuildableAetherWindSpire::GetWindmillLoopAudioAssetPath() const
+{
+	return TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Windmill_Masonry_Loop.SW_FF_Windmill_Masonry_Loop");
+}

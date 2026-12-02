@@ -648,6 +648,16 @@ UDesc_FF_MasonryWindmill::UDesc_FF_MasonryWindmill()
 	mMenuPriority = 1.8f;
 }
 
+UDesc_FF_AetherWindSpire::UDesc_FF_AetherWindSpire()
+{
+	mBuildableClass = AFFBuildableAetherWindSpire::StaticClass();
+	mUseDisplayNameAndDescription = false;
+	mStackSize = EStackSize::SS_MEDIUM;
+	mCachedStackSize = 100;
+	mCanBeDiscarded = true;
+	mMenuPriority = 2.8f;
+}
+
 URecipe_FF_SteamBoiler::URecipe_FF_SteamBoiler()
 {
 	mDisplayNameOverride = false;
@@ -670,6 +680,14 @@ URecipe_FF_MasonryWindmill::URecipe_FF_MasonryWindmill()
 	mManufactoringDuration = 1.0f;
 	mManualManufacturingMultiplier = 1.0f;
 	mManufacturingMenuPriority = 1.8f;
+}
+
+URecipe_FF_AetherWindSpire::URecipe_FF_AetherWindSpire()
+{
+	mDisplayNameOverride = false;
+	mManufactoringDuration = 1.0f;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 2.8f;
 }
 
 URecipe_FF_Steam_Coal::URecipe_FF_Steam_Coal()
@@ -697,6 +715,24 @@ URecipe_FF_Steam_Logs::URecipe_FF_Steam_Logs()
 	mManufactoringDuration = FantisFactoryCore::kTier3BoilerCycleSeconds;
 	mManualManufacturingMultiplier = 1.0f;
 	mManufacturingMenuPriority = 3.2f;
+}
+
+URecipe_FF_Steam_Cinder::URecipe_FF_Steam_Cinder()
+{
+	mDisplayNameOverride = true;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Recipe_SteamCinder_Name", "High-Pressure Steam (Alchemical Cinder)");
+	mManufactoringDuration = FantisFactoryCore::kTier5BoilerCinderCycleSeconds;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 3.25f;
+}
+
+URecipe_FF_Steam_CompactedCoal::URecipe_FF_Steam_CompactedCoal()
+{
+	mDisplayNameOverride = true;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Recipe_SteamCompactedCoal_Name", "High-Pressure Steam (Compacted Coal)");
+	mManufactoringDuration = FantisFactoryCore::kTier5BoilerCompactedCoalCycleSeconds;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 3.28f;
 }
 
 URecipe_FF_BrassIngot::URecipe_FF_BrassIngot()
@@ -990,6 +1026,11 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	static const TCHAR* kDescCircuitBoardPath = TEXT("/Game/FactoryGame/Resource/Parts/CircuitBoard/Desc_CircuitBoard.Desc_CircuitBoard_C");
 	static const TCHAR* kDescPhase3PartPath = TEXT("/Game/FactoryGame/Resource/Parts/SpaceElevatorParts/Desc_SpaceElevatorPart_3.Desc_SpaceElevatorPart_3_C");
 	static const TCHAR* kDescModularFrameHeavyPath = TEXT("/Game/FactoryGame/Resource/Parts/ModularFrameHeavy/Desc_ModularFrameHeavy.Desc_ModularFrameHeavy_C");
+	static const TCHAR* kDescComputerPath = TEXT("/Game/FactoryGame/Resource/Parts/Computer/Desc_Computer.Desc_Computer_C");
+	static const TCHAR* kDescPlasticPath = TEXT("/Game/FactoryGame/Resource/Parts/Plastic/Desc_Plastic.Desc_Plastic_C");
+	static const TCHAR* kDescRubberPath = TEXT("/Game/FactoryGame/Resource/Parts/Rubber/Desc_Rubber.Desc_Rubber_C");
+	static const TCHAR* kDescPhase4PartPath = TEXT("/Game/FactoryGame/Resource/Parts/SpaceElevatorParts/Desc_SpaceElevatorPart_4.Desc_SpaceElevatorPart_4_C");
+	static const TCHAR* kDescPhase5PartPath = TEXT("/Game/FactoryGame/Resource/Parts/SpaceElevatorParts/Desc_SpaceElevatorPart_5.Desc_SpaceElevatorPart_5_C");
 	static const TCHAR* kDescSteamPath = TEXT("FF_Steam");
 	static const TCHAR* kDescBrassIngotPath = TEXT("FF_BrassIngot");
 	static const TCHAR* kDescBoilerPlatePath = TEXT("FF_BoilerPlate");
@@ -1090,9 +1131,10 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 			TEXT("/Script/FactoryGame.FGBuildableAutomatedWorkBench"))));
 	}
 
-	// 5b. Configure Tier 1 & Tier 3 Power + Metallurgy Descriptors and Recipes
+	// 5b. Configure Tier 1, Tier 3 & Tier 6 Power + Metallurgy Descriptors and Recipes
 	AFFBuildableWindmill::ConfigureCDOVisuals();
 	AFFBuildableMasonryWindmill::ConfigureMasonryCDOVisuals();
+	AFFBuildableAetherWindSpire::ConfigureAetherSpireCDOVisuals();
 	AFFBuildableSteamBoiler::ConfigureCDOVisuals();
 	AFFBuildableSteamTurbine::ConfigureCDOVisuals();
 
@@ -1207,6 +1249,14 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 			{ { kDescCementPath, TEXT("Desc_Cement"), 24 }, { kDescReinforcedPlatePath, TEXT("Desc_IronPlateReinforced"), 12 }, { kDescRotorPath, TEXT("Desc_Rotor"), 10 }, { kDescCopperSheetPath, TEXT("Desc_CopperSheet"), 12 }, { kDescCablePath, TEXT("Desc_Cable"), 16 } },
 		},
 		{
+			GetMutableDefault<UDesc_FF_AetherWindSpire>(),
+			GetMutableDefault<URecipe_FF_AetherWindSpire>(),
+			TEXT("/FantisFactory/Tier06/Icons/T_Icon_AetherWindSpire_256.T_Icon_AetherWindSpire_256"),
+			TEXT("/FantisFactory/Tier06/Icons/T_Icon_AetherWindSpire_512.T_Icon_AetherWindSpire_512"),
+			2.8f,
+			{ { kDescModularFrameHeavyPath, TEXT("Desc_ModularFrameHeavy"), 4 }, { kDescMotorPath, TEXT("Desc_Motor"), 8 }, { kDescComputerPath, TEXT("Desc_Computer"), 4 }, { kDescSteelPipePath, TEXT("Desc_SteelPipe"), 20 }, { kDescHighSpeedWirePath, TEXT("Desc_HighSpeedWire"), 40 } },
+		},
+		{
 			GetMutableDefault<UDesc_FF_SteamBoiler>(),
 			GetMutableDefault<URecipe_FF_SteamBoiler>(),
 			TEXT("/FantisFactory/Tier03/Icons/T_Icon_SteamBoiler_256.T_Icon_SteamBoiler_256"),
@@ -1272,6 +1322,10 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  FantisFactoryCore::kTier3BoilerKindlingInput, FantisFactoryCore::kTier3BoilerKindlingWaterInputLiters, FantisFactoryCore::kTier3BoilerKindlingSteamOutputLiters },
 		{ GetMutableDefault<URecipe_FF_Steam_Logs>(), kDescWoodPath, TEXT("Desc_Wood"),
 		  FantisFactoryCore::kTier3BoilerLogsInput, FantisFactoryCore::kTier3BoilerWaterInputLiters, FantisFactoryCore::kTier3BoilerSteamOutputLiters },
+		{ GetMutableDefault<URecipe_FF_Steam_Cinder>(), TEXT("/Game/FactoryGame/Resource/Parts/PetroleumCoke/Desc_PetroleumCoke.Desc_PetroleumCoke_C"), TEXT("Desc_PetroleumCoke"),
+		  FantisFactoryCore::kTier5BoilerCinderInput, FantisFactoryCore::kTier5BoilerCinderWaterLiters, FantisFactoryCore::kTier5BoilerCinderSteamLiters },
+		{ GetMutableDefault<URecipe_FF_Steam_CompactedCoal>(), TEXT("/Game/FactoryGame/Resource/Parts/CompactedCoal/Desc_CompactedCoal.Desc_CompactedCoal_C"), TEXT("Desc_CompactedCoal"),
+		  FantisFactoryCore::kTier5BoilerCompactedCoalInput, FantisFactoryCore::kTier5BoilerCompactedCoalWaterLiters, FantisFactoryCore::kTier5BoilerCompactedCoalSteamLiters },
 	};
 	for (const FBoilerRecipeSpec& BSpec : kBoilerRecipes)
 	{
@@ -2063,6 +2117,198 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_ClockworkExplorer_256.T_Icon_ClockworkExplorer_256"),
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_ClockworkExplorer_512.T_Icon_ClockworkExplorer_512"),
 		  TEXT("Desc_VehiclePath_Explorer") },
+		// Tier 5 (The Alchemical Era) Fluids, Parts, Flasks, Munitions, Equipment & Vehicles
+		{ TEXT("/Game/FactoryGame/Resource/RawResources/CrudeOil/Desc_LiquidOil.Desc_LiquidOil_C"),
+		  TEXT("Crude Aether"), TEXT("Aether"),
+		  TEXT("Dense iridescent mineral-oil aether drawn from deep subterranean ley-line wells for alchemical distillation."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_CrudeAether.SM_FF_CrudeAether"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_CrudeAether_256.T_Icon_CrudeAether_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_CrudeAether_512.T_Icon_CrudeAether_512"),
+		  TEXT("Desc_LiquidOil") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/HeavyOilResidue/Desc_HeavyOilResidue.Desc_HeavyOilResidue_C"),
+		  TEXT("Philosophical Mercury"), TEXT("Mercury"),
+		  TEXT("Lustrous violet-silver alchemical residue separated during primary distillation. Refined into volatile spirits or kiln-fired cinder."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_PhilosophicalMercury.SM_FF_PhilosophicalMercury"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_PhilosophicalMercury_256.T_Icon_PhilosophicalMercury_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_PhilosophicalMercury_512.T_Icon_PhilosophicalMercury_512"),
+		  TEXT("Desc_HeavyOilResidue") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/Fuel/Desc_LiquidFuel.Desc_LiquidFuel_C"),
+		  TEXT("Distilled Aether Spirits"), TEXT("Spirits"),
+		  TEXT("Volatile golden spirits condensed atop the Distillation Alembic to drive Aether Combustion Engines and overland wagons."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_DistilledAetherSpirits.SM_FF_DistilledAetherSpirits"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_DistilledAetherSpirits_256.T_Icon_DistilledAetherSpirits_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_DistilledAetherSpirits_512.T_Icon_DistilledAetherSpirits_512"),
+		  TEXT("Desc_LiquidFuel") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/BioFuel/Desc_LiquidBiofuel.Desc_LiquidBiofuel_C"),
+		  TEXT("Verdant Spirits"), TEXT("V-Spirits"),
+		  TEXT("Clarified botanical spirits fermented from pressed Kindling and Pure Spring Water inside an Alchemical Bottler."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_VerdantSpirits.SM_FF_VerdantSpirits"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_VerdantSpirits_256.T_Icon_VerdantSpirits_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_VerdantSpirits_512.T_Icon_VerdantSpirits_512"),
+		  TEXT("Desc_LiquidBiofuel") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/Turbofuel/Desc_LiquidTurboFuel.Desc_LiquidTurboFuel_C"),
+		  TEXT("Turbofuel Spirits"), TEXT("T-Spirits"),
+		  TEXT("Crimson brimstone-enriched aether spirits releasing extraordinary combustion impulse in engines and flight harnesses."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_TurbofuelSpirits.SM_FF_TurbofuelSpirits"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_TurbofuelSpirits_256.T_Icon_TurbofuelSpirits_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_TurbofuelSpirits_512.T_Icon_TurbofuelSpirits_512"),
+		  TEXT("Desc_LiquidTurboFuel") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/Plastic/Desc_Plastic.Desc_Plastic_C"),
+		  TEXT("Tempered Alchemical Glass"), TEXT("Alch. Glass"),
+		  TEXT("High-tensile brass-banded arcane crystal glass cast from Crude Aether inside the Distillation Alembic."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_TemperedAlchemicalGlass.SM_FF_TemperedAlchemicalGlass"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_TemperedAlchemicalGlass_256.T_Icon_TemperedAlchemicalGlass_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_TemperedAlchemicalGlass_512.T_Icon_TemperedAlchemicalGlass_512"),
+		  TEXT("Desc_Plastic") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/Rubber/Desc_Rubber.Desc_Rubber_C"),
+		  TEXT("Elastic Resin"), TEXT("Resin"),
+		  TEXT("Supple vulcanized botanical-aether resin molded for airtight pipe gaskets, heavy wain tires, and electrical insulation."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_ElasticResin.SM_FF_ElasticResin"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_ElasticResin_256.T_Icon_ElasticResin_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_ElasticResin_512.T_Icon_ElasticResin_512"),
+		  TEXT("Desc_Rubber") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/PolymerResin/Desc_PolymerResin.Desc_PolymerResin_C"),
+		  TEXT("Alchemical Amber Resin"), TEXT("Amber Resin"),
+		  TEXT("Solidified amber distillation sediment washed with Pure Spring Water to synthesize residual glass, elastic seals, and cloth."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_AlchemicalAmberResin.SM_FF_AlchemicalAmberResin"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_AlchemicalAmberResin_256.T_Icon_AlchemicalAmberResin_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_AlchemicalAmberResin_512.T_Icon_AlchemicalAmberResin_512"),
+		  TEXT("Desc_PolymerResin") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/PetroleumCoke/Desc_PetroleumCoke.Desc_PetroleumCoke_C"),
+		  TEXT("Alchemical Cinder"), TEXT("Cinder"),
+		  TEXT("Porous carbon-rich clinker calcined from Philosophical Mercury. Burns cleanly in Firetube Steam Boilers and Blast Furnaces."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_AlchemicalCinder.SM_FF_AlchemicalCinder"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_AlchemicalCinder_256.T_Icon_AlchemicalCinder_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_AlchemicalCinder_512.T_Icon_AlchemicalCinder_512"),
+		  TEXT("Desc_PetroleumCoke") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/FluidCanister/Desc_FluidCanister.Desc_FluidCanister_C"),
+		  TEXT("Empty Alchemical Flask"), TEXT("Flask"),
+		  TEXT("Tempered borosilicate bottle collared in riveted brass for corking and transporting volatile liquids on belts."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_EmptyAlchemicalFlask.SM_FF_EmptyAlchemicalFlask"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_EmptyAlchemicalFlask_256.T_Icon_EmptyAlchemicalFlask_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_EmptyAlchemicalFlask_512.T_Icon_EmptyAlchemicalFlask_512"),
+		  TEXT("Desc_FluidCanister") },
+		{ TEXT("/Game/FactoryGame/Resource/RawResources/CrudeOil/Desc_PackagedOil.Desc_PackagedOil_C"),
+		  TEXT("Bottled Crude Aether"), TEXT("Btl. Aether"),
+		  TEXT("Sealed alchemical flask containing raw Crude Aether ready for belt transport, wain fuel, or remote unbottling."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_BottledCrudeAether.SM_FF_BottledCrudeAether"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BottledCrudeAether_256.T_Icon_BottledCrudeAether_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BottledCrudeAether_512.T_Icon_BottledCrudeAether_512"),
+		  TEXT("Desc_PackagedOil") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/HeavyOilResidue/Desc_PackagedOilResidue.Desc_PackagedOilResidue_C"),
+		  TEXT("Bottled Philosophical Mercury"), TEXT("Btl. Mercury"),
+		  TEXT("Corked alchemical flask filled with dense violet Philosophical Mercury."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_BottledPhilosophicalMercury.SM_FF_BottledPhilosophicalMercury"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BottledPhilosophicalMercury_256.T_Icon_BottledPhilosophicalMercury_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BottledPhilosophicalMercury_512.T_Icon_BottledPhilosophicalMercury_512"),
+		  TEXT("Desc_PackagedOilResidue") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/Fuel/Desc_Fuel.Desc_Fuel_C"),
+		  TEXT("Bottled Aether Spirits"), TEXT("Btl. Spirits"),
+		  TEXT("Corked flask of Distilled Aether Spirits powering heavy coaches and Aether-Wing Harnesses."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_BottledAetherSpirits.SM_FF_BottledAetherSpirits"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BottledAetherSpirits_256.T_Icon_BottledAetherSpirits_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BottledAetherSpirits_512.T_Icon_BottledAetherSpirits_512"),
+		  TEXT("Desc_Fuel") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/BioFuel/Desc_PackagedBiofuel.Desc_PackagedBiofuel_C"),
+		  TEXT("Bottled Verdant Spirits"), TEXT("Btl. Verdant"),
+		  TEXT("Corked flask of clarified Verdant Spirits burning cleanly inside overland vehicles and flight packs."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_BottledVerdantSpirits.SM_FF_BottledVerdantSpirits"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BottledVerdantSpirits_256.T_Icon_BottledVerdantSpirits_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BottledVerdantSpirits_512.T_Icon_BottledVerdantSpirits_512"),
+		  TEXT("Desc_PackagedBiofuel") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/Turbofuel/Desc_TurboFuel.Desc_TurboFuel_C"),
+		  TEXT("Bottled Turbofuel Spirits"), TEXT("Btl. Turbo"),
+		  TEXT("Pressurized crimson flask of Turbofuel Spirits delivering peak acceleration in engines and Aether-Wing Harnesses."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_BottledTurbofuelSpirits.SM_FF_BottledTurbofuelSpirits"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BottledTurbofuelSpirits_256.T_Icon_BottledTurbofuelSpirits_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BottledTurbofuelSpirits_512.T_Icon_BottledTurbofuelSpirits_512"),
+		  TEXT("Desc_TurboFuel") },
+		{ TEXT("/Game/FactoryGame/Resource/RawResources/Water/Desc_PackagedWater.Desc_PackagedWater_C"),
+		  TEXT("Bottled Spring Water"), TEXT("Btl. Water"),
+		  TEXT("Sealed alchemical flask filled with Pure Spring Water for elevated cooling or Diluted Spirit synthesis."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_BottledSpringWater.SM_FF_BottledSpringWater"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BottledSpringWater_256.T_Icon_BottledSpringWater_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BottledSpringWater_512.T_Icon_BottledSpringWater_512"),
+		  TEXT("Desc_PackagedWater") },
+		// Tier 5 Scholar's Study (MAM) Companion Items & Munitions
+		{ TEXT("/Game/FactoryGame/Resource/Parts/HighSpeedConnector/Desc_HighSpeedConnector.Desc_HighSpeedConnector_C"),
+		  TEXT("Swift-Weave Conduit"), TEXT("Conduit"),
+		  TEXT("Dense multi-bus Sun-Gold filament loom seated in Tempered Alchemical Glass for high-tier cogitators and Geothermal Taps."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_SwiftWeaveConduit.SM_FF_SwiftWeaveConduit"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_SwiftWeaveConduit_256.T_Icon_SwiftWeaveConduit_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_SwiftWeaveConduit_512.T_Icon_SwiftWeaveConduit_512"),
+		  TEXT("Desc_HighSpeedConnector") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/GunPowder/Desc_GunpowderMK2.Desc_GunpowderMK2_C"),
+		  TEXT("Smokeless Powder"), TEXT("Smokeless"),
+		  TEXT("Granulated high-brisance nitro-alchemical propellant milled from Blasting Powder and Crude Aether spirits."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_SmokelessPowder.SM_FF_SmokelessPowder"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_SmokelessPowder_256.T_Icon_SmokelessPowder_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_SmokelessPowder_512.T_Icon_SmokelessPowder_512"),
+		  TEXT("Desc_GunpowderMK2") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/CartridgeStandard/Desc_CartridgeStandard.Desc_CartridgeStandard_C"),
+		  TEXT("Runic Shot"), TEXT("Runic Shot"),
+		  TEXT("Brass-cased copper-jacketed arcane arquebus rounds primed with Smokeless Powder."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_RunicShot.SM_FF_RunicShot"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_RunicShot_256.T_Icon_RunicShot_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_RunicShot_512.T_Icon_RunicShot_512"),
+		  TEXT("Desc_CartridgeStandard") },
+		{ TEXT("/Game/FactoryGame/Equipment/Rifle/Ammo/Desc_CartridgeSmartProjectile.Desc_CartridgeSmartProjectile_C"),
+		  TEXT("Seeker Shot"), TEXT("Seeker Shot"),
+		  TEXT("Sun-Gold vane-guided arquebus rounds attuned to lock onto moving frontier beasts mid-flight."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_SeekerShot.SM_FF_SeekerShot"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_SeekerShot_256.T_Icon_SeekerShot_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_SeekerShot_512.T_Icon_SeekerShot_512"),
+		  TEXT("Desc_CartridgeSmartProjectile") },
+		{ TEXT("/Game/FactoryGame/Equipment/RebarGun/Ammo/Desc_Rebar_Explosive.Desc_Rebar_Explosive_C"),
+		  TEXT("Blasting Iron Bolt"), TEXT("Blast Bolt"),
+		  TEXT("Crossbow quarrels tipped with Smokeless Powder percussion charges that detonate on heavy impact."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_BlastingIronBolt.SM_FF_BlastingIronBolt"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BlastingIronBolt_256.T_Icon_BlastingIronBolt_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BlastingIronBolt_512.T_Icon_BlastingIronBolt_512"),
+		  TEXT("Desc_Rebar_Explosive") },
+		{ TEXT("/Game/FactoryGame/Equipment/NobeliskDetonator/Ammo/Desc_NobeliskCluster.Desc_NobeliskCluster_C"),
+		  TEXT("Cluster Nobelisk"), TEXT("Cluster"),
+		  TEXT("Segmented iron-and-brass fragmentation satchel splitting into five secondary alchemical blasts upon detonation."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_ClusterNobelisk.SM_FF_ClusterNobelisk"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_ClusterNobelisk_256.T_Icon_ClusterNobelisk_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_ClusterNobelisk_512.T_Icon_ClusterNobelisk_512"),
+		  TEXT("Desc_NobeliskCluster") },
+		// Tier 5 Equipment & Vehicles
+		{ TEXT("/Game/FactoryGame/Resource/Equipment/JetPack/BP_EquipmentDescriptorJetPack.BP_EquipmentDescriptorJetPack_C"),
+		  TEXT("Aether-Wing Harness"), TEXT("Aether-Wing"),
+		  TEXT("Twin-thruster brass-and-oak dorsal flight harness burning liquid spirits to lift Pioneers across tall keeps and cliffs."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_AetherWingHarness_Item.SM_FF_AetherWingHarness_Item"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_AetherWingHarness_256.T_Icon_AetherWingHarness_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_AetherWingHarness_512.T_Icon_AetherWingHarness_512"),
+		  TEXT("Desc_JetPack") },
+		{ TEXT("/Game/FactoryGame/Resource/Equipment/Rifle/BP_EquipmentDescriptorRifle.BP_EquipmentDescriptorRifle_C"),
+		  TEXT("Arcane Arquebus"), TEXT("Arquebus"),
+		  TEXT("Rotary drum-fed brass-and-walnut repeating arquebus firing Runic Shot and guided Seeker Shot charges."),
+		  TEXT("/FantisFactory/Tier05/Items/SM_FF_ArcaneArquebus_Item.SM_FF_ArcaneArquebus_Item"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_ArcaneArquebus_256.T_Icon_ArcaneArquebus_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_ArcaneArquebus_512.T_Icon_ArcaneArquebus_512"),
+		  TEXT("Desc_Rifle") },
+		{ TEXT("/Game/FactoryGame/Buildable/Vehicle/Truck/Desc_Truck.Desc_Truck_C"),
+		  TEXT("Heavy Steam-Wain"), TEXT("Steam-Wain"),
+		  TEXT("Six-wheeled armored oak-and-brass guild cargo wagon hauling massive forty-eight-slot freight loads overland."),
+		  TEXT("/FantisFactory/Tier05/Meshes/SM_FF_HeavySteamWain_Proxy.SM_FF_HeavySteamWain_Proxy"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_HeavySteamWain_256.T_Icon_HeavySteamWain_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_HeavySteamWain_512.T_Icon_HeavySteamWain_512"),
+		  TEXT("Desc_Truck") },
+		{ TEXT("/Game/FactoryGame/Buildable/Vehicle/Truck/Desc_FluidTruck.Desc_FluidTruck_C"),
+		  TEXT("Tanker Coach"), TEXT("Tanker"),
+		  TEXT("Six-wheeled blown-glass and brass cistern carriage transporting pressurized bulk fluids between Fluid Coach Depots."),
+		  TEXT("/FantisFactory/Tier05/Meshes/SM_FF_TankerCoach_Proxy.SM_FF_TankerCoach_Proxy"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_TankerCoach_256.T_Icon_TankerCoach_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_TankerCoach_512.T_Icon_TankerCoach_512"),
+		  TEXT("Desc_FluidTruck") },
+		{ TEXT("/Game/FactoryGame/Buildable/Vehicle/Truck/Desc_VehiclePath_Truck.Desc_VehiclePath_Truck_C"),
+		  TEXT("Heavy Steam-Wain Path"), TEXT("Wain Path"),
+		  TEXT("Recorded overland guild haulage route marker for automated Heavy Steam-Wains and Tanker Coaches."),
+		  nullptr,
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_HeavySteamWain_256.T_Icon_HeavySteamWain_256"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_HeavySteamWain_512.T_Icon_HeavySteamWain_512"),
+		  TEXT("Desc_VehiclePath_Truck") },
 		// Frosttide (Midwinter Solstice) seasonal parts
 		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_Gift.Desc_Gift_C"),
 		  TEXT("Frosttide Gift"), TEXT("Gift"),
@@ -2148,6 +2394,42 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Sparkly Solstice Spark-Rockets"), TEXT("Spark-Rocket"),
 		  TEXT("Glittering winter spark-rockets bundled from Evergreen Boughs and Conjured Snow."),
 		  nullptr, nullptr, nullptr, TEXT("Desc_Fireworks_03") },
+		// Tier 6 & Phase 3 Spire Items & Rail Rolling Stock
+		{ kDescComputerPath,
+		  TEXT("Arcane Computing Matrix"), TEXT("Matrix"),
+		  TEXT("Mahogany-housed mithril and clockwork tally matrix balancing multi-shaft logical cams behind a scrying aperture."),
+		  TEXT("/FantisFactory/Tier06/Items/SM_FF_ArcaneComputingMatrix.SM_FF_ArcaneComputingMatrix"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_ArcaneComputingMatrix_256.T_Icon_ArcaneComputingMatrix_256"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_ArcaneComputingMatrix_512.T_Icon_ArcaneComputingMatrix_512"),
+		  TEXT("Desc_Computer") },
+		{ kDescPhase4PartPath,
+		  TEXT("Clockwork Drive Engine"), TEXT("Drive Engine"),
+		  TEXT("Heavy twin-piston mithril, brass, and wrought-iron traction core driving Grand Railway mechanisms and completing Phase 3 of the Spire of Ascension."),
+		  TEXT("/FantisFactory/Tier06/Items/SM_FF_ClockworkDriveEngine.SM_FF_ClockworkDriveEngine"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_ClockworkDriveEngine_256.T_Icon_ClockworkDriveEngine_256"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_ClockworkDriveEngine_512.T_Icon_ClockworkDriveEngine_512"),
+		  TEXT("Desc_SpaceElevatorPart_4") },
+		{ kDescPhase5PartPath,
+		  TEXT("Celestial Gyroscope"), TEXT("Gyroscope"),
+		  TEXT("Tri-axial gimbaled Sun-Gold and mithril astral harmonizer stabilizing the Phase 3 crown of the Spire of Ascension."),
+		  TEXT("/FantisFactory/Tier06/Items/SM_FF_CelestialGyroscope.SM_FF_CelestialGyroscope"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_CelestialGyroscope_256.T_Icon_CelestialGyroscope_256"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_CelestialGyroscope_512.T_Icon_CelestialGyroscope_512"),
+		  TEXT("Desc_SpaceElevatorPart_5") },
+		{ TEXT("/Game/FactoryGame/Buildable/Vehicle/Train/Locomotive/Desc_Locomotive.Desc_Locomotive_C"),
+		  TEXT("Runed Steam Locomotive"), TEXT("Locomotive"),
+		  TEXT("Articulated mithril-and-copper traction engine drawing power from electrified Runed Rail Tracks to haul massive guild freight consists."),
+		  nullptr,
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_RunedLocomotive_256.T_Icon_RunedLocomotive_256"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_RunedLocomotive_512.T_Icon_RunedLocomotive_512"),
+		  TEXT("Desc_Locomotive") },
+		{ TEXT("/Game/FactoryGame/Buildable/Vehicle/Train/Wagon/Desc_FreightWagon.Desc_FreightWagon_C"),
+		  TEXT("Guild Freight Carriage"), TEXT("Freight Car"),
+		  TEXT("Heavy oak-and-mithril flatcar bogie automatically cradling either bound oak crates for solid wares or glass cistern tanks for bulk fluids."),
+		  nullptr,
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_FreightCarriage_256.T_Icon_FreightCarriage_256"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_FreightCarriage_512.T_Icon_FreightCarriage_512"),
+		  TEXT("Desc_FreightWagon") },
 	};
 	for (const FItemOverrideSpec& Spec : kItemOverrides)
 	{
@@ -2510,6 +2792,51 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Pneumatic Branch Manifold"),
 		  TEXT("Orthogonal brass-and-basalt T-manifold splitting a lateral transit spur off an existing Pneumatic Tube trunk."),
 		  TEXT("Build_HypertubeTJunction") },
+		// Tier 5 (The Alchemical Era) + Tier 5 MAM Companion Buildables
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/OilPump/Build_OilPump.Build_OilPump_C"),
+		  TEXT("Ley-Line Extractor"),
+		  TEXT("Timber-and-brass ley-line drilling derrick driving arcane siphons deep into Crude Aether reservoirs."),
+		  TEXT("Build_OilPump") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/OilRefinery/Build_OilRefinery.Build_OilRefinery_C"),
+		  TEXT("Distillation Alembic"),
+		  TEXT("Towering wrought-iron, copper, and blown-glass distillation column separating Crude Aether into glass, resin, mercury, and spirits."),
+		  TEXT("Build_OilRefinery") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/Packager/Build_Packager.Build_Packager_C"),
+		  TEXT("Alchemical Bottler"),
+		  TEXT("Automated glass-flask filling, corking, and decanting station linking belted bottles with pressurized fluid pipes."),
+		  TEXT("Build_Packager") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/GeneratorFuel/Build_GeneratorFuel.Build_GeneratorFuel_C"),
+		  TEXT("Aether Combustion Engine"),
+		  TEXT("Heavy brass-and-glass arcane turbine burning Distilled Aether Spirits, Verdant Spirits, or Turbofuel Spirits to generate 250 MW."),
+		  TEXT("Build_GeneratorFuel") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/IndustrialFluidContainer/Build_IndustrialTank.Build_IndustrialTank_C"),
+		  TEXT("Grand Glass Cistern"),
+		  TEXT("Monumental domed borosilicate and brass reservoir storing up to 2,400 m3 of distilled fluids and pressurized gases."),
+		  TEXT("Build_IndustrialTank") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorBeltMk4/Build_ConveyorBeltMk4.Build_ConveyorBeltMk4_C"),
+		  TEXT("Mk.4 Runed Mithril-Inlaid Belt"),
+		  TEXT("Alchemically cushioned indigo-slate and mithril trackway transporting up to 480 items/min."),
+		  TEXT("Build_ConveyorBeltMk4") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorLiftMk4/Build_ConveyorLiftMk4.Build_ConveyorLiftMk4_C"),
+		  TEXT("Runed Mithril Lift Mk.4"),
+		  TEXT("Indigo-slate and brass high-speed vertical conveyor elevating up to 480 items/min between workshop levels."),
+		  TEXT("Build_ConveyorLiftMk4") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/TruckStation/Build_FluidTruckStation.Build_FluidTruckStation_C"),
+		  TEXT("Fluid Coach Depot"),
+		  TEXT("Stone-and-copper overland tanker dock transferring pressurized liquids to and from Tanker Coaches alongside automated refueling."),
+		  TEXT("Build_FluidTruckStation") },
+		{ TEXT("/Game/FactoryGame/Buildable/Vehicle/Truck/Build_VehiclePath_Truck.Build_VehiclePath_Truck_C"),
+		  TEXT("Heavy Steam-Wain Path"),
+		  TEXT("Recorded guild route marker guiding automated Heavy Steam-Wains and Tanker Coaches between depots."),
+		  TEXT("Build_VehiclePath_Truck") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PriorityPowerSwitch/Build_PriorityPowerSwitch.Build_PriorityPowerSwitch_C"),
+		  TEXT("Priority Cut-Off Lever"),
+		  TEXT("Runic priority relay pedestal with an indexed bronze selector dial that sheds lower-priority circuits automatically before overloading."),
+		  TEXT("Build_PriorityPowerSwitch") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/GeneratorGeoThermal/Build_GeneratorGeoThermal.Build_GeneratorGeoThermal_C"),
+		  TEXT("Geothermal Vent Tap"),
+		  TEXT("Basalt-and-copper subterranean steam-vent harness drawing fluctuating heat directly from geyser fissures without fuel."),
+		  TEXT("Build_GeneratorGeoThermal") },
 		// Frosttide (Midwinter Solstice) seasonal buildables
 		{ TEXT("/Game/FactoryGame/Events/Christmas/UI/Calendar/BP_ChristmasCalendar.BP_ChristmasCalendar_C"),
 		  TEXT("Solstice Advent Calendar"),
@@ -2953,10 +3280,101 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Compact Sigil Medallion 0.5x0.5"),
 		  TEXT("Half-meter mahogany-and-brass marker plate for labeling single pipes or hoppers."),
 		  TEXT("Build_StandaloneWidgetSign_Square_Tiny") },
+		// Tier 6 (Grand Railways, High-Pressure Conduits, Grand Drafting & MAM)
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipelineMk2/Build_PipelineMK2.Build_PipelineMK2_C"),
+		  TEXT("Mithril-Banded Pipe Mk.2"),
+		  TEXT("High-pressure mithril-hooped pressure conduit rated to 600 m3/min of spring water, spirits, or steam, fitted with crystal flow sight rings."),
+		  TEXT("Build_PipelineMK2") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipelineMk2/Build_PipelineMK2_NoIndicator.Build_PipelineMK2_NoIndicator_C"),
+		  TEXT("Clean Mithril Pipe Mk.2"),
+		  TEXT("Seamless mithril-banded high-pressure conduit rated to 600 m3/min without external flow sight rings."),
+		  TEXT("Build_PipelineMK2_NoIndicator") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipePumpMk2/Build_PipelinePumpMk2.Build_PipelinePumpMk2_C"),
+		  TEXT("Arcane Pressure Pump Mk.2"),
+		  TEXT("Mithril-and-crystal pressure booster restoring up to 50 m of upward head pressure along high-flow pipelines."),
+		  TEXT("Build_PipelinePumpMk2") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/BlueprintDesigner/Build_BlueprintDesigner_MK2.Build_BlueprintDesigner_MK2_C"),
+		  TEXT("Grand Drafting Hall Mk.2"),
+		  TEXT("Expanded 5x5x5 foundation guild design floor anchored by an illuminated Drafting Lectern for recording larger modular workshops."),
+		  TEXT("Build_BlueprintDesigner_MK2") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/Train/Track/Build_RailroadTrack.Build_RailroadTrack_C"),
+		  TEXT("Runed Rail Track"),
+		  TEXT("Heavy timber sleepers and glowing runic mithril-shod rails conducting arcane grid power smoothly across continents for trains."),
+		  TEXT("Build_RailroadTrack") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainStation.Build_TrainStation_C"),
+		  TEXT("Grand Railway Terminal"),
+		  TEXT("Timber-gabled brick and mithril locomotive hall anchoring automated timetable stops and feeding power into connected rail networks."),
+		  TEXT("Build_TrainStation") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainDockingStation.Build_TrainDockingStation_C"),
+		  TEXT("Solid Freight Platform"),
+		  TEXT("Overhead mithril gantry crane and brick cargo hall transferring belted solid wares rapidly into or out of Guild Freight Carriages."),
+		  TEXT("Build_TrainDockingStation") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainDockingStationLiquid.Build_TrainDockingStationLiquid_C"),
+		  TEXT("Fluid Freight Platform"),
+		  TEXT("Elevated copper-domed glass cistern dock pumping bulk liquids and gases cleanly to and from tanker Freight Carriages."),
+		  TEXT("Build_TrainDockingStationLiquid") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainPlatformEmpty.Build_TrainPlatformEmpty_C"),
+		  TEXT("Stone Rail Platform"),
+		  TEXT("Dressed-stone trackside foundation bay spacing out long freight consists alongside terminals and docks."),
+		  TEXT("Build_TrainPlatformEmpty") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainPlatformEmpty_02.Build_TrainPlatformEmpty_02_C"),
+		  TEXT("Catwalk Rail Platform"),
+		  TEXT("Trackside oak-and-iron inspection catwalk platform allowing Pioneers to walk safely along parked rail consists."),
+		  TEXT("Build_TrainPlatformEmpty_02") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/Train/Signal/Build_RailroadBlockSignal.Build_RailroadBlockSignal_C"),
+		  TEXT("Arcane Block Semaphore"),
+		  TEXT("Wrought-iron railway post crowned with an illuminated crystal semaphore dividing tracks into safe single-train blocks."),
+		  TEXT("Build_RailroadBlockSignal") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/Train/Signal/Build_RailroadPathSignal.Build_RailroadPathSignal_C"),
+		  TEXT("Arcane Path Semaphore"),
+		  TEXT("Sun-Gold and mithril multi-route semaphore reserving collision-free junction paths for approaching Runed Locomotives."),
+		  TEXT("Build_RailroadPathSignal") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/Train/EndStop/Build_RailroadEndStop.Build_RailroadEndStop_C"),
+		  TEXT("Iron Buffer Stop"),
+		  TEXT("Heavy timber and forged-iron track terminus capped with twin brass warning lanterns."),
+		  TEXT("Build_RailroadEndStop") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/CA_SplitterProgrammable/Build_ConveyorAttachmentSplitterProgrammable.Build_ConveyorAttachmentSplitterProgrammable_C"),
+		  TEXT("Arcane Programmable Splitter"),
+		  TEXT("Mithril-and-Sun-Gold sorting manifold supporting multiple simultaneous item rules and overflow channels per belt exit."),
+		  TEXT("Build_ConveyorAttachmentSplitterProgrammable") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/CA_SplitterLiftProgrammable/Build_ConveyorAttachmentSplitterProgrammableLift.Build_ConveyorAttachmentSplitterProgrammableLift_C"),
+		  TEXT("Arcane Programmable Lift Splitter"),
+		  TEXT("Vertical lift-mounted arcane sorting manifold branching multiple filtered item rules directly out of a Conveyor Lift."),
+		  TEXT("Build_ConveyorAttachmentSplitterProgrammableLift") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/RadarTower/Build_RadarTower.Build_RadarTower_C"),
+		  TEXT("Astral Scrying Spire"),
+		  TEXT("Monumental lattice-iron watchtower crowned with a rotating celestial astrolabe that charts nearby resource seams, relics, and terrain across the realm."),
+		  TEXT("Build_RadarTower") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/AlienPower/Build_AlienPowerBuilding.Build_AlienPowerBuilding_C"),
+		  TEXT("Astral Ley-Line Augmenter"),
+		  TEXT("Octagonal scrying dais amplifying total kingdom power capacity by 10% plus 500 MW around a levitating Somersloop crystal core."),
+		  TEXT("Build_AlienPowerBuilding") },
 	};
 	for (const FBuildableOverrideSpec& Spec : kBuildableOverrides)
 	{
 		ApplyBuildableMetadata(Spec.Path, Spec.Name, Spec.Desc, Spec.Label);
+	}
+	if (UClass* LocomotiveClass = LoadGenericClass(
+		TEXT("/Game/FactoryGame/Buildable/Vehicle/Train/Locomotive/BP_Locomotive.BP_Locomotive_C"),
+		AFGVehicle::StaticClass(),
+		TEXT("BP_Locomotive")))
+	{
+		if (AFGVehicle* LocoCDO = Cast<AFGVehicle>(LocomotiveClass->GetDefaultObject()))
+		{
+			LocoCDO->mDisplayName = FText::FromString(TEXT("Runed Steam Locomotive"));
+			LocoCDO->mDescription = FText::FromString(TEXT("Articulated mithril-and-copper traction engine drawing power from electrified Runed Rail Tracks to haul massive guild freight consists."));
+		}
+	}
+	if (UClass* WagonClass = LoadGenericClass(
+		TEXT("/Game/FactoryGame/Buildable/Vehicle/Train/Wagon/BP_FreightWagon.BP_FreightWagon_C"),
+		AFGVehicle::StaticClass(),
+		TEXT("BP_FreightWagon")))
+	{
+		if (AFGVehicle* WagonCDO = Cast<AFGVehicle>(WagonClass->GetDefaultObject()))
+		{
+			WagonCDO->mDisplayName = FText::FromString(TEXT("Guild Freight Carriage"));
+			WagonCDO->mDescription = FText::FromString(TEXT("Heavy oak-and-mithril flatcar bogie automatically cradling either bound oak crates for solid wares or glass cistern tanks for bulk fluids."));
+		}
 	}
 	if (UClass* TractorClass = LoadGenericClass(
 		TEXT("/Game/FactoryGame/Buildable/Vehicle/Tractor/BP_Tractor.BP_Tractor_C"),
@@ -3439,6 +3857,94 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ { kDescSteelBeamPath, TEXT("Desc_SteelPlate"), 200 }, { kDescSteelPipePath, TEXT("Desc_SteelPipe"), 200 }, { kDescReinforcedPlatePath, TEXT("Desc_IronPlateReinforced"), 400 } },
 		240.0f, TEXT("Schematic_5-3"));
 
+	// 13. Tier 5 ("The Alchemical Era") Milestones, Boiler Fuels, Recipes & MAM Companions
+	static const TCHAR* kSchematic5_1_1Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_5-1-1.Schematic_5-1-1_C");
+	static const TCHAR* kSchematic5_4Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_5-4.Schematic_5-4_C");
+	static const TCHAR* kSchematic5_4_1Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_5-4-1.Schematic_5-4-1_C");
+	static const TCHAR* kSchematic5_5Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_5-5.Schematic_5-5_C");
+	static const TCHAR* kSchematic5_5_1Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_5-5-1.Schematic_5-5-1_C");
+	static const TCHAR* kSchematic6_1Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_6-1.Schematic_6-1_C");
+	static const TCHAR* kSchematic6_2Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_6-2.Schematic_6-2_C");
+
+	ApplyMilestone(kSchematic5_1Path,
+		TEXT("Alchemical Distillation"),
+		TEXT("Attunes your Dowsing Compass to underground Crude Aether wells and unlocks the Ley-Line Extractor, Distillation Alembic, Tempered Alchemical Glass, Elastic Resin, Distilled Aether Spirits, Philosophical Mercury, and Alchemical Cinder steam firing."),
+		{}, -1.0f, TEXT("Schematic_5-1"));
+	ApplyMilestone(kSchematic5_1_1Path,
+		TEXT("Alchemical Distillation (Residuals)"),
+		TEXT("Reclaims Alchemical Amber Resin and Philosophical Mercury byproducts inside Distillation Alembics into extra Tempered Alchemical Glass, Elastic Resin, and Distilled Aether Spirits."),
+		{}, -1.0f, TEXT("Schematic_5-1-1"));
+	ApplyMilestone(kSchematic5_4Path,
+		TEXT("Alchemical Bottling"),
+		TEXT("Unlocks the Alchemical Bottler, Empty Alchemical Flasks, corked fluid bottling, and Verdant Spirits fermentation."),
+		{}, -1.0f, TEXT("Schematic_5-4"));
+	ApplyMilestone(kSchematic5_4_1Path,
+		TEXT("Alchemical Unbottling"),
+		TEXT("Unlocks Alchemical Bottler decanting formulas to empty Bottled Crude Aether, Mercury, Spirits, and Spring Water back into fluid conduits."),
+		{}, -1.0f, TEXT("Schematic_5-4-1"));
+	ApplyMilestone(kSchematic5_5Path,
+		TEXT("Aether Combustion Power"),
+		TEXT("Unlocks the 250 MW Aether Combustion Engine, Grand Glass Cistern reservoir, and fallback Sun-Gold Ore attunement."),
+		{}, -1.0f, TEXT("Schematic_5-5"));
+	ApplyMilestone(kSchematic5_5_1Path,
+		TEXT("Aether Combustion Power (Sun-Gold)"),
+		TEXT("Ensures Sun-Gold Ingot and Sun-Gold Wire refinement are available alongside Aether Combustion Power."),
+		{}, -1.0f, TEXT("Schematic_5-5-1"));
+	ApplyMilestone(kSchematic6_1Path,
+		TEXT("Runed Logistics Mk.4 & Heavy Wagons"),
+		TEXT("Unlocks 480 items/min Mk.4 Runed Mithril-Inlaid Belts, Runed Mithril Lifts Mk.4, six-wheeled Heavy Steam-Wains, Tanker Coaches, and Fluid Coach Depots."),
+		{}, -1.0f, TEXT("Schematic_6-1"));
+	ApplyMilestone(kSchematic6_2Path,
+		TEXT("Aether-Wing Harness"),
+		TEXT("Unlocks the twin-thruster Aether-Wing Harness burning bottled spirits for sustained vertical flight and expands your frontier satchel by three slots."),
+		{}, -1.0f, TEXT("Schematic_6-2"));
+
+	// 14. Tier 6 ("Grand Railways, High-Pressure Conduits & Arcane Matrices") Milestones
+	static const TCHAR* kSchematic6_3Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_6-3.Schematic_6-3_C");
+	static const TCHAR* kSchematic6_5Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_6-5.Schematic_6-5_C");
+	static const TCHAR* kSchematic6_6Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_6-6.Schematic_6-6_C");
+	static const TCHAR* kSchematic6_7Path = TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_6-7.Schematic_6-7_C");
+
+	ApplyMilestone(kSchematic5_2Path,
+		TEXT("Arcane Engineering & Wind Spires"),
+		TEXT("Unlocks Arcane Computing Matrices, Aether Wind Spires (140-252 MW), Clockwork Drive Engines, Celestial Gyroscopes, and Phase 3 of the Spire of Ascension."),
+		{ { kDescMotorPath, TEXT("Desc_Motor"), 200 }, { kDescModularFramePath, TEXT("Desc_ModularFrame"), 200 }, { kDescPlasticPath, TEXT("Desc_Plastic"), 400 }, { kDescCablePath, TEXT("Desc_Cable"), 1000 } },
+		300.0f, TEXT("Schematic_5-2"));
+	AppendRecipeUnlockToSchematic(
+		kSchematic5_2Path,
+		UnlockRecipeBPClass,
+		URecipe_FF_AetherWindSpire::StaticClass(),
+		TEXT("Schematic_5-2_UnlockAetherWindSpire"));
+
+	ApplyMilestone(kSchematic6_3Path,
+		TEXT("Grand Rail Network"),
+		TEXT("Unlocks electrified Runed Rail Tracks, Runed Steam Locomotives, Guild Freight Carriages, Grand Railway Terminals, and Freight Platforms."),
+		{ { kDescMotorPath, TEXT("Desc_Motor"), 250 }, { kDescSteelPlateReinforcedPath, TEXT("Desc_SteelPlateReinforced"), 500 }, { kDescSteelBeamPath, TEXT("Desc_SteelPlate"), 1000 }, { kDescSteelPipePath, TEXT("Desc_SteelPipe"), 1000 } },
+		360.0f, TEXT("Schematic_6-3"));
+	ApplyMilestone(kSchematic6_5Path,
+		TEXT("High-Pressure Mithril Conduits"),
+		TEXT("Unlocks 600 m3/min Mithril-Banded Pipes Mk.2 and 50 m head Arcane Pressure Pumps Mk.2 for continental steam and spirit trunks."),
+		{ { kDescModularFrameHeavyPath, TEXT("Desc_ModularFrameHeavy"), 50 }, { kDescPlasticPath, TEXT("Desc_Plastic"), 1000 }, { kDescRubberPath, TEXT("Desc_Rubber"), 1000 } },
+		300.0f, TEXT("Schematic_6-5"));
+	ApplyMilestone(kSchematic6_6Path,
+		TEXT("Grand Drafting Hall Mk.2"),
+		TEXT("Expands the Guild Drafting Pavilion into a spacious 5x5x5 Grand Drafting Hall Mk.2 alongside extra pioneer toolbelt pockets."),
+		{ { kDescModularFrameHeavyPath, TEXT("Desc_ModularFrameHeavy"), 100 }, { kDescComputerPath, TEXT("Desc_Computer"), 100 }, { kDescRubberPath, TEXT("Desc_Rubber"), 400 }, { kDescCementPath, TEXT("Desc_Cement"), 1500 } },
+		300.0f, TEXT("Schematic_6-6"));
+	ApplyMilestone(kSchematic6_7Path,
+		TEXT("Arcane Rail Signaling"),
+		TEXT("Unlocks Arcane Block Semaphores and Arcane Path Semaphores for automated multi-train signaling across busy rail junctions."),
+		{ { kDescComputerPath, TEXT("Desc_Computer"), 50 }, { kDescSteelPipePath, TEXT("Desc_SteelPipe"), 400 }, { kDescCopperSheetPath, TEXT("Desc_CopperSheet"), 1000 } },
+		300.0f, TEXT("Schematic_6-7"));
+
+	AppendRecipeUnlockToSchematic(kSchematic5_1Path, UnlockRecipeBPClass, URecipe_FF_Steam_Cinder::StaticClass(), TEXT("Schematic_5-1_UnlockCinderSteam"));
+	AppendRecipeUnlockToSchematic(
+		TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_compactedCoal.Research_Sulfur_compactedCoal_C"),
+		UnlockRecipeBPClass, URecipe_FF_Steam_CompactedCoal::StaticClass(), TEXT("Research_Sulfur_CompactedCoal_UnlockSteam"));
+	AppendRecipeUnlockToSchematic(
+		TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_EnrichedCoal.Schematic_Alternate_EnrichedCoal_C"),
+		UnlockRecipeBPClass, URecipe_FF_Steam_CompactedCoal::StaticClass(), TEXT("Schematic_Alternate_EnrichedCoal_UnlockSteam"));
+
 	// Tier 4 MAM Research Trees, 75 Tier 0-4 MAM Nodes & Recipes (Scholar's Study)
 	auto ApplyResearchTreeMetadata = [](
 		const TCHAR* TreePath,
@@ -3787,6 +4293,59 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Research/AlienTech_RS/Research_Alien_ProductionBooster.Research_Alien_ProductionBooster_C"), TEXT("Arcane Workshop Amplifier"),
 		  TEXT("Attunes Somersloop amplification sockets across every bloomery, sawmill, mason, and forge you construct."),
 		  TEXT("Research_Alien_ProductionBooster") },
+		// Tier 5 Scholar's Study (MAM) Nodes
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_5.Research_Caterium_5_C"), TEXT("Swift-Weave Conduit"),
+		  TEXT("Looms dense Sun-Gold filament buses in Tempered Alchemical Glass to assemble Swift-Weave Conduits in the Clockwork Grand Assembler."),
+		  TEXT("Research_Caterium_5") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_5_1.Research_Caterium_5_1_C"), TEXT("Priority Cut-Off Lever"),
+		  TEXT("Unlocks the dial-indexed Priority Cut-Off Lever for automatic circuit shedding across prioritized kingdom power grids."),
+		  TEXT("Research_Caterium_5_1") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_6_3.Research_Caterium_6_3_C"), TEXT("Seeker Shot Guidance"),
+		  TEXT("Inscribes Sun-Gold tracking runes onto Smokeless Powder cartridges, unlocking guided Seeker Shot rounds for the Arcane Arquebus."),
+		  TEXT("Research_Caterium_6_3") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_7_2.Research_Caterium_7_2_C"), TEXT("Geothermal Vent Tap"),
+		  TEXT("Unlocks the towering Geothermal Vent Tap to harvest steady subterranean geyser heat cleanly with zero fuel."),
+		  TEXT("Research_Caterium_7_2") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_3.Research_Sulfur_3_C"), TEXT("Smokeless Powder"),
+		  TEXT("Refines Blasting Powder with Crude Aether inside the Distillation Alembic to mill potent Smokeless Powder."),
+		  TEXT("Research_Sulfur_3") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_4_1.Research_Sulfur_4_1_C"), TEXT("Arcane Arquebus"),
+		  TEXT("Unlocks the repeating rotary-drum Arcane Arquebus and Runic Shot ammunition at the Timber Workshop."),
+		  TEXT("Research_Sulfur_4_1") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_4_2.Research_Sulfur_4_2_C"), TEXT("Blasting Iron Bolt"),
+		  TEXT("Forwards Smokeless Powder charges into explosive Blasting Iron Bolts for heavy armor-breaking crossbow volleys."),
+		  TEXT("Research_Sulfur_4_2") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_4.Research_Sulfur_4_C"), TEXT("Cluster Nobelisk"),
+		  TEXT("Compounds multi-chambered Cluster Nobelisk satchels inside the Cobble Gear-Mason for sweeping demolition."),
+		  TEXT("Research_Sulfur_4") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_TurboFuel.Research_Sulfur_TurboFuel_C"), TEXT("Turbofuel Spirits"),
+		  TEXT("Infuses Distilled Aether Spirits with Compacted Coal in the Distillation Alembic to brew volatile Turbofuel Spirits."),
+		  TEXT("Research_Sulfur_TurboFuel") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Mycelia_RS/Research_Mycelia_2_1.Research_Mycelia_2_1_C"), TEXT("Alchemical Fabric"),
+		  TEXT("Unlocks an alchemical Distillation Alembic method weaving Fungal Fabric cleanly from Alchemical Amber Resin and Pure Spring Water."),
+		  TEXT("Research_Mycelia_2_1") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/AlienOrganisms_RS/Research_AOrganisms_2.Research_AOrganisms_2_C"), TEXT("Hostile Bestiary Attunement"),
+		  TEXT("Attunes your Dowsing Compass to detect Hostile Beasts and frontier creature spoor."),
+		  TEXT("Research_AOrganisms_2") },
+		// Tier 6 Scholar's Study (MAM) Nodes
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_7_1.Research_Caterium_7_1_C"), TEXT("Daisy-Chain Conduit"),
+		  TEXT("Enhances arcane power poles and relay sconces with an extra Sun-Gold daisy-chain binding for clean grid expansion."),
+		  TEXT("Research_Caterium_7_1") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_5_2.Research_Caterium_5_2_C"), TEXT("Arcane Programmable Splitter"),
+		  TEXT("Unlocks Arcane Programmable Splitters and Lift Splitters sorting complex multi-item streams by stacked rune filters."),
+		  TEXT("Research_Caterium_5_2") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Quartz_RS/Research_Quartz_4.Research_Quartz_4_C"), TEXT("Astral Scrying Spire"),
+		  TEXT("Unlocks the towering Astral Scrying Spire to chart distant mineral seams, relics, and surrounding Elderglen topography."),
+		  TEXT("Research_Quartz_4") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_6.Research_Sulfur_6_C"), TEXT("Master Alchemist's Satchel"),
+		  TEXT("Wards six additional frontier carry pockets directly into your alchemical leather satchel."),
+		  TEXT("Research_Sulfur_6") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/AlienTech_RS/Research_Alien_CentralInventory.Research_Alien_CentralInventory_C"), TEXT("Manual Rift Uploader"),
+		  TEXT("Enables instantaneous manual transference of satchel wares directly into your Dimensional Rift Vault from anywhere."),
+		  TEXT("Research_Alien_CentralInventory") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/AlienTech_RS/Research_Alien_PowerBooster.Research_Alien_PowerBooster_C"), TEXT("Astral Ley-Line Augmenter"),
+		  TEXT("Unlocks the monumental Astral Ley-Line Augmenter multiplying total realm power generation by 10% plus 500 MW."),
+		  TEXT("Research_Alien_PowerBooster") },
 	};
 	for (const FMamNodeTextSpec& MSpec : kMamNodes)
 	{
@@ -3842,6 +4401,62 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		TEXT("/Game/FactoryGame/Recipes/Constructor/Recipe_Silica.Recipe_Silica_C"),
 		TEXT("/Game/FactoryGame/Recipes/Equipment/Recipe_SpikedRebar.Recipe_SpikedRebar_C"),
 		TEXT("/Game/FactoryGame/Recipes/Equipment/Recipe_ZipLine.Recipe_ZipLine_C"),
+		// Tier 5 & Tier 5 MAM Standard / Bottling Recipes (inherit display names from Tier 5 Descriptors)
+		TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_Plastic.Recipe_Plastic_C"),
+		TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_Rubber.Recipe_Rubber_C"),
+		TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_LiquidFuel.Recipe_LiquidFuel_C"),
+		TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_LiquidBiofuel.Recipe_LiquidBiofuel_C"),
+		TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_PetroleumCoke.Recipe_PetroleumCoke_C"),
+		TEXT("/Game/FactoryGame/Recipes/Constructor/Recipe_FluidCanister.Recipe_FluidCanister_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_OilPump.Recipe_OilPump_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_OilRefinery.Recipe_OilRefinery_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_Packager.Recipe_Packager_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_GeneratorFuel.Recipe_GeneratorFuel_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_IndustrialTank.Recipe_IndustrialTank_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorBeltMk4.Recipe_ConveyorBeltMk4_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorLiftMk4.Recipe_ConveyorLiftMk4_C"),
+		TEXT("/Game/FactoryGame/Recipes/Vehicle/Recipe_Truck.Recipe_Truck_C"),
+		TEXT("/Game/FactoryGame/Recipes/Vehicle/Recipe_FluidTruck.Recipe_FluidTruck_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_FluidTruckStation.Recipe_FluidTruckStation_C"),
+		TEXT("/Game/FactoryGame/Buildable/Vehicle/Truck/Recipe_VehiclePath_Truck.Recipe_VehiclePath_Truck_C"),
+		TEXT("/Game/FactoryGame/Recipes/Equipment/Recipe_JetPack.Recipe_JetPack_C"),
+		TEXT("/Game/FactoryGame/Recipes/Manufacturer/Recipe_HighSpeedConnector.Recipe_HighSpeedConnector_C"),
+		TEXT("/Game/FactoryGame/Recipes/Equipment/Recipe_GunpowderMK2.Recipe_GunpowderMK2_C"),
+		TEXT("/Game/FactoryGame/Recipes/Equipment/Recipe_Cartridge.Recipe_Cartridge_C"),
+		TEXT("/Game/FactoryGame/Equipment/Rifle/Ammo/Recipe_CartridgeSmart.Recipe_CartridgeSmart_C"),
+		TEXT("/Game/FactoryGame/Equipment/RebarGun/Ammo/Recipe_Rebar_Explosive.Recipe_Rebar_Explosive_C"),
+		TEXT("/Game/FactoryGame/Equipment/NobeliskDetonator/Ammo/Recipe_NobeliskCluster.Recipe_NobeliskCluster_C"),
+		TEXT("/Game/FactoryGame/Recipes/Equipment/Recipe_SpaceRifleMk1.Recipe_SpaceRifleMk1_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_PriorityPowerSwitch.Recipe_PriorityPowerSwitch_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_GeneratorGeoThermal.Recipe_GeneratorGeoThermal_C"),
+		TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_PackagedWater.Recipe_PackagedWater_C"),
+		TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_PackagedCrudeOil.Recipe_PackagedCrudeOil_C"),
+		TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_PackagedOilResidue.Recipe_PackagedOilResidue_C"),
+		TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_Fuel.Recipe_Fuel_C"),
+		TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_PackagedBiofuel.Recipe_PackagedBiofuel_C"),
+		TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_PackagedTurboFuel.Recipe_PackagedTurboFuel_C"),
+		// Tier 6, Phase 3 & Tier 6 MAM Recipes (inherit display names from Tier 6 Descriptors)
+		TEXT("/Game/FactoryGame/Recipes/Manufacturer/Recipe_Computer.Recipe_Computer_C"),
+		TEXT("/Game/FactoryGame/Recipes/SpaceElevatorParts/Recipe_SpaceElevatorPart_4.Recipe_SpaceElevatorPart_4_C"),
+		TEXT("/Game/FactoryGame/Recipes/SpaceElevatorParts/Recipe_SpaceElevatorPart_5.Recipe_SpaceElevatorPart_5_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_PipelineMK2.Recipe_PipelineMK2_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_PipelineMK2_NoIndicator.Recipe_PipelineMK2_NoIndicator_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_PipelinePumpMK2.Recipe_PipelinePumpMK2_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_BlueprintDesigner_Mk2.Recipe_BlueprintDesigner_Mk2_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_RailroadTrack.Recipe_RailroadTrack_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_TrainStation.Recipe_TrainStation_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_TrainDockingStation.Recipe_TrainDockingStation_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_TrainDockingStationLiquid.Recipe_TrainDockingStationLiquid_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_TrainPlatformEmpty.Recipe_TrainPlatformEmpty_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_TrainPlatformEmpty_02.Recipe_TrainPlatformEmpty_02_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_RailroadBlockSignal.Recipe_RailroadBlockSignal_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_RailroadPathSignal.Recipe_RailroadPathSignal_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_RailroadEndStop.Recipe_RailroadEndStop_C"),
+		TEXT("/Game/FactoryGame/Recipes/Vehicle/Train/Recipe_Locomotive.Recipe_Locomotive_C"),
+		TEXT("/Game/FactoryGame/Recipes/Vehicle/Train/Recipe_FreightWagon.Recipe_FreightWagon_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorAttachmentSplitterProgrammable.Recipe_ConveyorAttachmentSplitterProgrammable_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_RadarTower.Recipe_RadarTower_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_AlienPowerBuilding.Recipe_AlienPowerBuilding_C"),
 	};
 	for (const TCHAR* RecipePath : kMamInheritRecipePaths)
 	{
@@ -3893,6 +4508,27 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Power Shard (Yellow Slug)"), TEXT("Recipe_PowerCrystalShard_2") },
 		{ TEXT("/Game/FactoryGame/Recipes/Constructor/Recipe_PowerCrystalShard_3.Recipe_PowerCrystalShard_3_C"),
 		  TEXT("Power Shard (Purple Slug)"), TEXT("Recipe_PowerCrystalShard_3") },
+		// Tier 5 Residual, Unbottling & Alchemical Fabric Named Recipes
+		{ TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_ResidualPlastic.Recipe_ResidualPlastic_C"),
+		  TEXT("Residual Alchemical Glass"), TEXT("Recipe_ResidualPlastic") },
+		{ TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_ResidualRubber.Recipe_ResidualRubber_C"),
+		  TEXT("Residual Elastic Resin"), TEXT("Recipe_ResidualRubber") },
+		{ TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_ResidualFuel.Recipe_ResidualFuel_C"),
+		  TEXT("Residual Aether Spirits"), TEXT("Recipe_ResidualFuel") },
+		{ TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_UnpackageWater.Recipe_UnpackageWater_C"),
+		  TEXT("Unbottle Spring Water"), TEXT("Recipe_UnpackageWater") },
+		{ TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_UnpackageOil.Recipe_UnpackageOil_C"),
+		  TEXT("Unbottle Crude Aether"), TEXT("Recipe_UnpackageOil") },
+		{ TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_UnpackageOilResidue.Recipe_UnpackageOilResidue_C"),
+		  TEXT("Unbottle Philosophical Mercury"), TEXT("Recipe_UnpackageOilResidue") },
+		{ TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_UnpackageFuel.Recipe_UnpackageFuel_C"),
+		  TEXT("Unbottle Aether Spirits"), TEXT("Recipe_UnpackageFuel") },
+		{ TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_UnpackageBioFuel.Recipe_UnpackageBioFuel_C"),
+		  TEXT("Unbottle Verdant Spirits"), TEXT("Recipe_UnpackageBioFuel") },
+		{ TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_UnpackageTurboFuel.Recipe_UnpackageTurboFuel_C"),
+		  TEXT("Unbottle Turbofuel Spirits"), TEXT("Recipe_UnpackageTurboFuel") },
+		{ TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_PolyesterFabric.Recipe_Alternate_PolyesterFabric_C"),
+		  TEXT("Alchemical Fabric"), TEXT("Recipe_Alternate_PolyesterFabric") },
 	};
 	for (const FMamNamedRecipeSpec& RSpec : kMamNamedRecipes)
 	{
@@ -4275,6 +4911,193 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Alternate: Fine Alchemical Powder"),
 		  TEXT("Mills Brimstone Ore with Compacted Coal inside a Cobble Gear-Mason for high-yield Blasting Powder."),
 		  TEXT("Alternate_Gunpowder1") },
+		// Tier 5 Alternate Recipes (29 schematics)
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_Plastic1.Schematic_Alternate_Plastic1_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Plastic_1.Recipe_Alternate_Plastic_1_C"),
+		  TEXT("Alternate: Recycled Alchemical Glass"),
+		  TEXT("Circulates Elastic Resin and Distilled Aether Spirits inside a Distillation Alembic to multiply Tempered Alchemical Glass yield."),
+		  TEXT("Alternate_Plastic1") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_RecycledRubber.Schematic_Alternate_RecycledRubber_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_RecycledRubber.Recipe_Alternate_RecycledRubber_C"),
+		  TEXT("Alternate: Recycled Elastic Resin"),
+		  TEXT("Re-plasticizes Tempered Alchemical Glass with Distilled Aether Spirits inside a Distillation Alembic to double Elastic Resin output."),
+		  TEXT("Alternate_RecycledRubber") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_PolymerResin.Schematic_Alternate_PolymerResin_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_PolymerResin.Recipe_Alternate_PolymerResin_C"),
+		  TEXT("Alternate: Alchemical Amber Resin"),
+		  TEXT("Fractions Crude Aether heavily toward solid Alchemical Amber Resin with Philosophical Mercury as a secondary distillate."),
+		  TEXT("Alternate_PolymerResin") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_HeavyOilResidue.Schematic_Alternate_HeavyOilResidue_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_HeavyOilResidue.Recipe_Alternate_HeavyOilResidue_C"),
+		  TEXT("Alternate: Philosophical Mercury"),
+		  TEXT("Maximizes Philosophical Mercury condensation from Crude Aether inside the Distillation Alembic alongside trace Amber Resin."),
+		  TEXT("Alternate_HeavyOilResidue") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_DilutedPackagedFuel.Schematic_Alternate_DilutedPackagedFuel_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_DilutedPackagedFuel.Recipe_Alternate_DilutedPackagedFuel_C"),
+		  TEXT("Alternate: Diluted Bottled Spirits"),
+		  TEXT("Combines Philosophical Mercury and Bottled Spring Water inside a Distillation Alembic for abundant Bottled Aether Spirits."),
+		  TEXT("Alternate_DilutedPackagedFuel") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update4/Schematic_Alternate_DilutedFuel.Schematic_Alternate_DilutedFuel_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update4/Recipe_Alternate_DilutedFuel.Recipe_Alternate_DilutedFuel_C"),
+		  TEXT("Alternate: Diluted Aether Spirits"),
+		  TEXT("Hydrates Philosophical Mercury directly with Pure Spring Water in an advanced pressurized vessel for pure Distilled Aether Spirits."),
+		  TEXT("Alternate_DilutedFuel") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_TurboFuel.Schematic_Alternate_TurboFuel_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Turbofuel.Recipe_Alternate_Turbofuel_C"),
+		  TEXT("Turbofuel Spirits"),
+		  TEXT("Enriches Distilled Aether Spirits with Compacted Coal inside the Distillation Alembic to brew high-energy Turbofuel Spirits."),
+		  TEXT("Alternate_TurboFuel") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_TurboHeavyFuel.Schematic_Alternate_TurboHeavyFuel_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_TurboHeavyFuel.Recipe_Alternate_TurboHeavyFuel_C"),
+		  TEXT("Alternate: Mercury Turbofuel Spirits"),
+		  TEXT("Synthesizes Turbofuel Spirits directly from unrefined Philosophical Mercury and Compacted Coal inside a Distillation Alembic."),
+		  TEXT("Alternate_TurboHeavyFuel") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update4/Schematic_Alternate_TurboBlendFuel.Schematic_Alternate_TurboBlendFuel_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update4/Recipe_Alternate_TurboBlendFuel.Recipe_Alternate_TurboBlendFuel_C"),
+		  TEXT("Alternate: Blended Turbofuel Spirits"),
+		  TEXT("Blends Distilled Aether Spirits, Philosophical Mercury, Brimstone Ore, and Alchemical Cinder cleanly without Compacted Coal."),
+		  TEXT("Alternate_TurboBlendFuel") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_CokeSteelIngot.Schematic_Alternate_CokeSteelIngot_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_CokeSteelIngot.Recipe_Alternate_CokeSteelIngot_C"),
+		  TEXT("Alternate: Cinder-Smelted Crucible Steel"),
+		  TEXT("Reduces Bog Iron with calcined Alchemical Cinder inside a Brass Foundry for surging Crucible Steel output."),
+		  TEXT("Alternate_CokeSteelIngot") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_ElectrodeCircuitBoard.Schematic_Alternate_ElectrodeCircuitBoard_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_ElectrodeCircuitBoard.Recipe_Alternate_ElectrodeCircuitBoard_C"),
+		  TEXT("Alternate: Cinder-Etched Cogitator"),
+		  TEXT("Etches Clockwork Cogitators inside a Cobble Gear-Mason using Elastic Resin sheets and Alchemical Cinder electrodes."),
+		  TEXT("Alternate_ElectrodeCircuitBoard") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_PlasticSmartPlating.Schematic_Alternate_PlasticSmartPlating_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_PlasticSmartPlating.Recipe_Alternate_PlasticSmartPlating_C"),
+		  TEXT("Alternate: Glass-Clad Spire Masonry"),
+		  TEXT("Reinforces Riveted Iron Plates and Iron Gears with Tempered Alchemical Glass in the Clockwork Grand Assembler for Spire Masonry."),
+		  TEXT("Alternate_PlasticSmartPlating") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_AdheredIronPlate.Schematic_Alternate_AdheredIronPlate_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_AdheredIronPlate.Recipe_Alternate_AdheredIronPlate_C"),
+		  TEXT("Alternate: Resin-Bonded Iron Plate"),
+		  TEXT("Bonds Wrought Iron Plates seamlessly with warm Elastic Resin in a Cobble Gear-Mason to forge Riveted Iron Plates without bolts."),
+		  TEXT("Alternate_AdheredIronPlate") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_CoatedIronPlate.Schematic_Alternate_CoatedIronPlate_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_CoatedIronPlate.Recipe_Alternate_CoatedIronPlate_C"),
+		  TEXT("Alternate: Glazed Wrought Iron Plate"),
+		  TEXT("Tempers Crude Wrought Iron and Tempered Alchemical Glass inside a Cobble Gear-Mason for high-rate Wrought Iron Plates."),
+		  TEXT("Alternate_CoatedIronPlate") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_CoatedIronCanister.Schematic_Alternate_CoatedIronCanister_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_CoatedIronCanister.Recipe_Alternate_CoatedIronCanister_C"),
+		  TEXT("Alternate: Iron-Clad Alchemical Flask"),
+		  TEXT("Forms sealed Empty Alchemical Flasks from Wrought Iron Plates and Copper Sheets without spending Tempered Alchemical Glass."),
+		  TEXT("Alternate_CoatedIronCanister") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_SteelCanister.Schematic_Alternate_SteelCanister_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_SteelCanister.Recipe_Alternate_SteelCanister_C"),
+		  TEXT("Alternate: Steel-Spun Alchemical Flask"),
+		  TEXT("Turns pure Crucible Steel Ingots inside the Timber Sawmill into durable Empty Alchemical Flasks."),
+		  TEXT("Alternate_SteelCanister") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_CoatedCable.Schematic_Alternate_CoatedCable_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_CoatedCable.Recipe_Alternate_CoatedCable_C"),
+		  TEXT("Alternate: Mercury-Coated Braided Wire"),
+		  TEXT("Lacquers Drawn Copper Wire inside a Distillation Alembic bath of Philosophical Mercury for swift Braided Wire production."),
+		  TEXT("Alternate_CoatedCable") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_RubberConcrete.Schematic_Alternate_RubberConcrete_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_RubberConcrete.Recipe_Alternate_RubberConcrete_C"),
+		  TEXT("Alternate: Resin-Bound Cut Stone"),
+		  TEXT("Mortars Rough Fieldstone with Elastic Resin inside a Cobble Gear-Mason for dense, fast-cured Cut Stone masonry."),
+		  TEXT("Alternate_RubberConcrete") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_CircuitBoard2.Schematic_Alternate_CircuitBoard2_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_CircuitBoard_2.Recipe_Alternate_CircuitBoard_2_C"),
+		  TEXT("Alternate: Sun-Gold Clockwork Cogitator"),
+		  TEXT("Bonds Tempered Alchemical Glass backings to Sun-Gold Wire inside a Cobble Gear-Mason for compact Clockwork Cogitators."),
+		  TEXT("Alternate_CircuitBoard2") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_Computer1.Schematic_Alternate_Computer1_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Computer_1.Recipe_Alternate_Computer_1_C"),
+		  TEXT("Alternate: Sun-Gold Arcane Matrix"),
+		  TEXT("Weaves Clockwork Cogitators, Sun-Gold Wire, and Elastic Resin inside a Clockwork Grand Assembler for high-yield Arcane Computing Matrices."),
+		  TEXT("Alternate_Computer1") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_Computer2.Schematic_Alternate_Computer2_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Computer_2.Recipe_Alternate_Computer_2_C"),
+		  TEXT("Alternate: Crystal Arcane Matrix"),
+		  TEXT("Crafts arcane computing matrices directly inside a Cobble Gear-Mason from Clockwork Cogitators and Crystal Oscillators."),
+		  TEXT("Alternate_Computer2") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_CrystalOscillator.Schematic_Alternate_CrystalOscillator_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_CrystalOscillator.Recipe_Alternate_CrystalOscillator_C"),
+		  TEXT("Alternate: Insulated Crystal Oscillator"),
+		  TEXT("Houses tuned Quartz Crystals inside Elastic Resin and Runic Limiters in the Clockwork Grand Assembler for boosted oscillator yields."),
+		  TEXT("Alternate_CrystalOscillator") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_Cable1.Schematic_Alternate_Cable1_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Cable_1.Recipe_Alternate_Cable_1_C"),
+		  TEXT("Alternate: Resin-Insulated Braided Wire"),
+		  TEXT("Sheathes Drawn Copper Wire in supple Elastic Resin inside a Cobble Gear-Mason to multiply Braided Wire length."),
+		  TEXT("Alternate_Cable1") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_Cable2.Schematic_Alternate_Cable2_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Cable_2.Recipe_Alternate_Cable_2_C"),
+		  TEXT("Alternate: Sun-Gold Braided Wire"),
+		  TEXT("Braids Sun-Gold Wire and Elastic Resin in a Cobble Gear-Mason into high-capacity conduit cable."),
+		  TEXT("Alternate_Cable2") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_HighSpeedConnector.Schematic_Alternate_HighSpeedConnector_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_HighSpeedConnector.Recipe_Alternate_HighSpeedConnector_C"),
+		  TEXT("Alternate: Quartz Swift-Weave Conduit"),
+		  TEXT("Embeds Sun-Gold Wire and Silica into a Clockwork Cogitator inside a Clockwork Grand Assembler for rapid Swift-Weave Conduits."),
+		  TEXT("Alternate_HighSpeedConnector") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update9/Schematic_Alternate_AILimiter_Plastic.Schematic_Alternate_AILimiter_Plastic_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update9/Recipe_Alternate_AILimiter_Plastic.Recipe_Alternate_AILimiter_Plastic_C"),
+		  TEXT("Alternate: Glass-Cased Runic Limiter"),
+		  TEXT("Encases Sun-Gold Wire in Tempered Alchemical Glass inside a Cobble Gear-Mason to regulate Runic Limiters without copper sheets."),
+		  TEXT("Alternate_AILimiter_Plastic") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_FlexibleFramework.Schematic_Alternate_FlexibleFramework_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_FlexibleFramework.Recipe_Alternate_FlexibleFramework_C"),
+		  TEXT("Alternate: Resin-Jointed Spire Truss"),
+		  TEXT("Locks Dressed Stone Frames, Steel Girders, and Elastic Resin together in the Clockwork Grand Assembler for resilient Spire Framing Trusses."),
+		  TEXT("Alternate_FlexibleFramework") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_HeavyFlexibleFrame.Schematic_Alternate_HeavyFlexibleFrame_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_HeavyFlexibleFrame.Recipe_Alternate_HeavyFlexibleFrame_C"),
+		  TEXT("Alternate: Resin-Jointed Guild Trussing"),
+		  TEXT("Compresses Dressed Stone Frames, Mortared Steel Beams, Elastic Resin, and Iron Rivets into rapid Guild Trussing."),
+		  TEXT("Alternate_HeavyFlexibleFrame") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_HighSpeedWiring.Schematic_Alternate_HighSpeedWiring_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_HighSpeedWiring.Recipe_Alternate_HighSpeedWiring_C"),
+		  TEXT("Alternate: Sun-Gold Astral Astrolabe"),
+		  TEXT("Strings Mainspring Drums, Drawn Copper Wire, Swift-Weave Conduits, and Braided Wire in the Clockwork Grand Assembler for boosted Astral Astrolabe yields."),
+		  TEXT("Alternate_HighSpeedWiring") },
+		// Missed <= Tier 6 Refinery & Tempered Foundry Alternates
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update9_Ingots/Schematic_Alternate_CateriumIngot_Tempered.Schematic_Alternate_CateriumIngot_Tempered_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update9_Ingots/Recipe_Alternate_CateriumIngot_Tempered.Recipe_Alternate_CateriumIngot_Tempered_C"),
+		  TEXT("Alternate: Tempered Sun-Gold Ingot"),
+		  TEXT("Alloys Sun-Gold Ore with crisp Alchemical Cinder inside a Brass Foundry to double bullion yield per vein."),
+		  TEXT("Alternate_CateriumIngot_Tempered") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update9_Ingots/Schematic_Alternate_CopperIngot_Tempered.Schematic_Alternate_CopperIngot_Tempered_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update9_Ingots/Recipe_Alternate_CopperIngot_Tempered.Recipe_Alternate_CopperIngot_Tempered_C"),
+		  TEXT("Alternate: Tempered Copper Ingot"),
+		  TEXT("Smelts Copper Ore directly with Alchemical Cinder in a Brass Foundry for swift, high-yield Copper Ingot casting."),
+		  TEXT("Alternate_CopperIngot_Tempered") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_PureCateriumIngot.Schematic_Alternate_PureCateriumIngot_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_PureCateriumIngot.Recipe_Alternate_PureCateriumIngot_C"),
+		  TEXT("Alternate: Pure Sun-Gold Ingot"),
+		  TEXT("Washes crushed Sun-Gold Ore in Pure Spring Water inside a Distillation Alembic for maximum gold recovery."),
+		  TEXT("Alternate_PureCateriumIngot") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_PureCopperIngot.Schematic_Alternate_PureCopperIngot_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_PureCopperIngot.Recipe_Alternate_PureCopperIngot_C"),
+		  TEXT("Alternate: Pure Copper Ingot"),
+		  TEXT("Leaches raw Copper Ore with Pure Spring Water in a Distillation Alembic to yield abundant pure Copper Ingots."),
+		  TEXT("Alternate_PureCopperIngot") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_PureIronIngot.Schematic_Alternate_PureIronIngot_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_PureIronIngot.Recipe_Alternate_PureIronIngot_C"),
+		  TEXT("Alternate: Pure Iron Ingot"),
+		  TEXT("Refines Bog Iron Ore through a Pure Spring Water wash inside a Distillation Alembic for nearly doubled iron yields."),
+		  TEXT("Alternate_PureIronIngot") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_PureQuartzCrystal.Schematic_Alternate_PureQuartzCrystal_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_PureQuartzCrystal.Recipe_Alternate_PureQuartzCrystal_C"),
+		  TEXT("Alternate: Pure Quartz Crystal"),
+		  TEXT("Hydrothermally recrystallizes Raw Quartz inside Pure Spring Water in a Distillation Alembic for zero-waste crystal harvests."),
+		  TEXT("Alternate_PureQuartzCrystal") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_SteamedCopperSheet.Schematic_Alternate_SteamedCopperSheet_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_SteamedCopperSheet.Recipe_Alternate_SteamedCopperSheet_C"),
+		  TEXT("Alternate: Steamed Copper Sheet"),
+		  TEXT("Anneals drawn Copper Ingots under pressurized Pure Spring Water vapor inside a Distillation Alembic into bright Copper Sheets."),
+		  TEXT("Alternate_SteamedCopperSheet") },
+		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_WetConcrete.Schematic_Alternate_WetConcrete_C"),
+		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_WetConcrete.Recipe_Alternate_WetConcrete_C"),
+		  TEXT("Alternate: Wet-Slaked Cut Stone"),
+		  TEXT("Slakes Rough Fieldstone in abundant Pure Spring Water inside a Distillation Alembic for rapid mortar and stone casting."),
+		  TEXT("Alternate_WetConcrete") },
 	};
 
 	int32 PatchedAltSchematics = 0;
@@ -4446,6 +5269,60 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkTrackBelt_Mk3_512.T_Icon_ClockworkTrackBelt_Mk3_512"),
 		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_ClockworkTrackBelt_Mk3_256.T_Icon_ClockworkTrackBelt_Mk3_256"),
 		  TEXT("Icon_5_3") },
+		// Tier 5 Milestones
+		{ kSchematic5_1Path,
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_DistillationAlembic_512.T_Icon_DistillationAlembic_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_DistillationAlembic_256.T_Icon_DistillationAlembic_256"),
+		  TEXT("Icon_5_1") },
+		{ kSchematic5_1_1Path,
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_PhilosophicalMercury_512.T_Icon_PhilosophicalMercury_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_PhilosophicalMercury_256.T_Icon_PhilosophicalMercury_256"),
+		  TEXT("Icon_5_1_1") },
+		{ kSchematic5_4Path,
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_AlchemicalBottler_512.T_Icon_AlchemicalBottler_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_AlchemicalBottler_256.T_Icon_AlchemicalBottler_256"),
+		  TEXT("Icon_5_4") },
+		{ kSchematic5_4_1Path,
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_EmptyAlchemicalFlask_512.T_Icon_EmptyAlchemicalFlask_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_EmptyAlchemicalFlask_256.T_Icon_EmptyAlchemicalFlask_256"),
+		  TEXT("Icon_5_4_1") },
+		{ kSchematic5_5Path,
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_AetherCombustionEngine_512.T_Icon_AetherCombustionEngine_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_AetherCombustionEngine_256.T_Icon_AetherCombustionEngine_256"),
+		  TEXT("Icon_5_5") },
+		{ kSchematic5_5_1Path,
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_GrandGlassCistern_512.T_Icon_GrandGlassCistern_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_GrandGlassCistern_256.T_Icon_GrandGlassCistern_256"),
+		  TEXT("Icon_5_5_1") },
+		{ kSchematic6_1Path,
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_RunedBelt_Mk4_512.T_Icon_RunedBelt_Mk4_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_RunedBelt_Mk4_256.T_Icon_RunedBelt_Mk4_256"),
+		  TEXT("Icon_6_1") },
+		{ kSchematic6_2Path,
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_AetherWingHarness_512.T_Icon_AetherWingHarness_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_AetherWingHarness_256.T_Icon_AetherWingHarness_256"),
+		  TEXT("Icon_6_2") },
+		// Tier 6 Milestones
+		{ kSchematic5_2Path,
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_ArcaneComputingMatrix_512.T_Icon_ArcaneComputingMatrix_512"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_ArcaneComputingMatrix_256.T_Icon_ArcaneComputingMatrix_256"),
+		  TEXT("Icon_5_2") },
+		{ kSchematic6_3Path,
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_RunedLocomotive_512.T_Icon_RunedLocomotive_512"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_RunedLocomotive_256.T_Icon_RunedLocomotive_256"),
+		  TEXT("Icon_6_3") },
+		{ kSchematic6_5Path,
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_MithrilPipe_Mk2_512.T_Icon_MithrilPipe_Mk2_512"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_MithrilPipe_Mk2_256.T_Icon_MithrilPipe_Mk2_256"),
+		  TEXT("Icon_6_5") },
+		{ kSchematic6_6Path,
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_GrandDraftingHall_Mk2_512.T_Icon_GrandDraftingHall_Mk2_512"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_GrandDraftingHall_Mk2_256.T_Icon_GrandDraftingHall_Mk2_256"),
+		  TEXT("Icon_6_6") },
+		{ kSchematic6_7Path,
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_ArcanePathSemaphore_512.T_Icon_ArcanePathSemaphore_512"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_ArcanePathSemaphore_256.T_Icon_ArcanePathSemaphore_256"),
+		  TEXT("Icon_6_7") },
 		{ kResearchCaterium0Path,
 		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldOre_512.T_Icon_SunGoldOre_512"),
 		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldOre_256.T_Icon_SunGoldOre_256"),
@@ -4763,6 +5640,76 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_Somersloop_512.T_Icon_Somersloop_512"),
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_Somersloop_256.T_Icon_Somersloop_256"),
 		  TEXT("Icon_Research_Alien_ProductionBooster") },
+		// Tier 5 Scholar's Study (MAM) Research Node Icons
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_5.Research_Caterium_5_C"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_SwiftWeaveConduit_512.T_Icon_SwiftWeaveConduit_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_SwiftWeaveConduit_256.T_Icon_SwiftWeaveConduit_256"),
+		  TEXT("Icon_Research_Caterium_5") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_5_1.Research_Caterium_5_1_C"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_PriorityCutOffLever_512.T_Icon_PriorityCutOffLever_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_PriorityCutOffLever_256.T_Icon_PriorityCutOffLever_256"),
+		  TEXT("Icon_Research_Caterium_5_1") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_6_3.Research_Caterium_6_3_C"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_SeekerShot_512.T_Icon_SeekerShot_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_SeekerShot_256.T_Icon_SeekerShot_256"),
+		  TEXT("Icon_Research_Caterium_6_3") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_7_2.Research_Caterium_7_2_C"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_GeothermalVentTap_512.T_Icon_GeothermalVentTap_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_GeothermalVentTap_256.T_Icon_GeothermalVentTap_256"),
+		  TEXT("Icon_Research_Caterium_7_2") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_3.Research_Sulfur_3_C"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_SmokelessPowder_512.T_Icon_SmokelessPowder_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_SmokelessPowder_256.T_Icon_SmokelessPowder_256"),
+		  TEXT("Icon_Research_Sulfur_3") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_4_1.Research_Sulfur_4_1_C"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_ArcaneArquebus_512.T_Icon_ArcaneArquebus_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_ArcaneArquebus_256.T_Icon_ArcaneArquebus_256"),
+		  TEXT("Icon_Research_Sulfur_4_1") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_4_2.Research_Sulfur_4_2_C"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BlastingIronBolt_512.T_Icon_BlastingIronBolt_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BlastingIronBolt_256.T_Icon_BlastingIronBolt_256"),
+		  TEXT("Icon_Research_Sulfur_4_2") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_4.Research_Sulfur_4_C"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_ClusterNobelisk_512.T_Icon_ClusterNobelisk_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_ClusterNobelisk_256.T_Icon_ClusterNobelisk_256"),
+		  TEXT("Icon_Research_Sulfur_4") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_TurboFuel.Research_Sulfur_TurboFuel_C"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_TurbofuelSpirits_512.T_Icon_TurbofuelSpirits_512"),
+		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_TurbofuelSpirits_256.T_Icon_TurbofuelSpirits_256"),
+		  TEXT("Icon_Research_Sulfur_TurboFuel") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Mycelia_RS/Research_Mycelia_2_1.Research_Mycelia_2_1_C"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_FungalFabric_512.T_Icon_FungalFabric_512"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_FungalFabric_256.T_Icon_FungalFabric_256"),
+		  TEXT("Icon_Research_Mycelia_2_1") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/AlienOrganisms_RS/Research_AOrganisms_2.Research_AOrganisms_2_C"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_DowsingCompass_512.T_Icon_DowsingCompass_512"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_DowsingCompass_256.T_Icon_DowsingCompass_256"),
+		  TEXT("Icon_Research_AOrganisms_2") },
+		// Tier 6 Scholar's Study (MAM) Research Node Icons
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_7_1.Research_Caterium_7_1_C"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_DaisyChainConduit_512.T_Icon_DaisyChainConduit_512"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_DaisyChainConduit_256.T_Icon_DaisyChainConduit_256"),
+		  TEXT("Icon_Research_Caterium_7_1") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_5_2.Research_Caterium_5_2_C"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_ArcaneProgrammableSplitter_512.T_Icon_ArcaneProgrammableSplitter_512"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_ArcaneProgrammableSplitter_256.T_Icon_ArcaneProgrammableSplitter_256"),
+		  TEXT("Icon_Research_Caterium_5_2") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Quartz_RS/Research_Quartz_4.Research_Quartz_4_C"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_AstralScryingSpire_512.T_Icon_AstralScryingSpire_512"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_AstralScryingSpire_256.T_Icon_AstralScryingSpire_256"),
+		  TEXT("Icon_Research_Quartz_4") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_6.Research_Sulfur_6_C"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_MasterAlchemistSatchel_512.T_Icon_MasterAlchemistSatchel_512"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_MasterAlchemistSatchel_256.T_Icon_MasterAlchemistSatchel_256"),
+		  TEXT("Icon_Research_Sulfur_6") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/AlienTech_RS/Research_Alien_CentralInventory.Research_Alien_CentralInventory_C"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_ManualRiftUploader_512.T_Icon_ManualRiftUploader_512"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_ManualRiftUploader_256.T_Icon_ManualRiftUploader_256"),
+		  TEXT("Icon_Research_Alien_CentralInventory") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/AlienTech_RS/Research_Alien_PowerBooster.Research_Alien_PowerBooster_C"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_AstralPowerAugmenter_512.T_Icon_AstralPowerAugmenter_512"),
+		  TEXT("/FantisFactory/MAM/Icons/T_Icon_AstralPowerAugmenter_256.T_Icon_AstralPowerAugmenter_256"),
+		  TEXT("Icon_Research_Alien_PowerBooster") },
 	};
 	for (const FMilestoneIconSpec& ISpec : kMilestoneIcons)
 	{
@@ -4772,7 +5719,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	ApplyAwesomeShopOverrides();
 
 	UE_LOG(LogFantisFactory, Log,
-		TEXT("FFantisProgressionPatcher: Configured Tier 0-4 items, Grand Assembler, Cogitator, Conjured Timber, Pneumatic Tubes, Milestones, MAM, and AWESOME Shop (AxeStackSize=%d, PlanksStackSize=%d)."),
+		TEXT("FFantisProgressionPatcher: Configured Tier 0-5 items, Alembics, Aether Power, Heavy Wagons, Milestones, MAM, Alternates, and AWESOME Shop (AxeStackSize=%d, PlanksStackSize=%d)."),
 		UFGItemDescriptor::GetStackSize(UDesc_FF_WoodcuttersAxe::StaticClass()),
 		UFGItemDescriptor::GetStackSize(UDesc_FF_TimberPlanks::StaticClass()));
 }
@@ -5489,6 +6436,24 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		  TEXT("/FantisFactory/Shop/Icons/T_Icon_SignLabelFrame_512.T_Icon_SignLabelFrame_512"),
 		  TEXT("/FantisFactory/Shop/Icons/T_Icon_SignLabelFrame_256.T_Icon_SignLabelFrame_256"),
 		  TEXT("ResourceSink_LabelSigns") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_NoIndicator_PipelineMK2.ResourceSink_NoIndicator_PipelineMK2_C"),
+		  TEXT("Clean Mithril Pipe Mk.2"),
+		  TEXT("Seamless mithril-banded high-pressure pipes rated to 600 m3/min without sight rings."),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_MithrilPipe_Mk2_512.T_Icon_MithrilPipe_Mk2_512"),
+		  TEXT("/FantisFactory/Tier06/Icons/T_Icon_MithrilPipe_Mk2_256.T_Icon_MithrilPipe_Mk2_256"),
+		  TEXT("ResourceSink_NoIndicator_PipelineMK2") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_Ladders.ResourceSink_Ladders_C"),
+		  TEXT("Guild Iron Ladders"),
+		  TEXT("Stackable wrought-iron climbing ladders reaching lofty tower galleries and roof peaks."),
+		  TEXT("/FantisFactory/Tier02/Icons/T_Icon_Ladder_512.T_Icon_Ladder_512"),
+		  TEXT("/FantisFactory/Tier02/Icons/T_Icon_Ladder_256.T_Icon_Ladder_256"),
+		  TEXT("ResourceSink_Ladders") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_Walkways.ResourceSink_Walkways_C"),
+		  TEXT("Timber & Iron Walkways"),
+		  TEXT("Modular oak-and-iron inspection catwalks, corners, ramps, and stairs spanning tall factory bays."),
+		  TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_Straight_512.T_Icon_Walkway_Straight_512"),
+		  TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_Straight_256.T_Icon_Walkway_Straight_256"),
+		  TEXT("ResourceSink_Walkways") },
 	};
 
 	for (const FShopPackSpec& Pack : kShopPacks)
@@ -5575,6 +6540,7 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier4/ResourceSink_EncasedIndustrialBeam.ResourceSink_EncasedIndustrialBeam_C"),
 		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier4/ResourceSink_Stator.ResourceSink_Stator_C"),
 		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier6/ResourceSink_HeavyModularFrame.ResourceSink_HeavyModularFrame_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier6/ResourceSink_Computer.ResourceSink_Computer_C"),
 		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier5/ResourceSink_CircuitBoard.ResourceSink_CircuitBoard_C"),
 		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier5/ResourceSink_CrystalOscillator.ResourceSink_CrystalOscillator_C"),
 		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier5/ResourceSink_Motor.ResourceSink_Motor_C"),
@@ -5592,6 +6558,21 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Equipment/ResourceSink_RebarShatter.ResourceSink_RebarShatter_C"),
 		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Equipment/ResourceSink_RebarStun.ResourceSink_RebarStun_C"),
 		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/ResourceSink_Purchasable_HardDrive.ResourceSink_Purchasable_HardDrive_C"),
+		// Tier 5 & Tier 5 MAM AWESOME Shop Part Packs
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier5/ResourceSink_EmptyCanister.ResourceSink_EmptyCanister_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier5/ResourceSink_HighSpeedConnector.ResourceSink_HighSpeedConnector_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier5/ResourceSink_PetroleumCoke.ResourceSink_PetroleumCoke_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier5/ResourceSink_Plastic.ResourceSink_Plastic_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier5/ResourceSink_Rubber.ResourceSink_Rubber_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier5/ResourceSink_SmokelessPowder.ResourceSink_SmokelessPowder_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier6/ResourceSink_PackagedBiofuel.ResourceSink_PackagedBiofuel_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier6/ResourceSink_PackagedFuel.ResourceSink_PackagedFuel_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier6/ResourceSink_PackagedTurboFuel.ResourceSink_PackagedTurboFuel_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier6/ResourceSink_PolymerResin.ResourceSink_PolymerResin_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Equipment/ResourceSink_AdvancedAmmoPack.ResourceSink_AdvancedAmmoPack_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Equipment/ResourceSink_NobeliskCluster.ResourceSink_NobeliskCluster_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Equipment/ResourceSink_RebarExplosive.ResourceSink_RebarExplosive_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Equipment/ResourceSink_RifleAmmoHoming.ResourceSink_RifleAmmoHoming_C"),
 	};
 
 	int32 SyncedParts = 0;
@@ -5832,6 +6813,34 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_4-1.Schematic_4-1_C"),
 		Schem4_1Recipes,
 		TEXT("Schematic_4-1"));
+
+	const TSubclassOf<UFGRecipe> Schem5_1Recipes[] = {
+		URecipe_FF_Steam_Cinder::StaticClass(),
+	};
+	EnsureRecipesForPurchasedSchematic(
+		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_5-1.Schematic_5-1_C"),
+		Schem5_1Recipes,
+		TEXT("Schematic_5-1"));
+
+	const TSubclassOf<UFGRecipe> Schem5_2Recipes[] = {
+		URecipe_FF_AetherWindSpire::StaticClass(),
+	};
+	EnsureRecipesForPurchasedSchematic(
+		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_5-2.Schematic_5-2_C"),
+		Schem5_2Recipes,
+		TEXT("Schematic_5-2"));
+
+	const TSubclassOf<UFGRecipe> CompactedCoalSteamRecipes[] = {
+		URecipe_FF_Steam_CompactedCoal::StaticClass(),
+	};
+	EnsureRecipesForPurchasedSchematic(
+		TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_compactedCoal.Research_Sulfur_compactedCoal_C"),
+		CompactedCoalSteamRecipes,
+		TEXT("Research_Sulfur_compactedCoal"));
+	EnsureRecipesForPurchasedSchematic(
+		TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_EnrichedCoal.Schematic_Alternate_EnrichedCoal_C"),
+		CompactedCoalSteamRecipes,
+		TEXT("Schematic_Alternate_EnrichedCoal"));
 
 	// Ensure legacy Coal-Powered Generator is revoked on loaded saves
 	if (TSubclassOf<UFGRecipe> CoalGenRecipeSub = LoadRecipeClass(

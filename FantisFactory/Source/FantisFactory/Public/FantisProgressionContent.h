@@ -190,6 +190,16 @@ public:
 	UDesc_FF_MasonryWindmill();
 };
 
+/** Building descriptor placing AFFBuildableAetherWindSpire. */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_AetherWindSpire : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_AetherWindSpire();
+};
+
 /** BuildGun recipe placing Firetube Steam Boiler. */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_SteamBoiler : public UFGRecipe
@@ -220,6 +230,16 @@ public:
 	URecipe_FF_MasonryWindmill();
 };
 
+/** BuildGun recipe placing Tier 6 Aether Wind Spire. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_AetherWindSpire : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_AetherWindSpire();
+};
+
 /** Firetube Steam Boiler recipe: Anthracite Coal/Charcoal + Pure Spring Water -> High-Pressure Steam. */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_Steam_Coal : public UFGRecipe
@@ -248,6 +268,26 @@ class FANTISFACTORY_API URecipe_FF_Steam_Logs : public UFGRecipe
 
 public:
 	URecipe_FF_Steam_Logs();
+};
+
+/** Firetube Steam Boiler recipe: Alchemical Cinder + Pure Spring Water -> High-Pressure Steam. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Steam_Cinder : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Steam_Cinder();
+};
+
+/** Firetube Steam Boiler recipe: Compacted Coal + Pure Spring Water -> High-Pressure Steam. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Steam_CompactedCoal : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Steam_CompactedCoal();
 };
 
 /** Brass Foundry recipe alloying Copper Ore + Anthracite Coal -> Brass Ingots. */

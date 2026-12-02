@@ -48,8 +48,13 @@ def validate_manifest(manifest_path: Path) -> int:
         for key in ("name", "dest_folder"):
             if key not in mat:
                 errors.append(f"Material entry missing '{key}': {mat}")
+        mat_kind = mat.get("material_kind", "")
         is_emissive_const = "emissive_color" in mat and "base_color" not in mat
-        if not is_emissive_const:
+        is_procedural_translucent = mat_kind in ("cistern_glass", "cistern_liquid", "cistern_gas")
+        if is_procedural_translucent:
+            if not macro_path:
+                errors.append(f"Material '{mat.get('name')}' requires shared_macro_texture")
+        elif not is_emissive_const:
             for key in ("base_color", "normal_dx", "orm"):
                 if key not in mat:
                     errors.append(f"Material entry missing '{key}': {mat}")
@@ -241,6 +246,28 @@ def run_ue_import(manifest_path: Path) -> None:
             p_node.set_editor_property("group", group)
             return p_node
 
+        def _const_val(val: float, x: int, y: int) -> Any:
+            c = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, x, y)
+            c.set_editor_property("r", float(val))
+            return c
+
+        def _const2(r: float, g: float, x: int, y: int) -> Any:
+            c = mel.create_material_expression(mat, unreal.MaterialExpressionConstant2Vector, x, y)
+            c.set_editor_property("r", float(r))
+            c.set_editor_property("g", float(g))
+            return c
+
+        def _bin_op(expr_cls: Any, a: Any, pin_a: str, b: Any, pin_b: str, x: int, y: int) -> Any:
+            node = mel.create_material_expression(mat, expr_cls, x, y)
+            _connect_expr(a, pin_a, node, "A")
+            _connect_expr(b, pin_b, node, "B")
+            return node
+
+        def _un_op(expr_cls: Any, src: Any, pin: str, x: int, y: int) -> Any:
+            node = mel.create_material_expression(mat, expr_cls, x, y)
+            _connect_expr(src, pin, node, "")
+            return node
+
         def _vector_param(
             param_name: str,
             default_rgba: list[float],
@@ -258,7 +285,323 @@ def run_ue_import(manifest_path: Path) -> None:
             p_node.set_editor_property("group", group)
             return p_node
 
-        if mat_spec.get("base_color"):
+        mat_kind = mat_spec.get("material_kind", "")
+        if mat_kind == "cistern_glass":
+            mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+            mat.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_DIRECTIONAL)
+            mat.set_editor_property("two_sided", False)
+            mat.set_editor_property("refraction_method", unreal.RefractionMode.RM_NONE)
+
+            p_glass_col = _vector_param("GlassColor", [0.86, 0.94, 0.98, 1.0], -420, -240, "Glass")
+            p_rough = _scalar_param("Roughness", 0.06, -420, -60, "Glass")
+            p_spec = _scalar_param("Specular", 0.85, -420, 60, "Glass")
+            c_metal = _const_val(0.05, -420, 160)
+            p_center_op = _scalar_param("CenterOpacity", 0.06, -420, 260, "Glass")
+            p_edge_op = _scalar_param("EdgeOpacity", 0.46, -420, 360, "Glass")
+            p_edge_glow = _scalar_param("EdgeGlow", 0.18, -420, 480, "Glass")
+
+            fres = mel.create_material_expression(mat, unreal.MaterialExpressionFresnel, -420, 600)
+            fres.set_editor_property("exponent", 3.2)
+            fres.set_editor_property("base_reflect_fraction", 0.04)
+
+            lerp_op = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, -120, 340)
+            _connect_expr(p_center_op, "", lerp_op, "A")
+            _connect_expr(p_edge_op, "", lerp_op, "B")
+            _connect_expr(fres, "", lerp_op, "Alpha")
+            sat_op = _un_op(unreal.MaterialExpressionSaturate, lerp_op, "", 80, 340)
+
+            glow_w = _bin_op(unreal.MaterialExpressionMultiply, fres, "", p_edge_glow, "", -120, 540)
+            em_col = _bin_op(unreal.MaterialExpressionMultiply, p_glass_col, "", glow_w, "", 80, 500)
+
+            _connect_prop(p_glass_col, "", unreal.MaterialProperty.MP_BASE_COLOR)
+            _connect_prop(p_rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+            _connect_prop(p_spec, "", unreal.MaterialProperty.MP_SPECULAR)
+            _connect_prop(c_metal, "", unreal.MaterialProperty.MP_METALLIC)
+            _connect_prop(sat_op, "", unreal.MaterialProperty.MP_OPACITY)
+            _connect_prop(em_col, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+        elif mat_kind == "cistern_liquid":
+            mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+            mat.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_DIRECTIONAL)
+            mat.set_editor_property("two_sided", True)
+            mat.set_editor_property("refraction_method", unreal.RefractionMode.RM_NONE)
+
+            p_fluid_col = _vector_param("FluidColor", [0.12, 0.52, 0.82, 1.0], -420, -340, "Fluid")
+            p_opacity = _scalar_param("FluidOpacity", 0.78, -420, -140, "Fluid")
+            p_rough = _scalar_param("Roughness", 0.08, -420, -20, "Fluid")
+            p_metal = _scalar_param("Metallic", 0.04, -420, 80, "Fluid")
+            p_emissive = _scalar_param("EmissiveBoost", 0.14, -420, 180, "Fluid")
+            p_wave_spd = _scalar_param("WaveSpeed", 0.18, -1100, 120, "Fluid")
+            p_ripple_scl = _scalar_param("RippleScale", 0.0045, -1100, 220, "Fluid")
+            p_norm_str = _scalar_param("NormalStrength", 0.28, -420, 520, "Fluid")
+            p_wave_amp = _scalar_param("WaveAmplitude", 0.0, -780, 820, "Fluid")
+
+            wp = mel.create_material_expression(mat, unreal.MaterialExpressionWorldPosition, -1480, 320)
+            wp_xy = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -1260, 280)
+            wp_xy.set_editor_property("r", True)
+            wp_xy.set_editor_property("g", True)
+            wp_xy.set_editor_property("b", False)
+            wp_xy.set_editor_property("a", False)
+            _connect_expr(wp, "", wp_xy, "")
+
+            tm = mel.create_material_expression(mat, unreal.MaterialExpressionTime, -1260, 80)
+            tm_spd = _bin_op(unreal.MaterialExpressionMultiply, tm, "", p_wave_spd, "", -940, 100)
+
+            uv1_base = _bin_op(unreal.MaterialExpressionMultiply, wp_xy, "", p_ripple_scl, "", -940, 260)
+            uv1_off = _bin_op(unreal.MaterialExpressionMultiply, tm_spd, "", _const2(1.0, 0.6, -1080, -40), "", -760, 80)
+            uv1 = _bin_op(unreal.MaterialExpressionAdd, uv1_base, "", uv1_off, "", -620, 220)
+
+            uv2_scl = _bin_op(unreal.MaterialExpressionMultiply, p_ripple_scl, "", _const_val(1.7, -1080, 380), "", -940, 420)
+            uv2_base = _bin_op(unreal.MaterialExpressionMultiply, wp_xy, "", uv2_scl, "", -780, 420)
+            uv2_off = _bin_op(unreal.MaterialExpressionMultiply, tm_spd, "", _const2(-0.7, 0.85, -1080, 40), "", -760, 320)
+            uv2 = _bin_op(unreal.MaterialExpressionAdd, uv2_base, "", uv2_off, "", -620, 420)
+
+            ma = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -440, 220)
+            ma.set_editor_property("texture", macro_tex)
+            ma.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+            ma.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
+            _connect_expr(uv1, "", ma, "UVs")
+
+            mb = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -440, 460)
+            mb.set_editor_property("texture", macro_tex)
+            mb.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+            mb.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
+            _connect_expr(uv2, "", mb, "UVs")
+
+            w_avg = _bin_op(
+                unreal.MaterialExpressionMultiply,
+                _bin_op(unreal.MaterialExpressionAdd, ma, "R", mb, "G", -180, 240),
+                "",
+                _const_val(0.5, -180, 340),
+                "",
+                -40,
+                240,
+            )
+
+            fres = mel.create_material_expression(mat, unreal.MaterialExpressionFresnel, -420, -480)
+            fres.set_editor_property("exponent", 2.6)
+            fres.set_editor_property("base_reflect_fraction", 0.04)
+
+            bc_dark = _bin_op(unreal.MaterialExpressionMultiply, p_fluid_col, "", _const_val(0.72, -180, -460), "", -20, -420)
+            bc_lit = _bin_op(unreal.MaterialExpressionMultiply, p_fluid_col, "", _const_val(1.35, -180, -340), "", -20, -320)
+            bc_alpha = _un_op(
+                unreal.MaterialExpressionSaturate,
+                _bin_op(
+                    unreal.MaterialExpressionAdd,
+                    w_avg,
+                    "",
+                    _bin_op(unreal.MaterialExpressionMultiply, fres, "", _const_val(0.40, -180, -560), "", -20, -520),
+                    "",
+                    120,
+                    -200,
+                ),
+                "",
+                260,
+                -220,
+            )
+            bc_lerp = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 400, -340)
+            _connect_expr(bc_dark, "", bc_lerp, "A")
+            _connect_expr(bc_lit, "", bc_lerp, "B")
+            _connect_expr(bc_alpha, "", bc_lerp, "Alpha")
+
+            em_fres = _bin_op(unreal.MaterialExpressionMultiply, fres, "", _const_val(0.22, -40, 220), "", 40, 200)
+            em_gain = _bin_op(unreal.MaterialExpressionAdd, p_emissive, "", em_fres, "", 140, 140)
+            em_out = _bin_op(unreal.MaterialExpressionMultiply, p_fluid_col, "", em_gain, "", 280, 120)
+
+            # Animated tangent-space normal from dual-scrolled noise
+            c_half = _const_val(0.5, -300, 560)
+            nx = _bin_op(
+                unreal.MaterialExpressionMultiply,
+                _bin_op(unreal.MaterialExpressionSubtract, ma, "R", c_half, "", -160, 480),
+                "",
+                p_norm_str,
+                "",
+                0,
+                480,
+            )
+            ny = _bin_op(
+                unreal.MaterialExpressionMultiply,
+                _bin_op(unreal.MaterialExpressionSubtract, mb, "G", c_half, "", -160, 620),
+                "",
+                p_norm_str,
+                "",
+                0,
+                620,
+            )
+            n_xy = _bin_op(unreal.MaterialExpressionAppendVector, nx, "", ny, "", 160, 520)
+            n_xyz = _bin_op(unreal.MaterialExpressionAppendVector, n_xy, "", _const_val(1.0, 160, 640), "", 320, 540)
+
+            # Opacity: slightly richer at grazing angles
+            op_hi = _un_op(
+                unreal.MaterialExpressionSaturate,
+                _bin_op(unreal.MaterialExpressionAdd, p_opacity, "", _const_val(0.16, -160, -100), "", 0, -100),
+                "",
+                140,
+                -100,
+            )
+            op_lerp = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 320, -100)
+            _connect_expr(p_opacity, "", op_lerp, "A")
+            _connect_expr(op_hi, "", op_lerp, "B")
+            _connect_expr(fres, "", op_lerp, "Alpha")
+
+            # Gentle WPO meniscus ripple along World Z (Period=1 -> sin(2*pi*x))
+            wp_x = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -1260, 680)
+            wp_x.set_editor_property("r", True)
+            wp_x.set_editor_property("g", False)
+            wp_x.set_editor_property("b", False)
+            wp_x.set_editor_property("a", False)
+            _connect_expr(wp, "", wp_x, "")
+
+            wp_y = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -1260, 820)
+            wp_y.set_editor_property("r", False)
+            wp_y.set_editor_property("g", True)
+            wp_y.set_editor_property("b", False)
+            wp_y.set_editor_property("a", False)
+            _connect_expr(wp, "", wp_y, "")
+
+            wx_phase = _bin_op(
+                unreal.MaterialExpressionAdd,
+                _bin_op(unreal.MaterialExpressionMultiply, wp_x, "", _const_val(0.004, -1060, 720), "", -900, 680),
+                "",
+                _bin_op(unreal.MaterialExpressionMultiply, tm_spd, "", _const_val(1.4, -900, 580), "", -740, 600),
+                "",
+                -580,
+                680,
+            )
+            wy_phase = _bin_op(
+                unreal.MaterialExpressionSubtract,
+                _bin_op(unreal.MaterialExpressionMultiply, wp_y, "", _const_val(0.004, -1060, 860), "", -900, 820),
+                "",
+                _bin_op(unreal.MaterialExpressionMultiply, tm_spd, "", _const_val(1.1, -900, 920), "", -740, 920),
+                "",
+                -580,
+                820,
+            )
+            wx_s = _un_op(unreal.MaterialExpressionSine, wx_phase, "", -420, 680)
+            wy_c = _un_op(unreal.MaterialExpressionCosine, wy_phase, "", -420, 820)
+            wz_val = _bin_op(
+                unreal.MaterialExpressionMultiply,
+                _bin_op(unreal.MaterialExpressionMultiply, wx_s, "", wy_c, "", -240, 740),
+                "",
+                p_wave_amp,
+                "",
+                -80,
+                760,
+            )
+            wpo_vec = _bin_op(unreal.MaterialExpressionAppendVector, _const2(0.0, 0.0, -80, 900), "", wz_val, "", 120, 820)
+
+            _connect_prop(bc_lerp, "", unreal.MaterialProperty.MP_BASE_COLOR)
+            _connect_prop(em_out, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+            _connect_prop(p_rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+            _connect_prop(_const_val(0.90, 160, 20), "", unreal.MaterialProperty.MP_SPECULAR)
+            _connect_prop(p_metal, "", unreal.MaterialProperty.MP_METALLIC)
+            _connect_prop(n_xyz, "", unreal.MaterialProperty.MP_NORMAL)
+            _connect_prop(op_lerp, "", unreal.MaterialProperty.MP_OPACITY)
+            _connect_prop(wpo_vec, "", unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
+        elif mat_kind == "cistern_gas":
+            mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+            mat.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL)
+            mat.set_editor_property("two_sided", True)
+            mat.set_editor_property("refraction_method", unreal.RefractionMode.RM_NONE)
+
+            p_gas_col = _vector_param("GasColor", [0.78, 0.88, 0.96, 1.0], -420, -240, "Gas")
+            p_gas_dens = _scalar_param("GasDensity", 0.35, -420, -40, "Gas")
+            p_gas_spd = _scalar_param("GasSpeed", 0.12, -1080, 120, "Gas")
+            p_gas_em = _scalar_param("GasEmissive", 0.22, -420, 80, "Gas")
+            p_layer_off = _scalar_param("LayerOffset", 0.0, -1080, 220, "Gas")
+
+            uv0 = mel.create_material_expression(mat, unreal.MaterialExpressionTextureCoordinate, -1380, 320)
+            uv_cent = _bin_op(unreal.MaterialExpressionSubtract, uv0, "", _const2(0.5, 0.5, -1380, 480), "", -1160, 420)
+            r_dot = _bin_op(unreal.MaterialExpressionDotProduct, uv_cent, "", uv_cent, "", -960, 460)
+            r2 = _un_op(
+                unreal.MaterialExpressionSaturate,
+                _bin_op(unreal.MaterialExpressionMultiply, r_dot, "", _const_val(4.0, -960, 580), "", -780, 480),
+                "",
+                -600,
+                480,
+            )
+            inv_r2 = _un_op(unreal.MaterialExpressionOneMinus, r2, "", -420, 480)
+            radial_mask = _bin_op(unreal.MaterialExpressionMultiply, inv_r2, "", inv_r2, "", -240, 480)
+
+            tm = mel.create_material_expression(mat, unreal.MaterialExpressionTime, -1260, 20)
+            tm_spd = _bin_op(unreal.MaterialExpressionMultiply, tm, "", p_gas_spd, "", -920, 40)
+
+            g_uv1 = _bin_op(
+                unreal.MaterialExpressionAdd,
+                _bin_op(
+                    unreal.MaterialExpressionAdd,
+                    _bin_op(unreal.MaterialExpressionMultiply, uv0, "", _const_val(1.4, -1080, 300), "", -900, 260),
+                    "",
+                    _bin_op(unreal.MaterialExpressionMultiply, tm_spd, "", _const2(0.6, 0.4, -920, -80), "", -720, 40),
+                    "",
+                    -700,
+                    200,
+                ),
+                "",
+                p_layer_off,
+                "",
+                -540,
+                200,
+            )
+            g_uv2 = _bin_op(
+                unreal.MaterialExpressionAdd,
+                _bin_op(
+                    unreal.MaterialExpressionAdd,
+                    _bin_op(unreal.MaterialExpressionMultiply, uv0, "", _const_val(2.3, -1080, 360), "", -900, 340),
+                    "",
+                    _bin_op(unreal.MaterialExpressionMultiply, tm_spd, "", _const2(-0.5, 0.7, -920, 140), "", -720, 120),
+                    "",
+                    -700,
+                    320,
+                ),
+                "",
+                _bin_op(unreal.MaterialExpressionMultiply, p_layer_off, "", _const_val(1.7, -700, 400), "", -540, 340),
+                "",
+                -520,
+                320,
+            )
+
+            ga = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -340, 180)
+            ga.set_editor_property("texture", macro_tex)
+            ga.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+            ga.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
+            _connect_expr(g_uv1, "", ga, "UVs")
+
+            gb = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -340, 340)
+            gb.set_editor_property("texture", macro_tex)
+            gb.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+            gb.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
+            _connect_expr(g_uv2, "", gb, "UVs")
+
+            cloud = _bin_op(
+                unreal.MaterialExpressionMultiply,
+                _bin_op(unreal.MaterialExpressionAdd, ga, "R", gb, "G", -100, 220),
+                "",
+                _const_val(0.5, -100, 320),
+                "",
+                60,
+                220,
+            )
+            gas_op = _un_op(
+                unreal.MaterialExpressionSaturate,
+                _bin_op(
+                    unreal.MaterialExpressionMultiply,
+                    _bin_op(unreal.MaterialExpressionMultiply, radial_mask, "", cloud, "", 200, 360),
+                    "",
+                    p_gas_dens,
+                    "",
+                    340,
+                    300,
+                ),
+                "",
+                480,
+                300,
+            )
+            gas_em = _bin_op(unreal.MaterialExpressionMultiply, p_gas_col, "", p_gas_em, "", -120, 40)
+
+            _connect_prop(p_gas_col, "", unreal.MaterialProperty.MP_BASE_COLOR)
+            _connect_prop(gas_em, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+            _connect_prop(gas_op, "", unreal.MaterialProperty.MP_OPACITY)
+        elif mat_spec.get("base_color"):
             at = mat_spec.get("anti_tiling", {})
             bc_tex = import_texture(REPO_ROOT / mat_spec["base_color"], tex_folder, f"T_{mat_name}_BaseColor", "srgb")
             nx_tex = import_texture(REPO_ROOT / mat_spec["normal_dx"], tex_folder, f"T_{mat_name}_NormalDX", "normal")
@@ -567,9 +910,22 @@ def run_ue_import(manifest_path: Path) -> None:
         import_lods = bool(mesh_spec.get("import_lods", False))
         lod_screen_sizes = mesh_spec.get("lod_screen_sizes")
         target_asset_path = f"{mesh_spec['dest_folder']}/{mesh_spec['name']}"
+        slot_map = mesh_spec.get("materials", {})
 
-        # Clean-reimport custom FBX LodGroup meshes so previous Auto-LOD group settings never block custom LODs
-        if import_lods and unreal.EditorAssetLibrary.does_asset_exist(target_asset_path):
+        clean_reimport = import_lods
+        if not clean_reimport and slot_map and unreal.EditorAssetLibrary.does_asset_exist(target_asset_path):
+            existing_mesh = unreal.EditorAssetLibrary.load_asset(target_asset_path)
+            if isinstance(existing_mesh, unreal.StaticMesh):
+                existing_slots = {str(s.material_slot_name) for s in existing_mesh.get_editor_property("static_materials")}
+                if any(s not in slot_map for s in existing_slots):
+                    unreal.log(
+                        f"[FantisFactory] Clean-reimporting {mesh_spec['name']}: slot list changed "
+                        f"({sorted(existing_slots)} -> {sorted(slot_map.keys())})"
+                    )
+                    clean_reimport = True
+
+        # Clean-reimport custom FBX LodGroup or changed-slot meshes so stale UE slots/LODs never persist
+        if clean_reimport and unreal.EditorAssetLibrary.does_asset_exist(target_asset_path):
             unreal.EditorAssetLibrary.delete_asset(target_asset_path)
 
         options = unreal.FbxImportUI()
@@ -625,6 +981,8 @@ def run_ue_import(manifest_path: Path) -> None:
             mat_obj = materials_by_name.get(target_mat_name)
             if mat_obj is None:
                 mat_obj = unreal.load_asset(target_mat_name)
+            if mat_obj is None and not target_mat_name.startswith("/"):
+                mat_obj = unreal.load_asset(f"/FantisFactory/Materials/{target_mat_name}")
             if mat_obj is None:
                 raise RuntimeError(f"Unmatched material slot '{slot_name}' on {mesh_spec['name']}")
             mesh.set_material(idx, mat_obj)
@@ -657,8 +1015,16 @@ def run_ue_import(manifest_path: Path) -> None:
 
         bbox = mesh.get_bounding_box()
         size = bbox.max - bbox.min
-        if size.x <= 0.0 or size.y <= 0.0 or size.z <= 0.0:
+        allow_planar = bool(mesh_spec.get("allow_planar", False))
+        nonzero_axes = sum(1 for d in (size.x, size.y, size.z) if d > 0.0)
+        if (allow_planar and nonzero_axes < 2) or (not allow_planar and nonzero_axes < 3):
             raise RuntimeError(f"Degenerate bounding box on {mesh_spec['name']}: {size}")
+
+        b_ext = mesh_spec.get("bounds_extension")
+        if isinstance(b_ext, list) and len(b_ext) == 3:
+            ext_vec = unreal.Vector(float(b_ext[0]), float(b_ext[1]), float(b_ext[2]))
+            mesh.set_editor_property("positive_bounds_extension", ext_vec)
+            mesh.set_editor_property("negative_bounds_extension", ext_vec)
 
         num_lods = mesh.get_num_lods()
         lod_tris = [mesh.get_num_triangles(i) for i in range(num_lods)]

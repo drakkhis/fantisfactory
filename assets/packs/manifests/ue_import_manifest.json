@@ -499,6 +499,21 @@
         "DistanceRoughnessBlend": 0.3,
         "DistanceNormalFade": 0.2
       }
+    },
+    {
+      "name": "M_FF_ClearCisternGlass",
+      "dest_folder": "/FantisFactory/Materials",
+      "material_kind": "cistern_glass"
+    },
+    {
+      "name": "M_FF_CisternLiquid",
+      "dest_folder": "/FantisFactory/Materials",
+      "material_kind": "cistern_liquid"
+    },
+    {
+      "name": "M_FF_CisternGas",
+      "dest_folder": "/FantisFactory/Materials",
+      "material_kind": "cistern_gas"
     }
   ],
   "derived_materials": [],
@@ -826,6 +841,101 @@
       },
       "scalars": {
         "BubbleStaticScale": 1.15
+      }
+    },
+    {
+      "name": "MI_FF_RunedBelt_Mk4",
+      "dest_folder": "/FantisFactory/Tier05/Materials",
+      "parent": "/Game/FactoryGame/Buildable/Factory/ConveyorBeltMk4/Material/MI_ConveyorBelt_Mk4_01",
+      "texture_folder": "/FantisFactory/Tier05/Materials/Textures",
+      "textures": {
+        "BaseColour": {
+          "asset_name": "T_FF_RunedBeltMk4_BC",
+          "file": "assets/textures/custom/runed_belt_mk4/T_FF_RunedBeltMk4_BC.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "asset_name": "T_FF_RunedBeltMk4_N",
+          "file": "assets/textures/custom/runed_belt_mk4/T_FF_RunedBeltMk4_N.png",
+          "kind": "normal"
+        },
+        "Relf": {
+          "asset_name": "T_FF_RunedBeltMk4_MREO",
+          "file": "assets/textures/custom/runed_belt_mk4/T_FF_RunedBeltMk4_MREO.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 4.0,
+        "ThresholdA": 0.23,
+        "ThresholdB": 0.5,
+        "RefractionDepthBias": 0.0
+      },
+      "vectors": {
+        "ConveyorSpeed": [
+          0.0,
+          -4.8,
+          0.0,
+          1.0
+        ],
+        "EmissiveColour": [
+          0.35,
+          0.88,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_MithrilPipe_Mk2",
+      "dest_folder": "/FantisFactory/Tier06/Materials",
+      "texture_folder": "/FantisFactory/Tier06/Materials/Textures",
+      "parent": "/Game/FactoryGame/Buildable/Factory/Pipeline/Material/MI_PipelineBase",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/custom/mithril_pipe_mk2/T_FF_MithrilPipeMk2_BC.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/custom/mithril_pipe_mk2/T_FF_MithrilPipeMk2_N.png",
+          "kind": "normal"
+        },
+        "Roghness": {
+          "file": "assets/textures/custom/mithril_pipe_mk2/T_FF_MithrilPipeMk2_MREO.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {}
+    },
+    {
+      "name": "MI_FF_RunedRailTrack",
+      "dest_folder": "/FantisFactory/Tier06/Materials",
+      "texture_folder": "/FantisFactory/Tier06/Materials/Textures",
+      "parent": "/Game/FactoryGame/Buildable/Factory/Train/Track/Material/MI_Tack_01",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/custom/runed_rail_track/T_FF_RunedRailTrack_BC.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/custom/runed_rail_track/T_FF_RunedRailTrack_N.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/custom/runed_rail_track/T_FF_RunedRailTrack_MREO.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "Length": 1200.0
+      },
+      "vectors": {
+        "Emissive Color": [
+          0.08,
+          0.72,
+          1.0,
+          1.0
+        ]
       }
     }
   ],
@@ -1659,6 +1769,16 @@
       "name": "T_Icon_StoneCistern_512",
       "dest_folder": "/FantisFactory/Tier03/Icons",
       "file": "assets/exports/tier03/icons/T_Icon_StoneCistern_512.png"
+    },
+    {
+      "name": "T_Icon_PipeSightRing_256",
+      "dest_folder": "/FantisFactory/Tier03/Icons",
+      "file": "assets/exports/tier03/icons/T_Icon_PipeSightRing_256.png"
+    },
+    {
+      "name": "T_Icon_PipeSightRing_512",
+      "dest_folder": "/FantisFactory/Tier03/Icons",
+      "file": "assets/exports/tier03/icons/T_Icon_PipeSightRing_512.png"
     },
     {
       "name": "T_Icon_CoachDepot_256",
@@ -3594,6 +3714,616 @@
       "name": "T_Icon_WorkshopShelf_512",
       "dest_folder": "/FantisFactory/Shop/Icons",
       "file": "assets/exports/shop/icons/T_Icon_WorkshopShelf_512.png"
+    },
+    {
+      "name": "T_Icon_AetherCombustionEngine_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_AetherCombustionEngine_256.png"
+    },
+    {
+      "name": "T_Icon_AetherCombustionEngine_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_AetherCombustionEngine_512.png"
+    },
+    {
+      "name": "T_Icon_AetherWingHarness_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_AetherWingHarness_256.png"
+    },
+    {
+      "name": "T_Icon_AetherWingHarness_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_AetherWingHarness_512.png"
+    },
+    {
+      "name": "T_Icon_AlchemicalAmberResin_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_AlchemicalAmberResin_256.png"
+    },
+    {
+      "name": "T_Icon_AlchemicalAmberResin_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_AlchemicalAmberResin_512.png"
+    },
+    {
+      "name": "T_Icon_AlchemicalBottler_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_AlchemicalBottler_256.png"
+    },
+    {
+      "name": "T_Icon_AlchemicalBottler_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_AlchemicalBottler_512.png"
+    },
+    {
+      "name": "T_Icon_AlchemicalCinder_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_AlchemicalCinder_256.png"
+    },
+    {
+      "name": "T_Icon_AlchemicalCinder_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_AlchemicalCinder_512.png"
+    },
+    {
+      "name": "T_Icon_ArcaneArquebus_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_ArcaneArquebus_256.png"
+    },
+    {
+      "name": "T_Icon_ArcaneArquebus_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_ArcaneArquebus_512.png"
+    },
+    {
+      "name": "T_Icon_BlastingIronBolt_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_BlastingIronBolt_256.png"
+    },
+    {
+      "name": "T_Icon_BlastingIronBolt_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_BlastingIronBolt_512.png"
+    },
+    {
+      "name": "T_Icon_BottledAetherSpirits_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_BottledAetherSpirits_256.png"
+    },
+    {
+      "name": "T_Icon_BottledAetherSpirits_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_BottledAetherSpirits_512.png"
+    },
+    {
+      "name": "T_Icon_BottledCrudeAether_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_BottledCrudeAether_256.png"
+    },
+    {
+      "name": "T_Icon_BottledCrudeAether_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_BottledCrudeAether_512.png"
+    },
+    {
+      "name": "T_Icon_BottledPhilosophicalMercury_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_BottledPhilosophicalMercury_256.png"
+    },
+    {
+      "name": "T_Icon_BottledPhilosophicalMercury_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_BottledPhilosophicalMercury_512.png"
+    },
+    {
+      "name": "T_Icon_BottledSpringWater_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_BottledSpringWater_256.png"
+    },
+    {
+      "name": "T_Icon_BottledSpringWater_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_BottledSpringWater_512.png"
+    },
+    {
+      "name": "T_Icon_BottledTurbofuelSpirits_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_BottledTurbofuelSpirits_256.png"
+    },
+    {
+      "name": "T_Icon_BottledTurbofuelSpirits_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_BottledTurbofuelSpirits_512.png"
+    },
+    {
+      "name": "T_Icon_BottledVerdantSpirits_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_BottledVerdantSpirits_256.png"
+    },
+    {
+      "name": "T_Icon_BottledVerdantSpirits_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_BottledVerdantSpirits_512.png"
+    },
+    {
+      "name": "T_Icon_ClusterNobelisk_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_ClusterNobelisk_256.png"
+    },
+    {
+      "name": "T_Icon_ClusterNobelisk_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_ClusterNobelisk_512.png"
+    },
+    {
+      "name": "T_Icon_CrudeAether_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_CrudeAether_256.png"
+    },
+    {
+      "name": "T_Icon_CrudeAether_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_CrudeAether_512.png"
+    },
+    {
+      "name": "T_Icon_DistillationAlembic_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_DistillationAlembic_256.png"
+    },
+    {
+      "name": "T_Icon_DistillationAlembic_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_DistillationAlembic_512.png"
+    },
+    {
+      "name": "T_Icon_DistilledAetherSpirits_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_DistilledAetherSpirits_256.png"
+    },
+    {
+      "name": "T_Icon_DistilledAetherSpirits_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_DistilledAetherSpirits_512.png"
+    },
+    {
+      "name": "T_Icon_ElasticResin_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_ElasticResin_256.png"
+    },
+    {
+      "name": "T_Icon_ElasticResin_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_ElasticResin_512.png"
+    },
+    {
+      "name": "T_Icon_EmptyAlchemicalFlask_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_EmptyAlchemicalFlask_256.png"
+    },
+    {
+      "name": "T_Icon_EmptyAlchemicalFlask_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_EmptyAlchemicalFlask_512.png"
+    },
+    {
+      "name": "T_Icon_FluidCoachDepot_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_FluidCoachDepot_256.png"
+    },
+    {
+      "name": "T_Icon_FluidCoachDepot_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_FluidCoachDepot_512.png"
+    },
+    {
+      "name": "T_Icon_GeothermalVentTap_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_GeothermalVentTap_256.png"
+    },
+    {
+      "name": "T_Icon_GeothermalVentTap_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_GeothermalVentTap_512.png"
+    },
+    {
+      "name": "T_Icon_GrandGlassCistern_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_GrandGlassCistern_256.png"
+    },
+    {
+      "name": "T_Icon_GrandGlassCistern_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_GrandGlassCistern_512.png"
+    },
+    {
+      "name": "T_Icon_HeavySteamWain_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_HeavySteamWain_256.png"
+    },
+    {
+      "name": "T_Icon_HeavySteamWain_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_HeavySteamWain_512.png"
+    },
+    {
+      "name": "T_Icon_LeyLineExtractor_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_LeyLineExtractor_256.png"
+    },
+    {
+      "name": "T_Icon_LeyLineExtractor_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_LeyLineExtractor_512.png"
+    },
+    {
+      "name": "T_Icon_PhilosophicalMercury_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_PhilosophicalMercury_256.png"
+    },
+    {
+      "name": "T_Icon_PhilosophicalMercury_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_PhilosophicalMercury_512.png"
+    },
+    {
+      "name": "T_Icon_PriorityCutOffLever_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_PriorityCutOffLever_256.png"
+    },
+    {
+      "name": "T_Icon_PriorityCutOffLever_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_PriorityCutOffLever_512.png"
+    },
+    {
+      "name": "T_Icon_RunedBelt_Mk4_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_RunedBelt_Mk4_256.png"
+    },
+    {
+      "name": "T_Icon_RunedBelt_Mk4_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_RunedBelt_Mk4_512.png"
+    },
+    {
+      "name": "T_Icon_RunedLift_Mk4_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_RunedLift_Mk4_256.png"
+    },
+    {
+      "name": "T_Icon_RunedLift_Mk4_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_RunedLift_Mk4_512.png"
+    },
+    {
+      "name": "T_Icon_RunicShot_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_RunicShot_256.png"
+    },
+    {
+      "name": "T_Icon_RunicShot_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_RunicShot_512.png"
+    },
+    {
+      "name": "T_Icon_SeekerShot_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_SeekerShot_256.png"
+    },
+    {
+      "name": "T_Icon_SeekerShot_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_SeekerShot_512.png"
+    },
+    {
+      "name": "T_Icon_SmokelessPowder_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_SmokelessPowder_256.png"
+    },
+    {
+      "name": "T_Icon_SmokelessPowder_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_SmokelessPowder_512.png"
+    },
+    {
+      "name": "T_Icon_SwiftWeaveConduit_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_SwiftWeaveConduit_256.png"
+    },
+    {
+      "name": "T_Icon_SwiftWeaveConduit_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_SwiftWeaveConduit_512.png"
+    },
+    {
+      "name": "T_Icon_TankerCoach_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_TankerCoach_256.png"
+    },
+    {
+      "name": "T_Icon_TankerCoach_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_TankerCoach_512.png"
+    },
+    {
+      "name": "T_Icon_TemperedAlchemicalGlass_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_TemperedAlchemicalGlass_256.png"
+    },
+    {
+      "name": "T_Icon_TemperedAlchemicalGlass_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_TemperedAlchemicalGlass_512.png"
+    },
+    {
+      "name": "T_Icon_TurbofuelSpirits_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_TurbofuelSpirits_256.png"
+    },
+    {
+      "name": "T_Icon_TurbofuelSpirits_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_TurbofuelSpirits_512.png"
+    },
+    {
+      "name": "T_Icon_VerdantSpirits_256",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_VerdantSpirits_256.png"
+    },
+    {
+      "name": "T_Icon_VerdantSpirits_512",
+      "dest_folder": "/FantisFactory/Tier05/Icons",
+      "file": "assets/exports/tier05/icons/T_Icon_VerdantSpirits_512.png"
+    },
+    {
+      "name": "T_Icon_AetherWindSpire_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_AetherWindSpire_256.png"
+    },
+    {
+      "name": "T_Icon_AetherWindSpire_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_AetherWindSpire_512.png"
+    },
+    {
+      "name": "T_Icon_ArcaneBlockSemaphore_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_ArcaneBlockSemaphore_256.png"
+    },
+    {
+      "name": "T_Icon_ArcaneBlockSemaphore_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_ArcaneBlockSemaphore_512.png"
+    },
+    {
+      "name": "T_Icon_ArcaneComputingMatrix_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_ArcaneComputingMatrix_256.png"
+    },
+    {
+      "name": "T_Icon_ArcaneComputingMatrix_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_ArcaneComputingMatrix_512.png"
+    },
+    {
+      "name": "T_Icon_ArcanePathSemaphore_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_ArcanePathSemaphore_256.png"
+    },
+    {
+      "name": "T_Icon_ArcanePathSemaphore_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_ArcanePathSemaphore_512.png"
+    },
+    {
+      "name": "T_Icon_ArcanePressurePump_Mk2_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_ArcanePressurePump_Mk2_256.png"
+    },
+    {
+      "name": "T_Icon_ArcanePressurePump_Mk2_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_ArcanePressurePump_Mk2_512.png"
+    },
+    {
+      "name": "T_Icon_CatwalkRailPlatform_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_CatwalkRailPlatform_256.png"
+    },
+    {
+      "name": "T_Icon_CatwalkRailPlatform_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_CatwalkRailPlatform_512.png"
+    },
+    {
+      "name": "T_Icon_CelestialGyroscope_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_CelestialGyroscope_256.png"
+    },
+    {
+      "name": "T_Icon_CelestialGyroscope_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_CelestialGyroscope_512.png"
+    },
+    {
+      "name": "T_Icon_ClockworkDriveEngine_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_ClockworkDriveEngine_256.png"
+    },
+    {
+      "name": "T_Icon_ClockworkDriveEngine_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_ClockworkDriveEngine_512.png"
+    },
+    {
+      "name": "T_Icon_FluidFreightPlatform_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_FluidFreightPlatform_256.png"
+    },
+    {
+      "name": "T_Icon_FluidFreightPlatform_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_FluidFreightPlatform_512.png"
+    },
+    {
+      "name": "T_Icon_FreightCarriage_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_FreightCarriage_256.png"
+    },
+    {
+      "name": "T_Icon_FreightCarriage_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_FreightCarriage_512.png"
+    },
+    {
+      "name": "T_Icon_GrandDraftingHall_Mk2_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_GrandDraftingHall_Mk2_256.png"
+    },
+    {
+      "name": "T_Icon_GrandDraftingHall_Mk2_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_GrandDraftingHall_Mk2_512.png"
+    },
+    {
+      "name": "T_Icon_GrandRailwayTerminal_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_GrandRailwayTerminal_256.png"
+    },
+    {
+      "name": "T_Icon_GrandRailwayTerminal_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_GrandRailwayTerminal_512.png"
+    },
+    {
+      "name": "T_Icon_IronBufferStop_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_IronBufferStop_256.png"
+    },
+    {
+      "name": "T_Icon_IronBufferStop_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_IronBufferStop_512.png"
+    },
+    {
+      "name": "T_Icon_MithrilPipe_Mk2_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_MithrilPipe_Mk2_256.png"
+    },
+    {
+      "name": "T_Icon_MithrilPipe_Mk2_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_MithrilPipe_Mk2_512.png"
+    },
+    {
+      "name": "T_Icon_RunedLocomotive_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_RunedLocomotive_256.png"
+    },
+    {
+      "name": "T_Icon_RunedLocomotive_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_RunedLocomotive_512.png"
+    },
+    {
+      "name": "T_Icon_RunedRailTrack_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_RunedRailTrack_256.png"
+    },
+    {
+      "name": "T_Icon_RunedRailTrack_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_RunedRailTrack_512.png"
+    },
+    {
+      "name": "T_Icon_SolidFreightPlatform_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_SolidFreightPlatform_256.png"
+    },
+    {
+      "name": "T_Icon_SolidFreightPlatform_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_SolidFreightPlatform_512.png"
+    },
+    {
+      "name": "T_Icon_StoneRailPlatform_256",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_StoneRailPlatform_256.png"
+    },
+    {
+      "name": "T_Icon_StoneRailPlatform_512",
+      "dest_folder": "/FantisFactory/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_StoneRailPlatform_512.png"
+    },
+    {
+      "name": "T_Icon_ArcaneProgrammableLiftSplitter_256",
+      "dest_folder": "/FantisFactory/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_ArcaneProgrammableLiftSplitter_256.png"
+    },
+    {
+      "name": "T_Icon_ArcaneProgrammableLiftSplitter_512",
+      "dest_folder": "/FantisFactory/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_ArcaneProgrammableLiftSplitter_512.png"
+    },
+    {
+      "name": "T_Icon_ArcaneProgrammableSplitter_256",
+      "dest_folder": "/FantisFactory/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_ArcaneProgrammableSplitter_256.png"
+    },
+    {
+      "name": "T_Icon_ArcaneProgrammableSplitter_512",
+      "dest_folder": "/FantisFactory/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_ArcaneProgrammableSplitter_512.png"
+    },
+    {
+      "name": "T_Icon_AstralPowerAugmenter_256",
+      "dest_folder": "/FantisFactory/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_AstralPowerAugmenter_256.png"
+    },
+    {
+      "name": "T_Icon_AstralPowerAugmenter_512",
+      "dest_folder": "/FantisFactory/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_AstralPowerAugmenter_512.png"
+    },
+    {
+      "name": "T_Icon_AstralScryingSpire_256",
+      "dest_folder": "/FantisFactory/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_AstralScryingSpire_256.png"
+    },
+    {
+      "name": "T_Icon_AstralScryingSpire_512",
+      "dest_folder": "/FantisFactory/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_AstralScryingSpire_512.png"
+    },
+    {
+      "name": "T_Icon_DaisyChainConduit_256",
+      "dest_folder": "/FantisFactory/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_DaisyChainConduit_256.png"
+    },
+    {
+      "name": "T_Icon_DaisyChainConduit_512",
+      "dest_folder": "/FantisFactory/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_DaisyChainConduit_512.png"
+    },
+    {
+      "name": "T_Icon_ManualRiftUploader_256",
+      "dest_folder": "/FantisFactory/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_ManualRiftUploader_256.png"
+    },
+    {
+      "name": "T_Icon_ManualRiftUploader_512",
+      "dest_folder": "/FantisFactory/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_ManualRiftUploader_512.png"
+    },
+    {
+      "name": "T_Icon_MasterAlchemistSatchel_256",
+      "dest_folder": "/FantisFactory/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_MasterAlchemistSatchel_256.png"
+    },
+    {
+      "name": "T_Icon_MasterAlchemistSatchel_512",
+      "dest_folder": "/FantisFactory/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_MasterAlchemistSatchel_512.png"
     }
   ],
   "meshes": [
@@ -6785,11 +7515,56 @@
         "M_FF_Copper": "M_FF_Copper",
         "M_FF_DarkBasalt": "M_FF_DarkBasalt",
         "M_FF_DressedStone": "M_FF_DressedStone",
-        "M_FF_EmberGlow": "M_FF_EmberGlow",
         "M_FF_StoneCobble": "M_FF_StoneCobble",
         "M_FF_WarmOak": "M_FF_WarmOak",
         "M_FF_WroughtIron": "M_FF_WroughtIron",
         "M_FF_PortVoid": "M_FF_PortVoid"
+      }
+    },
+    {
+      "name": "SM_FF_StoneCistern_Glass",
+      "dest_folder": "/FantisFactory/Tier03/Meshes",
+      "fbx": "assets/exports/tier03/meshes/SM_FF_StoneCistern_Glass.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass"
+      }
+    },
+    {
+      "name": "SM_FF_PipeSightRing",
+      "dest_folder": "/FantisFactory/Tier03/Meshes",
+      "fbx": "assets/exports/tier03/meshes/SM_FF_PipeSightRing.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper"
+      }
+    },
+    {
+      "name": "SM_FF_PipeSightFluid",
+      "dest_folder": "/FantisFactory/Tier03/Meshes",
+      "fbx": "assets/exports/tier03/meshes/SM_FF_PipeSightFluid.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_CisternLiquid": "/FantisFactory/Materials/M_FF_CisternLiquid"
+      }
+    },
+    {
+      "name": "SM_FF_PipeSightGlass",
+      "dest_folder": "/FantisFactory/Tier03/Meshes",
+      "fbx": "assets/exports/tier03/meshes/SM_FF_PipeSightGlass.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass"
       }
     },
     {
@@ -10772,6 +11547,2373 @@
         "M_FF_Brass": "M_FF_Brass",
         "M_FF_TimberPlanks": "M_FF_TimberPlanks",
         "M_FF_EmberGlow": "M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_AetherWingHarness",
+      "dest_folder": "/FantisFactory/Tier05/Equipment",
+      "fbx": "assets/exports/tier05/equipment/SM_FF_AetherWingHarness.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow"
+      }
+    },
+    {
+      "name": "SM_FF_ArcaneArquebus",
+      "dest_folder": "/FantisFactory/Tier05/Equipment",
+      "fbx": "assets/exports/tier05/equipment/SM_FF_ArcaneArquebus.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid"
+      }
+    },
+    {
+      "name": "SM_FF_AetherWingHarness_Item",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_AetherWingHarness_Item.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow"
+      }
+    },
+    {
+      "name": "SM_FF_AlchemicalAmberResin",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_AlchemicalAmberResin.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "M_FF_Brimstone": "/FantisFactory/Materials/M_FF_Brimstone"
+      }
+    },
+    {
+      "name": "SM_FF_AlchemicalCinder",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_AlchemicalCinder.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt"
+      }
+    },
+    {
+      "name": "SM_FF_ArcaneArquebus_Item",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_ArcaneArquebus_Item.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid"
+      }
+    },
+    {
+      "name": "SM_FF_BlastingIronBolt",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_BlastingIronBolt.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Brimstone": "/FantisFactory/Materials/M_FF_Brimstone",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper"
+      }
+    },
+    {
+      "name": "SM_FF_BottledAetherSpirits",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_BottledAetherSpirits.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel"
+      }
+    },
+    {
+      "name": "SM_FF_BottledCrudeAether",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_BottledCrudeAether.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel"
+      }
+    },
+    {
+      "name": "SM_FF_BottledPhilosophicalMercury",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_BottledPhilosophicalMercury.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_BottledSpringWater",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_BottledSpringWater.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak"
+      }
+    },
+    {
+      "name": "SM_FF_BottledTurbofuelSpirits",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_BottledTurbofuelSpirits.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brimstone": "/FantisFactory/Materials/M_FF_Brimstone",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel"
+      }
+    },
+    {
+      "name": "SM_FF_BottledVerdantSpirits",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_BottledVerdantSpirits.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel"
+      }
+    },
+    {
+      "name": "SM_FF_ClusterNobelisk",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_ClusterNobelisk.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brimstone": "/FantisFactory/Materials/M_FF_Brimstone"
+      }
+    },
+    {
+      "name": "SM_FF_CrudeAether",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_CrudeAether.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak"
+      }
+    },
+    {
+      "name": "SM_FF_DistilledAetherSpirits",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_DistilledAetherSpirits.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak"
+      }
+    },
+    {
+      "name": "SM_FF_ElasticResin",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_ElasticResin.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_Brimstone": "/FantisFactory/Materials/M_FF_Brimstone",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_EmptyAlchemicalFlask",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_EmptyAlchemicalFlask.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak"
+      }
+    },
+    {
+      "name": "SM_FF_PhilosophicalMercury",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_PhilosophicalMercury.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak"
+      }
+    },
+    {
+      "name": "SM_FF_RunicShot",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_RunicShot.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel"
+      }
+    },
+    {
+      "name": "SM_FF_SeekerShot",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_SeekerShot.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow"
+      }
+    },
+    {
+      "name": "SM_FF_SmokelessPowder",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_SmokelessPowder.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brimstone": "/FantisFactory/Materials/M_FF_Brimstone",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper"
+      }
+    },
+    {
+      "name": "SM_FF_SwiftWeaveConduit",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_SwiftWeaveConduit.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel"
+      }
+    },
+    {
+      "name": "SM_FF_TemperedAlchemicalGlass",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_TemperedAlchemicalGlass.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_TurbofuelSpirits",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_TurbofuelSpirits.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brimstone": "/FantisFactory/Materials/M_FF_Brimstone",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak"
+      }
+    },
+    {
+      "name": "SM_FF_VerdantSpirits",
+      "dest_folder": "/FantisFactory/Tier05/Items",
+      "fbx": "assets/exports/tier05/items/SM_FF_VerdantSpirits.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_PatinaCopper": "/FantisFactory/Materials/M_FF_PatinaCopper",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak"
+      }
+    },
+    {
+      "name": "SM_FF_AetherCombustionEngine",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_AetherCombustionEngine.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 256,
+      "sockets": [
+        {
+          "name": "Foot_01",
+          "location": [
+            300.0,
+            -950.0,
+            80.0
+          ],
+          "rotation": [
+            0.0,
+            90.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Foot_02",
+          "location": [
+            -300.0,
+            -950.0,
+            80.0
+          ],
+          "rotation": [
+            0.0,
+            90.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Foot_03",
+          "location": [
+            -973.44,
+            -280.01,
+            80.0
+          ]
+        },
+        {
+          "name": "Foot_04",
+          "location": [
+            -973.44,
+            279.99,
+            80.0
+          ]
+        },
+        {
+          "name": "Foot_05",
+          "location": [
+            973.36,
+            -279.99,
+            80.0
+          ]
+        },
+        {
+          "name": "Foot_06",
+          "location": [
+            973.36,
+            277.81,
+            80.0
+          ]
+        },
+        {
+          "name": "Foot_07",
+          "location": [
+            298.34,
+            954.01,
+            80.0
+          ],
+          "rotation": [
+            0.0,
+            90.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Foot_08",
+          "location": [
+            -297.43,
+            954.01,
+            80.0
+          ],
+          "rotation": [
+            0.0,
+            90.0,
+            0.0
+          ]
+        }
+      ],
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold"
+      }
+    },
+    {
+      "name": "SM_FF_AetherCombustionEngine_VfxSockets",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_AetherCombustionEngine_VfxSockets.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "sockets": [
+        {
+          "name": "smokeVfxSocket_01",
+          "location": [
+            0.0,
+            0.0,
+            2577.5
+          ]
+        },
+        {
+          "name": "smokeVfxSocket_02",
+          "location": [
+            0.0,
+            0.0,
+            2577.5
+          ]
+        },
+        {
+          "name": "smokeVfxSocket_03",
+          "location": [
+            0.0,
+            0.0,
+            2577.5
+          ]
+        },
+        {
+          "name": "smokeVfxSocket_04",
+          "location": [
+            0.0,
+            0.0,
+            2577.5
+          ]
+        },
+        {
+          "name": "AudioSocket_Exhaust",
+          "location": [
+            0.0,
+            0.0,
+            2540.0
+          ]
+        },
+        {
+          "name": "AudioSocket_Root",
+          "location": [
+            0.0,
+            0.0,
+            350.0
+          ]
+        }
+      ],
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_AlchemicalBottler",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_AlchemicalBottler.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 256,
+      "sockets": [
+        {
+          "name": "Foot_01",
+          "location": [
+            360.0,
+            200.0,
+            100.0
+          ]
+        },
+        {
+          "name": "Foot_02",
+          "location": [
+            360.0,
+            -200.0,
+            100.0
+          ]
+        },
+        {
+          "name": "Foot_03",
+          "location": [
+            -360.0,
+            -200.0,
+            100.0
+          ]
+        },
+        {
+          "name": "Foot_04",
+          "location": [
+            -360.0,
+            200.0,
+            100.0
+          ]
+        },
+        {
+          "name": "VFX_Ventilation_Socket",
+          "location": [
+            165.0,
+            165.0,
+            985.0
+          ]
+        }
+      ],
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_PatinaCopper": "/FantisFactory/Materials/M_FF_PatinaCopper"
+      }
+    },
+    {
+      "name": "SM_FF_DistillationAlembic",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_DistillationAlembic.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 256,
+      "sockets": [
+        {
+          "name": "foot_01",
+          "location": [
+            -356.73,
+            -0.66,
+            80.0
+          ]
+        },
+        {
+          "name": "foot_02",
+          "location": [
+            -355.52,
+            535.2,
+            80.0
+          ]
+        },
+        {
+          "name": "foot_03",
+          "location": [
+            356.58,
+            536.65,
+            80.0
+          ]
+        },
+        {
+          "name": "foot_04",
+          "location": [
+            357.76,
+            0.04,
+            80.0
+          ]
+        },
+        {
+          "name": "foot_05",
+          "location": [
+            357.76,
+            -535.67,
+            80.0
+          ]
+        },
+        {
+          "name": "foot_06",
+          "location": [
+            -355.64,
+            -535.67,
+            80.0
+          ]
+        },
+        {
+          "name": "Chimney_Big_VFX_Socket",
+          "location": [
+            0.0,
+            620.0,
+            2355.0
+          ]
+        },
+        {
+          "name": "Chimney_Small_VFX_Socket",
+          "location": [
+            0.0,
+            -720.0,
+            2855.0
+          ]
+        },
+        {
+          "name": "BurnerVent_VFX_Socket_01",
+          "location": [
+            0.0,
+            620.0,
+            2355.0
+          ]
+        },
+        {
+          "name": "BurnerVent_VFX_Socket_02",
+          "location": [
+            0.0,
+            -720.0,
+            2855.0
+          ]
+        },
+        {
+          "name": "BigVent_VFX_Socket",
+          "location": [
+            0.0,
+            620.0,
+            2355.0
+          ]
+        },
+        {
+          "name": "SideVent_L_VFX_Socket",
+          "location": [
+            0.0,
+            620.0,
+            2355.0
+          ]
+        },
+        {
+          "name": "SideVent_R_VFX_Socket",
+          "location": [
+            0.0,
+            -720.0,
+            2855.0
+          ]
+        }
+      ],
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_PatinaCopper": "/FantisFactory/Materials/M_FF_PatinaCopper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany"
+      }
+    },
+    {
+      "name": "SM_FF_FluidCoachDepot",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_FluidCoachDepot.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 256,
+      "sockets": [
+        {
+          "name": "foot_01",
+          "location": [
+            -120.0,
+            -495.0,
+            90.0
+          ],
+          "rotation": [
+            0.0,
+            270.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_02",
+          "location": [
+            498.47,
+            -495.0,
+            90.0
+          ],
+          "rotation": [
+            0.0,
+            270.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_03",
+          "location": [
+            999.94,
+            -801.98,
+            90.0
+          ],
+          "rotation": [
+            0.0,
+            180.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_04",
+          "location": [
+            498.26,
+            -1109.43,
+            90.0
+          ],
+          "rotation": [
+            0.0,
+            90.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_05",
+          "location": [
+            -121.51,
+            -1109.43,
+            90.0
+          ],
+          "rotation": [
+            0.0,
+            90.0,
+            0.0
+          ]
+        },
+        {
+          "name": "foot_06",
+          "location": [
+            -497.88,
+            -802.18,
+            90.0
+          ],
+          "rotation": [
+            0.0,
+            180.0,
+            0.0
+          ]
+        }
+      ],
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_PatinaCopper": "/FantisFactory/Materials/M_FF_PatinaCopper",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold"
+      }
+    },
+    {
+      "name": "SM_FF_GeothermalVentTap",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_GeothermalVentTap.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 256,
+      "sockets": [
+        {
+          "name": "Foot_01",
+          "location": [
+            -165.0,
+            440.0,
+            75.0
+          ]
+        },
+        {
+          "name": "Foot_02",
+          "location": [
+            535.0,
+            440.0,
+            75.0
+          ]
+        },
+        {
+          "name": "Foot_03",
+          "location": [
+            535.0,
+            -440.0,
+            75.0
+          ]
+        },
+        {
+          "name": "Foot_04",
+          "location": [
+            -165.0,
+            -440.0,
+            75.0
+          ]
+        }
+      ],
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_PatinaCopper": "/FantisFactory/Materials/M_FF_PatinaCopper",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold"
+      }
+    },
+    {
+      "name": "SM_FF_GrandGlassCistern",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_GrandGlassCistern.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 256,
+      "sockets": [
+        {
+          "name": "Foot_01",
+          "location": [
+            440.0,
+            440.0,
+            80.0
+          ]
+        },
+        {
+          "name": "Foot_02",
+          "location": [
+            -440.0,
+            440.0,
+            80.0
+          ]
+        },
+        {
+          "name": "Foot_03",
+          "location": [
+            -440.0,
+            -440.0,
+            80.0
+          ]
+        },
+        {
+          "name": "Foot_04",
+          "location": [
+            440.0,
+            -440.0,
+            80.0
+          ]
+        }
+      ],
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_PatinaCopper": "/FantisFactory/Materials/M_FF_PatinaCopper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid"
+      }
+    },
+    {
+      "name": "SM_FF_HeavySteamWain_Body",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_HeavySteamWain_Body.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_PatinaCopper": "/FantisFactory/Materials/M_FF_PatinaCopper",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
+      "name": "SM_FF_HeavySteamWain_Proxy",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_HeavySteamWain_Proxy.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_PatinaCopper": "/FantisFactory/Materials/M_FF_PatinaCopper",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
+      "name": "SM_FF_HeavySteamWain_Wheel",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_HeavySteamWain_Wheel.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold"
+      }
+    },
+    {
+      "name": "SM_FF_LeyLineExtractor",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_LeyLineExtractor.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 256,
+      "sockets": [
+        {
+          "name": "foot_01",
+          "location": [
+            347.49,
+            328.33,
+            97.44
+          ]
+        },
+        {
+          "name": "foot_02",
+          "location": [
+            347.49,
+            -242.42,
+            97.44
+          ]
+        },
+        {
+          "name": "foot_03",
+          "location": [
+            -346.95,
+            328.33,
+            97.44
+          ]
+        },
+        {
+          "name": "foot_04",
+          "location": [
+            -344.81,
+            -242.42,
+            97.44
+          ]
+        }
+      ],
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid"
+      }
+    },
+    {
+      "name": "SM_FF_PriorityCutOffDial",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_PriorityCutOffDial.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper"
+      }
+    },
+    {
+      "name": "SM_FF_RunedBelt_Mk4",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_RunedBelt_Mk4.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "import_lods": true,
+      "lod_screen_sizes": [
+        1.0,
+        0.14,
+        0.055,
+        0.02
+      ],
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_RunedBelt_Mk4": "/FantisFactory/Tier05/Materials/MI_FF_RunedBelt_Mk4"
+      }
+    },
+    {
+      "name": "SM_FF_RunedLift_Bellow",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_RunedLift_Bellow.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
+      "name": "SM_FF_RunedLift_Bottom",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_RunedLift_Bottom.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid"
+      }
+    },
+    {
+      "name": "SM_FF_RunedLift_HalfMid",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_RunedLift_HalfMid.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
+      "name": "SM_FF_RunedLift_Mid",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_RunedLift_Mid.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
+      "name": "SM_FF_RunedLift_Shelf",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_RunedLift_Shelf.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
+      "name": "SM_FF_RunedLift_Top",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_RunedLift_Top.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid"
+      }
+    },
+    {
+      "name": "SM_FF_T5_HiddenVfxProxy",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_T5_HiddenVfxProxy.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt"
+      }
+    },
+    {
+      "name": "SM_FF_TankerCoach_Body",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_TankerCoach_Body.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "sockets": [
+        {
+          "name": "HoseAttachLocation",
+          "location": [
+            -78.32,
+            0.0,
+            599.3
+          ]
+        }
+      ],
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_PatinaCopper": "/FantisFactory/Materials/M_FF_PatinaCopper",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
+      "name": "SM_FF_TankerCoach_Proxy",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_TankerCoach_Proxy.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "sockets": [
+        {
+          "name": "HoseAttachLocation",
+          "location": [
+            -78.32,
+            0.0,
+            599.3
+          ]
+        }
+      ],
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_PatinaCopper": "/FantisFactory/Materials/M_FF_PatinaCopper",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
+      "name": "SM_FF_GrandGlassCistern_Glass",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_GrandGlassCistern_Glass.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass"
+      }
+    },
+    {
+      "name": "SM_FF_CisternLiquidBody",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_CisternLiquidBody.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_CisternLiquid": "/FantisFactory/Materials/M_FF_CisternLiquid"
+      }
+    },
+    {
+      "name": "SM_FF_CisternWaveSurface",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_CisternWaveSurface.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "allow_planar": true,
+      "bounds_extension": [
+        0.0,
+        0.0,
+        12.0
+      ],
+      "materials": {
+        "M_FF_CisternLiquid": "/FantisFactory/Materials/M_FF_CisternLiquid"
+      }
+    },
+    {
+      "name": "SM_FF_CisternGasLayer",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_CisternGasLayer.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "allow_planar": true,
+      "bounds_extension": [
+        0.0,
+        0.0,
+        4.0
+      ],
+      "materials": {
+        "M_FF_CisternGas": "/FantisFactory/Materials/M_FF_CisternGas"
+      }
+    },
+    {
+      "name": "SM_FF_ArcaneComputingMatrix",
+      "dest_folder": "/FantisFactory/Tier06/Items",
+      "fbx": "assets/exports/tier06/items/SM_FF_ArcaneComputingMatrix.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_CelestialGyroscope",
+      "dest_folder": "/FantisFactory/Tier06/Items",
+      "fbx": "assets/exports/tier06/items/SM_FF_CelestialGyroscope.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_ClockworkDriveEngine",
+      "dest_folder": "/FantisFactory/Tier06/Items",
+      "fbx": "assets/exports/tier06/items/SM_FF_ClockworkDriveEngine.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_AetherWindSpire_Sails",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_AetherWindSpire_Sails.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SailCanvas": "/FantisFactory/Materials/M_FF_SailCanvas",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak"
+      }
+    },
+    {
+      "name": "SM_FF_AetherWindSpire_Tower",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_AetherWindSpire_Tower.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      },
+      "sockets": [
+        {
+          "name": "foot_01",
+          "location": [
+            310.0,
+            310.0,
+            100.0
+          ]
+        },
+        {
+          "name": "foot_02",
+          "location": [
+            -310.0,
+            310.0,
+            100.0
+          ]
+        },
+        {
+          "name": "foot_03",
+          "location": [
+            -310.0,
+            -310.0,
+            100.0
+          ]
+        },
+        {
+          "name": "foot_04",
+          "location": [
+            310.0,
+            -310.0,
+            100.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_FF_ArcaneBlockSemaphore_L",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_ArcaneBlockSemaphore_L.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_ArcaneBlockSemaphore_R",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_ArcaneBlockSemaphore_R.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_ArcanePathSemaphore_L",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_ArcanePathSemaphore_L.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_ArcanePathSemaphore_R",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_ArcanePathSemaphore_R.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_ArcanePressurePump_Mk2",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_ArcanePressurePump_Mk2.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_CatwalkRailPlatform",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_CatwalkRailPlatform.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_FluidFreightPlatform",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_FluidFreightPlatform.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      },
+      "sockets": [
+        {
+          "name": "Foot_01",
+          "location": [
+            760.0,
+            -735.0,
+            70.0
+          ]
+        },
+        {
+          "name": "Foot_02",
+          "location": [
+            760.0,
+            -1085.0,
+            70.0
+          ]
+        },
+        {
+          "name": "Foot_03",
+          "location": [
+            760.0,
+            -1445.0,
+            70.0
+          ]
+        },
+        {
+          "name": "Foot_04",
+          "location": [
+            760.0,
+            725.0,
+            70.0
+          ]
+        },
+        {
+          "name": "Foot_05",
+          "location": [
+            760.0,
+            1085.0,
+            70.0
+          ]
+        },
+        {
+          "name": "Foot_06",
+          "location": [
+            760.0,
+            1440.0,
+            70.0
+          ]
+        },
+        {
+          "name": "foot_07",
+          "location": [
+            -790.0,
+            1435.0,
+            70.0
+          ]
+        },
+        {
+          "name": "foot_08",
+          "location": [
+            -790.0,
+            1085.0,
+            70.0
+          ]
+        },
+        {
+          "name": "foot_09",
+          "location": [
+            -790.0,
+            725.0,
+            70.0
+          ]
+        },
+        {
+          "name": "foot_10",
+          "location": [
+            -790.0,
+            -735.0,
+            70.0
+          ]
+        },
+        {
+          "name": "foot_11",
+          "location": [
+            -790.0,
+            -1085.0,
+            70.0
+          ]
+        },
+        {
+          "name": "foot_12",
+          "location": [
+            -790.0,
+            -1435.0,
+            70.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_FF_FreightCargoCrate",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_FreightCargoCrate.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_FreightCargoTank",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_FreightCargoTank.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_FreightCarriage_Body",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_FreightCarriage_Body.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_GrandRailwayTerminal",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_GrandRailwayTerminal.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_CastleBrick": "/FantisFactory/Materials/M_FF_CastleBrick",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      },
+      "sockets": [
+        {
+          "name": "Foot_01",
+          "location": [
+            758.0,
+            728.4,
+            68.2
+          ]
+        },
+        {
+          "name": "Foot_02",
+          "location": [
+            758.3,
+            1081.9,
+            68.2
+          ]
+        },
+        {
+          "name": "Foot_03",
+          "location": [
+            -789.7,
+            1087.4,
+            68.2
+          ]
+        },
+        {
+          "name": "Foot_04",
+          "location": [
+            -790.1,
+            732.8,
+            68.2
+          ]
+        },
+        {
+          "name": "Foot_05",
+          "location": [
+            760.5,
+            -733.3,
+            68.2
+          ]
+        },
+        {
+          "name": "Foot_06",
+          "location": [
+            760.5,
+            -1082.9,
+            68.2
+          ]
+        },
+        {
+          "name": "foot_07",
+          "location": [
+            -790.1,
+            -731.6,
+            68.2
+          ]
+        },
+        {
+          "name": "foot_08",
+          "location": [
+            760.5,
+            -1437.9,
+            68.2
+          ]
+        },
+        {
+          "name": "foot_09",
+          "location": [
+            758.3,
+            1436.9,
+            68.2
+          ]
+        },
+        {
+          "name": "foot_10",
+          "location": [
+            -789.7,
+            1437.4,
+            68.2
+          ]
+        },
+        {
+          "name": "foot_11",
+          "location": [
+            -790.1,
+            -1081.6,
+            68.2
+          ]
+        },
+        {
+          "name": "foot_12",
+          "location": [
+            -790.1,
+            -1441.6,
+            68.2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_FF_IronBufferStop",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_IronBufferStop.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_MithrilPipe_Mk2",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_MithrilPipe_Mk2.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "import_lods": true,
+      "lod_screen_sizes": [
+        1.0,
+        0.12,
+        0.045
+      ],
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_MithrilPipe_Mk2": "/FantisFactory/Tier06/Materials/MI_FF_MithrilPipe_Mk2"
+      }
+    },
+    {
+      "name": "SM_FF_RunedLocomotive_Body",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_RunedLocomotive_Body.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_RunedRailTrack",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_RunedRailTrack.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "import_lods": true,
+      "lod_screen_sizes": [
+        1.0,
+        0.12,
+        0.045
+      ],
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_RunedRailTrack": "/FantisFactory/Tier06/Materials/MI_FF_RunedRailTrack"
+      }
+    },
+    {
+      "name": "SM_FF_SolidFreightPlatform",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_SolidFreightPlatform.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_CastleBrick": "/FantisFactory/Materials/M_FF_CastleBrick",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      },
+      "sockets": [
+        {
+          "name": "Foot_01",
+          "location": [
+            767.3,
+            727.3,
+            68.3
+          ]
+        },
+        {
+          "name": "Foot_02",
+          "location": [
+            767.3,
+            1083.3,
+            68.3
+          ]
+        },
+        {
+          "name": "Foot_03",
+          "location": [
+            767.3,
+            1438.3,
+            68.3
+          ]
+        },
+        {
+          "name": "Foot_04",
+          "location": [
+            -771.3,
+            1442.3,
+            68.3
+          ]
+        },
+        {
+          "name": "Foot_05",
+          "location": [
+            767.3,
+            -1083.1,
+            68.3
+          ]
+        },
+        {
+          "name": "Foot_06",
+          "location": [
+            -771.3,
+            733.1,
+            68.3
+          ]
+        },
+        {
+          "name": "foot_07",
+          "location": [
+            -771.3,
+            1082.3,
+            68.3
+          ]
+        },
+        {
+          "name": "foot_08",
+          "location": [
+            -771.3,
+            -723.1,
+            68.3
+          ]
+        },
+        {
+          "name": "foot_09",
+          "location": [
+            -771.3,
+            -1092.0,
+            68.3
+          ]
+        },
+        {
+          "name": "foot_10",
+          "location": [
+            767.3,
+            -730.9,
+            68.3
+          ]
+        },
+        {
+          "name": "foot_11",
+          "location": [
+            767.3,
+            -1438.1,
+            68.3
+          ]
+        },
+        {
+          "name": "foot_12",
+          "location": [
+            -771.3,
+            -1437.0,
+            68.3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_FF_StoneRailPlatform",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_StoneRailPlatform.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      },
+      "sockets": [
+        {
+          "name": "Foot_01",
+          "location": [
+            761.4,
+            727.8,
+            70.1
+          ]
+        },
+        {
+          "name": "Foot_02",
+          "location": [
+            761.4,
+            1086.5,
+            70.1
+          ]
+        },
+        {
+          "name": "Foot_03",
+          "location": [
+            -791.8,
+            1086.5,
+            70.1
+          ]
+        },
+        {
+          "name": "Foot_04",
+          "location": [
+            -791.8,
+            731.5,
+            70.1
+          ]
+        },
+        {
+          "name": "Foot_05",
+          "location": [
+            -786.8,
+            -719.8,
+            70.1
+          ]
+        },
+        {
+          "name": "Foot_06",
+          "location": [
+            -791.8,
+            -1078.2,
+            70.1
+          ]
+        },
+        {
+          "name": "foot_07",
+          "location": [
+            761.5,
+            -1083.2,
+            70.1
+          ]
+        },
+        {
+          "name": "foot_08",
+          "location": [
+            761.5,
+            -733.0,
+            70.1
+          ]
+        },
+        {
+          "name": "foot_09",
+          "location": [
+            761.5,
+            -1438.2,
+            70.1
+          ]
+        },
+        {
+          "name": "foot_10",
+          "location": [
+            761.4,
+            1436.5,
+            70.1
+          ]
+        },
+        {
+          "name": "foot_11",
+          "location": [
+            -791.8,
+            -1438.2,
+            70.1
+          ]
+        },
+        {
+          "name": "foot_12",
+          "location": [
+            -791.8,
+            1436.5,
+            70.1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_FF_ArcaneProgrammableSplitter",
+      "dest_folder": "/FantisFactory/MAM/Meshes",
+      "fbx": "assets/exports/mam/meshes/SM_FF_ArcaneProgrammableSplitter.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_ArcaneProgrammableLiftSplitter",
+      "dest_folder": "/FantisFactory/MAM/Meshes",
+      "fbx": "assets/exports/mam/meshes/SM_FF_ArcaneProgrammableLiftSplitter.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_AstralScryingSpire",
+      "dest_folder": "/FantisFactory/MAM/Meshes",
+      "fbx": "assets/exports/mam/meshes/SM_FF_AstralScryingSpire.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      },
+      "sockets": [
+        {
+          "name": "Foot_01",
+          "location": [
+            375.0,
+            200.0,
+            100.0
+          ]
+        },
+        {
+          "name": "Foot_02",
+          "location": [
+            -375.0,
+            199.7,
+            100.0
+          ]
+        },
+        {
+          "name": "Foot_03",
+          "location": [
+            -375.0,
+            -199.8,
+            100.0
+          ]
+        },
+        {
+          "name": "Foot_04",
+          "location": [
+            375.0,
+            -200.0,
+            100.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_FF_AstralScryingSpire_Crown",
+      "dest_folder": "/FantisFactory/MAM/Meshes",
+      "fbx": "assets/exports/mam/meshes/SM_FF_AstralScryingSpire_Crown.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold"
+      }
+    },
+    {
+      "name": "SM_FF_AstralPowerAugmenter",
+      "dest_folder": "/FantisFactory/MAM/Meshes",
+      "fbx": "assets/exports/mam/meshes/SM_FF_AstralPowerAugmenter.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      },
+      "sockets": [
+        {
+          "name": "Foot_01",
+          "location": [
+            723.0,
+            977.0,
+            85.0
+          ]
+        },
+        {
+          "name": "Foot_02",
+          "location": [
+            -723.0,
+            977.0,
+            85.0
+          ]
+        },
+        {
+          "name": "Foot_03",
+          "location": [
+            -977.0,
+            723.0,
+            85.0
+          ]
+        },
+        {
+          "name": "Foot_04",
+          "location": [
+            -977.0,
+            -723.0,
+            85.0
+          ]
+        },
+        {
+          "name": "Foot_05",
+          "location": [
+            -723.0,
+            -977.0,
+            85.0
+          ]
+        },
+        {
+          "name": "Foot_06",
+          "location": [
+            723.0,
+            -977.0,
+            85.0
+          ]
+        },
+        {
+          "name": "foot_07",
+          "location": [
+            977.0,
+            -723.0,
+            85.0
+          ]
+        },
+        {
+          "name": "foot_08",
+          "location": [
+            977.0,
+            723.0,
+            85.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SM_FF_AstralPowerAugmenter_Core",
+      "dest_folder": "/FantisFactory/MAM/Meshes",
+      "fbx": "assets/exports/mam/meshes/SM_FF_AstralPowerAugmenter_Core.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold"
       }
     }
   ]

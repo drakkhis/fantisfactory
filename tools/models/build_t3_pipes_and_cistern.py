@@ -639,7 +639,7 @@ def build_clockwork_pump() -> None:
 
 
 def build_stone_cistern() -> None:
-    """Export SM_FF_StoneCistern (sockets Foot_01..04, pipe ports (0, +-2.00, 1.75), flush X=+-2.76m ladder walls)."""
+    """Export SM_FF_StoneCistern + SM_FF_StoneCistern_Glass (panoramic arched bays, sockets Foot_01..04, ports (0, +-2.00, 1.75))."""
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     col = toolkit._get_or_create_collection("Export_Model")
     mats = mp.ensure_t2_materials()
@@ -651,22 +651,69 @@ def build_stone_cistern() -> None:
     brass = mats["M_FF_Brass"]
     iron = mats["M_FF_WroughtIron"]
     oak = mats["M_FF_WarmOak"]
-    ember = mats["M_FF_EmberGlow"]
     parts: list[bpy.types.Object] = []
 
-    # 1. Recessed Lower Pedestal Core (R=1.74m, Z=0..2.65m) + Compact Anchor Plinths over Foot_01..Foot_04 (keep below pipe ports!)
+    # 1. Recessed Lower Pedestal Core (R=1.74m, Z=0..2.65m) + Compact Anchor Plinths over Foot_01..Foot_04
     parts.append(_part("Cis_Plinth", mp.bm_cylinder((0.0, 0.0, 0.44), 1.90, 0.88, 16, "Z", radius2=1.78), cobble, col, 0.02, sharp_angle_deg=45.0))
     parts.append(_part("Cis_LowerNeck", mp.bm_cylinder((0.0, 0.0, 1.76), 1.66, 1.76, 16, "Z"), stone, col, 0.0, sharp_angle_deg=45.0))
     for sname, (fx, fy, _fz) in CISTERN_SOCKETS:
         parts.append(_part(f"Cis_Pier_{sname}", mp.bm_frustum(0.0, 0.82, 0.56, 0.56, 0.44, 0.44, cx=fx, cy=fy), stone, col, 0.02))
         parts.append(_part(f"Cis_PierCap_{sname}", mp.bm_box((fx, fy, 0.86), (0.94, 0.94, 0.14)), basalt, col, 0.01))
 
-    # 2. Corbelled Deck & Cantilevered Upper Cistern Drum (R=2.58m, Z=2.65..6.65m)
+    # 2. Panoramic Arched Stone & Brick Gallery Drum (Z=2.65..6.65m) framing live glass & fluid inside
     parts.append(_part("Cis_CorbelRing", mp.bm_cylinder((0.0, 0.0, 2.74), 2.15, 0.42, 20, "Z", radius2=2.72), stone, col, 0.01, sharp_angle_deg=45.0))
-    parts.append(_part("Cis_UpperStone", mp.bm_cylinder((0.0, 0.0, 3.85), 2.58, 1.85, 20, "Z"), stone, col, 0.0, sharp_angle_deg=45.0))
-    parts.append(_part("Cis_UpperBrick", mp.bm_cylinder((0.0, 0.0, 5.65), 2.54, 1.85, 20, "Z"), brick, col, 0.0, sharp_angle_deg=45.0))
-    for hz in (3.25, 4.75, 6.25):
-        parts.append(_part(f"Cis_IronHoop_{hz:.1f}", mp.bm_tube_ring((0.0, 0.0, hz), 2.66, 2.52, 0.16, 20, "Z"), iron, col, 0.0))
+    parts.append(_part("Cis_SillRing", mp.bm_cylinder((0.0, 0.0, 2.94), 2.58, 0.42, 20, "Z"), stone, col, 0.0, sharp_angle_deg=45.0))
+    parts.append(_part("Cis_ChamberBed", mp.bm_cylinder((0.0, 0.0, 3.12), 2.36, 0.10, 20, "Z"), basalt, col, 0.0, sharp_angle_deg=45.0))
+    parts.append(_part("Cis_BasinLip", mp.bm_tube_ring((0.0, 0.0, 3.12), 2.66, 2.36, 0.16, 20, "Z"), basalt, col, 0.0))
+    parts.append(_part("Cis_UpperCornice", mp.bm_tube_ring((0.0, 0.0, 6.46), 2.62, 2.32, 0.36, 20, "Z"), brick, col, 0.0))
+
+    # 8 Dressed-Stone Piers at R=2.48m + 8 Arched Brick Lintel Spans leaving wide-open viewing bays
+    pier_bm = bmesh.new()
+    arch_bm = bmesh.new()
+    for k in range(8):
+        deg = k * 45.0 + 22.5
+        th0 = math.radians(deg)
+        th1 = math.radians(deg + 45.0)
+        bx, by = 2.48 * math.cos(th0), 2.48 * math.sin(th0)
+        mp._append_bm(pier_bm, mp.bm_box((bx, by, 4.74), (0.34, 0.38, 3.24), (0.0, 0.0, deg)))
+        parts.append(_part(f"Cis_PierBase_{k}", mp.bm_box((bx, by, 3.24), (0.40, 0.44, 0.16), (0.0, 0.0, deg)), basalt, col, 0.008))
+        parts.append(_part(f"Cis_PierCap_{k}", mp.bm_box((bx, by, 6.22), (0.40, 0.44, 0.16), (0.0, 0.0, deg)), basalt, col, 0.008))
+        # Continuous curved medieval arch spandrel between piers k and k+1 (Z_top=6.32, crown Z_bot=6.14)
+        n_seg = 8
+        arc_span = (th1 - th0) * 0.80
+        arc_mid = 0.5 * (th0 + th1)
+        stations: list[tuple[bmesh.types.BMVert, bmesh.types.BMVert, bmesh.types.BMVert, bmesh.types.BMVert]] = []
+        r_in_arch, r_out_arch, z_top = 2.34, 2.62, 6.32
+        for s_idx in range(n_seg + 1):
+            t = s_idx / float(n_seg)
+            ang = arc_mid + (t - 0.5) * arc_span
+            ca, sa = math.cos(ang), math.sin(ang)
+            z_bot = 5.54 + 0.60 * math.sin(math.pi * t)
+            stations.append((
+                arch_bm.verts.new((r_in_arch * ca, r_in_arch * sa, z_bot)),
+                arch_bm.verts.new((r_out_arch * ca, r_out_arch * sa, z_bot)),
+                arch_bm.verts.new((r_out_arch * ca, r_out_arch * sa, z_top)),
+                arch_bm.verts.new((r_in_arch * ca, r_in_arch * sa, z_top)),
+            ))
+        for s_idx in range(n_seg):
+            s0, s1 = stations[s_idx], stations[s_idx + 1]
+            for c0 in range(4):
+                c1 = (c0 + 1) % 4
+                arch_bm.faces.new((s0[c0], s1[c0], s1[c1], s0[c1]))
+        arch_bm.faces.new((stations[0][0], stations[0][1], stations[0][2], stations[0][3]))
+        arch_bm.faces.new((stations[-1][3], stations[-1][2], stations[-1][1], stations[-1][0]))
+    bmesh.ops.recalc_face_normals(pier_bm, faces=pier_bm.faces)
+    bmesh.ops.recalc_face_normals(arch_bm, faces=arch_bm.faces)
+    parts.append(_part("Cis_BayPiers", pier_bm, stone, col, bevel_width=0.012, smooth=False))
+    parts.append(_part("Cis_BayArches", arch_bm, brick, col, bevel_width=0.0, smooth=True, sharp_angle_deg=42.0))
+
+    for hz in (3.22, 6.26):
+        parts.append(_part(f"Cis_IronHoop_{hz:.2f}", mp.bm_tube_ring((0.0, 0.0, hz), 2.66, 2.50, 0.14, 20, "Z"), iron, col, 0.0))
+
+    # Internal Copper Standpipe & Brass Intake Diffuser visible inside the fluid chamber
+    parts.append(_part("Cis_InnerStandpipe", mp.bm_cylinder((0.0, 0.0, 4.82), 0.38, 3.42, 14, "Z"), copper, col, 0.0))
+    parts.append(_part("Cis_InnerDiffuser", mp.bm_cylinder((0.0, 0.0, 3.35), 0.72, 0.44, 14, "Z", radius2=0.40), brass, col, 0.0))
+    parts.append(_part("Cis_InnerBraceRing", mp.bm_tube_ring((0.0, 0.0, 4.80), 0.52, 0.36, 0.14, 14, "Z"), brass, col, 0.0))
 
     # 3. Flush Dressed-Stone Ladder Backing Pilasters at X = +-2.52 (outer face +-2.76m flush behind vanilla ladders at +-2.85m)
     for sx in (-1.0, 1.0):
@@ -684,18 +731,16 @@ def build_stone_cistern() -> None:
             radius=0.62, normal_axis="+Y" if sy > 0 else "-Y", col=col, thickness=0.04, segments=20, mat_void=mats["M_FF_PortVoid"],
         )
 
-    # 5. Sight-Glass Fluid Level Column proud on Front-Right Diagonal (+X, -Y side)
-    sx_g, sy_g = +1.84, -1.84
-    parts.append(_part("Cis_GaugeBack", mp.bm_box((sx_g, sy_g, 4.65), (0.36, 0.36, 2.70)), iron, col, 0.01))
-    parts.append(_part("Cis_GaugeGlow", mp.bm_cylinder((sx_g + 0.12, sy_g - 0.12, 4.65), 0.14, 2.35, 12, "Z"), ember, col, 0.0))
-    for gz in (3.35, 5.95):
-        parts.append(_part(f"Cis_GaugeCap_{gz:.1f}", mp.bm_cylinder((sx_g + 0.08, sy_g - 0.08, gz), 0.26, 0.20, 12, "Z"), brass, col, 0.0))
-
-    # 6. Catwalk Cornice + Copper Conical Roof & Brass Pressure Lantern Cupola (Z = 6.5..8.5m)
+    # 5. Catwalk Cornice + Copper Conical Roof & Brass Pressure Lantern Cupola (Z = 6.5..8.5m)
     parts.append(_part("Cis_RoofCornice", mp.bm_cylinder((0.0, 0.0, 6.66), 2.86, 0.34, 20, "Z"), basalt, col, 0.012))
     parts.append(_part("Cis_RoofDome", mp.bm_cylinder((0.0, 0.0, 7.42), 2.74, 1.18, 20, "Z", radius2=1.05), copper, col, 0.0, sharp_angle_deg=45.0))
     parts.append(_part("Cis_LanternDrum", mp.bm_cylinder((0.0, 0.0, 8.15), 0.78, 0.56, 12, "Z"), oak, col, 0.0))
     parts.append(_part("Cis_LanternRoof", mp.bm_cylinder((0.0, 0.0, 8.62), 0.92, 0.44, 12, "Z", radius2=0.12), brass, col, 0.0))
+
+    tris_check = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in parts)
+    print(f"[SM_FF_StoneCistern] Pre-export tris={tris_check} (budget 10000)")
+    if tris_check > 10000:
+        raise RuntimeError(f"SM_FF_StoneCistern tris {tris_check} exceeds 10000")
 
     ucx = [
         ("UCX_SM_FF_StoneCistern_01", (0.0, 0.0, 1.32), (3.60, 3.60, 2.64)),
@@ -721,6 +766,109 @@ def build_stone_cistern() -> None:
         qa_out=QA_DIR / "QA_SM_FF_StoneCistern.png",
     )
 
+    mp.export_simple_auxiliary_mesh(
+        mesh_name="SM_FF_StoneCistern_Glass",
+        bm=mp.bm_open_cylinder((0.0, 0.0, 4.725), radius=2.38, depth=3.35, segments=24, axis="Z", uv_scale_u=3.0, uv_scale_v=1.5),
+        mat_name="M_FF_ClearCisternGlass",
+        blend_out=BLEND_DIR / "SM_FF_StoneCistern_Glass.blend",
+        fbx_out=EXPORT_DIR / "SM_FF_StoneCistern_Glass.fbx",
+        cam_loc=Vector((8.5, -9.2, 6.0)),
+        target=Vector((0.0, 0.0, 4.7)),
+        lights=STD_LIGHTS,
+        smooth=True,
+        sharp_angle_deg=45.0,
+        recalc_normals=False,
+        texels_per_meter=0.38,
+    )
+
+
+def build_pipe_sight_ring() -> None:
+    """Export SM_FF_PipeSightRing + SM_FF_PipeSightFluid + SM_FF_PipeSightGlass (Build_PipelineFlowIndicator_C, X-aligned wrapping R=0.75m pipe)."""
+    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
+    col = toolkit._get_or_create_collection("Export_Model")
+    mats = mp.ensure_t2_materials()
+    iron = mats["M_FF_WroughtIron"]
+    brass = mats["M_FF_Brass"]
+    copper = mats["M_FF_Copper"]
+    parts: list[bpy.types.Object] = []
+
+    # 1. Twin Stepped Brass & Iron End Collars at X = +-1.42 m (hugging R=0.75m copper pipe barrel)
+    bolt_bm = bmesh.new()
+    for sx in (-1.0, 1.0):
+        parts.append(_part(f"PSR_IronCollar_{sx}", mp.bm_tube_ring((sx * 1.42, 0.0, 0.0), 1.04, 0.74, 0.24, 24, "X"), iron, col, 0.0, sharp_angle_deg=45.0))
+        parts.append(_part(f"PSR_BrassBezel_{sx}", mp.bm_tube_ring((sx * 1.30, 0.0, 0.0), 1.00, 0.74, 0.14, 24, "X"), brass, col, 0.0, sharp_angle_deg=45.0))
+        for k in range(6):
+            ang = math.radians(k * 60.0 + 30.0)
+            by, bz = 0.92 * math.cos(ang), 0.92 * math.sin(ang)
+            mp._append_bm(bolt_bm, mp.bm_cylinder((sx * 1.55, by, bz), 0.045, 0.06, 6, "X"))
+    bmesh.ops.recalc_face_normals(bolt_bm, faces=bolt_bm.faces)
+    parts.append(_part("PSR_CollarBolts", bolt_bm, copper, col, bevel_width=0.0, smooth=False))
+
+    # 2. 6 Wrought-Iron Protective Cage Bars at R=0.99m (keeping +-Y horizontal viewing angles wide open)
+    for k in range(6):
+        ang = math.radians(k * 60.0 + 30.0)
+        by, bz = 0.99 * math.cos(ang), 0.99 * math.sin(ang)
+        parts.append(_part(f"PSR_CageBar_{k}", mp.bm_cylinder((0.0, by, bz), 0.052, 2.72, 8, "X"), iron, col, 0.0))
+
+    # 3. Central Brass Gauge Compression Band & Top Sight-Gauge Mount (X=0, R_in=0.945 clear of R=0.93 glass)
+    parts.append(_part("PSR_CenterBand", mp.bm_tube_ring((0.0, 0.0, 0.0), 1.03, 0.945, 0.16, 24, "X"), brass, col, 0.0, sharp_angle_deg=45.0))
+    parts.append(_part("PSR_TopPedestal", mp.bm_cylinder((0.0, 0.0, 1.08), 0.16, 0.16, 12, "Z"), iron, col, 0.0))
+    parts.append(_part("PSR_TopDialRing", mp.bm_cylinder((0.0, 0.0, 1.24), 0.22, 0.12, 16, "Y"), brass, col, 0.0))
+    parts.append(_part("PSR_TopDialFace", mp.bm_cylinder((0.0, 0.0, 1.24), 0.17, 0.14, 14, "Y"), copper, col, 0.0))
+
+    tris_check = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in parts)
+    print(f"[SM_FF_PipeSightRing] Pre-export tris={tris_check} (budget 3000)")
+    if tris_check > 3000:
+        raise RuntimeError(f"SM_FF_PipeSightRing tris {tris_check} exceeds 3000")
+
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_PipeSightRing",
+        parts=parts,
+        ucx_boxes=[("UCX_SM_FF_PipeSightRing_01", (0.0, 0.0, 0.0), (3.40, 2.05, 2.05))],
+        export_col=col,
+        mat_ucx=iron,
+        cam_loc=Vector((3.2, -3.6, 2.2)),
+        target=Vector((0.0, 0.0, 0.0)),
+        lights=STD_LIGHTS,
+        blend_out=BLEND_DIR / "SM_FF_PipeSightRing.blend",
+        fbx_out=EXPORT_DIR / "SM_FF_PipeSightRing.fbx",
+        icon_256=ICON_DIR / "T_Icon_PipeSightRing_256.png",
+        icon_512=ICON_DIR / "T_Icon_PipeSightRing_512.png",
+        cam_lens=42.0,
+        texels_per_meter=0.45,
+        qa_out=QA_DIR / "QA_SM_FF_PipeSightRing.png",
+    )
+
+    mp.export_simple_auxiliary_mesh(
+        mesh_name="SM_FF_PipeSightFluid",
+        bm=mp.bm_cylinder((0.0, 0.0, 0.0), 0.83, 2.48, 20, "X"),
+        mat_name="M_FF_CisternLiquid",
+        blend_out=BLEND_DIR / "SM_FF_PipeSightFluid.blend",
+        fbx_out=EXPORT_DIR / "SM_FF_PipeSightFluid.fbx",
+        cam_loc=Vector((2.8, -3.2, 1.8)),
+        target=Vector((0.0, 0.0, 0.0)),
+        lights=STD_LIGHTS,
+        smooth=True,
+        sharp_angle_deg=45.0,
+        recalc_normals=True,
+        texels_per_meter=0.45,
+    )
+
+    mp.export_simple_auxiliary_mesh(
+        mesh_name="SM_FF_PipeSightGlass",
+        bm=mp.bm_open_cylinder((0.0, 0.0, 0.0), radius=0.93, depth=2.60, segments=24, axis="X", uv_scale_u=2.0, uv_scale_v=1.5),
+        mat_name="M_FF_ClearCisternGlass",
+        blend_out=BLEND_DIR / "SM_FF_PipeSightGlass.blend",
+        fbx_out=EXPORT_DIR / "SM_FF_PipeSightGlass.fbx",
+        cam_loc=Vector((2.8, -3.2, 1.8)),
+        target=Vector((0.0, 0.0, 0.0)),
+        lights=STD_LIGHTS,
+        smooth=True,
+        sharp_angle_deg=45.0,
+        recalc_normals=False,
+        texels_per_meter=0.45,
+    )
+
 
 def main() -> int:
     build_copper_pipe()
@@ -729,6 +877,7 @@ def main() -> int:
     build_brass_valve()
     build_clockwork_pump()
     build_stone_cistern()
+    build_pipe_sight_ring()
     return 0
 
 

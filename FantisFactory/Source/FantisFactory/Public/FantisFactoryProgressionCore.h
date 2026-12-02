@@ -160,6 +160,40 @@ inline constexpr int32_t kClockworkCogitatorBoilerPlateInput = 2;
 inline constexpr int32_t kClockworkCogitatorOutput = 1;
 inline constexpr float kClockworkCogitatorCycleSeconds = 8.0f; // 7.5 Clockwork Cogitators/min
 
+// Tier 5 The Alchemical Era specs
+inline constexpr int32_t kTier5BeltMk4Speed = 480;
+inline constexpr float kTier5FuelGeneratorOutputMW = 250.0f;
+inline constexpr int32_t kTier5BoilerCinderInput = 5;
+inline constexpr int32_t kTier5BoilerCinderWaterLiters = 9000;
+inline constexpr int32_t kTier5BoilerCinderSteamLiters = 9000;
+inline constexpr float kTier5BoilerCinderCycleSeconds = 6.0f; // 50/min * 180 MJ = 9,000 MJ/min (150 MW parity)
+inline constexpr int32_t kTier5BoilerCompactedCoalInput = 2;
+inline constexpr int32_t kTier5BoilerCompactedCoalWaterLiters = 12600;
+inline constexpr int32_t kTier5BoilerCompactedCoalSteamLiters = 12600;
+inline constexpr float kTier5BoilerCompactedCoalCycleSeconds = 8.4f; // 14.2857/min * 630 MJ = 9,000 MJ/min (150 MW parity)
+
+// Tier 6 Grand Railways, High Pressure & Phase 3 Spire specs
+inline constexpr float kTier6AetherWindSpireNominalMW = 160.0f;
+inline constexpr float kTier6AetherWindSpireBaseMW = 140.0f;
+inline constexpr float kTier6AetherWindSpireMaxMW = 252.0f; // 1.8x at altitude cap (before breeze gust)
+inline constexpr float kTier6AetherWindSpireSpacingRadiusCm = 4500.0f; // 45 m clear radius
+inline constexpr float kTier6AetherWindSpireMinSpacingMeters = 45.0f;
+inline constexpr float kTier6MithrilPipeMk2FlowM3PerMin = 600.0f;
+inline constexpr float kTier6ArcanePumpMk2HeadLiftMeters = 50.0f;
+inline constexpr float kTier6ArcanePumpMk2PowerMW = 8.0f;
+inline constexpr int32_t kPhase3SpirePart3Goal = 2500; // Astral Astrolabe
+inline constexpr int32_t kPhase3SpirePart4Goal = 500;  // Clockwork Drive Engine
+inline constexpr int32_t kPhase3SpirePart5Goal = 100;  // Celestial Gyroscope
+
+[[nodiscard]] constexpr float ComputeAetherWindSpireOutputMW(float AltitudeMeters) noexcept
+{
+	return ComputeWindmillOutputMW(
+		kTier6AetherWindSpireBaseMW,
+		ComputeWindmillAltitudeMultiplier(AltitudeMeters * 100.0f),
+		1.0f,
+		1.0f);
+}
+
 [[nodiscard]] constexpr float ComputeItemsPerMin(int32_t CountPerCycle, float CycleSeconds) noexcept
 {
 	if (CountPerCycle <= 0 || CycleSeconds <= 0.0f)

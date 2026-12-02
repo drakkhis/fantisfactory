@@ -145,6 +145,13 @@ int main()
 		1.0f + kWindmillBreezeAmplitude);
 	assert(MasonryPeakOutput > 88.5f && MasonryPeakOutput < 89.0f);
 
+	// Tier 6 Aether Wind Spire (140 MW sea level, 252 MW altitude cap before breeze, 45 m spacing)
+	static_assert(NearEq(ComputeAetherWindSpireOutputMW(0.0f), kTier6AetherWindSpireBaseMW));
+	static_assert(NearEq(ComputeAetherWindSpireOutputMW(kWindmillAltitudeCapCm / 100.0f), kTier6AetherWindSpireMaxMW));
+	static_assert(kTier6MithrilPipeMk2FlowM3PerMin == 600.0f);
+	static_assert(kTier6ArcanePumpMk2HeadLiftMeters == 50.0f);
+	static_assert(kPhase3SpirePart3Goal == 2500 && kPhase3SpirePart4Goal == 500 && kPhase3SpirePart5Goal == 100);
+
 	// Tier 3 Firetube Boiler -> Brass Steam Turbine 1:1 closed mass/energy balance (vanilla Coal energy parity)
 	const float TurbineSteamM3PerMin = ComputeFluidConsumptionM3PerMin(
 		kTier3SteamTurbineOutputMW,
@@ -180,6 +187,16 @@ int main()
 	static_assert(NearEq(ComputeItemsPerMin(kClockworkCogitatorWireInput, kClockworkCogitatorCycleSeconds), 45.0f));
 	static_assert(NearEq(ComputeItemsPerMin(kClockworkCogitatorBoilerPlateInput, kClockworkCogitatorCycleSeconds), 15.0f));
 	static_assert(NearEq(ComputeItemsPerMin(0, 4.0f), 0.0f) && NearEq(ComputeItemsPerMin(1, 0.0f), 0.0f));
+
+	// Tier 5 Alchemical Era & Firetube Steam Boiler thermal parity checks
+	static_assert(kTier5BeltMk4Speed == 480, "Mk.4 Runed Mithril Belt speed is 480 items/min");
+	static_assert(NearEq(kTier5FuelGeneratorOutputMW, 250.0f), "Aether Combustion Engine generates 250 MW");
+	static_assert(NearEq(ComputeItemsPerMin(kTier5BoilerCinderInput, kTier5BoilerCinderCycleSeconds) * 180.0f, 9000.0f), "Cinder boiler heat = 9,000 MJ/min (150 MW)");
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kTier5BoilerCinderWaterLiters, kTier5BoilerCinderCycleSeconds), 90.0f), "Cinder boiler water rate is 90 m^3/min");
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kTier5BoilerCinderSteamLiters, kTier5BoilerCinderCycleSeconds), 90.0f), "Cinder boiler steam output is 90 m^3/min");
+	static_assert(NearEq(ComputeItemsPerMin(kTier5BoilerCompactedCoalInput, kTier5BoilerCompactedCoalCycleSeconds) * 630.0f, 9000.0f) || std::abs(ComputeItemsPerMin(kTier5BoilerCompactedCoalInput, kTier5BoilerCompactedCoalCycleSeconds) * 630.0f - 9000.0f) < 1e-2f, "Compacted Coal boiler heat = 9,000 MJ/min (150 MW)");
+	static_assert(std::abs(ComputeFluidRateM3PerMin(kTier5BoilerCompactedCoalWaterLiters, kTier5BoilerCompactedCoalCycleSeconds) - 90.0f) < 1e-2f, "Compacted Coal boiler water rate is 90 m^3/min");
+	static_assert(std::abs(ComputeFluidRateM3PerMin(kTier5BoilerCompactedCoalSteamLiters, kTier5BoilerCompactedCoalCycleSeconds) - 90.0f) < 1e-2f, "Compacted Coal boiler steam output is 90 m^3/min");
 
 	// Master Aldric narrative volume & subtitle timing core checks
 	static_assert(NearEq(FantisNarrativeCore::NormalizeAudioOptionVolume(-0.5f), 0.0f));
