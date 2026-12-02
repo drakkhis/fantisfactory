@@ -4,9 +4,9 @@ Blender 5.3.0 Option A Railway Pack Builder (TRELLIS.2 img2mesh + Hybrid Spline 
 
 Assembles aligned, decimated, UV1-lightmapped, UCX-ready meshes & packed 2K DX PBR maps:
   1. SM_FF_RunedLocomotive_Body         (BP_Locomotive_C, <= 12k tris)
-  2. SM_FF_FreightCarriage_Body          (BP_FreightWagon_C flatcar, <= 6k tris)
+  2. SM_FF_FreightCarriage_Body          (BP_FreightWagon_C flatcar, <= 8.5k tris)
   3. SM_FF_FreightCargoCrate             (SM_Freight_Cargo: Z[+2.54..+7.10], <= 7k tris)
-  4. SM_FF_FreightCargoTank              (SM_Freight_Fuel:  Z[+2.58..+7.74], <= 7k tris)
+  4. SM_FF_FreightCargoTank              (SM_Freight_Fuel:  Z[+2.58..+7.74], <= 8k tris)
   5. SM_FF_ArcaneBlockSemaphore_{R,L}    (Build_RailroadBlockSignal_C, M_FF_EmberGlow crystal slot, <= 5k tris)
   6. SM_FF_ArcanePathSemaphore_{R,L}     (Build_RailroadPathSignal_C, astrolabe crown + M_FF_EmberGlow crystal, <= 5k tris)
   7. SM_FF_RunedRailTrack                (Build_RailroadTrack_C LOD0..LOD2, gauge Y=+-0.78m Z=1.35m, <= 5k tris)
@@ -35,6 +35,7 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 import blender_ue_toolkit as toolkit  # noqa: E402
 import mesh_primitives as mp  # noqa: E402
+import trellis_clean_retopo as retopo  # noqa: E402
 
 PILOT_DIR = REPO_ROOT / "pipeline" / "ai_refinement" / "temp" / "tier06_railways" / "pilot"
 TEX_OUT_DIR = REPO_ROOT / "assets" / "textures" / "custom" / "tier06_railways"
@@ -58,48 +59,24 @@ STD_LIGHTS = [
 # ---------------------------------------------------------------------------
 
 def pack_img2mesh_pbr_sets() -> dict[str, tuple[Path, Path, Path]]:
-    """Convert raw img2mesh PNG outputs into UE-ready 2048x2048 BaseColor, NormalDX, ORM(R=AO,G=Rough,B=Metal)."""
-    TEX_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    """Verify freshly baked 2K DX PBR sets from trellis_clean_retopo (never clobber baked maps with raw ones!)."""
     specs = {
-        "M_FF_RailLoco": ("01_locomotive_trellis2", "T_FF_RailLoco"),
-        "M_FF_RailFreight": ("02_freight_car_trellis2", "T_FF_RailFreight"),
-        "M_FF_RailFluidTank": ("03_fluid_car_trellis2", "T_FF_RailFluidTank"),
-        "M_FF_RailSignal": ("04_signal_trellis2", "T_FF_RailSignal"),
+        "M_FF_RailLoco": "T_FF_RailLoco",
+        "M_FF_RailFreight": "T_FF_RailFreight",
+        "M_FF_RailFluidTank": "T_FF_RailFluidTank",
+        "M_FF_RailSignal": "T_FF_RailSignal",
     }
     resolved: dict[str, tuple[Path, Path, Path]] = {}
-    for mat_name, (src_stem, tex_prefix) in specs.items():
-        bc_src = PILOT_DIR / f"{src_stem}_BaseColor.png"
-        nx_src = PILOT_DIR / f"{src_stem}_Normal.png"
-        rg_src = PILOT_DIR / f"{src_stem}_Roughness.png"
-        mt_src = PILOT_DIR / f"{src_stem}_Metallic.png"
-        ao_src = PILOT_DIR / f"{src_stem}_AO.png"
-        for p in (bc_src, nx_src, rg_src, mt_src, ao_src):
-            if not p.exists():
-                raise FileNotFoundError(f"Missing extracted img2mesh texture: {p}")
-
+    for mat_name, tex_prefix in specs.items():
         bc_out = TEX_OUT_DIR / f"{tex_prefix}_BaseColor.png"
         nx_out = TEX_OUT_DIR / f"{tex_prefix}_NormalDX.png"
         orm_out = TEX_OUT_DIR / f"{tex_prefix}_ORM.png"
-
-        with Image.open(bc_src) as im_bc:
-            im_bc = im_bc.convert("RGB")
-            w, h = im_bc.size
-            im_bc.save(bc_out, format="PNG")
-        with Image.open(nx_src) as im_nx:
-            im_nx.convert("RGB").resize((w, h), Image.Resampling.LANCZOS).save(nx_out, format="PNG")
-        with (
-            Image.open(ao_src) as im_ao,
-            Image.open(rg_src) as im_rg,
-            Image.open(mt_src) as im_mt,
-        ):
-            r_ao = np.asarray(im_ao.convert("L").resize((w, h), Image.Resampling.LANCZOS), dtype=np.uint8)
-            g_rg = np.asarray(im_rg.convert("L").resize((w, h), Image.Resampling.LANCZOS), dtype=np.uint8)
-            b_mt = np.asarray(im_mt.convert("L").resize((w, h), Image.Resampling.LANCZOS), dtype=np.uint8)
-            orm = np.stack([r_ao, g_rg, b_mt], axis=-1)
-            Image.fromarray(orm, mode="RGB").save(orm_out, format="PNG")
-
+        for p in (bc_out, nx_out, orm_out):
+            if not p.exists():
+                raise FileNotFoundError(
+                    f"Missing baked 2K DX PBR set {p}. Run tools/models/trellis_clean_retopo.py (--gpu-retopo and --bake-all) first."
+                )
         resolved[mat_name] = (bc_out, nx_out, orm_out)
-        print(f"[OK] Packed 2K DX PBR set {tex_prefix} -> {TEX_OUT_DIR}")
     return resolved
 
 
@@ -394,13 +371,15 @@ def _decimate_preserve_uv(obj: bpy.types.Object, target_tris: int) -> int:
     return sum(len(p.vertices) - 2 for p in obj.data.polygons)
 
 
-def _bisect_keep_half(
+def _bisect_plane_capped(
     obj: bpy.types.Object,
-    z_split: float,
-    keep_upper: bool,
+    plane_co: tuple[float, float, float],
+    plane_no: tuple[float, float, float],
+    clear_inner: bool,
+    clear_outer: bool,
     cap_uv: tuple[float, float],
 ) -> None:
-    """Slice mesh cleanly along Z = z_split, cap cut face with dark-iron UV coordinates, preserve existing UVs."""
+    """Slice mesh cleanly along a plane, cap cut loops with dark-iron UVs, and preserve existing UVs."""
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     uv_layer = bm.loops.layers.uv.active
@@ -411,16 +390,22 @@ def _bisect_keep_half(
         bm,
         geom=geom,
         dist=1e-5,
-        plane_co=(0.0, 0.0, z_split),
-        plane_no=(0.0, 0.0, 1.0),
-        clear_inner=keep_upper,
-        clear_outer=not keep_upper,
+        plane_co=plane_co,
+        plane_no=plane_no,
+        clear_inner=clear_inner,
+        clear_outer=clear_outer,
     )
     cut_edges = [g for g in res["geom_cut"] if isinstance(g, bmesh.types.BMEdge)]
     if cut_edges:
-        bmesh.ops.holes_fill(bm, edges=cut_edges, sides=0)
+        cut_verts = list({v for e in cut_edges if e.is_valid for v in e.verts})
+        bmesh.ops.remove_doubles(bm, verts=cut_verts, dist=1e-5)
+        cut_edges = [e for e in bm.edges if e.is_boundary]
+        if cut_edges:
+            bmesh.ops.holes_fill(bm, edges=cut_edges, sides=0)
+        rem_be = [e for e in bm.edges if e.is_boundary]
+        if rem_be:
+            bmesh.ops.triangle_fill(bm, edges=rem_be, use_beauty=True)
 
-    # Set clean dark-iron UV on newly created fill faces so no texture stretch occurs on underside/deck
     if uv_layer is not None:
         for f in bm.faces:
             if f not in orig_faces:
@@ -432,6 +417,23 @@ def _bisect_keep_half(
     bm.to_mesh(obj.data)
     bm.free()
     obj.data.update()
+
+
+def _bisect_keep_half(
+    obj: bpy.types.Object,
+    z_split: float,
+    keep_upper: bool,
+    cap_uv: tuple[float, float],
+) -> None:
+    """Slice mesh cleanly along Z = z_split, cap cut face with dark-iron UV coordinates, preserve existing UVs."""
+    _bisect_plane_capped(
+        obj,
+        plane_co=(0.0, 0.0, z_split),
+        plane_no=(0.0, 0.0, 1.0),
+        clear_inner=keep_upper,
+        clear_outer=not keep_upper,
+        cap_uv=cap_uv,
+    )
 
 
 def _create_uv_part(
@@ -533,8 +535,11 @@ def _finalize_img2mesh_hero(
     bmin, bmax = _bounds(hero)
     ext = bmax - bmin
     tris = sum(len(p.vertices) - 2 for p in hero.data.polygons)
+    open_be = retopo.audit_opaque_boundary_edges(hero, ignore_materials={"M_FF_ClearCisternGlass"})
+    if open_be != 0:
+        raise RuntimeError(f"{mesh_name} failed topology gate: {open_be} open opaque boundary edges")
     print(
-        f"[OK] {mesh_name}: tris={tris}, size=({ext.x:.2f} x {ext.y:.2f} x {ext.z:.2f}), "
+        f"[OK] {mesh_name}: tris={tris}, be={open_be}, size=({ext.x:.2f} x {ext.y:.2f} x {ext.z:.2f}), "
         f"min=({bmin.x:.2f}, {bmin.y:.2f}, {bmin.z:.2f}), max=({bmax.x:.2f}, {bmax.y:.2f}, {bmax.z:.2f}), "
         f"mats={len(hero.data.materials)}, uvs={[u.name for u in hero.data.uv_layers]}",
         flush=True,
@@ -668,7 +673,7 @@ def build_locomotive(pbr_sets: dict[str, tuple[Path, Path, Path]]) -> None:
     ghost, (v_bmin, v_bmax) = _attach_vanilla_ghost(
         REF_RAIL_DIR / "Electric_Locomotive" / "SK_Locomotive.glb", ref_col, "Vanilla_SK_Locomotive"
     )
-    loco = _import_glb_baked(PILOT_DIR / "01_locomotive_trellis2.glb", "Loco_Shell", export_col)
+    loco = retopo.load_clean_retopo_mesh("01_locomotive_trellis2", "Loco_Shell", export_col)
     _assign_single_material(loco, mats["M_FF_RailLoco"])
     _pca_yaw_and_level(loco, force_upright=True)
 
@@ -686,8 +691,6 @@ def build_locomotive(pbr_sets: dict[str, tuple[Path, Path, Path]]) -> None:
     bmin, bmax = _bounds(loco)
     loco.data.transform(Matrix.Translation((-0.5 * (bmin.x + bmax.x), -0.5 * (bmin.y + bmax.y), v_bmin.z - bmin.z)))
     loco.data.update()
-
-    _decimate_preserve_uv(loco, 11300)
 
     # Emissive cyan headlamp lens disc seated cleanly on +X front headlamp rim
     headlamp = _create_uv_part(
@@ -721,17 +724,20 @@ def build_locomotive(pbr_sets: dict[str, tuple[Path, Path, Path]]) -> None:
 # ---------------------------------------------------------------------------
 
 def _split_and_fit_freight_parts(pbr_sets: dict[str, tuple[Path, Path, Path]]) -> tuple[Path, tuple[Vector, Vector]]:
+    cap_uv_freight = retopo.find_dark_iron_uv(pbr_sets["M_FF_RailFreight"][0], pbr_sets["M_FF_RailFreight"][2])
+    cap_uv_fluid = retopo.find_dark_iron_uv(pbr_sets["M_FF_RailFluidTank"][0], pbr_sets["M_FF_RailFluidTank"][2])
+
     # Step A: SM_FF_FreightCarriage_Body (lower flatcar & bogies, Z in [0.25..2.54])
     export_col, ref_col, mats = _open_clean_scene(pbr_sets)
     ghost, (v_bmin, v_bmax) = _attach_vanilla_ghost(
         REF_RAIL_DIR / "Freight_Car" / "SK_Freight_Wagon.glb", ref_col, "Vanilla_SK_Freight_Wagon"
     )
-    chassis = _import_glb_baked(PILOT_DIR / "02_freight_car_trellis2.glb", "Freight_Chassis", export_col)
+    chassis = retopo.load_clean_retopo_mesh("02_freight_car_trellis2", "Freight_Chassis", export_col)
     _assign_single_material(chassis, mats["M_FF_RailFreight"])
     _pca_yaw_and_level(chassis, force_upright=True)
 
     # Exact raw deck split plane (-0.068 separates buffers/flatbed cleanly from railings/crate above)
-    _bisect_keep_half(chassis, z_split=-0.068, keep_upper=False, cap_uv=(0.1678, 0.8868))
+    _bisect_keep_half(chassis, z_split=-0.068, keep_upper=False, cap_uv=cap_uv_freight)
     bmin, bmax = _bounds(chassis)
     ext = bmax - bmin
     # Fit vanilla SK_Freight_Wagon chassis footprint: 16.0m x 5.20m, Z[0.25..2.54]
@@ -742,7 +748,9 @@ def _split_and_fit_freight_parts(pbr_sets: dict[str, tuple[Path, Path, Path]]) -
     bmin, bmax = _bounds(chassis)
     chassis.data.transform(Matrix.Translation((-0.5 * (bmin.x + bmax.x), -0.5 * (bmin.y + bmax.y), 0.25 - bmin.z)))
     chassis.data.update()
-    _decimate_preserve_uv(chassis, 5600)
+    chassis_tris = sum(len(p.vertices) - 2 for p in chassis.data.polygons)
+    if chassis_tris > 8500:
+        raise RuntimeError(f"SM_FF_FreightCarriage_Body exceeded 8500 tris: {chassis_tris}")
 
     # Cap hollow central flatcar pit with solid wrought-iron deck plate (Z<=2.50, clear below Crate 2.54 / Tank 2.58)
     deck_plate = _create_uv_part(
@@ -777,10 +785,10 @@ def _split_and_fit_freight_parts(pbr_sets: dict[str, tuple[Path, Path, Path]]) -
         REF_RAIL_DIR / "Freight_Car" / "SM_Freight_Cargo.glb", ref_col, "Vanilla_SM_Freight_Cargo"
     )
     # Also attach completed flatcar carriage as semi-context mesh inside overlay view
-    flat_preview = _import_glb_baked(PILOT_DIR / "02_freight_car_trellis2.glb", "Deck_Preview", ref_col)
+    flat_preview = retopo.load_clean_retopo_mesh("02_freight_car_trellis2", "Deck_Preview", ref_col)
     _assign_single_material(flat_preview, mats["M_FF_RailFreight"])
     _pca_yaw_and_level(flat_preview, force_upright=True)
-    _bisect_keep_half(flat_preview, z_split=-0.068, keep_upper=False, cap_uv=(0.1678, 0.8868))
+    _bisect_keep_half(flat_preview, z_split=-0.068, keep_upper=False, cap_uv=cap_uv_freight)
     fp_min, fp_max = _bounds(flat_preview)
     fp_ext = fp_max - fp_min
     flat_preview.data.transform(Matrix.Diagonal((16.05 / fp_ext.x, 5.20 / fp_ext.y, 2.29 / fp_ext.z, 1.0)))
@@ -789,19 +797,13 @@ def _split_and_fit_freight_parts(pbr_sets: dict[str, tuple[Path, Path, Path]]) -
     flat_preview.data.update()
     flat_preview.hide_render = True
 
-    crate = _import_glb_baked(PILOT_DIR / "02_freight_car_trellis2.glb", "Freight_CargoVault", export_col)
+    crate = retopo.load_clean_retopo_mesh("02_freight_car_trellis2", "Freight_CargoVault", export_col)
     _assign_single_material(crate, mats["M_FF_RailFreight"])
     _pca_yaw_and_level(crate, force_upright=True)
-    # Trim cleanly at Z=-0.045 and strip detached end handrails outside |X| > 0.375 so clean vault crate sits squarely!
-    _bisect_keep_half(crate, z_split=-0.045, keep_upper=True, cap_uv=(0.1678, 0.8868))
-    cbm = bmesh.new()
-    cbm.from_mesh(crate.data)
-    end_rail_verts = [v for v in cbm.verts if abs(v.co.x) > 0.375]
-    if end_rail_verts:
-        bmesh.ops.delete(cbm, geom=end_rail_verts, context="VERTS")
-    cbm.to_mesh(crate.data)
-    cbm.free()
-    crate.data.update()
+    # Trim cleanly at Z=-0.045 and slice end handrails at X = +-0.375 via watertight capped bisects
+    _bisect_keep_half(crate, z_split=-0.045, keep_upper=True, cap_uv=cap_uv_freight)
+    _bisect_plane_capped(crate, (-0.375, 0.0, 0.0), (1.0, 0.0, 0.0), clear_inner=True, clear_outer=False, cap_uv=cap_uv_freight)
+    _bisect_plane_capped(crate, (0.375, 0.0, 0.0), (1.0, 0.0, 0.0), clear_inner=False, clear_outer=True, cap_uv=cap_uv_freight)
     bmin, bmax = _bounds(crate)
     ext = bmax - bmin
     # Exact vanilla SM_Freight_Cargo envelope: X[-6.70..+6.70], Y[-2.10..+2.10], Z[+2.54..+7.10]
@@ -809,7 +811,9 @@ def _split_and_fit_freight_parts(pbr_sets: dict[str, tuple[Path, Path, Path]]) -
     bmin, bmax = _bounds(crate)
     crate.data.transform(Matrix.Translation((-0.5 * (bmin.x + bmax.x), -0.5 * (bmin.y + bmax.y), 2.54 - bmin.z)))
     crate.data.update()
-    _decimate_preserve_uv(crate, 6600)
+    crate_tris = sum(len(p.vertices) - 2 for p in crate.data.polygons)
+    if crate_tris > 7000:
+        raise RuntimeError(f"SM_FF_FreightCargoCrate exceeded 7000 tris: {crate_tris}")
 
     _finalize_img2mesh_hero(
         mesh_name="SM_FF_FreightCargoCrate",
@@ -832,10 +836,10 @@ def _split_and_fit_freight_parts(pbr_sets: dict[str, tuple[Path, Path, Path]]) -
     ghost_t, (vt_min, vt_max) = _attach_vanilla_ghost(
         REF_RAIL_DIR / "Fluid_Freight_Platform" / "SM_Freight_Fuel.glb", ref_col, "Vanilla_SM_Freight_Fuel"
     )
-    flat_preview2 = _import_glb_baked(PILOT_DIR / "02_freight_car_trellis2.glb", "Deck_Preview2", ref_col)
+    flat_preview2 = retopo.load_clean_retopo_mesh("02_freight_car_trellis2", "Deck_Preview2", ref_col)
     _assign_single_material(flat_preview2, mats["M_FF_RailFreight"])
     _pca_yaw_and_level(flat_preview2, force_upright=True)
-    _bisect_keep_half(flat_preview2, z_split=-0.068, keep_upper=False, cap_uv=(0.1678, 0.8868))
+    _bisect_keep_half(flat_preview2, z_split=-0.068, keep_upper=False, cap_uv=cap_uv_freight)
     fp_min, fp_max = _bounds(flat_preview2)
     fp_ext = fp_max - fp_min
     flat_preview2.data.transform(Matrix.Diagonal((16.05 / fp_ext.x, 5.20 / fp_ext.y, 2.29 / fp_ext.z, 1.0)))
@@ -844,18 +848,20 @@ def _split_and_fit_freight_parts(pbr_sets: dict[str, tuple[Path, Path, Path]]) -
     flat_preview2.data.update()
     flat_preview2.hide_render = True
 
-    tank = _import_glb_baked(PILOT_DIR / "03_fluid_car_trellis2.glb", "Freight_CargoTank", export_col)
+    tank = retopo.load_clean_retopo_mesh("03_fluid_car_trellis2", "Freight_CargoTank", export_col)
     _assign_single_material(tank, mats["M_FF_RailFluidTank"])
     _pca_yaw_and_level(tank, force_upright=True)
     # Z=-0.088 sits right above flatcar deck, preserving copper manifold pipes, valves & tank saddles
-    _bisect_keep_half(tank, z_split=-0.088, keep_upper=True, cap_uv=(0.6936, 0.1712))
+    _bisect_keep_half(tank, z_split=-0.088, keep_upper=True, cap_uv=cap_uv_fluid)
     bmin, bmax = _bounds(tank)
     ext = bmax - bmin
     tank.data.transform(Matrix.Diagonal((14.40 / ext.x, 5.00 / ext.y, (7.74 - 2.58) / ext.z, 1.0)))
     bmin, bmax = _bounds(tank)
     tank.data.transform(Matrix.Translation((-0.5 * (bmin.x + bmax.x), -0.5 * (bmin.y + bmax.y), 2.58 - bmin.z)))
     tank.data.update()
-    _decimate_preserve_uv(tank, 6800)
+    tank_tris = sum(len(p.vertices) - 2 for p in tank.data.polygons)
+    if tank_tris > 8000:
+        raise RuntimeError(f"SM_FF_FreightCargoTank exceeded 8000 tris: {tank_tris}")
 
     _finalize_img2mesh_hero(
         mesh_name="SM_FF_FreightCargoTank",
@@ -890,22 +896,9 @@ def _build_semaphore(
     ref_glb = REF_RAIL_DIR / ("Path_Signal/SM_TrainSignalType02_01.glb" if is_path else "Block_Signal/SM_TrainSignalType01_01.glb")
     ghost, (v_bmin, v_bmax) = _attach_vanilla_ghost(ref_glb, ref_col, f"Vanilla_{mesh_name}", ensure_x_long=False)
 
-    sig = _import_glb_baked(PILOT_DIR / "04_signal_trellis2.glb", "Sig_Post", export_col)
+    sig = retopo.load_clean_retopo_mesh("04_signal_trellis2", "Sig_Post", export_col)
     _assign_single_material(sig, mats["M_FF_RailSignal"])
     _pca_yaw_and_level(sig, force_upright=False)
-
-    # Remove opaque inner crystal vertices inside cage cavity (Z in [0.255..0.398], r_xy < 0.078)
-    bm = bmesh.new()
-    bm.from_mesh(sig.data)
-    del_verts = [
-        v for v in bm.verts
-        if 0.255 <= v.co.z <= 0.398 and math.hypot(v.co.x, v.co.y) < 0.078
-    ]
-    if del_verts:
-        bmesh.ops.delete(bm, geom=del_verts, context="VERTS")
-    bm.to_mesh(sig.data)
-    bm.free()
-    sig.data.update()
 
     # Scale upright post to Z in [-0.30..+9.80] m, X trackside mast at X = -0.12 (R) / +0.12 (L)
     bmin, bmax = _bounds(sig)
@@ -921,8 +914,6 @@ def _build_semaphore(
     post_x = -0.45
     sig.data.transform(Matrix.Translation((post_x - 0.5 * (bmin.x + bmax.x), -0.5 * (bmin.y + bmax.y), -0.30 - bmin.z)))
     sig.data.update()
-
-    _decimate_preserve_uv(sig, 4100)
 
     # Compute exact cage vertical midpoint cleanly around 8.0m above ground
     sbmin, sbmax = _bounds(sig)

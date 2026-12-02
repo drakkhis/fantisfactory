@@ -37,6 +37,7 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 import blender_ue_toolkit as toolkit  # noqa: E402
 import mesh_primitives as mp  # noqa: E402
 import build_t6_railways_img2mesh as rail  # noqa: E402
+import trellis_clean_retopo as retopo  # noqa: E402
 
 PILOT_DIR = rail.PILOT_DIR
 TEX_OUT_DIR = rail.TEX_OUT_DIR
@@ -106,47 +107,24 @@ EMPTY_PLATFORM_SOCKETS = _ue_sockets([
 # ---------------------------------------------------------------------------
 
 def pack_kitbash_pbr_sets() -> dict[str, tuple[Path, Path, Path]]:
-    """Pack raw TRELLIS.2 PNG outputs (05..08) into 2048x2048 BaseColor, NormalDX, ORM."""
-    TEX_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    """Verify freshly baked 2K DX PBR sets for kitbash pieces (05..08) without overwriting baked maps."""
     specs = {
-        "M_FF_RailKitCrane": ("05_kit_gantry_crane_trellis2", "T_FF_RailKitCrane"),
-        "M_FF_RailKitConsole": ("06_kit_control_console_trellis2", "T_FF_RailKitConsole"),
-        "M_FF_RailKitArch": ("07_kit_station_archway_trellis2", "T_FF_RailKitArch"),
-        "M_FF_RailKitPillar": ("08_kit_fluted_pillar_trellis2", "T_FF_RailKitPillar"),
+        "M_FF_RailKitCrane": "T_FF_RailKitCrane",
+        "M_FF_RailKitConsole": "T_FF_RailKitConsole",
+        "M_FF_RailKitArch": "T_FF_RailKitArch",
+        "M_FF_RailKitPillar": "T_FF_RailKitPillar",
     }
     resolved: dict[str, tuple[Path, Path, Path]] = {}
-    for mat_name, (src_stem, tex_prefix) in specs.items():
-        bc_src = PILOT_DIR / f"{src_stem}_BaseColor.png"
-        nx_src = PILOT_DIR / f"{src_stem}_Normal.png"
-        rg_src = PILOT_DIR / f"{src_stem}_Roughness.png"
-        mt_src = PILOT_DIR / f"{src_stem}_Metallic.png"
-        ao_src = PILOT_DIR / f"{src_stem}_AO.png"
-        for p in (bc_src, nx_src, rg_src, mt_src, ao_src):
-            if not p.exists():
-                raise FileNotFoundError(f"Missing kitbash img2mesh map: {p}")
-
+    for mat_name, tex_prefix in specs.items():
         bc_out = TEX_OUT_DIR / f"{tex_prefix}_BaseColor.png"
         nx_out = TEX_OUT_DIR / f"{tex_prefix}_NormalDX.png"
         orm_out = TEX_OUT_DIR / f"{tex_prefix}_ORM.png"
-
-        with Image.open(bc_src) as im_bc:
-            im_bc = im_bc.convert("RGB")
-            w, h = im_bc.size
-            im_bc.save(bc_out, format="PNG")
-        with Image.open(nx_src) as im_nx:
-            im_nx.convert("RGB").resize((w, h), Image.Resampling.LANCZOS).save(nx_out, format="PNG")
-        with (
-            Image.open(ao_src) as im_ao,
-            Image.open(rg_src) as im_rg,
-            Image.open(mt_src) as im_mt,
-        ):
-            r_ao = np.asarray(im_ao.convert("L").resize((w, h), Image.Resampling.LANCZOS), dtype=np.uint8)
-            g_rg = np.asarray(im_rg.convert("L").resize((w, h), Image.Resampling.LANCZOS), dtype=np.uint8)
-            b_mt = np.asarray(im_mt.convert("L").resize((w, h), Image.Resampling.LANCZOS), dtype=np.uint8)
-            Image.fromarray(np.stack([r_ao, g_rg, b_mt], axis=-1), mode="RGB").save(orm_out, format="PNG")
-
+        for p in (bc_out, nx_out, orm_out):
+            if not p.exists():
+                raise FileNotFoundError(
+                    f"Missing baked 2K DX PBR map {p}. Run tools/models/trellis_clean_retopo.py (--gpu-retopo and --bake-all) first."
+                )
         resolved[mat_name] = (bc_out, nx_out, orm_out)
-        print(f"[OK] Packed 2K DX PBR set {tex_prefix} -> {TEX_OUT_DIR}", flush=True)
     return resolved
 
 
@@ -220,12 +198,11 @@ def _make_kit_template(
     name: str,
     mat: bpy.types.Material,
     col: bpy.types.Collection,
-    target_tris: int,
+    _target_tris: int,
 ) -> bpy.types.Object:
-    """Import, bake transforms, decimate once while preserving UVMap, and return clean template."""
-    obj = rail._import_glb_baked(glb_path, name, col)
+    """Load pre-solidified watertight CleanMesh + UVMap and assign baked PBR material."""
+    obj = retopo.load_clean_retopo_mesh(glb_path.stem, name, col)
     rail._assign_single_material(obj, mat)
-    rail._decimate_preserve_uv(obj, target_tris)
     obj.data.uv_layers[0].name = "UVMap"
     return obj
 
@@ -391,8 +368,11 @@ def _finalize_station_hero(
 
     bmin, bmax = rail._bounds(hero)
     ext = bmax - bmin
+    open_be = retopo.audit_opaque_boundary_edges(hero, ignore_materials={"M_FF_ClearCisternGlass"})
+    if open_be != 0:
+        raise RuntimeError(f"{mesh_name} failed topology gate: {open_be} open opaque boundary edges")
     print(
-        f"[OK] {mesh_name}: tris={tris}, size=({ext.x:.2f} x {ext.y:.2f} x {ext.z:.2f}), "
+        f"[OK] {mesh_name}: tris={tris}, be={open_be}, size=({ext.x:.2f} x {ext.y:.2f} x {ext.z:.2f}), "
         f"min=({bmin.x:.2f}, {bmin.y:.2f}, {bmin.z:.2f}), max=({bmax.x:.2f}, {bmax.y:.2f}, {bmax.z:.2f}), "
         f"mats={len(hero.data.materials)}, uvs={[u.name for u in hero.data.uv_layers]}",
         flush=True,

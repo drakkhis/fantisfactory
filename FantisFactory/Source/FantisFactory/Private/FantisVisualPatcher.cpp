@@ -30,6 +30,7 @@
 #include "FGRailroadSignalBlock.h"
 #include "FGRailroadVehicle.h"
 #include "Animation/AnimSequence.h"
+#include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/LightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -5253,10 +5254,66 @@ bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent* SMC, c
 			const bool bNeedsHide = SMC->IsVisible()
 				|| !SMC->bHiddenInGame
 				|| SMC->CastShadow
+				|| SMC->GetCollisionEnabled() != ECollisionEnabled::NoCollision
+				|| SMC->GetGenerateOverlapEvents()
 				|| !SMC->GetRelativeScale3D().IsNearlyZero(0.001f);
+			SMC->SetStaticMesh(nullptr);
+			SMC->EmptyOverrideMaterials();
 			DisableMeshRenderingAndCollision(SMC);
+			SMC->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+			SMC->SetGenerateOverlapEvents(false);
 			SMC->SetRelativeScale3D(FVector::ZeroVector);
 			return bNeedsHide;
+		}
+	}
+
+	return false;
+}
+
+bool PatchHubCollisionBoxComponent(UBoxComponent* BoxComp, const FFantisResolvedOverride& Resolved)
+{
+	if (!IsValid(BoxComp))
+	{
+		return false;
+	}
+
+	static const FName kHubWorkbenchId(TEXT("Stage0_HubWorkbench"));
+	if (Resolved.Id == kHubWorkbenchId && !BoxComp->IsA<UFGLadderComponent>())
+	{
+		const FString CompName = BoxComp->GetName();
+		if (CompName.StartsWith(TEXT("Box"), ESearchCase::IgnoreCase))
+		{
+			const bool bChanged = BoxComp->GetCollisionEnabled() != ECollisionEnabled::NoCollision
+				|| BoxComp->GetGenerateOverlapEvents()
+				|| !BoxComp->GetUnscaledBoxExtent().IsNearlyZero(0.1f);
+			BoxComp->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+			BoxComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			BoxComp->SetGenerateOverlapEvents(false);
+			BoxComp->SetBoxExtent(FVector::ZeroVector, false);
+			return bChanged;
+		}
+	}
+
+	if (Resolved.bPatchTradingPostStages)
+	{
+		if (UFGLadderComponent* LadderComp = Cast<UFGLadderComponent>(BoxComp))
+		{
+			if (LadderComp->GetName().Contains(TEXT("HubLadder"), ESearchCase::IgnoreCase))
+			{
+				const FVector TargetLoc(-558.0, -791.0, 300.0);
+				const FVector TargetScale(1.25, 1.25, 0.72);
+				const bool bNeedsMove = !LadderComp->GetRelativeLocation().Equals(TargetLoc, 0.5f)
+					|| !LadderComp->GetRelativeScale3D().Equals(TargetScale, 0.01f);
+				if (!LadderComp->GetRelativeLocation().Equals(TargetLoc, 0.5f))
+				{
+					LadderComp->SetRelativeLocation(TargetLoc, false, nullptr, ETeleportType::TeleportPhysics);
+				}
+				if (!LadderComp->GetRelativeScale3D().Equals(TargetScale, 0.01f))
+				{
+					LadderComp->SetRelativeScale3D(TargetScale);
+				}
+				return bNeedsMove;
+			}
 		}
 	}
 
@@ -5281,6 +5338,10 @@ int32 FFantisVisualPatcher::PatchBlueprintHierarchy(UClass* BuildableClass, cons
 		if (UFGFactoryLegsComponent* LegsComp = Cast<UFGFactoryLegsComponent>(CompObj))
 		{
 			return PatchFactoryLegsComponent(LegsComp, Resolved);
+		}
+		if (UBoxComponent* BoxComp = Cast<UBoxComponent>(CompObj))
+		{
+			return PatchHubCollisionBoxComponent(BoxComp, Resolved);
 		}
 		return false;
 	};
@@ -5864,6 +5925,8 @@ bool FFantisVisualPatcher::PatchSkeletalMeshComponent(USkeletalMeshComponent* Sk
 		|| !SkelComp->bHiddenInGame
 		|| SkelComp->bRenderInMainPass
 		|| SkelComp->CastShadow
+		|| SkelComp->GetCollisionEnabled() != ECollisionEnabled::NoCollision
+		|| SkelComp->GetGenerateOverlapEvents()
 		|| !SkelComp->GetRelativeScale3D().IsNearlyZero(0.001f);
 
 	SkelComp->SetVisibility(false, true);
@@ -5871,7 +5934,9 @@ bool FFantisVisualPatcher::PatchSkeletalMeshComponent(USkeletalMeshComponent* Sk
 	SkelComp->SetCastShadow(false);
 	SkelComp->bCastDynamicShadow = false;
 	SkelComp->bCastStaticShadow = false;
+	SkelComp->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
 	SkelComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	SkelComp->SetGenerateOverlapEvents(false);
 	SkelComp->SetRelativeScale3D(FVector::ZeroVector);
 	HideMeshRenderPassOnly(SkelComp);
 	return bNeedsHide;
@@ -7463,6 +7528,13 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 	for (UStaticMeshComponent* SMC : MeshComponents)
 	{
 		PatchStaticMeshComponent(SMC, *Resolved);
+	}
+
+	TArray<UBoxComponent*> BoxComponents;
+	Buildable->GetComponents<UBoxComponent>(BoxComponents);
+	for (UBoxComponent* BoxComp : BoxComponents)
+	{
+		PatchHubCollisionBoxComponent(BoxComp, *Resolved);
 	}
 
 	if (Resolved->HideVanillaMeshNames.Num() > 0 || Resolved->HideVanillaSkeletalMeshNames.Num() > 0)

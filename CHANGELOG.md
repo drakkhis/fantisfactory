@@ -1,5 +1,18 @@
 # FantisFactory Changelog
 
+## [0.4.2] - 2026-12-02
+
+### Mesh Solidification & 2K PBR Re-Bake (The Keep HUB & Tier 6 Railways)
+- Re-solidified and re-baked all 16 TRELLIS.2 img2mesh assets across **The Keep (HUB)** (`SM_FF_TheKeep_HUB_Stg01`–`05`, `SM_FF_TheKeep_HUB`, `SM_FF_HubWorkbench`, `SM_FF_HubTerminal`, `SM_FF_HubHearthBurner`) and **Tier 6 Grand Railways & Stations** (14 meshes) via GPU solid dual-contouring and FA-QEM (`be=0`, `nm=0`, `back_hits=0`), eliminating torn UV seams, dark interior backface poke-through, and the octagonal corner lamp post pedestal notch.
+
+### The Keep (HUB) Collision Overhaul
+- Disabled the leftover vanilla `4.6 m × 1.6 m × 2.7 m` solid pawn blocker (`Box_GEN_VARIABLE`) on `Build_WorkBenchIntegrated` while preserving tight mesh collision and E-key crafting on `SM_FF_HubWorkbench`.
+- Replaced the vertical monolith roof UCX on `SM_FF_TheKeep_HUB` (`Stg04`–`06`) with sloped `RoofWest`/`RoofEast` slabs, triangular gables, and flat interior `Ceiling` while shifting the exterior roof ladder (`X = -5.54 m`) and relocating `HubLadderComponent` so players can climb cleanly onto the roof.
+- Replaced oversized brazier and corner lamp post box colliders with tight 8-sided octagonal convex hulls (`BrazierBase`/`BrazierBowl`, `Lamp*Base`/`Lamp*Post`), split the tapered chimney collider, added sloped `PorchAwning` collision, closed courtyard/side-step micro-gaps, and hardened vanilla HUB prop/skeletal collision suppression (`SetStaticMesh(nullptr)` + `NoCollision`).
+
+### Technical
+- Maintained strictly **5 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6`, verified `nonzero_this_adjustment=0` across all `685` Win64 Shipping SML hook symbols, and passed all C++20 tests, icon parity (`338` pairs, `violations=0`), content purity (`2,011` `.uasset`/`.umap`, `0` stray files), and environment checks.
+
 ## [0.4.1] - 2026-12-02
 
 ### Bug Fixes & Stability

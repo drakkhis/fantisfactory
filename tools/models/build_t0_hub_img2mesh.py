@@ -38,6 +38,7 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 import blender_ue_toolkit as toolkit  # noqa: E402
 import mesh_primitives as mp  # noqa: E402
 import build_t6_railways_img2mesh as rail  # noqa: E402
+import trellis_clean_retopo as retopo  # noqa: E402
 
 RAW_DIR = REPO_ROOT / "assets" / "packs" / "hub_img2mesh" / "raw"
 TEX_OUT_DIR = REPO_ROOT / "assets" / "textures" / "custom" / "hub_img2mesh"
@@ -88,50 +89,27 @@ PLAYER_STARTS = (
 # ---------------------------------------------------------------------------
 
 def pack_hub_pbr_sets() -> dict[str, tuple[Path, Path, Path]]:
-    """Pack raw TRELLIS.2 PNG maps + load 2K architectural PBR sets (LimePlaster & SlateShingles)."""
-    TEX_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    """Require freshly baked 2K DX PBR sets from trellis_clean_retopo + load 2K architectural PBR sets."""
     specs = {
-        "M_FF_HubPortal": ("07_hub_stone_portal_trellis2", "T_FF_HubPortal"),
-        "M_FF_HubToilet": ("08_hub_arcane_toilet_trellis2", "T_FF_HubToilet"),
-        "M_FF_HubWardrobe": ("09_hub_wardrobe_trellis2", "T_FF_HubWardrobe"),
-        "M_FF_HubWorkbench": ("02_hub_workbench_trellis2", "T_FF_HubWorkbench"),
-        "M_FF_HubBrazier": ("03_hub_brazier_trellis2", "T_FF_HubBrazier"),
-        "M_FF_HubLantern": ("04_hub_lantern_post_trellis2", "T_FF_HubLantern"),
-        "M_FF_HubTerminal": ("05_hub_terminal_trellis2", "T_FF_HubTerminal"),
-        "M_FF_HubHearth": ("06_hub_hearth_burner_trellis2", "T_FF_HubHearth"),
+        "M_FF_HubPortal": "T_FF_HubPortal",
+        "M_FF_HubToilet": "T_FF_HubToilet",
+        "M_FF_HubWardrobe": "T_FF_HubWardrobe",
+        "M_FF_HubWorkbench": "T_FF_HubWorkbench",
+        "M_FF_HubBrazier": "T_FF_HubBrazier",
+        "M_FF_HubLantern": "T_FF_HubLantern",
+        "M_FF_HubTerminal": "T_FF_HubTerminal",
+        "M_FF_HubHearth": "T_FF_HubHearth",
     }
     resolved: dict[str, tuple[Path, Path, Path]] = {}
-    for mat_name, (src_stem, tex_prefix) in specs.items():
-        bc_src = RAW_DIR / f"{src_stem}_BaseColor.png"
-        nx_src = RAW_DIR / f"{src_stem}_Normal.png"
-        rg_src = RAW_DIR / f"{src_stem}_Roughness.png"
-        mt_src = RAW_DIR / f"{src_stem}_Metallic.png"
-        ao_src = RAW_DIR / f"{src_stem}_AO.png"
-        for p in (bc_src, nx_src, rg_src, mt_src, ao_src):
-            if not p.exists():
-                raise FileNotFoundError(f"Missing raw TRELLIS.2 map: {p}")
-
+    for mat_name, tex_prefix in specs.items():
         bc_out = TEX_OUT_DIR / f"{tex_prefix}_BaseColor.png"
         nx_out = TEX_OUT_DIR / f"{tex_prefix}_NormalDX.png"
         orm_out = TEX_OUT_DIR / f"{tex_prefix}_ORM.png"
-
-        if not (bc_out.exists() and nx_out.exists() and orm_out.exists()):
-            with Image.open(bc_src) as im_bc:
-                im_bc = im_bc.convert("RGB")
-                w, h = im_bc.size
-                im_bc.save(bc_out, format="PNG")
-            with Image.open(nx_src) as im_nx:
-                im_nx.convert("RGB").resize((w, h), Image.Resampling.LANCZOS).save(nx_out, format="PNG")
-            with (
-                Image.open(ao_src) as im_ao,
-                Image.open(rg_src) as im_rg,
-                Image.open(mt_src) as im_mt,
-            ):
-                r_ao = np.asarray(im_ao.convert("L").resize((w, h), Image.Resampling.LANCZOS), dtype=np.uint8)
-                g_rg = np.asarray(im_rg.convert("L").resize((w, h), Image.Resampling.LANCZOS), dtype=np.uint8)
-                b_mt = np.asarray(im_mt.convert("L").resize((w, h), Image.Resampling.LANCZOS), dtype=np.uint8)
-                Image.fromarray(np.stack([r_ao, g_rg, b_mt], axis=-1), mode="RGB").save(orm_out, format="PNG")
-            print(f"[OK] Packed 2K DX PBR set {tex_prefix} -> {TEX_OUT_DIR}", flush=True)
+        for p in (bc_out, nx_out, orm_out):
+            if not p.exists():
+                raise FileNotFoundError(
+                    f"Missing baked 2K DX PBR map {p}. Run tools/models/trellis_clean_retopo.py (--gpu-retopo and --bake-all) first."
+                )
         resolved[mat_name] = (bc_out, nx_out, orm_out)
 
     for mat_name, prefix in (
@@ -293,6 +271,7 @@ def _finalize_hub_hero(
     sockets: list[tuple[str, tuple[float, float, float]]] | None = None,
     ghost_obj: bpy.types.Object | None = None,
     extra_context_objs: list[bpy.types.Object] | None = None,
+    ucx_custom: list[tuple[str, bmesh.types.BMesh]] | None = None,
 ) -> None:
     """Join parts preserving UVMap (UV0), create Lightmap UV1, add UCX/sockets, export & QA."""
     bpy.ops.object.select_all(action="DESELECT")
@@ -331,6 +310,11 @@ def _finalize_hub_hero(
         ucx = mp.create_part(ucx_name, mp.bm_box(center, size), mat_ucx, export_col, bevel_width=0.0, smooth=False)
         ucx.display_type = "WIRE"
         ucx.hide_render = True
+    if ucx_custom:
+        for ucx_name, ucx_bm in ucx_custom:
+            ucx = mp.create_part(ucx_name, ucx_bm, mat_ucx, export_col, bevel_width=0.0, smooth=False)
+            ucx.display_type = "WIRE"
+            ucx.hide_render = True
 
     if sockets:
         mp.add_socket_empties(export_col, sockets)
@@ -350,8 +334,11 @@ def _finalize_hub_hero(
 
     bmin, bmax = rail._bounds(hero)
     ext = bmax - bmin
+    open_be = retopo.audit_opaque_boundary_edges(hero)
+    if open_be != 0:
+        raise RuntimeError(f"{mesh_name} failed topology gate: {open_be} open opaque boundary edges")
     print(
-        f"[OK] {mesh_name}: tris={tris}, size=({ext.x:.2f} x {ext.y:.2f} x {ext.z:.2f}) m, "
+        f"[OK] {mesh_name}: tris={tris}, be={open_be}, size=({ext.x:.2f} x {ext.y:.2f} x {ext.z:.2f}) m, "
         f"min=({bmin.x:.2f},{bmin.y:.2f},{bmin.z:.2f}), max=({bmax.x:.2f},{bmax.y:.2f},{bmax.z:.2f}), "
         f"mats={[m.name for m in hero.data.materials]}, uvs={[u.name for u in hero.data.uv_layers]}",
         flush=True,
@@ -375,8 +362,89 @@ def _finalize_hub_hero(
 
 
 # ---------------------------------------------------------------------------
-# 1. SM_FF_HubHearthBurner (FIXED Floating -X Flywheel -> Solid Spoked Wheel + Copper Axle)
+# 1. SM_FF_HubTerminal, SM_FF_HubWorkbench & SM_FF_HubHearthBurner
 # ---------------------------------------------------------------------------
+
+def build_hub_terminal(pbr_sets: dict[str, tuple[Path, Path, Path]]) -> None:
+    target = Vector((0.0, -0.56, 2.19))
+    export_col, ref_col, mats = _open_hub_scene(pbr_sets, PROP_LIGHTS, target)
+    ghost, _ = rail._attach_vanilla_ghost(
+        REF_FACTORY_DIR / "TradingPost" / "Mesh" / "HubTerminalStage1and2_static.glb",
+        ref_col,
+        "Vanilla_HubTerminal",
+        ensure_x_long=False,
+    )
+    m_porch = _make_marker(ref_col, "Marker_PorchPlane", (0.0, -0.56, 1.335), (1.80, 1.40, 0.03), (0.2, 0.85, 1.0, 0.75))
+
+    term = retopo.load_clean_retopo_mesh("05_hub_terminal_trellis2", "Terminal_Hero", export_col)
+    rail._assign_single_material(term, mats["M_FF_HubTerminal"])
+    bmin, bmax = rail._bounds(term)
+    ext = bmax - bmin
+    term.data.transform(Matrix.Translation((-0.5 * (bmin.x + bmax.x), -0.5 * (bmin.y + bmax.y), -bmin.z)))
+    term.data.transform(Matrix.Diagonal((1.16 / max(ext.x, 1e-4), 0.84 / max(ext.y, 1e-4), 1.70 / max(ext.z, 1e-4), 1.0)))
+    term.data.transform(Matrix.Translation((0.0, -0.56, 1.34)))
+    term.data.update()
+
+    ucx = [("UCX_SM_FF_HubTerminal_01", (0.0, -0.56, 2.19), (1.20, 0.88, 1.70))]
+    _finalize_hub_hero(
+        mesh_name="SM_FF_HubTerminal",
+        parts=[term],
+        ucx_boxes=ucx,
+        export_col=export_col,
+        mat_ucx=mats["M_FF_WroughtIron"],
+        cam_loc=Vector((-2.6, -3.4, 3.1)),
+        target=target,
+        lights=PROP_LIGHTS,
+        blend_out=BLEND_DIR / "SM_FF_HubTerminal.blend",
+        fbx_out=EXPORT_DIR / "SM_FF_HubTerminal.fbx",
+        cam_lens=46.0,
+        poly_budget=5000,
+        qa_out=QA_DIR / "QA_SM_FF_HubTerminal.png",
+        ghost_obj=ghost,
+        extra_context_objs=[m_porch],
+    )
+
+
+def build_hub_workbench(pbr_sets: dict[str, tuple[Path, Path, Path]]) -> None:
+    target = Vector((0.0, 0.05, 0.57))
+    export_col, ref_col, mats = _open_hub_scene(pbr_sets, PROP_LIGHTS, target)
+    ghost, _ = rail._attach_vanilla_ghost(
+        REF_FACTORY_DIR / "WorkBench" / "Mesh" / "WorkbenchIntegrated_static_LOD0.glb",
+        ref_col,
+        "Vanilla_WorkbenchIntegrated",
+        ensure_x_long=False,
+    )
+    m_deck = _make_marker(ref_col, "Marker_CourtyardDeck", (0.0, 0.0, -0.09), (3.40, 2.20, 0.04), (0.2, 0.85, 1.0, 0.75))
+
+    wb = retopo.load_clean_retopo_mesh("02_hub_workbench_trellis2", "Workbench_Hero", export_col)
+    rail._assign_single_material(wb, mats["M_FF_HubWorkbench"])
+    wb.data.transform(Matrix.Rotation(math.radians(-90.0), 4, "Z"))
+    bmin, bmax = rail._bounds(wb)
+    ext = bmax - bmin
+    wb.data.transform(Matrix.Translation((-0.5 * (bmin.x + bmax.x), -0.5 * (bmin.y + bmax.y), -bmin.z)))
+    wb.data.transform(Matrix.Diagonal((2.20 / max(ext.x, 1e-4), 1.20 / max(ext.y, 1e-4), 1.28 / max(ext.z, 1e-4), 1.0)))
+    wb.data.transform(Matrix.Translation((0.0, 0.05, -0.07)))
+    wb.data.update()
+
+    ucx = [("UCX_SM_FF_HubWorkbench_Body", (0.0, 0.05, 0.57), (2.22, 1.24, 1.28))]
+    _finalize_hub_hero(
+        mesh_name="SM_FF_HubWorkbench",
+        parts=[wb],
+        ucx_boxes=ucx,
+        export_col=export_col,
+        mat_ucx=mats["M_FF_WroughtIron"],
+        cam_loc=Vector((-3.2, -3.5, 2.4)),
+        target=target,
+        lights=PROP_LIGHTS,
+        blend_out=BLEND_DIR / "SM_FF_HubWorkbench.blend",
+        fbx_out=EXPORT_DIR / "SM_FF_HubWorkbench.fbx",
+        cam_lens=44.0,
+        poly_budget=5000,
+        qa_out=QA_DIR / "QA_SM_FF_HubWorkbench.png",
+        ghost_obj=ghost,
+        extra_context_objs=[m_deck],
+    )
+
 
 def build_hub_hearth_burner(pbr_sets: dict[str, tuple[Path, Path, Path]]) -> None:
     target = Vector((0.0, 0.0, 2.00))
@@ -388,7 +456,7 @@ def build_hub_hearth_burner(pbr_sets: dict[str, tuple[Path, Path, Path]]) -> Non
         ensure_x_long=False,
     )
 
-    stove = rail._import_glb_baked(RAW_DIR / "06_hub_hearth_burner_trellis2.glb", "Hearth_Hero", export_col)
+    stove = retopo.load_clean_retopo_mesh("06_hub_hearth_burner_trellis2", "Hearth_Hero", export_col)
     rail._assign_single_material(stove, mats["M_FF_HubHearth"])
 
     bmin, bmax = rail._bounds(stove)
@@ -400,22 +468,6 @@ def build_hub_hearth_burner(pbr_sets: dict[str, tuple[Path, Path, Path]]) -> Non
     stove.data.transform(Matrix.Diagonal((sx, sy, sz, 1.0)))
     stove.data.transform(Matrix.Translation((0.0, 0.0, -0.04)))
     stove.data.update()
-
-    # Strip broken thin flywheel triangles on -X BEFORE decimation; keep raw TRELLIS.2 outward normals intact
-    # (never run recalc_face_normals on an unwelded UV-seam mesh — it flips rear walls inward!).
-    bm = bmesh.new()
-    bm.from_mesh(stove.data)
-    del_fly = [
-        f for f in bm.faces
-        if (lambda c: c.x < -1.02 and 0.85 <= c.z <= 2.35)(f.calc_center_median())
-    ]
-    if del_fly:
-        bmesh.ops.delete(bm, geom=del_fly, context="FACES")
-    bm.to_mesh(stove.data)
-    bm.free()
-    stove.data.update()
-
-    rail._decimate_preserve_uv(stove, 6500)
 
     # Assert outer front (-Y) and back (+Y) stove body walls (excluding +X open log basket) remain outward-facing
     bm_chk = bmesh.new()
@@ -539,9 +591,39 @@ def _ucx_bounds(center: tuple[float, float, float], size: tuple[float, float, fl
     return (cx - hx, cy - hy, cz - hz), (cx + hx, cy + hy, cz + hz)
 
 
+def _bm_gable_prism(
+    y_center: float,
+    x_center: float,
+    span_x: float,
+    eave_z: float,
+    ridge_z: float,
+    thick_y: float,
+) -> bmesh.types.BMesh:
+    """Create a 6-vertex triangular convex gable prism oriented along X."""
+    hx = span_x * 0.5
+    hy = thick_y * 0.5
+    bm = bmesh.new()
+    v = [
+        bm.verts.new((x_center - hx, y_center - hy, eave_z)),
+        bm.verts.new((x_center + hx, y_center - hy, eave_z)),
+        bm.verts.new((x_center, y_center - hy, ridge_z)),
+        bm.verts.new((x_center - hx, y_center + hy, eave_z)),
+        bm.verts.new((x_center + hx, y_center + hy, eave_z)),
+        bm.verts.new((x_center, y_center + hy, ridge_z)),
+    ]
+    bm.faces.new((v[0], v[1], v[2]))
+    bm.faces.new((v[3], v[5], v[4]))
+    bm.faces.new((v[0], v[3], v[4], v[1]))
+    bm.faces.new((v[0], v[2], v[5], v[3]))
+    bm.faces.new((v[1], v[4], v[5], v[2]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
 def _validate_clearances(
     ucx_boxes: list[tuple[str, tuple[float, float, float], tuple[float, float, float]]],
     mesh_name: str = "SM_FF_TheKeep_HUB",
+    ucx_custom: list[tuple[str, bmesh.types.BMesh]] | None = None,
 ) -> None:
     """Assert single-token UCX names, unobstructed PlayerStart0..3 capsules, open doorway, and station clearances."""
     prefix = f"UCX_{mesh_name}_"
@@ -551,6 +633,14 @@ def _validate_clearances(
         suffix = name[len(prefix):]
         assert suffix and "_" not in suffix, f"Extra underscore in UCX suffix '{name}' (UE5 drops multi-token UCX!)"
         parsed.append((name, *_ucx_bounds(center, size)))
+    for name, bm in (ucx_custom or []):
+        assert name.startswith(prefix), f"Bad UCX prefix on '{name}'"
+        suffix = name[len(prefix):]
+        assert suffix and "_" not in suffix, f"Extra underscore in UCX suffix '{name}' (UE5 drops multi-token UCX!)"
+        xs = [v.co.x for v in bm.verts]
+        ys = [v.co.y for v in bm.verts]
+        zs = [v.co.z for v in bm.verts]
+        parsed.append((name, (min(xs), min(ys), min(zs)), (max(xs), max(ys), max(zs))))
 
     floor_entry = [b for b in parsed if b[0] == f"{prefix}LodgeFloor"]
     assert len(floor_entry) == 1, "Missing LodgeFloor UCX hull"
@@ -745,24 +835,9 @@ def _add_tudor_gable(
     """Create crisp triangular LimePlaster gable infill + oak Tudor vertical king-post & V-struts."""
     plaster = mats["M_FF_LimePlaster"]
     oak = mats["M_FF_WarmOak"]
-    hx = span_x * 0.5
     hy = thick_y * 0.5
 
-    bm = bmesh.new()
-    v = [
-        bm.verts.new((x_center - hx, y_center - hy, eave_z)),
-        bm.verts.new((x_center + hx, y_center - hy, eave_z)),
-        bm.verts.new((x_center, y_center - hy, ridge_z)),
-        bm.verts.new((x_center - hx, y_center + hy, eave_z)),
-        bm.verts.new((x_center + hx, y_center + hy, eave_z)),
-        bm.verts.new((x_center, y_center + hy, ridge_z)),
-    ]
-    bm.faces.new((v[0], v[1], v[2]))
-    bm.faces.new((v[3], v[5], v[4]))
-    bm.faces.new((v[0], v[3], v[4], v[1]))
-    bm.faces.new((v[0], v[2], v[5], v[3]))
-    bm.faces.new((v[1], v[4], v[5], v[2]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm = _bm_gable_prism(y_center, x_center, span_x, eave_z, ridge_z, thick_y)
     parts.append(_p(f"{prefix}_Infill", bm, plaster, col, bevel=0.0, smooth=False, texels_per_meter=0.35))
 
     # Proud oak Tudor gable framing (tie beam + king post + collar beam + diagonal V-struts)
@@ -982,10 +1057,9 @@ def _add_architectural_guildhouse(
         parts.append(_p("WallWestHeaderEave", mp.bm_box((-4.35, 5.00, EAVE_Z - 0.08), (0.50, 1.82, 0.22)), oak, col, bevel=0.015))
 
         # 3. Sculpted Open Carved-Stone West Portal Archway (07_hub_stone_portal -> M_FF_HubPortal, proud X in [-4.82, -4.04])
-        portal = rail._import_glb_baked(RAW_DIR / "07_hub_stone_portal_trellis2.glb", "WestStonePortal", export_col)
+        portal = retopo.load_clean_retopo_mesh("07_hub_stone_portal_trellis2", "WestStonePortal", export_col)
         rail._assign_single_material(portal, mats["M_FF_HubPortal"])
         portal.data.transform(Matrix.Rotation(math.radians(-90.0), 4, "Z"))
-        rail._decimate_preserve_uv(portal, 2900)
         pb_min, pb_max = rail._bounds(portal)
         pb_ext = pb_max - pb_min
         portal.data.transform(Matrix.Translation((-0.5 * (pb_min.x + pb_max.x), -0.5 * (pb_min.y + pb_max.y), -pb_min.z)))
@@ -1065,15 +1139,15 @@ def _add_architectural_guildhouse(
             parts.append(_p(f"KeepChimneyBand_{bz:.1f}", mp.bm_box((5.02, 4.55, bz), (0.94, 1.44, 0.10)), iron, col, bevel=0.006))
 
         # 8. Exterior Roof Ladder aligned cleanly to HubLadderComponent (Stage 4+ matches mLadderVisibilityLevel=3!)
-        lx, ly = -5.28, 7.91
+        # Placed at X=-5.54m so rails stand clearly outside the West roof eave (-5.42m) on WestDeck.
+        lx, ly = -5.54, 7.91
         for sy in (-1.0, 1.0):
-            parts.append(_p(f"KeepLadderRail_{sy}", mp.bm_beam((lx, ly + sy * 0.28, 1.32), (lx + 0.06, ly + sy * 0.28, 4.88), 0.09, 0.09), oak, col, bevel=0.0))
-        for rz in (1.75, 3.95):
+            parts.append(_p(f"KeepLadderRail_{sy}", mp.bm_beam((lx, ly + sy * 0.28, 1.32), (lx, ly + sy * 0.28, 4.78), 0.09, 0.09), oak, col, bevel=0.0))
+        for rz in (1.75, 3.55):
             for sy in (-1.0, 1.0):
-                parts.append(_p(f"KeepLadderBrace_{rz:.1f}_{sy}", mp.bm_box((-4.86, ly + sy * 0.28, rz), (0.76, 0.08, 0.08)), oak, col, bevel=0.0))
+                parts.append(_p(f"KeepLadderBrace_{rz:.1f}_{sy}", mp.bm_box((-5.005, ly + sy * 0.28, rz), (0.92, 0.08, 0.08)), oak, col, bevel=0.0))
         for r in range(10):
-            frac = r / 9.0
-            parts.append(_p(f"KeepLadderRung_{r}", mp.bm_cylinder((lx + 0.06 * frac, ly, 1.56 + r * 0.35), 0.036, 0.58, 8, "Y"), oak, col, bevel=0.0))
+            parts.append(_p(f"KeepLadderRung_{r}", mp.bm_cylinder((lx, ly, 1.56 + r * 0.34), 0.036, 0.58, 8, "Y"), oak, col, bevel=0.0))
 
         # Interior core quarters: fireplace, study desk, timber bunk (Stage 4+)
         parts.append(_p("HearthFireback", mp.bm_box((4.16, 4.55, 2.02), (0.06, 1.14, 1.38)), brick, col, bevel=0.0))
@@ -1095,9 +1169,8 @@ def _add_architectural_guildhouse(
 
     if stage >= 5:
         # 9. Sculpted TRELLIS.2 Guild Wardrobe & Arcane Privy (Stage 5+)
-        wardrobe = rail._import_glb_baked(RAW_DIR / "09_hub_wardrobe_trellis2.glb", "GuildWardrobe", export_col)
+        wardrobe = retopo.load_clean_retopo_mesh("09_hub_wardrobe_trellis2", "GuildWardrobe", export_col)
         rail._assign_single_material(wardrobe, mats["M_FF_HubWardrobe"])
-        rail._decimate_preserve_uv(wardrobe, 2000)
         wb0, wb1 = rail._bounds(wardrobe)
         w_ext = wb1 - wb0
         wardrobe.data.transform(Matrix.Translation((-0.5 * (wb0.x + wb1.x), -0.5 * (wb0.y + wb1.y), -wb0.z)))
@@ -1114,10 +1187,9 @@ def _add_architectural_guildhouse(
         parts.append(_p("PrivyScreenCap", mp.bm_box((3.64, 2.05, 2.63), (1.14, 0.14, 0.08)), oak, col, bevel=0.008))
         parts.append(_p("PrivyDais", mp.bm_box((3.70, 1.00, 1.475), (1.10, 1.12, 0.35)), dressed, col, bevel=0.015))
 
-        toilet = rail._import_glb_baked(RAW_DIR / "08_hub_arcane_toilet_trellis2.glb", "ArcaneToilet", export_col)
+        toilet = retopo.load_clean_retopo_mesh("08_hub_arcane_toilet_trellis2", "ArcaneToilet", export_col)
         rail._assign_single_material(toilet, mats["M_FF_HubToilet"])
         toilet.data.transform(Matrix.Rotation(math.radians(180.0), 4, "Z"))
-        rail._decimate_preserve_uv(toilet, 1700)
         tb0, tb1 = rail._bounds(toilet)
         t_ext = tb1 - tb0
         toilet.data.transform(Matrix.Translation((-0.5 * (tb0.x + tb1.x), -tb0.y, -tb0.z)))
@@ -1165,9 +1237,8 @@ def build_the_keep_hub(
 
     if stage >= 6:
         # High-res TRELLIS.2 Courtyard Signal Brazier (2,700 tris for crisp iron scrolls!)
-        brazier = rail._import_glb_baked(RAW_DIR / "03_hub_brazier_trellis2.glb", "CourtBrazier", export_col)
+        brazier = retopo.load_clean_retopo_mesh("03_hub_brazier_trellis2", "CourtBrazier", export_col)
         rail._assign_single_material(brazier, mats["M_FF_HubBrazier"])
-        rail._decimate_preserve_uv(brazier, 2700)
         bb_min, bb_max = rail._bounds(brazier)
         bb_ext = bb_max - bb_min
         brazier.data.transform(Matrix.Translation((-0.5 * (bb_min.x + bb_max.x), -0.5 * (bb_min.y + bb_max.y), -bb_min.z)))
@@ -1178,10 +1249,9 @@ def build_the_keep_hub(
         parts.append(_p("CourtBrazierEmber", mp.bm_cylinder((0.0, -10.35, 2.02), 0.78, 0.18, 18, "Z", radius2=0.45), mats["M_FF_EmberGlow"], export_col, bevel=0.0))
 
     if stage >= 5:
-        # 4x Higher-res TRELLIS.2 Courtyard Corner Lamp Posts (900 tris each!)
-        lamp_tpl = rail._import_glb_baked(RAW_DIR / "04_hub_lantern_post_trellis2.glb", "LampTpl", export_col)
+        # 4x Higher-res TRELLIS.2 Courtyard Corner Lamp Posts
+        lamp_tpl = retopo.load_clean_retopo_mesh("04_hub_lantern_post_trellis2", "LampTpl", export_col)
         rail._assign_single_material(lamp_tpl, mats["M_FF_HubLantern"])
-        rail._decimate_preserve_uv(lamp_tpl, 900)
         vl = rail._mesh_verts_np(lamp_tpl)
         z0_l, z1_l = float(vl[:, 2].min()), float(vl[:, 2].max())
         bot_l = vl[vl[:, 2] < z0_l + 0.15 * (z1_l - z0_l)]
@@ -1212,7 +1282,7 @@ def build_the_keep_hub(
     # Stage-matched Single-token UCX collision hulls matching centered West portal Y=[4.15, 5.85]
     p_ucx = f"UCX_{mesh_name}_"
     ucx_boxes: list[tuple[str, tuple[float, float, float], tuple[float, float, float]]] = [
-        (f"{p_ucx}CourtDeck", (-0.30, -7.65, 0.19), (11.30, 10.10, 0.38)),
+        (f"{p_ucx}CourtDeck", (-0.30, -7.575, 0.19), (11.30, 10.25, 0.38)),
         (f"{p_ucx}PorchDeck", (-0.35, -1.225, 0.34), (11.20, 2.53, 0.68)),
         (f"{p_ucx}PorchWest", (-6.75, -1.37, 0.34), (1.60, 2.24, 0.68)),
         (f"{p_ucx}WestDeck", (-6.05, 5.00, 0.65), (3.20, 7.70, 1.30)),
@@ -1220,9 +1290,9 @@ def build_the_keep_hub(
         (f"{p_ucx}WestStep2", (-6.02, +0.28, 0.50), (2.86, 0.36, 1.00)),
         (f"{p_ucx}WestStep3", (-6.02, +0.63, 0.575), (2.86, 0.36, 1.15)),
         (f"{p_ucx}WestStep4", (-6.02, +0.98, 0.65), (2.86, 0.36, 1.30)),
-        (f"{p_ucx}WestSideStep1", (-6.25, -5.40, 0.14), (0.52, 3.20, 0.28)),
+        (f"{p_ucx}WestSideStep1", (-6.23, -5.40, 0.14), (0.62, 3.20, 0.28)),
         (f"{p_ucx}WestSideStep2", (-6.73, -5.40, 0.07), (0.52, 3.20, 0.14)),
-        (f"{p_ucx}EastSideStep1", (5.65, -5.40, 0.14), (0.52, 3.20, 0.28)),
+        (f"{p_ucx}EastSideStep1", (5.63, -5.40, 0.14), (0.62, 3.20, 0.28)),
         (f"{p_ucx}EastSideStep2", (6.13, -5.40, 0.07), (0.52, 3.20, 0.14)),
         (f"{p_ucx}PorchStepL", (-2.05, -2.62, 0.27), (2.20, 0.44, 0.54)),
         (f"{p_ucx}PorchStepR", (3.15, -2.62, 0.27), (2.20, 0.44, 0.54)),
@@ -1231,6 +1301,7 @@ def build_the_keep_hub(
         (f"{p_ucx}PierSW", (-5.45, -12.20, 0.54), (1.24, 1.24, 1.08)),
         (f"{p_ucx}PierSE", (4.85, -12.20, 0.54), (1.24, 1.24, 1.08)),
     ]
+    ucx_custom: list[tuple[str, bmesh.types.BMesh]] = []
     if stage >= 2:
         ucx_boxes.extend([
             (f"{p_ucx}GenDeck", (-0.20, 10.82, 0.44), (10.20, 4.10, 0.88)),
@@ -1267,29 +1338,50 @@ def build_the_keep_hub(
             (f"{p_ucx}PorchPostL", (-1.45, -1.66, 2.02), (0.30, 0.30, 2.70)),
             (f"{p_ucx}PorchPostR", (3.45, -1.66, 2.02), (0.30, 0.30, 2.70)),
         ])
+        ucx_custom.append((f"{p_ucx}PorchAwning", mp.bm_box((1.00, -0.82, 3.56), (5.30, 1.88, 0.18), (20.0, 0.0, 0.0))))
     if stage == 3:
         ucx_boxes.append((f"{p_ucx}Chimney", (5.02, 4.55, 2.50), (1.40, 2.00, 5.00)))
     elif stage >= 4:
+        slope_dy_u = 4.10 / 4.60
+        ang_deg_u = math.degrees(math.atan(slope_dy_u))
+        half_len_x_u = 5.42 / math.cos(math.radians(ang_deg_u))
+        roof_cz_u = 0.5 * (RIDGE_Z + (RIDGE_Z - 5.42 * slope_dy_u))
         ucx_boxes.extend([
-            (f"{p_ucx}Roof", (0.05, 4.395, 6.80), (9.40, 8.90, 4.10)),
+            (f"{p_ucx}Ceiling", (0.05, 4.395, 4.74), (8.60, 8.20, 0.16)),
             (f"{p_ucx}StudyDesk", (-3.58, 2.15, 1.70), (1.04, 1.42, 0.80)),
             (f"{p_ucx}BunkBed", (2.95, 7.75, 1.62), (2.10, 0.96, 0.64)),
-            (f"{p_ucx}Chimney", (5.02, 4.55, 4.65), (1.40, 2.00, 9.30)),
+            (f"{p_ucx}ChimneyBase", (5.02, 4.55, 2.425), (1.40, 2.00, 4.85)),
+            (f"{p_ucx}ChimneyShaft", (5.02, 4.55, 7.20), (1.04, 1.54, 4.70)),
+        ])
+        ucx_custom.extend([
+            (f"{p_ucx}RoofWest", mp.bm_box((0.05 - 2.71, 4.395, roof_cz_u + 0.08), (half_len_x_u, 9.95, 0.22), (0.0, -ang_deg_u, 0.0))),
+            (f"{p_ucx}RoofEast", mp.bm_box((0.05 + 2.71, 4.395, roof_cz_u + 0.08), (half_len_x_u, 9.95, 0.22), (0.0, ang_deg_u, 0.0))),
+            (f"{p_ucx}GableSouth", _bm_gable_prism(0.24, 0.05, 9.20, EAVE_Z, RIDGE_Z, 0.40)),
+            (f"{p_ucx}GableNorth", _bm_gable_prism(8.55, 0.05, 9.20, EAVE_Z, RIDGE_Z, 0.40)),
         ])
     if stage >= 5:
         ucx_boxes.extend([
             (f"{p_ucx}Wardrobe", (0.46, 8.16, 2.44), (1.88, 0.34, 2.26)),
             (f"{p_ucx}PrivyScreen", (3.64, 2.05, 2.25), (1.16, 0.16, 1.90)),
             (f"{p_ucx}PrivyDais", (3.70, 1.00, 1.475), (1.10, 1.12, 0.35)),
-            (f"{p_ucx}LampSW", (-5.45, -12.20, 2.58), (0.55, 0.55, 3.05)),
-            (f"{p_ucx}LampSE", (4.85, -12.20, 2.58), (0.55, 0.55, 3.05)),
-            (f"{p_ucx}LampNW", (-5.45, -3.05, 2.12), (0.55, 0.55, 3.55)),
-            (f"{p_ucx}LampNE", (4.85, -3.05, 2.12), (0.55, 0.55, 3.55)),
+            (f"{p_ucx}LampSWPost", (-5.45, -12.20, 2.92), (0.26, 0.26, 2.38)),
+            (f"{p_ucx}LampSEPost", (4.85, -12.20, 2.92), (0.26, 0.26, 2.38)),
+            (f"{p_ucx}LampNWPost", (-5.45, -3.05, 2.54), (0.30, 0.30, 2.74)),
+            (f"{p_ucx}LampNEPost", (4.85, -3.05, 2.54), (0.30, 0.30, 2.74)),
+        ])
+        ucx_custom.extend([
+            (f"{p_ucx}LampSWBase", mp.bm_cylinder((-5.45, -12.20, 1.40), 0.35, 0.68, 8, "Z")),
+            (f"{p_ucx}LampSEBase", mp.bm_cylinder((4.85, -12.20, 1.40), 0.35, 0.68, 8, "Z")),
+            (f"{p_ucx}LampNWBase", mp.bm_cylinder((-5.45, -3.05, 0.77), 0.41, 0.82, 8, "Z")),
+            (f"{p_ucx}LampNEBase", mp.bm_cylinder((4.85, -3.05, 0.77), 0.41, 0.82, 8, "Z")),
         ])
     if stage >= 6:
-        ucx_boxes.append((f"{p_ucx}Brazier", (0.0, -10.35, 1.46), (3.30, 3.30, 2.20)))
+        ucx_custom.extend([
+            (f"{p_ucx}BrazierBase", mp.bm_cylinder((0.0, -10.35, 0.80), 1.42, 0.88, 8, "Z", radius2=1.18)),
+            (f"{p_ucx}BrazierBowl", mp.bm_cylinder((0.0, -10.35, 1.89), 1.34, 1.30, 8, "Z", radius2=1.44)),
+        ])
 
-    _validate_clearances(ucx_boxes, mesh_name=mesh_name)
+    _validate_clearances(ucx_boxes, mesh_name=mesh_name, ucx_custom=ucx_custom)
 
     foot_sockets = [
         ("foot_01", (3.95, 1.25, 1.00)),
@@ -1342,6 +1434,7 @@ def build_the_keep_hub(
         sockets=foot_sockets,
         ghost_obj=ghost,
         extra_context_objs=markers,
+        ucx_custom=ucx_custom,
     )
 
 
@@ -1596,6 +1689,8 @@ def main() -> int:
         _render_stages_qa_sheet()
         return 0
 
+    build_hub_terminal(pbr_sets)
+    build_hub_workbench(pbr_sets)
     build_hub_hearth_burner(pbr_sets)
     for stg in range(1, 6):
         build_the_keep_hub(pbr_sets, stage=stg, skip_icons_and_qa=True)
