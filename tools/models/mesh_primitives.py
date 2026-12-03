@@ -555,6 +555,136 @@ def bm_frustum(
     return bm
 
 
+def bm_notched_octagon_slab(
+    z0: float,
+    z1: float,
+    outer_x: float = 1.88,
+    outer_y: float = 1.88,
+    chamfer: float = 0.70,
+    notch_half: float = 0.48,
+    notch_back_x: float = 1.34,
+    notch_back_y: float = 1.34,
+) -> bmesh.types.BMesh:
+    """Watertight 45-deg chamfered octagonal slab with centered inspection notches on all 4 sides."""
+    if not (0.0 < notch_half < outer_x - chamfer < notch_back_x < outer_x):
+        raise ValueError("Invalid X dimensions for notched octagon slab")
+    if not (0.0 < notch_half < outer_y - chamfer < notch_back_y < outer_y):
+        raise ValueError("Invalid Y dimensions for notched octagon slab")
+
+    ring_xy = [
+        (+notch_back_x, +notch_half),
+        (+outer_x, +notch_half),
+        (+outer_x, +(outer_y - chamfer)),
+        (+(outer_x - chamfer), +outer_y),
+        (+notch_half, +outer_y),
+        (+notch_half, +notch_back_y),
+        (-notch_half, +notch_back_y),
+        (-notch_half, +outer_y),
+        (-(outer_x - chamfer), +outer_y),
+        (-outer_x, +(outer_y - chamfer)),
+        (-outer_x, +notch_half),
+        (-notch_back_x, +notch_half),
+        (-notch_back_x, -notch_half),
+        (-outer_x, -notch_half),
+        (-outer_x, -(outer_y - chamfer)),
+        (-(outer_x - chamfer), -outer_y),
+        (-notch_half, -outer_y),
+        (-notch_half, -notch_back_y),
+        (+notch_half, -notch_back_y),
+        (+notch_half, -outer_y),
+        (+(outer_x - chamfer), -outer_y),
+        (+outer_x, -(outer_y - chamfer)),
+        (+outer_x, -notch_half),
+        (+notch_back_x, -notch_half),
+    ]
+
+    bm = bmesh.new()
+    bot = [bm.verts.new((x, y, z0)) for x, y in ring_xy]
+    top = [bm.verts.new((x, y, z1)) for x, y in ring_xy]
+
+    # Decompose top/bottom caps into 1 convex central octagon + 4 convex corner hexagons
+    face_groups = [
+        [0, 5, 6, 11, 12, 17, 18, 23],
+        [0, 1, 2, 3, 4, 5],
+        [6, 7, 8, 9, 10, 11],
+        [12, 13, 14, 15, 16, 17],
+        [18, 19, 20, 21, 22, 23],
+    ]
+    for grp in face_groups:
+        bm.faces.new([top[i] for i in grp])
+        bm.faces.new([bot[i] for i in reversed(grp)])
+
+    n = len(ring_xy)
+    for k in range(n):
+        kn = (k + 1) % n
+        bm.faces.new((bot[k], bot[kn], top[kn], top[k]))
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def bm_chamfered_corner_pier(
+    sx: float,
+    sy: float,
+    z0: float,
+    z1: float,
+    inner_xy: float = 1.06,
+    outer_xy: float = 1.86,
+    chamfer_sum: float = 3.03,
+) -> bmesh.types.BMesh:
+    """5-sided 45-degree chamfered corner pier prism for notched splitters and mergers."""
+    chamfer_inner = chamfer_sum - outer_xy
+    if not (inner_xy < chamfer_inner < outer_xy):
+        raise ValueError(
+            f"Invalid chamfer pier dimensions: inner={inner_xy}, chamfer_inner={chamfer_inner}, outer={outer_xy}"
+        )
+    pts_q1 = [
+        (inner_xy, inner_xy),
+        (outer_xy, inner_xy),
+        (outer_xy, chamfer_inner),
+        (chamfer_inner, outer_xy),
+        (inner_xy, outer_xy),
+    ]
+    pts = [(sx * x, sy * y) for x, y in pts_q1]
+    if sx * sy < 0.0:
+        pts.reverse()
+
+    bm = bmesh.new()
+    bot = [bm.verts.new((x, y, z0)) for x, y in pts]
+    top = [bm.verts.new((x, y, z1)) for x, y in pts]
+    bm.faces.new(list(reversed(bot)))
+    bm.faces.new(top)
+    n = len(pts)
+    for k in range(n):
+        kn = (k + 1) % n
+        bm.faces.new((bot[k], bot[kn], top[kn], top[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def build_notched_junction_ucx(
+    mesh_name: str,
+    core_z0: float,
+    core_z1: float,
+    pier_z0: float,
+    pier_z1: float,
+) -> list[tuple[str, tuple[float, float, float], tuple[float, float, float]]]:
+    """Build 5 convex UCX hulls (core + 4 corner piers) keeping all 4 port/notch corridors clear."""
+    core_cz = 0.5 * (core_z0 + core_z1)
+    core_hz = core_z1 - core_z0
+    pier_cz = 0.5 * (pier_z0 + pier_z1)
+    pier_hz = pier_z1 - pier_z0
+    boxes = [
+        (f"UCX_{mesh_name}_01", (0.0, 0.0, core_cz), (2.56, 2.56, core_hz)),
+    ]
+    idx = 2
+    for sx in (-1.0, 1.0):
+        for sy in (-1.0, 1.0):
+            boxes.append((f"UCX_{mesh_name}_{idx:02d}", (sx * 1.38, sy * 1.38, pier_cz), (0.92, 0.92, pier_hz)))
+            idx += 1
+    return boxes
+
+
 def center_xy_and_ground_z0(parts: list[bpy.types.Object]) -> None:
     """Shift parts uniformly so combined XY bounds center at (0,0) and min Z rests at 0.00m."""
     bpy.context.view_layer.update()

@@ -3591,6 +3591,14 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Timber Hopper Merger"),
 		  TEXT("Sloped oak-and-iron collector hopper merging up to three roller belt feeds into a single trunk."),
 		  TEXT("Build_ConveyorAttachmentMerger") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/CA_SplitterLift/Build_ConveyorAttachmentSplitterLift.Build_ConveyorAttachmentSplitterLift_C"),
+		  TEXT("Timber Lift Splitter"),
+		  TEXT("Vertical-shaft oak diverter box snapping directly onto Wooden Bucket Elevators to split items onto side roller belts."),
+		  TEXT("Build_ConveyorAttachmentSplitterLift") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/CA_MergerLift/Build_ConveyorAttachmentMergerLift.Build_ConveyorAttachmentMergerLift_C"),
+		  TEXT("Timber Lift Merger"),
+		  TEXT("Vertical-shaft oak-and-iron collector snapping directly onto Wooden Bucket Elevators to merge incoming side roller belts."),
+		  TEXT("Build_ConveyorAttachmentMergerLift") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/StorageContainerMk1/Build_StorageContainerMk1.Build_StorageContainerMk1_C"),
 		  TEXT("Timber Storage Chest"),
 		  TEXT("Large iron-banded strongbox chest with front and rear roller-belt ports for bulk stockpiling."),
@@ -4501,6 +4509,12 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorAttachmentMerger.Recipe_ConveyorAttachmentMerger_C"),
 		{ { kDescPlanksPath, TEXT("TimberPlanks"), 4 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 2 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 2 } },
 		TEXT("Recipe_ConveyorAttachmentMerger"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorAttachmentSplitterLift.Recipe_ConveyorAttachmentSplitterLift_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 4 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 2 }, { kDescCablePath, TEXT("Desc_Cable"), 2 } },
+		TEXT("Recipe_ConveyorAttachmentSplitterLift"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorAttachmentMergerLift.Recipe_ConveyorAttachmentMergerLift_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 4 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 2 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 2 } },
+		TEXT("Recipe_ConveyorAttachmentMergerLift"));
 	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_LookoutTower.Recipe_LookoutTower_C"),
 		{ { kDescPlanksPath, TEXT("TimberPlanks"), 8 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 6 } },
 		TEXT("Recipe_LookoutTower"));
@@ -5602,6 +5616,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_CentralStorage.Recipe_CentralStorage_C"),
 		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorAttachmentMergerPriority.Recipe_ConveyorAttachmentMergerPriority_C"),
 		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorAttachmentMergerPriorityLift.Recipe_ConveyorAttachmentMergerPriorityLift_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorAttachmentSplitterLift.Recipe_ConveyorAttachmentSplitterLift_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorAttachmentMergerLift.Recipe_ConveyorAttachmentMergerLift_C"),
 		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorAttachmentSplitterSmart.Recipe_ConveyorAttachmentSplitterSmart_C"),
 		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorAttachmentSplitterSmartLift.Recipe_ConveyorAttachmentSplitterSmartLift_C"),
 		TEXT("/Game/FactoryGame/Recipes/Manufacturer/Recipe_CrystalOscillator.Recipe_CrystalOscillator_C"),

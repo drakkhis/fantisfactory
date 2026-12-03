@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Procedural Blender 5.3.0 generator for Tier 6 & Tier 7 Pipe-Network Steam Power Buildables:
-  1. SM_FF_MithrilBoiler (Tier 6 - AFFBuildableMithrilBoiler)
-       - Envelope ~7.6m x 10.6m x 10.4m, 4 SOCKET_foot_01..04 at (+-3.20, +-4.30, 1.00)
+  1. SM_FF_MithrilBoiler (Tier 6 - AFFBuildableMithrilBoiler, width matched to Mk.2 Turbine)
+       - Envelope ~8.5m x 10.6m x 10.4m, 4 SOCKET_foot_01..04 at (+-3.60, +-4.30, 1.00)
        - Belt Fuel Input:  (-2.00, -5.10, 1.00)  -> UE (-200, +510, 100)
        - Pipe Water Input: (+2.00, -5.10, 1.75)  -> UE (+200, +510, 175)
        - Pipe Steam Out:   ( 0.00, +5.10, 1.75)  -> UE (   0, -510, 175)
@@ -12,10 +12,10 @@ Procedural Blender 5.3.0 generator for Tier 6 & Tier 7 Pipe-Network Steam Power 
        - Power Mast:       (+3.10, +3.90, 6.20)  -> UE (+310, -390, 620)
        - Flywheel Mount:   (-2.60, +0.20, 3.10)  -> UE (-260,  -20, 310), YZ plane Roll spin
   3. SM_FF_ArcaneBoiler (Tier 7 - AFFBuildableArcaneBoiler)
-       - Envelope ~8.6m x 11.4m x 11.6m, 4 SOCKET_foot_01..04 at (+-3.60, +-4.60, 1.00)
-       - Belt Fuel Input:  (-2.20, -5.50, 1.00)  -> UE (-220, +550, 100)
-       - Pipe Water Input: (+2.20, -5.50, 1.75)  -> UE (+220, +550, 175)
-       - Pipe Steam Out:   ( 0.00, +5.50, 1.75)  -> UE (   0, -550, 175)
+       - Envelope ~15.3m x 17.6m x 22.8m, 4 SOCKET_foot_01..04 at (+-6.40, +-6.80, 1.00)
+       - Belt Fuel Input:  (-4.00, -8.60, 1.00)  -> UE (-400, +860, 100)
+       - Pipe Water Input: (+4.00, -8.60, 1.75)  -> UE (+400, +860, 175)
+       - Pipe Steam Out:   ( 0.00, +8.60, 1.75)  -> UE (   0, -860, 175)
   4. SM_FF_AstralSteamDynamo_Body + SM_FF_AstralSteamDynamo_Rotor (Tier 7 - 1,250 MW)
        - Envelope ~9.2m x 10.6m x 11.4m, 4 SOCKET_foot_01..04 at (+-3.80, +-4.30, 1.00)
        - Pipe Steam In:    ( 0.00, -5.10, 1.75)  -> UE (   0, +510, 175)
@@ -65,10 +65,10 @@ T7_QA_DIR = REPO_ROOT / "assets" / "exports" / "tier07" / "qa"
 SCRATCH_BLEND_DIR = REPO_ROOT / "build" / "icon_scenes"
 
 MITHRIL_BOILER_SOCKETS: list[tuple[str, tuple[float, float, float]]] = [
-    ("foot_01", (-3.20, -4.30, 1.00)),
-    ("foot_02", (+3.20, -4.30, 1.00)),
-    ("foot_03", (+3.20, +4.30, 1.00)),
-    ("foot_04", (-3.20, +4.30, 1.00)),
+    ("foot_01", (-3.60, -4.30, 1.00)),
+    ("foot_02", (+3.60, -4.30, 1.00)),
+    ("foot_03", (+3.60, +4.30, 1.00)),
+    ("foot_04", (-3.60, +4.30, 1.00)),
 ]
 
 MITHRIL_TURBINE_SOCKETS: list[tuple[str, tuple[float, float, float]]] = [
@@ -80,10 +80,10 @@ MITHRIL_TURBINE_SOCKETS: list[tuple[str, tuple[float, float, float]]] = [
 MITHRIL_FLYWHEEL_MOUNT = (-2.60, +0.20, 3.10)
 
 ARCANE_BOILER_SOCKETS: list[tuple[str, tuple[float, float, float]]] = [
-    ("foot_01", (-6.20, -6.80, 1.00)),
-    ("foot_02", (+6.20, -6.80, 1.00)),
-    ("foot_03", (+6.20, +6.80, 1.00)),
-    ("foot_04", (-6.20, +6.80, 1.00)),
+    ("foot_01", (-6.40, -6.80, 1.00)),
+    ("foot_02", (+6.40, -6.80, 1.00)),
+    ("foot_03", (+6.40, +6.80, 1.00)),
+    ("foot_04", (-6.40, +6.80, 1.00)),
 ]
 
 ASTRAL_DYNAMO_SOCKETS: list[tuple[str, tuple[float, float, float]]] = [
@@ -165,9 +165,9 @@ def _add_high_pressure_pipe_port(
     basalt = mats["M_FF_DarkBasalt"]
     iron = mats["M_FF_WroughtIron"]
     px, py, pz = loc
-    ym_ped = py - dir_y * 0.56
+    ym_ped = py - dir_y * 0.62
     ped_h = max(0.42, pz - 0.54)
-    parts.append(_p(f"{prefix}_Pedestal", mp.bm_box((px, ym_ped, ped_h * 0.5), (ped_w, 0.72, ped_h)), basalt, col, 0.02))
+    parts.append(_p(f"{prefix}_Pedestal", mp.bm_box((px, ym_ped, ped_h * 0.5), (ped_w, 0.64, ped_h)), basalt, col, 0.02))
     parts.append(_p(f"{prefix}_CradleBand", mp.bm_box((px, ym_ped, pz - 0.55), (ped_w + 0.14, 0.42, 0.24)), iron, col, 0.012))
     parts.append(_p(f"{prefix}_Neck", mp.bm_cylinder((px, py - dir_y * 0.52, pz), 0.62, 0.76, 16, "Y"), neck_mat, col, 0.0, sharp_deg=45.0))
     parts.append(_p(f"{prefix}_FlangeRing", mp.bm_tube_ring((px, py - dir_y * 0.10, pz), 0.86, 0.55, 0.24, 16, "Y"), collar_mat, col, 0.006, sharp_deg=45.0))
@@ -253,7 +253,7 @@ def _make_octa_frame_arch(
 # ===========================================================================
 
 def build_mithril_boiler() -> None:
-    """Mithril Watertube Boiler Mk.2 (SM_FF_MithrilBoiler, 7.6m x 10.6m x 10.4m)."""
+    """Mithril Watertube Boiler Mk.2 (SM_FF_MithrilBoiler, 8.5m x 10.6m x 10.4m — width matched to Mk.2 Turbine)."""
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     export_col = toolkit._get_or_create_collection("Export_Model")
     mats = mp.ensure_t4_materials()
@@ -271,37 +271,39 @@ def build_mithril_boiler() -> None:
 
     parts: list[bpy.types.Object] = []
 
-    # 1. Corner Chamfered Piers (foot_01..04) + Dark-Basalt & Stone Firebox Base
+    # 1. Corner Chamfered Piers matching Turbine width (8.50m clearance) + Dark-Basalt & Stone Firebox Base
     for sname, (fx, fy, _fz) in MITHRIL_BOILER_SOCKETS:
-        parts.append(_p(f"MB_Pier_{sname}", mp.bm_frustum(0.0, 2.95, 0.64, 0.64, 0.50, 0.50, cx=fx, cy=fy), basalt, export_col, 0.025))
-        parts.append(_p(f"MB_PierCap_{sname}", mp.bm_box((fx, fy, 3.04), (1.12, 1.12, 0.22)), mithril, export_col, 0.015))
-        parts.append(_p(f"MB_PierTrim_{sname}", mp.bm_box((fx, fy, 1.48), (1.28, 1.28, 0.18)), gold, export_col, 0.012))
+        sx = -1.0 if fx < 0.0 else 1.0
+        px_p = sx * 3.80
+        parts.append(_p(f"MB_Pier_{sname}", mp.bm_frustum(0.0, 2.96, 0.42, 0.60, 0.36, 0.50, cx=px_p, cy=fy), basalt, export_col, 0.02))
+        parts.append(_p(f"MB_PierCap_{sname}", mp.bm_box((px_p, fy, 3.04), (0.86, 1.12, 0.22)), mithril, export_col, 0.015))
+        parts.append(_p(f"MB_PierTrim_{sname}", mp.bm_box((px_p, fy, 1.48), (0.88, 1.24, 0.18)), gold, export_col, 0.012))
 
-    parts.append(_p("MB_BasePlinth", mp.bm_box((0.0, 0.0, 0.52), (7.10, 9.10, 1.04)), basalt, export_col, 0.03))
-    parts.append(_p("MB_FireboxBody", mp.bm_box((0.0, 0.15, 2.04), (6.15, 8.30, 2.02)), stone, export_col, 0.025))
-    parts.append(_p("MB_CatwalkDeck", mp.bm_box((0.0, 0.0, 3.16), (7.15, 9.00, 0.24)), iron, export_col, 0.02))
+    parts.append(_p("MB_BasePlinth", mp.bm_box((0.0, 0.0, 0.52), (7.80, 9.10, 1.04)), basalt, export_col, 0.03))
+    parts.append(_p("MB_FireboxBody", mp.bm_box((0.0, 0.15, 2.04), (6.90, 8.30, 2.02)), stone, export_col, 0.025))
+    parts.append(_p("MB_CatwalkDeck", mp.bm_box((0.0, 0.0, 3.16), (7.86, 9.00, 0.24)), iron, export_col, 0.02))
 
     # Perimeter catwalk railings on left/right sides (leaving front/rear port approaches completely open)
     for sx in (-1.0, 1.0):
         mp.add_catwalk_railing(
             parts,
             f"MB_Rail_{sx:+.0f}",
-            [(sx * 3.42, -3.55, 3.28), (sx * 3.42, 0.0, 3.28), (sx * 3.42, +3.55, 3.28)],
+            [(sx * 3.78, -3.55, 3.28), (sx * 3.78, 0.0, 3.28), (sx * 3.78, +3.55, 3.28)],
             iron,
             export_col,
             height=0.88,
             closed=False,
         )
 
-    # Recessed Side Hearth Fireboxes with proud iron grates & sun-gold mullions (zero Z-fighting)
+    # Recessed Side Hearth Fireboxes with proud iron grates & sun-gold mullions (zero Z-fighting!)
     for sx in (-1.0, 1.0):
-        wx = sx * 3.075
+        wx = sx * 3.45
         for fy in (-1.75, +1.55):
             parts.append(_p(f"MB_HearthSill_{sx:+.0f}_{fy:.1f}", mp.bm_box((wx + sx * 0.08, fy, 1.38), (0.34, 1.95, 0.24)), basalt, export_col, 0.012))
-            parts.append(_p(f"MB_HearthFrame_{sx:+.0f}_{fy:.1f}", mp.bm_box((wx + sx * 0.06, fy, 2.02), (0.24, 1.80, 1.12)), iron, export_col, 0.012))
-            parts.append(_p(f"MB_HearthEmber_{sx:+.0f}_{fy:.1f}", mp.bm_box((wx + sx * 0.12, fy, 2.02), (0.10, 1.42, 0.80)), ember, export_col, 0.004))
+            parts.append(_p(f"MB_HearthFrame_{sx:+.0f}_{fy:.1f}", mp.bm_box((wx + sx * 0.06, fy, 2.02), (0.20, 1.80, 1.12)), iron, export_col, 0.012))
+            parts.append(_p(f"MB_HearthEmber_{sx:+.0f}_{fy:.1f}", mp.bm_box((wx + sx * 0.18, fy, 2.02), (0.10, 1.42, 0.80)), ember, export_col, 0.004))
             for gy in (-0.42, 0.0, +0.42):
-                parts.append(_p(f"MB_HearthBar_{sx:+.0f}_{fy:.1f}_{gy:.2f}", mp.bm_box((wx + sx * 0.20, fy + gy, 2.02), (0.08, 0.09, 0.90)), gold, export_col, 0.005))
+                parts.append(_p(f"MB_HearthBar_{sx:+.0f}_{fy:.1f}_{gy:.2f}", mp.bm_box((wx + sx * 0.27, fy + gy, 2.02), (0.08, 0.09, 0.90)), gold, export_col, 0.005))
 
     # 2. Ports: Belt Fuel In (-2.00, -5.10, 1.00), Water Pipe In (+2.00, -5.10, 1.75), Steam Pipe Out (0.00, +5.10, 1.75)
     _add_fuel_belt_hood(parts, "MB_FuelIn", (-2.00, -5.10, 1.00), mats, export_col, mithril, gold)
@@ -315,7 +317,7 @@ def build_mithril_boiler() -> None:
     parts.append(_p(
         "MB_FeedwaterPipe",
         mp.bm_curved_pipe(
-            [(+2.00, -4.45, 1.75), (+2.00, -3.55, 2.35), (+1.85, -2.55, 3.65), (+1.25, -1.65, 4.35)],
+            [(+2.00, -4.45, 1.75), (+2.00, -3.55, 2.35), (+1.85, -2.55, 3.65), (+1.35, -1.65, 4.35)],
             0.22,
             segs=10,
             collar_indices=[1, 2],
@@ -327,44 +329,44 @@ def build_mithril_boiler() -> None:
     ))
     mp.add_handwheel_valve(parts, "MB_FeedValve", (+2.38, -3.65, 2.45), "+X", 0.34, gold, brass, export_col)
 
-    # 3. Twin Stacked Riveted Mithril Watertube Pressure Drums (Mud Drum Z=4.45, Steam Drum Z=6.95)
+    # 3. Widened Twin Stacked Riveted Mithril Watertube Pressure Drums (Mud Drum Z=4.45, Steam Drum Z=6.95)
     for sy in (-2.05, +0.20, +2.35):
-        parts.append(_p(f"MB_Saddle_{sy:.2f}", mp.bm_box((0.0, sy, 3.72), (3.90, 0.54, 1.12)), iron, export_col, 0.018))
+        parts.append(_p(f"MB_Saddle_{sy:.2f}", mp.bm_box((0.0, sy, 3.72), (4.40, 0.54, 1.12)), iron, export_col, 0.018))
         # Structural A-frame cradle legs flanking upper drum
         for sx in (-1.0, 1.0):
-            parts.append(_p(f"MB_Strut_{sy:.2f}_{sx:+.0f}", mp.bm_beam((sx * 2.15, sy, 3.28), (sx * 1.45, sy, 6.75), 0.24, 0.24), mithril, export_col, 0.012))
+            parts.append(_p(f"MB_Strut_{sy:.2f}_{sx:+.0f}", mp.bm_beam((sx * 2.50, sy, 3.28), (sx * 1.65, sy, 6.75), 0.24, 0.24), mithril, export_col, 0.012))
 
     # Lower Mud Drum
-    parts.append(_p("MB_MudDrum", mp.bm_cylinder((0.0, +0.20, 4.45), 1.32, 6.10, 20, "Y"), mithril, export_col, 0.0, sharp_deg=45.0))
+    parts.append(_p("MB_MudDrum", mp.bm_cylinder((0.0, +0.20, 4.45), 1.45, 6.10, 20, "Y"), mithril, export_col, 0.0, sharp_deg=45.0))
     for by in (-2.45, -0.75, +0.95, +2.65):
-        parts.append(_p(f"MB_MudBand_{by:.2f}", mp.bm_tube_ring((0.0, by, 4.45), 1.42, 1.28, 0.22, 18, "Y"), brass, export_col, 0.0, sharp_deg=45.0))
+        parts.append(_p(f"MB_MudBand_{by:.2f}", mp.bm_tube_ring((0.0, by, 4.45), 1.56, 1.41, 0.22, 18, "Y"), brass, export_col, 0.0, sharp_deg=45.0))
 
     # Upper Steam Separation Drum
-    parts.append(_p("MB_SteamDrum", mp.bm_cylinder((0.0, +0.15, 6.95), 1.60, 6.60, 22, "Y"), mithril, export_col, 0.0, sharp_deg=45.0))
+    parts.append(_p("MB_SteamDrum", mp.bm_cylinder((0.0, +0.15, 6.95), 1.76, 6.60, 22, "Y"), mithril, export_col, 0.0, sharp_deg=45.0))
     for by in (-2.75, -1.05, +0.65, +2.35, +3.20):
-        parts.append(_p(f"MB_SteamBand_{by:.2f}", mp.bm_tube_ring((0.0, by, 6.95), 1.72, 1.56, 0.26, 20, "Y"), gold, export_col, 0.0, sharp_deg=45.0))
+        parts.append(_p(f"MB_SteamBand_{by:.2f}", mp.bm_tube_ring((0.0, by, 6.95), 1.88, 1.72, 0.26, 20, "Y"), gold, export_col, 0.0, sharp_deg=45.0))
 
     # Domed Smokebox Doors Front & Rear + Center Wheel
-    parts.append(_p("MB_FrontFaceRing", mp.bm_cylinder((0.0, -3.22, 6.95), 1.48, 0.30, 18, "Y"), iron, export_col, 0.008))
-    parts.append(_p("MB_FrontFaceHub", mp.bm_cylinder((0.0, -3.40, 6.95), 0.66, 0.24, 14, "Y"), gold, export_col, 0.008))
-    parts.append(_p("MB_DoorWheel", mp.bm_tube_ring((0.0, -3.56, 6.95), 0.42, 0.32, 0.08, 12, "Y"), brass, export_col, 0.0))
-    parts.append(_p("MB_RearDome", mp.bm_cylinder((0.0, +3.55, 6.95), 1.48, 0.38, 18, "Y", radius2=1.06), iron, export_col, 0.008))
+    parts.append(_p("MB_FrontFaceRing", mp.bm_cylinder((0.0, -3.22, 6.95), 1.62, 0.30, 18, "Y"), iron, export_col, 0.008))
+    parts.append(_p("MB_FrontFaceHub", mp.bm_cylinder((0.0, -3.40, 6.95), 0.72, 0.24, 14, "Y"), gold, export_col, 0.008))
+    parts.append(_p("MB_DoorWheel", mp.bm_tube_ring((0.0, -3.56, 6.95), 0.44, 0.34, 0.08, 12, "Y"), brass, export_col, 0.0))
+    parts.append(_p("MB_RearDome", mp.bm_cylinder((0.0, +3.55, 6.95), 1.62, 0.38, 18, "Y", radius2=1.14), iron, export_col, 0.008))
 
     # Diagonal External Watertube Riser Bundles linking Mud Drum -> Steam Drum on both flanks
     for sx in (-1.0, 1.0):
         for ty in (-1.65, -0.55, +0.55, +1.65):
             parts.append(_p(
                 f"MB_WaterTube_{sx:+.0f}_{ty:.2f}",
-                mp.bm_beam((sx * 1.18, ty, 4.75), (sx * 1.46, ty, 6.55), 0.19, 0.19),
+                mp.bm_beam((sx * 1.32, ty, 4.75), (sx * 1.62, ty, 6.55), 0.19, 0.19),
                 copper,
                 export_col,
                 0.008,
             ))
 
     # 4. External Sight-Glass Water Column (single-walled M_FF_ClearCisternGlass) + Front Pressure Gauge
-    sg_x, sg_y = -1.78, -2.95
-    parts.append(_p("MB_SightPipeTop", mp.bm_beam((-1.25, sg_y, 7.15), (sg_x, sg_y, 7.15), 0.16, 0.16), brass, export_col, 0.008))
-    parts.append(_p("MB_SightPipeBot", mp.bm_beam((-1.15, sg_y, 4.65), (sg_x, sg_y, 4.65), 0.16, 0.16), brass, export_col, 0.008))
+    sg_x, sg_y = -2.02, -2.95
+    parts.append(_p("MB_SightPipeTop", mp.bm_beam((-1.42, sg_y, 7.15), (sg_x, sg_y, 7.15), 0.16, 0.16), brass, export_col, 0.008))
+    parts.append(_p("MB_SightPipeBot", mp.bm_beam((-1.32, sg_y, 4.65), (sg_x, sg_y, 4.65), 0.16, 0.16), brass, export_col, 0.008))
     parts.append(_p("MB_SightCapBot", mp.bm_cylinder((sg_x, sg_y, 4.78), 0.28, 0.26, 12, "Z"), gold, export_col, 0.008))
     parts.append(_p("MB_SightCapTop", mp.bm_cylinder((sg_x, sg_y, 7.02), 0.28, 0.26, 12, "Z"), gold, export_col, 0.008))
     parts.append(_p("MB_SightCoreGlow", mp.bm_cylinder((sg_x, sg_y, 5.72), 0.11, 1.75, 10, "Z"), gold_glow, export_col, 0.0))
@@ -379,17 +381,17 @@ def build_mithril_boiler() -> None:
         recalc_normals=False,
     ))
 
-    mp.add_pressure_gauge(parts, "MB_Gauge", (-1.15, -3.48, 5.65), "-Y", 0.44, gold, gold_glow, iron, export_col)
-    parts.append(_p("MB_GaugeStem", mp.bm_beam((-0.75, -2.95, 5.05), (-1.15, -3.35, 5.65), 0.13, 0.13), brass, export_col, 0.006))
+    mp.add_pressure_gauge(parts, "MB_Gauge", (-1.30, -3.48, 5.65), "-Y", 0.44, gold, gold_glow, iron, export_col)
+    parts.append(_p("MB_GaugeStem", mp.bm_beam((-0.85, -2.95, 5.05), (-1.30, -3.35, 5.65), 0.13, 0.13), brass, export_col, 0.006))
 
     # 5. Superheater Steam Dome + Twin Chimneys + Rear Collector Manifold to SteamOut (0, +5.10, 1.75)
-    parts.append(_p("MB_SuperDome", mp.bm_cylinder((0.0, +0.95, 8.75), 0.96, 1.05, 16, "Z"), brass, export_col, 0.0, sharp_deg=45.0))
-    parts.append(_p("MB_SuperCap", mp.bm_cylinder((0.0, +0.95, 9.42), 0.98, 0.36, 16, "Z", radius2=0.52), gold, export_col, 0.0, sharp_deg=45.0))
+    parts.append(_p("MB_SuperDome", mp.bm_cylinder((0.0, +0.95, 8.85), 1.00, 1.05, 16, "Z"), brass, export_col, 0.0, sharp_deg=45.0))
+    parts.append(_p("MB_SuperCap", mp.bm_cylinder((0.0, +0.95, 9.52), 1.02, 0.36, 16, "Z", radius2=0.54), gold, export_col, 0.0, sharp_deg=45.0))
 
     parts.append(_p(
         "MB_SteamCollector",
         mp.bm_curved_pipe(
-            [(0.0, +0.95, 9.25), (0.0, +3.75, 8.95), (0.0, +4.35, 6.20), (0.0, +4.42, 1.75)],
+            [(0.0, +0.95, 9.35), (0.0, +3.75, 9.05), (0.0, +4.35, 6.20), (0.0, +4.42, 1.75)],
             0.34,
             segs=12,
             collar_indices=[1, 2],
@@ -400,19 +402,19 @@ def build_mithril_boiler() -> None:
         sharp_deg=45.0,
     ))
 
-    for sx in (-1.35, +1.35):
-        parts.append(_p(f"MB_StackBase_{sx:+.0f}", mp.bm_cylinder((sx, -2.05, 7.95), 0.72, 1.35, 14, "Z", radius2=0.58), iron, export_col, 0.012))
-        parts.append(_p(f"MB_StackPipe_{sx:+.0f}", mp.bm_cylinder((sx, -2.05, 9.35), 0.54, 1.75, 14, "Z", radius2=0.46), iron, export_col, 0.01))
-        parts.append(_p(f"MB_StackBand_{sx:+.0f}", mp.bm_tube_ring((sx, -2.05, 9.20), 0.60, 0.48, 0.20, 14, "Z"), gold, export_col, 0.008))
-        parts.append(_p(f"MB_StackCrown_{sx:+.0f}", mp.bm_tube_ring((sx, -2.05, 10.24), 0.66, 0.38, 0.24, 14, "Z"), brass, export_col, 0.01))
-        parts.append(_p(f"MB_StackGlow_{sx:+.0f}", mp.bm_cylinder((sx, -2.05, 10.12), 0.36, 0.08, 10, "Z"), ember, export_col, 0.0))
+    for sx in (-1.55, +1.55):
+        parts.append(_p(f"MB_StackBase_{sx:+.0f}", mp.bm_cylinder((sx, -2.05, 8.05), 0.72, 1.35, 14, "Z", radius2=0.58), iron, export_col, 0.012))
+        parts.append(_p(f"MB_StackPipe_{sx:+.0f}", mp.bm_cylinder((sx, -2.05, 9.40), 0.54, 1.70, 14, "Z", radius2=0.46), iron, export_col, 0.01))
+        parts.append(_p(f"MB_StackBand_{sx:+.0f}", mp.bm_tube_ring((sx, -2.05, 9.26), 0.60, 0.48, 0.20, 14, "Z"), gold, export_col, 0.008))
+        parts.append(_p(f"MB_StackCrown_{sx:+.0f}", mp.bm_tube_ring((sx, -2.05, 10.28), 0.66, 0.38, 0.24, 14, "Z"), brass, export_col, 0.01))
+        parts.append(_p(f"MB_StackGlow_{sx:+.0f}", mp.bm_cylinder((sx, -2.05, 10.16), 0.36, 0.08, 10, "Z"), ember, export_col, 0.0))
 
     _check_budget("SM_FF_MithrilBoiler", parts, 12000)
 
     ucx_boxes = [
-        ("UCX_SM_FF_MithrilBoiler_01", (0.0, 0.0, 1.65), (7.10, 9.10, 3.30)),
-        ("UCX_SM_FF_MithrilBoiler_02", (0.0, 0.15, 5.75), (4.60, 7.20, 5.10)),
-        ("UCX_SM_FF_MithrilBoiler_03", (0.0, -2.05, 8.95), (3.80, 1.65, 3.00)),
+        ("UCX_SM_FF_MithrilBoiler_01", (0.0, 0.0, 1.65), (7.85, 9.10, 3.30)),
+        ("UCX_SM_FF_MithrilBoiler_02", (0.0, 0.15, 5.75), (5.10, 7.20, 5.10)),
+        ("UCX_SM_FF_MithrilBoiler_03", (0.0, -2.05, 8.95), (4.20, 1.65, 3.00)),
     ]
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_MithrilBoiler",
@@ -420,7 +422,7 @@ def build_mithril_boiler() -> None:
         ucx_boxes=ucx_boxes,
         export_col=export_col,
         mat_ucx=iron,
-        cam_loc=Vector((14.4, -15.8, 10.6)),
+        cam_loc=Vector((15.2, -16.4, 10.8)),
         target=Vector((0.0, -0.1, 4.6)),
         lights=MACHINE_LIGHTS,
         blend_out=T6_BLEND_DIR / "SM_FF_MithrilBoiler.blend",
@@ -683,19 +685,19 @@ def _build_arcane_boiler_bastions_and_hearths(
     ember = mats["M_FF_EmberGlow"]
     violet = mats["MI_FF_AstralVioletGlow"]
 
-    # 4 Colossal Stepped Corner Bastions centered directly above foot_01..04 ((±6.20, ±6.80, 1.00))
+    # 4 Colossal Stepped Corner Bastions centered directly above foot_01..04 ((±6.40, ±6.80, 1.00))
     for sname, (fx, fy, _fz) in ARCANE_BOILER_SOCKETS:
-        parts.append(_p(f"AB_BastionFoot_{sname}", mp.bm_frustum(0.0, 1.65, 1.25, 1.25, 1.08, 1.08, cx=fx, cy=fy), basalt, col, 0.02))
-        parts.append(_p(f"AB_BastionShaft_{sname}", _oct_ring_frustum(1.62, 4.35, 1.18, 0.94, cx=fx, cy=fy), basalt, col, 0.0))
-        parts.append(_p(f"AB_BastionCollar_{sname}", mp.bm_box((fx, fy, 4.46), (1.88, 1.88, 0.28)), gold, col, 0.012))
-        parts.append(_p(f"AB_BastionFinial_{sname}", mp.bm_frustum(4.60, 5.15, 0.56, 0.56, 0.24, 0.24, cx=fx, cy=fy), mithril, col, 0.0))
+        parts.append(_p(f"AB_BastionFoot_{sname}", mp.bm_frustum(0.0, 1.65, 1.08, 1.08, 0.96, 0.96, cx=fx, cy=fy), basalt, col, 0.02))
+        parts.append(_p(f"AB_BastionShaft_{sname}", _oct_ring_frustum(1.62, 4.35, 1.04, 0.88, cx=fx, cy=fy), basalt, col, 0.0))
+        parts.append(_p(f"AB_BastionCollar_{sname}", mp.bm_box((fx, fy, 4.46), (1.76, 1.76, 0.28)), gold, col, 0.012))
+        parts.append(_p(f"AB_BastionFinial_{sname}", mp.bm_frustum(4.60, 5.15, 0.52, 0.52, 0.22, 0.22, cx=fx, cy=fy), mithril, col, 0.0))
         # Proud diagonal ward rune plaque facing outward from corner
         sx = -1.0 if fx < 0.0 else 1.0
         sy = -1.0 if fy < 0.0 else 1.0
         diag = math.degrees(math.atan2(sy, sx))
-        px, py = fx + sx * 0.84, fy + sy * 0.84
-        parts.append(_p(f"AB_BastionRuneFrame_{sname}", mp.bm_box((px, py, 2.85), (0.16, 0.62, 1.48), (0.0, 0.0, diag)), iron, col, 0.0))
-        parts.append(_p(f"AB_BastionRuneGlow_{sname}", mp.bm_box((px + sx * 0.08, py + sy * 0.08, 2.85), (0.08, 0.36, 1.12), (0.0, 0.0, diag)), violet, col, 0.0))
+        px, py = fx + sx * 0.74, fy + sy * 0.74
+        parts.append(_p(f"AB_BastionRuneFrame_{sname}", mp.bm_box((px, py, 2.85), (0.22, 0.62, 1.48), (0.0, 0.0, diag)), iron, col, 0.0))
+        parts.append(_p(f"AB_BastionRuneGlow_{sname}", mp.bm_box((px + sx * 0.11, py + sy * 0.11, 2.85), (0.08, 0.36, 1.12), (0.0, 0.0, diag)), violet, col, 0.0))
 
     # Multi-stepped Citadel Furnace Platform & Heavy Mithril Catwalk Deck (Z = 0.0..4.35 m)
     parts.append(_p("AB_PlinthLower", mp.bm_box((0.0, 0.0, 0.78), (14.40, 15.60, 1.56)), basalt, col, 0.025))
@@ -703,7 +705,7 @@ def _build_arcane_boiler_bastions_and_hearths(
     parts.append(_p("AB_FireboxGallery", mp.bm_box((0.0, 0.0, 2.95), (12.80, 13.80, 2.55)), stone, col, 0.02))
     parts.append(_p("AB_CatwalkDeck", mp.bm_box((0.0, 0.0, 4.30), (13.80, 14.80, 0.32)), iron, col, 0.018))
 
-    # Perimeter Wrought-Iron Catwalk Handrails along East/West galleries & front walkways
+    # Perimeter Wrought-Iron Catwalk Handrails along East/West galleries & inner front bay (cleanly clear of ±4.00 ports!)
     for sx in (-1.0, 1.0):
         mp.add_catwalk_railing(
             parts,
@@ -717,7 +719,7 @@ def _build_arcane_boiler_bastions_and_hearths(
         mp.add_catwalk_railing(
             parts,
             f"AB_FrontRail_{sx:+.0f}",
-            [(sx * 5.05, -7.22, 4.46), (sx * 1.45, -7.22, 4.46)],
+            [(sx * 2.75, -7.22, 4.46), (sx * 1.20, -7.22, 4.46)],
             iron,
             col,
             height=0.96,
@@ -758,26 +760,30 @@ def build_arcane_boiler() -> None:
     # 1. Stepped Citadel Bastions, Gallery Deck & 6 Blazing Fireboxes (Z = 0.0..5.15 m)
     _build_arcane_boiler_bastions_and_hearths(parts, mats, export_col)
 
-    # 2. Ports: Fuel Belt (-3.40, -8.60, 1.00), Water Pipe (+3.40, -8.60, 1.75), Steam Out (0.00, +8.60, 1.75)
-    _add_fuel_belt_hood(parts, "AB_FuelIn", (-3.40, -8.60, 1.00), mats, export_col, mithril, gold)
-    parts.append(_p("AB_HopperPlinth", mp.bm_box((-3.40, -7.15, 2.95), (2.20, 1.85, 1.35)), iron, export_col, 0.0))
-    parts.append(_p("AB_HopperCup", mp.bm_frustum(3.60, 5.45, 1.28, 1.08, 0.88, 0.72, cx=-3.40, cy=-6.85), mithril, export_col, 0.0))
-    parts.append(_p("AB_HopperRim", mp.bm_box((-3.40, -6.85, 5.56), (2.05, 1.72, 0.24)), gold, export_col, 0.0))
-    parts.append(_p("AB_HopperChute", mp.bm_beam((-3.40, -6.20, 4.95), (-3.40, -4.60, 4.45), 0.78, 0.68), iron, export_col, 0.0))
+    # 2. Ports: Fuel Belt (-4.00, -8.60, 1.00), Water Pipe (+4.00, -8.60, 1.75), Steam Out (0.00, +8.60, 1.75)
+    _add_fuel_belt_hood(parts, "AB_FuelIn", (-4.00, -8.60, 1.00), mats, export_col, mithril, gold)
+    parts.append(_p("AB_HopperPlinth", mp.bm_box((-4.00, -7.15, 2.95), (2.20, 1.85, 1.35)), iron, export_col, 0.0))
+    parts.append(_p("AB_HopperCup", mp.bm_frustum(3.60, 5.45, 1.28, 1.08, 0.88, 0.72, cx=-4.00, cy=-6.85), mithril, export_col, 0.0))
+    parts.append(_p("AB_HopperRim", mp.bm_box((-4.00, -6.85, 5.56), (2.05, 1.72, 0.24)), gold, export_col, 0.0))
+    parts.append(_p("AB_HopperChute", mp.bm_beam((-4.00, -6.20, 4.95), (-4.00, -4.60, 4.45), 0.78, 0.68), iron, export_col, 0.0))
 
-    _add_high_pressure_pipe_port(parts, "AB_WaterIn", (+3.40, -8.60, 1.75), -1.0, mats, export_col, gold, mithril, ped_w=1.65)
+    _add_high_pressure_pipe_port(parts, "AB_WaterIn", (+4.00, -8.60, 1.75), -1.0, mats, export_col, gold, mithril, ped_w=1.65)
     _add_high_pressure_pipe_port(parts, "AB_SteamOut", (0.00, +8.60, 1.75), +1.0, mats, export_col, gold, mithril, ped_w=1.80)
 
     # Water distribution manifold + Clean Over-Deck Y-Split Copper Risers (zero wall clipping!)
-    parts.append(_p("AB_WaterValveChest", mp.bm_box((+3.40, -7.30, 1.85), (1.42, 1.28, 1.10)), brass, export_col, 0.012))
-    mp.add_handwheel_valve(parts, "AB_WaterValve", (+4.28, -7.30, 1.85), "+X", 0.44, gold, brass, export_col)
-    parts.append(_p("AB_WaterTrunkPipe", mp.bm_cylinder((+3.40, -7.15, 3.55), 0.26, 2.95, 10, "Z"), copper, export_col, 0.0, sharp_deg=45.0))
-    parts.append(_p("AB_WaterSplitterBox", mp.bm_box((+3.40, -7.00, 4.95), (0.85, 0.85, 0.72)), gold, export_col, 0.0))
-    for dx_target in (-4.25, +4.25):
+    parts.append(_p("AB_WaterValveChest", mp.bm_box((+4.00, -7.30, 1.85), (1.42, 1.28, 1.10)), brass, export_col, 0.012))
+    mp.add_handwheel_valve(parts, "AB_WaterValve", (+3.12, -7.30, 1.85), "-X", 0.44, gold, brass, export_col)
+    parts.append(_p("AB_WaterTrunkPipe", mp.bm_cylinder((+4.00, -7.15, 3.55), 0.26, 2.95, 10, "Z"), copper, export_col, 0.0, sharp_deg=45.0))
+    parts.append(_p("AB_WaterSplitterBox", mp.bm_box((+4.00, -7.00, 4.95), (0.85, 0.85, 0.72)), gold, export_col, 0.0))
+    water_riser_paths = [
+        ("+4.25", [(+4.00, -6.85, 4.95), (+4.15, -5.85, 5.35), (+4.25, -4.85, 5.85), (+4.25, -3.95, 6.20)]),
+        ("-4.25", [(+4.00, -6.85, 4.95), (+2.20, -5.85, 4.85), (-2.20, -5.85, 4.85), (-4.25, -4.85, 5.75), (-4.25, -3.95, 6.20)]),
+    ]
+    for rtag, rpts in water_riser_paths:
         parts.append(_p(
-            f"AB_WaterRiser_{dx_target:+.2f}",
+            f"AB_WaterRiser_{rtag}",
             mp.bm_curved_pipe(
-                [(+3.40, -6.85, 4.95), (dx_target * 0.85, -6.15, 5.10), (dx_target, -4.85, 5.75), (dx_target, -3.95, 6.20)],
+                rpts,
                 0.22,
                 segs=8,
                 collar_indices=[1],
@@ -1348,13 +1354,18 @@ def main() -> int:
 
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     only_mk3 = "--only-mk3" in argv
-    if not only_mk3:
+    only_boilers = "--only-boilers" in argv
+    if only_boilers:
         build_mithril_boiler()
-        build_mithril_turbine()
-    build_arcane_boiler()
-    build_astral_dynamo()
-    if not only_mk3:
-        build_superheated_steam_icon()
+        build_arcane_boiler()
+    else:
+        if not only_mk3:
+            build_mithril_boiler()
+            build_mithril_turbine()
+        build_arcane_boiler()
+        build_astral_dynamo()
+        if not only_mk3:
+            build_superheated_steam_icon()
     print("[FantisFactory] Tier 6 & Tier 7 Steam Power meshes & icons generated cleanly.")
     return 0
 

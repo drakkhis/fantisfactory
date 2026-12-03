@@ -2,9 +2,9 @@
 """
 Procedural Blender 5.3.0 generator for Tier 3 Native C++ Steam & Wind Power Buildables:
   1. SM_FF_SteamBoiler
-       - Footprint 6.8m x 9.6m x 9.2m, 4 SOCKET_foot_01..04 at (+-2.80, +-3.80, 1.00)
-       - Belt Fuel Input:  (-1.80, -4.60, 1.00)  -> UE (-180, +460, 100)
-       - Pipe Water Input: (+1.80, -4.60, 1.75)  -> UE (+180, +460, 175)
+       - Footprint 7.6m x 9.6m x 9.26m, 4 SOCKET_foot_01..04 at (+-3.20, +-3.80, 1.00)
+       - Belt Fuel Input:  (-2.00, -4.60, 1.00)  -> UE (-200, +460, 100)
+       - Pipe Water Input: (+2.00, -4.60, 1.75)  -> UE (+200, +460, 175)
        - Pipe Steam Out:   ( 0.00, +4.60, 1.75)  -> UE (   0, -460, 175)
   2. SM_FF_SteamTurbine_Body + SM_FF_SteamTurbine_Flywheel
        - Footprint 7.6m x 9.6m x 7.4m, 4 SOCKET_foot_01..04 at (+-3.20, +-3.80, 1.00)
@@ -51,10 +51,10 @@ QA_DIR = REPO_ROOT / "assets" / "exports" / "tier03" / "qa"
 SCRATCH_BLEND_DIR = REPO_ROOT / "build" / "icon_scenes"
 
 BOILER_SOCKETS: list[tuple[str, tuple[float, float, float]]] = [
-    ("foot_01", (-2.80, -3.80, 1.00)),
-    ("foot_02", (+2.80, -3.80, 1.00)),
-    ("foot_03", (+2.80, +3.80, 1.00)),
-    ("foot_04", (-2.80, +3.80, 1.00)),
+    ("foot_01", (-3.20, -3.80, 1.00)),
+    ("foot_02", (+3.20, -3.80, 1.00)),
+    ("foot_03", (+3.20, +3.80, 1.00)),
+    ("foot_04", (-3.20, +3.80, 1.00)),
 ]
 
 TURBINE_SOCKETS: list[tuple[str, tuple[float, float, float]]] = [
@@ -131,7 +131,7 @@ def _add_pipe_port(
 
 
 def build_steam_boiler() -> None:
-    """Firetube Steam Boiler (SM_FF_SteamBoiler, 6.8m x 9.6m x 9.2m)."""
+    """Firetube Steam Boiler (SM_FF_SteamBoiler, 7.6m x 9.6m x 9.26m — width matched to Mk.1 Turbine)."""
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     export_col = toolkit._get_or_create_collection("Export_Model")
     mats = mp.ensure_t2_materials()
@@ -145,79 +145,95 @@ def build_steam_boiler() -> None:
 
     parts: list[bpy.types.Object] = []
 
-    # 1. Corner Dressed-Stone Piers over foot_01..04 + Continuous Brick Firebox Base
+    # 1. Corner Dressed-Stone Piers matching Turbine width (7.60m clearance) + Continuous Brick Firebox Base
     for sname, (fx, fy, _fz) in BOILER_SOCKETS:
-        parts.append(_part(f"Blr_Pier_{sname}", mp.bm_frustum(0.0, 2.75, 0.56, 0.56, 0.44, 0.44, cx=fx, cy=fy), stone, export_col, 0.025, bevel_segments=1))
-        parts.append(_part(f"Blr_PierCap_{sname}", mp.bm_box((fx, fy, 2.85), (0.94, 0.94, 0.22)), iron, export_col, 0.012))
+        sx = -1.0 if fx < 0.0 else 1.0
+        px_p = sx * 3.46
+        parts.append(_part(f"Blr_Pier_{sname}", mp.bm_frustum(0.0, 2.76, 0.30, 0.48, 0.26, 0.42, cx=px_p, cy=fy), stone, export_col, 0.02, bevel_segments=1))
+        parts.append(_part(f"Blr_PierCap_{sname}", mp.bm_box((px_p, fy, 2.85), (0.62, 0.90, 0.22)), iron, export_col, 0.012))
 
-    parts.append(_part("Blr_BaseSlab", mp.bm_box((0.0, 0.0, 0.55), (6.50, 8.20, 1.10)), stone, export_col, 0.03, bevel_segments=1))
-    parts.append(_part("Blr_FireboxMain", mp.bm_box((0.0, 0.20, 2.05), (5.80, 7.60, 2.00)), brick, export_col, 0.025, bevel_segments=1))
-    parts.append(_part("Blr_DeckWalk", mp.bm_box((0.0, 0.0, 3.12), (6.40, 8.20, 0.22)), basalt, export_col, 0.02))
+    parts.append(_part("Blr_BaseSlab", mp.bm_box((0.0, 0.0, 0.55), (7.20, 8.20, 1.10)), stone, export_col, 0.03, bevel_segments=1))
+    parts.append(_part("Blr_FireboxMain", mp.bm_box((0.0, 0.20, 2.05), (6.40, 7.50, 2.00)), brick, export_col, 0.025, bevel_segments=1))
+    parts.append(_part("Blr_DeckWalk", mp.bm_box((0.0, 0.0, 3.12), (7.16, 8.20, 0.22)), basalt, export_col, 0.02))
 
-    # Glowing Hearth Fire Grates on left & right walls of Brick Firebox
+    # Flanking Wrought-Iron Catwalk Handrails along East/West Deck Edges
     for sx in (-1.0, 1.0):
+        mp.add_catwalk_railing(
+            parts,
+            f"Blr_SideRail_{sx:+.0f}",
+            [(sx * 3.42, -2.90, 3.23), (sx * 3.42, 0.0, 3.23), (sx * 3.42, +2.90, 3.23)],
+            iron,
+            export_col,
+            height=0.85,
+            closed=False,
+        )
+
+    # Glowing Hearth Fire Grates on left & right walls of Brick Firebox (proud >= 6cm, zero Z-fighting!)
+    for sx in (-1.0, 1.0):
+        wx = sx * 3.20
         for fy in (-1.20, +1.50):
-            parts.append(_part(f"Blr_GrateFrame_{sx}_{fy:.1f}", mp.bm_box((sx * 2.92, fy, 1.95), (0.28, 1.45, 1.12)), iron, export_col, 0.012))
-            parts.append(_part(f"Blr_GrateGlow_{sx}_{fy:.1f}", mp.bm_box((sx * 2.86, fy, 1.95), (0.24, 1.12, 0.82)), ember, export_col, 0.004))
+            parts.append(_part(f"Blr_GrateFrame_{sx:+.0f}_{fy:.1f}", mp.bm_box((wx + sx * 0.04, fy, 1.95), (0.20, 1.45, 1.12)), iron, export_col, 0.012))
+            parts.append(_part(f"Blr_GrateGlow_{sx:+.0f}_{fy:.1f}", mp.bm_box((wx + sx * 0.14, fy, 1.95), (0.12, 1.12, 0.82)), ember, export_col, 0.004))
+            for gy in (-0.34, 0.0, +0.34):
+                parts.append(_part(f"Blr_GrateBar_{sx:+.0f}_{fy:.1f}_{gy:+.2f}", mp.bm_box((wx + sx * 0.23, fy + gy, 1.95), (0.06, 0.08, 0.90)), iron, export_col, 0.004))
 
-    # 2. Front Fuel Belt Hood (-1.80, -4.60, 1.00) & Coal Hopper + Front Water Pipe Port (+1.80, -4.60, 1.75)
-    # Fuel Hood (clear 1.88m width extending to -4.74m)
-    fx_b, fy_b = -1.80, -4.60
-    parts.append(_part("Blr_FuelSill", mp.bm_box((fx_b, fy_b + 0.42, 0.45), (2.36, 1.12, 0.90)), stone, export_col, 0.02))
-    parts.append(_part("Blr_FuelBed", mp.bm_box((fx_b, fy_b + 0.42, 0.94), (1.92, 1.14, 0.08)), iron, export_col, 0.008))
+    # 2. Front Fuel Belt Hood (-2.00, -4.60, 1.00) & Coal Hopper + Front Water Pipe Port (+2.00, -4.60, 1.75)
+    fx_b, fy_b = -2.00, -4.60
+    parts.append(_part("Blr_FuelSill", mp.bm_box((fx_b, fy_b + 0.42, 0.45), (2.24, 1.12, 0.90)), stone, export_col, 0.02))
+    parts.append(_part("Blr_FuelBed", mp.bm_box((fx_b, fy_b + 0.42, 0.94), (1.88, 1.14, 0.08)), iron, export_col, 0.008))
     for sx in (-1.0, 1.0):
-        parts.append(_part(f"Blr_FuelCheek_{sx}", mp.bm_box((fx_b + sx * 1.08, fy_b + 0.42, 1.56), (0.28, 1.12, 1.24)), iron, export_col, 0.014))
-    parts.append(_part("Blr_FuelLintel", mp.bm_box((fx_b, fy_b + 0.42, 2.24), (2.44, 1.16, 0.22)), brass, export_col, 0.012))
+        parts.append(_part(f"Blr_FuelCheek_{sx:+.0f}", mp.bm_box((fx_b + sx * 1.02, fy_b + 0.42, 1.56), (0.16, 1.12, 1.24)), iron, export_col, 0.012))
+    parts.append(_part("Blr_FuelLintel", mp.bm_box((fx_b, fy_b + 0.42, 2.24), (2.24, 1.16, 0.22)), brass, export_col, 0.012))
     mp.add_port_void_plane(parts, "Blr_FuelThroat", (fx_b, fy_b + 0.90, 1.55), 1.86, 1.06, "-Y", export_col, thickness=0.06, mat_void=mats["M_FF_PortVoid"])
-    parts.append(_part("Blr_CoalHopper", mp.bm_frustum(2.35, 3.35, 1.05, 0.72, 0.76, 0.56, cx=fx_b, cy=-3.45), iron, export_col, 0.015))
+    parts.append(_part("Blr_CoalHopper", mp.bm_frustum(2.35, 3.35, 1.02, 0.72, 0.74, 0.56, cx=fx_b, cy=-3.45), iron, export_col, 0.015))
 
-    # Water Intake Port (+1.80, -4.60, 1.75) + Rear Steam Output Port (0.00, +4.60, 1.75)
-    _add_pipe_port(parts, "Blr_WaterIn", (+1.80, -4.60, 1.75), -1.0, mats, export_col)
+    # Water Intake Port (+2.00, -4.60, 1.75) + Rear Steam Output Port (0.00, +4.60, 1.75)
+    _add_pipe_port(parts, "Blr_WaterIn", (+2.00, -4.60, 1.75), -1.0, mats, export_col)
     _add_pipe_port(parts, "Blr_SteamOut", (0.00, +4.60, 1.75), +1.0, mats, export_col)
 
-    # 3. Massive Horizontal Firetube Pressure Drum + Brass Bands + Smokebox Door (Z = 4.95m)
+    # 3. Widened Horizontal Firetube Pressure Drum + Brass Bands + Smokebox Door (Z = 5.10m)
     for sy in (-1.95, 0.0, +1.95):
-        parts.append(_part(f"Blr_Saddle_{sy:.2f}", mp.bm_box((0.0, sy, 3.65), (3.60, 0.54, 0.96)), iron, export_col, 0.018))
-    parts.append(_part("Blr_DrumBody", mp.bm_cylinder((0.0, +0.20, 4.95), 1.82, 6.20, 24, "Y"), copper, export_col, 0.0, sharp_angle_deg=45.0))
+        parts.append(_part(f"Blr_Saddle_{sy:.2f}", mp.bm_box((0.0, sy, 3.68), (4.20, 0.54, 1.02)), iron, export_col, 0.018))
+    parts.append(_part("Blr_DrumBody", mp.bm_cylinder((0.0, +0.20, 5.10), 2.02, 6.20, 24, "Y"), copper, export_col, 0.0, sharp_angle_deg=45.0))
     for by in (-2.55, -1.05, +0.45, +1.95, +3.10):
-        parts.append(_part(f"Blr_DrumBand_{by:.2f}", mp.bm_tube_ring((0.0, by, 4.95), 1.94, 1.78, 0.24, 18, "Y"), brass, export_col, 0.0, sharp_angle_deg=45.0))
+        parts.append(_part(f"Blr_DrumBand_{by:.2f}", mp.bm_tube_ring((0.0, by, 5.10), 2.14, 2.00, 0.24, 18, "Y"), brass, export_col, 0.0, sharp_angle_deg=45.0))
 
-    # Domed rear & front smokebox doors + front handwheel & glowing peep hatch
-    parts.append(_part("Blr_FrontDoorRing", mp.bm_cylinder((0.0, -2.96, 4.95), 1.72, 0.28, 18, "Y"), iron, export_col, 0.008))
-    parts.append(_part("Blr_FrontDoorHub", mp.bm_cylinder((0.0, -3.14, 4.95), 0.72, 0.22, 14, "Y"), brass, export_col, 0.008))
-    parts.append(_part("Blr_DoorWheel", mp.bm_tube_ring((0.0, -3.28, 4.95), 0.42, 0.32, 0.08, 12, "Y"), brass, export_col, 0.0))
-    parts.append(_part("Blr_RearDome", mp.bm_cylinder((0.0, +3.35, 4.95), 1.65, 0.34, 18, "Y", radius2=1.18), iron, export_col, 0.008))
+    # Domed rear & front smokebox doors + front handwheel
+    parts.append(_part("Blr_FrontDoorRing", mp.bm_cylinder((0.0, -2.96, 5.10), 1.90, 0.28, 18, "Y"), iron, export_col, 0.008))
+    parts.append(_part("Blr_FrontDoorHub", mp.bm_cylinder((0.0, -3.14, 5.10), 0.78, 0.22, 14, "Y"), brass, export_col, 0.008))
+    parts.append(_part("Blr_DoorWheel", mp.bm_tube_ring((0.0, -3.28, 5.10), 0.46, 0.34, 0.08, 12, "Y"), brass, export_col, 0.0))
+    parts.append(_part("Blr_RearDome", mp.bm_cylinder((0.0, +3.35, 5.10), 1.82, 0.36, 18, "Y", radius2=1.28), iron, export_col, 0.008))
 
     # 4. Twin Top Brass Steam Domes + Bourdon Pressure Gauge + Steam Whistles + Overhead Downcomer
     for dy in (-0.45, +1.85):
-        parts.append(_part(f"Blr_DomeCyl_{dy:.2f}", mp.bm_cylinder((0.0, dy, 6.95), 0.88, 1.15, 16, "Z"), brass, export_col, 0.0, sharp_angle_deg=45.0))
-        parts.append(_part(f"Blr_DomeCap_{dy:.2f}", mp.bm_cylinder((0.0, dy, 7.65), 0.90, 0.38, 16, "Z", radius2=0.45), copper, export_col, 0.0, sharp_angle_deg=45.0))
+        parts.append(_part(f"Blr_DomeCyl_{dy:.2f}", mp.bm_cylinder((0.0, dy, 7.15), 0.94, 1.15, 16, "Z"), brass, export_col, 0.0, sharp_angle_deg=45.0))
+        parts.append(_part(f"Blr_DomeCap_{dy:.2f}", mp.bm_cylinder((0.0, dy, 7.85), 0.96, 0.38, 16, "Z", radius2=0.48), copper, export_col, 0.0, sharp_angle_deg=45.0))
 
     # Overhead copper steam collector header bridging domes down to SteamOutput flange (0, +4.60, 1.75)
-    parts.append(_part("Blr_HeaderPipeTop", mp.bm_beam((0.0, -0.45, 7.80), (0.0, +3.85, 7.80), 0.56, 0.56), copper, export_col, 0.015))
-    parts.append(_part("Blr_HeaderPipeDrop", mp.bm_beam((0.0, +3.85, 7.80), (0.0, +4.06, 1.75), 0.58, 0.58), copper, export_col, 0.015))
-    parts.append(_part("Blr_HeaderElbow", mp.bm_cylinder((0.0, +3.85, 7.80), 0.42, 0.65, 12, "Z"), brass, export_col, 0.01))
+    parts.append(_part("Blr_HeaderPipeTop", mp.bm_beam((0.0, -0.45, 7.98), (0.0, +3.85, 7.98), 0.56, 0.56), copper, export_col, 0.015))
+    parts.append(_part("Blr_HeaderPipeDrop", mp.bm_beam((0.0, +3.85, 7.98), (0.0, +4.06, 1.75), 0.58, 0.58), copper, export_col, 0.015))
+    parts.append(_part("Blr_HeaderElbow", mp.bm_cylinder((0.0, +3.85, 7.98), 0.42, 0.65, 12, "Z"), brass, export_col, 0.01))
 
-    # Glowing Bourdon Pressure Gauge facing forward-left + Twin Brass Relief Whistles
-    parts.append(_part("Blr_GaugeCase", mp.bm_cylinder((-1.25, -2.55, 6.35), 0.48, 0.24, 16, "Y"), brass, export_col, 0.01))
-    parts.append(_part("Blr_GaugeDial", mp.bm_cylinder((-1.25, -2.68, 6.35), 0.36, 0.06, 16, "Y"), ember, export_col, 0.004))
-    parts.append(_part("Blr_GaugeStem", mp.bm_beam((-0.75, -2.55, 5.70), (-1.25, -2.55, 6.35), 0.14, 0.14), copper, export_col, 0.005))
-    parts.append(_part("Blr_Whistle", mp.bm_cylinder((+0.68, +0.75, 7.25), 0.16, 0.95, 12, "Z"), brass, export_col, 0.008))
+    # Glowing Bourdon Pressure Gauge facing forward-left (clear of DrumBand_-2.55 & FrontDoorRing -2.82 -> zero Z-fighting)
+    parts.append(_part("Blr_GaugeCase", mp.bm_cylinder((-1.38, -2.76, 6.55), 0.48, 0.24, 16, "Y"), brass, export_col, 0.01))
+    parts.append(_part("Blr_GaugeDial", mp.bm_cylinder((-1.38, -2.90, 6.55), 0.36, 0.06, 16, "Y"), ember, export_col, 0.004))
+    parts.append(_part("Blr_GaugeStem", mp.bm_beam((-0.85, -2.55, 5.85), (-1.38, -2.76, 6.55), 0.14, 0.14), copper, export_col, 0.005))
+    parts.append(_part("Blr_Whistle", mp.bm_cylinder((+0.78, +0.75, 7.45), 0.16, 0.95, 12, "Z"), brass, export_col, 0.008))
 
-    # 5. Tall Front Smokestack Chimney rising to Z = 9.20m
+    # 5. Tall Front Smokestack Chimney rising to Z = 9.26m (within 9.30m clearance!)
     sx_c, sy_c = 0.0, -2.35
-    parts.append(_part("Blr_StackPlinth", mp.bm_cylinder((sx_c, sy_c, 6.95), 0.92, 1.25, 14, "Z", radius2=0.72), iron, export_col, 0.012))
-    parts.append(_part("Blr_StackShaft", mp.bm_cylinder((sx_c, sy_c, 8.20), 0.68, 1.85, 14, "Z", radius2=0.58), brick, export_col, 0.015))
-    parts.append(_part("Blr_StackCrown", mp.bm_tube_ring((sx_c, sy_c, 9.10), 0.78, 0.44, 0.24, 14, "Z"), brass, export_col, 0.01))
-    parts.append(_part("Blr_StackGlow", mp.bm_cylinder((sx_c, sy_c, 8.98), 0.42, 0.08, 10, "Z"), ember, export_col, 0.0))
+    parts.append(_part("Blr_StackPlinth", mp.bm_cylinder((sx_c, sy_c, 7.12), 0.94, 1.20, 14, "Z", radius2=0.72), iron, export_col, 0.012))
+    parts.append(_part("Blr_StackShaft", mp.bm_cylinder((sx_c, sy_c, 8.30), 0.68, 1.75, 14, "Z", radius2=0.58), brick, export_col, 0.015))
+    parts.append(_part("Blr_StackCrown", mp.bm_tube_ring((sx_c, sy_c, 9.16), 0.78, 0.44, 0.20, 14, "Z"), brass, export_col, 0.01))
+    parts.append(_part("Blr_StackGlow", mp.bm_cylinder((sx_c, sy_c, 9.08), 0.42, 0.08, 10, "Z"), ember, export_col, 0.0))
 
-    # Water intake feed riser connecting WaterIn (1.80, -4.60, 1.75) up into the drum belly
-    parts.append(_part("Blr_WaterFeedPipe", mp.bm_beam((+1.80, -3.75, 1.75), (+1.45, -1.85, 4.15), 0.44, 0.44), copper, export_col, 0.012))
+    # Water intake feed riser connecting WaterIn (+2.00, -4.60, 1.75) up into the drum belly
+    parts.append(_part("Blr_WaterFeedPipe", mp.bm_beam((+2.00, -3.75, 1.75), (+1.65, -1.85, 4.30), 0.44, 0.44), copper, export_col, 0.012))
 
     ucx_boxes = [
-        ("UCX_SM_FF_SteamBoiler_01", (0.0, 0.0, 1.65), (6.50, 8.40, 3.30)),
-        ("UCX_SM_FF_SteamBoiler_02", (0.0, 0.20, 5.20), (4.20, 6.80, 3.80)),
-        ("UCX_SM_FF_SteamBoiler_03", (0.0, -2.35, 7.80), (1.70, 1.70, 2.80)),
+        ("UCX_SM_FF_SteamBoiler_01", (0.0, 0.0, 1.65), (7.20, 8.40, 3.30)),
+        ("UCX_SM_FF_SteamBoiler_02", (0.0, 0.20, 5.35), (4.60, 6.80, 4.00)),
+        ("UCX_SM_FF_SteamBoiler_03", (0.0, -2.35, 7.90), (1.70, 1.70, 2.75)),
     ]
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_SteamBoiler",
@@ -225,8 +241,8 @@ def build_steam_boiler() -> None:
         ucx_boxes=ucx_boxes,
         export_col=export_col,
         mat_ucx=iron,
-        cam_loc=Vector((12.8, -14.2, 9.5)),
-        target=Vector((0.0, -0.2, 4.2)),
+        cam_loc=Vector((13.6, -14.8, 9.8)),
+        target=Vector((0.0, -0.2, 4.3)),
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_SteamBoiler.blend",
         fbx_out=EXPORT_DIR / "SM_FF_SteamBoiler.fbx",
@@ -674,9 +690,12 @@ def build_masonry_windmill() -> None:
 
 
 def main() -> int:
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    only_boiler = "--only-boiler" in argv
     build_steam_boiler()
-    build_steam_turbine()
-    build_masonry_windmill()
+    if not only_boiler:
+        build_steam_turbine()
+        build_masonry_windmill()
     return 0
 
 

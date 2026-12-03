@@ -1492,6 +1492,26 @@
       "file": "assets/exports/tier00/icons/T_Icon_TimberMerger_512.png"
     },
     {
+      "name": "T_Icon_TimberLiftSplitter_256",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_TimberLiftSplitter_256.png"
+    },
+    {
+      "name": "T_Icon_TimberLiftSplitter_512",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_TimberLiftSplitter_512.png"
+    },
+    {
+      "name": "T_Icon_TimberLiftMerger_256",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_TimberLiftMerger_256.png"
+    },
+    {
+      "name": "T_Icon_TimberLiftMerger_512",
+      "dest_folder": "/FantisFactory/Tier00/Icons",
+      "file": "assets/exports/tier00/icons/T_Icon_TimberLiftMerger_512.png"
+    },
+    {
       "name": "T_Icon_WoodLift_Mk1_256",
       "dest_folder": "/FantisFactory/Tier00/Icons",
       "file": "assets/exports/tier00/icons/T_Icon_WoodLift_Mk1_256.png"
@@ -6043,6 +6063,39 @@
       }
     },
     {
+      "name": "SM_FF_TimberLiftSplitter",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_TimberLiftSplitter.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_TimberPlanks": "M_FF_TimberPlanks",
+        "M_FF_RoughStone": "M_FF_RoughStone",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_Copper": "M_FF_Copper",
+        "M_FF_PortVoid": "M_FF_PortVoid"
+      }
+    },
+    {
+      "name": "SM_FF_TimberLiftMerger",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_TimberLiftMerger.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_TimberPlanks": "M_FF_TimberPlanks",
+        "M_FF_RoughStone": "M_FF_RoughStone",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_Brass": "M_FF_Brass",
+        "M_FF_Copper": "M_FF_Copper",
+        "M_FF_PortVoid": "M_FF_PortVoid"
+      }
+    },
+    {
       "name": "SM_FF_WoodLift_Bottom",
       "dest_folder": "/FantisFactory/Tier00/Meshes",
       "fbx": "assets/exports/tier00/SM_FF_WoodLift_Bottom.fbx",
@@ -8229,6 +8282,19 @@
       }
     },
     {
+      "name": "SM_FF_WaterWheelPump_Wheel",
+      "dest_folder": "/FantisFactory/Tier03/Meshes",
+      "fbx": "assets/exports/tier03/meshes/SM_FF_WaterWheelPump_Wheel.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 256,
+      "materials": {
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_Brass": "M_FF_Brass",
+        "M_FF_WroughtIron": "M_FF_WroughtIron"
+      }
+    },
+    {
       "name": "SM_FF_SteamBoiler",
       "dest_folder": "/FantisFactory/Tier03/Meshes",
       "fbx": "assets/exports/tier03/meshes/SM_FF_SteamBoiler.fbx",
@@ -8239,7 +8305,7 @@
         {
           "name": "foot_01",
           "location": [
-            -280.0,
+            -320.0,
             380.0,
             100.0
           ]
@@ -8247,7 +8313,7 @@
         {
           "name": "foot_02",
           "location": [
-            280.0,
+            320.0,
             380.0,
             100.0
           ]
@@ -8255,7 +8321,7 @@
         {
           "name": "foot_03",
           "location": [
-            280.0,
+            320.0,
             -380.0,
             100.0
           ]
@@ -8263,7 +8329,7 @@
         {
           "name": "foot_04",
           "location": [
-            -280.0,
+            -320.0,
             -380.0,
             100.0
           ]
@@ -17573,7 +17639,7 @@
         {
           "name": "foot_01",
           "location": [
-            -320.0,
+            -360.0,
             430.0,
             100.0
           ]
@@ -17581,7 +17647,7 @@
         {
           "name": "foot_02",
           "location": [
-            320.0,
+            360.0,
             430.0,
             100.0
           ]
@@ -17589,7 +17655,7 @@
         {
           "name": "foot_03",
           "location": [
-            320.0,
+            360.0,
             -430.0,
             100.0
           ]
@@ -17597,7 +17663,7 @@
         {
           "name": "foot_04",
           "location": [
-            -320.0,
+            -360.0,
             -430.0,
             100.0
           ]
@@ -17697,7 +17763,7 @@
         {
           "name": "foot_01",
           "location": [
-            -620.0,
+            -640.0,
             680.0,
             100.0
           ]
@@ -17705,7 +17771,7 @@
         {
           "name": "foot_02",
           "location": [
-            620.0,
+            640.0,
             680.0,
             100.0
           ]
@@ -17713,7 +17779,7 @@
         {
           "name": "foot_03",
           "location": [
-            620.0,
+            640.0,
             -680.0,
             100.0
           ]
@@ -17721,7 +17787,7 @@
         {
           "name": "foot_04",
           "location": [
-            -620.0,
+            -640.0,
             -680.0,
             100.0
           ]

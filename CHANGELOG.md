@@ -1,5 +1,19 @@
 # FantisFactory Changelog
 
+## [0.5.3] - 2026-12-04
+
+### Machine Redesigns, Wire & Grid Alignment
+- **Brass Foundry AAA Overhaul & Power Wire Fix:** Rebuilt `SM_FF_BrassFoundry` (`7,596` tris, Grade `A`) with unified West/East masonry wing walls and upper deck tying all six foundation piers together, a ribbed brass cupola with copper bustle pipe and 4 tuyeres, tapered brick smokestack, twin Great Bellows on timber trestles, refractory pouring trough into a tilting brass ladle & jib hoist, Bourdon pressure gauge/valve, and clear East ladder landing. Fixed `PowerConnection` pylon placement to exact mesh-local `(-4.20, -3.20, 5.55)` (`UCX_SM_FF_BrassFoundry_03` aligned), relocated chimney smoke VFX to the smokestack crown, and suppressed vanilla `mHeatParticle01`/`mHeatParticle02`.
+- **Waterwheel Pump Redesign & Rotating Wheel:** Redesigned `SM_FF_WaterWheelPump` with an open starboard flume housing a separate animated rotating timber waterwheel (`SM_FF_WaterWheelPump_Wheel`), rerouted the aqueduct pipe cleanly down the centerline away from the wheel, and suppressed floating vanilla extractor particles.
+- **Steam Boiler Width Parity & Grid-Aligned Inputs (Mk.1–Mk.3):** Widened **Firetube Steam Boiler (Mk.1)** and **Mithril Pressure Boiler (Mk.2)** meshes and collision/clearance boxes to match their companion Steam Turbines (`Mk.3` width preserved), and aligned fuel and water input ports to the build grid across Mk.1 (`±200 cm`), Mk.2 (`±200 cm`), and Mk.3 (`±400 cm`) boilers.
+
+### Logistics — Timber Lift Attachments & Notched Splitters/Mergers
+- **New Timber Lift Splitter & Timber Lift Merger:** Added medieval oak-and-iron `SM_FF_TimberLiftSplitter` and `SM_FF_TimberLiftMerger` meshes, `256`/`512px` icons, Timber Planks build costs, and localized tooltips for vertical bucket-elevator attachments.
+- **Notched Octagonal Splitters & Mergers (All 10 Units):** Redesigned **Timber Splitter/Merger** (ground & lift), **Runic Sorting Junction** (ground & lift), **Priority Sorting Confluence** (ground & lift), and **Arcane Programmable Splitter** (ground & lift) with 45° chamfered corner piers, `0.96 m`-wide × `0.54 m`-deep side inspection/upgrade notches, recessed `PortVoid` throats, and 5-hull notched UCX collision so side-by-side belts at `4.00 m` spacing stay visible and easy to target/upgrade.
+
+### Technical
+- Re-imported all updated meshes and buildable icons (`402` square icon pairs, `violations=0`); maintained strictly **5 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6`, `0` shader compile errors, `0` `Fantis`/`FF` `adjustor` thunk hits in Win64 Shipping PDBs, pure `FantisFactory/Content/` (`.uasset`/`.umap` only), and passing C++20 unit tests and environment checks.
+
 ## [0.5.2] - 2026-12-03
 
 ### Tooltips, Mod Options & Equipment Polish

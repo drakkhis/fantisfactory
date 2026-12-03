@@ -19,6 +19,7 @@ Run:
 
 from __future__ import annotations
 
+import argparse
 import math
 import sys
 from pathlib import Path
@@ -80,26 +81,45 @@ def _add_junction_ports(
     gold = mats["M_FF_SunGold"]
     accent = mats["MI_FF_ArcaneCyanGlow"] if is_splitter else mats["MI_FF_SunGoldGlow"]
 
-    x_outer = 1.84 if is_lift else 1.92
-    # 4 corner piers
-    pier_z_bot = -0.58 if is_lift else -0.48
-    pier_z_top = 2.02 if is_lift else 1.72
-    pier_cz = 0.5 * (pier_z_bot + pier_z_top)
-    pier_hz = pier_z_top - pier_z_bot
+    def _p(name: str, bm, mat, bevel: float = 0.0, smooth: bool = True) -> bpy.types.Object:
+        return mp.create_part(name, bm, mat, col, bevel_width=bevel, bevel_segments=1 if bevel > 0.0 else 0, smooth=smooth)
+
+    # 1. Notched Octagonal Basalt Footing & Iron Inner Deck (0.96m-wide x 0.54m-deep notches on all 4 sides)
+    slab_z0 = -0.50 if is_lift else -0.48
+    parts.append(
+        _p(
+            f"{prefix}_BaseSlab",
+            mp.bm_notched_octagon_slab(slab_z0, 0.04, outer_x=1.88, outer_y=1.88, chamfer=0.70, notch_half=0.48, notch_back_x=1.34, notch_back_y=1.34),
+            basalt,
+            0.018,
+        )
+    )
+    parts.append(
+        _p(
+            f"{prefix}_InnerBed",
+            mp.bm_notched_octagon_slab(0.04, 0.34, outer_x=1.85, outer_y=1.85, chamfer=0.69, notch_half=0.48, notch_back_x=1.34, notch_back_y=1.34),
+            iron,
+            0.014,
+        )
+    )
+
+    # 2. Four 45-Deg Chamfered Corner Piers + Proud Brass Bands + Glowing Corner Gems
+    pier_z_bot = -0.52 if is_lift else -0.48
+    pier_z_top = 1.66
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            parts.append(mp.create_part(f"{prefix}_Corner_{sx}_{sy}", mp.bm_box((sx * 1.48, sy * 1.48, pier_cz), (0.76, 0.76, pier_hz)), basalt, col, 0.018, bevel_segments=1))
-            parts.append(mp.create_part(f"{prefix}_CornerBand_{sx}_{sy}", mp.bm_box((sx * 1.48, sy * 1.48, 0.90), (0.80, 0.80, 0.22)), brass, col, 0.012, bevel_segments=1))
-            parts.append(mp.create_part(f"{prefix}_CornerGem_{sx}_{sy}", mp.bm_box((sx * 1.56, sy * 1.56, 1.50), (0.28, 0.28, 0.34)), accent, col, 0.01))
+            parts.append(_p(f"{prefix}_Corner_{sx}_{sy}", mp.bm_chamfered_corner_pier(sx, sy, pier_z_bot, pier_z_top, inner_xy=1.06, outer_xy=1.86, chamfer_sum=3.03), basalt, 0.016))
+            parts.append(_p(f"{prefix}_CornerBand_{sx}_{sy}", mp.bm_chamfered_corner_pier(sx, sy, 0.79, 1.01, inner_xy=1.04, outer_xy=1.89, chamfer_sum=3.08), brass, 0.012))
+            chamfer_yaw = math.degrees(math.atan2(sy, sx))
+            parts.append(_p(f"{prefix}_CornerGem_{sx}_{sy}", mp.bm_box((sx * 1.53, sy * 1.53, 1.46), (0.14, 0.32, 0.34), rot_deg=(0.0, 0.0, chamfer_yaw)), accent, 0.008))
 
-    # Floor slab & central gear drum
-    slab_z = -0.34 if is_lift else -0.22
-    slab_h = 0.68 if is_lift else 0.52
-    parts.append(mp.create_part(f"{prefix}_BaseSlab", mp.bm_box((0.0, 0.0, slab_z), (3.56 if is_lift else 3.84, 3.84, slab_h)), basalt, col, 0.02, bevel_segments=1))
-    parts.append(mp.create_part(f"{prefix}_InnerBed", mp.bm_box((0.0, 0.0, 0.20), (3.50 if is_lift else 3.92, 3.92, 0.28)), iron, col, 0.015, bevel_segments=1))
-    parts.append(mp.create_part(f"{prefix}_HubDrum", mp.bm_cylinder((0.0, 0.0, 0.92), 0.96, 1.12, 12, "Z"), iron, col, 0.015, bevel_segments=1))
+    # 3. Central Core Housing (safely behind +-1.29m PortVoid front faces)
+    if is_lift:
+        parts.append(_p(f"{prefix}_CoreHousing", mp.bm_box((0.0, 0.0, 1.00), (2.44, 2.44, 1.48)), basalt, 0.016))
+    else:
+        parts.append(_p(f"{prefix}_HubDrum", mp.bm_cylinder((0.0, 0.0, 0.92), 0.96, 1.12, 12, "Z"), iron, 0.015))
 
-    # Port hoods (+X/-X/+Y/-Y) with recessed matte-black M_FF_PortVoid planes
+    # 4. Notched Port Pockets (+X/-X/+Y/-Y) with Split Shoulders & Recessed +-1.26m M_FF_PortVoid Planes
     port_defs = [
         ("PX", (+1.0, 0.0), True, iron if is_splitter else gold),
         ("NX", (-1.0, 0.0), True, brass if is_splitter else iron),
@@ -107,55 +127,72 @@ def _add_junction_ports(
         ("NY", (0.0, -1.0), False, brass if is_splitter else iron),
     ]
     for pname, (dx, dy), along_x, mat_port in port_defs:
-        px = dx * x_outer
-        py = dy * 1.92
+        ax_sh = dx * 1.615
+        ax_jb = dx * 1.565
+        ax_bk = dx * 1.295
+        ay_sh = dy * 1.615
+        ay_jb = dy * 1.565
+        ay_bk = dy * 1.295
         if along_x:
-            parts.append(mp.create_part(f"{prefix}_Lintel_{pname}", mp.bm_box((px, py, 1.54), (0.26, 2.24, 0.22)), mat_port, col, 0.012, bevel_segments=1))
-            parts.append(mp.create_part(f"{prefix}_Sill_{pname}", mp.bm_box((px, py, 0.30), (0.26, 2.20, 0.14)), mat_port, col, 0.01))
+            parts.append(_p(f"{prefix}_BackLintel_{pname}", mp.bm_box((ax_bk, 0.0, 1.55), (0.11, 1.88, 0.22)), mat_port, 0.01))
+            parts.append(_p(f"{prefix}_BackSill_{pname}", mp.bm_box((ax_bk, 0.0, 0.29), (0.11, 1.88, 0.14)), mat_port, 0.008))
             for s in (-1.0, 1.0):
-                parts.append(mp.create_part(f"{prefix}_Jamb_{pname}_{s}", mp.bm_box((px, s * 1.04, 0.92), (0.24, 0.20, 1.16)), mat_port, col, 0.01))
+                parts.append(_p(f"{prefix}_LintelSh_{pname}_{s}", mp.bm_box((ax_sh, s * 0.805, 1.545), (0.57, 0.65, 0.21)), mat_port, 0.012))
+                parts.append(_p(f"{prefix}_SillSh_{pname}_{s}", mp.bm_box((dx * 1.61, s * 0.805, 0.29), (0.56, 0.65, 0.14)), mat_port, 0.01))
+                parts.append(_p(f"{prefix}_Jamb_{pname}_{s}", mp.bm_box((ax_jb, s * 1.02, 1.00), (0.65, 0.20, 1.32)), mat_port, 0.01))
         else:
-            parts.append(mp.create_part(f"{prefix}_Lintel_{pname}", mp.bm_box((px, py, 1.54), (2.24, 0.26, 0.22)), mat_port, col, 0.012, bevel_segments=1))
-            parts.append(mp.create_part(f"{prefix}_Sill_{pname}", mp.bm_box((px, py, 0.30), (2.20, 0.26, 0.14)), mat_port, col, 0.01))
+            parts.append(_p(f"{prefix}_BackLintel_{pname}", mp.bm_box((0.0, ay_bk, 1.55), (1.88, 0.11, 0.22)), mat_port, 0.01))
+            parts.append(_p(f"{prefix}_BackSill_{pname}", mp.bm_box((0.0, ay_bk, 0.29), (1.88, 0.11, 0.14)), mat_port, 0.008))
             for s in (-1.0, 1.0):
-                parts.append(mp.create_part(f"{prefix}_Jamb_{pname}_{s}", mp.bm_box((s * 1.04, py, 0.92), (0.20, 0.24, 1.16)), mat_port, col, 0.01))
+                parts.append(_p(f"{prefix}_LintelSh_{pname}_{s}", mp.bm_box((s * 0.805, ay_sh, 1.545), (0.65, 0.57, 0.21)), mat_port, 0.012))
+                parts.append(_p(f"{prefix}_SillSh_{pname}_{s}", mp.bm_box((s * 0.805, dy * 1.61, 0.29), (0.65, 0.56, 0.14)), mat_port, 0.01))
+                parts.append(_p(f"{prefix}_Jamb_{pname}_{s}", mp.bm_box((s * 1.02, ay_jb, 1.00), (0.20, 0.65, 1.32)), mat_port, 0.01))
         n_axis = ("+X" if dx > 0 else "-X") if along_x else ("+Y" if dy > 0 else "-Y")
-        vx = dx * (x_outer - 0.22)
-        vy = dy * 1.68
-        mp.add_port_void_plane(parts, f"{prefix}_PortVoid_{pname}", (vx, vy, 0.895), 1.84, 1.02, n_axis, col, thickness=0.06, mat_void=mats["M_FF_PortVoid"])
+        mp.add_port_void_plane(parts, f"{prefix}_PortVoid_{pname}", (dx * 1.26, dy * 1.26, 0.90), 1.86, 1.10, n_axis, col, thickness=0.06, mat_void=mats["M_FF_PortVoid"])
 
     if is_lift:
-        # Solid inner core block behind hoods so zero daylight gaps appear under the upper deck
-        parts.append(mp.create_part(f"{prefix}_CoreHousing", mp.bm_box((0.0, 0.0, 1.08), (3.54, 3.68, 1.68)), basalt, col, 0.018, bevel_segments=1))
-        # Upper and lower square lift collar frames matching SM_SplitterSmartLift_01 / SM_ConveyorPrioLift_01 (Z=-0.74..+2.80)
-        parts.append(mp.create_part(f"{prefix}_TopDeck", mp.bm_box((0.0, 0.0, 1.88), (3.58, 3.86, 0.56)), basalt, col, 0.018, bevel_segments=1))
-        # Hollow 4-wall upper lift collar + perimeter glowing rune ring + recessed horizontal M_FF_PortVoid floor
-        for wx, wy, sx, sy in (
+        # Notched upper deck + hollow 4-wall lift collar frames strictly inside +-1.34m (Z=-0.74..+2.80)
+        parts.append(
+            _p(
+                f"{prefix}_TopDeck",
+                mp.bm_notched_octagon_slab(1.66, 2.02, outer_x=1.88, outer_y=1.88, chamfer=0.70, notch_half=0.48, notch_back_x=1.34, notch_back_y=1.34),
+                basalt,
+                0.018,
+            )
+        )
+        for wx, wy, sx_w, sy_w in (
             (0.0, +1.08, 2.38, 0.22),
             (0.0, -1.08, 2.38, 0.22),
             (+1.08, 0.0, 0.22, 1.94),
             (-1.08, 0.0, 0.22, 1.94),
         ):
-            parts.append(mp.create_part(f"{prefix}_TopWall_{wx:.2f}_{wy:.2f}", mp.bm_box((wx, wy, 2.46), (sx, sy, 0.64)), brass, col, 0.012, bevel_segments=1))
-            parts.append(mp.create_part(f"{prefix}_TopGlow_{wx:.2f}_{wy:.2f}", mp.bm_box((wx * 1.05, wy * 1.05, 2.74), (sx * 1.04, sy * 1.04, 0.12)), accent, col, 0.006))
-            parts.append(mp.create_part(f"{prefix}_BotWall_{wx:.2f}_{wy:.2f}", mp.bm_box((wx, wy, -0.58), (sx, sy, 0.34)), brass, col, 0.012, bevel_segments=1))
-        parts.append(mp.create_part(f"{prefix}_TopLiftVoid", mp.bm_box((0.0, 0.0, 2.66), (1.94, 1.94, 0.06)), mats["M_FF_PortVoid"], col, 0.0))
-        parts.append(mp.create_part(f"{prefix}_BotLiftVoid", mp.bm_box((0.0, 0.0, -0.71), (1.94, 1.94, 0.06)), mats["M_FF_PortVoid"], col, 0.0))
+            parts.append(_p(f"{prefix}_TopWall_{wx:.2f}_{wy:.2f}", mp.bm_box((wx, wy, 2.40), (sx_w, sy_w, 0.76)), brass, 0.012))
+            parts.append(_p(f"{prefix}_TopGlow_{wx:.2f}_{wy:.2f}", mp.bm_box((wx * 1.05, wy * 1.05, 2.74), (sx_w * 1.04, sy_w * 1.04, 0.12)), accent, 0.0, smooth=False))
+            parts.append(_p(f"{prefix}_BotWall_{wx:.2f}_{wy:.2f}", mp.bm_box((wx, wy, -0.58), (sx_w, sy_w, 0.34)), brass, 0.012))
+        parts.append(_p(f"{prefix}_TopLiftVoid", mp.bm_box((0.0, 0.0, 2.66), (1.94, 1.94, 0.06)), mats["M_FF_PortVoid"], 0.0, smooth=False))
+        parts.append(_p(f"{prefix}_BotLiftVoid", mp.bm_box((0.0, 0.0, -0.71), (1.94, 1.94, 0.06)), mats["M_FF_PortVoid"], 0.0, smooth=False))
     else:
-        # Standard Smart Splitter / Priority Merger ornate roof deck + glowing arcane logic prism & chevrons
-        parts.append(mp.create_part(f"{prefix}_RoofPlate", mp.bm_box((0.0, 0.0, 1.84), (3.92, 3.92, 0.32)), iron, col, 0.018, bevel_segments=1))
-        parts.append(mp.create_part(f"{prefix}_RoofCap", mp.bm_frustum(1.98, 2.26, 1.72, 1.72, 1.24, 1.24), basalt, col, 0.018, bevel_segments=1))
-        parts.append(mp.create_part(f"{prefix}_BeaconRing", mp.bm_tube_ring((0.0, 0.0, 2.34), 0.72, 0.50, 0.14, 16, "Z"), gold, col, 0.01))
-        parts.append(mp.create_part(f"{prefix}_BeaconCore", mp.bm_cylinder((0.0, 0.0, 2.44), 0.36, 0.24, 8, "Z", radius2=0.14), accent, col, 0.008))
+        # Notched roof deck + compact frustum cap (<= +-1.32m) leaving all 4 notches open to sky
+        parts.append(
+            _p(
+                f"{prefix}_RoofPlate",
+                mp.bm_notched_octagon_slab(1.66, 1.98, outer_x=1.88, outer_y=1.88, chamfer=0.70, notch_half=0.48, notch_back_x=1.34, notch_back_y=1.34),
+                iron,
+                0.018,
+            )
+        )
+        parts.append(_p(f"{prefix}_RoofCap", mp.bm_frustum(1.98, 2.26, 1.32, 1.32, 1.14, 1.14), basalt, 0.016))
+        parts.append(_p(f"{prefix}_BeaconRing", mp.bm_tube_ring((0.0, 0.0, 2.34), 0.68, 0.46, 0.14, 16, "Z"), gold, 0.0))
+        parts.append(_p(f"{prefix}_BeaconCore", mp.bm_cylinder((0.0, 0.0, 2.44), 0.34, 0.24, 8, "Z", radius2=0.14), accent, 0.0, smooth=False))
         if is_splitter:
-            parts.append(mp.create_part(f"{prefix}_VaneNX_A", mp.bm_beam((-1.15, 0.0, 2.30), (-0.72, 0.36, 2.30), 0.13, 0.11), accent, col, 0.006))
-            parts.append(mp.create_part(f"{prefix}_VaneNX_B", mp.bm_beam((-1.15, 0.0, 2.30), (-0.72, -0.36, 2.30), 0.13, 0.11), accent, col, 0.006))
+            parts.append(_p(f"{prefix}_VaneNX_A", mp.bm_beam((-1.08, 0.0, 2.30), (-0.70, 0.34, 2.30), 0.13, 0.11), accent, 0.0))
+            parts.append(_p(f"{prefix}_VaneNX_B", mp.bm_beam((-1.08, 0.0, 2.30), (-0.70, -0.34, 2.30), 0.13, 0.11), accent, 0.0))
             for sy in (-1.0, 1.0):
-                parts.append(mp.create_part(f"{prefix}_VaneY{sy}_A", mp.bm_beam((0.0, sy * 1.15, 2.30), (0.36, sy * 0.72, 2.30), 0.13, 0.11), accent, col, 0.006))
-                parts.append(mp.create_part(f"{prefix}_VaneY{sy}_B", mp.bm_beam((0.0, sy * 1.15, 2.30), (-0.36, sy * 0.72, 2.30), 0.13, 0.11), accent, col, 0.006))
+                parts.append(_p(f"{prefix}_VaneY{sy}_A", mp.bm_beam((0.0, sy * 1.08, 2.30), (0.34, sy * 0.70, 2.30), 0.13, 0.11), accent, 0.0))
+                parts.append(_p(f"{prefix}_VaneY{sy}_B", mp.bm_beam((0.0, sy * 1.08, 2.30), (-0.34, sy * 0.70, 2.30), 0.13, 0.11), accent, 0.0))
         else:
-            parts.append(mp.create_part(f"{prefix}_OutPX_A", mp.bm_beam((1.22, 0.0, 2.32), (0.72, 0.44, 2.32), 0.16, 0.13), accent, col, 0.008))
-            parts.append(mp.create_part(f"{prefix}_OutPX_B", mp.bm_beam((1.22, 0.0, 2.32), (0.72, -0.44, 2.32), 0.16, 0.13), accent, col, 0.008))
+            parts.append(_p(f"{prefix}_OutPX_A", mp.bm_beam((1.12, 0.0, 2.32), (0.68, 0.40, 2.32), 0.15, 0.13), accent, 0.0))
+            parts.append(_p(f"{prefix}_OutPX_B", mp.bm_beam((1.12, 0.0, 2.32), (0.68, -0.40, 2.32), 0.15, 0.13), accent, 0.0))
 
 
 def build_junction(mesh_name: str, icon_name: str, is_splitter: bool, is_lift: bool) -> None:
@@ -165,11 +202,17 @@ def build_junction(mesh_name: str, icon_name: str, is_splitter: bool, is_lift: b
     _check_budget(mesh_name, parts, 5000)
 
     z_ctr = 1.05 if not is_lift else 1.04
-    ucx_s = (3.88, 3.88, 2.94) if not is_lift else (3.64, 3.88, 3.48)
+    ucx_boxes = mp.build_notched_junction_ucx(
+        mesh_name,
+        core_z0=-0.74 if is_lift else -0.48,
+        core_z1=2.80 if is_lift else 2.56,
+        pier_z0=-0.52 if is_lift else -0.48,
+        pier_z1=2.02 if is_lift else 1.98,
+    )
     mp.finalize_and_export_hero(
         mesh_name=mesh_name,
         parts=parts,
-        ucx_boxes=[(f"UCX_{mesh_name}_01", (0.0, 0.0, z_ctr), ucx_s)],
+        ucx_boxes=ucx_boxes,
         export_col=col,
         mat_ucx=mats["M_FF_WroughtIron"],
         cam_loc=Vector((7.2, -7.4, 6.2)),
@@ -293,12 +336,18 @@ def build_conduit_cutoff_handle() -> None:
 
 
 def main() -> int:
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser(description="Build MAM Tier 0-4 logistics and power meshes.")
+    parser.add_argument("--only-junctions", action="store_true", help="Only rebuild the 4 splitter/merger junctions.")
+    args, _ = parser.parse_known_args(argv)
+
     build_junction("SM_FF_RunicSortingJunction", "T_Icon_RunicSortingJunction", is_splitter=True, is_lift=False)
     build_junction("SM_FF_RunicSortingLiftJunction", "T_Icon_RunicSortingLiftJunction", is_splitter=True, is_lift=True)
     build_junction("SM_FF_PrioritySortingConfluence", "T_Icon_PrioritySortingConfluence", is_splitter=False, is_lift=False)
     build_junction("SM_FF_PrioritySortingLiftConfluence", "T_Icon_PrioritySortingLiftConfluence", is_splitter=False, is_lift=True)
-    build_conduit_cutoff_pedestal()
-    build_conduit_cutoff_handle()
+    if not args.only_junctions:
+        build_conduit_cutoff_pedestal()
+        build_conduit_cutoff_handle()
     return 0
 
 

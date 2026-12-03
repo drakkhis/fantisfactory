@@ -89,7 +89,7 @@ AFFBuildableSteamBoiler::AFFBuildableSteamBoiler()
 	mCollisionBox = CreateDefaultSubobject<UBoxComponent>(TEXT("BoilerCollision"));
 	mCollisionBox->SetupAttachment(RootComponent);
 	mCollisionBox->SetRelativeLocation(FVector(0.0f, 0.0f, 400.0f));
-	mCollisionBox->InitBoxExtent(FVector(330.0f, 440.0f, 400.0f));
+	mCollisionBox->InitBoxExtent(FVector(375.0f, 440.0f, 400.0f));
 	mCollisionBox->SetMobility(EComponentMobility::Static);
 	mCollisionBox->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
 
@@ -103,17 +103,17 @@ AFFBuildableSteamBoiler::AFFBuildableSteamBoiler()
 		FName(TEXT("foot_04")),
 	};
 
-	// Belt fuel input: Blender (-1.80, -4.60, 1.00) m -> UE (-180, +460, 100) cm facing +Y
+	// Belt fuel input: Blender (-2.00, -4.60, 1.00) m -> UE (-200, +460, 100) cm facing +Y
 	mFuelInput = CreateDefaultSubobject<UFGFactoryConnectionComponent>(TEXT("FuelInput0"));
 	mFuelInput->SetupAttachment(RootComponent);
-	mFuelInput->SetRelativeLocation(FVector(-180.0f, 460.0f, 100.0f));
+	mFuelInput->SetRelativeLocation(FVector(-200.0f, 460.0f, 100.0f));
 	mFuelInput->SetRelativeRotation(FRotator(0.0f, 90.0f, 0.0f));
 	mFuelInput->SetDirection(EFactoryConnectionDirection::FCD_INPUT);
 
-	// Pipe water input: Blender (+1.80, -4.60, 1.75) m -> UE (+180, +460, 175) cm facing +Y
+	// Pipe water input: Blender (+2.00, -4.60, 1.75) m -> UE (+200, +460, 175) cm facing +Y
 	mWaterInput = CreateDefaultSubobject<UFGPipeConnectionFactory>(TEXT("WaterInput0"));
 	mWaterInput->SetupAttachment(RootComponent);
-	mWaterInput->SetRelativeLocation(FVector(180.0f, 460.0f, 175.0f));
+	mWaterInput->SetRelativeLocation(FVector(200.0f, 460.0f, 175.0f));
 	mWaterInput->SetRelativeRotation(FRotator(0.0f, 90.0f, 0.0f));
 	mWaterInput->SetPipeConnectionType(EPipeConnectionType::PCT_CONSUMER);
 	mWaterInput->SetConnectorClearance(0.0f);
@@ -128,7 +128,7 @@ AFFBuildableSteamBoiler::AFFBuildableSteamBoiler()
 
 	FFGClearanceData Clearance;
 	Clearance.Type = EClearanceType::CT_Default;
-	Clearance.ClearanceBox = FBox(FVector(-340.0f, -465.0f, 0.0f), FVector(340.0f, 465.0f, 930.0f));
+	Clearance.ClearanceBox = FBox(FVector(-380.0f, -465.0f, 0.0f), FVector(380.0f, 465.0f, 930.0f));
 	Clearance.RelativeTransform = FTransform::Identity;
 	mClearanceData.Add(MoveTemp(Clearance));
 }
@@ -225,7 +225,7 @@ AFFBuildableMithrilBoiler::AFFBuildableMithrilBoiler()
 	if (IsValid(mCollisionBox))
 	{
 		mCollisionBox->SetRelativeLocation(FVector(0.0f, 0.0f, 440.0f));
-		mCollisionBox->InitBoxExtent(FVector(365.0f, 470.0f, 440.0f));
+		mCollisionBox->InitBoxExtent(FVector(410.0f, 470.0f, 440.0f));
 	}
 	if (IsValid(mFuelInput))
 	{
@@ -246,7 +246,7 @@ AFFBuildableMithrilBoiler::AFFBuildableMithrilBoiler()
 	mClearanceData.Reset();
 	FFGClearanceData Clearance;
 	Clearance.Type = EClearanceType::CT_Default;
-	Clearance.ClearanceBox = FBox(FVector(-385.0f, -515.0f, 0.0f), FVector(385.0f, 515.0f, 1050.0f));
+	Clearance.ClearanceBox = FBox(FVector(-425.0f, -515.0f, 0.0f), FVector(425.0f, 515.0f, 1050.0f));
 	Clearance.RelativeTransform = FTransform::Identity;
 	mClearanceData.Add(MoveTemp(Clearance));
 }
@@ -274,13 +274,13 @@ AFFBuildableArcaneBoiler::AFFBuildableArcaneBoiler()
 	}
 	if (IsValid(mFuelInput))
 	{
-		// Blender (-3.40, -8.60, 1.00) m -> UE (-340, +860, 100) cm
-		mFuelInput->SetRelativeLocation(FVector(-340.0f, 860.0f, 100.0f));
+		// Blender (-4.00, -8.60, 1.00) m -> UE (-400, +860, 100) cm
+		mFuelInput->SetRelativeLocation(FVector(-400.0f, 860.0f, 100.0f));
 	}
 	if (IsValid(mWaterInput))
 	{
-		// Blender (+3.40, -8.60, 1.75) m -> UE (+340, +860, 175) cm
-		mWaterInput->SetRelativeLocation(FVector(340.0f, 860.0f, 175.0f));
+		// Blender (+4.00, -8.60, 1.75) m -> UE (+400, +860, 175) cm
+		mWaterInput->SetRelativeLocation(FVector(400.0f, 860.0f, 175.0f));
 	}
 	if (IsValid(mSteamOutput))
 	{
