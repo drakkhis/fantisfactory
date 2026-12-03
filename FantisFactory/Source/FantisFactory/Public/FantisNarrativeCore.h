@@ -98,4 +98,75 @@ constexpr float ComputeMixedAlienSegmentDuration(
 	const float Tail = (EffectiveEnd - CurrentVanillaTs) + TailPaddingSec;
 	return (Tail > 0.50f) ? Tail : 0.50f;
 }
+
+/**
+ * Evaluates a clamped cubic ease-out curve on T in [0.0, 1.0].
+ */
+constexpr float ComputeEaseOutCubic(float T) noexcept
+{
+	const float Clamped = (T <= 0.0f) ? 0.0f : ((T >= 1.0f) ? 1.0f : T);
+	const float Inv = 1.0f - Clamped;
+	return 1.0f - (Inv * Inv * Inv);
+}
+
+/**
+ * Evaluates a two-stage wax-seal slam overshoot curve (1.65 -> 0.94 -> 1.00).
+ */
+constexpr float ComputeStampOvershootScale(float T) noexcept
+{
+	if (T <= 0.0f)
+	{
+		return 1.65f;
+	}
+	if (T >= 1.0f)
+	{
+		return 1.00f;
+	}
+	constexpr float Pivot = 0.65f;
+	if (T < Pivot)
+	{
+		const float U = T / Pivot;
+		const float Inv = 1.0f - U;
+		const float Ease = 1.0f - (Inv * Inv);
+		return 1.65f + (0.94f - 1.65f) * Ease;
+	}
+	const float U = (T - Pivot) / (1.0f - Pivot);
+	const float Inv = 1.0f - U;
+	const float Ease = 1.0f - (Inv * Inv);
+	return 0.94f + (1.00f - 0.94f) * Ease;
+}
+
+/**
+ * Computes normalized reveal progress for a slide beat sprite given elapsed slide time.
+ * Returns -1.0 before StartTimeSec, [0.0, 1.0] during reveal, and 1.0 thereafter.
+ */
+constexpr float ComputeBeatNormalizedProgress(
+	float SlideElapsedSec,
+	float StartTimeSec,
+	float AnimDurationSec) noexcept
+{
+	const float EffectiveStart = (StartTimeSec > 0.0f) ? StartTimeSec : 0.0f;
+	if (SlideElapsedSec < EffectiveStart)
+	{
+		return -1.0f;
+	}
+	if (AnimDurationSec <= 0.001f)
+	{
+		return 1.0f;
+	}
+	const float Progress = (SlideElapsedSec - EffectiveStart) / AnimDurationSec;
+	return (Progress >= 1.0f) ? 1.0f : Progress;
+}
+
+/**
+ * Computes the gentle background bardic accompaniment volume from Master and Music sliders.
+ */
+constexpr float ComputePresentationMusicVolume(
+	float RawMasterVol,
+	float RawMusicVol,
+	float BedGain = 0.18f) noexcept
+{
+	const float ClampedGain = (BedGain <= 0.0f) ? 0.0f : ((BedGain >= 1.0f) ? 1.0f : BedGain);
+	return NormalizeAudioOptionVolume(RawMasterVol) * NormalizeAudioOptionVolume(RawMusicVol) * ClampedGain;
+}
 } // namespace FantisNarrativeCore

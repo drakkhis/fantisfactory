@@ -83,13 +83,16 @@ echo "=== [2/3] Checking Python tooling syntax ==="
   "${REPO_ROOT}/tools/audio/fetch_cc_audio.py" \
   "${REPO_ROOT}/tools/audio/build_sfx_pack.py" \
   "${REPO_ROOT}/tools/audio/build_boombox_tape.py" \
-  "${REPO_ROOT}/tools/video/build_intro_video.py"
+  "${REPO_ROOT}/tools/video/build_intro_video.py" \
+  "${REPO_ROOT}/tools/video/build_spire_slides.py" \
+  "${REPO_ROOT}/tools/video/test_spire_slides_linux.py"
 
 echo "=== [3/3] Checking Python CLI help & audio verification ==="
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/inspect_vanilla.py" --help >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/pack_pbr_for_ue.py" --help >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --validate-only >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --manifest "${REPO_ROOT}/assets/packs/manifests/audio_pass_manifest.json" --validate-only >/dev/null
+"${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --manifest "${REPO_ROOT}/assets/packs/manifests/ue_import_manifest_spire_slides.json" --validate-only >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/normalize_icons.py" --audit --no-qa >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/audio/validate_narrative_scripts.py" >/dev/null
 if [ -d "${REPO_ROOT}/assets/audio/sfx_mastered" ]; then

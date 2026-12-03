@@ -226,6 +226,32 @@ int main()
 	static_assert(NearEq(FantisNarrativeCore::ComputeMixedAlienSegmentDuration(12.00f, 0.0f, false, 16.50f), 4.75f));
 	static_assert(NearEq(FantisNarrativeCore::ComputeMixedAlienSegmentDuration(12.00f, 0.0f, false, 0.0f), 4.75f));
 
+	// Spire Proclamation slide animation & presentation music core checks
+	static_assert(NearEq(FantisNarrativeCore::ComputeEaseOutCubic(-0.25f), 0.0f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeEaseOutCubic(0.0f), 0.0f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeEaseOutCubic(0.5f), 0.875f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeEaseOutCubic(1.5f), 1.0f));
+
+	static_assert(NearEq(FantisNarrativeCore::ComputeStampOvershootScale(-0.1f), 1.65f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeStampOvershootScale(0.0f), 1.65f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeStampOvershootScale(0.65f), 0.94f));
+	static_assert(FantisNarrativeCore::ComputeStampOvershootScale(0.80f) > 0.94f);
+	static_assert(FantisNarrativeCore::ComputeStampOvershootScale(0.80f) < 1.00f);
+	static_assert(NearEq(FantisNarrativeCore::ComputeStampOvershootScale(1.0f), 1.00f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeStampOvershootScale(2.0f), 1.00f));
+
+	static_assert(FantisNarrativeCore::ComputeBeatNormalizedProgress(3.0f, 4.5f, 0.5f) < 0.0f);
+	static_assert(NearEq(FantisNarrativeCore::ComputeBeatNormalizedProgress(4.5f, 4.5f, 0.5f), 0.0f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeBeatNormalizedProgress(4.75f, 4.5f, 0.5f), 0.5f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeBeatNormalizedProgress(6.0f, 4.5f, 0.5f), 1.0f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeBeatNormalizedProgress(1.0f, 1.0f, 0.0f), 1.0f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeBeatNormalizedProgress(0.2f, -1.0f, 0.4f), 0.5f));
+
+	static_assert(NearEq(FantisNarrativeCore::ComputePresentationMusicVolume(100.0f, 50.0f, 0.18f), 0.09f));
+	static_assert(NearEq(FantisNarrativeCore::ComputePresentationMusicVolume(0.8f, 0.5f), 0.072f));
+	static_assert(NearEq(FantisNarrativeCore::ComputePresentationMusicVolume(1.0f, 1.0f, -0.5f), 0.0f));
+	static_assert(NearEq(FantisNarrativeCore::ComputePresentationMusicVolume(1.0f, 1.0f, 2.0f), 1.0f));
+
 	std::cout << "FantisFactory progression & narrative core tests passed (10 tiers, 50 pipeline steps).\n";
 	return 0;
 }

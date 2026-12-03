@@ -51,7 +51,10 @@ public class FantisFactory : ModuleRules
 
 		if (Target.Type == TargetRules.TargetType.Editor)
 		{
-			PublicDependencyModuleNames.Add("AnimGraph");
+			PublicDependencyModuleNames.AddRange(new string[] {
+				"AnimGraph",
+				"ImageCore"
+			});
 		}
 	}
 }

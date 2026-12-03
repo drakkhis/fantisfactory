@@ -14,9 +14,12 @@
 #include "Engine/Engine.h"
 #include "FGCharacterPlayer.h"
 #include "FGGameUserSettings.h"
+#include "FGHUD.h"
+#include "FGPlayerController.h"
 #include "FGStartingPod.h"
 #include "FGStorySubsystem.h"
 #include "FileMediaSource.h"
+#include "HAL/IConsoleManager.h"
 #include "Interfaces/IPluginManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "LevelSequence.h"
@@ -32,8 +35,10 @@
 #include "Patching/NativeHookManager.h"
 #include "Sound/SoundWave.h"
 #include "TimerManager.h"
+#include "UI/FGGameUI.h"
 #include "UI/Message/FGAudioMessage.h"
 #include "UI/Message/FGMessageSender.h"
+#include "UI/FantisSpireSlideWidgets.h"
 #include "UObject/UObjectGlobals.h"
 #include "UObject/UnrealType.h"
 
@@ -45,6 +50,7 @@ struct FFantisActiveVoicePlayback
 {
 	const FFantisNarrativeOverrideSpec* Spec = nullptr;
 	TWeakObjectPtr<UAudioComponent> AudioComponent;
+	TWeakObjectPtr<UAudioComponent> PresentationMusicComponent;
 	TWeakObjectPtr<UAkAudioEvent> OriginalAkEvent;
 	int32 ActiveAlienPlayingID = 0;
 	bool bAudioStarted = false;
@@ -85,6 +91,7 @@ FDelegateHandle GStartingPodStopBeforeHandle;
 FDelegateHandle GStartingPodEndBeforeHandle;
 FDelegateHandle GStartingPodEndPlayBeforeHandle;
 FDelegateHandle GPostAkEventBeforeHandle;
+IConsoleObject* GPlaySpireSlideCmd = nullptr;
 
 bool GbNarrativeHooksInstalled = false;
 bool GbSpecsIndexed = false;
@@ -174,6 +181,17 @@ void PruneAndStopActivePlayback(UFGAudioMessage* AudioMsg)
 			{
 				Pair.Value.AudioComponent->Stop();
 			}
+			if (Pair.Value.PresentationMusicComponent.IsValid())
+			{
+				if (IsValid(AudioMsg))
+				{
+					Pair.Value.PresentationMusicComponent->FadeOut(0.50f, 0.0f);
+				}
+				else
+				{
+					Pair.Value.PresentationMusicComponent->Stop();
+				}
+			}
 			StopActiveAlienAudio(Pair.Value);
 			StaleKeys.Add(Pair.Key);
 		}
@@ -210,6 +228,37 @@ float GetCurrentMasterDialogueVolume()
 	const float RawMaster = ReadSafeAudioOption(Settings, TEXT("RTPC.Menu_Volume_Master"));
 	const float RawDialogue = ReadSafeAudioOption(Settings, TEXT("RTPC.Menu_Volume_Dialogue"));
 	return FantisNarrativeCore::ComputeEffectiveVoiceVolume(RawMaster, RawDialogue);
+}
+
+float GetCurrentPresentationMusicVolume()
+{
+	const UFGGameUserSettings* Settings = UFGGameUserSettings::GetFGGameUserSettings();
+	const float RawMaster = ReadSafeAudioOption(Settings, TEXT("RTPC.Menu_Volume_Master"));
+	const float RawMusic = ReadSafeAudioOption(Settings, TEXT("RTPC.Music_Bus_Volume"));
+	return FantisNarrativeCore::ComputePresentationMusicVolume(RawMaster, RawMusic);
+}
+
+const TCHAR* ResolvePresentationMusicPath(const TCHAR* AssetName)
+{
+	if (!AssetName || AssetName[0] == TEXT('\0'))
+	{
+		return nullptr;
+	}
+	if (FCString::Stricmp(AssetName, TEXT("MSG_PA_Phase1_Loading")) == 0
+		|| FCString::Stricmp(AssetName, TEXT("MSG_PA_Phase2_Loading")) == 0)
+	{
+		return TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_05.SW_FF_Tape_Medieval_05");
+	}
+	if (FCString::Stricmp(AssetName, TEXT("MSG_PA_Phase3_Loading")) == 0
+		|| FCString::Stricmp(AssetName, TEXT("MSG_PA_Phase4_Loading")) == 0)
+	{
+		return TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_03.SW_FF_Tape_Medieval_03");
+	}
+	if (FCString::Stricmp(AssetName, TEXT("MSG_PA_Phase5_Loading")) == 0)
+	{
+		return TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_07.SW_FF_Tape_Medieval_07");
+	}
+	return nullptr;
 }
 
 USoundWave* LoadAndKeepSoundWave(const TCHAR* AssetPath)
@@ -289,6 +338,7 @@ void PatchSenderAssets()
 		if (UFGMessageSender* CDO = Cast<UFGMessageSender>(SenderClass->GetDefaultObject()))
 		{
 			CDO->mSenderName = MasterDisplayName;
+			CDO->mPresentationMusic = nullptr;
 			if (IsValid(MasterLogoMat))
 			{
 				CDO->mLogoMaterial = MasterLogoMat;
@@ -306,6 +356,7 @@ void PatchSenderAssets()
 		FFantisFactoryModule::KeepAssetAlive(AlienSenderClass);
 		if (UFGMessageSender* AlienCDO = Cast<UFGMessageSender>(AlienSenderClass->GetDefaultObject()))
 		{
+			AlienCDO->mPresentationMusic = nullptr;
 			if (IsValid(EldritchLogoMat))
 			{
 				AlienCDO->mLogoMaterial = EldritchLogoMat;
@@ -349,6 +400,8 @@ void PatchSingleMessageAsset(UFGMessage* Message, const FFantisNarrativeOverride
 		Message->mMessage = FText::FromString(Spec.Message);
 	}
 
+	const bool bIsSpirePres = UFFPresentationSlideWidget::IsSpirePresentationMessage(Spec.AssetName);
+
 	if (Message->mSubtitles.Num() == Spec.NumSubtitles)
 	{
 		for (int32 i = 0; i < Spec.NumSubtitles; ++i)
@@ -357,6 +410,18 @@ void PatchSingleMessageAsset(UFGMessage* Message, const FFantisNarrativeOverride
 			Message->mSubtitles[i].Subtitle = FText::FromString(SubSpec.Text ? SubSpec.Text : TEXT(""));
 			Message->mSubtitles[i].TimeStamp = SubSpec.TimeStamp;
 			Message->mSubtitles[i].SubtitleIndex = SubSpec.Index;
+			if (bIsSpirePres)
+			{
+				int32 SlideId = -1;
+				float SlideStartSec = 0.0f;
+				bool bIsSlideStart = false;
+				Message->mSubtitles[i].PresentationSlideWidget = UFFPresentationSlideWidget::ResolveSlideClassForMessage(
+					Spec.AssetName,
+					SubSpec.Index,
+					SlideId,
+					SlideStartSec,
+					bIsSlideStart);
+			}
 		}
 	}
 	else
@@ -390,11 +455,24 @@ void PatchSingleMessageAsset(UFGMessage* Message, const FFantisNarrativeOverride
 			{
 				SenderCls = DefaultAdaSender;
 			}
+			TSubclassOf<UFGPresentationSlideWidget> SlideCls = nullptr;
+			if (bIsSpirePres)
+			{
+				int32 SlideId = -1;
+				float SlideStartSec = 0.0f;
+				bool bIsSlideStart = false;
+				SlideCls = UFFPresentationSlideWidget::ResolveSlideClassForMessage(
+					Spec.AssetName,
+					SubSpec.Index,
+					SlideId,
+					SlideStartSec,
+					bIsSlideStart);
+			}
 			FMessageSubtitle Entry(
 				FText::FromString(SubSpec.Text ? SubSpec.Text : TEXT("")),
 				SenderCls,
 				SubSpec.TimeStamp,
-				nullptr);
+				SlideCls);
 			Entry.SubtitleIndex = SubSpec.Index;
 			Rebuilt.Add(Entry);
 		}
@@ -520,6 +598,63 @@ void HandleAudioMessagePlayNextAfter(UFGAudioMessage* Self, bool bSkipToNextTime
 
 		const float StartOffset = SubSpec ? SubSpec->AudioOffsetSec : FMath::Max(0.0f, Self->mCurrentSubtitle.TimeStamp);
 		PlayOrSeekMasterVoice(Self, *Playback, StartOffset, Volume, bSkipToNextTimeStamp);
+
+		if (UFFPresentationSlideWidget::IsSpirePresentationMessage(Playback->Spec->AssetName))
+		{
+			if (!Playback->PresentationMusicComponent.IsValid())
+			{
+				if (const TCHAR* MusicPath = ResolvePresentationMusicPath(Playback->Spec->AssetName))
+				{
+					if (USoundWave* MusicWave = LoadAndKeepSoundWave(MusicPath))
+					{
+						const float MusicVol = GetCurrentPresentationMusicVolume();
+						if (UAudioComponent* MusicComp = UGameplayStatics::SpawnSound2D(
+								Self,
+								MusicWave,
+								MusicVol,
+								1.0f,
+								0.0f,
+								nullptr,
+								false,
+								true))
+						{
+							MusicComp->bIsUISound = true;
+							Playback->PresentationMusicComponent = MusicComp;
+							UE_LOG(
+								LogFantisFactory,
+								Log,
+								TEXT("[SpireSlides] Started medieval presentation music '%s' (vol=%.2f) for %s."),
+								MusicPath,
+								MusicVol,
+								Playback->Spec->AssetName);
+						}
+					}
+				}
+			}
+
+			int32 SlideId = -1;
+			float SlideStartOffsetSec = 0.0f;
+			bool bIsSlideStart = false;
+			UFFPresentationSlideWidget::ResolveSlideClassForMessage(
+				Playback->Spec->AssetName,
+				CurIdx,
+				SlideId,
+				SlideStartOffsetSec,
+				bIsSlideStart);
+			if (SlideId >= 0)
+			{
+				const float TargetSlideElapsed = FMath::Max(0.0f, StartOffset - SlideStartOffsetSec);
+				UFFPresentationSlideWidget::SyncActiveSlideToTime(SlideId, TargetSlideElapsed, bSkipToNextTimeStamp);
+				UE_LOG(
+					LogFantisFactory,
+					Log,
+					TEXT("[SpireSlides] Sync slide=%d sub=%d target=%.2fs snap=%d."),
+					SlideId,
+					CurIdx,
+					TargetSlideElapsed,
+					bSkipToNextTimeStamp ? 1 : 0);
+			}
+		}
 
 		float SegDur = 0.30f;
 		if (Self->mCurrentDialogue.MessageSubtitles.Num() > 0)
@@ -972,6 +1107,93 @@ void StartSyncedIntroVoiceForPod(AFGStartingPod* Pod)
 		PollIntervalSec,
 		true);
 }
+
+void PlaySpireSlideCommand(const TArray<FString>& Args, UWorld* World)
+{
+	const bool bStopOnly = Args.Num() > 0 && Args[0].Equals(TEXT("stop"), ESearchCase::IgnoreCase);
+	int32 PhaseNum = 1;
+	if (!bStopOnly && Args.Num() > 0)
+	{
+		if (!LexTryParseString(PhaseNum, *Args[0]) || PhaseNum < 1 || PhaseNum > 5)
+		{
+			UE_LOG(LogFantisFactory, Warning, TEXT("[Narrative] Usage: ff.PlaySpireSlide <1-5|stop>"));
+			if (GEngine)
+			{
+				GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Usage: ff.PlaySpireSlide <1-5|stop>"));
+			}
+			return;
+		}
+	}
+
+	AFGPlayerController* PC = World ? Cast<AFGPlayerController>(World->GetFirstPlayerController()) : nullptr;
+	UFGGameUI* GameUI = PC ? PC->GetGameUI() : nullptr;
+	if (!IsValid(GameUI) && PC)
+	{
+		if (AFGHUD* HUD = PC->GetHUD<AFGHUD>())
+		{
+			GameUI = HUD->GetGameUI();
+		}
+	}
+	if (!IsValid(GameUI))
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("[Narrative] ff.PlaySpireSlide: UFGGameUI unavailable (load into a playable save first)."));
+		if (GEngine)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 6.0f, FColor::Yellow, TEXT("Load into a playable save first, then run ff.PlaySpireSlide <1-5|stop>"));
+		}
+		return;
+	}
+
+	if (UFGAudioMessage* ActiveMsg = GameUI->GetActiveAudioMessage())
+	{
+		ActiveMsg->CancelPlayback();
+	}
+
+	if (bStopOnly)
+	{
+		UE_LOG(LogFantisFactory, Log, TEXT("[Narrative] ff.PlaySpireSlide: Stopped active proclamation playback."));
+		if (GEngine)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, TEXT("Stopped Spire proclamation playback."));
+		}
+		return;
+	}
+
+	EnsureSpecsIndexed();
+	PatchSenderAssets();
+
+	const FString MsgPath = FString::Printf(
+		TEXT("/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase%d_Loading.MSG_PA_Phase%d_Loading"),
+		PhaseNum,
+		PhaseNum);
+	UFGMessage* Msg = LoadObject<UFGMessage>(nullptr, *MsgPath);
+	if (!IsValid(Msg))
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("[Narrative] ff.PlaySpireSlide: Failed to load '%s'."), *MsgPath);
+		return;
+	}
+
+	if (const FFantisNarrativeOverrideSpec* Spec = FindSpecForMessage(Msg))
+	{
+		PatchSingleMessageAsset(Msg, *Spec);
+	}
+
+	GameUI->PlayAudioMessage(Msg);
+	UE_LOG(
+		LogFantisFactory,
+		Log,
+		TEXT("[Narrative] ff.PlaySpireSlide: Triggered Phase %d (%s) via UFGGameUI::PlayAudioMessage."),
+		PhaseNum,
+		*Msg->GetName());
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(
+			-1,
+			4.0f,
+			FColor::Cyan,
+			FString::Printf(TEXT("Triggered Master Aldric Phase %d Spire Proclamation"), PhaseNum));
+	}
+}
 } // namespace
 #endif // !UE_SERVER
 
@@ -1155,13 +1377,21 @@ void FFantisNarrativePatcher::InstallRuntimeHooks()
 		   const TArray<FAkExternalSourceInfo>& /*ExternalSources*/,
 		   int32& PlayingID, bool /*bStopWhenAttachedToDestroyed*/)
 		{
-			if (IsValid(AkEvent) && AkEvent->GetName().Equals(TEXT("Play_Cinematic_DropPod"), ESearchCase::IgnoreCase))
+			if (IsValid(AkEvent)
+				&& (AkEvent->GetName().Equals(TEXT("Play_Cinematic_DropPod"), ESearchCase::IgnoreCase)
+					|| AkEvent->GetName().Equals(TEXT("Play_ADA_Presentation_Music_Test"), ESearchCase::IgnoreCase)))
 			{
 				PlayingID = 0;
-				UE_LOG(LogFantisFactory, Log, TEXT("[Narrative] Suppressed vanilla Play_Cinematic_DropPod Wwise event."));
+				UE_LOG(LogFantisFactory, Log, TEXT("[Narrative] Suppressed vanilla cinematic Wwise event '%s'."), *AkEvent->GetName());
 				Scope.Override(nullptr);
 			}
 		});
+
+	GPlaySpireSlideCmd = IConsoleManager::Get().RegisterConsoleCommand(
+		TEXT("ff.PlaySpireSlide"),
+		TEXT("Trigger Master Aldric's Spire of Ascension Phase 1-5 slideshow proclamation on demand: ff.PlaySpireSlide <1-5|stop>"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&PlaySpireSlideCommand),
+		ECVF_Default);
 
 	UE_LOG(LogFantisFactory, Log, TEXT("[Narrative] Installed Master Aldric narrative runtime hooks."));
 #endif
@@ -1250,6 +1480,11 @@ void FFantisNarrativePatcher::UninstallRuntimeHooks()
 	{
 		UNSUBSCRIBE_METHOD(UAkGameplayStatics::PostAkEvent, GPostAkEventBeforeHandle);
 		GPostAkEventBeforeHandle.Reset();
+	}
+	if (GPlaySpireSlideCmd)
+	{
+		IConsoleManager::Get().UnregisterConsoleObject(GPlaySpireSlideCmd);
+		GPlaySpireSlideCmd = nullptr;
 	}
 #endif
 }
