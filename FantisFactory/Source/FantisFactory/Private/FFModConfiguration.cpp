@@ -1,0 +1,104 @@
+#include "FFModConfiguration.h"
+
+#include "Configuration/Properties/ConfigPropertyBool.h"
+#include "Configuration/Properties/ConfigPropertySection.h"
+#include "Configuration/Properties/WidgetExtension/CP_Bool.h"
+#include "Configuration/Properties/WidgetExtension/CP_Section.h"
+#include "FantisFactoryModule.h"
+#include "Misc/App.h"
+
+namespace
+{
+constexpr int32 FFExpectedConfigPropertyCount = 1;
+
+UClass* ResolveConfigPropertyClass(const TCHAR* BlueprintClassPath, UClass* NativeFallback)
+{
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer() && BlueprintClassPath)
+	{
+		if (UClass* LoadedClass = LoadClass<UConfigProperty>(nullptr, BlueprintClassPath))
+		{
+			return LoadedClass;
+		}
+		UE_LOG(LogFantisFactory, Warning,
+			TEXT("Failed to load SML config property widget class '%s'; falling back to '%s'."),
+			BlueprintClassPath, *GetNameSafe(NativeFallback));
+	}
+#endif
+	return NativeFallback;
+}
+
+UConfigPropertyBool* MakeBoolProperty(
+	UConfigPropertySection* RootSection,
+	UClass* BoolClass,
+	const FString& Key,
+	bool bDefaultVal,
+	const FText& DisplayName,
+	const FText& Tooltip)
+{
+	const FName ObjectName(*FString::Printf(TEXT("Prop_%s"), *Key));
+	UConfigPropertyBool* Prop = NewObject<UConfigPropertyBool>(RootSection, BoolClass, ObjectName, RF_Public | RF_ArchetypeObject);
+	Prop->DisplayName = DisplayName;
+	Prop->Tooltip = Tooltip;
+	Prop->DefaultValue = bDefaultVal;
+	Prop->Value = bDefaultVal;
+	FFantisFactoryModule::KeepAssetAlive(Prop);
+
+	RootSection->SectionProperties.Add(Key, Prop);
+	return Prop;
+}
+} // namespace
+
+UFFModConfiguration::UFFModConfiguration()
+{
+	ConfigId.ModReference = TEXT("FantisFactory");
+	ConfigId.ConfigCategory = TEXT("");
+	DisplayName = NSLOCTEXT("FantisFactory", "ConfigDisplayName", "FantisFactory");
+	Description = NSLOCTEXT(
+		"FantisFactory",
+		"ConfigDescription",
+		"Configure FantisFactory tooltip and quality-of-life display options.");
+}
+
+void UFFModConfiguration::EnsureInitialized()
+{
+	UFFModConfiguration* CDO = GetMutableDefault<UFFModConfiguration>();
+	if (!CDO)
+	{
+		return;
+	}
+
+	if (CDO->RootSection && CDO->RootSection->SectionProperties.Num() == FFExpectedConfigPropertyCount)
+	{
+		return;
+	}
+
+	UClass* SectionClass = ResolveConfigPropertyClass(
+		TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/BP_ConfigPropertySection.BP_ConfigPropertySection_C"),
+		UConfigPropertySection::StaticClass());
+	UClass* BoolClass = ResolveConfigPropertyClass(
+		TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/BP_ConfigPropertyBool.BP_ConfigPropertyBool_C"),
+		UConfigPropertyBool::StaticClass());
+
+	CDO->RootSection = NewObject<UConfigPropertySection>(CDO, SectionClass, TEXT("RootSection"), RF_Public | RF_ArchetypeObject);
+	CDO->RootSection->DisplayName = NSLOCTEXT("FantisFactory", "RootSectionName", "FantisFactory Settings");
+	CDO->RootSection->Tooltip = CDO->Description;
+	FFantisFactoryModule::KeepAssetAlive(CDO->RootSection);
+
+	if (UCP_Section* CPSection = Cast<UCP_Section>(CDO->RootSection))
+	{
+		CPSection->WidgetType = ECP_SectionWidgetType::CPS_Vertical;
+		CPSection->HasHeader = false;
+	}
+
+	MakeBoolProperty(
+		CDO->RootSection,
+		BoolClass,
+		kShowVanillaNamesKey,
+		false,
+		NSLOCTEXT("FantisFactory", "Prop_ShowVanillaNamesInTooltips", "Show Vanilla Names in Tooltips"),
+		NSLOCTEXT(
+			"FantisFactory",
+			"Tip_ShowVanillaNamesInTooltips",
+			"Opt-in reference aid: when enabled, appends the original Satisfactory item or building name (e.g., 'Vanilla: Circuit Board') to overridden FantisFactory tooltips across inventories, Craft Bench, machines, Build Menu, Codex, and HUD trackers."));
+}

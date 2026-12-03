@@ -55,8 +55,10 @@
 #include "HAL/IConsoleManager.h"
 #include "Equipment/FGBuildGun.h"
 #include "Equipment/FGEquipmentStunSpear.h"
+#include "Equipment/FGObjectScanner.h"
 #include "Equipment/FGWeapon.h"
 #include "FGEquipmentChild.h"
+#include "FGCharacterPlayer.h"
 #include "FGBackgroundThread.h"
 #include "FGDroneVehicle.h"
 #include "Hologram/FGBuildableDroneHologram.h"
@@ -224,7 +226,12 @@ TWeakObjectPtr<UStaticMesh> GCachedWardingRodMesh;
 TWeakObjectPtr<UStaticMesh> GCachedHandDredgeRigMesh;
 TWeakObjectPtr<UStaticMesh> GCachedHandDredgeRigItemMesh;
 TWeakObjectPtr<UStaticMesh> GCachedIronBoltLauncherMesh;
-TWeakObjectPtr<UStaticMesh> GCachedDowsingCompassMesh;
+TWeakObjectPtr<UTexture2D> GCachedObjectScannerBC;
+TWeakObjectPtr<UTexture2D> GCachedObjectScannerN;
+TWeakObjectPtr<UTexture2D> GCachedObjectScannerAOMasks;
+TWeakObjectPtr<UTexture2D> GCachedObjectScannerRefl;
+TWeakObjectPtr<UMaterialInstanceDynamic> GCachedObjectScannerReskinMID_3P;
+TWeakObjectPtr<UMaterialInstanceDynamic> GCachedObjectScannerReskinMID_1P;
 TWeakObjectPtr<UStaticMesh> GCachedAlchemicalDetonatorMesh;
 TWeakObjectPtr<UStaticMesh> GCachedBrassPulleyZiplineMesh;
 TWeakObjectPtr<UStaticMesh> GCachedHerbalElixirFlaskMesh;
@@ -8106,6 +8113,121 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 	}
 }
 
+bool FFantisVisualPatcher::EnsureObjectScannerReskinMaterials()
+{
+	if (GCachedObjectScannerReskinMID_3P.IsValid() && GCachedObjectScannerReskinMID_1P.IsValid())
+	{
+		return true;
+	}
+
+	auto LoadKeepTexture = [](const TCHAR* AssetPath, TWeakObjectPtr<UTexture2D>& OutCache) -> UTexture2D*
+	{
+		if (OutCache.IsValid())
+		{
+			return OutCache.Get();
+		}
+		UTexture2D* Loaded = LoadObject<UTexture2D>(nullptr, AssetPath);
+		if (!IsValid(Loaded))
+		{
+			UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher: Failed to load ObjectScanner texture '%s'."), AssetPath);
+			return nullptr;
+		}
+		FFantisFactoryModule::KeepAssetAlive(Loaded);
+		OutCache = Loaded;
+		return Loaded;
+	};
+
+	UTexture2D* TexBC = LoadKeepTexture(
+		TEXT("/FantisFactory/MAM/Equipment/Textures/T_FF_ObjectScanner_BC.T_FF_ObjectScanner_BC"),
+		GCachedObjectScannerBC);
+	UTexture2D* TexN = LoadKeepTexture(
+		TEXT("/FantisFactory/MAM/Equipment/Textures/T_FF_ObjectScanner_N.T_FF_ObjectScanner_N"),
+		GCachedObjectScannerN);
+	UTexture2D* TexAOMasks = LoadKeepTexture(
+		TEXT("/FantisFactory/MAM/Equipment/Textures/T_FF_ObjectScanner_AOMasks.T_FF_ObjectScanner_AOMasks"),
+		GCachedObjectScannerAOMasks);
+	UTexture2D* TexRefl = LoadKeepTexture(
+		TEXT("/FantisFactory/MAM/Equipment/Textures/T_FF_ObjectScanner_Refl.T_FF_ObjectScanner_Refl"),
+		GCachedObjectScannerRefl);
+	if (!IsValid(TexBC) || !IsValid(TexN) || !IsValid(TexAOMasks) || !IsValid(TexRefl))
+	{
+		return false;
+	}
+
+	auto CreateKeepReskinMID = [&](const TCHAR* BaseMatPath, TWeakObjectPtr<UMaterialInstanceDynamic>& OutMID) -> UMaterialInstanceDynamic*
+	{
+		if (OutMID.IsValid())
+		{
+			return OutMID.Get();
+		}
+		UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, BaseMatPath);
+		if (!IsValid(BaseMat))
+		{
+			UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher: Failed to load vanilla ObjectScanner material '%s'."), BaseMatPath);
+			return nullptr;
+		}
+		FFantisFactoryModule::KeepAssetAlive(BaseMat);
+		UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(BaseMat, GetTransientPackage());
+		if (!IsValid(MID))
+		{
+			return nullptr;
+		}
+		FFantisFactoryModule::KeepAssetAlive(MID);
+		MID->SetTextureParameterValue(FName(TEXT("Albedo")), TexBC);
+		MID->SetTextureParameterValue(FName(TEXT("Normal")), TexN);
+		MID->SetTextureParameterValue(FName(TEXT("AOMasks")), TexAOMasks);
+		MID->SetTextureParameterValue(FName(TEXT("ReflectionMap")), TexRefl);
+		MID->SetVectorParameterValue(FName(TEXT("Emissive Color")), FLinearColor(1.80f, 0.95f, 0.18f, 1.0f));
+		MID->SetScalarParameterValue(FName(TEXT("Emissive Strenght")), 2.4f);
+		OutMID = MID;
+		return MID;
+	};
+
+	UMaterialInstanceDynamic* MID_3P = CreateKeepReskinMID(
+		TEXT("/Game/FactoryGame/Equipment/ObjectScanner/Material/MI_ObjectScanner_01.MI_ObjectScanner_01"),
+		GCachedObjectScannerReskinMID_3P);
+	UMaterialInstanceDynamic* MID_1P = CreateKeepReskinMID(
+		TEXT("/Game/FactoryGame/Equipment/ObjectScanner/Material/MI_ObjectScanner_01_1p.MI_ObjectScanner_01_1p"),
+		GCachedObjectScannerReskinMID_1P);
+	if (!IsValid(MID_3P) || !IsValid(MID_1P))
+	{
+		return false;
+	}
+
+	// Patch Equip_ObjectScanner_C CDO first-person material slot 0 only (keep GlassMat [1] & ScreenMat [2] intact).
+	if (UClass* ScannerBPClass = LoadClass<AFGEquipment>(nullptr, TEXT("/Game/FactoryGame/Equipment/ObjectScanner/Equip_ObjectScanner.Equip_ObjectScanner_C")))
+	{
+		if (AFGEquipment* ScannerCDO = Cast<AFGEquipment>(ScannerBPClass->GetDefaultObject()))
+		{
+			if (FFirstPersonMaterialArray* FpEntry = ScannerCDO->mComponentNameToFirstPersonMaterials.Find(FName(TEXT("ScannerSkeletalMesh"))))
+			{
+				if (FpEntry->FirstPersonMaterials.Num() > 0)
+				{
+					FpEntry->FirstPersonMaterials[0] = MID_1P;
+				}
+			}
+		}
+	}
+
+	// Patch vanilla CrystalScanner conveyor/dropped static mesh slot "ObjectScanner" only (preserve GlassMat & ScreenMat).
+	if (UStaticMesh* CrystalScanner = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/FactoryGame/Equipment/ObjectScanner/Mesh/CrystalScanner.CrystalScanner")))
+	{
+		FFantisFactoryModule::KeepAssetAlive(CrystalScanner);
+		TArray<FStaticMaterial>& StaticMats = CrystalScanner->GetStaticMaterials();
+		for (FStaticMaterial& Slot : StaticMats)
+		{
+			const bool bIsBodySlot = (Slot.MaterialSlotName == FName(TEXT("ObjectScanner")))
+				|| (IsValid(Slot.MaterialInterface) && Slot.MaterialInterface->GetName().Contains(TEXT("MI_ObjectScanner"), ESearchCase::IgnoreCase));
+			if (bIsBodySlot)
+			{
+				Slot.MaterialInterface = MID_3P;
+			}
+		}
+	}
+
+	return true;
+}
+
 bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
 {
 	auto LoadKeepEquipmentMesh = [](const TCHAR* AssetPath, TWeakObjectPtr<UStaticMesh>& OutCache) -> UStaticMesh*
@@ -8143,13 +8265,11 @@ bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
 		TEXT("/FantisFactory/Tier00/Items/SM_FF_HandDredgeRig_Item.SM_FF_HandDredgeRig_Item"),
 		GCachedHandDredgeRigItemMesh);
 
-	// Scholar's Study (MAM) Tier 0-4 equipment meshes (Wave 3)
+	// Scholar's Study (MAM) Tier 0-4 equipment meshes (Wave 3) + ObjectScanner body reskin MIDs
 	UStaticMesh* BoltLauncher = LoadKeepEquipmentMesh(
 		TEXT("/FantisFactory/MAM/Equipment/SM_FF_IronBoltLauncher.SM_FF_IronBoltLauncher"),
 		GCachedIronBoltLauncherMesh);
-	UStaticMesh* DowsingCompass = LoadKeepEquipmentMesh(
-		TEXT("/FantisFactory/MAM/Equipment/SM_FF_DowsingCompass.SM_FF_DowsingCompass"),
-		GCachedDowsingCompassMesh);
+	const bool bObjectScannerReskinOk = EnsureObjectScannerReskinMaterials();
 	UStaticMesh* AlchDetonator = LoadKeepEquipmentMesh(
 		TEXT("/FantisFactory/MAM/Equipment/SM_FF_AlchemicalDetonator.SM_FF_AlchemicalDetonator"),
 		GCachedAlchemicalDetonatorMesh);
@@ -8175,7 +8295,7 @@ bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
 		TEXT("/FantisFactory/Tier07/Equipment/SM_FF_ArcaneHoverCloak.SM_FF_ArcaneHoverCloak"),
 		GCachedArcaneHoverCloakMesh);
 	return IsValid(StaffMesh) && IsValid(WardingRodMesh) && IsValid(DredgeMesh)
-		&& IsValid(BoltLauncher) && IsValid(DowsingCompass) && IsValid(AlchDetonator)
+		&& IsValid(BoltLauncher) && bObjectScannerReskinOk && IsValid(AlchDetonator)
 		&& IsValid(BrassZipline) && IsValid(HerbalElixir) && IsValid(PlagueMask) && IsValid(SpringGreave)
 		&& IsValid(AetherWings) && IsValid(ArcaneArquebus) && IsValid(HoverCloak);
 }
@@ -8343,6 +8463,85 @@ void FFantisVisualPatcher::PatchHandheldPortableMiner(AFGPortableMinerDispenser*
 	}
 }
 
+void FFantisVisualPatcher::PatchObjectScannerVisuals(AFGObjectScanner* Scanner)
+{
+	if (!IsValid(Scanner) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	if (!EnsureObjectScannerReskinMaterials())
+	{
+		return;
+	}
+	UMaterialInstanceDynamic* MID_3P = GCachedObjectScannerReskinMID_3P.Get();
+	UMaterialInstanceDynamic* MID_1P = GCachedObjectScannerReskinMID_1P.Get();
+	if (!IsValid(MID_3P) || !IsValid(MID_1P))
+	{
+		return;
+	}
+
+	// Defensive cleanup: remove any legacy static mesh replacement if ever attached, keeping mScannerSkeletalMesh visible.
+	TArray<UStaticMeshComponent*> StaticComponents;
+	Scanner->GetComponents<UStaticMeshComponent>(StaticComponents);
+	for (UStaticMeshComponent* SMC : StaticComponents)
+	{
+		if (IsValid(SMC) && SMC->ComponentTags.Contains(FName(TEXT("FF_DowsingCompassMesh"))))
+		{
+			SMC->DestroyComponent();
+		}
+	}
+
+	// Keep 1P/3P camera-mode swap maps pointed to our body-only MIDs (strictly slot 0; never touch GlassMat [1] or ScreenMat [2]).
+	if (FFirstPersonMaterialArray* FpEntry = Scanner->mComponentNameToFirstPersonMaterials.Find(FName(TEXT("ScannerSkeletalMesh"))))
+	{
+		if (FpEntry->FirstPersonMaterials.Num() > 0)
+		{
+			FpEntry->FirstPersonMaterials[0] = MID_1P;
+		}
+	}
+	if (FFirstPersonMaterialArray* TpEntry = Scanner->mSwappedOutThirdPersonMaterials.Find(FName(TEXT("ScannerSkeletalMesh"))))
+	{
+		if (TpEntry->FirstPersonMaterials.Num() > 0)
+		{
+			TpEntry->FirstPersonMaterials[0] = MID_3P;
+		}
+	}
+
+	USkeletalMeshComponent* SkelComp = Scanner->mScannerSkeletalMesh;
+	if (!IsValid(SkelComp))
+	{
+		return;
+	}
+
+	int32 BodySlot = SkelComp->GetMaterialIndex(FName(TEXT("ObjectScanner")));
+	if (BodySlot == INDEX_NONE && SkelComp->GetNumMaterials() > 0)
+	{
+		UMaterialInterface* Slot0Mat = SkelComp->GetMaterial(0);
+		const FString Slot0Name = IsValid(Slot0Mat) ? Slot0Mat->GetName() : FString();
+		if (!Slot0Name.Contains(TEXT("Screen"), ESearchCase::IgnoreCase)
+			&& !Slot0Name.Contains(TEXT("Glass"), ESearchCase::IgnoreCase))
+		{
+			BodySlot = 0;
+		}
+	}
+	if (BodySlot == INDEX_NONE)
+	{
+		return;
+	}
+
+	UMaterialInterface* CurMat = SkelComp->GetMaterial(BodySlot);
+	const AFGCharacterPlayer* OwnerChar = Scanner->GetInstigatorCharacter();
+	const bool bIs1P = (OwnerChar != nullptr)
+		? OwnerChar->IsFirstPerson()
+		: (CurMat == MID_1P || (IsValid(CurMat) && CurMat->GetName().Contains(TEXT("_1p"), ESearchCase::IgnoreCase)));
+	UMaterialInterface* TargetMID = bIs1P ? MID_1P : MID_3P;
+	if (CurMat != TargetMID)
+	{
+		SkelComp->SetMaterial(BodySlot, TargetMID);
+	}
+}
+
 void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, bool bEnsureReplacementVisible)
 {
 	if (!IsValid(Equipment) || IsRunningDedicatedServer())
@@ -8351,6 +8550,11 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 	}
 	if (Equipment->IsA<AFGBuildGun>() || Equipment->IsA<AFGEquipmentStunSpear>() || Equipment->IsA<AFGPortableMinerDispenser>())
 	{
+		return;
+	}
+	if (AFGObjectScanner* Scanner = Cast<AFGObjectScanner>(Equipment))
+	{
+		PatchObjectScannerVisuals(Scanner);
 		return;
 	}
 
@@ -8373,7 +8577,6 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 	};
 	static const FMamSkelSpec kSkelSpecs[] = {
 		{ TEXT("RebarGun"),          TEXT("RebarGun"),          FName(TEXT("Handle")),        FName(TEXT("FF_IronBoltLauncherMesh")),    &GCachedIronBoltLauncherMesh },
-		{ TEXT("ObjectScanner"),     TEXT("ObjectScanner"),     FName(TEXT("handle")),        FName(TEXT("FF_DowsingCompassMesh")),      &GCachedDowsingCompassMesh },
 		{ TEXT("NobeliskDetonator"), TEXT("NobeliskDetonator"), FName(TEXT("Body")),          FName(TEXT("FF_AlchemicalDetonatorMesh")), &GCachedAlchemicalDetonatorMesh },
 		{ TEXT("Zipline"),           TEXT("Zipline"),           FName(TEXT("handle")),        FName(TEXT("FF_BrassPulleyZiplineMesh")), &GCachedBrassPulleyZiplineMesh },
 		{ TEXT("JumpingStilts"),     TEXT("JumpingStilt"),      FName(TEXT("single1_Joint")), FName(TEXT("FF_SpringGreaveLeftMesh")),    &GCachedSpringGreaveMesh },
@@ -8432,8 +8635,7 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 			}
 
 			if (SkelName.Contains(Spec.MeshMatch, ESearchCase::IgnoreCase)
-				|| CompName.Contains(Spec.MeshMatch, ESearchCase::IgnoreCase)
-				|| CompName.Contains(TEXT("Scanner"), ESearchCase::IgnoreCase))
+				|| CompName.Contains(Spec.MeshMatch, ESearchCase::IgnoreCase))
 			{
 				ReplaceWeaponSkelWithStaticMesh(Equipment, SkelComp, Spec.AttachBone, Spec.PartTag, MeshAsset, bEnsureReplacementVisible);
 			}
@@ -10569,6 +10771,7 @@ bool FFantisVisualPatcher::ApplyDescriptorIconsByPath(const FString&, const FStr
 void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable*) {}
 void FFantisVisualPatcher::OnFactoryProductionEffectsStarted(AFGBuildableFactory*, bool) {}
 bool FFantisVisualPatcher::ApplyEquipmentVisualCaches() { return false; }
+bool FFantisVisualPatcher::EnsureObjectScannerReskinMaterials() { return false; }
 bool FFantisVisualPatcher::ApplySpirePhaseVisualCaches() { return false; }
 bool FFantisVisualPatcher::ApplyVehicleVisualCaches() { return false; }
 bool FFantisVisualPatcher::ApplyDropPodVisualCaches() { return false; }
@@ -10588,6 +10791,7 @@ bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator*, con
 void FFantisVisualPatcher::RefreshSpirePhaseVisuals(AFGGamePhaseManager*) {}
 void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun*, bool) {}
 void FFantisVisualPatcher::PatchWardingRodVisuals(AFGEquipmentStunSpear*, bool) {}
+void FFantisVisualPatcher::PatchObjectScannerVisuals(AFGObjectScanner*) {}
 void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment*, bool) {}
 void FFantisVisualPatcher::PatchMamEquipmentChildVisuals(AFGEquipmentChild*, bool) {}
 void FFantisVisualPatcher::OnPortableMinerBeginPlay(AFGPortableMiner*) {}

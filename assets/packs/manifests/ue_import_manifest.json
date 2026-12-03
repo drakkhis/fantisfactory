@@ -2977,6 +2977,30 @@
       "file": "assets/exports/mam/icons/T_Icon_DowsingCompass_512.png"
     },
     {
+      "name": "T_FF_ObjectScanner_BC",
+      "dest_folder": "/FantisFactory/MAM/Equipment/Textures",
+      "file": "assets/textures/ue_ready/mam/object_scanner/T_FF_ObjectScanner_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_ObjectScanner_N",
+      "dest_folder": "/FantisFactory/MAM/Equipment/Textures",
+      "file": "assets/textures/ue_ready/mam/object_scanner/T_FF_ObjectScanner_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_ObjectScanner_AOMasks",
+      "dest_folder": "/FantisFactory/MAM/Equipment/Textures",
+      "file": "assets/textures/ue_ready/mam/object_scanner/T_FF_ObjectScanner_AOMasks.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_ObjectScanner_Refl",
+      "dest_folder": "/FantisFactory/MAM/Equipment/Textures",
+      "file": "assets/textures/ue_ready/mam/object_scanner/T_FF_ObjectScanner_Refl.png",
+      "kind": "orm"
+    },
+    {
       "name": "T_Icon_FungalFabric_256",
       "dest_folder": "/FantisFactory/MAM/Icons",
       "file": "assets/exports/mam/icons/T_Icon_FungalFabric_256.png"
@@ -10547,23 +10571,6 @@
         "MI_FF_ArcaneCyanGlow": "MI_FF_ArcaneCyanGlow",
         "M_FF_SunGold": "M_FF_SunGold",
         "M_FF_MithrilSteel": "M_FF_MithrilSteel"
-      }
-    },
-    {
-      "name": "SM_FF_DowsingCompass",
-      "dest_folder": "/FantisFactory/MAM/Equipment",
-      "fbx": "assets/exports/mam/equipment/SM_FF_DowsingCompass.fbx",
-      "scale": 1.0,
-      "lod_group": "SmallProp",
-      "lightmap_res": 64,
-      "materials": {
-        "M_FF_Leather": "M_FF_Leather",
-        "M_FF_Brass": "M_FF_Brass",
-        "M_FF_WarmOak": "M_FF_WarmOak",
-        "M_FF_DarkBasalt": "M_FF_DarkBasalt",
-        "MI_FF_ArcaneCyanGlow": "MI_FF_ArcaneCyanGlow",
-        "M_FF_Copper": "M_FF_Copper",
-        "M_FF_SunGold": "M_FF_SunGold"
       }
     },
     {

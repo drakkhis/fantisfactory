@@ -657,8 +657,8 @@ def build_stone_cistern() -> None:
     parts.append(_part("Cis_Plinth", mp.bm_cylinder((0.0, 0.0, 0.44), 1.90, 0.88, 16, "Z", radius2=1.78), cobble, col, 0.02, sharp_angle_deg=45.0))
     parts.append(_part("Cis_LowerNeck", mp.bm_cylinder((0.0, 0.0, 1.76), 1.66, 1.76, 16, "Z"), stone, col, 0.0, sharp_angle_deg=45.0))
     for sname, (fx, fy, _fz) in CISTERN_SOCKETS:
-        parts.append(_part(f"Cis_Pier_{sname}", mp.bm_frustum(0.0, 0.82, 0.56, 0.56, 0.44, 0.44, cx=fx, cy=fy), stone, col, 0.02))
-        parts.append(_part(f"Cis_PierCap_{sname}", mp.bm_box((fx, fy, 0.86), (0.94, 0.94, 0.14)), basalt, col, 0.01))
+        parts.append(_part(f"Cis_Pier_{sname}", mp.bm_frustum(0.0, 0.78, 0.56, 0.56, 0.44, 0.44, cx=fx, cy=fy), stone, col, 0.02))
+        parts.append(_part(f"Cis_PierCap_{sname}", mp.bm_box((fx, fy, 0.80), (0.94, 0.94, 0.12)), basalt, col, 0.01))
 
     # 2. Panoramic Arched Stone & Brick Gallery Drum (Z=2.65..6.65m) framing live glass & fluid inside
     parts.append(_part("Cis_CorbelRing", mp.bm_cylinder((0.0, 0.0, 2.74), 2.15, 0.42, 20, "Z", radius2=2.72), stone, col, 0.01, sharp_angle_deg=45.0))
@@ -707,8 +707,8 @@ def build_stone_cistern() -> None:
     parts.append(_part("Cis_BayPiers", pier_bm, stone, col, bevel_width=0.012, smooth=False))
     parts.append(_part("Cis_BayArches", arch_bm, brick, col, bevel_width=0.0, smooth=True, sharp_angle_deg=42.0))
 
-    for hz in (3.22, 6.26):
-        parts.append(_part(f"Cis_IronHoop_{hz:.2f}", mp.bm_tube_ring((0.0, 0.0, hz), 2.66, 2.50, 0.14, 20, "Z"), iron, col, 0.0))
+    parts.append(_part("Cis_IronHoop_3.28", mp.bm_tube_ring((0.0, 0.0, 3.28), 2.70, 2.52, 0.12, 20, "Z"), iron, col, 0.0))
+    parts.append(_part("Cis_IronHoop_6.05", mp.bm_tube_ring((0.0, 0.0, 6.05), 2.70, 2.52, 0.12, 20, "Z"), iron, col, 0.0))
 
     # Internal Copper Standpipe & Brass Intake Diffuser visible inside the fluid chamber
     parts.append(_part("Cis_InnerStandpipe", mp.bm_cylinder((0.0, 0.0, 4.82), 0.38, 3.42, 14, "Z"), copper, col, 0.0))
@@ -718,12 +718,12 @@ def build_stone_cistern() -> None:
     # 3. Flush Dressed-Stone Ladder Backing Pilasters at X = +-2.52 (outer face +-2.76m flush behind vanilla ladders at +-2.85m)
     for sx in (-1.0, 1.0):
         parts.append(_part(f"Cis_LadPilaster_{sx}", mp.bm_box((sx * 2.52, 0.0, 3.45), (0.48, 1.18, 6.90)), stone, col, 0.015))
-        parts.append(_part(f"Cis_LadHeader_{sx}", mp.bm_box((sx * 2.56, 0.0, 6.72), (0.58, 1.32, 0.34)), basalt, col, 0.012))
+        parts.append(_part(f"Cis_LadHeader_{sx}", mp.bm_box((sx * 2.56, 0.0, 6.76), (0.64, 1.32, 0.36)), basalt, col, 0.012))
 
     # 4. Exposed Cardinal Y Pipe Ports at EXACT (0.00, +-2.00, 1.75) -> UE (0, -+200, 175)
     for sy in (-1.0, 1.0):
         ym = sy * 2.00
-        parts.append(_part(f"Cis_PipePed_{sy}", mp.bm_box((0.0, ym - sy * 0.34, 0.52), (1.08, 0.70, 1.04)), stone, col, 0.02))
+        parts.append(_part(f"Cis_PipeSaddle_{sy}", mp.bm_box((0.0, ym - sy * 0.48, 0.96), (0.76, 0.44, 0.22)), basalt, col, 0.015))
         parts.append(_part(f"Cis_PipeNeck_{sy}", mp.bm_cylinder((0.0, ym - sy * 0.44, 1.75), 0.68, 0.56, 20, "Y"), copper, col, 0.0, sharp_angle_deg=45.0))
         parts.append(_part(f"Cis_Flange_{sy}", mp.bm_tube_ring((0.0, ym - sy * 0.10, 1.75), 0.86, 0.60, 0.22, 20, "Y"), brass, col, 0.0, sharp_angle_deg=45.0))
         mp.add_pipe_port_void_disc(

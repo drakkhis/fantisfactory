@@ -1,5 +1,18 @@
 # FantisFactory Changelog
 
+## [0.5.2] - 2026-12-03
+
+### Tooltips, Mod Options & Equipment Polish
+- **Tooltip Overhaul & Opt-In Mod Options (`UFFModConfiguration`):** Added SML Mod Options toggle **Show Vanilla Names in Tooltips** (`ShowVanillaNamesInTooltips`, default off) to optionally append original Satisfactory names (e.g., `Vanilla: Circuit Board`) across inventories, Craft Bench, machines, Build Menu, Codex, and HUD trackers, expanded Tier 0–8 equipment/fluid/vehicle tooltips, and added `ScrubUnpatchedBuildableTooltips()` cleanup.
+- **Dowsing Compass (Object Scanner) Live Reskin:** Replaced the static `SM_FF_DowsingCompass` mesh override with a body-only fantasy brass-and-wood texture reskin (`T_FF_ObjectScanner_{BC,N,AOMasks,Refl}`) on the native animated Object Scanner skeletal mesh (`Slot 0` only, keeping `GlassMat` and live `ScreenMat` intact in 1P/3P and dropped/conveyor views) along with updated `T_Icon_DowsingCompass_{256,512}` icons.
+- **Woodcutter's Axe Audio Polish:** Removed the whistling wind swing sound (`SW_FF_Axe_Swing_01`–`03`) from `AFFWoodcuttersAxe::PlayChopMontage()` while preserving all wood chop, tree fell, brush clear, stone/surface impact, and equip/unequip sounds.
+
+### Tier 0 & Tier 3 Z-Fighting Fixes
+- Eliminated near-coplanar Z-fighting across **The Keep (HUB)** (`Stg01`–`Stg06`: courtyard entry stairs, west handrail/stringer/apron, staggered Tudor walls/corner posts/doorway headers, outward-shifted windows/calendar frame, bargeboards, ridge iron, and roof slate), **Hearth Burner**, **Stone Bloomery (Smelter)** (shaft frustums, quoins, iron bands, bellows tuyeres), **Stone Workbench** (vise jaw, anvil, pier collars, canopy), **Stone Cistern** (piers, hoops, pipe saddle), **Stone Factory Foot/Leg**, **Spire Foot/Leg**, **Timber Sawmill** (gable tympanums/rafters/peak clamps and exterior-tangent flywheel leather belts), and **Timber Workshop** (roof slope & rear brace).
+
+### Technical
+- Re-imported all updated meshes, Object Scanner reskin textures, and buildable icons (`400` square icon pairs, `violations=0`); maintained strictly **5 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6`, `0` `Fantis`/`FF` `adjustor` thunk hits in Win64 Shipping PDBs, pure `FantisFactory/Content/` (`.uasset`/`.umap` only), and passing C++20 unit tests and environment checks.
+
 ## [0.5.1] - 2026-12-03
 
 ### Visual & UI Polish

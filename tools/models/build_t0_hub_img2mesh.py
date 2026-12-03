@@ -504,7 +504,7 @@ def build_hub_hearth_burner(pbr_sets: dict[str, tuple[Path, Path, Path]]) -> Non
     parts.append(
         _p(
             "HubFlywheelAxle",
-            mp.bm_cylinder((-1.02, 0.0, 1.50), 0.072, 0.46, 12, "X"),
+            mp.bm_cylinder((-1.04, 0.0, 1.50), 0.072, 0.50, 12, "X"),
             mats["M_FF_Copper"],
             export_col,
             bevel=0.004,
@@ -524,7 +524,7 @@ def build_hub_hearth_burner(pbr_sets: dict[str, tuple[Path, Path, Path]]) -> Non
 
     # Exact PowerConnection insulator at Blender (-0.348, +0.755, +3.750)
     pm_x, pm_y, pm_z = -0.348, 0.755, 3.750
-    parts.append(_p("HubPowerPost", mp.bm_box((pm_x, pm_y, 3.00), (0.16, 0.16, 1.48)), mats["M_FF_WarmOak"], export_col, bevel=0.01))
+    parts.append(_p("HubPowerPost", mp.bm_box((pm_x, pm_y, 2.98), (0.12, 0.12, 1.44)), mats["M_FF_WarmOak"], export_col, bevel=0.01))
     parts.append(_p("HubPowerTie", mp.bm_beam((-0.05, 0.18, 3.40), (pm_x, pm_y, 3.55), 0.11, 0.11), mats["M_FF_WroughtIron"], export_col, bevel=0.008))
     parts.append(_p("HubPowerRing", mp.bm_tube_ring((pm_x, pm_y, pm_z), 0.19, 0.12, 0.12, 16, "Z"), mats["M_FF_WroughtIron"], export_col, bevel=0.006))
     parts.append(_p("HubPowerCore", mp.bm_cylinder((pm_x, pm_y, pm_z), 0.085, 0.22, 12, "Z"), mats["M_FF_Copper"], export_col, bevel=0.005))
@@ -692,7 +692,7 @@ def _add_upgraded_platforms(
     # A) Courtyard Flagstone Terrace (Z_top = 0.38m) — present from Stage 1
     parts.append(_p("CourtStoneSkirt", mp.bm_box((-0.30, -7.65, 0.14), (11.60, 10.40, 0.28)), cobble, col, bevel=0.03))
     parts.append(_p("CourtFlagTop", mp.bm_box((-0.30, -7.65, 0.33), (11.30, 10.10, 0.10)), dressed, col, bevel=0.02))
-    parts.append(_p("CourtEdgeTrimF", mp.bm_box((-0.30, -12.72, 0.34), (9.20, 0.12, 0.12)), oak, col, bevel=0.01))
+    parts.append(_p("CourtEdgeTrimF", mp.bm_box((-0.30, -12.76, 0.34), (9.20, 0.12, 0.14)), oak, col, bevel=0.01))
 
     # Integrated SW & SE Courtyard Corner Stone Piers (enclose foot_04 & foot_03 from Stage 1)
     for tag_p, px_p, py_p in (("SW", -5.45, -12.20), ("SE", 4.85, -12.20)):
@@ -700,20 +700,20 @@ def _add_upgraded_platforms(
         parts.append(_p(f"CourtCornerPierCap_{tag_p}", mp.bm_box((px_p, py_p, 1.02), (1.28, 1.28, 0.12)), dressed, col, bevel=0.015))
 
     if stage >= 2:
-        # Sleek Low Courtyard Stone Curbing (Z = 0.38..0.84m, terminating neatly into SW/SE corner piers)
+        # Sleek Low Courtyard Stone Curbing (Z = 0.38..0.84m, terminating cleanly before SW/SE corner piers)
         for sx in (-1.0, 1.0):
-            cx_s = -3.45 if sx < 0 else 2.85
-            parts.append(_p(f"CourtCurbFrontBase_{sx}", mp.bm_box((cx_s, -12.45, 0.56), (3.90, 0.38, 0.36)), cobble, col, bevel=0.02))
-            parts.append(_p(f"CourtCurbFrontCap_{sx}", mp.bm_box((cx_s, -12.45, 0.79), (3.98, 0.46, 0.10)), dressed, col, bevel=0.015))
+            cx_s = -3.20 if sx < 0 else 2.60
+            parts.append(_p(f"CourtCurbFrontBase_{sx}", mp.bm_box((cx_s, -12.45, 0.56), (3.26, 0.38, 0.36)), cobble, col, bevel=0.02))
+            parts.append(_p(f"CourtCurbFrontCap_{sx}", mp.bm_box((cx_s, -12.45, 0.79), (3.30, 0.46, 0.10)), dressed, col, bevel=0.015))
             px_side = -5.45 if sx < 0 else 4.85
-            parts.append(_p(f"CourtCurbSideBase_{sx}", mp.bm_box((px_side, -10.50, 0.56), (0.38, 3.80, 0.36)), cobble, col, bevel=0.02))
-            parts.append(_p(f"CourtCurbSideCap_{sx}", mp.bm_box((px_side, -10.50, 0.79), (0.46, 3.88, 0.10)), dressed, col, bevel=0.015))
+            parts.append(_p(f"CourtCurbSideBase_{sx}", mp.bm_box((px_side, -10.10, 0.56), (0.38, 2.96, 0.36)), cobble, col, bevel=0.02))
+            parts.append(_p(f"CourtCurbSideCap_{sx}", mp.bm_box((px_side, -10.10, 0.79), (0.46, 3.00, 0.10)), dressed, col, bevel=0.015))
 
     # B) Front Porch Deck (Z_top = 0.68m) + West Porch Apron — present from Stage 1
-    parts.append(_p("PorchStoneSkirt", mp.bm_box((-0.35, -1.24, 0.29), (11.40, 2.56, 0.58)), cobble, col, bevel=0.03))
-    parts.append(_p("PorchPlankDeck", mp.bm_box((-0.35, -1.225, 0.63), (11.20, 2.53, 0.10)), planks, col, bevel=0.02))
-    parts.append(_p("WestPorchStoneSkirt", mp.bm_box((-6.75, -1.39, 0.29), (1.60, 2.34, 0.58)), cobble, col, bevel=0.03))
-    parts.append(_p("WestPorchPlankDeck", mp.bm_box((-6.75, -1.37, 0.63), (1.60, 2.24, 0.10)), planks, col, bevel=0.02))
+    parts.append(_p("PorchStoneSkirt", mp.bm_box((-0.35, -1.25, 0.29), (11.40, 2.54, 0.58)), cobble, col, bevel=0.03))
+    parts.append(_p("PorchPlankDeck", mp.bm_box((-0.35, -1.24, 0.63), (11.20, 2.50, 0.10)), planks, col, bevel=0.02))
+    parts.append(_p("WestPorchStoneSkirt", mp.bm_box((-6.77, -1.39, 0.275), (1.56, 2.34, 0.55)), cobble, col, bevel=0.03))
+    parts.append(_p("WestPorchPlankDeck", mp.bm_box((-6.735, -1.37, 0.60), (1.63, 2.24, 0.10)), planks, col, bevel=0.02))
 
     for sx_step in (-2.05, 3.15):
         parts.append(_p(f"PorchStep_{sx_step:.1f}", mp.bm_box((sx_step, -2.62, 0.46), (2.20, 0.44, 0.16)), oak, col, bevel=0.012))
@@ -724,53 +724,53 @@ def _add_upgraded_platforms(
         awning = _p("PorchAwningSlate", mp.bm_box((1.00, -0.82, 3.56), (5.30, 1.88, 0.14), (20.0, 0.0, 0.0)), slate, col, bevel=0.012)
         _apply_slate_slope_uv(awning, ridge_axis="X", slope_deg=20.0, texels_per_meter=0.42)
         parts.append(awning)
-        parts.append(_p("PorchAwningBeam", mp.bm_box((1.00, -1.66, 3.22), (5.26, 0.20, 0.20)), oak, col, bevel=0.012))
+        parts.append(_p("PorchAwningBeam", mp.bm_box((1.00, -1.66, 3.22), (5.26, 0.18, 0.20)), oak, col, bevel=0.012))
         for px_p in (-1.45, 3.45):
-            parts.append(_p(f"PorchPost_{px_p:.1f}", mp.bm_box((px_p, -1.66, 2.02), (0.24, 0.24, 2.66)), oak, col, bevel=0.015))
+            parts.append(_p(f"PorchPost_{px_p:.1f}", mp.bm_box((px_p, -1.66, 1.97), (0.24, 0.24, 2.34)), oak, col, bevel=0.015))
             parts.append(_p(f"PorchPostBase_{px_p:.1f}", mp.bm_box((px_p, -1.66, 0.78), (0.34, 0.34, 0.20)), dressed, col, bevel=0.012))
 
     # C) Raised West Veranda Deck (Z_top = 1.30m) + 4-step Staircase — present from Stage 1
-    parts.append(_p("WestLodgeApron", mp.bm_box((-6.05, 5.00, 0.59), (3.20, 7.70, 1.18)), cobble, col, bevel=0.03))
-    parts.append(_p("WestLodgeDeck", mp.bm_box((-6.05, 5.00, 1.24), (3.16, 7.66, 0.12)), planks, col, bevel=0.02))
+    parts.append(_p("WestLodgeApron", mp.bm_box((-6.10, 5.00, 0.59), (3.10, 7.70, 1.18)), cobble, col, bevel=0.03))
+    parts.append(_p("WestLodgeDeck", mp.bm_box((-6.08, 5.00, 1.24), (3.06, 7.66, 0.12)), planks, col, bevel=0.02))
     step_specs = [("WestStair1", -0.07, 0.42, 0.84), ("WestStair2", 0.28, 0.50, 1.00), ("WestStair3", 0.63, 0.575, 1.15), ("WestStair4", 0.98, 0.65, 1.30)]
     for sname, sy, sz_c, sz_h in step_specs:
         parts.append(_p(f"{sname}_Stone", mp.bm_box((-6.02, sy, sz_c - 0.05), (2.82, 0.36, sz_h - 0.10)), cobble, col, bevel=0.015))
         parts.append(_p(f"{sname}_Tread", mp.bm_box((-6.02, sy, sz_h - 0.05), (2.88, 0.38, 0.10)), oak, col, bevel=0.01))
 
     if stage >= 2:
-        parts.append(_p("WestStairStringer", mp.bm_beam((-7.50, -0.22, 0.84), (-7.50, 1.18, 1.48), 0.16, 0.24), oak, col, bevel=0.01))
-        parts.append(_p("WestRailTop", mp.bm_box((-7.52, 5.00, 2.22), (0.14, 7.56, 0.10)), oak, col, bevel=0.01))
-        parts.append(_p("WestRailMid", mp.bm_box((-7.52, 5.00, 1.76), (0.10, 7.46, 0.08)), oak, col, bevel=0.008))
+        parts.append(_p("WestStairStringer", mp.bm_beam((-7.52, -0.22, 0.84), (-7.52, 1.15, 1.45), 0.12, 0.24), oak, col, bevel=0.01))
+        parts.append(_p("WestRailTop", mp.bm_box((-7.52, 5.00, 2.22), (0.16, 7.56, 0.10)), oak, col, bevel=0.01))
+        parts.append(_p("WestRailMid", mp.bm_box((-7.52, 5.00, 1.76), (0.05, 7.46, 0.08)), oak, col, bevel=0.008))
         for k in range(11):
             py = 1.30 + k * 0.74
             is_main = k in (0, 5, 10)
-            w = 0.18 if is_main else 0.09
-            h = 1.02 if is_main else 0.90
+            w = 0.22 if is_main else 0.10
+            h = 1.02 if is_main else 0.87
             parts.append(_p(f"WestRailPost_{k}", mp.bm_box((-7.52, py, 1.30 + h * 0.5), (w, w, h)), oak, col, bevel=0.008 if is_main else 0.0))
 
         # D) Rear Generator Hearth Deck (Z_top = 0.88m) & North Transition Step + Rear Ground Access Steps
         parts.append(_p("GenDeckStoneBase", mp.bm_box((-0.20, 10.82, 0.39), (10.50, 4.30, 0.78)), cobble, col, bevel=0.03))
         parts.append(_p("GenDeckFlagTop", mp.bm_box((-0.20, 10.82, 0.83), (10.20, 4.10, 0.10)), dressed, col, bevel=0.02))
-        parts.append(_p("WestGenApronStone", mp.bm_box((-6.18, 9.55, 0.39), (2.60, 1.50, 0.78)), cobble, col, bevel=0.025))
-        parts.append(_p("WestGenApronTop", mp.bm_box((-6.18, 9.55, 0.83), (2.56, 1.46, 0.10)), dressed, col, bevel=0.015))
-        parts.append(_p("WestNorthStepStone", mp.bm_box((-6.18, 9.05, 0.49), (2.52, 0.44, 0.98)), cobble, col, bevel=0.015))
-        parts.append(_p("WestNorthStepTread", mp.bm_box((-6.18, 9.05, 1.04), (2.58, 0.46, 0.10)), oak, col, bevel=0.01))
+        parts.append(_p("WestGenApronStone", mp.bm_box((-6.465, 9.765, 0.39), (2.03, 1.07, 0.78)), cobble, col, bevel=0.025))
+        parts.append(_p("WestGenApronTop", mp.bm_box((-6.38, 9.76, 0.83), (2.16, 1.04, 0.10)), dressed, col, bevel=0.015))
+        parts.append(_p("WestNorthStepStone", mp.bm_box((-6.18, 9.13, 0.49), (2.52, 0.44, 0.98)), cobble, col, bevel=0.015))
+        parts.append(_p("WestNorthStepTread", mp.bm_box((-6.18, 9.13, 1.04), (2.58, 0.46, 0.10)), oak, col, bevel=0.01))
         parts.append(_p("RearGroundStep1_Stone", mp.bm_box((-6.18, 10.46, 0.24), (2.34, 0.40, 0.48)), cobble, col, bevel=0.012))
         parts.append(_p("RearGroundStep1", mp.bm_box((-6.18, 10.46, 0.53), (2.40, 0.42, 0.10)), oak, col, bevel=0.012))
         parts.append(_p("RearGroundStep2_Stone", mp.bm_box((-6.18, 10.86, 0.10), (2.34, 0.40, 0.20)), cobble, col, bevel=0.012))
         parts.append(_p("RearGroundStep2", mp.bm_box((-6.18, 10.86, 0.25), (2.40, 0.42, 0.10)), oak, col, bevel=0.012))
 
         parts.append(_p("GenRearParapet", mp.bm_box((-0.20, 12.74, 1.24), (10.20, 0.36, 0.72)), dressed, col, bevel=0.02))
-        parts.append(_p("GenSideParapet_E", mp.bm_box((4.75, 10.85, 1.24), (0.36, 3.90, 0.72)), dressed, col, bevel=0.02))
-        parts.append(_p("GenSideParapet_W", mp.bm_box((-5.15, 11.30, 1.24), (0.36, 2.90, 0.72)), dressed, col, bevel=0.02))
+        parts.append(_p("GenSideParapet_E", mp.bm_box((4.75, 10.725, 1.24), (0.36, 3.65, 0.72)), dressed, col, bevel=0.02))
+        parts.append(_p("GenSideParapet_W", mp.bm_box((-5.15, 11.20, 1.24), (0.36, 2.70, 0.72)), dressed, col, bevel=0.02))
 
-    # E) Grounded Side Entry Stairs seated solidly to Z=0.00 — present from Stage 1
-    parts.append(_p("WestSideStair0_Stone", mp.bm_box((-6.25, -5.40, 0.09), (0.48, 3.14, 0.18)), cobble, col, bevel=0.0))
-    parts.append(_p("WestSideStair_0", mp.bm_box((-6.25, -5.40, 0.23), (0.52, 3.20, 0.10)), oak, col, bevel=0.0))
-    parts.append(_p("WestSideStair_1", mp.bm_box((-6.73, -5.40, 0.07), (0.52, 3.20, 0.14)), oak, col, bevel=0.0))
-    parts.append(_p("EastSideStair0_Stone", mp.bm_box((5.65, -5.40, 0.09), (0.48, 3.14, 0.18)), cobble, col, bevel=0.0))
-    parts.append(_p("EastSideStair_0", mp.bm_box((5.65, -5.40, 0.23), (0.52, 3.20, 0.10)), oak, col, bevel=0.0))
-    parts.append(_p("EastSideStair_1", mp.bm_box((6.13, -5.40, 0.07), (0.52, 3.20, 0.14)), oak, col, bevel=0.0))
+    # E) Grounded Side Entry Stairs seated cleanly into courtyard skirt below Z=0.28m — present from Stage 1
+    parts.append(_p("WestSideStair0_Stone", mp.bm_box((-6.305, -5.40, 0.075), (0.51, 3.14, 0.15)), cobble, col, bevel=0.0))
+    parts.append(_p("WestSideStair_0", mp.bm_box((-6.32, -5.40, 0.195), (0.50, 3.20, 0.09)), oak, col, bevel=0.0))
+    parts.append(_p("WestSideStair_1", mp.bm_box((-6.80, -5.40, 0.055), (0.52, 3.20, 0.11)), oak, col, bevel=0.0))
+    parts.append(_p("EastSideStair0_Stone", mp.bm_box((5.705, -5.40, 0.075), (0.51, 3.14, 0.15)), cobble, col, bevel=0.0))
+    parts.append(_p("EastSideStair_0", mp.bm_box((5.72, -5.40, 0.195), (0.50, 3.20, 0.09)), oak, col, bevel=0.0))
+    parts.append(_p("EastSideStair_1", mp.bm_box((6.20, -5.40, 0.055), (0.52, 3.20, 0.11)), oak, col, bevel=0.0))
 
 
 def _add_tudor_wall_segment(
@@ -793,31 +793,33 @@ def _add_tudor_wall_segment(
 
     cx, cy = center_xy
     sx, sy = span_xy
-    # Lower cobble masonry dado (Z = 0.0..1.98m) + proud beveled water-table stone sill
-    parts.append(_p(f"{prefix}_Dado", mp.bm_box((cx, cy, 0.99), (sx, sy, 1.98)), cobble, col, bevel=0.02))
-    parts.append(_p(f"{prefix}_WaterTable", mp.bm_box((cx, cy, 1.98), (sx + 0.06, sy + 0.06, 0.14)), dressed, col, bevel=0.015))
+    # Lower cobble masonry dado (Z = 0.0..1.94m) + proud beveled water-table stone sill
+    parts.append(_p(f"{prefix}_Dado", mp.bm_box((cx, cy, 0.97), (sx, sy, 1.94)), cobble, col, bevel=0.02))
+    if axis == "X":
+        parts.append(_p(f"{prefix}_WaterTable", mp.bm_box((cx, cy, 1.98), (sx - 0.16, sy + 0.06, 0.14)), dressed, col, bevel=0.015))
+    else:
+        parts.append(_p(f"{prefix}_WaterTable", mp.bm_box((cx, cy, 1.98), (sx + 0.06, sy - 0.06, 0.14)), dressed, col, bevel=0.015))
     if stage < 3:
         return
-    # Upper wall: exterior plaster thickness & thin flush inner oak-plank lining so interior reads cozy wood!
+    # Upper wall: hierarchical >=2.5cm thickness & staggered end caps so zero coplanar/near-coplanar overlap!
     if axis == "X":
-        # Runs along X (North/South wall): outer thickness = 0.26m, inner panel on interior face
-        parts.append(_p(f"{prefix}_Plaster", mp.bm_box((cx, cy, 3.38), (sx - 0.02, sy - 0.04, 2.74)), plaster, col, bevel=0.012, texels_per_meter=0.35))
+        parts.append(_p(f"{prefix}_Plaster", mp.bm_box((cx, cy, 3.34), (sx - 0.08, sy - 0.10, 2.68)), plaster, col, bevel=0.012, texels_per_meter=0.35))
         in_y = cy + (0.14 if cy < 4.4 else -0.14)
-        parts.append(_p(f"{prefix}_InnerPlank", mp.bm_box((cx, in_y, 3.38), (sx - 0.12, 0.14, 2.70)), planks, col, bevel=0.0))
+        parts.append(_p(f"{prefix}_InnerPlank", mp.bm_box((cx, in_y, 3.31), (sx - 0.24, 0.08, 2.38)), planks, col, bevel=0.0))
+        parts.append(_p(f"{prefix}_MidRail", mp.bm_box((cx, cy, 3.10), (sx - 0.28, sy + 0.07, 0.14)), oak, col, bevel=0.012))
+        parts.append(_p(f"{prefix}_EavePlate", mp.bm_box((cx, cy, EAVE_Z - 0.08), (sx - 0.20, sy + 0.12, 0.22)), oak, col, bevel=0.015))
     else:
-        parts.append(_p(f"{prefix}_Plaster", mp.bm_box((cx, cy, 3.38), (sx - 0.04, sy - 0.02, 2.74)), plaster, col, bevel=0.012, texels_per_meter=0.35))
+        parts.append(_p(f"{prefix}_Plaster", mp.bm_box((cx, cy, 3.34), (sx - 0.10, sy - 0.02, 2.68)), plaster, col, bevel=0.012, texels_per_meter=0.35))
         in_x = cx + (0.14 if cx < 0.0 else -0.14)
-        parts.append(_p(f"{prefix}_InnerPlank", mp.bm_box((in_x, cy, 3.38), (0.14, sy - 0.12, 2.70)), planks, col, bevel=0.0))
-
-    # Horizontal oak mid-rail & wall-plate eave beam (strictly proud 4cm so zero Z-fighting!)
-    parts.append(_p(f"{prefix}_MidRail", mp.bm_box((cx, cy, 3.10), (sx + 0.08, sy + 0.08, 0.14)), oak, col, bevel=0.012))
-    parts.append(_p(f"{prefix}_EavePlate", mp.bm_box((cx, cy, EAVE_Z - 0.08), (sx + 0.10, sy + 0.10, 0.22)), oak, col, bevel=0.015))
+        parts.append(_p(f"{prefix}_InnerPlank", mp.bm_box((in_x, cy, 3.31), (0.08, sy - 0.12, 2.38)), planks, col, bevel=0.0))
+        parts.append(_p(f"{prefix}_MidRail", mp.bm_box((cx, cy, 3.10), (sx + 0.07, sy - 0.08, 0.14)), oak, col, bevel=0.012))
+        parts.append(_p(f"{prefix}_EavePlate", mp.bm_box((cx, cy, EAVE_Z - 0.08), (sx + 0.12, sy + 0.04, 0.22)), oak, col, bevel=0.015))
 
     for idx_s, sc in enumerate(stud_coords or []):
         if axis == "X":
-            parts.append(_p(f"{prefix}_Stud_{idx_s}", mp.bm_box((sc, cy, 3.38), (0.20, sy + 0.08, 2.76)), oak, col, bevel=0.012))
+            parts.append(_p(f"{prefix}_Stud_{idx_s}", mp.bm_box((sc, cy, 3.305), (0.20, sy + 0.02, 2.51)), oak, col, bevel=0.012))
         else:
-            parts.append(_p(f"{prefix}_Stud_{idx_s}", mp.bm_box((cx, sc, 3.38), (sx + 0.08, 0.20, 2.76)), oak, col, bevel=0.012))
+            parts.append(_p(f"{prefix}_Stud_{idx_s}", mp.bm_box((cx, sc, 3.305), (sx + 0.02, 0.20, 2.51)), oak, col, bevel=0.012))
 
 
 def _add_tudor_gable(
@@ -832,7 +834,7 @@ def _add_tudor_gable(
     mats: dict[str, bpy.types.Material],
     col: bpy.types.Collection,
 ) -> None:
-    """Create crisp triangular LimePlaster gable infill + oak Tudor vertical king-post & V-struts."""
+    """Create crisp triangular LimePlaster gable infill + hierarchical >=2.5cm proud oak Tudor framing."""
     plaster = mats["M_FF_LimePlaster"]
     oak = mats["M_FF_WarmOak"]
     hy = thick_y * 0.5
@@ -840,16 +842,16 @@ def _add_tudor_gable(
     bm = _bm_gable_prism(y_center, x_center, span_x, eave_z, ridge_z, thick_y)
     parts.append(_p(f"{prefix}_Infill", bm, plaster, col, bevel=0.0, smooth=False, texels_per_meter=0.35))
 
-    # Proud oak Tudor gable framing (tie beam + king post + collar beam + diagonal V-struts)
+    # Hierarchical oak Tudor gable framing (Tie=0.24 > King=0.19 > Collar=0.14 = SideStud=0.14 > VStrut=0.09)
     sign_y = -1.0 if y_center < 4.4 else 1.0
-    fy = y_center + sign_y * (hy + 0.025)
-    parts.append(_p(f"{prefix}_Tie", mp.bm_box((x_center, fy, eave_z + 0.04), (span_x + 0.14, 0.16, 0.22)), oak, col, bevel=0.012))
-    king_h = (ridge_z - eave_z) - 0.18
-    parts.append(_p(f"{prefix}_King", mp.bm_box((x_center, fy, eave_z + king_h * 0.5 + 0.08), (0.24, 0.16, king_h)), oak, col, bevel=0.012))
-    parts.append(_p(f"{prefix}_Collar", mp.bm_box((x_center, fy, eave_z + 2.15), (span_x * 0.44, 0.15, 0.18)), oak, col, bevel=0.01))
+    fy = y_center + sign_y * (hy + 0.03)
+    parts.append(_p(f"{prefix}_Tie", mp.bm_box((x_center, fy, eave_z + 0.04), (span_x + 0.14, 0.24, 0.22)), oak, col, bevel=0.012))
+    king_h = (ridge_z - eave_z) - 0.22
+    parts.append(_p(f"{prefix}_King", mp.bm_box((x_center, fy, eave_z + 0.14 + king_h * 0.5), (0.24, 0.19, king_h)), oak, col, bevel=0.012))
+    parts.append(_p(f"{prefix}_Collar", mp.bm_box((x_center, fy, eave_z + 2.15), (span_x * 0.44, 0.14, 0.18)), oak, col, bevel=0.01))
     for sx in (-1.0, 1.0):
-        parts.append(_p(f"{prefix}_VStrut_{sx}", mp.bm_beam((x_center, fy, eave_z + 0.12), (x_center + sx * 2.15, fy, eave_z + 2.05), 0.15, 0.15), oak, col, bevel=0.01))
-        parts.append(_p(f"{prefix}_SideStud_{sx}", mp.bm_box((x_center + sx * 2.55, fy, eave_z + 0.92), (0.18, 0.14, 1.72)), oak, col, bevel=0.01))
+        parts.append(_p(f"{prefix}_VStrut_{sx}", mp.bm_beam((x_center, fy, eave_z + 0.16), (x_center + sx * 2.15, fy, eave_z + 2.05), 0.14, 0.09), oak, col, bevel=0.01))
+        parts.append(_p(f"{prefix}_SideStud_{sx}", mp.bm_box((x_center + sx * 2.55, fy, eave_z + 1.09), (0.18, 0.14, 1.88)), oak, col, bevel=0.01))
 
 
 def _add_slate_dormer(
@@ -875,12 +877,12 @@ def _add_slate_dormer(
     d_w = 1.48
     d_h = 1.28
     parts.append(_p(f"{prefix}_Body", mp.bm_box((x_center - sgn * (d_depth * 0.32), y_center, z_sill + d_h * 0.46), (d_depth, d_w, d_h)), plaster, col, bevel=0.01, texels_per_meter=0.40))
-    # Oak dormer face posts, sill & cross lintel
+    # Oak dormer face posts, sill & cross lintel (>=3cm proud of dormer body and inner post face)
     fx = x_center + sgn * 0.34
     for sy in (-1.0, 1.0):
-        parts.append(_p(f"{prefix}_Post_{sy}", mp.bm_box((fx, y_center + sy * (d_w * 0.5 - 0.07), z_sill + d_h * 0.46), (0.16, 0.14, d_h)), oak, col, bevel=0.0))
-    parts.append(_p(f"{prefix}_Sill", mp.bm_box((fx + sgn * 0.04, y_center, z_sill - 0.04), (0.24, d_w + 0.14, 0.12)), oak, col, bevel=0.0))
-    parts.append(_p(f"{prefix}_TopPlate", mp.bm_box((fx + sgn * 0.02, y_center, z_sill + d_h - 0.04), (0.20, d_w + 0.10, 0.12)), oak, col, bevel=0.0))
+        parts.append(_p(f"{prefix}_Post_{sy}", mp.bm_box((fx, y_center + sy * (d_w * 0.5 - 0.04), z_sill + d_h * 0.46), (0.14, 0.14, d_h - 0.08)), oak, col, bevel=0.0))
+    parts.append(_p(f"{prefix}_Sill", mp.bm_box((fx + sgn * 0.02, y_center, z_sill - 0.04), (0.26, d_w + 0.14, 0.12)), oak, col, bevel=0.0))
+    parts.append(_p(f"{prefix}_TopPlate", mp.bm_box((fx, y_center, z_sill + d_h - 0.04), (0.20, d_w + 0.10, 0.12)), oak, col, bevel=0.0))
 
     # Gable triangle front + pitched slate dormer roofs (courses horizontal along X!)
     g_bm = bmesh.new()
@@ -909,10 +911,10 @@ def _add_slate_dormer(
         parts.append(slab)
     parts.append(_p(f"{prefix}_Ridge", mp.bm_box((rx, y_center, zp + 0.05), (r_len + 0.08, 0.14, 0.12)), oak, col, bevel=0.0))
 
-    # Glowing leaded window pane + proud wrought-iron cross mullions
-    parts.append(_p(f"{prefix}_Pane", mp.bm_box((fx + sgn * 0.02, y_center, z_sill + d_h * 0.46), (0.08, 0.96, 0.88)), ember, col, bevel=0.0))
-    parts.append(_p(f"{prefix}_MulV", mp.bm_box((fx + sgn * 0.06, y_center, z_sill + d_h * 0.46), (0.06, 0.06, 0.92)), iron, col, bevel=0.0))
-    parts.append(_p(f"{prefix}_MulH", mp.bm_box((fx + sgn * 0.06, y_center, z_sill + d_h * 0.46), (0.06, 1.00, 0.06)), iron, col, bevel=0.0))
+    # Glowing leaded window pane + proud wrought-iron cross mullions (>=2.5cm/side hierarchy)
+    parts.append(_p(f"{prefix}_Pane", mp.bm_box((fx + sgn * 0.02, y_center, z_sill + d_h * 0.46), (0.04, 0.96, 0.88)), ember, col, bevel=0.0))
+    parts.append(_p(f"{prefix}_MulV", mp.bm_box((fx + sgn * 0.02, y_center, z_sill + d_h * 0.46), (0.14, 0.06, 0.92)), iron, col, bevel=0.0))
+    parts.append(_p(f"{prefix}_MulH", mp.bm_box((fx + sgn * 0.02, y_center, z_sill + d_h * 0.46), (0.09, 1.00, 0.06)), iron, col, bevel=0.0))
 
 
 def _add_shuttered_window(
@@ -945,16 +947,16 @@ def _add_shuttered_window(
             return mp.bm_box((cx + off_l, cy + sgn * off_n, cz + off_z), (sx_lat, sy_nrm, sz))
         return mp.bm_box((cx + sgn * off_n, cy + off_l, cz + off_z), (sy_nrm, sx_lat, sz))
 
-    # Crisp frame (1-seg bevel on perimeter timber & stone sill; flat 12-tri pane/mullions/straps)
-    parts.append(_p(f"{prefix}_Pane", _wbox(width - 0.14, 0.06, height - 0.14), ember, col, bevel=0.0))
-    parts.append(_p(f"{prefix}_MulV", _wbox(0.055, depth * 0.85, height - 0.06), iron, col, bevel=0.0))
-    parts.append(_p(f"{prefix}_MulH", _wbox(width - 0.06, depth * 0.85, 0.055), iron, col, bevel=0.0))
-    parts.append(_p(f"{prefix}_Lintel", _wbox(width + 0.16, depth + 0.06, 0.11, off_z=height * 0.5 + 0.04), oak, col, bevel=0.008))
-    parts.append(_p(f"{prefix}_Sill", _wbox(width + 0.14, depth + 0.05, 0.09, off_z=-height * 0.5 - 0.03), oak, col, bevel=0.008))
+    # Crisp frame (1-seg bevel on perimeter timber & stone sill; >=2.5cm/side pane/mullion/shutter hierarchy)
+    parts.append(_p(f"{prefix}_Pane", _wbox(width - 0.14, 0.04, height - 0.14), ember, col, bevel=0.0))
+    parts.append(_p(f"{prefix}_MulV", _wbox(0.055, 0.14, height - 0.06), iron, col, bevel=0.0))
+    parts.append(_p(f"{prefix}_MulH", _wbox(width - 0.06, 0.09, 0.055), iron, col, bevel=0.0))
+    parts.append(_p(f"{prefix}_Lintel", _wbox(width + 0.16, depth + 0.07, 0.11, off_z=height * 0.5 + 0.04), oak, col, bevel=0.008))
+    parts.append(_p(f"{prefix}_Sill", _wbox(width + 0.14, depth + 0.06, 0.09, off_z=-height * 0.5 - 0.03), oak, col, bevel=0.008))
     for side in (-1.0, 1.0):
-        parts.append(_p(f"{prefix}_Jamb_{side}", _wbox(fw, depth + 0.02, height, off_l=side * (width * 0.5 + 0.01)), oak, col, bevel=0.0))
+        parts.append(_p(f"{prefix}_Jamb_{side}", _wbox(fw, depth + 0.04, height, off_l=side * (width * 0.5 + 0.01)), oak, col, bevel=0.0))
         parts.append(_p(f"{prefix}_Shutter_{side}", _wbox(sh_w, 0.06, height, off_l=side * off_lat, off_n=0.04), planks, col, bevel=0.0))
-        parts.append(_p(f"{prefix}_ShutStrap_{side}", _wbox(sh_w + 0.02, 0.05, 0.07, off_l=side * off_lat, off_n=0.06), iron, col, bevel=0.0))
+        parts.append(_p(f"{prefix}_ShutStrap_{side}", _wbox(sh_w + 0.02, 0.05, 0.07, off_l=side * off_lat, off_n=0.075), iron, col, bevel=0.0))
     parts.append(_p(f"{prefix}_StoneSill", _wbox(width + 0.40, 0.24, 0.12, off_n=0.06, off_z=-height * 0.5 - 0.12), dressed, col, bevel=0.012))
 
 
@@ -1013,48 +1015,48 @@ def _add_architectural_guildhouse(
     copper = mats["M_FF_Copper"]
     ember = mats["M_FF_EmberGlow"]
 
-    # 1. Solid Great Hall Floor (present from Stage 1); Ceiling (Stage 4+)
-    parts.append(_p("LodgeFloorStone", mp.bm_box((0.05, 4.395, 0.59), (8.76, 8.28, 1.18)), cobble, col, bevel=0.02))
-    parts.append(_p("LodgeFloorPlanks", mp.bm_box((0.05, 4.395, 1.24), (8.76, 8.28, 0.12)), planks, col, bevel=0.0))
+    # 1. Solid Great Hall Floor strictly inside perimeter walls (present from Stage 1); Ceiling (Stage 4+)
+    parts.append(_p("LodgeFloorStone", mp.bm_box((0.05, 4.395, 0.59), (8.38, 7.88, 1.18)), cobble, col, bevel=0.02))
+    parts.append(_p("LodgeFloorPlanks", mp.bm_box((0.05, 4.395, 1.24), (8.38, 7.88, 0.12)), planks, col, bevel=0.0))
 
     if stage == 1:
         # Flush stone perimeter foundation curb (Z in [0.0..1.30], X in [-4.55, 4.65], Y in [0.04, 8.75])
-        # encloses foot_01/foot_02 with >=0.12m stone margin and finishes the open Stage 1 platform edge.
+        # encloses foot_01/foot_02 with >=0.12m stone margin and finishes the open Stage 1 platform edge cleanly.
         parts.append(_p("Stage1FoundationWallS", mp.bm_box((0.05, 0.24, 0.65), (9.20, 0.40, 1.30)), cobble, col, bevel=0.02))
         parts.append(_p("Stage1FoundationWallN", mp.bm_box((0.05, 8.55, 0.65), (9.20, 0.40, 1.30)), cobble, col, bevel=0.02))
-        parts.append(_p("Stage1FoundationWallE", mp.bm_box((4.45, 4.395, 0.65), (0.40, 8.71, 1.30)), cobble, col, bevel=0.02))
-        parts.append(_p("Stage1FoundationWallWS", mp.bm_box((-4.35, 2.09, 0.65), (0.40, 4.10, 1.30)), cobble, col, bevel=0.02))
-        parts.append(_p("Stage1FoundationWallWN", mp.bm_box((-4.35, 7.30, 0.65), (0.40, 2.90, 1.30)), cobble, col, bevel=0.02))
-        parts.append(_p("Stage1FoundationThreshold", mp.bm_box((-4.35, 5.00, 0.65), (0.40, 1.72, 1.30)), dressed, col, bevel=0.015))
+        parts.append(_p("Stage1FoundationWallE", mp.bm_box((4.45, 4.395, 0.65), (0.40, 7.86, 1.30)), cobble, col, bevel=0.02))
+        parts.append(_p("Stage1FoundationWallWS", mp.bm_box((-4.35, 2.3025, 0.65), (0.40, 3.675, 1.30)), cobble, col, bevel=0.02))
+        parts.append(_p("Stage1FoundationWallWN", mp.bm_box((-4.35, 7.0925, 0.65), (0.40, 2.465, 1.30)), cobble, col, bevel=0.02))
+        parts.append(_p("Stage1FoundationThreshold", mp.bm_box((-4.35, 5.00, 0.665), (0.44, 1.72, 1.33)), dressed, col, bevel=0.015))
         return
 
     if stage >= 4:
-        parts.append(_p("LodgeCeilingPlanks", mp.bm_box((0.05, 4.395, 4.74), (8.60, 8.20, 0.14)), planks, col, bevel=0.0))
+        parts.append(_p("LodgeCeilingPlanks", mp.bm_box((0.05, 4.395, 4.74), (8.28, 7.80, 0.14)), planks, col, bevel=0.0))
         for ty in (2.40, 4.55, 6.70):
             parts.append(_p(f"HallTieBeam_{ty:.1f}", mp.bm_box((0.05, ty, 4.58), (8.36, 0.26, 0.28)), oak, col, bevel=0.0))
             for sx in (-1.0, 1.0):
                 wx = 0.05 + sx * 4.06
                 parts.append(_p(f"HallTieKnee_{ty:.1f}_{sx}", mp.bm_beam((wx, ty, 3.80), (wx - sx * 0.80, ty, 4.58), 0.15, 0.15), oak, col, bevel=0.0))
 
-    # 2. Hollow Perimeter Tudor Walls (Stage 2: masonry dados; Stage 3+: upper plaster & timber framing)
+    # 2. Hollow Perimeter Tudor Walls (non-overlapping corners: Y walls butt strictly between North/South)
     _add_tudor_wall_segment(parts, "WallSouth", (0.05, 0.24), (9.20, 0.40), mats, col, stud_coords=[-1.75, -0.35, 1.10, 3.45], axis="X", stage=stage)
     _add_tudor_wall_segment(parts, "WallNorth", (0.05, 8.55), (9.20, 0.40), mats, col, stud_coords=[-1.25, 0.05, 1.25], axis="X", stage=stage)
-    _add_tudor_wall_segment(parts, "WallEast", (4.45, 4.395), (0.40, 8.71), mats, col, stud_coords=[3.48, 5.62], axis="Y", stage=stage)
-    _add_tudor_wall_segment(parts, "WallWestS", (-4.35, 2.09), (0.40, 4.10), mats, col, stud_coords=[0.80, 3.20], axis="Y", stage=stage)
-    _add_tudor_wall_segment(parts, "WallWestN", (-4.35, 7.30), (0.40, 2.90), mats, col, stud_coords=[6.68, 7.75], axis="Y", stage=stage)
+    _add_tudor_wall_segment(parts, "WallEast", (4.45, 4.395), (0.40, 7.86), mats, col, stud_coords=[3.48, 5.62], axis="Y", stage=stage)
+    _add_tudor_wall_segment(parts, "WallWestS", (-4.35, 2.3025), (0.40, 3.675), mats, col, stud_coords=[1.10, 3.20], axis="Y", stage=stage)
+    _add_tudor_wall_segment(parts, "WallWestN", (-4.35, 7.0925), (0.40, 2.465), mats, col, stud_coords=[6.68, 7.65], axis="Y", stage=stage)
 
     # Corner Quoin Plinths (Stage 2+) & Threshold; Corner Oak Pilasters + Arched Header (Stage 3+)
     for idx_c, (px, py) in enumerate(((-4.35, 0.24), (4.45, 0.24), (-4.35, 8.55), (4.45, 8.55))):
         if stage >= 3:
-            parts.append(_p(f"LodgeCornerPost_{idx_c}", mp.bm_box((px, py, 2.40), (0.50, 0.50, 4.76)), oak, col, bevel=0.02))
-        parts.append(_p(f"LodgeCornerQuoin_{idx_c}", mp.bm_box((px, py, 0.99), (0.56, 0.56, 1.98)), dressed, col, bevel=0.02))
+            parts.append(_p(f"LodgeCornerPost_{idx_c}", mp.bm_box((px, py, 3.345), (0.58, 0.58, 2.61)), oak, col, bevel=0.02))
+        parts.append(_p(f"LodgeCornerQuoin_{idx_c}", mp.bm_box((px, py, 1.045), (0.64, 0.64, 2.09)), dressed, col, bevel=0.02))
     parts.append(_p("PortalThreshold", mp.bm_box((-4.43, 5.00, 1.31), (0.76, 1.62, 0.05)), dressed, col, bevel=0.01))
 
     if stage >= 3:
         # Arched Doorway Header Wall (semicircular cutout R=0.84m tucked strictly behind stone voussoir ring!)
-        parts.append(_p("WallWestHeaderPlaster", _bm_arched_header(-4.53, -4.17, 4.14, 5.86, 4.75, 5.00, 3.00, 0.84, segs=10), plaster, col, bevel=0.0, smooth=False, texels_per_meter=0.35))
-        parts.append(_p("WallWestHeaderInner", _bm_arched_header(-4.24, -4.14, 4.16, 5.84, 4.73, 5.00, 3.00, 0.84, segs=10), planks, col, bevel=0.0, smooth=False))
-        parts.append(_p("WallWestHeaderEave", mp.bm_box((-4.35, 5.00, EAVE_Z - 0.08), (0.50, 1.82, 0.22)), oak, col, bevel=0.015))
+        parts.append(_p("WallWestHeaderPlaster", _bm_arched_header(-4.47, -4.23, 4.10, 5.90, 4.75, 5.00, 3.00, 0.84, segs=10), plaster, col, bevel=0.0, smooth=False, texels_per_meter=0.35))
+        parts.append(_p("WallWestHeaderInner", _bm_arched_header(-4.24, -4.16, 4.16, 5.84, 4.73, 5.00, 3.00, 0.84, segs=10), planks, col, bevel=0.0, smooth=False))
+        parts.append(_p("WallWestHeaderEave", mp.bm_box((-4.35, 5.00, EAVE_Z - 0.08), (0.44, 1.74, 0.22)), oak, col, bevel=0.015))
 
         # 3. Sculpted Open Carved-Stone West Portal Archway (07_hub_stone_portal -> M_FF_HubPortal, proud X in [-4.82, -4.04])
         portal = retopo.load_clean_retopo_mesh("07_hub_stone_portal_trellis2", "WestStonePortal", export_col)
@@ -1073,26 +1075,26 @@ def _add_architectural_guildhouse(
             for bz in (1.72, 3.12):
                 parts.append(_p(f"OpenDoorStrap_{sy_leaf:.0f}_{bz:.1f}", mp.bm_box((-3.94, dy, bz), (0.11, 0.72, 0.08)), iron, col, bevel=0.0))
 
-        lx_w, ly_w, lz_w = -4.78, 3.20, 3.22
-        parts.append(_p("PortalSconcePlate", mp.bm_box((-4.54, ly_w, lz_w), (0.06, 0.18, 0.42)), iron, col, bevel=0.008))
-        parts.append(_p("PortalSconceArm", mp.bm_beam((-4.54, ly_w, lz_w + 0.14), (lx_w, ly_w, lz_w + 0.16), 0.07, 0.07), iron, col, bevel=0.005))
-        parts.append(_p("PortalSconceStay", mp.bm_beam((-4.54, ly_w, lz_w - 0.10), (lx_w + 0.04, ly_w, lz_w + 0.15), 0.05, 0.05), iron, col, bevel=0.0))
+        lx_w, ly_w, lz_w = -4.78, 3.55, 3.22
+        parts.append(_p("PortalSconcePlate", mp.bm_box((-4.53, ly_w, lz_w), (0.06, 0.18, 0.42)), iron, col, bevel=0.008))
+        parts.append(_p("PortalSconceArm", mp.bm_beam((-4.53, ly_w, lz_w + 0.14), (lx_w, ly_w, lz_w + 0.16), 0.07, 0.07), iron, col, bevel=0.005))
+        parts.append(_p("PortalSconceStay", mp.bm_beam((-4.53, ly_w, lz_w - 0.10), (lx_w + 0.04, ly_w, lz_w + 0.15), 0.05, 0.05), iron, col, bevel=0.0))
         parts.append(_p("PortalSconceCap", mp.bm_frustum(lz_w - 0.04, lz_w + 0.10, 0.18, 0.18, 0.04, 0.04, cx=lx_w, cy=ly_w), copper, col, bevel=0.006))
         parts.append(_p("PortalSconceGlow", mp.bm_cylinder((lx_w, ly_w, lz_w - 0.18), 0.11, 0.28, 6, "Z", radius2=0.13), ember, col, bevel=0.0))
         parts.append(_p("PortalSconceBot", mp.bm_frustum(lz_w - 0.36, lz_w - 0.31, 0.06, 0.06, 0.13, 0.13, cx=lx_w, cy=ly_w), iron, col, bevel=0.005))
 
         # 6. Shuttered Leaded Cottage Windows & Solstice Calendar Frame (Stage 3+)
-        _add_shuttered_window(parts, "SouthWin_L", (-3.05, 0.00, 3.22), 1.32, 1.18, "-Y", mats, col)
-        _add_shuttered_window(parts, "WestWin_S", (-4.58, 1.92, 3.22), 1.24, 1.14, "-X", mats, col)
+        _add_shuttered_window(parts, "SouthWin_L", (-3.05, -0.05, 3.22), 1.32, 1.18, "-Y", mats, col)
+        _add_shuttered_window(parts, "WestWin_S", (-4.64, 1.92, 3.22), 1.24, 1.14, "-X", mats, col)
         for wx in (-2.55, 2.55):
-            _add_shuttered_window(parts, f"NorthWin_{wx:.1f}", (wx, 8.78, 3.22), 1.30, 1.14, "+Y", mats, col)
+            _add_shuttered_window(parts, f"NorthWin_{wx:.1f}", (wx, 8.84, 3.22), 1.30, 1.14, "+Y", mats, col)
         for wy in (2.15, 6.95):
-            _add_shuttered_window(parts, f"EastWin_{wy:.1f}", (4.68, wy, 3.22), 1.24, 1.14, "+X", mats, col)
+            _add_shuttered_window(parts, f"EastWin_{wy:.1f}", (4.74, wy, 3.22), 1.24, 1.14, "+X", mats, col)
 
-        parts.append(_p("CalFrameL", mp.bm_box((1.35, 0.02, 2.50), (0.10, 0.08, 1.00)), oak, col, bevel=0.0))
-        parts.append(_p("CalFrameR", mp.bm_box((3.05, 0.02, 2.50), (0.10, 0.08, 1.00)), oak, col, bevel=0.0))
-        parts.append(_p("CalFrameTop", mp.bm_box((2.20, 0.01, 3.03), (1.88, 0.10, 0.12)), oak, col, bevel=0.0))
-        parts.append(_p("CalFrameBot", mp.bm_box((2.20, 0.01, 1.97), (1.84, 0.10, 0.12)), oak, col, bevel=0.0))
+        parts.append(_p("CalFrameL", mp.bm_box((1.35, 0.02, 2.54), (0.10, 0.08, 0.82)), oak, col, bevel=0.0))
+        parts.append(_p("CalFrameR", mp.bm_box((3.05, 0.02, 2.54), (0.10, 0.08, 0.82)), oak, col, bevel=0.0))
+        parts.append(_p("CalFrameTop", mp.bm_box((2.20, 0.02, 2.99), (1.88, 0.08, 0.08)), oak, col, bevel=0.0))
+        parts.append(_p("CalFrameBot", mp.bm_box((2.20, 0.02, 2.09), (1.84, 0.08, 0.08)), oak, col, bevel=0.0))
 
         # Lower masonry chimney hearth base (Stage 3+)
         parts.append(_p("KeepChimneyBase", mp.bm_frustum(0.0, 4.85, 0.72, 1.05, 0.48, 0.78, cx=5.02, cy=4.55), cobble, col, bevel=0.025))
@@ -1111,7 +1113,7 @@ def _add_architectural_guildhouse(
             r_cx = 0.05 + sx_r * 2.71
             slab = _p(
                 f"LodgeRoofSlate_{sx_r}",
-                mp.bm_box((r_cx, 4.395, roof_center_z + 0.08), (half_len_x, 9.95, 0.16), (0.0, rot_y, 0.0)),
+                mp.bm_box((r_cx, 4.395, roof_center_z + 0.11), (half_len_x, 9.95, 0.16), (0.0, rot_y, 0.0)),
                 slate,
                 col,
                 bevel=0.012,
@@ -1119,13 +1121,15 @@ def _add_architectural_guildhouse(
             _apply_slate_slope_uv(slab, ridge_axis="Y", slope_deg=ang_deg, texels_per_meter=0.40)
             parts.append(slab)
 
-        parts.append(_p("RoofRidgeIron", mp.bm_box((0.05, 4.395, RIDGE_Z + 0.16), (0.28, 10.05, 0.16)), iron, col, bevel=0.012))
-        for end_y in (-0.50, 9.29):
+        parts.append(_p("RoofRidgeIron", mp.bm_box((0.05, 4.395, RIDGE_Z + 0.16), (0.28, 10.22, 0.16)), iron, col, bevel=0.012))
+        for end_y in (-0.54, 9.33):
             for sx_b in (-1.0, 1.0):
                 parts.append(_p(f"RoofBarge_{end_y:.1f}_{sx_b}", mp.bm_beam((0.05, end_y, RIDGE_Z + 0.04), (0.05 + sx_b * 5.36, end_y, RIDGE_Z - 5.36 * slope_dy + 0.04), 0.18, 0.24), oak, col, bevel=0.01))
         for k in range(8):
             ry = 0.45 + k * 1.12
             for sx_t in (-1.0, 1.0):
+                if sx_t > 0 and 3.65 <= ry <= 5.45:
+                    continue  # skip chimney stack masonry intersection on East eave
                 parts.append(_p(f"RoofRafterTail_{k}_{sx_t}", mp.bm_beam((0.05 + sx_t * 4.45, ry, 4.82), (0.05 + sx_t * 5.25, ry, 4.10), 0.12, 0.15), oak, col, bevel=0.0))
 
         for idx_d, dy in enumerate((2.35, 6.45)):
@@ -1136,7 +1140,7 @@ def _add_architectural_guildhouse(
         # Upper brick chimney shaft (Stage 4+)
         parts.append(_p("KeepChimneyBrick", mp.bm_frustum(4.95, 8.55, 0.48, 0.74, 0.40, 0.62, cx=5.02, cy=4.55), brick, col, bevel=0.02))
         for bz in (6.10, 7.65):
-            parts.append(_p(f"KeepChimneyBand_{bz:.1f}", mp.bm_box((5.02, 4.55, bz), (0.94, 1.44, 0.10)), iron, col, bevel=0.006))
+            parts.append(_p(f"KeepChimneyBand_{bz:.1f}", mp.bm_box((5.02, 4.55, bz), (1.02, 1.52, 0.12)), iron, col, bevel=0.006))
 
         # 8. Exterior Roof Ladder aligned cleanly to HubLadderComponent (Stage 4+ matches mLadderVisibilityLevel=3!)
         # Placed at X=-5.54m so rails stand clearly outside the West roof eave (-5.42m) on WestDeck.

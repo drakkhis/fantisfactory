@@ -76,15 +76,15 @@ def build_stone_factory_foot() -> None:
     parts: list[bpy.types.Object] = []
     # Lower heavy chamfered rough-stone footing (Z = 0.0..0.56m)
     parts.append(mp.create_part("FootStoneBase", mp.bm_frustum(0.0, 0.56, 0.45, 0.39, 0.35, 0.31), mat_stone, export_col, 0.02))
-    # Upper castle-brick shoulder block (Z = 0.56..0.75m)
-    parts.append(mp.create_part("FootBrickCap", mp.bm_frustum(0.56, 0.75, 0.34, 0.30, 0.30, 0.27), mat_brick, export_col, 0.015))
+    # Upper castle-brick shoulder block (Z = 0.56..0.73m)
+    parts.append(mp.create_part("FootBrickCap", mp.bm_frustum(0.56, 0.73, 0.34, 0.30, 0.30, 0.27), mat_brick, export_col, 0.015))
     # Wrought-iron clamping collar band & corner anchor cleats + copper rivet bosses
     parts.append(mp.create_part("FootIronCollar", mp.bm_box((0.0, 0.0, 0.57), (0.72, 0.64, 0.11)), mat_iron, export_col, 0.008))
-    parts.append(mp.create_part("FootCrownPlate", mp.bm_box((0.0, 0.0, 0.745), (0.54, 0.48, 0.03)), mat_iron, export_col, 0.005))
+    parts.append(mp.create_part("FootCrownPlate", mp.bm_box((0.0, 0.0, 0.74), (0.54, 0.48, 0.04)), mat_iron, export_col, 0.005))
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             parts.append(mp.create_part(f"FootCornerCleat_{sx}_{sy}", mp.bm_beam((sx * 0.40, sy * 0.34, 0.06), (sx * 0.31, sy * 0.27, 0.58), 0.09, 0.09), mat_iron, export_col, 0.006))
-            parts.append(mp.create_part(f"FootCopperRivet_{sx}_{sy}", mp.bm_box((sx * 0.34, sy * 0.30, 0.57), (0.05, 0.05, 0.05)), mat_copper, export_col, 0.004))
+            parts.append(mp.create_part(f"FootCopperRivet_{sx}_{sy}", mp.bm_box((sx * 0.365, sy * 0.325, 0.57), (0.055, 0.055, 0.055)), mat_copper, export_col, 0.004))
 
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_StoneFactoryFoot",
@@ -111,10 +111,10 @@ def build_stone_factory_leg() -> None:
 
     parts: list[bpy.types.Object] = []
     # Continuous Z-aligned stone core & wrought-iron corner angle irons (Z = -0.375..0.0m, stretches cleanly!)
-    parts.append(mp.create_part("LegStoneCore", mp.bm_frustum(-0.375, 0.0, 0.26, 0.26, 0.26, 0.26), mat_stone, export_col, 0.012))
+    parts.append(mp.create_part("LegStoneCore", mp.bm_frustum(-0.375, 0.0, 0.245, 0.245, 0.245, 0.245), mat_stone, export_col, 0.012))
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            parts.append(mp.create_part(f"LegCornerIron_{sx}_{sy}", mp.bm_box((sx * 0.225, sy * 0.225, -0.1875), (0.095, 0.095, 0.375)), mat_iron, export_col, 0.005))
+            parts.append(mp.create_part(f"LegCornerIron_{sx}_{sy}", mp.bm_box((sx * 0.23, sy * 0.23, -0.1875), (0.09, 0.09, 0.325)), mat_iron, export_col, 0.005))
 
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_StoneFactoryLeg",
@@ -183,9 +183,9 @@ def build_spire_leg() -> None:
     for k in range(4):
         th = math.pi * 0.5 * k
         c, s = math.cos(th), math.sin(th)
-        parts.append(mp.create_part(f"SpireLegCardinalRib_{k}", mp.bm_box((0.63 * c, 0.63 * s, -0.258), (0.14, 0.14, 0.516), (0.0, 0.0, k * 90.0)), mat_iron, export_col, 0.008))
+        parts.append(mp.create_part(f"SpireLegCardinalRib_{k}", mp.bm_box((0.63 * c, 0.63 * s, -0.258), (0.14, 0.14, 0.466), (0.0, 0.0, k * 90.0)), mat_iron, export_col, 0.008))
         th_d = th + math.pi * 0.25
-        parts.append(mp.create_part(f"SpireLegCornerRib_{k}", mp.bm_box((0.55 * math.cos(th_d), 0.55 * math.sin(th_d), -0.258), (0.12, 0.22, 0.516), (0.0, 0.0, k * 90.0 + 45.0)), mat_iron, export_col, 0.008))
+        parts.append(mp.create_part(f"SpireLegCornerRib_{k}", mp.bm_box((0.55 * math.cos(th_d), 0.55 * math.sin(th_d), -0.258), (0.12, 0.22, 0.466), (0.0, 0.0, k * 90.0 + 45.0)), mat_iron, export_col, 0.008))
 
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_SpireLeg",

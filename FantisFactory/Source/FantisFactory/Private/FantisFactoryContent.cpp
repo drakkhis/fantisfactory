@@ -1,6 +1,7 @@
 #include "FantisFactoryContent.h"
 
 #include "FantisAudioPatcher.h"
+#include "FFModConfiguration.h"
 #include "FantisFactoryModule.h"
 #include "FantisNarrativePatcher.h"
 #include "FantisProgressionContent.h"
@@ -41,6 +42,8 @@ void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase
 
 	if (Phase == ELifecyclePhase::POST_INITIALIZATION)
 	{
+		FFantisProgressionPatcher::ScrubUnpatchedBuildableTooltips();
+		FFantisProgressionPatcher::SyncTooltipConfigFromWorld(GetWorld());
 		FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(GetWorld());
 		FFantisProgressionPatcher::SyncAwesomeShopSchematicsInWorld(GetWorld());
 	}
@@ -55,6 +58,9 @@ void UFantisFactoryGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Ph
 {
 	if (Phase == ELifecyclePhase::INITIALIZATION)
 	{
+		UFFModConfiguration::EnsureInitialized();
+		ModConfigurations.AddUnique(UFFModConfiguration::StaticClass());
+
 		FFantisVisualPatcher::ApplyAllVisualOverrides();
 		FFantisAudioPatcher::ApplyAllAudioOverrides();
 		FFantisProgressionPatcher::ApplyAllProgressionOverrides();
@@ -62,4 +68,9 @@ void UFantisFactoryGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Ph
 	}
 
 	Super::DispatchLifecycleEvent(Phase);
+
+	if (Phase == ELifecyclePhase::INITIALIZATION)
+	{
+		FFantisProgressionPatcher::SyncTooltipConfigFromGameInstance(GetGameInstance());
+	}
 }

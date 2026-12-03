@@ -692,6 +692,12 @@ public:
 	static void InstallRuntimeHooks();
 	static void UninstallRuntimeHooks();
 	static void ApplyAllProgressionOverrides();
+	static void SetShowVanillaNamesInTooltips(bool bEnable);
+	static bool GetShowVanillaNamesInTooltips();
+	static void SyncTooltipConfigFromManager(const class UConfigManager* ConfigManager);
+	static void SyncTooltipConfigFromGameInstance(class UGameInstance* GameInstance);
+	static void SyncTooltipConfigFromWorld(UWorld* World);
+	static void ScrubUnpatchedBuildableTooltips();
 	static void RegisterResourceSinkPoints(UWorld* World, FName ModReference);
 	static void ReconcileLoadedSaveRecipes(UWorld* World);
 	static void SyncAwesomeShopSchematicsInWorld(UWorld* World);

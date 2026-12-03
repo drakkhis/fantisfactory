@@ -3,7 +3,7 @@
 Procedural Blender 5.3.0 generator for Scholar's Study (MAM) Tier 0-4 Equipment (Wave 3):
   Held / Bone-Pivot Meshes (origin at grip/mount bone — NEVER grounded!):
     1. SM_FF_IronBoltLauncher     -> Equip_RebarGun_Projectile_C (Handle, -Y = forward) [Medieval Hand Crossbow]
-    2. SM_FF_DowsingCompass       -> Equip_ObjectScanner_C (handle, +Y = player face)
+    2. (ObjectScanner body reskinned via tools/models/build_object_scanner_reskin.py; vanilla SK_ObjectScanner_01 kept)
     3. SM_FF_AlchemicalDetonator  -> Equip_NobeliskDetonator_C (Body, +Z = plunger up)
     4. SM_FF_BrassPulleyZipline   -> Equip_Zipline_C (handle along X, +Z = pulleys up)
     5. SM_FF_HerbalElixirFlask    -> Equip_MedKit_C (single1_Joint & SM_Medkit_01 centered)
@@ -254,36 +254,6 @@ def build_iron_bolt_launcher() -> None:
     )
 
 
-def build_dowsing_compass() -> None:
-    """
-    Ornate Brass & Oak Arcane Dowsing Compass (BP_EquipmentDescriptorObjectScanner_C / Equip_ObjectScanner_C).
-    Origin handle=(0,0,0), wide flat dial facing +Y (player) & -Y (world), twin antennae along +Z.
-    """
-    col, mats = _setup_scene()
-    oak, brass, copper, gold, cyan, leather = (
-        mats["M_FF_WarmOak"], mats["M_FF_Brass"], mats["M_FF_Copper"],
-        mats["M_FF_SunGold"], mats["MI_FF_ArcaneCyanGlow"], mats["M_FF_Leather"],
-    )
-    parts = []
-    parts.append(mp.create_part("Comp_Grip", mp.bm_box((0.0, 0.0, -0.035), (0.095, 0.052, 0.095)), leather, col, 0.003, bevel_segments=1))
-    parts.append(mp.create_part("Comp_Pommel", mp.bm_box((0.0, 0.0, -0.086), (0.112, 0.060, 0.022)), brass, col, 0.003, bevel_segments=1))
-    parts.append(mp.create_part("Comp_Frame", mp.bm_box((0.0, 0.0, 0.042), (0.21, 0.056, 0.115)), oak, col, 0.004, bevel_segments=1))
-    parts.append(mp.create_part("Comp_DialRing", mp.bm_tube_ring((0.0, 0.0, 0.048), 0.058, 0.042, 0.064, 18, "Y"), brass, col, 0.002))
-    parts.append(mp.create_part("Comp_DialFace", mp.bm_cylinder((0.0, 0.0, 0.048), 0.044, 0.062, 16, "Y"), mats["M_FF_DarkBasalt"], col, 0.002))
-    parts.append(mp.create_part("Comp_Needle", mp.bm_box((0.0, 0.0, 0.052), (0.016, 0.068, 0.072), rot_deg=(0.0, 32.0, 0.0)), cyan, col, 0.001))
-    for sx in (-1.0, 1.0):
-        parts.append(mp.create_part(f"Comp_SideKnob_{sx}", mp.bm_cylinder((sx * 0.118, 0.0, 0.042), 0.022, 0.034, 10, "X"), brass, col, 0.002))
-        parts.append(mp.create_part(f"Comp_Rod_{sx}", mp.bm_beam((sx * 0.078, 0.0, 0.092), (sx * 0.145, -0.015, 0.175), 0.012, 0.012), copper, col, 0.0015))
-        parts.append(mp.create_part(f"Comp_Tip_{sx}", _bm_crystal_prism((sx * 0.145, -0.015, 0.175), 0.016, 0.038, 6, (0.0, sx * 25.0, 0.0)), gold if sx > 0 else cyan, col, 0.001))
-
-    _export_asset(
-        "SM_FF_DowsingCompass", parts, col, oak,
-        EQUIP_EXPORT_DIR / "SM_FF_DowsingCompass.fbx",
-        "T_Icon_DowsingCompass",
-        cam_loc=(0.42, -0.46, 0.24), target=(0.0, 0.0, 0.05), cam_lens=52.0, ground_z0=False,
-    )
-
-
 def build_alchemical_detonator() -> None:
     """
     Mahogany & Forged-Iron Nobelisk Trigger Plunger Box (BP_EquipmentDescriptorNobeliskDetonator_C / Equip_NobeliskDetonator_C).
@@ -504,7 +474,6 @@ def build_glider_canopy_item() -> None:
 
 def main() -> int:
     build_iron_bolt_launcher()
-    build_dowsing_compass()
     build_alchemical_detonator()
     build_brass_pulley_zipline()
     build_herbal_elixir_flask()

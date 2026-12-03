@@ -1334,13 +1334,6 @@ void AFFWoodcuttersAxe::PlayChopMontage()
 		ChopMontage.Montage_3P = Selected3P;
 		PlayEquipmentMontage(ChopMontage);
 	}
-
-	static const TCHAR* kSwingSounds[] = {
-		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_Swing_01.SW_FF_Axe_Swing_01"),
-		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_Swing_02.SW_FF_Axe_Swing_02"),
-		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_Swing_03.SW_FF_Axe_Swing_03"),
-	};
-	PlayAxeOneShot(kSwingSounds[FMath::RandRange(0, 2)], 0.85f, FMath::FRandRange(0.95f, 1.05f));
 #endif
 }
 

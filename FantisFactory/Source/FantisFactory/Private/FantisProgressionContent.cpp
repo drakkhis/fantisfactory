@@ -6,10 +6,15 @@
 #include "Buildables/FFBuildableWindmill.h"
 #include "Buildables/FGBuildable.h"
 #include "Buildables/FGBuildableGeneratorFuel.h"
+#include "Configuration/ConfigManager.h"
+#include "Configuration/Properties/ConfigPropertyBool.h"
+#include "Configuration/Properties/ConfigPropertySection.h"
 #include "CoreGlobals.h"
 #include "Engine/DataTable.h"
+#include "Engine/GameInstance.h"
 #include "EngineUtils.h"
 #include "Equipment/FFWoodcuttersAxe.h"
+#include "FFModConfiguration.h"
 #include "FGCategory.h"
 #include "FGConveyorChainSubsystem.h"
 #include "FGItemCategory.h"
@@ -27,6 +32,7 @@
 #include "FantisFactoryModule.h"
 #include "FantisFactoryProgressionCore.h"
 #include "Misc/CoreMiscDefines.h"
+#include "Patching/NativeHookManager.h"
 #include "Registry/ModContentRegistry.h"
 #include "Resources/FGItemDescriptor.h"
 #include "Unlocks/FGUnlock.h"
@@ -35,6 +41,7 @@
 #include "Unlocks/FGUnlockSchematic.h"
 #include "UObject/Package.h"
 #include "UObject/UObjectGlobals.h"
+#include "UObject/UObjectIterator.h"
 #include "UObject/UnrealType.h"
 
 #if !UE_SERVER
@@ -46,7 +53,6 @@
 #include "Engine/Texture2D.h"
 #include "Styling/SlateBrush.h"
 #include "Styling/SlateColor.h"
-#include "UObject/UObjectIterator.h"
 #endif
 
 namespace
@@ -128,6 +134,119 @@ UClass* LoadGenericClass(const TCHAR* AssetPath, UClass* BaseClass, const TCHAR*
 }
 
 FDelegateHandle GConveyorItemDescriptorsHandle;
+FDelegateHandle GConfigDirtyHookHandle;
+bool GShowVanillaNamesInTooltips = false;
+
+enum class EFFTooltipTargetKind : uint8
+{
+	ItemDescriptor,
+	Buildable,
+	Vehicle,
+};
+
+struct FFFTollTipEntry
+{
+	EFFTooltipTargetKind Kind = EFFTooltipTargetKind::ItemDescriptor;
+	FString BaseDescription;
+	FString FantasyName;
+	FString VanillaName;
+};
+
+TMap<TWeakObjectPtr<UObject>, FFFTollTipEntry> GTooltipEntries;
+TMap<TWeakObjectPtr<UFGSchematic>, TWeakObjectPtr<UClass>> GShopSyncedSchematics;
+
+FText FormatTooltipText(const FFFTollTipEntry& Entry, const bool bShowVanillaNames)
+{
+	const FTCHARToUTF8 BaseUtf8(*Entry.BaseDescription);
+	const FTCHARToUTF8 FantasyUtf8(*Entry.FantasyName);
+	const FTCHARToUTF8 VanillaUtf8(*Entry.VanillaName);
+	const std::string Formatted = FantisFactoryCore::FormatTooltipDescription(
+		std::string_view(BaseUtf8.Get(), BaseUtf8.Length()),
+		std::string_view(FantasyUtf8.Get(), FantasyUtf8.Length()),
+		std::string_view(VanillaUtf8.Get(), VanillaUtf8.Length()),
+		bShowVanillaNames);
+	return FText::FromString(FString(UTF8_TO_TCHAR(Formatted.c_str())));
+}
+
+void ApplyFormattedDescriptionToCDO(UObject* CDO, const FFFTollTipEntry& Entry, const bool bShowVanillaNames)
+{
+	const FText Formatted = FormatTooltipText(Entry, bShowVanillaNames);
+	switch (Entry.Kind)
+	{
+	case EFFTooltipTargetKind::ItemDescriptor:
+		if (UFGItemDescriptor* ItemCDO = Cast<UFGItemDescriptor>(CDO))
+		{
+			ItemCDO->mDescription = Formatted;
+		}
+		break;
+	case EFFTooltipTargetKind::Buildable:
+		if (AFGBuildable* BuildCDO = Cast<AFGBuildable>(CDO))
+		{
+			BuildCDO->mDescription = Formatted;
+		}
+		break;
+	case EFFTooltipTargetKind::Vehicle:
+		if (AFGVehicle* VehCDO = Cast<AFGVehicle>(CDO))
+		{
+			VehCDO->mDescription = Formatted;
+		}
+		break;
+	}
+}
+
+void RegisterAndApplyTooltipEntry(
+	UObject* CDO,
+	const EFFTooltipTargetKind Kind,
+	const FString& InitialVanillaName,
+	const FString& NewFantasyName,
+	const FString& NewBaseDescription)
+{
+	if (!IsValid(CDO))
+	{
+		return;
+	}
+	FFFTollTipEntry& Entry = GTooltipEntries.FindOrAdd(CDO);
+	if (Entry.VanillaName.IsEmpty() && !InitialVanillaName.IsEmpty())
+	{
+		Entry.Kind = Kind;
+		Entry.VanillaName = InitialVanillaName;
+	}
+	else if (GTooltipEntries.Num() > 0 && Entry.Kind != Kind)
+	{
+		Entry.Kind = Kind;
+	}
+	if (!NewFantasyName.IsEmpty())
+	{
+		Entry.FantasyName = NewFantasyName;
+	}
+	if (!NewBaseDescription.IsEmpty())
+	{
+		Entry.BaseDescription = NewBaseDescription;
+	}
+	ApplyFormattedDescriptionToCDO(CDO, Entry, GShowVanillaNamesInTooltips);
+}
+
+void ApplyVehicleMetadata(
+	const TCHAR* VehiclePath,
+	const TCHAR* DisplayName,
+	const TCHAR* Description,
+	const TCHAR* Label)
+{
+	if (UClass* VehicleClass = LoadGenericClass(VehiclePath, AFGVehicle::StaticClass(), Label))
+	{
+		if (AFGVehicle* VehCDO = Cast<AFGVehicle>(VehicleClass->GetDefaultObject()))
+		{
+			const FString InitialVanillaName = VehCDO->mDisplayName.ToString();
+			const FString NewName = (DisplayName && DisplayName[0] != TEXT('\0')) ? FString(DisplayName) : InitialVanillaName;
+			const FString NewDesc = (Description && Description[0] != TEXT('\0')) ? FString(Description) : VehCDO->mDescription.ToString();
+			if (DisplayName && DisplayName[0] != TEXT('\0'))
+			{
+				VehCDO->mDisplayName = FText::FromString(DisplayName);
+			}
+			RegisterAndApplyTooltipEntry(VehCDO, EFFTooltipTargetKind::Vehicle, InitialVanillaName, NewName, NewDesc);
+		}
+	}
+}
 } // namespace
 
 UDesc_FF_TimberPlanks::UDesc_FF_TimberPlanks()
@@ -184,6 +303,9 @@ void FFantisProgressionPatcher::ApplyItemDescriptorMetadata(
 	{
 		return;
 	}
+	const FString InitialVanillaName = CDO->mDisplayName.ToString();
+	const FString EffectiveFantasyName = (DisplayName && DisplayName[0] != TEXT('\0')) ? FString(DisplayName) : InitialVanillaName;
+	const FString EffectiveDescription = (Description && Description[0] != TEXT('\0')) ? FString(Description) : CDO->mDescription.ToString();
 	if (DisplayName && DisplayName[0] != TEXT('\0'))
 	{
 		CDO->mDisplayName = FText::FromString(DisplayName);
@@ -192,10 +314,12 @@ void FFantisProgressionPatcher::ApplyItemDescriptorMetadata(
 	{
 		CDO->mAbbreviatedDisplayName = FText::FromString(AbbreviatedName);
 	}
-	if (Description && Description[0] != TEXT('\0'))
-	{
-		CDO->mDescription = FText::FromString(Description);
-	}
+	RegisterAndApplyTooltipEntry(
+		CDO,
+		EFFTooltipTargetKind::ItemDescriptor,
+		InitialVanillaName,
+		EffectiveFantasyName,
+		EffectiveDescription);
 #if !UE_SERVER
 	if (!IsRunningDedicatedServer())
 	{
@@ -244,14 +368,19 @@ void FFantisProgressionPatcher::ApplyBuildableMetadata(
 	{
 		return;
 	}
+	const FString InitialVanillaName = CDO->mDisplayName.ToString();
+	const FString EffectiveFantasyName = (DisplayName && DisplayName[0] != TEXT('\0')) ? FString(DisplayName) : InitialVanillaName;
+	const FString EffectiveDescription = (Description && Description[0] != TEXT('\0')) ? FString(Description) : CDO->mDescription.ToString();
 	if (DisplayName && DisplayName[0] != TEXT('\0'))
 	{
 		CDO->mDisplayName = FText::FromString(DisplayName);
 	}
-	if (Description && Description[0] != TEXT('\0'))
-	{
-		CDO->mDescription = FText::FromString(Description);
-	}
+	RegisterAndApplyTooltipEntry(
+		CDO,
+		EFFTooltipTargetKind::Buildable,
+		InitialVanillaName,
+		EffectiveFantasyName,
+		EffectiveDescription);
 }
 
 void FFantisProgressionPatcher::SetRecipeIngredients(
@@ -579,7 +708,7 @@ UDesc_FF_Steam::UDesc_FF_Steam()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Desc_Steam_Desc",
-		"Pressurized working steam generated inside copper Firetube Steam Boilers (0.10 MJ/L = 100 MJ/m3). Drives Brass Steam Turbines to generate 150 MW cleanly with zero exhaust byproducts.");
+		"Pressurized working steam generated inside copper Firetube Steam Boilers (0.10 MJ/L = 100 MJ/m3). Drives 150 MW Brass Steam Turbines with zero byproducts and powers Tier 5-6 steam-forging recipes in workshops and alembics.");
 	mForm = EResourceForm::RF_GAS;
 	mStackSize = EStackSize::SS_FLUID;
 	mCachedStackSize = 50000;
@@ -598,7 +727,7 @@ UDesc_FF_SuperheatedSteam::UDesc_FF_SuperheatedSteam()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Desc_SuperheatedSteam_Desc",
-		"High-enthalpy superheated arcane working steam pressurized inside Mithril and Aether-Core Boilers (0.25 MJ/L = 250 MJ/m3). Powers 600 MW Mithril Compound Turbines and 1,250 MW Astral Steam Dynamos cleanly with zero exhaust byproducts.");
+		"High-enthalpy superheated arcane working steam pressurized inside Mithril and Aether-Core Boilers (0.25 MJ/L = 250 MJ/m3). Powers 600 MW Mithril Compound Turbines, 1,250 MW Astral Steam Dynamos, and Tier 6-7 superheated alembic synthesis with zero byproducts.");
 	mForm = EResourceForm::RF_GAS;
 	mStackSize = EStackSize::SS_FLUID;
 	mCachedStackSize = 50000;
@@ -2598,8 +2727,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Desc_RebarGunProjectile") },
 		{ TEXT("/Game/FactoryGame/Resource/Equipment/GemstoneScanner/BP_EquipmentDescriptorObjectScanner.BP_EquipmentDescriptorObjectScanner_C"),
 		  TEXT("Dowsing Compass"), TEXT("Compass"),
-		  TEXT("Gimbaled brass-and-quartz arcane divining compass with twin crystal needles attuned to relics, slugs, and wild botanicals."),
-		  TEXT("/FantisFactory/MAM/Equipment/SM_FF_DowsingCompass.SM_FF_DowsingCompass"),
+		  TEXT("Carved mahogany-and-brass arcane dowsing compass with twin copper antennae and a scrying glass attuned to relics, slugs, and wild botanicals."),
+		  nullptr,
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_DowsingCompass_256.T_Icon_DowsingCompass_256"),
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_DowsingCompass_512.T_Icon_DowsingCompass_512"),
 		  TEXT("BP_EquipmentDescriptorObjectScanner") },
@@ -2610,13 +2739,13 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_AlchemicalDetonator_256.T_Icon_AlchemicalDetonator_256"),
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_AlchemicalDetonator_512.T_Icon_AlchemicalDetonator_512"),
 		  TEXT("BP_EquipmentDescriptorNobeliskDetonator") },
-		{ TEXT("/Game/FactoryGame/Resource/Equipment/Zipline/Desc_Zipline.Desc_Zipline_C"),
+		{ TEXT("/Game/FactoryGame/Resource/Equipment/Zipline/BP_EqDescZipLine.BP_EqDescZipLine_C"),
 		  TEXT("Conduit-Glide Hook"), TEXT("Glide Hook"),
 		  TEXT("Forged iron shepherd's grip crowned with twin Sun-Gold trolley sheaves for sliding cleanly along overhead arcane power conduits."),
 		  TEXT("/FantisFactory/MAM/Equipment/SM_FF_BrassPulleyZipline.SM_FF_BrassPulleyZipline"),
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_BrassPulleyZipline_256.T_Icon_BrassPulleyZipline_256"),
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_BrassPulleyZipline_512.T_Icon_BrassPulleyZipline_512"),
-		  TEXT("Desc_Zipline") },
+		  TEXT("BP_EqDescZipLine") },
 		{ TEXT("/Game/FactoryGame/Resource/Equipment/Medkit/Desc_Medkit.Desc_Medkit_C"),
 		  TEXT("Restorative Elixir"), TEXT("Elixir"),
 		  TEXT("Brass-caged leather apothecary decanter brimming with ruby restorative cordial to rapidly mend wounds in the field."),
@@ -2818,7 +2947,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		// Tier 5 Equipment & Vehicles
 		{ TEXT("/Game/FactoryGame/Resource/Equipment/JetPack/BP_EquipmentDescriptorJetPack.BP_EquipmentDescriptorJetPack_C"),
 		  TEXT("Aether-Wing Harness"), TEXT("Aether-Wing"),
-		  TEXT("Twin-thruster brass-and-oak dorsal flight harness burning liquid spirits to lift Pioneers across tall keeps and cliffs."),
+		  TEXT("Twin-thruster brass-and-oak dorsal flight harness burning liquid spirits to lift Artificers across tall keeps and cliffs."),
 		  TEXT("/FantisFactory/Tier05/Items/SM_FF_AetherWingHarness_Item.SM_FF_AetherWingHarness_Item"),
 		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_AetherWingHarness_256.T_Icon_AetherWingHarness_256"),
 		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_AetherWingHarness_512.T_Icon_AetherWingHarness_512"),
@@ -3073,7 +3202,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Desc_HazmatFilter") },
 		{ TEXT("/Game/FactoryGame/Resource/Equipment/HazmatSuit/BP_EquipmentDescriptorHazmatSuit.BP_EquipmentDescriptorHazmatSuit_C"),
 		  TEXT("Arcane Warding Vestments"), TEXT("Ward Robes"),
-		  TEXT("Reinforced alchemical cuirass and Sun-Gold sigil mantle protecting Pioneers from Void-Shard blight."),
+		  TEXT("Reinforced alchemical cuirass and Sun-Gold sigil mantle protecting Artificers from Void-Shard blight."),
 		  TEXT("/FantisFactory/Tier07/Items/SM_FF_ArcaneWardingVestments.SM_FF_ArcaneWardingVestments"),
 		  TEXT("/FantisFactory/Tier07/Icons/T_Icon_ArcaneWardingVestments_256.T_Icon_ArcaneWardingVestments_256"),
 		  TEXT("/FantisFactory/Tier07/Icons/T_Icon_ArcaneWardingVestments_512.T_Icon_ArcaneWardingVestments_512"),
@@ -3311,6 +3440,27 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/Tier08/Icons/T_Icon_RunicVolleyShot_256.T_Icon_RunicVolleyShot_256"),
 		  TEXT("/FantisFactory/Tier08/Icons/T_Icon_RunicVolleyShot_512.T_Icon_RunicVolleyShot_512"),
 		  TEXT("Desc_CartridgeChaos") },
+		// Additional Tier 0-8 Equipment, Alchemical Fluids & Vehicle Descriptors
+		{ TEXT("/Game/FactoryGame/Resource/Equipment/StunSpear/BP_EquipmentDescriptorStunSpear.BP_EquipmentDescriptorStunSpear_C"),
+		  TEXT("Arcane Halberd"), TEXT("Halberd"),
+		  TEXT("Heavy wrought-iron and Sun-Gold runed polearm channeling crackling arcane discharges for close-quarters defense."),
+		  nullptr, nullptr, nullptr, TEXT("BP_EquipmentDescriptorStunSpear") },
+		{ TEXT("/Game/FactoryGame/Resource/Parts/DissolvedSilica/Desc_DissolvedSilica.Desc_DissolvedSilica_C"),
+		  TEXT("Dissolved Silica"), TEXT("Liquid Silica"),
+		  TEXT("Fine crystalline Silica suspended in Pure Spring Water during pressurized alchemical quartz refinement."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_DissolvedSilica") },
+		{ TEXT("/Game/FactoryGame/Resource/Equipment/GolfCart/Desc_GolfCart.Desc_GolfCart_C"),
+		  TEXT("Guild Clockwork Cart"), TEXT("Guild Cart"),
+		  TEXT("Compact brass-and-oak guild runabout engineered for swift travel across paved stone courtyards and workshop terraces."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_GolfCart") },
+		{ TEXT("/Game/FactoryGame/Resource/Equipment/GolfCart/Desc_GolfCartGold.Desc_GolfCartGold_C"),
+		  TEXT("Gilded Clockwork Cart"), TEXT("Gilded Cart"),
+		  TEXT("Masterwork Sun-Gold-plated guild runabout awarded only to the realm's most accomplished Grand Artificers."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_GolfCartGold") },
+		{ TEXT("/Game/FactoryGame/Buildable/Vehicle/Cyberwagon/Desc_CyberWagon.Desc_CyberWagon_C"),
+		  TEXT("Ironclad Relic Cart"), TEXT("Relic Cart"),
+		  TEXT("Suspiciously angular wrought-iron carriage forged from forgotten guild plans. Indestructible, if somewhat boxy."),
+		  nullptr, nullptr, nullptr, TEXT("Desc_CyberWagon") },
 	};
 	for (const FItemOverrideSpec& Spec : kItemOverrides)
 	{
@@ -3487,7 +3637,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Build_Ramp_8x1_01") },
 		{ TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_8x2_01.Build_Ramp_8x2_01_C"),
 		  TEXT("Timber Ramp (2m)"),
-		  TEXT("Masonry-and-timber sloped causeway linking stepped factory terraces."),
+		  TEXT("Masonry-and-timber sloped causeway linking stepped workshop terraces."),
 		  TEXT("Build_Ramp_8x2_01") },
 		{ TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_8x4_01.Build_Ramp_8x4_01_C"),
 		  TEXT("Timber Ramp (4m)"),
@@ -3523,7 +3673,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Build_PowerPoleMk2") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/JumpPad/Build_JumpPadAdjustable.Build_JumpPadAdjustable_C"),
 		  TEXT("Medieval Catapult Pad"),
-		  TEXT("Spring-tensioned oak launch deck on a dressed-stone plinth engineered to vault Pioneers across factory walls."),
+		  TEXT("Spring-tensioned oak launch deck on a dressed-stone plinth engineered to vault Artificers across workshop walls."),
 		  TEXT("Build_JumpPadAdjustable") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/LandingPad/Build_LandingPad.Build_LandingPad_C"),
 		  TEXT("Haystack Landing Cushion"),
@@ -3647,11 +3797,11 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Build_ConveyorLiftMk3") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyper/Build_PipeHyper.Build_PipeHyper_C"),
 		  TEXT("Aether-Vane Pneumatic Tube"),
-		  TEXT("Ribbed crystal-glass and brass pneumatic transit conduit propelling Pioneers at high speed across the realm."),
+		  TEXT("Ribbed crystal-glass and brass pneumatic transit conduit propelling Artificers at high speed across the realm."),
 		  TEXT("Build_PipeHyper") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperStart/Build_PipeHyperStart.Build_PipeHyperStart_C"),
 		  TEXT("Pneumatic Intake Bell"),
-		  TEXT("Aether-charged flared brass bell mouth accelerating Pioneers seamlessly into Aether-Vane Pneumatic Tubes."),
+		  TEXT("Aether-charged flared brass bell mouth accelerating Artificers seamlessly into Aether-Vane Pneumatic Tubes."),
 		  TEXT("Build_PipeHyperStart") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperSupport/Build_PipeHyperSupport.Build_PipeHyperSupport_C"),
 		  TEXT("Pneumatic Tube Support"),
@@ -4147,7 +4297,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Build_StandaloneWidgetSign_SmallWide") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/SignDigital/Build_StandaloneWidgetSign_SmallVeryWide.Build_StandaloneWidgetSign_SmallVeryWide_C"),
 		  TEXT("Grand Hall Frieze Plaque 4x0.5"),
-		  TEXT("Extra-wide mahogany nameplate spanning broad smelter banks and depot doors."),
+		  TEXT("Extra-wide mahogany nameplate spanning broad bloomery banks and depot doors."),
 		  TEXT("Build_StandaloneWidgetSign_SmallVeryWide") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/SignDigital/Build_StandaloneWidgetSign_Square.Build_StandaloneWidgetSign_Square_C"),
 		  TEXT("Heraldic Square Crest 2x2"),
@@ -4200,7 +4350,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Build_TrainPlatformEmpty") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainPlatformEmpty_02.Build_TrainPlatformEmpty_02_C"),
 		  TEXT("Catwalk Rail Platform"),
-		  TEXT("Trackside oak-and-iron inspection catwalk platform allowing Pioneers to walk safely along parked rail consists."),
+		  TEXT("Trackside oak-and-iron inspection catwalk platform allowing Artificers to walk safely along parked rail consists."),
 		  TEXT("Build_TrainPlatformEmpty_02") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/Train/Signal/Build_RailroadBlockSignal.Build_RailroadBlockSignal_C"),
 		  TEXT("Arcane Block Semaphore"),
@@ -4253,11 +4403,11 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Build_DroneStation") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/FrackingSmasher/Build_FrackingSmasher.Build_FrackingSmasher_C"),
 		  TEXT("Ley-Well Resonator"),
-		  TEXT("Rune-crowned seismic temple hammer awakening dormant subterranean Resource Wells to feed surrounding Tap Spouts."),
+		  TEXT("Rune-crowned seismic temple hammer awakening dormant subterranean Ley-Wells to feed surrounding Tap Spouts."),
 		  TEXT("Build_FrackingSmasher") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/FrackingExtractor/Build_FrackingExtractor.Build_FrackingExtractor_C"),
 		  TEXT("Ley-Well Tap"),
-		  TEXT("Brass siphon spout tapping pressurized Aether Vapor, Crude Aether, or Pure Spring Water from activated Resource Well nodes."),
+		  TEXT("Brass siphon spout tapping pressurized Aether Vapor, Crude Aether, or Pure Spring Water from activated Ley-Well vents."),
 		  TEXT("Build_FrackingExtractor") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/MinerMk3/Build_MinerMk3.Build_MinerMk3_C"),
 		  TEXT("Runed Deep-Bore Mk.3"),
@@ -4267,55 +4417,39 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Runic Resonance Monolith"),
 		  TEXT("Observatory basilica and sweeping helical ley-ring forging Condensed Star-Matter, Purified Astral Pellets, and Conductive Copper Dust under surging mana loads."),
 		  TEXT("Build_HadronCollider") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Ladder/Build_Ladder.Build_Ladder_C"),
+		  TEXT("Timber & Iron Wall Ladder"),
+		  TEXT("Sturdy wrought-iron and oak climbing ladder snapping flush to masonry walls and foundations. Extends vertically to scale tall workshop towers."),
+		  TEXT("Build_Ladder") },
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/BlueprintDesigner/Build_BlueprintDesigner_Mk3.Build_BlueprintDesigner_Mk3_C"),
+		  TEXT("Grand Drafting Basilica Mk.3"),
+		  TEXT("Monumental 6x6x6 masterwork stone-and-brass drafting hall for designing, saving, and replicating sprawling multi-machine guild plans."),
+		  TEXT("Build_BlueprintDesigner_Mk3") },
 	};
 	for (const FBuildableOverrideSpec& Spec : kBuildableOverrides)
 	{
 		ApplyBuildableMetadata(Spec.Path, Spec.Name, Spec.Desc, Spec.Label);
 	}
-	if (UClass* LocomotiveClass = LoadGenericClass(
+	ApplyVehicleMetadata(
 		TEXT("/Game/FactoryGame/Buildable/Vehicle/Train/Locomotive/BP_Locomotive.BP_Locomotive_C"),
-		AFGVehicle::StaticClass(),
-		TEXT("BP_Locomotive")))
-	{
-		if (AFGVehicle* LocoCDO = Cast<AFGVehicle>(LocomotiveClass->GetDefaultObject()))
-		{
-			LocoCDO->mDisplayName = FText::FromString(TEXT("Runed Steam Locomotive"));
-			LocoCDO->mDescription = FText::FromString(TEXT("Articulated mithril-and-copper traction engine drawing power from electrified Runed Rail Tracks to haul massive guild freight consists."));
-		}
-	}
-	if (UClass* WagonClass = LoadGenericClass(
+		TEXT("Runed Steam Locomotive"),
+		TEXT("Articulated mithril-and-copper traction engine drawing power from electrified Runed Rail Tracks to haul massive guild freight consists."),
+		TEXT("BP_Locomotive"));
+	ApplyVehicleMetadata(
 		TEXT("/Game/FactoryGame/Buildable/Vehicle/Train/Wagon/BP_FreightWagon.BP_FreightWagon_C"),
-		AFGVehicle::StaticClass(),
-		TEXT("BP_FreightWagon")))
-	{
-		if (AFGVehicle* WagonCDO = Cast<AFGVehicle>(WagonClass->GetDefaultObject()))
-		{
-			WagonCDO->mDisplayName = FText::FromString(TEXT("Guild Freight Carriage"));
-			WagonCDO->mDescription = FText::FromString(TEXT("Heavy oak-and-mithril flatcar bogie automatically cradling either bound oak crates for solid wares or glass cistern tanks for bulk fluids."));
-		}
-	}
-	if (UClass* TractorClass = LoadGenericClass(
+		TEXT("Guild Freight Carriage"),
+		TEXT("Heavy oak-and-mithril flatcar bogie automatically cradling either bound oak crates for solid wares or glass cistern tanks for bulk fluids."),
+		TEXT("BP_FreightWagon"));
+	ApplyVehicleMetadata(
 		TEXT("/Game/FactoryGame/Buildable/Vehicle/Tractor/BP_Tractor.BP_Tractor_C"),
-		AFGVehicle::StaticClass(),
-		TEXT("BP_Tractor")))
-	{
-		if (AFGVehicle* TractorCDO = Cast<AFGVehicle>(TractorClass->GetDefaultObject()))
-		{
-			TractorCDO->mDisplayName = FText::FromString(TEXT("Steam Coach"));
-			TractorCDO->mDescription = FText::FromString(TEXT("Steam-traction iron-shod overland coach built for long-range bulk haulage between outposts and Coach Depots."));
-		}
-	}
-	if (UClass* ExplorerClass = LoadGenericClass(
+		TEXT("Steam Coach"),
+		TEXT("Steam-traction iron-shod overland coach built for long-range bulk haulage between outposts and Coach Depots."),
+		TEXT("BP_Tractor"));
+	ApplyVehicleMetadata(
 		TEXT("/Game/FactoryGame/Buildable/Vehicle/Explorer/BP_Explorer.BP_Explorer_C"),
-		AFGVehicle::StaticClass(),
-		TEXT("BP_Explorer")))
-	{
-		if (AFGVehicle* ExplorerCDO = Cast<AFGVehicle>(ExplorerClass->GetDefaultObject()))
-		{
-			ExplorerCDO->mDisplayName = FText::FromString(TEXT("Clockwork Explorer"));
-			ExplorerCDO->mDescription = FText::FromString(TEXT("High-traction clockwork-and-mahogany scout buggy engineered for steep mountain trails and frontier relic surveys."));
-		}
-	}
+		TEXT("Clockwork Explorer"),
+		TEXT("High-traction clockwork-and-mahogany scout buggy engineered for steep mountain trails and frontier relic surveys."),
+		TEXT("BP_Explorer"));
 
 	// 8. Timber-and-stone Tier 0-1 building & customizer recipe cost overhaul
 	auto ApplyBuildingCost = [](const TCHAR* Path, std::initializer_list<FRecipeIngredientSpec> List, const TCHAR* Label)
@@ -4916,7 +5050,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	}
 	ApplyMilestone(kSchematic6_6Path,
 		TEXT("Grand Drafting Hall Mk.2"),
-		TEXT("Expands the Guild Drafting Pavilion into a spacious 5x5x5 Grand Drafting Hall Mk.2 alongside extra pioneer toolbelt pockets."),
+		TEXT("Expands the Guild Drafting Pavilion into a spacious 5x5x5 Grand Drafting Hall Mk.2 alongside extra artificer toolbelt pockets."),
 		{ { kDescModularFrameHeavyPath, TEXT("Desc_ModularFrameHeavy"), 100 }, { kDescComputerPath, TEXT("Desc_Computer"), 100 }, { kDescRubberPath, TEXT("Desc_Rubber"), 400 }, { kDescCementPath, TEXT("Desc_Cement"), 1500 } },
 		300.0f, TEXT("Schematic_6-6"));
 	ApplyMilestone(kSchematic6_7Path,
@@ -4955,7 +5089,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{}, -1.0f, TEXT("Schematic_7-2"));
 	ApplyMilestone(kSchematic7_3Path,
 		TEXT("Void-Ward Vestments"),
-		TEXT("Unlocks Arcane Warding Vestments and Void-Ward Filters to shield Pioneers from hazardous Void-Shard deposits."),
+		TEXT("Unlocks Arcane Warding Vestments and Void-Ward Filters to shield Artificers from hazardous Void-Shard deposits."),
 		{}, -1.0f, TEXT("Schematic_7-3"));
 	ApplyMilestone(kSchematic8_3Path,
 		TEXT("The Arcane Hover-Cloak"),
@@ -5068,9 +5202,9 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	};
 	static const FMamTreeMetaSpec kMamTrees[] = {
 		{ TEXT("/Game/FactoryGame/Schematics/Research/BPD_ResearchTree_Caterium.BPD_ResearchTree_Caterium_C"),
-		  TEXT("Sun-Gold & Caterium Artifice"),
-		  TEXT("Recover gilded Sun-Gold Ore seams across Elderglen to begin Caterium conductivity and precision clockwork studies."),
-		  TEXT("Master Aldric's studies in Sun-Gold Caterium refining, Runic Limiters, Runed Sorting Gates, Conduit Cut-Off Levers, and Brass Lightning Pylons."),
+		  TEXT("Sun-Gold Artifice"),
+		  TEXT("Recover gilded Sun-Gold Ore seams across Elderglen to begin Sun-Gold conductivity and precision clockwork studies."),
+		  TEXT("Master Aldric's studies in Sun-Gold refining, Runic Limiters, Runed Sorting Gates, Conduit Cut-Off Levers, and Brass Lightning Pylons."),
 		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_SunGoldOre_512.T_Icon_SunGoldOre_512"),
 		  TEXT("BPD_ResearchTree_Caterium") },
 		{ TEXT("/Game/FactoryGame/Schematics/Research/BPD_ResearchTree_Quartz.BPD_ResearchTree_Quartz_C"),
@@ -5130,8 +5264,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	};
 	static const FMamNodeTextSpec kMamNodes[] = {
 		// Caterium (Sun-Gold)
-		{ kResearchCaterium0Path, TEXT("Sun-Gold Caterium"),
-		  TEXT("Certifies gilded Sun-Gold Ore seams on your Dowsing Compass, named Caterium in honor of High Guildmistress Caterina Parks."),
+		{ kResearchCaterium0Path, TEXT("Sun-Gold Ore"),
+		  TEXT("Certifies gilded Sun-Gold Ore seams on your Dowsing Compass, prized across the Guild for its unmatched astral conductivity."),
 		  TEXT("Research_Caterium_0") },
 		{ kResearchCaterium1Path, TEXT("Sun-Gold Refining"),
 		  TEXT("Refines raw Sun-Gold Ore inside Stone Bloomeries into radiant Sun-Gold Ingots."),
@@ -5382,6 +5516,9 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_7_2.Research_Caterium_7_2_C"), TEXT("Geothermal Vent Tap"),
 		  TEXT("Unlocks the towering Geothermal Vent Tap to harvest steady subterranean geyser heat cleanly with zero fuel."),
 		  TEXT("Research_Caterium_7_2") },
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_compactedCoal.Research_Sulfur_CompactedCoal_C"), TEXT("Compacted Coal"),
+		  TEXT("Compresses Anthracite Coal and Brimstone Ore in a Cobble Gear-Mason into dense Compacted Coal briquettes for Firetube, Mithril, and Aether-Core Steam Boilers."),
+		  TEXT("Research_Sulfur_CompactedCoal") },
 		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_3.Research_Sulfur_3_C"), TEXT("Smokeless Powder"),
 		  TEXT("Refines Blasting Powder with Crude Aether inside the Distillation Alembic to mill potent Smokeless Powder."),
 		  TEXT("Research_Sulfur_3") },
@@ -6306,7 +6443,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_PureAluminumIngot.Schematic_Alternate_PureAluminumIngot_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_PureAluminumIngot.Recipe_PureAluminumIngot_C"),
 		  TEXT("Alternate: Pure Sky-Silver Ingot"),
-		  TEXT("Casts Sky-Silver Ingots directly from Sky-Silver Shards inside a Bloomery Smelter without Silica flux."),
+		  TEXT("Casts Sky-Silver Ingots directly from Sky-Silver Shards inside a Stone Bloomery without Silica flux."),
 		  TEXT("Alternate_PureAluminumIngot") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update4/Schematic_Alternate_InstantScrap.Schematic_Alternate_InstantScrap_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update4/Recipe_Alternate_InstantScrap.Recipe_Alternate_InstantScrap_C"),
@@ -7376,6 +7513,7 @@ bool FFantisProgressionPatcher::SyncShopSchematicFromUnlock(UFGSchematic* Schema
 		if (!ItemDesc.IsEmpty())
 		{
 			SchematicCDO->mDescription = ItemDesc;
+			GShopSyncedSchematics.Add(SchematicCDO, TargetItemClass.Get());
 		}
 	}
 
@@ -8187,7 +8325,7 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		  TEXT("ResourceSink_Ladders") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_Walkways.ResourceSink_Walkways_C"),
 		  TEXT("Timber & Iron Walkways"),
-		  TEXT("Modular oak-and-iron inspection catwalks, corners, ramps, and stairs spanning tall factory bays."),
+		  TEXT("Modular oak-and-iron inspection catwalks, corners, ramps, and stairs spanning tall workshop bays."),
 		  TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_Straight_512.T_Icon_Walkway_Straight_512"),
 		  TEXT("/FantisFactory/Tier02/Icons/T_Icon_Walkway_Straight_256.T_Icon_Walkway_Straight_256"),
 		  TEXT("ResourceSink_Walkways") },
@@ -8324,6 +8462,8 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier8/ResourceSink_EmptyFluidTank.ResourceSink_EmptyFluidTank_C"),
 		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier8/ResourceSink_FusedModularFrame.ResourceSink_FusedModularFrame_C"),
 		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier8/ResourceSink_PressureConversionCube.ResourceSink_PressureConversionCube_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier9/ResourceSink_RocketFuel.ResourceSink_RocketFuel_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Tier9/ResourceSink_IonizedFuel.ResourceSink_IonizedFuel_C"),
 		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Equipment/ResourceSink_RadiationFilters.ResourceSink_RadiationFilters_C"),
 		TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Equipment/ResourceSink_RifleAmmoTurbo.ResourceSink_RifleAmmoTurbo_C"),
 	};
@@ -8339,6 +8479,75 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 				{
 					++SyncedParts;
 				}
+			}
+		}
+	}
+
+	struct FShopNoveltyTextSpec
+	{
+		const TCHAR* SchematicPath;
+		const TCHAR* DisplayName;
+		const TCHAR* Description;
+		const TCHAR* Label;
+	};
+	static const FShopNoveltyTextSpec kShopNoveltyTexts[] = {
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_FactoryCart.ResourceSink_FactoryCart_C"),
+		  TEXT("Guild Clockwork Cart"),
+		  TEXT("Compact brass-and-oak guild runabout engineered for swift travel across paved stone courtyards and workshop terraces."),
+		  TEXT("Shop_FactoryCart") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_GoldenCart.ResourceSink_GoldenCart_C"),
+		  TEXT("Gilded Clockwork Cart"),
+		  TEXT("How did you accumulate this many Guild Writs? Regardless, Grand Artificer, you have earned this gilded runabout."),
+		  TEXT("Shop_GoldenCart") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_CyberWagon.ResourceSink_CyberWagon_C"),
+		  TEXT("Ironclad Relic Cart"),
+		  TEXT("An oddly angular wrought-iron carriage stamped with forgotten guild hallmarks. Practically indestructible."),
+		  TEXT("Shop_CyberWagon") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_Checkmark.ResourceSink_Checkmark_C"),
+		  TEXT("Guildmaster's Seal"),
+		  TEXT("A gleaming brass-and-enamel Quartermaster emblem signifying exemplary guild craftsmanship."),
+		  TEXT("Shop_Checkmark") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_GoldenCup.ResourceSink_GoldenCup_C"),
+		  TEXT("'Grand Artificer of the Realm' Chalice"),
+		  TEXT("Heavy gilded goblet commemorating full mastery of Elderglen's guild workshops and the Spire of Ascension."),
+		  TEXT("Shop_GoldenCup") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_StatueBronzePioneer.ResourceSink_StatueBronzePioneer_C"),
+		  TEXT("Adequate Artificing Trophy"),
+		  TEXT("Cast bronze Guild Artificer trophy honoring steady workshop production across the frontier."),
+		  TEXT("Shop_StatueBronze") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_StatueSilverPioneer.ResourceSink_StatueSilverPioneer_C"),
+		  TEXT("Pretty Good Artificing Trophy"),
+		  TEXT("Show your mastery of mechanical logistics with this finely chased silver Guild Artificer statue."),
+		  TEXT("Shop_StatueSilver") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_StatueGoldPioneer.ResourceSink_StatueGoldPioneer_C"),
+		  TEXT("Exemplary Artificing Trophy"),
+		  TEXT("Lustrous Sun-Gold statuette honoring peerless guild engineering and unflagging workshop craft."),
+		  TEXT("Shop_StatueGold") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_StatueLizardDoggo.ResourceSink_StatueLizardDoggo_C"),
+		  TEXT("Lizard Doggo Trophy"),
+		  TEXT("Fond of Elderglen's playful Lizard Doggos without the berry upkeep? Commission a gilded bronze keepsake today."),
+		  TEXT("Shop_StatueDoggo") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_Statue_Hoggo.ResourceSink_Statue_Hoggo_C"),
+		  TEXT("Silver Boar Trophy"),
+		  TEXT("Hefty chased-silver trophy capturing the charging stance of Elderglen's wild tusked hogs."),
+		  TEXT("Shop_StatueHog") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_StatueSpaceGiraffe.ResourceSink_StatueSpaceGiraffe_C"),
+		  TEXT("Tall Strider Trophy"),
+		  TEXT("Tall bronze keepsake honoring Elderglen's famously awkward yet oddly endearing towering stilt-strider."),
+		  TEXT("Shop_StatueGiraffe") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_StatueGoldenNut.ResourceSink_StatueGoldenNut_C"),
+		  TEXT("Golden Beryl Nut"),
+		  TEXT("It is a solid gilded Beryl Nut. It shines brilliantly and its writ cost is wholly justified. Display it with pride."),
+		  TEXT("Shop_StatueGoldenNut") },
+	};
+	for (const FShopNoveltyTextSpec& Nov : kShopNoveltyTexts)
+	{
+		if (UClass* SchemClass = LoadGenericClass(Nov.SchematicPath, UFGSchematic::StaticClass(), Nov.Label))
+		{
+			if (UFGSchematic* SchemCDO = Cast<UFGSchematic>(SchemClass->GetDefaultObject()))
+			{
+				SchemCDO->mDisplayName = FText::FromString(Nov.DisplayName);
+				SchemCDO->mDescription = FText::FromString(Nov.Description);
 			}
 		}
 	}
@@ -8782,18 +8991,196 @@ void FFantisProgressionPatcher::OnGatherAdditionalConveyorItemDescriptors(
 		AddedCount);
 }
 
-void FFantisProgressionPatcher::InstallRuntimeHooks()
+void FFantisProgressionPatcher::SetShowVanillaNamesInTooltips(const bool bEnable)
 {
-	if (IsRunningCommandlet() || GConveyorItemDescriptorsHandle.IsValid())
+	if (GShowVanillaNamesInTooltips == bEnable && GTooltipEntries.Num() == 0)
 	{
 		return;
 	}
-	GConveyorItemDescriptorsHandle = AFGConveyorChainSubsystem::GetAdditionalItemDescriptors.AddStatic(
-		&FFantisProgressionPatcher::OnGatherAdditionalConveyorItemDescriptors);
+	GShowVanillaNamesInTooltips = bEnable;
+
+	for (auto It = GTooltipEntries.CreateIterator(); It; ++It)
+	{
+		UObject* CDO = It.Key().Get();
+		if (!IsValid(CDO))
+		{
+			It.RemoveCurrent();
+			continue;
+		}
+		ApplyFormattedDescriptionToCDO(CDO, It.Value(), bEnable);
+	}
+
+	for (auto It = GShopSyncedSchematics.CreateIterator(); It; ++It)
+	{
+		UFGSchematic* SchemCDO = It.Key().Get();
+		UClass* ItemClass = It.Value().Get();
+		if (!IsValid(SchemCDO) || !IsValid(ItemClass))
+		{
+			It.RemoveCurrent();
+			continue;
+		}
+		const FText ItemDesc = UFGItemDescriptor::GetItemDescription(TSubclassOf<UFGItemDescriptor>(ItemClass));
+		if (!ItemDesc.IsEmpty())
+		{
+			SchemCDO->mDescription = ItemDesc;
+		}
+	}
+
 	UE_LOG(
 		LogFantisFactory,
 		Log,
-		TEXT("FFantisProgressionPatcher: Bound AFGConveyorChainSubsystem::GetAdditionalItemDescriptors for custom C++ conveyor items."));
+		TEXT("FFantisProgressionPatcher: ShowVanillaNamesInTooltips=%s (refreshed %d tooltip entries, %d shop schematics)."),
+		bEnable ? TEXT("true") : TEXT("false"),
+		GTooltipEntries.Num(),
+		GShopSyncedSchematics.Num());
+}
+
+bool FFantisProgressionPatcher::GetShowVanillaNamesInTooltips()
+{
+	return GShowVanillaNamesInTooltips;
+}
+
+void FFantisProgressionPatcher::SyncTooltipConfigFromManager(const UConfigManager* ConfigManager)
+{
+	if (!IsValid(ConfigManager))
+	{
+		return;
+	}
+	const FConfigId ConfigId{ TEXT("FantisFactory"), TEXT("") };
+	UConfigPropertySection* RootSection = ConfigManager->GetConfigurationRootSection(ConfigId);
+	if (!IsValid(RootSection))
+	{
+		return;
+	}
+	bool bShowVanillaNames = false;
+	if (const TObjectPtr<UConfigProperty>* FoundProp = RootSection->SectionProperties.Find(UFFModConfiguration::kShowVanillaNamesKey))
+	{
+		if (const UConfigPropertyBool* BoolProp = Cast<UConfigPropertyBool>(FoundProp->Get()))
+		{
+			bShowVanillaNames = BoolProp->Value;
+		}
+	}
+	SetShowVanillaNamesInTooltips(bShowVanillaNames);
+}
+
+void FFantisProgressionPatcher::SyncTooltipConfigFromGameInstance(UGameInstance* GameInstance)
+{
+	if (!IsValid(GameInstance))
+	{
+		return;
+	}
+	SyncTooltipConfigFromManager(GameInstance->GetSubsystem<UConfigManager>());
+}
+
+void FFantisProgressionPatcher::SyncTooltipConfigFromWorld(UWorld* World)
+{
+	if (!IsValid(World))
+	{
+		return;
+	}
+	SyncTooltipConfigFromGameInstance(World->GetGameInstance());
+}
+
+void FFantisProgressionPatcher::ScrubUnpatchedBuildableTooltips()
+{
+	auto ScrubSciFiText = [](FString& Text) -> bool
+	{
+		const FString Original = Text;
+		Text.ReplaceInline(TEXT("FICSIT"), TEXT("Guild"), ESearchCase::IgnoreCase);
+		Text.ReplaceInline(TEXT("Pioneers"), TEXT("Artificers"), ESearchCase::CaseSensitive);
+		Text.ReplaceInline(TEXT("pioneers"), TEXT("artificers"), ESearchCase::CaseSensitive);
+		Text.ReplaceInline(TEXT("Pioneer"), TEXT("Artificer"), ESearchCase::CaseSensitive);
+		Text.ReplaceInline(TEXT("pioneer"), TEXT("artificer"), ESearchCase::CaseSensitive);
+		Text.ReplaceInline(TEXT("your factory"), TEXT("your workshops"), ESearchCase::IgnoreCase);
+		Text.ReplaceInline(TEXT("a factory"), TEXT("a workshop"), ESearchCase::IgnoreCase);
+		Text.ReplaceInline(TEXT("factory designs"), TEXT("guild designs"), ESearchCase::IgnoreCase);
+		Text.ReplaceInline(TEXT("Blueprints"), TEXT("Drafting Plans"), ESearchCase::CaseSensitive);
+		Text.ReplaceInline(TEXT("Blueprint"), TEXT("Drafting Plan"), ESearchCase::CaseSensitive);
+		return Text != Original;
+	};
+
+	int32 ScrubbedCount = 0;
+	for (TObjectIterator<UClass> It; It; ++It)
+	{
+		UClass* Cls = *It;
+		if (!IsValid(Cls)
+			|| Cls->HasAnyClassFlags(CLASS_Abstract | CLASS_NewerVersionExists)
+			|| !Cls->IsChildOf(AFGBuildable::StaticClass()))
+		{
+			continue;
+		}
+		const FString ClassName = Cls->GetName();
+		if (ClassName.StartsWith(TEXT("SKEL_")) || ClassName.StartsWith(TEXT("REINST_")))
+		{
+			continue;
+		}
+		if (!Cls->GetPathName().StartsWith(TEXT("/Game/FactoryGame/Buildable/")))
+		{
+			continue;
+		}
+
+		AFGBuildable* CDO = Cast<AFGBuildable>(Cls->GetDefaultObject(false));
+		if (!IsValid(CDO) || GTooltipEntries.Contains(CDO))
+		{
+			continue;
+		}
+
+		FString DescStr = CDO->mDescription.ToString();
+		FString NameStr = CDO->mDisplayName.ToString();
+		const FString VanillaNameStr = NameStr;
+		const bool bDescChanged = !DescStr.IsEmpty() && ScrubSciFiText(DescStr);
+		const bool bNameChanged = !NameStr.IsEmpty() && ScrubSciFiText(NameStr);
+		if (!bDescChanged && !bNameChanged)
+		{
+			continue;
+		}
+
+		if (bNameChanged)
+		{
+			CDO->mDisplayName = FText::FromString(NameStr);
+		}
+		RegisterAndApplyTooltipEntry(CDO, EFFTooltipTargetKind::Buildable, VanillaNameStr, NameStr, DescStr);
+		++ScrubbedCount;
+	}
+
+	if (ScrubbedCount > 0)
+	{
+		UE_LOG(LogFantisFactory, Log, TEXT("FFantisProgressionPatcher: Scrubbed %d unpatched vanilla buildable tooltips."), ScrubbedCount);
+	}
+}
+
+void FFantisProgressionPatcher::InstallRuntimeHooks()
+{
+	if (!WITH_EDITOR && !GIsEditor && !IsRunningCommandlet())
+	{
+		if (!GConveyorItemDescriptorsHandle.IsValid())
+		{
+			GConveyorItemDescriptorsHandle = AFGConveyorChainSubsystem::GetAdditionalItemDescriptors.AddStatic(
+				&FFantisProgressionPatcher::OnGatherAdditionalConveyorItemDescriptors);
+			UE_LOG(
+				LogFantisFactory,
+				Log,
+				TEXT("FFantisProgressionPatcher: Bound AFGConveyorChainSubsystem::GetAdditionalItemDescriptors for custom C++ conveyor items."));
+		}
+
+		if (!GConfigDirtyHookHandle.IsValid())
+		{
+			GConfigDirtyHookHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+				UConfigManager,
+				MarkConfigurationDirty,
+				[](UConfigManager* Self, const FConfigId& ConfigId)
+				{
+					if (ConfigId.ModReference == TEXT("FantisFactory"))
+					{
+						FFantisProgressionPatcher::SyncTooltipConfigFromManager(Self);
+					}
+				});
+			UE_LOG(
+				LogFantisFactory,
+				Log,
+				TEXT("FFantisProgressionPatcher: Bound UConfigManager::MarkConfigurationDirty for live tooltip config updates."));
+		}
+	}
 }
 
 void FFantisProgressionPatcher::UninstallRuntimeHooks()
@@ -8802,5 +9189,10 @@ void FFantisProgressionPatcher::UninstallRuntimeHooks()
 	{
 		AFGConveyorChainSubsystem::GetAdditionalItemDescriptors.Remove(GConveyorItemDescriptorsHandle);
 		GConveyorItemDescriptorsHandle.Reset();
+	}
+	if (GConfigDirtyHookHandle.IsValid())
+	{
+		UNSUBSCRIBE_UOBJECT_METHOD(UConfigManager, MarkConfigurationDirty, GConfigDirtyHookHandle);
+		GConfigDirtyHookHandle.Reset();
 	}
 }

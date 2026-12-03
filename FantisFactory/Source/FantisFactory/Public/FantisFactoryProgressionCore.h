@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <string_view>
 
 namespace FantisFactoryCore
@@ -422,6 +423,63 @@ struct FFantisTierSpec
 
 	const uint8_t PriorStepsMask = static_cast<uint8_t>((1u << StepIndex) - 1u);
 	return (CompletedMasks[TargetTier] & PriorStepsMask) == PriorStepsMask;
+}
+
+[[nodiscard]] constexpr char ToAsciiLower(char Ch) noexcept
+{
+	return (Ch >= 'A' && Ch <= 'Z') ? static_cast<char>(Ch - 'A' + 'a') : Ch;
+}
+
+[[nodiscard]] constexpr bool EqualsIgnoreCaseAscii(std::string_view A, std::string_view B) noexcept
+{
+	if (A.size() != B.size())
+	{
+		return false;
+	}
+	for (size_t i = 0; i < A.size(); ++i)
+	{
+		if (ToAsciiLower(A[i]) != ToAsciiLower(B[i]))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+/** Returns true when opt-in vanilla names are enabled and the vanilla name differs from the fantasy name. */
+[[nodiscard]] constexpr bool ShouldAppendVanillaTooltipLabel(
+	std::string_view FantasyName,
+	std::string_view VanillaName,
+	bool bShowVanillaNames) noexcept
+{
+	return bShowVanillaNames && !VanillaName.empty() && !EqualsIgnoreCaseAscii(FantasyName, VanillaName);
+}
+
+/** Formats a base item or building description with an optional 'Vanilla: <Name>' suffix. */
+[[nodiscard]] inline std::string FormatTooltipDescription(
+	std::string_view BaseDescription,
+	std::string_view FantasyName,
+	std::string_view VanillaName,
+	bool bShowVanillaNames)
+{
+	if (!ShouldAppendVanillaTooltipLabel(FantasyName, VanillaName, bShowVanillaNames))
+	{
+		return std::string(BaseDescription);
+	}
+	std::string Result;
+	if (BaseDescription.empty())
+	{
+		Result.reserve(9 + VanillaName.size());
+		Result.append("Vanilla: ");
+	}
+	else
+	{
+		Result.reserve(BaseDescription.size() + 11 + VanillaName.size());
+		Result.append(BaseDescription);
+		Result.append("\n\nVanilla: ");
+	}
+	Result.append(VanillaName);
+	return Result;
 }
 
 } // namespace FantisFactoryCore

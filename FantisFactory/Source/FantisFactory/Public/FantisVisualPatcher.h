@@ -20,6 +20,7 @@ class AFGElevatorCabin;
 class AFGEquipmentStunSpear;
 class AFGGamePhaseManager;
 class AFGManta;
+class AFGObjectScanner;
 class AFGPortableMiner;
 class AFGPortableMinerDispenser;
 class AFGRailroadVehicle;
@@ -119,6 +120,7 @@ private:
 	static bool ApplyDressedStoneWallOverrides();
 	static bool ApplyFactoryLegsSettingsOverride();
 	static bool ApplyEquipmentVisualCaches();
+	static bool EnsureObjectScannerReskinMaterials();
 	static bool ApplySpirePhaseVisualCaches();
 	static bool ApplyVehicleVisualCaches();
 	static bool ApplyDropPodVisualCaches();
@@ -132,6 +134,7 @@ private:
 	static void RefreshSpirePhaseVisuals(AFGGamePhaseManager* Manager);
 	static void PatchBuildGunVisuals(AFGBuildGun* BuildGun, bool bEnsureReplacementVisible = true);
 	static void PatchWardingRodVisuals(AFGEquipmentStunSpear* StunSpear, bool bEnsureReplacementVisible = true);
+	static void PatchObjectScannerVisuals(AFGObjectScanner* Scanner);
 	static void PatchMamEquipmentVisuals(class AFGEquipment* Equipment, bool bEnsureReplacementVisible = true);
 	static void PatchMamEquipmentChildVisuals(class AFGEquipmentChild* EquipChild, bool bEnsureReplacementVisible = true);
 	static void OnPortableMinerBeginPlay(AFGPortableMiner* Miner);

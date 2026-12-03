@@ -104,14 +104,14 @@ def build_timber_workshop() -> int:
     parts.append(mp.create_part("BackWall", mp.bm_box((0.0, 2.45, 1.88), (8.62, 0.14, 3.00)), mat_planks, export_col, 0.02, bevel_segments=1))
     parts.append(mp.create_part("BackMidRail", mp.bm_box((0.0, 2.45, 1.48), (8.72, 0.22, 0.22)), mat_oak, export_col, 0.015, bevel_segments=1))
     for x0, x1 in ((-4.32, -0.30), (-0.20, 4.32)):
-        parts.append(mp.create_part(f"BackDiagA_{x0:.1f}", mp.bm_beam((x0, 2.34, 1.54), (x1, 2.34, 3.32), 0.12, 0.12), mat_oak, export_col, 0.012, bevel_segments=1))
+        parts.append(mp.create_part(f"BackDiagA_{x0:.1f}", mp.bm_beam((x0, 2.36, 1.54), (x1, 2.36, 3.32), 0.10, 0.10), mat_oak, export_col, 0.012, bevel_segments=1))
 
-    # 3. Steep Gabled Timber Roof (Z = 3.42..5.35m) with continuous rear slope + chimney flashing collar
+    # 3. Steep Gabled Timber Roof (Z = 3.42..5.40m) with continuous rear slope + chimney flashing collar (>=4cm above rafters)
     roof_pitch_deg = 36.0
-    slope_z = 4.36
+    slope_z = 4.41
     parts.append(mp.create_part("RoofFront", mp.bm_box((0.0, -0.98, slope_z), (9.65, 2.86, 0.16), (roof_pitch_deg, 0.0, 0.0)), mat_planks, export_col, 0.02, bevel_segments=1))
     parts.append(mp.create_part("RoofRear", mp.bm_box((0.0, 1.42, slope_z), (9.65, 2.86, 0.16), (-roof_pitch_deg, 0.0, 0.0)), mat_planks, export_col, 0.02, bevel_segments=1))
-    parts.append(mp.create_part("ChimneyRoofFlashing", mp.bm_box((2.95, 1.24, 4.56), (1.24, 1.14, 0.10), (-roof_pitch_deg, 0.0, 0.0)), mat_iron, export_col, 0.01, bevel_segments=1))
+    parts.append(mp.create_part("ChimneyRoofFlashing", mp.bm_box((2.95, 1.24, 4.61), (1.24, 1.14, 0.10), (-roof_pitch_deg, 0.0, 0.0)), mat_iron, export_col, 0.01, bevel_segments=1))
     parts.append(mp.create_part("RoofRidge", mp.bm_box((0.0, 0.22, 5.26), (9.78, 0.30, 0.26)), mat_oak, export_col, 0.015, bevel_segments=1))
     # Gable End Triangles (seated into SidePlate at Z=3.48 so zero crack, recessed inside kingposts at X=+-4.38)
     for sx in (-1.0, 1.0):

@@ -417,6 +417,27 @@ int main()
 		(kShSteamFrom40Hor / ComputeFluidRateM3PerMin(kAltSteamSpiritsSteamLiters, kAltSteamSpiritsCycleSeconds)) * kExtraSpiritsPerCalcinator;
 	static_assert(kExtraSpiritsViaSteamExploit < 80.0f, "Steam-Cracked Aether Spirits must never create a Cinder->Steam->Fuel loop");
 
+	// Pure-C++20 tooltip vanilla-name toggle & formatting checks
+	static_assert(!ShouldAppendVanillaTooltipLabel("Clockwork Cogitator", "Circuit Board", false));
+	static_assert(ShouldAppendVanillaTooltipLabel("Clockwork Cogitator", "Circuit Board", true));
+	static_assert(!ShouldAppendVanillaTooltipLabel("Compacted Coal", "compacted coal", true));
+	static_assert(!ShouldAppendVanillaTooltipLabel("Timber Planks", "", true));
+
+	{
+		const std::string BaseDesc = "Precision clockwork calculating plates used in automated machines.";
+		assert(FormatTooltipDescription(BaseDesc, "Clockwork Cogitator", "Circuit Board", false) == BaseDesc);
+		assert(FormatTooltipDescription(BaseDesc, "Clockwork Cogitator", "Circuit Board", true)
+			== "Precision clockwork calculating plates used in automated machines.\n\nVanilla: Circuit Board");
+		assert(FormatTooltipDescription(BaseDesc, "Compacted Coal", "compacted coal", true) == BaseDesc);
+		assert(FormatTooltipDescription(BaseDesc, "Timber Planks", "", true) == BaseDesc);
+		assert(FormatTooltipDescription("", "Arcane Halberd", "Xeno-Basher", true) == "Vanilla: Xeno-Basher");
+		assert(FormatTooltipDescription("", "Arcane Halberd", "Xeno-Basher", false).empty());
+		// Idempotent toggling OFF -> ON -> OFF always derives cleanly from BaseDesc
+		const std::string OnText = FormatTooltipDescription(BaseDesc, "Brass Tubing", "Steel Pipe", true);
+		assert(OnText == BaseDesc + "\n\nVanilla: Steel Pipe");
+		assert(FormatTooltipDescription(BaseDesc, "Brass Tubing", "Steel Pipe", false) == BaseDesc);
+	}
+
 	std::cout << "FantisFactory progression & narrative core tests passed (10 tiers, 50 pipeline steps).\n";
 	return 0;
 }

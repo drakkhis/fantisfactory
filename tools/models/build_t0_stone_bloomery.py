@@ -314,10 +314,10 @@ def build_stone_bloomery() -> int:
     parts.append(_create_part("Apron_Output", _bm_box((0.0, 2.30, 0.10), (2.60, 0.52, 0.20)), mats["M_FF_RoughStone"], export_col, 0.02))
 
     # ------------------------------------------------------------------
-    # 2. Tapered Clay-Brick Bloomery Shaft & Corner Stone Quoins (Z = 0.90 .. 5.55 m)
+    # 2. Tapered Clay-Brick Bloomery Shaft & Corner Stone Quoins (Z = 0.66 .. 5.55 m)
     # ------------------------------------------------------------------
-    parts.append(_create_part("Shaft_Brick_Lower", _bm_tapered_frustum(0.90, 2.85, 1.66, 2.04, 1.38, 1.68, 0.0, cy), mats["M_FF_CastleBrick"], export_col, 0.02))
-    parts.append(_create_part("Shaft_Brick_Upper", _bm_tapered_frustum(2.85, 5.15, 1.36, 1.66, 1.02, 1.24, 0.0, cy), mats["M_FF_CastleBrick"], export_col, 0.02))
+    parts.append(_create_part("Shaft_Brick_Lower", _bm_tapered_frustum(0.66, 2.85, 1.61, 2.04, 1.33, 1.68, 0.0, cy), mats["M_FF_CastleBrick"], export_col, 0.02))
+    parts.append(_create_part("Shaft_Brick_Upper", _bm_tapered_frustum(2.85, 5.15, 1.31, 1.66, 0.98, 1.24, 0.0, cy), mats["M_FF_CastleBrick"], export_col, 0.02))
     parts.append(_create_part("Shoulder_Cap", _bm_tapered_frustum(5.15, 5.55, 1.12, 1.34, 0.96, 1.14, 0.0, cy), mats["M_FF_RoughStone"], export_col, 0.03))
 
     # Corner dressed stone quoins up the tapered furnace edges
@@ -344,12 +344,12 @@ def build_stone_bloomery() -> int:
                     )
                 )
 
-    # Riveted wrought-iron horizontal strapping bands around brick shaft
+    # Riveted wrought-iron horizontal strapping bands around brick shaft (>=3cm proud of quoins)
     bands = [
-        (1.62, 1.58, 1.94, 0.22),
-        (2.85, 1.41, 1.71, 0.24),
+        (1.62, 1.63, 1.99, 0.22),
+        (2.85, 1.44, 1.74, 0.24),
         (4.02, 1.22, 1.47, 0.22),
-        (5.12, 1.06, 1.28, 0.20),
+        (5.12, 1.13, 1.35, 0.20),
     ]
     for b_idx, (bz, bx, by, bh) in enumerate(bands):
         parts.append(
@@ -407,7 +407,7 @@ def build_stone_bloomery() -> int:
         parts.append(
             _create_part(
                 f"Bellows_Tuyere_{bi}",
-                _bm_cylinder((1.22, by, 1.02), 0.11, 0.13, 0.65, segments=12, rot_euler=(0.0, math.radians(90.0), 0.0)),
+                _bm_cylinder((1.28, by, 1.02), 0.11, 0.13, 0.72, segments=12, rot_euler=(0.0, math.radians(90.0), 0.0)),
                 mats["M_FF_WroughtIron"],
                 export_col,
                 0.008,
@@ -473,9 +473,9 @@ def build_stone_bloomery() -> int:
     # Indicator Actor (-125, -238, 245) -> Blender (+1.25, -2.08, 2.45)
     # ------------------------------------------------------------------
     ix, iy, iz = _actor_cm_to_blender(-125.0, -238.0, 245.0)
-    parts.append(_create_part("Indicator_BackPlate", _bm_box((ix, iy + 0.12, iz + 0.27), (0.38, 0.26, 0.72)), mats["M_FF_WroughtIron"], export_col, 0.015))
-    parts.append(_create_part("Indicator_Corbel", _bm_box((ix, iy + 0.30, iz - 0.05), (0.44, 0.56, 0.16)), mats["M_FF_WroughtIron"], export_col, 0.015))
-    _add_beam(parts, "Indicator_Strut", (ix, iy + 0.50, iz - 0.47), (ix, iy + 0.04, iz - 0.03), 0.10, mats["M_FF_WroughtIron"], export_col, 0.01)
+    parts.append(_create_part("Indicator_BackPlate", _bm_box((ix, iy + 0.14, iz + 0.34), (0.54, 0.26, 0.60)), mats["M_FF_WroughtIron"], export_col, 0.015))
+    parts.append(_create_part("Indicator_Corbel", _bm_box((ix, iy + 0.25, iz - 0.05), (0.60, 0.52, 0.18)), mats["M_FF_WroughtIron"], export_col, 0.015))
+    _add_beam(parts, "Indicator_Strut", (ix, iy + 0.44, iz - 0.48), (ix, iy + 0.14, iz - 0.08), 0.10, mats["M_FF_WroughtIron"], export_col, 0.01)
 
     # ------------------------------------------------------------------
     # 10. Join Visual Parts -> SM_FF_StoneBloomery, Apply Box UV0 + Packed UV1 Lightmap
