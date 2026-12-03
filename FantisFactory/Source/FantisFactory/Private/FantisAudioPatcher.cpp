@@ -253,6 +253,24 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		0.48f,
 	},
 	{
+		TEXT("FFBuildableMithrilBoiler"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamBoiler_Active_Loop.SW_FF_SteamBoiler_Active_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamBoiler_Idle_Loop.SW_FF_SteamBoiler_Idle_Loop"),
+		EFantisAudioBus::GeneratorCoal,
+		EFantisAttenuationPreset::MachineLarge,
+		0.94f,
+		0.48f,
+	},
+	{
+		TEXT("FFBuildableArcaneBoiler"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamBoiler_Active_Loop.SW_FF_SteamBoiler_Active_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop"),
+		EFantisAudioBus::GeneratorCoal,
+		EFantisAttenuationPreset::MachineLarge,
+		0.92f,
+		0.46f,
+	},
+	{
 		TEXT("Build_PipelinePumpMk2"),
 		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_ClockworkPump_Active_Loop.SW_FF_ClockworkPump_Active_Loop"),
 		nullptr,
@@ -278,6 +296,69 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		EFantisAttenuationPreset::MachineLarge,
 		0.62f,
 		0.45f,
+	},
+	{
+		TEXT("Build_Blender"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamBoiler_Active_Loop.SW_FF_SteamBoiler_Active_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamBoiler_Idle_Loop.SW_FF_SteamBoiler_Idle_Loop"),
+		EFantisAudioBus::Manufacturer,
+		EFantisAttenuationPreset::MachineLarge,
+		0.78f,
+		0.45f,
+	},
+	{
+		TEXT("Build_GeneratorNuclear"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Study_Idle_Loop.SW_FF_Study_Idle_Loop"),
+		EFantisAudioBus::GeneratorCoal,
+		EFantisAttenuationPreset::MachineLarge,
+		0.85f,
+		0.50f,
+	},
+	{
+		TEXT("Build_DroneStation"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_ClockworkAssembler_Active_Loop.SW_FF_ClockworkAssembler_Active_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Study_Idle_Loop.SW_FF_Study_Idle_Loop"),
+		EFantisAudioBus::FactoryGeneric,
+		EFantisAttenuationPreset::MachineLarge,
+		0.72f,
+		0.42f,
+	},
+	{
+		TEXT("Build_FrackingSmasher"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_DeepDrill_Active_Loop.SW_FF_DeepDrill_Active_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamBoiler_Idle_Loop.SW_FF_SteamBoiler_Idle_Loop"),
+		EFantisAudioBus::Miner,
+		EFantisAttenuationPreset::MachineLarge,
+		0.82f,
+		0.46f,
+	},
+	{
+		TEXT("Build_FrackingExtractor"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_ClockworkPump_Active_Loop.SW_FF_ClockworkPump_Active_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_WaterWheel_Active_Loop.SW_FF_WaterWheel_Active_Loop"),
+		EFantisAudioBus::WaterExtractor,
+		EFantisAttenuationPreset::MachineMedium,
+		0.72f,
+		0.40f,
+	},
+	{
+		TEXT("Build_MinerMk3"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_DeepDrill_Active_Loop.SW_FF_DeepDrill_Active_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Bloomery_Idle_Loop.SW_FF_Bloomery_Idle_Loop"),
+		EFantisAudioBus::Miner,
+		EFantisAttenuationPreset::MachineLarge,
+		0.80f,
+		0.45f,
+	},
+	{
+		TEXT("Build_HadronCollider"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop"),
+		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Study_Idle_Loop.SW_FF_Study_Idle_Loop"),
+		EFantisAudioBus::FactoryGeneric,
+		EFantisAttenuationPreset::MachineLarge,
+		0.88f,
+		0.52f,
 	},
 };
 
@@ -324,7 +405,9 @@ bool IsAudioTrackedBeltClass(const AFGBuildableConveyorBelt* Belt)
 	const FString BeltClass = Belt->GetClass()->GetName();
 	return BeltClass.Contains(TEXT("Mk1"))
 		|| BeltClass.Contains(TEXT("Mk2"))
-		|| BeltClass.Contains(TEXT("Mk3"));
+		|| BeltClass.Contains(TEXT("Mk3"))
+		|| BeltClass.Contains(TEXT("Mk4"))
+		|| BeltClass.Contains(TEXT("Mk5"));
 }
 FDelegateHandle GBoomboxStartHandle;
 FDelegateHandle GBoomboxStopHandle;
@@ -660,6 +743,8 @@ bool IsOverriddenWwiseActor(const AActor* Actor, FString& OutClassName)
 		TEXT("Build_ConveyorBeltMk1"),
 		TEXT("Build_ConveyorBeltMk2"),
 		TEXT("Build_ConveyorBeltMk3"),
+		TEXT("Build_ConveyorBeltMk4"),
+		TEXT("Build_ConveyorBeltMk5"),
 		TEXT("Build_PowerPoleMk1"),
 		TEXT("Build_PowerPoleMk2"),
 		TEXT("Build_JumpPad"),
@@ -778,7 +863,7 @@ bool ShouldScrubRocketNotifyName(const FString& Name)
 FString BuildBeltWavePath(const AFGBuildableConveyorBelt* Belt)
 {
 	const FString Cls = IsValid(Belt) ? Belt->GetClass()->GetName() : FString();
-	if (Cls.Contains(TEXT("Mk3")))
+	if (Cls.Contains(TEXT("Mk3")) || Cls.Contains(TEXT("Mk4")) || Cls.Contains(TEXT("Mk5")))
 	{
 		return TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_Belt_Clockwork_Loop.SW_FF_Belt_Clockwork_Loop");
 	}

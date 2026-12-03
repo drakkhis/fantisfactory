@@ -140,6 +140,16 @@ public:
 	UDesc_FF_Steam();
 };
 
+/** Tier 6/7 high-enthalpy gaseous working fluid produced by Mithril and Aether-Core Boilers (0.25 MJ/L = 250 MJ/m^3). */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_SuperheatedSteam : public UFGItemDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_SuperheatedSteam();
+};
+
 /** Tier 3 copper-coal alloy ingot forged in the Brass Foundry. */
 UCLASS()
 class FANTISFACTORY_API UDesc_FF_BrassIngot : public UFGItemDescriptor
@@ -200,6 +210,46 @@ public:
 	UDesc_FF_AetherWindSpire();
 };
 
+/** Building descriptor placing AFFBuildableMithrilBoiler. */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_MithrilBoiler : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_MithrilBoiler();
+};
+
+/** Building descriptor placing AFFBuildableMithrilSteamTurbine. */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_MithrilSteamTurbine : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_MithrilSteamTurbine();
+};
+
+/** Building descriptor placing AFFBuildableArcaneBoiler. */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_ArcaneBoiler : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_ArcaneBoiler();
+};
+
+/** Building descriptor placing AFFBuildableAstralSteamDynamo. */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_AstralSteamDynamo : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_AstralSteamDynamo();
+};
+
 /** BuildGun recipe placing Firetube Steam Boiler. */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_SteamBoiler : public UFGRecipe
@@ -238,6 +288,46 @@ class FANTISFACTORY_API URecipe_FF_AetherWindSpire : public UFGRecipe
 
 public:
 	URecipe_FF_AetherWindSpire();
+};
+
+/** BuildGun recipe placing Tier 6 Mithril Watertube Boiler Mk.2. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_MithrilBoiler : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_MithrilBoiler();
+};
+
+/** BuildGun recipe placing Tier 6 Mithril Compound Turbine (600 MW). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_MithrilSteamTurbine : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_MithrilSteamTurbine();
+};
+
+/** BuildGun recipe placing Tier 7 Runic Aether-Core Boiler Mk.3. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_ArcaneBoiler : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_ArcaneBoiler();
+};
+
+/** BuildGun recipe placing Tier 7 Astral Steam Dynamo (1,250 MW). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_AstralSteamDynamo : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_AstralSteamDynamo();
 };
 
 /** Firetube Steam Boiler recipe: Anthracite Coal/Charcoal + Pure Spring Water -> High-Pressure Steam. */
@@ -290,6 +380,76 @@ public:
 	URecipe_FF_Steam_CompactedCoal();
 };
 
+/** Mithril Watertube Boiler Mk.2 recipe: Anthracite Coal + Water -> Superheated Steam (144 m3/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_SuperSteamMk2_Coal : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_SuperSteamMk2_Coal();
+};
+
+/** Mithril Watertube Boiler Mk.2 recipe: Alchemical Cinder + Water -> Superheated Steam (144 m3/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_SuperSteamMk2_Cinder : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_SuperSteamMk2_Cinder();
+};
+
+/** Mithril Watertube Boiler Mk.2 recipe: Compacted Coal + Water -> Superheated Steam (144 m3/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_SuperSteamMk2_CompactedCoal : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_SuperSteamMk2_CompactedCoal();
+};
+
+/** Runic Aether-Core Boiler Mk.3 recipe: Anthracite Coal + Water -> Superheated Steam (300 m3/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_SuperSteamMk3_Coal : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_SuperSteamMk3_Coal();
+};
+
+/** Runic Aether-Core Boiler Mk.3 recipe: Alchemical Cinder + Water -> Superheated Steam (300 m3/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_SuperSteamMk3_Cinder : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_SuperSteamMk3_Cinder();
+};
+
+/** Runic Aether-Core Boiler Mk.3 recipe: Compacted Coal + Water -> Superheated Steam (300 m3/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_SuperSteamMk3_CompactedCoal : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_SuperSteamMk3_CompactedCoal();
+};
+
+/** Runic Aether-Core Boiler Mk.3 recipe: Aether Ley-Cell + Water -> Superheated Steam (300 m3/min, -20% water). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_SuperSteamMk3_LeyCell : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_SuperSteamMk3_LeyCell();
+};
+
 /** Brass Foundry recipe alloying Copper Ore + Anthracite Coal -> Brass Ingots. */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_BrassIngot : public UFGRecipe
@@ -310,7 +470,27 @@ public:
 	URecipe_FF_BoilerPlate();
 };
 
-/** Tier 4 Cobble & Gear Mason recipe transmuting Dressed Stone + Sun-Gold Wire -> Timber Logs (60/min). */
+/** Brass Foundry alternate recipe alloying pre-smelted Smelted Copper Bars + Anthracite Coal -> Brass Ingots (60/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_RefinedBrassIngot : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_RefinedBrassIngot();
+};
+
+/** Hard Drive / Runic Cipher-Slate Alternate schematic unlocking URecipe_FF_RefinedBrassIngot after Schematic_3-4. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Alternate_RefinedBrassIngot : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_Alternate_RefinedBrassIngot();
+};
+
+/** Tier 4 Cobble & Gear Mason recipe conjuring Cut Stone + Sun-Gold Wire -> Timber Planks (120/min). */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_ConjuredTimber : public UFGRecipe
 {
@@ -318,6 +498,176 @@ class FANTISFACTORY_API URecipe_FF_ConjuredTimber : public UFGRecipe
 
 public:
 	URecipe_FF_ConjuredTimber();
+};
+
+/** Tier 5 Distillation Alembic recipe pressing Brass Ingots + High-Pressure Steam -> Boiler Plates (50/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Steam_BoilerPlate : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Steam_BoilerPlate();
+};
+
+/** Tier 6 Distillation Alembic recipe extruding Brass Ingots + Superheated Steam -> Brass Tubing (60/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_SuperSteam_BrassTubing : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_SuperSteam_BrassTubing();
+};
+
+/** Tier 7 Distillation Alembic recipe synthesizing Brimstone + Superheated Steam -> Vitriol Elixir (75 m^3/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_SuperSteam_Vitriol : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_SuperSteam_Vitriol();
+};
+
+/** Tier 5 Distillation Alembic alternate curing Alchemical Amber Resin + High-Pressure Steam -> Elastic Resin (30/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Alt_SteamVulcanizedRubber : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Alt_SteamVulcanizedRubber();
+};
+
+/** Hard Drive Alternate schematic unlocking URecipe_FF_Alt_SteamVulcanizedRubber after Schematic_5-1 + Schematic_3-1. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Alternate_SteamVulcanizedRubber : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_Alternate_SteamVulcanizedRubber();
+};
+
+/** Tier 5 Distillation Alembic alternate forging Crucible Steel + High-Pressure Steam -> Steel Girders (30/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Alt_SteamSteelGirders : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Alt_SteamSteelGirders();
+};
+
+/** Hard Drive Alternate schematic unlocking URecipe_FF_Alt_SteamSteelGirders after Schematic_5-1 + Schematic_3-1 + Schematic_3-4. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Alternate_SteamSteelGirders : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_Alternate_SteamSteelGirders();
+};
+
+/** Tier 6 Distillation Alembic alternate blasting Bog Iron + Superheated Steam -> Crucible Steel Ingots (90/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Alt_SuperSteamSteel : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Alt_SuperSteamSteel();
+};
+
+/** Hard Drive Alternate schematic unlocking URecipe_FF_Alt_SuperSteamSteel after Schematic_6-5 + Schematic_5-1. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Alternate_SuperSteamSteel : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_Alternate_SuperSteamSteel();
+};
+
+/** Tier 6 Distillation Alembic alternate growing Raw Quartz + Superheated Steam -> Quartz Crystals (60/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Alt_HydrothermalQuartz : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Alt_HydrothermalQuartz();
+};
+
+/** Hard Drive Alternate schematic unlocking URecipe_FF_Alt_HydrothermalQuartz after Schematic_6-5 + Schematic_5-1 + Research_Quartz_1_1. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Alternate_HydrothermalQuartz : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_Alternate_HydrothermalQuartz();
+};
+
+/** Tier 7 Distillation Alembic alternate digesting Sky-Silver Ore + Superheated Steam -> Sky-Silver Slurry (240 m^3/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Alt_AutoclavedSlurry : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Alt_AutoclavedSlurry();
+};
+
+/** Hard Drive Alternate schematic unlocking URecipe_FF_Alt_AutoclavedSlurry after Schematic_7-1 + Schematic_6-5. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Alternate_AutoclavedSlurry : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_Alternate_AutoclavedSlurry();
+};
+
+/** Tier 7 Calcinator alternate cracking Philosophical Mercury + Superheated Steam -> Distilled Aether Spirits (120 m^3/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Alt_SteamCrackedSpirits : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Alt_SteamCrackedSpirits();
+};
+
+/** Hard Drive Alternate schematic unlocking URecipe_FF_Alt_SteamCrackedSpirits after Schematic_7-5 + Schematic_6-5. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Alternate_SteamCrackedSpirits : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_Alternate_SteamCrackedSpirits();
+};
+
+/** Tier 8 Calcinator alternate catalyzing Wrought Iron Plate + Aether Vapor + Superheated Steam -> Starlight Aqua Regia (45 m^3/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Alt_SteamAquaRegia : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Alt_SteamAquaRegia();
+};
+
+/** Hard Drive Alternate schematic unlocking URecipe_FF_Alt_SteamAquaRegia after Schematic_8-5 + Schematic_6-5. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Alternate_SteamAquaRegia : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_Alternate_SteamAquaRegia();
 };
 
 /** Free medieval Boombox mixtape featuring CC0 & CC BY 4.0 tavern, bard, and minstrel music. */
@@ -345,6 +695,8 @@ public:
 	static void RegisterResourceSinkPoints(UWorld* World, FName ModReference);
 	static void ReconcileLoadedSaveRecipes(UWorld* World);
 	static void SyncAwesomeShopSchematicsInWorld(UWorld* World);
+	static void InitCustomSteamRecipeCDO(UFGRecipe* RecipeCDO, const FText& DisplayName, float DurationSec, float Priority);
+	static void InitCustomAlternateSchematicCDO(UFGSchematic* SchemCDO, const FText& DisplayName, const FText& Desc, int32 TechTier);
 
 	struct FRecipeIngredientSpec
 	{

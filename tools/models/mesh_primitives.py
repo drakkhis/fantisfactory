@@ -330,6 +330,61 @@ def bm_cylinder(
     return bm
 
 
+def bm_octa_crystal(center: tuple[float, float, float], radius: float, height: float) -> bmesh.types.BMesh:
+    """Create a 6-sided double-terminated faceted crystal gemstone."""
+    bm = bmesh.new()
+    cx, cy, cz = center
+    sides = 6
+    ring_lo = []
+    ring_hi = []
+    for k in range(sides):
+        th = 2.0 * math.pi * k / float(sides)
+        c, s = math.cos(th), math.sin(th)
+        ring_lo.append(bm.verts.new((cx + radius * 0.85 * c, cy + radius * 0.85 * s, cz - height * 0.16)))
+        ring_hi.append(bm.verts.new((cx + radius * c, cy + radius * s, cz + height * 0.16)))
+    top = bm.verts.new((cx, cy, cz + height * 0.50))
+    bot = bm.verts.new((cx, cy, cz - height * 0.50))
+    for k in range(sides):
+        kn = (k + 1) % sides
+        bm.faces.new((bot, ring_lo[kn], ring_lo[k]))
+        bm.faces.new((ring_lo[k], ring_lo[kn], ring_hi[kn], ring_hi[k]))
+        bm.faces.new((ring_hi[k], ring_hi[kn], top))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def bm_torus_tilted(
+    center: tuple[float, float, float],
+    major_r: float,
+    minor_r: float,
+    rot_deg: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    major_seg: int = 24,
+    minor_seg: int = 8,
+) -> bmesh.types.BMesh:
+    """Create a tilted torus ring rotated by Euler XYZ degrees around its center."""
+    bm = bmesh.new()
+    rings: list[list[bmesh.types.BMVert]] = []
+    for i in range(major_seg):
+        phi = 2.0 * math.pi * i / float(major_seg)
+        cp, sp = math.cos(phi), math.sin(phi)
+        ring = []
+        for j in range(minor_seg):
+            th = 2.0 * math.pi * j / float(minor_seg)
+            rr = major_r + minor_r * math.cos(th)
+            ring.append(bm.verts.new((rr * cp, rr * sp, minor_r * math.sin(th))))
+        rings.append(ring)
+    for i in range(major_seg):
+        inext = (i + 1) % major_seg
+        r0, r1 = rings[i], rings[inext]
+        for j in range(minor_seg):
+            jnext = (j + 1) % minor_seg
+            bm.faces.new((r0[j], r1[j], r1[jnext], r0[jnext]))
+    rot_m = Euler([math.radians(a) for a in rot_deg], "XYZ").to_matrix().to_4x4()
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(center)) @ rot_m, verts=bm.verts)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
 def bm_tube_ring(
     center: tuple[float, float, float],
     r_outer: float,

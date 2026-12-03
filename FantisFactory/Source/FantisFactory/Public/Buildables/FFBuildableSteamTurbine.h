@@ -34,6 +34,9 @@ public:
 	static void ConfigureCDOVisuals();
 
 protected:
+	static void ConfigureCDOVisualsFor(AFFBuildableSteamTurbine* TargetCDO);
+	virtual const TCHAR* GetTurbineLoopAudioAssetPath() const;
+
 	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|SteamPower")
 	TObjectPtr<UStaticMeshComponent> mBodyMesh;
 
@@ -52,6 +55,11 @@ protected:
 	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|SteamPower")
 	TObjectPtr<UFGPipeConnectionFactory> mSteamInput;
 
+	const TCHAR* mBodyMeshAssetPath = nullptr;
+	const TCHAR* mFlywheelMeshAssetPath = nullptr;
+	float mTargetFlywheelDegPerSec = 240.0f;
+	bool mFlywheelSpinYaw = false;
+
 private:
 	void ApplyCachedVisualMeshes();
 
@@ -60,4 +68,40 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> mTurbineAudioComp;
+};
+
+/**
+ * Tier 6 Mithril Compound Turbine (AFFBuildableMithrilSteamTurbine).
+ * Consumes 144 m^3/min of Superheated Steam (0.25 MJ/L) to produce 600 MW continuously
+ * with zero byproducts (4 turbines fit on one 600 m^3/min Mithril Pipe Mk.2 trunk = 2,400 MW).
+ */
+UCLASS()
+class FANTISFACTORY_API AFFBuildableMithrilSteamTurbine : public AFFBuildableSteamTurbine
+{
+	GENERATED_BODY()
+
+public:
+	AFFBuildableMithrilSteamTurbine();
+
+	static void ConfigureMithrilCDOVisuals();
+};
+
+/**
+ * Tier 7 Astral Steam Dynamo (AFFBuildableAstralSteamDynamo).
+ * Consumes 300 m^3/min of Superheated Steam (0.25 MJ/L) to produce 1,250 MW cleanly
+ * with a levitating vertical-axis spinning runic rotor and zero byproducts
+ * (2 dynamos saturate one 600 m^3/min Mithril Pipe Mk.2 trunk = 2,500 MW).
+ */
+UCLASS()
+class FANTISFACTORY_API AFFBuildableAstralSteamDynamo : public AFFBuildableSteamTurbine
+{
+	GENERATED_BODY()
+
+public:
+	AFFBuildableAstralSteamDynamo();
+
+	static void ConfigureAstralCDOVisuals();
+
+protected:
+	virtual const TCHAR* GetTurbineLoopAudioAssetPath() const override;
 };

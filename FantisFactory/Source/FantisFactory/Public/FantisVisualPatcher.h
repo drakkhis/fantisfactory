@@ -14,6 +14,8 @@ class AFGBuildableSpaceElevator;
 class AFGCrashSiteDebris;
 class AFGCrashSiteDebrisActor;
 class AFGDropPod;
+class AFGDroneVehicle;
+class AFGBuildableDroneHologram;
 class AFGElevatorCabin;
 class AFGEquipmentStunSpear;
 class AFGGamePhaseManager;
@@ -140,6 +142,8 @@ private:
 	static void PatchRailroadSignalVisuals(AFGBuildableRailroadSignal* Signal);
 	static void OnRailroadVehicleBeginPlay(AFGRailroadVehicle* Vehicle);
 	static void OnRailroadVehicleHologramBeginPlay(AFGRailroadVehicleHologram* Hologram);
+	static void OnDroneVehicleBeginPlay(AFGDroneVehicle* Drone);
+	static void OnDroneHologramBeginPlay(AFGBuildableDroneHologram* Hologram);
 	static void OnStartingPodBeginPlay(AFGStartingPod* StartingPod);
 	static void OnStartingPodIntroEvent(AFGStartingPod* StartingPod);
 	static void PatchStartingPodVisuals(AFGStartingPod* StartingPod, int32 RetryAttempt = 0);

@@ -22,14 +22,21 @@
 namespace
 {
 #if !UE_SERVER
-TWeakObjectPtr<UStaticMesh> GCachedTurbineBodyMesh;
-TWeakObjectPtr<UStaticMesh> GCachedTurbineFlywheelMesh;
+TMap<FString, TWeakObjectPtr<UStaticMesh>> GCachedTurbineMeshes;
 
-UStaticMesh* LoadAndKeepTurbineMesh(const TCHAR* AssetPath, TWeakObjectPtr<UStaticMesh>& OutCache)
+UStaticMesh* LoadAndKeepTurbineMesh(const TCHAR* AssetPath)
 {
-	if (OutCache.IsValid())
+	if (!AssetPath || AssetPath[0] == TEXT('\0'))
 	{
-		return OutCache.Get();
+		return nullptr;
+	}
+	const FString Key(AssetPath);
+	if (const TWeakObjectPtr<UStaticMesh>* Found = GCachedTurbineMeshes.Find(Key))
+	{
+		if (Found->IsValid())
+		{
+			return Found->Get();
+		}
 	}
 	UStaticMesh* Loaded = LoadObject<UStaticMesh>(nullptr, AssetPath);
 	if (!IsValid(Loaded))
@@ -42,7 +49,7 @@ UStaticMesh* LoadAndKeepTurbineMesh(const TCHAR* AssetPath, TWeakObjectPtr<UStat
 	{
 		FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
 	}
-	OutCache = Loaded;
+	GCachedTurbineMeshes.Add(Key, Loaded);
 	return Loaded;
 }
 #endif
@@ -55,6 +62,11 @@ AFFBuildableSteamTurbine::AFFBuildableSteamTurbine()
 		"FantisFactory",
 		"Build_SteamTurbine_Desc",
 		"Heavy compound brass and wrought-iron steam turbine dynamo. Consumes 90 m3/min of High-Pressure Steam from a Firetube Steam Boiler to produce 150 MW continuously with zero byproducts.");
+
+	mBodyMeshAssetPath = TEXT("/FantisFactory/Tier03/Meshes/SM_FF_SteamTurbine_Body.SM_FF_SteamTurbine_Body");
+	mFlywheelMeshAssetPath = TEXT("/FantisFactory/Tier03/Meshes/SM_FF_SteamTurbine_Flywheel.SM_FF_SteamTurbine_Flywheel");
+	mTargetFlywheelDegPerSec = 240.0f;
+	mFlywheelSpinYaw = false;
 
 	mPowerProduction = FantisFactoryCore::kTier3SteamTurbineOutputMW;
 	mUsesFluidsAsFuel = true;
@@ -136,36 +148,42 @@ AFFBuildableSteamTurbine::AFFBuildableSteamTurbine()
 	mClearanceData.Add(MoveTemp(Clearance));
 }
 
-void AFFBuildableSteamTurbine::ConfigureCDOVisuals()
+const TCHAR* AFFBuildableSteamTurbine::GetTurbineLoopAudioAssetPath() const
+{
+	return TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamTurbine_Active_Loop.SW_FF_SteamTurbine_Active_Loop");
+}
+
+void AFFBuildableSteamTurbine::ConfigureCDOVisualsFor(AFFBuildableSteamTurbine* TargetCDO)
 {
 #if !UE_SERVER
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer())
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer() || !IsValid(TargetCDO))
 	{
 		return;
 	}
-	UStaticMesh* BodyMesh = LoadAndKeepTurbineMesh(
-		TEXT("/FantisFactory/Tier03/Meshes/SM_FF_SteamTurbine_Body.SM_FF_SteamTurbine_Body"),
-		GCachedTurbineBodyMesh);
-	UStaticMesh* FlyMesh = LoadAndKeepTurbineMesh(
-		TEXT("/FantisFactory/Tier03/Meshes/SM_FF_SteamTurbine_Flywheel.SM_FF_SteamTurbine_Flywheel"),
-		GCachedTurbineFlywheelMesh);
+	UStaticMesh* BodyMesh = LoadAndKeepTurbineMesh(TargetCDO->mBodyMeshAssetPath);
+	UStaticMesh* FlyMesh = LoadAndKeepTurbineMesh(TargetCDO->mFlywheelMeshAssetPath);
 
-	if (AFFBuildableSteamTurbine* CDO = GetMutableDefault<AFFBuildableSteamTurbine>())
+	if (IsValid(BodyMesh) && IsValid(TargetCDO->mBodyMesh))
 	{
-		if (IsValid(BodyMesh) && IsValid(CDO->mBodyMesh))
-		{
-			CDO->mBodyMesh->SetStaticMesh(BodyMesh);
-		}
-		if (IsValid(FlyMesh) && IsValid(CDO->mFlywheelMesh))
-		{
-			CDO->mFlywheelMesh->SetStaticMesh(FlyMesh);
-		}
+		TargetCDO->mBodyMesh->SetStaticMesh(BodyMesh);
 	}
-	UE_LOG(LogFantisFactory, Log, TEXT("AFFBuildableSteamTurbine: Configured CDO visuals (Body=%s, Flywheel=%s)."),
+	if (IsValid(FlyMesh) && IsValid(TargetCDO->mFlywheelMesh))
+	{
+		TargetCDO->mFlywheelMesh->SetStaticMesh(FlyMesh);
+	}
+	UE_LOG(LogFantisFactory, Log, TEXT("%s: Configured CDO visuals (Body=%s, Rotor=%s)."),
+		*TargetCDO->GetClass()->GetName(),
 		IsValid(BodyMesh) ? *BodyMesh->GetName() : TEXT("None"),
 		IsValid(FlyMesh) ? *FlyMesh->GetName() : TEXT("None"));
+#else
+	(void)TargetCDO;
 #endif
+}
+
+void AFFBuildableSteamTurbine::ConfigureCDOVisuals()
+{
+	ConfigureCDOVisualsFor(GetMutableDefault<AFFBuildableSteamTurbine>());
 }
 
 void AFFBuildableSteamTurbine::ApplyCachedVisualMeshes()
@@ -176,15 +194,13 @@ void AFFBuildableSteamTurbine::ApplyCachedVisualMeshes()
 	{
 		return;
 	}
-	if (!GCachedTurbineBodyMesh.IsValid() || !GCachedTurbineFlywheelMesh.IsValid())
+	UStaticMesh* BodyMesh = LoadAndKeepTurbineMesh(mBodyMeshAssetPath);
+	UStaticMesh* FlyMesh = LoadAndKeepTurbineMesh(mFlywheelMeshAssetPath);
+	if (IsValid(mBodyMesh) && IsValid(BodyMesh))
 	{
-		ConfigureCDOVisuals();
-	}
-	if (IsValid(mBodyMesh) && GCachedTurbineBodyMesh.IsValid())
-	{
-		if (mBodyMesh->GetStaticMesh() != GCachedTurbineBodyMesh.Get())
+		if (mBodyMesh->GetStaticMesh() != BodyMesh)
 		{
-			mBodyMesh->SetStaticMesh(GCachedTurbineBodyMesh.Get());
+			mBodyMesh->SetStaticMesh(BodyMesh);
 			mBodyMesh->EmptyOverrideMaterials();
 		}
 		mBodyMesh->SetVisibility(true, false);
@@ -194,11 +210,11 @@ void AFFBuildableSteamTurbine::ApplyCachedVisualMeshes()
 			mCollisionBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		}
 	}
-	if (IsValid(mFlywheelMesh) && GCachedTurbineFlywheelMesh.IsValid())
+	if (IsValid(mFlywheelMesh) && IsValid(FlyMesh))
 	{
-		if (mFlywheelMesh->GetStaticMesh() != GCachedTurbineFlywheelMesh.Get())
+		if (mFlywheelMesh->GetStaticMesh() != FlyMesh)
 		{
-			mFlywheelMesh->SetStaticMesh(GCachedTurbineFlywheelMesh.Get());
+			mFlywheelMesh->SetStaticMesh(FlyMesh);
 			mFlywheelMesh->EmptyOverrideMaterials();
 		}
 		mFlywheelMesh->SetVisibility(true, false);
@@ -266,17 +282,21 @@ void AFFBuildableSteamTurbine::Tick(float DeltaSeconds)
 	if (!IsRunningDedicatedServer() && !IsRunningCommandlet() && IsValid(mFlywheelMesh))
 	{
 		const bool bRunning = IsProducing() && !IsProductionPaused();
-		const float TargetSpeed = bRunning ? 240.0f : 0.0f;
+		const float MaxDegPerSec = FMath::Max(mTargetFlywheelDegPerSec, 1.0f);
+		const float TargetSpeed = bRunning ? MaxDegPerSec : 0.0f;
 		mCurrentFlywheelDegPerSec = FMath::FInterpTo(mCurrentFlywheelDegPerSec, TargetSpeed, DeltaSeconds, bRunning ? 2.5f : 1.4f);
 		if (mCurrentFlywheelDegPerSec > 0.05f)
 		{
 			mFlywheelAngleDeg = static_cast<float>(FMath::Fmod(mFlywheelAngleDeg + mCurrentFlywheelDegPerSec * DeltaSeconds, 360.0));
-			mFlywheelMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, mFlywheelAngleDeg));
+			mFlywheelMesh->SetRelativeRotation(
+				mFlywheelSpinYaw
+					? FRotator(0.0f, mFlywheelAngleDeg, 0.0f)
+					: FRotator(0.0f, 0.0f, mFlywheelAngleDeg));
 		}
 
 		float VolScale = 0.0f;
 		float PitchScale = 1.0f;
-		FantisAudioCore::ComputeTurbineAudioParams(mCurrentFlywheelDegPerSec, 240.0f, VolScale, PitchScale);
+		FantisAudioCore::ComputeTurbineAudioParams(mCurrentFlywheelDegPerSec, MaxDegPerSec, VolScale, PitchScale);
 		if (VolScale > 0.01f)
 		{
 			if (!IsValid(mTurbineAudioComp))
@@ -284,7 +304,7 @@ void AFFBuildableSteamTurbine::Tick(float DeltaSeconds)
 				mTurbineAudioComp = FFantisAudioPatcher::CreateTrackedLoop(
 					this,
 					mBodyMesh.Get(),
-					TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamTurbine_Active_Loop.SW_FF_SteamTurbine_Active_Loop"),
+					GetTurbineLoopAudioAssetPath(),
 					EFantisAudioBus::GeneratorCoal,
 					EFantisAttenuationPreset::MachineLarge,
 					0.90f,
@@ -302,4 +322,113 @@ void AFFBuildableSteamTurbine::Tick(float DeltaSeconds)
 		}
 	}
 #endif
+}
+
+AFFBuildableMithrilSteamTurbine::AFFBuildableMithrilSteamTurbine()
+{
+	mDisplayName = NSLOCTEXT("FantisFactory", "Build_MithrilSteamTurbine_Name", "Mithril Compound Turbine");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Build_MithrilSteamTurbine_Desc",
+		"Two-stage compound mithril and brass turbine dynamo. Consumes 144 m3/min Superheated Steam (0.25 MJ/L) to generate 600 MW continuously with zero byproducts. Four turbines saturate a single 600 m3/min Mithril Pipe Mk.2 trunk (2,400 MW).");
+
+	mBodyMeshAssetPath = TEXT("/FantisFactory/Tier06/Meshes/SM_FF_MithrilSteamTurbine_Body.SM_FF_MithrilSteamTurbine_Body");
+	mFlywheelMeshAssetPath = TEXT("/FantisFactory/Tier06/Meshes/SM_FF_MithrilSteamTurbine_Flywheel.SM_FF_MithrilSteamTurbine_Flywheel");
+	mTargetFlywheelDegPerSec = 300.0f;
+	mFlywheelSpinYaw = false;
+
+	mPowerProduction = FantisFactoryCore::kTier6MithrilTurbineOutputMW;
+	mFluidStackSizeMultiplier = 2; // 100 m3 internal fluid buffer
+	mDefaultFuelClasses.Reset();
+	mDefaultFuelClasses.Add(TSoftClassPtr<UFGItemDescriptor>(UDesc_FF_SuperheatedSteam::StaticClass()));
+
+	if (IsValid(mFlywheelMesh))
+	{
+		// Blender (-2.60, +0.20, 3.10) m -> UE (-260, -20, 310) cm
+		mFlywheelMesh->SetRelativeLocation(FVector(-260.0f, -20.0f, 310.0f));
+	}
+	if (IsValid(mCollisionBox))
+	{
+		mCollisionBox->SetRelativeLocation(FVector(0.0f, 0.0f, 385.0f));
+		mCollisionBox->InitBoxExtent(FVector(410.0f, 480.0f, 385.0f));
+	}
+	if (IsValid(mSteamInput))
+	{
+		// Blender (0.00, -4.90, 1.75) m -> UE (0, +490, 175) cm
+		mSteamInput->SetRelativeLocation(FVector(0.0f, 490.0f, 175.0f));
+	}
+	if (IsValid(mPowerConnection))
+	{
+		// Blender (+3.10, +3.90, 6.20) m -> UE (+310, -390, 620) cm
+		mPowerConnection->SetRelativeLocation(FVector(310.0f, -390.0f, 620.0f));
+	}
+
+	mClearanceData.Reset();
+	FFGClearanceData Clearance;
+	Clearance.Type = EClearanceType::CT_Default;
+	Clearance.ClearanceBox = FBox(FVector(-425.0f, -495.0f, 0.0f), FVector(425.0f, 495.0f, 830.0f));
+	Clearance.RelativeTransform = FTransform::Identity;
+	mClearanceData.Add(MoveTemp(Clearance));
+}
+
+void AFFBuildableMithrilSteamTurbine::ConfigureMithrilCDOVisuals()
+{
+	ConfigureCDOVisualsFor(GetMutableDefault<AFFBuildableMithrilSteamTurbine>());
+}
+
+AFFBuildableAstralSteamDynamo::AFFBuildableAstralSteamDynamo()
+{
+	mDisplayName = NSLOCTEXT("FantisFactory", "Build_AstralSteamDynamo_Name", "Astral Steam Dynamo");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Build_AstralSteamDynamo_Desc",
+		"High-arcane vertical-rotor steam dynamo harnessing a levitating crystalline armature. Consumes 300 m3/min Superheated Steam (0.25 MJ/L) to generate 1,250 MW cleanly with zero byproducts (two dynamos saturate one 600 m3/min Mithril Pipe Mk.2 trunk = 2,500 MW).");
+
+	mBodyMeshAssetPath = TEXT("/FantisFactory/Tier07/Meshes/SM_FF_AstralSteamDynamo_Body.SM_FF_AstralSteamDynamo_Body");
+	mFlywheelMeshAssetPath = TEXT("/FantisFactory/Tier07/Meshes/SM_FF_AstralSteamDynamo_Rotor.SM_FF_AstralSteamDynamo_Rotor");
+	mTargetFlywheelDegPerSec = 140.0f;
+	mFlywheelSpinYaw = true; // Vertical-axis spinning rotor (Yaw around Z)
+
+	mPowerProduction = FantisFactoryCore::kTier7AstralDynamoOutputMW;
+	mFluidStackSizeMultiplier = 2; // 100 m3 internal fluid buffer
+	mDefaultFuelClasses.Reset();
+	mDefaultFuelClasses.Add(TSoftClassPtr<UFGItemDescriptor>(UDesc_FF_SuperheatedSteam::StaticClass()));
+
+	if (IsValid(mFlywheelMesh))
+	{
+		// Blender (0.00, +0.20, 9.60) m -> UE (0, -20, 960) cm
+		mFlywheelMesh->SetRelativeLocation(FVector(0.0f, -20.0f, 960.0f));
+	}
+	if (IsValid(mCollisionBox))
+	{
+		mCollisionBox->SetRelativeLocation(FVector(0.0f, 0.0f, 1050.0f));
+		mCollisionBox->InitBoxExtent(FVector(780.0f, 820.0f, 1050.0f));
+	}
+	if (IsValid(mSteamInput))
+	{
+		// Blender (0.00, -8.20, 1.75) m -> UE (0, +820, 175) cm
+		mSteamInput->SetRelativeLocation(FVector(0.0f, 820.0f, 175.0f));
+	}
+	if (IsValid(mPowerConnection))
+	{
+		// Blender (+6.00, +6.40, 13.00) m -> UE (+600, -640, 1300) cm
+		mPowerConnection->SetRelativeLocation(FVector(600.0f, -640.0f, 1300.0f));
+	}
+
+	mClearanceData.Reset();
+	FFGClearanceData Clearance;
+	Clearance.Type = EClearanceType::CT_Default;
+	Clearance.ClearanceBox = FBox(FVector(-810.0f, -830.0f, 0.0f), FVector(810.0f, 830.0f, 2340.0f));
+	Clearance.RelativeTransform = FTransform::Identity;
+	mClearanceData.Add(MoveTemp(Clearance));
+}
+
+void AFFBuildableAstralSteamDynamo::ConfigureAstralCDOVisuals()
+{
+	ConfigureCDOVisualsFor(GetMutableDefault<AFFBuildableAstralSteamDynamo>());
+}
+
+const TCHAR* AFFBuildableAstralSteamDynamo::GetTurbineLoopAudioAssetPath() const
+{
+	return TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop");
 }

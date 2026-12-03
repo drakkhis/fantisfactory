@@ -55,19 +55,27 @@ int main()
 	static_assert(IsSpirePhase2UnlockedForLastTier(4), "Entering Tier 3-4 (lastTier >= 4) awakens Spire Phase 2");
 	static_assert(!IsSpirePhase3UnlockedForLastTier(4), "Phase 2 (lastTier == 4) does not unlock Spire Phase 3");
 	static_assert(IsSpirePhase3UnlockedForLastTier(6), "Completing Phase 2 (lastTier >= 6) awakens Spire Phase 3");
+	static_assert(!IsSpirePhase4UnlockedForLastTier(6), "Phase 3 (lastTier == 6) does not unlock Spire Phase 4");
+	static_assert(IsSpirePhase4UnlockedForLastTier(8), "Completing Phase 3 (lastTier >= 8) awakens Spire Phase 4");
 	static_assert(ComputeSpireVisualPhase(0) == 1 && ComputeSpireVisualPhase(2) == 1);
 	static_assert(ComputeSpireVisualPhase(4) == 2);
-	static_assert(ComputeSpireVisualPhase(6) == 3 && ComputeSpireVisualPhase(8) == 3);
+	static_assert(ComputeSpireVisualPhase(6) == 3 && ComputeSpireVisualPhase(7) == 3);
+	static_assert(ComputeSpireVisualPhase(8) == 4 && ComputeSpireVisualPhase(10) == 4);
 	static_assert(kTier4BeltMk3Speed == 270, "Mk.3 Clockwork Track Belt speed is 270 items/min");
+	static_assert(kTier7BeltMk5Speed == 780, "Mk.5 Levitation Stream Belt speed is 780 items/min");
+	static_assert(kTier8ReactorOutputMW == 2500.0f, "Mana Core Reactor base output is 2,500 MW");
+	static_assert(kPhase4SpirePart6Goal == 500 && kPhase4SpirePart7Goal == 4000 && kPhase4SpirePart8Goal == 1000 && kPhase4SpirePart9Goal == 1000);
 	assert(!IsSpirePhase2UnlockedForLastTier(3));
 	assert(IsSpirePhase2UnlockedForLastTier(4));
 	assert(IsSpirePhase2UnlockedForLastTier(6));
 	assert(!IsSpirePhase3UnlockedForLastTier(4));
 	assert(IsSpirePhase3UnlockedForLastTier(6));
+	assert(!IsSpirePhase4UnlockedForLastTier(6));
+	assert(IsSpirePhase4UnlockedForLastTier(8));
 	assert(ComputeSpireVisualPhase(2) == 1);
 	assert(ComputeSpireVisualPhase(4) == 2);
 	assert(ComputeSpireVisualPhase(6) == 3);
-	assert(ComputeSpireVisualPhase(8) == 3);
+	assert(ComputeSpireVisualPhase(8) == 4);
 	assert(IsWoodcuttersAxeAvailableAtTier(0));
 	assert(IsWoodcuttersAxeAvailableAtTier(3));
 	assert(!IsWoodcuttersAxeAvailableAtTier(10));
@@ -150,6 +158,42 @@ int main()
 	static_assert(NearEq(ComputeAetherWindSpireOutputMW(kWindmillAltitudeCapCm / 100.0f), kTier6AetherWindSpireMaxMW));
 	static_assert(kTier6MithrilPipeMk2FlowM3PerMin == 600.0f);
 	static_assert(kTier6ArcanePumpMk2HeadLiftMeters == 50.0f);
+
+	// Tier 6 & Tier 7 Superheated Steam Power (0.25 MJ/L = 250 MJ/m^3; 144 m^3/min = 600 MW; 300 m^3/min = 1,250 MW)
+	static_assert(NearEq(ComputeFluidConsumptionM3PerMin(kTier6MithrilTurbineOutputMW, kTier6SuperheatedSteamEnergyMJPerLiter), 144.0f));
+	static_assert(NearEq(ComputeFluidConsumptionM3PerMin(kTier7AstralDynamoOutputMW, kTier6SuperheatedSteamEnergyMJPerLiter), 300.0f));
+
+	// Tier 6 Mithril Boiler Mk.2 (+14.3% / 8/7x thermal efficiency: 31,500 MJ/min fuel + 360 m^3/min Water -> 144 m^3/min = 36,000 MJ/min)
+	constexpr auto NearLarge = [](float a, float b) constexpr noexcept
+	{
+		return (a >= b ? (a - b) : (b - a)) < 1e-1f;
+	};
+	static_assert(NearLarge(ComputeItemsPerMin(kTier6BoilerMk2CoalInput, kTier6BoilerMk2CoalCycleSeconds) * 300.0f, 31500.0f));
+	static_assert(NearLarge(ComputeFluidRateM3PerMin(kTier6BoilerMk2CoalWaterLiters, kTier6BoilerMk2CoalCycleSeconds), 360.0f));
+	static_assert(NearLarge(ComputeFluidRateM3PerMin(kTier6BoilerMk2CoalSteamLiters, kTier6BoilerMk2CoalCycleSeconds), 144.0f));
+	static_assert(NearLarge(ComputeItemsPerMin(kTier6BoilerMk2CinderInput, kTier6BoilerMk2CinderCycleSeconds) * 180.0f, 31500.0f));
+	static_assert(NearLarge(ComputeFluidRateM3PerMin(kTier6BoilerMk2CinderWaterLiters, kTier6BoilerMk2CinderCycleSeconds), 360.0f));
+	static_assert(NearLarge(ComputeFluidRateM3PerMin(kTier6BoilerMk2CinderSteamLiters, kTier6BoilerMk2CinderCycleSeconds), 144.0f));
+	static_assert(NearLarge(ComputeItemsPerMin(kTier6BoilerMk2CompactedInput, kTier6BoilerMk2CompactedCycleSeconds) * 630.0f, 31500.0f));
+	static_assert(NearLarge(ComputeFluidRateM3PerMin(kTier6BoilerMk2CompactedWaterLiters, kTier6BoilerMk2CompactedCycleSeconds), 360.0f));
+	static_assert(NearLarge(ComputeFluidRateM3PerMin(kTier6BoilerMk2CompactedSteamLiters, kTier6BoilerMk2CompactedCycleSeconds), 144.0f));
+
+	// Tier 7 Arcane Boiler Mk.3 (+25.0% / 5/4x thermal efficiency: 60,000 MJ/min fuel -> 300 m^3/min = 75,000 MJ/min)
+	static_assert(NearLarge(ComputeItemsPerMin(kTier7BoilerMk3CoalInput, kTier7BoilerMk3CoalCycleSeconds) * 300.0f, 60000.0f));
+	static_assert(NearLarge(ComputeFluidRateM3PerMin(kTier7BoilerMk3CoalWaterLiters, kTier7BoilerMk3CoalCycleSeconds), 600.0f));
+	static_assert(NearLarge(ComputeFluidRateM3PerMin(kTier7BoilerMk3CoalSteamLiters, kTier7BoilerMk3CoalCycleSeconds), 300.0f));
+	static_assert(NearLarge(ComputeItemsPerMin(kTier7BoilerMk3CinderInput, kTier7BoilerMk3CinderCycleSeconds) * 180.0f, 60000.0f));
+	static_assert(NearLarge(ComputeFluidRateM3PerMin(kTier7BoilerMk3CinderWaterLiters, kTier7BoilerMk3CinderCycleSeconds), 600.0f));
+	static_assert(NearLarge(ComputeFluidRateM3PerMin(kTier7BoilerMk3CinderSteamLiters, kTier7BoilerMk3CinderCycleSeconds), 300.0f));
+	static_assert(NearLarge(ComputeItemsPerMin(kTier7BoilerMk3CompactedInput, kTier7BoilerMk3CompactedCycleSeconds) * 630.0f, 60000.0f));
+	static_assert(NearLarge(ComputeFluidRateM3PerMin(kTier7BoilerMk3CompactedWaterLiters, kTier7BoilerMk3CompactedCycleSeconds), 600.0f));
+	static_assert(NearLarge(ComputeFluidRateM3PerMin(kTier7BoilerMk3CompactedSteamLiters, kTier7BoilerMk3CompactedCycleSeconds), 300.0f));
+	static_assert(NearLarge(ComputeItemsPerMin(kTier7BoilerMk3LeyCellInput, kTier7BoilerMk3LeyCellCycleSeconds) * 6000.0f, 60000.0f));
+	static_assert(NearLarge(ComputeFluidRateM3PerMin(kTier7BoilerMk3LeyCellWaterLiters, kTier7BoilerMk3LeyCellCycleSeconds), 480.0f));
+	static_assert(NearLarge(ComputeFluidRateM3PerMin(kTier7BoilerMk3LeyCellSteamLiters, kTier7BoilerMk3LeyCellCycleSeconds), 300.0f));
+
+	// Per-cycle fluid volume buffer safety (<= 48,000 L vs 100,000 L mFluidStackSizeMultiplier = 2 capacity)
+	static_assert(kTier6BoilerMk2CompactedWaterLiters <= 48000 && kTier7BoilerMk3LeyCellWaterLiters <= 48000);
 	static_assert(kPhase3SpirePart3Goal == 2500 && kPhase3SpirePart4Goal == 500 && kPhase3SpirePart5Goal == 100);
 
 	// Tier 3 Firetube Boiler -> Brass Steam Turbine 1:1 closed mass/energy balance (vanilla Coal energy parity)
@@ -179,12 +223,30 @@ int main()
 	assert(NearEq(ComputeFluidConsumptionM3PerMin(0.0f, 0.10f), 0.0f));
 	assert(NearEq(ComputeFluidConsumptionM3PerMin(150.0f, 0.0f), 0.0f));
 
-	// Tier 4 Conjured Timber (Cobble & Gear Mason) & Clockwork Cogitator production rates
-	static_assert(NearEq(ComputeItemsPerMin(kConjuredTimberLogOutput, kConjuredTimberCycleSeconds), 60.0f));
+	// Tier 3-4 Brass & Alternate recipe balance rates
+	static_assert(NearEq(ComputeItemsPerMin(kTier3BrassTubingBrassInput, kTier3BrassTubingCycleSeconds), 30.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kTier3BrassTubingOutput, kTier3BrassTubingCycleSeconds), 20.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kRefinedBrassCopperIngotInput, kRefinedBrassCycleSeconds), 40.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kRefinedBrassCoalInput, kRefinedBrassCycleSeconds), 40.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kRefinedBrassOutput, kRefinedBrassCycleSeconds), 60.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kMoldedBrassTubingBrassInput, kMoldedBrassTubingCycleSeconds), 50.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kMoldedBrassTubingStoneInput, kMoldedBrassTubingCycleSeconds), 30.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kMoldedBrassTubingOutput, kMoldedBrassTubingCycleSeconds), 50.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltMasterKilnWoodInput, kAltMasterKilnCycleSeconds), 30.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltMasterKilnCoalOutput, kAltMasterKilnCycleSeconds), 120.0f));
+	static_assert(kAltMasterKilnCoalOutput / kAltMasterKilnWoodInput == 4, "Master-Kiln Anthracite yields 4:1 (no Conjured Timber exploit)");
+	static_assert(NearEq(ComputeItemsPerMin(kAltPeatCoalBiomassInput, kAltPeatCoalCycleSeconds), 75.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltPeatCoalOutput, kAltPeatCoalCycleSeconds), 45.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltQuartzCogitatorCopperSheetInput, kAltQuartzCogitatorCycleSeconds), 25.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltQuartzCogitatorSilicaInput, kAltQuartzCogitatorCycleSeconds), 25.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltQuartzCogitatorOutput, kAltQuartzCogitatorCycleSeconds), 10.0f));
+
+	// Tier 4 Conjured Timber Planks (Cobble & Gear Mason) & Clockwork Cogitator production rates
+	static_assert(NearEq(ComputeItemsPerMin(kConjuredTimberPlanksOutput, kConjuredTimberCycleSeconds), 120.0f));
 	static_assert(NearEq(ComputeItemsPerMin(kConjuredTimberStoneInput, kConjuredTimberCycleSeconds), 30.0f));
-	static_assert(NearEq(ComputeItemsPerMin(kConjuredTimberWireInput, kConjuredTimberCycleSeconds), 15.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kConjuredTimberWireInput, kConjuredTimberCycleSeconds), 30.0f));
 	static_assert(NearEq(ComputeItemsPerMin(kClockworkCogitatorOutput, kClockworkCogitatorCycleSeconds), 7.5f));
-	static_assert(NearEq(ComputeItemsPerMin(kClockworkCogitatorWireInput, kClockworkCogitatorCycleSeconds), 45.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kClockworkCogitatorWireInput, kClockworkCogitatorCycleSeconds), 22.5f));
 	static_assert(NearEq(ComputeItemsPerMin(kClockworkCogitatorBoilerPlateInput, kClockworkCogitatorCycleSeconds), 15.0f));
 	static_assert(NearEq(ComputeItemsPerMin(0, 4.0f), 0.0f) && NearEq(ComputeItemsPerMin(1, 0.0f), 0.0f));
 
@@ -251,6 +313,109 @@ int main()
 	static_assert(NearEq(FantisNarrativeCore::ComputePresentationMusicVolume(0.8f, 0.5f), 0.072f));
 	static_assert(NearEq(FantisNarrativeCore::ComputePresentationMusicVolume(1.0f, 1.0f, -0.5f), 0.0f));
 	static_assert(NearEq(FantisNarrativeCore::ComputePresentationMusicVolume(1.0f, 1.0f, 2.0f), 1.0f));
+
+	// Steam Crafting & Hard Drive Alternates (Tiers 5-8) rates, boiler divisors & anti-exploit checks
+	// S1: Steam-Forged Boiler Plate (5 Brass + 30 m^3 HP Steam -> 5 Boiler Plate/min scaled to 50/min, 3 per Mk1 Boiler)
+	static_assert(NearEq(ComputeItemsPerMin(kSteamBoilerPlateBrassInput, kSteamBoilerPlateCycleSeconds), 50.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kSteamBoilerPlateSteamLiters, kSteamBoilerPlateCycleSeconds), 30.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kSteamBoilerPlateOutput, kSteamBoilerPlateCycleSeconds), 50.0f));
+	static_assert(NearEq(90.0f / ComputeFluidRateM3PerMin(kSteamBoilerPlateSteamLiters, kSteamBoilerPlateCycleSeconds), 3.0f));
+
+	// S2: Superheated Extruded Brass Tubing (60 Brass + 24 m^3 SH Steam -> 60 Tubing/min, 6 per Mk2 Boiler)
+	static_assert(NearEq(ComputeItemsPerMin(kSuperSteamTubingBrassInput, kSuperSteamTubingCycleSeconds), 60.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kSuperSteamTubingSteamLiters, kSuperSteamTubingCycleSeconds), 24.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kSuperSteamTubingOutput, kSuperSteamTubingCycleSeconds), 60.0f));
+	static_assert(NearEq(144.0f / ComputeFluidRateM3PerMin(kSuperSteamTubingSteamLiters, kSuperSteamTubingCycleSeconds), 6.0f));
+
+	// S3: Superheated Vitriol Synthesis (60 Sulfur + 36 m^3 SH Steam -> 75 m^3 Vitriol/min, 4 per Mk2 Boiler)
+	static_assert(NearEq(ComputeItemsPerMin(kSuperSteamVitriolSulfurInput, kSuperSteamVitriolCycleSeconds), 60.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kSuperSteamVitriolSteamLiters, kSuperSteamVitriolCycleSeconds), 36.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kSuperSteamVitriolOutputLiters, kSuperSteamVitriolCycleSeconds), 75.0f));
+	static_assert(NearEq(144.0f / ComputeFluidRateM3PerMin(kSuperSteamVitriolSteamLiters, kSuperSteamVitriolCycleSeconds), 4.0f));
+
+	// U1: Alternate: Steamed Copper Sheet (30 Copper + 22.5 m^3 HP Steam -> 30 Sheet/min, 4 per Mk1 Boiler)
+	static_assert(NearEq(ComputeItemsPerMin(kAltSteamedCopperSheetCopperInput, kAltSteamedCopperSheetCycleSeconds), 30.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltSteamedCopperSheetSteamLiters, kAltSteamedCopperSheetCycleSeconds), 22.5f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltSteamedCopperSheetOutput, kAltSteamedCopperSheetCycleSeconds), 30.0f));
+	static_assert(NearEq(90.0f / ComputeFluidRateM3PerMin(kAltSteamedCopperSheetSteamLiters, kAltSteamedCopperSheetCycleSeconds), 4.0f));
+
+	// A1: Alternate: Steam-Cured Elastic Resin (40 Amber Resin + 30 m^3 HP Steam -> 30 Rubber/min, 3 per Mk1 Boiler)
+	static_assert(NearEq(ComputeItemsPerMin(kAltSteamRubberResinInput, kAltSteamRubberCycleSeconds), 40.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltSteamRubberSteamLiters, kAltSteamRubberCycleSeconds), 30.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltSteamRubberOutput, kAltSteamRubberCycleSeconds), 30.0f));
+	static_assert(NearEq(90.0f / ComputeFluidRateM3PerMin(kAltSteamRubberSteamLiters, kAltSteamRubberCycleSeconds), 3.0f));
+
+	// A2: Alternate: Steam-Pressed Steel Girders (90 Steel + 30 m^3 HP Steam -> 30 Girders/min, 3 per Mk1 Boiler)
+	static_assert(NearEq(ComputeItemsPerMin(kAltSteamSteelGirdersIngotInput, kAltSteamSteelGirdersCycleSeconds), 90.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltSteamSteelGirdersSteamLiters, kAltSteamSteelGirdersCycleSeconds), 30.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltSteamSteelGirdersOutput, kAltSteamSteelGirdersCycleSeconds), 30.0f));
+	static_assert(NearEq(90.0f / ComputeFluidRateM3PerMin(kAltSteamSteelGirdersSteamLiters, kAltSteamSteelGirdersCycleSeconds), 3.0f));
+
+	// A3: Alternate: Superheated Steam-Blast Steel (90 Iron Ore + 48 m^3 SH Steam -> 90 Steel/min, 3 per Mk2 Boiler)
+	static_assert(NearEq(ComputeItemsPerMin(kAltSuperSteamSteelIronInput, kAltSuperSteamSteelCycleSeconds), 90.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltSuperSteamSteelSteamLiters, kAltSuperSteamSteelCycleSeconds), 48.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltSuperSteamSteelOutput, kAltSuperSteamSteelCycleSeconds), 90.0f));
+	static_assert(NearEq(144.0f / ComputeFluidRateM3PerMin(kAltSuperSteamSteelSteamLiters, kAltSuperSteamSteelCycleSeconds), 3.0f));
+
+	// A4: Alternate: Hydrothermal Quartz Crystal (75 Raw Quartz + 36 m^3 SH Steam -> 60 Crystal/min, 4 per Mk2 Boiler)
+	static_assert(NearEq(ComputeItemsPerMin(kAltHydrothermalQuartzOreInput, kAltHydrothermalQuartzCycleSeconds), 75.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltHydrothermalQuartzSteamLiters, kAltHydrothermalQuartzCycleSeconds), 36.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltHydrothermalQuartzOutput, kAltHydrothermalQuartzCycleSeconds), 60.0f));
+	static_assert(NearEq(144.0f / ComputeFluidRateM3PerMin(kAltHydrothermalQuartzSteamLiters, kAltHydrothermalQuartzCycleSeconds), 4.0f));
+
+	// A5: Alternate: Autoclaved Sky-Silver Slurry (180 Bauxite + 72 m^3 SH Steam -> 240 m^3 Slurry/min, 2 per Mk2 Boiler)
+	static_assert(NearEq(ComputeItemsPerMin(kAltAutoclavedSlurryBauxiteInput, kAltAutoclavedSlurryCycleSeconds), 180.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltAutoclavedSlurrySteamLiters, kAltAutoclavedSlurryCycleSeconds), 72.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltAutoclavedSlurryOutputLiters, kAltAutoclavedSlurryCycleSeconds), 240.0f));
+	static_assert(NearEq(144.0f / ComputeFluidRateM3PerMin(kAltAutoclavedSlurrySteamLiters, kAltAutoclavedSlurryCycleSeconds), 2.0f));
+
+	// A6: Alternate: Steam-Cracked Aether Spirits (50 m^3 HOR + 36 m^3 SH Steam -> 120 m^3 Spirits/min, 4 per Mk2 Boiler)
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltSteamSpiritsHorLiters, kAltSteamSpiritsCycleSeconds), 50.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltSteamSpiritsSteamLiters, kAltSteamSpiritsCycleSeconds), 36.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltSteamSpiritsOutputLiters, kAltSteamSpiritsCycleSeconds), 120.0f));
+	static_assert(NearEq(144.0f / ComputeFluidRateM3PerMin(kAltSteamSpiritsSteamLiters, kAltSteamSpiritsCycleSeconds), 4.0f));
+
+	// A7: Alternate: Steam-Catalyzed Aqua Regia (15 Iron Plate + 120 m^3 Nitrogen + 36 m^3 SH Steam -> 45 m^3 Acid/min, 4 per Mk2 Boiler)
+	static_assert(NearEq(ComputeItemsPerMin(kAltSteamAquaRegiaIronPlateInput, kAltSteamAquaRegiaCycleSeconds), 15.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltSteamAquaRegiaNitrogenLiters, kAltSteamAquaRegiaCycleSeconds), 120.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltSteamAquaRegiaSteamLiters, kAltSteamAquaRegiaCycleSeconds), 36.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltSteamAquaRegiaOutputLiters, kAltSteamAquaRegiaCycleSeconds), 45.0f));
+	static_assert(NearEq(144.0f / ComputeFluidRateM3PerMin(kAltSteamAquaRegiaSteamLiters, kAltSteamAquaRegiaCycleSeconds), 4.0f));
+
+	// Fluid buffer safety check: every per-cycle fluid volume <= 25,000 L (well below 50,000 L manufacturer slot limit)
+	static_assert(
+		kSteamBoilerPlateSteamLiters <= 25000 &&
+		kSuperSteamTubingSteamLiters <= 25000 &&
+		kSuperSteamVitriolSteamLiters <= 25000 &&
+		kSuperSteamVitriolOutputLiters <= 25000 &&
+		kAltSteamedCopperSheetSteamLiters <= 25000 &&
+		kAltSteamRubberSteamLiters <= 25000 &&
+		kAltSteamSteelGirdersSteamLiters <= 25000 &&
+		kAltSuperSteamSteelSteamLiters <= 25000 &&
+		kAltHydrothermalQuartzSteamLiters <= 25000 &&
+		kAltAutoclavedSlurrySteamLiters <= 25000 &&
+		kAltAutoclavedSlurryOutputLiters <= 25000 &&
+		kAltSteamSpiritsHorLiters <= 25000 &&
+		kAltSteamSpiritsSteamLiters <= 25000 &&
+		kAltSteamSpiritsOutputLiters <= 25000 &&
+		kAltSteamAquaRegiaNitrogenLiters <= 25000 &&
+		kAltSteamAquaRegiaSteamLiters <= 25000 &&
+		kAltSteamAquaRegiaOutputLiters <= 25000);
+
+	// Anti-exploit check for A6 (Steam-Cracked Aether Spirits):
+	// Converting 40 m^3/min HOR -> 120 Cinder/min -> Mk.3 Boiler (333.33 Cinder/min -> 300 m^3 SH Steam/min) yields
+	// 108 m^3/min SH Steam (feeds 3 Calcinators, adding +20*3 = +60 m^3 Spirits/min over Diluted Fuel),
+	// strictly less than directly diluting 40 m^3/min HOR with Water (80 m^3 Spirits/min).
+	constexpr float kCinderFrom40HorPerMin = 120.0f;
+	constexpr float kMk3CinderPerMin = ComputeItemsPerMin(kTier7BoilerMk3CinderInput, kTier7BoilerMk3CinderCycleSeconds);
+	constexpr float kMk3ShSteamPerMin = ComputeFluidRateM3PerMin(kTier7BoilerMk3CinderSteamLiters, kTier7BoilerMk3CinderCycleSeconds);
+	constexpr float kShSteamFrom40Hor = kCinderFrom40HorPerMin * (kMk3ShSteamPerMin / kMk3CinderPerMin);
+	constexpr float kExtraSpiritsPerCalcinator =
+		ComputeFluidRateM3PerMin(kAltSteamSpiritsOutputLiters, kAltSteamSpiritsCycleSeconds) -
+		ComputeFluidRateM3PerMin(kAltSteamSpiritsHorLiters, kAltSteamSpiritsCycleSeconds) * 2.0f; // vs Diluted Fuel (2x HOR)
+	constexpr float kExtraSpiritsViaSteamExploit =
+		(kShSteamFrom40Hor / ComputeFluidRateM3PerMin(kAltSteamSpiritsSteamLiters, kAltSteamSpiritsCycleSeconds)) * kExtraSpiritsPerCalcinator;
+	static_assert(kExtraSpiritsViaSteamExploit < 80.0f, "Steam-Cracked Aether Spirits must never create a Cinder->Steam->Fuel loop");
 
 	std::cout << "FantisFactory progression & narrative core tests passed (10 tiers, 50 pipeline steps).\n";
 	return 0;

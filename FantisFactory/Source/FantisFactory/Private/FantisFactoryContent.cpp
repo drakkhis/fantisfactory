@@ -12,6 +12,14 @@ UFantisFactoryGameWorldModule::UFantisFactoryGameWorldModule()
 	mSchematics.AddUnique(USchematic_FF_WoodcuttersAxe::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_WindPower::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_MechanizedLogging::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Alternate_RefinedBrassIngot::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Alternate_SteamVulcanizedRubber::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Alternate_SteamSteelGirders::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Alternate_SuperSteamSteel::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Alternate_HydrothermalQuartz::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Alternate_AutoclavedSlurry::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Alternate_SteamCrackedSpirits::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Alternate_SteamAquaRegia::StaticClass());
 }
 
 void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase)

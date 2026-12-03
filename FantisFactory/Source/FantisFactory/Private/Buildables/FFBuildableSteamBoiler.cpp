@@ -17,20 +17,26 @@
 namespace
 {
 #if !UE_SERVER
-TWeakObjectPtr<UStaticMesh> GCachedSteamBoilerMesh;
+TMap<FString, TWeakObjectPtr<UStaticMesh>> GCachedSteamBoilerMeshes;
 
-UStaticMesh* LoadAndKeepBoilerMesh()
+UStaticMesh* LoadAndKeepBoilerMesh(const TCHAR* AssetPath)
 {
-	if (GCachedSteamBoilerMesh.IsValid())
+	if (!AssetPath || AssetPath[0] == TEXT('\0'))
 	{
-		return GCachedSteamBoilerMesh.Get();
+		return nullptr;
 	}
-	UStaticMesh* Loaded = LoadObject<UStaticMesh>(
-		nullptr,
-		TEXT("/FantisFactory/Tier03/Meshes/SM_FF_SteamBoiler.SM_FF_SteamBoiler"));
+	const FString Key(AssetPath);
+	if (const TWeakObjectPtr<UStaticMesh>* Found = GCachedSteamBoilerMeshes.Find(Key))
+	{
+		if (Found->IsValid())
+		{
+			return Found->Get();
+		}
+	}
+	UStaticMesh* Loaded = LoadObject<UStaticMesh>(nullptr, AssetPath);
 	if (!IsValid(Loaded))
 	{
-		UE_LOG(LogFantisFactory, Warning, TEXT("AFFBuildableSteamBoiler: Failed to load SM_FF_SteamBoiler."));
+		UE_LOG(LogFantisFactory, Warning, TEXT("AFFBuildableSteamBoiler: Failed to load mesh '%s'."), AssetPath);
 		return nullptr;
 	}
 	FFantisFactoryModule::KeepAssetAlive(Loaded);
@@ -38,7 +44,7 @@ UStaticMesh* LoadAndKeepBoilerMesh()
 	{
 		FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
 	}
-	GCachedSteamBoilerMesh = Loaded;
+	GCachedSteamBoilerMeshes.Add(Key, Loaded);
 	return Loaded;
 }
 #endif
@@ -51,6 +57,8 @@ AFFBuildableSteamBoiler::AFFBuildableSteamBoiler()
 		"FantisFactory",
 		"Build_SteamBoiler_Desc",
 		"Self-fired copper and masonry firetube boiler that heats 90 m3/min Pure Spring Water into 90 m3/min High-Pressure Steam using Anthracite Coal/Kiln Charcoal (30/min), Pressed Kindling (20/min), or Timber Logs (90/min). Requires 0 MW external power for dead-start recovery and drives one 150 MW Brass Steam Turbine with zero byproducts.");
+
+	mBodyMeshAssetPath = TEXT("/FantisFactory/Tier03/Meshes/SM_FF_SteamBoiler.SM_FF_SteamBoiler");
 
 	mPowerConsumption = 0.0f;
 	OverridePowerConsumption(false);
@@ -125,25 +133,30 @@ AFFBuildableSteamBoiler::AFFBuildableSteamBoiler()
 	mClearanceData.Add(MoveTemp(Clearance));
 }
 
-void AFFBuildableSteamBoiler::ConfigureCDOVisuals()
+void AFFBuildableSteamBoiler::ConfigureCDOVisualsFor(AFFBuildableSteamBoiler* TargetCDO)
 {
 #if !UE_SERVER
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer())
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer() || !IsValid(TargetCDO))
 	{
 		return;
 	}
-	UStaticMesh* Mesh = LoadAndKeepBoilerMesh();
-	if (AFFBuildableSteamBoiler* CDO = GetMutableDefault<AFFBuildableSteamBoiler>())
+	UStaticMesh* Mesh = LoadAndKeepBoilerMesh(TargetCDO->mBodyMeshAssetPath);
+	if (IsValid(Mesh) && IsValid(TargetCDO->mBodyMesh))
 	{
-		if (IsValid(Mesh) && IsValid(CDO->mBodyMesh))
-		{
-			CDO->mBodyMesh->SetStaticMesh(Mesh);
-		}
+		TargetCDO->mBodyMesh->SetStaticMesh(Mesh);
 	}
-	UE_LOG(LogFantisFactory, Log, TEXT("AFFBuildableSteamBoiler: Configured CDO mesh=%s."),
+	UE_LOG(LogFantisFactory, Log, TEXT("%s: Configured CDO mesh=%s."),
+		*TargetCDO->GetClass()->GetName(),
 		IsValid(Mesh) ? *Mesh->GetName() : TEXT("None"));
+#else
+	(void)TargetCDO;
 #endif
+}
+
+void AFFBuildableSteamBoiler::ConfigureCDOVisuals()
+{
+	ConfigureCDOVisualsFor(GetMutableDefault<AFFBuildableSteamBoiler>());
 }
 
 void AFFBuildableSteamBoiler::ApplyCachedVisualMeshes()
@@ -154,7 +167,7 @@ void AFFBuildableSteamBoiler::ApplyCachedVisualMeshes()
 	{
 		return;
 	}
-	UStaticMesh* Mesh = LoadAndKeepBoilerMesh();
+	UStaticMesh* Mesh = LoadAndKeepBoilerMesh(mBodyMeshAssetPath);
 	if (IsValid(mBodyMesh) && IsValid(Mesh))
 	{
 		if (mBodyMesh->GetStaticMesh() != Mesh)
@@ -196,4 +209,94 @@ void AFFBuildableSteamBoiler::BeginPlay()
 	// leaving belt-input / pipe-only-output manufacturers unable to pull items off belts.
 	mHasSolidInput = (mFactoryInputConnections.Num() > 0) ? 1 : 0;
 	ApplyCachedVisualMeshes();
+}
+
+AFFBuildableMithrilBoiler::AFFBuildableMithrilBoiler()
+{
+	mDisplayName = NSLOCTEXT("FantisFactory", "Build_MithrilBoiler_Name", "Mithril Watertube Boiler Mk.2");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Build_MithrilBoiler_Desc",
+		"Self-fired riveted mithril twin-drum watertube boiler operating at +14.3% thermal efficiency with 0 MW external draw. Boils 360 m3/min Pure Spring Water into 144 m3/min Superheated Steam (600 MW) using Anthracite Coal (105/min), Alchemical Cinder (175/min), or Compacted Coal (50/min) with zero byproducts.");
+
+	mBodyMeshAssetPath = TEXT("/FantisFactory/Tier06/Meshes/SM_FF_MithrilBoiler.SM_FF_MithrilBoiler");
+	mFluidStackSizeMultiplier = 2; // 100 m3 internal pipe buffer (max cycle volume = 36 m3)
+
+	if (IsValid(mCollisionBox))
+	{
+		mCollisionBox->SetRelativeLocation(FVector(0.0f, 0.0f, 440.0f));
+		mCollisionBox->InitBoxExtent(FVector(365.0f, 470.0f, 440.0f));
+	}
+	if (IsValid(mFuelInput))
+	{
+		// Blender (-2.00, -5.10, 1.00) m -> UE (-200, +510, 100) cm
+		mFuelInput->SetRelativeLocation(FVector(-200.0f, 510.0f, 100.0f));
+	}
+	if (IsValid(mWaterInput))
+	{
+		// Blender (+2.00, -5.10, 1.75) m -> UE (+200, +510, 175) cm
+		mWaterInput->SetRelativeLocation(FVector(200.0f, 510.0f, 175.0f));
+	}
+	if (IsValid(mSteamOutput))
+	{
+		// Blender (0.00, +5.10, 1.75) m -> UE (0, -510, 175) cm
+		mSteamOutput->SetRelativeLocation(FVector(0.0f, -510.0f, 175.0f));
+	}
+
+	mClearanceData.Reset();
+	FFGClearanceData Clearance;
+	Clearance.Type = EClearanceType::CT_Default;
+	Clearance.ClearanceBox = FBox(FVector(-385.0f, -515.0f, 0.0f), FVector(385.0f, 515.0f, 1050.0f));
+	Clearance.RelativeTransform = FTransform::Identity;
+	mClearanceData.Add(MoveTemp(Clearance));
+}
+
+void AFFBuildableMithrilBoiler::ConfigureMithrilCDOVisuals()
+{
+	ConfigureCDOVisualsFor(GetMutableDefault<AFFBuildableMithrilBoiler>());
+}
+
+AFFBuildableArcaneBoiler::AFFBuildableArcaneBoiler()
+{
+	mDisplayName = NSLOCTEXT("FantisFactory", "Build_ArcaneBoiler_Name", "Runic Aether-Core Boiler Mk.3");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Build_ArcaneBoiler_Desc",
+		"Self-fired crystalline heat-exchanger boiler operating at +25.0% thermal efficiency with 0 MW dead-start draw. Boils 600 m3/min Pure Spring Water into 300 m3/min Superheated Steam (1,250 MW) from Anthracite Coal (200/min), Alchemical Cinder (333.33/min), or Compacted Coal (95.24/min), or run 10 Aether Ley-Cells/min with closed-loop 480 m3/min Water.");
+
+	mBodyMeshAssetPath = TEXT("/FantisFactory/Tier07/Meshes/SM_FF_ArcaneBoiler.SM_FF_ArcaneBoiler");
+	mFluidStackSizeMultiplier = 2; // 100 m3 internal pipe buffer (max cycle volume = 48 m3)
+
+	if (IsValid(mCollisionBox))
+	{
+		mCollisionBox->SetRelativeLocation(FVector(0.0f, 0.0f, 1000.0f));
+		mCollisionBox->InitBoxExtent(FVector(740.0f, 820.0f, 1000.0f));
+	}
+	if (IsValid(mFuelInput))
+	{
+		// Blender (-3.40, -8.60, 1.00) m -> UE (-340, +860, 100) cm
+		mFuelInput->SetRelativeLocation(FVector(-340.0f, 860.0f, 100.0f));
+	}
+	if (IsValid(mWaterInput))
+	{
+		// Blender (+3.40, -8.60, 1.75) m -> UE (+340, +860, 175) cm
+		mWaterInput->SetRelativeLocation(FVector(340.0f, 860.0f, 175.0f));
+	}
+	if (IsValid(mSteamOutput))
+	{
+		// Blender (0.00, +8.60, 1.75) m -> UE (0, -860, 175) cm
+		mSteamOutput->SetRelativeLocation(FVector(0.0f, -860.0f, 175.0f));
+	}
+
+	mClearanceData.Reset();
+	FFGClearanceData Clearance;
+	Clearance.Type = EClearanceType::CT_Default;
+	Clearance.ClearanceBox = FBox(FVector(-765.0f, -865.0f, 0.0f), FVector(765.0f, 865.0f, 2280.0f));
+	Clearance.RelativeTransform = FTransform::Identity;
+	mClearanceData.Add(MoveTemp(Clearance));
+}
+
+void AFFBuildableArcaneBoiler::ConfigureArcaneCDOVisuals()
+{
+	ConfigureCDOVisualsFor(GetMutableDefault<AFFBuildableArcaneBoiler>());
 }

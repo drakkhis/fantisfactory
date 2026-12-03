@@ -136,8 +136,17 @@ constexpr bool IsSpirePhase3UnlockedForLastTier(int32_t LastTierOfPhase) noexcep
 	return LastTierOfPhase >= 6;
 }
 
+constexpr bool IsSpirePhase4UnlockedForLastTier(int32_t LastTierOfPhase) noexcept
+{
+	return LastTierOfPhase >= 8;
+}
+
 [[nodiscard]] constexpr uint8_t ComputeSpireVisualPhase(int32_t LastTierOfPhase) noexcept
 {
+	if (IsSpirePhase4UnlockedForLastTier(LastTierOfPhase))
+	{
+		return 4;
+	}
 	if (IsSpirePhase3UnlockedForLastTier(LastTierOfPhase))
 	{
 		return 3;
@@ -149,13 +158,36 @@ constexpr bool IsSpirePhase3UnlockedForLastTier(int32_t LastTierOfPhase) noexcep
 	return 1;
 }
 
-// Tier 4 High Clockwork & Conjured Timber specs
+// Tier 3-4 Brass & Alternate Recipe Balance specs
+inline constexpr int32_t kTier3BrassTubingBrassInput = 3;
+inline constexpr int32_t kTier3BrassTubingOutput = 2;
+inline constexpr float kTier3BrassTubingCycleSeconds = 6.0f; // 30 Brass Ingots -> 20 Brass Tubing/min
+inline constexpr int32_t kRefinedBrassCopperIngotInput = 2;
+inline constexpr int32_t kRefinedBrassCoalInput = 2;
+inline constexpr int32_t kRefinedBrassOutput = 3;
+inline constexpr float kRefinedBrassCycleSeconds = 3.0f; // 40 Copper Bar + 40 Coal -> 60 Brass Ingot/min
+inline constexpr int32_t kMoldedBrassTubingBrassInput = 5;
+inline constexpr int32_t kMoldedBrassTubingStoneInput = 3;
+inline constexpr int32_t kMoldedBrassTubingOutput = 5;
+inline constexpr float kMoldedBrassTubingCycleSeconds = 6.0f; // 50 Brass + 30 Cut Stone -> 50 Brass Tubing/min
+inline constexpr int32_t kAltMasterKilnWoodInput = 2;
+inline constexpr int32_t kAltMasterKilnCoalOutput = 8;
+inline constexpr float kAltMasterKilnCycleSeconds = 4.0f; // 30 Timber Logs -> 120 Anthracite Coal/min (4:1)
+inline constexpr int32_t kAltPeatCoalBiomassInput = 10;
+inline constexpr int32_t kAltPeatCoalOutput = 6;
+inline constexpr float kAltPeatCoalCycleSeconds = 8.0f; // 75 Mulched Biomass -> 45 Coal/min (3:1 per log)
+inline constexpr int32_t kAltQuartzCogitatorCopperSheetInput = 10;
+inline constexpr int32_t kAltQuartzCogitatorSilicaInput = 10;
+inline constexpr int32_t kAltQuartzCogitatorOutput = 4;
+inline constexpr float kAltQuartzCogitatorCycleSeconds = 24.0f; // 25 Copper Sheet + 25 Silica -> 10/min
+
+// Tier 4 High Clockwork & Conjured Timber Planks specs
 inline constexpr int32_t kTier4BeltMk3Speed = 270;
 inline constexpr int32_t kConjuredTimberStoneInput = 2;
-inline constexpr int32_t kConjuredTimberWireInput = 1;
-inline constexpr int32_t kConjuredTimberLogOutput = 4;
-inline constexpr float kConjuredTimberCycleSeconds = 4.0f; // 60 Timber Logs/min in Cobble & Gear Mason
-inline constexpr int32_t kClockworkCogitatorWireInput = 6;
+inline constexpr int32_t kConjuredTimberWireInput = 2;
+inline constexpr int32_t kConjuredTimberPlanksOutput = 8;
+inline constexpr float kConjuredTimberCycleSeconds = 4.0f; // 120 Timber Planks/min in Cobble & Gear Mason
+inline constexpr int32_t kClockworkCogitatorWireInput = 3;
 inline constexpr int32_t kClockworkCogitatorBoilerPlateInput = 2;
 inline constexpr int32_t kClockworkCogitatorOutput = 1;
 inline constexpr float kClockworkCogitatorCycleSeconds = 8.0f; // 7.5 Clockwork Cogitators/min
@@ -181,9 +213,116 @@ inline constexpr float kTier6AetherWindSpireMinSpacingMeters = 45.0f;
 inline constexpr float kTier6MithrilPipeMk2FlowM3PerMin = 600.0f;
 inline constexpr float kTier6ArcanePumpMk2HeadLiftMeters = 50.0f;
 inline constexpr float kTier6ArcanePumpMk2PowerMW = 8.0f;
+inline constexpr float kTier6SuperheatedSteamEnergyMJPerLiter = 0.25f; // 250 MJ/m^3 (hybrid T6/T7 working steam)
+inline constexpr float kTier6MithrilTurbineOutputMW = 600.0f;          // 144 m^3/min Superheated Steam
+inline constexpr float kTier6BoilerMk2CoalCycleSeconds = 4.0f;
+inline constexpr int32_t kTier6BoilerMk2CoalInput = 7;                 // 105/min * 300 MJ = 31,500 MJ/min (+14.3% / 8/7x)
+inline constexpr int32_t kTier6BoilerMk2CoalWaterLiters = 24000;       // 360 m^3/min
+inline constexpr int32_t kTier6BoilerMk2CoalSteamLiters = 9600;        // 144 m^3/min (36,000 MJ/min = 600 MW)
+inline constexpr float kTier6BoilerMk2CinderCycleSeconds = 4.8f;
+inline constexpr int32_t kTier6BoilerMk2CinderInput = 14;              // 175/min * 180 MJ = 31,500 MJ/min
+inline constexpr int32_t kTier6BoilerMk2CinderWaterLiters = 28800;     // 360 m^3/min
+inline constexpr int32_t kTier6BoilerMk2CinderSteamLiters = 11520;     // 144 m^3/min
+inline constexpr float kTier6BoilerMk2CompactedCycleSeconds = 6.0f;
+inline constexpr int32_t kTier6BoilerMk2CompactedInput = 5;            // 50/min * 630 MJ = 31,500 MJ/min
+inline constexpr int32_t kTier6BoilerMk2CompactedWaterLiters = 36000;  // 360 m^3/min
+inline constexpr int32_t kTier6BoilerMk2CompactedSteamLiters = 14400;  // 144 m^3/min
 inline constexpr int32_t kPhase3SpirePart3Goal = 2500; // Astral Astrolabe
 inline constexpr int32_t kPhase3SpirePart4Goal = 500;  // Clockwork Drive Engine
 inline constexpr int32_t kPhase3SpirePart5Goal = 100;  // Celestial Gyroscope
+
+// Tier 7 & 8 High Arcane, Arcane Steam Power, Mana Reactor & Phase 4 Spire specs
+inline constexpr int32_t kTier7BeltMk5Speed = 780;
+inline constexpr float kTier7AstralDynamoOutputMW = 1250.0f;           // 300 m^3/min Superheated Steam
+inline constexpr float kTier7BoilerMk3CoalCycleSeconds = 3.0f;
+inline constexpr int32_t kTier7BoilerMk3CoalInput = 10;                // 200/min * 300 MJ = 60,000 MJ/min (+25.0% / 5/4x)
+inline constexpr int32_t kTier7BoilerMk3CoalWaterLiters = 30000;       // 600 m^3/min
+inline constexpr int32_t kTier7BoilerMk3CoalSteamLiters = 15000;       // 300 m^3/min (75,000 MJ/min = 1,250 MW)
+inline constexpr float kTier7BoilerMk3CinderCycleSeconds = 1.8f;
+inline constexpr int32_t kTier7BoilerMk3CinderInput = 10;              // 333.33/min * 180 MJ = 60,000 MJ/min
+inline constexpr int32_t kTier7BoilerMk3CinderWaterLiters = 18000;     // 600 m^3/min
+inline constexpr int32_t kTier7BoilerMk3CinderSteamLiters = 9000;      // 300 m^3/min
+inline constexpr float kTier7BoilerMk3CompactedCycleSeconds = 3.15f;
+inline constexpr int32_t kTier7BoilerMk3CompactedInput = 5;            // 95.238/min * 630 MJ = 60,000 MJ/min
+inline constexpr int32_t kTier7BoilerMk3CompactedWaterLiters = 31500;  // 600 m^3/min
+inline constexpr int32_t kTier7BoilerMk3CompactedSteamLiters = 15750;  // 300 m^3/min
+inline constexpr float kTier7BoilerMk3LeyCellCycleSeconds = 6.0f;
+inline constexpr int32_t kTier7BoilerMk3LeyCellInput = 1;              // 10/min * 6,000 MJ = 60,000 MJ/min
+inline constexpr int32_t kTier7BoilerMk3LeyCellWaterLiters = 48000;    // 480 m^3/min (-20% closed-loop water)
+inline constexpr int32_t kTier7BoilerMk3LeyCellSteamLiters = 30000;    // 300 m^3/min
+inline constexpr float kTier8ReactorOutputMW = 2500.0f;
+inline constexpr int32_t kPhase4SpirePart6Goal = 500;  // Aether-Flux Core (Part 6)
+inline constexpr int32_t kPhase4SpirePart7Goal = 4000; // Astral Chronometer Core (Part 7)
+inline constexpr int32_t kPhase4SpirePart8Goal = 1000; // Starfire Propulsion Engine (Part 8)
+inline constexpr int32_t kPhase4SpirePart9Goal = 1000; // Condensed Star-Core (Part 9)
+
+// Steam Crafting & Hard Drive Alternate Balance specs (Tiers 5–8)
+// S1: Steam-Forged Boiler Plate (T5 Alembic, 6s: 5 Brass + 3,000 L HP Steam -> 5 Boiler Plate = 50/min; 3/boiler)
+inline constexpr float   kSteamBoilerPlateCycleSeconds      = 6.0f;
+inline constexpr int32_t kSteamBoilerPlateBrassInput        = 5;
+inline constexpr int32_t kSteamBoilerPlateSteamLiters       = 3000;
+inline constexpr int32_t kSteamBoilerPlateOutput            = 5;
+
+// S2: Superheated Extruded Brass Tubing (T6 Alembic, 4s: 4 Brass + 1,600 L SH Steam -> 4 Brass Tubing = 60/min; 6/Mk2 boiler)
+inline constexpr float   kSuperSteamTubingCycleSeconds      = 4.0f;
+inline constexpr int32_t kSuperSteamTubingBrassInput        = 4;
+inline constexpr int32_t kSuperSteamTubingSteamLiters       = 1600;
+inline constexpr int32_t kSuperSteamTubingOutput            = 4;
+
+// S3: Superheated Vitriol Synthesis (T7 Alembic, 4s: 4 Sulfur + 2,400 L SH Steam -> 5,000 L Vitriol = 75 m^3/min; 4/Mk2 boiler)
+inline constexpr float   kSuperSteamVitriolCycleSeconds     = 4.0f;
+inline constexpr int32_t kSuperSteamVitriolSulfurInput      = 4;
+inline constexpr int32_t kSuperSteamVitriolSteamLiters      = 2400;
+inline constexpr int32_t kSuperSteamVitriolOutputLiters     = 5000;
+
+// U1: Alternate: Steamed Copper Sheet upgrade (T5 Alembic, 6s: 3 Copper Ingot + 2,250 L HP Steam -> 3 Copper Sheet = 30/min; 4/boiler)
+inline constexpr float   kAltSteamedCopperSheetCycleSeconds = 6.0f;
+inline constexpr int32_t kAltSteamedCopperSheetCopperInput  = 3;
+inline constexpr int32_t kAltSteamedCopperSheetSteamLiters  = 2250;
+inline constexpr int32_t kAltSteamedCopperSheetOutput       = 3;
+
+// A1: Alternate: Steam-Cured Elastic Resin (T5 Alembic, 6s: 4 PolymerResin + 3,000 L HP Steam -> 3 Rubber = 30/min; 3/boiler)
+inline constexpr float   kAltSteamRubberCycleSeconds        = 6.0f;
+inline constexpr int32_t kAltSteamRubberResinInput          = 4;
+inline constexpr int32_t kAltSteamRubberSteamLiters         = 3000;
+inline constexpr int32_t kAltSteamRubberOutput              = 3;
+
+// A2: Alternate: Steam-Pressed Steel Girders (T5 Alembic, 6s: 9 SteelIngot + 3,000 L HP Steam -> 3 SteelPlate = 30/min; 3/boiler)
+inline constexpr float   kAltSteamSteelGirdersCycleSeconds  = 6.0f;
+inline constexpr int32_t kAltSteamSteelGirdersIngotInput    = 9;
+inline constexpr int32_t kAltSteamSteelGirdersSteamLiters   = 3000;
+inline constexpr int32_t kAltSteamSteelGirdersOutput        = 3;
+
+// A3: Alternate: Superheated Steam-Blast Steel (T6 Alembic, 4s: 6 OreIron + 3,200 L SH Steam -> 6 SteelIngot = 90/min; 3/Mk2 boiler)
+inline constexpr float   kAltSuperSteamSteelCycleSeconds    = 4.0f;
+inline constexpr int32_t kAltSuperSteamSteelIronInput       = 6;
+inline constexpr int32_t kAltSuperSteamSteelSteamLiters     = 3200;
+inline constexpr int32_t kAltSuperSteamSteelOutput          = 6;
+
+// A4: Alternate: Hydrothermal Quartz Crystal (T6 Alembic, 4s: 5 RawQuartz + 2,400 L SH Steam -> 4 QuartzCrystal = 60/min; 4/Mk2 boiler)
+inline constexpr float   kAltHydrothermalQuartzCycleSeconds = 4.0f;
+inline constexpr int32_t kAltHydrothermalQuartzOreInput     = 5;
+inline constexpr int32_t kAltHydrothermalQuartzSteamLiters  = 2400;
+inline constexpr int32_t kAltHydrothermalQuartzOutput       = 4;
+
+// A5: Alternate: Autoclaved Sky-Silver Slurry (T7 Alembic, 4s: 12 Bauxite + 4,800 L SH Steam -> 16,000 L Alumina = 240 m^3/min; 2/Mk2 boiler)
+inline constexpr float   kAltAutoclavedSlurryCycleSeconds   = 4.0f;
+inline constexpr int32_t kAltAutoclavedSlurryBauxiteInput   = 12;
+inline constexpr int32_t kAltAutoclavedSlurrySteamLiters    = 4800;
+inline constexpr int32_t kAltAutoclavedSlurryOutputLiters   = 16000;
+
+// A6: Alternate: Steam-Cracked Aether Spirits (T7 Calcinator, 6s: 5,000 L HOR + 3,600 L SH Steam -> 12,000 L LiquidFuel = 120 m^3/min; 4/Mk2 boiler)
+inline constexpr float   kAltSteamSpiritsCycleSeconds       = 6.0f;
+inline constexpr int32_t kAltSteamSpiritsHorLiters          = 5000;
+inline constexpr int32_t kAltSteamSpiritsSteamLiters        = 3600;
+inline constexpr int32_t kAltSteamSpiritsOutputLiters       = 12000;
+
+// A7: Alternate: Steam-Catalyzed Aqua Regia (T8 Calcinator, 4s: 1 IronPlate + 8,000 L Nitrogen + 2,400 L SH Steam -> 3,000 L NitricAcid = 45 m^3/min; 4/Mk2 boiler)
+inline constexpr float   kAltSteamAquaRegiaCycleSeconds     = 4.0f;
+inline constexpr int32_t kAltSteamAquaRegiaIronPlateInput   = 1;
+inline constexpr int32_t kAltSteamAquaRegiaNitrogenLiters   = 8000;
+inline constexpr int32_t kAltSteamAquaRegiaSteamLiters      = 2400;
+inline constexpr int32_t kAltSteamAquaRegiaOutputLiters     = 3000;
 
 [[nodiscard]] constexpr float ComputeAetherWindSpireOutputMW(float AltitudeMeters) noexcept
 {

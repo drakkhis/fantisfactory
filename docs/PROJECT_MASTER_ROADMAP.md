@@ -53,8 +53,8 @@ To prevent Unreal Engine / Satisfactory Mod Loader (SML) asset dependency errors
 - [x] **Tier 3 Complete** (Steps 3.1 – 3.5)
 - [x] **Tier 4 Complete** (Steps 4.1 – 4.5) — *Milestone: Infinite Automated Wood, High Clockwork & Animated Spire Phase 2/3*
 - [x] **Tier 5 Complete** (Steps 5.1 – 5.5) — *Milestone: Alchemical Distillation, Aether Combustion Power, Mk.4 Runed Belts, Heavy Wagons & Tier 5 MAM*
-- [ ] **Tier 6 Complete** (Steps 6.1 – 6.5)
-- [ ] **Tier 7 Complete** (Steps 7.1 – 7.5)
-- [ ] **Tier 8 Complete** (Steps 8.1 – 8.5)
+- [x] **Tier 6 Complete** (Steps 6.1 – 6.5)
+- [x] **Tier 7 Complete** (Steps 7.1 – 7.5)
+- [x] **Tier 8 Complete** (Steps 8.1 – 8.5)
 - [ ] **Tier 9 Complete** (Steps 9.1 – 9.5) — *Milestone: Full Overhaul Release*
 - [ ] **Post-Tiers: Customizer, Swatches, Materials & Skins Overhaul** (Phases 1 – 5) — *Pinned for after Tier 9 completion; see [CUSTOMIZER_PAINT_PLAN.md](CUSTOMIZER_PAINT_PLAN.md)*
