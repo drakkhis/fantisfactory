@@ -78,8 +78,32 @@ def _add_chest_port_hood(
         parts.append(mp.create_part(f"{prefix}_CornerStrap_{sx}", mp.bm_box((sx * 1.36, y_sign * 3.92, 1.46), (0.08, 0.36, 1.24)), mat_iron, col, 0.008, bevel_segments=1))
     parts.append(mp.create_part(f"{prefix}_Lintel", mp.bm_box((0.0, ym, 1.98), (2.74, depth + 0.04, 0.24)), mat_iron, col, 0.012, bevel_segments=1))
     parts.append(mp.create_part(f"{prefix}_Cap", mp.bm_box((0.0, ym, 2.26), (2.78, depth + 0.06, 0.34)), mat_oak, col, 0.02, bevel_segments=1))
-    parts.append(mp.create_part(f"{prefix}_ClaspBadge", mp.bm_box((0.0, y_sign * 4.11, 2.02), (0.58, 0.10, 0.32)), mat_copper, col, 0.01, bevel_segments=1))
+    parts.append(mp.create_part(f"{prefix}_ClaspBadge", mp.bm_box((0.0, y_sign * 4.11, 2.05), (0.58, 0.10, 0.30)), mat_copper, col, 0.01, bevel_segments=1))
     parts.append(mp.create_part(f"{prefix}_ClaspHasps", mp.bm_box((0.0, y_sign * 4.15, 1.92), (0.20, 0.08, 0.34)), mat_iron, col, 0.0))
+
+
+def _add_stack_ladder_mk1(
+    parts: list[bpy.types.Object],
+    prefix: str,
+    sx: float,
+    sy: float,
+    mat_iron: bpy.types.Material,
+    mat_rung: bpy.types.Material,
+    col: bpy.types.Collection,
+) -> None:
+    """Stack-aligned ladder at exact BP_LadderComponent (X=+-2.52, Y=+-3.70, Z=0.00..4.00 m)."""
+    rx = sx * 2.52
+    cy = sy * 3.70
+    # Unbeveled full-height rails [0.00 .. 4.00 m] align flush with Mk.1/Mk.2 stacked containers above/below
+    for ry_off in (-0.28, +0.28):
+        parts.append(mp.create_part(f"{prefix}_Rail_{ry_off:+.2f}", mp.bm_box((rx, cy + ry_off, 2.00), (0.08, 0.08, 4.00)), mat_iron, col, 0.0))
+    # 10 rungs on a strict 0.40m period starting at 0.20m -> continuous 0.40m spacing across stack seams
+    for k in range(10):
+        rz = 0.20 + k * 0.40
+        parts.append(mp.create_part(f"{prefix}_Rung_{k}", mp.bm_cylinder((rx, cy, rz), 0.036, 0.56, 8, "Y"), mat_rung, col, 0.0, False))
+    # Horizontal wrought-iron mounting straps bolted back into container frame/base/lid skirt
+    for bz in (0.45, 2.00, 3.55):
+        parts.append(mp.create_part(f"{prefix}_Bracket_{bz:.2f}", mp.bm_box((sx * 2.34, cy - sy * 0.06, bz), (0.36, 0.72, 0.08)), mat_iron, col, 0.008, bevel_segments=1))
 
 
 def build_timber_storage_chest() -> int:
@@ -97,31 +121,31 @@ def build_timber_storage_chest() -> int:
 
     parts: list[bpy.types.Object] = []
 
-    # 1. Stepped Rough-Stone Foundation Base (4.92 x 9.60 m, spanning Foot_01..04 at (+-1.42, +-4.41))
-    parts.append(mp.create_part("StoneBaseLower", mp.bm_frustum(0.0, 0.42, 2.46, 4.82, 2.38, 4.72), mat_stone, export_col, 0.03))
-    parts.append(mp.create_part("StoneBaseUpper", mp.bm_frustum(0.42, 0.78, 2.30, 4.46, 2.22, 4.30), mat_stone, export_col, 0.025))
+    # 1. Stepped Rough-Stone Foundation Base (4.80 x 9.60 m, cleanly inside +-2.52m ladder rails)
+    parts.append(mp.create_part("StoneBaseLower", mp.bm_frustum(0.0, 0.42, 2.40, 4.82, 2.34, 4.72), mat_stone, export_col, 0.03))
+    parts.append(mp.create_part("StoneBaseUpper", mp.bm_frustum(0.42, 0.78, 2.28, 4.46, 2.22, 4.30), mat_stone, export_col, 0.025))
 
-    # 2. Recessed Main Plank Vault Body (X in [-2.18, +2.18], Y in [-3.40, +3.40], Z = 0.78..3.45 m)
-    parts.append(mp.create_part("ChestCore", mp.bm_box((0.0, 0.0, 2.12), (4.36, 7.10, 2.68)), mat_planks, export_col, 0.03))
+    # 2. Recessed Main Plank Vault Body (X in [-2.18, +2.18], Y in [-3.55, +3.55], Z = 0.80..3.46 m)
+    parts.append(mp.create_part("ChestCore", mp.bm_box((0.0, 0.0, 2.13), (4.36, 7.10, 2.66)), mat_planks, export_col, 0.03))
 
-    # Heavy external warm-oak ribs, side posts (flush at X = +-2.44m near ladders at X=+-2.50), and iron bands
+    # Heavy external warm-oak ribs, side posts (flush at X = +-2.43m, clear inside +-2.48m rails), and iron bands
     post_ys = (-3.45, -1.72, 0.0, 1.72, 3.45)
     for pi, py in enumerate(post_ys):
         for sx in (-1.0, 1.0):
             parts.append(mp.create_part(f"SideRibPost_{pi}_{sx}", mp.bm_box((sx * 2.24, py, 2.18), (0.38, 0.36, 2.86)), mat_oak, export_col, 0.02, bevel_segments=1))
-            for iz in (1.10, 2.18, 3.30):
-                parts.append(mp.create_part(f"SideIronPlate_{pi}_{sx}_{iz}", mp.bm_box((sx * 2.45, py, iz), (0.08, 0.42, 0.24)), mat_iron, export_col, 0.0))
+            for iz in (1.10, 2.18, 3.22):
+                parts.append(mp.create_part(f"SideIronPlate_{pi}_{sx}_{iz}", mp.bm_box((sx * 2.43, py, iz), (0.04, 0.42, 0.24)), mat_iron, export_col, 0.0))
 
-    # Side horizontal timber rails & diagonal X-braces between bays
+    # Side horizontal timber rails, staggered diagonal X-braces, and 4 Stack-Aligned Ladders (X=+-2.52, Y=+-3.70, Z=0..4m)
     for sx in (-1.0, 1.0):
         for rz in (0.98, 3.35):
             parts.append(mp.create_part(f"SideRail_{sx}_{rz}", mp.bm_box((sx * 2.24, 0.0, rz), (0.34, 7.20, 0.34)), mat_oak, export_col, 0.018, bevel_segments=1))
         for sy_l in (-1.0, 1.0):
-            parts.append(mp.create_part(f"LadderPad_{sx}_{sy_l}", mp.bm_box((sx * 2.44, sy_l * 3.70, 2.35), (0.14, 0.56, 3.25)), mat_oak, export_col, 0.015, bevel_segments=1))
+            _add_stack_ladder_mk1(parts, f"ChestLad_{sx:+.0f}_{sy_l:+.0f}", sx, sy_l, mat_iron, mat_oak, export_col)
         for bay in range(4):
             y0, y1 = post_ys[bay], post_ys[bay + 1]
-            parts.append(mp.create_part(f"SideDiagA_{sx}_{bay}", mp.bm_beam((sx * 2.22, y0, 1.05), (sx * 2.22, y1, 3.25), 0.16, 0.22), mat_oak, export_col, 0.01, bevel_segments=1))
-            parts.append(mp.create_part(f"SideDiagB_{sx}_{bay}", mp.bm_beam((sx * 2.22, y1, 1.05), (sx * 2.22, y0, 3.25), 0.16, 0.22), mat_oak, export_col, 0.01, bevel_segments=1))
+            parts.append(mp.create_part(f"SideDiagA_{sx}_{bay}", mp.bm_beam((sx * 2.23, y0, 1.05), (sx * 2.23, y1, 3.25), 0.14, 0.20), mat_oak, export_col, 0.01, bevel_segments=1))
+            parts.append(mp.create_part(f"SideDiagB_{sx}_{bay}", mp.bm_beam((sx * 2.21, y1, 1.05), (sx * 2.21, y0, 3.25), 0.14, 0.20), mat_oak, export_col, 0.01, bevel_segments=1))
 
     # 3. Arched Barrel-Vaulted Oak Chest Lid with 5 Riveted Wrought-Iron Straps (Z = 3.45 .. 4.46 m)
     parts.append(mp.create_part("LidSkirt", mp.bm_box((0.0, 0.0, 3.55), (4.68, 7.60, 0.28)), mat_oak, export_col, 0.02, bevel_segments=1))
@@ -129,9 +153,9 @@ def build_timber_storage_chest() -> int:
     parts.append(mp.create_part("LidTier2", mp.bm_box((0.0, 0.0, 4.18), (3.15, 7.36, 0.34)), mat_oak, export_col, 0.025, bevel_segments=1))
     parts.append(mp.create_part("LidCrown", mp.bm_box((0.0, 0.0, 4.38), (1.85, 7.28, 0.22)), mat_planks, export_col, 0.02, bevel_segments=1))
     for pi, py in enumerate(post_ys):
-        parts.append(mp.create_part(f"LidIronBandLower_{pi}", mp.bm_box((0.0, py, 3.74), (4.78, 0.28, 0.42)), mat_iron, export_col, 0.01, bevel_segments=1))
-        parts.append(mp.create_part(f"LidIronBandMid_{pi}", mp.bm_box((0.0, py, 4.08), (3.65, 0.28, 0.40)), mat_iron, export_col, 0.01, bevel_segments=1))
-        parts.append(mp.create_part(f"LidIronBandTop_{pi}", mp.bm_box((0.0, py, 4.39), (2.15, 0.28, 0.26)), mat_iron, export_col, 0.01, bevel_segments=1))
+        parts.append(mp.create_part(f"LidIronBandLower_{pi}", mp.bm_box((0.0, py, 3.74), (4.78, 0.30, 0.42)), mat_iron, export_col, 0.01, bevel_segments=1))
+        parts.append(mp.create_part(f"LidIronBandMid_{pi}", mp.bm_box((0.0, py, 4.08), (3.65, 0.27, 0.40)), mat_iron, export_col, 0.01, bevel_segments=1))
+        parts.append(mp.create_part(f"LidIronBandTop_{pi}", mp.bm_box((0.0, py, 4.39), (2.15, 0.24, 0.26)), mat_iron, export_col, 0.01, bevel_segments=1))
         for rx in (-0.75, 0.0, 0.75):
             parts.append(mp.create_part(f"LidBandRivet_{pi}_{rx:.2f}", mp.bm_cylinder((rx, py, 4.53), 0.042, 0.024, 8, "Z"), mat_iron, export_col, 0.0))
         for sx in (-1.0, 1.0):

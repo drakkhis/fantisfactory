@@ -273,69 +273,109 @@ def _build_emissive_core_shader(name: str) -> bpy.types.Material:
 # Procedural Faceted Crystal & Ornate Talon Geometry Builders
 # ---------------------------------------------------------------------------
 
-def _create_faceted_crystal_bm(
-    radius: float,
-    height: float,
-    sides: int = 6,
-    taper: float = 0.78,
-    crown_frac: float = 0.34,
-    skew: tuple[float, float] = (0.04, 0.03),
-    asymmetry_seed: int = 0,
+def _create_crystal_button_dome_bm(
+    radius: float = 0.57,
+    girdle_z0: float = 0.13,
+    girdle_z1: float = 0.20,
+    shoulder_z: float = 0.32,
+    table_z: float = 0.40,
+    apex_z: float = 0.425,
 ) -> bmesh.types.BMesh:
-    """Build a crisp faceted hexagonal crystal spire with pyramidal point and beveled ridges."""
+    """
+    Build a wide brilliant-cut octagonal jewel dome sized for an overhead tactile push-button:
+    16-facet girdle -> 16 alternating crown star facets -> 8-sided pressable convex table.
+    """
     bm = bmesh.new()
-    base_z = 0.0
-    shoulder_z = height * (1.0 - crown_frac)
-    apex_z = height
+    n = 16
+    bot_verts = []
+    girdle_verts = []
+    mid_verts = []
+    table_verts = []
 
-    rng_offsets = []
-    for i in range(sides):
-        angle_jit = 0.08 * math.sin(i * 2.3 + asymmetry_seed * 1.7)
-        rad_jit = 1.0 + 0.10 * math.cos(i * 1.9 + asymmetry_seed * 2.1)
-        sh_jit = shoulder_z + height * 0.045 * math.sin(i * 1.7 + asymmetry_seed * 3.1)
-        rng_offsets.append((angle_jit, rad_jit, sh_jit))
+    for i in range(n):
+        ang = (2.0 * math.pi * i) / n + math.pi / n
+        ca, sa = math.cos(ang), math.sin(ang)
+        is_main = (i % 2) == 0
+        r_b = radius * 0.99
+        r_g = radius * (1.0 if is_main else 0.985)
+        r_m = radius * (0.76 if is_main else 0.70)
+        z_m = shoulder_z + (0.012 if is_main else -0.012)
+        bot_verts.append(bm.verts.new((r_b * ca, r_b * sa, girdle_z0)))
+        girdle_verts.append(bm.verts.new((r_g * ca, r_g * sa, girdle_z1)))
+        mid_verts.append(bm.verts.new((r_m * ca, r_m * sa, z_m)))
 
-    bottom_verts = []
-    shoulder_verts = []
-    for i in range(sides):
-        aj, rj, shz = rng_offsets[i]
-        ang = (2.0 * math.pi * i) / sides + aj
-        rb = radius * rj
-        rs = radius * taper * rj
-        vb = bm.verts.new((rb * math.cos(ang), rb * math.sin(ang), base_z))
-        vs = bm.verts.new((
-            rs * math.cos(ang) + skew[0] * 0.45,
-            rs * math.sin(ang) + skew[1] * 0.45,
-            shz,
-        ))
-        bottom_verts.append(vb)
-        shoulder_verts.append(vs)
+    for k in range(8):
+        ang = (2.0 * math.pi * (k * 2)) / n + math.pi / n
+        r_t = radius * 0.46
+        table_verts.append(bm.verts.new((r_t * math.cos(ang), r_t * math.sin(ang), table_z)))
 
-    v_base_center = bm.verts.new((0.0, 0.0, base_z))
-    v_apex = bm.verts.new((skew[0], skew[1], apex_z))
+    v_bot_center = bm.verts.new((0.0, 0.0, girdle_z0))
+    v_apex = bm.verts.new((0.0, 0.0, apex_z))
 
-    for i in range(sides):
-        j = (i + 1) % sides
-        bm.faces.new((bottom_verts[i], bottom_verts[j], shoulder_verts[j], shoulder_verts[i]))
-        bm.faces.new((shoulder_verts[i], shoulder_verts[j], v_apex))
-        bm.faces.new((bottom_verts[j], bottom_verts[i], v_base_center))
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((bot_verts[i], bot_verts[j], girdle_verts[j], girdle_verts[i]))
+        bm.faces.new((girdle_verts[i], girdle_verts[j], mid_verts[j], mid_verts[i]))
+        bm.faces.new((bot_verts[j], bot_verts[i], v_bot_center))
+
+    for k in range(8):
+        i0 = k * 2
+        i1 = (k * 2 + 1) % n
+        i2 = (k * 2 + 2) % n
+        t0 = table_verts[k]
+        t1 = table_verts[(k + 1) % 8]
+        # Crisp brilliant crown star & bezel triangles
+        bm.faces.new((mid_verts[i0], mid_verts[i1], t0))
+        bm.faces.new((mid_verts[i1], mid_verts[i2], t1))
+        bm.faces.new((mid_verts[i1], t1, t0))
+        bm.faces.new((t0, t1, v_apex))
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
 
-def _create_curved_brass_claw_bm(angle_rad: float) -> bmesh.types.BMesh:
-    """Create a single continuous lofted gothic brass claw talon gripping the crystal bed."""
+def _create_arcane_star_bm(
+    r_outer: float = 0.34,
+    r_inner: float = 0.125,
+    z_bot: float = 0.14,
+    z_ridge: float = 0.265,
+    z_edge: float = 0.175,
+    points: int = 8,
+) -> bmesh.types.BMesh:
+    """Build a sculpted 8-point faceted compass star glyph recessed beneath the crystal button dome."""
+    bm = bmesh.new()
+    rim_bot = []
+    rim_top = []
+    for i in range(points * 2):
+        ang = (2.0 * math.pi * i) / (points * 2)
+        r = r_outer if (i % 2 == 0) else r_inner
+        z_t = z_edge if (i % 2 == 0) else (z_edge + 0.025)
+        ca, sa = math.cos(ang), math.sin(ang)
+        rim_bot.append(bm.verts.new((r * ca, r * sa, z_bot)))
+        rim_top.append(bm.verts.new((r * ca, r * sa, z_t)))
+    v_bot = bm.verts.new((0.0, 0.0, z_bot))
+    v_top = bm.verts.new((0.0, 0.0, z_ridge))
+    n = len(rim_bot)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((rim_bot[i], rim_bot[j], rim_top[j], rim_top[i]))
+        bm.faces.new((rim_top[i], rim_top[j], v_top))
+        bm.faces.new((rim_bot[j], rim_bot[i], v_bot))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def _create_low_bezel_prong_bm(angle_rad: float) -> bmesh.types.BMesh:
+    """Create a low-profile gothic brass bezel claw hugging the crystal button rim cleanly."""
     ux, uy = math.cos(angle_rad), math.sin(angle_rad)
     tx, ty = -uy, ux
 
-    # Profile stations: (radial_center, z, radial_half_thick, tang_half_width)
+    # Low sculpted bezel bracket gripping the circular crystal cap without vertical spikes
     stations = [
-        (0.72, 0.08, 0.075, 0.068),  # Solid plinth seated into brass collar
-        (0.69, 0.22, 0.056, 0.055),  # Shoulder step
-        (0.58, 0.41, 0.042, 0.044),  # Inward curve knee
-        (0.45, 0.56, 0.030, 0.034),  # Clasping blade
-        (0.36, 0.65, 0.014, 0.016),  # Chiseled claw tip
+        (0.655, 0.10, 0.055, 0.064),  # Flush seat on inner brass collar
+        (0.635, 0.18, 0.048, 0.056),  # Step up outside obsidian travel channel
+        (0.585, 0.24, 0.036, 0.046),  # Shoulder over bezel groove
+        (0.515, 0.275, 0.024, 0.032), # Tight faceted bezel clasp on crystal crown
     ]
 
     bm = bmesh.new()
@@ -344,7 +384,6 @@ def _create_curved_brass_claw_bm(angle_rad: float) -> bmesh.types.BMesh:
         r_vec = Vector((ux, uy, 0.0))
         t_vec = Vector((tx, ty, 0.0))
         c = Vector((rc * ux, rc * uy, zc))
-        # Octagonal-chamfered rectangular section for crisp highlights
         pts = [
             c - r_vec * hr - t_vec * ht,
             c + r_vec * hr - t_vec * ht,
@@ -364,64 +403,6 @@ def _create_curved_brass_claw_bm(angle_rad: float) -> bmesh.types.BMesh:
     bm.faces.new(rings[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
-
-
-def _add_crystal_unit(
-    name: str,
-    loc: tuple[float, float, float],
-    rot_deg: tuple[float, float, float],
-    radius: float,
-    height: float,
-    sides: int,
-    taper: float,
-    crown_frac: float,
-    skew: tuple[float, float],
-    seed: int,
-    shell_mat: bpy.types.Material,
-    core_mat: bpy.types.Material,
-    col: bpy.types.Collection,
-    include_core: bool = True,
-) -> tuple[bpy.types.Object, bpy.types.Object | None]:
-    bm_shell = _create_faceted_crystal_bm(radius, height, sides, taper, crown_frac, skew, seed)
-    obj_shell = mp.create_part(
-        name,
-        bm_shell,
-        shell_mat,
-        col,
-        bevel_width=0.010,
-        smooth=True,
-        bevel_segments=1,
-        sharp_angle_deg=22.0,
-    )
-    obj_shell.location = Vector(loc)
-    obj_shell.rotation_euler = Euler([math.radians(a) for a in rot_deg], "XYZ")
-    mp.apply_weighted_normals(obj_shell)
-
-    obj_core = None
-    if include_core:
-        bm_core = _create_faceted_crystal_bm(
-            radius * 0.44,
-            height * 0.64,
-            sides,
-            taper,
-            crown_frac,
-            (skew[0] * 0.55, skew[1] * 0.55),
-            seed + 11,
-        )
-        obj_core = mp.create_part(
-            f"{name}_Core",
-            bm_core,
-            core_mat,
-            col,
-            bevel_width=0.004,
-            smooth=True,
-            bevel_segments=1,
-            sharp_angle_deg=35.0,
-        )
-        obj_core.location = Vector(loc) + Euler([math.radians(a) for a in rot_deg], "XYZ").to_matrix() @ Vector((0.0, 0.0, height * 0.10))
-        obj_core.rotation_euler = obj_shell.rotation_euler.copy()
-
-    return obj_shell, obj_core
 
 
 # ---------------------------------------------------------------------------
@@ -468,114 +449,88 @@ def _build_crystal_socket_scene() -> dict[str, object]:
     mat_core = _build_emissive_core_shader("M_UI_CrystalCore")
     mat_runes = _build_emissive_core_shader("M_UI_CollarRunes")
 
-    # 1. Stepped Wrought-Iron Outer Socket Flange
-    bm_flange = mp.bm_cylinder((0.0, 0.0, -0.10), 0.95, 0.18, segments=48, radius2=0.88)
-    mp.create_part("Socket_IronFlange", bm_flange, mat_iron, col_model, bevel_width=0.022, bevel_segments=2)
+    # 1. Stepped Wrought-Iron Outer Socket Housing
+    bm_flange = mp.bm_cylinder((0.0, 0.0, -0.06), 0.96, 0.18, segments=48, radius2=0.90)
+    mp.create_part("Socket_IronFlange", bm_flange, mat_iron, col_model, bevel_width=0.020, bevel_segments=2)
 
-    bm_outer_rim = mp.bm_tube_ring((0.0, 0.0, 0.00), 0.90, 0.77, 0.10, segments=48)
-    mp.create_part("Socket_IronCollar", bm_outer_rim, mat_iron, col_model, bevel_width=0.015, bevel_segments=2)
+    bm_outer_rim = mp.bm_tube_ring((0.0, 0.0, 0.04), 0.91, 0.77, 0.10, segments=48)
+    mp.create_part("Socket_IronCollar", bm_outer_rim, mat_iron, col_model, bevel_width=0.014, bevel_segments=2)
 
-    # 2. Antique Brass Carved Inner Collar Ring
-    bm_brass_ring = mp.bm_tube_ring((0.0, 0.0, 0.075), 0.81, 0.60, 0.11, segments=48)
-    mp.create_part("Socket_BrassRing", bm_brass_ring, mat_brass, col_model, bevel_width=0.018, bevel_segments=2)
+    # 2. Antique Brass Carved Outer Collar Ring & Stepped Inner Lip
+    bm_brass_ring = mp.bm_tube_ring((0.0, 0.0, 0.105), 0.82, 0.65, 0.11, segments=48)
+    mp.create_part("Socket_BrassRing", bm_brass_ring, mat_brass, col_model, bevel_width=0.016, bevel_segments=2)
 
-    bm_brass_lip = mp.bm_tube_ring((0.0, 0.0, 0.135), 0.67, 0.56, 0.06, segments=48)
+    bm_brass_lip = mp.bm_tube_ring((0.0, 0.0, 0.165), 0.68, 0.61, 0.055, segments=48)
     mp.create_part("Socket_BrassInnerLip", bm_brass_lip, mat_brass, col_model, bevel_width=0.010, bevel_segments=2)
 
-    # 3. Dark Obsidian Crystal Bed inside the Socket
-    bm_bed = mp.bm_cylinder((0.0, 0.0, 0.02), 0.61, 0.14, segments=36, radius2=0.58)
-    mp.create_part("Socket_ObsidianBed", bm_bed, mat_obsidian, col_model, bevel_width=0.014, bevel_segments=2)
+    # 3. Dark Obsidian Recessed Button-Travel Groove & Housing Bed
+    bm_bed = mp.bm_cylinder((0.0, 0.0, 0.03), 0.63, 0.14, segments=48, radius2=0.615)
+    mp.create_part("Socket_ObsidianBed", bm_bed, mat_obsidian, col_model, bevel_width=0.012, bevel_segments=2)
 
-    # 4. 8 Unified Curved Brass Claws & 8 Inlaid Glowing Rune Gems
+    bm_groove_wall = mp.bm_tube_ring((0.0, 0.0, 0.125), 0.625, 0.585, 0.09, segments=48)
+    mp.create_part("Socket_ObsidianGrooveWall", bm_groove_wall, mat_obsidian, col_model, bevel_width=0.008, bevel_segments=1)
+
+    # Tactile Brass Plunger Bezel Seat & Thin Obsidian Recess Ring inside Plunger
+    bm_plunger_ring = mp.bm_tube_ring((0.0, 0.0, 0.15), 0.580, 0.520, 0.075, segments=48)
+    mp.create_part("Button_PlungerRing", bm_plunger_ring, mat_brass, col_model, bevel_width=0.010, bevel_segments=2)
+
+    # 4. 8 Low-Profile Brass Grip Prongs, 8 Inlaid Glowing Rune Studs & 8 Flange Bolts
     n_claws = 8
     for i in range(n_claws):
-        ang = (2.0 * math.pi * i) / n_claws + math.radians(15.0)
-        bm_claw = _create_curved_brass_claw_bm(ang)
-        obj_claw = mp.create_part(f"Socket_Claw_{i}", bm_claw, mat_brass, col_model, bevel_width=0.010, bevel_segments=2)
+        ang = (2.0 * math.pi * i) / n_claws + math.radians(22.5)
+        bm_claw = _create_low_bezel_prong_bm(ang)
+        obj_claw = mp.create_part(f"Socket_Claw_{i}", bm_claw, mat_brass, col_model, bevel_width=0.008, bevel_segments=2)
         mp.apply_weighted_normals(obj_claw)
 
         ang_stud = ang + math.pi / n_claws
         sx, sy = math.cos(ang_stud), math.sin(ang_stud)
 
-        bm_rune_bezel = mp.bm_box((0.72 * sx, 0.72 * sy, 0.13), (0.105, 0.105, 0.05), (0.0, 0.0, math.degrees(ang_stud) + 45.0))
+        bm_rune_bezel = mp.bm_box((0.735 * sx, 0.735 * sy, 0.155), (0.105, 0.105, 0.048), (0.0, 0.0, math.degrees(ang_stud) + 45.0))
         mp.create_part(f"Socket_RuneBezel_{i}", bm_rune_bezel, mat_iron, col_model, bevel_width=0.008, bevel_segments=1)
 
-        bm_rune = mp.bm_box((0.72 * sx, 0.72 * sy, 0.155), (0.068, 0.068, 0.032), (0.0, 0.0, math.degrees(ang_stud) + 45.0))
+        bm_rune = mp.bm_box((0.735 * sx, 0.735 * sy, 0.180), (0.068, 0.068, 0.030), (0.0, 0.0, math.degrees(ang_stud) + 45.0))
         mp.create_part(f"Socket_CollarRune_{i}", bm_rune, mat_runes, col_model, bevel_width=0.006, bevel_segments=1)
 
-        bm_bolt = mp.bm_cylinder((0.88 * sx, 0.88 * sy, 0.052), 0.042, 0.035, segments=6)
+        bm_bolt = mp.bm_cylinder((0.88 * sx, 0.88 * sy, 0.092), 0.042, 0.036, segments=6)
         mp.create_part(f"Socket_FlangeBolt_{i}", bm_bolt, mat_brass, col_model, bevel_width=0.006, bevel_segments=1)
 
-    # 5. Faceted Arcane Crystal Cluster
-    _add_crystal_unit(
-        "Crystal_MainSpire",
-        loc=(0.0, 0.0, 0.04),
-        rot_deg=(3.0, -2.5, 14.0),
-        radius=0.39,
-        height=1.78,
-        sides=6,
-        taper=0.77,
-        crown_frac=0.33,
-        skew=(0.035, 0.025),
-        seed=1,
-        shell_mat=mat_shell,
-        core_mat=mat_core,
-        col=col_model,
-        include_core=True,
+    # 5. Recessed Arcane Heart Core + Star Compass Glyph + Faceted Jewel Push-Button Cap
+    bm_inner_core = _create_crystal_button_dome_bm(
+        radius=0.41,
+        girdle_z0=0.10,
+        girdle_z1=0.15,
+        shoulder_z=0.22,
+        table_z=0.26,
+        apex_z=0.275,
     )
+    obj_inner = mp.create_part("Button_CrystalCore", bm_inner_core, mat_core, col_model, bevel_width=0.005, smooth=True, bevel_segments=1, sharp_angle_deg=25.0)
+    mp.apply_weighted_normals(obj_inner)
 
-    shard_specs = [
-        ((-0.27, -0.20), (22.0, -18.0, 32.0), 0.21, 1.06, 6, 3),
-        ((0.28, -0.18), (20.0, 21.0, -18.0), 0.19, 0.94, 5, 5),
-        ((0.18, 0.27), (-23.0, 17.0, 48.0), 0.20, 1.02, 6, 7),
-        ((-0.24, 0.22), (-18.0, -22.0, 12.0), 0.18, 0.86, 5, 9),
-        ((0.02, -0.34), (28.0, 2.0, 8.0), 0.16, 0.74, 5, 11),
-        ((-0.34, 0.02), (4.0, -29.0, 25.0), 0.15, 0.68, 6, 13),
-    ]
-    for idx, (xy, rot_d, rad, hgt, sides, seed) in enumerate(shard_specs):
-        _add_crystal_unit(
-            f"Crystal_Shard_{idx}",
-            loc=(xy[0], xy[1], 0.06),
-            rot_deg=rot_d,
-            radius=rad,
-            height=hgt,
-            sides=sides,
-            taper=0.75,
-            crown_frac=0.36,
-            skew=(0.015, 0.015),
-            seed=seed,
-            shell_mat=mat_shell,
-            core_mat=mat_core,
-            col=col_model,
-            include_core=(hgt >= 0.88),
-        )
+    bm_rune_ring = mp.bm_tube_ring((0.0, 0.0, 0.185), 0.455, 0.405, 0.028, segments=32)
+    mp.create_part("Button_CoreHaloRing", bm_rune_ring, mat_runes, col_model, bevel_width=0.004, bevel_segments=1)
 
-    for idx in range(5):
-        ang = (2.0 * math.pi * idx) / 5.0 + 0.42
-        _add_crystal_unit(
-            f"Crystal_MicroChip_{idx}",
-            loc=(0.38 * math.cos(ang), 0.38 * math.sin(ang), 0.08),
-            rot_deg=(30.0 * math.sin(ang), -30.0 * math.cos(ang), math.degrees(ang)),
-            radius=0.095,
-            height=0.44,
-            sides=5,
-            taper=0.72,
-            crown_frac=0.42,
-            skew=(0.0, 0.0),
-            seed=20 + idx,
-            shell_mat=mat_shell,
-            core_mat=mat_core,
-            col=col_model,
-            include_core=False,
-        )
+    bm_star = _create_arcane_star_bm()
+    obj_star = mp.create_part("Button_CoreStarGlyph", bm_star, mat_runes, col_model, bevel_width=0.004, smooth=True, bevel_segments=1, sharp_angle_deg=22.0)
+    mp.apply_weighted_normals(obj_star)
 
-    # 6. Locked Studio Camera & Three-Point + Interior Glow Lights
+    bm_cap = _create_crystal_button_dome_bm(
+        radius=0.568,
+        girdle_z0=0.13,
+        girdle_z1=0.20,
+        shoulder_z=0.32,
+        table_z=0.40,
+        apex_z=0.425,
+    )
+    obj_cap = mp.create_part("Button_CrystalCap", bm_cap, mat_shell, col_model, bevel_width=0.007, smooth=True, bevel_segments=1, sharp_angle_deg=16.0)
+    mp.apply_weighted_normals(obj_cap)
+
+    # 6. Locked Overhead Button Camera (~10 deg tilt) & Three-Point + Interior Glow Lights
     cam_data = bpy.data.cameras.new("Crystal_UI_Camera")
     cam_data.lens = 64.0
     cam_obj = bpy.data.objects.new("Crystal_UI_Camera", cam_data)
     toolkit._link_exclusively(cam_obj, col_rig)
-    cam_obj.location = Vector((0.38, -4.35, 3.65))
-    toolkit._point_at(cam_obj, Vector((0.0, 0.0, 0.56)))
+    cam_obj.location = Vector((0.0, -0.78, 4.35))
+    toolkit._point_at(cam_obj, Vector((0.0, 0.0, 0.10)))
     scene.camera = cam_obj
 
     def _add_area_light(name: str, loc: tuple[float, float, float], target: tuple[float, float, float], energy: float, color: tuple[float, float, float], size: float) -> bpy.types.Object:
@@ -597,18 +552,16 @@ def _build_crystal_socket_scene() -> dict[str, object]:
         lobj = bpy.data.objects.new(name, ldata)
         toolkit._link_exclusively(lobj, col_rig)
         lobj.location = Vector(loc)
-        # Prevent Cycles from rendering an artificial spherical bulb inside refractive crystal facets;
-        # the faceted inner core mesh provides real crystal heart refraction instead.
         lobj.visible_transmission = False
         lobj.visible_glossy = False
         return lobj
 
-    key_light = _add_area_light("Light_Key", (2.6, -2.8, 4.0), (0.0, 0.0, 0.65), 240.0, (0.94, 0.97, 1.0), 2.0)
-    fill_light = _add_area_light("Light_Fill", (-3.2, -1.6, 2.2), (0.0, 0.0, 0.55), 80.0, (0.70, 0.84, 1.0), 2.8)
-    rim_light = _add_area_light("Light_Rim", (-1.4, 3.2, 3.4), (0.0, 0.0, 0.75), 185.0, (0.85, 0.95, 1.0), 1.8)
-    _add_area_light("Light_BrassWarm", (2.5, 2.2, 2.0), (0.0, 0.0, 0.25), 95.0, (1.0, 0.86, 0.66), 2.2)
-    core_pt = _add_point_light("Light_ArcaneCore", (0.0, 0.0, 0.76), 24.0, (0.02, 0.76, 1.0), 0.25)
-    collar_pt = _add_point_light("Light_CollarBounce", (0.0, -0.35, 0.40), 14.0, (0.04, 0.76, 1.0), 0.20)
+    key_light = _add_area_light("Light_Key", (2.2, -2.6, 4.2), (0.0, 0.0, 0.20), 240.0, (0.94, 0.97, 1.0), 2.0)
+    fill_light = _add_area_light("Light_Fill", (-2.8, -1.2, 3.0), (0.0, 0.0, 0.20), 80.0, (0.70, 0.84, 1.0), 2.8)
+    rim_light = _add_area_light("Light_Rim", (-1.2, 2.8, 3.8), (0.0, 0.0, 0.20), 185.0, (0.85, 0.95, 1.0), 1.8)
+    _add_area_light("Light_BrassWarm", (2.4, 2.0, 2.8), (0.0, 0.0, 0.15), 95.0, (1.0, 0.86, 0.66), 2.2)
+    core_pt = _add_point_light("Light_ArcaneCore", (0.0, 0.0, 0.30), 24.0, (0.02, 0.76, 1.0), 0.22)
+    collar_pt = _add_point_light("Light_CollarBounce", (0.0, -0.25, 0.55), 14.0, (0.04, 0.76, 1.0), 0.20)
 
     # 7. Cycles GPU setup
     toolkit.configure_fast_cycles_device(scene)
@@ -855,9 +808,9 @@ def _build_qa_contact_sheet(rendered_big: dict[str, Path], rendered_tut: dict[st
         y0 = top_title_h
         if is_mockup:
             d.rounded_rectangle((x0, y0, x0 + card_w, y0 + card_h), radius=12, fill=(38, 41, 46, 255), outline=(228, 134, 42, 255), width=2)
-            cx, cy = x0 + card_w // 2, y0 + int(card_h * 0.62)
-            d.ellipse((cx - 118, cy - 72, cx + 118, cy + 72), fill=(52, 56, 62, 255), outline=(92, 98, 108, 255), width=3)
-            d.ellipse((cx - 98, cy - 58, cx + 98, cy + 58), fill=(24, 27, 32, 255), outline=(222, 132, 42, 180), width=2)
+            cx, cy = x0 + card_w // 2, y0 + card_h // 2 - 4
+            d.ellipse((cx - 122, cy - 114, cx + 122, cy + 114), fill=(52, 56, 62, 255), outline=(92, 98, 108, 255), width=3)
+            d.ellipse((cx - 108, cy - 100, cx + 108, cy + 100), fill=(24, 27, 32, 255), outline=(222, 132, 42, 180), width=2)
             glow = _make_radial_glow((250, 250), (24, 188, 255, 175))
             sheet.alpha_composite(glow, (x0 + (card_w - 250) // 2, y0 + 28))
         else:
@@ -971,28 +924,28 @@ def main() -> int:
             "bloom_intensity": 0.44,
         },
         "Hover": {
-            # Overcharged brilliant aqua-cyan heart while keeping facet ridges and cobalt rim legible
-            "shell_deep": (0.06, 0.46, 0.88, 1.0),
-            "shell_bright": (0.28, 0.90, 1.0, 1.0),
+            # Overcharged brilliant aqua-cyan glow while keeping top jewel facets & compass star sharp
+            "shell_deep": (0.04, 0.44, 0.88, 1.0),
+            "shell_bright": (0.20, 0.88, 1.0, 1.0),
             "shell_trans": 0.80,
-            "shell_em_col": (0.04, 0.62, 0.98, 1.0),
-            "shell_em_str": 0.24,
-            "core_base": (0.05, 0.68, 0.98, 1.0),
-            "core_em_deep": (0.02, 0.68, 1.0, 1.0),
-            "core_em_hot": (0.38, 0.96, 1.0, 1.0),
-            "core_em_str": 5.4,
-            "rune_base": (0.12, 0.78, 1.0, 1.0),
-            "rune_em_col": (0.24, 0.94, 1.0, 1.0),
-            "rune_em_str": 5.2,
-            "core_pt_energy": 56.0,
-            "core_pt_color": (0.16, 0.88, 1.0),
-            "collar_pt_energy": 32.0,
-            "collar_pt_color": (0.16, 0.88, 1.0),
-            "key_energy": 270.0,
-            "rim_energy": 225.0,
-            "exposure": 0.05,
-            "bloom_rgba": (0.28, 0.92, 1.0, 0.85),
-            "bloom_intensity": 0.78,
+            "shell_em_col": (0.03, 0.58, 0.98, 1.0),
+            "shell_em_str": 0.14,
+            "core_base": (0.04, 0.64, 0.98, 1.0),
+            "core_em_deep": (0.00, 0.56, 1.0, 1.0),
+            "core_em_hot": (0.18, 0.92, 1.0, 1.0),
+            "core_em_str": 3.4,
+            "rune_base": (0.10, 0.76, 1.0, 1.0),
+            "rune_em_col": (0.18, 0.92, 1.0, 1.0),
+            "rune_em_str": 4.4,
+            "core_pt_energy": 34.0,
+            "core_pt_color": (0.12, 0.86, 1.0),
+            "collar_pt_energy": 26.0,
+            "collar_pt_color": (0.12, 0.86, 1.0),
+            "key_energy": 260.0,
+            "rim_energy": 220.0,
+            "exposure": 0.02,
+            "bloom_rgba": (0.22, 0.90, 1.0, 0.82),
+            "bloom_intensity": 0.68,
         },
     }
 
@@ -1002,9 +955,9 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="ff_crystal_ui_") as tmpdir_str:
         tmpdir = Path(tmpdir_str)
 
-        # 1. Big Launch Crystal States (510x560, pixel-locked camera with >= 5% margins)
-        cam.location = Vector((0.38, -4.35, 3.65))
-        toolkit._point_at(cam, Vector((0.0, 0.0, 0.56)))
+        # 1. Big Launch Crystal Button States (510x560, top-down button camera with >= 6% margins)
+        cam.location = Vector((0.0, -0.78, 4.35))
+        toolkit._point_at(cam, Vector((0.0, 0.0, 0.10)))
         cam.data.lens = 64.0
         scene.render.resolution_x = 510
         scene.render.resolution_y = 560
@@ -1028,9 +981,9 @@ def main() -> int:
             rendered_big[state_name] = out_path
             print(f"[OK] Big {state_name} -> {out_path.name} bounds={tuple(round(v, 3) for v in bounds[:4])} clipped={bounds[4]}")
 
-        # 2. Tier 0 Tutorial Upgrade Mini-Crystal States (render 2x = 268x288, downsample -> 134x144)
-        cam.location = Vector((0.36, -3.95, 3.30))
-        toolkit._point_at(cam, Vector((0.0, 0.0, 0.56)))
+        # 2. Tier 0 Tutorial Upgrade Mini-Button States (render 2x = 268x288, downsample -> 134x144)
+        cam.location = Vector((0.0, -0.72, 4.10))
+        toolkit._point_at(cam, Vector((0.0, 0.0, 0.10)))
         cam.data.lens = 64.0
         scene.render.resolution_x = 268
         scene.render.resolution_y = 288

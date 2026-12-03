@@ -212,12 +212,12 @@ def _build_port_hood(
     ym = (y_outer + y_inner) * 0.5
     depth = abs(y_outer - y_inner)
     # Continuous solid stone plinth sill down to Z=0 (eliminating dark ground gap below hood!)
-    # while leaving interior [-0.94..+0.94, z=0.80..1.68] clear for 180.8cm belt
-    parts.append(_create_part(f"{prefix}_SideL", _bm_box((-1.06, ym, 1.06), (0.24, depth, 1.24)), mats["M_FF_WroughtIron"], col, 0.018))
-    parts.append(_create_part(f"{prefix}_SideR", _bm_box((1.06, ym, 1.06), (0.24, depth, 1.24)), mats["M_FF_WroughtIron"], col, 0.018))
-    parts.append(_create_part(f"{prefix}_Top", _bm_box((0.0, ym, 1.78), (2.36, depth + 0.08, 0.24)), mats["M_FF_WroughtIron"], col, 0.02))
-    parts.append(_create_part(f"{prefix}_Sill", _bm_box((0.0, ym, 0.41), (2.36, depth + 0.08, 0.78)), mats["M_FF_RoughStone"], col, 0.02))
-    parts.append(_create_part(f"{prefix}_IronPlateSill", _bm_box((0.0, ym, 0.79), (1.94, depth + 0.02, 0.06)), mats["M_FF_WroughtIron"], col, 0.008))
+    # while leaving interior [-0.94..+0.94, z=0.80..1.68] clear for 180.8cm belt and avoiding coplanar side Z-fighting.
+    parts.append(_create_part(f"{prefix}_Sill", _bm_box((0.0, ym, 0.42), (2.52, depth + 0.08, 0.76)), mats["M_FF_RoughStone"], col, 0.02))
+    parts.append(_create_part(f"{prefix}_SideL", _bm_box((-1.06, ym, 1.24), (0.24, depth, 0.88)), mats["M_FF_WroughtIron"], col, 0.018))
+    parts.append(_create_part(f"{prefix}_SideR", _bm_box((1.06, ym, 1.24), (0.24, depth, 0.88)), mats["M_FF_WroughtIron"], col, 0.018))
+    parts.append(_create_part(f"{prefix}_Top", _bm_box((0.0, ym, 1.80), (2.44, depth + 0.08, 0.24)), mats["M_FF_WroughtIron"], col, 0.02))
+    parts.append(_create_part(f"{prefix}_IronPlateSill", _bm_box((0.0, ym, 0.83), (1.80, depth + 0.02, 0.06)), mats["M_FF_WroughtIron"], col, 0.008))
     # Furnace throat backing positioned cleanly inside collar behind belt endpoint
     mp.add_port_void_plane(
         parts,
@@ -230,8 +230,6 @@ def _build_port_hood(
         thickness=0.06,
         mat_void=mats["M_FF_PortVoid"],
     )
-    parts.append(_create_part(f"{prefix}_PostL", _bm_box((-1.06, ym, 0.22), (0.22, 0.24, 0.44)), mats["M_FF_WarmOak"], col, 0.015))
-    parts.append(_create_part(f"{prefix}_PostR", _bm_box((1.06, ym, 0.22), (0.22, 0.24, 0.44)), mats["M_FF_WarmOak"], col, 0.015))
 
 
 def _add_socket_empties(col: bpy.types.Collection, z_shift: float = 0.0, include_feet: bool = False) -> None:
@@ -311,9 +309,9 @@ def build_stone_bloomery() -> int:
     parts.append(_create_part("Plinth_Lower", _bm_tapered_frustum(0.00, 0.42, 2.08, 2.18, 2.02, 2.12, 0.0, cy), mats["M_FF_RoughStone"], export_col, 0.03))
     parts.append(_create_part("Plinth_Upper", _bm_tapered_frustum(0.42, 0.90, 1.92, 2.02, 1.80, 1.90, 0.0, cy), mats["M_FF_RoughStone"], export_col, 0.03))
 
-    # Low stone paving slabs under conveyor inlet/outlet & power mast (Z <= 0.22 m)
-    parts.append(_create_part("Apron_Input", _bm_box((0.0, -2.40, 0.11), (2.60, 1.25, 0.22)), mats["M_FF_RoughStone"], export_col, 0.02))
-    parts.append(_create_part("Apron_Output", _bm_box((0.0, 2.00, 0.11), (2.60, 1.25, 0.22)), mats["M_FF_RoughStone"], export_col, 0.02))
+    # Low stone paving slabs under conveyor inlet/outlet & power mast (clear of Plinth_Lower and Port_Sill!)
+    parts.append(_create_part("Apron_Input", _bm_box((0.0, -2.70, 0.10), (2.60, 0.52, 0.20)), mats["M_FF_RoughStone"], export_col, 0.02))
+    parts.append(_create_part("Apron_Output", _bm_box((0.0, 2.30, 0.10), (2.60, 0.52, 0.20)), mats["M_FF_RoughStone"], export_col, 0.02))
 
     # ------------------------------------------------------------------
     # 2. Tapered Clay-Brick Bloomery Shaft & Corner Stone Quoins (Z = 0.90 .. 5.55 m)
@@ -374,30 +372,30 @@ def build_stone_bloomery() -> int:
     for mx, my, sw, sd in [
         (0.0, cy - 0.82, 1.68, 0.26),
         (0.0, cy + 0.82, 1.68, 0.26),
-        (-0.72, cy, 0.26, 1.48),
-        (0.72, cy, 0.26, 1.48),
+        (-0.72, cy, 0.26, 1.36),
+        (0.72, cy, 0.26, 1.36),
     ]:
         parts.append(_create_part("Chimney_Parapet", _bm_box((mx, my, 8.18), (sw, sd, 0.28)), mats["M_FF_RoughStone"], export_col, 0.02))
-    parts.append(_create_part("Chimney_FlueVoid", _bm_box((0.0, cy, 7.98), (1.16, 1.36, 0.12)), mats["M_FF_EmberGlow"], export_col, 0.0))
+    parts.append(_create_part("Chimney_FlueVoid", _bm_box((0.0, cy, 8.07), (1.16, 1.36, 0.14)), mats["M_FF_EmberGlow"], export_col, 0.0))
 
     # ------------------------------------------------------------------
     # 4. Arched Glowing Forge Hearth & Iron Grate (-X side facing player)
     # ------------------------------------------------------------------
-    parts.append(_create_part("Hearth_ApronStone", _bm_box((-1.92, cy, 0.45), (0.65, 1.85, 0.90)), mats["M_FF_RoughStone"], export_col, 0.03))
+    parts.append(_create_part("Hearth_ApronStone", _bm_box((-1.92, cy, 0.43), (0.65, 1.85, 0.82)), mats["M_FF_RoughStone"], export_col, 0.03))
     parts.append(_create_part("Hearth_ArchPillarN", _bm_box((-1.78, 0.50, 1.45), (0.42, 0.40, 1.25)), mats["M_FF_RoughStone"], export_col, 0.025))
     parts.append(_create_part("Hearth_ArchPillarS", _bm_box((-1.78, -0.90, 1.45), (0.42, 0.40, 1.25)), mats["M_FF_RoughStone"], export_col, 0.025))
     parts.append(_create_part("Hearth_ArchLintel", _bm_box((-1.78, cy, 2.22), (0.46, 1.82, 0.38)), mats["M_FF_RoughStone"], export_col, 0.03))
-    parts.append(_create_part("Hearth_EmberCore", _bm_box((-1.56, cy, 1.42), (0.28, 1.02, 1.15)), mats["M_FF_EmberGlow"], export_col, 0.0))
+    parts.append(_create_part("Hearth_EmberCore", _bm_box((-1.67, cy, 1.42), (0.06, 1.02, 1.15)), mats["M_FF_EmberGlow"], export_col, 0.0))
     # Iron vertical grate bars across glowing hearth opening
     for gi in range(5):
         gy = -0.67 + gi * 0.235
-        parts.append(_create_part(f"Hearth_GrateBar_{gi}", _bm_box((-1.74, gy, 1.42), (0.07, 0.07, 1.18)), mats["M_FF_WroughtIron"], export_col, 0.008))
-    parts.append(_create_part("Hearth_GrateCross", _bm_box((-1.74, cy, 1.42), (0.08, 1.10, 0.08)), mats["M_FF_WroughtIron"], export_col, 0.008))
+        parts.append(_create_part(f"Hearth_GrateBar_{gi}", _bm_box((-1.76, gy, 1.42), (0.06, 0.07, 1.18)), mats["M_FF_WroughtIron"], export_col, 0.008))
+    parts.append(_create_part("Hearth_GrateCross", _bm_box((-1.82, cy, 1.42), (0.06, 1.10, 0.08)), mats["M_FF_WroughtIron"], export_col, 0.008))
 
     # ------------------------------------------------------------------
     # 5. Twin Leather Bellows & Iron Tuyere Assembly (+X side)
     # ------------------------------------------------------------------
-    parts.append(_create_part("Bellows_StonePad", _bm_box((1.72, cy, 0.35), (0.95, 1.90, 0.70)), mats["M_FF_RoughStone"], export_col, 0.025))
+    parts.append(_create_part("Bellows_StonePad", _bm_box((1.72, cy, 0.36), (0.95, 1.90, 0.68)), mats["M_FF_RoughStone"], export_col, 0.025))
     for bi, by in enumerate((-0.70, 0.30)):
         parts.append(_create_part(f"Bellows_Bot_{bi}", _bm_box((1.76, by, 0.80), (0.86, 0.74, 0.10)), mats["M_FF_TimberPlanks"], col=export_col, bevel_width=0.015))
         for ri, rz in enumerate((0.92, 1.06, 1.20)):
@@ -417,7 +415,7 @@ def build_stone_bloomery() -> int:
         )
     _add_beam(parts, "Bellows_FramePostA", (2.10, -1.10, 0.70), (2.10, -1.10, 2.25), 0.14, mats["M_FF_TimberPlanks"], export_col)
     _add_beam(parts, "Bellows_FramePostB", (2.10, 0.70, 0.70), (2.10, 0.70, 2.25), 0.14, mats["M_FF_TimberPlanks"], export_col)
-    _add_beam(parts, "Bellows_CrossShaft", (2.10, -1.20, 2.15), (2.10, 0.80, 2.15), 0.12, mats["M_FF_WroughtIron"], export_col, 0.01)
+    _add_beam(parts, "Bellows_CrossShaft", (2.10, -1.20, 2.15), (2.10, 0.80, 2.15), 0.08, mats["M_FF_WroughtIron"], export_col, 0.01)
 
     # ------------------------------------------------------------------
     # 6. Standardized Conveyor Port Hoods (Exact Input0 & Output2 Alignment)
@@ -433,10 +431,10 @@ def build_stone_bloomery() -> int:
     # Twin heavy warm-oak awning frame over -X hearth (harmonized with walnut awning planks)
     _add_beam(parts, "Frame_ColNW", (-1.92, 1.70, 0.10), (-1.92, 1.70, 2.85), 0.22, mats["M_FF_WarmOak"], export_col)
     _add_beam(parts, "Frame_ColSW", (-1.92, -2.10, 0.10), (-1.92, -2.10, 2.85), 0.22, mats["M_FF_WarmOak"], export_col)
-    _add_beam(parts, "Frame_BeamW", (-1.92, -2.25, 2.82), (-1.92, 1.85, 2.82), 0.20, mats["M_FF_WarmOak"], export_col)
-    _add_beam(parts, "Frame_TieWN", (-1.92, 1.70, 2.85), (-1.20, 1.70, 3.28), 0.16, mats["M_FF_WarmOak"], export_col)
-    _add_beam(parts, "Frame_TieWS", (-1.92, -2.10, 2.85), (-1.20, -2.10, 3.28), 0.16, mats["M_FF_WarmOak"], export_col)
-    _add_beam(parts, "Frame_TieWM", (-1.92, cy, 2.85), (-1.20, cy, 3.28), 0.16, mats["M_FF_WarmOak"], export_col)
+    _add_beam(parts, "Frame_BeamW", (-1.92, -2.25, 2.82), (-1.92, 1.85, 2.82), 0.16, mats["M_FF_WarmOak"], export_col)
+    _add_beam(parts, "Frame_TieWN", (-1.92, 1.70, 2.73), (-1.20, 1.70, 3.16), 0.16, mats["M_FF_WarmOak"], export_col)
+    _add_beam(parts, "Frame_TieWS", (-1.92, -2.10, 2.73), (-1.20, -2.10, 3.16), 0.16, mats["M_FF_WarmOak"], export_col)
+    _add_beam(parts, "Frame_TieWM", (-1.92, cy, 2.73), (-1.20, cy, 3.16), 0.16, mats["M_FF_WarmOak"], export_col)
     _add_beam(parts, "Brace_WN", (-1.92, 1.70, 2.05), (-1.92, 1.00, 2.82), 0.12, mats["M_FF_WarmOak"], export_col)
     _add_beam(parts, "Brace_WS", (-1.92, -2.10, 2.05), (-1.92, -1.40, 2.82), 0.12, mats["M_FF_WarmOak"], export_col)
 
@@ -459,7 +457,7 @@ def build_stone_bloomery() -> int:
     # ------------------------------------------------------------------
     px, py, pz = -2.20, -2.80, 4.80
     parts.append(_create_part("PowerMast_Footing", _bm_box((px, py, 0.22), (0.56, 0.56, 0.44)), mats["M_FF_RoughStone"], export_col, 0.02))
-    _add_beam(parts, "PowerMast_Post", (px, py, 0.40), (px, py, pz), 0.20, mats["M_FF_WarmOak"], export_col)
+    _add_beam(parts, "PowerMast_Post", (px, py, 0.40), (px, py, pz - 0.06), 0.20, mats["M_FF_WarmOak"], export_col)
     _add_beam(parts, "PowerMast_Brace", (-1.92, -2.10, 2.82), (px, py, 3.85), 0.14, mats["M_FF_WarmOak"], export_col)
     _add_beam(parts, "PowerMast_Tie", (-1.15, -1.55, 4.35), (px, py, 4.65), 0.12, mats["M_FF_WroughtIron"], export_col, 0.01)
     # Wrought-iron insulator cap & caged warm lantern beneath power wire anchor (pz = 4.80 m)
@@ -475,7 +473,7 @@ def build_stone_bloomery() -> int:
     # Indicator Actor (-125, -238, 245) -> Blender (+1.25, -2.08, 2.45)
     # ------------------------------------------------------------------
     ix, iy, iz = _actor_cm_to_blender(-125.0, -238.0, 245.0)
-    parts.append(_create_part("Indicator_BackPlate", _bm_box((ix, iy + 0.12, iz + 0.27), (0.48, 0.26, 0.72)), mats["M_FF_WroughtIron"], export_col, 0.015))
+    parts.append(_create_part("Indicator_BackPlate", _bm_box((ix, iy + 0.12, iz + 0.27), (0.38, 0.26, 0.72)), mats["M_FF_WroughtIron"], export_col, 0.015))
     parts.append(_create_part("Indicator_Corbel", _bm_box((ix, iy + 0.30, iz - 0.05), (0.44, 0.56, 0.16)), mats["M_FF_WroughtIron"], export_col, 0.015))
     _add_beam(parts, "Indicator_Strut", (ix, iy + 0.50, iz - 0.47), (ix, iy + 0.04, iz - 0.03), 0.10, mats["M_FF_WroughtIron"], export_col, 0.01)
 

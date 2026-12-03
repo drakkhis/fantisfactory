@@ -89,40 +89,43 @@ def build_timber_workshop() -> int:
         for cy in col_ys:
             if cx == -0.25 and cy == -1.98:
                 continue  # Leave wide open front workshop bay!
-            parts.append(mp.create_part(f"StonePad_{cx:.1f}_{cy:.1f}", mp.bm_frustum(0.28, 0.62, 0.34, 0.34, 0.28, 0.28, cx=cx, cy=cy), mat_stone, export_col, 0.02, bevel_segments=1))
+            parts.append(mp.create_part(f"StonePad_{cx:.1f}_{cy:.1f}", mp.bm_frustum(0.00, 0.62, 0.34, 0.34, 0.28, 0.28, cx=cx, cy=cy), mat_stone, export_col, 0.02, bevel_segments=1))
             parts.append(mp.create_part(f"OakPost_{cx:.1f}_{cy:.1f}", mp.bm_box((cx, cy, 2.02), (0.34, 0.34, 2.95)), mat_oak, export_col, 0.02, bevel_segments=1))
             parts.append(mp.create_part(f"PostIronCollar_{cx:.1f}_{cy:.1f}", mp.bm_box((cx, cy, 0.72), (0.38, 0.38, 0.12)), mat_iron, export_col, 0.008, bevel_segments=1))
 
     for sy, py in ((-1.0, -1.98), (1.0, 2.42)):
-        parts.append(mp.create_part(f"EaveBeam_{sy}", mp.bm_box((0.0, py, 3.42), (9.32, 0.32, 0.26)), mat_oak, export_col, 0.02, bevel_segments=1))
+        parts.append(mp.create_part(f"EaveBeam_{sy}", mp.bm_box((0.0, py, 3.42), (9.32, 0.30, 0.28)), mat_oak, export_col, 0.02, bevel_segments=1))
     for sx, px in ((-1.0, -4.38), (1.0, 4.38)):
-        parts.append(mp.create_part(f"SidePlate_{sx}", mp.bm_box((px, 0.22, 3.42), (0.32, 4.72, 0.24)), mat_oak, export_col, 0.02, bevel_segments=1))
-        parts.append(mp.create_part(f"SideWainscot_{sx}", mp.bm_box((px, 0.22, 0.88), (0.24, 4.10, 1.02)), mat_planks, export_col, 0.02, bevel_segments=1))
-        parts.append(mp.create_part(f"SideBrace_{sx}", mp.bm_beam((px, -1.70, 1.38), (px, 2.15, 3.30), 0.18, 0.18), mat_oak, export_col, 0.012, bevel_segments=1))
+        parts.append(mp.create_part(f"SidePlate_{sx}", mp.bm_box((px, 0.22, 3.42), (0.30, 4.16, 0.22)), mat_oak, export_col, 0.02, bevel_segments=1))
+        parts.append(mp.create_part(f"SideWainscot_{sx}", mp.bm_box((px, 0.22, 0.88), (0.10, 4.10, 1.02)), mat_planks, export_col, 0.02, bevel_segments=1))
+        parts.append(mp.create_part(f"SideBrace_{sx}", mp.bm_beam((px, -1.70, 1.38), (px, 2.15, 3.30), 0.22, 0.22), mat_oak, export_col, 0.012, bevel_segments=1))
 
     # Back Plank Wall with Cross-Timber Framing
-    parts.append(mp.create_part("BackWall", mp.bm_box((0.0, 2.46, 1.88), (8.62, 0.22, 3.00)), mat_planks, export_col, 0.02, bevel_segments=1))
-    parts.append(mp.create_part("BackMidRail", mp.bm_box((0.0, 2.38, 1.48), (8.72, 0.26, 0.22)), mat_oak, export_col, 0.015, bevel_segments=1))
+    parts.append(mp.create_part("BackWall", mp.bm_box((0.0, 2.45, 1.88), (8.62, 0.14, 3.00)), mat_planks, export_col, 0.02, bevel_segments=1))
+    parts.append(mp.create_part("BackMidRail", mp.bm_box((0.0, 2.45, 1.48), (8.72, 0.22, 0.22)), mat_oak, export_col, 0.015, bevel_segments=1))
     for x0, x1 in ((-4.32, -0.30), (-0.20, 4.32)):
-        parts.append(mp.create_part(f"BackDiagA_{x0:.1f}", mp.bm_beam((x0, 2.36, 1.54), (x1, 2.36, 3.32), 0.16, 0.16), mat_oak, export_col, 0.012, bevel_segments=1))
+        parts.append(mp.create_part(f"BackDiagA_{x0:.1f}", mp.bm_beam((x0, 2.34, 1.54), (x1, 2.34, 3.32), 0.12, 0.12), mat_oak, export_col, 0.012, bevel_segments=1))
 
     # 3. Steep Gabled Timber Roof (Z = 3.42..5.35m) with continuous rear slope + chimney flashing collar
     roof_pitch_deg = 36.0
     slope_z = 4.36
     parts.append(mp.create_part("RoofFront", mp.bm_box((0.0, -0.98, slope_z), (9.65, 2.86, 0.16), (roof_pitch_deg, 0.0, 0.0)), mat_planks, export_col, 0.02, bevel_segments=1))
     parts.append(mp.create_part("RoofRear", mp.bm_box((0.0, 1.42, slope_z), (9.65, 2.86, 0.16), (-roof_pitch_deg, 0.0, 0.0)), mat_planks, export_col, 0.02, bevel_segments=1))
-    parts.append(mp.create_part("ChimneyRoofFlashing", mp.bm_box((2.95, 1.18, 4.48), (1.24, 1.14, 0.16), (-roof_pitch_deg, 0.0, 0.0)), mat_iron, export_col, 0.01, bevel_segments=1))
+    parts.append(mp.create_part("ChimneyRoofFlashing", mp.bm_box((2.95, 1.24, 4.56), (1.24, 1.14, 0.10), (-roof_pitch_deg, 0.0, 0.0)), mat_iron, export_col, 0.01, bevel_segments=1))
     parts.append(mp.create_part("RoofRidge", mp.bm_box((0.0, 0.22, 5.26), (9.78, 0.30, 0.26)), mat_oak, export_col, 0.015, bevel_segments=1))
-    # Gable End Triangles (chamfered frustum gables at X = +-4.42m) + oak bargeboards/rafters avoiding chimney at X=+2.95
+    # Gable End Triangles (seated into SidePlate at Z=3.48 so zero crack, recessed inside kingposts at X=+-4.38)
     for sx in (-1.0, 1.0):
-        px = sx * 4.42
-        parts.append(mp.create_part(f"GableFill_{sx}", mp.bm_frustum(3.45, 5.18, 0.12, 2.15, 0.12, 0.14, cx=px, cy=0.22), mat_planks, export_col, 0.008, bevel_segments=1))
-        parts.append(mp.create_part(f"GableKingPost_{sx}", mp.bm_box((px, 0.22, 4.30), (0.24, 0.24, 1.72)), mat_oak, export_col, 0.015, bevel_segments=1))
-        parts.append(mp.create_part(f"RoofPeakClamp_{sx}", mp.bm_box((px, 0.22, 5.26), (0.24, 0.34, 0.30)), mat_iron, export_col, 0.01, bevel_segments=1))
-    for rx in (-4.42, -2.10, 0.25, 4.42):
-        bw = 0.16 if abs(rx) > 4.0 else 0.12
-        parts.append(mp.create_part(f"RoofRafterF_{rx:.2f}", mp.bm_beam((rx, 0.22, 5.26), (rx, -2.12, 3.52), bw, bw), mat_oak, export_col, 0.01, bevel_segments=1))
-        parts.append(mp.create_part(f"RoofRafterR_{rx:.2f}", mp.bm_beam((rx, 0.22, 5.26), (rx, 2.56, 3.52), bw, bw), mat_oak, export_col, 0.01, bevel_segments=1))
+        px = sx * 4.38
+        parts.append(mp.create_part(f"GableFill_{sx}", mp.bm_frustum(3.48, 5.10, 0.05, 2.08, 0.05, 0.12, cx=px, cy=0.22), mat_planks, export_col, 0.008, bevel_segments=1))
+        parts.append(mp.create_part(f"GableKingPost_{sx}", mp.bm_box((px, 0.22, 4.35), (0.18, 0.22, 1.56)), mat_oak, export_col, 0.015, bevel_segments=1))
+        parts.append(mp.create_part(f"RoofPeakClamp_{sx}", mp.bm_box((sx * 4.40, 0.22, 5.26), (0.32, 0.36, 0.32)), mat_iron, export_col, 0.01, bevel_segments=1))
+    for rx in (-4.56, -2.10, 0.25, 4.56):
+        is_barge = abs(rx) > 4.0
+        bw = 0.14 if is_barge else 0.12
+        z_top = 5.18 if is_barge else 5.10
+        z_bot = 3.44 if is_barge else 3.36
+        parts.append(mp.create_part(f"RoofRafterF_{rx:.2f}", mp.bm_beam((rx, 0.15, z_top), (rx, -2.10, z_bot), bw, bw), mat_oak, export_col, 0.01, bevel_segments=1))
+        parts.append(mp.create_part(f"RoofRafterR_{rx:.2f}", mp.bm_beam((rx, 0.29, z_top), (rx, 2.54, z_bot), bw, bw), mat_oak, export_col, 0.01, bevel_segments=1))
 
     # 4. Blacksmith Forge & Castle-Brick Chimney on Right Side (X = +2.95m, Y = +1.05m)
     parts.append(mp.create_part("ForgeHearthBase", mp.bm_box((2.95, 1.08, 0.78), (2.25, 1.95, 0.92)), mat_stone, export_col, 0.025))
@@ -145,8 +148,8 @@ def build_timber_workshop() -> int:
     parts.append(mp.create_part("CraftCounterBody", mp.bm_box((-2.25, 1.38, 0.74), (3.45, 1.15, 0.74)), mat_oak, export_col, 0.02, bevel_segments=1))
     parts.append(mp.create_part("CraftCounterTop", mp.bm_box((-2.25, 1.34, 1.16), (3.65, 1.32, 0.12)), mat_planks, export_col, 0.012, bevel_segments=1))
     # Copper Shield with Brass Rim & Sword Rack on Back Wall
-    parts.append(mp.create_part("WallShieldDisk", mp.bm_cylinder((-1.75, 2.26, 2.22), 0.56, 0.08, 24, "Y"), mat_copper, export_col, 0.01, bevel_segments=1))
-    parts.append(mp.create_part("WallShieldRim", mp.bm_tube_ring((-1.75, 2.25, 2.22), 0.58, 0.51, 0.10, 24, "Y"), mat_brass, export_col, 0.006, bevel_segments=1))
+    parts.append(mp.create_part("WallShieldDisk", mp.bm_cylinder((-1.75, 2.28, 2.22), 0.56, 0.08, 24, "Y"), mat_copper, export_col, 0.01, bevel_segments=1))
+    parts.append(mp.create_part("WallShieldRim", mp.bm_tube_ring((-1.75, 2.24, 2.22), 0.58, 0.51, 0.10, 24, "Y"), mat_brass, export_col, 0.006, bevel_segments=1))
     parts.append(mp.create_part("WallShieldBoss", mp.bm_cylinder((-1.75, 2.18, 2.22), 0.16, 0.10, 18, "Y"), mat_iron, export_col, 0.008, bevel_segments=1))
     # Heavy Oak Stump & Sculpted Blacksmith Anvil (X = +0.55m, Y = -0.55m)
     parts.append(mp.create_part("AnvilStump", mp.bm_cylinder((0.55, -0.55, 0.68), 0.42, 0.62, 20, "Z"), mat_oak, export_col, 0.02, bevel_segments=1))

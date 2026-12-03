@@ -424,33 +424,33 @@ def _make_vault_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collec
     gold = mats["M_FF_SunGold"]
     parts: list[bpy.types.Object] = []
 
-    # Heavy Two-Story Fortress Masonry Treasury Vault (4.8m x 7.2m core + pitched vaulted gable roof) + 4 Foot_01..04 piers
-    parts.append(_p("Vault_Core", mp.bm_box((0.0, 0.0, 4.00), (4.60, 7.20, 7.80)), mahog, col, 0.04))
-    parts.append(_p("Vault_BasePlinth", mp.bm_box((0.0, 0.0, 0.35), (5.05, 7.80, 0.70)), basalt, col, 0.03))
-    parts.append(_p("Vault_RoofCornice", mp.bm_box((0.0, 0.0, 7.85), (5.20, 7.95, 0.52)), stone, col, 0.03))
+    # Heavy Two-Story Fortress Masonry Treasury Vault (keep outer X <= +-2.47m so +-2.52m stacked ladders stand clear!)
+    parts.append(_p("Vault_Core", mp.bm_box((0.0, 0.0, 4.15), (4.56, 7.20, 6.90)), mahog, col, 0.04))
+    parts.append(_p("Vault_BasePlinth", mp.bm_box((0.0, 0.0, 0.35), (4.92, 7.80, 0.70)), basalt, col, 0.03))
+    parts.append(_p("Vault_RoofCornice", mp.bm_box((0.0, 0.0, 7.85), (4.94, 7.95, 0.52)), stone, col, 0.03))
 
-    # Pitched Patina-Copper & Basalt Vaulted Gable Roof (Z = 8.05 .. 9.35 m, ridge along Y) + 4 Sun-Gold finials
+    # Pitched Patina-Copper & Basalt Vaulted Gable Roof (Z = 8.05 .. 9.35 m, eave X <= +-2.44m) + 4 Sun-Gold finials
     for sx_r, ang_y in ((-1.0, -24.0), (1.0, 24.0)):
-        parts.append(_p(f"Vault_Roof_{sx_r}", mp.bm_box((sx_r * 1.28, 0.0, 8.62), (2.82, 7.90, 0.22), (0.0, ang_y, 0.0)), patina, col, 0.02))
+        parts.append(_p(f"Vault_Roof_{sx_r}", mp.bm_box((sx_r * 1.20, 0.0, 8.62), (2.62, 7.90, 0.22), (0.0, ang_y, 0.0)), patina, col, 0.02))
     for end_y in (-3.65, 3.65):
         parts.append(_p(f"Vault_Gable_{end_y:.1f}", mp.bm_frustum(8.05, 9.22, 2.35, 0.22, 0.14, 0.18, 0.0, end_y), basalt, col, 0.02))
     parts.append(_p("Vault_RidgeBeam", mp.bm_box((0.0, 0.0, 9.24), (0.34, 8.05, 0.28)), iron, col, 0.015))
-    for fx in (-2.25, 2.25):
+    for fx in (-2.20, 2.20):
         for fy in (-3.45, 3.45):
-            parts.append(_p(f"Vault_CornerSpire_{fx:.1f}_{fy:.1f}", mp.bm_cylinder((fx, fy, 8.62), 0.24, 1.05, 8, "Z", radius2=0.05), gold, col, 0.01))
+            parts.append(_p(f"Vault_CornerSpire_{fx:.1f}_{fy:.1f}", mp.bm_cylinder((fx, fy, 8.62), 0.24, 1.05, 8, "Z", radius2=0.05), gold, col, 0.0))
 
-    for sx in (-2.25, 2.25):
+    for sx in (-2.20, 2.20):
         out_dir = 1.0 if sx > 0 else -1.0
         for sy in (-3.35, 0.0, 3.35):
-            parts.append(_p(f"Vault_Quoin_{sx:.1f}_{sy:.1f}", mp.bm_box((sx, sy, 4.00), (0.68, 0.78, 7.60)), stone, col, 0.025))
+            parts.append(_p(f"Vault_Quoin_{sx:.1f}_{sy:.1f}", mp.bm_box((sx, sy, 4.145), (0.50, 0.78, 6.89)), stone, col, 0.025))
         # 3 Horizontal riveted wrought-iron chest straps flanking side lock wheel (clear of +-1.55m lock radius & ladders)
         for sz_band in (1.75, 6.25):
-            mp.add_riveted_iron_strap(parts, f"Vault_Band_{sx:.1f}_{sz_band:.1f}", (sx + out_dir * 0.08, 0.0, sz_band), (0.14, 6.10, 0.26), iron, col, rivet_count=5, rivet_axis="Y", rivet_face="+X" if out_dir > 0 else "-X")
+            mp.add_riveted_iron_strap(parts, f"Vault_Band_{sx:.1f}_{sz_band:.1f}", (sx + out_dir * 0.14, 0.0, sz_band), (0.14, 6.10, 0.26), iron, col, rivet_count=3, rivet_axis="Y", rivet_face="+X" if out_dir > 0 else "-X")
         for sy_mid in (-2.28, +2.28):
-            parts.append(_p(f"Vault_MidBand_{sx:.1f}_{sy_mid:.1f}", mp.bm_box((sx + out_dir * 0.08, sy_mid, 4.00), (0.14, 1.50, 0.26)), iron, col, 0.01))
-        # Side ornate clockwork vault wheel locks seated cleanly proud of +-2.59m pilaster face
+            parts.append(_p(f"Vault_MidBand_{sx:.1f}_{sy_mid:.1f}", mp.bm_box((sx + out_dir * 0.14, sy_mid, 4.00), (0.14, 1.50, 0.26)), iron, col, 0.01))
+        # Side ornate clockwork vault wheel locks seated cleanly proud of +-2.45m pilaster face
         parts.append(_p(f"Vault_LockBack_{sx:.1f}", mp.bm_cylinder((sx + out_dir * 0.36, 0.0, 4.00), 1.48, 0.14, 16, "X"), basalt, col, 0.01))
-        parts.append(_p(f"Vault_LockRing_{sx:.1f}", mp.bm_tube_ring((sx + out_dir * 0.44, 0.0, 4.00), 1.45, 1.10, 0.26, 20, "X"), brass, col, 0.015))
+        parts.append(_p(f"Vault_LockRing_{sx:.1f}", mp.bm_tube_ring((sx + out_dir * 0.44, 0.0, 4.00), 1.45, 1.10, 0.26, 16, "X"), brass, col, 0.015))
         parts.append(_p(f"Vault_LockGear_{sx:.1f}", mp.bm_spur_gear((sx + out_dir * 0.48, 0.0, 4.00), 1.05, 0.85, 0.24, 0.22, n_teeth=10, axis="X"), gold, col, 0.0))
         parts.append(_p(f"Vault_LockHub_{sx:.1f}", mp.bm_cylinder((sx + out_dir * 0.56, 0.0, 4.00), 0.36, 0.18, 12, "X"), brass, col, 0.01))
 
@@ -463,10 +463,20 @@ def _make_vault_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collec
     _add_conveyor_hood(parts, "Vault_OutBot", 0.0, -4.00, 0.0, -1.0, mats, col, void_depth=0.22)
     _add_conveyor_hood(parts, "Vault_OutTop", 0.0, -4.00, 4.0, -1.0, mats, col, void_depth=0.22)
 
-    # 4 Corner Vertical Ladders at X=+-2.42, Y=+-3.40
+    # 4 Stack-Aligned Vertical Ladders at exact BP_LadderComponent (X=+-2.52, Y=+-3.70, Z=0.00..8.00 m)
+    # Uniform 0.40m rung period (0.20 + k*0.40) and unbeveled ends align seamlessly with both Mk.1 & Mk.2!
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            _add_ladder(parts, f"Vault_Lad_{sx}_{sy}", sx * 2.42, sy * 3.40, 0.30, 7.60, sx, brass, iron, col)
+            rx = sx * 2.52
+            cy_l = sy * 3.70
+            prefix = f"Vault_Lad_{sx:+.0f}_{sy:+.0f}"
+            for ry_off in (-0.28, +0.28):
+                parts.append(_p(f"{prefix}_Rail_{ry_off:+.2f}", mp.bm_box((rx, cy_l + ry_off, 4.00), (0.08, 0.08, 8.00)), iron, col, 0.0))
+            for k in range(20):
+                rz = 0.20 + k * 0.40
+                parts.append(_p(f"{prefix}_Rung_{k}", mp.bm_cylinder((rx, cy_l, rz), 0.036, 0.56, 6, "Y"), brass, col, 0.0, False))
+            for bz in (0.45, 2.00, 4.00, 6.00, 7.60):
+                parts.append(_p(f"{prefix}_Bracket_{bz:.2f}", mp.bm_box((sx * 2.34, cy_l - sy * 0.06, bz), (0.36, 0.72, 0.08)), iron, col, 0.0))
     return parts
 
 
@@ -548,36 +558,40 @@ def _render_composite(
 
 
 def main() -> int:
-    # 1. Clockwork Grand Assembler (Body + Cams + Composite Icon/QA)
-    asm_ucx = [
-        ("UCX_SM_FF_ClockworkGrandAssembler_PlinthMain", (0.0, +0.95, 0.84), (16.80, 14.60, 1.68)),
-        ("UCX_SM_FF_ClockworkGrandAssembler_PlinthRearW", (-1.65, -7.10, 0.84), (13.50, 1.50, 1.68)),
-        ("UCX_SM_FF_ClockworkGrandAssembler_Hall", (0.0, -0.20, 4.54), (15.00, 12.60, 5.72)),
-        ("UCX_SM_FF_ClockworkGrandAssembler_FrontDeck", (0.0, +7.45, 2.40), (15.40, 2.70, 1.55)),
-        ("UCX_SM_FF_ClockworkGrandAssembler_RearOut", (0.0, -7.30, 1.40), (3.00, 1.60, 2.80)),
-        ("UCX_SM_FF_ClockworkGrandAssembler_Upper", (0.0, -0.35, 9.60), (14.60, 4.40, 4.40)),
-        ("UCX_SM_FF_ClockworkGrandAssembler_PowMast", (+8.40, -4.95, 5.10), (1.10, 1.10, 10.20)),
-    ]
-    _export_single("SM_FF_ClockworkGrandAssembler", _make_grand_asm_parts, asm_ucx, Vector((22.0, -24.0, 17.5)), Vector((0.0, 0.0, 5.2)), sockets=GRAND_ASM_SOCKETS)
-    _export_single("SM_FF_ClockworkGrandAssembler_Cams", _make_grand_asm_cams_parts, [], Vector((8.5, -8.5, 4.5)), Vector((0.0, 0.0, 0.0)), qa_out=QA_DIR / "QA_SM_FF_ClockworkGrandAssembler_Cams.png", texels=0.48)
-    _render_composite("T_Icon_ClockworkGrandAssembler", "SM_FF_ClockworkGrandAssembler", _make_grand_asm_parts, _make_grand_asm_cams_parts, GRAND_ASM_CAMS_MOUNT, Vector((22.0, -24.0, 17.5)), Vector((0.0, 0.0, 5.2)))
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    only_vault = "--only-vault" in argv
 
-    # 2. Deep-Core Drill (Body + Bit + Composite Icon/QA) — 6 single-token UCX hulls clearing ladder!
-    drill_ucx = [
-        ("UCX_SM_FF_DeepCoreDrill_PlinthMain", (-0.30, -2.65, 0.70), (5.10, 10.40, 1.40)),
-        ("UCX_SM_FF_DeepCoreDrill_PlinthS", (+2.55, -5.95, 0.70), (0.60, 3.60, 1.40)),
-        ("UCX_SM_FF_DeepCoreDrill_PlinthN", (+2.55, +0.25, 0.70), (0.60, 4.60, 1.40)),
-        ("UCX_SM_FF_DeepCoreDrill_CrusherHouse", (0.0, -5.00, 2.75), (3.40, 5.90, 3.10)),
-        ("UCX_SM_FF_DeepCoreDrill_DerrickLower", (0.0, -2.00, 5.20), (4.40, 5.40, 6.80)),
-        ("UCX_SM_FF_DeepCoreDrill_DerrickUpper", (0.0, -0.90, 13.40), (3.20, 3.80, 9.70)),
-    ]
-    _export_single("SM_FF_DeepCoreDrill", _make_drill_parts, drill_ucx, Vector((19.0, -21.0, 14.5)), Vector((0.0, -1.8, 7.6)), sockets=DRILL_SOCKETS)
-    _export_single("SM_FF_DeepCoreDrill_Bit", _make_drill_bit_parts, [], Vector((5.5, -5.5, 3.5)), Vector((0.0, 0.0, 0.5)), qa_out=QA_DIR / "QA_SM_FF_DeepCoreDrill_Bit.png", texels=0.45)
-    _render_composite("T_Icon_DeepCoreDrill", "SM_FF_DeepCoreDrill", _make_drill_parts, _make_drill_bit_parts, DRILL_BIT_MOUNT, Vector((19.0, -21.0, 14.5)), Vector((0.0, -1.8, 7.6)))
+    if not only_vault:
+        # 1. Clockwork Grand Assembler (Body + Cams + Composite Icon/QA)
+        asm_ucx = [
+            ("UCX_SM_FF_ClockworkGrandAssembler_PlinthMain", (0.0, +0.95, 0.84), (16.80, 14.60, 1.68)),
+            ("UCX_SM_FF_ClockworkGrandAssembler_PlinthRearW", (-1.65, -7.10, 0.84), (13.50, 1.50, 1.68)),
+            ("UCX_SM_FF_ClockworkGrandAssembler_Hall", (0.0, -0.20, 4.54), (15.00, 12.60, 5.72)),
+            ("UCX_SM_FF_ClockworkGrandAssembler_FrontDeck", (0.0, +7.45, 2.40), (15.40, 2.70, 1.55)),
+            ("UCX_SM_FF_ClockworkGrandAssembler_RearOut", (0.0, -7.30, 1.40), (3.00, 1.60, 2.80)),
+            ("UCX_SM_FF_ClockworkGrandAssembler_Upper", (0.0, -0.35, 9.60), (14.60, 4.40, 4.40)),
+            ("UCX_SM_FF_ClockworkGrandAssembler_PowMast", (+8.40, -4.95, 5.10), (1.10, 1.10, 10.20)),
+        ]
+        _export_single("SM_FF_ClockworkGrandAssembler", _make_grand_asm_parts, asm_ucx, Vector((22.0, -24.0, 17.5)), Vector((0.0, 0.0, 5.2)), sockets=GRAND_ASM_SOCKETS)
+        _export_single("SM_FF_ClockworkGrandAssembler_Cams", _make_grand_asm_cams_parts, [], Vector((8.5, -8.5, 4.5)), Vector((0.0, 0.0, 0.0)), qa_out=QA_DIR / "QA_SM_FF_ClockworkGrandAssembler_Cams.png", texels=0.48)
+        _render_composite("T_Icon_ClockworkGrandAssembler", "SM_FF_ClockworkGrandAssembler", _make_grand_asm_parts, _make_grand_asm_cams_parts, GRAND_ASM_CAMS_MOUNT, Vector((22.0, -24.0, 17.5)), Vector((0.0, 0.0, 5.2)))
+
+        # 2. Deep-Core Drill (Body + Bit + Composite Icon/QA) — 6 single-token UCX hulls clearing ladder!
+        drill_ucx = [
+            ("UCX_SM_FF_DeepCoreDrill_PlinthMain", (-0.30, -2.65, 0.70), (5.10, 10.40, 1.40)),
+            ("UCX_SM_FF_DeepCoreDrill_PlinthS", (+2.55, -5.95, 0.70), (0.60, 3.60, 1.40)),
+            ("UCX_SM_FF_DeepCoreDrill_PlinthN", (+2.55, +0.25, 0.70), (0.60, 4.60, 1.40)),
+            ("UCX_SM_FF_DeepCoreDrill_CrusherHouse", (0.0, -5.00, 2.75), (3.40, 5.90, 3.10)),
+            ("UCX_SM_FF_DeepCoreDrill_DerrickLower", (0.0, -2.00, 5.20), (4.40, 5.40, 6.80)),
+            ("UCX_SM_FF_DeepCoreDrill_DerrickUpper", (0.0, -0.90, 13.40), (3.20, 3.80, 9.70)),
+        ]
+        _export_single("SM_FF_DeepCoreDrill", _make_drill_parts, drill_ucx, Vector((19.0, -21.0, 14.5)), Vector((0.0, -1.8, 7.6)), sockets=DRILL_SOCKETS)
+        _export_single("SM_FF_DeepCoreDrill_Bit", _make_drill_bit_parts, [], Vector((5.5, -5.5, 3.5)), Vector((0.0, 0.0, 0.5)), qa_out=QA_DIR / "QA_SM_FF_DeepCoreDrill_Bit.png", texels=0.45)
+        _render_composite("T_Icon_DeepCoreDrill", "SM_FF_DeepCoreDrill", _make_drill_parts, _make_drill_bit_parts, DRILL_BIT_MOUNT, Vector((19.0, -21.0, 14.5)), Vector((0.0, -1.8, 7.6)))
 
     # 3. Grand Storage Vault
     vault_ucx = [
-        ("UCX_SM_FF_GrandStorageVault_01", (0.0, 0.0, 4.00), (5.00, 8.20, 8.00)),
+        ("UCX_SM_FF_GrandStorageVault_01", (0.0, 0.0, 4.00), (4.85, 8.20, 8.00)),
         ("UCX_SM_FF_GrandStorageVault_Roof", (0.0, 0.0, 8.68), (4.30, 7.30, 1.36)),
         ("UCX_SM_FF_GrandStorageVault_HoodN", (0.0, +4.48, 3.40), (2.90, 0.80, 6.80)),
         ("UCX_SM_FF_GrandStorageVault_HoodS", (0.0, -4.48, 3.40), (2.90, 0.80, 6.80)),

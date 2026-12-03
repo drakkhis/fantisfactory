@@ -1,5 +1,15 @@
 # FantisFactory Changelog
 
+## [0.5.1] - 2026-12-03
+
+### Visual & UI Polish
+- **Workshop & Stone Bloomery Z-Fighting Fixes:** Separated coplanar side-wall, framing, hearth grate/ember core, chimney flue, conveyor sill, and indicator bracket planes on `SM_FF_TimberWorkshop` and `SM_FF_StoneBloomery` by `>= 2–6 cm` to eliminate exterior distance Z-fighting.
+- **HUB Milestone Send Crystal Push-Button:** Redesigned all `T_UI_HubCrystal_{Inactive,Active,Hover}` and `T_UI_HubTutorialCrystal_{Off,Inactive,Active,Hover}` textures into an overhead jewel-cut faceted sapphire push-button seated in an arcane brass-and-obsidian socket while preserving the luminous glow palette and crisp hover facet legibility.
+- **Stack-Aligned Storage Container Ladders (Mk.1 & Mk.2):** Aligned all 4 exterior ladders on both `SM_FF_TimberStorageChest` (`6,660` tris, `4.00 m` stack height) and `SM_FF_GrandStorageVault` (`9,624` tris, `8.00 m` stack height) to matching `(X = ±2.52, Y = ±3.70)` rails and a continuous `0.40 m` rung cadence (`0.20 + k × 0.40 m`) across Mk.1+Mk.1, Mk.2+Mk.1, and Mk.2+Mk.2 stacks.
+
+### Technical
+- Re-imported all updated meshes, buildable icons (`400` square icon pairs, `violations=0`), and HUB crystal UI textures cleanly (`0` errors); maintained strictly **5 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6`, `0` `Fantis`/`FF` `adjustor` thunk hits in Win64 Shipping PDBs, pure `FantisFactory/Content/` (`.uasset`/`.umap` only), and passing C++20 unit tests and environment checks.
+
 ## [0.5.0] - 2026-12-03
 
 ### Tier 7 — Sky-Silver Metallurgy, High Alchemy & Hover-Flight
