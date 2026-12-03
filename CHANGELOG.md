@@ -1,5 +1,28 @@
 # FantisFactory Changelog
 
+## [0.5.0] - 2026-12-03
+
+### Tier 7 — Sky-Silver Metallurgy, High Alchemy & Hover-Flight
+- **Sky-Silver & High Alchemy Chains:** Added Sky-Silver Ore/Ingot/Shards/Slurry, Vitriol Elixir, Gilded Sky-Silver Plate, Runed Sky-Silver Casing, Aether-Ley Cell, Void-Ward Filter, Astral Resonator, and Astral Chronometer Core with full 256/512px icons and custom meshes.
+- **Machines, Logistics & Equipment:** Added **Alchemical Calcinator** (with vanilla floating-liquid suppression), **Levitation Conveyors & Lifts Mk.5** (`780`/min), **Arcane Hover Cloak**, **Arcane Warding Vestments**, and **Archmage's Grimoire**.
+
+### Tier 8 — Mana Core Reactors, Familiar Couriers, Runic Monoliths & Spire Phase 4
+- **Power, Conversion & Extraction:** Added **Mana Core Reactor** (`2,500 MW`), **Runic Resonance Monolith** (with foundation/uneven-surface placement and bar geometry fixes), **Arcane Familiar Rookery** & **Clockwork Owl Familiar** aerial couriers, **Runed Deep-Bore Mk.3**, and **Ley-Well Resonator & Tap**.
+- **Sulfur Endgame & Spire Phase 4:** Added full Tier 8 items/fluids (Aether-Flux Core, Starfire Propulsion Engine, Condensed Star-Core, Celestial Plasma, Starfire Elixir, Starlight Aqua Regia, Void-Shard/Astral Ash chains), **Spire of Ascension (Phase 4)** + Constellation Halo & Floating Islands, Tier 7–8 Milestones, Scholar's Study (MAM) nodes, Quartermaster Stall packs, and `30` Tier 7–8 Runic Cipher-Slate Alternates.
+
+### Tier 6–7 Steam Power Overhaul & Steam Crafting System
+- **Mk.2 & Monumental Mk.3 Steam Power:** Added **Superheated Steam** (`250 MJ/m³`), Tier 6 **Mithril Pressure Boiler Mk.2** & **Mithril Steam Turbine Mk.2** (`600 MW`), and redesigned Tier 7 **Runic Aether-Core Boiler Mk.3** & **Astral Steam Dynamo** (`1,250 MW`, ~2×2-foundation cathedral chassis, twin copper condenser towers, corner arcane obelisks/pylon, and 3-stage vertical spinning gyroscope).
+- **Steam Crafting & Hard Drive Alternates:** Added `3` baseline steam crafting recipes (**Steam-Forged Boiler Plate**, **Superheated Extruded Brass Tubing**, **Superheated Vitriol Synthesis**), upgraded **Steamed Copper Sheet**, and added `7` steam-powered Runic Cipher-Slate Alternates (**Steam-Cured Elastic Resin**, **Steam-Pressed Steel Girders**, **Superheated Steam-Blast Steel**, **Hydrothermal Quartz Crystal**, **Autoclaved Sky-Silver Slurry**, **Steam-Cracked Aether Spirits**, and **Steam-Catalyzed Aqua Regia**).
+
+### Master Aldric Animated Parchment Proclamations
+- Replaced all Space Elevator ADA slideshows (Phases 1–5) with native `UFFPresentationSlideWidget` + `21` `UFFSlide_*` Slate widgets across `43` subtitle routes using `111` medieval parchment layers synced to Master Aldric voiceover and phase-matched *Bard's Guild* Boombox music (`ff.PlaySpireSlide`).
+
+### Recipe Balance & Acoustic Audio
+- Rebalanced Tier 3–4 Brass Tubing (`20/min`), Refined Brass (`60/min`), Molded Brass Tubing (`50/min`), **Alternate: Master Kiln** (`4:1`), **Alternate: Peat Coal** (`3:1`), **Alternate: Quartz-Faced Cogitator** (`10/min`), and **Conjured Timber** (`120/min`), plus added Tier 6–8 acoustic SFX profiles in `FantisAudioPatcher`.
+
+### Technical
+- Maintained strictly **5 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6`, `0` `Fantis`/`FF` `adjustor` thunk hits in Win64 Shipping PDBs, `400` square icon pairs (`violations=0`), pure `FantisFactory/Content/` (`.uasset`/`.umap` only), and passing C++20 unit tests, editor build, and environment checks.
+
 ## [0.4.2] - 2026-12-02
 
 ### Mesh Solidification & 2K PBR Re-Bake (The Keep HUB & Tier 6 Railways)
