@@ -680,6 +680,16 @@ public:
 	UTape_FF_MedievalMixtape();
 };
 
+/** Standalone free (0 Coupon) AWESOME Shop schematic granting the Bard's Guild medieval Boombox mixtape. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Shop_MedievalMixtape : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_Shop_MedievalMixtape();
+};
+
 /**
  * Populates FantisFactory equipment/recipe/schematic CDOs, configures Tier 0-1
  * item/buildable identities and build costs, moves Recipe_Chainsaw from Tier 2
@@ -703,6 +713,7 @@ public:
 	static void SyncAwesomeShopSchematicsInWorld(UWorld* World);
 	static void InitCustomSteamRecipeCDO(UFGRecipe* RecipeCDO, const FText& DisplayName, float DurationSec, float Priority);
 	static void InitCustomAlternateSchematicCDO(UFGSchematic* SchemCDO, const FText& DisplayName, const FText& Desc, int32 TechTier);
+	static void InitShopTapeSchematicCDO(UFGSchematic* SchemCDO);
 
 	struct FRecipeIngredientSpec
 	{

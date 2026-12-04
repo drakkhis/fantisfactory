@@ -1,5 +1,21 @@
 # FantisFactory Changelog
 
+## [0.5.4] - 2026-12-04
+
+### Machines, Pipes & VFX Fixes
+- **Astral Ley-Line Augmenter AAA Overhaul & Live Vortex Tracking:** Rebuilt `SM_FF_AstralPowerAugmenter` (`10,040` tris) and `SM_FF_AstralPowerAugmenter_Core` (`2,352` tris) with a stepped octagonal plinth, radial conduits, pier alcoves, dual wrought-iron/brass ribs, `11.30 m` tension ring with 8 focusing lenses, emitter spire, and collimator halo. Added Game-Thread live VFX tracking so the floating crystal follows the active Somersloop vortex cleanly across idle/unfueled/fueled states while suppressing `mVFX_VentSmoke`.
+- **Clockwork Booster Pump & Pipe Seam Fixes:** Rescaled `SM_FF_ClockworkPump` (`2,436` tris) to compensate for `PumpMesh` `0.76` scale so it wraps cleanly outside pipelines with a grounded power mast and indicator bracket; eliminated side UV seams on **Copper Pipe Mk.1** (`SM_FF_CopperPipe_Mk1`) and **Mithril Pipe Mk.2** (`SM_FF_MithrilPipe_Mk2`).
+- **Guild Tribute Kiln (`Build_ResourceSink_C`) Debris VFX Fix:** Hid `SM_ResourceSink_VFX_01` and suppressed vanilla debris/dust `UFXSystemComponent`s across begin play, production/idle hooks, and active ticks so ash/gravel particles no longer spill out of the brick dome.
+
+### Equipment, Mixtape, Icons & Naming Fixes
+- **Arcane Hover Cloak Alignment & Polish:** Re-aligned `SM_FF_ArcaneHoverCloak` (`2,548` tris) to `SK_3pHoverPack_01` dorsal component space (`+Y` outward, `Z = 1.07–1.66 m`) so it mounts cleanly on the pioneer's back instead of under their feet, and seated wing crystal gems flush onto the upper gold spars.
+- **Free Medieval Boombox Mixtape (*Bard's Guild: Songs of the Realm*):** Added a standalone `0`-Coupon AWESOME Shop schematic (`USchematic_FF_Shop_MedievalMixtape`) in the Boombox Tapes category (`SC_RSS_Boombox_C`), kept `ResourceSink_Boombox_C` repeatable, and unconditionally unlocked the free tape on loaded saves.
+- **Crossbow Bolts, Silk Parachute Icon & Recipe Naming:** Fixed the 45° sideways arrowhead tilt on **Iron Bolt**, **Shock-Ward Bolt**, and **Shatter Bolt**; redesigned **Silk Parachute** (`SM_FF_GliderCanopy_Item` / `T_Icon_GliderCanopy`) as an open billowing parachute canopy over a harness pack so it no longer resembles Alclad Aluminum Sheets; renamed `Alternate: Fine Alchemical Powder` -> `Alternate: Fine Blasting Powder`.
+- **Global Z-Fighting Cleanup & Melee Weapons:** Eliminated near-coplanar Z-fighting across 263 static meshes and included updated **Warding Rod** & **Thunder-Maul** melee weapon assets.
+
+### Technical
+- Verified `403` square icon pairs (`violations=0`), strictly **5 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6` with `0` shader errors, `0` Win64 PDB `adjustor` thunk hits, pure `FantisFactory/Content/`, and passing C++20 unit tests and environment checks.
+
 ## [0.5.3] - 2026-12-04
 
 ### Machine Redesigns, Wire & Grid Alignment

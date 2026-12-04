@@ -19,6 +19,7 @@ Run:
 
 from __future__ import annotations
 
+import argparse
 import math
 import sys
 from pathlib import Path
@@ -66,7 +67,7 @@ def _bm_taper_horn(p0: tuple[float, float, float], p1: tuple[float, float, float
     return bm
 
 
-def _bm_crystal_prism(center, radius, height, sides=6, rot_deg=(0.0, 0.0, 0.0)) -> bmesh.types.BMesh:
+def _bm_crystal_prism(center, radius, height, sides=6, rot_deg=(0.0, 0.0, 0.0), axial_roll_deg=0.0) -> bmesh.types.BMesh:
     bm = bmesh.new()
     base_h = height * 0.68
     b_ring, m_ring = [], []
@@ -83,7 +84,11 @@ def _bm_crystal_prism(center, radius, height, sides=6, rot_deg=(0.0, 0.0, 0.0)) 
         bm.faces.new((m_ring[k], m_ring[kn], apex))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     rot_m = Euler([math.radians(a) for a in rot_deg], "XYZ").to_matrix().to_4x4()
-    bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(center)) @ rot_m, verts=bm.verts)
+    bmesh.ops.transform(
+        bm,
+        matrix=Matrix.Translation(Vector(center)) @ rot_m @ Matrix.Rotation(math.radians(axial_roll_deg), 4, "Z"),
+        verts=bm.verts,
+    )
     return bm
 
 
@@ -204,7 +209,7 @@ def build_beast_essence_phial() -> None:
 
 def _add_crossbow_quarrel(parts, idx, cx, cy, shaft_mat, head_mat, vane_mat, tip_mat, col, length=0.58):
     parts.append(mp.create_part(f"Bolt_{idx}_Shaft", mp.bm_cylinder((cx, cy, 0.028), 0.016, length, 10, "X"), shaft_mat, col, 0.002))
-    parts.append(mp.create_part(f"Bolt_{idx}_Head", _bm_crystal_prism((cx + length * 0.5 - 0.01, cy, 0.028), 0.026, 0.115, 4, (0.0, 90.0, 45.0)), head_mat, col, 0.002))
+    parts.append(mp.create_part(f"Bolt_{idx}_Head", _bm_crystal_prism((cx + length * 0.5 - 0.01, cy, 0.028), 0.026, 0.115, 4, (0.0, 90.0, 0.0), axial_roll_deg=45.0), head_mat, col, 0.002))
     parts.append(mp.create_part(f"Bolt_{idx}_Band", mp.bm_tube_ring((cx + length * 0.45, cy, 0.028), 0.022, 0.014, 0.024, 10, "X"), tip_mat, col, 0.001))
     for vz in (-0.018, 0.018):
         parts.append(mp.create_part(f"Bolt_{idx}_Vane_{vz:.2f}", mp.bm_box((cx - length * 0.40, cy, 0.028 + vz), (0.095, 0.006, 0.022)), vane_mat, col, 0.001))
@@ -216,7 +221,7 @@ def build_iron_bolt() -> None:
     parts = []
     for idx, (cy, dz) in enumerate(((-0.075, 0.0), (0.075, 0.0), (0.0, 0.068))):
         parts.append(mp.create_part(f"IBolt_S_{idx}", mp.bm_cylinder((0.0, cy, 0.036 + dz), 0.018, 0.54, 10, "X"), oak, col, 0.002))
-        parts.append(mp.create_part(f"IBolt_H_{idx}", _bm_crystal_prism((0.26, cy, 0.036 + dz), 0.032, 0.125, 4, (0.0, 90.0, 45.0)), iron, col, 0.002))
+        parts.append(mp.create_part(f"IBolt_H_{idx}", _bm_crystal_prism((0.26, cy, 0.036 + dz), 0.032, 0.125, 4, (0.0, 90.0, 0.0), axial_roll_deg=45.0), iron, col, 0.002))
         for ang in (-35.0, 35.0):
             parts.append(mp.create_part(f"IBolt_F_{idx}_{ang}", mp.bm_box((-0.21, cy, 0.036 + dz), (0.095, 0.044, 0.006), rot_deg=(ang, 0.0, 0.0)), brass, col, 0.001))
     parts.append(mp.create_part("IBolt_Strap", mp.bm_tube_ring((-0.02, 0.0, 0.056), 0.11, 0.088, 0.046, 14, "X"), leather, col, 0.003, bevel_segments=1))
@@ -230,7 +235,7 @@ def build_shock_ward_bolt() -> None:
     for idx, (cy, dz) in enumerate(((-0.075, 0.0), (0.075, 0.0), (0.0, 0.068))):
         parts.append(mp.create_part(f"SBolt_S_{idx}", mp.bm_cylinder((0.0, cy, 0.036 + dz), 0.018, 0.54, 10, "X"), iron, col, 0.002))
         parts.append(mp.create_part(f"SBolt_C_{idx}", mp.bm_tube_ring((0.14, cy, 0.036 + dz), 0.030, 0.018, 0.085, 10, "X"), gold, col, 0.002))
-        parts.append(mp.create_part(f"SBolt_H_{idx}", _bm_crystal_prism((0.25, cy, 0.036 + dz), 0.034, 0.125, 4, (0.0, 90.0, 45.0)), cyan, col, 0.002))
+        parts.append(mp.create_part(f"SBolt_H_{idx}", _bm_crystal_prism((0.25, cy, 0.036 + dz), 0.034, 0.125, 4, (0.0, 90.0, 0.0), axial_roll_deg=45.0), cyan, col, 0.002))
         parts.append(mp.create_part(f"SBolt_F_{idx}", mp.bm_box((-0.21, cy, 0.036 + dz), (0.095, 0.044, 0.006)), brass, col, 0.001))
     parts.append(mp.create_part("SBolt_Strap", mp.bm_tube_ring((-0.02, 0.0, 0.056), 0.11, 0.088, 0.046, 14, "X"), leather, col, 0.003, bevel_segments=1))
     _finalize_item("SM_FF_ShockWardBolt", parts, col, iron, "T_Icon_ShockWardBolt", (0.76, -0.84, 0.68), 0.06)
@@ -243,8 +248,8 @@ def build_shatter_bolt() -> None:
     for idx, (cy, dz) in enumerate(((-0.075, 0.0), (0.075, 0.0), (0.0, 0.068))):
         parts.append(mp.create_part(f"ShBolt_S_{idx}", mp.bm_cylinder((0.0, cy, 0.036 + dz), 0.018, 0.50, 10, "X"), oak, col, 0.002))
         parts.append(mp.create_part(f"ShBolt_Col_{idx}", mp.bm_tube_ring((0.20, cy, 0.036 + dz), 0.034, 0.018, 0.038, 10, "X"), brass, col, 0.002))
-        for sy in (-0.018, 0.018):
-            parts.append(mp.create_part(f"ShBolt_Shard_{idx}_{sy}", _bm_crystal_prism((0.24, cy + sy, 0.036 + dz), 0.022, 0.11, 5, (0.0, 90.0, sy * 300.0)), quartz if sy > 0 else cyan, col, 0.001))
+        for sy in (-0.020, 0.020):
+            parts.append(mp.create_part(f"ShBolt_Shard_{idx}_{sy}", _bm_crystal_prism((0.215, cy + sy, 0.036 + dz), 0.022, 0.115, 5, (0.0, 90.0, 0.0), axial_roll_deg=0.0), quartz if sy > 0 else cyan, col, 0.001))
         parts.append(mp.create_part(f"ShBolt_F_{idx}", mp.bm_box((-0.20, cy, 0.036 + dz), (0.095, 0.044, 0.006)), brass, col, 0.001))
     parts.append(mp.create_part("ShBolt_Strap", mp.bm_tube_ring((-0.02, 0.0, 0.056), 0.11, 0.088, 0.046, 14, "X"), leather, col, 0.003, bevel_segments=1))
     _finalize_item("SM_FF_ShatterBolt", parts, col, oak, "T_Icon_ShatterBolt", (0.76, -0.84, 0.68), 0.06)
@@ -281,6 +286,17 @@ def build_pulse_nobelisk() -> None:
 
 
 def main() -> int:
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser(description="Build MAM bestiary remains and ammo")
+    parser.add_argument("--only-bolts", action="store_true", help="Build only IronBolt, ShockWardBolt, and ShatterBolt")
+    args = parser.parse_args(argv)
+
+    if args.only_bolts:
+        build_iron_bolt()
+        build_shock_ward_bolt()
+        build_shatter_bolt()
+        return 0
+
     build_hog_remains()
     build_spitter_remains()
     build_stinger_remains()

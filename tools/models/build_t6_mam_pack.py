@@ -484,6 +484,10 @@ def build_astral_scrying_spire() -> None:
 # 5-6. Astral Ley-Line Augmenter (Build_AlienPowerBuilding_C): Base + Core
 # ---------------------------------------------------------------------------
 
+# Measured from Build_AlienPowerBuilding AnimSequence AlienPower_Idle1 (Sommersloop bone Z = 1049.5 cm)
+# + Blueprint CDO mVFX_SummerSloop_Loc_Offset (+80.0 cm) = 1129.5 cm (11.30 m active unfueled vortex center)
+AUGMENTER_CORE_Z = 11.30
+
 AUGMENTER_SOCKETS = _ue_sockets([
     ("Foot_01", 723.0, 977.0, 85.0),
     ("Foot_02", -723.0, 977.0, 85.0),
@@ -496,6 +500,36 @@ AUGMENTER_SOCKETS = _ue_sockets([
 ])
 
 
+def _bm_oct_frustum(z0: float, z1: float, r0: float, r1: float, rot_z_deg: float = 22.5) -> bmesh.types.BMesh:
+    """Create a clean 8-sided tapered octagonal prism aligned with rot_z_deg."""
+    from mathutils import Matrix
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=8, radius1=r0, radius2=r1, depth=(z1 - z0))
+    bmesh.ops.rotate(bm, cent=(0.0, 0.0, 0.0), matrix=Matrix.Rotation(math.radians(rot_z_deg), 3, "Z"), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=(0.0, 0.0, 0.5 * (z0 + z1)), verts=bm.verts)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def _bm_tilted_ring(
+    center: tuple[float, float, float],
+    r_outer: float,
+    r_inner: float,
+    thickness: float,
+    segs: int,
+    rot_deg: tuple[float, float, float],
+) -> bmesh.types.BMesh:
+    """Create a tube ring rotated in 3D around its center."""
+    from mathutils import Euler
+    bm = mp.bm_tube_ring((0.0, 0.0, 0.0), r_outer, r_inner, thickness, segs, "Z")
+    rot_mat = Euler(tuple(math.radians(a) for a in rot_deg), "XYZ").to_matrix()
+    bmesh.ops.rotate(bm, cent=(0.0, 0.0, 0.0), matrix=rot_mat, verts=bm.verts)
+    if center != (0.0, 0.0, 0.0):
+        bmesh.ops.translate(bm, vec=center, verts=bm.verts)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
 def _make_augmenter_base_parts(m: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
     basalt, stone, iron, mithril, brass, gold, copper, cyan, violet, void = (
         m["M_FF_DarkBasalt"], m["M_FF_DressedStone"], m["M_FF_WroughtIron"],
@@ -505,81 +539,221 @@ def _make_augmenter_base_parts(m: dict[str, bpy.types.Material], col: bpy.types.
     )
     parts: list[bpy.types.Object] = []
 
-    parts.append(_p("APA_CenterPlinth", mp.bm_frustum(0.0, 1.30, 7.20, 7.20, 6.40, 6.40), basalt, col, 0.025))
-    parts.append(_p("APA_HearthDeck", mp.bm_frustum(1.30, 2.40, 6.20, 6.20, 5.40, 5.40), stone, col, 0.02))
-    parts.append(_p("APA_HearthRim", mp.bm_tube_ring((0.0, 0.0, 2.55), 5.35, 4.10, 0.45, 24, "Z"), brass, col, 0.0))
-    parts.append(_p("APA_FocusEmitter", mp.bm_cylinder((0.0, 0.0, 2.55), 3.60, 0.36, 16, "Z"), cyan, col, 0.0, smooth=False))
-    parts.append(_p("APA_FocusSpindle", mp.bm_cylinder((0.0, 0.0, 4.80), 1.45, 4.40, 12, "Z", radius2=0.35), mithril, col, 0.0))
-    parts.append(_p("APA_EmitterTip", mp.bm_cylinder((0.0, 0.0, 7.30), 0.72, 0.90, 8, "Z", radius2=0.10), violet, col, 0.0, smooth=False))
+    # 1. Multi-Tiered Octagonal Citadel Plinth & Stepped Sanctum Deck (Z=0.0..2.85 m)
+    parts.append(_p("APA_BaseOctSkirt", _bm_oct_frustum(0.0, 1.05, 7.65, 7.20), basalt, col, 0.025))
+    parts.append(_p("APA_BaseOctCornice", _bm_oct_frustum(1.05, 1.38, 7.38, 7.26), stone, col, 0.02))
+    parts.append(_p("APA_DeckOctTier", _bm_oct_frustum(1.38, 2.26, 6.65, 6.08), stone, col, 0.02))
+    parts.append(_p("APA_DeckBrassBand", _bm_oct_frustum(2.26, 2.44, 6.18, 6.02), brass, col, 0.015))
+
+    # Concentric Astrolabe Basin Rim & Glowing Arcane Pool
+    parts.append(_p("APA_BasinIronRing", mp.bm_tube_ring((0.0, 0.0, 2.48), 5.65, 4.95, 0.42, 20, "Z"), iron, col, 0.0))
+    parts.append(_p("APA_BasinBrassRim", mp.bm_tube_ring((0.0, 0.0, 2.66), 5.12, 4.32, 0.34, 20, "Z"), brass, col, 0.0))
+    parts.append(_p("APA_BasinGoldTrim", mp.bm_tube_ring((0.0, 0.0, 2.86), 4.86, 4.62, 0.14, 20, "Z"), gold, col, 0.0))
+    parts.append(_p("APA_FocusPool", mp.bm_cylinder((0.0, 0.0, 2.42), 4.35, 0.24, 16, "Z"), cyan, col, 0.0, smooth=False))
+    parts.append(_p("APA_InnerAstrolabeRing", mp.bm_tube_ring((0.0, 0.0, 2.58), 3.15, 2.88, 0.14, 16, "Z"), gold, col, 0.0))
+
+    # 2. Sculpted Multi-Stage Central Focal Emitter Pedestal (stops cleanly at Z=7.49 m, ~1.85 m below 11.30 m core bottom!)
+    parts.append(_p("APA_EmitBaseOct", _bm_oct_frustum(2.44, 3.24, 2.10, 1.72), basalt, col, 0.02))
+    parts.append(_p("APA_EmitBaseCollar", mp.bm_tube_ring((0.0, 0.0, 3.30), 1.84, 1.32, 0.24, 16, "Z"), brass, col, 0.0))
+    parts.append(_p("APA_EmitShaft", mp.bm_cylinder((0.0, 0.0, 4.90), 1.36, 3.20, 12, "Z", radius2=0.64), mithril, col, 0.0))
+    parts.append(_p("APA_EmitCoilLow", mp.bm_tube_ring((0.0, 0.0, 4.35), 1.32, 1.06, 0.22, 16, "Z"), copper, col, 0.0))
+    parts.append(_p("APA_EmitCoilHigh", mp.bm_tube_ring((0.0, 0.0, 5.55), 1.04, 0.80, 0.20, 16, "Z"), gold, col, 0.0))
+    parts.append(_p("APA_EmitCup", mp.bm_cylinder((0.0, 0.0, 6.62), 0.64, 0.44, 12, "Z", radius2=0.92), brass, col, 0.0))
+    parts.append(_p("APA_EmitCrownRing", mp.bm_tube_ring((0.0, 0.0, 6.88), 0.98, 0.66, 0.16, 16, "Z"), gold, col, 0.0))
+    parts.append(_p("APA_EmitTip", mp.bm_cylinder((0.0, 0.0, 7.20), 0.56, 0.58, 6, "Z", radius2=0.12), violet, col, 0.0, smooth=False))
+
+    for k in range(4):
+        a_fin = math.radians(k * 90.0)
+        fx, fy = math.cos(a_fin), math.sin(a_fin)
+        parts.append(_p(f"APA_EmitFin_{k}", mp.bm_beam((fx * 1.92, fy * 1.92, 2.72), (fx * 0.86, fy * 0.86, 6.44), 0.18, 0.34), brass, col, 0.012))
+        parts.append(_p(f"APA_EmitFinCap_{k}", mp.bm_box((fx * 1.96, fy * 1.96, 2.74), (0.34, 0.28, 0.46), rot_deg=(0.0, 0.0, k * 90.0)), gold, col, 0.01))
+        a_pipe = math.radians(k * 90.0 + 45.0)
+        px, py = math.cos(a_pipe), math.sin(a_pipe)
+        parts.append(_p(f"APA_EmitPipe_{k}", mp.bm_beam((px * 1.65, py * 1.65, 3.05), (px * 0.88, py * 0.88, 6.58), 0.15, 0.15), copper, col, 0.0))
+
+    # 3. Eight Masonry Corner Piers, Buttress Corbels, Alcoves & Compound Gothic-Arcane Support Ribs
+    r_p0, z_p0 = 10.45, 5.45
+    r_p1, z_p1 = 8.80, AUGMENTER_CORE_Z
+    r_p2, z_p2 = 6.90, 14.35
+    r_p3, z_p3 = 5.48, 16.75
+
+    ring_pts: list[tuple[float, float]] = []
+    mid_ring_pts: list[tuple[float, float]] = []
 
     for idx, (_sname, (sx, sy, _sz)) in enumerate(AUGMENTER_SOCKETS):
         ang_deg = math.degrees(math.atan2(sy, sx))
         r_len = math.hypot(sx, sy)
         ux, uy = sx / r_len, sy / r_len
-        parts.append(_p(f"APA_FootPad_{idx}", mp.bm_box((sx, sy, 0.85), (2.45, 2.45, 1.70), rot_deg=(0.0, 0.0, ang_deg)), basalt, col, 0.025))
-        parts.append(_p(f"APA_Pylon_{idx}", mp.bm_box((ux * 10.60, uy * 10.60, 3.60), (2.25, 2.25, 4.40), rot_deg=(0.0, 0.0, ang_deg)), stone, col, 0.02))
-        parts.append(_p(f"APA_PylonGem_{idx}", mp.bm_box((ux * 11.78, uy * 11.78, 3.80), (0.28, 0.65, 1.80), rot_deg=(0.0, 0.0, ang_deg)), violet, col, 0.0, smooth=False))
-        parts.append(_p(f"APA_RibLower_{idx}", mp.bm_beam((ux * 10.40, uy * 10.40, 5.40), (ux * 8.10, uy * 8.10, 12.20), 0.78, 0.78), iron, col, 0.015))
-        parts.append(_p(f"APA_RibUpper_{idx}", mp.bm_beam((ux * 8.10, uy * 8.10, 12.20), (ux * 5.30, uy * 5.30, 15.50), 0.62, 0.62), mithril, col, 0.015))
-        parts.append(_p(f"APA_Finial_{idx}", mp.bm_cylinder((ux * 5.30, uy * 5.30, 16.45), 0.34, 1.65, 8, "Z", radius2=0.10), gold, col, 0.0))
+        tx, ty = -uy, ux
 
-    parts.append(_p("APA_HaloRingMain", mp.bm_tube_ring((0.0, 0.0, 15.50), 5.65, 4.95, 0.62, 24, "Z"), gold, col, 0.0))
-    parts.append(_p("APA_HaloRingRune", mp.bm_tube_ring((0.0, 0.0, 15.50), 4.92, 4.78, 0.24, 24, "Z"), cyan, col, 0.0, smooth=False))
+        ring_pts.append((ux * 10.60, uy * 10.60))
+        mid_ring_pts.append((ux * r_p1, uy * r_p1))
 
-    ring_pts = []
-    for _n, (sx_s, sy_s, _) in AUGMENTER_SOCKETS:
-        rr = math.hypot(sx_s, sy_s)
-        ring_pts.append(((sx_s / rr) * 10.60, (sy_s / rr) * 10.60))
+        parts.append(_p(f"APA_FootPadLow_{idx}", mp.bm_box((sx, sy, 0.56), (2.72, 2.72, 1.12), rot_deg=(0.0, 0.0, ang_deg)), basalt, col, 0.025))
+        parts.append(_p(f"APA_FootPadTop_{idx}", mp.bm_box((sx * 0.96, sy * 0.96, 1.38), (2.36, 2.36, 0.56), rot_deg=(0.0, 0.0, ang_deg)), iron, col, 0.018))
+        parts.append(_p(f"APA_PylonMain_{idx}", mp.bm_box((ux * 10.60, uy * 10.60, 3.35), (2.18, 2.18, 4.30), rot_deg=(0.0, 0.0, ang_deg)), stone, col, 0.02))
+        parts.append(_p(f"APA_PylonCap_{idx}", mp.bm_box((ux * 10.55, uy * 10.55, 5.58), (2.46, 2.46, 0.34), rot_deg=(0.0, 0.0, ang_deg)), brass, col, 0.015))
+        parts.append(_p(f"APA_Buttress_{idx}", mp.bm_beam((ux * 12.25, uy * 12.25, 1.35), (ux * 11.42, uy * 11.42, 2.46), 0.72, 0.56), basalt, col, 0.018))
+
+        # Framed Lantern / Rune Alcove on Outer Pier Face (strictly proud >= 4 cm, zero Z-fighting, unobstructed)
+        parts.append(_p(f"APA_AlcoveBack_{idx}", mp.bm_box((ux * 11.73, uy * 11.73, 3.65), (0.14, 0.96, 2.04), rot_deg=(0.0, 0.0, ang_deg)), basalt, col, 0.0))
+        parts.append(_p(f"APA_AlcoveGem_{idx}", mp.bm_box((ux * 11.83, uy * 11.83, 3.65), (0.14, 0.54, 1.56), rot_deg=(0.0, 0.0, ang_deg)), violet, col, 0.0, smooth=False))
+        parts.append(_p(f"APA_AlcoveTop_{idx}", mp.bm_box((ux * 11.88, uy * 11.88, 4.68), (0.28, 1.12, 0.22), rot_deg=(0.0, 0.0, ang_deg)), brass, col, 0.0))
+        parts.append(_p(f"APA_AlcoveBot_{idx}", mp.bm_box((ux * 11.88, uy * 11.88, 2.62), (0.28, 1.12, 0.22), rot_deg=(0.0, 0.0, ang_deg)), brass, col, 0.0))
+        for side in (-1.0, 1.0):
+            jx = ux * 11.86 + tx * (side * 0.46)
+            jy = uy * 11.86 + ty * (side * 0.46)
+            parts.append(_p(f"APA_AlcoveJamb_{idx}_{side:.0f}", mp.bm_box((jx, jy, 3.65), (0.24, 0.18, 1.96), rot_deg=(0.0, 0.0, ang_deg)), gold, col, 0.0))
+
+        # Grounded Radial Glowing Arcane Conduit Channel (connecting pier base to central octagonal plinth)
+        parts.append(_p(f"APA_ConduitTrough_{idx}", mp.bm_beam((ux * 9.65, uy * 9.65, 0.36), (ux * 6.95, uy * 6.95, 0.96), 0.62, 0.44), basalt, col, 0.0))
+        parts.append(_p(f"APA_ConduitGlow_{idx}", mp.bm_beam((ux * 9.55, uy * 9.55, 0.60), (ux * 7.05, uy * 7.05, 1.20), 0.22, 0.12), cyan, col, 0.0, smooth=False))
+
+        # Compound Curved Gothic-Arcane Support Rib (Inner Iron Arch + Outer Mithril/Brass Filigree Truss)
+        parts.append(_p(f"APA_RibIn0_{idx}", mp.bm_beam((ux * r_p0, uy * r_p0, z_p0), (ux * r_p1, uy * r_p1, z_p1), 0.54, 0.50), iron, col, 0.015))
+        parts.append(_p(f"APA_RibIn1_{idx}", mp.bm_beam((ux * r_p1, uy * r_p1, z_p1), (ux * r_p2, uy * r_p2, z_p2), 0.46, 0.44), iron, col, 0.015))
+        parts.append(_p(f"APA_RibIn2_{idx}", mp.bm_beam((ux * r_p2, uy * r_p2, z_p2), (ux * r_p3, uy * r_p3, z_p3), 0.40, 0.38), mithril, col, 0.012))
+
+        parts.append(_p(f"APA_RibOut0_{idx}", mp.bm_beam((ux * (r_p0 + 0.85), uy * (r_p0 + 0.85), z_p0 + 0.15), (ux * (r_p1 + 0.88), uy * (r_p1 + 0.88), z_p1 + 0.10), 0.28, 0.28), mithril, col, 0.0))
+        parts.append(_p(f"APA_RibOut1_{idx}", mp.bm_beam((ux * (r_p1 + 0.88), uy * (r_p1 + 0.88), z_p1 + 0.10), (ux * (r_p2 + 0.62), uy * (r_p2 + 0.62), z_p2 + 0.25), 0.24, 0.24), brass, col, 0.0))
+        parts.append(_p(f"APA_RibOut2_{idx}", mp.bm_beam((ux * (r_p2 + 0.62), uy * (r_p2 + 0.62), z_p2 + 0.25), (ux * (r_p3 + 0.30), uy * (r_p3 + 0.30), z_p3 + 0.45), 0.20, 0.20), gold, col, 0.0))
+
+        parts.append(_p(f"APA_RibTieA_{idx}", mp.bm_beam((ux * 9.62, uy * 9.62, 8.38), (ux * 10.50, uy * 10.50, 8.38), 0.22, 0.24), brass, col, 0.0))
+        parts.append(_p(f"APA_RibTieB_{idx}", mp.bm_beam((ux * r_p1, uy * r_p1, z_p1), (ux * (r_p1 + 0.90), uy * (r_p1 + 0.90), z_p1 + 0.10), 0.36, 0.44), gold, col, 0.0))
+        parts.append(_p(f"APA_RibTieC_{idx}", mp.bm_beam((ux * r_p2, uy * r_p2, z_p2), (ux * (r_p2 + 0.64), uy * (r_p2 + 0.64), z_p2 + 0.25), 0.28, 0.32), brass, col, 0.0))
+
+        # Sculpted Arcane Focusing-Lens Bracket at Z=AUGMENTER_CORE_Z aimed directly at crystal center (0, 0, 11.30)
+        parts.append(_p(f"APA_LensYoke_{idx}", mp.bm_beam((ux * (r_p1 - 0.15), uy * (r_p1 - 0.15), z_p1), (ux * (r_p1 - 1.25), uy * (r_p1 - 1.25), z_p1), 0.34, 0.34), brass, col, 0.0))
+        parts.append(_p(f"APA_LensSleeve_{idx}", mp.bm_box((ux * (r_p1 - 1.35), uy * (r_p1 - 1.35), z_p1), (0.52, 0.56, 0.56), rot_deg=(0.0, 0.0, ang_deg)), mithril, col, 0.0))
+        parts.append(_p(f"APA_LensCrystal_{idx}", mp.bm_box((ux * (r_p1 - 1.64), uy * (r_p1 - 1.64), z_p1), (0.24, 0.34, 0.34), rot_deg=(0.0, 0.0, ang_deg)), cyan, col, 0.0, smooth=False))
+
+        # Upper Gothic Spire & Finial atop Halo Crown (finial tips ~18.30 m)
+        parts.append(_p(f"APA_CrownPed_{idx}", mp.bm_box((ux * r_p3, uy * r_p3, 17.25), (0.64, 0.64, 0.72), rot_deg=(0.0, 0.0, ang_deg)), brass, col, 0.0))
+        parts.append(_p(f"APA_FinialSpire_{idx}", mp.bm_cylinder((ux * r_p3, uy * r_p3, 17.82), 0.30, 1.00, 6, "Z", radius2=0.05), gold, col, 0.0))
+        parts.append(_p(f"APA_FinialGem_{idx}", mp.bm_cylinder((ux * r_p3, uy * r_p3, 17.55), 0.22, 0.34, 6, "Z"), violet, col, 0.0, smooth=False))
+
+    # 4. Mid-Level Cross-Bracing Tension Ring (Z=11.30m) & Detailed Curtain Walls
     for i in range(len(ring_pts)):
         x0, y0 = ring_pts[i]
         x1, y1 = ring_pts[(i + 1) % len(ring_pts)]
+        mx_m, my_m = mid_ring_pts[i]
+        nx_m, ny_m = mid_ring_pts[(i + 1) % len(mid_ring_pts)]
+
+        parts.append(_p(f"APA_TensionBeam_{i}", mp.bm_beam((mx_m, my_m, z_p1), (nx_m, ny_m, z_p1), 0.28, 0.34), iron, col, 0.0))
+        parts.append(_p(f"APA_TensionTrim_{i}", mp.bm_beam((mx_m * 1.03, my_m * 1.03, z_p1 + 0.14), (nx_m * 1.03, ny_m * 1.03, z_p1 + 0.14), 0.14, 0.12), brass, col, 0.0))
+
         if y0 < -7.5 and y1 < -7.5:
             continue
         mx, my = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
         seg_len = math.hypot(x1 - x0, y1 - y0)
         seg_deg = math.degrees(math.atan2(y1 - y0, x1 - x0))
-        parts.append(_p(f"APA_CurtainWall_{i}", mp.bm_box((mx, my, 1.15), (seg_len, 1.55, 2.30), rot_deg=(0.0, 0.0, seg_deg)), stone, col, 0.02))
-        parts.append(_p(f"APA_CurtainCap_{i}", mp.bm_box((mx, my, 2.42), (seg_len, 1.80, 0.28), rot_deg=(0.0, 0.0, seg_deg)), brass, col, 0.015))
+        out_r = math.hypot(mx, my)
+        oux, ouy = mx / out_r, my / out_r
+        parts.append(_p(f"APA_CurtainBase_{i}", mp.bm_box((mx, my, 0.42), (seg_len, 1.78, 0.84), rot_deg=(0.0, 0.0, seg_deg)), basalt, col, 0.02))
+        parts.append(_p(f"APA_CurtainWall_{i}", mp.bm_box((mx, my, 1.52), (seg_len, 1.48, 1.40), rot_deg=(0.0, 0.0, seg_deg)), stone, col, 0.018))
+        parts.append(_p(f"APA_CurtainCap_{i}", mp.bm_box((mx, my, 2.34), (seg_len, 1.84, 0.28), rot_deg=(0.0, 0.0, seg_deg)), brass, col, 0.014))
+        parts.append(_p(f"APA_CurtainRune_{i}", mp.bm_box((mx + oux * 0.78, my + ouy * 0.78, 1.52), (seg_len * 0.62, 0.12, 0.20), rot_deg=(0.0, 0.0, seg_deg)), cyan, col, 0.0, smooth=False))
+        parts.append(_p(f"APA_CurtainBrace_{i}", mp.bm_box((mx + oux * 0.80, my + ouy * 0.80, 1.52), (0.36, 0.18, 1.48), rot_deg=(0.0, 0.0, seg_deg)), iron, col, 0.0))
 
-    parts.append(_p("APA_InletSill", mp.bm_box((0.0, -8.55, 0.50), (2.75, 1.45, 0.65)), basalt, col, 0.015))
-    parts.append(_p("APA_InletLintel", mp.bm_box((0.0, -8.60, 2.25), (2.85, 1.35, 0.36)), mithril, col, 0.015))
-    parts.append(_p("APA_InletCrown", mp.bm_box((0.0, -9.22, 2.25), (2.60, 0.16, 0.18)), gold, col, 0.01))
-    for sx in (-1.20, +1.20):
-        parts.append(_p(f"APA_InletJamb_{sx:.2f}", mp.bm_box((sx, -8.60, 1.42), (0.34, 1.30, 1.38)), stone, col, 0.012))
-    parts.append(_p("APA_InletTunnel", mp.bm_box((0.0, -7.60, 1.42), (2.60, 1.25, 1.90)), basalt, col, 0.015))
+    # 5. Celestial Collimator Halo Crown (Z = 16.64..17.56 m, r_inner >= 4.76 m -> >2.0 m vertical clearance above fueled crystal!)
+    parts.append(_p("APA_HaloOuterMithril", mp.bm_tube_ring((0.0, 0.0, 16.92), 5.92, 5.10, 0.56, 20, "Z"), mithril, col, 0.0))
+    parts.append(_p("APA_HaloOuterGold", mp.bm_tube_ring((0.0, 0.0, 17.24), 6.00, 5.24, 0.16, 20, "Z"), gold, col, 0.0))
+    parts.append(_p("APA_HaloInnerCyan", mp.bm_tube_ring((0.0, 0.0, 16.92), 5.06, 4.90, 0.24, 20, "Z"), cyan, col, 0.0, smooth=False))
+    parts.append(_p("APA_HaloUpperBrass", mp.bm_tube_ring((0.0, 0.0, 17.42), 5.42, 4.90, 0.28, 20, "Z"), brass, col, 0.0))
+    parts.append(_p("APA_HaloUpperViolet", mp.bm_tube_ring((0.0, 0.0, 17.42), 4.88, 4.76, 0.16, 20, "Z"), violet, col, 0.0, smooth=False))
+
+    # 6. Conveyor Input0 Portal at Blender (0.0, -9.10, +1.00) facing -Y
+    parts.append(_p("APA_InletSill", mp.bm_box((0.0, -8.55, 0.48), (2.86, 1.52, 0.64)), basalt, col, 0.015))
+    parts.append(_p("APA_InletLintel", mp.bm_box((0.0, -8.60, 2.26), (2.96, 1.42, 0.38)), mithril, col, 0.015))
+    parts.append(_p("APA_InletCrown", mp.bm_box((0.0, -9.26, 2.30), (2.76, 0.20, 0.22)), gold, col, 0.01))
+    parts.append(_p("APA_InletRune", mp.bm_box((0.0, -9.32, 2.52), (1.80, 0.12, 0.14)), cyan, col, 0.0, smooth=False))
+    for sx in (-1.22, +1.22):
+        parts.append(_p(f"APA_InletJamb_{sx:.2f}", mp.bm_box((sx, -8.60, 1.42), (0.38, 1.36, 1.42)), stone, col, 0.012))
+        parts.append(_p(f"APA_InletPilaster_{sx:.2f}", mp.bm_box((sx * 1.12, -9.18, 1.42), (0.20, 0.24, 1.66)), brass, col, 0.01))
+    parts.append(_p("APA_InletTunnel", mp.bm_box((0.0, -7.58, 1.42), (2.68, 1.28, 1.94)), basalt, col, 0.015))
     mp.add_port_void_plane(parts, "APA_InletVoid", (0.0, -8.40, 1.40), 2.02, 1.26, "Y", col, thickness=0.06, mat_void=void)
 
-    parts.append(_p("APA_PowerTower", mp.bm_beam((+4.40, -9.20, 2.20), (+3.7729, -10.4364, 4.48), 0.34, 0.34), iron, col, 0.012))
+    # 7. Exact PowerConnection Pylon (+3.7729, -10.4364, +4.6639)
+    parts.append(_p("APA_PowerBase", mp.bm_box((+4.36, -9.24, 1.12), (1.10, 1.10, 2.24)), basalt, col, 0.015))
+    parts.append(_p("APA_PowerTower", mp.bm_beam((+4.36, -9.24, 2.15), (+3.7729, -10.4364, 4.48), 0.34, 0.34), iron, col, 0.012))
+    parts.append(_p("APA_PowerBrace", mp.bm_beam((+4.65, -8.85, 2.20), (+3.95, -10.10, 3.85), 0.16, 0.16), brass, col, 0.0))
     parts.append(_p("APA_PowerCore", mp.bm_cylinder((+3.7729, -10.4364, 4.56), 0.14, 0.38, 10, "Z"), copper, col, 0.0))
-    parts.append(_p("APA_PowerRing", mp.bm_tube_ring((+3.7729, -10.4364, 4.54), 0.30, 0.12, 0.16, 10, "Z"), gold, col, 0.0))
+    parts.append(_p("APA_PowerRing", mp.bm_tube_ring((+3.7729, -10.4364, 4.54), 0.32, 0.12, 0.16, 10, "Z"), gold, col, 0.0))
 
-    parts.append(_p("APA_IndPillar", mp.bm_box((-3.9954, -9.7733, 1.52), (0.72, 0.72, 3.00)), basalt, col, 0.015))
-    parts.append(_p("APA_IndBezel", mp.bm_cylinder((-3.9954, -9.7733, 3.02), 0.30, 0.14, 12, "Z"), brass, col, 0.0))
+    # 8. Exact Production Indicator Pillar (-3.9954, -9.7733, +3.02)
+    parts.append(_p("APA_IndBase", mp.bm_box((-3.9954, -9.7733, 0.55), (0.98, 0.98, 1.10)), basalt, col, 0.015))
+    parts.append(_p("APA_IndPillar", mp.bm_box((-3.9954, -9.7733, 1.98), (0.68, 0.68, 1.96)), stone, col, 0.015))
+    parts.append(_p("APA_IndCollar", mp.bm_box((-3.9954, -9.7733, 2.86), (0.80, 0.80, 0.18)), brass, col, 0.01))
+    parts.append(_p("APA_IndBezel", mp.bm_cylinder((-3.9954, -9.7733, 3.02), 0.30, 0.14, 12, "Z"), gold, col, 0.0))
 
-    parts.append(_p("APA_LadPadE", mp.bm_box((+9.60, 0.0, 2.28), (1.75, 1.20, 0.36)), iron, col, 0.01))
-    parts.append(_p("APA_LadPadW", mp.bm_box((-9.64, 0.0, 2.28), (1.75, 1.20, 0.36)), iron, col, 0.01))
+    # 9. East & West Ladder Landing Pads
+    for tag, px in (("E", +9.62), ("W", -9.64)):
+        parts.append(_p(f"APA_LadPad_{tag}", mp.bm_box((px, 0.0, 2.28), (1.78, 1.24, 0.34)), iron, col, 0.012))
+        parts.append(_p(f"APA_LadTrim_{tag}", mp.bm_box((px, 0.0, 2.48), (1.84, 1.30, 0.10)), brass, col, 0.008))
     return parts
 
 
 def _make_augmenter_core_parts(m: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
+    """
+    Intricate rotating Arcane Nexus Core centered cleanly at (0, 0, 0).
+    Mounted at Z = AUGMENTER_CORE_Z (11.30 m = 1130 cm) directly inside the active vanilla Somersloop energy vortex.
+    """
     gold, brass, mithril, cyan, violet = (
         m["M_FF_SunGold"], m["M_FF_Brass"], m["M_FF_MithrilSteel"],
         m["MI_FF_ArcaneCyanGlow"], m["MI_FF_AstralVioletGlow"],
     )
-    return [
-        _p("APC_NexusOct", mp.bm_cylinder((0.0, 0.0, +1.05), 1.45, 2.10, 6, "Z", radius2=0.10), violet, col, 0.0, smooth=False),
-        _p("APC_NexusOctBot", mp.bm_cylinder((0.0, 0.0, -1.05), 0.10, 2.10, 6, "Z", radius2=1.45), violet, col, 0.0, smooth=False),
-        _p("APC_NexusBand", mp.bm_tube_ring((0.0, 0.0, 0.0), 1.75, 1.35, 0.42, 16, "Z"), cyan, col, 0.0, smooth=False),
-        _p("APC_RingOuter", mp.bm_tube_ring((0.0, 0.0, 0.0), 3.30, 2.95, 0.42, 24, "Z"), gold, col, 0.0),
-        _p("APC_RingTilt1", mp.bm_tube_ring((0.0, 0.0, 0.0), 2.70, 2.40, 0.34, 22, "X"), mithril, col, 0.0),
-        _p("APC_RingTilt2", mp.bm_tube_ring((0.0, 0.0, 0.0), 2.30, 2.04, 0.30, 20, "Y"), brass, col, 0.0),
-    ]
+    parts: list[bpy.types.Object] = []
+
+    # 1. Primary Double-Terminated Hexagonal Crystal Core (Z = -1.96..+1.96 m)
+    parts.append(_p("APC_CoreTop", mp.bm_cylinder((0.0, 0.0, +0.98), 1.02, 1.96, 6, "Z", radius2=0.06), violet, col, 0.0, smooth=False))
+    parts.append(_p("APC_CoreBot", mp.bm_cylinder((0.0, 0.0, -0.98), 0.06, 1.96, 6, "Z", radius2=1.02), violet, col, 0.0, smooth=False))
+    parts.append(_p("APC_CoreBelt", mp.bm_tube_ring((0.0, 0.0, 0.0), 1.32, 0.98, 0.34, 16, "Z"), cyan, col, 0.0, smooth=False))
+    parts.append(_p("APC_CollarTop", mp.bm_tube_ring((0.0, 0.0, +0.34), 1.18, 0.92, 0.14, 16, "Z"), gold, col, 0.0))
+    parts.append(_p("APC_CollarBot", mp.bm_tube_ring((0.0, 0.0, -0.34), 1.18, 0.92, 0.14, 16, "Z"), gold, col, 0.0))
+
+    # 2. Four Hovering Satellite Shard Prisms (r = 1.88 m, alternating Z = +-0.42 m)
+    for k in range(4):
+        ang = math.radians(k * 90.0 + 45.0)
+        sx, sy = math.cos(ang) * 1.88, math.sin(ang) * 1.88
+        sz = +0.42 if (k % 2 == 0) else -0.42
+        mat_shard = cyan if (k % 2 == 0) else violet
+        parts.append(_p(f"APC_ShardTop_{k}", mp.bm_cylinder((sx, sy, sz + 0.38), 0.34, 0.76, 6, "Z", radius2=0.04), mat_shard, col, 0.0, smooth=False))
+        parts.append(_p(f"APC_ShardBot_{k}", mp.bm_cylinder((sx, sy, sz - 0.38), 0.04, 0.76, 6, "Z", radius2=0.34), mat_shard, col, 0.0, smooth=False))
+        parts.append(_p(f"APC_ShardCap_{k}", mp.bm_tube_ring((sx, sy, sz), 0.42, 0.30, 0.12, 10, "Z"), gold, col, 0.0))
+
+    # 3. Engraved Concentric Astrolabe / Gimbal Rings
+    parts.append(_p("APC_RingOuter", mp.bm_tube_ring((0.0, 0.0, 0.0), 3.16, 2.84, 0.34, 28, "Z"), gold, col, 0.0))
+    parts.append(_p("APC_RingOuterGlow", mp.bm_tube_ring((0.0, 0.0, 0.0), 2.82, 2.72, 0.14, 24, "Z"), cyan, col, 0.0, smooth=False))
+    for t in range(8):
+        ang_deg = t * 45.0
+        ang = math.radians(ang_deg)
+        tx, ty = math.cos(ang) * 3.24, math.sin(ang) * 3.24
+        is_cardinal = (t % 2 == 0)
+        parts.append(_p(
+            f"APC_Tick_{t}",
+            mp.bm_box((tx, ty, 0.0), (0.36 if is_cardinal else 0.22, 0.22 if is_cardinal else 0.14, 0.44 if is_cardinal else 0.28), rot_deg=(0.0, 0.0, ang_deg)),
+            brass if is_cardinal else gold,
+            col,
+            0.01,
+        ))
+        if is_cardinal:
+            gx, gy = math.cos(ang) * 3.48, math.sin(ang) * 3.48
+            parts.append(_p(f"APC_TickGem_{t}", mp.bm_box((gx, gy, 0.0), (0.18, 0.18, 0.24), rot_deg=(0.0, 0.0, ang_deg)), violet, col, 0.0, smooth=False))
+
+    parts.append(_p("APC_RingMid", _bm_tilted_ring((0.0, 0.0, 0.0), 2.60, 2.34, 0.28, 24, (38.0, 0.0, 0.0)), mithril, col, 0.0))
+    parts.append(_p("APC_RingMidGlow", _bm_tilted_ring((0.0, 0.0, 0.0), 2.32, 2.22, 0.12, 20, (38.0, 0.0, 0.0)), violet, col, 0.0, smooth=False))
+    parts.append(_p("APC_RingInner", _bm_tilted_ring((0.0, 0.0, 0.0), 2.18, 1.96, 0.24, 24, (0.0, 52.0, 15.0)), brass, col, 0.0))
+
+    for sx in (-1.0, 1.0):
+        parts.append(_p(f"APC_Trunnion_{sx:.0f}", mp.bm_box((sx * 2.72, 0.0, 0.0), (0.32, 0.18, 0.18)), gold, col, 0.008))
+
+    return parts
 
 
 def build_astral_power_augmenter() -> None:
     """
     Build_AlienPowerBuilding_C static body (SM_FF_AstralPowerAugmenter, 24.14x24.14m oct-citadel + 8 sockets)
-    and rotating astral nexus core (SM_FF_AstralPowerAugmenter_Core, centered at (0,0,0), mounted at Z=15.5m).
+    and rotating astral nexus core (SM_FF_AstralPowerAugmenter_Core, centered at (0,0,0), mounted at Z=11.30m).
     Input0 belt port sits at Blender (0.0, -9.10, +1.00) facing -Y with clear open approach corridor!
     """
     col, m = _setup_scene()
@@ -589,14 +763,15 @@ def build_astral_power_augmenter() -> None:
         mesh_name="SM_FF_AstralPowerAugmenter",
         parts=parts,
         ucx_boxes=[
-            ("UCX_SM_FF_AstralPowerAugmenter_Center", (0.0, 0.0, 3.80), (11.2, 11.2, 7.6)),
-            ("UCX_SM_FF_AstralPowerAugmenter_Ring", (0.0, 0.0, 1.30), (22.0, 22.0, 2.6)),
-            ("UCX_SM_FF_AstralPowerAugmenter_Halo", (0.0, 0.0, 15.50), (11.5, 11.5, 2.2)),
+            ("UCX_SM_FF_AstralPowerAugmenter_Center", (0.0, 0.0, 3.70), (11.6, 11.6, 7.4)),
+            ("UCX_SM_FF_AstralPowerAugmenter_Ring", (0.0, 0.0, 1.35), (22.4, 22.4, 2.7)),
+            ("UCX_SM_FF_AstralPowerAugmenter_Mid", (0.0, 0.0, AUGMENTER_CORE_Z), (17.8, 17.8, 1.2)),
+            ("UCX_SM_FF_AstralPowerAugmenter_Halo", (0.0, 0.0, 17.15), (12.2, 12.2, 2.4)),
         ],
         export_col=col,
         mat_ucx=m["M_FF_WroughtIron"],
-        cam_loc=Vector((26.0, -30.0, 22.0)),
-        target=Vector((0.0, 0.0, 7.5)),
+        cam_loc=Vector((27.0, -31.0, 23.5)),
+        target=Vector((0.0, 0.0, 8.5)),
         lights=LARGE_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_AstralPowerAugmenter.blend",
         fbx_out=EXPORT_DIR / "SM_FF_AstralPowerAugmenter.fbx",
@@ -628,10 +803,10 @@ def build_astral_power_augmenter() -> None:
     _render_composite_showcase(
         [
             (_make_augmenter_base_parts, Vector((0.0, 0.0, 0.0)), None),
-            (_make_augmenter_core_parts, Vector((0.0, 0.0, 15.50)), (15.0, 25.0, 12.0)),
+            (_make_augmenter_core_parts, Vector((0.0, 0.0, AUGMENTER_CORE_Z)), (12.0, 18.0, 15.0)),
         ],
-        cam_loc=Vector((29.0, -34.0, 24.0)),
-        target=Vector((0.0, 0.0, 8.5)),
+        cam_loc=Vector((30.0, -35.0, 25.5)),
+        target=Vector((0.0, 0.0, 9.2)),
         lights=LARGE_LIGHTS,
         texels_per_meter=0.22,
         comp_blend=ICON_SCENE_DIR / "Icon_AstralPowerAugmenter.blend",
@@ -645,10 +820,14 @@ def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description="Build Tier 6 MAM unlockable meshes.")
     parser.add_argument("--only-splitters", action="store_true", help="Only rebuild the 2 arcane programmable splitters.")
+    parser.add_argument("--only-augmenter", action="store_true", help="Only rebuild the Astral Ley-Line Augmenter base, core, and composite showcase.")
     args, _ = parser.parse_known_args(argv)
 
     for d in (BLEND_DIR, ICON_SCENE_DIR, EXPORT_DIR, ICON_DIR, QA_DIR):
         d.mkdir(parents=True, exist_ok=True)
+    if args.only_augmenter:
+        build_astral_power_augmenter()
+        return 0
     _build_programmable_splitter(is_lift=False)
     _build_programmable_splitter(is_lift=True)
     if not args.only_splitters:

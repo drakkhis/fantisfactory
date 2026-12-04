@@ -24,6 +24,7 @@ Run:
 
 from __future__ import annotations
 
+import argparse
 import math
 import sys
 from pathlib import Path
@@ -192,7 +193,8 @@ def _build_copper_pipe_bmesh(lod_level: int = 0) -> bmesh.types.BMesh:
     for x_pos, rad, _u in profile:
         ring = []
         for k in range(n_rad):
-            th = (2.0 * math.pi * k) / float(n_rad)
+            # Start seam (k=0 -> V=0/1) on the bottom (-Z) so side equators stay continuous.
+            th = -0.5 * math.pi + (2.0 * math.pi * k) / float(n_rad)
             ring.append(bm.verts.new((x_pos, rad * math.cos(th), rad * math.sin(th))))
         rings.append(ring)
 
@@ -218,7 +220,11 @@ def _build_copper_pipe_bmesh(lod_level: int = 0) -> bmesh.types.BMesh:
     ):
         r_outer = rings[0] if x_edge == 0.0 else rings[-1]
         r_inner = [
-            bm.verts.new((x_back, 0.67 * math.cos(2.0 * math.pi * k / n_rad), 0.67 * math.sin(2.0 * math.pi * k / n_rad)))
+            bm.verts.new((
+                x_back,
+                0.67 * math.cos(-0.5 * math.pi + 2.0 * math.pi * k / n_rad),
+                0.67 * math.sin(-0.5 * math.pi + 2.0 * math.pi * k / n_rad),
+            ))
             for k in range(n_rad)
         ]
         v_center = bm.verts.new((x_back, 0.0, 0.0))
@@ -571,7 +577,11 @@ def build_brass_valve() -> None:
 
 
 def build_clockwork_pump() -> None:
-    """Export SM_FF_ClockworkPump (inlet X=-1.50, outlet X=+1.95, power terminal (+1.78, -0.45, +1.12))."""
+    """
+    Export SM_FF_ClockworkPump (Build_PipelinePump_C).
+    PumpMesh_GEN_VARIABLE has RelativeScale3D=(0.76, 0.76, 0.76) on RootComponent, so mesh-local geometry
+    uses Blender = (+ax/76, -ay/76, +az/76) so the housing wraps proudly around the 0.75-0.80 m pipe.
+    """
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     col = toolkit._get_or_create_collection("Export_Model")
     mats = mp.ensure_t2_materials()
@@ -582,51 +592,64 @@ def build_clockwork_pump() -> None:
     ember = mats["M_FF_EmberGlow"]
     parts: list[bpy.types.Object] = []
 
-    # Pipe spine spanning X in [-1.315, +1.765] behind deep brass flanges & recessed matte-black port voids
-    parts.append(_part("Pmp_PipeCore", mp.bm_cylinder((+0.225, 0.0, 0.0), 0.74, 3.08, 20, "X"), copper, col, 0.0, sharp_angle_deg=45.0))
-    parts.append(_part("Pmp_FlangeIn", mp.bm_tube_ring((-1.39, 0.0, 0.0), 0.90, 0.64, 0.22, 20, "X"), brass, col, 0.0, sharp_angle_deg=45.0))
-    parts.append(_part("Pmp_FlangeOut", mp.bm_tube_ring((+1.84, 0.0, 0.0), 0.90, 0.64, 0.22, 20, "X"), brass, col, 0.0, sharp_angle_deg=45.0))
-    mp.add_pipe_port_void_disc(parts, "Pmp_VoidIn", (-1.37, 0.0, 0.0), radius=0.66, normal_axis="-X", col=col, thickness=0.04, segments=20, mat_void=mats["M_FF_PortVoid"])
-    mp.add_pipe_port_void_disc(parts, "Pmp_VoidOut", (+1.82, 0.0, 0.0), radius=0.66, normal_axis="+X", col=col, thickness=0.04, segments=20, mat_void=mats["M_FF_PortVoid"])
+    # Outer copper pressure sleeve wrapping around the 0.75-0.80m pipe (R_mesh=1.14m -> R_actor=0.866m)
+    parts.append(_part("Pmp_PipeCore", mp.bm_cylinder((+0.296, 0.0, 0.0), 1.14, 4.16, 20, "X"), copper, col, 0.0, sharp_angle_deg=45.0))
+    parts.append(_part("Pmp_FlangeIn", mp.bm_tube_ring((-1.85, 0.0, 0.0), 1.28, 1.00, 0.26, 20, "X"), brass, col, 0.0, sharp_angle_deg=45.0))
+    parts.append(_part("Pmp_FlangeOut", mp.bm_tube_ring((+2.44, 0.0, 0.0), 1.28, 1.00, 0.26, 20, "X"), brass, col, 0.0, sharp_angle_deg=45.0))
+    parts.append(_part("Pmp_ClampIn", mp.bm_tube_ring((-1.52, 0.0, 0.0), 1.22, 1.10, 0.16, 20, "X"), iron, col, 0.0, sharp_angle_deg=45.0))
+    parts.append(_part("Pmp_ClampOut", mp.bm_tube_ring((+2.10, 0.0, 0.0), 1.22, 1.10, 0.16, 20, "X"), iron, col, 0.0, sharp_angle_deg=45.0))
+    mp.add_pipe_port_void_disc(parts, "Pmp_VoidIn", (-1.83, 0.0, 0.0), radius=1.02, normal_axis="-X", col=col, thickness=0.05, segments=20, mat_void=mats["M_FF_PortVoid"])
+    mp.add_pipe_port_void_disc(parts, "Pmp_VoidOut", (+2.42, 0.0, 0.0), radius=1.02, normal_axis="+X", col=col, thickness=0.05, segments=20, mat_void=mats["M_FF_PortVoid"])
 
-    # Central Centrifugal Volute Drum & Iron Mounting Collar (Y depth >= 1.58m encloses pipe core r=0.74m)
-    parts.append(_part("Pmp_VoluteDrum", mp.bm_cylinder((-0.10, 0.0, +0.18), 1.18, 1.62, 20, "Y"), iron, col, 0.0, sharp_angle_deg=45.0))
-    for sy in (-0.66, +0.66):
-        parts.append(_part(f"Pmp_VoluteRib_{sy:.2f}", mp.bm_tube_ring((-0.10, sy, +0.18), 1.24, 1.12, 0.14, 20, "Y"), brass, col, 0.0, sharp_angle_deg=45.0))
+    # Central Centrifugal Volute Drum & Iron Mounting Collar (Y_mesh=+-1.28m -> Y_actor=+-0.973m)
+    parts.append(_part("Pmp_VoluteDrum", mp.bm_cylinder((-0.08, 0.0, +0.24), 1.66, 2.56, 24, "Y"), iron, col, 0.0, sharp_angle_deg=45.0))
+    for sy in (-1.16, +1.16):
+        parts.append(_part(f"Pmp_VoluteRib_{sy:.2f}", mp.bm_tube_ring((-0.08, sy, +0.24), 1.74, 1.56, 0.20, 24, "Y"), brass, col, 0.0, sharp_angle_deg=45.0))
+    parts.append(_part("Pmp_BaseSkid", mp.bm_box((-0.08, 0.0, -1.28), (2.15, 2.30, 0.26)), iron, col, 0.015))
 
-    # Twin Brass Air-Chamber Pressure Domes + Brass Pressure Gauge Dial
-    for dx in (-0.42, +0.34):
-        parts.append(_part(f"Pmp_Dome_{dx:.2f}", mp.bm_cylinder((dx, 0.0, +1.36), 0.42, 0.68, 14, "Z"), brass, col, 0.0))
-        parts.append(_part(f"Pmp_DomeCap_{dx:.2f}", mp.bm_cylinder((dx, 0.0, +1.82), 0.44, 0.24, 14, "Z", radius2=0.14), copper, col, 0.0))
-    parts.append(_part("Pmp_SightBand", mp.bm_box((+0.92, -0.78, +0.25), (0.65, 0.12, 0.56)), iron, col, 0.008))
-    parts.append(_part("Pmp_GlowSlit", mp.bm_box((+0.92, -0.82, +0.25), (0.48, 0.08, 0.32)), ember, col, 0.0))
+    # Twin Brass Air-Chamber Pressure Domes + Neck Collars + Sight Glow Band
+    for dx in (-0.54, +0.44):
+        parts.append(_part(f"Pmp_DomeCollar_{dx:.2f}", mp.bm_tube_ring((dx, 0.0, +1.56), 0.60, 0.50, 0.12, 16, "Z"), iron, col, 0.0))
+        parts.append(_part(f"Pmp_Dome_{dx:.2f}", mp.bm_cylinder((dx, 0.0, +1.96), 0.54, 0.90, 16, "Z"), brass, col, 0.0))
+        parts.append(_part(f"Pmp_DomeCap_{dx:.2f}", mp.bm_cylinder((dx, 0.0, +2.54), 0.57, 0.34, 16, "Z", radius2=0.18), copper, col, 0.0))
+    parts.append(_part("Pmp_SightBand", mp.bm_box((+1.36, -1.16, +0.26), (0.86, 0.22, 0.72)), iron, col, 0.01))
+    parts.append(_part("Pmp_GlowSlit", mp.bm_box((+1.36, -1.28, +0.26), (0.62, 0.08, 0.44)), ember, col, 0.0, smooth=False))
 
     # Side Flywheel / Governor Gear Wheel on -Y side (clear outside widened volute drum)
-    parts.append(_part("Pmp_GearRim", mp.bm_tube_ring((-0.10, -0.96, +0.18), 0.78, 0.64, 0.14, 18, "Y"), brass, col, 0.0))
-    parts.append(_part("Pmp_GearHub", mp.bm_cylinder((-0.10, -0.94, +0.18), 0.22, 0.34, 12, "Y"), iron, col, 0.0))
+    parts.append(_part("Pmp_GearRim", mp.bm_tube_ring((-0.08, -1.46, +0.24), 1.06, 0.86, 0.18, 20, "Y"), brass, col, 0.0))
+    parts.append(_part("Pmp_GearHub", mp.bm_cylinder((-0.08, -1.42, +0.24), 0.28, 0.42, 12, "Y"), iron, col, 0.0))
     for k in range(3):
         ang = math.radians(k * 60.0)
-        dx, dz = 0.68 * math.cos(ang), 0.68 * math.sin(ang)
-        parts.append(_part(f"Pmp_GearSpoke_{k}", mp.bm_beam((-0.10 - dx, -0.96, +0.18 - dz), (-0.10 + dx, -0.96, +0.18 + dz), 0.07, 0.08), oak, col, 0.0))
+        dx, dz = 0.92 * math.cos(ang), 0.92 * math.sin(ang)
+        parts.append(_part(f"Pmp_GearSpoke_{k}", mp.bm_beam((-0.08 - dx, -1.46, +0.24 - dz), (-0.08 + dx, -1.46, +0.24 + dz), 0.09, 0.10), oak, col, 0.0))
 
-    # Integrated Brass Power Insulator Bracket reaching EXACT PowerInput (+1.78, -0.45, +1.12)
-    px, py, pz = +1.78, -0.45, +1.12
-    parts.append(_part("Pmp_PowBracket", mp.bm_beam((+0.85, -0.25, +0.62), (px, py, pz - 0.24), 0.14, 0.14), iron, col, 0.008))
-    parts.append(_part("Pmp_PowPost", mp.bm_cylinder((px, py, pz - 0.16), 0.15, 0.34, 12, "Z"), oak, col, 0.0))
-    parts.append(_part("Pmp_PowCap", mp.bm_cylinder((px, py, pz - 0.02), 0.18, 0.14, 12, "Z"), brass, col, 0.0))
-    parts.append(_part("Pmp_PowPin", mp.bm_cylinder((px, py, pz + 0.08), 0.10, 0.14, 10, "Z"), copper, col, 0.0))
+    # Integrated Brass Power Insulator Mast -> PowerInput Actor (+177.82, +45.121, +111.528) cm at 0.76x scale
+    px, py, pz = +2.340, -0.594, +1.468
+    parts.append(_part("Pmp_PowBracket", mp.bm_beam((+1.45, -0.45, +0.92), (px, py, pz - 0.288), 0.18, 0.18), iron, col, 0.008))
+    parts.append(_part("Pmp_PowPost", mp.bm_cylinder((px, py, pz - 0.21), 0.19, 0.44, 12, "Z"), oak, col, 0.0))
+    parts.append(_part("Pmp_PowCap", mp.bm_cylinder((px, py, pz - 0.03), 0.23, 0.18, 12, "Z"), brass, col, 0.0))
+    parts.append(_part("Pmp_PowPin", mp.bm_cylinder((px, py, pz + 0.09), 0.12, 0.18, 10, "Z"), copper, col, 0.0))
+
+    # Side Bracket -> BP_ProductionIndicatorInstanced Actor (+157, -118, -12) cm at 0.76x scale
+    parts.append(_part("Pmp_IndArm", mp.bm_beam((+1.82, +0.98, -0.158), (+2.066, +1.553, -0.158), 0.18, 0.18), iron, col, 0.008))
+    parts.append(_part("Pmp_IndBezel", mp.bm_cylinder((+2.066, +1.553, -0.158), 0.20, 0.22, 12, "Z"), brass, col, 0.0))
+
+    tris_check = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in parts)
+    print(f"[SM_FF_ClockworkPump] Pre-export tris={tris_check} (budget 5000)")
+    if tris_check > 5000:
+        raise RuntimeError(f"SM_FF_ClockworkPump tris {tris_check} exceeds 5000")
 
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_ClockworkPump",
         parts=parts,
         ucx_boxes=[
-            ("UCX_SM_FF_ClockworkPump_Pipe", (+0.22, 0.0, 0.0), (3.45, 1.56, 1.56)),
-            ("UCX_SM_FF_ClockworkPump_Volute", (-0.10, -0.05, +0.42), (2.10, 1.85, 2.55)),
+            ("UCX_SM_FF_ClockworkPump_Pipe", (+0.296, 0.0, 0.0), (4.54, 2.50, 2.50)),
+            ("UCX_SM_FF_ClockworkPump_Volute", (-0.08, 0.0, +0.55), (3.10, 2.75, 3.60)),
         ],
         export_col=col,
         mat_ucx=iron,
-        cam_loc=Vector((4.6, -4.8, 2.8)),
-        target=Vector((0.20, 0.0, +0.35)),
+        cam_loc=Vector((6.2, -6.5, 3.8)),
+        target=Vector((0.30, 0.0, +0.45)),
         lights=STD_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_ClockworkPump.blend",
         fbx_out=EXPORT_DIR / "SM_FF_ClockworkPump.fbx",
@@ -871,6 +894,14 @@ def build_pipe_sight_ring() -> None:
 
 
 def main() -> int:
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser(description="Build Tier 3 pipe logistics, fittings, and cistern meshes.")
+    parser.add_argument("--only-pipe-and-pump", action="store_true", help="Only rebuild SM_FF_CopperPipe_Mk1 and SM_FF_ClockworkPump.")
+    args, _ = parser.parse_known_args(argv)
+    if args.only_pipe_and_pump:
+        build_copper_pipe()
+        build_clockwork_pump()
+        return 0
     build_copper_pipe()
     build_copper_pipe_supports()
     build_brass_junctions()

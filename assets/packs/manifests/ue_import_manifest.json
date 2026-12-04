@@ -1031,7 +1031,11 @@
           "kind": "orm"
         }
       },
-      "scalars": {}
+      "scalars": {
+        "MeshLength": 10000.0,
+        "TextureTiling": 10000.0,
+        "MaskOffset": 0.0
+      }
     },
     {
       "name": "MI_FF_ArcaneCyanGlow",
@@ -1325,7 +1329,11 @@
           "kind": "orm"
         }
       },
-      "scalars": {}
+      "scalars": {
+        "MeshLength": 10000.0,
+        "TextureTiling": 10000.0,
+        "MaskOffset": 0.0
+      }
     },
     {
       "name": "MI_FF_RunedRailTrack",

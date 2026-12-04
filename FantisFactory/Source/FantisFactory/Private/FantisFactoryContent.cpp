@@ -21,6 +21,7 @@ UFantisFactoryGameWorldModule::UFantisFactoryGameWorldModule()
 	mSchematics.AddUnique(USchematic_FF_Alternate_AutoclavedSlurry::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Alternate_SteamCrackedSpirits::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Alternate_SteamAquaRegia::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_MedievalMixtape::StaticClass());
 }
 
 void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase)

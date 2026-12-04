@@ -65,6 +65,7 @@
 #include "FGBuildableSubsystem.h"
 #include "FGBuildablePipelineFlowIndicator.h"
 #include "FGBuildablePolePipe.h"
+#include "FGBuildablePowerBooster.h"
 #include "FGColoredInstanceMeshProxy.h"
 #include "FGCrashSiteBaseActor.h"
 #include "FGCrashSiteDebris.h"
@@ -348,6 +349,7 @@ struct FFantisAnimatedAttachment
 };
 
 TArray<FFantisAnimatedAttachment> GAnimatedAttachments;
+TArray<TWeakObjectPtr<AActor>> GActiveResourceSinks;
 FTSTicker::FDelegateHandle GAnimTickerHandle;
 
 struct FFantisReservoirFluidVisual
@@ -842,6 +844,8 @@ void AttachOrSyncAnimatedComponent(
 void HideMeshRenderPassOnly(UMeshComponent* MeshComp);
 void SuppressBlenderLiquidAndVfx(AActor* Owner);
 void SuppressWaterPumpFloatingVfx(AActor* Owner);
+void SuppressResourceSinkDebrisVfx(AActor* Owner);
+void EnsureVisualAnimTickerStarted();
 
 bool TickVisualAnimations(float DeltaTime)
 {
@@ -949,12 +953,65 @@ bool TickVisualAnimations(float DeltaTime)
 			break;
 
 		case EAnimatedVisualKind::PowerAugmenterCore:
+		{
+			auto TryMeasurePowerAugmenterVfxLocalZ = [](const AActor* AugmenterOwner, double& OutLocalZ) -> bool
+			{
+				if (!IsValid(AugmenterOwner) || !AugmenterOwner->GetClass())
+				{
+					return false;
+				}
+				static const FName kVfxPropNames[] = {
+					FName(TEXT("m_VFX_ProductionMiddle")),
+					FName(TEXT("mVFX_SummerSloop_Power")),
+					FName(TEXT("mVFX_AlienPower_Middle_Production_Fluttering")),
+				};
+				for (const FName PropName : kVfxPropNames)
+				{
+					const FObjectProperty* ObjProp = FindFProperty<FObjectProperty>(AugmenterOwner->GetClass(), PropName);
+					if (!ObjProp)
+					{
+						continue;
+					}
+					const USceneComponent* VfxComp = Cast<USceneComponent>(ObjProp->GetObjectPropertyValue_InContainer(AugmenterOwner));
+					if (!IsValid(VfxComp) || !VfxComp->IsRegistered() || !VfxComp->IsActive() || !VfxComp->IsVisible())
+					{
+						continue;
+					}
+					const FVector LocalVfx = AugmenterOwner->GetActorTransform().InverseTransformPosition(VfxComp->GetComponentLocation());
+					if (LocalVfx.Z >= 850.0 && LocalVfx.Z <= 1450.0
+						&& FMath::Abs(LocalVfx.X) < 250.0
+						&& FMath::Abs(LocalVfx.Y) < 250.0)
+					{
+						OutLocalZ = LocalVfx.Z;
+						return true;
+					}
+				}
+				return false;
+			};
+
+			double MeasuredVfxZ = 0.0;
+			const bool bLiveTracked = TryMeasurePowerAugmenterVfxLocalZ(Owner, MeasuredVfxZ);
+			double TargetZ = 1130.0;
+			if (bLiveTracked)
+			{
+				TargetZ = MeasuredVfxZ;
+			}
+			else if (const AFGBuildablePowerBooster* Booster = Cast<AFGBuildablePowerBooster>(Owner))
+			{
+				TargetZ = Booster->HasFuel() ? 1230.0 : 1130.0;
+			}
+			Entry.BaseLocation.Z = FMath::FInterpTo(Entry.BaseLocation.Z, TargetZ, static_cast<double>(Dt), 4.0);
+			NewLoc = Entry.BaseLocation;
+			if (!bLiveTracked)
+			{
+				NewLoc.Z += 10.0f * FMath::Sin(1.35f * Entry.PhaseSec);
+			}
 			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 32.0f * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
-			NewRot.Pitch = 10.0f * FMath::Sin(0.8f * Entry.PhaseSec);
-			NewRot.Roll = 12.0f * FMath::Cos(0.95f * Entry.PhaseSec);
-			NewLoc.Z += 38.0f * FMath::Sin(1.4f * Entry.PhaseSec);
+			NewRot.Pitch = 8.0f * FMath::Sin(0.8f * Entry.PhaseSec);
+			NewRot.Roll = 10.0f * FMath::Cos(0.95f * Entry.PhaseSec);
 			break;
+		}
 
 		case EAnimatedVisualKind::SpireP4Islands:
 			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 3.5f * Dt, 360.0f);
@@ -1029,8 +1086,33 @@ bool TickVisualAnimations(float DeltaTime)
 		Comp->SetRelativeLocationAndRotation(NewLoc, NewRot, false, nullptr, ETeleportType::None);
 	}
 
+	for (int32 i = GActiveResourceSinks.Num() - 1; i >= 0; --i)
+	{
+		AActor* SinkActor = GActiveResourceSinks[i].Get();
+		if (!IsValid(SinkActor) || !IsValid(SinkActor->GetWorld()) || SinkActor->IsActorBeingDestroyed())
+		{
+			GActiveResourceSinks.RemoveAtSwap(i);
+			continue;
+		}
+		SuppressResourceSinkDebrisVfx(SinkActor);
+	}
+
 	TickFluidVisuals(DeltaTime);
 	return true;
+}
+
+void EnsureVisualAnimTickerStarted()
+{
+	if (!IsRunningDedicatedServer() && !GAnimTickerHandle.IsValid())
+	{
+		GAnimTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
+			TEXT("FF_VisualAnim"),
+			0.0f,
+			[](float DeltaTime) -> bool
+			{
+				return TickVisualAnimations(DeltaTime);
+			});
+	}
 }
 
 UStaticMesh* LoadAndKeepStaticMeshAsset(const TCHAR* AssetPath, TWeakObjectPtr<UStaticMesh>& OutCache, const TCHAR* ContextLabel)
@@ -1176,6 +1258,91 @@ void SuppressWaterPumpFloatingVfx(AActor* Owner)
 			Comp->SetVisibility(false, true);
 			Comp->SetHiddenInGame(true, true);
 			Comp->SetRelativeScale3D(FVector::ZeroVector);
+		}
+	}
+}
+
+void SuppressResourceSinkDebrisVfx(AActor* Owner)
+{
+	if (!IsValid(Owner) || IsRunningDedicatedServer() || Owner->IsTemplate())
+	{
+		return;
+	}
+
+	auto ShouldSkipFx = [](const FString& Candidate) -> bool
+	{
+		return Candidate.Contains(TEXT("Alien"), ESearchCase::IgnoreCase)
+			|| Candidate.Contains(TEXT("Somersloop"), ESearchCase::IgnoreCase)
+			|| Candidate.Contains(TEXT("Overclock"), ESearchCase::IgnoreCase);
+	};
+
+	TArray<UFXSystemComponent*> FxComps;
+	Owner->GetComponents<UFXSystemComponent>(FxComps);
+	for (UFXSystemComponent* Comp : FxComps)
+	{
+		if (!IsValid(Comp))
+		{
+			continue;
+		}
+		const FString CompName = Comp->GetName();
+		if (CompName.StartsWith(TEXT("FF_")))
+		{
+			continue;
+		}
+		const UFXSystemAsset* FxAsset = Comp->GetFXSystemAsset();
+		const FString AssetName = IsValid(FxAsset) ? FxAsset->GetName() : FString();
+		if (ShouldSkipFx(CompName) || ShouldSkipFx(AssetName))
+		{
+			continue;
+		}
+		if (Comp->IsActive() || Comp->IsVisible() || !Comp->bHiddenInGame || !Comp->GetRelativeScale3D().IsNearlyZero(0.001f))
+		{
+			Comp->SetAutoActivate(false);
+			Comp->DeactivateImmediate();
+			Comp->Deactivate();
+			Comp->SetVisibility(false, true);
+			Comp->SetHiddenInGame(true, true);
+			Comp->SetRelativeScale3D(FVector::ZeroVector);
+		}
+	}
+
+	auto MatchesDebrisMesh = [](const FString& Candidate) -> bool
+	{
+		return Candidate.Contains(TEXT("ResourceSink_VFX"), ESearchCase::IgnoreCase)
+			|| Candidate.Contains(TEXT("VFX"), ESearchCase::IgnoreCase)
+			|| Candidate.Contains(TEXT("Debris"), ESearchCase::IgnoreCase)
+			|| Candidate.Contains(TEXT("Grinder"), ESearchCase::IgnoreCase);
+	};
+
+	TArray<UStaticMeshComponent*> MeshComps;
+	Owner->GetComponents<UStaticMeshComponent>(MeshComps);
+	for (UStaticMeshComponent* SMC : MeshComps)
+	{
+		if (!IsValid(SMC))
+		{
+			continue;
+		}
+		const FString CompName = SMC->GetName();
+		if (CompName.StartsWith(TEXT("FF_")) || CompName.Equals(TEXT("MainMeshInst"), ESearchCase::IgnoreCase))
+		{
+			continue;
+		}
+		const UStaticMesh* StaticMesh = SMC->GetStaticMesh();
+		const FString MeshName = IsValid(StaticMesh) ? StaticMesh->GetName() : FString();
+		if (MeshName.StartsWith(TEXT("SM_FF_")))
+		{
+			continue;
+		}
+		if (!MatchesDebrisMesh(CompName) && !MatchesDebrisMesh(MeshName))
+		{
+			continue;
+		}
+		if (StaticMesh != nullptr || SMC->IsVisible() || !SMC->bHiddenInGame || !SMC->GetRelativeScale3D().IsNearlyZero(0.001f) || SMC->IsActive())
+		{
+			SMC->SetStaticMesh(nullptr);
+			HideMeshRenderPassOnly(SMC);
+			SMC->SetRelativeScale3D(FVector::ZeroVector);
+			SMC->Deactivate();
 		}
 	}
 }
@@ -2148,7 +2315,7 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 			TEXT("/Game/FactoryGame/Buildable/Factory/ResourceSink/Build_ResourceSink.Build_ResourceSink_C"),
 			TEXT("/Game/FactoryGame/Buildable/Factory/ResourceSink/Desc_ResourceSink.Desc_ResourceSink_C"),
 			TEXT("SM_ResourceSink"),
-			{},
+			{ TEXT("SM_ResourceSink_VFX_01") },
 			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_GuildTributeKiln.SM_FF_GuildTributeKiln"),
 			TEXT("/FantisFactory/Tier02/Icons/T_Icon_GuildTributeKiln_256.T_Icon_GuildTributeKiln_256"),
 			TEXT("/FantisFactory/Tier02/Icons/T_Icon_GuildTributeKiln_512.T_Icon_GuildTributeKiln_512"),
@@ -3663,6 +3830,7 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 			TEXT("/FantisFactory/MAM/Icons/T_Icon_AstralPowerAugmenter_512.T_Icon_AstralPowerAugmenter_512"));
 		O.HideVanillaMeshNames = { TEXT("SM_AlienPower_proxy") };
 		O.HideVanillaSkeletalMeshNames = { TEXT("SK_AlienPower_01") };
+		O.SuppressVfxPropertyNames = { TEXT("mVFX_VentSmoke") };
 		O.bSuppressDecoratorFogPlanes = true;
 		O.bVerifyLadderOverlap = true;
 		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
@@ -4566,6 +4734,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		GSpawnTitleScreenCmd = nullptr;
 	}
 	GAnimatedAttachments.Reset();
+	GActiveResourceSinks.Reset();
 	GReservoirFluidVisuals.Reset();
 	GFlowIndicatorVisuals.Reset();
 	GbHooksInstalled = false;
@@ -6127,9 +6296,17 @@ void FFantisVisualPatcher::OnFactoryProductionEffectsStarted(AFGBuildableFactory
 
 	const FFantisResolvedOverride* Resolved = GRuntimeOverridesByClass.Find(Factory->GetClass());
 	static const FName kWaterWheelPumpId(TEXT("Stage3_WaterWheelPump"));
+	static const FName kGuildTributeKilnId(TEXT("Stage2_GuildTributeKiln"));
 	if (Resolved && Resolved->Id == kWaterWheelPumpId)
 	{
 		SuppressWaterPumpFloatingVfx(Factory);
+		return;
+	}
+	if (Resolved && Resolved->Id == kGuildTributeKilnId)
+	{
+		SuppressResourceSinkDebrisVfx(Factory);
+		GActiveResourceSinks.AddUnique(Factory);
+		EnsureVisualAnimTickerStarted();
 		return;
 	}
 	if (!Resolved || (!Resolved->bRelocateChimneyVfx && Resolved->SuppressVfxPropertyNames.Num() == 0))
@@ -8073,6 +8250,14 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 
 	if (!Buildable->IsTemplate())
 	{
+		static const FName kGuildTributeKilnId(TEXT("Stage2_GuildTributeKiln"));
+		if (Resolved->Id == kGuildTributeKilnId)
+		{
+			SuppressResourceSinkDebrisVfx(Buildable);
+			GActiveResourceSinks.AddUnique(Buildable);
+			EnsureVisualAnimTickerStarted();
+		}
+
 		static const FName kWaterWheelPumpId(TEXT("Stage3_WaterWheelPump"));
 		static const FName kGrandAssemblerId(TEXT("Stage4_ClockworkGrandAssembler"));
 		static const FName kDeepCoreDrillId(TEXT("Stage4_DeepCoreDrill"));
@@ -8159,7 +8344,7 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 					Buildable,
 					FName(TEXT("FF_Anim_PowerAugmenterCore")),
 					GCachedPowerAugmenterCoreMesh.Get(),
-					FVector(0.0, 0.0, 1550.0),
+					FVector(0.0, 0.0, 1130.0),
 					EAnimatedVisualKind::PowerAugmenterCore);
 			}
 			else if (Resolved->Id == kCalcinatorId)

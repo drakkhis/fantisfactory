@@ -28,6 +28,7 @@ Run:
 
 from __future__ import annotations
 
+import argparse
 import math
 import sys
 from pathlib import Path
@@ -83,6 +84,7 @@ def _finalize_t7_item(
     ground: bool = True,
     blend_dir: Path = BLEND_DIR,
     export_dir: Path = EXPORT_ITEM_DIR,
+    target: tuple[float, float, float] | None = None,
 ) -> None:
     if ground:
         mp.center_xy_and_ground_z0(parts)
@@ -103,6 +105,7 @@ def _finalize_t7_item(
     ICON_DIR.mkdir(parents=True, exist_ok=True)
     QA_DIR.mkdir(parents=True, exist_ok=True)
 
+    look_target = Vector(target) if target is not None else Vector((0.0, 0.0, target_z))
     mp.finalize_and_export_hero(
         mesh_name=name,
         parts=parts,
@@ -110,7 +113,7 @@ def _finalize_t7_item(
         export_col=col,
         mat_ucx=mat_ucx,
         cam_loc=Vector(cam_loc),
-        target=Vector((0.0, 0.0, target_z)),
+        target=look_target,
         lights=ITEM_LIGHTS,
         blend_out=blend_dir / f"{name}.blend",
         fbx_out=export_dir / f"{name}.fbx",
@@ -495,19 +498,21 @@ def _create_hover_cloak_parts(col: bpy.types.Collection, m: dict[str, bpy.types.
     parts.append(_p("AHC_BotTrimRing", mp.bm_tube_ring((0.0, 0.0, -0.175), 0.146, 0.114, 0.032, 12, "Z"), brass, col, bevel=0.0))
     parts.append(_p("AHC_GorgetPlate", mp.bm_box((0.0, -0.110, 0.03), (0.16, 0.045, 0.30)), mithril, col, bevel=0.005))
 
-    # Astrolabe halo & core crystal seated cleanly proud at Y = -0.145 (zero carapace clipping)
-    parts.append(_p("AHC_GoldChestRim", mp.bm_tube_ring((0.0, -0.145, 0.03), 0.096, 0.072, 0.024, 12, "Y"), gold, col, bevel=0.0))
-    parts.append(_p("AHC_CoreCrystal", _bm_octa_crystal((0.0, -0.145, 0.03), 0.046, 0.115), cyan, col, bevel=0.0, smooth=False))
-    parts.append(_p("AHC_HaloOuter", _bm_torus_tilted((0.0, -0.145, 0.03), 0.138, 0.012, (90.0, 0.0, 0.0), 18, 5), gold, col, bevel=0.0))
-    parts.append(_p("AHC_HaloInner", _bm_torus_tilted((0.0, -0.145, 0.03), 0.112, 0.009, (78.0, 22.0, 0.0), 16, 5), mithril, col, bevel=0.0))
+    # Astrolabe halo & core crystal seated cleanly proud on the gorget plate (zero floating gap or carapace clipping)
+    parts.append(_p("AHC_GoldChestRim", mp.bm_tube_ring((0.0, -0.136, 0.03), 0.096, 0.072, 0.024, 12, "Y"), gold, col, bevel=0.0))
+    parts.append(_p("AHC_CoreCrystal", _bm_octa_crystal((0.0, -0.142, 0.03), 0.046, 0.115), cyan, col, bevel=0.0, smooth=False))
+    parts.append(_p("AHC_HaloOuter", _bm_torus_tilted((0.0, -0.140, 0.03), 0.138, 0.012, (90.0, 0.0, 0.0), 18, 5), gold, col, bevel=0.0))
+    parts.append(_p("AHC_HaloInner", _bm_torus_tilted((0.0, -0.142, 0.03), 0.112, 0.009, (78.0, 22.0, 0.0), 16, 5), mithril, col, bevel=0.0))
     for k in range(4):
         th = math.radians(k * 90.0)
-        parts.append(_p(f"AHC_HaloNode_{k}", _bm_octa_crystal((0.138 * math.cos(th), -0.145, 0.03 + 0.138 * math.sin(th)), 0.016, 0.036), cyan, col, bevel=0.0, smooth=False))
+        parts.append(_p(f"AHC_HaloNode_{k}", _bm_octa_crystal((0.138 * math.cos(th), -0.140, 0.03 + 0.138 * math.sin(th)), 0.016, 0.036), cyan, col, bevel=0.0, smooth=False))
 
     for sx in (-1.0, 1.0):
         # Shoulder brass spur gear joined cleanly to dorsal pack + swept golden leading spar + brass rib
         parts.append(_p(f"AHC_WingGear_{sx:.0f}", mp.bm_spur_gear((sx * 0.16, 0.03, 0.13), 0.078, 0.056, 0.024, 0.028, 8, "Y"), brass, col, bevel=0.0))
-        parts.append(_p(f"AHC_UpperSpar_{sx:.0f}", mp.bm_beam((sx * 0.15, 0.03, 0.14), (sx * 0.66, 0.15, 0.36), 0.034, 0.026), gold, col, bevel=0.003))
+        spar_p0 = Vector((sx * 0.15, 0.03, 0.14))
+        spar_p1 = Vector((sx * 0.66, 0.15, 0.36))
+        parts.append(_p(f"AHC_UpperSpar_{sx:.0f}", mp.bm_beam(tuple(spar_p0), tuple(spar_p1), 0.034, 0.026), gold, col, bevel=0.003))
         parts.append(_p(f"AHC_SecondaryRib_{sx:.0f}", mp.bm_beam((sx * 0.15, 0.04, 0.07), (sx * 0.44, 0.14, 0.12), 0.024, 0.018), brass, col, bevel=0.002))
 
         # 5 layered tapered pinion feathers fanning outward & slightly back (+Y), immune to Euler sign bugs
@@ -521,8 +526,8 @@ def _create_hover_cloak_parts(col: bpy.types.Collection, m: dict[str, bpy.types.
         for vi, (fp0, fp1, rc, tc, thk, fmat) in enumerate(feather_specs):
             parts.append(_p(f"AHC_Feather_{sx:.0f}_{vi}", _bm_tapered_feather(fp0, fp1, rc, tc, thk), fmat, col, bevel=0.0))
 
-        # Small cyan crystal gem socketed ON primary upper gold pinion spine at t = 0.80
-        gem_pos = Vector(feather_specs[0][0]).lerp(Vector(feather_specs[0][1]), 0.80)
+        # Small cyan crystal gem embedded tightly onto the upper gold wing spar at t = 0.80 (zero floating gap)
+        gem_pos = spar_p0.lerp(spar_p1, 0.80) + Vector((0.0, -0.004, 0.002))
         parts.append(_p(f"AHC_FeatherGem_{sx:.0f}", _bm_octa_crystal(gem_pos, 0.022, 0.052), cyan, col, bevel=0.0, smooth=False))
 
         # Dual mithril/gold ducted aether thruster nacelles with horizontal brass mounting struts & recessed cyan crystals
@@ -534,17 +539,57 @@ def _create_hover_cloak_parts(col: bpy.types.Collection, m: dict[str, bpy.types.
 
 
 def build_arcane_hover_cloak() -> None:
-    """Export both dorsal-origin SM_FF_ArcaneHoverCloak (equipment) and grounded SM_FF_ArcaneHoverCloak_Item + icon."""
+    """Export both SK_3pHoverPack_01-aligned SM_FF_ArcaneHoverCloak (equipment) and grounded SM_FF_ArcaneHoverCloak_Item + icon."""
     col, m = _setup_scene()
+    ref_col = toolkit._get_or_create_collection("Reference_NonExport")
+    ref_glb = REPO_ROOT / "assets" / "reference_models" / "by_category" / "equipment" / "HoverPack" / "Mesh" / "SK_3pHoverPack_01.glb"
+    if ref_glb.exists():
+        before_objs = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=str(ref_glb))
+        imported_objs = [o for o in bpy.data.objects if o not in before_objs]
+        for o in imported_objs:
+            for c in list(o.users_collection):
+                c.objects.unlink(o)
+            ref_col.objects.link(o)
+            o.hide_render = True
+            o.hide_viewport = False
+        print(f"[SM_FF_ArcaneHoverCloak] Imported {len(imported_objs)} reference objects from {ref_glb.name} into Reference_NonExport", flush=True)
+
     parts = _create_hover_cloak_parts(col, m)
+    # Orient into SK_3pHoverPack_01 component space:
+    # +Y = BACK outward behind pioneer (astrolabe face), -Y = FRONT toward pioneer's chest (leather pad),
+    # dorsal center at (0.0, +0.26, +1.28) m above feet Z=0.
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in parts:
+        obj.rotation_euler = Euler((0.0, 0.0, math.pi), "XYZ")
+        obj.location = Vector((0.0, 0.26, 1.28))
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.context.view_layer.update()
+
+    pts = [obj.matrix_world @ Vector(c) for obj in parts for c in obj.bound_box]
+    mn = [min(p[i] for p in pts) for i in range(3)]
+    mx = [max(p[i] for p in pts) for i in range(3)]
+    print(
+        f"[SM_FF_ArcaneHoverCloak] Component-space bounds: "
+        f"X=[{mn[0]:.3f}, {mx[0]:.3f}], Y=[{mn[1]:.3f}, {mx[1]:.3f}], Z=[{mn[2]:.3f}, {mx[2]:.3f}]",
+        flush=True,
+    )
+    if mn[2] <= 0.85 or mn[1] <= 0.03:
+        raise RuntimeError(
+            f"SM_FF_ArcaneHoverCloak alignment check failed: min_z={mn[2]:.3f} (need > 0.85), min_y={mn[1]:.3f} (need > 0.03)"
+        )
+
     _finalize_t7_item(
         "SM_FF_ArcaneHoverCloak",
         parts,
         col,
         m["M_FF_SunGold"],
         icon_name=None,
-        cam_loc=(1.10, -1.20, 0.60),
-        target_z=0.02,
+        cam_loc=(1.15, 1.45, 1.65),
+        target_z=1.28,
+        target=(0.0, 0.26, 1.28),
         max_tris=4600,
         ground=False,
         blend_dir=EQUIP_BLEND_DIR,
@@ -569,6 +614,14 @@ def build_arcane_hover_cloak() -> None:
 
 
 def main() -> int:
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser(description="Build Tier 7 items and equipment")
+    parser.add_argument("--only-hovercloak", action="store_true", help="Build only SM_FF_ArcaneHoverCloak and SM_FF_ArcaneHoverCloak_Item")
+    args = parser.parse_args(argv)
+
+    if args.only_hovercloak:
+        build_arcane_hover_cloak()
+        return 0
     build_sky_silver_ore()
     build_sky_silver_shards()
     build_sky_silver_ingot()

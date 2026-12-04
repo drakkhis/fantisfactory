@@ -19,6 +19,7 @@ Run:
 
 from __future__ import annotations
 
+import argparse
 import math
 import sys
 from pathlib import Path
@@ -203,7 +204,8 @@ def _build_mithril_pipe_bmesh(lod_level: int = 0) -> bmesh.types.BMesh:
     for x_pos, rad, _u in profile:
         ring = []
         for k in range(n_rad):
-            th = (2.0 * math.pi * k) / float(n_rad)
+            # Start seam (k=0 -> V=0/1) on the bottom (-Z) so side equators stay continuous.
+            th = -0.5 * math.pi + (2.0 * math.pi * k) / float(n_rad)
             ring.append(bm.verts.new((x_pos, rad * math.cos(th), rad * math.sin(th))))
         rings.append(ring)
 
@@ -229,7 +231,11 @@ def _build_mithril_pipe_bmesh(lod_level: int = 0) -> bmesh.types.BMesh:
     ):
         r_outer = rings[0] if x_edge == 0.0 else rings[-1]
         r_inner = [
-            bm.verts.new((x_back, 0.67 * math.cos(2.0 * math.pi * k / n_rad), 0.67 * math.sin(2.0 * math.pi * k / n_rad)))
+            bm.verts.new((
+                x_back,
+                0.67 * math.cos(-0.5 * math.pi + 2.0 * math.pi * k / n_rad),
+                0.67 * math.sin(-0.5 * math.pi + 2.0 * math.pi * k / n_rad),
+            ))
             for k in range(n_rad)
         ]
         v_center = bm.verts.new((x_back, 0.0, 0.0))
@@ -608,7 +614,13 @@ def build_aether_wind_spire() -> None:
 
 
 def main() -> int:
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser(description="Build Tier 6 pipe, pump Mk.2, and Aether Wind Spire meshes.")
+    parser.add_argument("--only-pipe", action="store_true", help="Only rebuild SM_FF_MithrilPipe_Mk2.")
+    args, _ = parser.parse_known_args(argv)
     build_mithril_pipe_mk2()
+    if args.only_pipe:
+        return 0
     build_arcane_pressure_pump_mk2()
     build_aether_wind_spire()
     return 0

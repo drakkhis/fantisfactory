@@ -1091,6 +1091,23 @@ void FFantisProgressionPatcher::InitCustomAlternateSchematicCDO(UFGSchematic* Sc
 	SchemCDO->mTimeToComplete = 0.0f;
 }
 
+void FFantisProgressionPatcher::InitShopTapeSchematicCDO(UFGSchematic* SchemCDO)
+{
+	SchemCDO->mType = ESchematicType::EST_ResourceSink;
+	SchemCDO->mDisplayName = NSLOCTEXT(
+		"FantisFactory",
+		"Shop_MedievalMixtape_Name",
+		"Bard's Guild Mixtape: Songs of the Realm");
+	SchemCDO->mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Shop_MedievalMixtape_Desc",
+		"Free guild-commissioned Boombox tape featuring seven royalty-free tavern airs, bardic lute ballads, and minstrel dances.");
+	SchemCDO->mTechTier = 0;
+	SchemCDO->mMenuPriority = 999.0f;
+	SchemCDO->mTimeToComplete = 0.0f;
+	SchemCDO->mCost.Empty();
+}
+
 URecipe_FF_Steam_BoilerPlate::URecipe_FF_Steam_BoilerPlate()
 {
 	FFantisProgressionPatcher::InitCustomSteamRecipeCDO(this,
@@ -1267,6 +1284,11 @@ UTape_FF_MedievalMixtape::UTape_FF_MedievalMixtape()
 		Entry.CachedMaximumSongDuration = FFantisAudioPatcher::GetMedievalTapeTrackDuration(i);
 		mPlaylist.Add(MoveTemp(Entry));
 	}
+}
+
+USchematic_FF_Shop_MedievalMixtape::USchematic_FF_Shop_MedievalMixtape()
+{
+	FFantisProgressionPatcher::InitShopTapeSchematicCDO(this);
 }
 
 void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
@@ -6263,7 +6285,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Alternate_Quartz_Fused") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_Gunpowder1.Schematic_Alternate_Gunpowder1_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Gunpowder_1.Recipe_Alternate_Gunpowder_1_C"),
-		  TEXT("Alternate: Fine Alchemical Powder"),
+		  TEXT("Alternate: Fine Blasting Powder"),
 		  TEXT("Mills Brimstone Ore with Compacted Coal inside a Cobble Gear-Mason for high-yield Blasting Powder."),
 		  TEXT("Alternate_Gunpowder1") },
 		// Tier 5 Alternate Recipes (29 schematics)
@@ -8571,39 +8593,94 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		}
 	}
 
-	// Grant the Bard's Guild medieval mixtape for free alongside the Boombox shop schematic.
-	if (UClass* BoomboxSchemClass = LoadGenericClass(
-		TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_Boombox.ResourceSink_Boombox_C"),
-		UFGSchematic::StaticClass(),
-		TEXT("Shop_Boombox")))
+	// Populate the standalone free (0 Coupon) AWESOME Shop schematic for the Bard's Guild medieval mixtape.
+	// Note: Leave ResourceSink_Boombox_C->mUnlocks untouched so the Boombox remains repeatable in the shop.
+	if (UFGSchematic* TapeShopCDO = Cast<UFGSchematic>(USchematic_FF_Shop_MedievalMixtape::StaticClass()->GetDefaultObject()))
 	{
-		if (UFGSchematic* BoomboxCDO = Cast<UFGSchematic>(BoomboxSchemClass->GetDefaultObject()))
+		TapeShopCDO->mType = ESchematicType::EST_ResourceSink;
+		TapeShopCDO->mCost.Empty();
+		static const TCHAR* kDescCouponPath = TEXT("/Game/FactoryGame/Resource/Parts/ResourceSinkCoupon/Desc_ResourceSinkCoupon.Desc_ResourceSinkCoupon_C");
+		if (TSubclassOf<UFGItemDescriptor> CouponClass = LoadItemDescriptor(kDescCouponPath, TEXT("Shop_MedievalMixtape_Coupon")))
 		{
-			bool bAlreadyHasMedievalTape = false;
-			for (const TObjectPtr<UFGUnlock>& Unlock : BoomboxCDO->mUnlocks)
+			TapeShopCDO->mCost = { FItemAmount(CouponClass, 0) };
+		}
+		TapeShopCDO->mTechTier = 0;
+
+		UClass* BoomboxSchemClass = LoadGenericClass(
+			TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_Boombox.ResourceSink_Boombox_C"),
+			UFGSchematic::StaticClass(),
+			TEXT("Shop_Boombox_CategoryRef"));
+		if (const UFGSchematic* BoomboxCDO = BoomboxSchemClass ? Cast<UFGSchematic>(BoomboxSchemClass->GetDefaultObject()) : nullptr)
+		{
+			TapeShopCDO->mSchematicCategory = BoomboxCDO->mSchematicCategory;
+			TapeShopCDO->mSubCategories = BoomboxCDO->mSubCategories;
+		}
+		if (UClass* BoomboxCat = LoadGenericClass(
+			TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Boombox.SC_RSS_Boombox_C"),
+			UFGSchematicCategory::StaticClass(),
+			TEXT("Shop_MedievalMixtape_BoomboxCat")))
+		{
+			TapeShopCDO->mSubCategories.AddUnique(BoomboxCat);
+		}
+		if (TapeShopCDO->mSubCategories.Num() == 0)
+		{
+			if (!TapeShopCDO->mSchematicCategory)
 			{
-				if (const UFGUnlockTape* TapeUnlock = Cast<UFGUnlockTape>(Unlock.Get()))
+				if (UClass* EquipCat = LoadGenericClass(
+					TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Equipment.SC_RSS_Equipment_C"),
+					UFGSchematicCategory::StaticClass(),
+					TEXT("Shop_MedievalMixtape_Cat")))
 				{
-					if (TapeUnlock->mTapeUnlocks.Contains(UTape_FF_MedievalMixtape::StaticClass()))
-					{
-						bAlreadyHasMedievalTape = true;
-						break;
-					}
+					TapeShopCDO->mSchematicCategory = EquipCat;
 				}
 			}
-			if (!bAlreadyHasMedievalTape)
+			if (UClass* EquipSub = LoadGenericClass(
+				TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Equipment2.SC_RSS_Equipment2_C"),
+				UFGSchematicCategory::StaticClass(),
+				TEXT("Shop_MedievalMixtape_SubCat")))
 			{
-				UFGUnlockTape* TapeUnlock = NewObject<UFGUnlockTape>(BoomboxCDO);
-				if (IsValid(TapeUnlock))
+				TapeShopCDO->mSubCategories.AddUnique(EquipSub);
+			}
+		}
+
+		bool bHasTapeUnlock = false;
+		for (const TObjectPtr<UFGUnlock>& Unlock : TapeShopCDO->mUnlocks)
+		{
+			if (const UFGUnlockTape* TapeUnlock = Cast<UFGUnlockTape>(Unlock.Get()))
+			{
+				if (TapeUnlock->mTapeUnlocks.Contains(UTape_FF_MedievalMixtape::StaticClass()))
 				{
-					TapeUnlock->mTapeUnlocks.AddUnique(UTape_FF_MedievalMixtape::StaticClass());
-					FFantisFactoryModule::KeepAssetAlive(TapeUnlock);
-					BoomboxCDO->mUnlocks.Add(TapeUnlock);
-					UE_LOG(LogFantisFactory, Log,
-						TEXT("FFantisProgressionPatcher: Added free Bard's Guild medieval mixtape unlock to ResourceSink_Boombox_C."));
+					bHasTapeUnlock = true;
+					break;
 				}
 			}
 		}
+		if (!bHasTapeUnlock)
+		{
+			UFGUnlockTape* TapeUnlock = NewObject<UFGUnlockTape>(TapeShopCDO);
+			if (IsValid(TapeUnlock))
+			{
+				TapeUnlock->mTapeUnlocks.AddUnique(UTape_FF_MedievalMixtape::StaticClass());
+				FFantisFactoryModule::KeepAssetAlive(TapeUnlock);
+				TapeShopCDO->mUnlocks.Add(TapeUnlock);
+			}
+		}
+
+#if !UE_SERVER
+		if (!IsRunningDedicatedServer())
+		{
+			ApplySchematicIcons(
+				TapeShopCDO,
+				TEXT("/FantisFactory/Audio/Boombox/T_FF_Tape_Medieval_Icon.T_FF_Tape_Medieval_Icon"),
+				TEXT("/FantisFactory/Audio/Boombox/T_FF_Tape_Medieval_Icon.T_FF_Tape_Medieval_Icon"),
+				FVector2f(256.0f, 256.0f),
+				TEXT("Shop_MedievalMixtape"));
+		}
+#endif
+
+		FFantisFactoryModule::KeepAssetAlive(TapeShopCDO);
+		UE_LOG(LogFantisFactory, Log,
+			TEXT("FFantisProgressionPatcher: Configured free AWESOME Shop schematic for Bard's Guild medieval mixtape."));
 	}
 
 #if !UE_SERVER
@@ -8919,25 +8996,17 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 		}
 	}
 
-	// Ensure existing saves that already purchased the Boombox receive the medieval mixtape free.
-	if (UClass* BoomboxSchemClass = LoadGenericClass(
-		TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_Boombox.ResourceSink_Boombox_C"),
-		UFGSchematic::StaticClass(),
-		TEXT("Reconcile_Boombox")))
+	// Unconditionally unlock the free Bard's Guild medieval mixtape on loaded saves so
+	// saves that already bought the repeatable Boombox always have access to the tape.
+	if (AFGUnlockSubsystem* UnlockSub = AFGUnlockSubsystem::Get(World))
 	{
-		if (SchematicManager->IsSchematicPurchased(TSubclassOf<UFGSchematic>(BoomboxSchemClass)))
+		TArray<TSubclassOf<UFGTapeData>> UnlockedTapes;
+		UnlockSub->GetUnlockedTapes(UnlockedTapes);
+		if (!UnlockedTapes.Contains(UTape_FF_MedievalMixtape::StaticClass()))
 		{
-			if (AFGUnlockSubsystem* UnlockSub = AFGUnlockSubsystem::Get(World))
-			{
-				TArray<TSubclassOf<UFGTapeData>> UnlockedTapes;
-				UnlockSub->GetUnlockedTapes(UnlockedTapes);
-				if (!UnlockedTapes.Contains(UTape_FF_MedievalMixtape::StaticClass()))
-				{
-					UnlockSub->UnlockTape(UTape_FF_MedievalMixtape::StaticClass());
-					UE_LOG(LogFantisFactory, Log,
-						TEXT("FFantisProgressionPatcher: Unlocked free Bard's Guild medieval mixtape on existing save owning Boombox."));
-				}
-			}
+			UnlockSub->UnlockTape(UTape_FF_MedievalMixtape::StaticClass());
+			UE_LOG(LogFantisFactory, Log,
+				TEXT("FFantisProgressionPatcher: Unlocked free Bard's Guild medieval mixtape on loaded save."));
 		}
 	}
 }

@@ -21,6 +21,7 @@ Run:
 
 from __future__ import annotations
 
+import argparse
 import math
 import sys
 from pathlib import Path
@@ -451,28 +452,123 @@ def build_spring_greaves_item() -> None:
     )
 
 
+def _bm_parachute_canopy(
+    base_z: float = 0.48,
+    dome_height: float = 0.27,
+    rim_radius: float = 0.42,
+    vent_radius: float = 0.065,
+    thickness: float = 0.015,
+    gores: int = 8,
+    sub_per_gore: int = 2,
+    rings: int = 4,
+) -> bmesh.types.BMesh:
+    """Build a watertight billowing scalloped parachute canopy dome shell with outward normals."""
+    bm = bmesh.new()
+    segs = gores * sub_per_gore
+    outer_rings: list[list[bmesh.types.BMVert]] = []
+    inner_rings: list[list[bmesh.types.BMVert]] = []
+
+    for ri in range(rings + 1):
+        t = ri / float(rings)
+        phi = t * (math.pi * 0.5)
+        r_base = vent_radius + (rim_radius - vent_radius) * math.cos(phi) ** 0.88
+        z_base = base_z + dome_height * math.sin(phi) ** 0.92
+        o_ring: list[bmesh.types.BMVert] = []
+        i_ring: list[bmesh.types.BMVert] = []
+        for si in range(segs):
+            th = 2.0 * math.pi * si / float(segs)
+            gore_phase = (si % sub_per_gore) / float(sub_per_gore)
+            billow = math.sin(gore_phase * math.pi)
+            r_puff = 0.032 * billow * (1.0 - 0.65 * t)
+            z_scallop = 0.024 * billow * (1.0 - t) ** 1.4
+            ro = r_base + r_puff
+            zo = z_base + z_scallop
+            nx = math.cos(th) * math.cos(phi)
+            ny = math.sin(th) * math.cos(phi)
+            nz = math.sin(phi)
+            o_ring.append(bm.verts.new((ro * math.cos(th), ro * math.sin(th), zo)))
+            i_ring.append(bm.verts.new((ro * math.cos(th) - nx * thickness, ro * math.sin(th) - ny * thickness, zo - nz * thickness)))
+        outer_rings.append(o_ring)
+        inner_rings.append(i_ring)
+
+    for ri in range(rings):
+        for si in range(segs):
+            sn = (si + 1) % segs
+            bm.faces.new((outer_rings[ri][si], outer_rings[ri][sn], outer_rings[ri + 1][sn], outer_rings[ri + 1][si]))
+            bm.faces.new((inner_rings[ri][sn], inner_rings[ri][si], inner_rings[ri + 1][si], inner_rings[ri + 1][sn]))
+
+    for si in range(segs):
+        sn = (si + 1) % segs
+        bm.faces.new((inner_rings[0][si], inner_rings[0][sn], outer_rings[0][sn], outer_rings[0][si]))
+        bm.faces.new((outer_rings[rings][si], outer_rings[rings][sn], inner_rings[rings][sn], inner_rings[rings][si]))
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
 def build_glider_canopy_item() -> None:
-    """Folded Renaissance Fungal-Silk & Oak Wing-Glider Harness Pack (Desc_Parachute_C conveyor & icon mesh)."""
+    """Open billowing Renaissance Silk Parachute Canopy over a leather & brass harness pack (Desc_Parachute_C)."""
     col, mats = _setup_scene()
     cloth, oak, leather, brass = mats["M_FF_SailCanvas"], mats["M_FF_WarmOak"], mats["M_FF_Leather"], mats["M_FF_Brass"]
     parts = []
-    parts.append(mp.create_part("Glid_Pack", mp.bm_box((0.0, 0.0, 0.115), (0.64, 0.36, 0.18)), cloth, col, 0.018, bevel_segments=2))
-    for sx in (-0.28, 0.28):
-        parts.append(mp.create_part(f"Glid_WingSpar_{sx:.2f}", mp.bm_box((sx, 0.0, 0.125), (0.045, 0.44, 0.055)), oak, col, 0.005, bevel_segments=1))
-    for bx in (-0.16, 0.16):
-        parts.append(mp.create_part(f"Glid_Harness_{bx:.2f}", mp.bm_box((bx, 0.0, 0.115), (0.055, 0.39, 0.205)), leather, col, 0.004, bevel_segments=1))
-        parts.append(mp.create_part(f"Glid_Buckle_{bx:.2f}", mp.bm_box((bx, -0.198, 0.125), (0.068, 0.022, 0.064)), brass, col, 0.003, bevel_segments=1))
-    parts.append(mp.create_part("Glid_HandleRing", mp.bm_tube_ring((0.0, -0.195, 0.195), 0.052, 0.036, 0.018, 12, "Y"), brass, col, 0.002))
+
+    base_z, dome_h, rim_r, vent_r, gores = 0.48, 0.27, 0.42, 0.065, 8
+    parts.append(mp.create_part(
+        "Para_Canopy",
+        _bm_parachute_canopy(base_z=base_z, dome_height=dome_h, rim_radius=rim_r, vent_radius=vent_r, thickness=0.015, gores=gores, sub_per_gore=2, rings=4),
+        cloth, col, bevel_width=0.0,
+    ))
+    parts.append(mp.create_part(
+        "Para_ApexRing",
+        mp.bm_tube_ring((0.0, 0.0, base_z + dome_h + 0.004), vent_r + 0.018, vent_r - 0.012, 0.024, 16, "Z"),
+        brass, col, 0.002,
+    ))
+    rim_points: list[tuple[float, float, float]] = []
+    for k in range(gores):
+        th = 2.0 * math.pi * k / float(gores)
+        ct, st = math.cos(th), math.sin(th)
+        pts_m = []
+        for ri in range(4):
+            t = ri / 3.0
+            phi = t * (math.pi * 0.5)
+            r_b = vent_r + (rim_r - vent_r) * math.cos(phi) ** 0.88 + 0.005
+            z_b = base_z + dome_h * math.sin(phi) ** 0.92 + 0.005
+            pts_m.append((r_b * ct, r_b * st, z_b))
+        rim_points.append((rim_r * ct, rim_r * st, base_z))
+        for si in range(3):
+            parts.append(mp.create_part(f"Para_Rib_{k}_{si}", mp.bm_beam(pts_m[si], pts_m[si + 1], 0.016, 0.012), oak, col, 0.0))
+        parts.append(mp.create_part(f"Para_RimRing_{k}", mp.bm_cylinder((rim_r * ct, rim_r * st, base_z - 0.004), 0.016, 0.016, 8, "Z"), brass, col, 0.0))
+
+    parts.append(mp.create_part("Para_PackBody", mp.bm_box((0.0, 0.0, 0.105), (0.24, 0.15, 0.21)), leather, col, 0.014, bevel_segments=2))
+    parts.append(mp.create_part("Para_PackFlap", mp.bm_box((0.0, -0.072, 0.155), (0.22, 0.028, 0.09)), leather, col, 0.008, bevel_segments=1))
+    parts.append(mp.create_part("Para_CenterBuckle", mp.bm_box((0.0, -0.088, 0.120), (0.068, 0.020, 0.056)), brass, col, 0.003, bevel_segments=1))
+    for sx in (-0.095, 0.095):
+        parts.append(mp.create_part(f"Para_Strap_{sx:.3f}", mp.bm_box((sx, 0.0, 0.108), (0.040, 0.172, 0.224)), oak, col, 0.003, bevel_segments=1))
+        parts.append(mp.create_part(f"Para_StrapBuckle_{sx:.3f}", mp.bm_box((sx, -0.090, 0.065), (0.048, 0.018, 0.036)), brass, col, 0.002, bevel_segments=1))
+        parts.append(mp.create_part(f"Para_DRing_{sx:.3f}", mp.bm_tube_ring((sx, 0.0, 0.225), 0.028, 0.016, 0.016, 12, "Y"), brass, col, 0.002))
+
+    for k, rp in enumerate(rim_points):
+        anchor_x = 0.095 if rp[0] >= -0.001 else -0.095
+        anchor = (anchor_x, rp[1] * 0.12, 0.225)
+        parts.append(mp.create_part(f"Para_Shroud_{k}", mp.bm_beam(rp, anchor, 0.011, 0.011), leather, col, 0.0))
 
     _export_asset(
         "SM_FF_GliderCanopy_Item", parts, col, cloth,
         ITEM_EXPORT_DIR / "SM_FF_GliderCanopy_Item.fbx",
         "T_Icon_GliderCanopy",
-        cam_loc=(1.05, -1.12, 0.85), target=(0.0, 0.0, 0.11), cam_lens=52.0, ground_z0=True,
+        cam_loc=(1.35, -1.55, 0.72), target=(0.0, 0.0, 0.38), cam_lens=50.0, ground_z0=True,
     )
 
 
 def main() -> int:
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser(description="Build MAM equipment models and icons")
+    parser.add_argument("--only-parachute", action="store_true", help="Build only SM_FF_GliderCanopy_Item")
+    args = parser.parse_args(argv)
+
+    if args.only_parachute:
+        build_glider_canopy_item()
+        return 0
     build_iron_bolt_launcher()
     build_alchemical_detonator()
     build_brass_pulley_zipline()
