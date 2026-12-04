@@ -223,6 +223,7 @@ TWeakObjectPtr<UStaticMesh> GCachedElevatorCabinMesh;
 TWeakObjectPtr<UStaticMesh> GCachedElevatorConsoleMesh;
 TWeakObjectPtr<UStaticMesh> GCachedArchitectsStaffMesh;
 TWeakObjectPtr<UStaticMesh> GCachedWardingRodMesh;
+TWeakObjectPtr<UStaticMesh> GCachedThunderMaulMesh;
 TWeakObjectPtr<UStaticMesh> GCachedHandDredgeRigMesh;
 TWeakObjectPtr<UStaticMesh> GCachedHandDredgeRigItemMesh;
 TWeakObjectPtr<UStaticMesh> GCachedIronBoltLauncherMesh;
@@ -4598,6 +4599,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedElevatorConsoleMesh.Reset();
 	GCachedArchitectsStaffMesh.Reset();
 	GCachedWardingRodMesh.Reset();
+	GCachedThunderMaulMesh.Reset();
 	GCachedHandDredgeRigMesh.Reset();
 	GCachedHandDredgeRigItemMesh.Reset();
 	GCachedDragonMesh.Reset();
@@ -8372,6 +8374,9 @@ bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
 	UStaticMesh* WardingRodMesh = LoadKeepEquipmentMesh(
 		TEXT("/FantisFactory/Tier00/Equipment/SM_FF_WardingRod.SM_FF_WardingRod"),
 		GCachedWardingRodMesh);
+	UStaticMesh* ThunderMaulMesh = LoadKeepEquipmentMesh(
+		TEXT("/FantisFactory/Tier03/Equipment/SM_FF_ThunderMaul.SM_FF_ThunderMaul"),
+		GCachedThunderMaulMesh);
 	UStaticMesh* DredgeMesh = LoadKeepEquipmentMesh(
 		TEXT("/FantisFactory/Tier00/Equipment/SM_FF_HandDredgeRig.SM_FF_HandDredgeRig"),
 		GCachedHandDredgeRigMesh);
@@ -8409,7 +8414,7 @@ bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
 	UStaticMesh* HoverCloak = LoadKeepEquipmentMesh(
 		TEXT("/FantisFactory/Tier07/Equipment/SM_FF_ArcaneHoverCloak.SM_FF_ArcaneHoverCloak"),
 		GCachedArcaneHoverCloakMesh);
-	return IsValid(StaffMesh) && IsValid(WardingRodMesh) && IsValid(DredgeMesh)
+	return IsValid(StaffMesh) && IsValid(WardingRodMesh) && IsValid(ThunderMaulMesh) && IsValid(DredgeMesh)
 		&& IsValid(BoltLauncher) && bObjectScannerReskinOk && IsValid(AlchDetonator)
 		&& IsValid(BrassZipline) && IsValid(HerbalElixir) && IsValid(PlagueMask) && IsValid(SpringGreave)
 		&& IsValid(AetherWings) && IsValid(ArcaneArquebus) && IsValid(HoverCloak);
@@ -8493,20 +8498,33 @@ void FFantisVisualPatcher::PatchWardingRodVisuals(AFGEquipmentStunSpear* StunSpe
 		return;
 	}
 
-	// Filter strictly to Xeno-Zapper (Equip_ShockShank); never alter Xeno-Basher (Equip_StunSpear) or CandyCaneBasher.
-	const bool bIsShockShankClass = StunSpear->GetClass()->GetName().Contains(TEXT("ShockShank"), ESearchCase::IgnoreCase);
+	const FString ClassName = StunSpear->GetClass()->GetName();
+	// Never alter seasonal FICSMAS CandyCaneBasher (subclasses Equip_StunSpear).
+	if (ClassName.Contains(TEXT("CandyCane"), ESearchCase::IgnoreCase))
+	{
+		return;
+	}
 
-	if (!GCachedWardingRodMesh.IsValid())
+	const bool bIsShockShankClass = ClassName.Contains(TEXT("ShockShank"), ESearchCase::IgnoreCase);
+	const bool bIsStunSpearClass = !bIsShockShankClass && ClassName.Contains(TEXT("StunSpear"), ESearchCase::IgnoreCase);
+	if (!bIsShockShankClass && !bIsStunSpearClass)
+	{
+		return;
+	}
+
+	if (!GCachedWardingRodMesh.IsValid() || !GCachedThunderMaulMesh.IsValid())
 	{
 		ApplyEquipmentVisualCaches();
 	}
-	UStaticMesh* RodMesh = GCachedWardingRodMesh.Get();
-	if (!IsValid(RodMesh))
+	UStaticMesh* TargetMesh = bIsShockShankClass ? GCachedWardingRodMesh.Get() : GCachedThunderMaulMesh.Get();
+	if (!IsValid(TargetMesh))
 	{
 		return;
 	}
 
 	const FName RodTag(TEXT("FF_WardingRodMesh"));
+	const FName MaulTag(TEXT("FF_ThunderMaulMesh"));
+	const FName TargetTag = bIsShockShankClass ? RodTag : MaulTag;
 
 	TArray<USkeletalMeshComponent*> SkelComponents;
 	StunSpear->GetComponents<USkeletalMeshComponent>(SkelComponents);
@@ -8520,17 +8538,49 @@ void FFantisVisualPatcher::PatchWardingRodVisuals(AFGEquipmentStunSpear* StunSpe
 		const FString SkelName = SkelAsset ? SkelAsset->GetName() : FString();
 		const FString CompName = SkelComp->GetName();
 
-		if (bIsShockShankClass
-			|| SkelName.Contains(TEXT("ShockShank"), ESearchCase::IgnoreCase)
-			|| CompName.Contains(TEXT("ShockShank"), ESearchCase::IgnoreCase))
+		if (bIsStunSpearClass
+			&& (SkelName.Contains(TEXT("TrinketChain"), ESearchCase::IgnoreCase)
+				|| CompName.Contains(TEXT("TrinketChain"), ESearchCase::IgnoreCase)))
+		{
+			HideMeshRenderPassOnly(SkelComp);
+			continue;
+		}
+
+		if ((bIsShockShankClass
+				&& (SkelName.Contains(TEXT("ShockShank"), ESearchCase::IgnoreCase)
+					|| CompName.Contains(TEXT("ShockShank"), ESearchCase::IgnoreCase)))
+			|| (bIsStunSpearClass
+				&& (SkelName.Contains(TEXT("StunSpear"), ESearchCase::IgnoreCase)
+					|| CompName.Contains(TEXT("StunSpear"), ESearchCase::IgnoreCase))))
 		{
 			ReplaceWeaponSkelWithStaticMesh(
 				StunSpear,
 				SkelComp,
 				FName(TEXT("handle")),
-				RodTag,
-				RodMesh,
+				TargetTag,
+				TargetMesh,
 				bEnsureReplacementVisible);
+		}
+	}
+
+	if (bIsStunSpearClass)
+	{
+		TArray<UStaticMeshComponent*> StaticComponents;
+		StunSpear->GetComponents<UStaticMeshComponent>(StaticComponents);
+		for (UStaticMeshComponent* SMC : StaticComponents)
+		{
+			if (!IsValid(SMC) || SMC->ComponentTags.Contains(MaulTag) || SMC->ComponentTags.Contains(RodTag))
+			{
+				continue;
+			}
+			const UStaticMesh* StaticAsset = SMC->GetStaticMesh();
+			const FString CompName = SMC->GetName();
+			const FString StaticName = StaticAsset ? StaticAsset->GetName() : FString();
+			if (CompName.Contains(TEXT("Trinket"), ESearchCase::IgnoreCase)
+				|| StaticName.Contains(TEXT("Trinket"), ESearchCase::IgnoreCase))
+			{
+				HideMeshRenderPassOnly(SMC);
+			}
 		}
 	}
 }

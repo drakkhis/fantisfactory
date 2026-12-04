@@ -352,6 +352,15 @@ def cmd_validate_export(blend_path: Path, fbx_out: Path) -> int:
             print(f"[ERROR] {err}", file=sys.stderr)
         return 1
 
+    tools_dir = str(Path(__file__).resolve().parent)
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    import zfighting_fix
+
+    moved = zfighting_fix.resolve_zfighting(export_col)
+    if moved > 0:
+        print(f"[INFO] Resolved Z-fighting ({moved} vertex adjustments) in {blend_path.name}")
+
     fbx_out.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.fbx(
         filepath=str(fbx_out),

@@ -430,8 +430,8 @@ int main()
 			== "Precision clockwork calculating plates used in automated machines.\n\nVanilla: Circuit Board");
 		assert(FormatTooltipDescription(BaseDesc, "Compacted Coal", "compacted coal", true) == BaseDesc);
 		assert(FormatTooltipDescription(BaseDesc, "Timber Planks", "", true) == BaseDesc);
-		assert(FormatTooltipDescription("", "Arcane Halberd", "Xeno-Basher", true) == "Vanilla: Xeno-Basher");
-		assert(FormatTooltipDescription("", "Arcane Halberd", "Xeno-Basher", false).empty());
+		assert(FormatTooltipDescription("", "Thunder-Maul", "Xeno-Basher", true) == "Vanilla: Xeno-Basher");
+		assert(FormatTooltipDescription("", "Thunder-Maul", "Xeno-Basher", false).empty());
 		// Idempotent toggling OFF -> ON -> OFF always derives cleanly from BaseDesc
 		const std::string OnText = FormatTooltipDescription(BaseDesc, "Brass Tubing", "Steel Pipe", true);
 		assert(OnText == BaseDesc + "\n\nVanilla: Steel Pipe");

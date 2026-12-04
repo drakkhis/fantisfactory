@@ -133,6 +133,7 @@ private:
 	static bool ApplySpirePhaseVisual(AFGBuildableSpaceElevator* Elevator, const UFGGamePhase* CurrentPhase);
 	static void RefreshSpirePhaseVisuals(AFGGamePhaseManager* Manager);
 	static void PatchBuildGunVisuals(AFGBuildGun* BuildGun, bool bEnsureReplacementVisible = true);
+	/** Replaces Equip_ShockShank (Warding Rod dagger) and Equip_StunSpear (Thunder-Maul mace), skipping CandyCaneBasher. */
 	static void PatchWardingRodVisuals(AFGEquipmentStunSpear* StunSpear, bool bEnsureReplacementVisible = true);
 	static void PatchObjectScannerVisuals(AFGObjectScanner* Scanner);
 	static void PatchMamEquipmentVisuals(class AFGEquipment* Equipment, bool bEnsureReplacementVisible = true);

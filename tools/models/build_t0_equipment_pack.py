@@ -446,13 +446,18 @@ def build_warding_rod_item() -> int:
 
 
 def main() -> int:
-    for builder in (
+    # Warding Rod (Dagger02) is built by tools/models/build_melee_weapons_unity.py;
+    # pass --legacy-warding-rod only if regenerating the older procedural spark-rod.
+    extra_args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    builders = [
         build_architects_staff,
-        build_warding_rod,
-        build_warding_rod_item,
         build_hand_dredge_rig,
         build_hand_dredge_rig_item,
-    ):
+    ]
+    if "--legacy-warding-rod" in extra_args:
+        builders[1:1] = [build_warding_rod, build_warding_rod_item]
+
+    for builder in builders:
         rc = builder()
         if rc != 0:
             return rc
