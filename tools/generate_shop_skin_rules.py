@@ -20,12 +20,10 @@ MATERIAL_RULES = [
     # ---- Tier 2: masonry & gears
     (2, r'Catwalk',                               'M_FF_WroughtIron'),
     (2, r'Roof',                                  'M_FF_CastleBrick'),
-    (2, r'Wall|Window|Door|Gate Hole',            'M_FF_DressedStoneWall'),
     (2, r'Concrete Pillar|Big Concrete|Big Pillar|Pillar Support', 'M_FF_RoughStone'),
     (2, r'Fence|Road Barrier|Corner Road',        'M_FF_TimberPlanks'),
     (2, r'Catwalk|Walkway',                       'M_FF_TimberPlanks'),
     (2, r'Ladder',                                'M_FF_TimberPlanks'),
-    (2, r'Ramp|Stair|Quarter Pipe|Half Foundation|Corner Extension|Corner Quarter|Down Corner|Up Corner|Foundation', 'M_FF_DressedStoneFoundation'),
     (2, r'Metal|Barrier|Railing|Ventilation|Vent|Industrial|Beam|Pillar', 'M_FF_WroughtIron'),
     # ---- Tier 3: early steampunk
     (3, r'Cable',                                 'M_FF_Copper'),
@@ -35,6 +33,14 @@ MATERIAL_RULES = [
 ]
 SKIP_LANE = ('Gate', 'Shelf', 'Storage Box', 'Cart', 'Sign', 'Billboard', 'Label', 'Hole', 'Wall Mount', 'Ceiling Mount', 'Wall Support', 'Outlet',
              'Clean Pipeline', 'Elevator', 'Street Light', 'Flood', 'Indoor', 'Light Control', 'Monitor', 'Conveyor Wall', 'Wall Attachment', 'Walkway')
+SKIP_TIMBER_SET_CLASSES = {
+    'Build_Wall_Door_8x4_01_C',
+    'Build_Wall_Door_8x4_03_C',
+    'Build_Wall_Window_8x4_01_C',
+    'Build_Wall_Window_8x4_02_C',
+    'Build_Wall_Window_8x4_03_C',
+    'Build_Wall_Window_8x4_04_C',
+}
 
 by_cls = {s['BlueprintClass']: s for s in specs}
 by_name = collections.defaultdict(list)
@@ -48,10 +54,20 @@ for i in reg:
     cls = re.sub(r'^Desc_', 'Build_', i.get('product_class', ''))
     s = by_cls.get(cls) or next(iter(by_name.get(n, [])), None)
     if not s: unmatched.append((i['tier'], n)); continue
+    bp = s['BlueprintClass']
+    pkg = '/Game/' + s['PackagePath'].split('Content/', 1)[1].rsplit('.', 1)[0]
+    # Skip Tier 2 FicsitSet foundations and FicsitWallSet walls already owned by ApplyFoundationMaterialOverrides / ApplyWallMaterialOverrides
+    if i['tier'] == 2 and (
+        'FicsitSet' in pkg
+        or 'FicsitWallSet' in pkg
+        or (bp.startswith('Build_Ramp') and 'Frame' not in bp)
+        or bp.startswith('Build_QuarterPipe')
+        or bp in SKIP_TIMBER_SET_CLASSES
+    ):
+        continue
     mat = next((m for t, rx, m in MATERIAL_RULES if t == i['tier'] and re.search(rx, n + ' ' + i['unlock_reason'])), None)
     if not mat: nomat.append((i['tier'], n)); continue
-    pkg = '/Game/' + s['PackagePath'].split('Content/', 1)[1].rsplit('.', 1)[0]
-    rows.append((i['tier'], n, f"{pkg}.{s['BlueprintClass']}", mat))
+    rows.append((i['tier'], n, f"{pkg}.{bp}", mat))
 
 rows.append((2, 'Catwalk Corner', '/Game/FactoryGame/Buildable/Building/Catwalk/Build_CatwalkCorner.Build_CatwalkCorner_C', 'M_FF_WroughtIron'))
 seen, uniq = set(), []

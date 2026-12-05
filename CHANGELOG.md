@@ -1,5 +1,18 @@
 # FantisFactory Changelog
 
+## [0.5.6] - 2026-12-05
+
+### Foundations, Walls & Build Cost Polish
+- **Timber-Framed Foundation & Timber-Plaster Wall Material Fix:** Stopped `ApplyShopTierSkins()` from overwriting 33 AWESOME Shop Timber-Framed (`FicsitSet`) foundation pieces (Foundation Stairs 1m/2m/4m, Double Ramps, Corner Ramps, Inverted Ramps & Corners, Quarter Pipes, and Corner Extensions) and 20 Timber & Plaster (`FicsitWallSet`) wall/door/window pieces with Dressed Stone, and added missing `Build_QuarterPipeCorner_02_C` / `Build_QuarterPipeCorner_03_C` coverage to `ApplyFoundationMaterialOverrides()`.
+- **Pure-Timber Foundation Stairs Icon:** Updated `T_Icon_Shop_FoundationStairs_{256,512}` to pure timber planks with warm oak stringers and wrought-iron brackets (removing alternating stone riser blocks).
+- **Uniform Size-Scaled Foundation Costs (All 5 Material Sets, 210 Recipes):** Standardized build costs across `Timber-Framed`, `Dressed Stone`, `Asphalt`, `Grip Metal`, and `Polished Concrete` (`1x` finish material + size-scaled shape costs) so every material scales consistently by thickness:
+  - **1m** (and 2m Double Ramps): `1` primary + `1` Cut Stone (`2` Cut Stone for pure-stone sets)
+  - **2m** (and 4m Double Ramps): `2` primary + `1` Cut Stone (`3` Cut Stone for pure-stone sets)
+  - **4m** (8m Double Ramps & Quarter Pipes): `4` primary + `2` Cut Stone (`6` Cut Stone for pure-stone sets)
+
+### Technical
+- Verified `403` square icon pairs (`violations=0`), strictly **5 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6` with `0` shader compile errors, pure `FantisFactory/Content/`, Linux Editor build, and passing C++20 unit tests and environment checks.
+
 ## [0.5.5] - 2026-12-05
 
 ### UI & Visual Overhauls

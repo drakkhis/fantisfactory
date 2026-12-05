@@ -322,7 +322,7 @@ def render_double_ramp() -> tuple[str, Path]:
 def render_foundation_stairs() -> tuple[str, Path]:
     col, mats = _new_scene()
     timber, iron = mats["M_FF_TimberFoundation"], mats["M_FF_WroughtIron"]
-    oak, stone = mats["M_FF_WarmOak"], mats["M_FF_DressedStone"]
+    oak = mats["M_FF_WarmOak"]
 
     steps = 8
     dx = 8.0 / steps
@@ -331,7 +331,7 @@ def render_foundation_stairs() -> tuple[str, Path]:
         # i=0 is top step at X=-3.5..; i=7 is bottom step at X=+3.5..
         x_center = -4.0 + (i + 0.5) * dx
         h = 4.0 - i * dz
-        _part(f"Stair_Block_{i}", mp.bm_box((x_center, 0.0, h * 0.5), (dx - 0.02, 7.64, h)), stone if i % 2 == 1 else timber, col, bevel=0.03, uv_scale=0.25, bevel_segments=1)
+        _part(f"Stair_Block_{i}", mp.bm_box((x_center, 0.0, h * 0.5), (dx - 0.02, 7.64, h)), timber, col, bevel=0.03, uv_scale=0.25, bevel_segments=1)
         _part(f"Stair_Tread_{i}", mp.bm_box((x_center + 0.04, 0.0, h + 0.06), (dx + 0.08, 7.82, 0.14)), timber, col, bevel=0.025, uv_scale=0.28, bevel_segments=1)
 
     for sy in (-1.0, 1.0):

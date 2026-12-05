@@ -3663,7 +3663,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Build_Foundation_8x2_01") },
 		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Build_Foundation_8x4_01.Build_Foundation_8x4_01_C"),
 		  TEXT("Timber Foundation (4m)"),
-		  TEXT("Deep battered rough-stone bastion block topped with heavy oak decking for uneven terrain."),
+		  TEXT("Tall timber-framed platform with heavy oak decking anchored over a light dressed-stone footing for uneven terrain."),
 		  TEXT("Build_Foundation_8x4_01") },
 		{ TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Build_Ramp_8x1_01.Build_Ramp_8x1_01_C"),
 		  TEXT("Timber Ramp (1m)"),
@@ -4551,31 +4551,78 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ { kDescCementPath, TEXT("Desc_Cement"), 250 }, { kDescPlanksPath, TEXT("TimberPlanks"), 200 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 150 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 200 }, { kDescWirePath, TEXT("Desc_Wire"), 400 } },
 		TEXT("Recipe_SpaceElevator"));
 
-	// Customizer material finish + structural Timber Foundation/Ramp/Wall recipes
+	// Customizer material finishes (1x each) + uniform size-scaled foundation/ramp/stair/quarter-pipe recipes
 	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Foundation_Default.Recipe_Material_Foundation_Default_C"),
-		{ { kDescPlanksPath, TEXT("TimberPlanks"), 2 } },
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 1 } },
 		TEXT("Recipe_Material_Foundation_Default"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Foundation_Concrete.Recipe_Material_Foundation_Concrete_C"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 1 } },
+		TEXT("Recipe_Material_Foundation_Concrete"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Foundation_Asphalt.Recipe_Material_Foundation_Asphalt_C"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 1 } },
+		TEXT("Recipe_Material_Foundation_Asphalt"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Foundation_GripMetal.Recipe_Material_Foundation_GripMetal_C"),
+		{ { kDescSteelBeamPath, TEXT("Desc_SteelPlate"), 1 } },
+		TEXT("Recipe_Material_Foundation_GripMetal"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Foundation_PolishedConcrete.Recipe_Material_Foundation_PolishedConcrete_C"),
+		{ { kDescPlasticPath, TEXT("Desc_Plastic"), 1 } },
+		TEXT("Recipe_Material_Foundation_PolishedConcrete"));
 	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Wall_Orange.Recipe_Material_Wall_Orange_C"),
 		{ { kDescPlanksPath, TEXT("TimberPlanks"), 2 } },
 		TEXT("Recipe_Material_Wall_Orange"));
-	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Foundations/Recipe_Foundation_8x1_01.Recipe_Foundation_8x1_01_C"),
-		{ { kDescCementPath, TEXT("Desc_Cement"), 2 } },
-		TEXT("Recipe_Foundation_8x1_01"));
-	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Foundations/Recipe_Foundation_8x2_01.Recipe_Foundation_8x2_01_C"),
-		{ { kDescCementPath, TEXT("Desc_Cement"), 3 } },
-		TEXT("Recipe_Foundation_8x2_01"));
-	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Foundations/Recipe_Foundation_8x4_01.Recipe_Foundation_8x4_01_C"),
-		{ { kDescCementPath, TEXT("Desc_Cement"), 4 } },
-		TEXT("Recipe_Foundation_8x4_01"));
-	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Ramps/Recipe_Ramp_8x1_01.Recipe_Ramp_8x1_01_C"),
-		{ { kDescCementPath, TEXT("Desc_Cement"), 2 } },
-		TEXT("Recipe_Ramp_8x1_01"));
-	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Ramps/Recipe_Ramp_8x2_01.Recipe_Ramp_8x2_01_C"),
-		{ { kDescCementPath, TEXT("Desc_Cement"), 3 } },
-		TEXT("Recipe_Ramp_8x2_01"));
-	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Ramps/Recipe_Ramp_8x4_01.Recipe_Ramp_8x4_01_C"),
-		{ { kDescCementPath, TEXT("Desc_Cement"), 4 } },
-		TEXT("Recipe_Ramp_8x4_01"));
+	enum class EFoundationCostSet : uint8
+	{
+		Ficsit,
+		Concrete,
+		Asphalt,
+		GripMetal,
+		PolishedConcrete,
+	};
+	struct FFoundationCostSpec
+	{
+		const TCHAR* RecipePath;
+		const TCHAR* Label;
+		EFoundationCostSet Set;
+		int32 StoneBase;
+		int32 ExtraPrimary;
+	};
+	static const FFoundationCostSpec kFoundationCosts[] = {
+#include "FantisFoundationCostsGenerated.inl"
+	};
+	for (const FFoundationCostSpec& Spec : kFoundationCosts)
+	{
+		if (Spec.ExtraPrimary > 0)
+		{
+			const TCHAR* PrimaryPath = nullptr;
+			const TCHAR* PrimaryLabel = nullptr;
+			switch (Spec.Set)
+			{
+			case EFoundationCostSet::Ficsit:
+				PrimaryPath = kDescPlanksPath;
+				PrimaryLabel = TEXT("TimberPlanks");
+				break;
+			case EFoundationCostSet::GripMetal:
+				PrimaryPath = kDescSteelBeamPath;
+				PrimaryLabel = TEXT("Desc_SteelPlate");
+				break;
+			case EFoundationCostSet::PolishedConcrete:
+				PrimaryPath = kDescPlasticPath;
+				PrimaryLabel = TEXT("Desc_Plastic");
+				break;
+			default:
+				break;
+			}
+			if (PrimaryPath)
+			{
+				ApplyBuildingCost(
+					Spec.RecipePath,
+					{ { kDescCementPath, TEXT("Desc_Cement"), Spec.StoneBase }, { PrimaryPath, PrimaryLabel, Spec.ExtraPrimary } },
+					Spec.Label);
+				continue;
+			}
+		}
+		ApplyBuildingCost(Spec.RecipePath, { { kDescCementPath, TEXT("Desc_Cement"), Spec.StoneBase } }, Spec.Label);
+	}
 	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Walls/Recipe_Wall_8x4_01.Recipe_Wall_8x4_01_C"),
 		{ { kDescCementPath, TEXT("Desc_Cement"), 2 }, { kDescPlanksPath, TEXT("TimberPlanks"), 2 } },
 		TEXT("Recipe_Wall_8x4_01"));
@@ -4738,9 +4785,6 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	ApplyBuildingCost(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ResourceSinkShop.Recipe_ResourceSinkShop_C"),
 		{ { kDescCementPath, TEXT("Desc_Cement"), 10 }, { kDescPlanksPath, TEXT("TimberPlanks"), 12 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 10 } },
 		TEXT("Recipe_ResourceSinkShop"));
-	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Foundation_Concrete.Recipe_Material_Foundation_Concrete_C"),
-		{ { kDescCementPath, TEXT("Desc_Cement"), 2 } },
-		TEXT("Recipe_Material_Foundation_Concrete"));
 	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Wall_Concrete.Recipe_Material_Wall_Concrete_C"),
 		{ { kDescCementPath, TEXT("Desc_Cement"), 2 } },
 		TEXT("Recipe_Material_Wall_Concrete"));
