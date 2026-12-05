@@ -662,7 +662,7 @@ def build_levitation_lift_mk5() -> None:
         ("SM_FF_LevitationLift_Top", _ll_top, [("UCX_SM_FF_LevitationLift_Top_01", (0.0, 0.0, 0.28), (2.10, 2.10, 2.86))]),
         ("SM_FF_LevitationLift_Mid", lambda m, c: _ll_mid(2.00, m, c), [("UCX_SM_FF_LevitationLift_Mid_01", (-0.68, 0.0, 1.00), (0.56, 1.76, 2.00))]),
         ("SM_FF_LevitationLift_HalfMid", lambda m, c: _ll_mid(1.00, m, c), [("UCX_SM_FF_LevitationLift_HalfMid_01", (-0.68, 0.0, 0.50), (0.56, 1.76, 1.00))]),
-        ("SM_FF_LevitationLift_Bellow", _ll_bellow, []),
+        ("SM_FF_LevitationLift_Bellow", _ll_bellow, [("UCX_SM_FF_LevitationLift_Bellow_01", (0.50, 0.0, 0.55), (1.00, 1.94, 1.92))]),
         ("SM_FF_LevitationLift_Shelf", _ll_shelf, []),
     ]
     for mesh_name, builder, ucx_boxes in lift_specs:

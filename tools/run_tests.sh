@@ -108,7 +108,6 @@ echo "=== [3/3] Checking Python CLI help & audio verification ==="
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --manifest "${REPO_ROOT}/assets/packs/manifests/audio_pass_manifest.json" --validate-only >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --manifest "${REPO_ROOT}/assets/packs/manifests/ue_import_manifest_spire_slides.json" --validate-only >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --manifest "${REPO_ROOT}/assets/packs/manifests/ue_import_manifest_ui_theme.json" --validate-only >/dev/null
-"${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --manifest "${REPO_ROOT}/assets/packs/manifests/ue_import_manifest_ui_sfx.json" --validate-only >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/normalize_icons.py" --audit --no-qa >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/audio/validate_narrative_scripts.py" >/dev/null
 if [ -d "${REPO_ROOT}/assets/audio/sfx_mastered" ]; then

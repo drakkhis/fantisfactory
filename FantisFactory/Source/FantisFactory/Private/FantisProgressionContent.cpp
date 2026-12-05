@@ -3643,7 +3643,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Build_HubTerminal") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/LookoutTower/Build_LookoutTower.Build_LookoutTower_C"),
 		  TEXT("Wooden Lookout Tower"),
-		  TEXT("Braced timber watchtower with climbable oak ladder and crenellated gallery for surveying estate layouts."),
+		  TEXT("Braced timber watchtower with climbable oak ladder and open observation platform for surveying and building."),
 		  TEXT("Build_LookoutTower") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/Mam/Build_Mam.Build_Mam_C"),
 		  TEXT("Scholar's Study"),

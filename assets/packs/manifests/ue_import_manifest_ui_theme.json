@@ -70,6 +70,12 @@
       "kind": "ui_clamp"
     },
     {
+      "name": "T_UI_FF_Cover_BrassHatch",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Cover_BrassHatch.png",
+      "kind": "ui_clamp"
+    },
+    {
       "name": "T_UI_FF_Panel_Parchment",
       "dest_folder": "/FantisFactory/UI/Theme",
       "file": "assets/ui/theme/T_UI_FF_Panel_Parchment.png",

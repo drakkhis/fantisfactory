@@ -68,6 +68,7 @@ enum class EFFUIWidgetRole : uint8_t
 	BannerWarningParchment,
 	KeepCourierCrest,
 	GridAetherNotice,
+	CoverBrassHatch,
 	ButtonWoodBrass,
 	InventorySlot,
 	ProgressAether,
@@ -206,8 +207,11 @@ enum class EFFUIWidgetRole : uint8_t
 		|| ContainsCaseInsensitive(WidgetName, "Tab")
 		|| ContainsCaseInsensitive(WidgetName, "Selection")
 		|| ContainsCaseInsensitive(WidgetName, "Highlight")
+		|| ContainsCaseInsensitive(WidgetName, "LockedPanel")
+		|| ContainsCaseInsensitive(WidgetName, "OverclockPanelLocked")
 		|| ContainsCaseInsensitive(ResourceName, "Background")
 		|| ContainsCaseInsensitive(ResourceName, "Panel")
+		|| ContainsCaseInsensitive(ResourceName, "OverclockPanelLocked")
 		|| ContainsCaseInsensitive(ResourceName, "Hazard")
 		|| ContainsCaseInsensitive(ResourceName, "Stripe")
 		|| ContainsCaseInsensitive(ResourceName, "Pod")
@@ -395,6 +399,13 @@ enum class EFFUIWidgetRole : uint8_t
 		return EFFUIWidgetRole::InventorySlot;
 	}
 
+	if (ContainsCaseInsensitive(WidgetName, "LockedPanel")
+		|| ContainsCaseInsensitive(WidgetName, "OverclockPanelLocked")
+		|| ContainsCaseInsensitive(ResourceName, "OverclockPanelLocked"))
+	{
+		return EFFUIWidgetRole::CoverBrassHatch;
+	}
+
 	if (ContainsCaseInsensitive(WidgetName, "Hazard")
 		|| ContainsCaseInsensitive(WidgetName, "Stripe")
 		|| ContainsCaseInsensitive(ResourceName, "Hazard")
@@ -530,8 +541,16 @@ enum class EFFUIWidgetRole : uint8_t
 		return EFFUIWidgetRole::GrimoireCatalog;
 	}
 
-	if (ContainsCaseInsensitive(OuterClassName, "Widget_Overclock")
-		|| ContainsCaseInsensitive(WidgetName, "OverclockSlider"))
+	if (ContainsCaseInsensitive(WidgetName, "LockedPanel")
+		|| ContainsCaseInsensitive(WidgetName, "OverclockPanelLocked")
+		|| ContainsCaseInsensitive(ResourceName, "OverclockPanelLocked"))
+	{
+		return EFFUIWidgetRole::CoverBrassHatch;
+	}
+
+	if (ContainsCaseInsensitive(WidgetName, "OverclockSlider")
+		|| (ContainsCaseInsensitive(OuterClassName, "Widget_Overclock")
+			&& ContainsCaseInsensitive(WidgetName, "Slider")))
 	{
 		return EFFUIWidgetRole::OverclockSlider;
 	}

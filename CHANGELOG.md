@@ -1,5 +1,17 @@
 # FantisFactory Changelog
 
+## [0.5.5] - 2026-12-05
+
+### UI & Visual Overhauls
+- **Steampunk HUD & Menu Overhaul (Opt-In / Experimental):** Added the `EnableMagicalSteampunkUI` Mod Options toggle (off by default, live toggleable with full widget snapshot & restore across world cleanup and GC) theming the HUD, Build Menu, Radial Wheel, Codex, Shop, Equipment, Workbench/Machines, Keep Milestones, Spire of Ascension (`Phase 0–4`), Woodcutter's Axe HUD, and Overclock Lock Cover (`T_UI_FF_Cover_BrassHatch`) with 43 handcrafted mahogany, brass, walnut, parchment, and aether-tube 9-slice textures while keeping vanilla UI audio intact.
+- **Wooden Lookout Tower Open-Platform Redesign:** Rebuilt `SM_FF_WoodenLookoutTower` with an open cantilevered observation deck (`Z = 19.62 m`), split top west girt around the ladder hatch corridor, low exit grab rails, high center-supported canopy (`22.84 m` eaves / `24.16 m` finial), updated `256`/`512px` icons, and updated buildable description.
+
+### Collision & Stability Fixes
+- **Conveyor Lift Front Connector (`mBellowMesh`) Collision Fix (Mk.1–Mk.5):** Added vanilla-parity `UCX` simple collision (`1.00 × 1.94 × 1.92 m`) to `SM_FF_WoodLift_Bellow`, `SM_FF_IronLift_Bellow`, `SM_FF_ClockworkLift_Bellow`, `SM_FF_RunedLift_Bellow`, and `SM_FF_LevitationLift_Bellow` so the front sleeve where conveyor lifts connect to machines is solid rather than walkthrough (applies retroactively to existing saves on reload).
+
+### Technical
+- Verified `403` square icon pairs (`violations=0`), strictly **5 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6` with `0` shader compile errors, pure `FantisFactory/Content/`, Linux Editor build, and passing C++20 unit tests (`ProgressionCore`, `AudioCore`, `UIThemeCore`) and environment checks.
+
 ## [0.5.4] - 2026-12-04
 
 ### Machines, Pipes & VFX Fixes

@@ -233,7 +233,7 @@ def main() -> int:
         ("SM_FF_WoodLift_Top", _parts_top, [("UCX_SM_FF_WoodLift_Top_01", (0.0, 0.0, 0.28), (2.10, 2.10, 2.86))]),
         ("SM_FF_WoodLift_Mid", lambda m, c: _parts_mid(2.00, m, c), [("UCX_SM_FF_WoodLift_Mid_01", (-0.68, 0.0, 1.00), (0.56, 1.76, 2.00))]),
         ("SM_FF_WoodLift_HalfMid", lambda m, c: _parts_mid(1.00, m, c), [("UCX_SM_FF_WoodLift_HalfMid_01", (-0.68, 0.0, 0.50), (0.56, 1.76, 1.00))]),
-        ("SM_FF_WoodLift_Bellow", _parts_bellow, []),
+        ("SM_FF_WoodLift_Bellow", _parts_bellow, [("UCX_SM_FF_WoodLift_Bellow_01", (0.50, 0.0, 0.55), (1.00, 1.94, 1.92))]),
         ("SM_FF_WoodLift_Shelf", _parts_shelf, []),
     ]
     for mesh_name, builder_fn, ucx_boxes in specs:

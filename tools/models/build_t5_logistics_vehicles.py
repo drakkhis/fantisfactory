@@ -355,7 +355,7 @@ def build_runed_lift_mk4() -> None:
         ("SM_FF_RunedLift_Top", _rl_top, [("UCX_SM_FF_RunedLift_Top_01", (0.0, 0.0, 0.28), (2.10, 2.10, 2.86))]),
         ("SM_FF_RunedLift_Mid", lambda m, c: _rl_mid(2.00, m, c), [("UCX_SM_FF_RunedLift_Mid_01", (-0.68, 0.0, 1.00), (0.56, 1.76, 2.00))]),
         ("SM_FF_RunedLift_HalfMid", lambda m, c: _rl_mid(1.00, m, c), [("UCX_SM_FF_RunedLift_HalfMid_01", (-0.68, 0.0, 0.50), (0.56, 1.76, 1.00))]),
-        ("SM_FF_RunedLift_Bellow", _rl_bellow, []),
+        ("SM_FF_RunedLift_Bellow", _rl_bellow, [("UCX_SM_FF_RunedLift_Bellow_01", (0.50, 0.0, 0.55), (1.00, 1.94, 1.92))]),
         ("SM_FF_RunedLift_Shelf", _rl_shelf, []),
     ]
     for mesh_name, builder, ucx_boxes in lift_specs:

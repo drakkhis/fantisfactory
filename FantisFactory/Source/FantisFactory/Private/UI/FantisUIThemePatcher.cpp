@@ -45,6 +45,8 @@
 #include "Styling/SlateBrush.h"
 #include "Styling/SlateColor.h"
 #include "Styling/SlateTypes.h"
+#include "UObject/GCObject.h"
+#include "UObject/UObjectGlobals.h"
 #include "UObject/UObjectIterator.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
@@ -56,12 +58,15 @@
 
 namespace
 {
-bool GSteampunkUIEnabled = true;
+bool GSteampunkUIEnabled = false;
 
 #if !UE_SERVER
 FDelegateHandle GGameUIConstructHook;
 FDelegateHandle GInteractWidgetInitHook;
+FDelegateHandle GWorldCleanupHandle;
+FDelegateHandle GPostGCHandle;
 FTSTicker::FDelegateHandle GUIAnimTickerHandle;
+FTSTicker::FDelegateHandle GDeferredToggleTickerHandle;
 float GUIAnimElapsed = 0.0f;
 
 FLinearColor ToLinear(const uint32 HexRGB, const float Alpha = 1.0f)
@@ -69,6 +74,54 @@ FLinearColor ToLinear(const uint32 HexRGB, const float Alpha = 1.0f)
 	const FantisFactoryUI::FLinearRGBA C = FantisFactoryUI::HexToLinearRGBA(HexRGB, Alpha);
 	return FLinearColor(C.R, C.G, C.B, C.A);
 }
+
+bool IsArchetypeOrTemplateWidget(const UObject* Obj)
+{
+	return Obj != nullptr
+		&& (Obj->HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject)
+			|| Obj->IsTemplate()
+			|| Obj->GetTypedOuter<UWidgetBlueprintGeneratedClass>() != nullptr);
+}
+
+struct FFFOriginalWidgetSnapshot
+{
+	enum class EKind : uint8
+	{
+		Image = 0,
+		Border,
+		Button,
+		EditableTextBox,
+		EditableText,
+		CheckBox,
+		ScrollBox,
+		ProgressBar,
+		Slider,
+		TextBlock
+	};
+
+	EKind Kind = EKind::Image;
+	bool bIsArchetype = false;
+	FSlateBrush Brush;
+	FLinearColor ColorAndOpacity = FLinearColor::White;
+	FMargin Padding = FMargin(0.0f);
+	float RenderOpacity = 1.0f;
+	float RenderAngle = 0.0f;
+	FVector2D RenderTransformPivot = FVector2D(0.5f, 0.5f);
+	FButtonStyle ButtonStyle;
+	FEditableTextBoxStyle EditBoxStyle;
+	FEditableTextStyle EditTextStyle;
+	FCheckBoxStyle CheckBoxStyle;
+	FScrollBarStyle ScrollBarStyle;
+	FProgressBarStyle ProgressBarStyle;
+	FSliderStyle SliderStyle;
+	FText Text;
+	FSlateColor SlateColor = FSlateColor(FLinearColor::White);
+	ETextOverflowPolicy OverflowPolicy = ETextOverflowPolicy::Clip;
+	bool bModifiedText = false;
+	bool bModifiedPadding = false;
+	bool bModifiedRenderOpacity = false;
+	bool bModifiedRenderTransform = false;
+};
 
 struct FFFUIThemeBrushes
 {
@@ -85,6 +138,7 @@ struct FFFUIThemeBrushes
 	TObjectPtr<UTexture2D> BannerWarningParchment = nullptr;
 	TObjectPtr<UTexture2D> KeepCourierCrest = nullptr;
 	TObjectPtr<UTexture2D> GridAetherNotice = nullptr;
+	TObjectPtr<UTexture2D> CoverBrassHatch = nullptr;
 	TObjectPtr<UTexture2D> PanelParchment = nullptr;
 	TObjectPtr<UTexture2D> HeaderBrassPlaque = nullptr;
 	TObjectPtr<UTexture2D> BtnNormal = nullptr;
@@ -125,6 +179,7 @@ struct FFFUIThemeBrushes
 	FSlateBrush BrushWarningBanner;
 	FSlateBrush BrushKeepCourierCrest;
 	FSlateBrush BrushGridAetherNotice;
+	FSlateBrush BrushCoverBrassHatch;
 	FSlateBrush BrushParchment;
 	FSlateBrush BrushBrassPlaque;
 	FSlateBrush BrushBtnNormal;
@@ -155,6 +210,398 @@ TSet<TWeakObjectPtr<UUserWidget>> GThemedWidgetInstances;
 TArray<TWeakObjectPtr<UWidget>> GAnimatedGearWidgets;
 TArray<TWeakObjectPtr<UWidget>> GAnimatedCompassWidgets;
 TArray<TWeakObjectPtr<UUserWidget>> GActiveSpireWidgets;
+
+class FFFUIThemeSnapshotStore final : public FGCObject
+{
+public:
+	FFFUIThemeSnapshotStore()
+		: SlateBrushStruct(FSlateBrush::StaticStruct())
+		, ButtonStyleStruct(FButtonStyle::StaticStruct())
+		, EditableTextBoxStyleStruct(FEditableTextBoxStyle::StaticStruct())
+		, EditableTextStyleStruct(FEditableTextStyle::StaticStruct())
+		, CheckBoxStyleStruct(FCheckBoxStyle::StaticStruct())
+		, ScrollBarStyleStruct(FScrollBarStyle::StaticStruct())
+		, ProgressBarStyleStruct(FProgressBarStyle::StaticStruct())
+		, SliderStyleStruct(FSliderStyle::StaticStruct())
+	{
+	}
+
+	virtual void AddReferencedObjects(FReferenceCollector& Collector) override
+	{
+		for (TPair<TWeakObjectPtr<UWidget>, TSharedRef<FFFOriginalWidgetSnapshot>>& Pair : Snapshots)
+		{
+			const UWidget* Widget = Pair.Key.GetEvenIfUnreachable();
+			if (!Widget || Widget->HasAnyFlags(RF_BeginDestroyed | RF_FinishDestroyed))
+			{
+				continue;
+			}
+
+			FFFOriginalWidgetSnapshot& Snap = Pair.Value.Get();
+			switch (Snap.Kind)
+			{
+			case FFFOriginalWidgetSnapshot::EKind::Image:
+			case FFFOriginalWidgetSnapshot::EKind::Border:
+				Collector.AddPropertyReferencesWithStructARO(SlateBrushStruct, &Snap.Brush);
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::Button:
+				Collector.AddPropertyReferencesWithStructARO(ButtonStyleStruct, &Snap.ButtonStyle);
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::EditableTextBox:
+				Collector.AddPropertyReferencesWithStructARO(EditableTextBoxStyleStruct, &Snap.EditBoxStyle);
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::EditableText:
+				Collector.AddPropertyReferencesWithStructARO(EditableTextStyleStruct, &Snap.EditTextStyle);
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::CheckBox:
+				Collector.AddPropertyReferencesWithStructARO(CheckBoxStyleStruct, &Snap.CheckBoxStyle);
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::ScrollBox:
+				Collector.AddPropertyReferencesWithStructARO(ScrollBarStyleStruct, &Snap.ScrollBarStyle);
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::ProgressBar:
+				Collector.AddPropertyReferencesWithStructARO(ProgressBarStyleStruct, &Snap.ProgressBarStyle);
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::Slider:
+				Collector.AddPropertyReferencesWithStructARO(SliderStyleStruct, &Snap.SliderStyle);
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::TextBlock:
+				break;
+			}
+		}
+	}
+
+	virtual FString GetReferencerName() const override
+	{
+		return TEXT("FFFUIThemeSnapshotStore");
+	}
+
+	TMap<TWeakObjectPtr<UWidget>, TSharedRef<FFFOriginalWidgetSnapshot>> Snapshots;
+
+private:
+	const UScriptStruct* SlateBrushStruct = nullptr;
+	const UScriptStruct* ButtonStyleStruct = nullptr;
+	const UScriptStruct* EditableTextBoxStyleStruct = nullptr;
+	const UScriptStruct* EditableTextStyleStruct = nullptr;
+	const UScriptStruct* CheckBoxStyleStruct = nullptr;
+	const UScriptStruct* ScrollBarStyleStruct = nullptr;
+	const UScriptStruct* ProgressBarStyleStruct = nullptr;
+	const UScriptStruct* SliderStyleStruct = nullptr;
+};
+
+TUniquePtr<FFFUIThemeSnapshotStore> GSnapshotStore;
+
+FFFUIThemeSnapshotStore* EnsureSnapshotStore()
+{
+	if (!IsInGameThread() || IsRunningCommandlet() || IsEngineExitRequested())
+	{
+		return nullptr;
+	}
+	if (!GSnapshotStore)
+	{
+		GSnapshotStore = MakeUnique<FFFUIThemeSnapshotStore>();
+	}
+	return GSnapshotStore.Get();
+}
+
+template <typename WidgetType>
+void PruneWeakArray(TArray<TWeakObjectPtr<WidgetType>>& Widgets, const UWorld* CleanupWorld = nullptr)
+{
+	for (int32 i = Widgets.Num() - 1; i >= 0; --i)
+	{
+		WidgetType* Widget = Widgets[i].Get();
+		if (!IsValid(Widget) || (CleanupWorld != nullptr && Widget->GetWorld() == CleanupWorld))
+		{
+			Widgets.RemoveAtSwap(i);
+		}
+	}
+}
+
+void PruneThemedWidgetInstances(const UWorld* CleanupWorld = nullptr)
+{
+	for (auto It = GThemedWidgetInstances.CreateIterator(); It; ++It)
+	{
+		UUserWidget* Inst = It->Get();
+		if (!IsValid(Inst) || (CleanupWorld != nullptr && Inst->GetWorld() == CleanupWorld))
+		{
+			It.RemoveCurrent();
+		}
+	}
+}
+
+void OnWorldCleanup(UWorld* World, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
+{
+	if (!IsInGameThread())
+	{
+		return;
+	}
+	if (GSnapshotStore)
+	{
+		for (auto It = GSnapshotStore->Snapshots.CreateIterator(); It; ++It)
+		{
+			if (It.Value()->bIsArchetype)
+			{
+				continue;
+			}
+			UWidget* Widget = It.Key().Get();
+			if (!IsValid(Widget) || (World != nullptr && Widget->GetWorld() == World))
+			{
+				It.RemoveCurrent();
+			}
+		}
+	}
+	PruneThemedWidgetInstances(World);
+	PruneWeakArray(GAnimatedGearWidgets, World);
+	PruneWeakArray(GAnimatedCompassWidgets, World);
+	PruneWeakArray(GActiveSpireWidgets, World);
+}
+
+void OnPostGarbageCollect()
+{
+	if (!IsInGameThread())
+	{
+		return;
+	}
+	if (GSnapshotStore)
+	{
+		for (auto It = GSnapshotStore->Snapshots.CreateIterator(); It; ++It)
+		{
+			if (!It.Key().IsValid())
+			{
+				It.RemoveCurrent();
+			}
+		}
+	}
+	PruneThemedWidgetInstances();
+	PruneWeakArray(GAnimatedGearWidgets);
+	PruneWeakArray(GAnimatedCompassWidgets);
+	PruneWeakArray(GActiveSpireWidgets);
+}
+
+FFFOriginalWidgetSnapshot* SnapshotOriginalIfNeeded(UWidget* Widget, const bool bIsArchetype)
+{
+	if (!IsValid(Widget) || !IsInGameThread())
+	{
+		return nullptr;
+	}
+	FFFUIThemeSnapshotStore* Store = EnsureSnapshotStore();
+	if (!Store)
+	{
+		return nullptr;
+	}
+	if (TSharedRef<FFFOriginalWidgetSnapshot>* Existing = Store->Snapshots.Find(Widget))
+	{
+		return &(*Existing).Get();
+	}
+
+	TSharedRef<FFFOriginalWidgetSnapshot> Snap = MakeShared<FFFOriginalWidgetSnapshot>();
+	Snap->bIsArchetype = bIsArchetype || IsArchetypeOrTemplateWidget(Widget);
+	Snap->RenderOpacity = Widget->GetRenderOpacity();
+	Snap->RenderAngle = Widget->GetRenderTransformAngle();
+	Snap->RenderTransformPivot = Widget->GetRenderTransformPivot();
+
+	if (UImage* Img = Cast<UImage>(Widget))
+	{
+		Snap->Kind = FFFOriginalWidgetSnapshot::EKind::Image;
+		Snap->Brush = Img->GetBrush();
+		Snap->ColorAndOpacity = Img->GetColorAndOpacity();
+	}
+	else if (UBorder* Border = Cast<UBorder>(Widget))
+	{
+		Snap->Kind = FFFOriginalWidgetSnapshot::EKind::Border;
+		Snap->Brush = Border->Background;
+		Snap->ColorAndOpacity = Border->GetBrushColor();
+		Snap->Padding = Border->GetPadding();
+	}
+	else if (UButton* Btn = Cast<UButton>(Widget))
+	{
+		Snap->Kind = FFFOriginalWidgetSnapshot::EKind::Button;
+		Snap->ButtonStyle = Btn->GetStyle();
+	}
+	else if (UEditableTextBox* EditBox = Cast<UEditableTextBox>(Widget))
+	{
+		Snap->Kind = FFFOriginalWidgetSnapshot::EKind::EditableTextBox;
+		Snap->EditBoxStyle = EditBox->WidgetStyle;
+	}
+	else if (UEditableText* EditTxt = Cast<UEditableText>(Widget))
+	{
+		Snap->Kind = FFFOriginalWidgetSnapshot::EKind::EditableText;
+		Snap->EditTextStyle = EditTxt->WidgetStyle;
+	}
+	else if (UCheckBox* Check = Cast<UCheckBox>(Widget))
+	{
+		Snap->Kind = FFFOriginalWidgetSnapshot::EKind::CheckBox;
+		Snap->CheckBoxStyle = Check->GetWidgetStyle();
+	}
+	else if (UScrollBox* Scroll = Cast<UScrollBox>(Widget))
+	{
+		Snap->Kind = FFFOriginalWidgetSnapshot::EKind::ScrollBox;
+		Snap->ScrollBarStyle = Scroll->GetWidgetBarStyle();
+	}
+	else if (UProgressBar* Bar = Cast<UProgressBar>(Widget))
+	{
+		Snap->Kind = FFFOriginalWidgetSnapshot::EKind::ProgressBar;
+		Snap->ProgressBarStyle = Bar->GetWidgetStyle();
+		Snap->ColorAndOpacity = Bar->GetFillColorAndOpacity();
+	}
+	else if (USlider* Slider = Cast<USlider>(Widget))
+	{
+		Snap->Kind = FFFOriginalWidgetSnapshot::EKind::Slider;
+		Snap->SliderStyle = Slider->GetWidgetStyle();
+	}
+	else if (UTextBlock* Txt = Cast<UTextBlock>(Widget))
+	{
+		Snap->Kind = FFFOriginalWidgetSnapshot::EKind::TextBlock;
+		Snap->Text = Txt->GetText();
+		Snap->SlateColor = Txt->GetColorAndOpacity();
+		Snap->OverflowPolicy = Txt->GetTextOverflowPolicy();
+	}
+	else
+	{
+		return nullptr;
+	}
+
+	Store->Snapshots.Add(Widget, Snap);
+	return &Snap.Get();
+}
+
+void CancelDeferredThemeSync()
+{
+	if (GDeferredToggleTickerHandle.IsValid())
+	{
+		FTSTicker::GetCoreTicker().RemoveTicker(GDeferredToggleTickerHandle);
+		GDeferredToggleTickerHandle.Reset();
+	}
+}
+
+void RestoreAllOriginalUI()
+{
+	if (!IsInGameThread())
+	{
+		return;
+	}
+	CancelDeferredThemeSync();
+
+	int32 RestoredCount = 0;
+	if (GSnapshotStore)
+	{
+		for (auto It = GSnapshotStore->Snapshots.CreateIterator(); It; ++It)
+		{
+			UWidget* Widget = It.Key().Get();
+			if (!IsValid(Widget))
+			{
+				continue;
+			}
+			const FFFOriginalWidgetSnapshot& Snap = It.Value().Get();
+			if (Snap.bModifiedRenderOpacity)
+			{
+				Widget->SetRenderOpacity(Snap.RenderOpacity);
+			}
+			if (Snap.bModifiedRenderTransform)
+			{
+				Widget->SetRenderTransformAngle(Snap.RenderAngle);
+				Widget->SetRenderTransformPivot(Snap.RenderTransformPivot);
+			}
+
+			switch (Snap.Kind)
+			{
+			case FFFOriginalWidgetSnapshot::EKind::Image:
+				if (UImage* Img = Cast<UImage>(Widget))
+				{
+					Img->SetBrush(Snap.Brush);
+					Img->SetColorAndOpacity(Snap.ColorAndOpacity);
+					++RestoredCount;
+				}
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::Border:
+				if (UBorder* Border = Cast<UBorder>(Widget))
+				{
+					Border->SetBrush(Snap.Brush);
+					Border->SetBrushColor(Snap.ColorAndOpacity);
+					if (Snap.bModifiedPadding)
+					{
+						Border->SetPadding(Snap.Padding);
+					}
+					++RestoredCount;
+				}
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::Button:
+				if (UButton* Btn = Cast<UButton>(Widget))
+				{
+					Btn->SetStyle(Snap.ButtonStyle);
+					++RestoredCount;
+				}
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::EditableTextBox:
+				if (UEditableTextBox* EditBox = Cast<UEditableTextBox>(Widget))
+				{
+					EditBox->WidgetStyle = Snap.EditBoxStyle;
+					EditBox->SynchronizeProperties();
+					++RestoredCount;
+				}
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::EditableText:
+				if (UEditableText* EditTxt = Cast<UEditableText>(Widget))
+				{
+					EditTxt->SetWidgetStyle(Snap.EditTextStyle);
+					++RestoredCount;
+				}
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::CheckBox:
+				if (UCheckBox* Check = Cast<UCheckBox>(Widget))
+				{
+					Check->SetWidgetStyle(Snap.CheckBoxStyle);
+					++RestoredCount;
+				}
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::ScrollBox:
+				if (UScrollBox* Scroll = Cast<UScrollBox>(Widget))
+				{
+					Scroll->SetWidgetBarStyle(Snap.ScrollBarStyle);
+					++RestoredCount;
+				}
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::ProgressBar:
+				if (UProgressBar* Bar = Cast<UProgressBar>(Widget))
+				{
+					Bar->SetWidgetStyle(Snap.ProgressBarStyle);
+					Bar->SetFillColorAndOpacity(Snap.ColorAndOpacity);
+					++RestoredCount;
+				}
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::Slider:
+				if (USlider* Slider = Cast<USlider>(Widget))
+				{
+					Slider->SetWidgetStyle(Snap.SliderStyle);
+					++RestoredCount;
+				}
+				break;
+			case FFFOriginalWidgetSnapshot::EKind::TextBlock:
+				if (UTextBlock* Txt = Cast<UTextBlock>(Widget))
+				{
+					if (Snap.bModifiedText)
+					{
+						Txt->SetText(Snap.Text);
+					}
+					Txt->SetColorAndOpacity(Snap.SlateColor);
+					Txt->SetTextOverflowPolicy(Snap.OverflowPolicy);
+					++RestoredCount;
+				}
+				break;
+			}
+		}
+
+		GSnapshotStore->Snapshots.Empty();
+	}
+
+	GThemedWidgetInstances.Empty();
+	GAnimatedGearWidgets.Empty();
+	GAnimatedCompassWidgets.Empty();
+	GActiveSpireWidgets.Empty();
+
+	UE_LOG(LogFantisFactory, Log,
+		TEXT("FFantisUIThemePatcher: Steampunk HUD & Menu Overhaul disabled; restored %d widget(s) to vanilla."),
+		RestoredCount);
+}
 
 UTexture2D* LoadKeepUITex(const TCHAR* Path)
 {
@@ -207,6 +654,7 @@ bool EnsureThemeBrushesLoaded()
 	GThemeBrushes.BannerWarningParchment = LoadKeepUITex(TEXT("/FantisFactory/UI/Theme/T_UI_FF_Banner_WarningParchment.T_UI_FF_Banner_WarningParchment"));
 	GThemeBrushes.KeepCourierCrest = LoadKeepUITex(TEXT("/FantisFactory/UI/Theme/T_UI_FF_Keep_CourierCrest.T_UI_FF_Keep_CourierCrest"));
 	GThemeBrushes.GridAetherNotice = LoadKeepUITex(TEXT("/FantisFactory/UI/Theme/T_UI_FF_Grid_AetherNotice.T_UI_FF_Grid_AetherNotice"));
+	GThemeBrushes.CoverBrassHatch = LoadKeepUITex(TEXT("/FantisFactory/UI/Theme/T_UI_FF_Cover_BrassHatch.T_UI_FF_Cover_BrassHatch"));
 	GThemeBrushes.PanelParchment = LoadKeepUITex(TEXT("/FantisFactory/UI/Theme/T_UI_FF_Panel_Parchment.T_UI_FF_Panel_Parchment"));
 	GThemeBrushes.HeaderBrassPlaque = LoadKeepUITex(TEXT("/FantisFactory/UI/Theme/T_UI_FF_Header_BrassPlaque.T_UI_FF_Header_BrassPlaque"));
 	GThemeBrushes.BtnNormal = LoadKeepUITex(TEXT("/FantisFactory/UI/Theme/T_UI_FF_Btn_Normal.T_UI_FF_Btn_Normal"));
@@ -256,6 +704,7 @@ bool EnsureThemeBrushesLoaded()
 	MakeBoxBrush(GThemeBrushes.BrushWarningBanner, GThemeBrushes.BannerWarningParchment, FVector2D(384.0, 72.0), FMargin(0.14f, 0.22f));
 	MakeImageBrush(GThemeBrushes.BrushKeepCourierCrest, GThemeBrushes.KeepCourierCrest, FVector2D(256.0, 256.0));
 	MakeBoxBrush(GThemeBrushes.BrushGridAetherNotice, GThemeBrushes.GridAetherNotice, FVector2D(256.0, 128.0), FMargin(0.10f, 0.16f));
+	MakeBoxBrush(GThemeBrushes.BrushCoverBrassHatch, GThemeBrushes.CoverBrassHatch, FVector2D(384.0, 160.0), FMargin(0.12f, 0.28f));
 	MakeBoxBrush(GThemeBrushes.BrushParchment, GThemeBrushes.PanelParchment, FVector2D(256.0, 256.0), FMargin(0.10f));
 	MakeBoxBrush(GThemeBrushes.BrushBrassPlaque, GThemeBrushes.HeaderBrassPlaque, FVector2D(256.0, 64.0), FMargin(0.12f, 0.25f));
 	MakeBoxBrush(GThemeBrushes.BrushBtnNormal, GThemeBrushes.BtnNormal, FVector2D(192.0, 64.0), FMargin(0.10f, 0.22f));
@@ -300,6 +749,7 @@ const FSlateBrush* SelectBrushForRole(const FantisFactoryUI::EFFUIWidgetRole Rol
 	case EFFUIWidgetRole::BannerWarningParchment: return &GThemeBrushes.BrushWarningBanner;
 	case EFFUIWidgetRole::KeepCourierCrest: return &GThemeBrushes.BrushKeepCourierCrest;
 	case EFFUIWidgetRole::GridAetherNotice: return &GThemeBrushes.BrushGridAetherNotice;
+	case EFFUIWidgetRole::CoverBrassHatch: return &GThemeBrushes.BrushCoverBrassHatch;
 	case EFFUIWidgetRole::InventorySlot:
 	case EFFUIWidgetRole::HotbarSlot: return &GThemeBrushes.BrushSlotCopperFelt;
 	case EFFUIWidgetRole::HotbarContainer: return &GThemeBrushes.BrushHotbarBeam;
@@ -328,7 +778,7 @@ int32 ResolveActiveSpirePhaseIndex(const UWidgetTree* Tree)
 	return 0;
 }
 
-bool PatchSpireWidget(UWidget* Widget, const FString& OuterClassName, const int32 SpirePhaseIdx)
+bool PatchSpireWidget(UWidget* Widget, const FString& OuterClassName, const int32 SpirePhaseIdx, const bool bIsArchetype)
 {
 	if (!IsValid(Widget))
 	{
@@ -347,12 +797,14 @@ bool PatchSpireWidget(UWidget* Widget, const FString& OuterClassName, const int3
 	{
 		if (WidgetName.Equals(TEXT("mFicsitLogo"), ESearchCase::IgnoreCase) && GThemeBrushes.GuildCrest)
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			Img->SetBrushFromTexture(GThemeBrushes.GuildCrest, false);
 			Img->SetColorAndOpacity(FLinearColor::White);
 			return true;
 		}
 		if (WidgetName.Equals(TEXT("mPhasePreview"), ESearchCase::IgnoreCase) && GThemeBrushes.SpirePhase[SpirePhaseIdx])
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			Img->SetBrushFromTexture(GThemeBrushes.SpirePhase[SpirePhaseIdx], false);
 			Img->SetColorAndOpacity(FLinearColor::White);
 			return true;
@@ -362,33 +814,39 @@ bool PatchSpireWidget(UWidget* Widget, const FString& OuterClassName, const int3
 			|| WidgetName.Equals(TEXT("BG"), ESearchCase::IgnoreCase))
 			&& GThemeBrushes.SpireBackdrop)
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			Img->SetBrushFromTexture(GThemeBrushes.SpireBackdrop, false);
 			Img->SetColorAndOpacity(FLinearColor::White);
 			return true;
 		}
 		if (WidgetName.Equals(TEXT("mLever"), ESearchCase::IgnoreCase))
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			Img->SetColorAndOpacity(ToLinear(FantisFactoryUI::Palette::kBurnishedGoldHex));
 			return true;
 		}
 		if (WidgetName.Equals(TEXT("mCapsule"), ESearchCase::IgnoreCase))
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			Img->SetColorAndOpacity(ToLinear(FantisFactoryUI::Palette::kIvoryGoldHex));
 			return true;
 		}
 		if (WidgetName.Equals(TEXT("mLeverScreen"), ESearchCase::IgnoreCase))
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			Img->SetColorAndOpacity(ToLinear(FantisFactoryUI::Palette::kEmberAmberHex));
 			return true;
 		}
 		if (WidgetName.Equals(TEXT("mCompletedCheckmark"), ESearchCase::IgnoreCase))
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			Img->SetColorAndOpacity(ToLinear(FantisFactoryUI::Palette::kAetherCyanHex));
 			return true;
 		}
 		if (WidgetName.Equals(TEXT("mCompletedCheckmarkBG"), ESearchCase::IgnoreCase)
 			|| WidgetName.Equals(TEXT("BackgroundImage"), ESearchCase::IgnoreCase))
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			FSlateBrush B = GThemeBrushes.BrushSpireSlotCard;
 			B.ImageSize = Img->GetBrush().ImageSize;
 			Img->SetBrush(B);
@@ -400,6 +858,10 @@ bool PatchSpireWidget(UWidget* Widget, const FString& OuterClassName, const int3
 	{
 		if (WidgetName.Equals(TEXT("mProjectAssText"), ESearchCase::IgnoreCase))
 		{
+			if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Widget, bIsArchetype))
+			{
+				Snap->bModifiedText = true;
+			}
 			Txt->SetText(NSLOCTEXT("FantisFactory", "SpireGreatWorkHeader", "THE GREAT WORK"));
 			Txt->SetColorAndOpacity(FSlateColor(ToLinear(FantisFactoryUI::Palette::kBurnishedGoldHex)));
 			Txt->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
@@ -407,6 +869,10 @@ bool PatchSpireWidget(UWidget* Widget, const FString& OuterClassName, const int3
 		}
 		if (WidgetName.Equals(TEXT("mTitleText"), ESearchCase::IgnoreCase))
 		{
+			if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Widget, bIsArchetype))
+			{
+				Snap->bModifiedText = true;
+			}
 			Txt->SetText(NSLOCTEXT("FantisFactory", "SpireConsoleTitle", "SPIRE OF ASCENSION"));
 			Txt->SetColorAndOpacity(FSlateColor(ToLinear(FantisFactoryUI::Palette::kBurnishedGoldHex)));
 			Txt->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
@@ -415,16 +881,22 @@ bool PatchSpireWidget(UWidget* Widget, const FString& OuterClassName, const int3
 		if (WidgetName.Equals(TEXT("mPhaseName"), ESearchCase::IgnoreCase)
 			|| WidgetName.Equals(TEXT("mPhaseText"), ESearchCase::IgnoreCase))
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			Txt->SetColorAndOpacity(FSlateColor(ToLinear(FantisFactoryUI::Palette::kBurnishedGoldHex)));
 			return true;
 		}
+		SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 		Txt->SetColorAndOpacity(FSlateColor(ToLinear(FantisFactoryUI::Palette::kIvoryGoldHex)));
 		return true;
 	}
 	return false;
 }
 
-void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, TSet<UWidgetTree*>& VisitedTrees)
+void ThemeWidgetTreeInternal(
+	UWidgetTree* Tree,
+	const FString& OuterClassName,
+	TSet<UWidgetTree*>& VisitedTrees,
+	const bool bIsArchetype)
 {
 	if (!IsValid(Tree) || VisitedTrees.Contains(Tree) || !GSteampunkUIEnabled || !EnsureThemeBrushesLoaded())
 	{
@@ -447,15 +919,17 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 			const FString NestedClass = NestedUserWidget->GetClass() ? NestedUserWidget->GetClass()->GetName() : FString();
 			if (!NestedClass.Contains(TEXT("FFPresentationSlideWidget")))
 			{
-				if (NestedClass.Contains(TEXT("SpaceElevator")) || NestedClass.Contains(TEXT("SpaceEleavtor")))
+				const bool bNestedArchetype = bIsArchetype || IsArchetypeOrTemplateWidget(NestedUserWidget);
+				if (!bNestedArchetype
+					&& (NestedClass.Contains(TEXT("SpaceElevator")) || NestedClass.Contains(TEXT("SpaceEleavtor"))))
 				{
 					GActiveSpireWidgets.AddUnique(NestedUserWidget);
 				}
-				ThemeWidgetTreeInternal(NestedUserWidget->WidgetTree, NestedClass, VisitedTrees);
+				ThemeWidgetTreeInternal(NestedUserWidget->WidgetTree, NestedClass, VisitedTrees, bNestedArchetype);
 			}
 			return;
 		}
-		if (PatchSpireWidget(Widget, OuterClassName, SpirePhaseIdx))
+		if (PatchSpireWidget(Widget, OuterClassName, SpirePhaseIdx, bIsArchetype))
 		{
 			return;
 		}
@@ -466,7 +940,7 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 		if (UImage* Img = Cast<UImage>(Widget))
 		{
 			const UObject* ResObj = Img->GetBrush().GetResourceObject();
-			const FString ResName = ResObj ? ResObj->GetName() : FString();
+			const FString ResName = IsValid(ResObj) ? ResObj->GetName() : FString();
 			const FTCHARToUTF8 ResUtf8(*ResName);
 
 			// Tone down blinding white Workshop LED strip / light bars and tint foreground bezel softly without replacing transparent brush
@@ -477,18 +951,21 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 					|| WidgetName.Equals(TEXT("mLights"), ESearchCase::IgnoreCase)
 					|| WidgetName.Equals(TEXT("mScreenOverlay"), ESearchCase::IgnoreCase))
 				{
+					SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 					Img->SetColorAndOpacity(ToLinear(FantisFactoryUI::Palette::kEmberAmberHex, 0.45f));
 					return;
 				}
 				if (WidgetName.Equals(TEXT("mScreenFrame"), ESearchCase::IgnoreCase)
 					|| WidgetName.Equals(TEXT("mMetalModule"), ESearchCase::IgnoreCase))
 				{
+					SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 					Img->SetColorAndOpacity(ToLinear(FantisFactoryUI::Palette::kAntiqueBrassHex, 0.90f));
 					return;
 				}
 				if (WidgetName.Equals(TEXT("mScreenShade"), ESearchCase::IgnoreCase)
 					|| WidgetName.Equals(TEXT("mShine"), ESearchCase::IgnoreCase))
 				{
+					SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 					Img->SetColorAndOpacity(FLinearColor(0.25f, 0.16f, 0.10f, 0.22f));
 					return;
 				}
@@ -500,6 +977,7 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 					|| WidgetName.Contains(TEXT("Pioneer"), ESearchCase::IgnoreCase)
 					|| ResName.Contains(TEXT("Silhouette"), ESearchCase::IgnoreCase)))
 			{
+				SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 				Img->SetColorAndOpacity(ToLinear(FantisFactoryUI::Palette::kMutedParchmentHex, 0.55f));
 				return;
 			}
@@ -510,6 +988,7 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 				FSlateBrush B = Img->GetBrush();
 				if (B.DrawAs == ESlateBrushDrawType::Box)
 				{
+					SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 					B.DrawAs = ESlateBrushDrawType::Image;
 					Img->SetBrush(B);
 				}
@@ -520,6 +999,33 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 				NameView, OuterView, std::string_view(ResUtf8.Get(), ResUtf8.Length()));
 			if (Role == FantisFactoryUI::EFFUIWidgetRole::Preserve)
 			{
+				// Replace grey steel locked hatches / metal plates inside Overclock & AlienOverclocking
+				if (OuterClassName.Contains(TEXT("Overclock"), ESearchCase::IgnoreCase)
+					&& !WidgetName.Contains(TEXT("Icon"), ESearchCase::IgnoreCase)
+					&& !WidgetName.Contains(TEXT("Crystal"), ESearchCase::IgnoreCase)
+					&& !WidgetName.Contains(TEXT("Shard"), ESearchCase::IgnoreCase)
+					&& !WidgetName.Contains(TEXT("Somersloop"), ESearchCase::IgnoreCase))
+				{
+					if (WidgetName.Contains(TEXT("Locked"), ESearchCase::IgnoreCase)
+						|| ResName.Contains(TEXT("OverclockPanelLocked"), ESearchCase::IgnoreCase))
+					{
+						SnapshotOriginalIfNeeded(Widget, bIsArchetype);
+						FSlateBrush B = GThemeBrushes.BrushCoverBrassHatch;
+						B.ImageSize = Img->GetBrush().ImageSize;
+						Img->SetBrush(B);
+						Img->SetColorAndOpacity(FLinearColor::White);
+					}
+					else if (WidgetName.Equals(TEXT("mBG"), ESearchCase::IgnoreCase)
+						|| WidgetName.Equals(TEXT("mBorder"), ESearchCase::IgnoreCase)
+						|| ResName.Contains(TEXT("Overclock"), ESearchCase::IgnoreCase))
+					{
+						SnapshotOriginalIfNeeded(Widget, bIsArchetype);
+						FSlateBrush B = GThemeBrushes.BrushAgedOak;
+						B.ImageSize = Img->GetBrush().ImageSize;
+						Img->SetBrush(B);
+						Img->SetColorAndOpacity(FLinearColor::White);
+					}
+				}
 				// Only replace explicit back-layer background plates (never foreground overlays or unnamed Image_* widgets)
 				if ((OuterClassName.Contains(TEXT("ProductionDisplay"), ESearchCase::IgnoreCase)
 					|| OuterClassName.Contains(TEXT("Manufacturing"), ESearchCase::IgnoreCase))
@@ -530,6 +1036,7 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 						|| WidgetName.Equals(TEXT("mCraftButtonBG"), ESearchCase::IgnoreCase)
 						|| WidgetName.Equals(TEXT("mFrameBG"), ESearchCase::IgnoreCase)))
 				{
+					SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 					FSlateBrush B = GThemeBrushes.BrushAgedOak;
 					B.ImageSize = Img->GetBrush().ImageSize;
 					Img->SetBrush(B);
@@ -539,19 +1046,28 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 			}
 			if (Role == FantisFactoryUI::EFFUIWidgetRole::DividerBrass)
 			{
+				SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 				Img->SetColorAndOpacity(ToLinear(FantisFactoryUI::Palette::kAntiqueBrassHex, 0.85f));
 				return;
 			}
 			if (const FSlateBrush* Brush = SelectBrushForRole(Role))
 			{
+				FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 				FSlateBrush NewBrush = *Brush;
 				NewBrush.ImageSize = Img->GetBrush().ImageSize;
 				Img->SetBrush(NewBrush);
 				Img->SetColorAndOpacity(FLinearColor::White);
 				if (Role == FantisFactoryUI::EFFUIWidgetRole::CompassAstrolabe)
 				{
+					if (Snap)
+					{
+						Snap->bModifiedRenderTransform = true;
+					}
 					Img->SetRenderTransformPivot(FVector2D(0.5f, 0.5f));
-					GAnimatedCompassWidgets.AddUnique(Img);
+					if (!bIsArchetype && !IsArchetypeOrTemplateWidget(Img))
+					{
+						GAnimatedCompassWidgets.AddUnique(Img);
+					}
 				}
 			}
 		}
@@ -570,6 +1086,10 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 				if (WidgetName.Contains(TEXT("Content"), ESearchCase::IgnoreCase)
 					|| WidgetName.Contains(TEXT("Background"), ESearchCase::IgnoreCase))
 				{
+					if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Widget, bIsArchetype))
+					{
+						Snap->bModifiedPadding = true;
+					}
 					Border->SetBrush(GThemeBrushes.BrushAgedOak);
 					Border->SetBrushColor(FLinearColor::White);
 					Border->SetPadding(FMargin(16.0f, 14.0f));
@@ -578,10 +1098,10 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 			}
 
 			const UObject* ResObj = Border->Background.GetResourceObject();
-			const FString ResName = ResObj ? ResObj->GetName() : FString();
+			const FString ResName = IsValid(ResObj) ? ResObj->GetName() : FString();
 			const FTCHARToUTF8 ResUtf8(*ResName);
 			// Never replace textured foreground borders (e.g. craft bezels/frames) unless explicitly a background/panel
-			if (ResObj != nullptr && !FantisFactoryUI::IsExplicitChromeImage(NameView, std::string_view(ResUtf8.Get(), ResUtf8.Length())))
+			if (IsValid(ResObj) && !FantisFactoryUI::IsExplicitChromeImage(NameView, std::string_view(ResUtf8.Get(), ResUtf8.Length())))
 			{
 				return;
 			}
@@ -603,26 +1123,30 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 			if ((OuterClassName.Contains(TEXT("ResourceSinkShop"), ESearchCase::IgnoreCase)
 				|| OuterClassName.Contains(TEXT("ProductionDisplay"), ESearchCase::IgnoreCase)
 				|| OuterClassName.Contains(TEXT("Manufacturing"), ESearchCase::IgnoreCase))
-				&& (ResObj == nullptr || WidgetName.Contains(TEXT("BG"), ESearchCase::IgnoreCase) || WidgetName.Contains(TEXT("Background"), ESearchCase::IgnoreCase))
+				&& (!IsValid(ResObj) || WidgetName.Contains(TEXT("BG"), ESearchCase::IgnoreCase) || WidgetName.Contains(TEXT("Background"), ESearchCase::IgnoreCase))
 				&& (CurCol.R < 0.05f || (CurCol.R > 0.85f && CurCol.G > 0.85f && CurCol.B > 0.85f)))
 			{
+				SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 				Border->SetBrush(GThemeBrushes.BrushAgedOak);
 				Border->SetBrushColor(FLinearColor::White);
 				return;
 			}
 			if (const FSlateBrush* Brush = SelectBrushForRole(Role))
 			{
+				SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 				Border->SetBrush(*Brush);
 				Border->SetBrushColor(FLinearColor::White);
 			}
 			else if (bIsVanillaChromeTint)
 			{
+				SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 				Border->SetBrush(GThemeBrushes.BrushMahogany);
 				Border->SetBrushColor(FLinearColor::White);
 			}
 		}
 		else if (UButton* Btn = Cast<UButton>(Widget))
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			FButtonStyle Style = Btn->GetStyle();
 			// CRITICAL: Preserve transparent overlay hitbox buttons (Shop cards, Shop tabs, HUB tier/milestone hitboxes)
 			// so child icons, item names, prices, and category labels are NEVER occluded!
@@ -651,6 +1175,7 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 		}
 		else if (UEditableTextBox* EditBox = Cast<UEditableTextBox>(Widget))
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			FEditableTextBoxStyle Style = EditBox->WidgetStyle;
 			Style.SetBackgroundImageNormal(GThemeBrushes.BrushInputField);
 			Style.SetBackgroundImageHovered(GThemeBrushes.BrushBtnHover);
@@ -658,15 +1183,18 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 			Style.SetBackgroundImageReadOnly(GThemeBrushes.BrushSidebarWalnut);
 			Style.SetForegroundColor(FSlateColor(ToLinear(FantisFactoryUI::Palette::kIvoryGoldHex)));
 			EditBox->WidgetStyle = Style;
+			EditBox->SynchronizeProperties();
 		}
 		else if (UEditableText* EditTxt = Cast<UEditableText>(Widget))
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			FEditableTextStyle Style = EditTxt->WidgetStyle;
 			Style.SetColorAndOpacity(FSlateColor(ToLinear(FantisFactoryUI::Palette::kIvoryGoldHex)));
 			EditTxt->SetWidgetStyle(Style);
 		}
 		else if (UCheckBox* Check = Cast<UCheckBox>(Widget))
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			FCheckBoxStyle Style = Check->GetWidgetStyle();
 			Style.SetUncheckedImage(GThemeBrushes.BrushSlotCopperFelt);
 			Style.SetUncheckedHoveredImage(GThemeBrushes.BrushBtnHover);
@@ -678,6 +1206,7 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 		}
 		else if (UScrollBox* Scroll = Cast<UScrollBox>(Widget))
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			FScrollBarStyle BarStyle = Scroll->GetWidgetBarStyle();
 			BarStyle.SetNormalThumbImage(GThemeBrushes.BrushTabActive);
 			BarStyle.SetHoveredThumbImage(GThemeBrushes.BrushBtnHover);
@@ -688,6 +1217,7 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 		}
 		else if (UProgressBar* Bar = Cast<UProgressBar>(Widget))
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			const auto Role = FantisFactoryUI::ClassifyWidgetRole(NameView, OuterView, "");
 			FProgressBarStyle Style = Bar->GetWidgetStyle();
 			Style.SetBackgroundImage(GThemeBrushes.BrushTubeFrame);
@@ -708,6 +1238,7 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 		}
 		else if (USlider* Slider = Cast<USlider>(Widget))
 		{
+			SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			FSliderStyle Style = Slider->GetWidgetStyle();
 			Style.SetNormalBarImage(GThemeBrushes.BrushSliderTrack);
 			Style.SetHoveredBarImage(GThemeBrushes.BrushSliderTrack);
@@ -717,12 +1248,17 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 		}
 		else if (UTextBlock* Txt = Cast<UTextBlock>(Widget))
 		{
+			FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Widget, bIsArchetype);
 			const FString CurStr = Txt->GetText().ToString();
 			const FTCHARToUTF8 CurUtf8(*CurStr);
 			const std::string_view Renamed = FantisFactoryUI::NormalizeFantasyHeaderText(
 				std::string_view(CurUtf8.Get(), CurUtf8.Length()));
 			if (!Renamed.empty())
 			{
+				if (Snap)
+				{
+					Snap->bModifiedText = true;
+				}
 				const FUTF8ToTCHAR Conv(Renamed.data(), static_cast<int32>(Renamed.size()));
 				Txt->SetText(FText::FromString(FString::ConstructFromPtrSize(Conv.Get(), Conv.Length())));
 			}
@@ -752,6 +1288,10 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 				Txt->SetColorAndOpacity(FSlateColor(FLinearColor(SafeCol.R, SafeCol.G, SafeCol.B, SafeCol.A)));
 				if (Txt->GetRenderOpacity() < 0.85f)
 				{
+					if (Snap)
+					{
+						Snap->bModifiedRenderOpacity = true;
+					}
 					Txt->SetRenderOpacity(0.92f);
 				}
 			}
@@ -759,10 +1299,10 @@ void ThemeWidgetTreeInternal(UWidgetTree* Tree, const FString& OuterClassName, T
 	});
 }
 
-void ThemeWidgetTree(UWidgetTree* Tree, const FString& OuterClassName)
+void ThemeWidgetTree(UWidgetTree* Tree, const FString& OuterClassName, const bool bIsArchetype = false)
 {
 	TSet<UWidgetTree*> VisitedTrees;
-	ThemeWidgetTreeInternal(Tree, OuterClassName, VisitedTrees);
+	ThemeWidgetTreeInternal(Tree, OuterClassName, VisitedTrees, bIsArchetype);
 }
 
 static const TCHAR* kThemeTargetWidgetPaths[] = {
@@ -786,6 +1326,7 @@ static const TCHAR* kThemeTargetWidgetPaths[] = {
 	TEXT("/Game/FactoryGame/Interface/UI/InGame/-Shared/BPW_LerpingProgressBar.BPW_LerpingProgressBar_C"),
 	TEXT("/Game/FactoryGame/Interface/UI/InGame/-Shared/Widget_Overclock.Widget_Overclock_C"),
 	TEXT("/Game/FactoryGame/Interface/UI/InGame/-Shared/Widget_Overclock_AdjustTargetRate.Widget_Overclock_AdjustTargetRate_C"),
+	TEXT("/Game/FactoryGame/Interface/UI/InGame/-Shared/BPW_AlienOverclocking.BPW_AlienOverclocking_C"),
 	TEXT("/Game/FactoryGame/Interface/UI/InGame/InventorySlots/Widget_InventorySlot.Widget_InventorySlot_C"),
 	TEXT("/Game/FactoryGame/Interface/UI/InGame/Widget_Inventory.Widget_Inventory_C"),
 	TEXT("/Game/FactoryGame/Character/Player/Widget_PlayerInventory.Widget_PlayerInventory_C"),
@@ -878,7 +1419,7 @@ static const TCHAR* kThemeTargetWidgetPaths[] = {
 
 bool OnUIAnimTick(float DeltaTime)
 {
-	if (!IsInGameThread() || !GSteampunkUIEnabled)
+	if (!IsInGameThread() || !GSteampunkUIEnabled || GDeferredToggleTickerHandle.IsValid())
 	{
 		return true;
 	}
@@ -906,7 +1447,7 @@ bool OnUIAnimTick(float DeltaTime)
 				const FString ClsName = SpireW->GetClass() ? SpireW->GetClass()->GetName() : FString();
 				SpireW->WidgetTree->ForEachWidget([&](UWidget* Child)
 				{
-					PatchSpireWidget(Child, ClsName, PhaseIdx);
+					PatchSpireWidget(Child, ClsName, PhaseIdx, false);
 				});
 			}
 		}
@@ -925,7 +1466,7 @@ bool OnUIAnimTick(float DeltaTime)
 		{
 			UUserWidget* Inst = *It;
 			if (!IsValid(Inst)
-				|| Inst->HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject)
+				|| IsArchetypeOrTemplateWidget(Inst)
 				|| !Inst->IsInViewport())
 			{
 				continue;
@@ -941,6 +1482,7 @@ bool OnUIAnimTick(float DeltaTime)
 				|| ClsName.Contains(TEXT("ProductionDisplay"))
 				|| ClsName.Contains(TEXT("Manufacturing"))
 				|| ClsName.Contains(TEXT("ResourceSinkShop"))
+				|| ClsName.Contains(TEXT("Overclock"))
 				|| ClsName.Contains(TEXT("PlayerEquipmentInventory"))
 				|| ClsName.Contains(TEXT("Widget_Window_DarkMode"));
 			if (!bDynamicRefresh && GThemedWidgetInstances.Contains(Inst))
@@ -952,6 +1494,35 @@ bool OnUIAnimTick(float DeltaTime)
 		}
 	}
 	return true;
+}
+
+bool OnDeferredThemeSyncTick(float /*DeltaTime*/)
+{
+	GDeferredToggleTickerHandle.Reset();
+	if (!IsInGameThread() || IsRunningCommandlet() || IsEngineExitRequested())
+	{
+		return false;
+	}
+	if (GSteampunkUIEnabled)
+	{
+		FFantisUIThemePatcher::ApplyAllUIThemeOverrides();
+	}
+	else
+	{
+		RestoreAllOriginalUI();
+	}
+	return false;
+}
+
+void ScheduleDeferredThemeSync()
+{
+	if (GDeferredToggleTickerHandle.IsValid() || !IsInGameThread() || IsRunningCommandlet() || IsEngineExitRequested())
+	{
+		return;
+	}
+	GDeferredToggleTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
+		FTickerDelegate::CreateStatic(&OnDeferredThemeSyncTick),
+		0.0f);
 }
 #endif
 } // namespace
@@ -1005,6 +1576,16 @@ void FFantisUIThemePatcher::InstallRuntimeHooks()
 			});
 	}
 
+	if (!GWorldCleanupHandle.IsValid())
+	{
+		GWorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddStatic(&OnWorldCleanup);
+	}
+
+	if (!GPostGCHandle.IsValid())
+	{
+		GPostGCHandle = FCoreUObjectDelegates::GetPostGarbageCollect().AddStatic(&OnPostGarbageCollect);
+	}
+
 	if (!GUIAnimTickerHandle.IsValid())
 	{
 		GUIAnimTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
@@ -1027,22 +1608,35 @@ void FFantisUIThemePatcher::UninstallRuntimeHooks()
 		UNSUBSCRIBE_UOBJECT_METHOD(UFGInteractWidget, Native_Init, GInteractWidgetInitHook);
 		GInteractWidgetInitHook.Reset();
 	}
+	CancelDeferredThemeSync();
 	if (GUIAnimTickerHandle.IsValid())
 	{
 		FTSTicker::GetCoreTicker().RemoveTicker(GUIAnimTickerHandle);
 		GUIAnimTickerHandle.Reset();
 	}
+	if (GWorldCleanupHandle.IsValid())
+	{
+		FWorldDelegates::OnWorldCleanup.Remove(GWorldCleanupHandle);
+		GWorldCleanupHandle.Reset();
+	}
+	if (GPostGCHandle.IsValid())
+	{
+		FCoreUObjectDelegates::GetPostGarbageCollect().Remove(GPostGCHandle);
+		GPostGCHandle.Reset();
+	}
 	GThemedWidgetInstances.Empty();
 	GAnimatedGearWidgets.Empty();
 	GAnimatedCompassWidgets.Empty();
 	GActiveSpireWidgets.Empty();
+	GSnapshotStore.Reset();
+	GThemeBrushes = FFFUIThemeBrushes{};
 #endif
 }
 
 void FFantisUIThemePatcher::ApplyAllUIThemeOverrides()
 {
 #if !UE_SERVER
-	if (WITH_EDITOR || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer())
+	if (WITH_EDITOR || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer() || !IsInGameThread())
 	{
 		return;
 	}
@@ -1050,6 +1644,7 @@ void FFantisUIThemePatcher::ApplyAllUIThemeOverrides()
 	{
 		return;
 	}
+	CancelDeferredThemeSync();
 
 	int32 PatchedArchetypes = 0;
 	for (const TCHAR* WidgetPath : kThemeTargetWidgetPaths)
@@ -1061,7 +1656,7 @@ void FFantisUIThemePatcher::ApplyAllUIThemeOverrides()
 			{
 				if (UWidgetTree* Tree = WBPGC->GetWidgetTreeArchetype())
 				{
-					ThemeWidgetTree(Tree, WidgetCls->GetName());
+					ThemeWidgetTree(Tree, WidgetCls->GetName(), true);
 					++PatchedArchetypes;
 				}
 			}
@@ -1072,7 +1667,7 @@ void FFantisUIThemePatcher::ApplyAllUIThemeOverrides()
 	for (TObjectIterator<UUserWidget> It; It; ++It)
 	{
 		UUserWidget* Inst = *It;
-		if (!IsValid(Inst) || Inst->HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject))
+		if (!IsValid(Inst) || IsArchetypeOrTemplateWidget(Inst))
 		{
 			continue;
 		}
@@ -1083,8 +1678,12 @@ void FFantisUIThemePatcher::ApplyAllUIThemeOverrides()
 		}
 		if (!GThemedWidgetInstances.Contains(Inst))
 		{
+			if (ClassName.Contains(TEXT("SpaceElevator")) || ClassName.Contains(TEXT("SpaceEleavtor")))
+			{
+				GActiveSpireWidgets.AddUnique(Inst);
+			}
 			GThemedWidgetInstances.Add(Inst);
-			ThemeWidgetTree(Inst->WidgetTree, ClassName);
+			ThemeWidgetTree(Inst->WidgetTree, ClassName, false);
 			++PatchedLive;
 		}
 	}
@@ -1102,10 +1701,12 @@ void FFantisUIThemePatcher::SetSteampunkUIEnabled(const bool bEnable)
 		return;
 	}
 	GSteampunkUIEnabled = bEnable;
-	if (bEnable)
+#if !UE_SERVER
+	if (!WITH_EDITOR && !GIsEditor && !IsRunningCommandlet() && !IsRunningDedicatedServer())
 	{
-		ApplyAllUIThemeOverrides();
+		ScheduleDeferredThemeSync();
 	}
+#endif
 }
 
 bool FFantisUIThemePatcher::IsSteampunkUIEnabled()
@@ -1125,7 +1726,7 @@ void FFantisUIThemePatcher::SyncConfigFromManager(const UConfigManager* ConfigMa
 	{
 		return;
 	}
-	bool bEnabled = true;
+	bool bEnabled = false;
 	if (const TObjectPtr<UConfigProperty>* FoundProp = RootSection->SectionProperties.Find(UFFModConfiguration::kEnableSteampunkUIKey))
 	{
 		if (const UConfigPropertyBool* BoolProp = Cast<UConfigPropertyBool>(FoundProp->Get()))

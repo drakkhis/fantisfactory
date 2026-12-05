@@ -94,6 +94,9 @@ void TestContrastAndHeaders()
 	assert(ClassifyImageRole("mShine", "Widget_SmallManufacturingScreen_C", "TX_Shine") == EFFUIWidgetRole::Preserve);
 	assert(ClassifyImageRole("Image_173", "Widget_SmallManufacturingScreen_C", "TX_Other") == EFFUIWidgetRole::Preserve);
 	assert(ClassifyImageRole("mBG", "Widget_SmallManufacturingScreen_C", "TX_White") == EFFUIWidgetRole::PanelMahogany);
+	assert(ClassifyImageRole("OverclockPanelLocked", "Widget_Overclock_C", "OverclockPanelLocked") == EFFUIWidgetRole::CoverBrassHatch);
+	assert(ClassifyWidgetRole("mLockedPanel", "BPW_AlienOverclocking_C", "OverclockPanelLocked") == EFFUIWidgetRole::CoverBrassHatch);
+	assert(ClassifyWidgetRole("mOverClockPanel", "Widget_Overclock_C", "T_Dark") == EFFUIWidgetRole::PanelMahogany);
 }
 } // namespace
 

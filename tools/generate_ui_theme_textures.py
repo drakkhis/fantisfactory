@@ -455,6 +455,23 @@ def make_grid_aether_notice(size: tuple[int, int] = (256, 128)) -> Image.Image:
     return img
 
 
+def make_cover_brass_hatch(size: tuple[int, int] = (384, 160)) -> Image.Image:
+    w, h = size
+    img = make_wood_panel(size, C_MAHOGANY, C_BRASS, C_GOLD, radius=12, border_w=6)
+    draw = ImageDraw.Draw(img)
+    # Recessed inner brass frame + diagonal brass corner straps
+    draw.rounded_rectangle((14, 14, w - 15, h - 15), radius=8, outline=(*C_BRASS, 210), width=2)
+    for x0, y0, x1, y1 in (
+        (14, 14, 42, 42),
+        (w - 15, 14, w - 43, 42),
+        (14, h - 15, 42, h - 43),
+        (w - 15, h - 15, w - 43, h - 43),
+    ):
+        draw.line([(x0, y0), (x1, y1)], fill=(*C_BRASS, 230), width=3)
+        _draw_rivet(draw, (x0 + x1) // 2, (y0 + y1) // 2, r=3)
+    return img
+
+
 def generate_all(write_qa: bool = True) -> list[Path]:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -471,6 +488,7 @@ def generate_all(write_qa: bool = True) -> list[Path]:
         "T_UI_FF_Banner_WarningParchment": make_warning_banner((384, 72)),
         "T_UI_FF_Keep_CourierCrest": make_keep_courier_crest((256, 256)),
         "T_UI_FF_Grid_AetherNotice": make_grid_aether_notice((256, 128)),
+        "T_UI_FF_Cover_BrassHatch": make_cover_brass_hatch((384, 160)),
         "T_UI_FF_Panel_Parchment": make_parchment_panel((256, 256)),
         "T_UI_FF_Header_BrassPlaque": make_brass_plaque((256, 64)),
         "T_UI_FF_Btn_Normal": make_wood_panel((192, 64), C_AGED_OAK, C_BRASS, C_GOLD, radius=10, border_w=4, rune_alpha=65, joinery=False),

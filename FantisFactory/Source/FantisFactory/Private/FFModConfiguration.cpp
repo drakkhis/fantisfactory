@@ -106,10 +106,10 @@ void UFFModConfiguration::EnsureInitialized()
 		CDO->RootSection,
 		BoolClass,
 		kEnableSteampunkUIKey,
-		true,
-		NSLOCTEXT("FantisFactory", "Prop_EnableMagicalSteampunkUI", "Magical Steampunk Wood UI Overhaul"),
+		false,
+		NSLOCTEXT("FantisFactory", "Prop_EnableMagicalSteampunkUI", "Steampunk HUD & Menu Overhaul (Experimental)"),
 		NSLOCTEXT(
 			"FantisFactory",
 			"Tip_EnableMagicalSteampunkUI",
-			"Replaces standard sci-fi HUDs, windows, buttons, slots, progress bars, radial wheels, and machine interfaces with FantisFactory's handcrafted mahogany, brass, parchment, and aether-tube UI theme."));
+			"Opt-in / Experimental: Replaces standard sci-fi HUDs, windows, buttons, slots, progress bars, radial wheels, Spire/Keep consoles, and machine interfaces with FantisFactory's handcrafted mahogany, brass, parchment, and aether-tube UI theme. Off by default; can be toggled on or off live."));
 }
