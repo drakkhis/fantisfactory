@@ -17,6 +17,7 @@ public:
 	UFFModConfiguration();
 
 	static constexpr const TCHAR* kShowVanillaNamesKey = TEXT("ShowVanillaNamesInTooltips");
+	static constexpr const TCHAR* kEnableSteampunkUIKey = TEXT("EnableMagicalSteampunkUI");
 
 	/** Ensures the CDO RootSection and all configuration properties are constructed idempotently. */
 	static void EnsureInitialized();

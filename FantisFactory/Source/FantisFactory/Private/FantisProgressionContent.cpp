@@ -31,6 +31,7 @@
 #include "FantisAudioPatcher.h"
 #include "FantisFactoryModule.h"
 #include "FantisFactoryProgressionCore.h"
+#include "UI/FantisUIThemePatcher.h"
 #include "Misc/CoreMiscDefines.h"
 #include "Patching/NativeHookManager.h"
 #include "Registry/ModContentRegistry.h"
@@ -9149,6 +9150,7 @@ void FFantisProgressionPatcher::SyncTooltipConfigFromManager(const UConfigManage
 		}
 	}
 	SetShowVanillaNamesInTooltips(bShowVanillaNames);
+	FFantisUIThemePatcher::SyncConfigFromManager(ConfigManager);
 }
 
 void FFantisProgressionPatcher::SyncTooltipConfigFromGameInstance(UGameInstance* GameInstance)

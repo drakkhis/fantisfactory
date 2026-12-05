@@ -9,7 +9,7 @@
 
 namespace
 {
-constexpr int32 FFExpectedConfigPropertyCount = 1;
+constexpr int32 FFExpectedConfigPropertyCount = 2;
 
 UClass* ResolveConfigPropertyClass(const TCHAR* BlueprintClassPath, UClass* NativeFallback)
 {
@@ -101,4 +101,15 @@ void UFFModConfiguration::EnsureInitialized()
 			"FantisFactory",
 			"Tip_ShowVanillaNamesInTooltips",
 			"Opt-in reference aid: when enabled, appends the original Satisfactory item or building name (e.g., 'Vanilla: Circuit Board') to overridden FantisFactory tooltips across inventories, Craft Bench, machines, Build Menu, Codex, and HUD trackers."));
+
+	MakeBoolProperty(
+		CDO->RootSection,
+		BoolClass,
+		kEnableSteampunkUIKey,
+		true,
+		NSLOCTEXT("FantisFactory", "Prop_EnableMagicalSteampunkUI", "Magical Steampunk Wood UI Overhaul"),
+		NSLOCTEXT(
+			"FantisFactory",
+			"Tip_EnableMagicalSteampunkUI",
+			"Replaces standard sci-fi HUDs, windows, buttons, slots, progress bars, radial wheels, and machine interfaces with FantisFactory's handcrafted mahogany, brass, parchment, and aether-tube UI theme."));
 }

@@ -20,6 +20,12 @@ g++ -std=c++20 -Wall -Wextra -Werror \
   -o "${BUILD_DIR}/test_audio_core"
 "${BUILD_DIR}/test_audio_core"
 
+g++ -std=c++20 -Wall -Wextra -Werror \
+  -I "${PLUGIN_DIR}/Source/FantisFactory/Public" \
+  "${PLUGIN_DIR}/Tests/test_ui_theme_core.cpp" \
+  -o "${BUILD_DIR}/test_ui_theme_core"
+"${BUILD_DIR}/test_ui_theme_core"
+
 echo "=== [2/3] Checking Python tooling syntax ==="
 "${PYTHON_BIN}" -m py_compile \
   "${REPO_ROOT}/tools/inspect_vanilla.py" \
@@ -101,6 +107,8 @@ echo "=== [3/3] Checking Python CLI help & audio verification ==="
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --validate-only >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --manifest "${REPO_ROOT}/assets/packs/manifests/audio_pass_manifest.json" --validate-only >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --manifest "${REPO_ROOT}/assets/packs/manifests/ue_import_manifest_spire_slides.json" --validate-only >/dev/null
+"${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --manifest "${REPO_ROOT}/assets/packs/manifests/ue_import_manifest_ui_theme.json" --validate-only >/dev/null
+"${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --manifest "${REPO_ROOT}/assets/packs/manifests/ue_import_manifest_ui_sfx.json" --validate-only >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/normalize_icons.py" --audit --no-qa >/dev/null
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/audio/validate_narrative_scripts.py" >/dev/null
 if [ -d "${REPO_ROOT}/assets/audio/sfx_mastered" ]; then

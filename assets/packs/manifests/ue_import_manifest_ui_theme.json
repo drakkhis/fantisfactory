@@ -1,0 +1,259 @@
+{
+  "save_dirs": [
+    "/FantisFactory/UI/Theme"
+  ],
+  "icons": [
+    {
+      "name": "T_UI_FF_Panel_Mahogany",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Panel_Mahogany.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Panel_SidebarWalnut",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Panel_SidebarWalnut.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Panel_AgedOak",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Panel_AgedOak.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Input_WalnutField",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Input_WalnutField.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_SubHeader_BrassBar",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_SubHeader_BrassBar.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Tab_Inactive",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Tab_Inactive.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Tab_Active",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Tab_Active.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Selection_BrassGlow",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Selection_BrassGlow.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Banner_WarningParchment",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Banner_WarningParchment.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Keep_CourierCrest",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Keep_CourierCrest.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Grid_AetherNotice",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Grid_AetherNotice.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Panel_Parchment",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Panel_Parchment.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Header_BrassPlaque",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Header_BrassPlaque.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Btn_Normal",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Btn_Normal.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Btn_Hover",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Btn_Hover.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Btn_Pressed",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Btn_Pressed.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Slot_CopperFelt",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Slot_CopperFelt.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Slot_ActiveRune",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Slot_ActiveRune.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Tube_Frame",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Tube_Frame.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Tube_FillAether",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Tube_FillAether.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Tube_FillEmber",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Tube_FillEmber.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Tube_FillCrimson",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Tube_FillCrimson.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Slider_WoodTrack",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Slider_WoodTrack.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Slider_BrassLever",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Slider_BrassLever.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Gear_Small",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Gear_Small.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Gear_Large",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Gear_Large.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Gauge_BrassDial",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Gauge_BrassDial.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Gauge_Needle",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Gauge_Needle.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Gauge_Glass",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Gauge_Glass.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Compass_AstrolabeRing",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Compass_AstrolabeRing.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Radial_WoodWheel",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Radial_WoodWheel.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Hotbar_Beam",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Hotbar_Beam.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Grimoire_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Grimoire_Backdrop.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Socket_InputArrow",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Socket_InputArrow.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Socket_OutputArrow",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Socket_OutputArrow.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Spire_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Spire_Backdrop.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Spire_Phase0",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Spire_Phase0.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Spire_Phase1",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Spire_Phase1.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Spire_Phase2",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Spire_Phase2.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Spire_Phase3",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Spire_Phase3.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Spire_Phase4",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Spire_Phase4.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Spire_SlotCard",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Spire_SlotCard.png",
+      "kind": "ui_clamp"
+    }
+  ]
+}

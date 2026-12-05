@@ -3,6 +3,7 @@
 #include "FantisAudioCore.h"
 #include "FantisFactoryModule.h"
 #include "FantisProgressionContent.h"
+#include "UI/FantisUIThemePatcher.h"
 
 #include "CoreGlobals.h"
 #include "HAL/PlatformTime.h"
@@ -769,8 +770,6 @@ bool ShouldAlwaysAllowAkEvent(const FString& EventName)
 		return true;
 	}
 	if (EventName.StartsWith(TEXT("Stop_"))
-		|| EventName.StartsWith(TEXT("Play_UI_"))
-		|| EventName.StartsWith(TEXT("Play_F_UI_"))
 		|| EventName.StartsWith(TEXT("Play_BuildGun_"))
 		|| EventName.StartsWith(TEXT("Play_F_BuildGun_"))
 		|| EventName.StartsWith(TEXT("Play_Music_"))
@@ -896,6 +895,38 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 	const FVector ResolvedLoc = (!Location.IsNearlyZero())
 		? Location
 		: (IsValid(OwnerActor) ? OwnerActor->GetActorLocation() : FVector::ZeroVector);
+
+	// 0. Tactile Magical Steampunk Wood UI SFX replacement
+	if ((EventName.StartsWith(TEXT("Play_UI_")) || EventName.StartsWith(TEXT("Play_F_UI_")))
+		&& FFantisUIThemePatcher::IsSteampunkUIEnabled())
+	{
+		const TCHAR* Asset = TEXT("/FantisFactory/Audio/SFX/UI/SW_FF_UI_BrassClick.SW_FF_UI_BrassClick");
+		float Gain = 0.65f;
+		float Pitch = 1.0f;
+		if (EventName.Contains(TEXT("Hover")) || EventName.Contains(TEXT("RollOver")) || EventName.Contains(TEXT("Focus")))
+		{
+			Gain = 0.40f;
+			Pitch = 1.15f;
+		}
+		else if (EventName.Contains(TEXT("Open")) || EventName.Contains(TEXT("Close")) || EventName.Contains(TEXT("Window")) || EventName.Contains(TEXT("Back")))
+		{
+			Asset = TEXT("/FantisFactory/Audio/SFX/UI/SW_FF_UI_WoodThud.SW_FF_UI_WoodThud");
+		}
+		else if (EventName.Contains(TEXT("Tab")) || EventName.Contains(TEXT("Page")) || EventName.Contains(TEXT("Codex")))
+		{
+			Asset = TEXT("/FantisFactory/Audio/SFX/UI/SW_FF_UI_PageTurn.SW_FF_UI_PageTurn");
+		}
+		else if (EventName.Contains(TEXT("Unlock")) || EventName.Contains(TEXT("Milestone")) || EventName.Contains(TEXT("Research")))
+		{
+			Asset = TEXT("/FantisFactory/Audio/SFX/UI/SW_FF_UI_ArcaneChime.SW_FF_UI_ArcaneChime");
+		}
+		else if (EventName.Contains(TEXT("Lever")) || EventName.Contains(TEXT("Switch")) || EventName.Contains(TEXT("Overclock")))
+		{
+			Asset = TEXT("/FantisFactory/Audio/SFX/UI/SW_FF_UI_LeverSnap.SW_FF_UI_LeverSnap");
+		}
+		FFantisAudioPatcher::PlayOneShot2D(ResolvedWorld, Asset, EFantisAudioBus::MasterOnly, Gain, Pitch);
+		return true;
+	}
 
 	// 1. Silence all TradingPost / Keep milestone rocket events and trigger distant Guild Bell on Launch.
 	if (IsSpaceShipEventName(EventName))

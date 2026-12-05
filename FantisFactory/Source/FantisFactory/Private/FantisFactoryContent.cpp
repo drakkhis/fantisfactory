@@ -6,6 +6,7 @@
 #include "FantisNarrativePatcher.h"
 #include "FantisProgressionContent.h"
 #include "FantisVisualPatcher.h"
+#include "UI/FantisUIThemePatcher.h"
 
 UFantisFactoryGameWorldModule::UFantisFactoryGameWorldModule()
 {
@@ -45,6 +46,8 @@ void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase
 	{
 		FFantisProgressionPatcher::ScrubUnpatchedBuildableTooltips();
 		FFantisProgressionPatcher::SyncTooltipConfigFromWorld(GetWorld());
+		FFantisUIThemePatcher::SyncConfigFromWorld(GetWorld());
+		FFantisUIThemePatcher::ApplyAllUIThemeOverrides();
 		FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(GetWorld());
 		FFantisProgressionPatcher::SyncAwesomeShopSchematicsInWorld(GetWorld());
 	}
@@ -73,5 +76,7 @@ void UFantisFactoryGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Ph
 	if (Phase == ELifecyclePhase::INITIALIZATION)
 	{
 		FFantisProgressionPatcher::SyncTooltipConfigFromGameInstance(GetGameInstance());
+		FFantisUIThemePatcher::SyncConfigFromGameInstance(GetGameInstance());
+		FFantisUIThemePatcher::ApplyAllUIThemeOverrides();
 	}
 }

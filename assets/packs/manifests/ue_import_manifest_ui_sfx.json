@@ -1,0 +1,47 @@
+{
+  "save_dirs": [
+    "/FantisFactory/Audio/SFX/UI"
+  ],
+  "sound_waves": [
+    {
+      "name": "SW_FF_UI_BrassClick",
+      "dest_folder": "/FantisFactory/Audio/SFX/UI",
+      "wav": "assets/audio/sfx_mastered/UI/SW_FF_UI_BrassClick.wav",
+      "looping": false,
+      "compression_quality": 65,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_UI_WoodThud",
+      "dest_folder": "/FantisFactory/Audio/SFX/UI",
+      "wav": "assets/audio/sfx_mastered/UI/SW_FF_UI_WoodThud.wav",
+      "looping": false,
+      "compression_quality": 65,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_UI_LeverSnap",
+      "dest_folder": "/FantisFactory/Audio/SFX/UI",
+      "wav": "assets/audio/sfx_mastered/UI/SW_FF_UI_LeverSnap.wav",
+      "looping": false,
+      "compression_quality": 65,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_UI_ArcaneChime",
+      "dest_folder": "/FantisFactory/Audio/SFX/UI",
+      "wav": "assets/audio/sfx_mastered/UI/SW_FF_UI_ArcaneChime.wav",
+      "looping": false,
+      "compression_quality": 65,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_UI_PageTurn",
+      "dest_folder": "/FantisFactory/Audio/SFX/UI",
+      "wav": "assets/audio/sfx_mastered/UI/SW_FF_UI_PageTurn.wav",
+      "looping": false,
+      "compression_quality": 65,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    }
+  ]
+}
