@@ -771,7 +771,8 @@ int32 ResolveActiveSpirePhaseIndex(const UWidgetTree* Tree)
 	{
 		if (const UFGGamePhase* Phase = GPM->GetCurrentGamePhase())
 		{
-			const uint8 VisualPhase = FantisFactoryCore::ComputeSpireVisualPhase(Phase->mLastTierOfPhase);
+			const uint8 VisualPhase = FantisFactoryCore::ComputeSpireVisualPhase(
+				Phase->mLastTierOfPhase, Phase->mPriority, GPM->GetGameIsCompleted());
 			return FMath::Clamp(static_cast<int32>(VisualPhase) - 1, 0, 4);
 		}
 	}

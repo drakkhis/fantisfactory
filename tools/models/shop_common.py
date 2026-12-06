@@ -69,8 +69,8 @@ def part(
 
 
 def ensure_shop_materials() -> dict[str, bpy.types.Material]:
-    """Load all existing cooked FantisFactory materials plus local glass preview."""
-    mats = mp.ensure_t4_materials()
+    """Load all existing cooked FantisFactory materials (including Tier 9 emissives) plus local glass preview."""
+    mats = mp.ensure_t9_materials()
     glass_mat = bpy.data.materials.get("MI_FF_PneumaticTube_Glass")
     if glass_mat is None:
         glass_mat = bpy.data.materials.new("MI_FF_PneumaticTube_Glass")

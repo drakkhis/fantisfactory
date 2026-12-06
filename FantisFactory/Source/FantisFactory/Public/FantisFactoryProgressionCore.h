@@ -142,6 +142,14 @@ constexpr bool IsSpirePhase4UnlockedForLastTier(int32_t LastTierOfPhase) noexcep
 	return LastTierOfPhase >= 8;
 }
 
+constexpr bool IsSpirePhase5Unlocked(
+	int32_t LastTierOfPhase,
+	float PhasePriority,
+	bool bIsGameCompleted) noexcept
+{
+	return bIsGameCompleted || (LastTierOfPhase >= 9 && PhasePriority >= 0.5f);
+}
+
 [[nodiscard]] constexpr uint8_t ComputeSpireVisualPhase(int32_t LastTierOfPhase) noexcept
 {
 	if (IsSpirePhase4UnlockedForLastTier(LastTierOfPhase))
@@ -157,6 +165,18 @@ constexpr bool IsSpirePhase4UnlockedForLastTier(int32_t LastTierOfPhase) noexcep
 		return 2;
 	}
 	return 1;
+}
+
+[[nodiscard]] constexpr uint8_t ComputeSpireVisualPhase(
+	int32_t LastTierOfPhase,
+	float PhasePriority,
+	bool bIsGameCompleted) noexcept
+{
+	if (IsSpirePhase5Unlocked(LastTierOfPhase, PhasePriority, bIsGameCompleted))
+	{
+		return 5;
+	}
+	return ComputeSpireVisualPhase(LastTierOfPhase);
 }
 
 // Tier 3-4 Brass & Alternate Recipe Balance specs
@@ -324,6 +344,42 @@ inline constexpr int32_t kAltSteamAquaRegiaIronPlateInput   = 1;
 inline constexpr int32_t kAltSteamAquaRegiaNitrogenLiters   = 8000;
 inline constexpr int32_t kAltSteamAquaRegiaSteamLiters      = 2400;
 inline constexpr int32_t kAltSteamAquaRegiaOutputLiters     = 3000;
+
+// Tier 9 Superheated Steam & Alternate Balance specs
+// S4: Steam-Tempered Philosopher's Stone (Calcinator): 1 Assembly Dir. System + 72 Trigon + 24 m3 Steam / 80s -> 4 Philosopher's Stone (3.0/min, 18 m3/min)
+inline constexpr float   kSteamPhilosophersStoneCycleSeconds   = 80.0f;
+inline constexpr int32_t kSteamPhilosophersStonePart7Input     = 1;
+inline constexpr int32_t kSteamPhilosophersStoneTrigonInput    = 72;
+inline constexpr int32_t kSteamPhilosophersStoneSteamLiters    = 24000;
+inline constexpr int32_t kSteamPhilosophersStoneOutput         = 4;
+
+// S5: Hydrothermal Arcane Diamonds (Calcinator): 18 Coal + 6 Silica + 6 m3 Steam / 6s -> 2 Arcane Diamonds (20/min, 60 m3/min, non-fuel -> 0 loop)
+inline constexpr float   kSteamArcaneDiamondsCycleSeconds      = 6.0f;
+inline constexpr int32_t kSteamArcaneDiamondsCoalInput         = 18;
+inline constexpr int32_t kSteamArcaneDiamondsSilicaInput       = 6;
+inline constexpr int32_t kSteamArcaneDiamondsSteamLiters       = 6000;
+inline constexpr int32_t kSteamArcaneDiamondsOutput            = 2;
+
+// A8: Alternate: Steam-Sintered Astral Lattice (Alembic): 1 Astral Ingot + 2.4 m3 Steam / 4s -> 4 Astral Sigil Lattice (60/min, 36 m3/min)
+inline constexpr float   kAltSteamAstralLatticeCycleSeconds    = 4.0f;
+inline constexpr int32_t kAltSteamAstralLatticeIngotInput      = 1;
+inline constexpr int32_t kAltSteamAstralLatticeSteamLiters     = 2400;
+inline constexpr int32_t kAltSteamAstralLatticeOutput          = 4;
+
+// A9: Alternate: Steam-Annealed Chrono-Shard (Calcinator): 3 Arcane Diamonds + 2 Quartz Crystal + 7.2 m3 Steam / 12s -> 2 Chrono-Shards (10/min, 36 m3/min)
+inline constexpr float   kAltSteamChronoShardCycleSeconds      = 12.0f;
+inline constexpr int32_t kAltSteamChronoShardDiamondInput      = 3;
+inline constexpr int32_t kAltSteamChronoShardQuartzInput       = 2;
+inline constexpr int32_t kAltSteamChronoShardSteamLiters       = 7200;
+inline constexpr int32_t kAltSteamChronoShardOutput            = 2;
+
+// A10: Alternate: Steam-Cast Singularity Vessel (Calcinator): 1 Part_9 + 18 DarkMatter + 18 m3 Steam + 15 m3 NitricAcid / 30s -> 10 Singularity Vessels (20/min, 36 m3/min)
+inline constexpr float   kAltSteamSingularityVesselCycleSeconds  = 30.0f;
+inline constexpr int32_t kAltSteamSingularityVesselPart9Input    = 1;
+inline constexpr int32_t kAltSteamSingularityVesselDarkMatterIn  = 18;
+inline constexpr int32_t kAltSteamSingularityVesselSteamLiters   = 18000;
+inline constexpr int32_t kAltSteamSingularityVesselAcidLiters    = 15000;
+inline constexpr int32_t kAltSteamSingularityVesselOutput        = 10;
 
 [[nodiscard]] constexpr float ComputeAetherWindSpireOutputMW(float AltitudeMeters) noexcept
 {

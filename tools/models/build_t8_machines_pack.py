@@ -818,7 +818,7 @@ def build_ley_well_tap() -> None:
 def build_runed_deep_bore_mk3() -> None:
     """
     Gilded Mithril & Basalt Siege-Cathedral Arcane Bore Derrick (Build_MinerMk3_C):
-      - Output0=(0, -8.0, 1.0) -Y   - Power=(+1.391, -0.208, 17.985)   - Ind=(0, -7.648, 2.846)
+      - Output0=(0, -8.0, 1.0) -Y   - Power=(+1.391, -0.208, 17.985)   - Ind=(0, -7.648, 2.500)
       - Foot_01..04 at (2.23,-4.87,1.0), (2.23,0.03,1.0), (-2.21,0.03,1.0), (-2.23,-4.85,1.0)
       - Central bore clear (r >= 1.25m, Z=0.4..10.5m) for spinning FF_Anim_DeepBoreMk3Bit!
     """
@@ -897,9 +897,11 @@ def build_runed_deep_bore_mk3() -> None:
     parts.append(_p("DBM3_CrownPulley", mp.bm_spoked_wheel((0.0, 0.0, 15.05), "X", 0.92, 0.22, 0.26, 6, 0.07, 14), gold, col, 0.0))
     parts.append(_p("DBM3_CrownBeacon", mp.bm_octa_crystal((0.0, 0.0, 19.55), 0.36, 0.78), violet, col, 0.0, smooth=False))
 
-    # Power=(+1.391, -0.208, 17.985), Ind=(0, -7.648, 2.846)
+    # Power=(+1.391, -0.208, 17.985), Ind=(0, -7.648, 2.500)
     t5_mach._add_power_truss(parts, "DBM3_Power", (1.391, -0.208, 17.985), 16.20, (0.80, -0.15, 16.80), iron, copper, brass, col)
-    parts.append(_p("DBM3_IndPad", mp.bm_cylinder((0.0, -7.648, 2.75), 0.24, 0.22, 10, "Z"), gold, col, 0.0))
+    parts.append(_p("DBM3_IndPlinth", mp.bm_box((0.0, -7.76, 2.28), (0.86, 0.72, 0.26)), basalt, col, 0.015))
+    parts.append(_p("DBM3_IndCap", mp.bm_box((0.0, -7.78, 2.42), (0.74, 0.62, 0.12)), iron, col, 0.01))
+    parts.append(_p("DBM3_IndPad", mp.bm_box((0.0, -7.79, 2.49), (0.62, 0.52, 0.06)), gold, col, 0.01))
 
     sockets = [(f"foot_{i:02d}", coord) for i, coord in enumerate(foot_coords, start=1)]
     ucx_boxes = [

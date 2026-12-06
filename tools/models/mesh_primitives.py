@@ -186,6 +186,20 @@ def ensure_t4_materials() -> dict[str, bpy.types.Material]:
     return mats
 
 
+def ensure_t9_materials() -> dict[str, bpy.types.Material]:
+    """Ensure all Tier 0-8 materials plus Tier 9 Ascendant Celestial & Void preview emissives exist."""
+    mats = ensure_t4_materials()
+    mats.update(ensure_cistern_fluid_materials())
+    t9_emissives = {
+        "MI_FF_CelestialStarlightGlow": ((0.96, 0.88, 0.62, 1.0), 0.18, (1.00, 0.90, 0.60, 1.0), 2.5),
+        "MI_FF_VoidAbyssGlow": ((0.05, 0.01, 0.12, 1.0), 0.20, (0.42, 0.05, 0.95, 1.0), 2.4),
+        "MI_FF_AuroraTealGlow": ((0.03, 0.14, 0.13, 1.0), 0.20, (0.06, 0.85, 0.68, 1.0), 2.3),
+    }
+    for name, (base_rgba, rough, em_rgba, strength) in t9_emissives.items():
+        mats[name] = _ensure_emissive_material(name, base_rgba, rough, em_rgba, strength)
+    return mats
+
+
 def import_vanilla_ref(glb_path: Path, ref_col: bpy.types.Collection, prefix: str = "REF_Vanilla_") -> None:
     if not glb_path.exists():
         return

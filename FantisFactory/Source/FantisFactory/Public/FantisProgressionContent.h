@@ -670,6 +670,86 @@ public:
 	USchematic_FF_Alternate_SteamAquaRegia();
 };
 
+/** Tier 9 Calcinator recipe tempering Assembly Director System + Astral Sigil Lattice + Superheated Steam -> The Philosopher's Stone (3.0/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Steam_PhilosophersStone : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Steam_PhilosophersStone();
+};
+
+/** Tier 9 Calcinator recipe crystallizing Coal + Silica + Superheated Steam -> Arcane Diamonds (20/min, non-fuel). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Steam_ArcaneDiamonds : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Steam_ArcaneDiamonds();
+};
+
+/** Tier 9 Alembic alternate sintering Astral Ingot + Superheated Steam -> Astral Sigil Lattice (60/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Alt_SteamAstralLattice : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Alt_SteamAstralLattice();
+};
+
+/** Hard Drive Alternate schematic unlocking URecipe_FF_Alt_SteamAstralLattice after Schematic_9-1 + Schematic_6-5. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Alternate_SteamAstralLattice : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_Alternate_SteamAstralLattice();
+};
+
+/** Tier 9 Calcinator alternate annealing Arcane Diamonds + Raw Quartz Crystal + Superheated Steam -> Chrono-Shards (10/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Alt_SteamChronoShard : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Alt_SteamChronoShard();
+};
+
+/** Hard Drive Alternate schematic unlocking URecipe_FF_Alt_SteamChronoShard after Schematic_9-1 + Schematic_6-5. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Alternate_SteamChronoShard : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_Alternate_SteamChronoShard();
+};
+
+/** Tier 9 Calcinator alternate casting DarkMatter + Starlight Aqua Regia + Superheated Steam -> Singularity Vessels (20/min). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Alt_SteamSingularityVessel : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Alt_SteamSingularityVessel();
+};
+
+/** Hard Drive Alternate schematic unlocking URecipe_FF_Alt_SteamSingularityVessel after Schematic_9-2 + Schematic_6-5. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Alternate_SteamSingularityVessel : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_Alternate_SteamSingularityVessel();
+};
+
 /** Free medieval Boombox mixtape featuring CC0 & CC BY 4.0 tavern, bard, and minstrel music. */
 UCLASS()
 class FANTISFACTORY_API UTape_FF_MedievalMixtape : public UFGTapeData

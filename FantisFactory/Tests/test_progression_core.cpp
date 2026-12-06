@@ -382,6 +382,49 @@ int main()
 	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltSteamAquaRegiaOutputLiters, kAltSteamAquaRegiaCycleSeconds), 45.0f));
 	static_assert(NearEq(144.0f / ComputeFluidRateM3PerMin(kAltSteamAquaRegiaSteamLiters, kAltSteamAquaRegiaCycleSeconds), 4.0f));
 
+	// Tier 9 Spire Phase 5 & Ascendant Steam Crafting checks (0 fuel loops)
+	static_assert(ComputeSpireVisualPhase(9, 0.0f, false) == 4);
+	static_assert(!IsSpirePhase5Unlocked(9, 0.0f, false));
+	static_assert(IsSpirePhase5Unlocked(9, 1.0f, false));
+	static_assert(ComputeSpireVisualPhase(9, 1.0f, false) == 5);
+	static_assert(IsSpirePhase5Unlocked(9, 0.0f, true));
+	static_assert(ComputeSpireVisualPhase(9, 0.0f, true) == 5);
+
+	// S4: Steam-Tempered Philosopher's Stone (0.75 Part7 + 54 Trigon + 18 m^3 SH Steam -> 3.0 Stone/min)
+	static_assert(NearEq(ComputeItemsPerMin(kSteamPhilosophersStonePart7Input, kSteamPhilosophersStoneCycleSeconds), 0.75f));
+	static_assert(NearEq(ComputeItemsPerMin(kSteamPhilosophersStoneTrigonInput, kSteamPhilosophersStoneCycleSeconds), 54.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kSteamPhilosophersStoneSteamLiters, kSteamPhilosophersStoneCycleSeconds), 18.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kSteamPhilosophersStoneOutput, kSteamPhilosophersStoneCycleSeconds), 3.0f));
+	static_assert(NearEq(144.0f / ComputeFluidRateM3PerMin(kSteamPhilosophersStoneSteamLiters, kSteamPhilosophersStoneCycleSeconds), 8.0f));
+
+	// S5: Hydrothermal Arcane Diamonds (180 Coal + 60 Silica + 60 m^3 SH Steam -> 20 Diamonds/min; 5 per Mk3 Boiler)
+	static_assert(NearEq(ComputeItemsPerMin(kSteamArcaneDiamondsCoalInput, kSteamArcaneDiamondsCycleSeconds), 180.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kSteamArcaneDiamondsSilicaInput, kSteamArcaneDiamondsCycleSeconds), 60.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kSteamArcaneDiamondsSteamLiters, kSteamArcaneDiamondsCycleSeconds), 60.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kSteamArcaneDiamondsOutput, kSteamArcaneDiamondsCycleSeconds), 20.0f));
+	static_assert(NearEq(300.0f / ComputeFluidRateM3PerMin(kSteamArcaneDiamondsSteamLiters, kSteamArcaneDiamondsCycleSeconds), 5.0f));
+
+	// A8: Alternate: Steam-Sintered Astral Lattice (15 Ingot + 36 m^3 SH Steam -> 60 Lattice/min; 4 per Mk2 Boiler)
+	static_assert(NearEq(ComputeItemsPerMin(kAltSteamAstralLatticeIngotInput, kAltSteamAstralLatticeCycleSeconds), 15.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltSteamAstralLatticeSteamLiters, kAltSteamAstralLatticeCycleSeconds), 36.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltSteamAstralLatticeOutput, kAltSteamAstralLatticeCycleSeconds), 60.0f));
+	static_assert(NearEq(144.0f / ComputeFluidRateM3PerMin(kAltSteamAstralLatticeSteamLiters, kAltSteamAstralLatticeCycleSeconds), 4.0f));
+
+	// A9: Alternate: Steam-Annealed Chrono-Shard (15 Diamond + 10 Quartz Crystal + 36 m^3 SH Steam -> 10 Chrono-Shards/min; 4 per Mk2 Boiler)
+	static_assert(NearEq(ComputeItemsPerMin(kAltSteamChronoShardDiamondInput, kAltSteamChronoShardCycleSeconds), 15.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltSteamChronoShardQuartzInput, kAltSteamChronoShardCycleSeconds), 10.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltSteamChronoShardSteamLiters, kAltSteamChronoShardCycleSeconds), 36.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltSteamChronoShardOutput, kAltSteamChronoShardCycleSeconds), 10.0f));
+	static_assert(NearEq(144.0f / ComputeFluidRateM3PerMin(kAltSteamChronoShardSteamLiters, kAltSteamChronoShardCycleSeconds), 4.0f));
+
+	// A10: Alternate: Steam-Cast Singularity Vessel (2 Part9 + 36 VoidSphere + 36 m^3 SH Steam + 30 m^3 AquaRegia -> 20 Vessels/min; 4 per Mk2 Boiler)
+	static_assert(NearEq(ComputeItemsPerMin(kAltSteamSingularityVesselPart9Input, kAltSteamSingularityVesselCycleSeconds), 2.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltSteamSingularityVesselDarkMatterIn, kAltSteamSingularityVesselCycleSeconds), 36.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltSteamSingularityVesselSteamLiters, kAltSteamSingularityVesselCycleSeconds), 36.0f));
+	static_assert(NearEq(ComputeFluidRateM3PerMin(kAltSteamSingularityVesselAcidLiters, kAltSteamSingularityVesselCycleSeconds), 30.0f));
+	static_assert(NearEq(ComputeItemsPerMin(kAltSteamSingularityVesselOutput, kAltSteamSingularityVesselCycleSeconds), 20.0f));
+	static_assert(NearEq(144.0f / ComputeFluidRateM3PerMin(kAltSteamSingularityVesselSteamLiters, kAltSteamSingularityVesselCycleSeconds), 4.0f));
+
 	// Fluid buffer safety check: every per-cycle fluid volume <= 25,000 L (well below 50,000 L manufacturer slot limit)
 	static_assert(
 		kSteamBoilerPlateSteamLiters <= 25000 &&
@@ -400,7 +443,13 @@ int main()
 		kAltSteamSpiritsOutputLiters <= 25000 &&
 		kAltSteamAquaRegiaNitrogenLiters <= 25000 &&
 		kAltSteamAquaRegiaSteamLiters <= 25000 &&
-		kAltSteamAquaRegiaOutputLiters <= 25000);
+		kAltSteamAquaRegiaOutputLiters <= 25000 &&
+		kSteamPhilosophersStoneSteamLiters <= 25000 &&
+		kSteamArcaneDiamondsSteamLiters <= 25000 &&
+		kAltSteamAstralLatticeSteamLiters <= 25000 &&
+		kAltSteamChronoShardSteamLiters <= 25000 &&
+		kAltSteamSingularityVesselSteamLiters <= 25000 &&
+		kAltSteamSingularityVesselAcidLiters <= 25000);
 
 	// Anti-exploit check for A6 (Steam-Cracked Aether Spirits):
 	// Converting 40 m^3/min HOR -> 120 Cinder/min -> Mk.3 Boiler (333.33 Cinder/min -> 300 m^3 SH Steam/min) yields

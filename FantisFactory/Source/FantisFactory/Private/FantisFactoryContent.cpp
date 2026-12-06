@@ -22,6 +22,9 @@ UFantisFactoryGameWorldModule::UFantisFactoryGameWorldModule()
 	mSchematics.AddUnique(USchematic_FF_Alternate_AutoclavedSlurry::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Alternate_SteamCrackedSpirits::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Alternate_SteamAquaRegia::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Alternate_SteamAstralLattice::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Alternate_SteamChronoShard::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Alternate_SteamSingularityVessel::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Shop_MedievalMixtape::StaticClass());
 }
 

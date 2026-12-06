@@ -119,6 +119,7 @@ private:
 	static bool ApplyDressedStoneFoundationOverrides();
 	static bool ApplyDressedStoneWallOverrides();
 	static bool ApplyFactoryLegsSettingsOverride();
+	static bool ApplyProductionIndicatorGlobalOverride();
 	static bool ApplyEquipmentVisualCaches();
 	static bool EnsureObjectScannerReskinMaterials();
 	static bool ApplySpirePhaseVisualCaches();

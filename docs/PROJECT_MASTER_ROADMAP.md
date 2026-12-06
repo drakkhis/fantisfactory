@@ -56,5 +56,5 @@ To prevent Unreal Engine / Satisfactory Mod Loader (SML) asset dependency errors
 - [x] **Tier 6 Complete** (Steps 6.1 – 6.5)
 - [x] **Tier 7 Complete** (Steps 7.1 – 7.5)
 - [x] **Tier 8 Complete** (Steps 8.1 – 8.5)
-- [ ] **Tier 9 Complete** (Steps 9.1 – 9.5) — *Milestone: Full Overhaul Release*
+- [x] **Tier 9 Complete** (Steps 9.1 – 9.5) — *Milestone: Ascendant Arcana, Superheated Steam Integration, Animated Celestial Altar / Singularity Forge / Astral Gates, Mk.6 Astral Conduits & Spire Phase 5 Final Ascension*
 - [ ] **Post-Tiers: Customizer, Swatches, Materials & Skins Overhaul** (Phases 1 – 5) — *Pinned for after Tier 9 completion; see [CUSTOMIZER_PAINT_PLAN.md](CUSTOMIZER_PAINT_PLAN.md)*

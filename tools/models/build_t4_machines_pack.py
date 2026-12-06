@@ -376,9 +376,11 @@ def _make_drill_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collec
     parts.append(_p("Drill_PowArm", mp.bm_beam((0.50, -0.21, 16.65), (1.39, -0.21, 17.85), 0.24, 0.24), brass, col, 0.0))
     parts.append(_p("Drill_PowFinial", mp.bm_tube_ring((1.39, -0.21, 17.95), 0.34, 0.16, 0.16, 10, "Z"), gold, col, 0.0))
 
-    # Maintenance Ladder rising cleanly to Z=8.55m Inspection Gallery + Indicator Mount at (0.00, -7.65, 2.85)
+    # Maintenance Ladder rising cleanly to Z=8.55m Inspection Gallery + Grounded Indicator Pedestal at (0.00, -7.65, 2.85)
     _add_ladder(parts, "Drill_Lad", +2.50, -3.10, 0.30, 8.55, +1.0, brass, iron, col)
-    parts.append(_p("Drill_IndBracket", mp.bm_box((0.0, -7.65, 2.75), (0.58, 0.58, 0.22)), brass, col, 0.0))
+    parts.append(_p("Drill_IndPlinth", mp.bm_box((0.0, -7.74, 2.46), (0.84, 0.72, 0.50)), stone, col, 0.015))
+    parts.append(_p("Drill_IndTrim", mp.bm_box((0.0, -7.76, 2.71), (0.72, 0.62, 0.12)), iron, col, 0.01))
+    parts.append(_p("Drill_IndBracket", mp.bm_box((0.0, -7.78, 2.81), (0.60, 0.54, 0.10)), brass, col, 0.01))
     return parts
 
 
