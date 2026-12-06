@@ -64,6 +64,7 @@ def _finalize_item(
     cam_loc: tuple[float, float, float],
     target_z: float,
     cam_lens: float = 52.0,
+    texels_per_meter: float = 1.55,
 ) -> None:
     mp.center_xy_and_ground_z0(parts)
     bpy.context.view_layer.update()
@@ -87,7 +88,7 @@ def _finalize_item(
         icon_256=ICON_DIR / f"{icon_name}_256.png",
         icon_512=ICON_DIR / f"{icon_name}_512.png",
         cam_lens=cam_lens,
-        texels_per_meter=1.55,
+        texels_per_meter=texels_per_meter,
         qa_out=mp.QA_T2_DIR / f"QA_{name}.png",
     )
 
@@ -158,7 +159,18 @@ def build_anthracite_coal() -> None:
     ]):
         parts.append(mp.create_part(f"Coal_Seam_{idx}", mp.bm_box(c, sz, r), ember, col, 0.004, bevel_segments=1))
 
-    _finalize_item("SM_FF_AnthraciteCoal", parts, col, basalt, "T_Icon_AnthraciteCoal", (1.28, -1.28, 0.92), 0.14)
+    scale = 2.20
+    mp.scale_parts_uniform(parts, scale)
+    _finalize_item(
+        "SM_FF_AnthraciteCoal",
+        parts,
+        col,
+        basalt,
+        "T_Icon_AnthraciteCoal",
+        (1.28 * scale, -1.28 * scale, 0.92 * scale),
+        0.14 * scale,
+        texels_per_meter=0.95,
+    )
 
 
 def build_iron_gear() -> None:

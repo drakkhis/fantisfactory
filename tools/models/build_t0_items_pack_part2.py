@@ -343,6 +343,17 @@ def build_brushwood_herbs() -> int:
     return 0
 
 
+def _dynamic_ucx_box(mesh_name: str, parts: list[bpy.types.Object]) -> list[tuple[str, tuple[float, float, float], tuple[float, float, float]]]:
+    """Compute a tight single UCX box around scaled item parts."""
+    bpy.context.view_layer.update()
+    pts = [obj.matrix_world @ Vector(c) for obj in parts for c in obj.bound_box]
+    mn = [min(p[i] for p in pts) for i in range(3)]
+    mx = [max(p[i] for p in pts) for i in range(3)]
+    center = ((mn[0] + mx[0]) * 0.5, (mn[1] + mx[1]) * 0.5, (mn[2] + mx[2]) * 0.5)
+    size = (max(mx[0] - mn[0], 0.08), max(mx[1] - mn[1], 0.08), max(mx[2] - mn[2], 0.08))
+    return [(f"UCX_{mesh_name}_01", center, size)]
+
+
 def build_rough_fieldstone() -> int:
     export_col, mats = _setup_item_scene()
     mat_stone = mats["M_FF_RoughStone"]
@@ -361,23 +372,24 @@ def build_rough_fieldstone() -> int:
     wedge.rotation_euler = Euler((math.radians(14.0), math.radians(-10.0), math.radians(24.0)), "XYZ")
     parts.append(wedge)
 
-    _center_xy_and_ground_z0(parts)
+    scale = 1.45
+    mp.scale_parts_uniform(parts, scale)
 
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_RoughFieldstone",
         parts=parts,
-        ucx_boxes=[("UCX_SM_FF_RoughFieldstone_01", (0.0, 0.0, 0.22), (0.78, 0.70, 0.44))],
+        ucx_boxes=_dynamic_ucx_box("SM_FF_RoughFieldstone", parts),
         export_col=export_col,
         mat_ucx=mat_iron,
-        cam_loc=Vector((1.00, -1.08, 0.84)),
-        target=Vector((0.0, 0.0, 0.20)),
+        cam_loc=Vector((1.00, -1.08, 0.84)) * scale,
+        target=Vector((0.0, 0.0, 0.20)) * scale,
         lights=ITEM_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_RoughFieldstone.blend",
         fbx_out=EXPORT_DIR / "SM_FF_RoughFieldstone.fbx",
         icon_256=ICON_DIR / "T_Icon_RoughFieldstone_256.png",
         icon_512=ICON_DIR / "T_Icon_RoughFieldstone_512.png",
         cam_lens=52.0,
-        texels_per_meter=1.5,
+        texels_per_meter=0.95,
     )
     return 0
 
@@ -409,23 +421,24 @@ def build_bog_iron_ore() -> int:
     for i, (pos, rot) in enumerate((((0.14, -0.05, 0.23), (12.0, 18.0, 0.0)), ((-0.16, 0.06, 0.22), (-16.0, -20.0, 45.0)))):
         parts.append(mp.create_part(f"OxideNodule_{i}", _bm_faceted_rock(pos, (0.14, 0.12, 0.11), rot, seed=500 + i, jaggedness=0.25), mat_copper, export_col, 0.004, bevel_segments=1, smooth=False))
 
-    _center_xy_and_ground_z0(parts)
+    scale = 1.72
+    mp.scale_parts_uniform(parts, scale)
 
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_BogIronOre",
         parts=parts,
-        ucx_boxes=[("UCX_SM_FF_BogIronOre_01", (0.0, 0.0, 0.24), (0.76, 0.70, 0.48))],
+        ucx_boxes=_dynamic_ucx_box("SM_FF_BogIronOre", parts),
         export_col=export_col,
         mat_ucx=mat_iron,
-        cam_loc=Vector((1.02, -1.08, 0.86)),
-        target=Vector((0.0, 0.0, 0.21)),
+        cam_loc=Vector((1.02, -1.08, 0.86)) * scale,
+        target=Vector((0.0, 0.0, 0.21)) * scale,
         lights=ITEM_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_BogIronOre.blend",
         fbx_out=EXPORT_DIR / "SM_FF_BogIronOre.fbx",
         icon_256=ICON_DIR / "T_Icon_BogIronOre_256.png",
         icon_512=ICON_DIR / "T_Icon_BogIronOre_512.png",
         cam_lens=52.0,
-        texels_per_meter=1.5,
+        texels_per_meter=0.95,
     )
     return 0
 
@@ -452,23 +465,24 @@ def build_malachite_copper_ore() -> int:
     for i, (pos, r, h, rot, mat) in enumerate(copper_spires):
         parts.append(mp.create_part(f"CopperSpire_{i}", _bm_crystal_cluster(pos, r, h, rot, sides=6), mat, export_col, 0.005, bevel_segments=1, smooth=False))
 
-    _center_xy_and_ground_z0(parts)
+    scale = 1.88
+    mp.scale_parts_uniform(parts, scale)
 
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_MalachiteCopperOre",
         parts=parts,
-        ucx_boxes=[("UCX_SM_FF_MalachiteCopperOre_01", (0.0, 0.0, 0.24), (0.76, 0.70, 0.48))],
+        ucx_boxes=_dynamic_ucx_box("SM_FF_MalachiteCopperOre", parts),
         export_col=export_col,
         mat_ucx=mat_iron,
-        cam_loc=Vector((1.02, -1.08, 0.86)),
-        target=Vector((0.0, 0.0, 0.22)),
+        cam_loc=Vector((1.02, -1.08, 0.86)) * scale,
+        target=Vector((0.0, 0.0, 0.22)) * scale,
         lights=ITEM_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_MalachiteCopperOre.blend",
         fbx_out=EXPORT_DIR / "SM_FF_MalachiteCopperOre.fbx",
         icon_256=ICON_DIR / "T_Icon_MalachiteCopperOre_256.png",
         icon_512=ICON_DIR / "T_Icon_MalachiteCopperOre_512.png",
         cam_lens=52.0,
-        texels_per_meter=1.5,
+        texels_per_meter=0.95,
     )
     return 0
 

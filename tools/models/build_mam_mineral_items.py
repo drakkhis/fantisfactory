@@ -197,7 +197,18 @@ def build_raw_quartz() -> None:
         parts.append(mp.create_part(f"RQuartz_Spire_{idx}", _bm_crystal_prism(c, rad, h, sides, rot), m, col, 0.002, bevel_segments=1))
 
     _clean_ngons(parts)
-    _finalize_item("SM_FF_RawQuartz", parts, col, stone, "T_Icon_RawQuartz", (0.86, -0.88, 0.68), 0.18)
+    scale = 2.35
+    mp.scale_parts_uniform(parts, scale)
+    _finalize_item(
+        "SM_FF_RawQuartz",
+        parts,
+        col,
+        stone,
+        "T_Icon_RawQuartz",
+        (0.86 * scale, -0.88 * scale, 0.68 * scale),
+        0.18 * scale,
+        texels_per_meter=0.95,
+    )
 
 
 def build_quartz_crystal() -> None:
@@ -223,7 +234,18 @@ def build_quartz_crystal() -> None:
     bmesh.ops.transform(strap_bm, matrix=Matrix.Translation(Vector((-0.025, -0.014, 0.095))) @ strap_rot, verts=strap_bm.verts)
     parts.append(mp.create_part("QCryst_Strap", strap_bm, gold, col, 0.002, bevel_segments=1))
 
-    _finalize_item("SM_FF_QuartzCrystal", parts, col, brass, "T_Icon_QuartzCrystal", (0.76, -0.82, 0.62), 0.18)
+    scale = 2.10
+    mp.scale_parts_uniform(parts, scale)
+    _finalize_item(
+        "SM_FF_QuartzCrystal",
+        parts,
+        col,
+        brass,
+        "T_Icon_QuartzCrystal",
+        (0.76 * scale, -0.82 * scale, 0.62 * scale),
+        0.18 * scale,
+        texels_per_meter=0.95,
+    )
 
 
 def build_silica() -> None:
@@ -254,7 +276,18 @@ def build_silica() -> None:
     parts.append(mp.create_part("Sil_ScoopBlade", mp.bm_box((-0.10, -0.10, 0.172), (0.068, 0.095, 0.014), rot_deg=(30.0, -8.0, -38.0)), brass, col, 0.002, bevel_segments=1))
     parts.append(mp.create_part("Sil_ScoopHandle", mp.bm_beam((-0.105, -0.11, 0.176), (-0.21, -0.22, 0.255), 0.020, 0.020), oak, col, 0.002, bevel_segments=1))
 
-    _finalize_item("SM_FF_Silica", parts, col, oak, "T_Icon_Silica", (0.82, -0.86, 0.72), 0.10)
+    scale = 2.00
+    mp.scale_parts_uniform(parts, scale)
+    _finalize_item(
+        "SM_FF_Silica",
+        parts,
+        col,
+        oak,
+        "T_Icon_Silica",
+        (0.82 * scale, -0.86 * scale, 0.72 * scale),
+        0.10 * scale,
+        texels_per_meter=0.95,
+    )
 
 
 def build_crystal_oscillator() -> None:
@@ -308,7 +341,18 @@ def build_compacted_coal() -> None:
     parts.append(mp.create_part("CCoal_EmberDotRear", mp.bm_cylinder((0.0, 0.155, 0.188), 0.018, 0.010, 6, "Y"), ember, col, 0.001))
     parts.append(mp.create_part("CCoal_BasePlate", mp.bm_box((0.0, 0.02, 0.012), (0.34, 0.30, 0.024)), iron, col, 0.003, bevel_segments=1))
 
-    _finalize_item("SM_FF_CompactedCoal", parts, col, basalt, "T_Icon_CompactedCoal", (0.76, -0.82, 0.62), 0.12)
+    scale = 2.45
+    mp.scale_parts_uniform(parts, scale)
+    _finalize_item(
+        "SM_FF_CompactedCoal",
+        parts,
+        col,
+        basalt,
+        "T_Icon_CompactedCoal",
+        (0.76 * scale, -0.82 * scale, 0.62 * scale),
+        0.12 * scale,
+        texels_per_meter=0.95,
+    )
 
 
 def build_nobelisk() -> None:

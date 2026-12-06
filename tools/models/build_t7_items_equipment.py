@@ -152,7 +152,19 @@ def build_sky_silver_ore() -> None:
         bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(pos)) @ Euler([math.radians(a) for a in rot], "XYZ").to_matrix().to_4x4(), verts=bm.verts)
         parts.append(_p(f"SSO_Crystal_{i}", bm, mat, col, bevel=0.0, smooth=False))
 
-    _finalize_t7_item("SM_FF_SkySilverOre", parts, col, basalt, "T_Icon_SkySilverOre", (0.70, -0.76, 0.56), 0.14, max_tris=3200)
+    scale = 2.75
+    mp.scale_parts_uniform(parts, scale)
+    _finalize_t7_item(
+        "SM_FF_SkySilverOre",
+        parts,
+        col,
+        basalt,
+        "T_Icon_SkySilverOre",
+        (0.70 * scale, -0.76 * scale, 0.56 * scale),
+        0.14 * scale,
+        texels_per_meter=0.95,
+        max_tris=3200,
+    )
 
 
 def build_sky_silver_shards() -> None:
@@ -173,7 +185,19 @@ def build_sky_silver_shards() -> None:
         bmesh.ops.transform(bm, matrix=Matrix.Translation((px, py, 0.095)) @ Euler([math.radians(a) for a in rot], "XYZ").to_matrix().to_4x4(), verts=bm.verts)
         parts.append(_p(f"SSS_Shard_{i}", bm, mat, col, bevel=0.0, smooth=False))
 
-    _finalize_t7_item("SM_FF_SkySilverShards", parts, col, iron, "T_Icon_SkySilverShards", (0.74, -0.78, 0.56), 0.10, max_tris=3200)
+    scale = 1.90
+    mp.scale_parts_uniform(parts, scale)
+    _finalize_t7_item(
+        "SM_FF_SkySilverShards",
+        parts,
+        col,
+        iron,
+        "T_Icon_SkySilverShards",
+        (0.74 * scale, -0.78 * scale, 0.56 * scale),
+        0.10 * scale,
+        texels_per_meter=0.95,
+        max_tris=3200,
+    )
 
 
 def build_sky_silver_ingot() -> None:

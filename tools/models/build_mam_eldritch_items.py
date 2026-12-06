@@ -90,7 +90,7 @@ def _bm_tilted_ring(center, r_outer, r_inner, depth, rot_deg, segments=20) -> bm
     return bm
 
 
-def _finalize_item(name: str, parts: list[bpy.types.Object], col, mat_ucx, icon_name: str, cam_loc: tuple[float, float, float], target_z: float, cam_lens: float = 52.0) -> None:
+def _finalize_item(name: str, parts: list[bpy.types.Object], col, mat_ucx, icon_name: str, cam_loc: tuple[float, float, float], target_z: float, cam_lens: float = 52.0, texels_per_meter: float = 1.55) -> None:
     mp.center_xy_and_ground_z0(parts)
     bpy.context.view_layer.update()
     pts = [obj.matrix_world @ Vector(c) for obj in parts for c in obj.bound_box]
@@ -107,7 +107,7 @@ def _finalize_item(name: str, parts: list[bpy.types.Object], col, mat_ucx, icon_
         cam_loc=Vector(cam_loc), target=Vector((0.0, 0.0, target_z)), lights=ITEM_LIGHTS,
         blend_out=BLEND_DIR / f"{name}.blend", fbx_out=EXPORT_DIR / f"{name}.fbx",
         icon_256=ICON_DIR / f"{icon_name}_256.png", icon_512=ICON_DIR / f"{icon_name}_512.png",
-        cam_lens=cam_lens, texels_per_meter=1.55, qa_out=QA_DIR / f"QA_{name}.png",
+        cam_lens=cam_lens, texels_per_meter=texels_per_meter, qa_out=QA_DIR / f"QA_{name}.png",
     )
 
 
@@ -130,7 +130,18 @@ def build_astral_ore() -> None:
     for idx, (c, rad, h, sides, rot, m) in enumerate(crystals):
         parts.append(mp.create_part(f"AOre_Cryst_{idx}", _bm_crystal_prism(c, rad, h, sides, rot), m, col, 0.002, bevel_segments=1))
     _clean_ngons(parts)
-    _finalize_item("SM_FF_AstralOre", parts, col, basalt, "T_Icon_AstralOre", (0.82, -0.84, 0.66), 0.16)
+    scale = 2.60
+    mp.scale_parts_uniform(parts, scale)
+    _finalize_item(
+        "SM_FF_AstralOre",
+        parts,
+        col,
+        basalt,
+        "T_Icon_AstralOre",
+        (0.82 * scale, -0.84 * scale, 0.66 * scale),
+        0.16 * scale,
+        texels_per_meter=0.95,
+    )
 
 
 def build_awakened_astral_matter() -> None:

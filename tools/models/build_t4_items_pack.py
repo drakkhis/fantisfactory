@@ -174,7 +174,18 @@ def build_brimstone_ore() -> None:
     for idx, (c, rad, h, sides, rot) in enumerate(crystals):
         parts.append(mp.create_part(f"Brim_Crystal_{idx}", _bm_crystal_prism(c, rad, h, sides, rot), sulfur, col, 0.003, bevel_segments=1))
 
-    _finalize_item("SM_FF_BrimstoneOre", parts, col, basalt, "T_Icon_BrimstoneOre", (0.82, -0.84, 0.64), 0.16)
+    scale = 2.45
+    mp.scale_parts_uniform(parts, scale)
+    _finalize_item(
+        "SM_FF_BrimstoneOre",
+        parts,
+        col,
+        basalt,
+        "T_Icon_BrimstoneOre",
+        (0.82 * scale, -0.84 * scale, 0.64 * scale),
+        0.16 * scale,
+        texels_per_meter=0.95,
+    )
 
 
 def build_sungold_ore() -> None:
@@ -218,7 +229,18 @@ def build_sungold_ore() -> None:
         bm_clean.to_mesh(obj.data)
         bm_clean.free()
 
-    _finalize_item("SM_FF_SunGoldOre", parts, col, rock, "T_Icon_SunGoldOre", (0.76, -0.78, 0.56), 0.15)
+    scale = 2.60
+    mp.scale_parts_uniform(parts, scale)
+    _finalize_item(
+        "SM_FF_SunGoldOre",
+        parts,
+        col,
+        rock,
+        "T_Icon_SunGoldOre",
+        (0.76 * scale, -0.78 * scale, 0.56 * scale),
+        0.15 * scale,
+        texels_per_meter=0.95,
+    )
 
 
 def build_sungold_ingot() -> None:

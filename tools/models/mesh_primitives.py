@@ -718,6 +718,22 @@ def center_xy_and_ground_z0(parts: list[bpy.types.Object]) -> None:
     bpy.context.view_layer.update()
 
 
+def scale_parts_uniform(parts: list[bpy.types.Object], factor: float) -> None:
+    """Uniformly scale parts about world origin, apply scale, and re-center XY / ground Z=0."""
+    if not parts or abs(factor - 1.0) < 1e-6:
+        return
+    for obj in parts:
+        obj.location = obj.location * factor
+        obj.scale = obj.scale * factor
+    bpy.context.view_layer.update()
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in parts:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    center_xy_and_ground_z0(parts)
+
+
 def bm_faceted_rock(
     center: tuple[float, float, float],
     scale_xyz: tuple[float, float, float],

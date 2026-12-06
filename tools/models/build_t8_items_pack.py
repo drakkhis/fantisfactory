@@ -177,7 +177,18 @@ def build_void_shard_ore() -> None:
         _p("VSO_CrystC", mp.bm_octa_crystal((-0.02, 0.07, 0.17), 0.036, 0.13), emerald, col, bevel=0.0, smooth=False),
         _p("VSO_TagRing", mp.bm_tube_ring((0.02, -0.01, 0.12), 0.105, 0.075, 0.024, 12, "Z"), brass, col, bevel=0.002),
     ]
-    _finalize_t8_item("SM_FF_VoidShardOre", parts, col, basalt, "T_Icon_VoidShardOre", (0.72, -0.78, 0.56), 0.15)
+    scale = 2.80
+    mp.scale_parts_uniform(parts, scale)
+    _finalize_t8_item(
+        "SM_FF_VoidShardOre",
+        parts,
+        col,
+        basalt,
+        "T_Icon_VoidShardOre",
+        (0.72 * scale, -0.78 * scale, 0.56 * scale),
+        0.15 * scale,
+        texels_per_meter=0.95,
+    )
 
 
 def build_runed_void_cell() -> None:
