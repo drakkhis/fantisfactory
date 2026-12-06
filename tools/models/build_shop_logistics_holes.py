@@ -135,6 +135,7 @@ def _build_conveyor_wall_hole(mats: dict[str, bpy.types.Material], col: bpy.type
     iron = mats["M_FF_WroughtIron"]
     brass = mats["M_FF_Brass"]
     ember = mats["M_FF_EmberGlow"]
+    void = mats["M_FF_PortVoid"]
     parts: list[bpy.types.Object] = []
 
     # Stepped stone sill + top lintel + twin side pilasters
@@ -147,6 +148,8 @@ def _build_conveyor_wall_hole(mats: dict[str, bpy.types.Material], col: bpy.type
     # Top/bottom iron chute rim liners + oak sill wear bar (keeps Z=[-0.73..0.73] open)
     parts.append(sc.part("CWH_OakDeck", mp.bm_box((0.0, 0.0, -0.77), (1.22, 1.72, 0.06)), oak, col, 0.006))
     parts.append(sc.part("CWH_TopIronRim", mp.bm_box((0.0, 0.0, 0.76), (1.22, 1.78, 0.06)), iron, col, 0.006))
+    for tag, vx, axis_n in (("PX", 0.38, "+X"), ("NX", -0.38, "-X")):
+        mp.add_port_void_plane(parts, f"CWH_PortVoid_{tag}", (vx, 0.0, 0.0), 1.74, 1.48, axis_n, col, thickness=0.04, mat_void=void)
 
     # Front & back forged-iron face straps + brass keystone + ember side sconces
     for sx in (-0.59, 0.59):
@@ -173,6 +176,7 @@ def _build_lift_floor_hole_cap(mats: dict[str, bpy.types.Material], col: bpy.typ
     for sy in (-0.98, 0.98):
         parts.append(sc.part(f"LFHC_CurbY_{sy}", mp.bm_box((0.0, sy, 0.11), (1.62, 0.30, 0.25)), stone, col, 0.012))
         parts.append(sc.part(f"LFHC_RailY_{sy}", mp.bm_box((0.0, sy * 0.92, 0.28), (1.62, 0.14, 0.10)), iron, col, 0.008))
+    parts.append(sc.part("LFHC_PortVoid", mp.bm_box((0.0, 0.0, 0.085), (1.72, 1.72, 0.04)), mats["M_FF_PortVoid"], col, bevel=0.0, smooth=False))
 
     # 4 corner capstan bollards reaching Z=0.495
     for sx in (-0.97, 0.97):
@@ -279,9 +283,12 @@ def _build_pipe_wall_hole(mats: dict[str, bpy.types.Material], col: bpy.types.Co
     iron = mats["M_FF_WroughtIron"]
     brass = mats["M_FF_Brass"]
     ember = mats["M_FF_EmberGlow"]
+    void = mats["M_FF_PortVoid"]
     parts: list[bpy.types.Object] = []
 
     parts.append(sc.part("PWH_OuterSleeve", mp.bm_tube_ring((0.0, 0.0, 0.0), 0.94, 0.76, 0.88, 22, "X"), iron, col, bevel=0.0))
+    for tag, vx in (("PX", 0.36), ("NX", -0.36)):
+        mp.add_pipe_port_void_disc(parts, f"PWH_PortVoid_{tag}", (vx, 0.0, 0.0), 0.77, "X", col, thickness=0.04, segments=22, mat_void=void)
     for sx in (-0.365, 0.365):
         parts.append(sc.part(f"PWH_StoneCollar_{sx}", mp.bm_tube_ring((sx, 0.0, 0.0), 0.998, 0.845, 0.17, 12, "X"), stone, col, bevel=0.0))
         parts.append(sc.part(f"PWH_BrassLip_{sx}", mp.bm_tube_ring((sx * 1.22, 0.0, 0.0), 0.855, 0.762, 0.07, 22, "X"), brass, col, bevel=0.0))
@@ -298,6 +305,7 @@ def _build_pipe_floor_hole_mid(mats: dict[str, bpy.types.Material], col: bpy.typ
     parts: list[bpy.types.Object] = []
 
     parts.append(sc.part("PFHM_CopperBarrel", mp.bm_tube_ring((0.50, 0.0, 0.0), 0.72, 0.62, 1.00, 22, "X"), copper, col, bevel=0.0))
+    mp.add_pipe_port_void_disc(parts, "PFHM_PortVoid", (0.50, 0.0, 0.0), 0.63, "X", col, thickness=0.04, segments=22, mat_void=mats["M_FF_PortVoid"])
     for sx, mat in ((0.06, brass), (0.50, iron), (0.94, brass)):
         parts.append(sc.part(f"PFHM_Band_{sx}", mp.bm_tube_ring((sx, 0.0, 0.0), 0.748, 0.71, 0.11, 22, "X"), mat, col, bevel=0.0))
         _add_rivet_ring(parts, f"PFHM_Riv_{sx}", (sx, 0.0, 0.0), 0.745, 8, "X", brass if mat == iron else iron, col, 0.022, 0.03)

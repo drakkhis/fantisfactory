@@ -21,7 +21,7 @@
   - Stone foundation ring with wooden scaffolding, pulley cranes, and a central arcane summoning brazier.
   - Submitting Phase 1 payloads triggers an upward sky-beam animation.
 - [x] **Stone Bloomery (Smelter):** Brick-and-stone chimney furnace with glowing coals and dark smoke VFX. Build cost requires `Fire Brick + Timber Planks + Wrought Iron Plates`.
-- [x] **Timber Sawmill (Constructor):** Exposed wooden frame with a reciprocating iron sawblade and belt-driven flywheel. Build cost requires `Timber Planks + Wrought Iron Plates + Iron Fittings`.
+- [x] **Guild Shaping Mill (Constructor):** Timber-and-iron mechanical workshop with an overhead cam-driven drop-hammer press, forged anvil bolster, geared drive train, and belt-driven flywheel. Build cost requires `Timber Planks + Wrought Iron Plates + Iron Fittings`.
 - [x] **Timber-Frame Auger (Miner Mk.1):** Heavy wooden derrick with an iron drill head.
 - [x] **Timber Windmill (`AFFBuildableWindmill`):** Fuel-free medieval post-and-smock timber windmill (`14–28 MW` scaled by world altitude, wind-shadow spacing, and gentle breeze gusts) with spinning woven-linen sails and an interactive `[E]` wooden brake.
 

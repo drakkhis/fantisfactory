@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Procedural Blender 5.3.0 generator for Tier 0/1 Timber Sawmill (SM_FF_TimberSawmill),
+Procedural Blender 5.3.0 generator for Tier 0/1 Guild Shaping Mill (SM_FF_TimberSawmill),
 replacing vanilla Constructor Mk.1 (Build_ConstructorMk1_C).
 
 Verified Coordinate Transform (FGColoredInstanceMeshProxy loc=(0,0,0), rot=(0,0,0)):
@@ -9,9 +9,10 @@ Verified Coordinate Transform (FGColoredInstanceMeshProxy loc=(0,0,0), rot=(0,0,
   - Output0:             Actor (0, +300, 100)       -> Blender (0.00, -3.00, 1.00)
   - PowerInput:          Actor (+210, -470, 687.2)  -> Blender (+2.10, +4.70, 6.872)
   - ProductionIndicator: Actor (-225, -365, 455)    -> Blender (-2.25, +3.65, 4.55)
+  - Sockets:             4x foot_01..foot_04 under corner plinths at Z = 1.00 m
 
 Run:
-  blender --background --python-exit-code 1 --python tools/models/build_t0_timber_sawmill.py
+  /usr/bin/blender --background --python-exit-code 1 --python tools/models/build_t0_timber_sawmill.py
 """
 
 from __future__ import annotations
@@ -20,7 +21,6 @@ import math
 import sys
 from pathlib import Path
 
-import bmesh
 import bpy
 from mathutils import Vector
 
@@ -53,55 +53,211 @@ ICON_256 = EXPORT_DIR / "icons" / "T_Icon_TimberSawmill_256.png"
 ICON_512 = EXPORT_DIR / "icons" / "T_Icon_TimberSawmill_512.png"
 
 
-def _add_serrated_saw_blade(
-    name: str,
-    x_pos: float,
-    mat_iron: bpy.types.Material,
+def _add_hood_portal(
+    parts: list[bpy.types.Object],
+    tag: str,
+    sy: float,
+    mats: dict[str, bpy.types.Material],
     col: bpy.types.Collection,
-) -> bpy.types.Object:
-    """Vertical reciprocating gang-saw blade with carved saw teeth silhouette."""
-    bm = bmesh.new()
-    # Spine bar + 9 triangular teeth facing +Y (oncoming logs)
-    y_back = -0.11
-    y_tooth_base = 0.08
-    y_tooth_tip = 0.21
-    hx = 0.022
-    z_bot = 1.42
-    z_top = 3.25
-    n_teeth = 9
-    dz = (z_top - z_bot) / float(n_teeth)
+) -> None:
+    """Build 1.88 m interior-clear conveyor hood extending 12 cm past Input0/Output0 (Y = +-3.00)."""
+    oak = mats["M_FF_WarmOak"]
+    planks = mats["M_FF_TimberPlanks"]
+    stone = mats["M_FF_RoughStone"]
+    iron = mats["M_FF_WroughtIron"]
 
-    # Solid blade back plate
-    bmesh.ops.create_cube(bm, size=1.0)
-    from mathutils import Matrix
-
-    bmesh.ops.transform(
-        bm,
-        matrix=Matrix.Translation((x_pos, (y_back + y_tooth_base) * 0.5, (z_bot + z_top) * 0.5))
-        @ Matrix.Diagonal((hx * 2.0, y_tooth_base - y_back, z_top - z_bot, 1.0)),
-        verts=bm.verts,
+    y_center = sy * 2.70
+    y_len = 0.84  # Spans [2.28, 3.12], 12 cm overlap past Y = +-3.00
+    parts.append(
+        mp.create_part(
+            f"PortStoneBase_{tag}",
+            mp.bm_frustum(0.0, 0.47, 1.38, 0.46, 1.30, 0.42, cx=0.0, cy=y_center),
+            stone,
+            col,
+            0.02,
+            bevel_segments=1,
+        )
+    )
+    parts.append(
+        mp.create_part(
+            f"PortSill_{tag}",
+            mp.bm_box((0.0, y_center, 0.59), (2.70, y_len, 0.30)),
+            oak,
+            col,
+            0.015,
+            bevel_segments=1,
+        )
+    )
+    parts.append(
+        mp.create_part(
+            f"PortBedPlate_{tag}",
+            mp.bm_box((0.0, sy * 2.66, 0.78), (1.88, y_len - 0.08, 0.14)),
+            iron,
+            col,
+            0.0,
+        )
+    )
+    parts.append(
+        mp.create_part(
+            f"PortMouthRoller_{tag}",
+            mp.bm_cylinder((0.0, sy * 2.90, 0.89), 0.065, 1.66, 10, "X"),
+            planks,
+            col,
+            0.0,
+        )
+    )
+    for sx in (-1.0, 1.0):
+        parts.append(
+            mp.create_part(
+                f"PortCheek_{tag}_{sx}",
+                mp.bm_box((sx * 1.15, y_center, 1.42), (0.42, y_len, 1.48)),
+                oak,
+                col,
+                0.015,
+                bevel_segments=1,
+            )
+        )
+        mp.add_riveted_iron_strap(
+            parts,
+            f"PortCheekStrap_{tag}_{sx}",
+            (sx * 1.385, y_center, 1.40),
+            (0.06, 0.44, 1.08),
+            iron,
+            col,
+            rivet_count=2,
+            rivet_axis="Z",
+            rivet_face="+X" if sx > 0 else "-X",
+            bevel=0.0,
+        )
+        parts.append(
+            mp.create_part(
+                f"PortTie_{tag}_{sx}",
+                mp.bm_box((sx * 1.70, sy * 2.52, 1.98), (1.12, 0.32, 0.26)),
+                oak,
+                col,
+                0.0,
+            )
+        )
+    parts.append(
+        mp.create_part(
+            f"PortLintel_{tag}",
+            mp.bm_box((0.0, y_center, 1.98), (2.92, y_len + 0.08, 0.24)),
+            iron,
+            col,
+            0.01,
+            bevel_segments=1,
+        )
+    )
+    # Solid oak gable pediment + pitched dark-walnut portal gable cap + iron ridge strip
+    parts.append(
+        mp.create_part(
+            f"PortHoodGable_{tag}",
+            mp.bm_frustum(2.06, 2.52, 1.42, y_len * 0.46, 0.08, y_len * 0.44, cx=0.0, cy=y_center),
+            oak,
+            col,
+            0.0,
+        )
+    )
+    for sx in (-1.0, 1.0):
+        parts.append(
+            mp.create_part(
+                f"PortHoodSlope_{tag}_{sx}",
+                mp.bm_box((sx * 0.78, y_center, 2.34), (1.66, y_len + 0.16, 0.14), rot_deg=(0.0, sx * 16.0, 0.0)),
+                planks,
+                col,
+                0.012,
+                bevel_segments=1,
+            )
+        )
+    parts.append(
+        mp.create_part(
+            f"PortHoodRidge_{tag}",
+            mp.bm_box((0.0, y_center, 2.57), (0.28, y_len + 0.20, 0.14)),
+            iron,
+            col,
+            0.0,
+        )
+    )
+    mp.add_port_void_plane(
+        parts,
+        f"PortVoid_{tag}",
+        (0.0, sy * 2.38, 1.36),
+        1.86,
+        0.98,
+        "+Y" if sy > 0 else "-Y",
+        col,
+        thickness=0.06,
+        mat_void=mats["M_FF_PortVoid"],
     )
 
-    for t in range(n_teeth):
-        z0 = z_bot + t * dz
-        z_tip = z0 + dz * 0.35
-        z1 = z0 + dz * 0.92
-        v_bl = bm.verts.new((x_pos - hx, y_tooth_base, z0))
-        v_br = bm.verts.new((x_pos + hx, y_tooth_base, z0))
-        v_tl = bm.verts.new((x_pos - hx, y_tooth_tip, z_tip))
-        v_tr = bm.verts.new((x_pos + hx, y_tooth_tip, z_tip))
-        v_ul = bm.verts.new((x_pos - hx, y_tooth_base, z1))
-        v_ur = bm.verts.new((x_pos + hx, y_tooth_base, z1))
-        bm.faces.new((v_bl, v_tl, v_ul))
-        bm.faces.new((v_br, v_ur, v_tr))
-        bm.faces.new((v_bl, v_br, v_tr, v_tl))
-        bm.faces.new((v_tl, v_tr, v_ur, v_ul))
-        bm.faces.new((v_ul, v_ur, v_br, v_bl))
 
-    return mp.create_part(name, bm, mat_iron, col, bevel_width=0.002, bevel_segments=1)
+def _add_tool_and_lamp_bay(
+    parts: list[bpy.types.Object],
+    mats: dict[str, bpy.types.Material],
+    col: bpy.types.Collection,
+) -> None:
+    """Build +X Guild die & wire-spool workbench plus post-anchored caged warm-amber work lamp."""
+    oak = mats["M_FF_WarmOak"]
+    planks = mats["M_FF_TimberPlanks"]
+    iron = mats["M_FF_WroughtIron"]
+    copper = mats["M_FF_Copper"]
+    brass = mats["M_FF_Brass"]
+    ember = mats["M_FF_EmberGlow"]
+
+    # Timber workbench along +X flank (X in [1.46, 2.12], Y in [-1.52, +1.52], top Z = 1.24)
+    parts.append(mp.create_part("ToolBenchTop", mp.bm_box((1.79, 0.0, 1.18), (0.66, 3.04, 0.12)), oak, col, 0.012, bevel_segments=1))
+    parts.append(mp.create_part("ToolBenchShelf", mp.bm_box((1.79, 0.0, 0.76), (0.56, 2.86, 0.09)), planks, col, 0.0))
+    for lx in (1.53, 2.04):
+        for ly in (-1.38, 0.0, 1.38):
+            parts.append(mp.create_part(f"ToolBenchLeg_{lx:.2f}_{ly:.2f}", mp.bm_box((lx, ly, 0.74), (0.11, 0.11, 0.88)), oak, col, 0.0))
+
+    # Slotted shaping-die rack holding 3 spare wrought-iron & brass forging/extrusion dies
+    parts.append(mp.create_part("DieRackBase", mp.bm_box((1.84, 0.88, 1.29), (0.42, 0.96, 0.14)), planks, col, 0.0))
+    for idx, dy in enumerate((0.58, 0.88, 1.18)):
+        d_mat = brass if idx == 1 else iron
+        parts.append(mp.create_part(f"SpareDieBody_{idx}", mp.bm_box((1.84, dy, 1.49), (0.28, 0.14, 0.30)), d_mat, col, 0.0))
+        parts.append(mp.create_part(f"SpareDieTenon_{idx}", mp.bm_cylinder((1.84, dy, 1.66), 0.055, 0.08, 8, "Z"), brass if idx != 1 else iron, col, 0.0))
+
+    # Wound Copper Wire Reel on A-frame cradle (shows wire-drawing craft alongside metal stamping)
+    spool_y = -0.88
+    spool_z = 1.54
+    for sy_s in (-0.22, 0.22):
+        parts.append(mp.create_part(f"SpoolCradle_{sy_s}", mp.bm_beam((1.66, spool_y + sy_s, 1.22), (1.84, spool_y + sy_s, spool_z), 0.075, 0.075), oak, col, 0.0))
+        parts.append(mp.create_part(f"SpoolCradleBack_{sy_s}", mp.bm_beam((2.02, spool_y + sy_s, 1.22), (1.84, spool_y + sy_s, spool_z), 0.075, 0.075), oak, col, 0.0))
+        parts.append(mp.create_part(f"SpoolFlange_{sy_s}", mp.bm_cylinder((1.84, spool_y + sy_s * 0.72, spool_z), 0.24, 0.04, 12, "Y"), iron, col, 0.0))
+    parts.append(mp.create_part("SpoolAxle", mp.bm_cylinder((1.84, spool_y, spool_z), 0.038, 0.56, 8, "Y"), iron, col, 0.0))
+    parts.append(mp.create_part("SpoolCopperCoil", mp.bm_cylinder((1.84, spool_y, spool_z), 0.18, 0.26, 12, "Y"), copper, col, 0.0))
+
+    # Compact smithing bench anvil block & oak mallet between die rack and copper spool
+    parts.append(mp.create_part("BenchBlockBase", mp.bm_box((1.80, -0.02, 1.29), (0.34, 0.36, 0.14)), iron, col, 0.0))
+    parts.append(mp.create_part("BenchMalletHead", mp.bm_cylinder((1.80, -0.02, 1.42), 0.065, 0.18, 10, "X"), iron, col, 0.0))
+    parts.append(mp.create_part("BenchMalletHandle", mp.bm_beam((1.80, -0.02, 1.42), (1.76, 0.22, 1.39), 0.035, 0.035), oak, col, 0.0))
+
+    # Grounded Wrought-Iron Lamp Standard bolted directly atop SideMidBeam (+X = +2.20, Z = 2.55) -> no floating parts!
+    lx, ly, lz = 1.76, 1.15, 3.16
+    parts.append(mp.create_part("WorkLampBeamCollar", mp.bm_box((2.20, ly, 2.55), (0.34, 0.34, 0.34)), iron, col, 0.0))
+    parts.append(mp.create_part("WorkLampPost", mp.bm_box((2.20, ly, 3.14), (0.12, 0.12, 0.96)), iron, col, 0.0))
+    parts.append(mp.create_part("WorkLampArm", mp.bm_beam((2.20, ly, 3.54), (lx, ly, 3.54), 0.10, 0.10), iron, col, 0.0))
+    parts.append(mp.create_part("WorkLampBrace", mp.bm_beam((2.20, ly, 3.04), (lx + 0.08, ly, 3.52), 0.075, 0.075), iron, col, 0.0))
+    parts.append(mp.create_part("WorkLampRod", mp.bm_cylinder((lx, ly, 3.40), 0.032, 0.28, 8, "Z"), iron, col, 0.0))
+    parts.append(mp.create_part("WorkLampHood", mp.bm_cylinder((lx, ly, lz + 0.18), 0.24, 0.16, 10, "Z", radius2=0.08), copper, col, 0.0))
+    parts.append(mp.create_part("WorkLampCore", mp.bm_cylinder((lx, ly, lz - 0.03), 0.10, 0.22, 10, "Z"), ember, col, 0.0))
+    parts.append(mp.create_part("WorkLampBotRing", mp.bm_tube_ring((lx, ly, lz - 0.17), 0.16, 0.10, 0.055, 10, "Z"), iron, col, 0.0))
+    parts.append(mp.create_part("WorkLampFinial", mp.bm_cylinder((lx, ly, lz - 0.22), 0.02, 0.10, 8, "Z", radius2=0.09), brass, col, 0.0))
+    for k in range(4):
+        ang = k * (math.pi * 0.5) + math.pi * 0.25
+        parts.append(
+            mp.create_part(
+                f"WorkLampCage_{k}",
+                mp.bm_cylinder((lx + 0.14 * math.cos(ang), ly + 0.14 * math.sin(ang), lz - 0.03), 0.018, 0.28, 6, "Z"),
+                iron,
+                col,
+                0.0,
+            )
+        )
 
 
-def build_timber_sawmill() -> int:
+def build_guild_shaping_mill() -> int:
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     ref_col = toolkit._get_or_create_collection("Reference_NonExport")
     export_col = toolkit._get_or_create_collection("Export_Model")
@@ -111,189 +267,240 @@ def build_timber_sawmill() -> int:
     mat_oak = mats["M_FF_WarmOak"]
     mat_planks = mats["M_FF_TimberPlanks"]
     mat_stone = mats["M_FF_RoughStone"]
+    mat_brick = mats["M_FF_CastleBrick"]
     mat_iron = mats["M_FF_WroughtIron"]
     mat_copper = mats["M_FF_Copper"]
+    mat_brass = mats["M_FF_Brass"]
     mat_leather = mats["M_FF_Leather"]
 
     parts: list[bpy.types.Object] = []
 
-    # 1. Rough-Stone Corner Plinths & Horizontal Oak Gantry Sill Beams
+    # 1. Grounded Rough-Stone Corner Plinths, Castle-Brick Pedestal & Heavy Timber Gantry Frame
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             parts.append(
                 mp.create_part(
                     f"StonePlinth_{sx}_{sy}",
-                    mp.bm_frustum(0.0, 0.52, 0.56, 0.56, 0.44, 0.44, cx=sx * 2.20, cy=sy * 2.45),
+                    mp.bm_frustum(0.0, 0.54, 0.56, 0.56, 0.44, 0.44, cx=sx * 2.20, cy=sy * 2.45),
                     mat_stone,
                     export_col,
-                    bevel_width=0.025,
+                    0.022,
+                    bevel_segments=1,
                 )
             )
             parts.append(
                 mp.create_part(
                     f"PostCollar_{sx}_{sy}",
-                    mp.bm_box((sx * 2.20, sy * 2.45, 0.62), (0.50, 0.50, 0.24)),
+                    mp.bm_box((sx * 2.20, sy * 2.45, 0.64), (0.50, 0.50, 0.26)),
                     mat_iron,
                     export_col,
-                    bevel_width=0.015,
+                    0.0,
                 )
             )
-        # Side oak ground sills along Y (spanning between outer corner posts cleanly!)
-        parts.append(mp.create_part(f"SideSill_{sx}", mp.bm_box((sx * 2.20, 0.0, 0.42), (0.34, 6.20, 0.34)), mat_oak, export_col, 0.02))
-        parts.append(mp.create_part(f"SideMidBeam_{sx}", mp.bm_box((sx * 2.20, 0.0, 2.55), (0.28, 5.10, 0.28)), mat_oak, export_col, 0.018))
-        # Main vertical corner posts (Z = 0.52..5.37m, tucked inside TopBeam/TopIronCap)
-        for sy in (-1.0, 1.0):
             parts.append(
                 mp.create_part(
                     f"CornerPost_{sx}_{sy}",
-                    mp.bm_box((sx * 2.20, sy * 2.45, 2.945), (0.42, 0.42, 4.85)),
+                    mp.bm_box((sx * 2.20, sy * 2.45, 2.95), (0.42, 0.42, 4.86)),
                     mat_oak,
                     export_col,
-                    0.022,
+                    0.018,
+                    bevel_segments=1,
                 )
             )
-            # Top iron corner tie straps (>=4cm proud of posts and top beams!)
+            parts.append(
+                mp.create_part(
+                    f"MidPostCollar_{sx}_{sy}",
+                    mp.bm_box((sx * 2.20, sy * 2.45, 2.55), (0.49, 0.49, 0.32)),
+                    mat_iron,
+                    export_col,
+                    0.0,
+                )
+            )
             parts.append(
                 mp.create_part(
                     f"TopIronCap_{sx}_{sy}",
-                    mp.bm_box((sx * 2.20, sy * 2.45, 5.38), (0.50, 0.50, 0.44)),
+                    mp.bm_box((sx * 2.20, sy * 2.45, 5.40), (0.50, 0.50, 0.44)),
                     mat_iron,
                     export_col,
-                    0.012,
+                    0.0,
                 )
             )
-            # Diagonal knee braces inward along Y and X
             parts.append(
                 mp.create_part(
                     f"KneeY_{sx}_{sy}",
-                    mp.bm_beam((sx * 2.20, sy * 2.35, 3.95), (sx * 2.20, sy * 1.15, 5.32), 0.22, 0.22),
+                    mp.bm_beam((sx * 2.20, sy * 2.35, 3.92), (sx * 2.20, sy * 1.15, 5.34), 0.22, 0.22),
                     mat_oak,
                     export_col,
-                    0.015,
-                    bevel_segments=1,
+                    0.0,
                 )
             )
             parts.append(
                 mp.create_part(
                     f"KneeX_{sx}_{sy}",
-                    mp.bm_beam((sx * 2.10, sy * 2.45, 4.10), (sx * 0.95, sy * 2.45, 5.32), 0.22, 0.22),
+                    mp.bm_beam((sx * 2.10, sy * 2.45, 4.08), (sx * 0.95, sy * 2.45, 5.34), 0.22, 0.22),
                     mat_oak,
                     export_col,
-                    0.015,
-                    bevel_segments=1,
+                    0.0,
                 )
             )
-
-    # 2. Top Oak Gantry Ring Beams & Pitched Central Saw-Frame Gable Canopy
-    for sy in (-1.0, 1.0):
-        parts.append(mp.create_part(f"TopBeamX_{sy}", mp.bm_box((0.0, sy * 2.45, 5.38), (3.98, 0.36, 0.36)), mat_oak, export_col, 0.02, bevel_segments=1))
-    for sx in (-1.0, 1.0):
-        parts.append(mp.create_part(f"TopBeamY_{sx}", mp.bm_box((sx * 2.20, 0.0, 5.38), (0.36, 4.48, 0.36)), mat_oak, export_col, 0.02, bevel_segments=1))
-    parts.append(mp.create_part("CenterCrossBeam", mp.bm_box((0.0, 0.0, 5.38), (4.04, 0.42, 0.42)), mat_oak, export_col, 0.02, bevel_segments=1))
-    # Gable truss rafters, bargeboards & solid walnut gable tympanums over center bay (closing open gable!)
-    parts.append(mp.create_part("RidgeBeam", mp.bm_box((0.0, 0.0, 6.24), (0.30, 3.56, 0.30)), mat_oak, export_col, 0.015, bevel_segments=1))
-    for gy_end in (-1.62, 1.62):
-        parts.append(mp.create_part(f"GableTympanum_{gy_end:.2f}", mp.bm_frustum(5.42, 6.26, 2.22, 0.07, 0.14, 0.05, cx=0.0, cy=gy_end), mat_planks, export_col, 0.015, bevel_segments=1))
-        parts.append(mp.create_part(f"GablePeakClamp_{gy_end:.2f}", mp.bm_box((0.0, gy_end, 6.38), (0.46, 0.42, 0.38)), mat_iron, export_col, 0.01, bevel_segments=1))
-    for ry in (-1.62, -0.55, 0.55, 1.62):
-        is_end = abs(ry) > 1.5
-        kp_y = 0.28 if is_end else 0.18
-        parts.append(mp.create_part(f"KingPost_{ry:.2f}", mp.bm_box((0.0, ry, 5.86), (0.24, kp_y, 0.76)), mat_oak, export_col, 0.012, bevel_segments=1))
-        for sx in (-1.0, 1.0):
-            bw = 0.20 if is_end else 0.17
-            by_w = 0.22 if is_end else 0.14
-            parts.append(mp.create_part(f"Rafter_{ry:.2f}_{sx}", mp.bm_beam((sx * 0.13, ry, 6.20), (sx * 2.40, ry, 5.44), bw, by_w), mat_oak, export_col, 0.01, bevel_segments=1))
-    # Heavy walnut roof sheathing cleanly seated >=4cm above rafters (ridge along Y)
-    for sx in (-1.0, 1.0):
-        slope = sx * 19.0
-        parts.append(mp.create_part(f"CanopyPlanks_{sx}", mp.bm_box((sx * 1.24, 0.0, 6.00), (2.64, 3.60, 0.14), rot_deg=(0.0, slope, 0.0)), mat_planks, export_col, 0.018, bevel_segments=1))
-    parts.append(mp.create_part("CanopyIronCap", mp.bm_box((0.0, 0.0, 6.45), (0.36, 2.86, 0.14)), mat_iron, export_col, 0.01, bevel_segments=1))
-
-    # 3. Hooded Timber Belt Portals at Input0 (Y = +3.00, 12cm overlap -> Y=+3.12) and Output0 (Y = -3.00, -> -3.12)
-    for tag, sy in (("In", 1.0), ("Out", -1.0)):
-        # Outer Y = sy * 3.12, inner clear X = 1.88m (Cheek inner faces at +-0.94m)
-        y_center = sy * 2.70
-        y_len = 0.84  # spans [2.28, 3.12]
-        parts.append(mp.create_part(f"PortSill_{tag}", mp.bm_box((0.0, y_center, 0.36), (2.68, y_len, 0.72)), mat_oak, export_col, 0.02, bevel_segments=1))
-        for sx in (-1.0, 1.0):
-            parts.append(mp.create_part(f"PortCheek_{tag}_{sx}", mp.bm_box((sx * 1.15, y_center, 1.48), (0.42, y_len, 1.42)), mat_oak, export_col, 0.018, bevel_segments=1))
-            parts.append(mp.create_part(f"PortPostStrap_{tag}_{sx}", mp.bm_box((sx * 1.39, y_center, 1.42), (0.06, 0.44, 1.06)), mat_iron, export_col, 0.008, bevel_segments=1))
-            # Tie beam from portal cheek back to main corner post
-            parts.append(mp.create_part(f"PortTie_{tag}_{sx}", mp.bm_box((sx * 1.70, sy * 2.55, 1.98), (1.15, 0.34, 0.28)), mat_oak, export_col, 0.015, bevel_segments=1))
-        # Forged iron port lintel at Z = 1.98m + timber apron hood above
-        parts.append(mp.create_part(f"PortLintel_{tag}", mp.bm_box((0.0, y_center, 1.98), (2.90, y_len + 0.08, 0.24)), mat_iron, export_col, 0.012, bevel_segments=1))
-        parts.append(mp.create_part(f"PortHoodRoof_{tag}", mp.bm_box((0.0, y_center, 2.26), (2.98, y_len + 0.16, 0.34)), mat_oak, export_col, 0.02, bevel_segments=1))
-        mp.add_port_void_plane(
+        # Side oak perimeter sills & upper tie rails
+        parts.append(mp.create_part(f"SideSill_{sx}", mp.bm_box((sx * 2.20, 0.0, 0.42), (0.34, 4.48, 0.34)), mat_oak, export_col, 0.015, bevel_segments=1))
+        parts.append(mp.create_part(f"SideMidBeam_{sx}", mp.bm_box((sx * 2.20, 0.0, 2.55), (0.28, 4.50, 0.28)), mat_oak, export_col, 0.014, bevel_segments=1))
+        # Proud exterior side masonry apron trim on -X/+X flanks (Z = 0..0.44)
+        parts.append(mp.create_part(f"PedestalButtress_{sx}", mp.bm_box((sx * 1.78, 0.0, 0.40), (0.36, 1.35, 0.72)), mat_stone, export_col, 0.018, bevel_segments=1))
+        mp.add_riveted_iron_strap(
             parts,
-            f"PortVoid_{tag}",
-            (0.0, sy * 2.38, 1.36),
-            1.86,
-            0.98,
-            "+Y" if sy > 0 else "-Y",
+            f"PedestalCramp_{sx}",
+            (sx * 1.98, 0.0, 0.56),
+            (0.08, 1.05, 0.14),
+            mat_iron,
             export_col,
-            thickness=0.06,
-            mat_void=mats["M_FF_PortVoid"],
+            rivet_count=3,
+            rivet_axis="Y",
+            rivet_face="+X" if sx > 0 else "-X",
+            bevel=0.0,
         )
 
-    # 4. Log-Feed Trough Cradle, Sawdust Bin, Crosshead & 3-Blade Gang-Saw Frame
-    # Continuous timber feed trough running Y = -3.05..+3.05 at Z = 0.72..1.25m (cleanly atop Z=0.72 PortSill)
-    parts.append(mp.create_part("LogBedFloor", mp.bm_box((0.0, 0.0, 0.79), (1.72, 6.10, 0.14)), mat_oak, export_col, 0.015, bevel_segments=1))
+    # Central Stepped Rough-Stone & Castle-Brick Machine Pedestal (cleanly overlapped layers)
+    parts.append(mp.create_part("MasonryBaseSkirt", mp.bm_frustum(0.0, 0.38, 1.72, 1.82, 1.62, 1.72), mat_stone, export_col, 0.025, bevel_segments=1))
+    parts.append(mp.create_part("MasonryBrickCore", mp.bm_box((0.0, 0.0, 0.56), (3.16, 3.36, 0.42)), mat_brick, export_col, 0.015, bevel_segments=1))
+    parts.append(mp.create_part("MasonryStoneTopRim", mp.bm_box((0.0, 0.0, 0.75), (3.24, 3.44, 0.12)), mat_stone, export_col, 0.012, bevel_segments=1))
     for sx in (-1.0, 1.0):
-        parts.append(mp.create_part(f"LogBedCheek_{sx}", mp.bm_box((sx * 0.80, 0.0, 1.06), (0.18, 4.46, 0.44)), mat_oak, export_col, 0.015, bevel_segments=1))
-        parts.append(mp.create_part(f"LogIronRail_{sx}", mp.bm_box((sx * 0.70, 0.0, 1.28), (0.08, 4.36, 0.12)), mat_iron, export_col, 0.008, bevel_segments=1))
-    # Sawdust catch box & iron-reinforced workbench belly beneath feed trough
-    parts.append(mp.create_part("SawdustBinBox", mp.bm_box((0.0, 0.0, 0.36), (1.85, 2.15, 0.68)), mat_oak, export_col, 0.02, bevel_segments=1))
-    parts.append(mp.create_part("SawdustMound", mp.bm_frustum(0.65, 0.88, 0.75, 0.85, 0.45, 0.55), mat_planks, export_col, 0.03, bevel_segments=1))
+        for sy in (-1.0, 1.0):
+            parts.append(mp.create_part(f"PedestalCornerIron_{sx}_{sy}", mp.bm_box((sx * 1.56, sy * 1.66, 0.56), (0.18, 0.18, 0.38)), mat_iron, export_col, 0.0))
 
-    # Vertical iron guide rods & timber reciprocating crosshead for the gang-saw
+    # 2. Full Timber Gable Workshop Canopy (spans Y = -2.45..+2.45 with overhanging eaves & battens)
+    for sy in (-1.0, 1.0):
+        parts.append(mp.create_part(f"TopBeamX_{sy}", mp.bm_box((0.0, sy * 2.45, 5.40), (4.00, 0.36, 0.36)), mat_oak, export_col, 0.016, bevel_segments=1))
     for sx in (-1.0, 1.0):
-        parts.append(mp.create_part(f"SawGuidePost_{sx}", mp.bm_box((sx * 1.18, 0.0, 3.05), (0.24, 0.32, 4.50)), mat_oak, export_col, 0.015, bevel_segments=1))
-        parts.append(mp.create_part(f"SawGuideRod_{sx}", mp.bm_cylinder((sx * 1.02, 0.0, 3.10), 0.055, 4.25, 12, "Z"), mat_iron, export_col, 0.006, bevel_segments=1))
-    parts.append(mp.create_part("SawCrosshead", mp.bm_box((0.0, 0.0, 3.45), (2.25, 0.38, 0.32)), mat_oak, export_col, 0.018, bevel_segments=1))
-    parts.append(mp.create_part("SawSashTopBar", mp.bm_box((0.0, 0.0, 3.24), (1.42, 0.28, 0.16)), mat_iron, export_col, 0.01, bevel_segments=1))
-    parts.append(mp.create_part("SawSashBotBar", mp.bm_box((0.0, 0.0, 1.40), (1.42, 0.26, 0.12)), mat_iron, export_col, 0.008, bevel_segments=1))
-    parts.append(mp.create_part("PitmanCrankRod", mp.bm_beam((-1.80, 0.0, 3.25), (-1.10, 0.0, 3.46), 0.12, 0.12), mat_iron, export_col, 0.008, bevel_segments=1))
-    for bx in (-0.36, 0.0, 0.36):
-        parts.append(_add_serrated_saw_blade(f"SawBlade_{bx:.2f}", bx, mat_iron, export_col))
+        parts.append(mp.create_part(f"TopBeamY_{sx}", mp.bm_box((sx * 2.20, 0.0, 5.40), (0.36, 4.50, 0.36)), mat_oak, export_col, 0.016, bevel_segments=1))
+    parts.append(mp.create_part("CenterCrossBeam", mp.bm_box((0.0, 0.0, 5.40), (4.04, 0.40, 0.40)), mat_oak, export_col, 0.014, bevel_segments=1))
+    parts.append(mp.create_part("RidgeBeam", mp.bm_box((0.0, 0.0, 6.32), (0.30, 5.18, 0.30)), mat_oak, export_col, 0.0))
+    for gy_end in (-2.44, 2.44):
+        parts.append(mp.create_part(f"GableTympanum_{gy_end:.2f}", mp.bm_frustum(5.46, 6.34, 2.26, 0.07, 0.14, 0.05, cx=0.0, cy=gy_end), mat_planks, export_col, 0.0))
+        parts.append(mp.create_part(f"GablePeakClamp_{gy_end:.2f}", mp.bm_box((0.0, gy_end, 6.46), (0.48, 0.42, 0.38)), mat_iron, export_col, 0.0))
+        parts.append(mp.create_part(f"RidgeFinial_{gy_end:.2f}", mp.bm_cylinder((0.0, gy_end * 1.03, 6.74), 0.09, 0.32, 8, "Z", radius2=0.02), mat_copper, export_col, 0.0))
+    for ry in (-2.45, -0.82, 0.82, 2.45):
+        is_end = abs(ry) > 2.0
+        kp_y = 0.28 if is_end else 0.18
+        parts.append(mp.create_part(f"KingPost_{ry:.2f}", mp.bm_box((0.0, ry, 5.92), (0.24, kp_y, 0.80)), mat_oak, export_col, 0.0))
+        parts.append(mp.create_part(f"CollarTie_{ry:.2f}", mp.bm_box((0.0, ry, 5.78), (2.25, kp_y * 0.85, 0.16)), mat_oak, export_col, 0.0))
+        for sx in (-1.0, 1.0):
+            bw = 0.22 if is_end else 0.16
+            by_w = 0.24 if is_end else 0.14
+            parts.append(mp.create_part(f"Rafter_{ry:.2f}_{sx}", mp.bm_beam((sx * 0.13, ry, 6.28), (sx * 2.52, ry, 5.42), bw, by_w), mat_oak, export_col, 0.0))
+    for sx in (-1.0, 1.0):
+        slope = sx * 20.5
+        parts.append(mp.create_part(f"CanopyPlanks_{sx}", mp.bm_box((sx * 1.32, 0.0, 6.02), (2.78, 5.24, 0.14), rot_deg=(0.0, slope, 0.0)), mat_planks, export_col, 0.014, bevel_segments=1))
+        for by_b in (-2.05, -1.02, 0.0, 1.02, 2.05):
+            parts.append(mp.create_part(f"RoofBatten_{sx}_{by_b:.2f}", mp.bm_box((sx * 1.34, by_b, 6.10), (2.74, 0.09, 0.08), rot_deg=(0.0, slope, 0.0)), mat_oak, export_col, 0.0))
+    parts.append(mp.create_part("CanopyIronCap", mp.bm_box((0.0, 0.0, 6.52), (0.38, 5.26, 0.14)), mat_iron, export_col, 0.0))
 
-    # 5. Large 8-Spoked Wrought-Iron Flywheel & Leather Drive Belt (-X Side, X = -2.55)
-    fw_x = -2.56
-    fw_z = 3.25
-    fw_r = 1.32
-    parts.append(mp.create_part("FlywheelRim", mp.bm_tube_ring((fw_x, 0.0, fw_z), fw_r, fw_r - 0.16, 0.22, segments=24, axis="X"), mat_iron, export_col, 0.012, bevel_segments=1))
-    parts.append(mp.create_part("FlywheelHub", mp.bm_cylinder((fw_x + 0.05, 0.0, fw_z), 0.26, 0.42, 24, "X"), mat_copper, export_col, 0.012, bevel_segments=1))
-    parts.append(mp.create_part("DriveAxleShaft", mp.bm_cylinder((-2.05, 0.0, fw_z), 0.10, 1.55, 16, "X"), mat_iron, export_col, 0.008, bevel_segments=1))
+    # 3. Hooded Conveyor Portals at Input0 (Y = +3.00 -> +3.12) & Output0 (Y = -3.00 -> -3.12)
+    _add_hood_portal(parts, "In", +1.0, mats, export_col)
+    _add_hood_portal(parts, "Out", -1.0, mats, export_col)
+
+    # 4. Iron-Plated Feed Trough, Turned Rollers, Work Clamps & Central Anvil-Die Shaping Bed
+    parts.append(mp.create_part("FeedBedOakFloor", mp.bm_box((0.0, 0.0, 0.78), (1.74, 6.08, 0.16)), mat_oak, export_col, 0.012, bevel_segments=1))
+    parts.append(mp.create_part("FeedBedIronWear", mp.bm_box((0.0, 0.0, 0.87), (1.36, 4.42, 0.07)), mat_iron, export_col, 0.0))
+    for sx in (-1.0, 1.0):
+        parts.append(mp.create_part(f"FeedCheekOak_{sx}", mp.bm_box((sx * 0.80, 0.0, 1.04), (0.18, 4.44, 0.38)), mat_oak, export_col, 0.012, bevel_segments=1))
+        parts.append(mp.create_part(f"FeedCheekIronRail_{sx}", mp.bm_box((sx * 0.80, 0.0, 1.24), (0.20, 4.40, 0.09)), mat_iron, export_col, 0.0))
+    for ry in (1.88, 1.30, -1.30, -1.88):
+        parts.append(mp.create_part(f"FeedRollerDrum_{ry:.2f}", mp.bm_cylinder((0.0, ry, 0.92), 0.085, 1.38, 10, "X"), mat_planks, export_col, 0.0))
+        parts.append(mp.create_part(f"FeedRollerAxle_{ry:.2f}", mp.bm_cylinder((0.0, ry, 0.92), 0.036, 1.84, 8, "X"), mat_iron, export_col, 0.0))
+        for sx in (-1.0, 1.0):
+            parts.append(mp.create_part(f"RollerBearing_{ry:.2f}_{sx}", mp.bm_box((sx * 0.92, ry, 0.93), (0.12, 0.16, 0.18)), mat_brass, export_col, 0.0))
+
+    # Central Forged Anvil / Shaping Bolster & Side Brass Clamp Handwheels
+    parts.append(mp.create_part("AnvilBasePlate", mp.bm_box((0.0, 0.0, 0.94), (1.42, 1.22, 0.18)), mat_iron, export_col, 0.012, bevel_segments=1))
+    parts.append(mp.create_part("AnvilDieBolster", mp.bm_box((0.0, 0.0, 1.08), (1.16, 0.88, 0.18)), mat_iron, export_col, 0.012, bevel_segments=1))
+    for sx in (-1.0, 1.0):
+        parts.append(mp.create_part(f"AnvilDieGuide_{sx}", mp.bm_box((sx * 0.44, 0.0, 1.20), (0.18, 0.74, 0.12)), mat_brass, export_col, 0.0))
+    mp.add_handwheel_valve(parts, "WorkClampWheelL", (-1.14, 0.36, 1.08), "-X", 0.22, mat_brass, mat_iron, export_col)
+    mp.add_handwheel_valve(parts, "WorkClampWheelR", (-1.14, -0.36, 1.08), "-X", 0.22, mat_brass, mat_iron, export_col)
+
+    # 5. Overhead Cam-Driven Drop-Hammer / Screw-Press Assembly & Meshed Gear Train
+    for sx in (-1.0, 1.0):
+        parts.append(mp.create_part(f"PressStanchion_{sx}", mp.bm_box((sx * 1.14, 0.0, 2.72), (0.30, 0.40, 3.92)), mat_oak, export_col, 0.014, bevel_segments=1))
+        parts.append(mp.create_part(f"PressStanchionBase_{sx}", mp.bm_box((sx * 1.14, 0.0, 0.88), (0.42, 0.54, 0.24)), mat_iron, export_col, 0.0))
+        parts.append(mp.create_part(f"PressStanchionPlate_{sx}", mp.bm_box((sx * 1.30, 0.0, 2.70), (0.06, 0.30, 3.40)), mat_iron, export_col, 0.0))
+        parts.append(mp.create_part(f"PressGuideRod_{sx}", mp.bm_cylinder((sx * 0.84, 0.0, 2.66), 0.055, 3.22, 10, "Z"), mat_iron, export_col, 0.0))
+        parts.append(mp.create_part(f"CrossheadBushing_{sx}", mp.bm_cylinder((sx * 0.84, 0.0, 2.48), 0.125, 0.38, 10, "Z"), mat_brass, export_col, 0.0))
+        parts.append(mp.create_part(f"PressCrownBraceY_{sx}", mp.bm_beam((sx * 1.14, 0.0, 4.38), (sx * 1.14, 1.45, 5.36), 0.16, 0.16), mat_oak, export_col, 0.0))
+        parts.append(mp.create_part(f"PressCrownBraceYBack_{sx}", mp.bm_beam((sx * 1.14, 0.0, 4.38), (sx * 1.14, -1.45, 5.36), 0.16, 0.16), mat_oak, export_col, 0.0))
+
+    parts.append(mp.create_part("PressUpperDieBrass", mp.bm_box((0.0, 0.0, 1.78), (0.94, 0.56, 0.18)), mat_brass, export_col, 0.0))
+    parts.append(mp.create_part("PressDropHammerBlock", mp.bm_box((0.0, 0.0, 2.08), (1.30, 0.70, 0.44)), mat_iron, export_col, 0.014, bevel_segments=1))
+    parts.append(mp.create_part("PressCrossheadBar", mp.bm_box((0.0, 0.0, 2.46), (1.92, 0.44, 0.30)), mat_iron, export_col, 0.012, bevel_segments=1))
+
+    parts.append(mp.create_part("PressScrewSpindle", mp.bm_cylinder((0.0, 0.0, 3.42), 0.11, 1.78, 12, "Z"), mat_iron, export_col, 0.0))
+    for tz in range(6):
+        parts.append(mp.create_part(f"PressScrewCollar_{tz}", mp.bm_cylinder((0.0, 0.0, 2.78 + tz * 0.18), 0.145, 0.055, 10, "Z"), mat_iron, export_col, 0.0))
+    parts.append(mp.create_part("PressThrustNut", mp.bm_cylinder((0.0, 0.0, 4.02), 0.24, 0.34, 8, "Z"), mat_brass, export_col, 0.0))
+
+    parts.append(mp.create_part("PressCrownBeam", mp.bm_box((0.0, 0.0, 4.24), (4.06, 0.44, 0.36)), mat_oak, export_col, 0.014, bevel_segments=1))
+    parts.append(mp.create_part("PressCrownSaddle", mp.bm_box((0.0, 0.0, 4.26), (1.26, 0.56, 0.44)), mat_iron, export_col, 0.0))
+    parts.append(mp.create_part("CamShaftAxle", mp.bm_cylinder((-0.65, 0.0, 4.42), 0.095, 3.22, 12, "X"), mat_iron, export_col, 0.0))
+
+    for sx in (-1.0, 1.0):
+        parts.append(mp.create_part(f"CamLobe_{sx}", mp.bm_cylinder((sx * 0.42, 0.04, 4.42), 0.24, 0.16, 12, "X"), mat_brass, export_col, 0.0))
+        parts.append(mp.create_part(f"CamPitmanLink_{sx}", mp.bm_beam((sx * 0.42, 0.04, 4.42), (sx * 0.52, 0.0, 2.52), 0.11, 0.12), mat_iron, export_col, 0.0))
+        parts.append(mp.create_part(f"CamPivotPin_{sx}", mp.bm_cylinder((sx * 0.52, 0.0, 2.58), 0.07, 0.22, 8, "X"), mat_brass, export_col, 0.0))
+
+    parts.append(mp.create_part("BullGear", mp.bm_spur_gear((-1.58, 0.0, 4.42), 0.76, 0.62, 0.12, 0.22, n_teeth=14, axis="X"), mat_iron, export_col, 0.0))
+    parts.append(mp.create_part("BullGearBrassHub", mp.bm_cylinder((-1.58, 0.0, 4.42), 0.26, 0.28, 12, "X"), mat_brass, export_col, 0.0))
+    parts.append(mp.create_part("PinionGear", mp.bm_spur_gear((-1.58, 0.0, 3.25), 0.50, 0.39, 0.11, 0.22, n_teeth=10, axis="X"), mat_brass, export_col, 0.0))
+    parts.append(mp.create_part("CamBearingCapLeft", mp.bm_box((-2.20, 0.0, 4.42), (0.34, 0.38, 0.32)), mat_brass, export_col, 0.0))
+    parts.append(mp.create_part("CamBearingPostLeft", mp.bm_box((-2.20, 0.0, 3.84), (0.34, 0.38, 0.96)), mat_oak, export_col, 0.0))
+    parts.append(mp.create_part("FlywheelBearingPost", mp.bm_box((-2.20, 0.0, 2.90), (0.36, 0.44, 0.80)), mat_oak, export_col, 0.0))
+    parts.append(mp.create_part("FlywheelPillowCap", mp.bm_box((-2.20, 0.0, 3.25), (0.38, 0.48, 0.34)), mat_brass, export_col, 0.0))
+
+    # 6. Heavy 8-Spoked Wrought-Iron Flywheel & Leather Belt Transmission (-X Side, X = -2.56)
+    fw_x, fw_z, fw_r = -2.56, 3.25, 1.32
+    parts.append(mp.create_part("FlywheelRim", mp.bm_tube_ring((fw_x, 0.0, fw_z), fw_r, fw_r - 0.17, 0.24, segments=20, axis="X"), mat_iron, export_col, 0.0))
+    parts.append(mp.create_part("FlywheelHub", mp.bm_cylinder((fw_x + 0.04, 0.0, fw_z), 0.27, 0.44, 16, "X"), mat_copper, export_col, 0.0))
+    parts.append(mp.create_part("DriveAxleShaft", mp.bm_cylinder((-2.02, 0.0, fw_z), 0.10, 1.62, 12, "X"), mat_iron, export_col, 0.0))
     for k in range(8):
         ang = k * (math.pi / 4.0)
         py0, pz0 = 0.22 * math.cos(ang), fw_z + 0.22 * math.sin(ang)
-        py, pz = (fw_r - 0.14) * math.cos(ang), fw_z + (fw_r - 0.14) * math.sin(ang)
-        parts.append(mp.create_part(f"FlywheelSpoke_{k}", mp.bm_beam((fw_x, py0, pz0), (fw_x, py, pz), 0.09, 0.09), mat_iron, export_col, 0.008, bevel_segments=1))
+        py, pz = (fw_r - 0.15) * math.cos(ang), fw_z + (fw_r - 0.15) * math.sin(ang)
+        parts.append(mp.create_part(f"FlywheelSpoke_{k}", mp.bm_beam((fw_x, py0, pz0), (fw_x, py, pz), 0.095, 0.095), mat_iron, export_col, 0.0))
+        if k % 2 == 0:
+            cy_r, cz_r = (fw_r - 0.04) * math.cos(ang), fw_z + (fw_r - 0.04) * math.sin(ang)
+            parts.append(mp.create_part(f"FlywheelBoss_{k}", mp.bm_cylinder((fw_x - 0.13, cy_r, cz_r), 0.045, 0.05, 6, "X"), mat_brass, export_col, 0.0))
 
-    # Lower pulley & taut M_FF_Leather drive belt spans
-    pul_y = -1.70
-    pul_z = 1.25
-    pul_r = 0.44
-    parts.append(mp.create_part("LowerPulleyRim", mp.bm_tube_ring((fw_x, pul_y, pul_z), pul_r, pul_r - 0.10, 0.22, segments=24, axis="X"), mat_iron, export_col, 0.01, bevel_segments=1))
-    parts.append(mp.create_part("LowerPulleyHub", mp.bm_cylinder((fw_x + 0.15, pul_y, pul_z), 0.14, 0.55, 16, "X"), mat_copper, export_col, 0.008, bevel_segments=1))
-    # Two true exterior-tangent leather belt runs (r_belt_fw=1.36m > 1.32m rim, r_belt_pul=0.48m > 0.44m rim -> zero rim overlap)
-    parts.append(mp.create_part("LeatherBeltUpper", mp.bm_beam((fw_x, -1.27, 3.73), (fw_x, -2.15, 1.42), 0.15, 0.05), mat_leather, export_col, 0.006))
-    parts.append(mp.create_part("LeatherBeltLower", mp.bm_beam((fw_x, 0.68, 2.07), (fw_x, -1.46, 0.83), 0.15, 0.05), mat_leather, export_col, 0.006))
+    pul_y, pul_z, pul_r = -1.70, 1.25, 0.44
+    parts.append(mp.create_part("LowerPulleyStonePed", mp.bm_box((-2.20, pul_y, 0.42), (0.56, 0.64, 0.84)), mat_stone, export_col, 0.015, bevel_segments=1))
+    parts.append(mp.create_part("LowerPulleyOakBlock", mp.bm_box((-2.20, pul_y, 1.04), (0.44, 0.52, 0.44)), mat_oak, export_col, 0.0))
+    parts.append(mp.create_part("LowerPulleyPillow", mp.bm_box((-2.20, pul_y, pul_z), (0.36, 0.42, 0.28)), mat_brass, export_col, 0.0))
+    parts.append(mp.create_part("LowerPulleyRim", mp.bm_tube_ring((fw_x, pul_y, pul_z), pul_r, pul_r - 0.10, 0.22, segments=16, axis="X"), mat_iron, export_col, 0.0))
+    parts.append(mp.create_part("LowerPulleyHub", mp.bm_cylinder((fw_x + 0.15, pul_y, pul_z), 0.14, 0.58, 12, "X"), mat_copper, export_col, 0.0))
+    parts.append(mp.create_part("LeatherBeltUpper", mp.bm_beam((fw_x, -1.27, 3.73), (fw_x, -2.15, 1.42), 0.16, 0.05), mat_leather, export_col, 0.0))
+    parts.append(mp.create_part("LeatherBeltLower", mp.bm_beam((fw_x, 0.68, 2.07), (fw_x, -1.46, 0.83), 0.16, 0.05), mat_leather, export_col, 0.0))
+    parts.append(mp.create_part("BeltTensionWheel", mp.bm_cylinder((fw_x, -1.89, 2.64), 0.16, 0.20, 12, "X"), mat_brass, export_col, 0.0))
+    parts.append(mp.create_part("BeltTensionArm", mp.bm_beam((-2.20, -2.45, 2.55), (fw_x, -1.89, 2.64), 0.09, 0.09), mat_iron, export_col, 0.0))
 
-    # 6. Power Mast anchored to exact PowerInput = Blender (+2.10, +4.70, 6.872)
+    # 7. Right-Side (+X) Guild Tool, Die & Copper Wire-Spool Bay + Post-Anchored Work Lamp
+    _add_tool_and_lamp_bay(parts, mats, export_col)
+
+    # 8. Power Mast anchored to exact PowerInput = Blender (+2.10, +4.70, 6.872)
     pm_x, pm_y, pm_z = 2.10, 4.70, 6.872
-    parts.append(mp.create_part("PowerMast_Plinth", mp.bm_frustum(0.0, 0.48, 0.42, 0.42, 0.32, 0.32, cx=pm_x, cy=pm_y), mat_stone, export_col, 0.02))
-    parts.append(mp.create_part("PowerMast_Shaft", mp.bm_box((pm_x, pm_y, (0.48 + pm_z - 0.14) * 0.5), (0.26, 0.26, pm_z - 0.62)), mat_oak, export_col, 0.015))
-    parts.append(mp.create_part("PowerMast_StrutDiag", mp.bm_beam((2.20, 2.45, 3.65), (pm_x, pm_y, 5.20), 0.18, 0.18), mat_oak, export_col, 0.012))
-    parts.append(mp.create_part("PowerMast_StrutTop", mp.bm_beam((2.20, 2.45, 5.38), (pm_x, pm_y, 5.38), 0.18, 0.18), mat_oak, export_col, 0.012))
-    parts.append(mp.create_part("PowerMast_InsulatorRing", mp.bm_tube_ring((pm_x, pm_y, pm_z), 0.28, 0.19, 0.18, segments=14, axis="Z"), mat_iron, export_col, 0.01))
-    parts.append(mp.create_part("PowerMast_CopperCore", mp.bm_cylinder((pm_x, pm_y, pm_z), 0.12, 0.28, 12, "Z"), mat_copper, export_col, 0.008))
-    parts.append(mp.create_part("PowerMast_Finial", mp.bm_box((pm_x, pm_y, pm_z + 0.18), (0.20, 0.20, 0.14)), mat_iron, export_col, 0.01))
+    parts.append(mp.create_part("PowerMast_Plinth", mp.bm_frustum(0.0, 0.50, 0.42, 0.42, 0.32, 0.32, cx=pm_x, cy=pm_y), mat_stone, export_col, 0.018, bevel_segments=1))
+    parts.append(mp.create_part("PowerMast_Collar", mp.bm_box((pm_x, pm_y, 0.58), (0.34, 0.34, 0.22)), mat_iron, export_col, 0.0))
+    parts.append(mp.create_part("PowerMast_Shaft", mp.bm_box((pm_x, pm_y, (0.50 + pm_z - 0.14) * 0.5), (0.26, 0.26, pm_z - 0.64)), mat_oak, export_col, 0.012, bevel_segments=1))
+    parts.append(mp.create_part("PowerMast_StrutDiag", mp.bm_beam((2.20, 2.45, 3.65), (pm_x, pm_y, 5.20), 0.18, 0.18), mat_oak, export_col, 0.0))
+    parts.append(mp.create_part("PowerMast_StrutTop", mp.bm_beam((2.20, 2.45, 5.40), (pm_x, pm_y, 5.40), 0.18, 0.18), mat_oak, export_col, 0.0))
+    parts.append(mp.create_part("PowerMast_InsulatorRing", mp.bm_tube_ring((pm_x, pm_y, pm_z), 0.28, 0.19, 0.18, segments=14, axis="Z"), mat_iron, export_col, 0.0))
+    parts.append(mp.create_part("PowerMast_CopperCore", mp.bm_cylinder((pm_x, pm_y, pm_z), 0.12, 0.28, 10, "Z"), mat_copper, export_col, 0.0))
+    parts.append(mp.create_part("PowerMast_Finial", mp.bm_box((pm_x, pm_y, pm_z + 0.18), (0.20, 0.20, 0.14)), mat_iron, export_col, 0.0))
 
-    # 7. Solid Wrought-Iron Mounting Bracket at BP_ProductionIndicator = Blender (-2.25, +3.65, 4.55)
+    # 9. Wrought-Iron Bracket anchored at exact BP_ProductionIndicator = Blender (-2.25, +3.65, 4.55)
     ind_x, ind_y, ind_z = -2.25, 3.65, 4.55
-    parts.append(mp.create_part("Indicator_Arm", mp.bm_beam((-2.20, 2.45, ind_z), (ind_x, ind_y, ind_z), 0.14, 0.16), mat_iron, export_col, 0.01))
-    parts.append(mp.create_part("Indicator_Brace", mp.bm_beam((-2.20, 2.45, ind_z - 0.65), (ind_x, ind_y - 0.15, ind_z), 0.10, 0.10), mat_iron, export_col, 0.008))
-    parts.append(mp.create_part("Indicator_Pad", mp.bm_box((ind_x, ind_y, ind_z - 0.04), (0.30, 0.30, 0.12)), mat_iron, export_col, 0.01))
+    parts.append(mp.create_part("Indicator_PostCollar", mp.bm_box((-2.20, 2.45, ind_z), (0.48, 0.48, 0.26)), mat_iron, export_col, 0.0))
+    parts.append(mp.create_part("Indicator_Arm", mp.bm_beam((-2.20, 2.45, ind_z), (ind_x, ind_y, ind_z), 0.14, 0.16), mat_iron, export_col, 0.0))
+    parts.append(mp.create_part("Indicator_Brace", mp.bm_beam((-2.20, 2.45, ind_z - 0.68), (ind_x, ind_y - 0.15, ind_z), 0.10, 0.10), mat_iron, export_col, 0.0))
+    parts.append(mp.create_part("Indicator_Pad", mp.bm_box((ind_x, ind_y, ind_z - 0.04), (0.32, 0.32, 0.12)), mat_iron, export_col, 0.0))
 
     ucx_boxes = [
         ("UCX_SM_FF_TimberSawmill_01", (0.0, 0.0, 2.85), (4.85, 5.20, 5.70)),
@@ -303,8 +510,8 @@ def build_timber_sawmill() -> int:
 
     lights = [
         ("Studio_Key_Light", Vector((-10.5, 10.5, 13.0)), 2800.0, 6.5),
-        ("Studio_Fill_Light", Vector((10.0, 8.5, 8.5)), 1100.0, 8.0),
-        ("Studio_Rim_Light", Vector((8.0, -10.5, 11.0)), 1400.0, 5.5),
+        ("Studio_Fill_Light", Vector((10.0, 8.5, 8.5)), 1150.0, 8.0),
+        ("Studio_Rim_Light", Vector((8.0, -10.5, 11.0)), 1450.0, 5.5),
     ]
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_TimberSawmill",
@@ -332,4 +539,4 @@ def build_timber_sawmill() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(build_timber_sawmill())
+    raise SystemExit(build_guild_shaping_mill())

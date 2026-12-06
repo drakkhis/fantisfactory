@@ -270,16 +270,23 @@ def _add_pipe_port_collar_y(
     """Zero-Z-fighting fluid/gas pipe port collar facing +/-Y with recessed matte-black bore disc."""
     px, py, pz = port_xyz
     d_in = -out_sign
-    parts.append(_p(f"{prefix}_Plinth", mp.bm_box((px, py + d_in * 0.42, pz - 0.56), (1.42, 0.88, 1.10)), iron, col, 0.015))
-    parts.append(_p(f"{prefix}_Neck", mp.bm_cylinder((px, py + d_in * (neck_len * 0.48), pz), 0.36, neck_len, 14, "Y"), copper, col, 0.0))
-    parts.append(_p(f"{prefix}_Flange", mp.bm_tube_ring((px, py + d_in * 0.06, pz), 0.52, 0.34, 0.12, 16, "Y"), brass, col, 0.01))
+    if pz <= 2.60:
+        ped_h = max(0.20, pz - 0.56)
+        parts.append(_p(f"{prefix}_Plinth", mp.bm_box((px, py + d_in * 0.52, ped_h * 0.5), (1.12, 0.58, ped_h)), iron, col, 0.015))
+        parts.append(_p(f"{prefix}_Saddle", mp.bm_box((px, py + d_in * 0.52, pz - 0.48), (1.20, 0.36, 0.16)), iron, col, 0.0))
+    else:
+        parts.append(_p(f"{prefix}_WallBolster", mp.bm_tube_ring((px, py + d_in * 0.48, pz), 0.64, 0.35, 0.20, 14, "Y"), iron, col, 0.0))
+    parts.append(_p(f"{prefix}_Neck", mp.bm_cylinder((px, py + d_in * (0.20 + neck_len * 0.5), pz), 0.36, neck_len, 14, "Y"), copper, col, 0.0))
+    parts.append(_p(f"{prefix}_Flange", mp.bm_tube_ring((px, py + d_in * 0.06, pz), 0.56, 0.35, 0.14, 14, "Y"), brass, col, 0.0))
     mp.add_pipe_port_void_disc(
         parts,
         f"{prefix}_PipeVoid",
-        (px, py + d_in * 0.14, pz),
-        0.33,
+        (px, py + d_in * 0.11, pz),
+        0.365,
         "Y",
         col,
+        thickness=0.04,
+        segments=14,
         mat_void=void_mat,
     )
 
@@ -544,7 +551,7 @@ def build_arcane_singularity_forge() -> None:
     parts: list[bpy.types.Object] = []
 
     # 1. Stepped Cathedral Plinth & Flying Nave Platform (staggered heights >= 6cm off Z=0 -> 0 Z-fighting)
-    parts.append(_p("SF_NorthPlinth", mp.bm_frustum(0.06, 1.50, 8.20, 6.40, 7.80, 6.00, cx=0.0, cy=14.60), basalt, col, 0.03))
+    parts.append(_p("SF_NorthPlinth", mp.bm_frustum(0.06, 1.50, 8.20, 5.85, 7.80, 5.55, cx=0.0, cy=14.60), basalt, col, 0.03))
     parts.append(_p("SF_NorthDeck", mp.bm_box((0.0, 14.60, 2.38), (15.10, 11.70, 1.60)), stone, col, 0.025))
     parts.append(_p("SF_SouthPlinth", mp.bm_frustum(0.06, 1.50, 8.00, 6.20, 7.60, 5.80, cx=0.0, cy=-13.80), basalt, col, 0.03))
     parts.append(_p("SF_SouthDeck", mp.bm_box((0.0, -13.80, 2.38), (14.70, 11.30, 1.60)), stone, col, 0.025))
@@ -826,14 +833,14 @@ def _build_astral_gate_arch(is_main: bool) -> None:
 
     # 3. Main Gate Fuel Chamber (-X side) + Belt Port (-3.00,0,1.00) + Power Mast (-1.57,0,9.83 / 8.28)
     if is_main:
-        parts.append(_p("AG_FuelChamber", mp.bm_box((-1.65, 0.0, 2.35), (2.45, 3.60, 4.66)), basalt, col, 0.025))
-        parts.append(_p("AG_FuelCornice", mp.bm_box((-1.65, 0.0, 4.78), (2.68, 3.84, 0.20)), gold, col, 0.015))
+        parts.append(_p("AG_FuelChamber", mp.bm_box((-1.55, 0.0, 2.35), (2.20, 3.60, 4.66)), basalt, col, 0.025))
+        parts.append(_p("AG_FuelCornice", mp.bm_box((-1.55, 0.0, 4.78), (2.44, 3.84, 0.20)), gold, col, 0.015))
         parts.append(_p("AG_FuelRoof", mp.bm_frustum(4.92, 6.25, 1.25, 1.80, 0.45, 1.55, cx=-1.65, cy=0.0), mithril, col, 0.02))
         parts.append(_p("AG_FuelGlass", mp.bm_open_cylinder((-1.65, 0.0, 7.15), 0.72, 1.75, 14, "Z"), glass, col, 0.0, recalc_normals=False))
         parts.append(_p("AG_FuelOrb", mp.bm_octa_crystal((-1.65, 0.0, 7.15), 0.42, 1.25), void_g, col, 0.0, smooth=False))
         c_pts = mp.sample_cubic_bezier((-1.65, 0.0, 8.15), (-1.20, 0.0, 9.40), (-0.15, 0.0, arch_h + 1.35), (0.85, 0.0, arch_h + 1.50), steps=6)
         parts.append(_p("AG_FuelSpine", _bm_loft_rect_path(c_pts, 0.54, 0.50, side_vec=(0.0, 1.0, 0.0)), gold, col, 0.015))
-        _add_belt_port_bay_x(parts, "AG_BeltFuelIn", (-3.00, 0.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58)
+        _add_belt_port_bay_x(parts, "AG_BeltFuelIn", (-3.00, 0.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.26)
         _add_gilded_power_spire(parts, "AG_Power", (-1.57, 0.00, 9.83), 7.80, (-0.35, 0.0, 9.20), mithril, gold, star, col)
     else:
         c_pts = mp.sample_cubic_bezier((-1.57, 0.0, 7.65), (-0.95, 0.0, 8.40), (0.05, 0.0, arch_h + 1.15), (0.95, 0.0, arch_h + 1.35), steps=5)

@@ -81,6 +81,8 @@ echo "=== [2/3] Checking Python tooling syntax ==="
   "${REPO_ROOT}/tools/models/build_t6_pipes_and_spire.py" \
   "${REPO_ROOT}/tools/models/build_t6_t7_steam_power.py" \
   "${REPO_ROOT}/tools/models/build_t6_railways_pack.py" \
+  "${REPO_ROOT}/tools/models/build_t6_train_pack.py" \
+  "${REPO_ROOT}/tools/models/build_t6_stations_pack.py" \
   "${REPO_ROOT}/tools/models/build_t6_mam_pack.py" \
   "${REPO_ROOT}/tools/models/generate_t7_belt_textures.py" \
   "${REPO_ROOT}/tools/models/build_t7_items_equipment.py" \

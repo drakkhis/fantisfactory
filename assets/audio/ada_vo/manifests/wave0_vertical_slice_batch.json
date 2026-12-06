@@ -452,7 +452,7 @@
     },
     {
       "id": "MSG_Onboarding_HUB_Upgrade4__seg00",
-      "text": "Keep Upgrade Three, hall furnishings, is complete. The Timber Sawmill shapes lumber and fittings, while Timber Power Posts carry your lines outward.",
+      "text": "Keep Upgrade Three, hall furnishings, is complete. The Guild Shaping Mill shapes lumber, stone, and fittings, while Timber Power Posts carry your lines outward.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",

@@ -441,11 +441,11 @@ def _parts_top(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -
         parts.append(_p(f"CTop_VertPost_{sy}", mp.bm_box((-0.75, sy * 0.97, 0.01), (0.62, 0.18, 2.30)), iron, col, 0.014))
         parts.append(_p(f"CTop_PortCheek_{sy}", mp.bm_box((0.29, sy * 0.96, 0.59), (1.46, 0.14, 1.14)), mahog, col, 0.014))
         parts.append(_p(f"CTop_HoodFlange_{sy}", mp.bm_box((0.96, sy * 0.965, 0.59), (0.20, 0.21, 1.14)), brass, col, 0.01))
-        parts.append(_p(f"CTop_Gear_{sy}", mp.bm_spur_gear((-0.05, sy * 0.96, 0.62), 0.32, 0.25, 0.12, 0.10, n_teeth=8, axis="Y"), gold, col))
+        parts.append(_p(f"CTop_Gear_{sy}", mp.bm_spur_gear((-0.20, sy * 0.96, 1.09), 0.24, 0.19, 0.09, 0.10, n_teeth=8, axis="Y"), gold, col))
         parts.append(_p(f"CTop_Pip_{sy}", mp.bm_cylinder((0.88, sy * 1.06, 0.96), 0.055, 0.05, 8, "Y"), cyan, col))
     parts.append(_p("CTop_PortSill", mp.bm_box((0.32, 0.0, -0.07), (1.52, 2.18, 0.18)), iron, col, 0.01))
-    parts.append(_p("CTop_SprocketDrum", mp.bm_cylinder((-0.05, 0.0, 0.62), 0.34, 1.66, 14, "Y"), brass, col, 0.01))
-    parts.append(_p("CTop_Axle", mp.bm_cylinder((-0.05, 0.0, 0.62), 0.10, 2.18, 10, "Y"), iron, col, 0.005))
+    parts.append(_p("CTop_SprocketDrum", mp.bm_cylinder((-0.20, 0.0, 1.09), 0.16, 1.66, 14, "Y"), brass, col, 0.01))
+    parts.append(_p("CTop_Axle", mp.bm_cylinder((-0.20, 0.0, 1.09), 0.08, 2.18, 10, "Y"), iron, col, 0.005))
     mp.add_port_void_plane(parts, "CTop_PortVoid", (-0.75, 0.0, 0.58), 1.66, 1.12, "+X", col, thickness=0.04, mat_void=mats["M_FF_PortVoid"])
     return parts
 

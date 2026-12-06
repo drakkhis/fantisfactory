@@ -370,6 +370,7 @@ def cmd_validate_export(blend_path: Path, fbx_out: Path) -> int:
         mesh_smooth_type="FACE",
         use_mesh_modifiers=True,
         add_leaf_bones=False,
+        colors_type="LINEAR",
         axis_forward="X",
         axis_up="Z",
     )

@@ -442,9 +442,11 @@ def build_bloomery_idle_loop() -> np.ndarray:
 
 
 def build_sawmill_active_loop() -> np.ndarray:
-    gang = _decode_loop_source("wws_horizontal_gangsaw.ogg", 18.0, 12.0, 1.4, "highpass=f=55,lowpass=f=7500")
-    saw = _decode_loop_source("wws_wheelwright_saw.ogg", 22.0, 12.0, 1.2, "highpass=f=160,lowpass=f=6500")
-    return gang * 0.72 + saw * 0.35
+    gear = _decode_loop_source("wws_wooden_bevel_gear_mono.ogg", 16.0, 12.0, 1.4, "highpass=f=55,lowpass=f=2600")
+    crank = _decode_loop_source("wws_crankwheel.ogg", 4.2, 12.0, 1.2, "highpass=f=85,lowpass=f=3600")
+    press = _decode_loop_source("wws_spring_hammer_small.ogg", 14.0, 12.0, 1.4, "highpass=f=60,lowpass=f=4200")
+    shape = _decode_loop_source("wws_wheelwright_chiseling.ogg", 16.0, 12.0, 1.2, "highpass=f=140,lowpass=f=4800")
+    return gear * 0.52 + crank * 0.34 + press * 0.30 + shape * 0.20
 
 
 def build_timber_auger_active_loop() -> np.ndarray:

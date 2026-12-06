@@ -597,8 +597,8 @@ def _ll_top(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> l
         parts.append(_p(f"LLT_RuneA_{sy}", mp.bm_box((0.28, sy * 1.055, 0.54), (0.68, 0.03, 0.24)), cyan, col, 0.0, smooth=False))
         parts.append(_p(f"LLT_RuneB_{sy}", mp.bm_octa_crystal((-0.75, sy * 1.09, 0.62), 0.08, 0.22), violet, col, 0.0, smooth=False))
     parts.append(_p("LLT_Sill", mp.bm_box((0.32, 0.0, -0.07), (1.52, 2.20, 0.18)), basalt, col, 0.01))
-    parts.append(_p("LLT_Drum", mp.bm_cylinder((-0.05, 0.0, 0.62), 0.34, 1.66, 14, "Y"), brass, col, 0.0))
-    parts.append(_p("LLT_Axle", mp.bm_cylinder((-0.05, 0.0, 0.62), 0.10, 2.18, 10, "Y"), gold, col, 0.0))
+    parts.append(_p("LLT_Drum", mp.bm_cylinder((-0.20, 0.0, 1.09), 0.16, 1.66, 14, "Y"), brass, col, 0.0))
+    parts.append(_p("LLT_Axle", mp.bm_cylinder((-0.20, 0.0, 1.09), 0.08, 2.18, 10, "Y"), gold, col, 0.0))
     mp.add_port_void_plane(parts, "LLT_PortVoid", (-0.75, 0.0, 0.58), 1.66, 1.12, "+X", col, thickness=0.04, mat_void=mats["M_FF_PortVoid"])
     return parts
 

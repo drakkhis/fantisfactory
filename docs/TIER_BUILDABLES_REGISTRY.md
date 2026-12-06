@@ -31,7 +31,7 @@ Exhaustive inventory of every player-placeable buildable extracted from Satisfac
 
 | Vanilla Buildable | Unlock Source / Requirement | FantisFactory Replacement | Workflow Status |
 | :--- | :--- | :--- | :--- |
-| `Constructor` (`Recipe_ConstructorMk1_C`) | HUB Milestone: HUB Upgrade 3 | **Timber Sawmill** | Mapped (Tier Mismatch — Workflow Tier 1) |
+| `Constructor` (`Recipe_ConstructorMk1_C`) | HUB Milestone: HUB Upgrade 3 | **Guild Shaping Mill** | Mapped (Tier Mismatch — Workflow Tier 1) |
 | `Crafting Bench` (`Recipe_WorkBench_C`) | Starting Blueprint (Tier 0) | **Stone Workbench** | Mapped (Tier Match) |
 | `Equipment Workshop` (`Recipe_Workshop_C`) | HUB Milestone: HUB Upgrade 1 | — | Unmapped (Needs Fantasy Design) |
 | `Smelter` (`Recipe_SmelterBasicMk1_C`) | HUB Milestone: HUB Upgrade 2 | **Stone Bloomery** | Mapped (Tier Mismatch — Workflow Tier 1) |
@@ -618,7 +618,7 @@ Exhaustive inventory of every player-placeable buildable extracted from Satisfac
 
 | Vanilla Buildable | Vanilla First-Access | Workflow Doc Tier | FantisFactory Replacement | Notes |
 | :--- | :---: | :---: | :--- | :--- |
-| **Constructor** (`Recipe_ConstructorMk1_C`) | Tier 0 | Tier 1 | Timber Sawmill | Vanilla unlocks Tier 0 HUB Upgrade 3; Workflow places in Step 1.3 |
+| **Constructor** (`Recipe_ConstructorMk1_C`) | Tier 0 | Tier 1 | Guild Shaping Mill | Vanilla unlocks Tier 0 HUB Upgrade 3; Workflow places in Step 1.3 |
 | **Smelter** (`Recipe_SmelterBasicMk1_C`) | Tier 0 | Tier 1 | Stone Bloomery | Vanilla unlocks Tier 0 HUB Upgrade 2; Workflow places in Step 1.3 |
 | **Miner Mk.1** (`Recipe_MinerMk1_C`) | Tier 0 | Tier 1 | Timber-Frame Auger | Vanilla unlocks Tier 0 HUB Upgrade 5; Workflow places in Step 1.3 |
 | **Space Elevator** (`Recipe_SpaceElevator_C`) | Tier 0 | Tier 1 | The Spire of Ascension (Phase 1) | Vanilla unlocks Tier 0 HUB Upgrade 6; Workflow places in Step 1.3 |

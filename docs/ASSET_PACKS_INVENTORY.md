@@ -10,7 +10,7 @@ UE5-ready packed textures (`T_<id>_BaseColor.png`, `T_<id>_NormalDX.png`, `T_<id
 
 | Pack ID | FantisFactory Tier Usage | Source URL |
 | :--- | :--- | :--- |
-| `brown_planks_03` | Tier 0–1 Timber Planks, Mk.1 Wooden Rollers, Timber Sawmill | https://polyhaven.com/a/brown_planks_03 |
+| `brown_planks_03` | Tier 0–1 Timber Planks, Mk.1 Wooden Rollers, Guild Shaping Mill | https://polyhaven.com/a/brown_planks_03 |
 | `bark_brown_01` | Tier 0 Timber Logs, Woodcutter's Axe targets & trees | https://polyhaven.com/a/bark_brown_01 |
 | `old_stone_wall` | Tier 0–1 Rough Stone, Hearth Burner, Spire Phase 1 | https://polyhaven.com/a/old_stone_wall |
 | `castle_brick_01` | Tier 1–2 Stone Bloomery, Mortar & Fire Bricks | https://polyhaven.com/a/castle_brick_01 |

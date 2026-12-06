@@ -6140,12 +6140,12 @@
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Peppermint Garlands",
-      "message": "Frosttide Ribbons are shaped from Gifts inside a Timber Sawmill, then bound with sugar canes into festive garlands. Alas for my dignity, this is merely the first of several ornaments, and the Guild apparently expects you to pour honest labor into fleeting winter cheer.",
+      "message": "Frosttide Ribbons are shaped from Gifts inside a Guild Shaping Mill, then bound with sugar canes into festive garlands. Alas for my dignity, this is merely the first of several ornaments, and the Guild apparently expects you to pour honest labor into fleeting winter cheer.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Frosttide Ribbons are shaped from Gifts inside a Timber Sawmill, then bound with sugar canes into festive garlands."
+          "text": "Frosttide Ribbons are shaped from Gifts inside a Guild Shaping Mill, then bound with sugar canes into festive garlands."
         },
         {
           "index": 1,
@@ -6280,7 +6280,7 @@
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Solstice Evergreen Foundation",
-      "message": "The heart of Frosttide is raising and decking a Great Solstice Evergreen with... questionable taste. A Frosttide folio now sits in your drafting ledger. Gifts form the raw reagent for nearly every seasonal curio, such as Evergreen Boughs, shaped within a Timber Sawmill. To preserve a shred of dignity in this festival, I have barred hand-crafting these parts. Trust me, enchanted glitter clings to wizard robes for centuries. You are welcome.",
+      "message": "The heart of Frosttide is raising and decking a Great Solstice Evergreen with... questionable taste. A Frosttide folio now sits in your drafting ledger. Gifts form the raw reagent for nearly every seasonal curio, such as Evergreen Boughs, shaped within a Guild Shaping Mill. To preserve a shred of dignity in this festival, I have barred hand-crafting these parts. Trust me, enchanted glitter clings to wizard robes for centuries. You are welcome.",
       "subtitles": [
         {
           "index": 0,
@@ -6295,7 +6295,7 @@
         {
           "index": 2,
           "sender": "master",
-          "text": "such as Evergreen Boughs, shaped within a Timber Sawmill. To preserve a shred of dignity in this festival,"
+          "text": "such as Evergreen Boughs, shaped within a Guild Shaping Mill. To preserve a shred of dignity in this festival,"
         },
         {
           "index": 3,

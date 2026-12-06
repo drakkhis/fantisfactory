@@ -3881,7 +3881,7 @@
     },
     {
       "id": "MSG_FICSMAS_MAM_CandyCaneDecor__seg00",
-      "text": "Frosttide Ribbons are shaped from Gifts inside a Timber Sawmill, then bound with sugar canes into festive garlands.",
+      "text": "Frosttide Ribbons are shaped from Gifts inside a Guild Shaping Mill, then bound with sugar canes into festive garlands.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -4043,7 +4043,7 @@
     },
     {
       "id": "MSG_FICSMAS_MAM_TreeBase__seg02",
-      "text": "such as Evergreen Boughs, shaped within a Timber Sawmill. To preserve a shred of dignity in this festival,",
+      "text": "such as Evergreen Boughs, shaped within a Guild Shaping Mill. To preserve a shred of dignity in this festival,",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",

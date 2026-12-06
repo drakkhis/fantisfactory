@@ -36,6 +36,7 @@
 #include "Components/LightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Containers/Ticker.h"
 #include "CoreGlobals.h"
 #include "Engine/BlueprintGeneratedClass.h"
@@ -87,6 +88,7 @@
 #include "FGProductionIndicatorInstanceComponent.h"
 #include "FGRecipe.h"
 #include "FGStartingPod.h"
+#include "FGTextRenderer.h"
 #include "FGVertexAnimatedMeshComponent.h"
 #include "Particles/ParticleSystem.h"
 #include "Particles/ParticleSystemComponent.h"
@@ -292,6 +294,7 @@ TWeakObjectPtr<UStaticMesh> GCachedHeavySteamWainProxyMesh;
 TWeakObjectPtr<UStaticMesh> GCachedTankerCoachBodyMesh;
 TWeakObjectPtr<UStaticMesh> GCachedTankerCoachProxyMesh;
 TWeakObjectPtr<UStaticMesh> GCachedRunedLocomotiveBodyMesh;
+TWeakObjectPtr<UStaticMesh> GCachedRunedLocomotiveCoreMesh;
 TWeakObjectPtr<UStaticMesh> GCachedFreightCarriageBodyMesh;
 TWeakObjectPtr<UStaticMesh> GCachedFreightCargoCrateMesh;
 TWeakObjectPtr<UStaticMesh> GCachedFreightCargoTankMesh;
@@ -356,6 +359,7 @@ enum class EAnimatedVisualKind : uint8
 	SpireP5Sanctuaries,
 	SpireP5Crown,
 	SpireP5Aurora,
+	LocomotiveAetherCore,
 };
 
 struct FFantisAnimatedAttachment
@@ -371,6 +375,7 @@ struct FFantisAnimatedAttachment
 
 TArray<FFantisAnimatedAttachment> GAnimatedAttachments;
 TArray<TWeakObjectPtr<AActor>> GActiveResourceSinks;
+TArray<TWeakObjectPtr<AActor>> GTrackedRailroadStations;
 FTSTicker::FDelegateHandle GAnimTickerHandle;
 
 struct FFantisReservoirFluidVisual
@@ -786,15 +791,17 @@ void AttachOrSyncAnimatedComponent(
 	const FName CompName,
 	UStaticMesh* Mesh,
 	const FVector& BaseLocalLoc,
-	const EAnimatedVisualKind Kind)
+	const EAnimatedVisualKind Kind,
+	USceneComponent* AttachParentOverride = nullptr)
 {
 	if (!IsValid(Owner) || !IsValid(Mesh) || IsRunningDedicatedServer() || Owner->IsTemplate())
 	{
 		return;
 	}
 	USceneComponent* RootComp = Owner->GetRootComponent();
+	USceneComponent* AttachParent = IsValid(AttachParentOverride) ? AttachParentOverride : RootComp;
 	UWorld* World = Owner->GetWorld();
-	if (!IsValid(RootComp) || !IsValid(World) || !World->IsGameWorld())
+	if (!IsValid(AttachParent) || !IsValid(World) || !World->IsGameWorld())
 	{
 		return;
 	}
@@ -823,13 +830,13 @@ void AttachOrSyncAnimatedComponent(
 		TargetSMC->SetCastShadow(true);
 		TargetSMC->bCastStaticShadow = false;
 		TargetSMC->SetComponentTickEnabled(false);
-		TargetSMC->SetupAttachment(RootComp);
+		TargetSMC->SetupAttachment(AttachParent);
 		TargetSMC->SetRelativeLocationAndRotation(BaseLocalLoc, FRotator::ZeroRotator);
 		TargetSMC->RegisterComponent();
 	}
-	else if (TargetSMC->GetAttachParent() != RootComp)
+	else if (TargetSMC->GetAttachParent() != AttachParent)
 	{
-		TargetSMC->AttachToComponent(RootComp, FAttachmentTransformRules::KeepRelativeTransform);
+		TargetSMC->AttachToComponent(AttachParent, FAttachmentTransformRules::KeepRelativeTransform);
 		TargetSMC->SetRelativeLocationAndRotation(BaseLocalLoc, FRotator::ZeroRotator);
 	}
 
@@ -867,6 +874,127 @@ void SuppressBlenderLiquidAndVfx(AActor* Owner);
 void SuppressWaterPumpFloatingVfx(AActor* Owner);
 void SuppressResourceSinkDebrisVfx(AActor* Owner);
 void EnsureVisualAnimTickerStarted();
+
+void SyncGrandTerminalSignRenderers(AActor* Station)
+{
+	if (!IsValid(Station) || Station->IsTemplate() || Station->IsActorBeingDestroyed())
+	{
+		return;
+	}
+
+	constexpr double kSignOffsetX = 12.0;
+	constexpr double kSignCenterZ = 2155.0;
+	constexpr double kMaxSignWidthY = 1156.0;
+	constexpr double kMaxSignHeightZ = 218.0;
+
+	UClass* StationClass = Station->GetClass();
+	const FObjectProperty* FrontProp = StationClass ? FindFProperty<FObjectProperty>(StationClass, TEXT("mFrontTextRenderer")) : nullptr;
+	const FObjectProperty* BackProp = StationClass ? FindFProperty<FObjectProperty>(StationClass, TEXT("mBackTextRenderer")) : nullptr;
+	const UObject* FrontObj = FrontProp ? FrontProp->GetObjectPropertyValue_InContainer(Station) : nullptr;
+	const UObject* BackObj = BackProp ? BackProp->GetObjectPropertyValue_InContainer(Station) : nullptr;
+
+	const FTransform ActorToWorld = Station->GetActorTransform();
+	auto ComputeRelLocInParent = [&](const USceneComponent* Comp, const FVector& ActorLoc) -> FVector
+	{
+		const USceneComponent* Parent = Comp ? Comp->GetAttachParent() : nullptr;
+		const FTransform ParentToActor = Parent ? Parent->GetComponentTransform().GetRelativeTransform(ActorToWorld) : FTransform::Identity;
+		return ParentToActor.InverseTransformPosition(ActorLoc);
+	};
+
+	TInlineComponentArray<UFGTextRenderer*> TextComps;
+	Station->GetComponents<UFGTextRenderer>(TextComps);
+	for (UFGTextRenderer* TextComp : TextComps)
+	{
+		if (!IsValid(TextComp) || TextComp->IsTemplate())
+		{
+			continue;
+		}
+
+		// Shape_Plane's visible face points along local +Z after BP_TextRendererComponent_Default::ReceiveBeginPlay stands it upright.
+		const FVector ActorFaceNormal = ActorToWorld.InverseTransformVectorNoScale(TextComp->GetComponentQuat().GetUpVector());
+		double SignX = 0.0;
+		if (FMath::Abs(ActorFaceNormal.X) > 0.25)
+		{
+			SignX = (ActorFaceNormal.X >= 0.0) ? 1.0 : -1.0;
+		}
+		else if (!TextComp->HasBegunPlay())
+		{
+			continue;
+		}
+		else if (TextComp == FrontObj)
+		{
+			SignX = 1.0;
+		}
+		else if (TextComp == BackObj)
+		{
+			SignX = -1.0;
+		}
+		else
+		{
+			SignX = (TextComp->GetRelativeLocation().X >= -366.0) ? 1.0 : -1.0;
+		}
+
+		if (TextComp->Mobility != EComponentMobility::Movable)
+		{
+			TextComp->SetMobility(EComponentMobility::Movable);
+		}
+
+		const FBoxSphereBounds LocalBounds = TextComp->CalcLocalBounds();
+		const FTransform CompToActor = TextComp->GetComponentTransform().GetRelativeTransform(ActorToWorld);
+		const FVector BoxSize = LocalBounds.GetBox().TransformBy(CompToActor).GetSize();
+		if (BoxSize.Y > kMaxSignWidthY + 1.0 || BoxSize.Z > kMaxSignHeightZ + 1.0)
+		{
+			const double Shrink = FMath::Min(
+				kMaxSignWidthY / FMath::Max(BoxSize.Y, 1.0),
+				kMaxSignHeightZ / FMath::Max(BoxSize.Z, 1.0));
+			if (Shrink > 0.01 && Shrink < 0.999)
+			{
+				TextComp->SetRelativeScale3D(TextComp->GetRelativeScale3D() * Shrink);
+			}
+		}
+
+		const FVector DesiredRelLoc = ComputeRelLocInParent(TextComp, FVector(SignX * kSignOffsetX, 0.0, kSignCenterZ));
+		if (!TextComp->GetRelativeLocation().Equals(DesiredRelLoc, 0.5))
+		{
+			TextComp->SetRelativeLocation(DesiredRelLoc, false, nullptr, ETeleportType::TeleportPhysics);
+		}
+	}
+
+	TInlineComponentArray<UTextRenderComponent*> LegacyComps;
+	Station->GetComponents<UTextRenderComponent>(LegacyComps);
+	for (UTextRenderComponent* LegacyComp : LegacyComps)
+	{
+		if (!IsValid(LegacyComp) || LegacyComp->IsTemplate())
+		{
+			continue;
+		}
+
+		const FString CompName = LegacyComp->GetName();
+		double SignX = 0.0;
+		if (CompName.Contains(TEXT("Name_back"), ESearchCase::IgnoreCase))
+		{
+			SignX = -1.0;
+		}
+		else if (CompName.Contains(TEXT("Name"), ESearchCase::IgnoreCase))
+		{
+			SignX = 1.0;
+		}
+		else
+		{
+			continue;
+		}
+
+		if (LegacyComp->Mobility != EComponentMobility::Movable)
+		{
+			LegacyComp->SetMobility(EComponentMobility::Movable);
+		}
+		const FVector DesiredRelLoc = ComputeRelLocInParent(LegacyComp, FVector(SignX * kSignOffsetX, 0.0, kSignCenterZ));
+		if (!LegacyComp->GetRelativeLocation().Equals(DesiredRelLoc, 0.5))
+		{
+			LegacyComp->SetRelativeLocation(DesiredRelLoc, false, nullptr, ETeleportType::TeleportPhysics);
+		}
+	}
+}
 
 bool TickVisualAnimations(float DeltaTime)
 {
@@ -1162,6 +1290,17 @@ bool TickVisualAnimations(float DeltaTime)
 			break;
 		}
 
+		case EAnimatedVisualKind::LocomotiveAetherCore:
+		{
+			const float SpeedCms = Owner->GetVelocity().Size();
+			const float TargetBlend = FMath::Clamp(0.45f + SpeedCms / 1200.0f, 0.45f, 3.0f);
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.5f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 72.0f * Entry.SpeedBlend * Dt, 360.0f);
+			NewRot.Roll = Entry.AngleDeg;
+			NewRot.Pitch = 10.0f * FMath::Sin(1.3f * Entry.PhaseSec);
+			break;
+		}
+
 		case EAnimatedVisualKind::SpireP5Sanctuaries:
 			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 3.0f * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
@@ -1194,6 +1333,17 @@ bool TickVisualAnimations(float DeltaTime)
 			continue;
 		}
 		SuppressResourceSinkDebrisVfx(SinkActor);
+	}
+
+	for (int32 i = GTrackedRailroadStations.Num() - 1; i >= 0; --i)
+	{
+		AActor* StationActor = GTrackedRailroadStations[i].Get();
+		if (!IsValid(StationActor) || !IsValid(StationActor->GetWorld()) || StationActor->IsActorBeingDestroyed())
+		{
+			GTrackedRailroadStations.RemoveAtSwap(i);
+			continue;
+		}
+		SyncGrandTerminalSignRenderers(StationActor);
 	}
 
 	TickFluidVisuals(DeltaTime);
@@ -3702,6 +3852,169 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		Items.Add(MoveTemp(O));
 	}
 
+	// Wave S7: Fantasy Doors, Doorways & All 9 Fantasy Windows + Per-Window Icons (25 BPs)
+	struct FShopDoorSpec
+	{
+		const TCHAR* Id;
+		const TCHAR* BuildPath;
+		const TCHAR* DescPath;
+		const TCHAR* IconStem;
+	};
+	static const FShopDoorSpec kShopDoorSpecs[] = {
+		{ TEXT("Shop_DoorWall_Timber_Center"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_Door_8x4_01.Build_Wall_Door_8x4_01_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_Door_8x4_01.Desc_Wall_Door_8x4_01_C"),
+		  TEXT("T_Icon_DoorWall_Timber_Center") },
+		{ TEXT("Shop_DoorWall_Timber_Side"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_Door_8x4_03.Build_Wall_Door_8x4_03_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_Door_8x4_03.Desc_Wall_Door_8x4_03_C"),
+		  TEXT("T_Icon_DoorWall_Timber_Side") },
+		{ TEXT("Shop_DoorWall_Stone_Center"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_CDoor_8x4.Build_Wall_Concrete_CDoor_8x4_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Desc_Wall_Concrete_CDoor_8x4.Desc_Wall_Concrete_CDoor_8x4_C"),
+		  TEXT("T_Icon_DoorWall_Stone_Center") },
+		{ TEXT("Shop_DoorWall_Stone_Side"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_SDoor_8x4.Build_Wall_Concrete_SDoor_8x4_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Desc_Wall_Concrete_SDoor_8x4.Desc_Wall_Concrete_SDoor_8x4_C"),
+		  TEXT("T_Icon_DoorWall_Stone_Side") },
+		{ TEXT("Shop_DoorWall_Iron_Center"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_Door_8x4_01_Steel.Build_Wall_Door_8x4_01_Steel_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_Door_8x4_01_Steel.Desc_Wall_Door_8x4_01_Steel_C"),
+		  TEXT("T_Icon_DoorWall_Iron_Center") },
+		{ TEXT("Shop_DoorWall_Iron_Side"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_Door_8x4_03_Steel.Build_Wall_Door_8x4_03_Steel_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_Door_8x4_03_Steel.Desc_Wall_Door_8x4_03_Steel_C"),
+		  TEXT("T_Icon_DoorWall_Iron_Side") },
+		{ TEXT("Shop_DoorWall_SteelSet_Center"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/SteelWallSet/Build_SteelWall_8x4_DoorC_01.Build_SteelWall_8x4_DoorC_01_C"),
+		  nullptr,
+		  nullptr },
+		{ TEXT("Shop_DoorWall_SteelSet_Side"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/SteelWallSet/Build_SteelWall_8x4_DoorS_01.Build_SteelWall_8x4_DoorS_01_C"),
+		  nullptr,
+		  nullptr },
+	};
+	for (const FShopDoorSpec& D : kShopDoorSpecs)
+	{
+		const FString SmallIconPath = D.IconStem ? FString::Printf(TEXT("/FantisFactory/Shop/Icons/%s_256.%s_256"), D.IconStem, D.IconStem) : FString();
+		const FString BigIconPath = D.IconStem ? FString::Printf(TEXT("/FantisFactory/Shop/Icons/%s_512.%s_512"), D.IconStem, D.IconStem) : FString();
+		FFantisVisualOverride O = MakeTier3Override(
+			D.Id,
+			D.BuildPath,
+			D.DescPath ? D.DescPath : TEXT(""),
+			TEXT("SM_Door_Basic_01"),
+			TEXT("/FantisFactory/Shop/Meshes/SM_FF_Door_Basic_01.SM_FF_Door_Basic_01"),
+			*SmallIconPath,
+			*BigIconPath);
+		// Keep native PerInstanceCustomData[12]/[13] flowing to MM_VtxAnim_Door for sliding & lock rune state
+		O.bBlockVanillaColoring = false;
+		O.SecondaryMeshReplacements.Add(
+			TEXT("SM_InsetDoorway_01"),
+			TEXT("/FantisFactory/Shop/Meshes/SM_FF_InsetDoorway_01.SM_FF_InsetDoorway_01"));
+		Items.Add(MoveTemp(O));
+	}
+
+	struct FShopWindowSpec
+	{
+		const TCHAR* Id;
+		const TCHAR* BuildPath;
+		const TCHAR* DescPath;
+		const TCHAR* VanillaMesh;
+		const TCHAR* CustomMeshStem;
+		const TCHAR* IconStem;
+	};
+	static const FShopWindowSpec kShopWindowSpecs[] = {
+		// 4 Timber (Ficsit) Inset Windows
+		{ TEXT("Shop_Window_Timber_01"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_Window_8x4_01.Build_Wall_Window_8x4_01_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_Window_8x4_01.Desc_Wall_Window_8x4_01_C"),
+		  TEXT("SM_InsetWindow_8x4_01"), TEXT("SM_FF_InsetWindow_01"), TEXT("T_Icon_Window_Timber_01") },
+		{ TEXT("Shop_Window_Timber_02"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_Window_8x4_02.Build_Wall_Window_8x4_02_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_Window_8x4_02.Desc_Wall_Window_8x4_02_C"),
+		  TEXT("SM_InsetWindow_8x4_02"), TEXT("SM_FF_InsetWindow_02"), TEXT("T_Icon_Window_Timber_02") },
+		{ TEXT("Shop_Window_Timber_03"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_Window_8x4_03.Build_Wall_Window_8x4_03_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_Window_8x4_03.Desc_Wall_Window_8x4_03_C"),
+		  TEXT("SM_InsetWindow_8x4_03"), TEXT("SM_FF_InsetWindow_03"), TEXT("T_Icon_Window_Timber_03") },
+		{ TEXT("Shop_Window_Timber_04"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_Window_8x4_04.Build_Wall_Window_8x4_04_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_Window_8x4_04.Desc_Wall_Window_8x4_04_C"),
+		  TEXT("SM_InsetWindow_8x4_04"), TEXT("SM_FF_InsetWindow_04"), TEXT("T_Icon_Window_Timber_04") },
+
+		// 4 Dressed Stone (Concrete) Inset Windows
+		{ TEXT("Shop_Window_Stone_01"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4_Window_01.Build_Wall_Concrete_8x4_Window_01_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Desc_Wall_Concrete_8x4_Window_01.Desc_Wall_Concrete_8x4_Window_01_C"),
+		  TEXT("SM_InsetWindow_8x4_01"), TEXT("SM_FF_InsetWindow_01"), TEXT("T_Icon_Window_Stone_01") },
+		{ TEXT("Shop_Window_Stone_02"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4_Window_02.Build_Wall_Concrete_8x4_Window_02_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Desc_Wall_Concrete_8x4_Window_02.Desc_Wall_Concrete_8x4_Window_02_C"),
+		  TEXT("SM_InsetWindow_8x4_02"), TEXT("SM_FF_InsetWindow_02"), TEXT("T_Icon_Window_Stone_02") },
+		{ TEXT("Shop_Window_Stone_03"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4_Window_03.Build_Wall_Concrete_8x4_Window_03_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Desc_Wall_Concrete_8x4_Window_03.Desc_Wall_Concrete_8x4_Window_03_C"),
+		  TEXT("SM_InsetWindow_8x4_03"), TEXT("SM_FF_InsetWindow_03"), TEXT("T_Icon_Window_Stone_03") },
+		{ TEXT("Shop_Window_Stone_04"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_8x4_Window_04.Build_Wall_Concrete_8x4_Window_04_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Desc_Wall_Concrete_8x4_Window_04.Desc_Wall_Concrete_8x4_Window_04_C"),
+		  TEXT("SM_InsetWindow_8x4_04"), TEXT("SM_FF_InsetWindow_04"), TEXT("T_Icon_Window_Stone_04") },
+
+		// 4 Steel / Iron Inset Windows (exact vanilla mesh indices: 01->01, 02->04, 03->02, 04->03)
+		{ TEXT("Shop_Window_Iron_01"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/SteelWallSet/Build_SteelWall_8x4_Window_01.Build_SteelWall_8x4_Window_01_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/SteelWallSet/Desc_SteelWall_8x4_Window_01.Desc_SteelWall_8x4_Window_01_C"),
+		  TEXT("SM_InsetWindow_8x4_01"), TEXT("SM_FF_InsetWindow_01"), TEXT("T_Icon_Window_Iron_01") },
+		{ TEXT("Shop_Window_Iron_04"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/SteelWallSet/Build_SteelWall_8x4_Window_02.Build_SteelWall_8x4_Window_02_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/SteelWallSet/Desc_SteelWall_8x4_Window_02.Desc_SteelWall_8x4_Window_02_C"),
+		  TEXT("SM_InsetWindow_8x4_04"), TEXT("SM_FF_InsetWindow_04"), TEXT("T_Icon_Window_Iron_04") },
+		{ TEXT("Shop_Window_Iron_02"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/SteelWallSet/Build_SteelWall_8x4_Window_03.Build_SteelWall_8x4_Window_03_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/SteelWallSet/Desc_SteelWall_8x4_Window_03.Desc_SteelWall_8x4_Window_03_C"),
+		  TEXT("SM_InsetWindow_8x4_02"), TEXT("SM_FF_InsetWindow_02"), TEXT("T_Icon_Window_Iron_02") },
+		{ TEXT("Shop_Window_Iron_03"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/SteelWallSet/Build_SteelWall_8x4_Window_04.Build_SteelWall_8x4_Window_04_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/SteelWallSet/Desc_SteelWall_8x4_Window_04.Desc_SteelWall_8x4_Window_04_C"),
+		  TEXT("SM_InsetWindow_8x4_03"), TEXT("SM_FF_InsetWindow_03"), TEXT("T_Icon_Window_Iron_03") },
+
+		// 5 Standalone Full-Width Frame Windows (note Thin_01 uses vanilla SM_Wall_Window_Thin_8x4_02 & Thin_02 uses _01)
+		{ TEXT("Shop_WindowFrame_Angled"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_Window_8x4_05.Build_Wall_Window_8x4_05_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_Window_8x4_05.Desc_Wall_Window_8x4_05_C"),
+		  TEXT("SM_Wall_Window_8x4_05"), TEXT("SM_FF_WindowFrame_Angled"), TEXT("T_Icon_WindowFrame_Angled") },
+		{ TEXT("Shop_WindowFrame_Honeycomb"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_Window_8x4_06.Build_Wall_Window_8x4_06_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_Window_8x4_06.Desc_Wall_Window_8x4_06_C"),
+		  TEXT("SM_Wall_Window_8x4_06"), TEXT("SM_FF_WindowFrame_Honeycomb"), TEXT("T_Icon_WindowFrame_Honeycomb") },
+		{ TEXT("Shop_WindowFrame_Triple"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_Window_8x4_07.Build_Wall_Window_8x4_07_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_Window_8x4_07.Desc_Wall_Window_8x4_07_C"),
+		  TEXT("SM_Wall_Window_8x4_07"), TEXT("SM_FF_WindowFrame_Triple"), TEXT("T_Icon_WindowFrame_Triple") },
+		{ TEXT("Shop_WindowFrame_Full"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_Window_Thin_8x4_01.Build_Wall_Window_Thin_8x4_01_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_Window_Thin_8x4_01.Desc_Wall_Window_Thin_8x4_01_C"),
+		  TEXT("SM_Wall_Window_Thin_8x4_02"), TEXT("SM_FF_WindowFrame_Full"), TEXT("T_Icon_WindowFrame_Full") },
+		{ TEXT("Shop_WindowFrame_Hex"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_Window_Thin_8x4_02.Build_Wall_Window_Thin_8x4_02_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_Window_Thin_8x4_02.Desc_Wall_Window_Thin_8x4_02_C"),
+		  TEXT("SM_Wall_Window_Thin_8x4_01"), TEXT("SM_FF_WindowFrame_Hex"), TEXT("T_Icon_WindowFrame_Hex") },
+	};
+	for (const FShopWindowSpec& W : kShopWindowSpecs)
+	{
+		const FString MeshPath = FString::Printf(TEXT("/FantisFactory/Shop/Meshes/%s.%s"), W.CustomMeshStem, W.CustomMeshStem);
+		const FString SmallIconPath = FString::Printf(TEXT("/FantisFactory/Shop/Icons/%s_256.%s_256"), W.IconStem, W.IconStem);
+		const FString BigIconPath = FString::Printf(TEXT("/FantisFactory/Shop/Icons/%s_512.%s_512"), W.IconStem, W.IconStem);
+		Items.Add(MakeTier3Override(
+			W.Id,
+			W.BuildPath,
+			W.DescPath,
+			W.VanillaMesh,
+			*MeshPath,
+			*SmallIconPath,
+			*BigIconPath));
+	}
+
 	// ---------------------------------------------------------------------------
 	// Tier 6 (Grand Railways, High-Pressure Mithril Conduits & Tier 6 MAM)
 	// ---------------------------------------------------------------------------
@@ -3775,6 +4088,9 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 			TEXT("/FantisFactory/Tier06/Icons/T_Icon_GrandRailwayTerminal_256.T_Icon_GrandRailwayTerminal_256"),
 			TEXT("/FantisFactory/Tier06/Icons/T_Icon_GrandRailwayTerminal_512.T_Icon_GrandRailwayTerminal_512"));
 		O.bVerifyLadderOverlap = true;
+		O.bOverrideProductionIndicatorTransform = true;
+		O.ProductionIndicatorRelativeLocation = FVector(-240.0, -1718.0, 620.0);
+		O.ProductionIndicatorRelativeRotation = FRotator::ZeroRotator;
 		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
 		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
 		Items.Add(MoveTemp(O));
@@ -4948,6 +5264,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	}
 	GAnimatedAttachments.Reset();
 	GActiveResourceSinks.Reset();
+	GTrackedRailroadStations.Reset();
 	GReservoirFluidVisuals.Reset();
 	GFlowIndicatorVisuals.Reset();
 	GbHooksInstalled = false;
@@ -5031,6 +5348,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedTankerCoachBodyMesh.Reset();
 	GCachedTankerCoachProxyMesh.Reset();
 	GCachedRunedLocomotiveBodyMesh.Reset();
+	GCachedRunedLocomotiveCoreMesh.Reset();
 	GCachedFreightCarriageBodyMesh.Reset();
 	GCachedFreightCargoCrateMesh.Reset();
 	GCachedFreightCargoTankMesh.Reset();
@@ -7751,6 +8069,14 @@ bool FFantisVisualPatcher::ApplyWallMaterialOverrides()
 			++IconsPatched;
 		}
 	}
+	if (ApplyDescriptorIconsByPath(
+		TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_Window_8x4_03_Steel.Desc_Wall_Window_8x4_03_Steel_C"),
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_Window_Iron_02_256.T_Icon_Window_Iron_02_256"),
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_Window_Iron_02_512.T_Icon_Window_Iron_02_512"),
+		TEXT("SteelWindow03Legacy")))
+	{
+		++IconsPatched;
+	}
 
 	UE_LOG(LogFantisFactory, Log,
 		TEXT("FFantisVisualPatcher[TimberFicsitWalls]: PatchedStaticMeshes=%d, PatchedLightweightEntries=%d, IconsPatched=%d."),
@@ -8859,6 +9185,14 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 			EnsureVisualAnimTickerStarted();
 		}
 
+		static const FName kGrandRailwayTerminalId(TEXT("Stage6_GrandRailwayTerminal"));
+		if (Resolved->Id == kGrandRailwayTerminalId)
+		{
+			SyncGrandTerminalSignRenderers(Buildable);
+			GTrackedRailroadStations.AddUnique(Buildable);
+			EnsureVisualAnimTickerStarted();
+		}
+
 		static const FName kWaterWheelPumpId(TEXT("Stage3_WaterWheelPump"));
 		static const FName kGrandAssemblerId(TEXT("Stage4_ClockworkGrandAssembler"));
 		static const FName kDeepCoreDrillId(TEXT("Stage4_DeepCoreDrill"));
@@ -9877,6 +10211,10 @@ bool FFantisVisualPatcher::ApplyVehicleVisualCaches()
 		TEXT("/FantisFactory/Tier06/Meshes/SM_FF_RunedLocomotive_Body.SM_FF_RunedLocomotive_Body"),
 		GCachedRunedLocomotiveBodyMesh,
 		TEXT("locomotive"));
+	UStaticMesh* LocoCoreMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier06/Meshes/SM_FF_RunedLocomotive_Core.SM_FF_RunedLocomotive_Core"),
+		GCachedRunedLocomotiveCoreMesh,
+		TEXT("locomotive_core"));
 	UStaticMesh* WagonBodyMesh = LoadAndKeepStaticMeshAsset(
 		TEXT("/FantisFactory/Tier06/Meshes/SM_FF_FreightCarriage_Body.SM_FF_FreightCarriage_Body"),
 		GCachedFreightCarriageBodyMesh,
@@ -10337,6 +10675,7 @@ void FFantisVisualPatcher::OnRailroadVehicleBeginPlay(AFGRailroadVehicle* Vehicl
 	}
 
 	if (!GCachedRunedLocomotiveBodyMesh.IsValid()
+		|| !GCachedRunedLocomotiveCoreMesh.IsValid()
 		|| !GCachedFreightCarriageBodyMesh.IsValid()
 		|| !GCachedFreightCargoCrateMesh.IsValid()
 		|| !GCachedFreightCargoTankMesh.IsValid())
@@ -10360,12 +10699,18 @@ void FFantisVisualPatcher::OnRailroadVehicleBeginPlay(AFGRailroadVehicle* Vehicl
 	Vehicle->GetComponents<UStaticMeshComponent>(StaticComponents);
 	for (UStaticMeshComponent* SMC : StaticComponents)
 	{
-		if (!IsValid(SMC) || SMC->ComponentTags.Contains(BodyTag))
+		if (!IsValid(SMC)
+			|| SMC->ComponentTags.Contains(BodyTag)
+			|| SMC->GetName().StartsWith(TEXT("FF_Anim_")))
 		{
 			continue;
 		}
 		const UStaticMesh* CurMesh = SMC->GetStaticMesh();
 		const FString MeshName = CurMesh ? CurMesh->GetName() : FString();
+		if (MeshName.StartsWith(TEXT("SM_FF_"), ESearchCase::IgnoreCase))
+		{
+			continue;
+		}
 		if (bIsWagon && (MeshName.Equals(TEXT("SM_Freight_Cargo"), ESearchCase::IgnoreCase)
 			|| MeshName.Equals(TEXT("SM_Freight_Fuel"), ESearchCase::IgnoreCase)))
 		{
@@ -10385,7 +10730,18 @@ void FFantisVisualPatcher::OnRailroadVehicleBeginPlay(AFGRailroadVehicle* Vehicl
 		}
 	}
 
-	AttachOrRefreshVehicleStaticPart(Vehicle, VehicleMesh, NAME_None, BodyTag, BodyMesh);
+	UStaticMeshComponent* BodySMC = AttachOrRefreshVehicleStaticPart(Vehicle, VehicleMesh, NAME_None, BodyTag, BodyMesh);
+	if (bIsLoco && IsValid(BodySMC) && GCachedRunedLocomotiveCoreMesh.IsValid())
+	{
+		AttachOrSyncAnimatedComponent(
+			Vehicle,
+			FName(TEXT("FF_Anim_RunedLocomotiveCore")),
+			GCachedRunedLocomotiveCoreMesh.Get(),
+			FVector(80.0, 0.0, 435.0),
+			EAnimatedVisualKind::LocomotiveAetherCore,
+			BodySMC);
+		EnsureVisualAnimTickerStarted();
+	}
 }
 
 void FFantisVisualPatcher::OnRailroadVehicleHologramBeginPlay(AFGRailroadVehicleHologram* Hologram)
@@ -10456,7 +10812,9 @@ void FFantisVisualPatcher::OnRailroadVehicleHologramBeginPlay(AFGRailroadVehicle
 	{
 		return;
 	}
-	if (!GCachedRunedLocomotiveBodyMesh.IsValid() || !GCachedFreightCarriageBodyMesh.IsValid())
+	if (!GCachedRunedLocomotiveBodyMesh.IsValid()
+		|| !GCachedRunedLocomotiveCoreMesh.IsValid()
+		|| !GCachedFreightCarriageBodyMesh.IsValid())
 	{
 		ApplyVehicleVisualCaches();
 	}
@@ -10478,6 +10836,27 @@ void FFantisVisualPatcher::OnRailroadVehicleHologramBeginPlay(AFGRailroadVehicle
 			for (int32 SlotIdx = 0; SlotIdx < NumMats; ++SlotIdx)
 			{
 				HoloSMC->SetMaterial(SlotIdx, HoloMat);
+			}
+		}
+		if (bIsLocoHolo && GCachedRunedLocomotiveCoreMesh.IsValid())
+		{
+			UStaticMesh* CoreHoloMesh = GCachedRunedLocomotiveCoreMesh.Get();
+			if (UStaticMeshComponent* CoreHoloSMC = AttachOrRefreshVehicleStaticPart(
+				Hologram,
+				HoloSMC,
+				NAME_None,
+				FName(TEXT("FF_RunedLocomotive_CoreHolo")),
+				CoreHoloMesh))
+			{
+				CoreHoloSMC->SetRelativeLocation(FVector(80.0, 0.0, 435.0));
+				if (IsValid(HoloMat))
+				{
+					const int32 NumCoreMats = FMath::Max(CoreHoloSMC->GetNumMaterials(), CoreHoloMesh->GetStaticMaterials().Num());
+					for (int32 SlotIdx = 0; SlotIdx < NumCoreMats; ++SlotIdx)
+					{
+						CoreHoloSMC->SetMaterial(SlotIdx, HoloMat);
+					}
+				}
 			}
 		}
 	}

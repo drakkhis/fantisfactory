@@ -102,7 +102,7 @@ def _add_foundry_hood(
     y_outer = port_y + dir_y * 0.14
     depth = 1.04
     ym = y_outer - dir_y * (depth * 0.5)
-    y_throat = y_outer - dir_y * 0.94
+    y_throat = y_outer - dir_y * 0.30
 
     # Continuous solid stone sill + iron conveyor bedplate (Z = 0.00..0.98)
     parts.append(mp.create_part(f"Fdy_Sill_{tag}", mp.bm_box((cx, ym, 0.45), (2.44, depth, 0.90)), stone, col, 0.015, bevel_segments=1))
@@ -153,7 +153,7 @@ def build_brass_foundry() -> None:
     parts.append(mp.create_part("Fdy_EastLadderPilaster", mp.bm_box((+3.64, -1.30, 1.48), (0.34, 1.74, 2.96)), stone, export_col, 0.015, bevel_segments=1))
 
     # Central Stepped Furnace Hall, Buckstay Pilasters, Hearth Bays & Unified Upper Mezzanine Deck
-    parts.append(mp.create_part("Fdy_BasePlinth", mp.bm_box((0.0, -0.05, 0.64), (6.72, 4.76, 1.28)), stone, export_col, 0.02, bevel_segments=1))
+    parts.append(mp.create_part("Fdy_BasePlinth", mp.bm_box((0.0, -0.05, 0.64), (6.72, 4.46, 1.28)), stone, export_col, 0.02, bevel_segments=1))
     parts.append(mp.create_part("Fdy_HearthMass", mp.bm_box((0.0, -0.05, 2.06), (6.44, 4.42, 1.60)), brick, export_col, 0.02, bevel_segments=1))
     parts.append(mp.create_part("Fdy_HallBelt", mp.bm_box((0.0, -0.05, 2.78), (6.64, 4.62, 0.12)), iron, export_col, 0.0))
     for bx in (-3.14, -0.55, +0.55, +3.14):

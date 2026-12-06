@@ -86,6 +86,36 @@ def ensure_shop_materials() -> dict[str, bpy.types.Material]:
         bsdf.inputs["IOR"].default_value = 1.45
         nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     mats["MI_FF_PneumaticTube_Glass"] = glass_mat
+
+    arch_glass = bpy.data.materials.get("MI_GlassBuilding")
+    if arch_glass is None:
+        arch_glass = bpy.data.materials.new("MI_GlassBuilding")
+        arch_glass.use_nodes = True
+        nt = arch_glass.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        bsdf.inputs["Base Color"].default_value = (0.62, 0.78, 0.88, 1.0)
+        bsdf.inputs["Roughness"].default_value = 0.08
+        if "Transmission Weight" in bsdf.inputs:
+            bsdf.inputs["Transmission Weight"].default_value = 0.78
+        bsdf.inputs["Alpha"].default_value = 0.34
+        bsdf.inputs["IOR"].default_value = 1.45
+        if "Emission Color" in bsdf.inputs:
+            bsdf.inputs["Emission Color"].default_value = (0.72, 0.86, 0.96, 1.0)
+        if "Emission Strength" in bsdf.inputs:
+            bsdf.inputs["Emission Strength"].default_value = 0.05
+        nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    mats["MI_GlassBuilding"] = arch_glass
+
+    timber_wall_dir = REPO_ROOT / "assets" / "textures" / "custom" / "timber_wall"
+    if (timber_wall_dir / "T_FF_TimberWall_BaseColor.png").exists():
+        mats["M_FF_TimberWall"] = bpy.data.materials.get("M_FF_TimberWall") or toolkit._build_pbr_material_from_paths(
+            "M_FF_TimberWall",
+            timber_wall_dir / "T_FF_TimberWall_BaseColor.png",
+            timber_wall_dir / "T_FF_TimberWall_NormalDX.png",
+            timber_wall_dir / "T_FF_TimberWall_ORM.png",
+        )
     return mats
 
 
@@ -139,6 +169,50 @@ def bm_sloped_quad(
         j = (i + 1) % 4
         bm.faces.new((bot[i], bot[j], top[j], top[i]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def bm_glass_sheet(
+    center: tuple[float, float, float],
+    width: float,
+    height: float,
+    normal_axis: str = "X",
+    uv_scale: tuple[float, float] = (2.0, 1.0),
+) -> bmesh.types.BMesh:
+    """Create a single-sheet planar glass quad for Two-Sided MI_GlassBuilding with preserved UVs."""
+    bm = bmesh.new()
+    cx, cy, cz = center
+    hw, hh = width * 0.5, height * 0.5
+    ax = normal_axis.upper()
+    if ax == "Z":
+        pts = [
+            (cx - hw, cy - hh, cz),
+            (cx + hw, cy - hh, cz),
+            (cx + hw, cy + hh, cz),
+            (cx - hw, cy + hh, cz),
+        ]
+    elif ax == "Y":
+        pts = [
+            (cx + hw, cy, cz - hh),
+            (cx - hw, cy, cz - hh),
+            (cx - hw, cy, cz + hh),
+            (cx + hw, cy, cz + hh),
+        ]
+    else:
+        pts = [
+            (cx, cy - hw, cz - hh),
+            (cx, cy + hw, cz - hh),
+            (cx, cy + hw, cz + hh),
+            (cx, cy - hw, cz + hh),
+        ]
+    uv_layer = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
+    tag_layer = bm.faces.layers.int.get(mp._PRESERVE_UV_LAYER) or bm.faces.layers.int.new(mp._PRESERVE_UV_LAYER)
+    verts = [bm.verts.new(p) for p in pts]
+    face = bm.faces.new(verts)
+    face[tag_layer] = 1
+    su, sv = uv_scale
+    for loop, uv in zip(face.loops, ((0.0, 0.0), (su, 0.0), (su, sv), (0.0, sv))):
+        loop[uv_layer].uv = uv
     return bm
 
 

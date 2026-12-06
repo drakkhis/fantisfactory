@@ -31,7 +31,7 @@
 | **Chainsaw** | **Woodcutter's Axe** | Fuel-free Tier 0 forestry axe |
 | **Portable Miner / Miner Mk.1** | **Hand-Crank Pit Miner / Timber-Frame Auger** | Early manual & automated extractors |
 | **Smelter / Foundry** | **Stone Bloomery / Reverberatory Foundry** | Ore smelting furnaces |
-| **Constructor / Assembler** | **Timber Sawmill / Cobble & Gear Mason** | Single & dual-input workshops |
+| **Constructor / Assembler** | **Guild Shaping Mill / Cobble & Gear Mason** | Single & dual-input workshops |
 | **Biomass Burner / Coal Generator** | **Hearth Burner / Firetube Steam Boiler & Brass Steam Turbine** | Early & steampunk power |
 | **Conveyor Belt / Lift (Mk.1–Mk.6)** | **Wooden Roller Belt / Wooden Bucket Lift** (through Astral Conduits) | Logistics tiers 0–9 |
 | **Power Pole / Power Line** | **Timber Power Post / Copper Conduit Line** | Power distribution |

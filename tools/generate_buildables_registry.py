@@ -88,7 +88,7 @@ FANTIS_WORKFLOW_MAP: dict[str, tuple[str, int | None, str]] = {
     "Recipe_ConveyorPole_C": ("Wooden Conveyor Support (implicit with Mk.1 Belt)", 0, "Grouped with Mk.1 Belt"),
     # Tier 1 workflow
     "Recipe_SmelterBasicMk1_C": ("Stone Bloomery", 1, "Vanilla unlocks Tier 0 HUB Upgrade 2; Workflow places in Step 1.3"),
-    "Recipe_ConstructorMk1_C": ("Timber Sawmill", 1, "Vanilla unlocks Tier 0 HUB Upgrade 3; Workflow places in Step 1.3"),
+    "Recipe_ConstructorMk1_C": ("Guild Shaping Mill", 1, "Vanilla unlocks Tier 0 HUB Upgrade 3; Workflow places in Step 1.3"),
     "Recipe_MinerMk1_C": ("Timber-Frame Auger", 1, "Vanilla unlocks Tier 0 HUB Upgrade 5; Workflow places in Step 1.3"),
     "Recipe_SpaceElevator_C": ("The Spire of Ascension (Phase 1)", 1, "Vanilla unlocks Tier 0 HUB Upgrade 6; Workflow places in Step 1.3"),
     "Recipe_ConveyorLiftMk1_C": ("Mk.1 Wooden Bucket Lift", 1, "Milestone 1.2"),

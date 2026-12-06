@@ -504,7 +504,7 @@ def build_distillation_alembic() -> None:
     parts: list[bpy.types.Object] = []
 
     # 1. Monumental Masonry Hearth Plinth + Buttressed Pilots + Arched Glowing Ovens
-    parts.append(_p("DA_PlinthBase", mp.bm_frustum(0.0, 1.25, 4.75, 8.95, 4.45, 8.70), basalt, col, 0.03))
+    parts.append(_p("DA_PlinthBase", mp.bm_frustum(0.0, 1.25, 4.75, 8.55, 4.45, 8.35), basalt, col, 0.03))
     parts.append(_p("DA_HearthHall", mp.bm_box((0.0, 0.0, 2.48), (8.40, 16.80, 2.35)), stone, col, 0.025))
     parts.append(_p("DA_LowerCatwalk", mp.bm_box((0.0, 0.0, 3.80), (9.35, 17.65, 0.30)), basalt, col, 0.02))
     mp.add_catwalk_railing(
@@ -533,8 +533,8 @@ def build_distillation_alembic() -> None:
             _add_furnace_alcove(parts, f"DA_Furnace_{sx:.1f}_{fy:.1f}", (sx, fy, 2.15), 1.35, 1.55, ax_f, stone, iron, ember, void, col)
 
     # 2. Port Bays (+Y In, -Y Out) + Rear Header Risers
-    _add_belt_port_bay(parts, "DA_BeltIn", (-2.00, 9.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.68)
-    _add_belt_port_bay(parts, "DA_BeltOut", (-2.00, -9.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.68)
+    _add_belt_port_bay(parts, "DA_BeltIn", (-2.00, 9.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.40)
+    _add_belt_port_bay(parts, "DA_BeltOut", (-2.00, -9.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.40)
     _add_pipe_port_collar(parts, "DA_PipeIn", (2.00, 9.00, 1.75), +1.0, copper, brass, iron, void, col, neck_len=0.75)
     _add_pipe_port_collar(parts, "DA_PipeOut", (2.00, -9.00, 1.75), -1.0, copper, brass, iron, void, col, neck_len=0.75)
 
@@ -1004,7 +1004,7 @@ def build_grand_glass_cistern() -> None:
 
     # 1. Buttressed Octagonal Basalt & Dressed Stone Plinth (Z=0..2.75m)
     parts.append(_p("GGC_PlinthLower", mp.bm_frustum(0.0, 1.25, 6.50, 6.50, 6.10, 6.10), basalt, col, 0.035))
-    parts.append(_p("GGC_StoneDeck", mp.bm_frustum(1.25, 2.65, 6.05, 6.05, 5.65, 5.65), stone, col, 0.03))
+    parts.append(_p("GGC_StoneDeck", mp.bm_frustum(1.25, 2.65, 5.82, 5.82, 5.58, 5.58), stone, col, 0.03))
     parts.append(_p("GGC_BasinBed", mp.bm_cylinder((0.0, 0.0, 2.74), 4.86, 0.22, 16, "Z"), basalt, col, 0.0))
     parts.append(_p("GGC_DeckCornice", mp.bm_tube_ring((0.0, 0.0, 2.72), 5.65, 4.85, 0.34, 16, "Z"), brass, col, 0.0))
     for k in range(8):

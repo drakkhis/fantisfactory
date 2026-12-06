@@ -105,6 +105,7 @@ def _parts_bottom(mats: dict[str, bpy.types.Material], col: bpy.types.Collection
     parts.append(mp.create_part("IBot_PortCap", mp.bm_box((0.27, 0.0, 1.41), (1.42, 2.04, 0.22)), iron, col, 0.018, bevel_segments=1))
     parts.append(mp.create_part("IBot_SprocketDrum", mp.bm_cylinder((-0.05, 0.0, -0.10), 0.24, 1.64, 20, "Y"), steel, col, 0.01, bevel_segments=1))
     parts.append(mp.create_part("IBot_Axle", mp.bm_cylinder((-0.05, 0.0, -0.10), 0.09, 2.18, 12, "Y"), iron, col, 0.005, bevel_segments=1))
+    mp.add_port_void_plane(parts, "IBot_PortVoid", (-0.75, 0.0, 0.58), 1.66, 1.12, "+X", col, thickness=0.04, mat_void=mats.get("M_FF_PortVoid"))
     return parts
 
 
@@ -120,12 +121,13 @@ def _parts_top(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -
         parts.append(mp.create_part(f"ITop_VertPost_{sy}", mp.bm_box((-0.75, sy * 0.97, 0.01), (0.62, 0.18, 2.30)), iron, col, 0.014, bevel_segments=1))
         parts.append(mp.create_part(f"ITop_PortCheek_{sy}", mp.bm_box((0.29, sy * 0.96, 0.59), (1.46, 0.14, 1.14)), steel, col, 0.014, bevel_segments=1))
         parts.append(mp.create_part(f"ITop_HoodFlange_{sy}", mp.bm_box((0.96, sy * 0.965, 0.59), (0.20, 0.21, 1.14)), iron, col, 0.01, bevel_segments=1))
-        parts.append(mp.create_part(f"ITop_Bearing_{sy}", mp.bm_cylinder((-0.05, sy * 0.90, 0.62), 0.17, 0.12, 16, "Y"), brass, col, 0.008, bevel_segments=1))
+        parts.append(mp.create_part(f"ITop_Bearing_{sy}", mp.bm_cylinder((-0.20, sy * 0.90, 1.09), 0.13, 0.12, 16, "Y"), brass, col, 0.008, bevel_segments=1))
         for rz in (0.24, 0.59, 0.94):
             parts.append(mp.create_part(f"ITop_Rivet_{sy}_{rz:.2f}", mp.bm_cylinder((0.96, sy * 1.072, rz), 0.024, 0.016, 8, "Y"), steel, col, 0.003, bevel_segments=1))
     parts.append(mp.create_part("ITop_PortSill", mp.bm_box((0.32, 0.0, -0.07), (1.52, 2.18, 0.18)), iron, col, 0.01, bevel_segments=1))
-    parts.append(mp.create_part("ITop_SprocketDrum", mp.bm_cylinder((-0.05, 0.0, 0.62), 0.34, 1.66, 20, "Y"), steel, col, 0.01, bevel_segments=1))
-    parts.append(mp.create_part("ITop_Axle", mp.bm_cylinder((-0.05, 0.0, 0.62), 0.10, 2.18, 12, "Y"), iron, col, 0.005, bevel_segments=1))
+    parts.append(mp.create_part("ITop_SprocketDrum", mp.bm_cylinder((-0.20, 0.0, 1.09), 0.16, 1.66, 20, "Y"), steel, col, 0.01, bevel_segments=1))
+    parts.append(mp.create_part("ITop_Axle", mp.bm_cylinder((-0.20, 0.0, 1.09), 0.08, 2.18, 12, "Y"), iron, col, 0.005, bevel_segments=1))
+    mp.add_port_void_plane(parts, "ITop_PortVoid", (-0.75, 0.0, 0.58), 1.66, 1.12, "+X", col, thickness=0.04, mat_void=mats.get("M_FF_PortVoid"))
     return parts
 
 

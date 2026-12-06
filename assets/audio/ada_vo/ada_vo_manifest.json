@@ -478,7 +478,7 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_Scan.MSG_Onboarding_Scan",
       "category": "Onboarding",
       "audioMode": "custom_full",
-      "title": "Seek Bog Iron Ore",
+      "title": "Seek Bog Iron",
       "message": "Next, use your divining sense to locate and gather raw bog iron ore so you may raise the Keep. If you cannot find iron, look harder. My scrying crystal assures me this valley is practically tripping over the stuff.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Onboarding_Scan.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_Onboarding_Scan.VO_MSG_Onboarding_Scan",
@@ -684,26 +684,26 @@
       "category": "Onboarding",
       "audioMode": "custom_full",
       "title": "Keep Upgrade 3 Completed",
-      "message": "Keep Upgrade Three, hall furnishings, is complete. The Timber Sawmill shapes lumber and fittings, while Timber Power Posts carry your lines outward. When you inevitably misplace a wall or crooked beam, your Architect's Staff unweaves structures with full salvage, honoring our guild's sacred vow against waste. After all, apprentices are only mortal, and wonderfully prone to error. Now press on: complete Keep Upgrade Four.",
+      "message": "Keep Upgrade Three, hall furnishings, is complete. The Guild Shaping Mill shapes lumber, stone, and fittings, while Timber Power Posts carry your lines outward. When you inevitably misplace a wall or crooked beam, your Architect's Staff unweaves structures with full salvage, honoring our guild's sacred vow against waste. After all, apprentices are only mortal, and wonderfully prone to error. Now press on: complete Keep Upgrade Four.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Onboarding_HUB_Upgrade4.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_Onboarding_HUB_Upgrade4.VO_MSG_Onboarding_HUB_Upgrade4",
-      "totalDurationSec": 31.0823,
+      "totalDurationSec": 31.7699,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Keep Upgrade Three, hall furnishings, is complete. The Timber Sawmill shapes lumber and fittings, while Timber Power Posts carry your lines outward.",
+          "text": "Keep Upgrade Three, hall furnishings, is complete. The Guild Shaping Mill shapes lumber, stone, and fittings, while Timber Power Posts carry your lines outward.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 10.457,
+          "durationSec": 11.1445,
           "segmentFile": "assets/audio/ada_vo/segments/wave0_vertical_slice/MSG_Onboarding_HUB_Upgrade4__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
           "text": "When you inevitably misplace a wall or crooked beam, your Architect's Staff unweaves structures with full salvage,",
-          "timeStamp": 10.707,
-          "audioOffsetSec": 10.707,
+          "timeStamp": 11.3945,
+          "audioOffsetSec": 11.3945,
           "durationSec": 7.3414,
           "segmentFile": "assets/audio/ada_vo/segments/wave0_vertical_slice/MSG_Onboarding_HUB_Upgrade4__seg01.wav"
         },
@@ -711,8 +711,8 @@
           "index": 2,
           "sender": "master",
           "text": "honoring our guild's sacred vow against waste. After all, apprentices are only mortal, and wonderfully prone to error.",
-          "timeStamp": 18.2983,
-          "audioOffsetSec": 18.2983,
+          "timeStamp": 18.9859,
+          "audioOffsetSec": 18.9859,
           "durationSec": 8.1928,
           "segmentFile": "assets/audio/ada_vo/segments/wave0_vertical_slice/MSG_Onboarding_HUB_Upgrade4__seg02.wav"
         },
@@ -720,8 +720,8 @@
           "index": 3,
           "sender": "master",
           "text": "Now press on: complete Keep Upgrade Four.",
-          "timeStamp": 26.7411,
-          "audioOffsetSec": 26.7411,
+          "timeStamp": 27.4287,
+          "audioOffsetSec": 27.4287,
           "durationSec": 4.0911,
           "segmentFile": "assets/audio/ada_vo/segments/wave0_vertical_slice/MSG_Onboarding_HUB_Upgrade4__seg03.wav"
         }
@@ -21529,26 +21529,26 @@
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Peppermint Garlands",
-      "message": "Frosttide Ribbons are shaped from Gifts inside a Timber Sawmill, then bound with sugar canes into festive garlands. Alas for my dignity, this is merely the first of several ornaments, and the Guild apparently expects you to pour honest labor into fleeting winter cheer.",
+      "message": "Frosttide Ribbons are shaped from Gifts inside a Guild Shaping Mill, then bound with sugar canes into festive garlands. Alas for my dignity, this is merely the first of several ornaments, and the Guild apparently expects you to pour honest labor into fleeting winter cheer.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_MAM_CandyCaneDecor.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_FICSMAS_MAM_CandyCaneDecor.VO_MSG_FICSMAS_MAM_CandyCaneDecor",
-      "totalDurationSec": 18.874,
+      "totalDurationSec": 18.2276,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Frosttide Ribbons are shaped from Gifts inside a Timber Sawmill, then bound with sugar canes into festive garlands.",
+          "text": "Frosttide Ribbons are shaped from Gifts inside a Guild Shaping Mill, then bound with sugar canes into festive garlands.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 8.5005,
+          "durationSec": 7.854,
           "segmentFile": "assets/audio/ada_vo/segments/wave3_actions_pelevator_ficsmas_alien/MSG_FICSMAS_MAM_CandyCaneDecor__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
           "text": "Alas for my dignity, this is merely the first of several ornaments,",
-          "timeStamp": 8.7505,
-          "audioOffsetSec": 8.7505,
+          "timeStamp": 8.104,
+          "audioOffsetSec": 8.104,
           "durationSec": 4.3155,
           "segmentFile": "assets/audio/ada_vo/segments/wave3_actions_pelevator_ficsmas_alien/MSG_FICSMAS_MAM_CandyCaneDecor__seg01.wav"
         },
@@ -21556,8 +21556,8 @@
           "index": 2,
           "sender": "master",
           "text": "and the Guild apparently expects you to pour honest labor into fleeting winter cheer.",
-          "timeStamp": 13.316,
-          "audioOffsetSec": 13.316,
+          "timeStamp": 12.6695,
+          "audioOffsetSec": 12.6695,
           "durationSec": 5.308,
           "segmentFile": "assets/audio/ada_vo/segments/wave3_actions_pelevator_ficsmas_alien/MSG_FICSMAS_MAM_CandyCaneDecor__seg02.wav"
         }
@@ -21757,10 +21757,10 @@
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Solstice Evergreen Foundation",
-      "message": "The heart of Frosttide is raising and decking a Great Solstice Evergreen with... questionable taste. A Frosttide folio now sits in your drafting ledger. Gifts form the raw reagent for nearly every seasonal curio, such as Evergreen Boughs, shaped within a Timber Sawmill. To preserve a shred of dignity in this festival, I have barred hand-crafting these parts. Trust me, enchanted glitter clings to wizard robes for centuries. You are welcome.",
+      "message": "The heart of Frosttide is raising and decking a Great Solstice Evergreen with... questionable taste. A Frosttide folio now sits in your drafting ledger. Gifts form the raw reagent for nearly every seasonal curio, such as Evergreen Boughs, shaped within a Guild Shaping Mill. To preserve a shred of dignity in this festival, I have barred hand-crafting these parts. Trust me, enchanted glitter clings to wizard robes for centuries. You are welcome.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_FICSMAS_MAM_TreeBase.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_FICSMAS_MAM_TreeBase.VO_MSG_FICSMAS_MAM_TreeBase",
-      "totalDurationSec": 31.4754,
+      "totalDurationSec": 31.5911,
       "subtitles": [
         {
           "index": 0,
@@ -21783,18 +21783,18 @@
         {
           "index": 2,
           "sender": "master",
-          "text": "such as Evergreen Boughs, shaped within a Timber Sawmill. To preserve a shred of dignity in this festival,",
+          "text": "such as Evergreen Boughs, shaped within a Guild Shaping Mill. To preserve a shred of dignity in this festival,",
           "timeStamp": 15.4686,
           "audioOffsetSec": 15.4686,
-          "durationSec": 7.3277,
+          "durationSec": 7.4434,
           "segmentFile": "assets/audio/ada_vo/segments/wave3_actions_pelevator_ficsmas_alien/MSG_FICSMAS_MAM_TreeBase__seg02.wav"
         },
         {
           "index": 3,
           "sender": "master",
           "text": "I have barred hand-crafting these parts. Trust me, enchanted glitter clings to wizard robes for centuries. You are welcome.",
-          "timeStamp": 23.0463,
-          "audioOffsetSec": 23.0463,
+          "timeStamp": 23.1619,
+          "audioOffsetSec": 23.1619,
           "durationSec": 8.1791,
           "segmentFile": "assets/audio/ada_vo/segments/wave3_actions_pelevator_ficsmas_alien/MSG_FICSMAS_MAM_TreeBase__seg03.wav"
         }

@@ -160,9 +160,9 @@
       "category": "Onboarding",
       "audioMode": "custom_full",
       "title": "Keep Upgrade 3 Completed",
-      "message": "Keep Upgrade Three, hall furnishings, is complete. The Timber Sawmill shapes lumber and fittings, while Timber Power Posts carry your lines outward. When you inevitably misplace a wall or crooked beam, your Architect's Staff unweaves structures with full salvage, honoring our guild's sacred vow against waste. After all, apprentices are only mortal, and wonderfully prone to error. Now press on: complete Keep Upgrade Four.",
+      "message": "Keep Upgrade Three, hall furnishings, is complete. The Guild Shaping Mill shapes lumber, stone, and fittings, while Timber Power Posts carry your lines outward. When you inevitably misplace a wall or crooked beam, your Architect's Staff unweaves structures with full salvage, honoring our guild's sacred vow against waste. After all, apprentices are only mortal, and wonderfully prone to error. Now press on: complete Keep Upgrade Four.",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "Keep Upgrade Three, hall furnishings, is complete. The Timber Sawmill shapes lumber and fittings, while Timber Power Posts carry your lines outward.", "fixedTimeStamp": null },
+        { "index": 0, "sender": "master", "text": "Keep Upgrade Three, hall furnishings, is complete. The Guild Shaping Mill shapes lumber, stone, and fittings, while Timber Power Posts carry your lines outward.", "fixedTimeStamp": null },
         { "index": 1, "sender": "master", "text": "When you inevitably misplace a wall or crooked beam, your Architect's Staff unweaves structures with full salvage,", "fixedTimeStamp": null },
         { "index": 2, "sender": "master", "text": "honoring our guild's sacred vow against waste. After all, apprentices are only mortal, and wonderfully prone to error.", "fixedTimeStamp": null },
         { "index": 3, "sender": "master", "text": "Now press on: complete Keep Upgrade Four.", "fixedTimeStamp": null }

@@ -225,17 +225,26 @@ def _build_skylight_foundation(mats: dict[str, bpy.types.Material], col: bpy.typ
     stone = mats["M_FF_DressedStone"]
     iron = mats["M_FF_WroughtIron"]
     brass = mats["M_FF_Brass"]
-    glass = mats["MI_FF_PneumaticTube_Glass"]
+    glass = mats["MI_GlassBuilding"]
     parts: list[bpy.types.Object] = []
 
     for sy in (-3.65, 3.65):
         parts.append(sc.part(f"SKF_BorderY_{sy}", mp.bm_box((0.0, sy, 0.50), (7.98, 0.68, 0.99)), stone, col, 0.016))
     for sx in (-3.65, 3.65):
         parts.append(sc.part(f"SKF_BorderX_{sx}", mp.bm_box((sx, 0.0, 0.50), (0.68, 6.62, 0.99)), stone, col, 0.016))
-    parts.append(sc.part("SKF_GlassPane", mp.bm_box((0.0, 0.0, 0.86), (6.64, 6.64, 0.12)), glass, col, 0.004))
+    # Forged-iron inner glazing rabbet framing the recessed glass deck
+    for sy in (-3.28, 3.28):
+        parts.append(sc.part(f"SKF_RabbetY_{sy}", mp.bm_box((0.0, sy, 0.910), (6.64, 0.08, 0.06)), iron, col, 0.005))
+    for sx in (-3.28, 3.28):
+        parts.append(sc.part(f"SKF_RabbetX_{sx}", mp.bm_box((sx, 0.0, 0.910), (0.08, 6.48, 0.06)), iron, col, 0.005))
+    # Single clean planar architectural glass sheet (Two-Sided MI_GlassBuilding; readable above and below)
+    parts.append(sc.part("SKF_GlassPane", sc.bm_glass_sheet((0.0, 0.0, 0.945), 6.66, 6.66, "Z", (2.0, 2.0)), glass, col, bevel=0.0, smooth=False))
     for off in (-1.65, 0.0, 1.65):
         parts.append(sc.part(f"SKF_MullionX_{off}", mp.bm_box((off, 0.0, 0.80), (0.14, 6.62, 0.24)), iron, col, 0.008))
         parts.append(sc.part(f"SKF_MullionY_{off}", mp.bm_box((0.0, off, 0.78), (6.62, 0.12, 0.20)), brass, col, 0.006))
+    for ix in (-1.65, 0.0, 1.65):
+        for iy in (-1.65, 0.0, 1.65):
+            parts.append(sc.part(f"SKF_Rosette_{ix}_{iy}", mp.bm_box((ix, iy, 0.920), (0.24, 0.24, 0.024)), brass, col, 0.004))
     return parts
 
 
@@ -263,42 +272,50 @@ def _build_frame_ramp_4m(mats: dict[str, bpy.types.Material], col: bpy.types.Col
 
 
 def main() -> int:
-    # 1-4. Fences & Railings
-    sc.export_shop_mesh(WAVE, "SM_FF_Fence_WoodIron", _build_fence_wood_iron, [("UCX_SM_FF_Fence_WoodIron_01", (0.02, 0.0, 0.56), (0.24, 7.96, 1.12))], icon_name="T_Icon_Fence_WoodIron", qa_name="SM_FF_Fence_WoodIron", az_deg=-34.0, el_deg=18.0)
-    sc.export_shop_mesh(WAVE, "SM_FF_Railing_WroughtIron", _build_railing_wrought_iron, [("UCX_SM_FF_Railing_WroughtIron_01", (0.0, 0.0, 0.46), (0.20, 3.98, 1.24))], icon_name="T_Icon_Railing_WroughtIron", qa_name="SM_FF_Railing_WroughtIron", az_deg=-36.0, el_deg=18.0)
-    sc.export_shop_mesh(WAVE, "SM_FF_TimberPalisade_Canvas", _build_palisade_canvas, [("UCX_SM_FF_TimberPalisade_Canvas_01", (0.0, 0.0, 1.00), (0.36, 3.98, 2.00))], icon_name="T_Icon_TimberPalisade_Canvas", qa_name="SM_FF_TimberPalisade_Canvas", az_deg=-34.0, el_deg=18.0)
-    sc.export_shop_mesh(WAVE, "SM_FF_IronLatticeFence", _build_iron_lattice_fence, [("UCX_SM_FF_IronLatticeFence_01", (0.0, 0.0, 1.00), (0.36, 3.98, 2.00))], icon_name="T_Icon_IronLatticeFence", qa_name="SM_FF_IronLatticeFence", az_deg=-34.0, el_deg=18.0)
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    only = ""
+    if "--only" in argv:
+        idx = argv.index("--only")
+        if idx + 1 < len(argv):
+            only = argv[idx + 1].strip().lower()
 
-    # 5-8. Barriers & Corner Bollard
-    sc.export_shop_mesh(WAVE, "SM_FF_StoneRoadBarrier", _build_stone_road_barrier, [("UCX_SM_FF_StoneRoadBarrier_01", (0.0, 0.0, 0.48), (3.98, 0.58, 0.96))], icon_name="T_Icon_StoneRoadBarrier", qa_name="SM_FF_StoneRoadBarrier", az_deg=-48.0, el_deg=22.0)
-    sc.export_shop_mesh(WAVE, "SM_FF_LowMasonryBarrier", lambda m, c: _build_masonry_barrier(False, m, c), [("UCX_SM_FF_LowMasonryBarrier_01", (0.0, 0.0, 0.50), (0.68, 3.98, 1.00))], icon_name="T_Icon_LowMasonryBarrier", qa_name="SM_FF_LowMasonryBarrier", az_deg=-36.0, el_deg=20.0)
-    sc.export_shop_mesh(WAVE, "SM_FF_TallBattlementBarrier", lambda m, c: _build_masonry_barrier(True, m, c), [("UCX_SM_FF_TallBattlementBarrier_01", (0.0, 0.0, 1.00), (0.68, 3.98, 2.00))], icon_name="T_Icon_TallBattlementBarrier", qa_name="SM_FF_TallBattlementBarrier", az_deg=-36.0, el_deg=18.0)
-    sc.export_shop_mesh(WAVE, "SM_FF_StoneCornerBollard", _build_stone_corner_bollard, [("UCX_SM_FF_StoneCornerBollard_01", (0.0, 0.0, 0.51), (1.06, 1.06, 1.03))], icon_name="T_Icon_StoneCornerBollard", qa_name="SM_FF_StoneCornerBollard")
+    if not only:
+        # 1-4. Fences & Railings
+        sc.export_shop_mesh(WAVE, "SM_FF_Fence_WoodIron", _build_fence_wood_iron, [("UCX_SM_FF_Fence_WoodIron_01", (0.02, 0.0, 0.56), (0.24, 7.96, 1.12))], icon_name="T_Icon_Fence_WoodIron", qa_name="SM_FF_Fence_WoodIron", az_deg=-34.0, el_deg=18.0)
+        sc.export_shop_mesh(WAVE, "SM_FF_Railing_WroughtIron", _build_railing_wrought_iron, [("UCX_SM_FF_Railing_WroughtIron_01", (0.0, 0.0, 0.46), (0.20, 3.98, 1.24))], icon_name="T_Icon_Railing_WroughtIron", qa_name="SM_FF_Railing_WroughtIron", az_deg=-36.0, el_deg=18.0)
+        sc.export_shop_mesh(WAVE, "SM_FF_TimberPalisade_Canvas", _build_palisade_canvas, [("UCX_SM_FF_TimberPalisade_Canvas_01", (0.0, 0.0, 1.00), (0.36, 3.98, 2.00))], icon_name="T_Icon_TimberPalisade_Canvas", qa_name="SM_FF_TimberPalisade_Canvas", az_deg=-34.0, el_deg=18.0)
+        sc.export_shop_mesh(WAVE, "SM_FF_IronLatticeFence", _build_iron_lattice_fence, [("UCX_SM_FF_IronLatticeFence_01", (0.0, 0.0, 1.00), (0.36, 3.98, 2.00))], icon_name="T_Icon_IronLatticeFence", qa_name="SM_FF_IronLatticeFence", az_deg=-34.0, el_deg=18.0)
 
-    # 9-12. Framework Foundations, Skylight & Ramp
-    sc.export_shop_mesh(WAVE, "SM_FF_FrameFloor_Flat", _build_frame_floor_flat, [("UCX_SM_FF_FrameFloor_Flat_01", (0.0, 0.0, 0.17), (8.00, 8.00, 0.38))], icon_name="T_Icon_FrameFloor_Flat", qa_name="SM_FF_FrameFloor_Flat", tri_budget=8000, el_deg=28.0)
-    ff4_ucx = [
-        ("UCX_SM_FF_FrameFoundation_4m_01", (0.0, 0.0, 0.16), (8.00, 8.00, 0.32)),
-        ("UCX_SM_FF_FrameFoundation_4m_02", (0.0, 0.0, 3.84), (8.00, 8.00, 0.32)),
-        ("UCX_SM_FF_FrameFoundation_4m_03", (-3.84, -3.84, 2.00), (0.36, 0.36, 4.00)),
-        ("UCX_SM_FF_FrameFoundation_4m_04", (3.84, -3.84, 2.00), (0.36, 0.36, 4.00)),
-        ("UCX_SM_FF_FrameFoundation_4m_05", (-3.84, 3.84, 2.00), (0.36, 0.36, 4.00)),
-        ("UCX_SM_FF_FrameFoundation_4m_06", (3.84, 3.84, 2.00), (0.36, 0.36, 4.00)),
-    ]
-    sc.export_shop_mesh(WAVE, "SM_FF_FrameFoundation_4m", _build_frame_foundation_4m, ff4_ucx, icon_name="T_Icon_FrameFoundation_4m", qa_name="SM_FF_FrameFoundation_4m", tri_budget=8000, el_deg=22.0)
-    sc.export_shop_mesh(WAVE, "SM_FF_SkylightFoundation", _build_skylight_foundation, [("UCX_SM_FF_SkylightFoundation_01", (0.0, 0.0, 0.50), (8.00, 8.00, 1.00))], icon_name="T_Icon_SkylightFoundation", qa_name="SM_FF_SkylightFoundation", tri_budget=8000, el_deg=28.0)
-    fr_ucx = [
-        (f"UCX_SM_FF_FrameRamp_4m_{i+1:02d}", (-3.5 + i * 1.0, 0.0, 1.85 - i * 0.25), (1.00, 7.98, 3.60 - i * 0.50))
-        for i in range(8)
-    ]
-    # Note: make stepped boxes tight along sloped face for both normal and Inverted orientation!
-    fr_ucx = [
-        (f"UCX_SM_FF_FrameRamp_4m_{i+1:02d}", (-3.5 + i * 1.0, 0.0, 3.60 - i * 0.50), (1.02, 7.98, 0.34))
-        for i in range(8)
-    ]
-    sc.export_shop_mesh(WAVE, "SM_FF_FrameRamp_4m", _build_frame_ramp_4m, fr_ucx, icon_name="T_Icon_FrameRamp_4m", qa_name="SM_FF_FrameRamp_4m", tri_budget=8000, az_deg=-38.0, el_deg=22.0)
+        # 5-8. Barriers & Corner Bollard
+        sc.export_shop_mesh(WAVE, "SM_FF_StoneRoadBarrier", _build_stone_road_barrier, [("UCX_SM_FF_StoneRoadBarrier_01", (0.0, 0.0, 0.48), (3.98, 0.58, 0.96))], icon_name="T_Icon_StoneRoadBarrier", qa_name="SM_FF_StoneRoadBarrier", az_deg=-48.0, el_deg=22.0)
+        sc.export_shop_mesh(WAVE, "SM_FF_LowMasonryBarrier", lambda m, c: _build_masonry_barrier(False, m, c), [("UCX_SM_FF_LowMasonryBarrier_01", (0.0, 0.0, 0.50), (0.68, 3.98, 1.00))], icon_name="T_Icon_LowMasonryBarrier", qa_name="SM_FF_LowMasonryBarrier", az_deg=-36.0, el_deg=20.0)
+        sc.export_shop_mesh(WAVE, "SM_FF_TallBattlementBarrier", lambda m, c: _build_masonry_barrier(True, m, c), [("UCX_SM_FF_TallBattlementBarrier_01", (0.0, 0.0, 1.00), (0.68, 3.98, 2.00))], icon_name="T_Icon_TallBattlementBarrier", qa_name="SM_FF_TallBattlementBarrier", az_deg=-36.0, el_deg=18.0)
+        sc.export_shop_mesh(WAVE, "SM_FF_StoneCornerBollard", _build_stone_corner_bollard, [("UCX_SM_FF_StoneCornerBollard_01", (0.0, 0.0, 0.51), (1.06, 1.06, 1.03))], icon_name="T_Icon_StoneCornerBollard", qa_name="SM_FF_StoneCornerBollard")
 
-    print("[WAVE S5a COMPLETE] 12 meshes + 12 icon pairs exported.")
+        # 9-12. Framework Foundations, Skylight & Ramp
+        sc.export_shop_mesh(WAVE, "SM_FF_FrameFloor_Flat", _build_frame_floor_flat, [("UCX_SM_FF_FrameFloor_Flat_01", (0.0, 0.0, 0.17), (8.00, 8.00, 0.38))], icon_name="T_Icon_FrameFloor_Flat", qa_name="SM_FF_FrameFloor_Flat", tri_budget=8000, el_deg=28.0)
+        ff4_ucx = [
+            ("UCX_SM_FF_FrameFoundation_4m_01", (0.0, 0.0, 0.16), (8.00, 8.00, 0.32)),
+            ("UCX_SM_FF_FrameFoundation_4m_02", (0.0, 0.0, 3.84), (8.00, 8.00, 0.32)),
+            ("UCX_SM_FF_FrameFoundation_4m_03", (-3.84, -3.84, 2.00), (0.36, 0.36, 4.00)),
+            ("UCX_SM_FF_FrameFoundation_4m_04", (3.84, -3.84, 2.00), (0.36, 0.36, 4.00)),
+            ("UCX_SM_FF_FrameFoundation_4m_05", (-3.84, 3.84, 2.00), (0.36, 0.36, 4.00)),
+            ("UCX_SM_FF_FrameFoundation_4m_06", (3.84, 3.84, 2.00), (0.36, 0.36, 4.00)),
+        ]
+        sc.export_shop_mesh(WAVE, "SM_FF_FrameFoundation_4m", _build_frame_foundation_4m, ff4_ucx, icon_name="T_Icon_FrameFoundation_4m", qa_name="SM_FF_FrameFoundation_4m", tri_budget=8000, el_deg=22.0)
+
+    if not only or only == "skylight":
+        sc.export_shop_mesh(WAVE, "SM_FF_SkylightFoundation", _build_skylight_foundation, [("UCX_SM_FF_SkylightFoundation_01", (0.0, 0.0, 0.50), (8.00, 8.00, 1.00))], icon_name="T_Icon_SkylightFoundation", qa_name="SM_FF_SkylightFoundation", tri_budget=8000, el_deg=28.0)
+
+    if not only:
+        fr_ucx = [
+            (f"UCX_SM_FF_FrameRamp_4m_{i+1:02d}", (-3.5 + i * 1.0, 0.0, 3.60 - i * 0.50), (1.02, 7.98, 0.34))
+            for i in range(8)
+        ]
+        sc.export_shop_mesh(WAVE, "SM_FF_FrameRamp_4m", _build_frame_ramp_4m, fr_ucx, icon_name="T_Icon_FrameRamp_4m", qa_name="SM_FF_FrameRamp_4m", tri_budget=8000, az_deg=-38.0, el_deg=22.0)
+        print("[WAVE S5a COMPLETE] 12 meshes + 12 icon pairs exported.")
+    else:
+        print(f"[WAVE S5a COMPLETE] Targeted export '{only}' finished.")
     return 0
 
 

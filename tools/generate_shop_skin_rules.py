@@ -41,6 +41,14 @@ SKIP_TIMBER_SET_CLASSES = {
     'Build_Wall_Window_8x4_03_C',
     'Build_Wall_Window_8x4_04_C',
 }
+SKIP_CUSTOM_SHOP_CLASSES = {
+    'Build_FoundationGlass_01_C',
+    'Build_Wall_Window_8x4_05_C',
+    'Build_Wall_Window_8x4_06_C',
+    'Build_Wall_Window_8x4_07_C',
+    'Build_Wall_Window_Thin_8x4_01_C',
+    'Build_Wall_Window_Thin_8x4_02_C',
+}
 
 by_cls = {s['BlueprintClass']: s for s in specs}
 by_name = collections.defaultdict(list)
@@ -56,6 +64,8 @@ for i in reg:
     if not s: unmatched.append((i['tier'], n)); continue
     bp = s['BlueprintClass']
     pkg = '/Game/' + s['PackagePath'].split('Content/', 1)[1].rsplit('.', 1)[0]
+    if bp in SKIP_CUSTOM_SHOP_CLASSES:
+        continue
     # Skip Tier 2 FicsitSet foundations and FicsitWallSet walls already owned by ApplyFoundationMaterialOverrides / ApplyWallMaterialOverrides
     if i['tier'] == 2 and (
         'FicsitSet' in pkg

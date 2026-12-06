@@ -174,8 +174,8 @@ def _make_grand_asm_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Co
     parts: list[bpy.types.Object] = []
 
     # 1. Monumental Basalt & Stone Foundation Plinth (X: +-8.6, Y: -7.9..+8.4) + 11 Anchor Piers
-    parts.append(_p("Asm_Foundation", mp.bm_box((0.0, 0.15, 0.72), (16.80, 15.80, 1.44)), basalt, col, 0.04))
-    parts.append(_p("Asm_FloorCornice", mp.bm_box((0.0, 0.15, 1.54), (17.20, 16.20, 0.28)), stone, col, 0.03))
+    parts.append(_p("Asm_Foundation", mp.bm_box((0.0, 0.25, 0.72), (16.80, 14.90, 1.44)), basalt, col, 0.04))
+    parts.append(_p("Asm_FloorCornice", mp.bm_box((0.0, 0.25, 1.54), (17.20, 15.20, 0.28)), stone, col, 0.03))
     for sname, (fx, fy, _fz) in GRAND_ASM_SOCKETS:
         parts.append(_p(f"Asm_Pier_{sname}", mp.bm_frustum(0.0, 1.62, 0.65, 0.65, 0.52, 0.52, fx, fy), stone, col, 0.0))
 
@@ -222,7 +222,7 @@ def _make_grand_asm_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Co
     # 4. 4 Front Input Conveyor Hoods (+Y) + 1 Rear Output Hood (-Y), ALL with M_FF_PortVoid!
     for idx, ix in enumerate((+6.00, +2.00, -2.00, -6.00)):
         _add_conveyor_hood(parts, f"Asm_In{idx}", ix, +8.75, 0.0, +1.0, mats, col)
-    _add_conveyor_hood(parts, "Asm_Out0", 0.00, -8.00, 0.0, -1.0, mats, col)
+    _add_conveyor_hood(parts, "Asm_Out0", 0.00, -8.00, 0.0, -1.0, mats, col, void_depth=0.50)
 
     # 5. Exact Power Mast at (+8.40, -4.95, 10.15) & Grounded Production Indicator Mast at (-6.93, -5.24, 11.19)
     parts.append(_p("Asm_PowBase", mp.bm_box((8.40, -4.95, 4.40), (1.10, 1.10, 8.80)), iron, col, 0.015))

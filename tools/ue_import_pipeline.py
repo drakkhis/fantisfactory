@@ -957,6 +957,8 @@ def run_ue_import(manifest_path: Path) -> None:
         sm_data.set_editor_property("convert_scene_unit", False)
         sm_data.set_editor_property("import_uniform_scale", float(mesh_spec.get("scale", 1.0)))
         sm_data.set_editor_property("remove_degenerates", True)
+        if bool(mesh_spec.get("import_vertex_colors", False)):
+            sm_data.set_editor_property("vertex_color_import_option", unreal.VertexColorImportOption.REPLACE)
 
         task = unreal.AssetImportTask()
         task.filename = str(REPO_ROOT / mesh_spec["fbx"])

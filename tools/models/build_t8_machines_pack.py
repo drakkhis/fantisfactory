@@ -846,7 +846,7 @@ def build_runed_deep_bore_mk3() -> None:
     # 1. Fortified Stone Ore-Crusher Bastion & Vaulted Output Chute Viaduct (Y=-7.3..-0.6)
     parts.append(_p("DBM3_LowerCollar", mp.bm_tube_ring((0.0, 0.0, 0.95), 2.85, 1.52, 1.05, 16, "Z"), basalt, col, 0.0))
     parts.append(_p("DBM3_CollarRim", mp.bm_tube_ring((0.0, 0.0, 1.52), 2.55, 1.58, 0.24, 16, "Z"), brass, col, 0.0))
-    parts.append(_p("DBM3_ChuteDeck", mp.bm_box((0.0, -4.15, 1.50), (3.40, 6.80, 1.85)), stone, col, 0.02))
+    parts.append(_p("DBM3_ChuteDeck", mp.bm_box((0.0, -4.00, 1.50), (3.40, 6.50, 1.85)), stone, col, 0.02))
     parts.append(_p("DBM3_ChuteSlant", mp.bm_beam((0.0, -0.75, 4.10), (0.0, -7.10, 1.65), 1.95, 0.75), iron, col, 0.015))
     mp.add_riveted_iron_strap(parts, "DBM3_ChuteStrap", (0.0, -4.15, 2.48), (3.55, 0.42, 0.32), iron, col, rivet_count=4, rivet_axis="X", rivet_face="+Z")
     mp.add_pressure_gauge(parts, "DBM3_BaseGauge", (1.76, -3.60, 2.15), "+X", 0.32, brass, gold, iron, col)

@@ -290,10 +290,10 @@ def _rl_top(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> l
         parts.append(_p(f"RLT_Cheek_{sy}", mp.bm_box((0.29, sy * 0.96, 0.59), (1.46, 0.14, 1.14)), basalt, col, 0.014))
         parts.append(_p(f"RLT_Flange_{sy}", mp.bm_box((0.96, sy * 0.965, 0.59), (0.20, 0.21, 1.14)), gold, col, 0.01))
         parts.append(_p(f"RLT_Rune_{sy}", mp.bm_box((0.30, sy * 1.04, 0.59), (1.05, 0.03, 0.10)), cyan, col, 0.0))
-        parts.append(_p(f"RLT_Gear_{sy}", mp.bm_spur_gear((-0.05, sy * 0.96, 0.62), 0.32, 0.25, 0.12, 0.10, 10, "Y"), gold, col))
+        parts.append(_p(f"RLT_Gear_{sy}", mp.bm_spur_gear((-0.20, sy * 0.96, 1.09), 0.24, 0.19, 0.09, 0.10, 10, "Y"), gold, col))
     parts.append(_p("RLT_Sill", mp.bm_box((0.32, 0.0, -0.07), (1.52, 2.18, 0.18)), iron, col, 0.01))
-    parts.append(_p("RLT_Drum", mp.bm_cylinder((-0.05, 0.0, 0.62), 0.34, 1.66, 14, "Y"), brass, col, 0.0))
-    parts.append(_p("RLT_Axle", mp.bm_cylinder((-0.05, 0.0, 0.62), 0.10, 2.18, 10, "Y"), iron, col, 0.0))
+    parts.append(_p("RLT_Drum", mp.bm_cylinder((-0.20, 0.0, 1.09), 0.16, 1.66, 14, "Y"), brass, col, 0.0))
+    parts.append(_p("RLT_Axle", mp.bm_cylinder((-0.20, 0.0, 1.09), 0.08, 2.18, 10, "Y"), iron, col, 0.0))
     mp.add_port_void_plane(parts, "RLT_PortVoid", (-0.75, 0.0, 0.58), 1.66, 1.12, "+X", col, thickness=0.04, mat_void=mats["M_FF_PortVoid"])
     return parts
 
@@ -797,13 +797,14 @@ def build_fluid_coach_depot() -> None:
     parts: list[bpy.types.Object] = []
 
     # 1. Coach-House Masonry Plinth, Stepped Cornice & Slate Pitched Hall Roof (X=[-4.8..+9.9], Y=[+4.85..+9.85])
-    parts.append(_p("FCD_HallPlinth", mp.bm_frustum(0.0, 1.05, 7.45, 2.60, 7.25, 2.48, cx=2.55, cy=7.35), basalt, col, 0.03))
+    parts.append(_p("FCD_HallPlinth", mp.bm_frustum(0.0, 1.05, 7.45, 2.50, 7.25, 2.38, cx=2.55, cy=7.25), basalt, col, 0.03))
     parts.append(_p("FCD_HallBody", mp.bm_box((2.55, 7.35, 3.25), (14.10, 4.70, 4.35)), stone, col, 0.025))
     parts.append(_p("FCD_Cornice", mp.bm_box((2.55, 7.35, 5.56), (14.65, 5.15, 0.34)), mahog, col, 0.02))
     parts.append(_p("FCD_HallRoofDeck", mp.bm_box((2.55, 7.35, 5.88), (14.50, 5.00, 0.32)), basalt, col, 0.02))
     for px in (-4.40, -1.00, +2.50, +6.00, +9.40):
         parts.append(_p(f"FCD_QuoinF_{px:.1f}", mp.bm_box((px, 4.95, 3.25), (0.56, 0.28, 4.35)), basalt, col, 0.015))
-        parts.append(_p(f"FCD_QuoinR_{px:.1f}", mp.bm_box((px, 9.75, 3.25), (0.56, 0.28, 4.35)), basalt, col, 0.015))
+        rx = 5.45 if abs(px - 6.00) < 0.01 else px
+        parts.append(_p(f"FCD_QuoinR_{px:.1f}", mp.bm_box((rx, 9.75, 3.25), (0.56, 0.28, 4.35)), basalt, col, 0.015))
     # Mullioned Workshop Windows + Lantern Sconces along Front Coach-Bay Wall (Y=+4.95) & Gable Ends
     for wx_w in (-2.70, +0.75, +4.25, +7.70):
         mp.add_mullioned_window(parts, f"FCD_FrontWin_{wx_w:.1f}", (wx_w, 4.92, 3.35), 1.45, 1.55, 0.22, "-Y", mahog, iron, ember, col)
@@ -816,7 +817,7 @@ def build_fluid_coach_depot() -> None:
         parts.append(_p(f"FCD_Bollard_{bx_b:.1f}_{by_b:.1f}", mp.bm_cylinder((bx_b, by_b, 0.46), 0.20, 0.64, 10, "Z", radius2=0.14), iron, col, 0.0))
 
     # 2. Rear Ports along Y=+10.05 + Curved Copper Riser Manifold up into Twin Horizontal Roof Cisterns!
-    t5_mach._add_belt_port_bay(parts, "FCD_FuelBeltIn", (7.00, 10.053, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58)
+    t5_mach._add_belt_port_bay(parts, "FCD_FuelBeltIn", (7.00, 10.053, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.28)
     for pz in (1.80, 3.80):
         t5_mach._add_pipe_port_collar(parts, f"FCD_PipeOut_{pz:.1f}", (-3.00, 10.058, pz), +1.0, copper, brass, iron, void, col, neck_len=0.75)
         t5_mach._add_pipe_port_collar(parts, f"FCD_PipeIn_{pz:.1f}", (3.00, 10.046, pz), +1.0, copper, brass, iron, void, col, neck_len=0.75)

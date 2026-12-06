@@ -43,7 +43,7 @@ All 9 concept reference sheets live under `assets/concepts/`:
 - [`T0_03_Logistics_And_Hearth_Sheet.png`](../assets/concepts/tier00/T0_03_Logistics_And_Hearth_Sheet.png) — Mk.1 Wooden Roller Belt curve, Timber Power Post, Hearth Burner, and Timber Storage Chest.
 
 ### Tier 1 — Wrought Iron & Early Automation (`assets/concepts/tier01/`)
-- [`T1_01_Machines_Bloomery_Sawmill.png`](../assets/concepts/tier01/T1_01_Machines_Bloomery_Sawmill.png) — Stone Bloomery (Smelter), Timber Sawmill (Constructor), and Timber-Frame Auger (Miner Mk.1).
+- [`T1_01_Machines_Bloomery_Sawmill.png`](../assets/concepts/tier01/T1_01_Machines_Bloomery_Sawmill.png) — Stone Bloomery (Smelter), Guild Shaping Mill (Constructor), and Timber-Frame Auger (Miner Mk.1).
 - [`T1_02_Spire_Phase1_And_Study.png`](../assets/concepts/tier01/T1_02_Spire_Phase1_And_Study.png) — The Spire of Ascension — Phase 1 (timber scaffolding, pulley cranes, summoning brazier) + Scholar's Study (MAM) inset.
 - [`T1_03_Logistics_And_Materials_Sheet.png`](../assets/concepts/tier01/T1_03_Logistics_And_Materials_Sheet.png) — Mk.1 Wooden Bucket Lift, Timber Splitter & Merger, Wooden Lookout Tower, plus Wrought Iron Plate, Copper Ore, Copper Ingot, Drawn Copper Wire, and Fired Brick studies.
 

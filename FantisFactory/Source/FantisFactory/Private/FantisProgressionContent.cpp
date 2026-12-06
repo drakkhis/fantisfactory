@@ -3134,15 +3134,15 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  nullptr, nullptr, nullptr, TEXT("Desc_XmasDataCartridge4") },
 		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasBranch.Desc_XmasBranch_C"),
 		  TEXT("Evergreen Bough"), TEXT("Bough"),
-		  TEXT("Fragrant pine bough shaped from Frosttide Gifts inside a Timber Sawmill."),
+		  TEXT("Fragrant pine bough shaped from Frosttide Gifts inside a Guild Shaping Mill."),
 		  nullptr, nullptr, nullptr, TEXT("Desc_XmasBranch") },
 		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_CandyCane.Desc_CandyCane_C"),
 		  TEXT("Sugar-Spun Cane"), TEXT("Candy Cane"),
-		  TEXT("Striped peppermint sugar cane turned from Frosttide Gifts inside a Timber Sawmill."),
+		  TEXT("Striped peppermint sugar cane turned from Frosttide Gifts inside a Guild Shaping Mill."),
 		  nullptr, nullptr, nullptr, TEXT("Desc_CandyCane") },
 		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasBow.Desc_XmasBow_C"),
 		  TEXT("Frosttide Ribbon"), TEXT("Ribbon"),
-		  TEXT("Woven crimson ribbon tied from Frosttide Gifts inside a Timber Sawmill."),
+		  TEXT("Woven crimson ribbon tied from Frosttide Gifts inside a Guild Shaping Mill."),
 		  nullptr, nullptr, nullptr, TEXT("Desc_XmasBow") },
 		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_XmasBall1.Desc_XmasBall1_C"),
 		  TEXT("Crimson Frosttide Bauble"), TEXT("Crimson Bauble"),
@@ -3174,11 +3174,11 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  nullptr, nullptr, nullptr, TEXT("Desc_XmasStar") },
 		{ TEXT("/Game/FactoryGame/Events/Christmas/Parts/Desc_Snow.Desc_Snow_C"),
 		  TEXT("Conjured Snow"), TEXT("Snow"),
-		  TEXT("Crystallized winter ether refined from Frosttide Gifts inside a Timber Sawmill."),
+		  TEXT("Crystallized winter ether refined from Frosttide Gifts inside a Guild Shaping Mill."),
 		  nullptr, nullptr, nullptr, TEXT("Desc_Snow") },
 		{ TEXT("/Game/FactoryGame/Resource/Parts/SnowballProjectile/Desc_SnowballProjectile.Desc_SnowballProjectile_C"),
 		  TEXT("Packed Snowball"), TEXT("Snowball"),
-		  TEXT("Alchemically bound snowball pressed from Conjured Snow inside a Timber Sawmill."),
+		  TEXT("Alchemically bound snowball pressed from Conjured Snow inside a Guild Shaping Mill."),
 		  nullptr, nullptr, nullptr, TEXT("Desc_SnowballProjectile") },
 		{ TEXT("/Game/FactoryGame/Resource/Equipment/StunSpear/BP_EquipmentDescriptorCandyCane.BP_EquipmentDescriptorCandyCane_C"),
 		  TEXT("Peppermint Cudgel"), TEXT("Cudgel"),
@@ -3807,8 +3807,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Masonry blast chimney that reduces Bog Iron and Malachite into Crude Wrought Iron and Copper Bars."),
 		  TEXT("Build_SmelterMk1") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/ConstructorMk1/Build_ConstructorMk1.Build_ConstructorMk1_C"),
-		  TEXT("Timber Sawmill"),
-		  TEXT("Water-and-line-driven saw and press framing that cuts Timber Planks, dresses Cut Stone, and shapes iron plates."),
+		  TEXT("Guild Shaping Mill"),
+		  TEXT("Belt-driven timber-and-iron press, shear, and shaping mill that crafts Timber Planks, Wrought Iron Plates and Rods, Copper Wire, Cut Stone, and single-input guild fittings."),
 		  TEXT("Build_ConstructorMk1") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/MinerMK1/Build_MinerMk1.Build_MinerMk1_C"),
 		  TEXT("Timber-Frame Auger"),
@@ -4927,8 +4927,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ { kDescIronRodPath, TEXT("Desc_IronRod"), 20 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 10 } },
 		0.0f, TEXT("Schematic_Tutorial1_5"));
 	ApplyMilestone(TEXT("/Game/FactoryGame/Schematics/Tutorial/Schematic_Tutorial2.Schematic_Tutorial2_C"),
-		TEXT("Keep Upgrade 3: Sawmill & Joinery"),
-		TEXT("Equips The Keep with the Timber Sawmill, Cut Stone masonry, Iron Rivets & Bolts, Riveted Iron Plates, and illuminated Lantern Posts."),
+		TEXT("Keep Upgrade 3: Shaping & Joinery"),
+		TEXT("Equips The Keep with the Guild Shaping Mill, Cut Stone masonry, Iron Rivets & Bolts, Riveted Iron Plates, and illuminated Lantern Posts."),
 		{ { kDescPlanksPath, TEXT("TimberPlanks"), 20 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 20 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 20 }, { kDescWirePath, TEXT("Desc_Wire"), 20 } },
 		0.0f, TEXT("Schematic_Tutorial2"));
 	ApplyMilestone(TEXT("/Game/FactoryGame/Schematics/Tutorial/Schematic_Tutorial3.Schematic_Tutorial3_C"),
@@ -5877,7 +5877,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Charts safe arcane containment wards for channeling living Somersloop loops inside your workshops."),
 		  TEXT("Research_Alien_BoosterBlocker") },
 		{ TEXT("/Game/FactoryGame/Schematics/Research/AlienTech_RS/Research_Alien_ProductionBooster.Research_Alien_ProductionBooster_C"), TEXT("Arcane Workshop Amplifier"),
-		  TEXT("Attunes Somersloop amplification sockets across every bloomery, sawmill, mason, and forge you construct."),
+		  TEXT("Attunes Somersloop amplification sockets across every bloomery, shaping mill, mason, and forge you construct."),
 		  TEXT("Research_Alien_ProductionBooster") },
 		// Tier 5 Scholar's Study (MAM) Nodes
 		{ TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_5.Research_Caterium_5_C"), TEXT("Swift-Weave Conduit"),
@@ -6321,17 +6321,17 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	ApplyMilestone(
 		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_1.Research_XMas_1_C"),
 		TEXT("Great Solstice Evergreen: Foundation"),
-		TEXT("Claim the First Day Solstice Scroll from Panel 1 of the Solstice Advent Calendar on The Keep's front porch wall to begin Frosttide studies and shape Evergreen Boughs in the Timber Sawmill."),
+		TEXT("Claim the First Day Solstice Scroll from Panel 1 of the Solstice Advent Calendar on The Keep's front porch wall to begin Frosttide studies and shape Evergreen Boughs in the Guild Shaping Mill."),
 		{}, -1.0f, TEXT("Research_XMas_1"));
 	ApplyMilestone(
 		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_1-1.Research_XMas_1-1_C"),
 		TEXT("Peppermint Cudgel"),
-		TEXT("Unlocks Sugar-Spun Cane refining in the Timber Sawmill and the Peppermint Cudgel craft at the Artisan's Anvil."),
+		TEXT("Unlocks Sugar-Spun Cane refining in the Guild Shaping Mill and the Peppermint Cudgel craft at the Artisan's Anvil."),
 		{}, -1.0f, TEXT("Research_XMas_1-1"));
 	ApplyMilestone(
 		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_1-2.Research_XMas_1-2_C"),
 		TEXT("Peppermint Garlands"),
-		TEXT("Unlocks Frosttide Ribbon weaving in the Timber Sawmill and oversized Peppermint Garlands."),
+		TEXT("Unlocks Frosttide Ribbon weaving in the Guild Shaping Mill and oversized Peppermint Garlands."),
 		{}, -1.0f, TEXT("Research_XMas_1-2"));
 	ApplyMilestone(
 		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_2.Research_XMas_2_C"),
@@ -6341,7 +6341,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	ApplyMilestone(
 		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_2-1.Research_XMas_2-1_C"),
 		TEXT("A Frosty Companion"),
-		TEXT("Unlocks Conjured Snow refining in the Timber Sawmill and Frosttide Snowman sculpting."),
+		TEXT("Unlocks Conjured Snow refining in the Guild Shaping Mill and Frosttide Snowman sculpting."),
 		{}, -1.0f, TEXT("Research_XMas_2-1"));
 	ApplyMilestone(
 		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_2-2.Research_XMas_2-2_C"),
@@ -6376,7 +6376,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	ApplyMilestone(
 		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_4-2.Research_XMas_4-2_C"),
 		TEXT("Packed Snowballs!"),
-		TEXT("Unlocks Packed Snowball pressing in the Timber Sawmill for brisk winter skirmishes."),
+		TEXT("Unlocks Packed Snowball pressing in the Guild Shaping Mill for brisk winter skirmishes."),
 		{}, -1.0f, TEXT("Research_XMas_4-2"));
 	ApplyMilestone(
 		TEXT("/Game/FactoryGame/Schematics/Research/XMas_RS/Research_XMas_5.Research_XMas_5_C"),
@@ -6447,7 +6447,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 			TreeCDO->mPreUnlockDescription = FText::FromString(
 				TEXT("Recover a Runic Cipher-Slate from a fallen Arrival Vessel across the realm to decipher forgotten Guild workshop formulas in the Scholar's Study."));
 			TreeCDO->mPostUnlockDescription = FText::FromString(
-				TEXT("Decipher salvaged Runic Cipher-Slates in the Scholar's Study to uncover alternate forge, sawmill, masonry, and clockwork formulas."));
+				TEXT("Decipher salvaged Runic Cipher-Slates in the Scholar's Study to uncover alternate forge, shaping mill, masonry, and clockwork formulas."));
 #if !UE_SERVER
 			if (!IsRunningDedicatedServer())
 			{
@@ -6527,12 +6527,12 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_Screw.Schematic_Alternate_Screw_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Screw.Recipe_Alternate_Screw_C"),
 		  TEXT("Alternate: Cast Iron Rivets"),
-		  TEXT("Casts Iron Rivets & Bolts directly from Crude Wrought Iron bars in the Timber Sawmill, skipping Iron Fittings."),
+		  TEXT("Casts Iron Rivets & Bolts directly from Crude Wrought Iron bars in the Guild Shaping Mill, skipping Iron Fittings."),
 		  TEXT("Alternate_Screw") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_Wire1.Schematic_Alternate_Wire1_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Wire_1.Recipe_Alternate_Wire_1_C"),
 		  TEXT("Alternate: Iron-Drawn Wire"),
-		  TEXT("Draws conductive wire directly from Crude Wrought Iron bars in the Timber Sawmill without requiring Malachite."),
+		  TEXT("Draws conductive wire directly from Crude Wrought Iron bars in the Guild Shaping Mill without requiring Malachite."),
 		  TEXT("Alternate_Wire1") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_IngotIron.Schematic_Alternate_IngotIron_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_IngotIron.Recipe_Alternate_IngotIron_C"),
@@ -6562,17 +6562,17 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_Coal1.Schematic_Alternate_Coal1_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Coal_1.Recipe_Alternate_Coal_1_C"),
 		  TEXT("Alternate: Master-Kiln Anthracite (Timber)"),
-		  TEXT("Slow-chars Timber Logs inside a Timber Sawmill at a steady four-to-one yield of Anthracite Coal."),
+		  TEXT("Slow-chars Timber Logs inside a Guild Shaping Mill at a steady four-to-one yield of Anthracite Coal."),
 		  TEXT("Alternate_Coal1") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_Coal2.Schematic_Alternate_Coal2_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Coal_2.Recipe_Alternate_Coal_2_C"),
 		  TEXT("Alternate: Compressed Peat-Coal (Biomass)"),
-		  TEXT("Presses and chars Mulched Biomass into Anthracite Coal inside a Timber Sawmill."),
+		  TEXT("Presses and chars Mulched Biomass into Anthracite Coal inside a Guild Shaping Mill."),
 		  TEXT("Alternate_Coal2") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_Wire2.Schematic_Alternate_Wire2_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Wire_2.Recipe_Alternate_Wire_2_C"),
 		  TEXT("Alternate: Sun-Gold Drawn Wire"),
-		  TEXT("Draws abundant conductive wire from a single Sun-Gold Ingot inside the Timber Sawmill."),
+		  TEXT("Draws abundant conductive wire from a single Sun-Gold Ingot inside the Guild Shaping Mill."),
 		  TEXT("Alternate_Wire2") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_Quickwire.Schematic_Alternate_Quickwire_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Quickwire.Recipe_Alternate_Quickwire_C"),
@@ -6607,12 +6607,12 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_SteelRod.Schematic_Alternate_SteelRod_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_SteelRod.Recipe_Alternate_SteelRod_C"),
 		  TEXT("Alternate: Steel-Forged Fittings"),
-		  TEXT("Turns Crucible Steel Ingots directly into four Iron Fittings apiece inside the Timber Sawmill."),
+		  TEXT("Turns Crucible Steel Ingots directly into four Iron Fittings apiece inside the Guild Shaping Mill."),
 		  TEXT("Alternate_SteelRod") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_Screw2.Schematic_Alternate_Screw2_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Screw_2.Recipe_Alternate_Screw_2_C"),
 		  TEXT("Alternate: Girder-Cut Iron Rivets"),
-		  TEXT("Shears a single Steel Girder into fifty-two Iron Rivets & Bolts per cycle inside the Timber Sawmill."),
+		  TEXT("Shears a single Steel Girder into fifty-two Iron Rivets & Bolts per cycle inside the Guild Shaping Mill."),
 		  TEXT("Alternate_Screw2") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update9/Schematic_Alternate_SteelCastedPlate.Schematic_Alternate_SteelCastedPlate_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update9/Recipe_Alternate_SteelCastedPlate.Recipe_Alternate_SteelCastedPlate_C"),
@@ -6632,7 +6632,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update9/Schematic_Alternate_SteelPipe_Iron.Schematic_Alternate_SteelPipe_Iron_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update9/Recipe_Alternate_SteelPipe_Iron.Recipe_Alternate_SteelPipe_Iron_C"),
 		  TEXT("Alternate: Wrought-Iron Tubing"),
-		  TEXT("Rolls Crude Wrought Iron directly into heavy Brass Tubing inside the Timber Sawmill without consuming Anthracite Coal."),
+		  TEXT("Rolls Crude Wrought Iron directly into heavy Brass Tubing inside the Guild Shaping Mill without consuming Anthracite Coal."),
 		  TEXT("Alternate_SteelPipe_Iron") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_Rotor.Schematic_Alternate_Rotor_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Rotor.Recipe_Alternate_Rotor_C"),
@@ -6773,7 +6773,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_SteelCanister.Schematic_Alternate_SteelCanister_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_SteelCanister.Recipe_Alternate_SteelCanister_C"),
 		  TEXT("Alternate: Steel-Spun Alchemical Flask"),
-		  TEXT("Turns pure Crucible Steel Ingots inside the Timber Sawmill into durable Empty Alchemical Flasks."),
+		  TEXT("Turns pure Crucible Steel Ingots inside the Guild Shaping Mill into durable Empty Alchemical Flasks."),
 		  TEXT("Alternate_SteelCanister") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_CoatedCable.Schematic_Alternate_CoatedCable_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_CoatedCable.Recipe_Alternate_CoatedCable_C"),
@@ -6910,12 +6910,12 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update9/Schematic_Alternate_AluminumRod.Schematic_Alternate_AluminumRod_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update9/Recipe_Alternate_AluminumRod.Recipe_Alternate_AluminumRod_C"),
 		  TEXT("Alternate: Sky-Silver Iron Rods"),
-		  TEXT("Draws lightweight Sky-Silver Ingots through a Timber Sawmill die to flood workshops with Wrought Iron Rods."),
+		  TEXT("Draws lightweight Sky-Silver Ingots through a Guild Shaping Mill die to flood workshops with Wrought Iron Rods."),
 		  TEXT("Alternate_AluminumRod") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update9/Schematic_Alternate_SteelBeam_Aluminum.Schematic_Alternate_SteelBeam_Aluminum_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update9/Recipe_Alternate_SteelBeam_Aluminum.Recipe_Alternate_SteelBeam_Aluminum_C"),
 		  TEXT("Alternate: Sky-Silver Trussed Beams"),
-		  TEXT("Alloys Sky-Silver Ingots with Crucible Steel inside a Timber Sawmill for brisk Forged Steel Beam output."),
+		  TEXT("Alloys Sky-Silver Ingots with Crucible Steel inside a Guild Shaping Mill for brisk Forged Steel Beam output."),
 		  TEXT("Alternate_SteelBeam_Aluminum") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update9_Ingots/Schematic_Alternate_CateriumIngot_Leached.Schematic_Alternate_CateriumIngot_Leached_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update9_Ingots/Recipe_Alternate_CateriumIngot_Leached.Recipe_Alternate_CateriumIngot_Leached_C"),

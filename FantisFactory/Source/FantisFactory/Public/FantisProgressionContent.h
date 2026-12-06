@@ -59,7 +59,7 @@ public:
 };
 
 /**
- * Starter recipe crafting 4 Timber Planks from 1 Wood at Workbench or Timber Sawmill.
+ * Starter recipe crafting 4 Timber Planks from 1 Wood at Workbench or Guild Shaping Mill.
  */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_TimberPlanks : public UFGRecipe
@@ -460,7 +460,7 @@ public:
 	URecipe_FF_BrassIngot();
 };
 
-/** Timber Sawmill recipe pressing Brass Ingots -> Boiler Plates. */
+/** Guild Shaping Mill recipe pressing Brass Ingots -> Boiler Plates. */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_BoilerPlate : public UFGRecipe
 {

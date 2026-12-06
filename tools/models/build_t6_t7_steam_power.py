@@ -193,6 +193,7 @@ def _add_fuel_belt_hood(
     col: bpy.types.Collection,
     cheek_mat: bpy.types.Material,
     lintel_mat: bpy.types.Material,
+    void_offset: float = 0.98,
 ) -> None:
     """belt input hood facing -Y extending cleanly past port plane with recessed M_FF_PortVoid."""
     basalt = mats["M_FF_DarkBasalt"]
@@ -208,7 +209,7 @@ def _add_fuel_belt_hood(
     mp.add_port_void_plane(
         parts,
         f"{prefix}_ThroatVoid",
-        (fx, fy + 0.98, 1.56),
+        (fx, fy + void_offset, 1.56),
         1.88,
         1.10,
         "-Y",
@@ -761,7 +762,7 @@ def build_arcane_boiler() -> None:
     _build_arcane_boiler_bastions_and_hearths(parts, mats, export_col)
 
     # 2. Ports: Fuel Belt (-4.00, -8.60, 1.00), Water Pipe (+4.00, -8.60, 1.75), Steam Out (0.00, +8.60, 1.75)
-    _add_fuel_belt_hood(parts, "AB_FuelIn", (-4.00, -8.60, 1.00), mats, export_col, mithril, gold)
+    _add_fuel_belt_hood(parts, "AB_FuelIn", (-4.00, -8.60, 1.00), mats, export_col, mithril, gold, void_offset=0.68)
     parts.append(_p("AB_HopperPlinth", mp.bm_box((-4.00, -7.15, 2.95), (2.20, 1.85, 1.35)), iron, export_col, 0.0))
     parts.append(_p("AB_HopperCup", mp.bm_frustum(3.60, 5.45, 1.28, 1.08, 0.88, 0.72, cx=-4.00, cy=-6.85), mithril, export_col, 0.0))
     parts.append(_p("AB_HopperRim", mp.bm_box((-4.00, -6.85, 5.56), (2.05, 1.72, 0.24)), gold, export_col, 0.0))

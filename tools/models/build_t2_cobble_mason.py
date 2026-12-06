@@ -181,8 +181,8 @@ def build_cobble_gear_mason() -> int:
 
     # Twin internal timber feed troughs from Input0/1 merging onto the Anvil Die -> Output0
     for sx in (-1.0, 1.0):
-        parts.append(mp.create_part(f"Mason_InChute_{sx}", mp.bm_beam((sx * 2.00, 4.95, 1.04), (sx * 0.65, 1.15, 1.98), 1.05, 0.16), iron, export_col, 0.01, bevel_segments=1))
-    parts.append(mp.create_part("Mason_OutChute", mp.bm_beam((0.0, -1.15, 1.98), (0.0, -5.05, 1.04), 1.18, 0.16), iron, export_col, 0.01, bevel_segments=1))
+        parts.append(mp.create_part(f"Mason_InChute_{sx}", mp.bm_beam((sx * 2.00, 4.65, 1.04), (sx * 0.65, 1.15, 1.98), 1.05, 0.16), iron, export_col, 0.01, bevel_segments=1))
+    parts.append(mp.create_part("Mason_OutChute", mp.bm_beam((0.0, -1.15, 1.98), (0.0, -4.45, 1.04), 0.16, 1.18), iron, export_col, 0.01, bevel_segments=1))
 
     # 5. Three Large Meshed Exterior Spur Gears on -X Flank (matching T2_02 left hero silhouette) + +X Flywheel
     gears = [
