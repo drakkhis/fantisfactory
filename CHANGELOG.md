@@ -1,5 +1,21 @@
 # FantisFactory Changelog
 
+## [0.6.0] - 2026-12-06 (Beta)
+
+### Beta Milestone — Complete 10-Tier Progression (Tiers 0–9) & Phase 5 Grand Finale
+- **Tier 9 — Celestial Overhaul:** Added custom AAA Tier 9 assets, icons, and progression for **Arcane Singularity Forge** (rotating rings & Nebula Core), **Celestial Altar** (animated astrolabe & clear pipe clearance), **Main & Satellite Astral Gates** with Halos, **Mk.6 Astral Conduit Belts & Astral Light Lifts**, **Spire of Ascension (Phase 5)** with **Aurora Ribbons**, **Celestial Crown**, and **Floating Sanctuaries**, plus full Tier 9 items and normalized icons (**Philosopher's Stone**, **Arcane Diamond**, **Ascendant Aetherium**, **Aetherium Mana Rod**, **Astral Ingot**, **Astral Power Matrix**, **Astral Sigil Lattice**, **Astral Warp Vessel**, **Chrono Arcane Matrix**, **Chrono Shard**, **Crystallized Void Sphere**, **Grand Grimoire Nexus**, and **Reality Anchor**).
+- **Phase 5 Grand Finale & Arcane Spire Ascension Console:** Overhauled the Phase 5 Launch Console with an always-on `1546×1024` mahogany & brass panel, high-contrast obsidian scrying monitor, true circular `1..7` Astrolabe Dial, `10..0` Ley-Line Stabilizer sliders, Ascension Lever, ritual buttons (*Dust the Grimoires* / *Feed the Familiar* / *Warm the Wizard's Tea*), complete fantasy status/log rewrites (`> Familiar Fed.....Completed!`, etc.), custom arcane UI SFX, and fantasy-themed End Credits.
+- **Choreographed 125s Sky Finale, Master Aldric VO & Astral Portal:** Added progressive Sky Runic Circles (`Stage 0–5`), Spire Bifrost beam VFX, and a 5-act 125-second Grand Finale synced to Master Aldric's `VO_MSG_OutroSequence` (`112.35s`) and `SW_FF_Bifrost_Finale` (silencing all 13 vanilla ADA outro VO tracks on `Sequence_PA_Launch` and suppressing sci-fi launch VFX/audio), culminating in a permanent overhead **Golden-Prismatic Astral Portal** (`SM_FF_SkyPortal_ArchCrown`, `SM_FF_SkyPortal_EventHorizon`, `SM_FF_SkyPortal_Starburst`).
+
+### Machines, Railways, Architecture & World Polish (Tiers 0–8)
+- **Guild Shaping Mill Redesign:** Renamed **Timber Sawmill** → **Guild Shaping Mill** (`Build_ConstructorMk1_C`) with a complete AAA workshop press/flywheel/anvil rebuild, remixed mechanical SFX loop, and regenerated Master Aldric VO lines.
+- **Tier 6 Grand Railways Overhaul:** Rebuilt the Tier 6 Locomotive, Freight Carriages & Cargo Containers, Buffer Stop, Block/Path Semaphores, and Railway Stations/Platforms on the shared AAA material set with walkable catwalk/platform physics, exterior station indicator lanterns, and aligned roof sign frames.
+- **Doors, Windows, Glass Floor, Indicator Lantern & Port Voids:** Added the global Arcane **Indicator Lantern** (`SM_FF_IndicatorLantern`) and grounded Miner indicators; overhauled fantasy doors, inset doorways, 9 window/frame styles + 23 icon pairs, and skylight glass floor glazing; enforced recessed matte-black `M_FF_PortVoid` planes/discs across conveyor/pipe ports and floor/wall holes.
+- **Ores & Sky Fauna Polish:** Uniformly scaled up all 10 raw mined ores plus 4 mineral derivatives (`1.45×–2.80×` to `0.71–1.12 m` width) with refreshed icons for conveyor belt parity, and refined Manta Dragon adult & hatchling flight animation and altitude alignment.
+
+### Technical
+- Strictly **5 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6` (`0` shader compile errors), pure `FantisFactory/Content/` (`2542 .uasset/.umap` files, `0` stray files), Linux Editor build, multi-target Shipping packaging (Win64 Client, Win64 Server, Linux Server), and passing C++20 unit tests (`ProgressionCore`, `AudioCore`, `UIThemeCore`) and environment checks.
+
 ## [0.5.6] - 2026-12-05
 
 ### Foundations, Walls & Build Cost Polish

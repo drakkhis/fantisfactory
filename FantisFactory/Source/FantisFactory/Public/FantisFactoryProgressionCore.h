@@ -179,6 +179,56 @@ constexpr bool IsSpirePhase5Unlocked(
 	return ComputeSpireVisualPhase(LastTierOfPhase);
 }
 
+/**
+ * Returns the Celestial Sky Runic Circle complexity stage (0..5) corresponding
+ * to the active UFGGamePhase / victory completion state.
+ */
+[[nodiscard]] constexpr uint8_t ComputeSkyRunicCircleStage(
+	int32_t LastTierOfPhase,
+	float PhasePriority,
+	bool bIsGameCompleted) noexcept
+{
+	if (IsSpirePhase5Unlocked(LastTierOfPhase, PhasePriority, bIsGameCompleted))
+	{
+		return 5;
+	}
+	if (LastTierOfPhase >= 9)
+	{
+		return 4;
+	}
+	if (IsSpirePhase4UnlockedForLastTier(LastTierOfPhase))
+	{
+		return 3;
+	}
+	if (IsSpirePhase3UnlockedForLastTier(LastTierOfPhase))
+	{
+		return 2;
+	}
+	if (IsSpirePhase2UnlockedForLastTier(LastTierOfPhase))
+	{
+		return 1;
+	}
+	return 0;
+}
+
+/** Returns the Spire crown emitter anchor height (cm, local Z) for each visual phase (1..5). */
+[[nodiscard]] constexpr float ComputeSpireCrownHeightCm(uint8_t VisualPhase) noexcept
+{
+	switch (VisualPhase)
+	{
+	case 1:
+		return 3650.0f;
+	case 2:
+		return 4450.0f;
+	case 3:
+		return 6850.0f;
+	case 4:
+		return 9000.0f;
+	default:
+		return (VisualPhase >= 5) ? 15600.0f : 3650.0f;
+	}
+}
+
 // Tier 3-4 Brass & Alternate Recipe Balance specs
 inline constexpr int32_t kTier3BrassTubingBrassInput = 3;
 inline constexpr int32_t kTier3BrassTubingOutput = 2;
@@ -536,6 +586,196 @@ struct FFantisTierSpec
 	}
 	Result.append(VanillaName);
 	return Result;
+}
+
+[[nodiscard]] constexpr float Clamp01(float Value) noexcept
+{
+	return (Value < 0.0f) ? 0.0f : ((Value > 1.0f) ? 1.0f : Value);
+}
+
+[[nodiscard]] constexpr float LerpFloat(float A, float B, float Alpha) noexcept
+{
+	return A + (B - A) * Alpha;
+}
+
+[[nodiscard]] constexpr float SmoothStep01(float Value) noexcept
+{
+	const float U = Clamp01(Value);
+	return U * U * (3.0f - 2.0f * U);
+}
+
+/**
+ * Pure-C++20 state snapshot for the 125-second Phase 5 Grand Ascension sky finale,
+ * synchronized to Master Aldric's 112.35s VO_MSG_OutroSequence countdown.
+ */
+struct FFantisFinaleVisualState
+{
+	uint8_t ActIndex = 1;
+	uint8_t ActiveSkyStage = 4;
+	float BeamIntensity = 0.0f;
+	float BeamWidthMul = 1.0f;
+	float RingSpinMul = 1.0f;
+	float CrownDescendAlpha = 0.0f;
+	float CountdownCompression = 0.0f;
+	float PortalOpenAlpha = 0.0f;
+	float SupernovaBurstAlpha = 0.0f;
+	bool bComplete = false;
+};
+
+[[nodiscard]] constexpr FFantisFinaleVisualState EvaluatePhase5FinaleTimeline(float ElapsedSec) noexcept
+{
+	const float T = (ElapsedSec < 0.0f) ? 0.0f : ElapsedSec;
+	FFantisFinaleVisualState State{};
+	State.bComplete = (T >= 125.0f);
+
+	if (T < 26.0f)
+	{
+		State.ActIndex = 1;
+	}
+	else if (T < 56.0f)
+	{
+		State.ActIndex = 2;
+	}
+	else if (T < 85.0f)
+	{
+		State.ActIndex = 3;
+	}
+	else if (T < 109.0f)
+	{
+		State.ActIndex = 4;
+	}
+	else
+	{
+		State.ActIndex = 5;
+	}
+
+	State.ActiveSkyStage = (T >= 56.0f) ? 5 : 4;
+
+	if (T >= 72.0f)
+	{
+		State.CrownDescendAlpha = 1.0f;
+	}
+	else if (T >= 56.0f)
+	{
+		State.CrownDescendAlpha = SmoothStep01((T - 56.0f) / 16.0f);
+	}
+
+	if (T >= 100.0f && T < 109.0f)
+	{
+		State.CountdownCompression = SmoothStep01((T - 100.0f) / 9.0f);
+	}
+
+	if (T >= 113.5f)
+	{
+		State.PortalOpenAlpha = 1.0f;
+	}
+	else if (T >= 108.8f)
+	{
+		const float U = Clamp01((T - 108.8f) / 4.7f);
+		const float Inv = 1.0f - U;
+		State.PortalOpenAlpha = 1.0f - Inv * Inv * Inv;
+	}
+
+	if (T >= 108.8f && T < 110.2f)
+	{
+		State.SupernovaBurstAlpha = SmoothStep01((T - 108.8f) / 1.4f);
+	}
+	else if (T >= 110.2f && T < 120.0f)
+	{
+		State.SupernovaBurstAlpha = 1.0f - SmoothStep01((T - 110.2f) / 9.8f);
+	}
+
+	if (T < 2.0f)
+	{
+		State.BeamIntensity = SmoothStep01(T / 2.0f) * 0.78f;
+	}
+	else if (T < 85.0f)
+	{
+		State.BeamIntensity = LerpFloat(0.78f, 0.95f, (T - 2.0f) / 83.0f);
+	}
+	else if (T < 109.0f)
+	{
+		State.BeamIntensity = LerpFloat(0.95f, 1.05f, (T - 85.0f) / 24.0f);
+	}
+	else if (T < 111.0f)
+	{
+		State.BeamIntensity = LerpFloat(1.05f, 1.40f, SmoothStep01((T - 109.0f) / 2.0f));
+	}
+	else if (T < 118.0f)
+	{
+		State.BeamIntensity = LerpFloat(1.40f, 1.15f, (T - 111.0f) / 7.0f);
+	}
+	else if (T < 125.0f)
+	{
+		State.BeamIntensity = 1.15f * (1.0f - SmoothStep01((T - 118.0f) / 7.0f));
+	}
+	else
+	{
+		State.BeamIntensity = 0.0f;
+	}
+
+	if (T < 26.0f)
+	{
+		State.BeamWidthMul = LerpFloat(0.75f, 0.95f, SmoothStep01(T / 4.0f));
+	}
+	else if (T < 56.0f)
+	{
+		State.BeamWidthMul = LerpFloat(0.95f, 1.25f, SmoothStep01((T - 26.0f) / 8.0f));
+	}
+	else if (T < 85.0f)
+	{
+		State.BeamWidthMul = LerpFloat(1.25f, 1.55f, SmoothStep01((T - 56.0f) / 8.0f));
+	}
+	else if (T < 109.0f)
+	{
+		State.BeamWidthMul = LerpFloat(1.55f, 2.65f, SmoothStep01((T - 85.0f) / 24.0f));
+	}
+	else if (T < 114.0f)
+	{
+		State.BeamWidthMul = LerpFloat(2.65f, 3.00f, SmoothStep01((T - 109.0f) / 2.0f));
+	}
+	else if (T < 125.0f)
+	{
+		State.BeamWidthMul = LerpFloat(3.00f, 0.20f, SmoothStep01((T - 114.0f) / 11.0f));
+	}
+	else
+	{
+		State.BeamWidthMul = 0.20f;
+	}
+
+	if (T < 26.0f)
+	{
+		State.RingSpinMul = 1.4f;
+	}
+	else if (T < 56.0f)
+	{
+		State.RingSpinMul = LerpFloat(1.4f, 2.2f, SmoothStep01((T - 26.0f) / 6.0f));
+	}
+	else if (T < 85.0f)
+	{
+		State.RingSpinMul = LerpFloat(2.2f, 3.0f, SmoothStep01((T - 56.0f) / 6.0f));
+	}
+	else if (T < 109.0f)
+	{
+		State.RingSpinMul = LerpFloat(3.0f, 4.8f, SmoothStep01((T - 85.0f) / 24.0f));
+	}
+	else if (T < 120.0f)
+	{
+		State.RingSpinMul = LerpFloat(4.8f, 1.35f, SmoothStep01((T - 109.0f) / 11.0f));
+	}
+	else
+	{
+		State.RingSpinMul = 1.35f;
+	}
+
+	return State;
+}
+
+[[nodiscard]] constexpr bool ShouldShowPermanentSkyPortal(
+	bool bIsGameCompleted,
+	int32_t ForcedStageOverride) noexcept
+{
+	return bIsGameCompleted || ForcedStageOverride >= 5;
 }
 
 } // namespace FantisFactoryCore

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string_view>
 
 namespace FantisNarrativeCore
 {
@@ -168,5 +169,62 @@ constexpr float ComputePresentationMusicVolume(
 {
 	const float ClampedGain = (BedGain <= 0.0f) ? 0.0f : ((BedGain >= 1.0f) ? 1.0f : BedGain);
 	return NormalizeAudioOptionVolume(RawMasterVol) * NormalizeAudioOptionVolume(RawMusicVol) * ClampedGain;
+}
+
+[[nodiscard]] constexpr char ToLowerAscii(const char Ch) noexcept
+{
+	return (Ch >= 'A' && Ch <= 'Z') ? static_cast<char>(Ch + ('a' - 'A')) : Ch;
+}
+
+[[nodiscard]] constexpr bool ContainsAsciiIgnoreCase(
+	std::string_view Haystack,
+	std::string_view Needle) noexcept
+{
+	if (Needle.empty() || Haystack.size() < Needle.size())
+	{
+		return false;
+	}
+	for (size_t i = 0; i + Needle.size() <= Haystack.size(); ++i)
+	{
+		bool bMatch = true;
+		for (size_t j = 0; j < Needle.size(); ++j)
+		{
+			if (ToLowerAscii(Haystack[i + j]) != ToLowerAscii(Needle[j]))
+			{
+				bMatch = false;
+				break;
+			}
+		}
+		if (bMatch)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Returns true if the Wwise event name is one of the 13 vanilla ADA Phase 5 Outro
+ * LevelSequence VO tracks (Play_VO_ProjectAssemblyTest_VO_Outro_01..11,13 or
+ * Play_VO_ProjectAssembly_Test_VO_Outro_12).
+ */
+[[nodiscard]] constexpr bool IsVanillaOutroAdaVoEventName(std::string_view EventName) noexcept
+{
+	return ContainsAsciiIgnoreCase(EventName, "ProjectAssemblyTest_VO_Outro")
+		|| ContainsAsciiIgnoreCase(EventName, "ProjectAssembly_Test_VO_Outro");
+}
+
+/**
+ * Computes playback seek offset into Master Aldric's fixed-timeline Phase 5 outro WAV
+ * given current Sequence_PA_Launch playback time and lead-in offset (< 0 before lead-in).
+ */
+[[nodiscard]] constexpr float ComputeOutroVoiceStartOffset(float SequenceTimeSec, float LeadInSec) noexcept
+{
+	const float EffectiveLeadIn = (LeadInSec > 0.0f) ? LeadInSec : 0.0f;
+	if (SequenceTimeSec < EffectiveLeadIn)
+	{
+		return -1.0f;
+	}
+	return SequenceTimeSec - EffectiveLeadIn;
 }
 } // namespace FantisNarrativeCore

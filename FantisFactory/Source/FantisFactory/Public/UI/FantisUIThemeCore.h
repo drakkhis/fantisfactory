@@ -4,6 +4,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstdint>
+#include <string>
 #include <string_view>
 
 namespace FantisFactoryUI
@@ -644,6 +645,240 @@ enum class EFFUIWidgetRole : uint8_t
 	}
 
 	return EFFUIWidgetRole::PanelMahogany;
+}
+
+[[nodiscard]] inline std::string_view TrimAsciiWhitespace(std::string_view Input) noexcept
+{
+	size_t Start = 0;
+	while (Start < Input.size() && std::isspace(static_cast<unsigned char>(Input[Start])) != 0)
+	{
+		++Start;
+	}
+	size_t End = Input.size();
+	while (End > Start && std::isspace(static_cast<unsigned char>(Input[End - 1])) != 0)
+	{
+		--End;
+	}
+	return Input.substr(Start, End - Start);
+}
+
+[[nodiscard]] inline bool EqualsIgnoreCase(std::string_view A, std::string_view B) noexcept
+{
+	if (A.size() != B.size())
+	{
+		return false;
+	}
+	for (size_t i = 0; i < A.size(); ++i)
+	{
+		if (std::tolower(static_cast<unsigned char>(A[i])) != std::tolower(static_cast<unsigned char>(B[i])))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+[[nodiscard]] inline bool IsWordCharAscii(const char Ch) noexcept
+{
+	return std::isalnum(static_cast<unsigned char>(Ch)) != 0 || Ch == '_';
+}
+
+inline bool ReplacePhraseCaseInsensitive(
+	std::string& InOutText,
+	std::string_view Needle,
+	std::string_view Replacement,
+	std::string_view SkipIfPrecededBy = {},
+	bool bRequireWordBoundary = false)
+{
+	if (Needle.empty() || InOutText.size() < Needle.size())
+	{
+		return false;
+	}
+	bool bChanged = false;
+	size_t SearchPos = 0;
+	while (SearchPos + Needle.size() <= InOutText.size())
+	{
+		bool bMatch = true;
+		for (size_t j = 0; j < Needle.size(); ++j)
+		{
+			const char A = static_cast<char>(std::tolower(static_cast<unsigned char>(InOutText[SearchPos + j])));
+			const char B = static_cast<char>(std::tolower(static_cast<unsigned char>(Needle[j])));
+			if (A != B)
+			{
+				bMatch = false;
+				break;
+			}
+		}
+		if (!bMatch)
+		{
+			++SearchPos;
+			continue;
+		}
+		if (bRequireWordBoundary)
+		{
+			const bool bLeftOk = (SearchPos == 0) || !IsWordCharAscii(InOutText[SearchPos - 1]);
+			const size_t AfterIdx = SearchPos + Needle.size();
+			const bool bRightOk = (AfterIdx >= InOutText.size()) || !IsWordCharAscii(InOutText[AfterIdx]);
+			if (!bLeftOk || !bRightOk)
+			{
+				SearchPos += 1;
+				continue;
+			}
+		}
+		if (!SkipIfPrecededBy.empty() && SearchPos >= SkipIfPrecededBy.size())
+		{
+			const std::string_view PrevSlice(InOutText.data() + SearchPos - SkipIfPrecededBy.size(), SkipIfPrecededBy.size());
+			if (EqualsIgnoreCase(PrevSlice, SkipIfPrecededBy))
+			{
+				SearchPos += Needle.size();
+				continue;
+			}
+		}
+		InOutText.replace(SearchPos, Needle.size(), Replacement);
+		SearchPos += Replacement.size();
+		bChanged = true;
+	}
+	return bChanged;
+}
+
+/**
+ * Rewrites sci-fi FICSIT Project Assembly Launcher labels and dynamic step instructions
+ * into Arcane Spire Ascension Console fantasy prose while preserving numerals and codes.
+ * Strictly idempotent so per-frame UI ticks never double-prefix replacements.
+ */
+[[nodiscard]] inline std::string RewriteProjectAssemblyLaunchText(std::string_view Input)
+{
+	const std::string_view Trimmed = TrimAsciiWhitespace(Input);
+	if (Trimmed.empty())
+	{
+		return std::string(Input);
+	}
+
+	struct FExactRule
+	{
+		std::string_view Match;
+		std::string_view Output;
+	};
+	static constexpr std::array<FExactRule, 24> kExactRules = {{
+		{ "FICSIT Project Assembly Launcher", "Arcane Spire Ascension Console" },
+		{ "Project Assembly Launcher", "Arcane Spire Ascension Console" },
+		{ "CURRENT INSTRUCTION:", "CURRENT RITE:" },
+		{ "CURRENT INSTRUCTION", "CURRENT RITE" },
+		{ "Wipe Windows", "Dust the Grimoires" },
+		{ "Check Oil", "Feed the Familiar" },
+		{ "Heat Seats", "Warm the Wizard's Tea" },
+		{ "Windows Wiped", "Grimoires Dusted" },
+		{ "Oil Checked", "Familiar Fed" },
+		{ "Seats Heated", "Wizard's Tea Warmed" },
+		{ "Stabilizers", "Ley-Line Stabilizers" },
+		{ "Fuel Injection Level", "Aether Flow Attunement" },
+		{ "Gyroscopic Balancers", "Harmonic Conduits" },
+		{ "Balancers", "Harmonic Conduits" },
+		{ "Bus Selector", "Ward Seals" },
+		{ "LAUNCH", "ASCEND" },
+		{ "Launch Project Assembly", "Ascend the Spire" },
+		{ "Finalizing Preparations...", "Harmonizing Celestial Wards..." },
+		{ "Finalizing Preparations", "Harmonizing Celestial Wards..." },
+		{ "Preparations complete.", "All Wards Harmonized — Pull the Lever." },
+		{ "Preparations Complete!", "All Wards Harmonized — Pull the Lever" },
+		{ "Preparations Complete", "All Wards Harmonized — Pull the Lever" },
+		{ "Pull Lever", "Pull the Ascension Lever" },
+		{ "Pull Launch Lever", "Pull the Ascension Lever" },
+	}};
+	if (EqualsIgnoreCase(Trimmed, "Pull the Launch Lever"))
+	{
+		return "Pull the Ascension Lever";
+	}
+	for (const FExactRule& Rule : kExactRules)
+	{
+		if (EqualsIgnoreCase(Trimmed, Rule.Match))
+		{
+			return std::string(Rule.Output);
+		}
+	}
+
+	std::string Out(Input);
+	bool bModified = false;
+	bModified |= ReplacePhraseCaseInsensitive(Out, "FICSIT Project Assembly Launcher", "Arcane Spire Ascension Console");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Project Assembly Launcher", "Arcane Spire Ascension Console");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Launch Project Assembly", "Ascend the Spire");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Project Assembly Launched", "The Great Work Ascends");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Pioneer purpose concluded", "Apprentice's Great Rite Concluded");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Project Assembly", "The Great Work");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "FICSIT", "Arcane Guild", {}, true);
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Wipe Windows", "Dust the Grimoires");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Check Oil", "Feed the Familiar");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Heat Seats", "Warm the Wizard's Tea");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Windows Wiped", "Grimoires Dusted");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Wiping Windows", "Dusting Grimoires");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Oil Checked", "Familiar Fed");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Checking Oil", "Feeding Familiar");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Seats Heated", "Wizard's Tea Warmed");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Heating Seats", "Warming Wizard's Tea");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Fuel Injection Level", "Aether Flow Attunement");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Fuel Injection", "Aether Flow");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Stabilizers", "Ley-Line Stabilizers", "Ley-Line ");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Stabilizer", "Ley-Line Stabilizer", "Ley-Line ", true);
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Thrusters", "Ley-Line Conduits", "Ley-Line ");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Thruster", "Ley-Line Conduit", "Ley-Line ", true);
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Gyroscopic Balancers", "Harmonic Conduits");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Gyroscopic Balancer", "Harmonic Conduit");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Balancers", "Harmonic Conduits", "Harmonic ");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Balancer", "Harmonic Conduit", "Harmonic ", true);
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Bus Selector", "Ward Seals");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Bus", "Ward Seal", {}, true);
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Gyro", "Ward Seal", {}, true);
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Finalizing Preparations", "Harmonizing Celestial Wards");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Preparations Complete", "All Wards Harmonized");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Current Instruction", "Current Rite");
+	bModified |= ReplacePhraseCaseInsensitive(Out, "Launch Lever", "Ascension Lever");
+	// Replace standalone Launch/LAUNCH (preserving case for all-caps LAUNCH) without corrupting Ascension
+	{
+		size_t Pos = 0;
+		static constexpr std::string_view kLaunch = "Launch";
+		while (Pos + kLaunch.size() <= Out.size())
+		{
+			bool bMatch = true;
+			bool bAllUpper = true;
+			for (size_t j = 0; j < kLaunch.size(); ++j)
+			{
+				const char C = Out[Pos + j];
+				if (std::tolower(static_cast<unsigned char>(C)) != std::tolower(static_cast<unsigned char>(kLaunch[j])))
+				{
+					bMatch = false;
+					break;
+				}
+				if (C != static_cast<char>(std::toupper(static_cast<unsigned char>(C))))
+				{
+					bAllUpper = false;
+				}
+			}
+			const bool bLeftOk = (Pos == 0) || !IsWordCharAscii(Out[Pos - 1]);
+			const size_t AfterIdx = Pos + kLaunch.size();
+			const bool bRightOk = (AfterIdx >= Out.size()) || !IsWordCharAscii(Out[AfterIdx]);
+			if (bMatch && bLeftOk && bRightOk)
+			{
+				const std::string_view Repl = bAllUpper ? std::string_view("ASCEND") : std::string_view("Ascend");
+				Out.replace(Pos, kLaunch.size(), Repl);
+				Pos += Repl.size();
+				bModified = true;
+			}
+			else
+			{
+				++Pos;
+			}
+		}
+	}
+
+	return bModified ? Out : std::string(Input);
+}
+
+[[nodiscard]] inline bool ShouldThemeProjectAssemblyClass(std::string_view ClassName) noexcept
+{
+	return ContainsCaseInsensitive(ClassName, "ProjectAssemblyLaunch")
+		|| ContainsCaseInsensitive(ClassName, "PA_Launch_")
+		|| ContainsCaseInsensitive(ClassName, "GameEndCredits")
+		|| ContainsCaseInsensitive(ClassName, "Widget_Credits");
 }
 
 } // namespace FantisFactoryUI

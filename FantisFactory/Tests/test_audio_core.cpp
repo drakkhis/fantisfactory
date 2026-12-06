@@ -1,4 +1,5 @@
 #include "FantisAudioCore.h"
+#include "FantisNarrativeCore.h"
 
 #include <cassert>
 #include <cmath>
@@ -71,6 +72,22 @@ int main()
 	static_assert(IsValidPcmWavSpec(48000, 2, 120.0f, false));
 	static_assert(!IsValidPcmWavSpec(44100, 1, 4.2f, true));
 	static_assert(!IsValidPcmWavSpec(48000, 1, 0.01f, true));
+
+	// Vanilla Phase 5 Outro ADA VO event matching & offset calculations
+	static_assert(FantisNarrativeCore::IsVanillaOutroAdaVoEventName("Play_VO_ProjectAssemblyTest_VO_Outro_01"));
+	static_assert(FantisNarrativeCore::IsVanillaOutroAdaVoEventName("Play_VO_ProjectAssemblyTest_VO_Outro_11"));
+	static_assert(FantisNarrativeCore::IsVanillaOutroAdaVoEventName("Play_VO_ProjectAssembly_Test_VO_Outro_12"));
+	static_assert(FantisNarrativeCore::IsVanillaOutroAdaVoEventName("play_vo_projectassemblytest_vo_outro_13"));
+	static_assert(!FantisNarrativeCore::IsVanillaOutroAdaVoEventName("Play_VO_PA_Outro"));
+	static_assert(!FantisNarrativeCore::IsVanillaOutroAdaVoEventName("Play_VO_ADA_DROPPOD_0"));
+	static_assert(!FantisNarrativeCore::IsVanillaOutroAdaVoEventName("Play_F_PA_Sequence_1_AttachCargo"));
+	static_assert(!FantisNarrativeCore::IsVanillaOutroAdaVoEventName(""));
+
+	static_assert(FantisNarrativeCore::ComputeOutroVoiceStartOffset(0.0f, 13.5f) < 0.0f);
+	static_assert(FantisNarrativeCore::ComputeOutroVoiceStartOffset(13.49f, 13.5f) < 0.0f);
+	static_assert(NearEq(FantisNarrativeCore::ComputeOutroVoiceStartOffset(13.5f, 13.5f), 0.0f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeOutroVoiceStartOffset(39.5f, 13.5f), 26.0f));
+	static_assert(NearEq(FantisNarrativeCore::ComputeOutroVoiceStartOffset(2.0f, -1.0f), 2.0f));
 
 	std::cout << "FantisAudioCore tests passed!" << std::endl;
 	return 0;

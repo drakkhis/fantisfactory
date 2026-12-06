@@ -76,6 +76,24 @@ int main()
 	assert(ComputeSpireVisualPhase(4) == 2);
 	assert(ComputeSpireVisualPhase(6) == 3);
 	assert(ComputeSpireVisualPhase(8) == 4);
+	assert(ComputeSpireVisualPhase(9, 0.0f, false) == 4);
+	assert(ComputeSpireVisualPhase(9, 1.0f, false) == 5);
+	assert(ComputeSpireVisualPhase(2, 0.0f, true) == 5);
+
+	// Sky Runic Circle stage & Spire crown height progression checks (0..5)
+	assert(ComputeSkyRunicCircleStage(2, 0.0f, false) == 0);
+	assert(ComputeSkyRunicCircleStage(4, 0.0f, false) == 1);
+	assert(ComputeSkyRunicCircleStage(6, 0.0f, false) == 2);
+	assert(ComputeSkyRunicCircleStage(8, 0.0f, false) == 3);
+	assert(ComputeSkyRunicCircleStage(9, 0.0f, false) == 4);
+	assert(ComputeSkyRunicCircleStage(9, 1.0f, false) == 5);
+	assert(ComputeSkyRunicCircleStage(2, 0.0f, true) == 5);
+
+	assert(ComputeSpireCrownHeightCm(1) == 3650.0f);
+	assert(ComputeSpireCrownHeightCm(2) == 4450.0f);
+	assert(ComputeSpireCrownHeightCm(3) == 6850.0f);
+	assert(ComputeSpireCrownHeightCm(4) == 9000.0f);
+	assert(ComputeSpireCrownHeightCm(5) == 15600.0f);
 	assert(IsWoodcuttersAxeAvailableAtTier(0));
 	assert(IsWoodcuttersAxeAvailableAtTier(3));
 	assert(!IsWoodcuttersAxeAvailableAtTier(10));
@@ -485,6 +503,55 @@ int main()
 		const std::string OnText = FormatTooltipDescription(BaseDesc, "Brass Tubing", "Steel Pipe", true);
 		assert(OnText == BaseDesc + "\n\nVanilla: Steel Pipe");
 		assert(FormatTooltipDescription(BaseDesc, "Brass Tubing", "Steel Pipe", false) == BaseDesc);
+	}
+
+	// Phase 5 Grand Ascension finale timeline & permanent portal visibility checks
+	{
+		constexpr FFantisFinaleVisualState S0 = EvaluatePhase5FinaleTimeline(0.0f);
+		constexpr FFantisFinaleVisualState S10 = EvaluatePhase5FinaleTimeline(10.0f);
+		constexpr FFantisFinaleVisualState S35 = EvaluatePhase5FinaleTimeline(35.0f);
+		constexpr FFantisFinaleVisualState S64 = EvaluatePhase5FinaleTimeline(64.0f);
+		constexpr FFantisFinaleVisualState S80 = EvaluatePhase5FinaleTimeline(80.0f);
+		constexpr FFantisFinaleVisualState S95 = EvaluatePhase5FinaleTimeline(95.0f);
+		constexpr FFantisFinaleVisualState S105 = EvaluatePhase5FinaleTimeline(105.0f);
+		constexpr FFantisFinaleVisualState S109_5 = EvaluatePhase5FinaleTimeline(109.5f);
+		constexpr FFantisFinaleVisualState S114 = EvaluatePhase5FinaleTimeline(114.0f);
+		constexpr FFantisFinaleVisualState S125 = EvaluatePhase5FinaleTimeline(125.0f);
+		constexpr FFantisFinaleVisualState S140 = EvaluatePhase5FinaleTimeline(140.0f);
+
+		static_assert(S0.ActIndex == 1 && S10.ActIndex == 1 && S35.ActIndex == 2);
+		static_assert(S64.ActIndex == 3 && S80.ActIndex == 3 && S95.ActIndex == 4);
+		static_assert(S105.ActIndex == 4 && S109_5.ActIndex == 5 && S114.ActIndex == 5);
+		static_assert(S125.ActIndex == 5 && S140.ActIndex == 5);
+		static_assert(!S114.bComplete && S125.bComplete && S140.bComplete);
+
+		static_assert(S0.ActiveSkyStage == 4 && S35.ActiveSkyStage == 4);
+		static_assert(S64.ActiveSkyStage == 5 && S125.ActiveSkyStage == 5);
+
+		static_assert(S35.CrownDescendAlpha == 0.0f);
+		static_assert(S64.CrownDescendAlpha > 0.0f && S64.CrownDescendAlpha < 1.0f);
+		static_assert(S80.CrownDescendAlpha == 1.0f && S140.CrownDescendAlpha == 1.0f);
+
+		static_assert(S95.CountdownCompression == 0.0f);
+		static_assert(S105.CountdownCompression > 0.0f && S105.CountdownCompression < 1.0f);
+		static_assert(S109_5.CountdownCompression == 0.0f);
+
+		static_assert(S105.PortalOpenAlpha == 0.0f);
+		static_assert(S109_5.PortalOpenAlpha > 0.0f && S109_5.PortalOpenAlpha < 1.0f);
+		static_assert(S114.PortalOpenAlpha == 1.0f && S125.PortalOpenAlpha == 1.0f && S140.PortalOpenAlpha == 1.0f);
+
+		static_assert(S105.SupernovaBurstAlpha == 0.0f);
+		static_assert(S109_5.SupernovaBurstAlpha > 0.4f);
+		static_assert(S114.SupernovaBurstAlpha > 0.0f && S114.SupernovaBurstAlpha < 1.0f);
+		static_assert(S125.SupernovaBurstAlpha == 0.0f && S140.SupernovaBurstAlpha == 0.0f);
+
+		static_assert(S0.BeamIntensity == 0.0f && S109_5.BeamIntensity > 1.0f && S125.BeamIntensity == 0.0f);
+		static_assert(S105.BeamWidthMul > S95.BeamWidthMul && S114.BeamWidthMul >= 2.99f);
+
+		static_assert(!ShouldShowPermanentSkyPortal(false, -1));
+		static_assert(!ShouldShowPermanentSkyPortal(false, 4));
+		static_assert(ShouldShowPermanentSkyPortal(false, 5));
+		static_assert(ShouldShowPermanentSkyPortal(true, -1));
 	}
 
 	std::cout << "FantisFactory progression & narrative core tests passed (10 tiers, 50 pipeline steps).\n";

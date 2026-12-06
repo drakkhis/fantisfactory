@@ -64,6 +64,7 @@ public:
 	static void ApplyAllAudioOverrides();
 	static void InstallRuntimeHooks();
 	static void UninstallRuntimeHooks();
+	static void NotifyBifrostAscensionPlayed();
 
 	static void PlayOneShot2D(
 		UWorld* World,

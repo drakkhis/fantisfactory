@@ -260,6 +260,72 @@
       "dest_folder": "/FantisFactory/UI/Theme",
       "file": "assets/ui/theme/T_UI_FF_Spire_SlotCard.png",
       "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Launch_ConsoleBG",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Launch_ConsoleBG.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Launch_AstrolabeKnob",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Launch_AstrolabeKnob.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Launch_AscensionLever",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Launch_AscensionLever.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Launch_SliderHandle",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Launch_SliderHandle.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Launch_DustGrimoires",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Launch_DustGrimoires.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Launch_FeedFamiliar",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Launch_FeedFamiliar.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Launch_WarmTea",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Launch_WarmTea.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Launch_RitualBtnNormal",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Launch_RitualBtnNormal.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Launch_RitualBtnGlow",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Launch_RitualBtnGlow.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Launch_RuneSwitchOff",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Launch_RuneSwitchOff.png",
+      "kind": "ui_clamp"
+    },
+    {
+      "name": "T_UI_FF_Launch_RuneSwitchOn",
+      "dest_folder": "/FantisFactory/UI/Theme",
+      "file": "assets/ui/theme/T_UI_FF_Launch_RuneSwitchOn.png",
+      "kind": "ui_clamp"
     }
   ]
 }

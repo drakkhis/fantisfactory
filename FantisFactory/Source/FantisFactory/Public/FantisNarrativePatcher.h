@@ -12,4 +12,10 @@ public:
 	static void InstallRuntimeHooks();
 	static void UninstallRuntimeHooks();
 	static void ApplyAllNarrativeOverrides();
+
+	static void PatchOutroSequence();
+	static float GetOutroVoiceLeadInSec();
+	static bool StartOutroVoice(class UWorld* World, float StartOffsetSec = 0.0f);
+	static void StopOutroVoice();
+	static bool IsOutroVoiceActive();
 };

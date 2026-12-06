@@ -509,6 +509,238 @@ def build_spire_sendoff() -> np.ndarray:
     return _apply_fades(out, 0.006, 0.90)
 
 
+def build_bifrost_ascension() -> np.ndarray:
+    """15.5s Thor-style Bifrost Ascension audio (charge -> sub/bell strike -> roar -> shimmer tail)."""
+    dur_s = 15.5
+    out = np.zeros(int(round(dur_s * SR)), dtype=np.float64)
+
+    # 0.0-1.8s: Rising crystalline shimmer & rushing wind charge-up
+    chime_rise = _ffmpeg_decode(
+        "clock_chime_handbells.wav",
+        start_s=2.0,
+        dur_s=2.2,
+        filters=f"asetrate=44100*1.12,aresample={SR},highpass=f=240",
+    )
+    n_rise = min(chime_rise.size, int(2.2 * SR))
+    chime_rise[:n_rise] *= np.linspace(0.15, 1.0, n_rise) ** 1.6
+    out = _place_layer(out, chime_rise, 0.02, 0.42)
+
+    wind_raw = _ffmpeg_decode(
+        "wind_whoosh_loop.ogg",
+        start_s=0.0,
+        dur_s=8.0,
+        filters="highpass=f=85,lowpass=f=4800",
+    )
+    wind_long = _tile_with_xfade(wind_raw, out.size, 0.40)[: out.size]
+    # Envelope: builds 0->1.7s, roars 1.7->12.2s, fades 12.2->15.5s
+    t_ax = np.linspace(0.0, dur_s, out.size, endpoint=False)
+    wind_env = np.where(
+        t_ax < 1.65,
+        0.10 + 0.85 * ((t_ax / 1.65) ** 1.8),
+        np.where(t_ax < 12.0, 0.95 - 0.15 * ((t_ax - 1.65) / 10.35), 0.80 * np.maximum(0.0, 1.0 - (t_ax - 12.0) / 3.5) ** 1.4),
+    )
+    out += wind_long * wind_env * 0.45
+
+    # 1.6-2.6s: Massive Bifrost strike impact (pitched-down church bell + cloche + sub-thump)
+    bell_bass = _ffmpeg_decode(
+        "zajeci_church_bell.ogg",
+        start_s=0.0,
+        dur_s=6.5,
+        filters=f"asetrate=48000*0.58,aresample={SR},lowpass=f=1800,highpass=f=35",
+    )
+    out = _place_layer(out, bell_bass, 1.60, 0.78)
+
+    bell_strike = _ffmpeg_decode(
+        "bell_sounds_marcelo.mp3",
+        start_s=0.0,
+        dur_s=5.8,
+        filters=f"asetrate=44100*0.82,aresample={SR},lowpass=f=3600,highpass=f=60",
+    )
+    out = _place_layer(out, bell_strike, 1.64, 0.58)
+
+    cloche = _ffmpeg_decode(
+        "cloche_sainte_marie.ogg",
+        start_s=8.65,
+        dur_s=2.4,
+        filters="lowpass=f=2400,highpass=f=55",
+    )
+    out = _place_layer(out, cloche, 1.62, 0.45)
+
+    # 1.9-12.5s: Roaring celestial energy column + harmonic shimmer bed
+    roar_raw = _ffmpeg_decode(
+        "wws_blower_forge.ogg",
+        start_s=1.0,
+        dur_s=6.0,
+        filters="highpass=f=50,lowpass=f=2200",
+    )
+    roar_long = _tile_with_xfade(roar_raw, int(12.0 * SR), 0.35)[: int(12.0 * SR)]
+    roar_env = _apply_fades(np.ones_like(roar_long), 0.45, 2.2)
+    out = _place_layer(out, roar_long * roar_env, 1.65, 0.65)
+
+    # Harmonic celestial shimmer bursts at strike + mid-column + crown expansion
+    for t_off, gain in ((1.85, 0.34), (4.8, 0.28), (8.2, 0.26), (11.6, 0.24)):
+        shimmer = _ffmpeg_decode(
+            "clock_chime_handbells.wav",
+            start_s=10.5,
+            dur_s=3.8,
+            filters="highpass=f=220",
+        )
+        out = _place_layer(out, _apply_fades(shimmer, 0.18, 1.1), t_off, gain)
+
+    return _apply_fades(out, 0.02, 1.2)
+
+
+# --- Phase 5 Ascension Console UI & 125s Grand Finale Audio ---
+
+def build_launch_ui_click() -> np.ndarray:
+    """0.30s crisp brass detent click + faint metallic tick for Launch Console dials/switches."""
+    latch = _ffmpeg_decode(
+        "100_wood_metal/lock_open_01.ogg",
+        dur_s=0.18,
+        filters=f"asetrate=48000*1.35,aresample={SR},highpass=f=260,lowpass=f=6800",
+    )
+    tick = _ffmpeg_decode(
+        "100_wood_metal/keys_02.ogg",
+        dur_s=0.14,
+        filters="highpass=f=420,lowpass=f=5600",
+    )
+    out = np.zeros(int(0.30 * SR), dtype=np.float64)
+    out = _place_layer(out, _apply_fades(latch, 0.001, 0.06), 0.000, 0.85)
+    out = _place_layer(out, _apply_fades(tick, 0.001, 0.05), 0.012, 0.42)
+    return _apply_fades(out, 0.001, 0.08)
+
+
+def build_launch_ui_chime() -> np.ndarray:
+    """1.35s warm crystalline handbell harmonic confirm when completing a console step."""
+    c1 = _ffmpeg_decode("clock_chime_handbells.wav", start_s=4.05, dur_s=1.25, filters="highpass=f=240")
+    c2 = _ffmpeg_decode(
+        "clock_chime_handbells.wav",
+        start_s=10.55,
+        dur_s=1.15,
+        filters=f"asetrate=44100*1.18,aresample={SR},highpass=f=300",
+    )
+    out = np.zeros(int(1.35 * SR), dtype=np.float64)
+    out = _place_layer(out, c1, 0.00, 0.78)
+    out = _place_layer(out, c2, 0.08, 0.52)
+    return _apply_fades(out, 0.004, 0.40)
+
+
+def build_launch_ui_harmonic_pulse() -> np.ndarray:
+    """1.80s resonant cloche & chime swell for Launch Console ward harmonization."""
+    cloche = _ffmpeg_decode("cloche_sainte_marie.ogg", start_s=8.65, dur_s=1.65, filters="lowpass=f=3200,highpass=f=120")
+    chime = _ffmpeg_decode("clock_chime_handbells.wav", start_s=2.00, dur_s=1.65, filters="highpass=f=220")
+    out = np.zeros(int(1.80 * SR), dtype=np.float64)
+    out = _place_layer(out, _apply_fades(chime, 0.14, 0.55), 0.00, 0.58)
+    out = _place_layer(out, _apply_fades(cloche, 0.05, 0.65), 0.12, 0.65)
+    return _apply_fades(out, 0.01, 0.55)
+
+
+def build_launch_ui_lever_throw() -> np.ndarray:
+    """2.80s heavy iron/brass Ascension Lever throw + resonant Guild bell ignition."""
+    slam = _ffmpeg_decode("100_wood_metal/metal_slam_01.ogg", dur_s=0.45, filters="highpass=f=60,lowpass=f=4500")
+    latch = _ffmpeg_decode("100_wood_metal/metal_close_01.ogg", dur_s=0.35, filters="highpass=f=180")
+    bell = _ffmpeg_decode(
+        "zajeci_church_bell.ogg",
+        start_s=0.0,
+        dur_s=2.65,
+        filters=f"asetrate=48000*0.78,aresample={SR},lowpass=f=3000,highpass=f=45",
+    )
+    chime = _ffmpeg_decode("clock_chime_handbells.wav", start_s=10.5, dur_s=2.2, filters="highpass=f=260")
+    out = np.zeros(int(2.80 * SR), dtype=np.float64)
+    out = _place_layer(out, slam, 0.00, 0.78)
+    out = _place_layer(out, latch, 0.08, 0.50)
+    out = _place_layer(out, bell, 0.10, 0.85)
+    out = _place_layer(out, _apply_fades(chime, 0.10, 0.85), 0.18, 0.42)
+    return _apply_fades(out, 0.003, 0.70)
+
+
+def build_bifrost_finale() -> np.ndarray:
+    """125.0s Phase 5 Grand Ascension soundscape synced to VO_MSG_OutroSequence."""
+    dur_s = 125.0
+    n_total = int(round(dur_s * SR))
+    out = np.zeros(n_total, dtype=np.float64)
+
+    # Continuous gentle wind + forge drone sculpted smoothly underneath Aldric VO
+    wind_raw = _ffmpeg_decode("wind_whoosh_loop.ogg", start_s=0.0, dur_s=8.0, filters="highpass=f=70,lowpass=f=4200")
+    wind_bed = _tile_with_xfade(wind_raw, n_total, 0.40)[:n_total]
+    forge_raw = _ffmpeg_decode("wws_blower_forge.ogg", start_s=1.0, dur_s=6.0, filters="highpass=f=45,lowpass=f=1800")
+    forge_bed = _tile_with_xfade(forge_raw, n_total, 0.35)[:n_total]
+
+    t_ax = np.linspace(0.0, dur_s, n_total, endpoint=False)
+    bed_env = np.where(
+        t_ax < 2.5,
+        0.10 + 0.12 * (t_ax / 2.5),
+        np.where(
+            t_ax < 56.0,
+            0.22 + 0.12 * ((t_ax - 2.5) / 53.5),
+            np.where(
+                t_ax < 108.8,
+                0.34 + 0.32 * ((np.maximum(0.0, t_ax - 56.0) / 52.8) ** 1.5),
+                np.where(
+                    t_ax < 116.0,
+                    0.88 - 0.16 * ((t_ax - 108.8) / 7.2),
+                    0.72 * np.maximum(0.0, 1.0 - (t_ax - 116.0) / 9.0) ** 1.6,
+                ),
+            ),
+        ),
+    )
+    out += (wind_bed * 0.55 + forge_bed * 0.45) * bed_env * 0.72
+
+    # Signature act & ward chimes (sitting mostly between VO utterances or gently underneath)
+    chime_mid = _apply_fades(_ffmpeg_decode("clock_chime_handbells.wav", start_s=4.0, dur_s=3.8, filters="highpass=f=220"), 0.12, 1.0)
+    chime_hi = _apply_fades(_ffmpeg_decode("clock_chime_handbells.wav", start_s=10.5, dur_s=4.2, filters="highpass=f=240"), 0.15, 1.2)
+    bell_deep = _apply_fades(
+        _ffmpeg_decode("zajeci_church_bell.ogg", start_s=0.0, dur_s=6.8, filters=f"asetrate=48000*0.58,aresample={SR},lowpass=f=1900,highpass=f=35"),
+        0.02,
+        1.8,
+    )
+    bell_clear = _apply_fades(
+        _ffmpeg_decode("bell_sounds_marcelo.mp3", start_s=0.0, dur_s=5.8, filters=f"asetrate=44100*0.84,aresample={SR},lowpass=f=3400,highpass=f=60"),
+        0.02,
+        1.5,
+    )
+    cloche = _apply_fades(_ffmpeg_decode("cloche_sainte_marie.ogg", start_s=8.65, dur_s=2.4, filters="lowpass=f=2500,highpass=f=55"), 0.02, 0.8)
+
+    # Act I tether strike (~1.6s) + Act II alignment chimes (~26s, 39s, 52s) + Act III Crown (~56s, 72s, 84.5s)
+    for t_ev, layer, gain in (
+        (1.50, chime_mid, 0.28),
+        (1.80, bell_deep, 0.46),
+        (26.20, cloche, 0.34),
+        (26.35, chime_hi, 0.30),
+        (39.00, chime_mid, 0.32),
+        (51.80, bell_clear, 0.32),
+        (56.10, bell_deep, 0.56),
+        (56.25, chime_hi, 0.38),
+        (72.10, cloche, 0.38),
+        (72.25, chime_mid, 0.36),
+        (84.80, bell_deep, 0.48),
+        (92.00, chime_hi, 0.32),
+    ):
+        out = _place_layer(out, layer, t_ev, gain)
+
+    # Act IV: 10-second countdown tonal golden pings (100..108s) + tension swell
+    tick_ping = _apply_fades(
+        _ffmpeg_decode("bell_sounds_marcelo.mp3", start_s=0.0, dur_s=0.95, filters=f"asetrate=44100*1.12,aresample={SR},highpass=f=280,lowpass=f=4800"),
+        0.005,
+        0.45,
+    )
+    for idx, sec in enumerate(range(100, 109)):
+        out = _place_layer(out, tick_ping, float(sec), 0.18 + 0.025 * idx)
+        if idx % 2 == 0:
+            out = _place_layer(out, cloche, float(sec) + 0.02, 0.16 + 0.02 * idx)
+
+    # Act V Climax (~108.9s "...ascend!"): Huge golden-prismatic Bifrost & Astral Portal eruption
+    out = _place_layer(out, bell_deep, 108.90, 0.92)
+    out = _place_layer(out, bell_clear, 108.95, 0.72)
+    out = _place_layer(out, cloche, 108.92, 0.56)
+    out = _place_layer(out, chime_hi, 109.10, 0.48)
+    out = _place_layer(out, chime_mid, 111.50, 0.36)
+    out = _place_layer(out, bell_clear, 112.40, 0.40)
+    out = _place_layer(out, chime_hi, 115.20, 0.30)
+
+    return _apply_fades(out, 0.05, 3.0)
+
+
 def build_mason_active_loop() -> np.ndarray:
     hammer = _decode_loop_source("wws_spring_hammer_small.ogg", 14.0, 12.0, 1.4, "highpass=f=60,lowpass=f=7500")
     chisel = _decode_loop_source("wws_wheelwright_chiseling.ogg", 16.0, 12.0, 1.2, "highpass=f=100,lowpass=f=5200")
@@ -700,6 +932,12 @@ SFX_SPECS: tuple[MasteredSfxSpec, ...] = (
     MasteredSfxSpec("Machines/SW_FF_Study_Idle_Loop.wav", -24.0, True, build_study_idle_loop),
     MasteredSfxSpec("Machines/SW_FF_Study_Complete.wav", -15.0, False, build_study_complete),
     MasteredSfxSpec("Machines/SW_FF_Spire_SendOff.wav", -15.0, False, build_spire_sendoff),
+    MasteredSfxSpec("Machines/SW_FF_Bifrost_Ascension.wav", -14.0, False, build_bifrost_ascension),
+    MasteredSfxSpec("Machines/SW_FF_Bifrost_Finale.wav", -15.5, False, build_bifrost_finale),
+    MasteredSfxSpec("UI/SW_FF_LaunchUI_Click.wav", -16.0, False, build_launch_ui_click),
+    MasteredSfxSpec("UI/SW_FF_LaunchUI_Chime.wav", -15.0, False, build_launch_ui_chime),
+    MasteredSfxSpec("UI/SW_FF_LaunchUI_HarmonicPulse.wav", -16.0, False, build_launch_ui_harmonic_pulse),
+    MasteredSfxSpec("UI/SW_FF_LaunchUI_LeverThrow.wav", -13.5, False, build_launch_ui_lever_throw),
     MasteredSfxSpec("Machines/SW_FF_Mason_Active_Loop.wav", -20.0, True, build_mason_active_loop),
     MasteredSfxSpec("Machines/SW_FF_GuildKiln_Active_Loop.wav", -20.0, True, build_guild_kiln_active_loop),
     MasteredSfxSpec("Machines/SW_FF_GuildKiln_Idle_Loop.wav", -24.0, True, build_guild_kiln_idle_loop),
@@ -776,18 +1014,20 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Build & verify mastered real-world acoustic SFX WAVs.")
     parser.add_argument("--verify", action="store_true", help="Run acoustic QA checks on all generated SFX WAVs.")
     parser.add_argument("--verify-only", action="store_true", help="Only run QA checks without regenerating.")
+    parser.add_argument("--filter", type=str, default="", help="Only build specs whose rel_out contains this substring.")
     args = parser.parse_args()
 
     if not args.verify_only:
         SFX_MASTERED_DIR.mkdir(parents=True, exist_ok=True)
-        for idx, spec in enumerate(SFX_SPECS, start=1):
+        selected = [s for s in SFX_SPECS if not args.filter or args.filter in s.rel_out]
+        for idx, spec in enumerate(selected, start=1):
             samples = spec.builder()
             mastered = _normalize_lufs(samples, spec.target_lufs, spec.is_loop)
             out_path = SFX_MASTERED_DIR / spec.rel_out
             _write_pcm16_wav(out_path, mastered)
             pk_db = 20.0 * math.log10(float(np.max(np.abs(mastered))) + 1e-12)
             dur = mastered.size / float(SR)
-            print(f"[{idx:02d}/{len(SFX_SPECS):02d}] {spec.rel_out:42s} dur={dur:5.2f}s  peak={pk_db:6.2f}dBFS")
+            print(f"[{idx:02d}/{len(selected):02d}] {spec.rel_out:42s} dur={dur:5.2f}s  peak={pk_db:6.2f}dBFS")
 
     if args.verify or args.verify_only:
         all_errors: list[str] = []

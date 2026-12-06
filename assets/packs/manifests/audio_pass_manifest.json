@@ -232,6 +232,54 @@
       "sound_group": "SOUNDGROUP_EFFECTS"
     },
     {
+      "name": "SW_FF_Bifrost_Ascension",
+      "dest_folder": "/FantisFactory/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Bifrost_Ascension.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Bifrost_Finale",
+      "dest_folder": "/FantisFactory/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Bifrost_Finale.wav",
+      "looping": false,
+      "compression_quality": 75,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_LaunchUI_Click",
+      "dest_folder": "/FantisFactory/Audio/SFX/UI",
+      "wav": "assets/audio/sfx_mastered/UI/SW_FF_LaunchUI_Click.wav",
+      "looping": false,
+      "compression_quality": 80,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_LaunchUI_Chime",
+      "dest_folder": "/FantisFactory/Audio/SFX/UI",
+      "wav": "assets/audio/sfx_mastered/UI/SW_FF_LaunchUI_Chime.wav",
+      "looping": false,
+      "compression_quality": 80,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_LaunchUI_HarmonicPulse",
+      "dest_folder": "/FantisFactory/Audio/SFX/UI",
+      "wav": "assets/audio/sfx_mastered/UI/SW_FF_LaunchUI_HarmonicPulse.wav",
+      "looping": false,
+      "compression_quality": 80,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_LaunchUI_LeverThrow",
+      "dest_folder": "/FantisFactory/Audio/SFX/UI",
+      "wav": "assets/audio/sfx_mastered/UI/SW_FF_LaunchUI_LeverThrow.wav",
+      "looping": false,
+      "compression_quality": 80,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
       "name": "SW_FF_Mason_Active_Loop",
       "dest_folder": "/FantisFactory/Audio/SFX/Machines",
       "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Mason_Active_Loop.wav",

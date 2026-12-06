@@ -5,6 +5,13 @@
 
 #if !UE_SERVER
 #include "AkAudioEvent.h"
+#include "FantisAudioPatcher.h"
+#include "FantisNarrativeCore.h"
+#include "FantisNarrativePatcher.h"
+#include "FGProjectAssembly.h"
+#include "LevelSequence.h"
+#include "LevelSequenceActor.h"
+#include "LevelSequencePlayer.h"
 #include "Buildables/FGBuildable.h"
 #include "Buildables/FGBuildableBlueprintDesigner.h"
 #include "Buildables/FGBuildablePortalBase.h"
@@ -31,9 +38,11 @@
 #include "FGRailroadSignalBlock.h"
 #include "FGRailroadVehicle.h"
 #include "Animation/AnimSequence.h"
+#include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/LightComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -55,6 +64,8 @@
 #include "GameFramework/PlayerController.h"
 #include "Camera/PlayerCameraManager.h"
 #include "HAL/IConsoleManager.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundWave.h"
 #include "Equipment/FGBuildGun.h"
 #include "Equipment/FGEquipmentStunSpear.h"
 #include "Equipment/FGObjectScanner.h"
@@ -223,6 +234,15 @@ FDelegateHandle GCrashSiteDebrisActorBeginPlayHandle;
 FDelegateHandle GCrashSiteDebrisBeginPlayHandle;
 FDelegateHandle GMantaBeginPlayHandle;
 FDelegateHandle GElevatorCabinBeginPlayHandle;
+FDelegateHandle GProjectAssemblyBeginPlayHandle;
+FDelegateHandle GProjectAssemblyEndPlayHandle;
+FDelegateHandle GProjectAssemblyPhaseChangedHandle;
+FDelegateHandle GProjectAssemblyRepMovingHandle;
+FDelegateHandle GFactoryLegacyBuildFinishedHandle;
+FDelegateHandle GFactoryBuildFinishedHandle;
+FDelegateHandle GSpaceElevatorSetStateHandle;
+FDelegateHandle GSpaceElevatorRepStateHandle;
+FDelegateHandle GSpaceElevatorUpgradeTimerHandle;
 TWeakObjectPtr<UStaticMesh> GCachedElevatorShaft1mMesh;
 TWeakObjectPtr<UStaticMesh> GCachedElevatorShaft4mMesh;
 TWeakObjectPtr<UStaticMesh> GCachedElevatorCapMesh;
@@ -282,6 +302,32 @@ TWeakObjectPtr<UStaticMesh> GCachedCelestialAltarAstrolabeMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSingularityForgeNebulaCoreMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSingularityForgeRingsMesh;
 TWeakObjectPtr<UStaticMesh> GCachedAstralGateHaloMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSkyRuneStage0SeedMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSkyRuneStage1HexagramMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSkyRuneStage2AstrolabeMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSkyRuneStage3StarWebMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSkyRuneStage4GyroRingsMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSkyRuneStage4VortexMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSkyRuneStage5CrownMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSkyRuneImpactFlareMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSkyPortalArchCrownMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSkyPortalEventHorizonMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSkyPortalStarburstMesh;
+TWeakObjectPtr<UStaticMesh> GCachedBifrostGroundRuneMesh;
+TWeakObjectPtr<UStaticMesh> GCachedBifrostShockwaveMesh;
+TWeakObjectPtr<UStaticMesh> GCachedBifrostCoreMesh;
+TWeakObjectPtr<UStaticMesh> GCachedBifrostHelixAMesh;
+TWeakObjectPtr<UStaticMesh> GCachedBifrostHelixBMesh;
+TWeakObjectPtr<UStaticMesh> GCachedBifrostSheathMesh;
+TWeakObjectPtr<UStaticMesh> GCachedBifrostPulseRingMesh;
+TWeakObjectPtr<UStaticMesh> GCachedBifrostSparkStreamMesh;
+TWeakObjectPtr<UMaterialInterface> GCachedStarlightGlowMat;
+TWeakObjectPtr<UMaterialInterface> GCachedSunGoldGlowMat;
+TWeakObjectPtr<UMaterialInterface> GCachedArcaneCyanGlowMat;
+TWeakObjectPtr<UMaterialInterface> GCachedAstralVioletGlowMat;
+TWeakObjectPtr<UMaterialInterface> GCachedEmeraldRuneGlowMat;
+TWeakObjectPtr<UMaterialInterface> GCachedRubyBerryGlowMat;
+int32 GForcedSkyRuneStageOverride = -1;
 TWeakObjectPtr<UStaticMesh> GCachedSteamCoachBodyMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSteamCoachWheelMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSteamCoachProxyMesh;
@@ -996,6 +1042,1274 @@ void SyncGrandTerminalSignRenderers(AActor* Station)
 	}
 }
 
+struct FFantisGlowMidEntry
+{
+	TWeakObjectPtr<UMaterialInstanceDynamic> MID;
+	float BaseEmissive = 4.0f;
+	FLinearColor BaseColor = FLinearColor(1.0f, 0.85f, 0.55f, 1.0f);
+};
+
+struct FFantisSkyRuneState
+{
+	TWeakObjectPtr<AFGProjectAssembly> ProjectAssembly;
+	uint8 Stage = 0;
+	float AnimTimeSec = 0.0f;
+	float SurgeRemainingSec = 0.0f;
+	float SurgeTotalSec = 0.0f;
+	bool bWasPlayingLaunchSequence = false;
+	bool bFinaleTriggeredForCurrentLaunch = false;
+	bool bPreIgnitionTriggeredForCurrentLaunch = false;
+	float PreLaunchSweepAccumSec = 0.0f;
+	TWeakObjectPtr<UStaticMeshComponent> StageComps[8];
+	TWeakObjectPtr<UMaterialInstanceDynamic> VortexGasMID;
+	TWeakObjectPtr<UMaterialInstanceDynamic> ImpactGasMID;
+	TWeakObjectPtr<UMaterialInstanceDynamic> ImpactStarMID;
+	TArray<FFantisGlowMidEntry> RingGlowMIDs;
+	TWeakObjectPtr<UStaticMeshComponent> PortalArchComp;
+	TWeakObjectPtr<UStaticMeshComponent> PortalHorizonComp;
+	TWeakObjectPtr<UStaticMeshComponent> PortalStarburstComp;
+	TWeakObjectPtr<UMaterialInstanceDynamic> PortalHorizonGasMID;
+	TWeakObjectPtr<UMaterialInstanceDynamic> PortalHorizonGlassMID;
+	TWeakObjectPtr<UMaterialInstanceDynamic> PortalStarburstGasMID;
+	TArray<FFantisGlowMidEntry> PortalGlowMIDs;
+};
+
+struct FFantisBifrostSequence
+{
+	TWeakObjectPtr<AFGBuildableSpaceElevator> Elevator;
+	bool bPhaseTurnIn = false;
+	bool bImpactTriggered = false;
+	bool bAudioPlayed = false;
+	bool bFinaleMode = false;
+	float StartDelaySec = 0.0f;
+	float ElapsedSec = 0.0f;
+	float DurationSec = 16.0f;
+	float ExternalWidthMul = 1.0f;
+	float ExternalIntensity = 1.0f;
+	double LastTriggerWallSec = -100.0;
+	FVector LastKnownElevLoc = FVector::ZeroVector;
+	TWeakObjectPtr<USceneComponent> BeamAnchor;
+	TWeakObjectPtr<UPointLightComponent> CrownLight;
+	TWeakObjectPtr<UStaticMeshComponent> GroundRuneComp;
+	TWeakObjectPtr<UStaticMeshComponent> ShockwaveBaseComp;
+	TWeakObjectPtr<UStaticMeshComponent> ShockwaveCrownComp;
+	TWeakObjectPtr<UStaticMeshComponent> CoreComp;
+	TWeakObjectPtr<UStaticMeshComponent> SheathComp;
+	TWeakObjectPtr<UStaticMeshComponent> HelixAComp;
+	TWeakObjectPtr<UStaticMeshComponent> HelixBComp;
+	TWeakObjectPtr<UStaticMeshComponent> HelixUpperComp;
+	TWeakObjectPtr<UStaticMeshComponent> PulseRingComps[3];
+	TWeakObjectPtr<UStaticMeshComponent> SparkStreamComps[2];
+	TWeakObjectPtr<UMaterialInstanceDynamic> CoreMID;
+	TWeakObjectPtr<UMaterialInstanceDynamic> SheathMID;
+	TWeakObjectPtr<UMaterialInstanceDynamic> ShockwaveBaseGasMID;
+	TWeakObjectPtr<UMaterialInstanceDynamic> ShockwaveBaseStarMID;
+	TWeakObjectPtr<UMaterialInstanceDynamic> ShockwaveCrownGasMID;
+	TWeakObjectPtr<UMaterialInstanceDynamic> ShockwaveCrownStarMID;
+	TArray<FFantisGlowMidEntry> HelixGlowMIDs;
+	TArray<FFantisGlowMidEntry> AccentGlowMIDs;
+};
+
+struct FFantisPhase5FinaleState
+{
+	bool bActive = false;
+	bool bIsTestRun = false;
+	bool bAscensionAudioFallbackPlayed = false;
+	float ElapsedSec = 0.0f;
+	float VanillaSweepAccumSec = 0.0f;
+	int32 LastBeatMark = -1;
+	TWeakObjectPtr<UWorld> World;
+	TWeakObjectPtr<UAudioComponent> FinaleAudioComp;
+};
+
+TArray<FFantisSkyRuneState> GActiveSkyRunes;
+TArray<FFantisBifrostSequence> GBifrostSequences;
+TMap<TWeakObjectPtr<AFGBuildableSpaceElevator>, bool> GTrackedSpireBuildEffects;
+FFantisPhase5FinaleState GActiveFinale;
+FDelegateHandle GVisualWorldCleanupHandle;
+float GSkyDiscoveryAccumSec = 0.0f;
+bool GHasLastSyncedSkyPhase = false;
+TWeakObjectPtr<const UFGGamePhase> GLastSyncedSkyPhase;
+bool GLastSyncedSkyCompleted = false;
+int32 GLastSyncedSkyForcedStage = -1;
+
+FLinearColor EvalThorPrismaticColor(float PhaseSec)
+{
+	static constexpr FLinearColor Palette[5] = {
+		FLinearColor(1.00f, 0.78f, 0.22f, 1.0f), // Sun Gold
+		FLinearColor(0.18f, 0.88f, 1.00f, 1.0f), // Arcane Cyan
+		FLinearColor(0.70f, 0.28f, 1.00f, 1.0f), // Astral Violet
+		FLinearColor(0.18f, 0.96f, 0.52f, 1.0f), // Emerald
+		FLinearColor(1.00f, 0.30f, 0.16f, 1.0f), // Ruby Amber
+	};
+	const float Wrapped = FMath::Fmod(FMath::Abs(PhaseSec), 5.0f);
+	const int32 IdxA = FMath::FloorToInt(Wrapped) % 5;
+	const int32 IdxB = (IdxA + 1) % 5;
+	const float Alpha = Wrapped - static_cast<float>(FMath::FloorToInt(Wrapped));
+	return FLinearColor::LerpUsingHSV(Palette[IdxA], Palette[IdxB], Alpha);
+}
+
+void ConfigureFarVfxMeshComp(UStaticMeshComponent* Comp, int32 TranslucentSortPriority)
+{
+	if (!IsValid(Comp))
+	{
+		return;
+	}
+	Comp->bNeverDistanceCull = true;
+	Comp->SetBoundsScale(100.0f);
+	Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Comp->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+	Comp->SetGenerateOverlapEvents(false);
+	Comp->SetCastShadow(false);
+	Comp->bCastStaticShadow = false;
+	Comp->bAffectDistanceFieldLighting = false;
+	Comp->SetComponentTickEnabled(false);
+	Comp->bRenderInMainPass = true;
+	Comp->SetTranslucentSortPriority(TranslucentSortPriority);
+}
+
+UStaticMeshComponent* SpawnFarVfxMeshComp(
+	AActor* Owner,
+	USceneComponent* Parent,
+	const TCHAR* NamePrefix,
+	UStaticMesh* MeshAsset,
+	int32 TranslucentSortPriority,
+	bool bInitialVisible)
+{
+	if (!IsValid(Owner) || !IsValid(Parent) || !IsValid(MeshAsset))
+	{
+		return nullptr;
+	}
+	const FName UniqueName = MakeUniqueObjectName(Owner, UStaticMeshComponent::StaticClass(), FName(NamePrefix));
+	UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(Owner, UniqueName, RF_Transient);
+	if (!IsValid(Comp))
+	{
+		return nullptr;
+	}
+	Comp->SetStaticMesh(MeshAsset);
+	ConfigureFarVfxMeshComp(Comp, TranslucentSortPriority);
+	Comp->SetupAttachment(Parent);
+	Comp->SetVisibility(bInitialVisible, false);
+	Comp->SetHiddenInGame(!bInitialVisible, false);
+	Comp->RegisterComponent();
+	return Comp;
+}
+
+void CaptureGlowSlotMIDs(UStaticMeshComponent* Comp, TArray<FFantisGlowMidEntry>& OutEntries, bool bOnlyGlowNamedSlots)
+{
+	if (!IsValid(Comp))
+	{
+		return;
+	}
+	const int32 NumMats = Comp->GetNumMaterials();
+	for (int32 SlotIdx = 0; SlotIdx < NumMats; ++SlotIdx)
+	{
+		UMaterialInterface* Mat = Comp->GetMaterial(SlotIdx);
+		if (!IsValid(Mat))
+		{
+			continue;
+		}
+		if (bOnlyGlowNamedSlots && !Mat->GetName().Contains(TEXT("Glow"), ESearchCase::IgnoreCase))
+		{
+			continue;
+		}
+		UMaterialInstanceDynamic* MID = Cast<UMaterialInstanceDynamic>(Mat);
+		if (!IsValid(MID))
+		{
+			MID = Comp->CreateAndSetMaterialInstanceDynamicFromMaterial(SlotIdx, Mat);
+		}
+		if (IsValid(MID))
+		{
+			FFantisGlowMidEntry Entry;
+			Entry.MID = MID;
+			const float ReadEmissive = MID->K2_GetScalarParameterValue(FName(TEXT("EmissiveStrength")));
+			Entry.BaseEmissive = (ReadEmissive > 0.05f) ? ReadEmissive : 4.0f;
+			const FLinearColor ReadColor = MID->K2_GetVectorParameterValue(FName(TEXT("EmissiveColor")));
+			Entry.BaseColor = (ReadColor.R + ReadColor.G + ReadColor.B > KINDA_SMALL_NUMBER)
+				? ReadColor
+				: FLinearColor(1.0f, 0.85f, 0.55f, 1.0f);
+			OutEntries.Add(Entry);
+		}
+	}
+}
+
+void ApplyGlowEntryScale(const FFantisGlowMidEntry& Entry, float ScaleMul, const FLinearColor& PrismaticTint, float TintBlend)
+{
+	if (UMaterialInstanceDynamic* MID = Entry.MID.Get())
+	{
+		MID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), Entry.BaseEmissive * ScaleMul);
+		if (TintBlend > 0.001f)
+		{
+			const FLinearColor Blended = FLinearColor::LerpUsingHSV(Entry.BaseColor, PrismaticTint, FMath::Clamp(TintBlend, 0.0f, 1.0f));
+			MID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), Blended);
+		}
+		else
+		{
+			MID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), Entry.BaseColor);
+		}
+	}
+}
+
+void HideVanillaProjectAssemblyMeshes(AFGProjectAssembly* PA)
+{
+	if (!IsValid(PA))
+	{
+		return;
+	}
+	USceneComponent* RootComp = PA->GetRootComponent();
+	TInlineComponentArray<UPrimitiveComponent*> PrimComps;
+	PA->GetComponents<UPrimitiveComponent>(PrimComps);
+	for (UPrimitiveComponent* Prim : PrimComps)
+	{
+		if (!IsValid(Prim) || Prim == RootComp)
+		{
+			continue;
+		}
+		const FString PrimName = Prim->GetName();
+		if (PrimName.StartsWith(TEXT("FF_SkyRune_"), ESearchCase::IgnoreCase)
+			|| PrimName.StartsWith(TEXT("FF_SkyPortal_"), ESearchCase::IgnoreCase))
+		{
+			continue;
+		}
+		if (Prim->IsVisible())
+		{
+			Prim->SetVisibility(false, false);
+		}
+		if (!Prim->bHiddenInGame)
+		{
+			Prim->SetHiddenInGame(true, false);
+		}
+	}
+}
+
+bool MatchesVanillaLaunchVfxName(const FString& Candidate)
+{
+	if (Candidate.IsEmpty()
+		|| Candidate.StartsWith(TEXT("FF_SkyRune_"), ESearchCase::IgnoreCase)
+		|| Candidate.StartsWith(TEXT("FF_SkyPortal_"), ESearchCase::IgnoreCase)
+		|| Candidate.StartsWith(TEXT("FF_Bifrost_"), ESearchCase::IgnoreCase)
+		|| Candidate.StartsWith(TEXT("FF_Spire"), ESearchCase::IgnoreCase))
+	{
+		return false;
+	}
+	return Candidate.Contains(TEXT("SM_PA_"), ESearchCase::IgnoreCase)
+		|| Candidate.Contains(TEXT("SK_PA"), ESearchCase::IgnoreCase)
+		|| Candidate.Contains(TEXT("M_PA_"), ESearchCase::IgnoreCase)
+		|| Candidate.Contains(TEXT("Wormhole"), ESearchCase::IgnoreCase)
+		|| Candidate.Contains(TEXT("LightningShell"), ESearchCase::IgnoreCase)
+		|| Candidate.Contains(TEXT("ShockwaveShell"), ESearchCase::IgnoreCase)
+		|| Candidate.Contains(TEXT("ProjectAssembly"), ESearchCase::IgnoreCase);
+}
+
+void SuppressVanillaPhase5LaunchActors(UWorld* World)
+{
+	if (!IsValid(World) || !World->IsGameWorld())
+	{
+		return;
+	}
+
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		AActor* Actor = *It;
+		if (!IsValid(Actor)
+			|| Actor->IsActorBeingDestroyed()
+			|| Actor->IsA<AFGBuildable>()
+			|| Actor->IsA<AFGBuildableSpaceElevator>()
+			|| Actor->IsA<AFGCharacterPlayer>()
+			|| Actor->IsA<APlayerController>())
+		{
+			continue;
+		}
+
+		if (AFGProjectAssembly* PA = Cast<AFGProjectAssembly>(Actor))
+		{
+			HideVanillaProjectAssemblyMeshes(PA);
+			continue;
+		}
+
+		const FString ActorName = Actor->GetName();
+		const FString ClassName = Actor->GetClass() ? Actor->GetClass()->GetName() : FString();
+		const bool bActorLooksVanillaPA = MatchesVanillaLaunchVfxName(ActorName) || MatchesVanillaLaunchVfxName(ClassName);
+
+		TInlineComponentArray<UPrimitiveComponent*> Prims;
+		Actor->GetComponents<UPrimitiveComponent>(Prims);
+		for (UPrimitiveComponent* Prim : Prims)
+		{
+			if (!IsValid(Prim))
+			{
+				continue;
+			}
+			const FString CompName = Prim->GetName();
+			if (CompName.StartsWith(TEXT("FF_"), ESearchCase::IgnoreCase))
+			{
+				continue;
+			}
+			bool bHide = bActorLooksVanillaPA || MatchesVanillaLaunchVfxName(CompName);
+			if (!bHide)
+			{
+				if (const UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(Prim))
+				{
+					if (const UStaticMesh* SM = SMC->GetStaticMesh())
+					{
+						bHide = MatchesVanillaLaunchVfxName(SM->GetName());
+					}
+				}
+				else if (const USkeletalMeshComponent* SkMC = Cast<USkeletalMeshComponent>(Prim))
+				{
+					if (const USkeletalMesh* SkM = SkMC->GetSkeletalMeshAsset())
+					{
+						bHide = MatchesVanillaLaunchVfxName(SkM->GetName());
+					}
+				}
+			}
+			if (!bHide)
+			{
+				const int32 NumMats = Prim->GetNumMaterials();
+				for (int32 MIdx = 0; MIdx < NumMats; ++MIdx)
+				{
+					if (const UMaterialInterface* Mat = Prim->GetMaterial(MIdx))
+					{
+						if (MatchesVanillaLaunchVfxName(Mat->GetName()))
+						{
+							bHide = true;
+							break;
+						}
+					}
+				}
+			}
+			if (bHide)
+			{
+				if (Prim->IsVisible())
+				{
+					Prim->SetVisibility(false, false);
+				}
+				if (!Prim->bHiddenInGame)
+				{
+					Prim->SetHiddenInGame(true, false);
+				}
+			}
+		}
+	}
+}
+
+void SetSkyRuneCompVisibility(UStaticMeshComponent* Comp, bool bShow)
+{
+	if (!IsValid(Comp))
+	{
+		return;
+	}
+	if (Comp->IsVisible() != bShow)
+	{
+		Comp->SetVisibility(bShow, false);
+	}
+	if (Comp->bHiddenInGame == bShow)
+	{
+		Comp->SetHiddenInGame(!bShow, false);
+	}
+}
+
+uint8 ResolveCurrentSkyCircleStage(UWorld* World, const UFGGamePhase* Phase, uint8& OutVisualPhase)
+{
+	bool bIsGameCompleted = false;
+	if (const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(World))
+	{
+		bIsGameCompleted = GPM->GetGameIsCompleted();
+	}
+	const int32 LastTier = Phase ? Phase->mLastTierOfPhase : 0;
+	const float Priority = Phase ? Phase->mPriority : 0.0f;
+	OutVisualPhase = FantisFactoryCore::ComputeSpireVisualPhase(LastTier, Priority, bIsGameCompleted);
+	if (GForcedSkyRuneStageOverride >= 0)
+	{
+		return static_cast<uint8>(FMath::Clamp(GForcedSkyRuneStageOverride, 0, 5));
+	}
+	return FantisFactoryCore::ComputeSkyRunicCircleStage(LastTier, Priority, bIsGameCompleted);
+}
+
+void ApplySkyRuneStageVisibility(FFantisSkyRuneState& State, uint8 TargetStage, bool bShowPortal)
+{
+	State.Stage = TargetStage;
+	static constexpr uint8 MinStages[8] = { 0, 1, 2, 3, 4, 4, 5, 0 };
+	for (int32 SlotIdx = 0; SlotIdx < 7; ++SlotIdx)
+	{
+		const bool bVisible = (TargetStage >= MinStages[SlotIdx]);
+		SetSkyRuneCompVisibility(State.StageComps[SlotIdx].Get(), bVisible);
+	}
+	SetSkyRuneCompVisibility(State.StageComps[7].Get(), State.SurgeRemainingSec > 0.0f);
+	SetSkyRuneCompVisibility(State.PortalArchComp.Get(), bShowPortal);
+	SetSkyRuneCompVisibility(State.PortalHorizonComp.Get(), bShowPortal);
+	SetSkyRuneCompVisibility(State.PortalStarburstComp.Get(), bShowPortal);
+}
+
+void DestroyBifrostSequenceComps(FFantisBifrostSequence& Seq)
+{
+	auto DestroyComp = [](auto& WeakPtr)
+	{
+		if (auto* Comp = WeakPtr.Get())
+		{
+			if (IsValid(Comp) && !Comp->IsBeingDestroyed())
+			{
+				Comp->DestroyComponent();
+			}
+		}
+		WeakPtr.Reset();
+	};
+	DestroyComp(Seq.GroundRuneComp);
+	DestroyComp(Seq.ShockwaveBaseComp);
+	DestroyComp(Seq.ShockwaveCrownComp);
+	DestroyComp(Seq.CoreComp);
+	DestroyComp(Seq.SheathComp);
+	DestroyComp(Seq.HelixAComp);
+	DestroyComp(Seq.HelixBComp);
+	DestroyComp(Seq.HelixUpperComp);
+	for (int32 RingIdx = 0; RingIdx < 3; ++RingIdx)
+	{
+		DestroyComp(Seq.PulseRingComps[RingIdx]);
+	}
+	for (int32 SparkIdx = 0; SparkIdx < 2; ++SparkIdx)
+	{
+		DestroyComp(Seq.SparkStreamComps[SparkIdx]);
+	}
+	DestroyComp(Seq.CrownLight);
+	DestroyComp(Seq.BeamAnchor);
+	Seq.CoreMID.Reset();
+	Seq.SheathMID.Reset();
+	Seq.ShockwaveBaseGasMID.Reset();
+	Seq.ShockwaveBaseStarMID.Reset();
+	Seq.ShockwaveCrownGasMID.Reset();
+	Seq.ShockwaveCrownStarMID.Reset();
+	Seq.HelixGlowMIDs.Reset();
+	Seq.AccentGlowMIDs.Reset();
+}
+
+FVector ResolveActiveSkyImpactLocation(UWorld* World, const FVector& FallbackCrownLoc)
+{
+	for (const FFantisSkyRuneState& Rune : GActiveSkyRunes)
+	{
+		if (AFGProjectAssembly* PA = Rune.ProjectAssembly.Get())
+		{
+			if (IsValid(PA) && PA->GetWorld() == World)
+			{
+				return PA->GetActorLocation() + FVector(0.0, 0.0, -175000.0);
+			}
+		}
+	}
+	if (IsValid(World))
+	{
+		for (TActorIterator<AFGProjectAssembly> It(World); It; ++It)
+		{
+			if (IsValid(*It))
+			{
+				return (*It)->GetActorLocation() + FVector(0.0, 0.0, -175000.0);
+			}
+		}
+	}
+	return FallbackCrownLoc + FVector(0.0, 0.0, 2350000.0);
+}
+
+/**
+ * Resolves an actively playing Sequence_PA_Launch LevelSequencePlayer from PA's
+ * Blueprint PALevelSequenceReference property or by scanning live LevelSequenceActors.
+ */
+ULevelSequencePlayer* FindActiveProjectAssemblyLaunchPlayer(
+	AFGProjectAssembly* PA,
+	UWorld* World,
+	float& OutSeqTimeSec)
+{
+	OutSeqTimeSec = 0.0f;
+	auto TryExtractPlayingPlayer = [&OutSeqTimeSec](ALevelSequenceActor* SeqActor) -> ULevelSequencePlayer*
+	{
+		if (!IsValid(SeqActor))
+		{
+			return nullptr;
+		}
+		ULevelSequencePlayer* Player = SeqActor->GetSequencePlayer();
+		if (IsValid(Player) && Player->IsPlaying())
+		{
+			OutSeqTimeSec = static_cast<float>(Player->GetCurrentTime().AsSeconds());
+			return Player;
+		}
+		return nullptr;
+	};
+
+	if (IsValid(PA) && PA->GetClass())
+	{
+		if (const FObjectPropertyBase* SeqActorProp = CastField<FObjectPropertyBase>(
+			PA->GetClass()->FindPropertyByName(TEXT("PALevelSequenceReference"))))
+		{
+			if (ALevelSequenceActor* SeqActor = Cast<ALevelSequenceActor>(SeqActorProp->GetObjectPropertyValue_InContainer(PA)))
+			{
+				if (ULevelSequencePlayer* Player = TryExtractPlayingPlayer(SeqActor))
+				{
+					return Player;
+				}
+			}
+		}
+	}
+
+	if (IsValid(World))
+	{
+		for (TActorIterator<ALevelSequenceActor> It(World); It; ++It)
+		{
+			ALevelSequenceActor* SeqActor = *It;
+			if (!IsValid(SeqActor))
+			{
+				continue;
+			}
+			ULevelSequence* Seq = SeqActor->GetSequence();
+			if (!IsValid(Seq) || !Seq->GetName().Contains(TEXT("Sequence_PA_Launch"), ESearchCase::IgnoreCase))
+			{
+				continue;
+			}
+			if (ULevelSequencePlayer* Player = TryExtractPlayingPlayer(SeqActor))
+			{
+				return Player;
+			}
+		}
+	}
+
+	return nullptr;
+}
+
+void TickSkyRuneAnimations(float Dt)
+{
+	GSkyDiscoveryAccumSec += Dt;
+	if (GSkyDiscoveryAccumSec >= 0.5f)
+	{
+		GSkyDiscoveryAccumSec = 0.0f;
+		if (GEngine)
+		{
+			for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+			{
+				UWorld* World = Ctx.World();
+				if (!IsValid(World) || !World->IsGameWorld())
+				{
+					continue;
+				}
+				const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(World);
+				const UFGGamePhase* CurPhase = GPM ? GPM->GetCurrentGamePhase() : nullptr;
+				const bool bCompleted = GPM ? GPM->GetGameIsCompleted() : false;
+				if (!GHasLastSyncedSkyPhase
+					|| GLastSyncedSkyPhase.Get() != CurPhase
+					|| GLastSyncedSkyCompleted != bCompleted
+					|| GLastSyncedSkyForcedStage != GForcedSkyRuneStageOverride)
+				{
+					GHasLastSyncedSkyPhase = true;
+					GLastSyncedSkyPhase = CurPhase;
+					GLastSyncedSkyCompleted = bCompleted;
+					GLastSyncedSkyForcedStage = GForcedSkyRuneStageOverride;
+					FFantisVisualPatcher::RefreshSkyRunicCircles(World, CurPhase);
+				}
+				else
+				{
+					for (TActorIterator<AFGProjectAssembly> It(World); It; ++It)
+					{
+						AFGProjectAssembly* PA = *It;
+						if (!IsValid(PA))
+						{
+							continue;
+						}
+						const bool bTracked = GActiveSkyRunes.ContainsByPredicate([PA](const FFantisSkyRuneState& Item)
+						{
+							return Item.ProjectAssembly.Get() == PA;
+						});
+						if (!bTracked)
+						{
+							FFantisVisualPatcher::PatchProjectAssemblyVisuals(PA);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	FantisFactoryCore::FFantisFinaleVisualState FinaleVisual;
+	UWorld* FinaleWorld = GActiveFinale.World.Get();
+	if (GActiveFinale.bActive)
+	{
+		if (!IsValid(FinaleWorld) || !FinaleWorld->IsGameWorld())
+		{
+			FFantisVisualPatcher::StopPhase5GrandFinale();
+			FinaleWorld = nullptr;
+		}
+		else
+		{
+			GActiveFinale.ElapsedSec += Dt;
+			GActiveFinale.VanillaSweepAccumSec += Dt;
+			FinaleVisual = FantisFactoryCore::EvaluatePhase5FinaleTimeline(GActiveFinale.ElapsedSec);
+
+			if (GActiveFinale.VanillaSweepAccumSec >= 0.15f)
+			{
+				GActiveFinale.VanillaSweepAccumSec = 0.0f;
+				SuppressVanillaPhase5LaunchActors(FinaleWorld);
+			}
+
+			if (GActiveFinale.bIsTestRun
+				&& !GActiveFinale.bAscensionAudioFallbackPlayed
+				&& GActiveFinale.ElapsedSec >= 107.4f)
+			{
+				GActiveFinale.bAscensionAudioFallbackPlayed = true;
+				FFantisAudioPatcher::PlayOneShot2D(
+					FinaleWorld,
+					TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Bifrost_Ascension.SW_FF_Bifrost_Ascension"),
+					EFantisAudioBus::FactoryGeneric,
+					1.15f,
+					1.0f);
+			}
+
+			// Signature narrative impact surges synchronized to VO_MSG_OutroSequence timestamps
+			const float ET = GActiveFinale.ElapsedSec;
+			auto CheckBeat = [FinaleWorld](int32 BeatId, float AtSec, float SurgeDur)
+			{
+				if (GActiveFinale.LastBeatMark < BeatId && GActiveFinale.ElapsedSec >= AtSec)
+				{
+					GActiveFinale.LastBeatMark = BeatId;
+					FFantisVisualPatcher::TriggerSkyRuneImpactSurge(FinaleWorld, SurgeDur);
+				}
+			};
+			CheckBeat(0, 26.0f, 3.2f);
+			CheckBeat(1, 56.0f, 4.0f);
+			CheckBeat(2, 72.0f, 3.5f);
+			CheckBeat(3, 85.0f, 3.5f);
+			for (int32 Sec = 100; Sec <= 108; ++Sec)
+			{
+				CheckBeat(4 + (Sec - 100), static_cast<float>(Sec), 1.15f);
+			}
+			CheckBeat(13, 108.95f, 8.5f);
+
+			for (FFantisBifrostSequence& Seq : GBifrostSequences)
+			{
+				if (Seq.bFinaleMode)
+				{
+					Seq.ExternalWidthMul = FinaleVisual.BeamWidthMul;
+					Seq.ExternalIntensity = FinaleVisual.BeamIntensity;
+				}
+			}
+
+			if (FinaleVisual.bComplete)
+			{
+				FFantisVisualPatcher::StopPhase5GrandFinale();
+			}
+		}
+	}
+
+	static constexpr float SpinRates[7] = { 4.5f, -3.2f, 2.4f, -1.8f, 6.0f, -8.0f, 1.4f };
+	static constexpr float BaseZOffsets[8] = {
+		0.0f, -35000.0f, -70000.0f, -105000.0f, 50000.0f, 18000.0f, -140000.0f, -175000.0f
+	};
+
+	for (int32 RuneIdx = GActiveSkyRunes.Num() - 1; RuneIdx >= 0; --RuneIdx)
+	{
+		FFantisSkyRuneState& State = GActiveSkyRunes[RuneIdx];
+		AFGProjectAssembly* PA = State.ProjectAssembly.Get();
+		if (!IsValid(PA) || PA->IsActorBeingDestroyed() || !IsValid(PA->GetWorld()))
+		{
+			GActiveSkyRunes.RemoveAtSwap(RuneIdx);
+			continue;
+		}
+
+		UWorld* PAWorld = PA->GetWorld();
+		HideVanillaProjectAssemblyMeshes(PA);
+
+		float SeqTimeSec = 0.0f;
+		ULevelSequencePlayer* LaunchPlayer = FindActiveProjectAssemblyLaunchPlayer(PA, PAWorld, SeqTimeSec);
+		const bool bNowLaunchSeq = (LaunchPlayer != nullptr) || PA->IsPlayingLaunchSequence();
+		if (bNowLaunchSeq)
+		{
+			if (!State.bWasPlayingLaunchSequence)
+			{
+				FFantisNarrativePatcher::PatchOutroSequence();
+				UE_LOG(
+					LogFantisFactory,
+					Log,
+					TEXT("FFantisVisualPatcher: Detected Phase 5 Sequence_PA_Launch playback (seqTime=%.2fs, leadIn=%.2fs, fallbackFlag=%d)."),
+					SeqTimeSec,
+					FFantisNarrativePatcher::GetOutroVoiceLeadInSec(),
+					LaunchPlayer ? 0 : 1);
+				State.PreLaunchSweepAccumSec = 0.0f;
+				SuppressVanillaPhase5LaunchActors(PAWorld);
+			}
+
+			if (!GActiveFinale.bActive)
+			{
+				State.PreLaunchSweepAccumSec += Dt;
+				if (State.PreLaunchSweepAccumSec >= 0.15f)
+				{
+					State.PreLaunchSweepAccumSec = 0.0f;
+					SuppressVanillaPhase5LaunchActors(PAWorld);
+				}
+
+				const float LeadInSec = (LaunchPlayer != nullptr) ? FFantisNarrativePatcher::GetOutroVoiceLeadInSec() : 0.0f;
+				const float OutroElapsed = (LaunchPlayer != nullptr)
+					? FantisNarrativeCore::ComputeOutroVoiceStartOffset(SeqTimeSec, LeadInSec)
+					: 0.0f;
+
+				if (OutroElapsed < 0.0f)
+				{
+					if (!State.bPreIgnitionTriggeredForCurrentLaunch)
+					{
+						State.bPreIgnitionTriggeredForCurrentLaunch = true;
+						for (TActorIterator<AFGBuildableSpaceElevator> ElevIt(PAWorld); ElevIt; ++ElevIt)
+						{
+							if (IsValid(*ElevIt) && !(*ElevIt)->IsActorBeingDestroyed())
+							{
+								FFantisVisualPatcher::TriggerSpireBifrostSequence(*ElevIt, FMath::Max(16.0f, LeadInSec + 3.0f), false, 0.0f);
+							}
+						}
+					}
+				}
+				else if (OutroElapsed < 120.0f && !State.bFinaleTriggeredForCurrentLaunch)
+				{
+					State.bFinaleTriggeredForCurrentLaunch = true;
+					FFantisVisualPatcher::StartPhase5GrandFinale(PAWorld, OutroElapsed, false);
+					FinaleWorld = GActiveFinale.World.Get();
+					FinaleVisual = FantisFactoryCore::EvaluatePhase5FinaleTimeline(GActiveFinale.ElapsedSec);
+				}
+			}
+		}
+		else
+		{
+			State.bFinaleTriggeredForCurrentLaunch = false;
+			State.bPreIgnitionTriggeredForCurrentLaunch = false;
+			State.PreLaunchSweepAccumSec = 0.0f;
+		}
+		State.bWasPlayingLaunchSequence = bNowLaunchSeq;
+
+		float SurgeEnvelope = 0.0f;
+		float SurgeProgress = 0.0f;
+		if (State.SurgeRemainingSec > 0.0f)
+		{
+			State.SurgeRemainingSec = FMath::Max(0.0f, State.SurgeRemainingSec - Dt);
+			const float SafeTotal = FMath::Max(0.5f, State.SurgeTotalSec);
+			SurgeProgress = 1.0f - (State.SurgeRemainingSec / SafeTotal);
+			if (SurgeProgress < 0.12f)
+			{
+				SurgeEnvelope = SurgeProgress / 0.12f;
+			}
+			else if (SurgeProgress > 0.72f)
+			{
+				SurgeEnvelope = (1.0f - SurgeProgress) / 0.28f;
+			}
+			else
+			{
+				SurgeEnvelope = 1.0f;
+			}
+			SurgeEnvelope = FMath::Clamp(SurgeEnvelope, 0.0f, 1.0f);
+		}
+
+		const bool bInFinaleForWorld = GActiveFinale.bActive && (FinaleWorld == PAWorld);
+		const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(PAWorld);
+		const bool bCompleted = GPM ? GPM->GetGameIsCompleted() : false;
+
+		const uint8 EffectiveStage = bInFinaleForWorld
+			? FMath::Max(State.Stage, FinaleVisual.ActiveSkyStage)
+			: State.Stage;
+		const bool bPortalActive = FantisFactoryCore::ShouldShowPermanentSkyPortal(bCompleted, GForcedSkyRuneStageOverride)
+			|| (bInFinaleForWorld && FinaleVisual.PortalOpenAlpha > 0.001f);
+
+		static constexpr uint8 kSlotMinStages[7] = { 0, 1, 2, 3, 4, 4, 5 };
+		for (int32 SlotIdx = 0; SlotIdx < 7; ++SlotIdx)
+		{
+			SetSkyRuneCompVisibility(State.StageComps[SlotIdx].Get(), EffectiveStage >= kSlotMinStages[SlotIdx]);
+		}
+
+		const float SpeedMul = bInFinaleForWorld
+			? FinaleVisual.RingSpinMul
+			: (1.0f + 2.2f * SurgeEnvelope);
+		State.AnimTimeSec += Dt * SpeedMul;
+
+		for (int32 SlotIdx = 0; SlotIdx < 7; ++SlotIdx)
+		{
+			UStaticMeshComponent* Comp = State.StageComps[SlotIdx].Get();
+			if (!IsValid(Comp) || !Comp->IsVisible())
+			{
+				continue;
+			}
+			const float YawDeg = FMath::Fmod(State.AnimTimeSec * SpinRates[SlotIdx] + SlotIdx * 23.0f, 360.0f);
+			FRotator Rot(0.0f, YawDeg, 0.0f);
+			if (SlotIdx == 4)
+			{
+				const float TiltAmp = bInFinaleForWorld ? 14.0f : 4.0f;
+				Rot.Pitch = TiltAmp * FMath::Sin(0.22f * State.AnimTimeSec);
+				Rot.Roll = TiltAmp * FMath::Cos(0.18f * State.AnimTimeSec);
+			}
+			float ZPos = BaseZOffsets[SlotIdx];
+			float ScaleXY = 6350.0f;
+			if (bInFinaleForWorld)
+			{
+				if (SlotIdx <= 3)
+				{
+					ScaleXY *= (1.0f - 0.14f * FinaleVisual.CountdownCompression);
+				}
+				else if (SlotIdx == 6)
+				{
+					ZPos = FMath::Lerp(45000.0f, BaseZOffsets[6], FinaleVisual.CrownDescendAlpha);
+				}
+			}
+			Comp->SetRelativeLocationAndRotation(FVector(0.0, 0.0, ZPos), Rot);
+			Comp->SetRelativeScale3D(FVector(ScaleXY, ScaleXY, 6350.0f));
+		}
+
+		const FLinearColor PrismaticCol = EvalThorPrismaticColor(State.AnimTimeSec * 1.45f);
+		if (UMaterialInstanceDynamic* VortexMID = State.VortexGasMID.Get())
+		{
+			const FLinearColor CalmVortexCol(0.32f, 0.68f, 1.00f, 1.0f);
+			const float MixAlpha = bInFinaleForWorld ? FMath::Max(SurgeEnvelope, 0.45f) : SurgeEnvelope;
+			const FLinearColor CurVortexCol = FLinearColor::LerpUsingHSV(CalmVortexCol, PrismaticCol, MixAlpha);
+			VortexMID->SetVectorParameterValue(FName(TEXT("GasColor")), CurVortexCol);
+			VortexMID->SetScalarParameterValue(FName(TEXT("GasDensity")), FMath::Lerp(0.42f, 0.72f, MixAlpha));
+			VortexMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), FMath::Lerp(0.20f, 1.15f, MixAlpha));
+			VortexMID->SetScalarParameterValue(FName(TEXT("GasEmissive")), FMath::Lerp(1.8f, 14.0f, MixAlpha));
+		}
+
+		for (const FFantisGlowMidEntry& Entry : State.RingGlowMIDs)
+		{
+			const float GlowBoost = bInFinaleForWorld
+				? FMath::Max(1.0f + 4.5f * SurgeEnvelope, 1.25f + 2.8f * FinaleVisual.SupernovaBurstAlpha)
+				: (1.0f + 4.5f * SurgeEnvelope);
+			ApplyGlowEntryScale(Entry, GlowBoost, PrismaticCol, 0.55f * SurgeEnvelope);
+		}
+
+		if (UStaticMeshComponent* ImpactComp = State.StageComps[7].Get())
+		{
+			const bool bShowImpact = (State.SurgeRemainingSec > 0.0f);
+			SetSkyRuneCompVisibility(ImpactComp, bShowImpact);
+			if (bShowImpact)
+			{
+				const float BurstMul = bInFinaleForWorld ? (1.0f + 0.65f * FinaleVisual.SupernovaBurstAlpha) : 1.0f;
+				const float BloomXY = 6350.0f * FMath::Lerp(0.65f, 1.45f, FMath::Clamp(SurgeProgress * 1.3f, 0.0f, 1.0f)) * BurstMul;
+				const float ImpactYaw = FMath::Fmod(-14.0f * State.AnimTimeSec, 360.0f);
+				ImpactComp->SetRelativeLocationAndRotation(FVector(0.0, 0.0, BaseZOffsets[7]), FRotator(0.0f, ImpactYaw, 0.0f));
+				ImpactComp->SetRelativeScale3D(FVector(BloomXY, BloomXY, 6350.0f));
+				if (UMaterialInstanceDynamic* ImpactGasMID = State.ImpactGasMID.Get())
+				{
+					ImpactGasMID->SetVectorParameterValue(FName(TEXT("GasColor")), PrismaticCol);
+					ImpactGasMID->SetScalarParameterValue(FName(TEXT("GasDensity")), 0.68f * SurgeEnvelope);
+					ImpactGasMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), 1.4f);
+					ImpactGasMID->SetScalarParameterValue(FName(TEXT("GasEmissive")), 16.0f * SurgeEnvelope);
+				}
+				if (UMaterialInstanceDynamic* ImpactStarMID = State.ImpactStarMID.Get())
+				{
+					ImpactStarMID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), PrismaticCol);
+					ImpactStarMID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), 18.0f * SurgeEnvelope);
+				}
+			}
+		}
+
+		// Golden-Prismatic Astral Portal overhead (permanent once open / Stage 5 complete)
+		SetSkyRuneCompVisibility(State.PortalArchComp.Get(), bPortalActive);
+		SetSkyRuneCompVisibility(State.PortalHorizonComp.Get(), bPortalActive);
+		SetSkyRuneCompVisibility(State.PortalStarburstComp.Get(), bPortalActive);
+		if (bPortalActive)
+		{
+			const float PortalAlpha = bInFinaleForWorld ? FinaleVisual.PortalOpenAlpha : 1.0f;
+			const float BurstAlpha = bInFinaleForWorld ? FinaleVisual.SupernovaBurstAlpha : 0.0f;
+			const float PortalBaseXY = 6350.0f * FMath::Lerp(0.05f, 1.0f, PortalAlpha);
+			const float Breath = 0.90f + 0.10f * FMath::Sin(State.AnimTimeSec * 0.85f);
+			const FLinearColor GoldPortalCol(1.00f, 0.82f, 0.28f, 1.0f);
+			const FLinearColor ShimmerCol = FLinearColor::LerpUsingHSV(GoldPortalCol, PrismaticCol, 0.35f + 0.40f * BurstAlpha);
+
+			if (UStaticMeshComponent* Arch = State.PortalArchComp.Get())
+			{
+				Arch->SetRelativeLocationAndRotation(
+					FVector(0.0, 0.0, 95000.0),
+					FRotator(0.0f, FMath::Fmod(State.AnimTimeSec * 1.6f, 360.0f), 0.0f));
+				Arch->SetRelativeScale3D(FVector(PortalBaseXY, PortalBaseXY, 6350.0f));
+			}
+			if (UStaticMeshComponent* Horizon = State.PortalHorizonComp.Get())
+			{
+				Horizon->SetRelativeLocationAndRotation(
+					FVector(0.0, 0.0, 105000.0),
+					FRotator(0.0f, FMath::Fmod(-State.AnimTimeSec * 4.2f + 360.0f, 360.0f), 0.0f));
+				Horizon->SetRelativeScale3D(FVector(PortalBaseXY, PortalBaseXY, 6350.0f));
+				if (UMaterialInstanceDynamic* HorizonGasMID = State.PortalHorizonGasMID.Get())
+				{
+					HorizonGasMID->SetVectorParameterValue(FName(TEXT("GasColor")), ShimmerCol);
+					HorizonGasMID->SetScalarParameterValue(FName(TEXT("GasDensity")), 0.62f * PortalAlpha);
+					HorizonGasMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), FMath::Lerp(0.32f, 1.45f, BurstAlpha));
+					HorizonGasMID->SetScalarParameterValue(FName(TEXT("GasEmissive")), (5.5f * Breath + 18.0f * BurstAlpha) * PortalAlpha);
+				}
+				if (UMaterialInstanceDynamic* HorizonGlassMID = State.PortalHorizonGlassMID.Get())
+				{
+					HorizonGlassMID->SetVectorParameterValue(FName(TEXT("GlassColor")), ShimmerCol);
+					HorizonGlassMID->SetScalarParameterValue(FName(TEXT("EdgeGlow")), (6.0f + 16.0f * BurstAlpha) * PortalAlpha);
+					HorizonGlassMID->SetScalarParameterValue(FName(TEXT("EdgeOpacity")), 0.68f * PortalAlpha);
+					HorizonGlassMID->SetScalarParameterValue(FName(TEXT("CenterOpacity")), 0.18f * PortalAlpha);
+				}
+			}
+			if (UStaticMeshComponent* Starburst = State.PortalStarburstComp.Get())
+			{
+				const float BurstXY = PortalBaseXY * (1.0f + 0.85f * BurstAlpha);
+				Starburst->SetRelativeLocationAndRotation(
+					FVector(0.0, 0.0, 115000.0),
+					FRotator(0.0f, FMath::Fmod(State.AnimTimeSec * 2.4f, 360.0f), 0.0f));
+				Starburst->SetRelativeScale3D(FVector(BurstXY, BurstXY, 6350.0f));
+				if (UMaterialInstanceDynamic* SBGasMID = State.PortalStarburstGasMID.Get())
+				{
+					SBGasMID->SetVectorParameterValue(FName(TEXT("GasColor")), ShimmerCol);
+					SBGasMID->SetScalarParameterValue(FName(TEXT("GasDensity")), (0.36f + 0.45f * BurstAlpha) * PortalAlpha);
+					SBGasMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), FMath::Lerp(0.25f, 1.35f, BurstAlpha));
+					SBGasMID->SetScalarParameterValue(FName(TEXT("GasEmissive")), (4.5f + 18.0f * BurstAlpha) * PortalAlpha);
+				}
+			}
+			const float PortalGlowScale = (2.6f * Breath + 8.5f * BurstAlpha) * PortalAlpha;
+			for (const FFantisGlowMidEntry& Entry : State.PortalGlowMIDs)
+			{
+				ApplyGlowEntryScale(Entry, PortalGlowScale, ShimmerCol, 0.42f + 0.38f * BurstAlpha);
+			}
+		}
+	}
+}
+
+void TickBifrostSequences(float Dt)
+{
+	TArray<AFGBuildableSpaceElevator*> NewlyFinishedSpires;
+	for (auto It = GTrackedSpireBuildEffects.CreateIterator(); It; ++It)
+	{
+		AFGBuildableSpaceElevator* TrackedElev = It.Key().Get();
+		if (!IsValid(TrackedElev) || TrackedElev->IsActorBeingDestroyed() || !IsValid(TrackedElev->GetWorld()))
+		{
+			It.RemoveCurrent();
+			continue;
+		}
+		if (TrackedElev->IsPlayingBuildEffect())
+		{
+			It.Value() = true;
+		}
+		else if (It.Value())
+		{
+			It.Value() = false;
+			NewlyFinishedSpires.Add(TrackedElev);
+		}
+	}
+	for (AFGBuildableSpaceElevator* FinishedElev : NewlyFinishedSpires)
+	{
+		FFantisVisualPatcher::OnSpaceElevatorBuildFinished(FinishedElev);
+	}
+
+	for (int32 SeqIdx = GBifrostSequences.Num() - 1; SeqIdx >= 0; --SeqIdx)
+	{
+		FFantisBifrostSequence& Seq = GBifrostSequences[SeqIdx];
+		AFGBuildableSpaceElevator* Elev = Seq.Elevator.Get();
+		if (!IsValid(Elev) || Elev->IsActorBeingDestroyed() || !IsValid(Elev->GetWorld()))
+		{
+			DestroyBifrostSequenceComps(Seq);
+			GBifrostSequences.RemoveAtSwap(SeqIdx);
+			continue;
+		}
+
+		UWorld* World = Elev->GetWorld();
+		Seq.LastKnownElevLoc = Elev->GetActorLocation();
+
+		uint8 VisualPhase = 1;
+		const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(World);
+		ResolveCurrentSkyCircleStage(World, GPM ? GPM->GetCurrentGamePhase() : nullptr, VisualPhase);
+		const float CrownHeightCm = FantisFactoryCore::ComputeSpireCrownHeightCm(VisualPhase);
+		const FVector CrownWorldLoc = Seq.LastKnownElevLoc + FVector(0.0, 0.0, CrownHeightCm);
+
+		if (UPointLightComponent* Light = Seq.CrownLight.Get())
+		{
+			Light->SetRelativeLocation(FVector(0.0, 0.0, CrownHeightCm));
+		}
+
+		if (Seq.StartDelaySec > 0.0f)
+		{
+			Seq.StartDelaySec = FMath::Max(0.0f, Seq.StartDelaySec - Dt);
+			if (Seq.StartDelaySec > 0.0f)
+			{
+				if (UStaticMeshComponent* Rune = Seq.GroundRuneComp.Get())
+				{
+					Rune->SetVisibility(false, false);
+					Rune->SetHiddenInGame(true, false);
+				}
+				if (UPointLightComponent* Light = Seq.CrownLight.Get())
+				{
+					Light->SetVisibility(false);
+					Light->SetIntensity(0.0f);
+				}
+				continue;
+			}
+		}
+
+		if (!Seq.bAudioPlayed)
+		{
+			Seq.bAudioPlayed = true;
+			FFantisAudioPatcher::NotifyBifrostAscensionPlayed();
+			FFantisAudioPatcher::PlayOneShotAtLocation(
+				World,
+				TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Bifrost_Ascension.SW_FF_Bifrost_Ascension"),
+				CrownWorldLoc,
+				EFantisAudioBus::FactoryGeneric,
+				EFantisAttenuationPreset::DistantBell,
+				1.35f,
+				1.0f);
+		}
+
+		Seq.ElapsedSec += Dt;
+
+		const float Dur = FMath::Max(8.0f, Seq.DurationSec);
+		if (Seq.ElapsedSec >= Dur)
+		{
+			DestroyBifrostSequenceComps(Seq);
+			GBifrostSequences.RemoveAtSwap(SeqIdx);
+			continue;
+		}
+
+		const FVector SkyTargetLoc = ResolveActiveSkyImpactLocation(World, CrownWorldLoc);
+		const FVector AimVec = SkyTargetLoc - CrownWorldLoc;
+		const float BeamDist = FMath::Max(50000.0f, static_cast<float>(AimVec.Size()));
+		if (USceneComponent* Anchor = Seq.BeamAnchor.Get())
+		{
+			const FRotator AimWorldRot = FRotationMatrix::MakeFromZ(AimVec.GetSafeNormal(0.001, FVector::UpVector)).Rotator();
+			Anchor->SetWorldLocationAndRotation(CrownWorldLoc, AimWorldRot);
+		}
+
+		const float T = Seq.ElapsedSec;
+		constexpr float kIgnitionEnd = 1.5f;
+		constexpr float kStrikeEnd = 2.1f;
+		constexpr float kShockwaveStart = 2.05f;
+		const float FadeStart = FMath::Max(kStrikeEnd + 1.0f, Dur - 3.5f);
+
+		float FadeMul = 1.0f;
+		if (Seq.bFinaleMode)
+		{
+			FadeMul = FMath::Clamp(Seq.ExternalIntensity, 0.0f, 1.5f);
+		}
+		else if (T > FadeStart)
+		{
+			FadeMul = FMath::Clamp((Dur - T) / FMath::Max(0.5f, Dur - FadeStart), 0.0f, 1.0f);
+			FadeMul = FMath::SmoothStep(0.0f, 1.0f, FadeMul);
+		}
+
+		float ReachFrac = 1.0f;
+		if (T < kIgnitionEnd)
+		{
+			const float U = FMath::SmoothStep(0.0f, 1.0f, T / kIgnitionEnd);
+			ReachFrac = FMath::Lerp(0.02f, 0.06f, U);
+		}
+		else if (T < kStrikeEnd)
+		{
+			const float U = FMath::Clamp((T - kIgnitionEnd) / (kStrikeEnd - kIgnitionEnd), 0.0f, 1.0f);
+			const float EaseOut = 1.0f - FMath::Pow(1.0f - U, 3.0f);
+			ReachFrac = FMath::Lerp(0.06f, 1.0f, EaseOut);
+		}
+
+		if (!Seq.bImpactTriggered && T >= kShockwaveStart)
+		{
+			Seq.bImpactTriggered = true;
+			FFantisVisualPatcher::TriggerSkyRuneImpactSurge(
+				World,
+				Seq.bFinaleMode ? 3.5f : FMath::Max(2.5f, Dur - kShockwaveStart));
+		}
+
+		const float IgnitionPower = FMath::Clamp(T / 0.65f, 0.0f, 1.0f);
+		const float ClampedFade = FMath::Clamp(FadeMul, 0.0f, 1.0f);
+		const float WidthEnv = FMath::Lerp(0.04f, 1.0f, ClampedFade)
+			* FMath::Lerp(0.45f, 1.0f, IgnitionPower)
+			* (Seq.bFinaleMode ? Seq.ExternalWidthMul : 1.0f);
+		const float Crackle = 1.0f + 0.08f * FMath::Sin(23.0f * T) + 0.04f * FMath::Cos(37.0f * T);
+		const FLinearColor PrismaticCol = EvalThorPrismaticColor(T * 1.35f);
+		const FLinearColor SheathCol = EvalThorPrismaticColor(T * 1.35f + 1.5f);
+
+		if (UStaticMeshComponent* Rune = Seq.GroundRuneComp.Get())
+		{
+			const float RuneSpin = (T < kIgnitionEnd) ? FMath::Lerp(15.0f, 95.0f, T / kIgnitionEnd) : (95.0f * ClampedFade);
+			const float RuneYaw = FMath::Fmod(T * (30.0f + RuneSpin * 0.7f), 360.0f);
+			Rune->SetVisibility(true, false);
+			Rune->SetHiddenInGame(false, false);
+			Rune->SetRelativeLocationAndRotation(FVector(0.0, 0.0, 15.0), FRotator(0.0f, RuneYaw, 0.0f));
+			Rune->SetRelativeScale3D(FVector(FMath::Lerp(0.9f, 1.35f, FMath::Min(1.0f, T / kStrikeEnd)) * FMath::Lerp(0.75f, 1.0f, ClampedFade)));
+		}
+
+		const float FullCoreZ = BeamDist / 10000.0f;
+		const float CurCoreZ = FullCoreZ * ReachFrac;
+		const float CoreXY = 1.85f * WidthEnv * Crackle;
+		if (UStaticMeshComponent* Core = Seq.CoreComp.Get())
+		{
+			Core->SetVisibility(true, false);
+			Core->SetHiddenInGame(false, false);
+			Core->SetRelativeScale3D(FVector(CoreXY, CoreXY, CurCoreZ));
+			if (UMaterialInstanceDynamic* CoreMID = Seq.CoreMID.Get())
+			{
+				const FLinearColor WhiteGold(1.00f, 0.96f, 0.82f, 1.0f);
+				const FLinearColor CoreCol = FLinearColor::LerpUsingHSV(WhiteGold, PrismaticCol, 0.22f);
+				const float CoreEmissive = FMath::Lerp(10.0f, 24.0f, IgnitionPower) * FadeMul;
+				CoreMID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), CoreCol);
+				CoreMID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), CoreEmissive);
+			}
+		}
+
+		const float SheathXY = 2.65f * WidthEnv;
+		if (UStaticMeshComponent* Sheath = Seq.SheathComp.Get())
+		{
+			Sheath->SetVisibility(true, false);
+			Sheath->SetHiddenInGame(false, false);
+			Sheath->SetRelativeScale3D(FVector(SheathXY, SheathXY, CurCoreZ));
+			if (UMaterialInstanceDynamic* SheathMID = Seq.SheathMID.Get())
+			{
+				SheathMID->SetVectorParameterValue(FName(TEXT("GlassColor")), SheathCol);
+				SheathMID->SetScalarParameterValue(FName(TEXT("EdgeGlow")), 9.5f * FadeMul * IgnitionPower);
+				SheathMID->SetScalarParameterValue(FName(TEXT("EdgeOpacity")), FMath::Clamp(0.72f * FadeMul, 0.0f, 0.92f));
+				SheathMID->SetScalarParameterValue(FName(TEXT("CenterOpacity")), FMath::Clamp(0.14f * FadeMul, 0.0f, 0.26f));
+			}
+		}
+
+		const float HelixAppear = FMath::Clamp((T - 0.35f) / 0.65f, 0.0f, 1.0f);
+		const float HelixScaleXY = 2.40f * WidthEnv * FMath::Lerp(0.4f, 1.0f, HelixAppear);
+		if (UStaticMeshComponent* HelixA = Seq.HelixAComp.Get())
+		{
+			const bool bShowHelixA = (HelixAppear > 0.02f);
+			HelixA->SetVisibility(bShowHelixA, false);
+			HelixA->SetHiddenInGame(!bShowHelixA, false);
+			if (bShowHelixA)
+			{
+				const float HelixAZ = FMath::Min(2.5f, (BeamDist * ReachFrac) / 40000.0f);
+				HelixA->SetRelativeRotation(FRotator(0.0f, FMath::Fmod(220.0f * T, 360.0f), 0.0f));
+				HelixA->SetRelativeScale3D(FVector(HelixScaleXY, HelixScaleXY, FMath::Max(0.1f, HelixAZ)));
+			}
+		}
+		if (UStaticMeshComponent* HelixB = Seq.HelixBComp.Get())
+		{
+			const bool bShowHelixB = (HelixAppear > 0.05f);
+			HelixB->SetVisibility(bShowHelixB, false);
+			HelixB->SetHiddenInGame(!bShowHelixB, false);
+			if (bShowHelixB)
+			{
+				const float HelixBZ = FMath::Min(3.0f, (BeamDist * ReachFrac) / 40000.0f);
+				HelixB->SetRelativeRotation(FRotator(0.0f, FMath::Fmod(-185.0f * T + 360.0f, 360.0f), 0.0f));
+				HelixB->SetRelativeScale3D(FVector(HelixScaleXY * 0.95f, HelixScaleXY * 0.95f, FMath::Max(0.1f, HelixBZ)));
+			}
+		}
+		if (UStaticMeshComponent* HelixUpper = Seq.HelixUpperComp.Get())
+		{
+			const float UpperReachCm = BeamDist * ReachFrac - 90000.0f;
+			const bool bShowUpper = (UpperReachCm > 5000.0f);
+			HelixUpper->SetVisibility(bShowUpper, false);
+			HelixUpper->SetHiddenInGame(!bShowUpper, false);
+			if (bShowUpper)
+			{
+				const float UpperScaleZ = FMath::Max(1.0f, UpperReachCm / 40000.0f);
+				const float UpperXY = 4.0f * WidthEnv;
+				HelixUpper->SetRelativeLocationAndRotation(
+					FVector(0.0, 0.0, 90000.0),
+					FRotator(0.0f, FMath::Fmod(90.0f * T, 360.0f), 0.0f));
+				HelixUpper->SetRelativeScale3D(FVector(UpperXY, UpperXY, UpperScaleZ));
+			}
+		}
+
+		for (const FFantisGlowMidEntry& Entry : Seq.HelixGlowMIDs)
+		{
+			ApplyGlowEntryScale(Entry, 1.35f * FadeMul * HelixAppear, PrismaticCol, 0.0f);
+		}
+		for (const FFantisGlowMidEntry& Entry : Seq.AccentGlowMIDs)
+		{
+			ApplyGlowEntryScale(Entry, 1.45f * FadeMul * IgnitionPower, PrismaticCol, 0.15f);
+		}
+
+		const bool bShowRings = (T >= kIgnitionEnd);
+		for (int32 RingIdx = 0; RingIdx < 3; ++RingIdx)
+		{
+			UStaticMeshComponent* Ring = Seq.PulseRingComps[RingIdx].Get();
+			if (!IsValid(Ring))
+			{
+				continue;
+			}
+			Ring->SetVisibility(bShowRings, false);
+			Ring->SetHiddenInGame(!bShowRings, false);
+			if (bShowRings)
+			{
+				const float RingCycle = FMath::Fmod((T - kIgnitionEnd) / 1.1f + RingIdx * 0.3333f, 1.0f);
+				const float RingZ = FMath::Lerp(0.0f, FMath::Min(90000.0f, BeamDist * 0.9f), RingCycle);
+				const float RingScaleXY = FMath::Lerp(1.8f, 4.2f, RingCycle) * WidthEnv;
+				const float RingYaw = FMath::Fmod(120.0f * T + RingIdx * 90.0f, 360.0f);
+				Ring->SetRelativeLocationAndRotation(FVector(0.0, 0.0, RingZ), FRotator(0.0f, RingYaw, 0.0f));
+				Ring->SetRelativeScale3D(FVector(RingScaleXY, RingScaleXY, 1.2f * FadeMul));
+			}
+		}
+
+		const bool bShowSparks = (T >= 0.8f);
+		for (int32 SparkIdx = 0; SparkIdx < 2; ++SparkIdx)
+		{
+			UStaticMeshComponent* Spark = Seq.SparkStreamComps[SparkIdx].Get();
+			if (!IsValid(Spark))
+			{
+				continue;
+			}
+			Spark->SetVisibility(bShowSparks, false);
+			Spark->SetHiddenInGame(!bShowSparks, false);
+			if (bShowSparks)
+			{
+				const float ClimbZ = FMath::Fmod((T - 0.8f) * 24000.0f + SparkIdx * 26000.0f, 52000.0f);
+				const float SparkYaw = FMath::Fmod(((SparkIdx == 0) ? 140.0f : -160.0f) * T, 360.0f);
+				Spark->SetRelativeLocationAndRotation(FVector(0.0, 0.0, ClimbZ), FRotator(0.0f, SparkYaw, 0.0f));
+				Spark->SetRelativeScale3D(FVector(1.65f * WidthEnv, 1.65f * WidthEnv, 2.0f));
+			}
+		}
+
+		auto UpdateShockwaveComp = [T, kShockwaveStart, &PrismaticCol](
+			UStaticMeshComponent* Comp,
+			UMaterialInstanceDynamic* GasMID,
+			UMaterialInstanceDynamic* StarMID,
+			float LocalZ,
+			float MinXY,
+			float MaxXY)
+		{
+			if (!IsValid(Comp))
+			{
+				return;
+			}
+			const float SwTime = T - kShockwaveStart;
+			const bool bShow = (SwTime >= 0.0f && SwTime <= 2.4f);
+			Comp->SetVisibility(bShow, false);
+			Comp->SetHiddenInGame(!bShow, false);
+			if (bShow)
+			{
+				const float U = FMath::Clamp(SwTime / 2.4f, 0.0f, 1.0f);
+				const float Ease = 1.0f - FMath::Pow(1.0f - U, 3.0f);
+				const float Fade = 1.0f - U;
+				const float ScaleXY = FMath::Lerp(MinXY, MaxXY, Ease);
+				Comp->SetRelativeLocationAndRotation(FVector(0.0, 0.0, LocalZ), FRotator(0.0f, FMath::Fmod(45.0f * T, 360.0f), 0.0f));
+				Comp->SetRelativeScale3D(FVector(ScaleXY, ScaleXY, 1.5f));
+				if (IsValid(GasMID))
+				{
+					GasMID->SetVectorParameterValue(FName(TEXT("GasColor")), PrismaticCol);
+					GasMID->SetScalarParameterValue(FName(TEXT("GasDensity")), 0.72f * Fade);
+					GasMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), 1.6f);
+					GasMID->SetScalarParameterValue(FName(TEXT("GasEmissive")), 16.0f * Fade);
+				}
+				if (IsValid(StarMID))
+				{
+					StarMID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), PrismaticCol);
+					StarMID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), 20.0f * Fade);
+				}
+			}
+		};
+		UpdateShockwaveComp(
+			Seq.ShockwaveBaseComp.Get(),
+			Seq.ShockwaveBaseGasMID.Get(),
+			Seq.ShockwaveBaseStarMID.Get(),
+			50.0f,
+			0.8f,
+			14.0f);
+		UpdateShockwaveComp(
+			Seq.ShockwaveCrownComp.Get(),
+			Seq.ShockwaveCrownGasMID.Get(),
+			Seq.ShockwaveCrownStarMID.Get(),
+			BeamDist,
+			25.0f,
+			200.0f);
+
+		if (UPointLightComponent* Light = Seq.CrownLight.Get())
+		{
+			const float LightLevel = (T < kIgnitionEnd)
+				? FMath::Lerp(12.0f, 55.0f, T / kIgnitionEnd)
+				: (68.0f * FadeMul * (0.85f + 0.15f * FMath::Sin(14.0f * T)));
+			Light->SetVisibility(LightLevel > 0.25f);
+			Light->SetIntensity(LightLevel);
+			Light->SetLightColor(PrismaticCol);
+		}
+	}
+}
+
 bool TickVisualAnimations(float DeltaTime)
 {
 	if (!IsInGameThread() || IsRunningDedicatedServer())
@@ -1346,6 +2660,8 @@ bool TickVisualAnimations(float DeltaTime)
 		SyncGrandTerminalSignRenderers(StationActor);
 	}
 
+	TickSkyRuneAnimations(Dt);
+	TickBifrostSequences(Dt);
 	TickFluidVisuals(DeltaTime);
 	return true;
 }
@@ -4596,6 +5912,91 @@ static void SpawnTitleScreenDiorama(const TArray<FString>& Args, UWorld* World)
 		GEngine->AddOnScreenDebugMessage(-1, 8.0f, FColor::Green, Msg);
 	}
 }
+
+static IConsoleObject* GTestBifrostCmd = nullptr;
+
+static void HandleTestBifrostCommand(const TArray<FString>& Args, UWorld* World)
+{
+	if (!IsValid(World) || !World->IsGameWorld() || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	if (Args.Num() > 0)
+	{
+		if (Args[0].Equals(TEXT("reset"), ESearchCase::IgnoreCase))
+		{
+			GForcedSkyRuneStageOverride = -1;
+		}
+		else if (Args[0].IsNumeric())
+		{
+			GForcedSkyRuneStageOverride = FMath::Clamp(FCString::Atoi(*Args[0]), 0, 5);
+		}
+	}
+
+	const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(World);
+	const UFGGamePhase* CurPhase = GPM ? GPM->GetCurrentGamePhase() : nullptr;
+	FFantisVisualPatcher::RefreshSkyRunicCircles(World, CurPhase);
+
+	int32 Fired = 0;
+	for (TActorIterator<AFGBuildableSpaceElevator> It(World); It; ++It)
+	{
+		if (AFGBuildableSpaceElevator* Elev = *It)
+		{
+			FFantisVisualPatcher::TriggerSpireBifrostSequence(Elev, 15.5f, true);
+			++Fired;
+		}
+	}
+
+	const FString Msg = FString::Printf(
+		TEXT("ff.TestBifrost: Triggered %d Spire(s), StageOverride=%d."),
+		Fired,
+		GForcedSkyRuneStageOverride);
+	UE_LOG(LogFantisFactory, Log, TEXT("%s"), *Msg);
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 6.0f, FColor::Cyan, Msg);
+	}
+}
+
+static IConsoleObject* GTestFinaleCmd = nullptr;
+
+static void HandleTestFinaleCommand(const TArray<FString>& Args, UWorld* World)
+{
+	if (!IsValid(World) || !World->IsGameWorld() || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	if (Args.Num() > 0)
+	{
+		if (Args[0].Equals(TEXT("stop"), ESearchCase::IgnoreCase))
+		{
+			FFantisVisualPatcher::StopPhase5GrandFinale();
+			GForcedSkyRuneStageOverride = -1;
+			const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(World);
+			const UFGGamePhase* CurPhase = GPM ? GPM->GetCurrentGamePhase() : nullptr;
+			FFantisVisualPatcher::RefreshSkyRunicCircles(World, CurPhase);
+			return;
+		}
+		if (Args[0].Equals(TEXT("portal"), ESearchCase::IgnoreCase))
+		{
+			GForcedSkyRuneStageOverride = 5;
+			const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(World);
+			const UFGGamePhase* CurPhase = GPM ? GPM->GetCurrentGamePhase() : nullptr;
+			FFantisVisualPatcher::RefreshSkyRunicCircles(World, CurPhase);
+			return;
+		}
+		if (Args[0].IsNumeric())
+		{
+			const float StartSec = FMath::Clamp(FCString::Atof(*Args[0]), 0.0f, 124.5f);
+			FFantisVisualPatcher::StartPhase5GrandFinale(World, StartSec, true);
+			return;
+		}
+	}
+
+	FFantisVisualPatcher::StartPhase5GrandFinale(World, 0.0f, true);
+}
 #endif
 
 void FFantisVisualPatcher::InstallRuntimeHooks()
@@ -4994,6 +6395,96 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 		{
 			OnElevatorCabinBeginPlay(Self);
 		});
+	GProjectAssemblyBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGProjectAssembly,
+		BeginPlay,
+		[](AFGProjectAssembly* Self)
+		{
+			PatchProjectAssemblyVisuals(Self);
+		});
+	GProjectAssemblyEndPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGProjectAssembly,
+		EndPlay,
+		[](AFGProjectAssembly* Self, const EEndPlayReason::Type /*EndPlayReason*/)
+		{
+			bool bRemovedAny = false;
+			for (int32 RuneIdx = GActiveSkyRunes.Num() - 1; RuneIdx >= 0; --RuneIdx)
+			{
+				if (GActiveSkyRunes[RuneIdx].ProjectAssembly.Get() == Self)
+				{
+					GActiveSkyRunes.RemoveAtSwap(RuneIdx);
+					bRemovedAny = true;
+				}
+			}
+			if (bRemovedAny && GActiveSkyRunes.Num() == 0)
+			{
+				FFantisVisualPatcher::StopPhase5GrandFinale();
+			}
+		});
+	GProjectAssemblyPhaseChangedHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGProjectAssembly::OnGamePhaseChangedInternal,
+		[](AFGProjectAssembly* Self, UFGGamePhase* NewGamePhase, bool /*bSuppressNarrativeMessages*/)
+		{
+			if (IsValid(Self))
+			{
+				PatchProjectAssemblyVisuals(Self);
+				RefreshSkyRunicCircles(Self->GetWorld(), NewGamePhase);
+			}
+		});
+	GProjectAssemblyRepMovingHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGProjectAssembly::OnRep_IsMovingToTarget,
+		[](AFGProjectAssembly* Self)
+		{
+			PatchProjectAssemblyVisuals(Self);
+		});
+	GFactoryLegacyBuildFinishedHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildableFactory,
+		OnLegacyBuildEffectFinished,
+		[](AFGBuildableFactory* Self)
+		{
+			if (AFGBuildableSpaceElevator* Elevator = Cast<AFGBuildableSpaceElevator>(Self))
+			{
+				OnSpaceElevatorBuildFinished(Elevator);
+			}
+		});
+	GFactoryBuildFinishedHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildableFactory,
+		OnBuildEffectFinished,
+		[](AFGBuildableFactory* Self)
+		{
+			if (AFGBuildableSpaceElevator* Elevator = Cast<AFGBuildableSpaceElevator>(Self))
+			{
+				OnSpaceElevatorBuildFinished(Elevator);
+			}
+		});
+	GSpaceElevatorSetStateHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGBuildableSpaceElevator::SetSpaceElevatorState,
+		[](AFGBuildableSpaceElevator* Self, ESpaceElevatorState SpaceElevatorState, APlayerController* /*InstigatingPlayer*/)
+		{
+			if (IsValid(Self) && SpaceElevatorState == ESES_Send)
+			{
+				TriggerSpireBifrostSequence(Self, 16.0f, true, 3.5f);
+			}
+		});
+	GSpaceElevatorRepStateHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGBuildableSpaceElevator::OnRep_SpaceElevatorState,
+		[](AFGBuildableSpaceElevator* Self, ESpaceElevatorState /*PreviousState*/)
+		{
+			if (IsValid(Self) && Self->GetSpaceElevatorState() == ESES_Send)
+			{
+				TriggerSpireBifrostSequence(Self, 16.0f, true, 3.5f);
+			}
+		});
+	GSpaceElevatorUpgradeTimerHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGBuildableSpaceElevator::Internal_StartSpaceElevatorUpgradeTimer,
+		[](AFGBuildableSpaceElevator* Self, float Time)
+		{
+			if (IsValid(Self) && Self->GetSpaceElevatorState() != ESES_Seal)
+			{
+				const float Duration = FMath::Clamp(Time > 1.0f ? Time : 16.0f, 13.0f, 20.0f);
+				TriggerSpireBifrostSequence(Self, Duration, true, 3.5f);
+			}
+		});
 	GAnimTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
 		TEXT("FF_VisualAnim"),
 		0.0f,
@@ -5006,6 +6497,24 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 		TEXT("Spawn the 1.2 main title screen factory diorama with FantisFactory assets at your location (or pass 'world' for original Map_Menu_1_02 coordinates)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&SpawnTitleScreenDiorama),
 		ECVF_Default);
+	GTestBifrostCmd = IConsoleManager::Get().RegisterConsoleCommand(
+		TEXT("ff.TestBifrost"),
+		TEXT("Trigger the Spire Bifrost Ascension Beam in-game. Optional arg: stage (0..5) or 'reset'."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&HandleTestBifrostCommand),
+		ECVF_Default);
+	GTestFinaleCmd = IConsoleManager::Get().RegisterConsoleCommand(
+		TEXT("ff.TestFinale"),
+		TEXT("Trigger the Phase 5 Grand Finale (0..125s + Golden-Prismatic Astral Portal). Optional arg: seconds (0..124.5), 'portal', or 'stop'."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&HandleTestFinaleCommand),
+		ECVF_Default);
+	GVisualWorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddLambda(
+		[](UWorld* CleanupWorld, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
+		{
+			if (GActiveFinale.World.Get() == CleanupWorld || CleanupWorld == nullptr)
+			{
+				FFantisVisualPatcher::StopPhase5GrandFinale();
+			}
+		});
 	GbHooksInstalled = true;
 	UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Runtime buildable, equipment, vehicle, DropPod/CrashSite, Spire phase & animation hooks installed."));
 #endif
@@ -5251,6 +6760,51 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGElevatorCabin, BeginPlay, GElevatorCabinBeginPlayHandle);
 			GElevatorCabinBeginPlayHandle.Reset();
 		}
+		if (GProjectAssemblyBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGProjectAssembly, BeginPlay, GProjectAssemblyBeginPlayHandle);
+			GProjectAssemblyBeginPlayHandle.Reset();
+		}
+		if (GProjectAssemblyEndPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGProjectAssembly, EndPlay, GProjectAssemblyEndPlayHandle);
+			GProjectAssemblyEndPlayHandle.Reset();
+		}
+		if (GProjectAssemblyPhaseChangedHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGProjectAssembly::OnGamePhaseChangedInternal, GProjectAssemblyPhaseChangedHandle);
+			GProjectAssemblyPhaseChangedHandle.Reset();
+		}
+		if (GProjectAssemblyRepMovingHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGProjectAssembly::OnRep_IsMovingToTarget, GProjectAssemblyRepMovingHandle);
+			GProjectAssemblyRepMovingHandle.Reset();
+		}
+		if (GFactoryLegacyBuildFinishedHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableFactory, OnLegacyBuildEffectFinished, GFactoryLegacyBuildFinishedHandle);
+			GFactoryLegacyBuildFinishedHandle.Reset();
+		}
+		if (GFactoryBuildFinishedHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableFactory, OnBuildEffectFinished, GFactoryBuildFinishedHandle);
+			GFactoryBuildFinishedHandle.Reset();
+		}
+		if (GSpaceElevatorSetStateHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGBuildableSpaceElevator::SetSpaceElevatorState, GSpaceElevatorSetStateHandle);
+			GSpaceElevatorSetStateHandle.Reset();
+		}
+		if (GSpaceElevatorRepStateHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGBuildableSpaceElevator::OnRep_SpaceElevatorState, GSpaceElevatorRepStateHandle);
+			GSpaceElevatorRepStateHandle.Reset();
+		}
+		if (GSpaceElevatorUpgradeTimerHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGBuildableSpaceElevator::Internal_StartSpaceElevatorUpgradeTimer, GSpaceElevatorUpgradeTimerHandle);
+			GSpaceElevatorUpgradeTimerHandle.Reset();
+		}
 	}
 	if (GAnimTickerHandle.IsValid())
 	{
@@ -5262,6 +6816,34 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		IConsoleManager::Get().UnregisterConsoleObject(GSpawnTitleScreenCmd);
 		GSpawnTitleScreenCmd = nullptr;
 	}
+	if (GVisualWorldCleanupHandle.IsValid())
+	{
+		FWorldDelegates::OnWorldCleanup.Remove(GVisualWorldCleanupHandle);
+		GVisualWorldCleanupHandle.Reset();
+	}
+	if (GTestBifrostCmd)
+	{
+		IConsoleManager::Get().UnregisterConsoleObject(GTestBifrostCmd);
+		GTestBifrostCmd = nullptr;
+	}
+	if (GTestFinaleCmd)
+	{
+		IConsoleManager::Get().UnregisterConsoleObject(GTestFinaleCmd);
+		GTestFinaleCmd = nullptr;
+	}
+	FFantisVisualPatcher::StopPhase5GrandFinale();
+	for (FFantisBifrostSequence& Seq : GBifrostSequences)
+	{
+		DestroyBifrostSequenceComps(Seq);
+	}
+	GBifrostSequences.Reset();
+	GTrackedSpireBuildEffects.Reset();
+	GActiveSkyRunes.Reset();
+	GForcedSkyRuneStageOverride = -1;
+	GHasLastSyncedSkyPhase = false;
+	GLastSyncedSkyPhase.Reset();
+	GLastSyncedSkyCompleted = false;
+	GLastSyncedSkyForcedStage = -1;
 	GAnimatedAttachments.Reset();
 	GActiveResourceSinks.Reset();
 	GTrackedRailroadStations.Reset();
@@ -5335,6 +6917,31 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedSingularityForgeNebulaCoreMesh.Reset();
 	GCachedSingularityForgeRingsMesh.Reset();
 	GCachedAstralGateHaloMesh.Reset();
+	GCachedSkyRuneStage0SeedMesh.Reset();
+	GCachedSkyRuneStage1HexagramMesh.Reset();
+	GCachedSkyRuneStage2AstrolabeMesh.Reset();
+	GCachedSkyRuneStage3StarWebMesh.Reset();
+	GCachedSkyRuneStage4GyroRingsMesh.Reset();
+	GCachedSkyRuneStage4VortexMesh.Reset();
+	GCachedSkyRuneStage5CrownMesh.Reset();
+	GCachedSkyRuneImpactFlareMesh.Reset();
+	GCachedSkyPortalArchCrownMesh.Reset();
+	GCachedSkyPortalEventHorizonMesh.Reset();
+	GCachedSkyPortalStarburstMesh.Reset();
+	GCachedBifrostGroundRuneMesh.Reset();
+	GCachedBifrostShockwaveMesh.Reset();
+	GCachedBifrostCoreMesh.Reset();
+	GCachedBifrostHelixAMesh.Reset();
+	GCachedBifrostHelixBMesh.Reset();
+	GCachedBifrostSheathMesh.Reset();
+	GCachedBifrostPulseRingMesh.Reset();
+	GCachedBifrostSparkStreamMesh.Reset();
+	GCachedStarlightGlowMat.Reset();
+	GCachedSunGoldGlowMat.Reset();
+	GCachedArcaneCyanGlowMat.Reset();
+	GCachedAstralVioletGlowMat.Reset();
+	GCachedEmeraldRuneGlowMat.Reset();
+	GCachedRubyBerryGlowMat.Reset();
 	GCachedSteamCoachBodyMesh.Reset();
 	GCachedIndicatorLanternMesh.Reset();
 	GCachedSteamCoachWheelMesh.Reset();
@@ -8415,6 +10022,103 @@ bool FFantisVisualPatcher::ApplySpirePhaseVisualCaches()
 		GCachedAstralGateHaloMesh,
 		TEXT("AstralGateHalo"));
 
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage0_Seed.SM_FF_SkyRune_Stage0_Seed"),
+		GCachedSkyRuneStage0SeedMesh,
+		TEXT("SkyRuneStage0Seed"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage1_Hexagram.SM_FF_SkyRune_Stage1_Hexagram"),
+		GCachedSkyRuneStage1HexagramMesh,
+		TEXT("SkyRuneStage1Hexagram"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage2_Astrolabe.SM_FF_SkyRune_Stage2_Astrolabe"),
+		GCachedSkyRuneStage2AstrolabeMesh,
+		TEXT("SkyRuneStage2Astrolabe"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage3_StarWeb.SM_FF_SkyRune_Stage3_StarWeb"),
+		GCachedSkyRuneStage3StarWebMesh,
+		TEXT("SkyRuneStage3StarWeb"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage4_GyroRings.SM_FF_SkyRune_Stage4_GyroRings"),
+		GCachedSkyRuneStage4GyroRingsMesh,
+		TEXT("SkyRuneStage4GyroRings"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage4_Vortex.SM_FF_SkyRune_Stage4_Vortex"),
+		GCachedSkyRuneStage4VortexMesh,
+		TEXT("SkyRuneStage4Vortex"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage5_Crown.SM_FF_SkyRune_Stage5_Crown"),
+		GCachedSkyRuneStage5CrownMesh,
+		TEXT("SkyRuneStage5Crown"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_ImpactFlare.SM_FF_SkyRune_ImpactFlare"),
+		GCachedSkyRuneImpactFlareMesh,
+		TEXT("SkyRuneImpactFlare"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyPortal_ArchCrown.SM_FF_SkyPortal_ArchCrown"),
+		GCachedSkyPortalArchCrownMesh,
+		TEXT("SkyPortalArchCrown"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyPortal_EventHorizon.SM_FF_SkyPortal_EventHorizon"),
+		GCachedSkyPortalEventHorizonMesh,
+		TEXT("SkyPortalEventHorizon"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyPortal_Starburst.SM_FF_SkyPortal_Starburst"),
+		GCachedSkyPortalStarburstMesh,
+		TEXT("SkyPortalStarburst"));
+
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_GroundRune.SM_FF_Bifrost_GroundRune"),
+		GCachedBifrostGroundRuneMesh,
+		TEXT("BifrostGroundRune"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_Shockwave.SM_FF_Bifrost_Shockwave"),
+		GCachedBifrostShockwaveMesh,
+		TEXT("BifrostShockwave"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_Core.SM_FF_Bifrost_Core"),
+		GCachedBifrostCoreMesh,
+		TEXT("BifrostCore"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_HelixA.SM_FF_Bifrost_HelixA"),
+		GCachedBifrostHelixAMesh,
+		TEXT("BifrostHelixA"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_HelixB.SM_FF_Bifrost_HelixB"),
+		GCachedBifrostHelixBMesh,
+		TEXT("BifrostHelixB"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_Sheath.SM_FF_Bifrost_Sheath"),
+		GCachedBifrostSheathMesh,
+		TEXT("BifrostSheath"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_PulseRing.SM_FF_Bifrost_PulseRing"),
+		GCachedBifrostPulseRingMesh,
+		TEXT("BifrostPulseRing"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_SparkStream.SM_FF_Bifrost_SparkStream"),
+		GCachedBifrostSparkStreamMesh,
+		TEXT("BifrostSparkStream"));
+
+	auto LoadKeepVfxMat = [](const TCHAR* MatPath, TWeakObjectPtr<UMaterialInterface>& OutMat)
+	{
+		if (!OutMat.IsValid())
+		{
+			if (UMaterialInterface* LoadedMat = LoadObject<UMaterialInterface>(nullptr, MatPath))
+			{
+				FFantisFactoryModule::KeepAssetAlive(LoadedMat);
+				OutMat = LoadedMat;
+			}
+		}
+	};
+	LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_CelestialStarlightGlow.MI_FF_CelestialStarlightGlow"), GCachedStarlightGlowMat);
+	LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_SunGoldGlow.MI_FF_SunGoldGlow"), GCachedSunGoldGlowMat);
+	LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_ArcaneCyanGlow.MI_FF_ArcaneCyanGlow"), GCachedArcaneCyanGlowMat);
+	LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_AstralVioletGlow.MI_FF_AstralVioletGlow"), GCachedAstralVioletGlowMat);
+	LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_EmeraldRuneGlow.MI_FF_EmeraldRuneGlow"), GCachedEmeraldRuneGlowMat);
+	LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_RubyBerryGlow.MI_FF_RubyBerryGlow"), GCachedRubyBerryGlowMat);
+	ApplyFluidVisualCaches();
+
 	return IsValid(Phase1Mesh) && IsValid(Phase2Mesh) && IsValid(Phase3Mesh) && IsValid(Phase4Mesh) && IsValid(Phase5Mesh);
 }
 
@@ -8618,6 +10322,692 @@ void FFantisVisualPatcher::RefreshSpirePhaseVisuals(AFGGamePhaseManager* Manager
 	for (TActorIterator<AFGBuildableSpaceElevator> It(World); It; ++It)
 	{
 		ApplySpirePhaseVisual(*It, CurrentPhase);
+	}
+	RefreshSkyRunicCircles(World, CurrentPhase);
+}
+
+void FFantisVisualPatcher::PatchProjectAssemblyVisuals(AFGProjectAssembly* ProjectAssembly)
+{
+	if (!IsValid(ProjectAssembly) || ProjectAssembly->IsActorBeingDestroyed() || IsRunningDedicatedServer() || !IsInGameThread())
+	{
+		return;
+	}
+	UWorld* World = ProjectAssembly->GetWorld();
+	if (!IsValid(World) || !World->IsGameWorld())
+	{
+		return;
+	}
+
+	if (!GCachedSkyRuneStage0SeedMesh.IsValid()
+		|| !GCachedSkyPortalArchCrownMesh.IsValid()
+		|| !GCachedCisternGasMat.IsValid())
+	{
+		ApplySpirePhaseVisualCaches();
+	}
+	EnsureVisualAnimTickerStarted();
+	HideVanillaProjectAssemblyMeshes(ProjectAssembly);
+
+	USceneComponent* RootComp = ProjectAssembly->GetRootComponent();
+	if (!IsValid(RootComp))
+	{
+		return;
+	}
+
+	FFantisSkyRuneState* StatePtr = GActiveSkyRunes.FindByPredicate([ProjectAssembly](const FFantisSkyRuneState& Item)
+	{
+		return Item.ProjectAssembly.Get() == ProjectAssembly;
+	});
+	if (!StatePtr)
+	{
+		FFantisSkyRuneState& Added = GActiveSkyRunes.AddDefaulted_GetRef();
+		Added.ProjectAssembly = ProjectAssembly;
+		StatePtr = &Added;
+	}
+
+	UStaticMesh* StageMeshes[8] = {
+		GCachedSkyRuneStage0SeedMesh.Get(),
+		GCachedSkyRuneStage1HexagramMesh.Get(),
+		GCachedSkyRuneStage2AstrolabeMesh.Get(),
+		GCachedSkyRuneStage3StarWebMesh.Get(),
+		GCachedSkyRuneStage4GyroRingsMesh.Get(),
+		GCachedSkyRuneStage4VortexMesh.Get(),
+		GCachedSkyRuneStage5CrownMesh.Get(),
+		GCachedSkyRuneImpactFlareMesh.Get()
+	};
+	static constexpr const TCHAR* StageCompNames[8] = {
+		TEXT("FF_SkyRune_Stage0_Seed"),
+		TEXT("FF_SkyRune_Stage1_Hexagram"),
+		TEXT("FF_SkyRune_Stage2_Astrolabe"),
+		TEXT("FF_SkyRune_Stage3_StarWeb"),
+		TEXT("FF_SkyRune_Stage4_GyroRings"),
+		TEXT("FF_SkyRune_Stage4_Vortex"),
+		TEXT("FF_SkyRune_Stage5_Crown"),
+		TEXT("FF_SkyRune_ImpactFlare")
+	};
+	static constexpr float StageZOffsets[8] = {
+		0.0f, -35000.0f, -70000.0f, -105000.0f, 50000.0f, 18000.0f, -140000.0f, -175000.0f
+	};
+	static constexpr int32 StageSortPriorities[8] = { 0, 0, 0, 0, 0, 12, 0, 20 };
+
+	for (int32 SlotIdx = 0; SlotIdx < 8; ++SlotIdx)
+	{
+		UStaticMesh* MeshAsset = StageMeshes[SlotIdx];
+		if (!IsValid(MeshAsset))
+		{
+			continue;
+		}
+		UStaticMeshComponent* Comp = StatePtr->StageComps[SlotIdx].Get();
+		if (!IsValid(Comp))
+		{
+			Comp = SpawnFarVfxMeshComp(
+				ProjectAssembly,
+				RootComp,
+				StageCompNames[SlotIdx],
+				MeshAsset,
+				StageSortPriorities[SlotIdx],
+				true);
+			StatePtr->StageComps[SlotIdx] = Comp;
+		}
+		if (!IsValid(Comp))
+		{
+			continue;
+		}
+		Comp->SetRelativeLocation(FVector(0.0, 0.0, StageZOffsets[SlotIdx]));
+		Comp->SetRelativeScale3D(FVector(6350.0f));
+
+		if (SlotIdx == 5)
+		{
+			UMaterialInterface* GasMat = GCachedCisternGasMat.IsValid() ? GCachedCisternGasMat.Get() : Comp->GetMaterial(0);
+			if (IsValid(GasMat) && !StatePtr->VortexGasMID.IsValid())
+			{
+				StatePtr->VortexGasMID = Comp->CreateAndSetMaterialInstanceDynamicFromMaterial(0, GasMat);
+			}
+		}
+		else if (SlotIdx == 7)
+		{
+			UMaterialInterface* GasMat = GCachedCisternGasMat.IsValid() ? GCachedCisternGasMat.Get() : Comp->GetMaterial(0);
+			UMaterialInterface* StarMat = GCachedStarlightGlowMat.IsValid() ? GCachedStarlightGlowMat.Get() : Comp->GetMaterial(1);
+			if (IsValid(GasMat) && !StatePtr->ImpactGasMID.IsValid())
+			{
+				StatePtr->ImpactGasMID = Comp->CreateAndSetMaterialInstanceDynamicFromMaterial(0, GasMat);
+			}
+			if (IsValid(StarMat) && !StatePtr->ImpactStarMID.IsValid())
+			{
+				StatePtr->ImpactStarMID = Comp->CreateAndSetMaterialInstanceDynamicFromMaterial(1, StarMat);
+			}
+		}
+		else
+		{
+			CaptureGlowSlotMIDs(Comp, StatePtr->RingGlowMIDs, true);
+		}
+	}
+
+	auto EnsurePortalComp = [ProjectAssembly, RootComp](
+		TWeakObjectPtr<UStaticMeshComponent>& CompSlot,
+		const TCHAR* CompName,
+		UStaticMesh* MeshAsset,
+		int32 SortPrio,
+		double ZOffset) -> UStaticMeshComponent*
+	{
+		if (!IsValid(MeshAsset))
+		{
+			return nullptr;
+		}
+		UStaticMeshComponent* Comp = CompSlot.Get();
+		if (!IsValid(Comp))
+		{
+			Comp = SpawnFarVfxMeshComp(
+				ProjectAssembly,
+				RootComp,
+				CompName,
+				MeshAsset,
+				SortPrio,
+				true);
+			CompSlot = Comp;
+		}
+		if (IsValid(Comp))
+		{
+			Comp->SetRelativeLocation(FVector(0.0, 0.0, ZOffset));
+			Comp->SetRelativeScale3D(FVector(6350.0f));
+		}
+		return Comp;
+	};
+
+	UStaticMeshComponent* ArchComp = EnsurePortalComp(
+		StatePtr->PortalArchComp,
+		TEXT("FF_SkyPortal_ArchCrown"),
+		GCachedSkyPortalArchCrownMesh.Get(),
+		0,
+		95000.0);
+	UStaticMeshComponent* HorizonComp = EnsurePortalComp(
+		StatePtr->PortalHorizonComp,
+		TEXT("FF_SkyPortal_EventHorizon"),
+		GCachedSkyPortalEventHorizonMesh.Get(),
+		14,
+		105000.0);
+	UStaticMeshComponent* StarburstComp = EnsurePortalComp(
+		StatePtr->PortalStarburstComp,
+		TEXT("FF_SkyPortal_Starburst"),
+		GCachedSkyPortalStarburstMesh.Get(),
+		18,
+		115000.0);
+
+	auto WirePortalCompMats = [StatePtr](
+		UStaticMeshComponent* Comp,
+		TWeakObjectPtr<UMaterialInstanceDynamic>* OutGasMID,
+		TWeakObjectPtr<UMaterialInstanceDynamic>* OutGlassMID)
+	{
+		if (!IsValid(Comp))
+		{
+			return;
+		}
+		const int32 NumMats = Comp->GetNumMaterials();
+		for (int32 MatSlotIdx = 0; MatSlotIdx < NumMats; ++MatSlotIdx)
+		{
+			UMaterialInterface* Mat = Comp->GetMaterial(MatSlotIdx);
+			if (!IsValid(Mat))
+			{
+				continue;
+			}
+			FString MatName = Mat->GetName();
+			if (const UMaterialInstance* MI = Cast<UMaterialInstance>(Mat))
+			{
+				if (IsValid(MI->Parent))
+				{
+					MatName = MI->Parent->GetName();
+				}
+			}
+
+			if (OutGasMID && MatName.Contains(TEXT("CisternGas"), ESearchCase::IgnoreCase))
+			{
+				if (!OutGasMID->IsValid())
+				{
+					UMaterialInstanceDynamic* MID = Cast<UMaterialInstanceDynamic>(Mat);
+					if (!IsValid(MID))
+					{
+						UMaterialInterface* GasMat = GCachedCisternGasMat.IsValid() ? GCachedCisternGasMat.Get() : Mat;
+						MID = Comp->CreateAndSetMaterialInstanceDynamicFromMaterial(MatSlotIdx, GasMat);
+					}
+					*OutGasMID = MID;
+				}
+			}
+			else if (OutGlassMID && MatName.Contains(TEXT("ClearCisternGlass"), ESearchCase::IgnoreCase))
+			{
+				if (!OutGlassMID->IsValid())
+				{
+					UMaterialInstanceDynamic* MID = Cast<UMaterialInstanceDynamic>(Mat);
+					if (!IsValid(MID))
+					{
+						UMaterialInterface* GlassMat = GCachedClearCisternGlassMat.IsValid() ? GCachedClearCisternGlassMat.Get() : Mat;
+						MID = Comp->CreateAndSetMaterialInstanceDynamicFromMaterial(MatSlotIdx, GlassMat);
+					}
+					*OutGlassMID = MID;
+				}
+			}
+			else if (MatName.Contains(TEXT("Glow"), ESearchCase::IgnoreCase))
+			{
+				UMaterialInstanceDynamic* MID = Cast<UMaterialInstanceDynamic>(Mat);
+				if (!IsValid(MID))
+				{
+					MID = Comp->CreateAndSetMaterialInstanceDynamicFromMaterial(MatSlotIdx, Mat);
+				}
+				if (IsValid(MID))
+				{
+					const bool bAlreadyTracked = StatePtr->PortalGlowMIDs.ContainsByPredicate(
+						[MID](const FFantisGlowMidEntry& Entry)
+						{
+							return Entry.MID.Get() == MID;
+						});
+					if (!bAlreadyTracked)
+					{
+						FFantisGlowMidEntry Entry;
+						Entry.MID = MID;
+						const float ReadEmissive = MID->K2_GetScalarParameterValue(FName(TEXT("EmissiveStrength")));
+						Entry.BaseEmissive = (ReadEmissive > 0.05f) ? ReadEmissive : 4.0f;
+						const FLinearColor ReadColor = MID->K2_GetVectorParameterValue(FName(TEXT("EmissiveColor")));
+						Entry.BaseColor = (ReadColor.R + ReadColor.G + ReadColor.B > KINDA_SMALL_NUMBER)
+							? ReadColor
+							: FLinearColor(1.0f, 0.85f, 0.55f, 1.0f);
+						StatePtr->PortalGlowMIDs.Add(Entry);
+					}
+				}
+			}
+		}
+	};
+	WirePortalCompMats(ArchComp, nullptr, nullptr);
+	WirePortalCompMats(HorizonComp, &StatePtr->PortalHorizonGasMID, &StatePtr->PortalHorizonGlassMID);
+	WirePortalCompMats(StarburstComp, &StatePtr->PortalStarburstGasMID, nullptr);
+
+	const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(World);
+	const UFGGamePhase* CurrentPhase = GPM ? GPM->GetCurrentGamePhase() : nullptr;
+	const bool bCompleted = GPM ? GPM->GetGameIsCompleted() : false;
+	uint8 UnusedVisualPhase = 1;
+	const uint8 CircleStage = ResolveCurrentSkyCircleStage(World, CurrentPhase, UnusedVisualPhase);
+	const bool bShowPortal = FantisFactoryCore::ShouldShowPermanentSkyPortal(bCompleted, GForcedSkyRuneStageOverride)
+		|| (GActiveFinale.bActive && GActiveFinale.World.Get() == World
+			&& FantisFactoryCore::EvaluatePhase5FinaleTimeline(GActiveFinale.ElapsedSec).PortalOpenAlpha > 0.001f);
+	ApplySkyRuneStageVisibility(*StatePtr, CircleStage, bShowPortal);
+}
+
+void FFantisVisualPatcher::RefreshSkyRunicCircles(UWorld* World, const UFGGamePhase* CurrentPhase)
+{
+	if (!IsValid(World) || !World->IsGameWorld() || IsRunningDedicatedServer() || !IsInGameThread())
+	{
+		return;
+	}
+	const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(World);
+	const bool bCompleted = GPM ? GPM->GetGameIsCompleted() : false;
+	uint8 UnusedVisualPhase = 1;
+	const uint8 CircleStage = ResolveCurrentSkyCircleStage(World, CurrentPhase, UnusedVisualPhase);
+	const bool bShowPortal = FantisFactoryCore::ShouldShowPermanentSkyPortal(bCompleted, GForcedSkyRuneStageOverride)
+		|| (GActiveFinale.bActive && GActiveFinale.World.Get() == World
+			&& FantisFactoryCore::EvaluatePhase5FinaleTimeline(GActiveFinale.ElapsedSec).PortalOpenAlpha > 0.001f);
+	for (TActorIterator<AFGProjectAssembly> It(World); It; ++It)
+	{
+		AFGProjectAssembly* PA = *It;
+		if (!IsValid(PA))
+		{
+			continue;
+		}
+		FFantisSkyRuneState* Found = GActiveSkyRunes.FindByPredicate([PA](const FFantisSkyRuneState& Item)
+		{
+			return Item.ProjectAssembly.Get() == PA;
+		});
+		if (!Found || !Found->StageComps[0].IsValid())
+		{
+			PatchProjectAssemblyVisuals(PA);
+		}
+		else
+		{
+			HideVanillaProjectAssemblyMeshes(PA);
+			ApplySkyRuneStageVisibility(*Found, CircleStage, bShowPortal);
+		}
+	}
+}
+
+void FFantisVisualPatcher::TriggerSkyRuneImpactSurge(UWorld* World, float DurationSec)
+{
+	if (!IsValid(World) || IsRunningDedicatedServer() || !IsInGameThread())
+	{
+		return;
+	}
+	const float ClampedDur = FMath::Max(1.0f, DurationSec);
+	for (FFantisSkyRuneState& State : GActiveSkyRunes)
+	{
+		AFGProjectAssembly* PA = State.ProjectAssembly.Get();
+		if (IsValid(PA) && PA->GetWorld() == World)
+		{
+			State.SurgeTotalSec = ClampedDur;
+			State.SurgeRemainingSec = ClampedDur;
+			SetSkyRuneCompVisibility(State.StageComps[7].Get(), true);
+		}
+	}
+}
+
+void FFantisVisualPatcher::TriggerSpireBifrostSequence(AFGBuildableSpaceElevator* Elevator, float DurationSec, bool bPhaseTurnIn, float StartDelaySec)
+{
+	if (!IsValid(Elevator) || Elevator->IsActorBeingDestroyed() || IsRunningDedicatedServer() || !IsInGameThread())
+	{
+		return;
+	}
+	UWorld* World = Elevator->GetWorld();
+	if (!IsValid(World) || !World->IsGameWorld())
+	{
+		return;
+	}
+
+	const float ClampedDur = FMath::Clamp(DurationSec, 8.0f, 180.0f);
+	const float ClampedDelay = FMath::Max(0.0f, StartDelaySec);
+	const double NowWall = FPlatformTime::Seconds();
+
+	FFantisBifrostSequence* Existing = GBifrostSequences.FindByPredicate([Elevator](const FFantisBifrostSequence& Item)
+	{
+		return Item.Elevator.Get() == Elevator;
+	});
+	if (Existing && Existing->bFinaleMode && GActiveFinale.bActive)
+	{
+		return;
+	}
+	if (Existing && Existing->bPhaseTurnIn == bPhaseTurnIn && (NowWall - Existing->LastTriggerWallSec) < 10.0)
+	{
+		Existing->DurationSec = FMath::Max(Existing->DurationSec, ClampedDur);
+		return;
+	}
+
+	if (!GCachedBifrostCoreMesh.IsValid() || !GCachedClearCisternGlassMat.IsValid() || !GCachedCisternGasMat.IsValid())
+	{
+		ApplySpirePhaseVisualCaches();
+	}
+	EnsureVisualAnimTickerStarted();
+
+	USceneComponent* RootComp = Elevator->GetRootComponent();
+	if (!IsValid(RootComp))
+	{
+		return;
+	}
+
+	if (!Existing)
+	{
+		FFantisBifrostSequence& Added = GBifrostSequences.AddDefaulted_GetRef();
+		Added.Elevator = Elevator;
+		Existing = &Added;
+	}
+	Existing->bPhaseTurnIn = bPhaseTurnIn;
+	Existing->bImpactTriggered = false;
+	Existing->bAudioPlayed = false;
+	Existing->bFinaleMode = false;
+	Existing->StartDelaySec = ClampedDelay;
+	Existing->ElapsedSec = 0.0f;
+	Existing->DurationSec = ClampedDur;
+	Existing->ExternalWidthMul = 1.0f;
+	Existing->ExternalIntensity = 1.0f;
+	Existing->LastTriggerWallSec = NowWall;
+	Existing->LastKnownElevLoc = Elevator->GetActorLocation();
+
+	if (!Existing->GroundRuneComp.IsValid() && GCachedBifrostGroundRuneMesh.IsValid())
+	{
+		Existing->GroundRuneComp = SpawnFarVfxMeshComp(
+			Elevator,
+			RootComp,
+			TEXT("FF_Bifrost_GroundRune"),
+			GCachedBifrostGroundRuneMesh.Get(),
+			2,
+			false);
+		CaptureGlowSlotMIDs(Existing->GroundRuneComp.Get(), Existing->AccentGlowMIDs, false);
+	}
+
+	if (!Existing->BeamAnchor.IsValid())
+	{
+		USceneComponent* Anchor = NewObject<USceneComponent>(
+			Elevator,
+			MakeUniqueObjectName(Elevator, USceneComponent::StaticClass(), TEXT("FF_Bifrost_BeamAnchor")),
+			RF_Transient);
+		if (IsValid(Anchor))
+		{
+			Anchor->SetupAttachment(RootComp);
+			Anchor->RegisterComponent();
+			Existing->BeamAnchor = Anchor;
+		}
+	}
+	USceneComponent* Anchor = Existing->BeamAnchor.Get();
+	if (IsValid(Anchor))
+	{
+		if (!Existing->CoreComp.IsValid() && GCachedBifrostCoreMesh.IsValid())
+		{
+			Existing->CoreComp = SpawnFarVfxMeshComp(Elevator, Anchor, TEXT("FF_Bifrost_Core"), GCachedBifrostCoreMesh.Get(), 6, false);
+			if (Existing->CoreComp.IsValid())
+			{
+				UMaterialInterface* BaseCoreMat = GCachedStarlightGlowMat.IsValid() ? GCachedStarlightGlowMat.Get() : Existing->CoreComp->GetMaterial(0);
+				if (IsValid(BaseCoreMat))
+				{
+					Existing->CoreMID = Existing->CoreComp->CreateAndSetMaterialInstanceDynamicFromMaterial(0, BaseCoreMat);
+				}
+			}
+		}
+		if (!Existing->SheathComp.IsValid() && GCachedBifrostSheathMesh.IsValid())
+		{
+			Existing->SheathComp = SpawnFarVfxMeshComp(Elevator, Anchor, TEXT("FF_Bifrost_Sheath"), GCachedBifrostSheathMesh.Get(), 8, false);
+			if (Existing->SheathComp.IsValid())
+			{
+				UMaterialInterface* GlassMat = GCachedClearCisternGlassMat.IsValid() ? GCachedClearCisternGlassMat.Get() : Existing->SheathComp->GetMaterial(0);
+				if (IsValid(GlassMat))
+				{
+					Existing->SheathMID = Existing->SheathComp->CreateAndSetMaterialInstanceDynamicFromMaterial(0, GlassMat);
+				}
+			}
+		}
+		if (!Existing->HelixAComp.IsValid() && GCachedBifrostHelixAMesh.IsValid())
+		{
+			Existing->HelixAComp = SpawnFarVfxMeshComp(Elevator, Anchor, TEXT("FF_Bifrost_HelixA"), GCachedBifrostHelixAMesh.Get(), 10, false);
+			CaptureGlowSlotMIDs(Existing->HelixAComp.Get(), Existing->HelixGlowMIDs, false);
+		}
+		if (!Existing->HelixBComp.IsValid() && GCachedBifrostHelixBMesh.IsValid())
+		{
+			Existing->HelixBComp = SpawnFarVfxMeshComp(Elevator, Anchor, TEXT("FF_Bifrost_HelixB"), GCachedBifrostHelixBMesh.Get(), 11, false);
+			CaptureGlowSlotMIDs(Existing->HelixBComp.Get(), Existing->HelixGlowMIDs, false);
+		}
+		if (!Existing->HelixUpperComp.IsValid() && GCachedBifrostHelixAMesh.IsValid())
+		{
+			Existing->HelixUpperComp = SpawnFarVfxMeshComp(Elevator, Anchor, TEXT("FF_Bifrost_HelixUpper"), GCachedBifrostHelixAMesh.Get(), 10, false);
+			CaptureGlowSlotMIDs(Existing->HelixUpperComp.Get(), Existing->HelixGlowMIDs, false);
+		}
+		for (int32 RingIdx = 0; RingIdx < 3; ++RingIdx)
+		{
+			if (!Existing->PulseRingComps[RingIdx].IsValid() && GCachedBifrostPulseRingMesh.IsValid())
+			{
+				Existing->PulseRingComps[RingIdx] = SpawnFarVfxMeshComp(
+					Elevator, Anchor, TEXT("FF_Bifrost_PulseRing"), GCachedBifrostPulseRingMesh.Get(), 12, false);
+				CaptureGlowSlotMIDs(Existing->PulseRingComps[RingIdx].Get(), Existing->AccentGlowMIDs, false);
+			}
+		}
+		for (int32 SparkIdx = 0; SparkIdx < 2; ++SparkIdx)
+		{
+			if (!Existing->SparkStreamComps[SparkIdx].IsValid() && GCachedBifrostSparkStreamMesh.IsValid())
+			{
+				Existing->SparkStreamComps[SparkIdx] = SpawnFarVfxMeshComp(
+					Elevator, Anchor, TEXT("FF_Bifrost_SparkStream"), GCachedBifrostSparkStreamMesh.Get(), 14, false);
+				CaptureGlowSlotMIDs(Existing->SparkStreamComps[SparkIdx].Get(), Existing->HelixGlowMIDs, false);
+			}
+		}
+		if (!Existing->ShockwaveBaseComp.IsValid() && GCachedBifrostShockwaveMesh.IsValid())
+		{
+			Existing->ShockwaveBaseComp = SpawnFarVfxMeshComp(
+				Elevator, Anchor, TEXT("FF_Bifrost_ShockwaveBase"), GCachedBifrostShockwaveMesh.Get(), 16, false);
+			if (Existing->ShockwaveBaseComp.IsValid())
+			{
+				UMaterialInterface* GasMat = GCachedCisternGasMat.IsValid() ? GCachedCisternGasMat.Get() : Existing->ShockwaveBaseComp->GetMaterial(0);
+				UMaterialInterface* StarMat = GCachedStarlightGlowMat.IsValid() ? GCachedStarlightGlowMat.Get() : Existing->ShockwaveBaseComp->GetMaterial(1);
+				if (IsValid(GasMat))
+				{
+					Existing->ShockwaveBaseGasMID = Existing->ShockwaveBaseComp->CreateAndSetMaterialInstanceDynamicFromMaterial(0, GasMat);
+				}
+				if (IsValid(StarMat))
+				{
+					Existing->ShockwaveBaseStarMID = Existing->ShockwaveBaseComp->CreateAndSetMaterialInstanceDynamicFromMaterial(1, StarMat);
+				}
+			}
+		}
+		if (!Existing->ShockwaveCrownComp.IsValid() && GCachedBifrostShockwaveMesh.IsValid())
+		{
+			Existing->ShockwaveCrownComp = SpawnFarVfxMeshComp(
+				Elevator, Anchor, TEXT("FF_Bifrost_ShockwaveCrown"), GCachedBifrostShockwaveMesh.Get(), 18, false);
+			if (Existing->ShockwaveCrownComp.IsValid())
+			{
+				UMaterialInterface* GasMat = GCachedCisternGasMat.IsValid() ? GCachedCisternGasMat.Get() : Existing->ShockwaveCrownComp->GetMaterial(0);
+				UMaterialInterface* StarMat = GCachedStarlightGlowMat.IsValid() ? GCachedStarlightGlowMat.Get() : Existing->ShockwaveCrownComp->GetMaterial(1);
+				if (IsValid(GasMat))
+				{
+					Existing->ShockwaveCrownGasMID = Existing->ShockwaveCrownComp->CreateAndSetMaterialInstanceDynamicFromMaterial(0, GasMat);
+				}
+				if (IsValid(StarMat))
+				{
+					Existing->ShockwaveCrownStarMID = Existing->ShockwaveCrownComp->CreateAndSetMaterialInstanceDynamicFromMaterial(1, StarMat);
+				}
+			}
+		}
+	}
+
+	if (!Existing->CrownLight.IsValid())
+	{
+		UPointLightComponent* Light = NewObject<UPointLightComponent>(
+			Elevator,
+			MakeUniqueObjectName(Elevator, UPointLightComponent::StaticClass(), TEXT("FF_Bifrost_CrownLight")),
+			RF_Transient);
+		if (IsValid(Light))
+		{
+			Light->SetCastShadows(false);
+			Light->SetIntensityUnits(ELightUnits::Unitless);
+			Light->SetAttenuationRadius(18000.0f);
+			Light->SetVisibility(false);
+			Light->SetIntensity(0.0f);
+			Light->SetupAttachment(RootComp);
+			Light->RegisterComponent();
+			Existing->CrownLight = Light;
+		}
+	}
+
+	const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(World);
+	const UFGGamePhase* CurrentPhase = GPM ? GPM->GetCurrentGamePhase() : nullptr;
+	RefreshSkyRunicCircles(World, CurrentPhase);
+
+	TickBifrostSequences(0.0f);
+}
+
+void FFantisVisualPatcher::OnSpaceElevatorBuildFinished(AFGBuildableSpaceElevator* Elevator)
+{
+	if (!IsValid(Elevator) || IsRunningDedicatedServer() || !IsInGameThread())
+	{
+		return;
+	}
+	if (bool* TrackedPlaying = GTrackedSpireBuildEffects.Find(Elevator))
+	{
+		*TrackedPlaying = false;
+	}
+	TriggerSpireBifrostSequence(Elevator, 13.5f, false, 0.0f);
+}
+
+void FFantisVisualPatcher::StopPhase5GrandFinale()
+{
+	UWorld* PrevWorld = GActiveFinale.World.Get();
+	if (UAudioComponent* Audio = GActiveFinale.FinaleAudioComp.Get())
+	{
+		if (IsValid(Audio) && !Audio->IsBeingDestroyed())
+		{
+			Audio->Stop();
+		}
+	}
+	FFantisNarrativePatcher::StopOutroVoice();
+	GActiveFinale = FFantisPhase5FinaleState{};
+
+	for (int32 SeqIdx = GBifrostSequences.Num() - 1; SeqIdx >= 0; --SeqIdx)
+	{
+		if (GBifrostSequences[SeqIdx].bFinaleMode)
+		{
+			DestroyBifrostSequenceComps(GBifrostSequences[SeqIdx]);
+			GBifrostSequences.RemoveAtSwap(SeqIdx);
+		}
+	}
+
+	if (IsValid(PrevWorld) && PrevWorld->IsGameWorld() && !PrevWorld->bIsTearingDown && IsInGameThread())
+	{
+		const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(PrevWorld);
+		const UFGGamePhase* CurPhase = GPM ? GPM->GetCurrentGamePhase() : nullptr;
+		RefreshSkyRunicCircles(PrevWorld, CurPhase);
+	}
+}
+
+void FFantisVisualPatcher::StartPhase5GrandFinale(UWorld* World, float StartAtSec, bool bIsTestRun)
+{
+	if (!IsValid(World) || !World->IsGameWorld() || IsRunningDedicatedServer() || !IsInGameThread())
+	{
+		return;
+	}
+
+	StopPhase5GrandFinale();
+	ApplySpirePhaseVisualCaches();
+	EnsureVisualAnimTickerStarted();
+
+	const float ClampedStart = FMath::Clamp(StartAtSec, 0.0f, 124.5f);
+	static constexpr float kBeatTimes[14] = {
+		26.0f, 56.0f, 72.0f, 85.0f,
+		100.0f, 101.0f, 102.0f, 103.0f, 104.0f, 105.0f, 106.0f, 107.0f, 108.0f,
+		108.95f
+	};
+	int32 InitBeatMark = -1;
+	for (int32 BIdx = 0; BIdx < 14; ++BIdx)
+	{
+		if (kBeatTimes[BIdx] < (ClampedStart - 0.5f))
+		{
+			InitBeatMark = BIdx;
+		}
+	}
+
+	GActiveFinale.bActive = true;
+	GActiveFinale.bIsTestRun = bIsTestRun;
+	GActiveFinale.bAscensionAudioFallbackPlayed = (ClampedStart >= 108.5f);
+	GActiveFinale.ElapsedSec = ClampedStart;
+	GActiveFinale.VanillaSweepAccumSec = 0.0f;
+	GActiveFinale.LastBeatMark = InitBeatMark;
+	GActiveFinale.World = World;
+
+	SuppressVanillaPhase5LaunchActors(World);
+	const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(World);
+	const UFGGamePhase* CurPhase = GPM ? GPM->GetCurrentGamePhase() : nullptr;
+	RefreshSkyRunicCircles(World, CurPhase);
+
+	const FantisFactoryCore::FFantisFinaleVisualState InitVis = FantisFactoryCore::EvaluatePhase5FinaleTimeline(GActiveFinale.ElapsedSec);
+
+	int32 SpireCount = 0;
+	for (TActorIterator<AFGBuildableSpaceElevator> It(World); It; ++It)
+	{
+		AFGBuildableSpaceElevator* Elev = *It;
+		if (!IsValid(Elev) || Elev->IsActorBeingDestroyed())
+		{
+			continue;
+		}
+		if (FFantisBifrostSequence* ExistingSeq = GBifrostSequences.FindByPredicate([Elev](const FFantisBifrostSequence& Item)
+		{
+			return Item.Elevator.Get() == Elev;
+		}))
+		{
+			ExistingSeq->bFinaleMode = false;
+			ExistingSeq->LastTriggerWallSec = -100.0;
+		}
+
+		// Brief StartDelay prevents TriggerSpireBifrostSequence's immediate TickBifrostSequences(0)
+		// from firing SW_FF_Bifrost_Ascension before finale flags take over.
+		TriggerSpireBifrostSequence(Elev, 135.0f, true, 0.05f);
+		if (FFantisBifrostSequence* FinaleSeq = GBifrostSequences.FindByPredicate([Elev](const FFantisBifrostSequence& Item)
+		{
+			return Item.Elevator.Get() == Elev;
+		}))
+		{
+			FinaleSeq->bFinaleMode = true;
+			FinaleSeq->bAudioPlayed = true;
+			FinaleSeq->StartDelaySec = 0.0f;
+			FinaleSeq->DurationSec = 135.0f;
+			FinaleSeq->ElapsedSec = FMath::Max(2.2f, GActiveFinale.ElapsedSec);
+			FinaleSeq->ExternalWidthMul = InitVis.BeamWidthMul;
+			FinaleSeq->ExternalIntensity = InitVis.BeamIntensity;
+			++SpireCount;
+		}
+	}
+
+	if (GActiveFinale.ElapsedSec < 5.0f)
+	{
+		if (USoundWave* FinaleWave = LoadObject<USoundWave>(
+			nullptr,
+			TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Bifrost_Finale.SW_FF_Bifrost_Finale")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(FinaleWave);
+			if (UAudioComponent* AudioComp = UGameplayStatics::SpawnSound2D(
+				World,
+				FinaleWave,
+				0.80f,
+				1.0f,
+				GActiveFinale.ElapsedSec))
+			{
+				if (IsValid(AudioComp))
+				{
+					AudioComp->bIsUISound = true;
+					GActiveFinale.FinaleAudioComp = AudioComp;
+				}
+			}
+		}
+	}
+
+	const bool bVoiceStarted = FFantisNarrativePatcher::StartOutroVoice(World, GActiveFinale.ElapsedSec);
+
+	const FString LogMsg = FString::Printf(
+		TEXT("FFantisVisualPatcher: Started Phase 5 Grand Finale (StartAt=%.2fs, TestRun=%s, Spires=%d, Voice=%s)."),
+		GActiveFinale.ElapsedSec,
+		bIsTestRun ? TEXT("true") : TEXT("false"),
+		SpireCount,
+		bVoiceStarted ? TEXT("ok") : TEXT("skipped"));
+	UE_LOG(LogFantisFactory, Log, TEXT("%s"), *LogMsg);
+	if (bIsTestRun && GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 6.0f, FColor::Cyan, LogMsg);
 	}
 }
 
@@ -9388,9 +11778,18 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 
 	if (AFGBuildableSpaceElevator* Elevator = Cast<AFGBuildableSpaceElevator>(Buildable))
 	{
+		ApplySpirePhaseVisualCaches();
+		EnsureVisualAnimTickerStarted();
+		GTrackedSpireBuildEffects.Add(Elevator, Elevator->IsPlayingBuildEffect());
 		if (AFGGamePhaseManager* PhaseMgr = AFGGamePhaseManager::Get(Elevator->GetWorld()))
 		{
-			ApplySpirePhaseVisual(Elevator, PhaseMgr->GetCurrentGamePhase());
+			const UFGGamePhase* CurrentPhase = PhaseMgr->GetCurrentGamePhase();
+			ApplySpirePhaseVisual(Elevator, CurrentPhase);
+			RefreshSkyRunicCircles(Elevator->GetWorld(), CurrentPhase);
+		}
+		else
+		{
+			RefreshSkyRunicCircles(Elevator->GetWorld(), nullptr);
 		}
 	}
 }
@@ -12165,6 +14564,13 @@ void FFantisVisualPatcher::PatchElevatorCabinVisuals(AFGElevatorCabin*) {}
 void FFantisVisualPatcher::OnElevatorCabinBeginPlay(AFGElevatorCabin*) {}
 bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator*, const UFGGamePhase*) { return false; }
 void FFantisVisualPatcher::RefreshSpirePhaseVisuals(AFGGamePhaseManager*) {}
+void FFantisVisualPatcher::PatchProjectAssemblyVisuals(AFGProjectAssembly*) {}
+void FFantisVisualPatcher::RefreshSkyRunicCircles(UWorld*, const UFGGamePhase*) {}
+void FFantisVisualPatcher::TriggerSkyRuneImpactSurge(UWorld*, float) {}
+void FFantisVisualPatcher::TriggerSpireBifrostSequence(AFGBuildableSpaceElevator*, float, bool, float) {}
+void FFantisVisualPatcher::OnSpaceElevatorBuildFinished(AFGBuildableSpaceElevator*) {}
+void FFantisVisualPatcher::StartPhase5GrandFinale(UWorld*, float, bool) {}
+void FFantisVisualPatcher::StopPhase5GrandFinale() {}
 void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun*, bool) {}
 void FFantisVisualPatcher::PatchWardingRodVisuals(AFGEquipmentStunSpear*, bool) {}
 void FFantisVisualPatcher::PatchObjectScannerVisuals(AFGObjectScanner*) {}

@@ -20090,6 +20090,265 @@
         "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
         "MI_GlassBuilding": "/Game/FactoryGame/Buildable/Building/Wall/Material/MI_GlassBuilding"
       }
+    },
+    {
+      "name": "SM_FF_SkyRune_Stage0_Seed",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_SkyRune_Stage0_Seed.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
+      "name": "SM_FF_SkyRune_Stage1_Hexagram",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_SkyRune_Stage1_Hexagram.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
+      "name": "SM_FF_SkyRune_Stage2_Astrolabe",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_SkyRune_Stage2_Astrolabe.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow"
+      }
+    },
+    {
+      "name": "SM_FF_SkyRune_Stage3_StarWeb",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_SkyRune_Stage3_StarWeb.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow"
+      }
+    },
+    {
+      "name": "SM_FF_SkyRune_Stage4_GyroRings",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_SkyRune_Stage4_GyroRings.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow"
+      }
+    },
+    {
+      "name": "SM_FF_SkyRune_Stage4_Vortex",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_SkyRune_Stage4_Vortex.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "allow_planar": true,
+      "bounds_extension": [50.0, 50.0, 50.0],
+      "materials": {
+        "M_FF_CisternGas": "/FantisFactory/Materials/M_FF_CisternGas"
+      }
+    },
+    {
+      "name": "SM_FF_SkyRune_Stage5_Crown",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_SkyRune_Stage5_Crown.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow"
+      }
+    },
+    {
+      "name": "SM_FF_SkyRune_ImpactFlare",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_SkyRune_ImpactFlare.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_CisternGas": "/FantisFactory/Materials/M_FF_CisternGas",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow"
+      }
+    },
+    {
+      "name": "SM_FF_SkyPortal_ArchCrown",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_SkyPortal_ArchCrown.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow"
+      }
+    },
+    {
+      "name": "SM_FF_SkyPortal_EventHorizon",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_SkyPortal_EventHorizon.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "allow_planar": true,
+      "bounds_extension": [50.0, 50.0, 50.0],
+      "materials": {
+        "M_FF_CisternGas": "/FantisFactory/Materials/M_FF_CisternGas",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow"
+      }
+    },
+    {
+      "name": "SM_FF_SkyPortal_Starburst",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_SkyPortal_Starburst.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "allow_planar": true,
+      "bounds_extension": [50.0, 50.0, 50.0],
+      "materials": {
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "M_FF_CisternGas": "/FantisFactory/Materials/M_FF_CisternGas"
+      }
+    },
+    {
+      "name": "SM_FF_Bifrost_GroundRune",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_Bifrost_GroundRune.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Bifrost_Shockwave",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_Bifrost_Shockwave.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_CisternGas": "/FantisFactory/Materials/M_FF_CisternGas",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Bifrost_Core",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_Bifrost_Core.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Bifrost_HelixA",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_Bifrost_HelixA.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Bifrost_HelixB",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_Bifrost_HelixB.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Bifrost_Sheath",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_Bifrost_Sheath.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass"
+      }
+    },
+    {
+      "name": "SM_FF_Bifrost_PulseRing",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_Bifrost_PulseRing.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 128,
+      "materials": {
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Bifrost_SparkStream",
+      "dest_folder": "/FantisFactory/Tier09/Meshes",
+      "fbx": "assets/exports/tier09/meshes/SM_FF_Bifrost_SparkStream.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow"
+      }
     }
   ]
 }

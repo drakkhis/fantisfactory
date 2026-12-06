@@ -2,6 +2,7 @@
 
 #include "FantisAudioCore.h"
 #include "FantisFactoryModule.h"
+#include "FantisNarrativeCore.h"
 #include "FantisProgressionContent.h"
 
 #include "CoreGlobals.h"
@@ -381,6 +382,7 @@ TMap<TWeakObjectPtr<AFGBoomBoxPlayer>, FBoomboxRuntimePlayback> GBoomboxPlayback
 
 double GLastGuildBellWallSec = -10.0;
 double GLastPneumaticIntakeWallSec = -10.0;
+double GLastSpireSendOffWallSec = -100.0;
 
 FTSTicker::FDelegateHandle GRefreshTickerHandle;
 FDelegateHandle GAkPostGameObjectHandle;
@@ -751,6 +753,8 @@ bool IsOverriddenWwiseActor(const AActor* Actor, FString& OutClassName)
 		TEXT("Build_LandingPad"),
 		TEXT("Build_PipeHyper"),
 		TEXT("Build_SpaceElevator"),
+		TEXT("BP_ProjectAssembly"),
+		TEXT("FGProjectAssembly"),
 	};
 	for (const TCHAR* Key : kAdditionalClasses)
 	{
@@ -784,6 +788,112 @@ bool ShouldAlwaysAllowAkEvent(const FString& EventName)
 bool IsSpaceShipEventName(const FString& EventName)
 {
 	return EventName.Contains(TEXT("Play_Vehicle_SpaceShip"));
+}
+
+bool IsVanillaOutroAdaVoEventName(const FString& EventName)
+{
+	const FTCHARToUTF8 Utf8(*EventName);
+	return FantisNarrativeCore::IsVanillaOutroAdaVoEventName(std::string_view(Utf8.Get(), Utf8.Length()));
+}
+
+bool IsProjectAssemblySciFiEventName(const FString& EventName)
+{
+	if (IsVanillaOutroAdaVoEventName(EventName))
+	{
+		return true;
+	}
+	if (EventName.StartsWith(TEXT("Play_VO_")) || EventName.StartsWith(TEXT("Stop_")))
+	{
+		return false;
+	}
+	return EventName.Contains(TEXT("ProjectAssembly"))
+		|| EventName.Contains(TEXT("BuildEffect_PA"))
+		|| EventName.Contains(TEXT("PA_Sequence"))
+		|| EventName.Contains(TEXT("PA_Launcher_UI"))
+		|| EventName.Contains(TEXT("PA_Launche_UI"))
+		|| EventName.Contains(TEXT("F_PA_Music"))
+		|| EventName.Contains(TEXT("SpaceElevator_SendOff"))
+		|| EventName.Contains(TEXT("SpaceElevator_StartUp"));
+}
+
+void TryPlayFantasyLaunchConsoleSFX(UWorld* World, const FString& EventName)
+{
+	if (!EventName.Contains(TEXT("PA_Launcher_UI")) && !EventName.Contains(TEXT("PA_Launche_UI")))
+	{
+		return;
+	}
+	if (EventName.Contains(TEXT("AmbienceLoop_Base"), ESearchCase::IgnoreCase))
+	{
+		return;
+	}
+
+	UWorld* PlayWorld = IsValid(World) ? World : (GEngine ? GEngine->GetCurrentPlayWorld() : nullptr);
+	if (!IsValid(PlayWorld))
+	{
+		return;
+	}
+
+	static double GLastLaunchUiCueSec[4] = { -100.0, -100.0, -100.0, -100.0 };
+	const double NowSec = FPlatformTime::Seconds();
+
+	const TCHAR* AssetPath = nullptr;
+	float Gain = 0.75f;
+	float Pitch = 1.0f;
+	int32 CatIdx = 0;
+
+	if (EventName.Contains(TEXT("FinalLever"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Lever"), ESearchCase::IgnoreCase))
+	{
+		CatIdx = 3;
+		AssetPath = TEXT("/FantisFactory/Audio/SFX/UI/SW_FF_LaunchUI_LeverThrow.SW_FF_LaunchUI_LeverThrow");
+		Gain = 1.0f;
+	}
+	else if (EventName.Contains(TEXT("InstructionsMet"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Thruster_Lock"), ESearchCase::IgnoreCase))
+	{
+		CatIdx = 2;
+		AssetPath = TEXT("/FantisFactory/Audio/SFX/UI/SW_FF_LaunchUI_Chime.SW_FF_LaunchUI_Chime");
+		Gain = 0.85f;
+	}
+	else if (EventName.Contains(TEXT("FinalizingPreparations"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("PreparationsComplete"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("AmbienceLoop_Step"), ESearchCase::IgnoreCase))
+	{
+		CatIdx = 1;
+		AssetPath = TEXT("/FantisFactory/Audio/SFX/UI/SW_FF_LaunchUI_HarmonicPulse.SW_FF_LaunchUI_HarmonicPulse");
+		Gain = 0.65f;
+		int32 StepNum = 1;
+		for (int32 S = 1; S <= 7; ++S)
+		{
+			if (EventName.Contains(FString::Printf(TEXT("Step%d"), S)))
+			{
+				StepNum = S;
+				break;
+			}
+		}
+		Pitch = 0.94f + 0.04f * static_cast<float>(StepNum);
+	}
+	else if (EventName.Contains(TEXT("Knob"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Switch"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Settings"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Thruster_Click"), ESearchCase::IgnoreCase))
+	{
+		CatIdx = 0;
+		AssetPath = TEXT("/FantisFactory/Audio/SFX/UI/SW_FF_LaunchUI_Click.SW_FF_LaunchUI_Click");
+		Gain = 0.75f;
+	}
+	else
+	{
+		return;
+	}
+
+	if ((NowSec - GLastLaunchUiCueSec[CatIdx]) < 0.05)
+	{
+		return;
+	}
+	GLastLaunchUiCueSec[CatIdx] = NowSec;
+
+	FFantisAudioPatcher::PlayOneShot2D(PlayWorld, AssetPath, EFantisAudioBus::MasterOnly, Gain, Pitch);
 }
 
 void TriggerDistantGuildBell(UWorld* World, const FVector& SourceLoc)
@@ -908,6 +1018,13 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 		return true;
 	}
 
+	// 1b. Silence vanilla Project Assembly sky station build effects, thruster/wormhole sequence SFX, and launch console synth UI.
+	if (IsProjectAssemblySciFiEventName(EventName))
+	{
+		TryPlayFantasyLaunchConsoleSFX(ResolvedWorld, EventName);
+		return true;
+	}
+
 	// 2. Player-mounted Hypertube travel cues (owner may be character or world location).
 	if (EventName.Contains(TEXT("HyperTube")) || EventName.Contains(TEXT("PipeHyper")))
 	{
@@ -1014,20 +1131,15 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 		}
 	}
 
+	if (OwnerClass.Contains(TEXT("BP_ProjectAssembly")) || OwnerClass.Contains(TEXT("FGProjectAssembly")))
+	{
+		return IsVanillaOutroAdaVoEventName(EventName) || !EventName.StartsWith(TEXT("Play_VO_"));
+	}
+
 	if (OwnerClass.Contains(TEXT("Build_SpaceElevator")))
 	{
-		if (EventName.Contains(TEXT("Send")) || EventName.Contains(TEXT("Launch")) || EventName.Contains(TEXT("Seal"))
-			|| EventName.Contains(TEXT("Start")) || EventName.Contains(TEXT("Complete")))
-		{
-			FFantisAudioPatcher::PlayOneShotAtLocation(
-				ResolvedWorld,
-				TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Spire_SendOff.SW_FF_Spire_SendOff"),
-				ResolvedLoc,
-				EFantisAudioBus::FactoryGeneric,
-				EFantisAttenuationPreset::DistantBell,
-				1.10f,
-				1.0f);
-		}
+		// Vanilla Space Elevator launch/seal sci-fi sounds are silenced here; SW_FF_Bifrost_Ascension
+		// is triggered directly by FFantisVisualPatcher on construction finish and delayed Send.
 		return true;
 	}
 
@@ -1926,6 +2038,12 @@ void FFantisAudioPatcher::InstallRuntimeHooks()
 				}
 				Scope.Override(AK_INVALID_PLAYING_ID);
 			}
+			else if (IsProjectAssemblySciFiEventName(EventName))
+			{
+				UWorld* World = GEngine ? GEngine->GetCurrentPlayWorld() : nullptr;
+				TryPlayFantasyLaunchConsoleSFX(World, EventName);
+				Scope.Override(AK_INVALID_PLAYING_ID);
+			}
 		});
 
 	GFactoryStartProdHandle = SUBSCRIBE_METHOD_AFTER(
@@ -2257,11 +2375,17 @@ void FFantisAudioPatcher::UninstallRuntimeHooks()
 	GAttenuationCache.Reset();
 }
 
+void FFantisAudioPatcher::NotifyBifrostAscensionPlayed()
+{
+	GLastSpireSendOffWallSec = FPlatformTime::Seconds() + 10.0;
+}
+
 #else
 
 void FFantisAudioPatcher::ApplyAllAudioOverrides() {}
 void FFantisAudioPatcher::InstallRuntimeHooks() {}
 void FFantisAudioPatcher::UninstallRuntimeHooks() {}
+void FFantisAudioPatcher::NotifyBifrostAscensionPlayed() {}
 void FFantisAudioPatcher::PlayOneShot2D(UWorld*, const TCHAR*, EFantisAudioBus, float, float) {}
 void FFantisAudioPatcher::PlayOneShotAtLocation(UWorld*, const TCHAR*, const FVector&, EFantisAudioBus, EFantisAttenuationPreset, float, float) {}
 void FFantisAudioPatcher::PlayOneShotAttached(USceneComponent*, const TCHAR*, EFantisAudioBus, EFantisAttenuationPreset, float, float) {}

@@ -98,6 +98,104 @@ void TestContrastAndHeaders()
 	assert(ClassifyWidgetRole("mLockedPanel", "BPW_AlienOverclocking_C", "OverclockPanelLocked") == EFFUIWidgetRole::CoverBrassHatch);
 	assert(ClassifyWidgetRole("mOverClockPanel", "Widget_Overclock_C", "T_Dark") == EFFUIWidgetRole::PanelMahogany);
 }
+
+void TestProjectAssemblyLaunchRewrite()
+{
+	assert(RewriteProjectAssemblyLaunchText("FICSIT Project Assembly Launcher") == "Arcane Spire Ascension Console");
+	assert(RewriteProjectAssemblyLaunchText("Project Assembly Launcher") == "Arcane Spire Ascension Console");
+	assert(RewriteProjectAssemblyLaunchText("CURRENT INSTRUCTION:") == "CURRENT RITE:");
+	assert(RewriteProjectAssemblyLaunchText("CURRENT INSTRUCTION") == "CURRENT RITE");
+	assert(RewriteProjectAssemblyLaunchText("Wipe Windows") == "Dust the Grimoires");
+	assert(RewriteProjectAssemblyLaunchText("Check Oil") == "Feed the Familiar");
+	assert(RewriteProjectAssemblyLaunchText("Heat Seats") == "Warm the Wizard's Tea");
+	assert(RewriteProjectAssemblyLaunchText("Stabilizers") == "Ley-Line Stabilizers");
+	assert(RewriteProjectAssemblyLaunchText("Fuel Injection Level") == "Aether Flow Attunement");
+	assert(RewriteProjectAssemblyLaunchText("Gyroscopic Balancers") == "Harmonic Conduits");
+	assert(RewriteProjectAssemblyLaunchText("Harmonic Conduits") == "Harmonic Conduits");
+	assert(RewriteProjectAssemblyLaunchText("Balancers") == "Harmonic Conduits");
+	assert(RewriteProjectAssemblyLaunchText("Bus Selector") == "Ward Seals");
+	assert(RewriteProjectAssemblyLaunchText("LAUNCH") == "ASCEND");
+	assert(RewriteProjectAssemblyLaunchText("Finalizing Preparations...") == "Harmonizing Celestial Wards...");
+	assert(RewriteProjectAssemblyLaunchText("Preparations Complete!") == "All Wards Harmonized — Pull the Lever");
+	assert(RewriteProjectAssemblyLaunchText("Pull the Launch Lever") == "Pull the Ascension Lever");
+
+	// Dynamic step instructions preserving numerals and codes
+	const std::string DynamicFuel = RewriteProjectAssemblyLaunchText("Set Fuel Injection Level to 5");
+	assert(DynamicFuel == "Set Aether Flow Attunement to 5");
+	assert(RewriteProjectAssemblyLaunchText(DynamicFuel) == DynamicFuel);
+
+	const std::string DynamicStab = RewriteProjectAssemblyLaunchText("Set Left Stabilizer to 8");
+	assert(DynamicStab == "Set Left Ley-Line Stabilizer to 8");
+	assert(RewriteProjectAssemblyLaunchText(DynamicStab) == DynamicStab);
+
+	const std::string DynamicSwitch = RewriteProjectAssemblyLaunchText("Toggle Balancer X");
+	assert(DynamicSwitch == "Toggle Harmonic Conduit X");
+	assert(RewriteProjectAssemblyLaunchText(DynamicSwitch) == DynamicSwitch);
+
+	// Completion & status log strings from Buildables_UI (mValueTextObject / mPreviousValueTextObject)
+	const std::string LogOil = RewriteProjectAssemblyLaunchText("> Oil Checked.....Completed!");
+	assert(LogOil == "> Familiar Fed.....Completed!");
+	assert(RewriteProjectAssemblyLaunchText(LogOil) == LogOil);
+
+	const std::string LogWin = RewriteProjectAssemblyLaunchText("> Windows Wiped.....Completed!");
+	assert(LogWin == "> Grimoires Dusted.....Completed!");
+	assert(RewriteProjectAssemblyLaunchText(LogWin) == LogWin);
+
+	const std::string LogTea = RewriteProjectAssemblyLaunchText("> Seats Heated.....Completed!");
+	assert(LogTea == "> Wizard's Tea Warmed.....Completed!");
+	assert(RewriteProjectAssemblyLaunchText(LogTea) == LogTea);
+
+	const std::string ActBus = RewriteProjectAssemblyLaunchText("Activate Bus A0");
+	assert(ActBus == "Activate Ward Seal A0");
+	assert(RewriteProjectAssemblyLaunchText(ActBus) == ActBus);
+
+	const std::string LogBus = RewriteProjectAssemblyLaunchText("> Bus C1 selected.....Completed!");
+	assert(LogBus == "> Ward Seal C1 selected.....Completed!");
+	assert(RewriteProjectAssemblyLaunchText(LogBus) == LogBus);
+
+	const std::string TurnGyro = RewriteProjectAssemblyLaunchText("Turn Gyroscopic Balancer X On");
+	assert(TurnGyro == "Turn Harmonic Conduit X On");
+	assert(RewriteProjectAssemblyLaunchText(TurnGyro) == TurnGyro);
+
+	const std::string LogGyro = RewriteProjectAssemblyLaunchText("> Gyroscopic Balancer Y turned Off.....Completed!");
+	assert(LogGyro == "> Harmonic Conduit Y turned Off.....Completed!");
+	assert(RewriteProjectAssemblyLaunchText(LogGyro) == LogGyro);
+
+	const std::string LogStabL = RewriteProjectAssemblyLaunchText("L Stabilizer set to 9");
+	assert(LogStabL == "L Ley-Line Stabilizer set to 9");
+	assert(RewriteProjectAssemblyLaunchText(LogStabL) == LogStabL);
+
+	const std::string LogStabR = RewriteProjectAssemblyLaunchText("R Stabilizer set to 4");
+	assert(LogStabR == "R Ley-Line Stabilizer set to 4");
+	assert(RewriteProjectAssemblyLaunchText(LogStabR) == LogStabR);
+
+	const std::string LogKnob = RewriteProjectAssemblyLaunchText("Fuel Injection Level set to: 5");
+	assert(LogKnob == "Aether Flow Attunement set to: 5");
+	assert(RewriteProjectAssemblyLaunchText(LogKnob) == LogKnob);
+
+	const std::string PrepDone = RewriteProjectAssemblyLaunchText("Preparations complete.");
+	assert(PrepDone == "All Wards Harmonized — Pull the Lever.");
+	assert(RewriteProjectAssemblyLaunchText(PrepDone) == PrepDone);
+
+	const std::string LaunchBtn = RewriteProjectAssemblyLaunchText("Launch Project Assembly");
+	assert(LaunchBtn == "Ascend the Spire");
+	assert(RewriteProjectAssemblyLaunchText(LaunchBtn) == LaunchBtn);
+
+	const std::string LaunchedMsg = RewriteProjectAssemblyLaunchText("Project Assembly Launched.\nPioneer purpose concluded.");
+	assert(LaunchedMsg == "The Great Work Ascends.\nApprentice's Great Rite Concluded.");
+	assert(RewriteProjectAssemblyLaunchText(LaunchedMsg) == LaunchedMsg);
+
+	// Idempotent across already-rewritten labels
+	assert(RewriteProjectAssemblyLaunchText("Arcane Spire Ascension Console") == "Arcane Spire Ascension Console");
+	assert(RewriteProjectAssemblyLaunchText("Dust the Grimoires") == "Dust the Grimoires");
+	assert(RewriteProjectAssemblyLaunchText("A0") == "A0");
+
+	assert(ShouldThemeProjectAssemblyClass("BPW_ProjectAssemblyLaunch_C"));
+	assert(ShouldThemeProjectAssemblyClass("BPW_PA_Launch_Knob_C"));
+	assert(ShouldThemeProjectAssemblyClass("BPW_GameEndCredits_C"));
+	assert(ShouldThemeProjectAssemblyClass("Widget_Credits_C"));
+	assert(!ShouldThemeProjectAssemblyClass("Widget_InventorySlot_C"));
+}
 } // namespace
 
 int main()
@@ -106,6 +204,7 @@ int main()
 	TestImagePreservation();
 	TestRoleClassification();
 	TestContrastAndHeaders();
+	TestProjectAssemblyLaunchRewrite();
 	std::cout << "test_ui_theme_core: ALL PASSED\n";
 	return 0;
 }

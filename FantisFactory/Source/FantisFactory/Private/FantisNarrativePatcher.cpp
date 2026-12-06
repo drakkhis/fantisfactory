@@ -69,11 +69,19 @@ struct FFantisIntroVoiceState
 	bool bVideoSynced = false;
 };
 
+struct FFantisOutroVoiceState
+{
+	TWeakObjectPtr<UAudioComponent> AudioComponent;
+	float LeadInSec = 13.5f;
+	bool bLeadInMeasured = false;
+};
+
 TMap<FString, const FFantisNarrativeOverrideSpec*> GSpecsByAssetName;
 TMap<FString, const FFantisNarrativeOverrideSpec*> GSpecsByObjectPath;
 TMap<TWeakObjectPtr<UFGAudioMessage>, FFantisActiveVoicePlayback> GActivePlaybacks;
 TMap<FString, TWeakObjectPtr<USoundWave>> GCachedSoundWaves;
 FFantisIntroVoiceState GActiveIntroVoice;
+FFantisOutroVoiceState GActiveOutroVoice;
 
 float GIntroVoiceLeadInSec = 0.0f;
 
@@ -886,7 +894,7 @@ void PatchIntroVideoAndSequence()
 	for (UMovieSceneSection* Section : AllSections)
 	{
 		UMovieSceneAkAudioEventSection* AkSection = Cast<UMovieSceneAkAudioEventSection>(Section);
-		if (!IsValid(AkSection))
+		if (!IsValid(AkSection) || !AkSection->IsActive())
 		{
 			continue;
 		}
@@ -1208,6 +1216,7 @@ void FFantisNarrativePatcher::ApplyAllNarrativeOverrides()
 	EnsureSpecsIndexed();
 	PatchSenderAssets();
 	PatchIntroVideoAndSequence();
+	PatchOutroSequence();
 
 	int32 PatchedCount = 0;
 	for (const FFantisNarrativeOverrideSpec& Spec : GFantisNarrativeOverrides)
@@ -1377,12 +1386,20 @@ void FFantisNarrativePatcher::InstallRuntimeHooks()
 		   const TArray<FAkExternalSourceInfo>& /*ExternalSources*/,
 		   int32& PlayingID, bool /*bStopWhenAttachedToDestroyed*/)
 		{
-			if (IsValid(AkEvent)
-				&& (AkEvent->GetName().Equals(TEXT("Play_Cinematic_DropPod"), ESearchCase::IgnoreCase)
-					|| AkEvent->GetName().Equals(TEXT("Play_ADA_Presentation_Music_Test"), ESearchCase::IgnoreCase)))
+			if (!IsValid(AkEvent))
+			{
+				return;
+			}
+			const FString EventName = AkEvent->GetName();
+			const FTCHARToUTF8 EvUtf8(*EventName);
+			const bool bIsCinematicSuppress =
+				EventName.Equals(TEXT("Play_Cinematic_DropPod"), ESearchCase::IgnoreCase)
+				|| EventName.Equals(TEXT("Play_ADA_Presentation_Music_Test"), ESearchCase::IgnoreCase)
+				|| FantisNarrativeCore::IsVanillaOutroAdaVoEventName(std::string_view(EvUtf8.Get(), EvUtf8.Length()));
+			if (bIsCinematicSuppress)
 			{
 				PlayingID = 0;
-				UE_LOG(LogFantisFactory, Log, TEXT("[Narrative] Suppressed vanilla cinematic Wwise event '%s'."), *AkEvent->GetName());
+				UE_LOG(LogFantisFactory, Log, TEXT("[Narrative] Suppressed vanilla cinematic Wwise event '%s'."), *EventName);
 				Scope.Override(nullptr);
 			}
 		});
@@ -1408,6 +1425,7 @@ void FFantisNarrativePatcher::UninstallRuntimeHooks()
 	GbSendersPatched = false;
 
 	StopActiveIntroVoice();
+	StopOutroVoice();
 	PruneAndStopActivePlayback(nullptr);
 	GActivePlaybacks.Reset();
 
@@ -1486,5 +1504,220 @@ void FFantisNarrativePatcher::UninstallRuntimeHooks()
 		IConsoleManager::Get().UnregisterConsoleObject(GPlaySpireSlideCmd);
 		GPlaySpireSlideCmd = nullptr;
 	}
+#endif
+}
+
+void FFantisNarrativePatcher::PatchOutroSequence()
+{
+#if !UE_SERVER
+	if (!IsRuntimeGameContext())
+	{
+		return;
+	}
+
+	ULevelSequence* OutroSeq = LoadObject<ULevelSequence>(
+		nullptr, TEXT("/Game/FactoryGame/Buildable/Factory/ProjectAssembly/Sequences/Sequence_PA_Launch.Sequence_PA_Launch"));
+	if (!IsValid(OutroSeq))
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("[Narrative] Failed to load Sequence_PA_Launch for ADA VO muting."));
+		return;
+	}
+	FFantisFactoryModule::KeepAssetAlive(OutroSeq);
+
+	UMovieScene* MovieScene = OutroSeq->GetMovieScene();
+	if (!IsValid(MovieScene))
+	{
+		return;
+	}
+
+	FObjectProperty* AkEventProp = FindFProperty<FObjectProperty>(
+		UMovieSceneAkAudioEventSection::StaticClass(), TEXT("Event"));
+	int32 MutedVoCount = 0;
+	int32 MutedSfxCount = 0;
+	float MinVoStartSec = 1e9f;
+
+	const TArray<UMovieSceneSection*> AllSections = MovieScene->GetAllSections();
+	for (UMovieSceneSection* Section : AllSections)
+	{
+		UMovieSceneAkAudioEventSection* AkSection = Cast<UMovieSceneAkAudioEventSection>(Section);
+		if (!IsValid(AkSection) || !AkSection->IsActive())
+		{
+			continue;
+		}
+		FString EventName = AkSection->GetEventName();
+		if (EventName.IsEmpty() && AkEventProp)
+		{
+			if (UObject* EvObj = AkEventProp->GetObjectPropertyValue_InContainer(AkSection))
+			{
+				EventName = EvObj->GetName();
+			}
+		}
+		if (EventName.IsEmpty())
+		{
+			continue;
+		}
+
+		const FTCHARToUTF8 EvUtf8(*EventName);
+		const bool bIsOutroVo = EventName.StartsWith(TEXT("Play_VO_"), ESearchCase::IgnoreCase)
+			|| FantisNarrativeCore::IsVanillaOutroAdaVoEventName(std::string_view(EvUtf8.Get(), EvUtf8.Length()));
+		const bool bIsSciFiPaAudio = EventName.Contains(TEXT("PA_Sequence"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("F_PA_Music"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("ProjectAssembly"), ESearchCase::IgnoreCase);
+		if (!bIsOutroVo && !bIsSciFiPaAudio)
+		{
+			continue;
+		}
+
+		float StartSec = 0.0f;
+		float EndSec = 0.0f;
+		if (AkSection->GetTypedOuter<UMovieScene>() != nullptr)
+		{
+			if (AkSection->HasStartFrame())
+			{
+				StartSec = AkSection->GetStartTime();
+			}
+			if (AkSection->HasEndFrame())
+			{
+				EndSec = AkSection->GetEndTime();
+			}
+		}
+
+		if (bIsOutroVo)
+		{
+			MinVoStartSec = FMath::Min(MinVoStartSec, StartSec);
+			++MutedVoCount;
+		}
+		else
+		{
+			++MutedSfxCount;
+		}
+
+		UE_LOG(
+			LogFantisFactory,
+			Log,
+			TEXT("[Narrative] Muting Sequence_PA_Launch audio section '%s' (VO=%d) [%.2fs .. %.2fs]"),
+			*EventName,
+			bIsOutroVo ? 1 : 0,
+			StartSec,
+			EndSec);
+
+		if (AkEventProp)
+		{
+			AkEventProp->SetObjectPropertyValue_InContainer(AkSection, nullptr);
+		}
+		if (AkSection->EventTracker.IsValid())
+		{
+			AkSection->EventTracker->Event = nullptr;
+			AkSection->EventTracker->EventName.Empty();
+		}
+		AkSection->SetIsActive(false);
+	}
+
+	if (MutedVoCount > 0 && MinVoStartSec < 1e8f && MinVoStartSec >= 0.0f)
+	{
+		GActiveOutroVoice.LeadInSec = MinVoStartSec;
+		GActiveOutroVoice.bLeadInMeasured = true;
+	}
+
+	if (MutedVoCount > 0 || MutedSfxCount > 0)
+	{
+		UE_LOG(
+			LogFantisFactory,
+			Log,
+			TEXT("[Narrative] Patched Sequence_PA_Launch (MutedVO=%d, MutedSciFiSFX=%d, MeasuredLeadIn=%.2fs)."),
+			MutedVoCount,
+			MutedSfxCount,
+			GActiveOutroVoice.LeadInSec);
+	}
+#endif
+}
+
+float FFantisNarrativePatcher::GetOutroVoiceLeadInSec()
+{
+#if !UE_SERVER
+	return GActiveOutroVoice.LeadInSec;
+#else
+	return 13.5f;
+#endif
+}
+
+bool FFantisNarrativePatcher::StartOutroVoice(UWorld* World, float StartOffsetSec)
+{
+#if !UE_SERVER
+	if (!IsRuntimeGameContext() || !IsValid(World) || !World->IsGameWorld() || !IsInGameThread())
+	{
+		return false;
+	}
+
+	PatchOutroSequence();
+	StopOutroVoice();
+
+	const FFantisNarrativeOverrideSpec* OutroSpec = FindSpecByAssetName(TEXT("MSG_OutroSequence"));
+	if (!OutroSpec || !OutroSpec->SoundWaveAssetPath || OutroSpec->SoundWaveAssetPath[0] == TEXT('\0'))
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("[Narrative] MSG_OutroSequence override spec missing."));
+		return false;
+	}
+
+	if (StartOffsetSec >= (OutroSpec->TotalDurationSec - 0.25f))
+	{
+		return false;
+	}
+
+	USoundWave* OutroWave = LoadAndKeepSoundWave(OutroSpec->SoundWaveAssetPath);
+	if (!IsValid(OutroWave))
+	{
+		return false;
+	}
+
+	const float ClampedOffset = FMath::Max(0.0f, StartOffsetSec);
+	const float Volume = GetCurrentMasterDialogueVolume();
+	UAudioComponent* AudioComp = UGameplayStatics::SpawnSound2D(
+		World,
+		OutroWave,
+		Volume,
+		1.0f,
+		ClampedOffset,
+		nullptr,
+		false,
+		true);
+	if (!IsValid(AudioComp))
+	{
+		return false;
+	}
+
+	AudioComp->bIsUISound = true;
+	GActiveOutroVoice.AudioComponent = AudioComp;
+	UE_LOG(
+		LogFantisFactory,
+		Log,
+		TEXT("[Narrative] Playing Master Aldric Phase 5 outro VO (offset=%.2fs, vol=%.2f, leadIn=%.2fs)."),
+		ClampedOffset,
+		Volume,
+		GActiveOutroVoice.LeadInSec);
+	return true;
+#else
+	return false;
+#endif
+}
+
+void FFantisNarrativePatcher::StopOutroVoice()
+{
+#if !UE_SERVER
+	if (GActiveOutroVoice.AudioComponent.IsValid())
+	{
+		GActiveOutroVoice.AudioComponent->Stop();
+		UE_LOG(LogFantisFactory, Log, TEXT("[Narrative] Stopped active Master Aldric Phase 5 outro VO."));
+	}
+	GActiveOutroVoice.AudioComponent.Reset();
+#endif
+}
+
+bool FFantisNarrativePatcher::IsOutroVoiceActive()
+{
+#if !UE_SERVER
+	return GActiveOutroVoice.AudioComponent.IsValid() && GActiveOutroVoice.AudioComponent->IsPlaying();
+#else
+	return false;
 #endif
 }

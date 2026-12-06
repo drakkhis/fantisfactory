@@ -23,6 +23,7 @@ class AFGManta;
 class AFGObjectScanner;
 class AFGPortableMiner;
 class AFGPortableMinerDispenser;
+class AFGProjectAssembly;
 class AFGRailroadVehicle;
 class AFGRailroadVehicleHologram;
 class AFGStartingPod;
@@ -103,6 +104,13 @@ public:
 	static void UninstallRuntimeHooks();
 	static void ApplyAllVisualOverrides();
 	static bool ReadReservoirIndicatorData(const class AFGBuildablePipeReservoir* Reservoir, float& OutContentPct, float& OutFlowPct);
+	static void PatchProjectAssemblyVisuals(AFGProjectAssembly* ProjectAssembly);
+	static void RefreshSkyRunicCircles(class UWorld* World, const UFGGamePhase* CurrentPhase);
+	static void TriggerSkyRuneImpactSurge(class UWorld* World, float DurationSec);
+	static void TriggerSpireBifrostSequence(AFGBuildableSpaceElevator* Elevator, float DurationSec, bool bPhaseTurnIn, float StartDelaySec = 0.0f);
+	static void StartPhase5GrandFinale(class UWorld* World, float StartAtSec = 0.0f, bool bIsTestRun = false);
+	static void StopPhase5GrandFinale();
+	static void OnSpaceElevatorBuildFinished(AFGBuildableSpaceElevator* Elevator);
 
 private:
 	static bool ApplySingleOverride(const FFantisVisualOverride& Override);
