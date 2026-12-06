@@ -25,7 +25,6 @@
 
 namespace
 {
-#if !UE_SERVER
 TMap<FString, TWeakObjectPtr<UStaticMesh>> GCachedWindmillMeshesByPath;
 
 UStaticMesh* LoadAndKeepWindmillMesh(const TCHAR* AssetPath)
@@ -49,14 +48,16 @@ UStaticMesh* LoadAndKeepWindmillMesh(const TCHAR* AssetPath)
 		return nullptr;
 	}
 	FFantisFactoryModule::KeepAssetAlive(Loaded);
-	for (const FStaticMaterial& MatSlot : Loaded->GetStaticMaterials())
+	if (!IsRunningDedicatedServer())
 	{
-		FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+		for (const FStaticMaterial& MatSlot : Loaded->GetStaticMaterials())
+		{
+			FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+		}
 	}
 	GCachedWindmillMeshesByPath.Add(Key, Loaded);
 	return Loaded;
 }
-#endif
 } // namespace
 
 AFFBuildableWindmill::AFFBuildableWindmill()
@@ -147,31 +148,33 @@ void AFFBuildableWindmill::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 
 void AFFBuildableWindmill::ConfigureCDOVisualsFor(AFFBuildableWindmill* TargetCDO)
 {
-#if !UE_SERVER
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer() || !IsValid(TargetCDO))
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || !IsValid(TargetCDO))
 	{
 		return;
 	}
 
 	UStaticMesh* TowerMesh = LoadAndKeepWindmillMesh(TargetCDO->mTowerMeshAssetPath);
-	UStaticMesh* SailsMesh = LoadAndKeepWindmillMesh(TargetCDO->mSailsMeshAssetPath);
-
 	if (IsValid(TowerMesh) && IsValid(TargetCDO->mTowerMesh))
 	{
 		TargetCDO->mTowerMesh->SetStaticMesh(TowerMesh);
 	}
-	if (IsValid(SailsMesh) && IsValid(TargetCDO->mSailHubMesh))
+
+	UStaticMesh* SailsMesh = nullptr;
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
 	{
-		TargetCDO->mSailHubMesh->SetStaticMesh(SailsMesh);
+		SailsMesh = LoadAndKeepWindmillMesh(TargetCDO->mSailsMeshAssetPath);
+		if (IsValid(SailsMesh) && IsValid(TargetCDO->mSailHubMesh))
+		{
+			TargetCDO->mSailHubMesh->SetStaticMesh(SailsMesh);
+		}
 	}
+#endif
 	UE_LOG(LogFantisFactory, Log, TEXT("%s: Configured CDO visuals (Tower=%s, Sails=%s)."),
 		*TargetCDO->GetClass()->GetName(),
 		IsValid(TowerMesh) ? *TowerMesh->GetName() : TEXT("None"),
 		IsValid(SailsMesh) ? *SailsMesh->GetName() : TEXT("None"));
-#else
-	(void)TargetCDO;
-#endif
 }
 
 void AFFBuildableWindmill::ConfigureCDOVisuals()
@@ -181,37 +184,46 @@ void AFFBuildableWindmill::ConfigureCDOVisuals()
 
 void AFFBuildableWindmill::ApplyCachedVisualMeshes()
 {
-#if !UE_SERVER
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer())
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet())
 	{
 		return;
 	}
 	UStaticMesh* TowerMesh = LoadAndKeepWindmillMesh(mTowerMeshAssetPath);
-	UStaticMesh* SailsMesh = LoadAndKeepWindmillMesh(mSailsMeshAssetPath);
 	if (IsValid(mTowerMesh) && IsValid(TowerMesh))
 	{
 		if (mTowerMesh->GetStaticMesh() != TowerMesh)
 		{
 			mTowerMesh->SetStaticMesh(TowerMesh);
-			mTowerMesh->EmptyOverrideMaterials();
+			if (!IsRunningDedicatedServer())
+			{
+				mTowerMesh->EmptyOverrideMaterials();
+			}
 		}
-		mTowerMesh->SetVisibility(true, false);
-		mTowerMesh->SetHiddenInGame(false, false);
+		if (!IsRunningDedicatedServer())
+		{
+			mTowerMesh->SetVisibility(true, false);
+			mTowerMesh->SetHiddenInGame(false, false);
+		}
 		if (IsValid(mCollisionBox))
 		{
 			mCollisionBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		}
 	}
-	if (IsValid(mSailHubMesh) && IsValid(SailsMesh))
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
 	{
-		if (mSailHubMesh->GetStaticMesh() != SailsMesh)
+		UStaticMesh* SailsMesh = LoadAndKeepWindmillMesh(mSailsMeshAssetPath);
+		if (IsValid(mSailHubMesh) && IsValid(SailsMesh))
 		{
-			mSailHubMesh->SetStaticMesh(SailsMesh);
-			mSailHubMesh->EmptyOverrideMaterials();
+			if (mSailHubMesh->GetStaticMesh() != SailsMesh)
+			{
+				mSailHubMesh->SetStaticMesh(SailsMesh);
+				mSailHubMesh->EmptyOverrideMaterials();
+			}
+			mSailHubMesh->SetVisibility(true, false);
+			mSailHubMesh->SetHiddenInGame(false, false);
 		}
-		mSailHubMesh->SetVisibility(true, false);
-		mSailHubMesh->SetHiddenInGame(false, false);
 	}
 #endif
 }

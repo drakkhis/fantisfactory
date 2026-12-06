@@ -1,5 +1,16 @@
 # FantisFactory Changelog
 
+## [0.6.1] - 2026-12-06 (Beta)
+
+### Dedicated Server Movement & Collision Parity Fix
+- **Dedicated Server Static-Mesh & Collider Sync (`FantisVisualPatcher`):** Enabled CDO, Blueprint SCS/ICH, `AbstractInstance`, factory legs, HUB (`TradingPost`) stages, Spire phases `1–5`, Elevator shaft/cabin/console, Railroad signal, and DropPod/CrashSite static-mesh and collision overrides — plus vanilla collider and decorator fog-plane suppression — on Dedicated Server (`UE_SERVER` / `IsRunningDedicatedServer()`), eliminating movement desync ("stuck in glue" / rubber-banding between adjacent buildings) while keeping materials, MIDs, VFX, SFX, UI, and icons strictly client-only.
+- **Custom C++ Buildables Server Collision (9 Buildings):** Updated `AFFBuildableWindmill` / `MasonryWindmill` / `AetherWindSpire`, `AFFBuildableSteamBoiler` / `MithrilBoiler` / `ArcaneBoiler`, and `AFFBuildableSteamTurbine` / `MithrilSteamTurbine` / `AstralSteamDynamo` so Dedicated Server loads and assigns `mTowerMesh` / `mBodyMesh` and disables the fallback `mCollisionBox` (`ECollisionEnabled::NoCollision`), keeping decorative/animated sub-meshes (`mSailHubMesh`, `mFlywheelMesh`) and material GC rooting client-only.
+- **Walkway Ramp Convex Hull (`SM_FF_Walkway_Ramp`):** Added sloped `UCX_SM_FF_Walkway_Ramp_01` convex collision (`rot_deg=(0.0, pitch, 0.0)`), re-exported from Blender, and reimported into UE5 (`BodySetup` / `KConvexElem`).
+
+### Tooling & Technical
+- **Local Dedicated Server Deploy Script:** Added `SERVER_ROOT` to `tools/env.sh` and `tools/deploy_server_local.sh` for deploying `FantisFactory-LinuxServer.zip` + `HudItemTooltips-LinuxServer.zip`.
+- **Verification:** Verified live on a Linux Dedicated Server (`SML` `3.12.1`, `237` visual overrides, all 9 custom buildable CDOs configured) with client test pass, strictly **5 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6` (`0` shader errors), pure `FantisFactory/Content/`, and passing C++20 unit tests and `./tools/check_env.sh`.
+
 ## [0.6.0] - 2026-12-06 (Beta)
 
 ### Beta Milestone — Complete 10-Tier Progression (Tiers 0–9) & Phase 5 Grand Finale

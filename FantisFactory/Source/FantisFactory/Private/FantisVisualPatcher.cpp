@@ -3,6 +3,63 @@
 #include "FantisFactoryModule.h"
 #include "FantisFactoryProgressionCore.h"
 
+#include "Buildables/FGBuildable.h"
+#include "Buildables/FGBuildableBlueprintDesigner.h"
+#include "Buildables/FGBuildableCalendar.h"
+#include "Buildables/FGBuildableConveyorBelt.h"
+#include "Buildables/FGBuildableConveyorLift.h"
+#include "Buildables/FGBuildableElevator.h"
+#include "Buildables/FGBuildableElevatorFloorStop.h"
+#include "Buildables/FGBuildableFactory.h"
+#include "Buildables/FGBuildablePassthroughBase.h"
+#include "Buildables/FGBuildablePipeBase.h"
+#include "Buildables/FGBuildablePole.h"
+#include "Buildables/FGBuildableRailroadSignal.h"
+#include "Buildables/FGBuildableRailroadTrack.h"
+#include "Buildables/FGBuildableSpaceElevator.h"
+#include "Buildables/FGBuildableTradingPost.h"
+#include "Buildables/FGBuildableWallPassthrough.h"
+#include "FGElevatorCabin.h"
+#include "FGElevatorTypes.h"
+#include "FGRailroadSignalBlock.h"
+#include "Components/BoxComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "CoreGlobals.h"
+#include "Engine/BlueprintGeneratedClass.h"
+#include "Engine/CollisionProfile.h"
+#include "Engine/InheritableComponentHandler.h"
+#include "Engine/SCS_Node.h"
+#include "Engine/SimpleConstructionScript.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "FGBackgroundThread.h"
+#include "FGBuildablePipelineFlowIndicator.h"
+#include "FGBuildablePolePipe.h"
+#include "FGColoredInstanceMeshProxy.h"
+#include "FGCrashSiteBaseActor.h"
+#include "FGCrashSiteDebris.h"
+#include "FGCrashSiteDebrisActor.h"
+#include "FGDecorationTemplate.h"
+#include "FGDropPod.h"
+#include "FGEventSubsystem.h"
+#include "FGFactoryLegsComponent.h"
+#include "FGFactorySettings.h"
+#include "FGGamePhase.h"
+#include "FGGamePhaseManager.h"
+#include "FGLadderComponent.h"
+#include "FGProductionIndicatorInstanceComponent.h"
+#include "FGVertexAnimatedMeshComponent.h"
+#include "InstanceData.h"
+#include "Misc/CoreMiscDefines.h"
+#include "Patching/NativeHookManager.h"
+#include "UObject/UObjectGlobals.h"
+#include "UObject/UObjectHash.h"
+#include "UObject/UObjectIterator.h"
+#include "UObject/UnrealType.h"
+
 #if !UE_SERVER
 #include "AkAudioEvent.h"
 #include "FantisAudioPatcher.h"
@@ -12,54 +69,22 @@
 #include "LevelSequence.h"
 #include "LevelSequenceActor.h"
 #include "LevelSequencePlayer.h"
-#include "Buildables/FGBuildable.h"
-#include "Buildables/FGBuildableBlueprintDesigner.h"
-#include "Buildables/FGBuildablePortalBase.h"
-#include "Buildables/FGBuildableCalendar.h"
-#include "Buildables/FGBuildableConveyorBelt.h"
-#include "Buildables/FGBuildableConveyorLift.h"
-#include "Buildables/FGBuildableElevator.h"
-#include "Buildables/FGBuildableElevatorFloorStop.h"
-#include "Buildables/FGBuildableFactory.h"
-#include "Buildables/FGBuildablePassthroughBase.h"
-#include "Buildables/FGBuildablePipeBase.h"
 #include "Buildables/FGBuildablePipeReservoir.h"
-#include "Buildables/FGBuildablePole.h"
+#include "Buildables/FGBuildablePortalBase.h"
 #include "Buildables/FGBuildablePowerStorage.h"
-#include "Buildables/FGBuildableRailroadSignal.h"
-#include "Buildables/FGBuildableRailroadTrack.h"
-#include "Buildables/FGBuildableSpaceElevator.h"
-#include "Buildables/FGBuildableTradingPost.h"
-#include "Buildables/FGBuildableWallPassthrough.h"
-#include "FGElevatorCabin.h"
-#include "FGElevatorTypes.h"
 #include "FGFreightWagon.h"
 #include "FGLocomotive.h"
-#include "FGRailroadSignalBlock.h"
 #include "FGRailroadVehicle.h"
 #include "Animation/AnimSequence.h"
 #include "Components/AudioComponent.h"
-#include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/LightComponent.h"
 #include "Components/PointLightComponent.h"
-#include "Components/SkeletalMeshComponent.h"
-#include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Containers/Ticker.h"
-#include "CoreGlobals.h"
-#include "Engine/BlueprintGeneratedClass.h"
-#include "Engine/InheritableComponentHandler.h"
-#include "Engine/SCS_Node.h"
-#include "Engine/SimpleConstructionScript.h"
-#include "Engine/SkeletalMesh.h"
-#include "Engine/StaticMesh.h"
+#include "Engine/Engine.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/Texture2D.h"
-#include "Engine/World.h"
-#include "Engine/Engine.h"
-#include "Engine/CollisionProfile.h"
-#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Camera/PlayerCameraManager.h"
@@ -72,51 +97,27 @@
 #include "Equipment/FGWeapon.h"
 #include "FGEquipmentChild.h"
 #include "FGCharacterPlayer.h"
-#include "FGBackgroundThread.h"
 #include "FGDroneVehicle.h"
 #include "Hologram/FGBuildableDroneHologram.h"
 #include "FGBuildableSubsystem.h"
-#include "FGBuildablePipelineFlowIndicator.h"
-#include "FGBuildablePolePipe.h"
 #include "FGBuildablePowerBooster.h"
-#include "FGColoredInstanceMeshProxy.h"
-#include "FGCrashSiteBaseActor.h"
-#include "FGCrashSiteDebris.h"
-#include "FGCrashSiteDebrisActor.h"
 #include "FGCustomizationRecipe.h"
-#include "FGDecorationTemplate.h"
-#include "FGDropPod.h"
-#include "FGEventSubsystem.h"
-#include "FGFactoryLegsComponent.h"
-#include "FGFactorySettings.h"
-#include "FGGamePhase.h"
-#include "FGGamePhaseManager.h"
-#include "FGLadderComponent.h"
 #include "FGManta.h"
 #include "FGPipeConnectionComponent.h"
 #include "FGPortableMiner.h"
 #include "Equipment/FGPortableMinerDispenser.h"
-#include "FGProductionIndicatorInstanceComponent.h"
 #include "FGRecipe.h"
 #include "FGStartingPod.h"
 #include "FGTextRenderer.h"
-#include "FGVertexAnimatedMeshComponent.h"
 #include "Particles/ParticleSystem.h"
 #include "Particles/ParticleSystemComponent.h"
-#include "InstanceData.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
-#include "Misc/CoreMiscDefines.h"
 #include "Hologram/FGRailroadVehicleHologram.h"
 #include "Hologram/FGTradingPostHologram.h"
 #include "Hologram/FGWheeledVehicleHologram.h"
-#include "Patching/NativeHookManager.h"
 #include "Resources/FGItemDescriptor.h"
 #include "TimerManager.h"
-#include "UObject/UObjectGlobals.h"
-#include "UObject/UObjectHash.h"
-#include "UObject/UObjectIterator.h"
-#include "UObject/UnrealType.h"
 #include "WheeledVehicles/FGWheeledVehicle.h"
 #include "WheeledVehicles/FGWheeledVehicleProxyActor.h"
 #include "FantisTitleScreenDiorama.inl"
@@ -183,10 +184,329 @@ bool ShouldHideMeshName(const FString& MeshName, const FFantisResolvedOverride& 
 	return MatchesNameList(MeshName, Resolved.HideVanillaMeshNames);
 }
 
-#if !UE_SERVER
 TSet<FName> GAppliedOverrideIds;
 TMap<TWeakObjectPtr<UClass>, FFantisResolvedOverride> GRuntimeOverridesByClass;
 FDelegateHandle GBuildableBeginPlayHandle;
+FDelegateHandle GGamePhaseBeginPlayHandle;
+FDelegateHandle GGamePhaseUpdateHandle;
+FDelegateHandle GGamePhaseCompletedHandle;
+FDelegateHandle GDropPodBeginPlayHandle;
+FDelegateHandle GCrashSiteDebrisActorBeginPlayHandle;
+FDelegateHandle GCrashSiteDebrisBeginPlayHandle;
+FDelegateHandle GElevatorCabinBeginPlayHandle;
+TWeakObjectPtr<UStaticMesh> GTradingPostStageMeshes[6];
+TWeakObjectPtr<UStaticMesh> GCachedElevatorShaft1mMesh;
+TWeakObjectPtr<UStaticMesh> GCachedElevatorShaft4mMesh;
+TWeakObjectPtr<UStaticMesh> GCachedElevatorCapMesh;
+TWeakObjectPtr<UStaticMesh> GCachedElevatorCabinMesh;
+TWeakObjectPtr<UStaticMesh> GCachedElevatorConsoleMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpirePhase1Mesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpirePhase2Mesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpirePhase3Mesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpirePhase4Mesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpirePhase5Mesh;
+TWeakObjectPtr<UStaticMesh> GCachedCrashSiteVesselMesh;
+TWeakObjectPtr<UStaticMesh> GCachedWreckDebrisMeshes[4];
+bool GbHooksInstalled = false;
+bool GbAppliedFactoryLegsSettings = false;
+bool GbAppliedSpirePhaseCaches = false;
+bool GbAppliedDropPodCaches = false;
+bool GbAppliedElevatorVisuals = false;
+
+UStaticMesh* LoadAndKeepStaticMeshAsset(const TCHAR* AssetPath, TWeakObjectPtr<UStaticMesh>& OutCache, const TCHAR* ContextLabel)
+{
+	if (OutCache.IsValid())
+	{
+		return OutCache.Get();
+	}
+	UStaticMesh* Loaded = LoadObject<UStaticMesh>(nullptr, AssetPath);
+	if (!IsValid(Loaded))
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher: Failed to load %s mesh '%s'."), ContextLabel, AssetPath);
+		return nullptr;
+	}
+	FFantisFactoryModule::KeepAssetAlive(Loaded);
+	if (!IsRunningDedicatedServer())
+	{
+		for (const FStaticMaterial& MatSlot : Loaded->GetStaticMaterials())
+		{
+			FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+		}
+	}
+	OutCache = Loaded;
+	return Loaded;
+}
+
+void HideMeshRenderPassOnly(UMeshComponent* MeshComp)
+{
+	if (!IsValid(MeshComp))
+	{
+		return;
+	}
+	MeshComp->SetRenderInMainPass(false);
+	MeshComp->SetRenderInDepthPass(false);
+	MeshComp->SetRenderCustomDepth(false);
+	MeshComp->SetCastShadow(false);
+	MeshComp->bCastDynamicShadow = false;
+	MeshComp->bCastStaticShadow = false;
+	MeshComp->bAffectDynamicIndirectLighting = false;
+	MeshComp->bAffectDistanceFieldLighting = false;
+	MeshComp->bVisibleInRayTracing = false;
+	MeshComp->bVisibleInReflectionCaptures = false;
+	MeshComp->SetVisibility(false, false);
+	MeshComp->SetHiddenInGame(true, false);
+}
+
+int32 PatchBlueprintDesignerMeshes(AFGBuildable* Buildable, const FFantisResolvedOverride& Resolved)
+{
+	AFGBuildableBlueprintDesigner* Designer = Cast<AFGBuildableBlueprintDesigner>(Buildable);
+	if (!IsValid(Designer))
+	{
+		return 0;
+	}
+
+	int32 Patched = 0;
+	if (const TWeakObjectPtr<UStaticMesh>* FoundFloorTile = Resolved.SecondaryMeshReplacements.Find(TEXT("SM_BlueprintDesigner_BaseCenter_01")))
+	{
+		if (UStaticMesh* FloorTileMesh = FoundFloorTile->Get())
+		{
+			if (Designer->mFloorMeshTile != FloorTileMesh)
+			{
+				Designer->mFloorMeshTile = FloorTileMesh;
+				++Patched;
+			}
+			if (IsValid(Designer->mFloorMeshComponent))
+			{
+				if (Designer->mFloorMeshComponent->GetStaticMesh() != FloorTileMesh)
+				{
+					Designer->mFloorMeshComponent->SetStaticMesh(FloorTileMesh);
+					++Patched;
+				}
+				if (!IsRunningDedicatedServer())
+				{
+					Designer->mFloorMeshComponent->EmptyOverrideMaterials();
+				}
+			}
+		}
+	}
+
+	if (IsValid(Designer->mTerminalMesh))
+	{
+		if (UStaticMesh* LecternMesh = Resolved.ReplacementMesh.Get())
+		{
+			if (Designer->mTerminalMesh->GetStaticMesh() != LecternMesh)
+			{
+				Designer->mTerminalMesh->SetStaticMesh(LecternMesh);
+				++Patched;
+			}
+			if (!IsRunningDedicatedServer())
+			{
+				Designer->mTerminalMesh->EmptyOverrideMaterials();
+			}
+			Designer->mTerminalMesh->mBlockColoring = Resolved.bBlockVanillaColoring;
+			Designer->mTerminalMesh->mBlockBuildableCustomizationUpdates = Resolved.bBlockVanillaColoring;
+		}
+	}
+
+	return Patched;
+}
+
+bool HideAndClearWireSkelComponent(USkeletalMeshComponent* SkelComp)
+{
+	if (!IsValid(SkelComp))
+	{
+		return false;
+	}
+	const bool bHadAssetOrVisible = (SkelComp->GetSkeletalMeshAsset() != nullptr)
+		|| SkelComp->IsVisible()
+		|| !SkelComp->bHiddenInGame
+		|| SkelComp->CastShadow;
+	SkelComp->SetSkeletalMesh(nullptr);
+	SkelComp->SetVisibility(false, true);
+	SkelComp->SetHiddenInGame(true, true);
+	SkelComp->SetCastShadow(false);
+	SkelComp->bCastDynamicShadow = false;
+	SkelComp->bCastStaticShadow = false;
+	if (!SkelComp->IsTemplate())
+	{
+		SkelComp->DestroyComponent();
+	}
+	return bHadAssetOrVisible;
+}
+
+bool SuppressVatWireMesh(UStaticMeshComponent* SMC)
+{
+	if (!IsValid(SMC))
+	{
+		return false;
+	}
+
+	bool bModified = false;
+	UClass* CompClass = SMC->GetClass();
+
+	for (const TCHAR* ObjPropName : { TEXT("mWireMesh"), TEXT("mAnimationAsset") })
+	{
+		if (FObjectProperty* ObjProp = FindFProperty<FObjectProperty>(CompClass, ObjPropName))
+		{
+			if (ObjProp->GetObjectPropertyValue_InContainer(SMC) != nullptr)
+			{
+				ObjProp->SetObjectPropertyValue_InContainer(SMC, nullptr);
+				bModified = true;
+			}
+		}
+	}
+
+	for (const TCHAR* BoolPropName : { TEXT("bHasWire"), TEXT("bNeedsSimulationForWires") })
+	{
+		if (FBoolProperty* BoolProp = FindFProperty<FBoolProperty>(CompClass, BoolPropName))
+		{
+			if (BoolProp->GetPropertyValue_InContainer(SMC))
+			{
+				BoolProp->SetPropertyValue_InContainer(SMC, false);
+				bModified = true;
+			}
+		}
+	}
+
+	if (FObjectProperty* SpawnedWireProp = FindFProperty<FObjectProperty>(CompClass, TEXT("mSpawnedWireMeshComponent")))
+	{
+		if (USkeletalMeshComponent* WireComp = Cast<USkeletalMeshComponent>(SpawnedWireProp->GetObjectPropertyValue_InContainer(SMC)))
+		{
+			HideAndClearWireSkelComponent(WireComp);
+			SpawnedWireProp->SetObjectPropertyValue_InContainer(SMC, nullptr);
+			bModified = true;
+		}
+	}
+
+	const TArray<USceneComponent*> AttachChildren = SMC->GetAttachChildren();
+	for (USceneComponent* Child : AttachChildren)
+	{
+		if (USkeletalMeshComponent* ChildSkel = Cast<USkeletalMeshComponent>(Child))
+		{
+			if (HideAndClearWireSkelComponent(ChildSkel))
+			{
+				bModified = true;
+			}
+		}
+	}
+
+	return bModified;
+}
+
+void EnsureTradingPostStageMeshesLoaded(UStaticMesh* Stage6Fallback)
+{
+	static const TCHAR* kStageMeshPaths[6] = {
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TheKeep_HUB_Stg01.SM_FF_TheKeep_HUB_Stg01"),
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TheKeep_HUB_Stg02.SM_FF_TheKeep_HUB_Stg02"),
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TheKeep_HUB_Stg03.SM_FF_TheKeep_HUB_Stg03"),
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TheKeep_HUB_Stg04.SM_FF_TheKeep_HUB_Stg04"),
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TheKeep_HUB_Stg05.SM_FF_TheKeep_HUB_Stg05"),
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TheKeep_HUB.SM_FF_TheKeep_HUB"),
+	};
+
+	for (int32 i = 0; i < 6; ++i)
+	{
+		if (GTradingPostStageMeshes[i].IsValid())
+		{
+			continue;
+		}
+		UStaticMesh* LoadedMesh = (i == 5 && IsValid(Stage6Fallback))
+			? Stage6Fallback
+			: LoadObject<UStaticMesh>(nullptr, kStageMeshPaths[i]);
+		if (IsValid(LoadedMesh))
+		{
+			FFantisFactoryModule::KeepAssetAlive(LoadedMesh);
+			if (!IsRunningDedicatedServer())
+			{
+				for (const FStaticMaterial& MatSlot : LoadedMesh->GetStaticMaterials())
+				{
+					FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+				}
+			}
+			GTradingPostStageMeshes[i] = LoadedMesh;
+		}
+		else if (IsValid(Stage6Fallback))
+		{
+			GTradingPostStageMeshes[i] = Stage6Fallback;
+		}
+	}
+}
+
+UStaticMesh* ResolveTradingPostStageMeshForLevel(int32 Level, UStaticMesh* Fallback)
+{
+	EnsureTradingPostStageMeshesLoaded(Fallback);
+	int32 SlotIdx = 0;
+	if (Level <= 0)
+	{
+		SlotIdx = 0;
+	}
+	else if (Level == 1)
+	{
+		SlotIdx = 1;
+	}
+	else if (Level == 2)
+	{
+		SlotIdx = 2;
+	}
+	else if (Level == 3)
+	{
+		SlotIdx = 3;
+	}
+	else if (Level == 4 || Level == 5)
+	{
+		SlotIdx = 4;
+	}
+	else
+	{
+		SlotIdx = 5;
+	}
+	return GTradingPostStageMeshes[SlotIdx].IsValid() ? GTradingPostStageMeshes[SlotIdx].Get() : Fallback;
+}
+
+UStaticMesh* ResolveTradingPostStageMeshFromVanillaName(const FString& MeshName, UStaticMesh* Fallback)
+{
+	EnsureTradingPostStageMeshesLoaded(Fallback);
+	int32 StageNum = 6;
+	for (int32 n = 1; n <= 6; ++n)
+	{
+		const FString Token = FString::Printf(TEXT("SM_Hub_Stg_0%d"), n);
+		if (MeshName.StartsWith(Token, ESearchCase::IgnoreCase))
+		{
+			StageNum = n;
+			break;
+		}
+	}
+	const int32 SlotIdx = FMath::Clamp(StageNum - 1, 0, 5);
+	return GTradingPostStageMeshes[SlotIdx].IsValid() ? GTradingPostStageMeshes[SlotIdx].Get() : Fallback;
+}
+
+UStaticMesh* SelectWreckDebrisMesh(const FString& VanillaMeshName)
+{
+	int32 Index = -1;
+	if (VanillaMeshName.Contains(TEXT("01")) || VanillaMeshName.Contains(TEXT("05")))
+	{
+		Index = 0;
+	}
+	else if (VanillaMeshName.Contains(TEXT("02")) || VanillaMeshName.Contains(TEXT("06")))
+	{
+		Index = 1;
+	}
+	else if (VanillaMeshName.Contains(TEXT("03")) || VanillaMeshName.Contains(TEXT("07")))
+	{
+		Index = 2;
+	}
+	else if (VanillaMeshName.Contains(TEXT("04")) || VanillaMeshName.Contains(TEXT("08")))
+	{
+		Index = 3;
+	}
+	else
+	{
+		Index = static_cast<int32>(GetTypeHash(VanillaMeshName) % 4u);
+	}
+	return GCachedWreckDebrisMeshes[Index].Get();
+}
+
+#if !UE_SERVER
 FDelegateHandle GStartProductionEffectsHandle;
 FDelegateHandle GStartIdlingEffectsHandle;
 FDelegateHandle GStopProductionEffectsHandle;
@@ -211,10 +531,7 @@ FDelegateHandle GEquipChildEquipHandle;
 FDelegateHandle GEquipChildUnEquipHandle;
 FDelegateHandle GEquipChildSetVisHandle;
 FDelegateHandle GPortableMinerBeginPlayHandle;
-FDelegateHandle GGamePhaseBeginPlayHandle;
-FDelegateHandle GGamePhaseUpdateHandle;
 FDelegateHandle GGamePhaseOnRepHandle;
-FDelegateHandle GGamePhaseCompletedHandle;
 FDelegateHandle GGamePhaseCompletedOnRepHandle;
 FDelegateHandle GWheeledVehicleBeginPlayHandle;
 FDelegateHandle GWheeledVehicleProxyBeginPlayHandle;
@@ -225,15 +542,10 @@ FDelegateHandle GRailroadVehicleHologramBeginPlayHandle;
 FDelegateHandle GDroneVehicleBeginPlayHandle;
 FDelegateHandle GDroneHologramBeginPlayHandle;
 FDelegateHandle GTradingPostHologramBeginPlayHandle;
-TWeakObjectPtr<UStaticMesh> GTradingPostStageMeshes[6];
 FDelegateHandle GStartingPodBeginPlayHandle;
 FDelegateHandle GVisualStartingPodSetupAfterHandle;
 FDelegateHandle GStartingPodEndAfterHandle;
-FDelegateHandle GDropPodBeginPlayHandle;
-FDelegateHandle GCrashSiteDebrisActorBeginPlayHandle;
-FDelegateHandle GCrashSiteDebrisBeginPlayHandle;
 FDelegateHandle GMantaBeginPlayHandle;
-FDelegateHandle GElevatorCabinBeginPlayHandle;
 FDelegateHandle GProjectAssemblyBeginPlayHandle;
 FDelegateHandle GProjectAssemblyEndPlayHandle;
 FDelegateHandle GProjectAssemblyPhaseChangedHandle;
@@ -243,11 +555,6 @@ FDelegateHandle GFactoryBuildFinishedHandle;
 FDelegateHandle GSpaceElevatorSetStateHandle;
 FDelegateHandle GSpaceElevatorRepStateHandle;
 FDelegateHandle GSpaceElevatorUpgradeTimerHandle;
-TWeakObjectPtr<UStaticMesh> GCachedElevatorShaft1mMesh;
-TWeakObjectPtr<UStaticMesh> GCachedElevatorShaft4mMesh;
-TWeakObjectPtr<UStaticMesh> GCachedElevatorCapMesh;
-TWeakObjectPtr<UStaticMesh> GCachedElevatorCabinMesh;
-TWeakObjectPtr<UStaticMesh> GCachedElevatorConsoleMesh;
 TWeakObjectPtr<UStaticMesh> GCachedArchitectsStaffMesh;
 TWeakObjectPtr<UStaticMesh> GCachedWardingRodMesh;
 TWeakObjectPtr<UStaticMesh> GCachedThunderMaulMesh;
@@ -273,11 +580,6 @@ TWeakObjectPtr<UAnimSequence> GCachedDragonGlideAnim;
 TWeakObjectPtr<UStaticMesh> GCachedDragonHatchMesh;
 TWeakObjectPtr<USkeletalMesh> GCachedDragonHatchSkelMesh;
 TWeakObjectPtr<UAnimSequence> GCachedDragonHatchAnim;
-TWeakObjectPtr<UStaticMesh> GCachedSpirePhase1Mesh;
-TWeakObjectPtr<UStaticMesh> GCachedSpirePhase2Mesh;
-TWeakObjectPtr<UStaticMesh> GCachedSpirePhase3Mesh;
-TWeakObjectPtr<UStaticMesh> GCachedSpirePhase4Mesh;
-TWeakObjectPtr<UStaticMesh> GCachedSpirePhase5Mesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpireP2AstrolabeMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpireP3ButtressesMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpireP3AstrolabeOuterMesh;
@@ -350,23 +652,16 @@ TWeakObjectPtr<UStaticMesh> GCachedArrivalVesselDoorMesh;
 TWeakObjectPtr<UStaticMesh> GCachedArrivalVesselScreenMesh;
 TWeakObjectPtr<UStaticMesh> GCachedArrivalVesselSeatMesh;
 TWeakObjectPtr<UStaticMesh> GCachedStartingPodCrateMesh;
-TWeakObjectPtr<UStaticMesh> GCachedCrashSiteVesselMesh;
-TWeakObjectPtr<UStaticMesh> GCachedWreckDebrisMeshes[4];
 TWeakObjectPtr<UStaticMesh> GCachedIndicatorLanternMesh;
-bool GbHooksInstalled = false;
 bool GbAppliedFoundationMaterial = false;
 bool GbAppliedWallMaterial = false;
 bool GbAppliedDressedStoneFoundationMaterial = false;
 bool GbAppliedDressedStoneWallMaterial = false;
-bool GbAppliedFactoryLegsSettings = false;
 bool GbAppliedIndicatorLanternOverride = false;
 bool GbAppliedEquipmentCaches = false;
-bool GbAppliedSpirePhaseCaches = false;
 bool GbAppliedVehicleCaches = false;
-bool GbAppliedDropPodCaches = false;
 bool GbAppliedMantaDragon = false;
 bool GbAppliedShopTierSkins = false;
-bool GbAppliedElevatorVisuals = false;
 bool GbAppliedFluidVisualCaches = false;
 TWeakObjectPtr<UStaticMesh> GCachedGrandGlassCisternGlassMesh;
 TWeakObjectPtr<UStaticMesh> GCachedStoneCisternGlassMesh;
@@ -758,54 +1053,6 @@ void TickFluidVisuals(float DeltaTime)
 			Entry.bNeedsInitialSync = false;
 		}
 	}
-}
-
-int32 PatchBlueprintDesignerMeshes(AFGBuildable* Buildable, const FFantisResolvedOverride& Resolved)
-{
-	AFGBuildableBlueprintDesigner* Designer = Cast<AFGBuildableBlueprintDesigner>(Buildable);
-	if (!IsValid(Designer))
-	{
-		return 0;
-	}
-
-	int32 Patched = 0;
-	if (const TWeakObjectPtr<UStaticMesh>* FoundFloorTile = Resolved.SecondaryMeshReplacements.Find(TEXT("SM_BlueprintDesigner_BaseCenter_01")))
-	{
-		if (UStaticMesh* FloorTileMesh = FoundFloorTile->Get())
-		{
-			if (Designer->mFloorMeshTile != FloorTileMesh)
-			{
-				Designer->mFloorMeshTile = FloorTileMesh;
-				++Patched;
-			}
-			if (IsValid(Designer->mFloorMeshComponent))
-			{
-				if (Designer->mFloorMeshComponent->GetStaticMesh() != FloorTileMesh)
-				{
-					Designer->mFloorMeshComponent->SetStaticMesh(FloorTileMesh);
-					++Patched;
-				}
-				Designer->mFloorMeshComponent->EmptyOverrideMaterials();
-			}
-		}
-	}
-
-	if (IsValid(Designer->mTerminalMesh))
-	{
-		if (UStaticMesh* LecternMesh = Resolved.ReplacementMesh.Get())
-		{
-			if (Designer->mTerminalMesh->GetStaticMesh() != LecternMesh)
-			{
-				Designer->mTerminalMesh->SetStaticMesh(LecternMesh);
-				++Patched;
-			}
-			Designer->mTerminalMesh->EmptyOverrideMaterials();
-			Designer->mTerminalMesh->mBlockColoring = Resolved.bBlockVanillaColoring;
-			Designer->mTerminalMesh->mBlockBuildableCustomizationUpdates = Resolved.bBlockVanillaColoring;
-		}
-	}
-
-	return Patched;
 }
 
 void DestroyAnimatedComponentsByPrefix(AActor* Owner, const TCHAR* Prefix)
@@ -2680,47 +2927,6 @@ void EnsureVisualAnimTickerStarted()
 	}
 }
 
-UStaticMesh* LoadAndKeepStaticMeshAsset(const TCHAR* AssetPath, TWeakObjectPtr<UStaticMesh>& OutCache, const TCHAR* ContextLabel)
-{
-	if (OutCache.IsValid())
-	{
-		return OutCache.Get();
-	}
-	UStaticMesh* Loaded = LoadObject<UStaticMesh>(nullptr, AssetPath);
-	if (!IsValid(Loaded))
-	{
-		UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher: Failed to load %s mesh '%s'."), ContextLabel, AssetPath);
-		return nullptr;
-	}
-	FFantisFactoryModule::KeepAssetAlive(Loaded);
-	for (const FStaticMaterial& MatSlot : Loaded->GetStaticMaterials())
-	{
-		FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
-	}
-	OutCache = Loaded;
-	return Loaded;
-}
-
-void HideMeshRenderPassOnly(UMeshComponent* MeshComp)
-{
-	if (!IsValid(MeshComp))
-	{
-		return;
-	}
-	MeshComp->SetRenderInMainPass(false);
-	MeshComp->SetRenderInDepthPass(false);
-	MeshComp->SetRenderCustomDepth(false);
-	MeshComp->SetCastShadow(false);
-	MeshComp->bCastDynamicShadow = false;
-	MeshComp->bCastStaticShadow = false;
-	MeshComp->bAffectDynamicIndirectLighting = false;
-	MeshComp->bAffectDistanceFieldLighting = false;
-	MeshComp->bVisibleInRayTracing = false;
-	MeshComp->bVisibleInReflectionCaptures = false;
-	MeshComp->SetVisibility(false, false);
-	MeshComp->SetHiddenInGame(true, false);
-}
-
 void SuppressBlenderLiquidAndVfx(AActor* Owner)
 {
 	if (!IsValid(Owner) || IsRunningDedicatedServer() || Owner->IsTemplate())
@@ -3045,172 +3251,6 @@ UStaticMeshComponent* ReplaceWeaponSkelWithStaticMesh(
 		PartSMC->SetHiddenInGame(!bEnsureReplacementVisible, false);
 	}
 	return PartSMC;
-}
-
-bool HideAndClearWireSkelComponent(USkeletalMeshComponent* SkelComp)
-{
-	if (!IsValid(SkelComp))
-	{
-		return false;
-	}
-	const bool bHadAssetOrVisible = (SkelComp->GetSkeletalMeshAsset() != nullptr)
-		|| SkelComp->IsVisible()
-		|| !SkelComp->bHiddenInGame
-		|| SkelComp->CastShadow;
-	SkelComp->SetSkeletalMesh(nullptr);
-	SkelComp->SetVisibility(false, true);
-	SkelComp->SetHiddenInGame(true, true);
-	SkelComp->SetCastShadow(false);
-	SkelComp->bCastDynamicShadow = false;
-	SkelComp->bCastStaticShadow = false;
-	if (!SkelComp->IsTemplate())
-	{
-		SkelComp->DestroyComponent();
-	}
-	return bHadAssetOrVisible;
-}
-
-bool SuppressVatWireMesh(UStaticMeshComponent* SMC)
-{
-	if (!IsValid(SMC))
-	{
-		return false;
-	}
-
-	bool bModified = false;
-	UClass* CompClass = SMC->GetClass();
-
-	for (const TCHAR* ObjPropName : { TEXT("mWireMesh"), TEXT("mAnimationAsset") })
-	{
-		if (FObjectProperty* ObjProp = FindFProperty<FObjectProperty>(CompClass, ObjPropName))
-		{
-			if (ObjProp->GetObjectPropertyValue_InContainer(SMC) != nullptr)
-			{
-				ObjProp->SetObjectPropertyValue_InContainer(SMC, nullptr);
-				bModified = true;
-			}
-		}
-	}
-
-	for (const TCHAR* BoolPropName : { TEXT("bHasWire"), TEXT("bNeedsSimulationForWires") })
-	{
-		if (FBoolProperty* BoolProp = FindFProperty<FBoolProperty>(CompClass, BoolPropName))
-		{
-			if (BoolProp->GetPropertyValue_InContainer(SMC))
-			{
-				BoolProp->SetPropertyValue_InContainer(SMC, false);
-				bModified = true;
-			}
-		}
-	}
-
-	if (FObjectProperty* SpawnedWireProp = FindFProperty<FObjectProperty>(CompClass, TEXT("mSpawnedWireMeshComponent")))
-	{
-		if (USkeletalMeshComponent* WireComp = Cast<USkeletalMeshComponent>(SpawnedWireProp->GetObjectPropertyValue_InContainer(SMC)))
-		{
-			HideAndClearWireSkelComponent(WireComp);
-			SpawnedWireProp->SetObjectPropertyValue_InContainer(SMC, nullptr);
-			bModified = true;
-		}
-	}
-
-	const TArray<USceneComponent*> AttachChildren = SMC->GetAttachChildren();
-	for (USceneComponent* Child : AttachChildren)
-	{
-		if (USkeletalMeshComponent* ChildSkel = Cast<USkeletalMeshComponent>(Child))
-		{
-			if (HideAndClearWireSkelComponent(ChildSkel))
-			{
-				bModified = true;
-			}
-		}
-	}
-
-	return bModified;
-}
-
-void EnsureTradingPostStageMeshesLoaded(UStaticMesh* Stage6Fallback)
-{
-	static const TCHAR* kStageMeshPaths[6] = {
-		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TheKeep_HUB_Stg01.SM_FF_TheKeep_HUB_Stg01"),
-		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TheKeep_HUB_Stg02.SM_FF_TheKeep_HUB_Stg02"),
-		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TheKeep_HUB_Stg03.SM_FF_TheKeep_HUB_Stg03"),
-		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TheKeep_HUB_Stg04.SM_FF_TheKeep_HUB_Stg04"),
-		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TheKeep_HUB_Stg05.SM_FF_TheKeep_HUB_Stg05"),
-		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TheKeep_HUB.SM_FF_TheKeep_HUB"),
-	};
-
-	for (int32 i = 0; i < 6; ++i)
-	{
-		if (GTradingPostStageMeshes[i].IsValid())
-		{
-			continue;
-		}
-		UStaticMesh* LoadedMesh = (i == 5 && IsValid(Stage6Fallback))
-			? Stage6Fallback
-			: LoadObject<UStaticMesh>(nullptr, kStageMeshPaths[i]);
-		if (IsValid(LoadedMesh))
-		{
-			FFantisFactoryModule::KeepAssetAlive(LoadedMesh);
-			for (const FStaticMaterial& MatSlot : LoadedMesh->GetStaticMaterials())
-			{
-				FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
-			}
-			GTradingPostStageMeshes[i] = LoadedMesh;
-		}
-		else if (IsValid(Stage6Fallback))
-		{
-			GTradingPostStageMeshes[i] = Stage6Fallback;
-		}
-	}
-}
-
-UStaticMesh* ResolveTradingPostStageMeshForLevel(int32 Level, UStaticMesh* Fallback)
-{
-	EnsureTradingPostStageMeshesLoaded(Fallback);
-	int32 SlotIdx = 0;
-	if (Level <= 0)
-	{
-		SlotIdx = 0;
-	}
-	else if (Level == 1)
-	{
-		SlotIdx = 1;
-	}
-	else if (Level == 2)
-	{
-		SlotIdx = 2;
-	}
-	else if (Level == 3)
-	{
-		SlotIdx = 3;
-	}
-	else if (Level == 4 || Level == 5)
-	{
-		SlotIdx = 4;
-	}
-	else
-	{
-		SlotIdx = 5;
-	}
-	return GTradingPostStageMeshes[SlotIdx].IsValid() ? GTradingPostStageMeshes[SlotIdx].Get() : Fallback;
-}
-
-UStaticMesh* ResolveTradingPostStageMeshFromVanillaName(const FString& MeshName, UStaticMesh* Fallback)
-{
-	EnsureTradingPostStageMeshesLoaded(Fallback);
-	int32 StageNum = 6;
-	for (int32 n = 1; n <= 6; ++n)
-	{
-		const FString Token = FString::Printf(TEXT("SM_Hub_Stg_0%d"), n);
-		if (MeshName.StartsWith(Token, ESearchCase::IgnoreCase))
-		{
-			StageNum = n;
-			break;
-		}
-	}
-	const int32 SlotIdx = FMath::Clamp(StageNum - 1, 0, 5);
-	return GTradingPostStageMeshes[SlotIdx].IsValid() ? GTradingPostStageMeshes[SlotIdx].Get() : Fallback;
 }
 #endif
 } // namespace
@@ -6001,9 +6041,8 @@ static void HandleTestFinaleCommand(const TArray<FString>& Args, UWorld* World)
 
 void FFantisVisualPatcher::InstallRuntimeHooks()
 {
-#if !UE_SERVER
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer() || GbHooksInstalled)
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || GbHooksInstalled)
 	{
 		return;
 	}
@@ -6014,231 +6053,6 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 		[](auto& /*Scope*/, AFGBuildable* Self)
 		{
 			OnBuildableBeginPlay(Self);
-		});
-	GStartProductionEffectsHandle = SUBSCRIBE_METHOD_AFTER(
-		AFGBuildableFactory::TryStartProductionLoopEffects,
-		[](AFGBuildableFactory* Self, bool bDidStartProducing)
-		{
-			OnFactoryProductionEffectsStarted(Self, bDidStartProducing);
-		});
-	GStartIdlingEffectsHandle = SUBSCRIBE_METHOD_AFTER(
-		AFGBuildableFactory::TryStartIdlingLoopEffects,
-		[](AFGBuildableFactory* Self, bool /*bDidGainPower*/)
-		{
-			OnFactoryProductionEffectsStarted(Self, false);
-		});
-	GStopProductionEffectsHandle = SUBSCRIBE_METHOD_AFTER(
-		AFGBuildableFactory::TryStopProductionLoopEffects,
-		[](AFGBuildableFactory* Self, bool /*bDidStopProducing*/)
-		{
-			OnFactoryProductionEffectsStarted(Self, false);
-		});
-	// Significance transitions are handled via TryStart*/TryStop* + AFGBuildable::BeginPlay (ThisAdjustment == 0);
-	// never hook secondary-base IFGSignificanceInterface methods via SML on Win64.
-	GBuildGunBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGBuildGun,
-		BeginPlay,
-		[](AFGBuildGun* Self)
-		{
-			if (IsValid(Self))
-			{
-				PatchBuildGunVisuals(Self, Self->IsEquipped());
-			}
-		});
-	GBuildGunEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGBuildGun,
-		Equip,
-		[](AFGBuildGun* Self, AFGCharacterPlayer* /*Character*/)
-		{
-			PatchBuildGunVisuals(Self, true);
-		});
-	GBuildGunUnEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGBuildGun,
-		UnEquip,
-		[](AFGBuildGun* Self)
-		{
-			PatchBuildGunVisuals(Self, false);
-		});
-	GBuildGunGotoDismantleHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGBuildGun,
-		GotoDismantleState,
-		[](AFGBuildGun* Self)
-		{
-			PatchBuildGunVisuals(Self, true);
-		});
-	GBuildGunGotoBuildHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGBuildGun,
-		GotoBuildState,
-		[](AFGBuildGun* Self, TSubclassOf<UFGRecipe> /*Recipe*/)
-		{
-			PatchBuildGunVisuals(Self, true);
-		});
-	GBuildGunGotoPaintHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGBuildGun,
-		GotoPaintState,
-		[](AFGBuildGun* Self, TSubclassOf<UFGCustomizationRecipe> /*CustomizationRecipe*/, bool /*bClearCache*/)
-		{
-			PatchBuildGunVisuals(Self, true);
-		});
-	GBuildGunGotoMenuHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGBuildGun,
-		GotoMenuState,
-		[](AFGBuildGun* Self)
-		{
-			PatchBuildGunVisuals(Self, true);
-		});
-	GEquipmentBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGEquipment,
-		BeginPlay,
-		[](AFGEquipment* Self)
-		{
-			if (AFGEquipmentStunSpear* StunSpear = Cast<AFGEquipmentStunSpear>(Self))
-			{
-				PatchWardingRodVisuals(StunSpear, StunSpear->IsEquipped());
-			}
-			else if (AFGPortableMinerDispenser* MinerDispenser = Cast<AFGPortableMinerDispenser>(Self))
-			{
-				PatchHandheldPortableMiner(MinerDispenser, MinerDispenser->IsEquipped());
-			}
-			else
-			{
-				PatchMamEquipmentVisuals(Self, Self && Self->IsEquipped());
-			}
-		});
-	GEquipmentEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGEquipment,
-		Equip,
-		[](AFGEquipment* Self, AFGCharacterPlayer* /*Character*/)
-		{
-			if (Self && !Self->IsA<AFGBuildGun>() && !Self->IsA<AFGEquipmentStunSpear>() && !Self->IsA<AFGPortableMinerDispenser>())
-			{
-				PatchMamEquipmentVisuals(Self, true);
-			}
-		});
-	GEquipmentUnEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGEquipment,
-		UnEquip,
-		[](AFGEquipment* Self)
-		{
-			if (Self && !Self->IsA<AFGBuildGun>() && !Self->IsA<AFGEquipmentStunSpear>() && !Self->IsA<AFGPortableMinerDispenser>())
-			{
-				PatchMamEquipmentVisuals(Self, false);
-			}
-		});
-	GWeaponEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGWeapon,
-		Equip,
-		[](AFGWeapon* Self, AFGCharacterPlayer* /*Character*/)
-		{
-			PatchMamEquipmentVisuals(Self, true);
-		});
-	GWeaponInitMagHandle = SUBSCRIBE_METHOD_AFTER(
-		AFGWeapon::InitializeMagazineObject,
-		[](const bool& /*bInitialized*/, AFGWeapon* Self)
-		{
-			if (Self)
-			{
-				PatchMamEquipmentVisuals(Self, Self->IsEquipped());
-			}
-		});
-	GStunSpearEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGEquipmentStunSpear,
-		Equip,
-		[](AFGEquipmentStunSpear* Self, AFGCharacterPlayer* /*Character*/)
-		{
-			PatchWardingRodVisuals(Self, true);
-		});
-	GStunSpearUnEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGEquipmentStunSpear,
-		UnEquip,
-		[](AFGEquipmentStunSpear* Self)
-		{
-			PatchWardingRodVisuals(Self, false);
-		});
-	GEquipmentSetVisHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGEquipment,
-		SetEquipmentVisibility_Implementation,
-		[](AFGEquipment* Self, bool bNewEquipmentVisible)
-		{
-			if (AFGBuildGun* BuildGun = Cast<AFGBuildGun>(Self))
-			{
-				PatchBuildGunVisuals(BuildGun, bNewEquipmentVisible && BuildGun->IsEquipped());
-			}
-			else if (AFGEquipmentStunSpear* StunSpear = Cast<AFGEquipmentStunSpear>(Self))
-			{
-				PatchWardingRodVisuals(StunSpear, bNewEquipmentVisible && StunSpear->IsEquipped());
-			}
-			else if (AFGPortableMinerDispenser* MinerDispenser = Cast<AFGPortableMinerDispenser>(Self))
-			{
-				PatchHandheldPortableMiner(MinerDispenser, bNewEquipmentVisible && MinerDispenser->IsEquipped());
-			}
-			else
-			{
-				PatchMamEquipmentVisuals(Self, bNewEquipmentVisible && Self && Self->IsEquipped());
-			}
-		});
-	GEquipmentPostCamModeHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGEquipment,
-		OnPostCameraModeChanged_Implementation,
-		[](AFGEquipment* Self, ECameraMode /*NewCameraMode*/)
-		{
-			if (AFGBuildGun* BuildGun = Cast<AFGBuildGun>(Self))
-			{
-				PatchBuildGunVisuals(BuildGun, BuildGun->IsEquipped());
-			}
-			else if (AFGEquipmentStunSpear* StunSpear = Cast<AFGEquipmentStunSpear>(Self))
-			{
-				PatchWardingRodVisuals(StunSpear, StunSpear->IsEquipped());
-			}
-			else if (AFGPortableMinerDispenser* MinerDispenser = Cast<AFGPortableMinerDispenser>(Self))
-			{
-				PatchHandheldPortableMiner(MinerDispenser, MinerDispenser->IsEquipped());
-			}
-			else
-			{
-				PatchMamEquipmentVisuals(Self, Self && Self->IsEquipped());
-			}
-		});
-	GEquipChildBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGEquipmentChild,
-		BeginPlay,
-		[](AFGEquipmentChild* Self)
-		{
-			PatchMamEquipmentChildVisuals(Self, Self && Self->GetInstigatorCharacter() != nullptr);
-		});
-	GEquipChildEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGEquipmentChild,
-		Equip,
-		[](AFGEquipmentChild* Self, AFGCharacterPlayer* /*Character*/, AFGEquipment* /*ParentEquipment*/)
-		{
-			PatchMamEquipmentChildVisuals(Self, true);
-		});
-	GEquipChildUnEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGEquipmentChild,
-		UnEquip,
-		[](AFGEquipmentChild* Self)
-		{
-			PatchMamEquipmentChildVisuals(Self, false);
-		});
-	// Hook the non-virtual UFUNCTION wrapper AFGEquipmentChild::SetEquipmentVisibility
-	// (standard Win64 prologue), NOT SetEquipmentVisibility_Implementation. In 1.2.5+,
-	// SetEquipmentVisibility_Implementation starts with `mov rax, [rcx]` (`48 8b 01`)
-	// followed by `xor dl, 1; jmp [rax+0x380]`, which triggers a bug in SML's
-	// AssemblyAnalyzer::DiscoverFunction (advances FunctionPtr +3 bytes while probing for
-	// a vcall thunk and fails to restore it), omitting `mov rax, [rcx]` from the funchook
-	// trampoline and causing an indirect jump through stale RAX into unrelated hooks.
-	GEquipChildSetVisHandle = SUBSCRIBE_METHOD_AFTER(
-		AFGEquipmentChild::SetEquipmentVisibility,
-		[](AFGEquipmentChild* Self, bool bNewEquipmentVisible)
-		{
-			PatchMamEquipmentChildVisuals(Self, bNewEquipmentVisible && Self && Self->GetInstigatorCharacter() != nullptr);
-		});
-	GPortableMinerBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGPortableMiner,
-		BeginPlay,
-		[](AFGPortableMiner* Self)
-		{
-			OnPortableMinerBeginPlay(Self);
 		});
 	GGamePhaseBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 		AFGGamePhaseManager,
@@ -6253,109 +6067,11 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 		{
 			RefreshSpirePhaseVisuals(Self);
 		});
-	GGamePhaseOnRepHandle = SUBSCRIBE_METHOD_AFTER(
-		AFGGamePhaseManager::OnRep_CurrentGamePhase,
-		[](AFGGamePhaseManager* Self)
-		{
-			RefreshSpirePhaseVisuals(Self);
-		});
 	GGamePhaseCompletedHandle = SUBSCRIBE_METHOD_AFTER(
 		AFGGamePhaseManager::SetGameIsCompleted,
 		[](AFGGamePhaseManager* Self, bool /*bSuppressNarrativeMessages*/)
 		{
 			RefreshSpirePhaseVisuals(Self);
-		});
-	GGamePhaseCompletedOnRepHandle = SUBSCRIBE_METHOD_AFTER(
-		AFGGamePhaseManager::OnRep_IsGameCompleted,
-		[](AFGGamePhaseManager* Self)
-		{
-			RefreshSpirePhaseVisuals(Self);
-		});
-	GWheeledVehicleBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGWheeledVehicle,
-		BeginPlay,
-		[](AFGWheeledVehicle* Self)
-		{
-			OnWheeledVehicleBeginPlay(Self);
-		});
-	GWheeledVehicleProxyBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGWheeledVehicleProxyActor,
-		BeginPlay,
-		[](AFGWheeledVehicleProxyActor* Self)
-		{
-			OnWheeledVehicleProxyBeginPlay(Self);
-		});
-	GWheeledVehicleHologramBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGWheeledVehicleHologram,
-		BeginPlay,
-		[](AFGWheeledVehicleHologram* Self)
-		{
-			OnWheeledVehicleHologramBeginPlay(Self);
-		});
-	GRailroadSignalApplyStateHandle = SUBSCRIBE_METHOD_AFTER(
-		AFGBuildableRailroadSignal::ApplyVisualState,
-		[](AFGBuildableRailroadSignal* Self, int16 /*State*/)
-		{
-			PatchRailroadSignalVisuals(Self);
-		});
-	GRailroadVehicleBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGRailroadVehicle,
-		BeginPlay,
-		[](AFGRailroadVehicle* Self)
-		{
-			OnRailroadVehicleBeginPlay(Self);
-		});
-	GRailroadVehicleHologramBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGRailroadVehicleHologram,
-		BeginPlay,
-		[](AFGRailroadVehicleHologram* Self)
-		{
-			OnRailroadVehicleHologramBeginPlay(Self);
-		});
-	GDroneVehicleBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGDroneVehicle,
-		BeginPlay,
-		[](AFGDroneVehicle* Self)
-		{
-			OnDroneVehicleBeginPlay(Self);
-		});
-	GDroneHologramBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGBuildableDroneHologram,
-		BeginPlay,
-		[](AFGBuildableDroneHologram* Self)
-		{
-			OnDroneHologramBeginPlay(Self);
-		});
-	GTradingPostHologramBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGTradingPostHologram,
-		BeginPlay,
-		[](AFGFactoryHologram* Self)
-		{
-			if (AFGTradingPostHologram* TradingPostHolo = Cast<AFGTradingPostHologram>(Self))
-			{
-				OnTradingPostHologramBeginPlay(TradingPostHolo);
-			}
-		});
-	GStartingPodBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGStartingPod,
-		BeginPlay,
-		[](AFGStartingPod* Self)
-		{
-			OnStartingPodBeginPlay(Self);
-		});
-	GVisualStartingPodSetupAfterHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGStartingPod,
-		Local_SetupIntroSequence_Implementation,
-		[](AFGStartingPod* Self)
-		{
-			OnStartingPodIntroEvent(Self);
-		});
-	GStartingPodEndAfterHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGStartingPod,
-		Local_EndIntroSequence_Implementation,
-		[](AFGStartingPod* Self)
-		{
-			OnStartingPodIntroEvent(Self);
 		});
 	GDropPodBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 		AFGDropPod,
@@ -6381,13 +6097,6 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 				OnCrashSiteDebrisBeginPlay(Debris);
 			}
 		});
-	GMantaBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGManta,
-		BeginPlay,
-		[](AFGManta* Self)
-		{
-			OnMantaBeginPlay(Self);
-		});
 	GElevatorCabinBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 		AFGElevatorCabin,
 		BeginPlay,
@@ -6395,134 +6104,470 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 		{
 			OnElevatorCabinBeginPlay(Self);
 		});
-	GProjectAssemblyBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGProjectAssembly,
-		BeginPlay,
-		[](AFGProjectAssembly* Self)
-		{
-			PatchProjectAssemblyVisuals(Self);
-		});
-	GProjectAssemblyEndPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGProjectAssembly,
-		EndPlay,
-		[](AFGProjectAssembly* Self, const EEndPlayReason::Type /*EndPlayReason*/)
-		{
-			bool bRemovedAny = false;
-			for (int32 RuneIdx = GActiveSkyRunes.Num() - 1; RuneIdx >= 0; --RuneIdx)
+
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		GStartProductionEffectsHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGBuildableFactory::TryStartProductionLoopEffects,
+			[](AFGBuildableFactory* Self, bool bDidStartProducing)
 			{
-				if (GActiveSkyRunes[RuneIdx].ProjectAssembly.Get() == Self)
+				OnFactoryProductionEffectsStarted(Self, bDidStartProducing);
+			});
+		GStartIdlingEffectsHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGBuildableFactory::TryStartIdlingLoopEffects,
+			[](AFGBuildableFactory* Self, bool /*bDidGainPower*/)
+			{
+				OnFactoryProductionEffectsStarted(Self, false);
+			});
+		GStopProductionEffectsHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGBuildableFactory::TryStopProductionLoopEffects,
+			[](AFGBuildableFactory* Self, bool /*bDidStopProducing*/)
+			{
+				OnFactoryProductionEffectsStarted(Self, false);
+			});
+		// Significance transitions are handled via TryStart*/TryStop* + AFGBuildable::BeginPlay (ThisAdjustment == 0);
+		// never hook secondary-base IFGSignificanceInterface methods via SML on Win64.
+		GBuildGunBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildGun,
+			BeginPlay,
+			[](AFGBuildGun* Self)
+			{
+				if (IsValid(Self))
 				{
-					GActiveSkyRunes.RemoveAtSwap(RuneIdx);
-					bRemovedAny = true;
+					PatchBuildGunVisuals(Self, Self->IsEquipped());
 				}
-			}
-			if (bRemovedAny && GActiveSkyRunes.Num() == 0)
+			});
+		GBuildGunEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildGun,
+			Equip,
+			[](AFGBuildGun* Self, AFGCharacterPlayer* /*Character*/)
 			{
-				FFantisVisualPatcher::StopPhase5GrandFinale();
-			}
-		});
-	GProjectAssemblyPhaseChangedHandle = SUBSCRIBE_METHOD_AFTER(
-		AFGProjectAssembly::OnGamePhaseChangedInternal,
-		[](AFGProjectAssembly* Self, UFGGamePhase* NewGamePhase, bool /*bSuppressNarrativeMessages*/)
-		{
-			if (IsValid(Self))
+				PatchBuildGunVisuals(Self, true);
+			});
+		GBuildGunUnEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildGun,
+			UnEquip,
+			[](AFGBuildGun* Self)
+			{
+				PatchBuildGunVisuals(Self, false);
+			});
+		GBuildGunGotoDismantleHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildGun,
+			GotoDismantleState,
+			[](AFGBuildGun* Self)
+			{
+				PatchBuildGunVisuals(Self, true);
+			});
+		GBuildGunGotoBuildHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildGun,
+			GotoBuildState,
+			[](AFGBuildGun* Self, TSubclassOf<UFGRecipe> /*Recipe*/)
+			{
+				PatchBuildGunVisuals(Self, true);
+			});
+		GBuildGunGotoPaintHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildGun,
+			GotoPaintState,
+			[](AFGBuildGun* Self, TSubclassOf<UFGCustomizationRecipe> /*CustomizationRecipe*/, bool /*bClearCache*/)
+			{
+				PatchBuildGunVisuals(Self, true);
+			});
+		GBuildGunGotoMenuHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildGun,
+			GotoMenuState,
+			[](AFGBuildGun* Self)
+			{
+				PatchBuildGunVisuals(Self, true);
+			});
+		GEquipmentBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGEquipment,
+			BeginPlay,
+			[](AFGEquipment* Self)
+			{
+				if (AFGEquipmentStunSpear* StunSpear = Cast<AFGEquipmentStunSpear>(Self))
+				{
+					PatchWardingRodVisuals(StunSpear, StunSpear->IsEquipped());
+				}
+				else if (AFGPortableMinerDispenser* MinerDispenser = Cast<AFGPortableMinerDispenser>(Self))
+				{
+					PatchHandheldPortableMiner(MinerDispenser, MinerDispenser->IsEquipped());
+				}
+				else
+				{
+					PatchMamEquipmentVisuals(Self, Self && Self->IsEquipped());
+				}
+			});
+		GEquipmentEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGEquipment,
+			Equip,
+			[](AFGEquipment* Self, AFGCharacterPlayer* /*Character*/)
+			{
+				if (Self && !Self->IsA<AFGBuildGun>() && !Self->IsA<AFGEquipmentStunSpear>() && !Self->IsA<AFGPortableMinerDispenser>())
+				{
+					PatchMamEquipmentVisuals(Self, true);
+				}
+			});
+		GEquipmentUnEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGEquipment,
+			UnEquip,
+			[](AFGEquipment* Self)
+			{
+				if (Self && !Self->IsA<AFGBuildGun>() && !Self->IsA<AFGEquipmentStunSpear>() && !Self->IsA<AFGPortableMinerDispenser>())
+				{
+					PatchMamEquipmentVisuals(Self, false);
+				}
+			});
+		GWeaponEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGWeapon,
+			Equip,
+			[](AFGWeapon* Self, AFGCharacterPlayer* /*Character*/)
+			{
+				PatchMamEquipmentVisuals(Self, true);
+			});
+		GWeaponInitMagHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGWeapon::InitializeMagazineObject,
+			[](const bool& /*bInitialized*/, AFGWeapon* Self)
+			{
+				if (Self)
+				{
+					PatchMamEquipmentVisuals(Self, Self->IsEquipped());
+				}
+			});
+		GStunSpearEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGEquipmentStunSpear,
+			Equip,
+			[](AFGEquipmentStunSpear* Self, AFGCharacterPlayer* /*Character*/)
+			{
+				PatchWardingRodVisuals(Self, true);
+			});
+		GStunSpearUnEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGEquipmentStunSpear,
+			UnEquip,
+			[](AFGEquipmentStunSpear* Self)
+			{
+				PatchWardingRodVisuals(Self, false);
+			});
+		GEquipmentSetVisHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGEquipment,
+			SetEquipmentVisibility_Implementation,
+			[](AFGEquipment* Self, bool bNewEquipmentVisible)
+			{
+				if (AFGBuildGun* BuildGun = Cast<AFGBuildGun>(Self))
+				{
+					PatchBuildGunVisuals(BuildGun, bNewEquipmentVisible && BuildGun->IsEquipped());
+				}
+				else if (AFGEquipmentStunSpear* StunSpear = Cast<AFGEquipmentStunSpear>(Self))
+				{
+					PatchWardingRodVisuals(StunSpear, bNewEquipmentVisible && StunSpear->IsEquipped());
+				}
+				else if (AFGPortableMinerDispenser* MinerDispenser = Cast<AFGPortableMinerDispenser>(Self))
+				{
+					PatchHandheldPortableMiner(MinerDispenser, bNewEquipmentVisible && MinerDispenser->IsEquipped());
+				}
+				else
+				{
+					PatchMamEquipmentVisuals(Self, bNewEquipmentVisible && Self && Self->IsEquipped());
+				}
+			});
+		GEquipmentPostCamModeHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGEquipment,
+			OnPostCameraModeChanged_Implementation,
+			[](AFGEquipment* Self, ECameraMode /*NewCameraMode*/)
+			{
+				if (AFGBuildGun* BuildGun = Cast<AFGBuildGun>(Self))
+				{
+					PatchBuildGunVisuals(BuildGun, BuildGun->IsEquipped());
+				}
+				else if (AFGEquipmentStunSpear* StunSpear = Cast<AFGEquipmentStunSpear>(Self))
+				{
+					PatchWardingRodVisuals(StunSpear, StunSpear->IsEquipped());
+				}
+				else if (AFGPortableMinerDispenser* MinerDispenser = Cast<AFGPortableMinerDispenser>(Self))
+				{
+					PatchHandheldPortableMiner(MinerDispenser, MinerDispenser->IsEquipped());
+				}
+				else
+				{
+					PatchMamEquipmentVisuals(Self, Self && Self->IsEquipped());
+				}
+			});
+		GEquipChildBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGEquipmentChild,
+			BeginPlay,
+			[](AFGEquipmentChild* Self)
+			{
+				PatchMamEquipmentChildVisuals(Self, Self && Self->GetInstigatorCharacter() != nullptr);
+			});
+		GEquipChildEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGEquipmentChild,
+			Equip,
+			[](AFGEquipmentChild* Self, AFGCharacterPlayer* /*Character*/, AFGEquipment* /*ParentEquipment*/)
+			{
+				PatchMamEquipmentChildVisuals(Self, true);
+			});
+		GEquipChildUnEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGEquipmentChild,
+			UnEquip,
+			[](AFGEquipmentChild* Self)
+			{
+				PatchMamEquipmentChildVisuals(Self, false);
+			});
+		// Hook the non-virtual UFUNCTION wrapper AFGEquipmentChild::SetEquipmentVisibility
+		// (standard Win64 prologue), NOT SetEquipmentVisibility_Implementation. In 1.2.5+,
+		// SetEquipmentVisibility_Implementation starts with `mov rax, [rcx]` (`48 8b 01`)
+		// followed by `xor dl, 1; jmp [rax+0x380]`, which triggers a bug in SML's
+		// AssemblyAnalyzer::DiscoverFunction (advances FunctionPtr +3 bytes while probing for
+		// a vcall thunk and fails to restore it), omitting `mov rax, [rcx]` from the funchook
+		// trampoline and causing an indirect jump through stale RAX into unrelated hooks.
+		GEquipChildSetVisHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGEquipmentChild::SetEquipmentVisibility,
+			[](AFGEquipmentChild* Self, bool bNewEquipmentVisible)
+			{
+				PatchMamEquipmentChildVisuals(Self, bNewEquipmentVisible && Self && Self->GetInstigatorCharacter() != nullptr);
+			});
+		GPortableMinerBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGPortableMiner,
+			BeginPlay,
+			[](AFGPortableMiner* Self)
+			{
+				OnPortableMinerBeginPlay(Self);
+			});
+		GGamePhaseOnRepHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGGamePhaseManager::OnRep_CurrentGamePhase,
+			[](AFGGamePhaseManager* Self)
+			{
+				RefreshSpirePhaseVisuals(Self);
+			});
+		GGamePhaseCompletedOnRepHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGGamePhaseManager::OnRep_IsGameCompleted,
+			[](AFGGamePhaseManager* Self)
+			{
+				RefreshSpirePhaseVisuals(Self);
+			});
+		GWheeledVehicleBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGWheeledVehicle,
+			BeginPlay,
+			[](AFGWheeledVehicle* Self)
+			{
+				OnWheeledVehicleBeginPlay(Self);
+			});
+		GWheeledVehicleProxyBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGWheeledVehicleProxyActor,
+			BeginPlay,
+			[](AFGWheeledVehicleProxyActor* Self)
+			{
+				OnWheeledVehicleProxyBeginPlay(Self);
+			});
+		GWheeledVehicleHologramBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGWheeledVehicleHologram,
+			BeginPlay,
+			[](AFGWheeledVehicleHologram* Self)
+			{
+				OnWheeledVehicleHologramBeginPlay(Self);
+			});
+		GRailroadSignalApplyStateHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGBuildableRailroadSignal::ApplyVisualState,
+			[](AFGBuildableRailroadSignal* Self, int16 /*State*/)
+			{
+				PatchRailroadSignalVisuals(Self);
+			});
+		GRailroadVehicleBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGRailroadVehicle,
+			BeginPlay,
+			[](AFGRailroadVehicle* Self)
+			{
+				OnRailroadVehicleBeginPlay(Self);
+			});
+		GRailroadVehicleHologramBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGRailroadVehicleHologram,
+			BeginPlay,
+			[](AFGRailroadVehicleHologram* Self)
+			{
+				OnRailroadVehicleHologramBeginPlay(Self);
+			});
+		GDroneVehicleBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGDroneVehicle,
+			BeginPlay,
+			[](AFGDroneVehicle* Self)
+			{
+				OnDroneVehicleBeginPlay(Self);
+			});
+		GDroneHologramBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildableDroneHologram,
+			BeginPlay,
+			[](AFGBuildableDroneHologram* Self)
+			{
+				OnDroneHologramBeginPlay(Self);
+			});
+		GTradingPostHologramBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGTradingPostHologram,
+			BeginPlay,
+			[](AFGFactoryHologram* Self)
+			{
+				if (AFGTradingPostHologram* TradingPostHolo = Cast<AFGTradingPostHologram>(Self))
+				{
+					OnTradingPostHologramBeginPlay(TradingPostHolo);
+				}
+			});
+		GStartingPodBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGStartingPod,
+			BeginPlay,
+			[](AFGStartingPod* Self)
+			{
+				OnStartingPodBeginPlay(Self);
+			});
+		GVisualStartingPodSetupAfterHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGStartingPod,
+			Local_SetupIntroSequence_Implementation,
+			[](AFGStartingPod* Self)
+			{
+				OnStartingPodIntroEvent(Self);
+			});
+		GStartingPodEndAfterHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGStartingPod,
+			Local_EndIntroSequence_Implementation,
+			[](AFGStartingPod* Self)
+			{
+				OnStartingPodIntroEvent(Self);
+			});
+		GMantaBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGManta,
+			BeginPlay,
+			[](AFGManta* Self)
+			{
+				OnMantaBeginPlay(Self);
+			});
+		GProjectAssemblyBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGProjectAssembly,
+			BeginPlay,
+			[](AFGProjectAssembly* Self)
 			{
 				PatchProjectAssemblyVisuals(Self);
-				RefreshSkyRunicCircles(Self->GetWorld(), NewGamePhase);
-			}
-		});
-	GProjectAssemblyRepMovingHandle = SUBSCRIBE_METHOD_AFTER(
-		AFGProjectAssembly::OnRep_IsMovingToTarget,
-		[](AFGProjectAssembly* Self)
-		{
-			PatchProjectAssemblyVisuals(Self);
-		});
-	GFactoryLegacyBuildFinishedHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGBuildableFactory,
-		OnLegacyBuildEffectFinished,
-		[](AFGBuildableFactory* Self)
-		{
-			if (AFGBuildableSpaceElevator* Elevator = Cast<AFGBuildableSpaceElevator>(Self))
+			});
+		GProjectAssemblyEndPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGProjectAssembly,
+			EndPlay,
+			[](AFGProjectAssembly* Self, const EEndPlayReason::Type /*EndPlayReason*/)
 			{
-				OnSpaceElevatorBuildFinished(Elevator);
-			}
-		});
-	GFactoryBuildFinishedHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-		AFGBuildableFactory,
-		OnBuildEffectFinished,
-		[](AFGBuildableFactory* Self)
-		{
-			if (AFGBuildableSpaceElevator* Elevator = Cast<AFGBuildableSpaceElevator>(Self))
+				bool bRemovedAny = false;
+				for (int32 RuneIdx = GActiveSkyRunes.Num() - 1; RuneIdx >= 0; --RuneIdx)
+				{
+					if (GActiveSkyRunes[RuneIdx].ProjectAssembly.Get() == Self)
+					{
+						GActiveSkyRunes.RemoveAtSwap(RuneIdx);
+						bRemovedAny = true;
+					}
+				}
+				if (bRemovedAny && GActiveSkyRunes.Num() == 0)
+				{
+					FFantisVisualPatcher::StopPhase5GrandFinale();
+				}
+			});
+		GProjectAssemblyPhaseChangedHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGProjectAssembly::OnGamePhaseChangedInternal,
+			[](AFGProjectAssembly* Self, UFGGamePhase* NewGamePhase, bool /*bSuppressNarrativeMessages*/)
 			{
-				OnSpaceElevatorBuildFinished(Elevator);
-			}
-		});
-	GSpaceElevatorSetStateHandle = SUBSCRIBE_METHOD_AFTER(
-		AFGBuildableSpaceElevator::SetSpaceElevatorState,
-		[](AFGBuildableSpaceElevator* Self, ESpaceElevatorState SpaceElevatorState, APlayerController* /*InstigatingPlayer*/)
-		{
-			if (IsValid(Self) && SpaceElevatorState == ESES_Send)
+				if (IsValid(Self))
+				{
+					PatchProjectAssemblyVisuals(Self);
+					RefreshSkyRunicCircles(Self->GetWorld(), NewGamePhase);
+				}
+			});
+		GProjectAssemblyRepMovingHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGProjectAssembly::OnRep_IsMovingToTarget,
+			[](AFGProjectAssembly* Self)
 			{
-				TriggerSpireBifrostSequence(Self, 16.0f, true, 3.5f);
-			}
-		});
-	GSpaceElevatorRepStateHandle = SUBSCRIBE_METHOD_AFTER(
-		AFGBuildableSpaceElevator::OnRep_SpaceElevatorState,
-		[](AFGBuildableSpaceElevator* Self, ESpaceElevatorState /*PreviousState*/)
-		{
-			if (IsValid(Self) && Self->GetSpaceElevatorState() == ESES_Send)
+				PatchProjectAssemblyVisuals(Self);
+			});
+		GFactoryLegacyBuildFinishedHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildableFactory,
+			OnLegacyBuildEffectFinished,
+			[](AFGBuildableFactory* Self)
 			{
-				TriggerSpireBifrostSequence(Self, 16.0f, true, 3.5f);
-			}
-		});
-	GSpaceElevatorUpgradeTimerHandle = SUBSCRIBE_METHOD_AFTER(
-		AFGBuildableSpaceElevator::Internal_StartSpaceElevatorUpgradeTimer,
-		[](AFGBuildableSpaceElevator* Self, float Time)
-		{
-			if (IsValid(Self) && Self->GetSpaceElevatorState() != ESES_Seal)
+				if (AFGBuildableSpaceElevator* Elevator = Cast<AFGBuildableSpaceElevator>(Self))
+				{
+					OnSpaceElevatorBuildFinished(Elevator);
+				}
+			});
+		GFactoryBuildFinishedHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildableFactory,
+			OnBuildEffectFinished,
+			[](AFGBuildableFactory* Self)
 			{
-				const float Duration = FMath::Clamp(Time > 1.0f ? Time : 16.0f, 13.0f, 20.0f);
-				TriggerSpireBifrostSequence(Self, Duration, true, 3.5f);
-			}
-		});
-	GAnimTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
-		TEXT("FF_VisualAnim"),
-		0.0f,
-		[](float DeltaTime) -> bool
-		{
-			return TickVisualAnimations(DeltaTime);
-		});
-	GSpawnTitleScreenCmd = IConsoleManager::Get().RegisterConsoleCommand(
-		TEXT("ff.SpawnTitleScreen"),
-		TEXT("Spawn the 1.2 main title screen factory diorama with FantisFactory assets at your location (or pass 'world' for original Map_Menu_1_02 coordinates)."),
-		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&SpawnTitleScreenDiorama),
-		ECVF_Default);
-	GTestBifrostCmd = IConsoleManager::Get().RegisterConsoleCommand(
-		TEXT("ff.TestBifrost"),
-		TEXT("Trigger the Spire Bifrost Ascension Beam in-game. Optional arg: stage (0..5) or 'reset'."),
-		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&HandleTestBifrostCommand),
-		ECVF_Default);
-	GTestFinaleCmd = IConsoleManager::Get().RegisterConsoleCommand(
-		TEXT("ff.TestFinale"),
-		TEXT("Trigger the Phase 5 Grand Finale (0..125s + Golden-Prismatic Astral Portal). Optional arg: seconds (0..124.5), 'portal', or 'stop'."),
-		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&HandleTestFinaleCommand),
-		ECVF_Default);
-	GVisualWorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddLambda(
-		[](UWorld* CleanupWorld, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
-		{
-			if (GActiveFinale.World.Get() == CleanupWorld || CleanupWorld == nullptr)
+				if (AFGBuildableSpaceElevator* Elevator = Cast<AFGBuildableSpaceElevator>(Self))
+				{
+					OnSpaceElevatorBuildFinished(Elevator);
+				}
+			});
+		GSpaceElevatorSetStateHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGBuildableSpaceElevator::SetSpaceElevatorState,
+			[](AFGBuildableSpaceElevator* Self, ESpaceElevatorState SpaceElevatorState, APlayerController* /*InstigatingPlayer*/)
 			{
-				FFantisVisualPatcher::StopPhase5GrandFinale();
-			}
-		});
-	GbHooksInstalled = true;
-	UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Runtime buildable, equipment, vehicle, DropPod/CrashSite, Spire phase & animation hooks installed."));
+				if (IsValid(Self) && SpaceElevatorState == ESES_Send)
+				{
+					TriggerSpireBifrostSequence(Self, 16.0f, true, 3.5f);
+				}
+			});
+		GSpaceElevatorRepStateHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGBuildableSpaceElevator::OnRep_SpaceElevatorState,
+			[](AFGBuildableSpaceElevator* Self, ESpaceElevatorState /*PreviousState*/)
+			{
+				if (IsValid(Self) && Self->GetSpaceElevatorState() == ESES_Send)
+				{
+					TriggerSpireBifrostSequence(Self, 16.0f, true, 3.5f);
+				}
+			});
+		GSpaceElevatorUpgradeTimerHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGBuildableSpaceElevator::Internal_StartSpaceElevatorUpgradeTimer,
+			[](AFGBuildableSpaceElevator* Self, float Time)
+			{
+				if (IsValid(Self) && Self->GetSpaceElevatorState() != ESES_Seal)
+				{
+					const float Duration = FMath::Clamp(Time > 1.0f ? Time : 16.0f, 13.0f, 20.0f);
+					TriggerSpireBifrostSequence(Self, Duration, true, 3.5f);
+				}
+			});
+		GAnimTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
+			TEXT("FF_VisualAnim"),
+			0.0f,
+			[](float DeltaTime) -> bool
+			{
+				return TickVisualAnimations(DeltaTime);
+			});
+		GSpawnTitleScreenCmd = IConsoleManager::Get().RegisterConsoleCommand(
+			TEXT("ff.SpawnTitleScreen"),
+			TEXT("Spawn the 1.2 main title screen factory diorama with FantisFactory assets at your location (or pass 'world' for original Map_Menu_1_02 coordinates)."),
+			FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&SpawnTitleScreenDiorama),
+			ECVF_Default);
+		GTestBifrostCmd = IConsoleManager::Get().RegisterConsoleCommand(
+			TEXT("ff.TestBifrost"),
+			TEXT("Trigger the Spire Bifrost Ascension Beam in-game. Optional arg: stage (0..5) or 'reset'."),
+			FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&HandleTestBifrostCommand),
+			ECVF_Default);
+		GTestFinaleCmd = IConsoleManager::Get().RegisterConsoleCommand(
+			TEXT("ff.TestFinale"),
+			TEXT("Trigger the Phase 5 Grand Finale (0..125s + Golden-Prismatic Astral Portal). Optional arg: seconds (0..124.5), 'portal', or 'stop'."),
+			FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&HandleTestFinaleCommand),
+			ECVF_Default);
+		GVisualWorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddLambda(
+			[](UWorld* CleanupWorld, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
+			{
+				if (GActiveFinale.World.Get() == CleanupWorld || CleanupWorld == nullptr)
+				{
+					FFantisVisualPatcher::StopPhase5GrandFinale();
+				}
+			});
+	}
 #endif
+
+	GbHooksInstalled = true;
+	UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Runtime buildable/collision%s hooks installed."),
+		IsRunningDedicatedServer() ? TEXT(" (DedicatedServer)") : TEXT(", equipment, vehicle, DropPod/CrashSite, Spire phase & animation"));
 }
 
 void FFantisVisualPatcher::UninstallRuntimeHooks()
 {
-#if !UE_SERVER
 	if (GbHooksInstalled)
 	{
 		if (GBuildableBeginPlayHandle.IsValid())
@@ -6530,6 +6575,43 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildable, BeginPlay, GBuildableBeginPlayHandle);
 			GBuildableBeginPlayHandle.Reset();
 		}
+		if (GGamePhaseBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGGamePhaseManager, BeginPlay, GGamePhaseBeginPlayHandle);
+			GGamePhaseBeginPlayHandle.Reset();
+		}
+		if (GGamePhaseUpdateHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGGamePhaseManager::UpdateCurrentGamePhase, GGamePhaseUpdateHandle);
+			GGamePhaseUpdateHandle.Reset();
+		}
+		if (GGamePhaseCompletedHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGGamePhaseManager::SetGameIsCompleted, GGamePhaseCompletedHandle);
+			GGamePhaseCompletedHandle.Reset();
+		}
+		if (GDropPodBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGDropPod, BeginPlay, GDropPodBeginPlayHandle);
+			GDropPodBeginPlayHandle.Reset();
+		}
+		if (GCrashSiteDebrisActorBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGCrashSiteDebrisActor, BeginPlay, GCrashSiteDebrisActorBeginPlayHandle);
+			GCrashSiteDebrisActorBeginPlayHandle.Reset();
+		}
+		if (GCrashSiteDebrisBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGCrashSiteBaseActor, BeginPlay, GCrashSiteDebrisBeginPlayHandle);
+			GCrashSiteDebrisBeginPlayHandle.Reset();
+		}
+		if (GElevatorCabinBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGElevatorCabin, BeginPlay, GElevatorCabinBeginPlayHandle);
+			GElevatorCabinBeginPlayHandle.Reset();
+		}
+
+#if !UE_SERVER
 		if (GStartProductionEffectsHandle.IsValid())
 		{
 			UNSUBSCRIBE_METHOD(AFGBuildableFactory::TryStartProductionLoopEffects, GStartProductionEffectsHandle);
@@ -6650,25 +6732,10 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGPortableMiner, BeginPlay, GPortableMinerBeginPlayHandle);
 			GPortableMinerBeginPlayHandle.Reset();
 		}
-		if (GGamePhaseBeginPlayHandle.IsValid())
-		{
-			UNSUBSCRIBE_UOBJECT_METHOD(AFGGamePhaseManager, BeginPlay, GGamePhaseBeginPlayHandle);
-			GGamePhaseBeginPlayHandle.Reset();
-		}
-		if (GGamePhaseUpdateHandle.IsValid())
-		{
-			UNSUBSCRIBE_METHOD(AFGGamePhaseManager::UpdateCurrentGamePhase, GGamePhaseUpdateHandle);
-			GGamePhaseUpdateHandle.Reset();
-		}
 		if (GGamePhaseOnRepHandle.IsValid())
 		{
 			UNSUBSCRIBE_METHOD(AFGGamePhaseManager::OnRep_CurrentGamePhase, GGamePhaseOnRepHandle);
 			GGamePhaseOnRepHandle.Reset();
-		}
-		if (GGamePhaseCompletedHandle.IsValid())
-		{
-			UNSUBSCRIBE_METHOD(AFGGamePhaseManager::SetGameIsCompleted, GGamePhaseCompletedHandle);
-			GGamePhaseCompletedHandle.Reset();
 		}
 		if (GGamePhaseCompletedOnRepHandle.IsValid())
 		{
@@ -6735,30 +6802,10 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGStartingPod, Local_EndIntroSequence_Implementation, GStartingPodEndAfterHandle);
 			GStartingPodEndAfterHandle.Reset();
 		}
-		if (GDropPodBeginPlayHandle.IsValid())
-		{
-			UNSUBSCRIBE_UOBJECT_METHOD(AFGDropPod, BeginPlay, GDropPodBeginPlayHandle);
-			GDropPodBeginPlayHandle.Reset();
-		}
-		if (GCrashSiteDebrisActorBeginPlayHandle.IsValid())
-		{
-			UNSUBSCRIBE_UOBJECT_METHOD(AFGCrashSiteDebrisActor, BeginPlay, GCrashSiteDebrisActorBeginPlayHandle);
-			GCrashSiteDebrisActorBeginPlayHandle.Reset();
-		}
-		if (GCrashSiteDebrisBeginPlayHandle.IsValid())
-		{
-			UNSUBSCRIBE_UOBJECT_METHOD(AFGCrashSiteBaseActor, BeginPlay, GCrashSiteDebrisBeginPlayHandle);
-			GCrashSiteDebrisBeginPlayHandle.Reset();
-		}
 		if (GMantaBeginPlayHandle.IsValid())
 		{
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGManta, BeginPlay, GMantaBeginPlayHandle);
 			GMantaBeginPlayHandle.Reset();
-		}
-		if (GElevatorCabinBeginPlayHandle.IsValid())
-		{
-			UNSUBSCRIBE_UOBJECT_METHOD(AFGElevatorCabin, BeginPlay, GElevatorCabinBeginPlayHandle);
-			GElevatorCabinBeginPlayHandle.Reset();
 		}
 		if (GProjectAssemblyBeginPlayHandle.IsValid())
 		{
@@ -6805,7 +6852,10 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_METHOD(AFGBuildableSpaceElevator::Internal_StartSpaceElevatorUpgradeTimer, GSpaceElevatorUpgradeTimerHandle);
 			GSpaceElevatorUpgradeTimerHandle.Reset();
 		}
+#endif
 	}
+
+#if !UE_SERVER
 	if (GAnimTickerHandle.IsValid())
 	{
 		FTSTicker::RemoveTicker(GAnimTickerHandle);
@@ -6849,19 +6899,14 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GTrackedRailroadStations.Reset();
 	GReservoirFluidVisuals.Reset();
 	GFlowIndicatorVisuals.Reset();
-	GbHooksInstalled = false;
 	GbAppliedFoundationMaterial = false;
 	GbAppliedWallMaterial = false;
 	GbAppliedDressedStoneFoundationMaterial = false;
 	GbAppliedDressedStoneWallMaterial = false;
-	GbAppliedFactoryLegsSettings = false;
 	GbAppliedEquipmentCaches = false;
-	GbAppliedSpirePhaseCaches = false;
 	GbAppliedVehicleCaches = false;
-	GbAppliedDropPodCaches = false;
 	GbAppliedMantaDragon = false;
 	GbAppliedShopTierSkins = false;
-	GbAppliedElevatorVisuals = false;
 	GbAppliedFluidVisualCaches = false;
 	GCachedGrandGlassCisternGlassMesh.Reset();
 	GCachedStoneCisternGlassMesh.Reset();
@@ -6873,11 +6918,6 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedClearCisternGlassMat.Reset();
 	GCachedCisternLiquidMat.Reset();
 	GCachedCisternGasMat.Reset();
-	GCachedElevatorShaft1mMesh.Reset();
-	GCachedElevatorShaft4mMesh.Reset();
-	GCachedElevatorCapMesh.Reset();
-	GCachedElevatorCabinMesh.Reset();
-	GCachedElevatorConsoleMesh.Reset();
 	GCachedArchitectsStaffMesh.Reset();
 	GCachedWardingRodMesh.Reset();
 	GCachedThunderMaulMesh.Reset();
@@ -6888,11 +6928,6 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedDragonHatchMesh.Reset();
 	GCachedDragonHatchSkelMesh.Reset();
 	GCachedDragonHatchAnim.Reset();
-	GCachedSpirePhase1Mesh.Reset();
-	GCachedSpirePhase2Mesh.Reset();
-	GCachedSpirePhase3Mesh.Reset();
-	GCachedSpirePhase4Mesh.Reset();
-	GCachedSpirePhase5Mesh.Reset();
 	GCachedSpireP2AstrolabeMesh.Reset();
 	GCachedSpireP3ButtressesMesh.Reset();
 	GCachedSpireP3AstrolabeOuterMesh.Reset();
@@ -6968,15 +7003,35 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedArrivalVesselScreenMesh.Reset();
 	GCachedArrivalVesselSeatMesh.Reset();
 	GCachedStartingPodCrateMesh.Reset();
+	GbAppliedIndicatorLanternOverride = false;
+#endif
+
+	GbHooksInstalled = false;
+	GbAppliedFactoryLegsSettings = false;
+	GbAppliedSpirePhaseCaches = false;
+	GbAppliedDropPodCaches = false;
+	GbAppliedElevatorVisuals = false;
+	GCachedElevatorShaft1mMesh.Reset();
+	GCachedElevatorShaft4mMesh.Reset();
+	GCachedElevatorCapMesh.Reset();
+	GCachedElevatorCabinMesh.Reset();
+	GCachedElevatorConsoleMesh.Reset();
+	GCachedSpirePhase1Mesh.Reset();
+	GCachedSpirePhase2Mesh.Reset();
+	GCachedSpirePhase3Mesh.Reset();
+	GCachedSpirePhase4Mesh.Reset();
+	GCachedSpirePhase5Mesh.Reset();
 	GCachedCrashSiteVesselMesh.Reset();
 	for (TWeakObjectPtr<UStaticMesh>& DebrisCache : GCachedWreckDebrisMeshes)
 	{
 		DebrisCache.Reset();
 	}
-	GbAppliedIndicatorLanternOverride = false;
+	for (TWeakObjectPtr<UStaticMesh>& StageMesh : GTradingPostStageMeshes)
+	{
+		StageMesh.Reset();
+	}
 	GAppliedOverrideIds.Reset();
 	GRuntimeOverridesByClass.Reset();
-#endif
 }
 
 #if !UE_SERVER
@@ -7461,69 +7516,93 @@ bool ApplyShopTierSkins()
 
 void FFantisVisualPatcher::ApplyAllVisualOverrides()
 {
-#if !UE_SERVER
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer() || !IsInGameThread())
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || !IsInGameThread())
 	{
 		return;
 	}
 
-	if (!GbAppliedIndicatorLanternOverride && ApplyProductionIndicatorGlobalOverride())
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
 	{
-		GbAppliedIndicatorLanternOverride = true;
+		if (!GbAppliedIndicatorLanternOverride && ApplyProductionIndicatorGlobalOverride())
+		{
+			GbAppliedIndicatorLanternOverride = true;
+		}
 	}
+#endif
 	if (!GbAppliedFactoryLegsSettings && ApplyFactoryLegsSettingsOverride())
 	{
 		GbAppliedFactoryLegsSettings = true;
 	}
-	if (!GbAppliedFoundationMaterial && ApplyFoundationMaterialOverrides())
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
 	{
-		GbAppliedFoundationMaterial = true;
+		if (!GbAppliedFoundationMaterial && ApplyFoundationMaterialOverrides())
+		{
+			GbAppliedFoundationMaterial = true;
+		}
+		if (!GbAppliedWallMaterial && ApplyWallMaterialOverrides())
+		{
+			GbAppliedWallMaterial = true;
+		}
+		if (!GbAppliedDressedStoneFoundationMaterial && ApplyDressedStoneFoundationOverrides())
+		{
+			GbAppliedDressedStoneFoundationMaterial = true;
+		}
+		if (!GbAppliedDressedStoneWallMaterial && ApplyDressedStoneWallOverrides())
+		{
+			GbAppliedDressedStoneWallMaterial = true;
+		}
+		if (!GbAppliedShopTierSkins && ApplyShopTierSkins())
+		{
+			GbAppliedShopTierSkins = true;
+		}
+		if (!GbAppliedEquipmentCaches && ApplyEquipmentVisualCaches())
+		{
+			GbAppliedEquipmentCaches = true;
+		}
 	}
-	if (!GbAppliedWallMaterial && ApplyWallMaterialOverrides())
-	{
-		GbAppliedWallMaterial = true;
-	}
-	if (!GbAppliedDressedStoneFoundationMaterial && ApplyDressedStoneFoundationOverrides())
-	{
-		GbAppliedDressedStoneFoundationMaterial = true;
-	}
-	if (!GbAppliedDressedStoneWallMaterial && ApplyDressedStoneWallOverrides())
-	{
-		GbAppliedDressedStoneWallMaterial = true;
-	}
-	if (!GbAppliedShopTierSkins && ApplyShopTierSkins())
-	{
-		GbAppliedShopTierSkins = true;
-	}
-	if (!GbAppliedEquipmentCaches && ApplyEquipmentVisualCaches())
-	{
-		GbAppliedEquipmentCaches = true;
-	}
+#endif
 	if (!GbAppliedSpirePhaseCaches && ApplySpirePhaseVisualCaches())
 	{
 		GbAppliedSpirePhaseCaches = true;
 	}
-	if (!GbAppliedVehicleCaches && ApplyVehicleVisualCaches())
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
 	{
-		GbAppliedVehicleCaches = true;
+		if (!GbAppliedVehicleCaches && ApplyVehicleVisualCaches())
+		{
+			GbAppliedVehicleCaches = true;
+		}
 	}
+#endif
 	if (!GbAppliedDropPodCaches && ApplyDropPodVisualCaches())
 	{
 		GbAppliedDropPodCaches = true;
 	}
-	if (!GbAppliedMantaDragon && ApplyMantaDragonOverride())
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
 	{
-		GbAppliedMantaDragon = true;
+		if (!GbAppliedMantaDragon && ApplyMantaDragonOverride())
+		{
+			GbAppliedMantaDragon = true;
+		}
 	}
+#endif
 	if (!GbAppliedElevatorVisuals && ApplyElevatorVisualOverrides())
 	{
 		GbAppliedElevatorVisuals = true;
 	}
-	if (!GbAppliedFluidVisualCaches && ApplyFluidVisualCaches())
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
 	{
-		GbAppliedFluidVisualCaches = true;
+		if (!GbAppliedFluidVisualCaches && ApplyFluidVisualCaches())
+		{
+			GbAppliedFluidVisualCaches = true;
+		}
 	}
+#endif
 
 	for (const FFantisVisualOverride& Override : GetOverrides())
 	{
@@ -7536,10 +7615,8 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 			GAppliedOverrideIds.Add(Override.Id);
 		}
 	}
-#endif
 }
 
-#if !UE_SERVER
 int32 SuppressTradingPostSciFiProps(UObject* TargetObj);
 
 bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Override)
@@ -7553,9 +7630,12 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 	}
 
 	FFantisFactoryModule::KeepAssetAlive(NewMesh);
-	for (const FStaticMaterial& MatSlot : NewMesh->GetStaticMaterials())
+	if (!IsRunningDedicatedServer())
 	{
-		FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+		for (const FStaticMaterial& MatSlot : NewMesh->GetStaticMaterials())
+		{
+			FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+		}
 	}
 
 	FFantisResolvedOverride Resolved;
@@ -7599,9 +7679,12 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 			return nullptr;
 		}
 		FFantisFactoryModule::KeepAssetAlive(Mesh);
-		for (const FStaticMaterial& MatSlot : Mesh->GetStaticMaterials())
+		if (!IsRunningDedicatedServer())
 		{
-			FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+			for (const FStaticMaterial& MatSlot : Mesh->GetStaticMaterials())
+			{
+				FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+			}
 		}
 		return Mesh;
 	};
@@ -7611,10 +7694,12 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 		Resolved.PassthroughMidMesh = LoadAndKeepStaticMesh(Override.PassthroughMidMeshPath, TEXT("PassthroughMidMesh"));
 	}
 
-	if (!Override.HiddenVfxProxyMeshPath.IsEmpty())
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer() && !Override.HiddenVfxProxyMeshPath.IsEmpty())
 	{
 		Resolved.HiddenVfxProxyMesh = LoadAndKeepStaticMesh(Override.HiddenVfxProxyMeshPath, TEXT("HiddenVfxProxyMesh"));
 	}
+#endif
 
 	if (!Override.ReplacementLegMeshPath.IsEmpty())
 	{
@@ -7718,11 +7803,16 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 			if (AFGBuildablePipeBase* PipeCDO = Cast<AFGBuildablePipeBase>(BuildableCDO))
 			{
 				PipeCDO->mMesh = NewMesh;
-				if (UMaterialInterface* SplineMat = NewMesh->GetMaterial(0))
+#if !UE_SERVER
+				if (!IsRunningDedicatedServer())
 				{
-					FFantisFactoryModule::KeepAssetAlive(SplineMat);
-					PipeCDO->mSplineMeshMaterial = SplineMat;
+					if (UMaterialInterface* SplineMat = NewMesh->GetMaterial(0))
+					{
+						FFantisFactoryModule::KeepAssetAlive(SplineMat);
+						PipeCDO->mSplineMeshMaterial = SplineMat;
+					}
 				}
+#endif
 				++PatchedComponents;
 			}
 		}
@@ -7788,7 +7878,12 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 		{
 			PatchedComponents += PatchTradingPostStages(BuildableCDO, NewMesh);
 			PatchedComponents += SuppressTradingPostSciFiProps(BuildableClass);
-			PatchedComponents += PatchTradingPostHologramClass(NewMesh);
+#if !UE_SERVER
+			if (!IsRunningDedicatedServer())
+			{
+				PatchedComponents += PatchTradingPostHologramClass(NewMesh);
+			}
+#endif
 		}
 		if (Override.Id == FName(TEXT("Stage2_Ladder")))
 		{
@@ -7833,7 +7928,13 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 		GRuntimeOverridesByClass.Add(BuildableClass, Resolved);
 	}
 
-	const bool bPatchedIcons = PatchDescriptorIcons(Override);
+	bool bPatchedIcons = false;
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		bPatchedIcons = PatchDescriptorIcons(Override);
+	}
+#endif
 
 	UE_LOG(LogFantisFactory, Log,
 		TEXT("FFantisVisualPatcher[%s]: Applied visual override (Components=%d, AbstractInstances=%d, FogPlanesRemoved=%d, Icons=%s)."),
@@ -7842,6 +7943,7 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 	return PatchedComponents > 0 || PatchedInstances > 0 || PatchedFogPlanes > 0 || bPatchedIcons;
 }
 
+#if !UE_SERVER
 static bool PatchIndicatorMeshComponent(UStaticMeshComponent* SMC, UStaticMesh* LanternMesh, bool bAllowReinstance)
 {
 	if (!IsValid(SMC) || !IsValid(LanternMesh))
@@ -7876,6 +7978,7 @@ static bool PatchIndicatorMeshComponent(UStaticMeshComponent* SMC, UStaticMesh* 
 	}
 	return bChanged;
 }
+#endif
 
 bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent* SMC, const FFantisResolvedOverride& Resolved)
 {
@@ -7891,7 +7994,10 @@ bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent* SMC, c
 		&& CurrentMesh->GetName().StartsWith(TEXT("SM_FF_TheKeep_HUB"), ESearchCase::IgnoreCase);
 	if (CurrentMesh == NewMesh || bIsReplacementStageMesh)
 	{
-		SMC->EmptyOverrideMaterials();
+		if (!IsRunningDedicatedServer())
+		{
+			SMC->EmptyOverrideMaterials();
+		}
 		if (UFGColoredInstanceMeshProxy* Proxy = Cast<UFGColoredInstanceMeshProxy>(SMC))
 		{
 			Proxy->mBlockColoring = Resolved.bBlockVanillaColoring;
@@ -7922,37 +8028,42 @@ bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent* SMC, c
 	if (bIsIndicator)
 	{
 		bool bChanged = false;
-		if (UStaticMesh* LanternMesh = GCachedIndicatorLanternMesh.Get())
+#if !UE_SERVER
+		if (!IsRunningDedicatedServer())
 		{
-			bChanged |= PatchIndicatorMeshComponent(SMC, LanternMesh, false);
-		}
-		if (Resolved.bOverrideProductionIndicatorTransform)
-		{
-			const bool bNeedsMove = !SMC->GetRelativeLocation().Equals(Resolved.ProductionIndicatorRelativeLocation, 0.1f)
-				|| !SMC->GetRelativeRotation().Equals(Resolved.ProductionIndicatorRelativeRotation, 0.1f);
-			if (bNeedsMove)
+			if (UStaticMesh* LanternMesh = GCachedIndicatorLanternMesh.Get())
 			{
-				SMC->SetRelativeLocationAndRotation(
-					Resolved.ProductionIndicatorRelativeLocation,
-					Resolved.ProductionIndicatorRelativeRotation,
-					false,
-					nullptr,
-					ETeleportType::TeleportPhysics);
-				bChanged = true;
+				bChanged |= PatchIndicatorMeshComponent(SMC, LanternMesh, false);
 			}
-		}
-		if (bChanged)
-		{
-			if (UFGProductionIndicatorInstanceComponent* IndComp = Cast<UFGProductionIndicatorInstanceComponent>(SMC))
+			if (Resolved.bOverrideProductionIndicatorTransform)
 			{
-				if (IndComp->IsRegistered() && IndComp->GetWorld() && IndComp->mInstanceHandle.IsInstanced())
+				const bool bNeedsMove = !SMC->GetRelativeLocation().Equals(Resolved.ProductionIndicatorRelativeLocation, 0.1f)
+					|| !SMC->GetRelativeRotation().Equals(Resolved.ProductionIndicatorRelativeRotation, 0.1f);
+				if (bNeedsMove)
 				{
-					IndComp->SetInstanced(false);
-					IndComp->SetInstanced(true);
-					IndComp->ForceUpdateVisuals();
+					SMC->SetRelativeLocationAndRotation(
+						Resolved.ProductionIndicatorRelativeLocation,
+						Resolved.ProductionIndicatorRelativeRotation,
+						false,
+						nullptr,
+						ETeleportType::TeleportPhysics);
+					bChanged = true;
+				}
+			}
+			if (bChanged)
+			{
+				if (UFGProductionIndicatorInstanceComponent* IndComp = Cast<UFGProductionIndicatorInstanceComponent>(SMC))
+				{
+					if (IndComp->IsRegistered() && IndComp->GetWorld() && IndComp->mInstanceHandle.IsInstanced())
+					{
+						IndComp->SetInstanced(false);
+						IndComp->SetInstanced(true);
+						IndComp->ForceUpdateVisuals();
+					}
 				}
 			}
 		}
+#endif
 		return bChanged;
 	}
 
@@ -7992,7 +8103,10 @@ bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent* SMC, c
 			}
 			if (CurrentMesh == SecMesh)
 			{
-				SMC->EmptyOverrideMaterials();
+				if (!IsRunningDedicatedServer())
+				{
+					SMC->EmptyOverrideMaterials();
+				}
 				if (UFGColoredInstanceMeshProxy* Proxy = Cast<UFGColoredInstanceMeshProxy>(SMC))
 				{
 					Proxy->mBlockColoring = Resolved.bBlockVanillaColoring;
@@ -8003,7 +8117,10 @@ bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent* SMC, c
 			if (!MeshName.IsEmpty() && MeshName.Equals(SecPair.Key, ESearchCase::IgnoreCase))
 			{
 				SMC->SetStaticMesh(SecMesh);
-				SMC->EmptyOverrideMaterials();
+				if (!IsRunningDedicatedServer())
+				{
+					SMC->EmptyOverrideMaterials();
+				}
 				if (UFGColoredInstanceMeshProxy* Proxy = Cast<UFGColoredInstanceMeshProxy>(SMC))
 				{
 					Proxy->mBlockColoring = Resolved.bBlockVanillaColoring;
@@ -8023,7 +8140,10 @@ bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent* SMC, c
 			? ResolveTradingPostStageMeshFromVanillaName(MeshName, NewMesh)
 			: NewMesh;
 		SMC->SetStaticMesh(TargetMesh);
-		SMC->EmptyOverrideMaterials();
+		if (!IsRunningDedicatedServer())
+		{
+			SMC->EmptyOverrideMaterials();
+		}
 		if (UFGColoredInstanceMeshProxy* Proxy = Cast<UFGColoredInstanceMeshProxy>(SMC))
 		{
 			Proxy->mBlockColoring = Resolved.bBlockVanillaColoring;
@@ -8054,7 +8174,12 @@ bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent* SMC, c
 		{
 			bChanged = true;
 		}
-		RelocateVatVfxNotifies(SMC, Resolved);
+#if !UE_SERVER
+		if (!IsRunningDedicatedServer())
+		{
+			RelocateVatVfxNotifies(SMC, Resolved);
+		}
+#endif
 		return bChanged;
 	}
 
@@ -8302,13 +8427,18 @@ int32 FFantisVisualPatcher::PatchLightweightInstances(AFGBuildable* BuildableCDO
 			}
 			if (!bMatchedSecondary && MeshName.Equals(TEXT("SM_ProductionLight_01"), ESearchCase::IgnoreCase))
 			{
-				if (UStaticMesh* LanternMesh = GCachedIndicatorLanternMesh.Get())
+#if !UE_SERVER
+				if (!IsRunningDedicatedServer())
 				{
-					Entry.StaticMesh = LanternMesh;
-					Entry.OverridenMaterials.Empty();
-					++PatchedCount;
-					bMatchedSecondary = true;
+					if (UStaticMesh* LanternMesh = GCachedIndicatorLanternMesh.Get())
+					{
+						Entry.StaticMesh = LanternMesh;
+						Entry.OverridenMaterials.Empty();
+						++PatchedCount;
+						bMatchedSecondary = true;
+					}
 				}
+#endif
 			}
 			if (!bMatchedSecondary && ShouldHideMeshName(MeshName, Resolved))
 			{
@@ -8418,6 +8548,7 @@ int32 FFantisVisualPatcher::PatchDecoratorFogPlanes(AFGBuildable* BuildableCDO, 
 	return RemovedCount;
 }
 
+#if !UE_SERVER
 void FFantisVisualPatcher::RelocateVatVfxNotifies(UStaticMeshComponent* SMC, const FFantisResolvedOverride& Resolved)
 {
 	if ((!Resolved.bRelocateChimneyVfx && !Resolved.bDisableVatVfx && !Resolved.bDisableVatSfx) || !IsValid(SMC))
@@ -8752,6 +8883,7 @@ bool FFantisVisualPatcher::PatchDescriptorIcons(const FFantisVisualOverride& Ove
 		Override.ReplacementBigIconPath,
 		Override.Id.ToString());
 }
+#endif
 
 bool FFantisVisualPatcher::PatchSkeletalMeshComponent(USkeletalMeshComponent* SkelComp, const FFantisResolvedOverride& Resolved)
 {
@@ -9074,6 +9206,7 @@ int32 SuppressTradingPostSciFiProps(UObject* TargetObj)
 	return HiddenCount;
 }
 
+#if !UE_SERVER
 namespace
 {
 bool IsTradingPostFreighterStaticComp(const FString& NodeVarName, const FString& CompName, const FString& MeshName)
@@ -9151,6 +9284,7 @@ FFantisResolvedOverride BuildTradingPostLegsOverride()
 	return Resolved;
 }
 } // namespace
+#endif
 
 int32 FFantisVisualPatcher::PatchTradingPostStages(UObject* TargetObj, UStaticMesh* ReplacementMesh)
 {
@@ -9197,6 +9331,7 @@ int32 FFantisVisualPatcher::PatchTradingPostStages(UObject* TargetObj, UStaticMe
 	return PatchedCount;
 }
 
+#if !UE_SERVER
 int32 FFantisVisualPatcher::PatchTradingPostHologramClass(UStaticMesh* FallbackReplacementMesh)
 {
 	EnsureTradingPostStageMeshesLoaded(FallbackReplacementMesh);
@@ -9901,6 +10036,7 @@ bool FFantisVisualPatcher::ApplyDressedStoneWallOverrides()
 
 	return bPatchedMeshes || IconsPatched > 0;
 }
+#endif
 
 bool FFantisVisualPatcher::ApplySpirePhaseVisualCaches()
 {
@@ -9925,206 +10061,211 @@ bool FFantisVisualPatcher::ApplySpirePhaseVisualCaches()
 		GCachedSpirePhase5Mesh,
 		TEXT("SpirePhase5"));
 
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireP2_AstrolabeRing.SM_FF_SpireP2_AstrolabeRing"),
-		GCachedSpireP2AstrolabeMesh,
-		TEXT("SpireP2AstrolabeRing"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireP3_FloatingButtresses.SM_FF_SpireP3_FloatingButtresses"),
-		GCachedSpireP3ButtressesMesh,
-		TEXT("SpireP3FloatingButtresses"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireP3_AstrolabeOuter.SM_FF_SpireP3_AstrolabeOuter"),
-		GCachedSpireP3AstrolabeOuterMesh,
-		TEXT("SpireP3AstrolabeOuter"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireP3_AstrolabeInner.SM_FF_SpireP3_AstrolabeInner"),
-		GCachedSpireP3AstrolabeInnerMesh,
-		TEXT("SpireP3AstrolabeInner"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireP3_ArcaneBeacons.SM_FF_SpireP3_ArcaneBeacons"),
-		GCachedSpireP3BeaconsMesh,
-		TEXT("SpireP3ArcaneBeacons"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier08/Meshes/SM_FF_SpireP4_FloatingIslands.SM_FF_SpireP4_FloatingIslands"),
-		GCachedSpireP4FloatingIslandsMesh,
-		TEXT("SpireP4FloatingIslands"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier08/Meshes/SM_FF_SpireP4_ConstellationHalo.SM_FF_SpireP4_ConstellationHalo"),
-		GCachedSpireP4ConstellationHaloMesh,
-		TEXT("SpireP4ConstellationHalo"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SpireP5_FloatingSanctuaries.SM_FF_SpireP5_FloatingSanctuaries"),
-		GCachedSpireP5FloatingSanctuariesMesh,
-		TEXT("SpireP5FloatingSanctuaries"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SpireP5_CelestialCrown.SM_FF_SpireP5_CelestialCrown"),
-		GCachedSpireP5CelestialCrownMesh,
-		TEXT("SpireP5CelestialCrown"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SpireP5_AuroraRibbons.SM_FF_SpireP5_AuroraRibbons"),
-		GCachedSpireP5AuroraRibbonsMesh,
-		TEXT("SpireP5AuroraRibbons"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier03/Meshes/SM_FF_WaterWheelPump_Wheel.SM_FF_WaterWheelPump_Wheel"),
-		GCachedWaterWheelPumpWheelMesh,
-		TEXT("WaterWheelPumpWheel"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_ClockworkGrandAssembler_Cams.SM_FF_ClockworkGrandAssembler_Cams"),
-		GCachedGrandAssemblerCamsMesh,
-		TEXT("GrandAssemblerCams"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_DeepCoreDrill_Bit.SM_FF_DeepCoreDrill_Bit"),
-		GCachedDeepCoreDrillBitMesh,
-		TEXT("DeepCoreDrillBit"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_AetherCapacitor_Rotor.SM_FF_AetherCapacitor_Rotor"),
-		GCachedAetherCapacitorRotorMesh,
-		TEXT("AetherCapacitorRotor"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/MAM/Meshes/SM_FF_AstralScryingSpire_Crown.SM_FF_AstralScryingSpire_Crown"),
-		GCachedScryingSpireCrownMesh,
-		TEXT("ScryingSpireCrown"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/MAM/Meshes/SM_FF_AstralPowerAugmenter_Core.SM_FF_AstralPowerAugmenter_Core"),
-		GCachedPowerAugmenterCoreMesh,
-		TEXT("PowerAugmenterCore"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier07/Meshes/SM_FF_AlchemicalCalcinator_Agitator.SM_FF_AlchemicalCalcinator_Agitator"),
-		GCachedCalcinatorAgitatorMesh,
-		TEXT("CalcinatorAgitator"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier08/Meshes/SM_FF_ManaCoreReactor_Ring.SM_FF_ManaCoreReactor_Ring"),
-		GCachedManaCoreReactorRingMesh,
-		TEXT("ManaCoreReactorRing"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier08/Meshes/SM_FF_RunedDeepBoreMk3_Bit.SM_FF_RunedDeepBoreMk3_Bit"),
-		GCachedDeepBoreMk3BitMesh,
-		TEXT("DeepBoreMk3Bit"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier08/Meshes/SM_FF_RunicResonanceMonolith_Ring.SM_FF_RunicResonanceMonolith_Ring"),
-		GCachedMonolithRingMesh,
-		TEXT("MonolithRing"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_CelestialAltar_Astrolabe.SM_FF_CelestialAltar_Astrolabe"),
-		GCachedCelestialAltarAstrolabeMesh,
-		TEXT("CelestialAltarAstrolabe"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SingularityForge_NebulaCore.SM_FF_SingularityForge_NebulaCore"),
-		GCachedSingularityForgeNebulaCoreMesh,
-		TEXT("SingularityForgeNebulaCore"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SingularityForge_Rings.SM_FF_SingularityForge_Rings"),
-		GCachedSingularityForgeRingsMesh,
-		TEXT("SingularityForgeRings"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_AstralGate_Halo.SM_FF_AstralGate_Halo"),
-		GCachedAstralGateHaloMesh,
-		TEXT("AstralGateHalo"));
-
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage0_Seed.SM_FF_SkyRune_Stage0_Seed"),
-		GCachedSkyRuneStage0SeedMesh,
-		TEXT("SkyRuneStage0Seed"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage1_Hexagram.SM_FF_SkyRune_Stage1_Hexagram"),
-		GCachedSkyRuneStage1HexagramMesh,
-		TEXT("SkyRuneStage1Hexagram"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage2_Astrolabe.SM_FF_SkyRune_Stage2_Astrolabe"),
-		GCachedSkyRuneStage2AstrolabeMesh,
-		TEXT("SkyRuneStage2Astrolabe"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage3_StarWeb.SM_FF_SkyRune_Stage3_StarWeb"),
-		GCachedSkyRuneStage3StarWebMesh,
-		TEXT("SkyRuneStage3StarWeb"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage4_GyroRings.SM_FF_SkyRune_Stage4_GyroRings"),
-		GCachedSkyRuneStage4GyroRingsMesh,
-		TEXT("SkyRuneStage4GyroRings"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage4_Vortex.SM_FF_SkyRune_Stage4_Vortex"),
-		GCachedSkyRuneStage4VortexMesh,
-		TEXT("SkyRuneStage4Vortex"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage5_Crown.SM_FF_SkyRune_Stage5_Crown"),
-		GCachedSkyRuneStage5CrownMesh,
-		TEXT("SkyRuneStage5Crown"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_ImpactFlare.SM_FF_SkyRune_ImpactFlare"),
-		GCachedSkyRuneImpactFlareMesh,
-		TEXT("SkyRuneImpactFlare"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyPortal_ArchCrown.SM_FF_SkyPortal_ArchCrown"),
-		GCachedSkyPortalArchCrownMesh,
-		TEXT("SkyPortalArchCrown"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyPortal_EventHorizon.SM_FF_SkyPortal_EventHorizon"),
-		GCachedSkyPortalEventHorizonMesh,
-		TEXT("SkyPortalEventHorizon"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyPortal_Starburst.SM_FF_SkyPortal_Starburst"),
-		GCachedSkyPortalStarburstMesh,
-		TEXT("SkyPortalStarburst"));
-
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_GroundRune.SM_FF_Bifrost_GroundRune"),
-		GCachedBifrostGroundRuneMesh,
-		TEXT("BifrostGroundRune"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_Shockwave.SM_FF_Bifrost_Shockwave"),
-		GCachedBifrostShockwaveMesh,
-		TEXT("BifrostShockwave"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_Core.SM_FF_Bifrost_Core"),
-		GCachedBifrostCoreMesh,
-		TEXT("BifrostCore"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_HelixA.SM_FF_Bifrost_HelixA"),
-		GCachedBifrostHelixAMesh,
-		TEXT("BifrostHelixA"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_HelixB.SM_FF_Bifrost_HelixB"),
-		GCachedBifrostHelixBMesh,
-		TEXT("BifrostHelixB"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_Sheath.SM_FF_Bifrost_Sheath"),
-		GCachedBifrostSheathMesh,
-		TEXT("BifrostSheath"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_PulseRing.SM_FF_Bifrost_PulseRing"),
-		GCachedBifrostPulseRingMesh,
-		TEXT("BifrostPulseRing"));
-	LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_SparkStream.SM_FF_Bifrost_SparkStream"),
-		GCachedBifrostSparkStreamMesh,
-		TEXT("BifrostSparkStream"));
-
-	auto LoadKeepVfxMat = [](const TCHAR* MatPath, TWeakObjectPtr<UMaterialInterface>& OutMat)
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
 	{
-		if (!OutMat.IsValid())
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireP2_AstrolabeRing.SM_FF_SpireP2_AstrolabeRing"),
+			GCachedSpireP2AstrolabeMesh,
+			TEXT("SpireP2AstrolabeRing"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireP3_FloatingButtresses.SM_FF_SpireP3_FloatingButtresses"),
+			GCachedSpireP3ButtressesMesh,
+			TEXT("SpireP3FloatingButtresses"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireP3_AstrolabeOuter.SM_FF_SpireP3_AstrolabeOuter"),
+			GCachedSpireP3AstrolabeOuterMesh,
+			TEXT("SpireP3AstrolabeOuter"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireP3_AstrolabeInner.SM_FF_SpireP3_AstrolabeInner"),
+			GCachedSpireP3AstrolabeInnerMesh,
+			TEXT("SpireP3AstrolabeInner"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_SpireP3_ArcaneBeacons.SM_FF_SpireP3_ArcaneBeacons"),
+			GCachedSpireP3BeaconsMesh,
+			TEXT("SpireP3ArcaneBeacons"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier08/Meshes/SM_FF_SpireP4_FloatingIslands.SM_FF_SpireP4_FloatingIslands"),
+			GCachedSpireP4FloatingIslandsMesh,
+			TEXT("SpireP4FloatingIslands"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier08/Meshes/SM_FF_SpireP4_ConstellationHalo.SM_FF_SpireP4_ConstellationHalo"),
+			GCachedSpireP4ConstellationHaloMesh,
+			TEXT("SpireP4ConstellationHalo"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SpireP5_FloatingSanctuaries.SM_FF_SpireP5_FloatingSanctuaries"),
+			GCachedSpireP5FloatingSanctuariesMesh,
+			TEXT("SpireP5FloatingSanctuaries"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SpireP5_CelestialCrown.SM_FF_SpireP5_CelestialCrown"),
+			GCachedSpireP5CelestialCrownMesh,
+			TEXT("SpireP5CelestialCrown"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SpireP5_AuroraRibbons.SM_FF_SpireP5_AuroraRibbons"),
+			GCachedSpireP5AuroraRibbonsMesh,
+			TEXT("SpireP5AuroraRibbons"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier03/Meshes/SM_FF_WaterWheelPump_Wheel.SM_FF_WaterWheelPump_Wheel"),
+			GCachedWaterWheelPumpWheelMesh,
+			TEXT("WaterWheelPumpWheel"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_ClockworkGrandAssembler_Cams.SM_FF_ClockworkGrandAssembler_Cams"),
+			GCachedGrandAssemblerCamsMesh,
+			TEXT("GrandAssemblerCams"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_DeepCoreDrill_Bit.SM_FF_DeepCoreDrill_Bit"),
+			GCachedDeepCoreDrillBitMesh,
+			TEXT("DeepCoreDrillBit"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_AetherCapacitor_Rotor.SM_FF_AetherCapacitor_Rotor"),
+			GCachedAetherCapacitorRotorMesh,
+			TEXT("AetherCapacitorRotor"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/MAM/Meshes/SM_FF_AstralScryingSpire_Crown.SM_FF_AstralScryingSpire_Crown"),
+			GCachedScryingSpireCrownMesh,
+			TEXT("ScryingSpireCrown"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/MAM/Meshes/SM_FF_AstralPowerAugmenter_Core.SM_FF_AstralPowerAugmenter_Core"),
+			GCachedPowerAugmenterCoreMesh,
+			TEXT("PowerAugmenterCore"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier07/Meshes/SM_FF_AlchemicalCalcinator_Agitator.SM_FF_AlchemicalCalcinator_Agitator"),
+			GCachedCalcinatorAgitatorMesh,
+			TEXT("CalcinatorAgitator"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier08/Meshes/SM_FF_ManaCoreReactor_Ring.SM_FF_ManaCoreReactor_Ring"),
+			GCachedManaCoreReactorRingMesh,
+			TEXT("ManaCoreReactorRing"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier08/Meshes/SM_FF_RunedDeepBoreMk3_Bit.SM_FF_RunedDeepBoreMk3_Bit"),
+			GCachedDeepBoreMk3BitMesh,
+			TEXT("DeepBoreMk3Bit"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier08/Meshes/SM_FF_RunicResonanceMonolith_Ring.SM_FF_RunicResonanceMonolith_Ring"),
+			GCachedMonolithRingMesh,
+			TEXT("MonolithRing"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_CelestialAltar_Astrolabe.SM_FF_CelestialAltar_Astrolabe"),
+			GCachedCelestialAltarAstrolabeMesh,
+			TEXT("CelestialAltarAstrolabe"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SingularityForge_NebulaCore.SM_FF_SingularityForge_NebulaCore"),
+			GCachedSingularityForgeNebulaCoreMesh,
+			TEXT("SingularityForgeNebulaCore"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SingularityForge_Rings.SM_FF_SingularityForge_Rings"),
+			GCachedSingularityForgeRingsMesh,
+			TEXT("SingularityForgeRings"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_AstralGate_Halo.SM_FF_AstralGate_Halo"),
+			GCachedAstralGateHaloMesh,
+			TEXT("AstralGateHalo"));
+
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage0_Seed.SM_FF_SkyRune_Stage0_Seed"),
+			GCachedSkyRuneStage0SeedMesh,
+			TEXT("SkyRuneStage0Seed"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage1_Hexagram.SM_FF_SkyRune_Stage1_Hexagram"),
+			GCachedSkyRuneStage1HexagramMesh,
+			TEXT("SkyRuneStage1Hexagram"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage2_Astrolabe.SM_FF_SkyRune_Stage2_Astrolabe"),
+			GCachedSkyRuneStage2AstrolabeMesh,
+			TEXT("SkyRuneStage2Astrolabe"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage3_StarWeb.SM_FF_SkyRune_Stage3_StarWeb"),
+			GCachedSkyRuneStage3StarWebMesh,
+			TEXT("SkyRuneStage3StarWeb"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage4_GyroRings.SM_FF_SkyRune_Stage4_GyroRings"),
+			GCachedSkyRuneStage4GyroRingsMesh,
+			TEXT("SkyRuneStage4GyroRings"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage4_Vortex.SM_FF_SkyRune_Stage4_Vortex"),
+			GCachedSkyRuneStage4VortexMesh,
+			TEXT("SkyRuneStage4Vortex"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage5_Crown.SM_FF_SkyRune_Stage5_Crown"),
+			GCachedSkyRuneStage5CrownMesh,
+			TEXT("SkyRuneStage5Crown"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_ImpactFlare.SM_FF_SkyRune_ImpactFlare"),
+			GCachedSkyRuneImpactFlareMesh,
+			TEXT("SkyRuneImpactFlare"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyPortal_ArchCrown.SM_FF_SkyPortal_ArchCrown"),
+			GCachedSkyPortalArchCrownMesh,
+			TEXT("SkyPortalArchCrown"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyPortal_EventHorizon.SM_FF_SkyPortal_EventHorizon"),
+			GCachedSkyPortalEventHorizonMesh,
+			TEXT("SkyPortalEventHorizon"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyPortal_Starburst.SM_FF_SkyPortal_Starburst"),
+			GCachedSkyPortalStarburstMesh,
+			TEXT("SkyPortalStarburst"));
+
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_GroundRune.SM_FF_Bifrost_GroundRune"),
+			GCachedBifrostGroundRuneMesh,
+			TEXT("BifrostGroundRune"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_Shockwave.SM_FF_Bifrost_Shockwave"),
+			GCachedBifrostShockwaveMesh,
+			TEXT("BifrostShockwave"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_Core.SM_FF_Bifrost_Core"),
+			GCachedBifrostCoreMesh,
+			TEXT("BifrostCore"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_HelixA.SM_FF_Bifrost_HelixA"),
+			GCachedBifrostHelixAMesh,
+			TEXT("BifrostHelixA"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_HelixB.SM_FF_Bifrost_HelixB"),
+			GCachedBifrostHelixBMesh,
+			TEXT("BifrostHelixB"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_Sheath.SM_FF_Bifrost_Sheath"),
+			GCachedBifrostSheathMesh,
+			TEXT("BifrostSheath"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_PulseRing.SM_FF_Bifrost_PulseRing"),
+			GCachedBifrostPulseRingMesh,
+			TEXT("BifrostPulseRing"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_Bifrost_SparkStream.SM_FF_Bifrost_SparkStream"),
+			GCachedBifrostSparkStreamMesh,
+			TEXT("BifrostSparkStream"));
+
+		auto LoadKeepVfxMat = [](const TCHAR* MatPath, TWeakObjectPtr<UMaterialInterface>& OutMat)
 		{
-			if (UMaterialInterface* LoadedMat = LoadObject<UMaterialInterface>(nullptr, MatPath))
+			if (!OutMat.IsValid())
 			{
-				FFantisFactoryModule::KeepAssetAlive(LoadedMat);
-				OutMat = LoadedMat;
+				if (UMaterialInterface* LoadedMat = LoadObject<UMaterialInterface>(nullptr, MatPath))
+				{
+					FFantisFactoryModule::KeepAssetAlive(LoadedMat);
+					OutMat = LoadedMat;
+				}
 			}
-		}
-	};
-	LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_CelestialStarlightGlow.MI_FF_CelestialStarlightGlow"), GCachedStarlightGlowMat);
-	LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_SunGoldGlow.MI_FF_SunGoldGlow"), GCachedSunGoldGlowMat);
-	LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_ArcaneCyanGlow.MI_FF_ArcaneCyanGlow"), GCachedArcaneCyanGlowMat);
-	LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_AstralVioletGlow.MI_FF_AstralVioletGlow"), GCachedAstralVioletGlowMat);
-	LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_EmeraldRuneGlow.MI_FF_EmeraldRuneGlow"), GCachedEmeraldRuneGlowMat);
-	LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_RubyBerryGlow.MI_FF_RubyBerryGlow"), GCachedRubyBerryGlowMat);
-	ApplyFluidVisualCaches();
+		};
+		LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_CelestialStarlightGlow.MI_FF_CelestialStarlightGlow"), GCachedStarlightGlowMat);
+		LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_SunGoldGlow.MI_FF_SunGoldGlow"), GCachedSunGoldGlowMat);
+		LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_ArcaneCyanGlow.MI_FF_ArcaneCyanGlow"), GCachedArcaneCyanGlowMat);
+		LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_AstralVioletGlow.MI_FF_AstralVioletGlow"), GCachedAstralVioletGlowMat);
+		LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_EmeraldRuneGlow.MI_FF_EmeraldRuneGlow"), GCachedEmeraldRuneGlowMat);
+		LoadKeepVfxMat(TEXT("/FantisFactory/Materials/MI_FF_RubyBerryGlow.MI_FF_RubyBerryGlow"), GCachedRubyBerryGlowMat);
+		ApplyFluidVisualCaches();
+	}
+#endif
 
 	return IsValid(Phase1Mesh) && IsValid(Phase2Mesh) && IsValid(Phase3Mesh) && IsValid(Phase4Mesh) && IsValid(Phase5Mesh);
 }
 
 bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator* Elevator, const UFGGamePhase* CurrentPhase)
 {
-	if (!IsValid(Elevator) || IsRunningDedicatedServer())
+	if (!IsValid(Elevator))
 	{
 		return false;
 	}
@@ -10182,15 +10323,21 @@ bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator* Elev
 		const FString CurName = CurMesh ? CurMesh->GetName() : FString();
 		if (CurMesh == TargetMesh)
 		{
-			SMC->EmptyOverrideMaterials();
+			if (!IsRunningDedicatedServer())
+			{
+				SMC->EmptyOverrideMaterials();
+			}
 			continue;
 		}
 		if (CurName.Equals(TEXT("SpaceElevator"), ESearchCase::IgnoreCase)
 			|| CurName.StartsWith(TEXT("SM_FF_SpireOfAscension_Phase"), ESearchCase::IgnoreCase))
 		{
 			SMC->SetStaticMesh(TargetMesh);
-			SMC->EmptyOverrideMaterials();
-			SMC->MarkRenderStateDirty();
+			if (!IsRunningDedicatedServer())
+			{
+				SMC->EmptyOverrideMaterials();
+				SMC->MarkRenderStateDirty();
+			}
 			if (UFGColoredInstanceMeshProxy* Proxy = Cast<UFGColoredInstanceMeshProxy>(SMC))
 			{
 				Proxy->mBlockColoring = true;
@@ -10200,95 +10347,100 @@ bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator* Elev
 		}
 	}
 
-	// Synchronize live animated orbital & levitating Spire sub-meshes
-	if (VisualPhase <= 1)
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
 	{
-		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_"));
+		// Synchronize live animated orbital & levitating Spire sub-meshes
+		if (VisualPhase <= 1)
+		{
+			DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_"));
+		}
+		else if (VisualPhase == 2)
+		{
+			DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P3"));
+			DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P4"));
+			DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P5"));
+			AttachOrSyncAnimatedComponent(
+				Elevator,
+				FName(TEXT("FF_SpireAnim_P2Halo")),
+				GCachedSpireP2AstrolabeMesh.Get(),
+				FVector(0.0, 0.0, 3280.0),
+				EAnimatedVisualKind::SpireP2Halo);
+		}
+		else if (VisualPhase == 3)
+		{
+			DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P2"));
+			DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P4"));
+			DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P5"));
+			AttachOrSyncAnimatedComponent(
+				Elevator,
+				FName(TEXT("FF_SpireAnim_P3Buttresses")),
+				GCachedSpireP3ButtressesMesh.Get(),
+				FVector(0.0, 0.0, 3100.0),
+				EAnimatedVisualKind::SpireP3Buttresses);
+			AttachOrSyncAnimatedComponent(
+				Elevator,
+				FName(TEXT("FF_SpireAnim_P3AstroOuter")),
+				GCachedSpireP3AstrolabeOuterMesh.Get(),
+				FVector(0.0, 0.0, 4600.0),
+				EAnimatedVisualKind::SpireP3AstroOuter);
+			AttachOrSyncAnimatedComponent(
+				Elevator,
+				FName(TEXT("FF_SpireAnim_P3AstroInner")),
+				GCachedSpireP3AstrolabeInnerMesh.Get(),
+				FVector(0.0, 0.0, 4600.0),
+				EAnimatedVisualKind::SpireP3AstroInner);
+			AttachOrSyncAnimatedComponent(
+				Elevator,
+				FName(TEXT("FF_SpireAnim_P3Beacons")),
+				GCachedSpireP3BeaconsMesh.Get(),
+				FVector(0.0, 0.0, 5850.0),
+				EAnimatedVisualKind::SpireP3Beacons);
+		}
+		else if (VisualPhase == 4)
+		{
+			DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P2"));
+			DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P3"));
+			DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P5"));
+			AttachOrSyncAnimatedComponent(
+				Elevator,
+				FName(TEXT("FF_SpireAnim_P4Islands")),
+				GCachedSpireP4FloatingIslandsMesh.Get(),
+				FVector(0.0, 0.0, 4200.0),
+				EAnimatedVisualKind::SpireP4Islands);
+			AttachOrSyncAnimatedComponent(
+				Elevator,
+				FName(TEXT("FF_SpireAnim_P4Halo")),
+				GCachedSpireP4ConstellationHaloMesh.Get(),
+				FVector(0.0, 0.0, 6600.0),
+				EAnimatedVisualKind::SpireP4Halo);
+		}
+		else
+		{
+			DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P2"));
+			DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P3"));
+			DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P4"));
+			AttachOrSyncAnimatedComponent(
+				Elevator,
+				FName(TEXT("FF_SpireAnim_P5Sanctuaries")),
+				GCachedSpireP5FloatingSanctuariesMesh.Get(),
+				FVector(0.0, 0.0, 10800.0),
+				EAnimatedVisualKind::SpireP5Sanctuaries);
+			AttachOrSyncAnimatedComponent(
+				Elevator,
+				FName(TEXT("FF_SpireAnim_P5Crown")),
+				GCachedSpireP5CelestialCrownMesh.Get(),
+				FVector(0.0, 0.0, 14600.0),
+				EAnimatedVisualKind::SpireP5Crown);
+			AttachOrSyncAnimatedComponent(
+				Elevator,
+				FName(TEXT("FF_SpireAnim_P5Aurora")),
+				GCachedSpireP5AuroraRibbonsMesh.Get(),
+				FVector(0.0, 0.0, 16500.0),
+				EAnimatedVisualKind::SpireP5Aurora);
+		}
 	}
-	else if (VisualPhase == 2)
-	{
-		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P3"));
-		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P4"));
-		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P5"));
-		AttachOrSyncAnimatedComponent(
-			Elevator,
-			FName(TEXT("FF_SpireAnim_P2Halo")),
-			GCachedSpireP2AstrolabeMesh.Get(),
-			FVector(0.0, 0.0, 3280.0),
-			EAnimatedVisualKind::SpireP2Halo);
-	}
-	else if (VisualPhase == 3)
-	{
-		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P2"));
-		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P4"));
-		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P5"));
-		AttachOrSyncAnimatedComponent(
-			Elevator,
-			FName(TEXT("FF_SpireAnim_P3Buttresses")),
-			GCachedSpireP3ButtressesMesh.Get(),
-			FVector(0.0, 0.0, 3100.0),
-			EAnimatedVisualKind::SpireP3Buttresses);
-		AttachOrSyncAnimatedComponent(
-			Elevator,
-			FName(TEXT("FF_SpireAnim_P3AstroOuter")),
-			GCachedSpireP3AstrolabeOuterMesh.Get(),
-			FVector(0.0, 0.0, 4600.0),
-			EAnimatedVisualKind::SpireP3AstroOuter);
-		AttachOrSyncAnimatedComponent(
-			Elevator,
-			FName(TEXT("FF_SpireAnim_P3AstroInner")),
-			GCachedSpireP3AstrolabeInnerMesh.Get(),
-			FVector(0.0, 0.0, 4600.0),
-			EAnimatedVisualKind::SpireP3AstroInner);
-		AttachOrSyncAnimatedComponent(
-			Elevator,
-			FName(TEXT("FF_SpireAnim_P3Beacons")),
-			GCachedSpireP3BeaconsMesh.Get(),
-			FVector(0.0, 0.0, 5850.0),
-			EAnimatedVisualKind::SpireP3Beacons);
-	}
-	else if (VisualPhase == 4)
-	{
-		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P2"));
-		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P3"));
-		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P5"));
-		AttachOrSyncAnimatedComponent(
-			Elevator,
-			FName(TEXT("FF_SpireAnim_P4Islands")),
-			GCachedSpireP4FloatingIslandsMesh.Get(),
-			FVector(0.0, 0.0, 4200.0),
-			EAnimatedVisualKind::SpireP4Islands);
-		AttachOrSyncAnimatedComponent(
-			Elevator,
-			FName(TEXT("FF_SpireAnim_P4Halo")),
-			GCachedSpireP4ConstellationHaloMesh.Get(),
-			FVector(0.0, 0.0, 6600.0),
-			EAnimatedVisualKind::SpireP4Halo);
-	}
-	else
-	{
-		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P2"));
-		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P3"));
-		DestroyAnimatedComponentsByPrefix(Elevator, TEXT("FF_SpireAnim_P4"));
-		AttachOrSyncAnimatedComponent(
-			Elevator,
-			FName(TEXT("FF_SpireAnim_P5Sanctuaries")),
-			GCachedSpireP5FloatingSanctuariesMesh.Get(),
-			FVector(0.0, 0.0, 10800.0),
-			EAnimatedVisualKind::SpireP5Sanctuaries);
-		AttachOrSyncAnimatedComponent(
-			Elevator,
-			FName(TEXT("FF_SpireAnim_P5Crown")),
-			GCachedSpireP5CelestialCrownMesh.Get(),
-			FVector(0.0, 0.0, 14600.0),
-			EAnimatedVisualKind::SpireP5Crown);
-		AttachOrSyncAnimatedComponent(
-			Elevator,
-			FName(TEXT("FF_SpireAnim_P5Aurora")),
-			GCachedSpireP5AuroraRibbonsMesh.Get(),
-			FVector(0.0, 0.0, 16500.0),
-			EAnimatedVisualKind::SpireP5Aurora);
-	}
+#endif
 
 	if (bSwapped)
 	{
@@ -10309,7 +10461,7 @@ bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator* Elev
 
 void FFantisVisualPatcher::RefreshSpirePhaseVisuals(AFGGamePhaseManager* Manager)
 {
-	if (!IsValid(Manager) || IsRunningDedicatedServer() || !IsInGameThread())
+	if (!IsValid(Manager) || !IsInGameThread())
 	{
 		return;
 	}
@@ -10323,9 +10475,15 @@ void FFantisVisualPatcher::RefreshSpirePhaseVisuals(AFGGamePhaseManager* Manager
 	{
 		ApplySpirePhaseVisual(*It, CurrentPhase);
 	}
-	RefreshSkyRunicCircles(World, CurrentPhase);
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		RefreshSkyRunicCircles(World, CurrentPhase);
+	}
+#endif
 }
 
+#if !UE_SERVER
 void FFantisVisualPatcher::PatchProjectAssemblyVisuals(AFGProjectAssembly* ProjectAssembly)
 {
 	if (!IsValid(ProjectAssembly) || ProjectAssembly->IsActorBeingDestroyed() || IsRunningDedicatedServer() || !IsInGameThread())
@@ -11010,6 +11168,7 @@ void FFantisVisualPatcher::StartPhase5GrandFinale(UWorld* World, float StartAtSe
 		GEngine->AddOnScreenDebugMessage(-1, 6.0f, FColor::Cyan, LogMsg);
 	}
 }
+#endif
 
 bool FFantisVisualPatcher::ApplyFactoryLegsSettingsOverride()
 {
@@ -11028,9 +11187,12 @@ bool FFantisVisualPatcher::ApplyFactoryLegsSettingsOverride()
 	auto KeepStaticMeshWithMaterials = [](UStaticMesh* Mesh)
 	{
 		FFantisFactoryModule::KeepAssetAlive(Mesh);
-		for (const FStaticMaterial& MatSlot : Mesh->GetStaticMaterials())
+		if (!IsRunningDedicatedServer())
 		{
-			FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+			for (const FStaticMaterial& MatSlot : Mesh->GetStaticMaterials())
+			{
+				FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+			}
 		}
 	};
 	KeepStaticMeshWithMaterials(StoneLegMesh);
@@ -11075,6 +11237,7 @@ bool FFantisVisualPatcher::ApplyFactoryLegsSettingsOverride()
 	return PatchedTargets > 0;
 }
 
+#if !UE_SERVER
 bool FFantisVisualPatcher::ApplyProductionIndicatorGlobalOverride()
 {
 	if (IsRunningDedicatedServer())
@@ -11292,6 +11455,7 @@ bool FFantisVisualPatcher::ApplyProductionIndicatorGlobalOverride()
 		PatchedCount);
 	return true;
 }
+#endif
 
 bool FFantisVisualPatcher::PatchFactoryLegsComponent(UFGFactoryLegsComponent* LegsComp, const FFantisResolvedOverride& Resolved)
 {
@@ -11316,7 +11480,7 @@ bool FFantisVisualPatcher::PatchFactoryLegsComponent(UFGFactoryLegsComponent* Le
 
 void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 {
-	if (!IsValid(Buildable) || IsRunningDedicatedServer())
+	if (!IsValid(Buildable))
 	{
 		return;
 	}
@@ -11355,15 +11519,20 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 		PatchElevatorSparseData(ElevatorBuildable);
 	}
 
-	if (UStaticMesh* LanternMesh = GCachedIndicatorLanternMesh.Get())
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
 	{
-		TArray<UFGProductionIndicatorInstanceComponent*> IndicatorComponents;
-		Buildable->GetComponents<UFGProductionIndicatorInstanceComponent>(IndicatorComponents);
-		for (UFGProductionIndicatorInstanceComponent* IndComp : IndicatorComponents)
+		if (UStaticMesh* LanternMesh = GCachedIndicatorLanternMesh.Get())
 		{
-			PatchIndicatorMeshComponent(IndComp, LanternMesh, true);
+			TArray<UFGProductionIndicatorInstanceComponent*> IndicatorComponents;
+			Buildable->GetComponents<UFGProductionIndicatorInstanceComponent>(IndicatorComponents);
+			for (UFGProductionIndicatorInstanceComponent* IndComp : IndicatorComponents)
+			{
+				PatchIndicatorMeshComponent(IndComp, LanternMesh, true);
+			}
 		}
 	}
+#endif
 
 	const FFantisResolvedOverride* Resolved = GRuntimeOverridesByClass.Find(Buildable->GetClass());
 	if (!Resolved || !Resolved->ReplacementMesh.IsValid())
@@ -11414,7 +11583,8 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 		if (AFGBuildablePipeBase* Pipe = Cast<AFGBuildablePipeBase>(Buildable))
 		{
 			Pipe->mMesh = Resolved->ReplacementMesh.Get();
-			if (IsValid(Pipe->mMesh))
+#if !UE_SERVER
+			if (!IsRunningDedicatedServer() && IsValid(Pipe->mMesh))
 			{
 				if (UMaterialInterface* SplineMat = Pipe->mMesh->GetMaterial(0))
 				{
@@ -11422,6 +11592,7 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 					Pipe->mSplineMeshMaterial = SplineMat;
 				}
 			}
+#endif
 		}
 	}
 
@@ -11477,7 +11648,10 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 						{
 							SMC->SetStaticMesh(ExpectedStageMesh);
 						}
-						SMC->EmptyOverrideMaterials();
+						if (!IsRunningDedicatedServer())
+						{
+							SMC->EmptyOverrideMaterials();
+						}
 						if (UFGColoredInstanceMeshProxy* Proxy = Cast<UFGColoredInstanceMeshProxy>(SMC))
 						{
 							Proxy->mBlockColoring = Resolved->bBlockVanillaColoring;
@@ -11560,240 +11734,263 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 		}
 	}
 
-	if (AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Buildable))
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
 	{
-		OnFactoryProductionEffectsStarted(Factory, false);
-	}
-
-	if (!Buildable->IsTemplate())
-	{
-		static const FName kGuildTributeKilnId(TEXT("Stage2_GuildTributeKiln"));
-		if (Resolved->Id == kGuildTributeKilnId)
+		if (AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Buildable))
 		{
-			SuppressResourceSinkDebrisVfx(Buildable);
-			GActiveResourceSinks.AddUnique(Buildable);
-			EnsureVisualAnimTickerStarted();
+			OnFactoryProductionEffectsStarted(Factory, false);
 		}
 
-		static const FName kGrandRailwayTerminalId(TEXT("Stage6_GrandRailwayTerminal"));
-		if (Resolved->Id == kGrandRailwayTerminalId)
+		if (!Buildable->IsTemplate())
 		{
-			SyncGrandTerminalSignRenderers(Buildable);
-			GTrackedRailroadStations.AddUnique(Buildable);
-			EnsureVisualAnimTickerStarted();
-		}
+			static const FName kGuildTributeKilnId(TEXT("Stage2_GuildTributeKiln"));
+			if (Resolved->Id == kGuildTributeKilnId)
+			{
+				SuppressResourceSinkDebrisVfx(Buildable);
+				GActiveResourceSinks.AddUnique(Buildable);
+				EnsureVisualAnimTickerStarted();
+			}
 
-		static const FName kWaterWheelPumpId(TEXT("Stage3_WaterWheelPump"));
-		static const FName kGrandAssemblerId(TEXT("Stage4_ClockworkGrandAssembler"));
-		static const FName kDeepCoreDrillId(TEXT("Stage4_DeepCoreDrill"));
-		static const FName kAetherCapacitorId(TEXT("Stage4_AetherCapacitor"));
-		static const FName kScryingSpireId(TEXT("Stage6_AstralScryingSpire"));
-		static const FName kPowerAugmenterId(TEXT("Stage6_AstralPowerAugmenter"));
-		static const FName kCalcinatorId(TEXT("Stage7_AlchemicalCalcinator"));
-		static const FName kManaCoreId(TEXT("Stage8_ManaCoreReactor"));
-		static const FName kDeepBoreMk3Id(TEXT("Stage8_RunedDeepBoreMk3"));
-		static const FName kMonolithId(TEXT("Stage8_RunicResonanceMonolith"));
-		static const FName kCelestialAltarId(TEXT("Stage9_CelestialAltar"));
-		static const FName kSingularityForgeId(TEXT("Stage9_ArcaneSingularityForge"));
-		static const FName kMainAstralGateId(TEXT("Stage9_MainAstralGate"));
-		static const FName kSatelliteAstralGateId(TEXT("Stage9_SatelliteAstralGate"));
-		if (Resolved->Id == kWaterWheelPumpId
-			|| Resolved->Id == kGrandAssemblerId
-			|| Resolved->Id == kDeepCoreDrillId
-			|| Resolved->Id == kAetherCapacitorId
-			|| Resolved->Id == kScryingSpireId
-			|| Resolved->Id == kPowerAugmenterId
-			|| Resolved->Id == kCalcinatorId
-			|| Resolved->Id == kManaCoreId
-			|| Resolved->Id == kDeepBoreMk3Id
-			|| Resolved->Id == kMonolithId
-			|| Resolved->Id == kCelestialAltarId
-			|| Resolved->Id == kSingularityForgeId
-			|| Resolved->Id == kMainAstralGateId
-			|| Resolved->Id == kSatelliteAstralGateId)
-		{
-			if (!GCachedWaterWheelPumpWheelMesh.IsValid()
-				|| !GCachedGrandAssemblerCamsMesh.IsValid()
-				|| !GCachedDeepCoreDrillBitMesh.IsValid()
-				|| !GCachedAetherCapacitorRotorMesh.IsValid()
-				|| !GCachedScryingSpireCrownMesh.IsValid()
-				|| !GCachedPowerAugmenterCoreMesh.IsValid()
-				|| !GCachedCalcinatorAgitatorMesh.IsValid()
-				|| !GCachedManaCoreReactorRingMesh.IsValid()
-				|| !GCachedDeepBoreMk3BitMesh.IsValid()
-				|| !GCachedMonolithRingMesh.IsValid()
-				|| !GCachedCelestialAltarAstrolabeMesh.IsValid()
-				|| !GCachedSingularityForgeNebulaCoreMesh.IsValid()
-				|| !GCachedSingularityForgeRingsMesh.IsValid()
-				|| !GCachedAstralGateHaloMesh.IsValid())
+			static const FName kGrandRailwayTerminalId(TEXT("Stage6_GrandRailwayTerminal"));
+			if (Resolved->Id == kGrandRailwayTerminalId)
 			{
-				ApplySpirePhaseVisualCaches();
+				SyncGrandTerminalSignRenderers(Buildable);
+				GTrackedRailroadStations.AddUnique(Buildable);
+				EnsureVisualAnimTickerStarted();
 			}
-			if (Resolved->Id == kWaterWheelPumpId)
-			{
-				SuppressWaterPumpFloatingVfx(Buildable);
-				AttachOrSyncAnimatedComponent(
-					Buildable,
-					FName(TEXT("FF_Anim_WaterWheelPumpWheel")),
-					GCachedWaterWheelPumpWheelMesh.Get(),
-					FVector(345.0, 140.0, 250.0),
-					EAnimatedVisualKind::WaterWheelPumpWheel);
-			}
-			else if (Resolved->Id == kGrandAssemblerId)
-			{
-				AttachOrSyncAnimatedComponent(
-					Buildable,
-					FName(TEXT("FF_Anim_GrandAssemblerCams")),
-					GCachedGrandAssemblerCamsMesh.Get(),
-					FVector(0.0, 0.0, 740.0),
-					EAnimatedVisualKind::GrandAssemblerCams);
-			}
-			else if (Resolved->Id == kDeepCoreDrillId)
-			{
-				AttachOrSyncAnimatedComponent(
-					Buildable,
-					FName(TEXT("FF_Anim_DeepCoreDrillBit")),
-					GCachedDeepCoreDrillBitMesh.Get(),
-					FVector(0.0, 0.0, 260.0),
-					EAnimatedVisualKind::DeepCoreDrillBit);
-			}
-			else if (Resolved->Id == kAetherCapacitorId)
-			{
-				AttachOrSyncAnimatedComponent(
-					Buildable,
-					FName(TEXT("FF_Anim_AetherCapacitorRotor")),
-					GCachedAetherCapacitorRotorMesh.Get(),
-					FVector(0.0, 0.0, 560.0),
-					EAnimatedVisualKind::AetherCapacitorRotor);
-			}
-			else if (Resolved->Id == kScryingSpireId)
-			{
-				AttachOrSyncAnimatedComponent(
-					Buildable,
-					FName(TEXT("FF_Anim_ScryingSpireCrown")),
-					GCachedScryingSpireCrownMesh.Get(),
-					FVector(0.0, 0.0, 10400.0),
-					EAnimatedVisualKind::ScryingSpireCrown);
-			}
-			else if (Resolved->Id == kPowerAugmenterId)
-			{
-				AttachOrSyncAnimatedComponent(
-					Buildable,
-					FName(TEXT("FF_Anim_PowerAugmenterCore")),
-					GCachedPowerAugmenterCoreMesh.Get(),
-					FVector(0.0, 0.0, 1130.0),
-					EAnimatedVisualKind::PowerAugmenterCore);
-			}
-			else if (Resolved->Id == kCalcinatorId)
-			{
-				SuppressBlenderLiquidAndVfx(Buildable);
-				AttachOrSyncAnimatedComponent(
-					Buildable,
-					FName(TEXT("FF_Anim_CalcinatorAgitator")),
-					GCachedCalcinatorAgitatorMesh.Get(),
-					FVector(0.0, 0.0, 0.0),
-					EAnimatedVisualKind::CalcinatorAgitator);
-			}
-			else if (Resolved->Id == kManaCoreId)
-			{
-				AttachOrSyncAnimatedComponent(
-					Buildable,
-					FName(TEXT("FF_Anim_ManaCoreRing")),
-					GCachedManaCoreReactorRingMesh.Get(),
-					FVector(0.0, 0.0, 3920.0),
-					EAnimatedVisualKind::ManaCoreRing);
-			}
-			else if (Resolved->Id == kDeepBoreMk3Id)
-			{
-				AttachOrSyncAnimatedComponent(
-					Buildable,
-					FName(TEXT("FF_Anim_DeepBoreMk3Bit")),
-					GCachedDeepBoreMk3BitMesh.Get(),
-					FVector(0.0, 0.0, 50.0),
-					EAnimatedVisualKind::DeepBoreMk3Bit);
-			}
-			else if (Resolved->Id == kMonolithId)
-			{
-				AttachOrSyncAnimatedComponent(
-					Buildable,
-					FName(TEXT("FF_Anim_MonolithRing")),
-					GCachedMonolithRingMesh.Get(),
-					FVector(1130.0, 0.0, 2450.0),
-					EAnimatedVisualKind::MonolithRing);
-			}
-			else if (Resolved->Id == kCelestialAltarId)
-			{
-				AttachOrSyncAnimatedComponent(
-					Buildable,
-					FName(TEXT("FF_Anim_CelestialAltarAstrolabe")),
-					GCachedCelestialAltarAstrolabeMesh.Get(),
-					FVector(0.0, 0.0, 760.0),
-					EAnimatedVisualKind::CelestialAltarAstrolabe);
-			}
-			else if (Resolved->Id == kSingularityForgeId)
-			{
-				AttachOrSyncAnimatedComponent(
-					Buildable,
-					FName(TEXT("FF_Anim_SingularityForgeNebulaCore")),
-					GCachedSingularityForgeNebulaCoreMesh.Get(),
-					FVector(0.0, 0.0, 1050.0),
-					EAnimatedVisualKind::SingularityForgeNebulaCore);
-				AttachOrSyncAnimatedComponent(
-					Buildable,
-					FName(TEXT("FF_Anim_SingularityForgeRings")),
-					GCachedSingularityForgeRingsMesh.Get(),
-					FVector(0.0, 0.0, 1050.0),
-					EAnimatedVisualKind::SingularityForgeRings);
-			}
-			else if (Resolved->Id == kMainAstralGateId || Resolved->Id == kSatelliteAstralGateId)
-			{
-				AttachOrSyncAnimatedComponent(
-					Buildable,
-					FName(TEXT("FF_Anim_AstralGateHalo")),
-					GCachedAstralGateHaloMesh.Get(),
-					FVector(125.0, 0.0, 395.0),
-					EAnimatedVisualKind::AstralGateHalo);
-			}
-		}
 
-		if (AFGBuildableRailroadSignal* Signal = Cast<AFGBuildableRailroadSignal>(Buildable))
-		{
-			PatchRailroadSignalVisuals(Signal);
-		}
-
-		if (Resolved->Id == FName(TEXT("Stage3_PipeSightRing")))
-		{
-			if (AFGBuildablePipelineFlowIndicator* FlowInd = Cast<AFGBuildablePipelineFlowIndicator>(Buildable))
+			static const FName kWaterWheelPumpId(TEXT("Stage3_WaterWheelPump"));
+			static const FName kGrandAssemblerId(TEXT("Stage4_ClockworkGrandAssembler"));
+			static const FName kDeepCoreDrillId(TEXT("Stage4_DeepCoreDrill"));
+			static const FName kAetherCapacitorId(TEXT("Stage4_AetherCapacitor"));
+			static const FName kScryingSpireId(TEXT("Stage6_AstralScryingSpire"));
+			static const FName kPowerAugmenterId(TEXT("Stage6_AstralPowerAugmenter"));
+			static const FName kCalcinatorId(TEXT("Stage7_AlchemicalCalcinator"));
+			static const FName kManaCoreId(TEXT("Stage8_ManaCoreReactor"));
+			static const FName kDeepBoreMk3Id(TEXT("Stage8_RunedDeepBoreMk3"));
+			static const FName kMonolithId(TEXT("Stage8_RunicResonanceMonolith"));
+			static const FName kCelestialAltarId(TEXT("Stage9_CelestialAltar"));
+			static const FName kSingularityForgeId(TEXT("Stage9_ArcaneSingularityForge"));
+			static const FName kMainAstralGateId(TEXT("Stage9_MainAstralGate"));
+			static const FName kSatelliteAstralGateId(TEXT("Stage9_SatelliteAstralGate"));
+			if (Resolved->Id == kWaterWheelPumpId
+				|| Resolved->Id == kGrandAssemblerId
+				|| Resolved->Id == kDeepCoreDrillId
+				|| Resolved->Id == kAetherCapacitorId
+				|| Resolved->Id == kScryingSpireId
+				|| Resolved->Id == kPowerAugmenterId
+				|| Resolved->Id == kCalcinatorId
+				|| Resolved->Id == kManaCoreId
+				|| Resolved->Id == kDeepBoreMk3Id
+				|| Resolved->Id == kMonolithId
+				|| Resolved->Id == kCelestialAltarId
+				|| Resolved->Id == kSingularityForgeId
+				|| Resolved->Id == kMainAstralGateId
+				|| Resolved->Id == kSatelliteAstralGateId)
 			{
-				if (IsValid(FlowInd->mIndicatorComponent))
+				if (!GCachedWaterWheelPumpWheelMesh.IsValid()
+					|| !GCachedGrandAssemblerCamsMesh.IsValid()
+					|| !GCachedDeepCoreDrillBitMesh.IsValid()
+					|| !GCachedAetherCapacitorRotorMesh.IsValid()
+					|| !GCachedScryingSpireCrownMesh.IsValid()
+					|| !GCachedPowerAugmenterCoreMesh.IsValid()
+					|| !GCachedCalcinatorAgitatorMesh.IsValid()
+					|| !GCachedManaCoreReactorRingMesh.IsValid()
+					|| !GCachedDeepBoreMk3BitMesh.IsValid()
+					|| !GCachedMonolithRingMesh.IsValid()
+					|| !GCachedCelestialAltarAstrolabeMesh.IsValid()
+					|| !GCachedSingularityForgeNebulaCoreMesh.IsValid()
+					|| !GCachedSingularityForgeRingsMesh.IsValid()
+					|| !GCachedAstralGateHaloMesh.IsValid())
 				{
-					PatchStaticMeshComponent(FlowInd->mIndicatorComponent, *Resolved);
+					ApplySpirePhaseVisualCaches();
+				}
+				if (Resolved->Id == kWaterWheelPumpId)
+				{
+					SuppressWaterPumpFloatingVfx(Buildable);
+					AttachOrSyncAnimatedComponent(
+						Buildable,
+						FName(TEXT("FF_Anim_WaterWheelPumpWheel")),
+						GCachedWaterWheelPumpWheelMesh.Get(),
+						FVector(345.0, 140.0, 250.0),
+						EAnimatedVisualKind::WaterWheelPumpWheel);
+				}
+				else if (Resolved->Id == kGrandAssemblerId)
+				{
+					AttachOrSyncAnimatedComponent(
+						Buildable,
+						FName(TEXT("FF_Anim_GrandAssemblerCams")),
+						GCachedGrandAssemblerCamsMesh.Get(),
+						FVector(0.0, 0.0, 740.0),
+						EAnimatedVisualKind::GrandAssemblerCams);
+				}
+				else if (Resolved->Id == kDeepCoreDrillId)
+				{
+					AttachOrSyncAnimatedComponent(
+						Buildable,
+						FName(TEXT("FF_Anim_DeepCoreDrillBit")),
+						GCachedDeepCoreDrillBitMesh.Get(),
+						FVector(0.0, 0.0, 260.0),
+						EAnimatedVisualKind::DeepCoreDrillBit);
+				}
+				else if (Resolved->Id == kAetherCapacitorId)
+				{
+					AttachOrSyncAnimatedComponent(
+						Buildable,
+						FName(TEXT("FF_Anim_AetherCapacitorRotor")),
+						GCachedAetherCapacitorRotorMesh.Get(),
+						FVector(0.0, 0.0, 560.0),
+						EAnimatedVisualKind::AetherCapacitorRotor);
+				}
+				else if (Resolved->Id == kScryingSpireId)
+				{
+					AttachOrSyncAnimatedComponent(
+						Buildable,
+						FName(TEXT("FF_Anim_ScryingSpireCrown")),
+						GCachedScryingSpireCrownMesh.Get(),
+						FVector(0.0, 0.0, 10400.0),
+						EAnimatedVisualKind::ScryingSpireCrown);
+				}
+				else if (Resolved->Id == kPowerAugmenterId)
+				{
+					AttachOrSyncAnimatedComponent(
+						Buildable,
+						FName(TEXT("FF_Anim_PowerAugmenterCore")),
+						GCachedPowerAugmenterCoreMesh.Get(),
+						FVector(0.0, 0.0, 1130.0),
+						EAnimatedVisualKind::PowerAugmenterCore);
+				}
+				else if (Resolved->Id == kCalcinatorId)
+				{
+					SuppressBlenderLiquidAndVfx(Buildable);
+					AttachOrSyncAnimatedComponent(
+						Buildable,
+						FName(TEXT("FF_Anim_CalcinatorAgitator")),
+						GCachedCalcinatorAgitatorMesh.Get(),
+						FVector(0.0, 0.0, 0.0),
+						EAnimatedVisualKind::CalcinatorAgitator);
+				}
+				else if (Resolved->Id == kManaCoreId)
+				{
+					AttachOrSyncAnimatedComponent(
+						Buildable,
+						FName(TEXT("FF_Anim_ManaCoreRing")),
+						GCachedManaCoreReactorRingMesh.Get(),
+						FVector(0.0, 0.0, 3920.0),
+						EAnimatedVisualKind::ManaCoreRing);
+				}
+				else if (Resolved->Id == kDeepBoreMk3Id)
+				{
+					AttachOrSyncAnimatedComponent(
+						Buildable,
+						FName(TEXT("FF_Anim_DeepBoreMk3Bit")),
+						GCachedDeepBoreMk3BitMesh.Get(),
+						FVector(0.0, 0.0, 50.0),
+						EAnimatedVisualKind::DeepBoreMk3Bit);
+				}
+				else if (Resolved->Id == kMonolithId)
+				{
+					AttachOrSyncAnimatedComponent(
+						Buildable,
+						FName(TEXT("FF_Anim_MonolithRing")),
+						GCachedMonolithRingMesh.Get(),
+						FVector(1130.0, 0.0, 2450.0),
+						EAnimatedVisualKind::MonolithRing);
+				}
+				else if (Resolved->Id == kCelestialAltarId)
+				{
+					AttachOrSyncAnimatedComponent(
+						Buildable,
+						FName(TEXT("FF_Anim_CelestialAltarAstrolabe")),
+						GCachedCelestialAltarAstrolabeMesh.Get(),
+						FVector(0.0, 0.0, 760.0),
+						EAnimatedVisualKind::CelestialAltarAstrolabe);
+				}
+				else if (Resolved->Id == kSingularityForgeId)
+				{
+					AttachOrSyncAnimatedComponent(
+						Buildable,
+						FName(TEXT("FF_Anim_SingularityForgeNebulaCore")),
+						GCachedSingularityForgeNebulaCoreMesh.Get(),
+						FVector(0.0, 0.0, 1050.0),
+						EAnimatedVisualKind::SingularityForgeNebulaCore);
+					AttachOrSyncAnimatedComponent(
+						Buildable,
+						FName(TEXT("FF_Anim_SingularityForgeRings")),
+						GCachedSingularityForgeRingsMesh.Get(),
+						FVector(0.0, 0.0, 1050.0),
+						EAnimatedVisualKind::SingularityForgeRings);
+				}
+				else if (Resolved->Id == kMainAstralGateId || Resolved->Id == kSatelliteAstralGateId)
+				{
+					AttachOrSyncAnimatedComponent(
+						Buildable,
+						FName(TEXT("FF_Anim_AstralGateHalo")),
+						GCachedAstralGateHaloMesh.Get(),
+						FVector(125.0, 0.0, 395.0),
+						EAnimatedVisualKind::AstralGateHalo);
 				}
 			}
 		}
+	}
+#endif
+
+	if (AFGBuildableRailroadSignal* Signal = Cast<AFGBuildableRailroadSignal>(Buildable))
+	{
+		PatchRailroadSignalVisuals(Signal);
+	}
+
+	if (Resolved->Id == FName(TEXT("Stage3_PipeSightRing")))
+	{
+		if (AFGBuildablePipelineFlowIndicator* FlowInd = Cast<AFGBuildablePipelineFlowIndicator>(Buildable))
+		{
+			if (IsValid(FlowInd->mIndicatorComponent))
+			{
+				PatchStaticMeshComponent(FlowInd->mIndicatorComponent, *Resolved);
+			}
+		}
+	}
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
 		AttachFluidVisualsIfApplicable(Buildable, Resolved->Id);
 	}
+#endif
 
 	PatchBlueprintDesignerMeshes(Buildable, *Resolved);
 
 	if (AFGBuildableSpaceElevator* Elevator = Cast<AFGBuildableSpaceElevator>(Buildable))
 	{
 		ApplySpirePhaseVisualCaches();
-		EnsureVisualAnimTickerStarted();
-		GTrackedSpireBuildEffects.Add(Elevator, Elevator->IsPlayingBuildEffect());
 		if (AFGGamePhaseManager* PhaseMgr = AFGGamePhaseManager::Get(Elevator->GetWorld()))
 		{
 			const UFGGamePhase* CurrentPhase = PhaseMgr->GetCurrentGamePhase();
 			ApplySpirePhaseVisual(Elevator, CurrentPhase);
-			RefreshSkyRunicCircles(Elevator->GetWorld(), CurrentPhase);
+#if !UE_SERVER
+			if (!IsRunningDedicatedServer())
+			{
+				EnsureVisualAnimTickerStarted();
+				GTrackedSpireBuildEffects.Add(Elevator, Elevator->IsPlayingBuildEffect());
+				RefreshSkyRunicCircles(Elevator->GetWorld(), CurrentPhase);
+			}
+#endif
 		}
 		else
 		{
-			RefreshSkyRunicCircles(Elevator->GetWorld(), nullptr);
+#if !UE_SERVER
+			if (!IsRunningDedicatedServer())
+			{
+				EnsureVisualAnimTickerStarted();
+				GTrackedSpireBuildEffects.Add(Elevator, Elevator->IsPlayingBuildEffect());
+				RefreshSkyRunicCircles(Elevator->GetWorld(), nullptr);
+			}
+#endif
 		}
 	}
 }
 
+#if !UE_SERVER
 bool FFantisVisualPatcher::EnsureObjectScannerReskinMaterials()
 {
 	if (GCachedObjectScannerReskinMID_3P.IsValid() && GCachedObjectScannerReskinMID_1P.IsValid())
@@ -12979,10 +13176,11 @@ void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHo
 		}
 	}
 }
+#endif
 
 void FFantisVisualPatcher::PatchRailroadSignalVisuals(AFGBuildableRailroadSignal* Signal)
 {
-	if (!IsValid(Signal) || IsRunningDedicatedServer() || Signal->IsTemplate())
+	if (!IsValid(Signal) || Signal->IsTemplate())
 	{
 		return;
 	}
@@ -12998,7 +13196,10 @@ void FFantisVisualPatcher::PatchRailroadSignalVisuals(AFGBuildableRailroadSignal
 		if (IsValid(TargetMesh) && SignalSMC->GetStaticMesh() != TargetMesh)
 		{
 			SignalSMC->SetStaticMesh(TargetMesh);
-			SignalSMC->EmptyOverrideMaterials();
+			if (!IsRunningDedicatedServer())
+			{
+				SignalSMC->EmptyOverrideMaterials();
+			}
 		}
 	}
 
@@ -13006,58 +13207,64 @@ void FFantisVisualPatcher::PatchRailroadSignalVisuals(AFGBuildableRailroadSignal
 	SignalSMC->mBlockBuildableCustomizationUpdates = true;
 	SignalSMC->mBlockColoring = true;
 
-	UStaticMesh* SigMesh = SignalSMC->GetStaticMesh();
-	if (!IsValid(SigMesh))
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
 	{
-		return;
-	}
+		UStaticMesh* SigMesh = SignalSMC->GetStaticMesh();
+		if (!IsValid(SigMesh))
+		{
+			return;
+		}
 
-	const ERailroadBlockValidation Validation = Signal->GetBlockValidation();
-	const ERailroadSignalAspect Aspect = Signal->GetAspect();
-	FLinearColor AspectColor(1.0f, 0.65f, 0.04f, 1.0f);
-	float AspectStrength = 6.5f;
-	if (Validation == ERailroadBlockValidation::RBV_Valid && Aspect != ERailroadSignalAspect::RSA_None)
-	{
-		switch (Aspect)
+		const ERailroadBlockValidation Validation = Signal->GetBlockValidation();
+		const ERailroadSignalAspect Aspect = Signal->GetAspect();
+		FLinearColor AspectColor(1.0f, 0.65f, 0.04f, 1.0f);
+		float AspectStrength = 6.5f;
+		if (Validation == ERailroadBlockValidation::RBV_Valid && Aspect != ERailroadSignalAspect::RSA_None)
 		{
-		case ERailroadSignalAspect::RSA_Clear:
-			AspectColor = FLinearColor(0.08f, 0.95f, 0.25f, 1.0f);
-			AspectStrength = 7.5f;
-			break;
-		case ERailroadSignalAspect::RSA_Stop:
-			AspectColor = FLinearColor(1.0f, 0.08f, 0.05f, 1.0f);
-			AspectStrength = 8.0f;
-			break;
-		case ERailroadSignalAspect::RSA_Dock:
-			AspectColor = FLinearColor(0.15f, 0.75f, 1.0f, 1.0f);
-			AspectStrength = 7.5f;
-			break;
-		default:
-			break;
+			switch (Aspect)
+			{
+			case ERailroadSignalAspect::RSA_Clear:
+				AspectColor = FLinearColor(0.08f, 0.95f, 0.25f, 1.0f);
+				AspectStrength = 7.5f;
+				break;
+			case ERailroadSignalAspect::RSA_Stop:
+				AspectColor = FLinearColor(1.0f, 0.08f, 0.05f, 1.0f);
+				AspectStrength = 8.0f;
+				break;
+			case ERailroadSignalAspect::RSA_Dock:
+				AspectColor = FLinearColor(0.15f, 0.75f, 1.0f, 1.0f);
+				AspectStrength = 7.5f;
+				break;
+			default:
+				break;
+			}
 		}
-	}
 
-	const TArray<FStaticMaterial>& StaticMats = SigMesh->GetStaticMaterials();
-	for (int32 SlotIdx = 0; SlotIdx < StaticMats.Num(); ++SlotIdx)
-	{
-		UMaterialInterface* BaseMat = StaticMats[SlotIdx].MaterialInterface;
-		if (!IsValid(BaseMat) || !BaseMat->GetName().Contains(TEXT("EmberGlow"), ESearchCase::IgnoreCase))
+		const TArray<FStaticMaterial>& StaticMats = SigMesh->GetStaticMaterials();
+		for (int32 SlotIdx = 0; SlotIdx < StaticMats.Num(); ++SlotIdx)
 		{
-			continue;
-		}
-		UMaterialInstanceDynamic* MID = Cast<UMaterialInstanceDynamic>(SignalSMC->GetMaterial(SlotIdx));
-		if (!IsValid(MID))
-		{
-			MID = SignalSMC->CreateDynamicMaterialInstance(SlotIdx, BaseMat);
-		}
-		if (IsValid(MID))
-		{
-			MID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), AspectColor);
-			MID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), AspectStrength);
+			UMaterialInterface* BaseMat = StaticMats[SlotIdx].MaterialInterface;
+			if (!IsValid(BaseMat) || !BaseMat->GetName().Contains(TEXT("EmberGlow"), ESearchCase::IgnoreCase))
+			{
+				continue;
+			}
+			UMaterialInstanceDynamic* MID = Cast<UMaterialInstanceDynamic>(SignalSMC->GetMaterial(SlotIdx));
+			if (!IsValid(MID))
+			{
+				MID = SignalSMC->CreateDynamicMaterialInstance(SlotIdx, BaseMat);
+			}
+			if (IsValid(MID))
+			{
+				MID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), AspectColor);
+				MID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), AspectStrength);
+			}
 		}
 	}
+#endif
 }
 
+#if !UE_SERVER
 void FFantisVisualPatcher::OnRailroadVehicleBeginPlay(AFGRailroadVehicle* Vehicle)
 {
 	if (!IsValid(Vehicle) || IsRunningDedicatedServer())
@@ -13364,35 +13571,6 @@ void FFantisVisualPatcher::OnDroneHologramBeginPlay(AFGBuildableDroneHologram* H
 		}
 	}
 }
-
-namespace
-{
-UStaticMesh* SelectWreckDebrisMesh(const FString& VanillaMeshName)
-{
-	int32 Index = -1;
-	if (VanillaMeshName.Contains(TEXT("01")) || VanillaMeshName.Contains(TEXT("05")))
-	{
-		Index = 0;
-	}
-	else if (VanillaMeshName.Contains(TEXT("02")) || VanillaMeshName.Contains(TEXT("06")))
-	{
-		Index = 1;
-	}
-	else if (VanillaMeshName.Contains(TEXT("03")) || VanillaMeshName.Contains(TEXT("07")))
-	{
-		Index = 2;
-	}
-	else if (VanillaMeshName.Contains(TEXT("04")) || VanillaMeshName.Contains(TEXT("08")))
-	{
-		Index = 3;
-	}
-	else
-	{
-		Index = static_cast<int32>(GetTypeHash(VanillaMeshName) % 4u);
-	}
-	return GCachedWreckDebrisMeshes[Index].Get();
-}
-} // namespace
 
 void FFantisVisualPatcher::PatchStartingPodVisuals(AFGStartingPod* Pod, int32 RetryAttempt)
 {
@@ -13742,29 +13920,41 @@ void FFantisVisualPatcher::PatchStartingPodBuildGun(AFGStartingPod* Pod)
 		}
 	}
 }
+#endif
 
 bool FFantisVisualPatcher::ApplyDropPodVisualCaches()
 {
-	UStaticMesh* BodyMesh = LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_ArrivalVessel_Body.SM_FF_ArrivalVessel_Body"),
-		GCachedArrivalVesselBodyMesh,
-		TEXT("arrival_vessel"));
-	UStaticMesh* DoorMesh = LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_ArrivalVessel_Door.SM_FF_ArrivalVessel_Door"),
-		GCachedArrivalVesselDoorMesh,
-		TEXT("arrival_vessel"));
-	UStaticMesh* ScreenMesh = LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_ArrivalVessel_Screen.SM_FF_ArrivalVessel_Screen"),
-		GCachedArrivalVesselScreenMesh,
-		TEXT("arrival_vessel"));
-	UStaticMesh* SeatMesh = LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_ArrivalVessel_Seat.SM_FF_ArrivalVessel_Seat"),
-		GCachedArrivalVesselSeatMesh,
-		TEXT("arrival_vessel"));
-	UStaticMesh* CrateMesh = LoadAndKeepStaticMeshAsset(
-		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_HubStorageBox.SM_FF_HubStorageBox"),
-		GCachedStartingPodCrateMesh,
-		TEXT("arrival_vessel_crate"));
+	bool bArrivalVesselOk = true;
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		UStaticMesh* BodyMesh = LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_ArrivalVessel_Body.SM_FF_ArrivalVessel_Body"),
+			GCachedArrivalVesselBodyMesh,
+			TEXT("arrival_vessel"));
+		UStaticMesh* DoorMesh = LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_ArrivalVessel_Door.SM_FF_ArrivalVessel_Door"),
+			GCachedArrivalVesselDoorMesh,
+			TEXT("arrival_vessel"));
+		UStaticMesh* ScreenMesh = LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_ArrivalVessel_Screen.SM_FF_ArrivalVessel_Screen"),
+			GCachedArrivalVesselScreenMesh,
+			TEXT("arrival_vessel"));
+		UStaticMesh* SeatMesh = LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_ArrivalVessel_Seat.SM_FF_ArrivalVessel_Seat"),
+			GCachedArrivalVesselSeatMesh,
+			TEXT("arrival_vessel"));
+		UStaticMesh* CrateMesh = LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_HubStorageBox.SM_FF_HubStorageBox"),
+			GCachedStartingPodCrateMesh,
+			TEXT("arrival_vessel_crate"));
+		bArrivalVesselOk = IsValid(BodyMesh)
+			&& IsValid(DoorMesh)
+			&& IsValid(ScreenMesh)
+			&& IsValid(SeatMesh)
+			&& IsValid(CrateMesh);
+	}
+#endif
 	UStaticMesh* CrashVesselMesh = LoadAndKeepStaticMeshAsset(
 		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_CrashSite_Vessel.SM_FF_CrashSite_Vessel"),
 		GCachedCrashSiteVesselMesh,
@@ -13783,13 +13973,18 @@ bool FFantisVisualPatcher::ApplyDropPodVisualCaches()
 		bDebrisOk = bDebrisOk && IsValid(Loaded);
 	}
 
-	if (UClass* StartPodClass = LoadObject<UClass>(nullptr, TEXT("/Game/FactoryGame/Buildable/Factory/TradingPost/BP_StartingPod.BP_StartingPod_C")))
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
 	{
-		if (AFGStartingPod* StartPodCDO = Cast<AFGStartingPod>(StartPodClass->GetDefaultObject()))
+		if (UClass* StartPodClass = LoadObject<UClass>(nullptr, TEXT("/Game/FactoryGame/Buildable/Factory/TradingPost/BP_StartingPod.BP_StartingPod_C")))
 		{
-			StartPodCDO->mDisplayName = FText::FromString(TEXT("Arrival Vessel"));
+			if (AFGStartingPod* StartPodCDO = Cast<AFGStartingPod>(StartPodClass->GetDefaultObject()))
+			{
+				StartPodCDO->mDisplayName = FText::FromString(TEXT("Arrival Vessel"));
+			}
 		}
 	}
+#endif
 	if (UClass* DropPodClass = LoadObject<UClass>(nullptr, TEXT("/Game/FactoryGame/World/Benefit/DropPod/BP_DropPod.BP_DropPod_C")))
 	{
 		if (AFGCrashSiteBaseActor* CrashCDO = Cast<AFGCrashSiteBaseActor>(DropPodClass->GetDefaultObject()))
@@ -13811,15 +14006,12 @@ bool FFantisVisualPatcher::ApplyDropPodVisualCaches()
 		}
 	}
 
-	return IsValid(BodyMesh)
-		&& IsValid(DoorMesh)
-		&& IsValid(ScreenMesh)
-		&& IsValid(SeatMesh)
-		&& IsValid(CrateMesh)
+	return (IsRunningDedicatedServer() ? true : bArrivalVesselOk)
 		&& IsValid(CrashVesselMesh)
 		&& bDebrisOk;
 }
 
+#if !UE_SERVER
 void FFantisVisualPatcher::OnStartingPodBeginPlay(AFGStartingPod* StartingPod)
 {
 	PatchStartingPodVisuals(StartingPod, 0);
@@ -13829,10 +14021,11 @@ void FFantisVisualPatcher::OnStartingPodIntroEvent(AFGStartingPod* StartingPod)
 {
 	PatchStartingPodVisuals(StartingPod, 0);
 }
+#endif
 
 void FFantisVisualPatcher::OnDropPodBeginPlay(AFGDropPod* DropPod)
 {
-	if (!IsValid(DropPod) || IsRunningDedicatedServer())
+	if (!IsValid(DropPod))
 	{
 		return;
 	}
@@ -13858,7 +14051,10 @@ void FFantisVisualPatcher::OnDropPodBeginPlay(AFGDropPod* DropPod)
 			if (VanillaSM != CrashVesselMesh && MeshName.Contains(TEXT("DropPod"), ESearchCase::IgnoreCase))
 			{
 				SMC->SetStaticMesh(CrashVesselMesh);
-				SMC->EmptyOverrideMaterials();
+				if (!IsRunningDedicatedServer())
+				{
+					SMC->EmptyOverrideMaterials();
+				}
 			}
 		}
 	}
@@ -13871,7 +14067,7 @@ void FFantisVisualPatcher::OnDropPodBeginPlay(AFGDropPod* DropPod)
 
 void FFantisVisualPatcher::OnCrashSiteDebrisActorBeginPlay(AFGCrashSiteDebrisActor* DebrisActor)
 {
-	if (!IsValid(DebrisActor) || IsRunningDedicatedServer())
+	if (!IsValid(DebrisActor))
 	{
 		return;
 	}
@@ -13898,14 +14094,17 @@ void FFantisVisualPatcher::OnCrashSiteDebrisActorBeginPlay(AFGCrashSiteDebrisAct
 		if (VanillaSM != Replacement)
 		{
 			MeshComp->SetStaticMesh(Replacement);
-			MeshComp->EmptyOverrideMaterials();
+			if (!IsRunningDedicatedServer())
+			{
+				MeshComp->EmptyOverrideMaterials();
+			}
 		}
 	}
 }
 
 void FFantisVisualPatcher::OnCrashSiteDebrisBeginPlay(AFGCrashSiteDebris* CrashDebris)
 {
-	if (!IsValid(CrashDebris) || IsRunningDedicatedServer())
+	if (!IsValid(CrashDebris))
 	{
 		return;
 	}
@@ -13942,7 +14141,10 @@ void FFantisVisualPatcher::OnCrashSiteDebrisBeginPlay(AFGCrashSiteDebris* CrashD
 				const float OldRadius = FMath::Max(1.0f, VanillaSM->GetBounds().SphereRadius);
 				const float NewRadius = FMath::Max(1.0f, Replacement->GetBounds().SphereRadius);
 				SMC->SetStaticMesh(Replacement);
-				SMC->EmptyOverrideMaterials();
+				if (!IsRunningDedicatedServer())
+				{
+					SMC->EmptyOverrideMaterials();
+				}
 				// Keep smaller simulated debris chunks (e.g., Spaceship_Debris_05..08) physically scaled
 				if (NewRadius > 1.35f * OldRadius)
 				{
@@ -13955,7 +14157,7 @@ void FFantisVisualPatcher::OnCrashSiteDebrisBeginPlay(AFGCrashSiteDebris* CrashD
 }
 void FFantisVisualPatcher::PatchElevatorSparseData(AFGBuildableElevator* Elevator)
 {
-	if (!IsValid(Elevator) || IsRunningDedicatedServer())
+	if (!IsValid(Elevator))
 	{
 		return;
 	}
@@ -13997,7 +14199,7 @@ void FFantisVisualPatcher::PatchElevatorSparseData(AFGBuildableElevator* Elevato
 
 void FFantisVisualPatcher::PatchElevatorCabinVisuals(AFGElevatorCabin* Cabin)
 {
-	if (!IsValid(Cabin) || IsRunningDedicatedServer())
+	if (!IsValid(Cabin))
 	{
 		return;
 	}
@@ -14030,7 +14232,10 @@ void FFantisVisualPatcher::PatchElevatorCabinVisuals(AFGElevatorCabin* Cabin)
 		if (IsValid(NewMesh) && Cur != NewMesh)
 		{
 			SMC->SetStaticMesh(NewMesh);
-			SMC->EmptyOverrideMaterials();
+			if (!IsRunningDedicatedServer())
+			{
+				SMC->EmptyOverrideMaterials();
+			}
 			if (UFGColoredInstanceMeshProxy* Proxy = Cast<UFGColoredInstanceMeshProxy>(SMC))
 			{
 				Proxy->mBlockColoring = true;
@@ -14042,12 +14247,18 @@ void FFantisVisualPatcher::PatchElevatorCabinVisuals(AFGElevatorCabin* Cabin)
 	if (IsValid(Cabin->mMeshComponent) && GCachedElevatorCabinMesh.IsValid())
 	{
 		Cabin->mMeshComponent->SetStaticMesh(GCachedElevatorCabinMesh.Get());
-		Cabin->mMeshComponent->EmptyOverrideMaterials();
+		if (!IsRunningDedicatedServer())
+		{
+			Cabin->mMeshComponent->EmptyOverrideMaterials();
+		}
 	}
 	if (IsValid(Cabin->mConsoleMeshComponent) && GCachedElevatorConsoleMesh.IsValid())
 	{
 		Cabin->mConsoleMeshComponent->SetStaticMesh(GCachedElevatorConsoleMesh.Get());
-		Cabin->mConsoleMeshComponent->EmptyOverrideMaterials();
+		if (!IsRunningDedicatedServer())
+		{
+			Cabin->mConsoleMeshComponent->EmptyOverrideMaterials();
+		}
 	}
 
 	TArray<UStaticMeshComponent*> SMCs;
@@ -14121,9 +14332,12 @@ bool FFantisVisualPatcher::ApplyElevatorVisualOverrides()
 			return nullptr;
 		}
 		FFantisFactoryModule::KeepAssetAlive(Loaded);
-		for (const FStaticMaterial& MatSlot : Loaded->GetStaticMaterials())
+		if (!IsRunningDedicatedServer())
 		{
-			FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+			for (const FStaticMaterial& MatSlot : Loaded->GetStaticMaterials())
+			{
+				FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+			}
 		}
 		OutCache = Loaded;
 		return Loaded;
@@ -14163,15 +14377,21 @@ bool FFantisVisualPatcher::ApplyElevatorVisualOverrides()
 		}
 	}
 
-	ApplyDescriptorIconsByPath(
-		TEXT("/Game/FactoryGame/Buildable/Factory/Elevator/Desc_Elevator.Desc_Elevator_C"),
-		TEXT("/FantisFactory/Shop/Icons/T_Icon_ClockworkElevator_256.T_Icon_ClockworkElevator_256"),
-		TEXT("/FantisFactory/Shop/Icons/T_Icon_ClockworkElevator_512.T_Icon_ClockworkElevator_512"),
-		TEXT("Shop_ClockworkElevator"));
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		ApplyDescriptorIconsByPath(
+			TEXT("/Game/FactoryGame/Buildable/Factory/Elevator/Desc_Elevator.Desc_Elevator_C"),
+			TEXT("/FantisFactory/Shop/Icons/T_Icon_ClockworkElevator_256.T_Icon_ClockworkElevator_256"),
+			TEXT("/FantisFactory/Shop/Icons/T_Icon_ClockworkElevator_512.T_Icon_ClockworkElevator_512"),
+			TEXT("Shop_ClockworkElevator"));
+	}
+#endif
 
 	return bAnyPatched;
 }
 
+#if !UE_SERVER
 bool FFantisVisualPatcher::ApplyFluidVisualCaches()
 {
 	auto LoadKeepMesh = [](const TCHAR* AssetPath, TWeakObjectPtr<UStaticMesh>& OutCache) -> UStaticMesh*
@@ -14522,35 +14742,21 @@ void FFantisVisualPatcher::AttachFluidVisualsIfApplicable(AFGBuildable* Buildabl
 	}
 }
 #else
-bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride&) { return false; }
 bool FFantisVisualPatcher::ApplyMaterialSetOverride(const TCHAR*, TArrayView<const TCHAR* const>, TArrayView<const TCHAR* const>, TFunctionRef<bool(const FString&)>, const TCHAR*, int32&, int32&) { return false; }
 bool FFantisVisualPatcher::ApplyFoundationMaterialOverrides() { return false; }
 bool FFantisVisualPatcher::ApplyWallMaterialOverrides() { return false; }
 bool FFantisVisualPatcher::ApplyDressedStoneFoundationOverrides() { return false; }
 bool FFantisVisualPatcher::ApplyDressedStoneWallOverrides() { return false; }
-bool FFantisVisualPatcher::ApplyFactoryLegsSettingsOverride() { return false; }
 bool FFantisVisualPatcher::ApplyProductionIndicatorGlobalOverride() { return false; }
-bool FFantisVisualPatcher::PatchFactoryLegsComponent(UFGFactoryLegsComponent*, const FFantisResolvedOverride&) { return false; }
-bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent*, const FFantisResolvedOverride&) { return false; }
-bool FFantisVisualPatcher::PatchSkeletalMeshComponent(USkeletalMeshComponent*, const FFantisResolvedOverride&) { return false; }
-int32 FFantisVisualPatcher::PatchConveyorLiftMeshes(AFGBuildableConveyorLift*, const FFantisResolvedOverride&) { return 0; }
-int32 FFantisVisualPatcher::PatchTradingPostStages(UObject*, UStaticMesh*) { return 0; }
 int32 FFantisVisualPatcher::PatchTradingPostHologramClass(UStaticMesh*) { return 0; }
 void FFantisVisualPatcher::OnTradingPostHologramBeginPlay(AFGTradingPostHologram*) {}
-int32 FFantisVisualPatcher::PatchBlueprintHierarchy(UClass*, const FFantisResolvedOverride&) { return 0; }
-int32 FFantisVisualPatcher::PatchLightweightInstances(AFGBuildable*, const FFantisResolvedOverride&) { return 0; }
-int32 FFantisVisualPatcher::PatchDecoratorFogPlanes(AFGBuildable*, const FFantisResolvedOverride&) { return 0; }
 void FFantisVisualPatcher::RelocateVatVfxNotifies(UStaticMeshComponent*, const FFantisResolvedOverride&) {}
 bool FFantisVisualPatcher::PatchDescriptorIcons(const FFantisVisualOverride&) { return false; }
 bool FFantisVisualPatcher::ApplyDescriptorIconsByPath(const FString&, const FString&, const FString&, const FString&) { return false; }
-void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable*) {}
 void FFantisVisualPatcher::OnFactoryProductionEffectsStarted(AFGBuildableFactory*, bool) {}
 bool FFantisVisualPatcher::ApplyEquipmentVisualCaches() { return false; }
 bool FFantisVisualPatcher::EnsureObjectScannerReskinMaterials() { return false; }
-bool FFantisVisualPatcher::ApplySpirePhaseVisualCaches() { return false; }
 bool FFantisVisualPatcher::ApplyVehicleVisualCaches() { return false; }
-bool FFantisVisualPatcher::ApplyDropPodVisualCaches() { return false; }
-bool FFantisVisualPatcher::ApplyElevatorVisualOverrides() { return false; }
 bool FFantisVisualPatcher::ApplyFluidVisualCaches() { return false; }
 void FFantisVisualPatcher::AttachFluidVisualsIfApplicable(AFGBuildable*, FName) {}
 bool FFantisVisualPatcher::ReadReservoirIndicatorData(const AFGBuildablePipeReservoir*, float& OutContentPct, float& OutFlowPct)
@@ -14559,11 +14765,6 @@ bool FFantisVisualPatcher::ReadReservoirIndicatorData(const AFGBuildablePipeRese
 	OutFlowPct = 0.0f;
 	return false;
 }
-void FFantisVisualPatcher::PatchElevatorSparseData(AFGBuildableElevator*) {}
-void FFantisVisualPatcher::PatchElevatorCabinVisuals(AFGElevatorCabin*) {}
-void FFantisVisualPatcher::OnElevatorCabinBeginPlay(AFGElevatorCabin*) {}
-bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator*, const UFGGamePhase*) { return false; }
-void FFantisVisualPatcher::RefreshSpirePhaseVisuals(AFGGamePhaseManager*) {}
 void FFantisVisualPatcher::PatchProjectAssemblyVisuals(AFGProjectAssembly*) {}
 void FFantisVisualPatcher::RefreshSkyRunicCircles(UWorld*, const UFGGamePhase*) {}
 void FFantisVisualPatcher::TriggerSkyRuneImpactSurge(UWorld*, float) {}
@@ -14581,7 +14782,6 @@ void FFantisVisualPatcher::PatchHandheldPortableMiner(AFGPortableMinerDispenser*
 void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle*) {}
 void FFantisVisualPatcher::OnWheeledVehicleProxyBeginPlay(AFGWheeledVehicleProxyActor*) {}
 void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHologram*) {}
-void FFantisVisualPatcher::PatchRailroadSignalVisuals(AFGBuildableRailroadSignal*) {}
 void FFantisVisualPatcher::OnRailroadVehicleBeginPlay(AFGRailroadVehicle*) {}
 void FFantisVisualPatcher::OnRailroadVehicleHologramBeginPlay(AFGRailroadVehicleHologram*) {}
 void FFantisVisualPatcher::OnDroneVehicleBeginPlay(AFGDroneVehicle*) {}
@@ -14591,8 +14791,5 @@ void FFantisVisualPatcher::OnStartingPodIntroEvent(AFGStartingPod*) {}
 void FFantisVisualPatcher::PatchStartingPodVisuals(AFGStartingPod*, int32) {}
 void FFantisVisualPatcher::PatchStartingPodCrates(AFGStartingPod*) {}
 void FFantisVisualPatcher::PatchStartingPodBuildGun(AFGStartingPod*) {}
-void FFantisVisualPatcher::OnDropPodBeginPlay(AFGDropPod*) {}
-void FFantisVisualPatcher::OnCrashSiteDebrisActorBeginPlay(AFGCrashSiteDebrisActor*) {}
-void FFantisVisualPatcher::OnCrashSiteDebrisBeginPlay(AFGCrashSiteDebris*) {}
 void FFantisVisualPatcher::OnMantaBeginPlay(AFGManta*) {}
 #endif

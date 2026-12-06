@@ -21,7 +21,6 @@
 
 namespace
 {
-#if !UE_SERVER
 TMap<FString, TWeakObjectPtr<UStaticMesh>> GCachedTurbineMeshes;
 
 UStaticMesh* LoadAndKeepTurbineMesh(const TCHAR* AssetPath)
@@ -45,14 +44,16 @@ UStaticMesh* LoadAndKeepTurbineMesh(const TCHAR* AssetPath)
 		return nullptr;
 	}
 	FFantisFactoryModule::KeepAssetAlive(Loaded);
-	for (const FStaticMaterial& MatSlot : Loaded->GetStaticMaterials())
+	if (!IsRunningDedicatedServer())
 	{
-		FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+		for (const FStaticMaterial& MatSlot : Loaded->GetStaticMaterials())
+		{
+			FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+		}
 	}
 	GCachedTurbineMeshes.Add(Key, Loaded);
 	return Loaded;
 }
-#endif
 } // namespace
 
 AFFBuildableSteamTurbine::AFFBuildableSteamTurbine()
@@ -155,30 +156,32 @@ const TCHAR* AFFBuildableSteamTurbine::GetTurbineLoopAudioAssetPath() const
 
 void AFFBuildableSteamTurbine::ConfigureCDOVisualsFor(AFFBuildableSteamTurbine* TargetCDO)
 {
-#if !UE_SERVER
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer() || !IsValid(TargetCDO))
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || !IsValid(TargetCDO))
 	{
 		return;
 	}
 	UStaticMesh* BodyMesh = LoadAndKeepTurbineMesh(TargetCDO->mBodyMeshAssetPath);
-	UStaticMesh* FlyMesh = LoadAndKeepTurbineMesh(TargetCDO->mFlywheelMeshAssetPath);
-
 	if (IsValid(BodyMesh) && IsValid(TargetCDO->mBodyMesh))
 	{
 		TargetCDO->mBodyMesh->SetStaticMesh(BodyMesh);
 	}
-	if (IsValid(FlyMesh) && IsValid(TargetCDO->mFlywheelMesh))
+
+	UStaticMesh* FlyMesh = nullptr;
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
 	{
-		TargetCDO->mFlywheelMesh->SetStaticMesh(FlyMesh);
+		FlyMesh = LoadAndKeepTurbineMesh(TargetCDO->mFlywheelMeshAssetPath);
+		if (IsValid(FlyMesh) && IsValid(TargetCDO->mFlywheelMesh))
+		{
+			TargetCDO->mFlywheelMesh->SetStaticMesh(FlyMesh);
+		}
 	}
+#endif
 	UE_LOG(LogFantisFactory, Log, TEXT("%s: Configured CDO visuals (Body=%s, Rotor=%s)."),
 		*TargetCDO->GetClass()->GetName(),
 		IsValid(BodyMesh) ? *BodyMesh->GetName() : TEXT("None"),
 		IsValid(FlyMesh) ? *FlyMesh->GetName() : TEXT("None"));
-#else
-	(void)TargetCDO;
-#endif
 }
 
 void AFFBuildableSteamTurbine::ConfigureCDOVisuals()
@@ -188,37 +191,46 @@ void AFFBuildableSteamTurbine::ConfigureCDOVisuals()
 
 void AFFBuildableSteamTurbine::ApplyCachedVisualMeshes()
 {
-#if !UE_SERVER
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer())
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet())
 	{
 		return;
 	}
 	UStaticMesh* BodyMesh = LoadAndKeepTurbineMesh(mBodyMeshAssetPath);
-	UStaticMesh* FlyMesh = LoadAndKeepTurbineMesh(mFlywheelMeshAssetPath);
 	if (IsValid(mBodyMesh) && IsValid(BodyMesh))
 	{
 		if (mBodyMesh->GetStaticMesh() != BodyMesh)
 		{
 			mBodyMesh->SetStaticMesh(BodyMesh);
-			mBodyMesh->EmptyOverrideMaterials();
+			if (!IsRunningDedicatedServer())
+			{
+				mBodyMesh->EmptyOverrideMaterials();
+			}
 		}
-		mBodyMesh->SetVisibility(true, false);
-		mBodyMesh->SetHiddenInGame(false, false);
+		if (!IsRunningDedicatedServer())
+		{
+			mBodyMesh->SetVisibility(true, false);
+			mBodyMesh->SetHiddenInGame(false, false);
+		}
 		if (IsValid(mCollisionBox))
 		{
 			mCollisionBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		}
 	}
-	if (IsValid(mFlywheelMesh) && IsValid(FlyMesh))
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
 	{
-		if (mFlywheelMesh->GetStaticMesh() != FlyMesh)
+		UStaticMesh* FlyMesh = LoadAndKeepTurbineMesh(mFlywheelMeshAssetPath);
+		if (IsValid(mFlywheelMesh) && IsValid(FlyMesh))
 		{
-			mFlywheelMesh->SetStaticMesh(FlyMesh);
-			mFlywheelMesh->EmptyOverrideMaterials();
+			if (mFlywheelMesh->GetStaticMesh() != FlyMesh)
+			{
+				mFlywheelMesh->SetStaticMesh(FlyMesh);
+				mFlywheelMesh->EmptyOverrideMaterials();
+			}
+			mFlywheelMesh->SetVisibility(true, false);
+			mFlywheelMesh->SetHiddenInGame(false, false);
 		}
-		mFlywheelMesh->SetVisibility(true, false);
-		mFlywheelMesh->SetHiddenInGame(false, false);
 	}
 #endif
 }

@@ -23,7 +23,14 @@ QA_DIR = REPO_ROOT / "assets/qa_renders/tier02"
 def _box(parts, name, center, size, mat, col, rot_deg=(0.0, 0.0, 0.0), bevel=0.005):
     parts.append(mp.create_part(name, mp.bm_box(center, size, rot_deg=rot_deg), mat, col, bevel_width=bevel, bevel_segments=1))
 
-def _finish_asset(name: str, parts: list[bpy.types.Object], ucx_boxes: list[tuple[str, tuple[float,float,float], tuple[float,float,float]]], cam_loc: Vector, target: Vector) -> None:
+def _finish_asset(
+    name: str,
+    parts: list[bpy.types.Object],
+    ucx_boxes: list[tuple],
+    cam_loc: Vector,
+    target: Vector,
+    skip_icons: bool = False,
+) -> None:
     exp_col = toolkit._get_or_create_collection("Export_Model")
     bpy.ops.object.select_all(action="DESELECT")
     for p in parts: p.select_set(True)
@@ -44,11 +51,13 @@ def _finish_asset(name: str, parts: list[bpy.types.Object], ucx_boxes: list[tupl
         bpy.ops.object.mode_set(mode="OBJECT")
         joined.data.uv_layers.active_index = 0
     mp.apply_weighted_normals(joined)
-    for cname, loc, dim in ucx_boxes:
-        bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
-        bmesh.ops.scale(bm, vec=dim, verts=bm.verts)
+    for entry in ucx_boxes:
+        cname, loc, dim = entry[0], entry[1], entry[2]
+        rot_deg = entry[3] if len(entry) >= 4 else (0.0, 0.0, 0.0)
+        bm = mp.bm_box(loc, dim, rot_deg=rot_deg)
         me = bpy.data.meshes.new(cname); bm.to_mesh(me); bm.free()
-        co = bpy.data.objects.new(cname, me); co.location = loc; co.hide_render = True
+        co = bpy.data.objects.new(cname, me); co.location = (0.0, 0.0, 0.0)
+        co.display_type = "WIRE"; co.hide_render = True
         toolkit._link_exclusively(co, exp_col)
     tris = sum(len(p.vertices) - 2 for p in joined.data.polygons)
     bpath = BLEND_DIR / f"{name}.blend"
@@ -56,8 +65,9 @@ def _finish_asset(name: str, parts: list[bpy.types.Object], ucx_boxes: list[tupl
     bpy.ops.wm.save_as_mainfile(filepath=str(bpath))
     if toolkit.cmd_validate_export(bpath, fpath) != 0:
         raise RuntimeError(f"validate-export failed for {name}")
-    icon_stem = name[6:] if name.startswith("SM_FF_") else name
-    toolkit.cmd_render_icon(bpath, ICON_DIR / f"T_Icon_{icon_stem}_256.png", ICON_DIR / f"T_Icon_{icon_stem}_512.png")
+    if not skip_icons:
+        icon_stem = name[6:] if name.startswith("SM_FF_") else name
+        toolkit.cmd_render_icon(bpath, ICON_DIR / f"T_Icon_{icon_stem}_256.png", ICON_DIR / f"T_Icon_{icon_stem}_512.png")
     mp.render_qa_sheet(bpath, QA_DIR / f"QA_{name}.png", cam_loc, target, cam_lens=45.0, samples=20)
     print(f"[OK] {name}: {tris} tris -> {fpath.name}")
 
@@ -105,7 +115,7 @@ def _add_railing(parts, p0, p1, iron, col):
     for rz, bh in ((1.02, 0.06), (0.54, 0.04), (0.08, 0.09)):
         _box(parts, "Rail", (mid.x, mid.y, mid.z + rz), (L, 0.05, bh), iron, col, rot_deg=(0.0, pitch, yaw), bevel=0.004)
 
-def build_walkway(name: str, x0: float, x1: float, rails: list[tuple], is_ramp: bool = False):
+def build_walkway(name: str, x0: float, x1: float, rails: list[tuple], is_ramp: bool = False, skip_icons: bool = False):
     toolkit.cmd_init_template()
     mats = mp.ensure_t2_materials()
     col = toolkit._get_or_create_collection("Export_Model")
@@ -119,15 +129,19 @@ def build_walkway(name: str, x0: float, x1: float, rails: list[tuple], is_ramp: 
         for ry in (-1.94, 1.94):
             _box(parts, "RampStringer", (-2.0, ry, 0.92), (L, 0.09, 0.15), iron, col, rot_deg=(0.0, pitch, 0.0))
             _add_railing(parts, (0.0, ry, 0.0), (-4.0, ry, 2.0), iron, col)
-        ucx = [("UCX_Walkway_Ramp", (-2.0, 0.0, 1.0), (4.0, 4.0, 0.25))]
-        _finish_asset(name, parts, ucx, Vector((4.2, -5.2, 4.2)), Vector((-2.0, 0.0, 1.0)))
+        ucx = [("UCX_SM_FF_Walkway_Ramp_01", (-2.0, 0.0, 0.92), (L, 4.0, 0.16), (0.0, pitch, 0.0))]
+        _finish_asset(name, parts, ucx, Vector((4.2, -5.2, 4.2)), Vector((-2.0, 0.0, 1.0)), skip_icons=skip_icons)
     else:
         _add_flat_deck(parts, x0, x1, wood, oak, iron, col)
         for p0, p1 in rails: _add_railing(parts, p0, p1, iron, col)
         cx = (x0 + x1) * 0.5
-        _finish_asset(name, parts, [(f"UCX_{name}_Deck", (cx, 0.0, -0.08), (4.0, 4.0, 0.16))], Vector((cx + 5.5, -5.5, 4.2)), Vector((cx, 0.0, 0.4)))
+        _finish_asset(name, parts, [(f"UCX_{name}_Deck", (cx, 0.0, -0.08), (4.0, 4.0, 0.16))], Vector((cx + 5.5, -5.5, 4.2)), Vector((cx, 0.0, 0.4)), skip_icons=skip_icons)
 
 def main():
+    only_ramp = "--only-ramp" in sys.argv
+    if only_ramp:
+        build_walkway("SM_FF_Walkway_Ramp", -4.0, 0.0, [], is_ramp=True, skip_icons=True)
+        return
     build_ladder()
     build_walkway("SM_FF_Walkway_Straight", -4.0, 0.0, [((-4.0, -1.94, 0.0), (0.0, -1.94, 0.0)), ((-4.0, 1.94, 0.0), (0.0, 1.94, 0.0))])
     build_walkway("SM_FF_Walkway_Turn",      0.0, 4.0, [(( 3.94, -2.0, 0.0), (3.94, 2.0, 0.0)), (( 0.0, 1.94, 0.0), (4.0, 1.94, 0.0))])

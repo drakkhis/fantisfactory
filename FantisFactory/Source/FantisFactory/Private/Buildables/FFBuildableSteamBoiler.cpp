@@ -16,7 +16,6 @@
 
 namespace
 {
-#if !UE_SERVER
 TMap<FString, TWeakObjectPtr<UStaticMesh>> GCachedSteamBoilerMeshes;
 
 UStaticMesh* LoadAndKeepBoilerMesh(const TCHAR* AssetPath)
@@ -40,14 +39,16 @@ UStaticMesh* LoadAndKeepBoilerMesh(const TCHAR* AssetPath)
 		return nullptr;
 	}
 	FFantisFactoryModule::KeepAssetAlive(Loaded);
-	for (const FStaticMaterial& MatSlot : Loaded->GetStaticMaterials())
+	if (!IsRunningDedicatedServer())
 	{
-		FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+		for (const FStaticMaterial& MatSlot : Loaded->GetStaticMaterials())
+		{
+			FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+		}
 	}
 	GCachedSteamBoilerMeshes.Add(Key, Loaded);
 	return Loaded;
 }
-#endif
 } // namespace
 
 AFFBuildableSteamBoiler::AFFBuildableSteamBoiler()
@@ -135,9 +136,8 @@ AFFBuildableSteamBoiler::AFFBuildableSteamBoiler()
 
 void AFFBuildableSteamBoiler::ConfigureCDOVisualsFor(AFFBuildableSteamBoiler* TargetCDO)
 {
-#if !UE_SERVER
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer() || !IsValid(TargetCDO))
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || !IsValid(TargetCDO))
 	{
 		return;
 	}
@@ -149,9 +149,6 @@ void AFFBuildableSteamBoiler::ConfigureCDOVisualsFor(AFFBuildableSteamBoiler* Ta
 	UE_LOG(LogFantisFactory, Log, TEXT("%s: Configured CDO mesh=%s."),
 		*TargetCDO->GetClass()->GetName(),
 		IsValid(Mesh) ? *Mesh->GetName() : TEXT("None"));
-#else
-	(void)TargetCDO;
-#endif
 }
 
 void AFFBuildableSteamBoiler::ConfigureCDOVisuals()
@@ -161,9 +158,8 @@ void AFFBuildableSteamBoiler::ConfigureCDOVisuals()
 
 void AFFBuildableSteamBoiler::ApplyCachedVisualMeshes()
 {
-#if !UE_SERVER
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer())
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet())
 	{
 		return;
 	}
@@ -173,16 +169,21 @@ void AFFBuildableSteamBoiler::ApplyCachedVisualMeshes()
 		if (mBodyMesh->GetStaticMesh() != Mesh)
 		{
 			mBodyMesh->SetStaticMesh(Mesh);
-			mBodyMesh->EmptyOverrideMaterials();
+			if (!IsRunningDedicatedServer())
+			{
+				mBodyMesh->EmptyOverrideMaterials();
+			}
 		}
-		mBodyMesh->SetVisibility(true, false);
-		mBodyMesh->SetHiddenInGame(false, false);
+		if (!IsRunningDedicatedServer())
+		{
+			mBodyMesh->SetVisibility(true, false);
+			mBodyMesh->SetHiddenInGame(false, false);
+		}
 		if (IsValid(mCollisionBox))
 		{
 			mCollisionBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		}
 	}
-#endif
 }
 
 void AFFBuildableSteamBoiler::PostInitProperties()
