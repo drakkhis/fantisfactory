@@ -1,5 +1,27 @@
 # FantisFactory Changelog
 
+## [0.6.2] - 2026-12-07 (Beta)
+
+### UI & Sign Icons
+- **High-Contrast Item & Build Icons *(Opt-In)*:** Added a **High-Contrast Item & Build Icons** option in Mod Options (`452` high-contrast icon pairs across items, machines, and Shop pieces).
+- **Monochrome Sign / Blueprint IconLibrary:** Added `467` monochrome medieval icons registered in `FF_IconLibrary` for Vanilla Signs and Blueprint icons.
+
+### HUB, Spire & Architecture Polish
+- **Spire Blueprint Table & Direct3D HUB Upgrades:** Added the **Spire Blueprint Table** (`SM_FF_SpireBlueprintTable`) beside the Spire of Ascension and upgraded the **HUB Terminal**, **HUB Workbench**, and outward-facing (`+Y`) twin **HUB Hearth Burners** with clean ambient-occlusion bakes.
+- **Timber Switchback Stairs (Left & Right):** Added `SM_FF_Stairs_Left` and `SM_FF_Stairs_Right` with sloped walkable collision, Warm Oak treads and handrails, Wrought-Iron stringers/pickets, Brass finials, Dressed Stone plinths, build menu/HC/mono icons, and medieval descriptor names.
+- **Sloped Ramp Railings & Fences:** Added sloped Ramp Fence & Guard Railing variants (`1m`, `2m`, and `4m` Left/Right).
+- **Ramp Wall & Inverted Ramp Wall UV Fix:** Added a `2x2` UV transform matrix across the shared opaque PBR graph plus 8 Ramp Wall material instances (`1m`, `2m`, `4m`, `8m`) so both **Timber-Plaster** and **Dressed Stone** Ramp Walls and Inverted Ramp Walls match regular `8x4` wall tile scale and upright plank/brick orientation.
+- **Spiked Iron Picket Fence (`Build_ChainLinkFence_C`) & Shop Skin Rules:** Lowered the fence top rail and raised taller forged brass spear spikes + pillar finials for clear eye-level silhouette visibility, and excluded custom-mesh Shop classes from `ApplyShopTierSkins()` in `FantisShopSkinRulesGenerated.inl`.
+
+### Items, Poles & World Polish
+- **Smokeless Powder (`SM_FF_SmokelessPowder`):** Fixed lid transform clipping through the barrel side and replaced the solid top wood cap with a recessed charcoal propellant bed, extruded pellets, and brass/copper measuring scoop.
+- **Quartz Crystal Material (`M_FF_QuartzCrystal`):** Created seamless `2048x2048` crystalline mineral PBR maps replacing the sail-canvas grid texture on **Raw Quartz** (`SM_FF_RawQuartz`) and **Quartz Crystal** (`SM_FF_QuartzCrystal`).
+- **Aether Wing Harness & Poles Compatibility:** Polished Tier 5 **Aether Wing Harness** visuals, and expanded `FantisVisualPatcher` pole patching across all `mPoleVariations` indices and `AFGBuildablePole` subclasses (ensuring compatibility with mods such as *Longer Conveyor/Pipe Supports*).
+- **Fallen Guild Vessel (`BP_DropPod_C`) Hardening:** Patched the Blueprint SCS static-mesh template, hid FICSIT decal components, invalidated stale cooked component instancing data, and added an existing-actor world sweep.
+
+### Verification
+- Verified clean C++20 unit tests (`run_tests.sh`), Linux Editor build, Win64 + Win64Server + LinuxServer Shipping packaging (`0` shader errors), strictly **5 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6`, pure `FantisFactory/Content/`, and local deployment (`check_env.sh`).
+
 ## [0.6.1] - 2026-12-06 (Beta)
 
 ### Dedicated Server Movement & Collision Parity Fix
