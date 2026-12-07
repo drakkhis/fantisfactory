@@ -632,7 +632,7 @@
         "MacroScaleB": 0.003,
         "MacroColorStrength": 0.0,
         "MacroRoughnessStrength": 0.0,
-        "RoughnessMin": 0.08,
+        "RoughnessMin": 0.25,
         "RoughnessMax": 0.95,
         "FarRoughness": 0.55,
         "DistanceBlendStart": 5000.0,
@@ -695,7 +695,7 @@
         "MacroScaleB": 0.003,
         "MacroColorStrength": 0.0,
         "MacroRoughnessStrength": 0.0,
-        "RoughnessMin": 0.08,
+        "RoughnessMin": 0.25,
         "RoughnessMax": 0.95,
         "FarRoughness": 0.55,
         "DistanceBlendStart": 5000.0,
@@ -716,7 +716,7 @@
         "MacroScaleB": 0.003,
         "MacroColorStrength": 0.0,
         "MacroRoughnessStrength": 0.0,
-        "RoughnessMin": 0.08,
+        "RoughnessMin": 0.25,
         "RoughnessMax": 0.95,
         "FarRoughness": 0.55,
         "DistanceBlendStart": 5000.0,
@@ -762,6 +762,27 @@
         "RoughnessMax": 0.95,
         "FarRoughness": 0.55,
         "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_SpireBlueprintTable",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/SpireBlueprintTable",
+      "base_color": "assets/textures/custom/spire_blueprint_table/T_FF_SpireBlueprintTable_BaseColor.png",
+      "normal_dx": "assets/textures/custom/spire_blueprint_table/T_FF_SpireBlueprintTable_NormalDX.png",
+      "orm": "assets/textures/custom/spire_blueprint_table/T_FF_SpireBlueprintTable_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.00095,
+        "MacroScaleB": 0.0024,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.96,
+        "FarRoughness": 0.65,
+        "DistanceBlendStart": 6000.0,
         "DistanceBlendRange": 8000.0,
         "DistanceRoughnessBlend": 0.0,
         "DistanceNormalFade": 0.0
@@ -7350,7 +7371,7 @@
       "fbx": "assets/exports/tier00/SM_FF_HubTerminal.fbx",
       "scale": 1.0,
       "lod_group": "SmallProp",
-      "lightmap_res": 64,
+      "lightmap_res": 128,
       "materials": {
         "M_FF_HubTerminal": "/FantisFactory/Tier00/Materials/M_FF_HubTerminal"
       }
@@ -13252,7 +13273,7 @@
         "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
         "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
         "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
-        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
         "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
         "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow"
       }
@@ -13289,7 +13310,7 @@
         "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
         "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
         "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
-        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
         "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
         "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow"
       }
@@ -20348,6 +20369,19 @@
         "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
         "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
         "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow"
+      }
+    },
+    {
+      "name": "SM_FF_SpireBlueprintTable",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_SpireBlueprintTable.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_SpireBlueprintTable": "M_FF_SpireBlueprintTable",
+        "M_FF_RoughStone": "M_FF_RoughStone",
+        "M_FF_WroughtIron": "M_FF_WroughtIron"
       }
     }
   ]

@@ -915,7 +915,8 @@ def _assemble_aether_wings(col: bpy.types.Collection, m: dict[str, bpy.types.Mat
     """
     Contoured Leather/Brass Da Vinci Glider & Aether-Jet Pack (Root=(0,0,0), +Y=back, +Z=UP).
     """
-    leather, mahog, brass, copper, gold, iron, sun_glow, cyan, glass = (
+    glass = mp.ensure_cistern_fluid_materials()["M_FF_ClearCisternGlass"]
+    leather, mahog, brass, copper, gold, iron, sun_glow, cyan = (
         m["M_FF_Leather"],
         m["M_FF_Mahogany"],
         m["M_FF_Brass"],
@@ -924,7 +925,6 @@ def _assemble_aether_wings(col: bpy.types.Collection, m: dict[str, bpy.types.Mat
         m["M_FF_WroughtIron"],
         m["MI_FF_SunGoldGlow"],
         m["MI_FF_ArcaneCyanGlow"],
-        m["MI_FF_PneumaticTube_Glass"],
     )
     parts: list[bpy.types.Object] = []
 
@@ -951,7 +951,19 @@ def _assemble_aether_wings(col: bpy.types.Collection, m: dict[str, bpy.types.Mat
         parts.append(_p(f"AWH_TankDome_{sx}", mp.bm_cylinder((cx, 0.132, 0.175), 0.068, 0.065, 14, "Z", radius2=0.024), brass, col, 0.0))
         for rz in (-0.11, 0.07):
             parts.append(_p(f"AWH_Hoop_{sx}_{rz:.2f}", mp.bm_tube_ring((cx, 0.132, rz), 0.076, 0.066, 0.022, 14, "Z"), gold, col, 0.0))
-        parts.append(_p(f"AWH_SightGlass_{sx}", mp.bm_cylinder((cx + sx * 0.068, 0.132, -0.01), 0.014, 0.15, 8, "Z"), glass, col, 0.0))
+        parts.append(
+            mp.create_part(
+                f"AWH_SightGlass_{sx}",
+                mp.bm_open_cylinder((cx + sx * 0.068, 0.132, -0.01), 0.014, 0.15, 10, "Z"),
+                glass,
+                col,
+                bevel_width=0.0,
+                bevel_segments=0,
+                smooth=True,
+                sharp_angle_deg=40.0,
+                recalc_normals=False,
+            )
+        )
         parts.append(_p(f"AWH_SightFluid_{sx}", mp.bm_cylinder((cx + sx * 0.068, 0.132, -0.01), 0.008, 0.13, 8, "Z"), cyan, col, 0.0))
 
         # Flared Multi-Ring Brass Thruster Bell centered at Exhaust_l/r_01 = (±0.125, +0.115, -0.24)

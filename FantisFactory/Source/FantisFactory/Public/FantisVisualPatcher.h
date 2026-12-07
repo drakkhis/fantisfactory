@@ -26,6 +26,7 @@ class AFGPortableMinerDispenser;
 class AFGProjectAssembly;
 class AFGRailroadVehicle;
 class AFGRailroadVehicleHologram;
+class AFGResourceScanner;
 class AFGStartingPod;
 class AFGWheeledVehicle;
 class AFGWheeledVehicleHologram;
@@ -144,7 +145,8 @@ private:
 	static void PatchBuildGunVisuals(AFGBuildGun* BuildGun, bool bEnsureReplacementVisible = true);
 	/** Replaces Equip_ShockShank (Warding Rod dagger) and Equip_StunSpear (Thunder-Maul mace), skipping CandyCaneBasher. */
 	static void PatchWardingRodVisuals(AFGEquipmentStunSpear* StunSpear, bool bEnsureReplacementVisible = true);
-	static void PatchObjectScannerVisuals(AFGObjectScanner* Scanner);
+	static void PatchObjectScannerVisuals(AFGObjectScanner* Scanner, bool bEnsureReplacementVisible = true);
+	static void PatchResourceScannerVisuals(AFGResourceScanner* ResourceScanner);
 	static void PatchMamEquipmentVisuals(class AFGEquipment* Equipment, bool bEnsureReplacementVisible = true);
 	static void PatchMamEquipmentChildVisuals(class AFGEquipmentChild* EquipChild, bool bEnsureReplacementVisible = true);
 	static void OnPortableMinerBeginPlay(AFGPortableMiner* Miner);

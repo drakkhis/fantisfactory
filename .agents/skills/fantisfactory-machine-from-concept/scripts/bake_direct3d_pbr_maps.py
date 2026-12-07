@@ -48,7 +48,9 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--high", required=True, type=Path, help="High-poly Direct3D-V3 2M GLB path.")
     p.add_argument("--textured", default=None, type=Path, help="Clean 50k UltraTex textured GLB path (recommended AAA mode).")
     p.add_argument("--low", default=None, type=Path, help="Legacy pre-decimated UV-unwrapped low-poly GLB (if --textured omitted).")
+    p.add_argument("--existing-low-blend", default=None, type=Path, help="Optional existing baked .blend whose LowMesh + UVMap should be reused intact instead of re-decimating/unwrapping.")
     p.add_argument("--target-faces", type=int, default=25000, help="Blender Collapse decimate target face count in --textured mode (default: 25000).")
+    p.add_argument("--voxel-div", type=float, default=220.0, help="Voxel remesh resolution divisor (max_dim / voxel_div) before Collapse decimation when source mesh has non-manifold/boundary edges; 0 disables.")
     p.add_argument("--basecolor", default=None, type=Path, help="UltraTex BaseColor PNG (optional; falls back to embedded glTF basecolor).")
     p.add_argument("--roughness", default=None, type=Path, help="UltraTex Roughness PNG (optional; defaults to 180/255).")
     p.add_argument("--metallic", default=None, type=Path, help="UltraTex Metallic PNG (optional; defaults to 0).")
@@ -188,27 +190,47 @@ def _align_src_to_ref(src: bpy.types.Object, ref: bpy.types.Object, label: str) 
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
 
-def _decimate_in_blender(hi: bpy.types.Object, target_faces: int, col: bpy.types.Collection) -> bpy.types.Object:
-    lo_data = hi.data.copy()
+def _decimate_in_blender(
+    src: bpy.types.Object, target_faces: int, col: bpy.types.Collection, voxel_div: float = 220.0
+) -> bpy.types.Object:
+    lo_data = src.data.copy()
     lo_data.name = "LowMesh_Data"
     lo = bpy.data.objects.new("LowMesh", lo_data)
-    lo.matrix_world = hi.matrix_world.copy()
+    lo.matrix_world = src.matrix_world.copy()
     col.objects.link(lo)
 
-    src_faces = max(1, len(lo.data.polygons))
-    if src_faces > target_faces:
-        bpy.ops.object.select_all(action="DESELECT")
-        lo.select_set(True)
-        bpy.context.view_layer.objects.active = lo
+    bm = bmesh.new()
+    bm.from_mesh(lo.data)
+    be = sum(1 for e in bm.edges if e.is_boundary)
+    nm = sum(1 for e in bm.edges if not e.is_manifold)
+    bm.free()
+
+    bpy.ops.object.select_all(action="DESELECT")
+    lo.select_set(True)
+    bpy.context.view_layer.objects.active = lo
+
+    if voxel_div > 0.0 and (be > 0 or nm > 0):
+        max_dim = max(float(lo.dimensions.x), float(lo.dimensions.y), float(lo.dimensions.z), 1e-3)
+        vox = max(1e-4, max_dim / float(voxel_div))
+        rm = lo.modifiers.new("FantisVoxelRemesh", "REMESH")
+        rm.mode = "VOXEL"
+        rm.voxel_size = vox
+        rm.adaptivity = 0.0
+        rm.use_smooth_shade = True
+        bpy.ops.object.modifier_apply(modifier=rm.name)
+        print(f"[REMESH] Voxelized non-manifold source (be={be}, nm={nm}) -> {len(lo.data.polygons):,} polys (voxel_size={vox:.5f})")
+
+    src_tris = max(1, sum(max(1, len(p.vertices) - 2) for p in lo.data.polygons))
+    if src_tris > target_faces:
         mod = lo.modifiers.new("FantisDecimate", "DECIMATE")
         mod.decimate_type = "COLLAPSE"
-        mod.ratio = float(target_faces) / float(src_faces)
+        mod.ratio = float(target_faces) / float(src_tris)
         if hasattr(mod, "use_collapse_triangulate"):
             mod.use_collapse_triangulate = True
         bpy.ops.object.modifier_apply(modifier=mod.name)
 
-    final_faces = len(lo.data.polygons)
-    print(f"[DECIMATE] HighMesh {src_faces:,} faces -> LowMesh {final_faces:,} faces (target={target_faces:,})")
+    final_tris = sum(max(1, len(p.vertices) - 2) for p in lo.data.polygons)
+    print(f"[DECIMATE] Source {src_tris:,} tris -> LowMesh {final_tris:,} tris (target={target_faces:,})")
     return lo
 
 
@@ -463,20 +485,53 @@ def main() -> int:
             if embedded_bc is None:
                 raise RuntimeError("No --basecolor provided and could not extract embedded BaseColor from --textured GLB.")
 
-        lo = _decimate_in_blender(hi, int(args.target_faces), export_col)
-        bpy.ops.object.select_all(action="DESELECT")
-        lo.select_set(True)
-        bpy.context.view_layer.objects.active = lo
-        bpy.ops.object.shade_smooth()
-        for existing_uv in list(lo.data.uv_layers):
-            lo.data.uv_layers.remove(existing_uv)
-        uv0 = lo.data.uv_layers.new(name="UVMap")
-        lo.data.uv_layers.active = uv0
-        uv0.active_render = True
-        bpy.ops.object.mode_set(mode="EDIT")
-        bpy.ops.mesh.select_all(action="SELECT")
-        bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.008)
-        bpy.ops.object.mode_set(mode="OBJECT")
+        if args.existing_low_blend is not None:
+            if not args.existing_low_blend.exists():
+                raise FileNotFoundError(f"Missing existing baked blend: {args.existing_low_blend}")
+            before_lo = set(bpy.data.objects)
+            with bpy.data.libraries.load(str(args.existing_low_blend), link=False) as (data_from, data_to):
+                if "LowMesh" not in data_from.objects:
+                    raise RuntimeError(f"'LowMesh' object not found inside {args.existing_low_blend}")
+                data_to.objects = ["LowMesh"]
+            imported_lo = [o for o in bpy.data.objects if o not in before_lo and o.type == "MESH"]
+            lo = imported_lo[0] if imported_lo else bpy.data.objects["LowMesh"]
+            _link_exclusively(lo, export_col)
+            lo.name = "LowMesh"
+            if "UVMap" not in lo.data.uv_layers:
+                raise RuntimeError(f"Reused LowMesh in '{args.existing_low_blend}' has no 'UVMap' layer!")
+            for existing_uv in list(lo.data.uv_layers):
+                if existing_uv.name != "UVMap":
+                    lo.data.uv_layers.remove(existing_uv)
+            uv0 = lo.data.uv_layers["UVMap"]
+            lo.data.uv_layers.active = uv0
+            uv0.active_render = True
+            _hmin, _hmax, hext, hctr = _world_bbox(hi)
+            _lmin, _lmax, lext, lctr = _world_bbox(lo)
+            max_hi_dim = max(float(hext.x), float(hext.y), float(hext.z), 1e-6)
+            delta = max((lctr - hctr).length, (lext - hext).length)
+            print(f"[REUSE_LOW] Reused LowMesh from {args.existing_low_blend} (bbox delta={delta:.5f}, max_hi_dim={max_hi_dim:.5f})")
+            if delta > 0.05 * max_hi_dim:
+                raise RuntimeError(f"Reused LowMesh bbox mismatch vs HighMesh: delta={delta:.5f} > 0.05*{max_hi_dim:.5f}")
+            bpy.ops.object.select_all(action="DESELECT")
+            lo.select_set(True)
+            bpy.context.view_layer.objects.active = lo
+            bpy.ops.object.shade_smooth()
+        else:
+            dec_src = tex_obj if float(args.voxel_div) > 0.0 else hi
+            lo = _decimate_in_blender(dec_src, int(args.target_faces), export_col, voxel_div=float(args.voxel_div))
+            bpy.ops.object.select_all(action="DESELECT")
+            lo.select_set(True)
+            bpy.context.view_layer.objects.active = lo
+            bpy.ops.object.shade_smooth()
+            for existing_uv in list(lo.data.uv_layers):
+                lo.data.uv_layers.remove(existing_uv)
+            uv0 = lo.data.uv_layers.new(name="UVMap")
+            lo.data.uv_layers.active = uv0
+            uv0.active_render = True
+            bpy.ops.object.mode_set(mode="EDIT")
+            bpy.ops.mesh.select_all(action="SELECT")
+            bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.008)
+            bpy.ops.object.mode_set(mode="OBJECT")
     else:
         assert args.low is not None
         lo = _import_glb_as_single_mesh(args.low, "LowMesh", export_col)
@@ -520,6 +575,9 @@ def main() -> int:
     lo.data.materials.append(bake_mat)
 
     def _run_bake(src_obj: bpy.types.Object, btype: str, target_img: bpy.types.Image, bake_samples: int, **kw) -> np.ndarray:
+        for obj in bpy.data.objects:
+            if obj.type == "MESH":
+                obj.hide_render = obj not in (src_obj, lo)
         sc.cycles.samples = bake_samples
         bt_node.image = target_img
         bpy.ops.object.select_all(action="DESELECT")
@@ -557,6 +615,16 @@ def main() -> int:
     rgba_ao = _run_bake(hi, "AO", img_ao, bake_samples=samples)
     ao_rgb = _fill_unbaked_rgb(rgba_ao, (1.0, 1.0, 1.0))
     ao_u8 = np.clip(ao_rgb.mean(axis=2) * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    fg_mask = rgba_ao[:, :, 3] >= 0.5
+    fg_pct = float(fg_mask.mean() * 100.0)
+    fg_ao = ao_u8[fg_mask]
+    if len(fg_ao) > 0:
+        zero_pct = float((fg_ao == 0).mean() * 100.0)
+        dark_pct = float((fg_ao < 30).mean() * 100.0)
+        med_ao = float(np.median(fg_ao))
+    else:
+        zero_pct = dark_pct = med_ao = 0.0
+    print(f"[AO_CHECK] fg={fg_pct:.1f}%, AO==0: {zero_pct:.2f}%, AO<30: {dark_pct:.2f}%, med={med_ao:.0f}")
 
     if tex_obj is not None:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -575,9 +643,10 @@ def main() -> int:
                 embedded_bc.save(src_bc_path, format="PNG")
 
             # Pass 3: Transfer BaseColor from TexMesh (50k) -> LowMesh via Emission(Strength=1.0)
-            _assign_emission_texture(tex_obj, src_bc_path, "sRGB", "TexEmitBC")
+            # Load/bake as Non-Color under Standard view transform so exact 8-bit sRGB pixel bytes transfer 1:1
+            _assign_emission_texture(tex_obj, src_bc_path, "Non-Color", "TexEmitBC")
             img_bc = bpy.data.images.new("BakedBC", res, res, alpha=True)
-            img_bc.colorspace_settings.name = "sRGB"
+            img_bc.colorspace_settings.name = "Non-Color"
             rgba_bc = _run_bake(tex_obj, "EMIT", img_bc, bake_samples=1)
             bc_rgb = np.clip(_fill_unbaked_rgb(rgba_bc, None) * 255.0 + 0.5, 0, 255).astype(np.uint8)
             Image.fromarray(bc_rgb, mode="RGB").save(bc_out, format="PNG")
@@ -623,6 +692,7 @@ def main() -> int:
     print(f"[OUT] ORM       -> {orm_out}")
 
     # Cleanup HighMesh, TexMesh, BakeTargetMat
+    lo.hide_render = False
     bpy.data.objects.remove(hi, do_unlink=True)
     bpy.data.collections.remove(high_col)
     if tex_obj is not None and tex_col is not None:

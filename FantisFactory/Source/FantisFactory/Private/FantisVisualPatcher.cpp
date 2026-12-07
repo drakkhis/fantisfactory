@@ -95,6 +95,7 @@
 #include "Equipment/FGBuildGun.h"
 #include "Equipment/FGEquipmentStunSpear.h"
 #include "Equipment/FGObjectScanner.h"
+#include "Equipment/FGResourceScanner.h"
 #include "Equipment/FGWeapon.h"
 #include "FGEquipmentChild.h"
 #include "FGCharacterPlayer.h"
@@ -206,6 +207,7 @@ TWeakObjectPtr<UStaticMesh> GCachedSpirePhase2Mesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpirePhase3Mesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpirePhase4Mesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpirePhase5Mesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpireBlueprintTableMesh;
 TWeakObjectPtr<UStaticMesh> GCachedCrashSiteVesselMesh;
 TWeakObjectPtr<UStaticMesh> GCachedWreckDebrisMeshes[4];
 bool GbHooksInstalled = false;
@@ -238,7 +240,7 @@ UStaticMesh* LoadAndKeepStaticMeshAsset(const TCHAR* AssetPath, TWeakObjectPtr<U
 	return Loaded;
 }
 
-void HideMeshRenderPassOnly(UMeshComponent* MeshComp)
+void HideMeshRenderPassKeepVisibility(UMeshComponent* MeshComp)
 {
 	if (!IsValid(MeshComp))
 	{
@@ -254,6 +256,15 @@ void HideMeshRenderPassOnly(UMeshComponent* MeshComp)
 	MeshComp->bAffectDistanceFieldLighting = false;
 	MeshComp->bVisibleInRayTracing = false;
 	MeshComp->bVisibleInReflectionCaptures = false;
+}
+
+void HideMeshRenderPassOnly(UMeshComponent* MeshComp)
+{
+	if (!IsValid(MeshComp))
+	{
+		return;
+	}
+	HideMeshRenderPassKeepVisibility(MeshComp);
 	MeshComp->SetVisibility(false, false);
 	MeshComp->SetHiddenInGame(true, false);
 }
@@ -718,6 +729,8 @@ struct FFantisAnimatedAttachment
 TArray<FFantisAnimatedAttachment> GAnimatedAttachments;
 TArray<TWeakObjectPtr<AActor>> GActiveResourceSinks;
 TArray<TWeakObjectPtr<AActor>> GTrackedRailroadStations;
+TArray<TWeakObjectPtr<AFGObjectScanner>> GTrackedObjectScanners;
+TArray<TWeakObjectPtr<AFGResourceScanner>> GTrackedResourceScanners;
 FTSTicker::FDelegateHandle GAnimTickerHandle;
 
 struct FFantisReservoirFluidVisual
@@ -2558,6 +2571,210 @@ void TickBifrostSequences(float Dt)
 	}
 }
 
+bool ShouldShowEquipmentReplacement(const AFGEquipment* Equipment, bool bRequestedVisible, bool bHideInFirstPerson = false)
+{
+	if (!IsValid(Equipment) || !bRequestedVisible || !Equipment->IsEquipped() || Equipment->IsHidden())
+	{
+		return false;
+	}
+	if (bHideInFirstPerson)
+	{
+		const AFGCharacterPlayer* OwnerChar = Equipment->GetInstigatorCharacter();
+		if (IsValid(OwnerChar) && OwnerChar->IsFirstPerson())
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+void SyncSingleObjectScanner(AFGObjectScanner* Scanner, bool bAllowVisible)
+{
+	if (!IsValid(Scanner) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	auto TurnOffScannerPointLights = [Scanner]()
+	{
+		TArray<UPointLightComponent*> Lights;
+		Scanner->GetComponents<UPointLightComponent>(Lights);
+		for (UPointLightComponent* Light : Lights)
+		{
+			if (IsValid(Light) && (Light->IsVisible() || !Light->bHiddenInGame))
+			{
+				Light->SetVisibility(false, false);
+				Light->SetHiddenInGame(true, false);
+			}
+		}
+	};
+
+	USkeletalMeshComponent* SkelComp = Scanner->mScannerSkeletalMesh;
+
+	if (!Scanner->IsEquipped())
+	{
+		if (IsValid(SkelComp) && (SkelComp->IsVisible() || !SkelComp->bHiddenInGame))
+		{
+			SkelComp->SetVisibility(false, false);
+			SkelComp->SetHiddenInGame(true, false);
+		}
+		TurnOffScannerPointLights();
+		if (!Scanner->IsHidden())
+		{
+			Scanner->SetActorHiddenInGame(true);
+		}
+		USceneComponent* RootComp = Scanner->GetRootComponent();
+		if (IsValid(RootComp) && IsValid(RootComp->GetAttachParent()))
+		{
+			Scanner->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+		}
+		return;
+	}
+
+	bool bShow = bAllowVisible && !Scanner->IsHidden();
+	AFGCharacterPlayer* OwnerChar = Scanner->GetInstigatorCharacter();
+	if (bShow && IsValid(OwnerChar))
+	{
+		USkeletalMeshComponent* ExpectedMesh = OwnerChar->GetMainMesh();
+		if (IsValid(ExpectedMesh))
+		{
+			USceneComponent* RootComp = Scanner->GetRootComponent();
+			const FName HandSocketName(TEXT("hand_rSocket"));
+			if (Scanner->GetAttachParentActor() != OwnerChar
+				|| (IsValid(RootComp) && RootComp->GetAttachParent() != ExpectedMesh)
+				|| Scanner->GetAttachParentSocketName() != HandSocketName)
+			{
+				Scanner->AttachToComponent(
+					ExpectedMesh,
+					FAttachmentTransformRules::SnapToTargetNotIncludingScale,
+					HandSocketName);
+				if (IsValid(RootComp))
+				{
+					RootComp->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+				}
+			}
+
+			// Suppress rendering while hand_rSocket sits in collapsed ref pose at the player's feet (0,0,0)
+			// while hand_r remains raised at torso/hand height.
+			const FName HandBoneName(TEXT("hand_r"));
+			if (ExpectedMesh->DoesSocketExist(HandSocketName) && ExpectedMesh->DoesSocketExist(HandBoneName))
+			{
+				const FVector SocketLoc = ExpectedMesh->GetSocketTransform(HandSocketName, RTS_Component).GetLocation();
+				const FVector HandRLoc = ExpectedMesh->GetSocketTransform(HandBoneName, RTS_Component).GetLocation();
+				if (SocketLoc.SizeSquared() < 100.0 && HandRLoc.Z > 40.0)
+				{
+					bShow = false;
+				}
+			}
+		}
+	}
+
+	if (!IsValid(SkelComp))
+	{
+		return;
+	}
+
+	if (SkelComp->IsVisible() != bShow)
+	{
+		SkelComp->SetVisibility(bShow, false);
+	}
+	if (SkelComp->bHiddenInGame == bShow)
+	{
+		SkelComp->SetHiddenInGame(!bShow, false);
+	}
+	if (!bShow)
+	{
+		TurnOffScannerPointLights();
+	}
+
+	UMaterialInstanceDynamic* MID_1P = GCachedObjectScannerReskinMID_1P.Get();
+	UMaterialInstanceDynamic* MID_3P = GCachedObjectScannerReskinMID_3P.Get();
+	if (IsValid(MID_1P) && IsValid(MID_3P))
+	{
+		int32 BodySlot = SkelComp->GetMaterialIndex(FName(TEXT("ObjectScanner")));
+		if (BodySlot == INDEX_NONE && SkelComp->GetNumMaterials() > 0)
+		{
+			UMaterialInterface* Slot0Mat = SkelComp->GetMaterial(0);
+			const FString Slot0Name = IsValid(Slot0Mat) ? Slot0Mat->GetName() : FString();
+			if (!Slot0Name.Contains(TEXT("Screen"), ESearchCase::IgnoreCase)
+				&& !Slot0Name.Contains(TEXT("Glass"), ESearchCase::IgnoreCase))
+			{
+				BodySlot = 0;
+			}
+		}
+		if (BodySlot != INDEX_NONE)
+		{
+			UMaterialInterface* CurMat = SkelComp->GetMaterial(BodySlot);
+			const bool bIs1P = (OwnerChar != nullptr)
+				? OwnerChar->IsFirstPerson()
+				: (CurMat == MID_1P || (IsValid(CurMat) && CurMat->GetName().Contains(TEXT("_1p"), ESearchCase::IgnoreCase)));
+			UMaterialInterface* TargetMID = bIs1P ? MID_1P : MID_3P;
+			if (CurMat != TargetMID)
+			{
+				SkelComp->SetMaterial(BodySlot, TargetMID);
+			}
+		}
+	}
+}
+
+void SyncSingleResourceScanner(AFGResourceScanner* ResourceScanner)
+{
+	if (!IsValid(ResourceScanner) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	const FName StaffTag(TEXT("FF_ResourceScannerStaffMesh"));
+	TArray<USkeletalMeshComponent*> SkelComponents;
+	ResourceScanner->GetComponents<USkeletalMeshComponent>(SkelComponents);
+	for (USkeletalMeshComponent* SkelComp : SkelComponents)
+	{
+		if (!IsValid(SkelComp))
+		{
+			continue;
+		}
+		const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
+		const FString SkelName = SkelAsset ? SkelAsset->GetName() : FString();
+		const FString CompName = SkelComp->GetName();
+		if (!SkelName.Contains(TEXT("BuildGun"), ESearchCase::IgnoreCase)
+			&& !CompName.Equals(TEXT("BuildGun"), ESearchCase::IgnoreCase))
+		{
+			continue;
+		}
+
+		for (USceneComponent* Child : SkelComp->GetAttachChildren())
+		{
+			UStaticMeshComponent* PartSMC = Cast<UStaticMeshComponent>(Child);
+			if (!IsValid(PartSMC) || !PartSMC->ComponentTags.Contains(StaffTag))
+			{
+				continue;
+			}
+
+			// Strictly mirror vanilla BuildGun component visibility so the staff never shows when idle at buildgun_Socket (feet).
+			const bool bShowStaff = ResourceScanner->IsEquipped()
+				&& !ResourceScanner->IsHidden()
+				&& SkelComp->IsVisible()
+				&& !SkelComp->bHiddenInGame;
+			if (PartSMC->bOnlyOwnerSee != SkelComp->bOnlyOwnerSee)
+			{
+				PartSMC->SetOnlyOwnerSee(SkelComp->bOnlyOwnerSee);
+			}
+			if (PartSMC->bOwnerNoSee != SkelComp->bOwnerNoSee)
+			{
+				PartSMC->SetOwnerNoSee(SkelComp->bOwnerNoSee);
+			}
+			if (PartSMC->IsVisible() != bShowStaff)
+			{
+				PartSMC->SetVisibility(bShowStaff, false);
+			}
+			if (PartSMC->bHiddenInGame == bShowStaff)
+			{
+				PartSMC->SetHiddenInGame(!bShowStaff, false);
+			}
+		}
+	}
+}
+
 bool TickVisualAnimations(float DeltaTime)
 {
 	if (!IsInGameThread() || IsRunningDedicatedServer())
@@ -2906,6 +3123,28 @@ bool TickVisualAnimations(float DeltaTime)
 			continue;
 		}
 		SyncGrandTerminalSignRenderers(StationActor);
+	}
+
+	for (int32 i = GTrackedObjectScanners.Num() - 1; i >= 0; --i)
+	{
+		AFGObjectScanner* Scanner = GTrackedObjectScanners[i].Get();
+		if (!IsValid(Scanner) || !IsValid(Scanner->GetWorld()) || Scanner->IsActorBeingDestroyed())
+		{
+			GTrackedObjectScanners.RemoveAtSwap(i);
+			continue;
+		}
+		SyncSingleObjectScanner(Scanner, true);
+	}
+
+	for (int32 i = GTrackedResourceScanners.Num() - 1; i >= 0; --i)
+	{
+		AFGResourceScanner* ResourceScanner = GTrackedResourceScanners[i].Get();
+		if (!IsValid(ResourceScanner) || !IsValid(ResourceScanner->GetWorld()) || ResourceScanner->IsActorBeingDestroyed())
+		{
+			GTrackedResourceScanners.RemoveAtSwap(i);
+			continue;
+		}
+		SyncSingleResourceScanner(ResourceScanner);
 	}
 
 	TickSkyRuneAnimations(Dt);
@@ -5099,6 +5338,65 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		Items.Add(MoveTemp(O));
 	}
 
+	// Ramp-snapped railing variants (mAngledVariants of Build_Fence_01 and Build_Railing_01)
+	struct FShopRampRailingSpec
+	{
+		const TCHAR* Id;
+		const TCHAR* BuildPath;
+		const TCHAR* VanillaMesh;
+		const TCHAR* CustomMeshStem;
+	};
+	static const FShopRampRailingSpec kShopRampRailingSpecs[] = {
+		{ TEXT("Shop_FenceRamp_8x1_R"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Fence/Build_FenceRamp_8x1_R.Build_FenceRamp_8x1_R_C"),
+		  TEXT("SM_Industrial_Railing_Ramp_1m"),
+		  TEXT("SM_FF_FenceRamp_8x1_R") },
+		{ TEXT("Shop_FenceRamp_8x1_L"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Fence/Build_FenceRamp_8x1_L.Build_FenceRamp_8x1_L_C"),
+		  TEXT("SM_Industrial_Railing_Ramp_1m_Left"),
+		  TEXT("SM_FF_FenceRamp_8x1_L") },
+		{ TEXT("Shop_FenceRamp_8x2_R"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Fence/Build_FenceRamp_8x2_R.Build_FenceRamp_8x2_R_C"),
+		  TEXT("SM_Industrial_Railing_Ramp_2m"),
+		  TEXT("SM_FF_FenceRamp_8x2_R") },
+		{ TEXT("Shop_FenceRamp_8x2_L"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Fence/Build_FenceRamp_8x2_L.Build_FenceRamp_8x2_L_C"),
+		  TEXT("SM_Industrial_Railing_Ramp_2m_Left"),
+		  TEXT("SM_FF_FenceRamp_8x2_L") },
+		{ TEXT("Shop_FenceRamp_8x4_R"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Fence/Build_FenceRamp_8x4_R.Build_FenceRamp_8x4_R_C"),
+		  TEXT("SM_Industrial_Railing_Ramp_4m"),
+		  TEXT("SM_FF_FenceRamp_8x4_R") },
+		{ TEXT("Shop_FenceRamp_8x4_L"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Fence/Build_FenceRamp_8x4_L.Build_FenceRamp_8x4_L_C"),
+		  TEXT("SM_Industrial_Railing_Ramp_4m_Left"),
+		  TEXT("SM_FF_FenceRamp_8x4_L") },
+		{ TEXT("Shop_RailingRamp_8x1"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Fence/Build_SM_RailingRamp_8x1_01.Build_SM_RailingRamp_8x1_01_C"),
+		  TEXT("SM_RailingRamp_8x1_01"),
+		  TEXT("SM_FF_RailingRamp_8x1") },
+		{ TEXT("Shop_RailingRamp_8x2"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Fence/Build_SM_RailingRamp_8x2_01.Build_SM_RailingRamp_8x2_01_C"),
+		  TEXT("SM_RailingRamp_8x2_01"),
+		  TEXT("SM_FF_RailingRamp_8x2") },
+		{ TEXT("Shop_RailingRamp_8x4"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Fence/Build_SM_RailingRamp_8x4_01.Build_SM_RailingRamp_8x4_01_C"),
+		  TEXT("SM_RailingRamp_8x4_01"),
+		  TEXT("SM_FF_RailingRamp_8x4") },
+	};
+	for (const FShopRampRailingSpec& R : kShopRampRailingSpecs)
+	{
+		const FString MeshPath = FString::Printf(TEXT("/FantisFactory/Shop/Meshes/%s.%s"), R.CustomMeshStem, R.CustomMeshStem);
+		Items.Add(MakeTier3Override(
+			R.Id,
+			R.BuildPath,
+			TEXT(""),
+			R.VanillaMesh,
+			*MeshPath,
+			TEXT(""),
+			TEXT("")));
+	}
+
 	// Concrete & Steel Coach House 16x8 Gate variants
 	for (const TPair<const TCHAR*, const TCHAR*> Variant : TArray<TPair<const TCHAR*, const TCHAR*>>{
 		{ TEXT("Concrete"), TEXT("SM_BigGarageDoor_2x2_Concrete_01") },
@@ -6129,6 +6427,30 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			});
 		// Significance transitions are handled via TryStart*/TryStop* + AFGBuildable::BeginPlay (ThisAdjustment == 0);
 		// never hook secondary-base IFGSignificanceInterface methods via SML on Win64.
+		auto RefreshEquipmentBySubclass = [](AFGEquipment* Equipment, bool bRequestedVisible)
+		{
+			if (!IsValid(Equipment))
+			{
+				return;
+			}
+			const bool bShow = bRequestedVisible && Equipment->IsEquipped() && !Equipment->IsHidden();
+			if (AFGBuildGun* BuildGun = Cast<AFGBuildGun>(Equipment))
+			{
+				PatchBuildGunVisuals(BuildGun, bShow);
+			}
+			else if (AFGEquipmentStunSpear* StunSpear = Cast<AFGEquipmentStunSpear>(Equipment))
+			{
+				PatchWardingRodVisuals(StunSpear, bShow);
+			}
+			else if (AFGPortableMinerDispenser* MinerDispenser = Cast<AFGPortableMinerDispenser>(Equipment))
+			{
+				PatchHandheldPortableMiner(MinerDispenser, bShow);
+			}
+			else
+			{
+				PatchMamEquipmentVisuals(Equipment, bShow);
+			}
+		};
 		GBuildGunBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGBuildGun,
 			BeginPlay,
@@ -6136,7 +6458,7 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			{
 				if (IsValid(Self))
 				{
-					PatchBuildGunVisuals(Self, Self->IsEquipped());
+					PatchBuildGunVisuals(Self, Self->IsEquipped() && !Self->IsHidden());
 				}
 			});
 		GBuildGunEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
@@ -6144,7 +6466,7 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			Equip,
 			[](AFGBuildGun* Self, AFGCharacterPlayer* /*Character*/)
 			{
-				PatchBuildGunVisuals(Self, true);
+				PatchBuildGunVisuals(Self, Self && Self->IsEquipped() && !Self->IsHidden());
 			});
 		GBuildGunUnEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGBuildGun,
@@ -6158,65 +6480,54 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			GotoDismantleState,
 			[](AFGBuildGun* Self)
 			{
-				PatchBuildGunVisuals(Self, true);
+				PatchBuildGunVisuals(Self, Self && Self->IsEquipped() && !Self->IsHidden());
 			});
 		GBuildGunGotoBuildHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGBuildGun,
 			GotoBuildState,
 			[](AFGBuildGun* Self, TSubclassOf<UFGRecipe> /*Recipe*/)
 			{
-				PatchBuildGunVisuals(Self, true);
+				PatchBuildGunVisuals(Self, Self && Self->IsEquipped() && !Self->IsHidden());
 			});
 		GBuildGunGotoPaintHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGBuildGun,
 			GotoPaintState,
 			[](AFGBuildGun* Self, TSubclassOf<UFGCustomizationRecipe> /*CustomizationRecipe*/, bool /*bClearCache*/)
 			{
-				PatchBuildGunVisuals(Self, true);
+				PatchBuildGunVisuals(Self, Self && Self->IsEquipped() && !Self->IsHidden());
 			});
 		GBuildGunGotoMenuHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGBuildGun,
 			GotoMenuState,
 			[](AFGBuildGun* Self)
 			{
-				PatchBuildGunVisuals(Self, true);
+				PatchBuildGunVisuals(Self, Self && Self->IsEquipped() && !Self->IsHidden());
 			});
 		GEquipmentBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGEquipment,
 			BeginPlay,
-			[](AFGEquipment* Self)
+			[RefreshEquipmentBySubclass](AFGEquipment* Self)
 			{
-				if (AFGEquipmentStunSpear* StunSpear = Cast<AFGEquipmentStunSpear>(Self))
-				{
-					PatchWardingRodVisuals(StunSpear, StunSpear->IsEquipped());
-				}
-				else if (AFGPortableMinerDispenser* MinerDispenser = Cast<AFGPortableMinerDispenser>(Self))
-				{
-					PatchHandheldPortableMiner(MinerDispenser, MinerDispenser->IsEquipped());
-				}
-				else
-				{
-					PatchMamEquipmentVisuals(Self, Self && Self->IsEquipped());
-				}
+				RefreshEquipmentBySubclass(Self, true);
 			});
 		GEquipmentEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGEquipment,
 			Equip,
-			[](AFGEquipment* Self, AFGCharacterPlayer* /*Character*/)
+			[RefreshEquipmentBySubclass](AFGEquipment* Self, AFGCharacterPlayer* /*Character*/)
 			{
-				if (Self && !Self->IsA<AFGBuildGun>() && !Self->IsA<AFGEquipmentStunSpear>() && !Self->IsA<AFGPortableMinerDispenser>())
+				if (Self && !Self->IsA<AFGBuildGun>() && !Self->IsA<AFGEquipmentStunSpear>())
 				{
-					PatchMamEquipmentVisuals(Self, true);
+					RefreshEquipmentBySubclass(Self, true);
 				}
 			});
 		GEquipmentUnEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGEquipment,
 			UnEquip,
-			[](AFGEquipment* Self)
+			[RefreshEquipmentBySubclass](AFGEquipment* Self)
 			{
-				if (Self && !Self->IsA<AFGBuildGun>() && !Self->IsA<AFGEquipmentStunSpear>() && !Self->IsA<AFGPortableMinerDispenser>())
+				if (Self && !Self->IsA<AFGBuildGun>() && !Self->IsA<AFGEquipmentStunSpear>())
 				{
-					PatchMamEquipmentVisuals(Self, false);
+					RefreshEquipmentBySubclass(Self, false);
 				}
 			});
 		GWeaponEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
@@ -6224,7 +6535,7 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			Equip,
 			[](AFGWeapon* Self, AFGCharacterPlayer* /*Character*/)
 			{
-				PatchMamEquipmentVisuals(Self, true);
+				PatchMamEquipmentVisuals(Self, Self && Self->IsEquipped() && !Self->IsHidden());
 			});
 		GWeaponInitMagHandle = SUBSCRIBE_METHOD_AFTER(
 			AFGWeapon::InitializeMagazineObject,
@@ -6232,7 +6543,7 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			{
 				if (Self)
 				{
-					PatchMamEquipmentVisuals(Self, Self->IsEquipped());
+					PatchMamEquipmentVisuals(Self, Self->IsEquipped() && !Self->IsHidden());
 				}
 			});
 		GStunSpearEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
@@ -6240,7 +6551,7 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			Equip,
 			[](AFGEquipmentStunSpear* Self, AFGCharacterPlayer* /*Character*/)
 			{
-				PatchWardingRodVisuals(Self, true);
+				PatchWardingRodVisuals(Self, Self && Self->IsEquipped() && !Self->IsHidden());
 			});
 		GStunSpearUnEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGEquipmentStunSpear,
@@ -6249,63 +6560,32 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			{
 				PatchWardingRodVisuals(Self, false);
 			});
-		GEquipmentSetVisHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-			AFGEquipment,
-			SetEquipmentVisibility_Implementation,
-			[](AFGEquipment* Self, bool bNewEquipmentVisible)
+		GEquipmentSetVisHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGEquipment::SetEquipmentVisibility,
+			[RefreshEquipmentBySubclass](AFGEquipment* Self, bool bNewEquipmentVisible)
 			{
-				if (AFGBuildGun* BuildGun = Cast<AFGBuildGun>(Self))
-				{
-					PatchBuildGunVisuals(BuildGun, bNewEquipmentVisible && BuildGun->IsEquipped());
-				}
-				else if (AFGEquipmentStunSpear* StunSpear = Cast<AFGEquipmentStunSpear>(Self))
-				{
-					PatchWardingRodVisuals(StunSpear, bNewEquipmentVisible && StunSpear->IsEquipped());
-				}
-				else if (AFGPortableMinerDispenser* MinerDispenser = Cast<AFGPortableMinerDispenser>(Self))
-				{
-					PatchHandheldPortableMiner(MinerDispenser, bNewEquipmentVisible && MinerDispenser->IsEquipped());
-				}
-				else
-				{
-					PatchMamEquipmentVisuals(Self, bNewEquipmentVisible && Self && Self->IsEquipped());
-				}
+				RefreshEquipmentBySubclass(Self, bNewEquipmentVisible);
 			});
 		GEquipmentPostCamModeHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGEquipment,
 			OnPostCameraModeChanged_Implementation,
-			[](AFGEquipment* Self, ECameraMode /*NewCameraMode*/)
+			[RefreshEquipmentBySubclass](AFGEquipment* Self, ECameraMode /*NewCameraMode*/)
 			{
-				if (AFGBuildGun* BuildGun = Cast<AFGBuildGun>(Self))
-				{
-					PatchBuildGunVisuals(BuildGun, BuildGun->IsEquipped());
-				}
-				else if (AFGEquipmentStunSpear* StunSpear = Cast<AFGEquipmentStunSpear>(Self))
-				{
-					PatchWardingRodVisuals(StunSpear, StunSpear->IsEquipped());
-				}
-				else if (AFGPortableMinerDispenser* MinerDispenser = Cast<AFGPortableMinerDispenser>(Self))
-				{
-					PatchHandheldPortableMiner(MinerDispenser, MinerDispenser->IsEquipped());
-				}
-				else
-				{
-					PatchMamEquipmentVisuals(Self, Self && Self->IsEquipped());
-				}
+				RefreshEquipmentBySubclass(Self, true);
 			});
 		GEquipChildBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGEquipmentChild,
 			BeginPlay,
 			[](AFGEquipmentChild* Self)
 			{
-				PatchMamEquipmentChildVisuals(Self, Self && Self->GetInstigatorCharacter() != nullptr);
+				PatchMamEquipmentChildVisuals(Self, Self && !Self->IsHidden() && Self->GetInstigatorCharacter() != nullptr);
 			});
 		GEquipChildEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGEquipmentChild,
 			Equip,
 			[](AFGEquipmentChild* Self, AFGCharacterPlayer* /*Character*/, AFGEquipment* /*ParentEquipment*/)
 			{
-				PatchMamEquipmentChildVisuals(Self, true);
+				PatchMamEquipmentChildVisuals(Self, Self && !Self->IsHidden() && Self->GetInstigatorCharacter() != nullptr);
 			});
 		GEquipChildUnEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGEquipmentChild,
@@ -6325,7 +6605,7 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			AFGEquipmentChild::SetEquipmentVisibility,
 			[](AFGEquipmentChild* Self, bool bNewEquipmentVisible)
 			{
-				PatchMamEquipmentChildVisuals(Self, bNewEquipmentVisible && Self && Self->GetInstigatorCharacter() != nullptr);
+				PatchMamEquipmentChildVisuals(Self, bNewEquipmentVisible && Self && !Self->IsHidden() && Self->GetInstigatorCharacter() != nullptr);
 			});
 		GPortableMinerBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGPortableMiner,
@@ -6700,7 +6980,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		}
 		if (GEquipmentSetVisHandle.IsValid())
 		{
-			UNSUBSCRIBE_UOBJECT_METHOD(AFGEquipment, SetEquipmentVisibility_Implementation, GEquipmentSetVisHandle);
+			UNSUBSCRIBE_METHOD(AFGEquipment::SetEquipmentVisibility, GEquipmentSetVisHandle);
 			GEquipmentSetVisHandle.Reset();
 		}
 		if (GEquipmentPostCamModeHandle.IsValid())
@@ -6898,6 +7178,8 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GAnimatedAttachments.Reset();
 	GActiveResourceSinks.Reset();
 	GTrackedRailroadStations.Reset();
+	GTrackedObjectScanners.Reset();
+	GTrackedResourceScanners.Reset();
 	GReservoirFluidVisuals.Reset();
 	GFlowIndicatorVisuals.Reset();
 	GbAppliedFoundationMaterial = false;
@@ -7022,6 +7304,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedSpirePhase3Mesh.Reset();
 	GCachedSpirePhase4Mesh.Reset();
 	GCachedSpirePhase5Mesh.Reset();
+	GCachedSpireBlueprintTableMesh.Reset();
 	GCachedCrashSiteVesselMesh.Reset();
 	for (TWeakObjectPtr<UStaticMesh>& DebrisCache : GCachedWreckDebrisMeshes)
 	{
@@ -10040,6 +10323,10 @@ bool FFantisVisualPatcher::ApplySpirePhaseVisualCaches()
 		TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SpireOfAscension_Phase5.SM_FF_SpireOfAscension_Phase5"),
 		GCachedSpirePhase5Mesh,
 		TEXT("SpirePhase5"));
+	LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Tier00/Meshes/SM_FF_SpireBlueprintTable.SM_FF_SpireBlueprintTable"),
+		GCachedSpireBlueprintTableMesh,
+		TEXT("SpireBlueprintTable"));
 
 #if !UE_SERVER
 	if (!IsRunningDedicatedServer())
@@ -10250,7 +10537,7 @@ bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator* Elev
 		return false;
 	}
 
-	if (!GCachedSpirePhase1Mesh.IsValid() || !GCachedSpirePhase2Mesh.IsValid() || !GCachedSpirePhase3Mesh.IsValid() || !GCachedSpirePhase4Mesh.IsValid() || !GCachedSpirePhase5Mesh.IsValid())
+	if (!GCachedSpirePhase1Mesh.IsValid() || !GCachedSpirePhase2Mesh.IsValid() || !GCachedSpirePhase3Mesh.IsValid() || !GCachedSpirePhase4Mesh.IsValid() || !GCachedSpirePhase5Mesh.IsValid() || !GCachedSpireBlueprintTableMesh.IsValid())
 	{
 		ApplySpirePhaseVisualCaches();
 	}
@@ -10295,7 +10582,8 @@ bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator* Elev
 		{
 			continue;
 		}
-		if (SMC->GetName().StartsWith(TEXT("FF_SpireAnim_"), ESearchCase::IgnoreCase))
+		if (SMC->GetName().StartsWith(TEXT("FF_SpireAnim_"), ESearchCase::IgnoreCase)
+			|| SMC->GetName().Equals(TEXT("FF_SpireBlueprintTable"), ESearchCase::IgnoreCase))
 		{
 			continue;
 		}
@@ -10324,6 +10612,74 @@ bool FFantisVisualPatcher::ApplySpirePhaseVisual(AFGBuildableSpaceElevator* Elev
 				Proxy->mBlockBuildableCustomizationUpdates = true;
 			}
 			bSwapped = true;
+		}
+	}
+
+	// Attach the Spire Architect's Blueprint Table at the -X alcove on both client and dedicated server
+	// so BlockAll + QueryAndPhysics collision remains active for [E] interact raycasts across all 5 phases.
+	if (!Elevator->IsTemplate() && GCachedSpireBlueprintTableMesh.IsValid())
+	{
+		USceneComponent* RootComp = Elevator->GetRootComponent();
+		UWorld* World = Elevator->GetWorld();
+		if (IsValid(RootComp) && IsValid(World) && World->IsGameWorld())
+		{
+			UStaticMesh* TableMesh = GCachedSpireBlueprintTableMesh.Get();
+			const FName TableCompName(TEXT("FF_SpireBlueprintTable"));
+			const FVector TableRelLoc(-2035.0, 0.0, 0.0);
+			UStaticMeshComponent* TableSMC = nullptr;
+			for (UStaticMeshComponent* Existing : MeshComponents)
+			{
+				if (IsValid(Existing) && Existing->GetFName() == TableCompName)
+				{
+					TableSMC = Existing;
+					break;
+				}
+			}
+
+			if (!IsValid(TableSMC))
+			{
+				TableSMC = NewObject<UStaticMeshComponent>(Elevator, TableCompName, RF_Transient);
+				if (IsValid(TableSMC))
+				{
+					TableSMC->SetMobility(RootComp->Mobility == EComponentMobility::Movable ? EComponentMobility::Movable : EComponentMobility::Stationary);
+					TableSMC->SetCollisionProfileName(TEXT("BlockAll"));
+					TableSMC->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+					TableSMC->SetGenerateOverlapEvents(false);
+					TableSMC->SetCastShadow(true);
+					TableSMC->SetComponentTickEnabled(false);
+					TableSMC->SetStaticMesh(TableMesh);
+					TableSMC->SetupAttachment(RootComp);
+					TableSMC->SetRelativeLocationAndRotation(TableRelLoc, FRotator::ZeroRotator);
+					TableSMC->SetRelativeScale3D(FVector::OneVector);
+					TableSMC->RegisterComponent();
+				}
+			}
+			else
+			{
+				if (TableSMC->GetStaticMesh() != TableMesh)
+				{
+					TableSMC->SetStaticMesh(TableMesh);
+				}
+				if (TableSMC->GetAttachParent() != RootComp)
+				{
+					TableSMC->AttachToComponent(RootComp, FAttachmentTransformRules::KeepRelativeTransform);
+				}
+				if (!TableSMC->GetRelativeLocation().Equals(TableRelLoc, 0.01f)
+					|| !TableSMC->GetRelativeRotation().Equals(FRotator::ZeroRotator, 0.01f))
+				{
+					TableSMC->SetRelativeLocationAndRotation(TableRelLoc, FRotator::ZeroRotator);
+				}
+			}
+
+#if !UE_SERVER
+			if (IsValid(TableSMC) && !IsRunningDedicatedServer())
+			{
+				TableSMC->EmptyOverrideMaterials();
+				TableSMC->SetVisibility(true, false);
+				TableSMC->SetHiddenInGame(false, false);
+				TableSMC->MarkRenderStateDirty();
+			}
+#endif
 		}
 	}
 
@@ -12179,6 +12535,7 @@ void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun* BuildGun, bool bEns
 	}
 
 	const FName StaffTag(TEXT("FF_ArchitectsStaffMesh"));
+	const bool bShowStaff = ShouldShowEquipmentReplacement(BuildGun, bEnsureReplacementVisible);
 
 	TArray<USkeletalMeshComponent*> SkelComponents;
 	BuildGun->GetComponents<USkeletalMeshComponent>(SkelComponents);
@@ -12193,7 +12550,9 @@ void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun* BuildGun, bool bEns
 		const FString CompName = SkelComp->GetName();
 
 		if (SkelName.Contains(TEXT("ChainLoop"), ESearchCase::IgnoreCase)
-			|| CompName.Contains(TEXT("ChainLoop"), ESearchCase::IgnoreCase))
+			|| CompName.Contains(TEXT("ChainLoop"), ESearchCase::IgnoreCase)
+			|| SkelName.Contains(TEXT("TrinketChain"), ESearchCase::IgnoreCase)
+			|| CompName.Contains(TEXT("TrinketChain"), ESearchCase::IgnoreCase))
 		{
 			HideMeshRenderPassOnly(SkelComp);
 			continue;
@@ -12208,11 +12567,11 @@ void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun* BuildGun, bool bEns
 				FName(TEXT("handle")),
 				StaffTag,
 				StaffMesh,
-				bEnsureReplacementVisible);
+				bShowStaff);
 		}
 	}
 
-	// Hide vanilla BuildGun floating hologram screen meshes (HoloFP / Holo3P) across Build & Dismantle states
+	// Hide vanilla BuildGun floating hologram screen meshes (HoloFP / Holo3P) and trinkets across Build & Dismantle states
 	TArray<UStaticMeshComponent*> StaticComponents;
 	BuildGun->GetComponents<UStaticMeshComponent>(StaticComponents);
 	for (UStaticMeshComponent* SMC : StaticComponents)
@@ -12225,7 +12584,9 @@ void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun* BuildGun, bool bEns
 		const FString CompName = SMC->GetName();
 		const FString StaticName = StaticAsset ? StaticAsset->GetName() : FString();
 		if (CompName.Contains(TEXT("Holo"), ESearchCase::IgnoreCase)
-			|| StaticName.Contains(TEXT("BuildgunHolo"), ESearchCase::IgnoreCase))
+			|| StaticName.Contains(TEXT("BuildgunHolo"), ESearchCase::IgnoreCase)
+			|| CompName.Contains(TEXT("Trinket"), ESearchCase::IgnoreCase)
+			|| StaticName.Contains(TEXT("Trinket"), ESearchCase::IgnoreCase))
 		{
 			HideMeshRenderPassOnly(SMC);
 		}
@@ -12266,6 +12627,7 @@ void FFantisVisualPatcher::PatchWardingRodVisuals(AFGEquipmentStunSpear* StunSpe
 	const FName RodTag(TEXT("FF_WardingRodMesh"));
 	const FName MaulTag(TEXT("FF_ThunderMaulMesh"));
 	const FName TargetTag = bIsShockShankClass ? RodTag : MaulTag;
+	const bool bShowWeapon = ShouldShowEquipmentReplacement(StunSpear, bEnsureReplacementVisible);
 
 	TArray<USkeletalMeshComponent*> SkelComponents;
 	StunSpear->GetComponents<USkeletalMeshComponent>(SkelComponents);
@@ -12300,7 +12662,7 @@ void FFantisVisualPatcher::PatchWardingRodVisuals(AFGEquipmentStunSpear* StunSpe
 				FName(TEXT("handle")),
 				TargetTag,
 				TargetMesh,
-				bEnsureReplacementVisible);
+				bShowWeapon);
 		}
 	}
 
@@ -12347,6 +12709,7 @@ void FFantisVisualPatcher::PatchHandheldPortableMiner(AFGPortableMinerDispenser*
 	const FVector HeldOffsetCm(30.4f, 11.7f, -54.0f);
 	const FRotator HeldRotation(0.0f, 0.0f, 0.0f);
 	const FName PartTag(TEXT("FF_HandDredgeItemMesh"));
+	const bool bShowDredge = ShouldShowEquipmentReplacement(Dispenser, bEnsureReplacementVisible);
 
 	TArray<USkeletalMeshComponent*> SkelComponents;
 	Dispenser->GetComponents<USkeletalMeshComponent>(SkelComponents);
@@ -12362,14 +12725,14 @@ void FFantisVisualPatcher::PatchHandheldPortableMiner(AFGPortableMinerDispenser*
 		{
 			continue;
 		}
-		if (UStaticMeshComponent* Part = ReplaceWeaponSkelWithStaticMesh(Dispenser, SkelComp, FName(TEXT("base")), PartTag, ItemMesh, bEnsureReplacementVisible))
+		if (UStaticMeshComponent* Part = ReplaceWeaponSkelWithStaticMesh(Dispenser, SkelComp, FName(TEXT("base")), PartTag, ItemMesh, bShowDredge))
 		{
 			Part->SetRelativeTransform(FTransform(HeldRotation, HeldOffsetCm) * Part->GetRelativeTransform());
 		}
 	}
 }
 
-void FFantisVisualPatcher::PatchObjectScannerVisuals(AFGObjectScanner* Scanner)
+void FFantisVisualPatcher::PatchObjectScannerVisuals(AFGObjectScanner* Scanner, bool bEnsureReplacementVisible)
 {
 	if (!IsValid(Scanner) || IsRunningDedicatedServer())
 	{
@@ -12414,38 +12777,58 @@ void FFantisVisualPatcher::PatchObjectScannerVisuals(AFGObjectScanner* Scanner)
 		}
 	}
 
-	USkeletalMeshComponent* SkelComp = Scanner->mScannerSkeletalMesh;
-	if (!IsValid(SkelComp))
+	GTrackedObjectScanners.AddUnique(Scanner);
+	EnsureVisualAnimTickerStarted();
+	SyncSingleObjectScanner(Scanner, bEnsureReplacementVisible);
+}
+
+void FFantisVisualPatcher::PatchResourceScannerVisuals(AFGResourceScanner* ResourceScanner)
+{
+	if (!IsValid(ResourceScanner) || IsRunningDedicatedServer())
 	{
 		return;
 	}
 
-	int32 BodySlot = SkelComp->GetMaterialIndex(FName(TEXT("ObjectScanner")));
-	if (BodySlot == INDEX_NONE && SkelComp->GetNumMaterials() > 0)
+	if (!GCachedArchitectsStaffMesh.IsValid())
 	{
-		UMaterialInterface* Slot0Mat = SkelComp->GetMaterial(0);
-		const FString Slot0Name = IsValid(Slot0Mat) ? Slot0Mat->GetName() : FString();
-		if (!Slot0Name.Contains(TEXT("Screen"), ESearchCase::IgnoreCase)
-			&& !Slot0Name.Contains(TEXT("Glass"), ESearchCase::IgnoreCase))
+		ApplyEquipmentVisualCaches();
+	}
+	UStaticMesh* StaffMesh = GCachedArchitectsStaffMesh.Get();
+	if (!IsValid(StaffMesh))
+	{
+		return;
+	}
+
+	const FName StaffTag(TEXT("FF_ResourceScannerStaffMesh"));
+	TArray<USkeletalMeshComponent*> SkelComponents;
+	ResourceScanner->GetComponents<USkeletalMeshComponent>(SkelComponents);
+	for (USkeletalMeshComponent* SkelComp : SkelComponents)
+	{
+		if (!IsValid(SkelComp))
 		{
-			BodySlot = 0;
+			continue;
+		}
+		const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
+		const FString SkelName = SkelAsset ? SkelAsset->GetName() : FString();
+		const FString CompName = SkelComp->GetName();
+		if (SkelName.Contains(TEXT("BuildGun"), ESearchCase::IgnoreCase)
+			|| CompName.Equals(TEXT("BuildGun"), ESearchCase::IgnoreCase))
+		{
+			SkelComp->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+			// Keep Blueprint-driven bVisible/bHiddenInGame intact so SyncSingleResourceScanner mirrors BuildGun's own visibility.
+			HideMeshRenderPassKeepVisibility(SkelComp);
+			AttachPartToRefBoneSpace(
+				ResourceScanner,
+				SkelComp,
+				FName(TEXT("handle")),
+				StaffTag,
+				StaffMesh);
 		}
 	}
-	if (BodySlot == INDEX_NONE)
-	{
-		return;
-	}
 
-	UMaterialInterface* CurMat = SkelComp->GetMaterial(BodySlot);
-	const AFGCharacterPlayer* OwnerChar = Scanner->GetInstigatorCharacter();
-	const bool bIs1P = (OwnerChar != nullptr)
-		? OwnerChar->IsFirstPerson()
-		: (CurMat == MID_1P || (IsValid(CurMat) && CurMat->GetName().Contains(TEXT("_1p"), ESearchCase::IgnoreCase)));
-	UMaterialInterface* TargetMID = bIs1P ? MID_1P : MID_3P;
-	if (CurMat != TargetMID)
-	{
-		SkelComp->SetMaterial(BodySlot, TargetMID);
-	}
+	GTrackedResourceScanners.AddUnique(ResourceScanner);
+	EnsureVisualAnimTickerStarted();
+	SyncSingleResourceScanner(ResourceScanner);
 }
 
 void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, bool bEnsureReplacementVisible)
@@ -12460,7 +12843,12 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 	}
 	if (AFGObjectScanner* Scanner = Cast<AFGObjectScanner>(Equipment))
 	{
-		PatchObjectScannerVisuals(Scanner);
+		PatchObjectScannerVisuals(Scanner, bEnsureReplacementVisible);
+		return;
+	}
+	if (AFGResourceScanner* ResourceScanner = Cast<AFGResourceScanner>(Equipment))
+	{
+		PatchResourceScannerVisuals(ResourceScanner);
 		return;
 	}
 
@@ -12480,15 +12868,16 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 		const FName AttachBone;
 		const FName PartTag;
 		const TWeakObjectPtr<UStaticMesh>* CachePtr;
+		bool bHideInFirstPerson;
 	};
 	static const FMamSkelSpec kSkelSpecs[] = {
-		{ TEXT("RebarGun"),          TEXT("RebarGun"),          FName(TEXT("Handle")),        FName(TEXT("FF_IronBoltLauncherMesh")),    &GCachedIronBoltLauncherMesh },
-		{ TEXT("NobeliskDetonator"), TEXT("NobeliskDetonator"), FName(TEXT("Body")),          FName(TEXT("FF_AlchemicalDetonatorMesh")), &GCachedAlchemicalDetonatorMesh },
-		{ TEXT("Zipline"),           TEXT("Zipline"),           FName(TEXT("handle")),        FName(TEXT("FF_BrassPulleyZiplineMesh")), &GCachedBrassPulleyZiplineMesh },
-		{ TEXT("JumpingStilts"),     TEXT("JumpingStilt"),      FName(TEXT("single1_Joint")), FName(TEXT("FF_SpringGreaveLeftMesh")),    &GCachedSpringGreaveMesh },
-		{ TEXT("JetPack"),           TEXT("Jetpack"),           FName(TEXT("Root")),          FName(TEXT("FF_AetherWingHarnessMesh")),   &GCachedAetherWingHarnessMesh },
-		{ TEXT("HoverPack"),         TEXT("3pHoverPack"),       FName(TEXT("hoverpackbase")), FName(TEXT("FF_ArcaneHoverCloakMesh")),     &GCachedArcaneHoverCloakMesh },
-		{ TEXT("Rifle"),             TEXT("Rifle"),             FName(TEXT("handle")),        FName(TEXT("FF_ArcaneArquebusMesh")),      &GCachedArcaneArquebusMesh },
+		{ TEXT("RebarGun"),          TEXT("RebarGun"),          FName(TEXT("Handle")),        FName(TEXT("FF_IronBoltLauncherMesh")),    &GCachedIronBoltLauncherMesh,    false },
+		{ TEXT("NobeliskDetonator"), TEXT("NobeliskDetonator"), FName(TEXT("Body")),          FName(TEXT("FF_AlchemicalDetonatorMesh")), &GCachedAlchemicalDetonatorMesh, false },
+		{ TEXT("Zipline"),           TEXT("Zipline"),           FName(TEXT("handle")),        FName(TEXT("FF_BrassPulleyZiplineMesh")), &GCachedBrassPulleyZiplineMesh, false },
+		{ TEXT("JumpingStilts"),     TEXT("JumpingStilt"),      FName(TEXT("single1_Joint")), FName(TEXT("FF_SpringGreaveLeftMesh")),    &GCachedSpringGreaveMesh,        false },
+		{ TEXT("JetPack"),           TEXT("Jetpack"),           FName(TEXT("Root")),          FName(TEXT("FF_AetherWingHarnessMesh")),   &GCachedAetherWingHarnessMesh,   true  },
+		{ TEXT("HoverPack"),         TEXT("3pHoverPack"),       FName(TEXT("hoverpackbase")), FName(TEXT("FF_ArcaneHoverCloakMesh")),     &GCachedArcaneHoverCloakMesh,    true  },
+		{ TEXT("Rifle"),             TEXT("Rifle"),             FName(TEXT("handle")),        FName(TEXT("FF_ArcaneArquebusMesh")),      &GCachedArcaneArquebusMesh,      false },
 	};
 	for (const FMamSkelSpec& Spec : kSkelSpecs)
 	{
@@ -12504,6 +12893,8 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 		}
 		const AFGWeapon* Weapon = Cast<AFGWeapon>(Equipment);
 		const bool bIsRifle = ClassName.Contains(TEXT("Rifle"), ESearchCase::IgnoreCase);
+		const bool bHideVanillaMag = bIsRifle || ClassName.Contains(TEXT("RebarGun"), ESearchCase::IgnoreCase);
+		const bool bShowReplacement = ShouldShowEquipmentReplacement(Equipment, bEnsureReplacementVisible, Spec.bHideInFirstPerson);
 		TArray<USkeletalMeshComponent*> SkelComponents;
 		Equipment->GetComponents<USkeletalMeshComponent>(SkelComponents);
 		for (USkeletalMeshComponent* SkelComp : SkelComponents)
@@ -12525,9 +12916,9 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 				|| CompName.Contains(TEXT("Mag"), ESearchCase::IgnoreCase);
 			if (bIsWeaponMagComp || bIsMagMesh)
 			{
-				// Hide the vanilla sci-fi FICSIT magazine clip on the Arcane Arquebus (which has an
-				// integrated rotary brass drum); leave RebarGun bolts and Nobelisk bombs visible.
-				if (bIsRifle)
+				// Hide the vanilla sci-fi magazine clip on the Arcane Arquebus and Rebar on the Iron-Bolt Launcher
+				// (which already models its loaded crossbow bolt); leave Nobelisk bombs visible in hand.
+				if (bHideVanillaMag)
 				{
 					HideMeshRenderPassOnly(SkelComp);
 				}
@@ -12543,7 +12934,7 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 			if (SkelName.Contains(Spec.MeshMatch, ESearchCase::IgnoreCase)
 				|| CompName.Contains(Spec.MeshMatch, ESearchCase::IgnoreCase))
 			{
-				ReplaceWeaponSkelWithStaticMesh(Equipment, SkelComp, Spec.AttachBone, Spec.PartTag, MeshAsset, bEnsureReplacementVisible);
+				ReplaceWeaponSkelWithStaticMesh(Equipment, SkelComp, Spec.AttachBone, Spec.PartTag, MeshAsset, bShowReplacement);
 			}
 		}
 		return;
@@ -12557,7 +12948,7 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 		{
 			return;
 		}
-		bool bSwappedStaticMedkit = false;
+		// Keep vanilla unused static mesh SM_Medkit_01 (bVisible=false) hidden and always replace the real animated SK_Medkit.
 		TArray<UStaticMeshComponent*> StaticComponents;
 		Equipment->GetComponents<UStaticMeshComponent>(StaticComponents);
 		for (UStaticMeshComponent* SMC : StaticComponents)
@@ -12570,14 +12961,10 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 			const FString StaticName = StaticAsset ? StaticAsset->GetName() : FString();
 			if (StaticName.Contains(TEXT("Medkit"), ESearchCase::IgnoreCase) || SMC->GetName().Contains(TEXT("Medkit"), ESearchCase::IgnoreCase))
 			{
-				if (SMC->GetStaticMesh() != FlaskMesh)
-				{
-					SMC->SetStaticMesh(FlaskMesh);
-					SMC->EmptyOverrideMaterials();
-				}
-				bSwappedStaticMedkit = true;
+				HideMeshRenderPassOnly(SMC);
 			}
 		}
+		const bool bShowFlask = ShouldShowEquipmentReplacement(Equipment, bEnsureReplacementVisible);
 		TArray<USkeletalMeshComponent*> SkelComponents;
 		Equipment->GetComponents<USkeletalMeshComponent>(SkelComponents);
 		for (USkeletalMeshComponent* SkelComp : SkelComponents)
@@ -12586,15 +12973,7 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 			{
 				continue;
 			}
-			if (bSwappedStaticMedkit)
-			{
-				SkelComp->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
-				HideMeshRenderPassOnly(SkelComp);
-			}
-			else
-			{
-				ReplaceWeaponSkelWithStaticMesh(Equipment, SkelComp, FName(TEXT("single1_Joint")), FName(TEXT("FF_HerbalElixirMesh")), FlaskMesh, bEnsureReplacementVisible);
-			}
+			ReplaceWeaponSkelWithStaticMesh(Equipment, SkelComp, FName(TEXT("single1_Joint")), FName(TEXT("FF_HerbalElixirMesh")), FlaskMesh, bShowFlask);
 		}
 		return;
 	}
@@ -12619,9 +12998,25 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 			const FString StaticName = StaticAsset ? StaticAsset->GetName() : FString();
 			if (StaticName.Contains(TEXT("Gasmask"), ESearchCase::IgnoreCase) || SMC->GetName().Contains(TEXT("Gasmask"), ESearchCase::IgnoreCase))
 			{
+				const FName CompFName = SMC->GetFName();
+				const FName BaseGasMaskName(TEXT("SM_Gasmask_01"));
+				Equipment->mComponentNameToFirstPersonMaterials.Remove(CompFName);
+				Equipment->mComponentNameToFirstPersonMaterials.Remove(BaseGasMaskName);
+				Equipment->mSwappedOutThirdPersonMaterials.Remove(CompFName);
+				Equipment->mSwappedOutThirdPersonMaterials.Remove(BaseGasMaskName);
+				if (AFGEquipment* DefaultEquip = Cast<AFGEquipment>(Equipment->GetClass()->GetDefaultObject()))
+				{
+					DefaultEquip->mComponentNameToFirstPersonMaterials.Remove(CompFName);
+					DefaultEquip->mComponentNameToFirstPersonMaterials.Remove(BaseGasMaskName);
+				}
+
 				if (SMC->GetStaticMesh() != MaskMesh)
 				{
 					SMC->SetStaticMesh(MaskMesh);
+					SMC->EmptyOverrideMaterials();
+				}
+				else if (SMC->GetNumOverrideMaterials() > 0)
+				{
 					SMC->EmptyOverrideMaterials();
 				}
 			}
@@ -12648,6 +13043,9 @@ void FFantisVisualPatcher::PatchMamEquipmentChildVisuals(AFGEquipmentChild* Equi
 	{
 		return;
 	}
+	const bool bShowChild = bEnsureReplacementVisible
+		&& !EquipChild->IsHidden()
+		&& EquipChild->GetInstigatorCharacter() != nullptr;
 	TArray<USkeletalMeshComponent*> SkelComponents;
 	EquipChild->GetComponents<USkeletalMeshComponent>(SkelComponents);
 	for (USkeletalMeshComponent* SkelComp : SkelComponents)
@@ -12666,7 +13064,7 @@ void FFantisVisualPatcher::PatchMamEquipmentChildVisuals(AFGEquipmentChild* Equi
 				FName(TEXT("single1_Joint")),
 				FName(TEXT("FF_SpringGreaveRightMesh")),
 				GreaveMesh,
-				bEnsureReplacementVisible);
+				bShowChild);
 		}
 	}
 }
@@ -14754,7 +15152,8 @@ void FFantisVisualPatcher::StartPhase5GrandFinale(UWorld*, float, bool) {}
 void FFantisVisualPatcher::StopPhase5GrandFinale() {}
 void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun*, bool) {}
 void FFantisVisualPatcher::PatchWardingRodVisuals(AFGEquipmentStunSpear*, bool) {}
-void FFantisVisualPatcher::PatchObjectScannerVisuals(AFGObjectScanner*) {}
+void FFantisVisualPatcher::PatchObjectScannerVisuals(AFGObjectScanner*, bool) {}
+void FFantisVisualPatcher::PatchResourceScannerVisuals(AFGResourceScanner*) {}
 void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment*, bool) {}
 void FFantisVisualPatcher::PatchMamEquipmentChildVisuals(AFGEquipmentChild*, bool) {}
 void FFantisVisualPatcher::OnPortableMinerBeginPlay(AFGPortableMiner*) {}

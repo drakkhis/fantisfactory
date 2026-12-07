@@ -337,6 +337,7 @@ def export_shop_mesh(
     texels: float = 0.45,
     tri_budget: int = 5000,
     sockets: list[tuple[str, tuple[float, float, float]]] | None = None,
+    ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] | None = None,
 ) -> tuple[int, tuple[tuple[float, ...], tuple[float, ...]]]:
     """Open template, build parts, verify tri budget, finalize, export FBX, and render optional icon + QA strip."""
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
@@ -376,6 +377,7 @@ def export_shop_mesh(
         texels_per_meter=texels,
         sockets=sockets,
         qa_out=qa_out,
+        ucx_bmeshes=ucx_bmeshes,
     )
     hero = bpy.data.objects.get(mesh_name)
     xs, ys, zs = [], [], []

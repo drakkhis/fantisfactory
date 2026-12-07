@@ -271,6 +271,146 @@ def _build_frame_ramp_4m(mats: dict[str, bpy.types.Material], col: bpy.types.Col
     return parts
 
 
+def _make_sloped_railing_ucx(
+    run_axis: str,
+    height_m: float,
+    x0: float,
+    x1: float,
+    y0: float,
+    y1: float,
+    dz_bot: float,
+    dz_top: float,
+) -> bmesh.types.BMesh:
+    """Create a closed 8-vertex sloped hexahedron UCX hull aligned with the ramp deck."""
+    ax = run_axis.upper()
+
+    def z_deck(x: float, y: float) -> float:
+        s = x if ax == "X" else y
+        return height_m * (4.0 - s) / 8.0
+
+    bm = bmesh.new()
+    bot = [
+        bm.verts.new((x0, y0, z_deck(x0, y0) + dz_bot)),
+        bm.verts.new((x1, y0, z_deck(x1, y0) + dz_bot)),
+        bm.verts.new((x1, y1, z_deck(x1, y1) + dz_bot)),
+        bm.verts.new((x0, y1, z_deck(x0, y1) + dz_bot)),
+    ]
+    top = [
+        bm.verts.new((x0, y0, z_deck(x0, y0) + dz_top)),
+        bm.verts.new((x1, y0, z_deck(x1, y0) + dz_top)),
+        bm.verts.new((x1, y1, z_deck(x1, y1) + dz_top)),
+        bm.verts.new((x0, y1, z_deck(x0, y1) + dz_top)),
+    ]
+    bm.faces.new(list(reversed(bot)))
+    bm.faces.new(top)
+    for i in range(4):
+        j = (i + 1) % 4
+        bm.faces.new((bot[i], bot[j], top[j], top[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def _build_fence_ramp(
+    height_m: float,
+    left: bool,
+    mats: dict[str, bpy.types.Material],
+    col: bpy.types.Collection,
+) -> list[bpy.types.Object]:
+    """Sloped Timber & Iron Fence matching SM_Industrial_Railing_Ramp_{1m,2m,4m}{,_Left}: runs X=[-4..4], high -X -> low +X."""
+    stone = mats["M_FF_DressedStone"]
+    oak = mats["M_FF_WarmOak"]
+    iron = mats["M_FF_WroughtIron"]
+    brass = mats["M_FF_Brass"]
+    parts: list[bpy.types.Object] = []
+
+    yc = -0.064 if left else 0.032
+
+    def z_deck(x: float) -> float:
+        return height_m * (4.0 - x) / 8.0
+
+    # Sloped Dressed Stone kick curb (top at z_deck + 0.18, bottom at z_deck - 0.01)
+    parts.append(
+        sc.part(
+            "FR_KickCurb",
+            sc.bm_sloped_quad(-3.98, 3.98, yc - 0.10, yc + 0.10, z_deck(-3.98) + 0.18, z_deck(3.98) + 0.18, z_deck(3.98) + 0.18, z_deck(-3.98) + 0.18, 0.19),
+            stone,
+            col,
+            0.01,
+        )
+    )
+    # Warm Oak top handrail & Wrought-Iron mid rail (XZ-plane bm_beam: width_x=vertical, width_y=lateral Y)
+    parts.append(sc.part("FR_TopRail", mp.bm_beam((-3.94, yc, z_deck(-3.94) + 1.04), (3.94, yc, z_deck(3.94) + 1.04), 0.10, 0.14), oak, col, 0.008))
+    parts.append(sc.part("FR_MidRail", mp.bm_beam((-3.90, yc, z_deck(-3.90) + 0.54), (3.90, yc, z_deck(3.90) + 0.54), 0.075, 0.09), iron, col, 0.006))
+
+    post_xs = (-3.90, -1.95, 0.0, 1.95, 3.90)
+    for i, px in enumerate(post_xs):
+        zd = z_deck(px)
+        z_bot = max(zd - 0.06, -0.005)
+        z_top = zd + 1.12
+        parts.append(sc.part(f"FR_Post_{i}", mp.bm_box((px, yc, 0.5 * (z_bot + z_top)), (0.18, 0.18, z_top - z_bot)), stone, col, 0.01))
+        parts.append(sc.part(f"FR_PostCollar_{i}", mp.bm_box((px, yc, zd + 0.18), (0.205, 0.205, 0.075)), iron, col, 0.005))
+        parts.append(sc.part(f"FR_Finial_{i}", mp.bm_cylinder((px, yc, zd + 1.135), 0.075, 0.06, 8, "Z"), brass, col, bevel=0.0))
+
+    picket_idx = 0
+    for xa, xb in zip(post_xs[:-1], post_xs[1:]):
+        for frac in (0.25, 0.50, 0.75):
+            px = xa + frac * (xb - xa)
+            zd = z_deck(px)
+            parts.append(sc.part(f"FR_Picket_{picket_idx}", mp.bm_box((px, yc, zd + 0.585), (0.045, 0.045, 0.89)), iron, col, 0.004))
+            parts.append(sc.part(f"FR_RivetCollar_{picket_idx}", mp.bm_box((px, yc, zd + 0.54), (0.065, 0.065, 0.055)), iron, col, 0.003))
+            picket_idx += 1
+    return parts
+
+
+def _build_railing_ramp(
+    height_m: float,
+    mats: dict[str, bpy.types.Material],
+    col: bpy.types.Collection,
+) -> list[bpy.types.Object]:
+    """Sloped Wrought-Iron Guard Railing matching SM_RailingRamp_8x{1,2,4}_01: runs Y=[-4..4], high -Y -> low +Y."""
+    iron = mats["M_FF_WroughtIron"]
+    oak = mats["M_FF_WarmOak"]
+    brass = mats["M_FF_Brass"]
+    parts: list[bpy.types.Object] = []
+
+    def z_deck(y: float) -> float:
+        return height_m * (4.0 - y) / 8.0
+
+    # Sloped Wrought-Iron base plate skirt (top at z_deck, bottom at z_deck - 0.19)
+    parts.append(
+        sc.part(
+            "RR_BasePlate",
+            sc.bm_sloped_quad(-0.105, 0.105, -3.99, 3.99, z_deck(-3.99), z_deck(-3.99), z_deck(3.99), z_deck(3.99), 0.19),
+            iron,
+            col,
+            0.008,
+        )
+    )
+    # Warm Oak top handrail & Wrought-Iron mid rail (bm_beam tracks Z along slope, X toward World +Z -> width_x=vertical, width_y=lateral X)
+    parts.append(sc.part("RR_Handrail", mp.bm_beam((0.0, -3.98, z_deck(-3.98) + 1.03), (0.0, 3.98, z_deck(3.98) + 1.03), 0.10, 0.14), oak, col, 0.008))
+    parts.append(sc.part("RR_MidRail", mp.bm_beam((0.0, -3.94, z_deck(-3.94) + 0.52), (0.0, 3.94, z_deck(3.94) + 0.52), 0.07, 0.08), iron, col, 0.006))
+
+    post_ys = (-3.91, -1.955, 0.0, 1.955, 3.91)
+    for i, py in enumerate(post_ys):
+        zd = z_deck(py)
+        z_bot = zd - 0.16
+        z_top = zd + 1.01
+        parts.append(sc.part(f"RR_Post_{i}", mp.bm_box((0.0, py, 0.5 * (z_bot + z_top)), (0.12, 0.12, z_top - z_bot)), iron, col, 0.008))
+        if i in (0, 4):
+            parts.append(sc.part(f"RR_Knob_{i}", mp.bm_cylinder((0.0, py, zd + 1.11), 0.075, 0.055, 8, "Z"), brass, col, bevel=0.0))
+        else:
+            parts.append(sc.part(f"RR_MidCollar_{i}", mp.bm_box((0.0, py, zd + 0.52), (0.14, 0.14, 0.045)), brass, col, 0.004))
+
+    bar_idx = 0
+    for ya, yb in zip(post_ys[:-1], post_ys[1:]):
+        for frac in (0.20, 0.40, 0.60, 0.80):
+            py = ya + frac * (yb - ya)
+            zd = z_deck(py)
+            parts.append(sc.part(f"RR_Bar_{bar_idx}", mp.bm_box((0.0, py, zd + 0.495), (0.04, 0.04, 1.03)), iron, col, 0.004))
+            bar_idx += 1
+    return parts
+
+
 def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     only = ""
@@ -313,7 +453,41 @@ def main() -> int:
             for i in range(8)
         ]
         sc.export_shop_mesh(WAVE, "SM_FF_FrameRamp_4m", _build_frame_ramp_4m, fr_ucx, icon_name="T_Icon_FrameRamp_4m", qa_name="SM_FF_FrameRamp_4m", tri_budget=8000, az_deg=-38.0, el_deg=22.0)
-        print("[WAVE S5a COMPLETE] 12 meshes + 12 icon pairs exported.")
+
+    if not only or only == "ramp_railings":
+        for hm, tag in ((1.0, "8x1"), (2.0, "8x2"), (4.0, "8x4")):
+            for left, side in ((False, "R"), (True, "L")):
+                mname = f"SM_FF_FenceRamp_{tag}_{side}"
+                yc = -0.064 if left else 0.032
+                ucx_bm = _make_sloped_railing_ucx("X", hm, -3.98, 3.98, yc - 0.11, yc + 0.11, -0.01, 1.14)
+                sc.export_shop_mesh(
+                    WAVE,
+                    mname,
+                    lambda m, c, _h=hm, _l=left: _build_fence_ramp(_h, _l, m, c),
+                    [],
+                    ucx_bmeshes=[(f"UCX_{mname}_01", ucx_bm)],
+                    icon_name=None,
+                    qa_name=mname,
+                    az_deg=-56.0,
+                    el_deg=18.0,
+                )
+        for hm, tag in ((1.0, "8x1"), (2.0, "8x2"), (4.0, "8x4")):
+            mname = f"SM_FF_RailingRamp_{tag}"
+            ucx_bm = _make_sloped_railing_ucx("Y", hm, -0.11, 0.11, -3.99, 3.99, -0.19, 1.12)
+            sc.export_shop_mesh(
+                WAVE,
+                mname,
+                lambda m, c, _h=hm: _build_railing_ramp(_h, m, c),
+                [],
+                ucx_bmeshes=[(f"UCX_{mname}_01", ucx_bm)],
+                icon_name=None,
+                qa_name=mname,
+                az_deg=-36.0,
+                el_deg=18.0,
+            )
+
+    if not only:
+        print("[WAVE S5a COMPLETE] 21 meshes + 12 icon pairs exported.")
     else:
         print(f"[WAVE S5a COMPLETE] Targeted export '{only}' finished.")
     return 0
