@@ -138,6 +138,7 @@ def ensure_t2_materials() -> dict[str, bpy.types.Material]:
         "M_FF_DressedStoneFoundation",
         "M_FF_DressedStoneWall",
         "M_FF_SailCanvas",
+        "M_FF_QuartzCrystal",
     ):
         mat = bpy.data.materials.get(name)
         if mat is None:

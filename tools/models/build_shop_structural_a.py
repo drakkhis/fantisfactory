@@ -93,24 +93,27 @@ def _build_palisade_canvas(mats: dict[str, bpy.types.Material], col: bpy.types.C
 
 
 def _build_iron_lattice_fence(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
-    """SM_FF_IronLatticeFence (SM_TarpFence_02): X=[-0.25..0.25], Y=[-2..2], Z=[0..2.007]."""
+    """SM_FF_IronLatticeFence (SM_TarpFence_02): X=[-0.25..0.25], Y=[-2..2], Z=[0..2.18] with prominent forged spear spikes."""
     stone = mats["M_FF_DressedStone"]
     iron = mats["M_FF_WroughtIron"]
     brass = mats["M_FF_Brass"]
     parts: list[bpy.types.Object] = []
 
     parts.append(sc.part("ILF_StoneCurb", mp.bm_box((0.0, 0.0, 0.14), (0.38, 3.98, 0.28)), stone, col, 0.012))
-    parts.append(sc.part("ILF_TopRail", mp.bm_box((0.0, 0.0, 1.84), (0.18, 3.56, 0.14)), iron, col, 0.008))
-    parts.append(sc.part("ILF_MidRail", mp.bm_box((0.0, 0.0, 1.02), (0.14, 3.56, 0.10)), iron, col, 0.006))
+    # Slimmer top rail positioned at Z=1.58 so upper picket shafts + tall spearheads stand unobstructed from player eye level
+    parts.append(sc.part("ILF_TopRail", mp.bm_box((0.0, 0.0, 1.58), (0.12, 3.56, 0.11)), iron, col, 0.008))
+    parts.append(sc.part("ILF_MidRail", mp.bm_box((0.0, 0.0, 0.94), (0.12, 3.56, 0.09)), iron, col, 0.006))
     for i, py in enumerate((-1.88, 0.0, 1.88)):
         parts.append(sc.part(f"ILF_Pillar_{i}", mp.bm_box((0.0, py, 1.12), (0.28, 0.22, 1.68)), iron, col, 0.01))
-        parts.append(sc.part(f"ILF_Cap_{i}", mp.bm_cylinder((0.0, py, 1.99), 0.12, 0.07, 8, "Z"), brass, col, bevel=0.0))
+        parts.append(sc.part(f"ILF_CapCollar_{i}", mp.bm_box((0.0, py, 1.98), (0.31, 0.25, 0.06)), brass, col, 0.005))
+        parts.append(sc.part(f"ILF_CapSpire_{i}", mp.bm_cylinder((0.0, py, 2.09), 0.10, 0.18, 6, "Z", radius2=0.010), brass, col, bevel=0.0))
     for k in range(11):
         py = -1.60 + k * 0.32
         if abs(py) < 0.12:
             continue
-        parts.append(sc.part(f"ILF_Bar_{k}", mp.bm_box((0.0, py, 1.08), (0.06, 0.06, 1.62)), iron, col, 0.005))
-        parts.append(sc.part(f"ILF_Tip_{k}", mp.bm_cylinder((0.0, py, 1.95), 0.045, 0.11, 6, "Z", radius2=0.008), brass, col, bevel=0.0))
+        parts.append(sc.part(f"ILF_Bar_{k}", mp.bm_box((0.0, py, 1.06), (0.06, 0.06, 1.56)), iron, col, 0.005))
+        parts.append(sc.part(f"ILF_SpikeCollar_{k}", mp.bm_box((0.0, py, 1.84), (0.085, 0.085, 0.045)), iron, col, 0.003))
+        parts.append(sc.part(f"ILF_Tip_{k}", mp.bm_cylinder((0.0, py, 1.99), 0.052, 0.26, 6, "Z", radius2=0.006), brass, col, bevel=0.0))
     return parts
 
 
@@ -411,6 +414,123 @@ def _build_railing_ramp(
     return parts
 
 
+def _make_stairs_ucx(left: bool, mesh_name: str) -> list[tuple[str, bmesh.types.BMesh]]:
+    """Build smooth walkable UCX convex hulls (bottom landing, sloped ramp, upper landing, upper well rails)."""
+    sx = 1.0 if left else -1.0
+
+    def _box_bm(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> bmesh.types.BMesh:
+        xa, xb = min(x0 * sx, x1 * sx), max(x0 * sx, x1 * sx)
+        return mp.bm_box(((xa + xb) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5), (xb - xa, y1 - y0, z1 - z0))
+
+    # Sloped ramp hull matching steps Y=[-1.80..1.80] climbing Z=0.20 -> 2.20 so Pioneer walks smoothly
+    xa, xb = min(1.86 * sx, 3.94 * sx), max(1.86 * sx, 3.94 * sx)
+    bm_ramp = bmesh.new()
+    bot = [
+        bm_ramp.verts.new((xa, -1.80, -0.14)),
+        bm_ramp.verts.new((xb, -1.80, -0.14)),
+        bm_ramp.verts.new((xb, 1.80, 1.86)),
+        bm_ramp.verts.new((xa, 1.80, 1.86)),
+    ]
+    top = [
+        bm_ramp.verts.new((xa, -1.80, 0.20)),
+        bm_ramp.verts.new((xb, -1.80, 0.20)),
+        bm_ramp.verts.new((xb, 1.80, 2.20)),
+        bm_ramp.verts.new((xa, 1.80, 2.20)),
+    ]
+    bm_ramp.faces.new(list(reversed(bot)))
+    bm_ramp.faces.new(top)
+    for i in range(4):
+        j = (i + 1) % 4
+        bm_ramp.faces.new((bot[i], bot[j], top[j], top[i]))
+    bmesh.ops.recalc_face_normals(bm_ramp, faces=bm_ramp.faces)
+
+    return [
+        (f"UCX_{mesh_name}_01", _box_bm(1.80, 4.00, -4.00, -1.80, -0.40, 0.20)),
+        (f"UCX_{mesh_name}_02", bm_ramp),
+        (f"UCX_{mesh_name}_03", _box_bm(-1.80, 4.00, 1.80, 4.00, 1.86, 2.20)),
+        (f"UCX_{mesh_name}_04", _box_bm(-1.80, 4.00, 3.84, 4.00, 2.20, 3.22)),
+        (f"UCX_{mesh_name}_05", _box_bm(-1.80, 1.94, 1.80, 1.96, 2.20, 3.22)),
+    ]
+
+
+def _build_switchback_stairs(
+    left: bool,
+    mats: dict[str, bpy.types.Material],
+    col: bpy.types.Collection,
+) -> list[bpy.types.Object]:
+    """Build SM_FF_Stairs_Left / SM_FF_Stairs_Right matching vanilla Stairs_{Left,Right}_02 bounds (Z=[-0.40..2.20] + rails)."""
+    stone = mats["M_FF_DressedStone"]
+    oak = mats["M_FF_WarmOak"]
+    iron = mats["M_FF_WroughtIron"]
+    brass = mats["M_FF_Brass"]
+    parts: list[bpy.types.Object] = []
+    sx = 1.0 if left else -1.0
+
+    def _xspan(a: float, b: float) -> tuple[float, float]:
+        xa, xb = a * sx, b * sx
+        return (xa + xb) * 0.5, abs(xb - xa)
+
+    # 1. Bottom landing masonry plinth (Z=[-0.40..0.14]) + Warm Oak plank deck (Z=[0.14..0.20])
+    bx, bw = _xspan(1.80, 4.00)
+    parts.append(sc.part("ST_BotPlinth", mp.bm_box((bx, -2.90, -0.13), (bw, 2.20, 0.54)), stone, col, bevel=0.01))
+    tx, tw = _xspan(1.86, 3.94)
+    parts.append(sc.part("ST_BotDeck", mp.bm_box((tx, -2.90, 0.17), (tw, 2.16, 0.06)), oak, col, bevel=0.008))
+    parts.append(sc.part("ST_BotTrimFront", mp.bm_box((tx, -3.96, 0.17), (tw, 0.08, 0.08)), iron, col, bevel=0.005))
+
+    # 2. Nine Warm Oak stair treads climbing +Y from Y=-1.80..+1.80, Z=0.40..2.00 + sloped Wrought-Iron stringers
+    st_x, st_w = _xspan(1.94, 3.86)
+    for k in range(9):
+        y_top = -1.60 + k * 0.40
+        z_top = 0.40 + k * 0.20
+        parts.append(sc.part(f"ST_Tread_{k}", mp.bm_box((st_x, y_top, z_top - 0.038), (st_w, 0.42, 0.076)), oak, col, bevel=0.006))
+        if k > 0:
+            parts.append(sc.part(f"ST_Riser_{k}", mp.bm_box((st_x, -1.80 + k * 0.40 + 0.025, z_top - 0.115), (st_w * 0.96, 0.05, 0.17)), iron, col, bevel=0.0))
+
+    for side_idx, xs in enumerate((1.88, 3.92)):
+        parts.append(sc.part(f"ST_Stringer_{side_idx}", mp.bm_beam((xs * sx, -1.84, 0.15), (xs * sx, 1.84, 1.97), 0.28, 0.12), iron, col, bevel=0.008))
+
+    # 3. Upper L-landing (X=[-1.80..4.00]*sx, Y=[1.80..4.00], Z_top=2.20, open at X=-1.80*sx for stacked continuation)
+    ux, uw = _xspan(-1.80, 4.00)
+    parts.append(sc.part("ST_TopApron", mp.bm_box((ux, 2.90, 2.02), (uw, 2.20, 0.24)), stone, col, bevel=0.012))
+    udx, udw = _xspan(-1.76, 3.94)
+    parts.append(sc.part("ST_TopDeck", mp.bm_box((udx, 2.90, 2.17), (udw, 2.12, 0.06)), oak, col, bevel=0.008))
+    parts.append(sc.part("ST_TopFascia", mp.bm_box((ux, 1.83, 2.05), (uw - 0.04, 0.08, 0.28)), iron, col, bevel=0.006))
+    parts.append(sc.part("ST_TopExitTrim", mp.bm_box((-1.76 * sx, 2.90, 2.17), (0.08, 2.14, 0.08)), iron, col, bevel=0.005))
+
+    # Decorative stone & iron underside corbels along upper landing rear & outer edges (clear headroom under stairs)
+    for ci, cx in enumerate((-1.20, 0.60, 2.20, 3.70)):
+        parts.append(sc.part(f"ST_Corbel_{ci}", mp.bm_box((cx * sx, 3.84, 1.78), (0.28, 0.30, 0.24)), iron, col, bevel=0.006))
+
+    # 4. Guard handrails (Warm Oak rails + Wrought-Iron mid-rails/posts/pickets + Brass finials)
+    def _add_rail_span(tag: str, p0: tuple[float, float, float], p1: tuple[float, float, float], post_points: list[tuple[float, float, float]], pickets: int) -> None:
+        a = (p0[0] * sx, p0[1], p0[2])
+        b = (p1[0] * sx, p1[1], p1[2])
+        parts.append(sc.part(f"{tag}_TopRail", mp.bm_beam((a[0], a[1], a[2] + 0.96), (b[0], b[1], b[2] + 0.96), 0.09, 0.12), oak, col, bevel=0.006))
+        parts.append(sc.part(f"{tag}_MidRail", mp.bm_beam((a[0], a[1], a[2] + 0.50), (b[0], b[1], b[2] + 0.50), 0.06, 0.08), iron, col, bevel=0.004))
+        for pi, pt in enumerate(post_points):
+            px = pt[0] * sx
+            parts.append(sc.part(f"{tag}_Post_{pi}", mp.bm_box((px, pt[1], pt[2] + 0.48), (0.12, 0.12, 1.00)), iron, col, bevel=0.006))
+            parts.append(sc.part(f"{tag}_Finial_{pi}", mp.bm_cylinder((px, pt[1], pt[2] + 1.04), 0.075, 0.055, 8, "Z"), brass, col, bevel=0.0))
+        for k in range(1, pickets):
+            t = k / pickets
+            kx = a[0] + (b[0] - a[0]) * t
+            ky = a[1] + (b[1] - a[1]) * t
+            kz = a[2] + (b[2] - a[2]) * t
+            parts.append(sc.part(f"{tag}_Bar_{k}", mp.bm_box((kx, ky, kz + 0.48), (0.04, 0.04, 0.92)), iron, col, bevel=0.0))
+
+    # Outer right/left stringer rail along X=3.94*sx: bottom flat -> sloped flight -> upper corner
+    _add_rail_span("ST_OutBot", (3.94, -3.92, 0.20), (3.94, -1.80, 0.20), [(3.94, -3.92, 0.20)], 3)
+    _add_rail_span("ST_OutFlight", (3.94, -1.80, 0.20), (3.94, 1.80, 2.20), [(3.94, -1.80, 0.20), (3.94, 0.0, 1.20), (3.94, 1.80, 2.20)], 6)
+    _add_rail_span("ST_OutTop", (3.94, 1.80, 2.20), (3.94, 3.92, 2.20), [(3.94, 3.92, 2.20)], 3)
+    # Upper back guard rail along Y=3.92 (leaving X=-1.80*sx end open to connect to stacked stair)
+    _add_rail_span("ST_BackTop", (3.94, 3.92, 2.20), (-1.74, 3.92, 2.20), [(1.88, 3.92, 2.20), (0.0, 3.92, 2.20), (-1.74, 3.92, 2.20)], 8)
+    # Inner stairwell guard: sloped inner rail + upper L-turn rail along Y=1.86
+    _add_rail_span("ST_InFlight", (1.88, -1.80, 0.20), (1.88, 1.86, 2.20), [(1.88, -1.80, 0.20), (1.88, 0.0, 1.20), (1.88, 1.86, 2.20)], 6)
+    _add_rail_span("ST_InTop", (1.88, 1.86, 2.20), (-1.74, 1.86, 2.20), [(0.0, 1.86, 2.20), (-1.74, 1.86, 2.20)], 5)
+
+    return parts
+
+
 def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     only = ""
@@ -419,12 +539,14 @@ def main() -> int:
         if idx + 1 < len(argv):
             only = argv[idx + 1].strip().lower()
 
+    if not only or only == "iron_lattice_fence":
+        sc.export_shop_mesh(WAVE, "SM_FF_IronLatticeFence", _build_iron_lattice_fence, [("UCX_SM_FF_IronLatticeFence_01", (0.0, 0.0, 1.08), (0.36, 3.98, 2.16))], icon_name="T_Icon_IronLatticeFence", qa_name="SM_FF_IronLatticeFence", az_deg=-34.0, el_deg=18.0)
+
     if not only:
-        # 1-4. Fences & Railings
+        # 1-3. Fences & Railings
         sc.export_shop_mesh(WAVE, "SM_FF_Fence_WoodIron", _build_fence_wood_iron, [("UCX_SM_FF_Fence_WoodIron_01", (0.02, 0.0, 0.56), (0.24, 7.96, 1.12))], icon_name="T_Icon_Fence_WoodIron", qa_name="SM_FF_Fence_WoodIron", az_deg=-34.0, el_deg=18.0)
         sc.export_shop_mesh(WAVE, "SM_FF_Railing_WroughtIron", _build_railing_wrought_iron, [("UCX_SM_FF_Railing_WroughtIron_01", (0.0, 0.0, 0.46), (0.20, 3.98, 1.24))], icon_name="T_Icon_Railing_WroughtIron", qa_name="SM_FF_Railing_WroughtIron", az_deg=-36.0, el_deg=18.0)
         sc.export_shop_mesh(WAVE, "SM_FF_TimberPalisade_Canvas", _build_palisade_canvas, [("UCX_SM_FF_TimberPalisade_Canvas_01", (0.0, 0.0, 1.00), (0.36, 3.98, 2.00))], icon_name="T_Icon_TimberPalisade_Canvas", qa_name="SM_FF_TimberPalisade_Canvas", az_deg=-34.0, el_deg=18.0)
-        sc.export_shop_mesh(WAVE, "SM_FF_IronLatticeFence", _build_iron_lattice_fence, [("UCX_SM_FF_IronLatticeFence_01", (0.0, 0.0, 1.00), (0.36, 3.98, 2.00))], icon_name="T_Icon_IronLatticeFence", qa_name="SM_FF_IronLatticeFence", az_deg=-34.0, el_deg=18.0)
 
         # 5-8. Barriers & Corner Bollard
         sc.export_shop_mesh(WAVE, "SM_FF_StoneRoadBarrier", _build_stone_road_barrier, [("UCX_SM_FF_StoneRoadBarrier_01", (0.0, 0.0, 0.48), (3.98, 0.58, 0.96))], icon_name="T_Icon_StoneRoadBarrier", qa_name="SM_FF_StoneRoadBarrier", az_deg=-48.0, el_deg=22.0)
@@ -486,8 +608,25 @@ def main() -> int:
                 el_deg=18.0,
             )
 
+    if not only or only == "switchback_stairs":
+        for left, tag, az in ((True, "Left", -38.0), (False, "Right", -142.0)):
+            mname = f"SM_FF_Stairs_{tag}"
+            iname = f"T_Icon_Stairs_{tag}"
+            sc.export_shop_mesh(
+                WAVE,
+                mname,
+                lambda m, c, _l=left: _build_switchback_stairs(_l, m, c),
+                [],
+                ucx_bmeshes=_make_stairs_ucx(left, mname),
+                icon_name=iname,
+                qa_name=mname,
+                az_deg=az,
+                el_deg=26.0,
+                cam_lens=44.0,
+            )
+
     if not only:
-        print("[WAVE S5a COMPLETE] 21 meshes + 12 icon pairs exported.")
+        print("[WAVE S5a COMPLETE] 23 meshes + 14 icon pairs exported.")
     else:
         print(f"[WAVE S5a COMPLETE] Targeted export '{only}' finished.")
     return 0

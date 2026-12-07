@@ -100,6 +100,11 @@ CUSTOM_STARTER_MATERIALS: dict[str, tuple[Path, Path, Path]] = {
         REPO_ROOT / "assets" / "textures" / "custom" / "sail_canvas" / "T_FF_SailCanvas_NormalDX.png",
         REPO_ROOT / "assets" / "textures" / "custom" / "sail_canvas" / "T_FF_SailCanvas_ORM.png",
     ),
+    "M_FF_QuartzCrystal": (
+        REPO_ROOT / "assets" / "textures" / "custom" / "quartz_crystal" / "T_FF_QuartzCrystal_BaseColor.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "quartz_crystal" / "T_FF_QuartzCrystal_NormalDX.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "quartz_crystal" / "T_FF_QuartzCrystal_ORM.png",
+    ),
 }
 
 

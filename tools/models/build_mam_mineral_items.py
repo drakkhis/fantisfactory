@@ -173,7 +173,7 @@ def build_raw_quartz() -> None:
     """Rough fieldstone matrix bursting with angular pale-white & cyan-glinting raw quartz spires."""
     col, mats = _setup_item_scene()
     stone = mats["M_FF_RoughStone"]
-    quartz = mats["M_FF_SailCanvas"]
+    quartz = mats["M_FF_QuartzCrystal"]
     steel = mats["M_FF_MithrilSteel"]
     cyan = mats["MI_FF_ArcaneCyanGlow"]
     parts: list[bpy.types.Object] = []
@@ -216,7 +216,7 @@ def build_quartz_crystal() -> None:
     col, mats = _setup_item_scene()
     brass = mats["M_FF_Brass"]
     gold = mats["M_FF_SunGold"]
-    quartz = mats["M_FF_SailCanvas"]
+    quartz = mats["M_FF_QuartzCrystal"]
     steel = mats["M_FF_MithrilSteel"]
     cyan = mats["MI_FF_ArcaneCyanGlow"]
     parts: list[bpy.types.Object] = []

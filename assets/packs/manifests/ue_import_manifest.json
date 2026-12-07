@@ -480,6 +480,27 @@
       }
     },
     {
+      "name": "M_FF_QuartzCrystal",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/QuartzCrystal",
+      "base_color": "assets/textures/custom/quartz_crystal/T_FF_QuartzCrystal_BaseColor.png",
+      "normal_dx": "assets/textures/custom/quartz_crystal/T_FF_QuartzCrystal_NormalDX.png",
+      "orm": "assets/textures/custom/quartz_crystal/T_FF_QuartzCrystal_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0016,
+        "MacroScaleB": 0.0042,
+        "MacroColorStrength": 0.08,
+        "MacroRoughnessStrength": 0.08,
+        "RoughnessMin": 0.16,
+        "RoughnessMax": 0.36,
+        "FarRoughness": 0.28,
+        "DistanceBlendStart": 2000.0,
+        "DistanceBlendRange": 5000.0,
+        "DistanceRoughnessBlend": 0.35,
+        "DistanceNormalFade": 0.25
+      }
+    },
+    {
       "name": "M_FF_SunGold",
       "dest_folder": "/FantisFactory/Materials",
       "texture_folder": "/FantisFactory/Materials/Textures/SunGold",
@@ -1425,6 +1446,94 @@
       "vectors": {
         "AutoColour": [1.0, 0.56, 0.14, 1.0],
         "ClosedColour": [0.95, 0.12, 0.04, 1.0]
+      }
+    },
+    {
+      "name": "MI_FF_TimberWall_Ramp1m",
+      "dest_folder": "/FantisFactory/Materials",
+      "parent": "/FantisFactory/Materials/M_FF_TimberWall.M_FF_TimberWall",
+      "scalars": {
+        "UV_UU": 0.0,
+        "UV_UV": -3.3478,
+        "UV_VU": -0.7434,
+        "UV_VV": 0.0
+      }
+    },
+    {
+      "name": "MI_FF_TimberWall_Ramp2m",
+      "dest_folder": "/FantisFactory/Materials",
+      "parent": "/FantisFactory/Materials/M_FF_TimberWall.M_FF_TimberWall",
+      "scalars": {
+        "UV_UU": 0.0,
+        "UV_UV": -3.3478,
+        "UV_VU": -1.4869,
+        "UV_VV": 0.0
+      }
+    },
+    {
+      "name": "MI_FF_TimberWall_Ramp4m",
+      "dest_folder": "/FantisFactory/Materials",
+      "parent": "/FantisFactory/Materials/M_FF_TimberWall.M_FF_TimberWall",
+      "scalars": {
+        "UV_UU": 0.0,
+        "UV_UV": 3.2568,
+        "UV_VU": -1.5923,
+        "UV_VV": 0.0
+      }
+    },
+    {
+      "name": "MI_FF_TimberWall_Ramp8m",
+      "dest_folder": "/FantisFactory/Materials",
+      "parent": "/FantisFactory/Materials/M_FF_TimberWall.M_FF_TimberWall",
+      "scalars": {
+        "UV_UU": -1.1913,
+        "UV_UV": -2.2843,
+        "UV_VU": -1.1078,
+        "UV_VV": 2.3212
+      }
+    },
+    {
+      "name": "MI_FF_DressedStoneWall_Ramp1m",
+      "dest_folder": "/FantisFactory/Materials",
+      "parent": "/FantisFactory/Materials/M_FF_DressedStoneWall.M_FF_DressedStoneWall",
+      "scalars": {
+        "UV_UU": 0.0,
+        "UV_UV": 3.1706,
+        "UV_VU": -0.7254,
+        "UV_VV": 0.0
+      }
+    },
+    {
+      "name": "MI_FF_DressedStoneWall_Ramp2m",
+      "dest_folder": "/FantisFactory/Materials",
+      "parent": "/FantisFactory/Materials/M_FF_DressedStoneWall.M_FF_DressedStoneWall",
+      "scalars": {
+        "UV_UU": 0.0,
+        "UV_UV": 3.1706,
+        "UV_VU": -1.4509,
+        "UV_VV": 0.0
+      }
+    },
+    {
+      "name": "MI_FF_DressedStoneWall_Ramp4m",
+      "dest_folder": "/FantisFactory/Materials",
+      "parent": "/FantisFactory/Materials/M_FF_DressedStoneWall.M_FF_DressedStoneWall",
+      "scalars": {
+        "UV_UU": 0.0,
+        "UV_UV": -3.1613,
+        "UV_VU": -1.5433,
+        "UV_VV": 0.0
+      }
+    },
+    {
+      "name": "MI_FF_DressedStoneWall_Ramp8m",
+      "dest_folder": "/FantisFactory/Materials",
+      "parent": "/FantisFactory/Materials/M_FF_DressedStoneWall.M_FF_DressedStoneWall",
+      "scalars": {
+        "UV_UU": 1.1696,
+        "UV_UV": 2.2461,
+        "UV_VU": -1.0696,
+        "UV_VV": 2.2322
       }
     }
   ],
@@ -3747,6 +3856,26 @@
       "name": "T_Icon_IronCatwalk_Stairs_512",
       "dest_folder": "/FantisFactory/Shop/Icons",
       "file": "assets/exports/shop/icons/T_Icon_IronCatwalk_Stairs_512.png"
+    },
+    {
+      "name": "T_Icon_Stairs_Left_256",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Stairs_Left_256.png"
+    },
+    {
+      "name": "T_Icon_Stairs_Left_512",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Stairs_Left_512.png"
+    },
+    {
+      "name": "T_Icon_Stairs_Right_256",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Stairs_Right_256.png"
+    },
+    {
+      "name": "T_Icon_Stairs_Right_512",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Stairs_Right_512.png"
     },
     {
       "name": "T_Icon_IronCatwalk_Straight_256",
@@ -11646,7 +11775,7 @@
       "materials": {
         "M_FF_Brass": "M_FF_Brass",
         "M_FF_SunGold": "M_FF_SunGold",
-        "M_FF_SailCanvas": "M_FF_SailCanvas",
+        "M_FF_QuartzCrystal": "M_FF_QuartzCrystal",
         "MI_FF_ArcaneCyanGlow": "MI_FF_ArcaneCyanGlow",
         "M_FF_MithrilSteel": "M_FF_MithrilSteel"
       }
@@ -11660,7 +11789,7 @@
       "lightmap_res": 64,
       "materials": {
         "M_FF_RoughStone": "M_FF_RoughStone",
-        "M_FF_SailCanvas": "M_FF_SailCanvas",
+        "M_FF_QuartzCrystal": "M_FF_QuartzCrystal",
         "M_FF_MithrilSteel": "M_FF_MithrilSteel",
         "MI_FF_ArcaneCyanGlow": "MI_FF_ArcaneCyanGlow"
       }
@@ -12535,6 +12664,34 @@
         "M_FF_WroughtIron": "M_FF_WroughtIron",
         "M_FF_WarmOak": "M_FF_WarmOak",
         "M_FF_EmberGlow": "M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Stairs_Left",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_Stairs_Left.fbx",
+      "scale": 1.0,
+      "lod_group": "Architecture",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_DressedStone": "M_FF_DressedStone",
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_Brass": "M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_Stairs_Right",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_Stairs_Right.fbx",
+      "scale": 1.0,
+      "lod_group": "Architecture",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_DressedStone": "M_FF_DressedStone",
+        "M_FF_WarmOak": "M_FF_WarmOak",
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
+        "M_FF_Brass": "M_FF_Brass"
       }
     },
     {

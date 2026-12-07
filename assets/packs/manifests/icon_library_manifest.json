@@ -5402,6 +5402,30 @@
       "animated": false
     },
     {
+      "id": 1450,
+      "key": "mono:Stairs_Left",
+      "icon_type": "ESIT_Monochrome",
+      "icon_name": "Stairs Left",
+      "display_name_override": true,
+      "texture": "/FantisFactory/UI/IconsMono/T_Icon_Mono_Stairs_Left_256.T_Icon_Mono_Stairs_Left_256",
+      "item_descriptor": "",
+      "hidden": false,
+      "search_only": false,
+      "animated": false
+    },
+    {
+      "id": 1451,
+      "key": "mono:Stairs_Right",
+      "icon_type": "ESIT_Monochrome",
+      "icon_name": "Stairs Right",
+      "display_name_override": true,
+      "texture": "/FantisFactory/UI/IconsMono/T_Icon_Mono_Stairs_Right_256.T_Icon_Mono_Stairs_Right_256",
+      "item_descriptor": "",
+      "hidden": false,
+      "search_only": false,
+      "animated": false
+    },
+    {
       "id": 2000,
       "key": "desc:/Script/FantisFactory.Desc_FF_WoodcuttersAxe",
       "icon_type": "ESIT_Equipment",

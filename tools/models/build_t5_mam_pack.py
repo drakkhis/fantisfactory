@@ -169,41 +169,80 @@ def build_swift_weave_conduit() -> None:
 
 
 def build_smokeless_powder() -> None:
-    """Staved mahogany & brass-hooped powder keg with cracked-open triangulated crystalline mound & brass scoop."""
+    """Staved mahogany & brass-hooped powder keg filled with dark charcoal smokeless propellant grains, brass scoop, and neatly leaned lid."""
+    import bmesh
+    from mathutils import Matrix, Vector
+
     col, m = _setup_scene()
-    iron, mithril, brass, oak, violet, brim, copper = (
-        m["M_FF_WroughtIron"],
-        m["M_FF_MithrilSteel"],
-        m["M_FF_Brass"],
-        m["M_FF_Mahogany"],
-        m["MI_FF_AstralVioletGlow"],
-        m["M_FF_Brimstone"],
-        m["M_FF_Copper"],
-    )
+    iron = m["M_FF_WroughtIron"]
+    mithril = m["M_FF_MithrilSteel"]
+    brass = m["M_FF_Brass"]
+    oak = m["M_FF_Mahogany"]
+    basalt = m["M_FF_DarkBasalt"]
+    brim = m["M_FF_Brimstone"]
+    copper = m["M_FF_Copper"]
+
+    def _xform_bm(bm: bmesh.types.BMesh, rot_deg: tuple[float, float, float], loc: tuple[float, float, float]) -> bmesh.types.BMesh:
+        mat = Euler(tuple(math.radians(a) for a in rot_deg), "XYZ").to_matrix().to_4x4()
+        bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(loc)) @ mat, verts=bm.verts)
+        return bm
+
     parts = [
-        # Bulged staved oak keg barrel
-        _p("SP_BarrelLower", mp.bm_cylinder((0.0, 0.0, 0.085), 0.135, 0.14, 16, "Z", radius2=0.154), oak, col, 0.0),
-        _p("SP_BarrelUpper", mp.bm_cylinder((0.0, 0.0, 0.220), 0.154, 0.14, 16, "Z", radius2=0.136), oak, col, 0.0),
-        _p("SP_BotRim", mp.bm_tube_ring((0.0, 0.0, 0.025), 0.148, 0.125, 0.026, 16, "Z"), iron, col, 0.0),
-        _p("SP_MidBelt", mp.bm_tube_ring((0.0, 0.0, 0.155), 0.162, 0.145, 0.026, 16, "Z"), brass, col, 0.0),
-        _p("SP_TopRim", mp.bm_tube_ring((0.0, 0.0, 0.285), 0.148, 0.118, 0.028, 16, "Z"), mithril, col, 0.0),
+        # Bulged staved mahogany keg barrel seated flush at Z = 0; top face tucked under steel top rim so hollow top reveals powder
+        mp.create_part("SP_BarrelLower", mp.bm_cylinder((0.0, 0.0, 0.080), 0.134, 0.152, 16, "Z", radius2=0.154), oak, col, bevel_width=0.002, bevel_segments=1),
+        mp.create_part("SP_BarrelUpper", mp.bm_cylinder((0.0, 0.0, 0.212), 0.154, 0.124, 16, "Z", radius2=0.138), oak, col, bevel_width=0.002, bevel_segments=1),
+        mp.create_part("SP_BotRim", mp.bm_tube_ring((0.0, 0.0, 0.014), 0.148, 0.124, 0.028, 16, "Z"), iron, col, bevel_width=0.002, bevel_segments=1),
+        mp.create_part("SP_MidBelt", mp.bm_tube_ring((0.0, 0.0, 0.152), 0.162, 0.144, 0.026, 16, "Z"), brass, col, bevel_width=0.002, bevel_segments=1),
+        mp.create_part("SP_TopRim", mp.bm_tube_ring((0.0, 0.0, 0.285), 0.148, 0.118, 0.028, 16, "Z"), mithril, col, bevel_width=0.002, bevel_segments=1),
+        # Deep recessed dark charcoal propellant fill bed inside open barrel top (proud of wood cap, nestled below steel rim)
+        _p("SP_PowderBed", mp.bm_cylinder((0.0, 0.0, 0.283), 0.124, 0.016, 16, "Z", radius2=0.120), basalt, col, 0.0),
+        _p("SP_PowderMound", mp.bm_cylinder((0.0, 0.0, 0.293), 0.108, 0.012, 14, "Z", radius2=0.056), basalt, col, 0.0),
     ]
-    # Triangulated faceted smoky charcoal & violet propellant crystals filling open top (0% n-gons!)
-    crystals = [
-        ((0.0, 0.0, 0.285), 0.068, 0.095, (8.0, -5.0, 12.0), brim),
-        ((-0.052, -0.028, 0.280), 0.048, 0.072, (-14.0, 10.0, 40.0), violet),
-        ((0.055, -0.020, 0.282), 0.050, 0.078, (12.0, 15.0, -30.0), iron),
-        ((-0.015, 0.055, 0.280), 0.046, 0.068, (16.0, -10.0, 65.0), iron),
-        ((0.032, 0.048, 0.282), 0.042, 0.064, (-10.0, -16.0, -55.0), violet),
+
+    # Extruded charcoal/gunmetal smokeless propellant pellets & cordite cylinders (strictly inside inner rim r < 0.11)
+    pellets = [
+        ((0.000, 0.005, 0.300), 0.014, 0.032, (78.0, 12.0, 22.0), basalt),
+        ((0.036, -0.022, 0.297), 0.013, 0.028, (82.0, -18.0, -35.0), iron),
+        ((-0.028, 0.038, 0.298), 0.013, 0.030, (74.0, 24.0, 58.0), basalt),
+        ((0.052, 0.028, 0.295), 0.012, 0.026, (86.0, -8.0, 110.0), iron),
+        ((0.008, -0.052, 0.295), 0.012, 0.026, (80.0, 15.0, -72.0), basalt),
+        ((-0.058, -0.016, 0.293), 0.011, 0.024, (85.0, -22.0, 40.0), iron),
+        ((0.018, 0.064, 0.293), 0.011, 0.024, (76.0, 10.0, -15.0), basalt),
+        ((0.072, -0.012, 0.292), 0.010, 0.022, (84.0, 14.0, 65.0), basalt),
+        ((-0.038, -0.064, 0.292), 0.010, 0.022, (81.0, -12.0, -52.0), iron),
+        ((-0.010, -0.018, 0.304), 0.012, 0.026, (64.0, 20.0, -25.0), iron),
+        ((0.028, 0.012, 0.305), 0.011, 0.024, (68.0, -14.0, 48.0), basalt),
+        ((0.044, -0.052, 0.292), 0.010, 0.020, (88.0, 6.0, 18.0), basalt),
     ]
-    for idx, (pos, rad, ht, rot, mat) in enumerate(crystals):
-        parts.append(_p(f"SP_Crystal_{idx}", t5_items._bm_crystal_prism(pos, rad, ht, 6, rot), mat, col, 0.0))
-    # Tilted open lid leaning beside keg + Wax Hazard Seal + Brass Powder Scoop
-    parts.append(_p("SP_SealPlaque", mp.bm_cylinder((0.155, -0.03, 0.155), 0.042, 0.018, 10, "X"), brim, col, 0.0))
-    parts.append(_p("SP_Lid", mp.bm_cylinder((0.165, 0.095, 0.115), 0.125, 0.022, 14, "Z"), oak, col, 0.0, sharp_deg=45.0))
-    parts[-1].rotation_euler = Euler((math.radians(52.0), 0.0, math.radians(-30.0)), "XYZ")
-    parts.append(_p("SP_ScoopCup", mp.bm_cylinder((-0.09, -0.04, 0.318), 0.024, 0.055, 10, "X", radius2=0.018), copper, col, 0.0))
-    parts.append(_p("SP_ScoopHandle", mp.bm_cylinder((-0.03, -0.04, 0.342), 0.008, 0.075, 8, "X"), brass, col, 0.0))
+    for idx, (pos, rad, ht, rot, mat) in enumerate(pellets):
+        bm_pellet = mp.bm_cylinder((0.0, 0.0, 0.0), rad, ht, 8, "Z")
+        _xform_bm(bm_pellet, rot, pos)
+        parts.append(_p(f"SP_Pellet_{idx}", bm_pellet, mat, col, 0.0))
+
+    # Stamped wrought-iron & copper guild hazard medallion flush against front camera-facing curve of brass mid-belt
+    bm_seal = _xform_bm(mp.bm_cylinder((0.0, 0.0, 0.0), 0.036, 0.012, 10, "Z"), (0.0, 90.0, -47.0), (0.111, -0.119, 0.152))
+    bm_seal_in = _xform_bm(mp.bm_cylinder((0.0, 0.0, 0.005), 0.024, 0.008, 10, "Z"), (0.0, 90.0, -47.0), (0.111, -0.119, 0.152))
+    parts.append(_p("SP_SealPlaque", bm_seal, iron, col, 0.0))
+    parts.append(_p("SP_SealEmblem", bm_seal_in, copper, col, 0.0))
+
+    # Oak lid with brass grip resting on ground Z = 0 and leaning gently against right-rear keg curve (zero clipping)
+    lid_rot = (0.0, 72.0, 26.0)
+    lid_loc = (0.175, 0.085, 0.119)
+    bm_lid = _xform_bm(mp.bm_cylinder((0.0, 0.0, 0.0), 0.122, 0.020, 14, "Z"), lid_rot, lid_loc)
+    bm_lid_boss = _xform_bm(mp.bm_cylinder((0.0, 0.0, 0.014), 0.030, 0.012, 10, "Z"), lid_rot, lid_loc)
+    bm_lid_ring = _xform_bm(mp.bm_tube_ring((0.0, 0.0, 0.024), 0.022, 0.014, 0.008, 10, "Z"), lid_rot, lid_loc)
+    parts.append(mp.create_part("SP_Lid", bm_lid, oak, col, bevel_width=0.002, bevel_segments=1, sharp_angle_deg=45.0))
+    parts.append(_p("SP_LidBoss", bm_lid_boss, brass, col, 0.0))
+    parts.append(_p("SP_LidGrip", bm_lid_ring, iron, col, 0.0))
+
+    # Brass/copper measuring scoop resting in the powder bed and braced over the left rim
+    bm_cup = _xform_bm(mp.bm_cylinder((0.0, 0.0, 0.0), 0.024, 0.056, 10, "X", radius2=0.017), (0.0, -14.0, 12.0), (-0.068, -0.026, 0.312))
+    bm_neck = _xform_bm(mp.bm_cylinder((0.048, 0.0, 0.006), 0.007, 0.068, 8, "X"), (0.0, -14.0, 12.0), (-0.068, -0.026, 0.312))
+    bm_pommel = _xform_bm(mp.bm_cylinder((0.082, 0.0, 0.006), 0.011, 0.014, 8, "X"), (0.0, -14.0, 12.0), (-0.068, -0.026, 0.312))
+    parts.append(_p("SP_ScoopCup", bm_cup, copper, col, 0.0))
+    parts.append(_p("SP_ScoopHandle", bm_neck, brass, col, 0.0))
+    parts.append(_p("SP_ScoopPommel", bm_pommel, brass, col, 0.0))
+
     _finalize_item("SM_FF_SmokelessPowder", parts, col, brass, "T_Icon_SmokelessPowder", (0.80, -0.86, 0.62), 0.16, cam_lens=54.0)
 
 
@@ -671,17 +710,29 @@ def build_geothermal_vent_tap() -> None:
 
 
 def main() -> int:
+    import sys
+
     for d in (ITEM_EXPORT_DIR, EQUIP_EXPORT_DIR, MESH_EXPORT_DIR, ICON_DIR, QA_DIR, BLEND_DIR):
         d.mkdir(parents=True, exist_ok=True)
-    build_swift_weave_conduit()
-    build_smokeless_powder()
-    build_runic_shot()
-    build_seeker_shot()
-    build_blasting_iron_bolt()
-    build_cluster_nobelisk()
-    build_arcane_arquebus()
-    build_priority_cutoff_dial()
-    build_geothermal_vent_tap()
+    builders = {
+        "swift_weave_conduit": build_swift_weave_conduit,
+        "smokeless_powder": build_smokeless_powder,
+        "runic_shot": build_runic_shot,
+        "seeker_shot": build_seeker_shot,
+        "blasting_iron_bolt": build_blasting_iron_bolt,
+        "cluster_nobelisk": build_cluster_nobelisk,
+        "arcane_arquebus": build_arcane_arquebus,
+        "priority_cutoff_dial": build_priority_cutoff_dial,
+        "geothermal_vent_tap": build_geothermal_vent_tap,
+    }
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    only_targets: set[str] = set()
+    if "--only" in argv:
+        idx = argv.index("--only")
+        only_targets = {t.strip() for t in argv[idx + 1 :] if not t.startswith("--")}
+    for key, fn in builders.items():
+        if not only_targets or key in only_targets:
+            fn()
     return 0
 
 

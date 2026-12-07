@@ -6232,6 +6232,42 @@
       "kind": "icon"
     },
     {
+      "name": "T_Icon_HC_Stairs_Left_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Stairs_Left_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Stairs_Left_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Stairs_Left_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_Stairs_Left_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_Stairs_Left_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Stairs_Right_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Stairs_Right_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Stairs_Right_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Stairs_Right_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_Stairs_Right_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_Stairs_Right_256.png",
+      "kind": "icon"
+    },
+    {
       "name": "T_Icon_HC_StarfireElixir_256",
       "dest_folder": "/FantisFactory/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_StarfireElixir_256.png",

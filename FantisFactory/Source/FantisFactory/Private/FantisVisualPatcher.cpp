@@ -24,6 +24,7 @@
 #include "FGElevatorTypes.h"
 #include "FGRailroadSignalBlock.h"
 #include "Components/BoxComponent.h"
+#include "Components/DecalComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "CoreGlobals.h"
@@ -165,6 +166,7 @@ struct FFantisResolvedOverride
 	TArray<FString> SuppressVfxPropertyNames;
 	bool bPatchRailroadTrackSplineMesh = false;
 	TWeakObjectPtr<UStaticMesh> LeftHandedSignalMesh;
+	TArray<TWeakObjectPtr<UStaticMesh>> PoleVariationMeshes;
 };
 
 namespace
@@ -188,6 +190,197 @@ bool ShouldHideMeshName(const FString& MeshName, const FFantisResolvedOverride& 
 
 TSet<FName> GAppliedOverrideIds;
 TMap<TWeakObjectPtr<UClass>, FFantisResolvedOverride> GRuntimeOverridesByClass;
+
+const FFantisResolvedOverride* FindResolvedPoleOverride(UClass* BuildClass)
+{
+	for (UClass* Cls = BuildClass; Cls && Cls->IsChildOf(AFGBuildablePole::StaticClass()); Cls = Cls->GetSuperClass())
+	{
+		if (const FFantisResolvedOverride* Found = GRuntimeOverridesByClass.Find(Cls))
+		{
+			if (Found->PoleVariationMeshes.Num() > 0)
+			{
+				return Found;
+			}
+		}
+	}
+	return nullptr;
+}
+
+int32 PatchPoleVariationsOnObject(AFGBuildablePole* PoleObj, const FFantisResolvedOverride& Resolved)
+{
+	if (!IsValid(PoleObj))
+	{
+		return 0;
+	}
+	int32 Patched = 0;
+	if (Resolved.PoleVariationMeshes.Num() > 0)
+	{
+		for (int32 Idx = 0; Idx < PoleObj->mPoleVariations.Num(); ++Idx)
+		{
+			const int32 SrcIdx = FMath::Min(Idx, Resolved.PoleVariationMeshes.Num() - 1);
+			if (UStaticMesh* PoleMesh = Resolved.PoleVariationMeshes[SrcIdx].Get())
+			{
+				if (PoleObj->mPoleVariations[Idx].StaticMesh != PoleMesh)
+				{
+					PoleObj->mPoleVariations[Idx].StaticMesh = PoleMesh;
+					++Patched;
+				}
+			}
+		}
+	}
+	if (Resolved.ReplacementPipeSupportHeadMesh.IsValid())
+	{
+		if (AFGBuildablePolePipe* PipePole = Cast<AFGBuildablePolePipe>(PoleObj))
+		{
+			UStaticMesh* HeadMesh = Resolved.ReplacementPipeSupportHeadMesh.Get();
+			if (PipePole->mSupportMeshInstanceData.StaticMesh != HeadMesh)
+			{
+				PipePole->mSupportMeshInstanceData.StaticMesh = HeadMesh;
+				++Patched;
+			}
+		}
+	}
+	return Patched;
+}
+
+void PatchPoleComponentsOnActor(AActor* Actor, const FFantisResolvedOverride& Resolved)
+{
+	if (!IsValid(Actor) || Resolved.PoleVariationMeshes.Num() == 0)
+	{
+		return;
+	}
+	TArray<UStaticMeshComponent*> StaticComps;
+	Actor->GetComponents<UStaticMeshComponent>(StaticComps);
+	for (UStaticMeshComponent* SMC : StaticComps)
+	{
+		if (!IsValid(SMC))
+		{
+			continue;
+		}
+		const UStaticMesh* CurSM = SMC->GetStaticMesh();
+		const FString MeshName = CurSM ? CurSM->GetName() : FString();
+		if (MeshName.StartsWith(TEXT("SM_ConveyorPole"), ESearchCase::IgnoreCase)
+			|| MeshName.StartsWith(TEXT("SM_HyperTubePole"), ESearchCase::IgnoreCase))
+		{
+			int32 VarIdx = Resolved.PoleVariationMeshes.Num() - 1;
+			if (MeshName.EndsWith(TEXT("_01")))
+			{
+				VarIdx = 0;
+			}
+			else if (MeshName.EndsWith(TEXT("_02")))
+			{
+				VarIdx = 1;
+			}
+			else if (MeshName.EndsWith(TEXT("_03")))
+			{
+				VarIdx = 2;
+			}
+			VarIdx = FMath::Clamp(VarIdx, 0, Resolved.PoleVariationMeshes.Num() - 1);
+			if (UStaticMesh* CustomPoleMesh = Resolved.PoleVariationMeshes[VarIdx].Get())
+			{
+				if (CurSM != CustomPoleMesh)
+				{
+					SMC->SetStaticMesh(CustomPoleMesh);
+					if (!IsRunningDedicatedServer())
+					{
+						SMC->EmptyOverrideMaterials();
+					}
+				}
+			}
+		}
+		else if (Resolved.ReplacementPipeSupportHeadMesh.IsValid()
+			&& (MeshName.Contains(TEXT("PipeSupport"), ESearchCase::IgnoreCase)
+				|| MeshName.Contains(TEXT("HyperTubeSupport"), ESearchCase::IgnoreCase)
+				|| MeshName.Contains(TEXT("PipelineSupport"), ESearchCase::IgnoreCase)))
+		{
+			UStaticMesh* HeadMesh = Resolved.ReplacementPipeSupportHeadMesh.Get();
+			if (CurSM != HeadMesh)
+			{
+				SMC->SetStaticMesh(HeadMesh);
+				if (!IsRunningDedicatedServer())
+				{
+					SMC->EmptyOverrideMaterials();
+				}
+			}
+		}
+	}
+}
+
+void RefreshAllPoleVariationOverrides()
+{
+	TArray<TPair<UClass*, const FFantisResolvedOverride*>> BasePoleOverrides;
+	for (const TPair<TWeakObjectPtr<UClass>, FFantisResolvedOverride>& Pair : GRuntimeOverridesByClass)
+	{
+		if (Pair.Key.IsValid() && Pair.Value.PoleVariationMeshes.Num() > 0)
+		{
+			BasePoleOverrides.Add({ Pair.Key.Get(), &Pair.Value });
+		}
+	}
+	if (BasePoleOverrides.Num() == 0)
+	{
+		return;
+	}
+
+	int32 CdosPatched = 0;
+	for (const TPair<UClass*, const FFantisResolvedOverride*>& Entry : BasePoleOverrides)
+	{
+		if (AFGBuildablePole* BaseCDO = Cast<AFGBuildablePole>(Entry.Key->GetDefaultObject()))
+		{
+			if (PatchPoleVariationsOnObject(BaseCDO, *Entry.Value) > 0)
+			{
+				++CdosPatched;
+			}
+		}
+	}
+
+	for (TObjectIterator<UClass> It; It; ++It)
+	{
+		UClass* Cls = *It;
+		if (!IsValid(Cls) || Cls->HasAnyClassFlags(CLASS_Abstract) || !Cls->IsChildOf(AFGBuildablePole::StaticClass()))
+		{
+			continue;
+		}
+		if (GRuntimeOverridesByClass.Contains(Cls))
+		{
+			continue;
+		}
+		if (const FFantisResolvedOverride* BaseResolved = FindResolvedPoleOverride(Cls))
+		{
+			if (AFGBuildablePole* SubCDO = Cast<AFGBuildablePole>(Cls->GetDefaultObject()))
+			{
+				FFantisFactoryModule::KeepAssetAlive(Cls);
+				FFantisFactoryModule::KeepAssetAlive(SubCDO);
+				if (PatchPoleVariationsOnObject(SubCDO, *BaseResolved) > 0)
+				{
+					++CdosPatched;
+				}
+			}
+		}
+	}
+
+	if (CdosPatched > 0)
+	{
+		UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher[Poles]: Refreshed %d pole CDO variation tables."), CdosPatched);
+	}
+}
+
+void HideDropPodDecals(AActor* DropPod)
+{
+	if (!IsValid(DropPod))
+	{
+		return;
+	}
+	TArray<UDecalComponent*> Decals;
+	DropPod->GetComponents<UDecalComponent>(Decals);
+	for (UDecalComponent* Decal : Decals)
+	{
+		if (IsValid(Decal))
+		{
+			Decal->SetVisibility(false);
+			Decal->SetHiddenInGame(true);
+		}
+	}
+}
 FDelegateHandle GBuildableBeginPlayHandle;
 FDelegateHandle GGamePhaseBeginPlayHandle;
 FDelegateHandle GGamePhaseUpdateHandle;
@@ -5131,6 +5324,14 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		  TEXT("SM_Walkway_Stairs_02"), TEXT("SM_FF_IronCatwalk_Stairs"), TEXT("T_Icon_IronCatwalk_Stairs"), nullptr, false },
 
 		// Wave S5a: Fences, Railings, Barriers & Framework Foundations (13 BPs)
+		{ TEXT("Shop_Stairs_Left"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Stair/Build_Stairs_Left_01.Build_Stairs_Left_01_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Stair/Desc_Stairs_Left_01.Desc_Stairs_Left_01_C"),
+		  TEXT("Stairs_Left_02"), TEXT("SM_FF_Stairs_Left"), TEXT("T_Icon_Stairs_Left"), nullptr, false },
+		{ TEXT("Shop_Stairs_Right"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Stair/Build_Stairs_Right_01.Build_Stairs_Right_01_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Stair/Desc_Stairs_Right_01.Desc_Stairs_Right_01_C"),
+		  TEXT("Stairs_Right_02"), TEXT("SM_FF_Stairs_Right"), TEXT("T_Icon_Stairs_Right"), nullptr, false },
 		{ TEXT("Shop_Fence_WoodIron"),
 		  TEXT("/Game/FactoryGame/Buildable/Building/Fence/Build_Fence_01.Build_Fence_01_C"),
 		  TEXT("/Game/FactoryGame/Buildable/Building/Fence/Desc_Fence_01.Desc_Fence_01_C"),
@@ -7899,6 +8100,8 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 			GAppliedOverrideIds.Add(Override.Id);
 		}
 	}
+
+	RefreshAllPoleVariationOverrides();
 }
 
 int32 SuppressTradingPostSciFiProps(UObject* TargetObj);
@@ -8127,21 +8330,19 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 
 		if (Override.ReplacementPoleVariationMeshPaths.Num() > 0)
 		{
-			if (AFGBuildablePole* PoleCDO = Cast<AFGBuildablePole>(BuildableCDO))
+			for (const FString& PolePath : Override.ReplacementPoleVariationMeshPaths)
 			{
-				const int32 VarCount = FMath::Min(PoleCDO->mPoleVariations.Num(), Override.ReplacementPoleVariationMeshPaths.Num());
-				for (int32 Idx = 0; Idx < VarCount; ++Idx)
+				if (UStaticMesh* PoleMesh = LoadAndKeepStaticMesh(PolePath, TEXT("PoleVariation")))
 				{
-					if (UStaticMesh* PoleMesh = LoadAndKeepStaticMesh(Override.ReplacementPoleVariationMeshPaths[Idx], TEXT("PoleVariation")))
-					{
-						PoleCDO->mPoleVariations[Idx].StaticMesh = PoleMesh;
-						++PatchedComponents;
-					}
+					Resolved.PoleVariationMeshes.Add(PoleMesh);
 				}
 			}
+			if (AFGBuildablePole* PoleCDO = Cast<AFGBuildablePole>(BuildableCDO))
+			{
+				PatchedComponents += PatchPoleVariationsOnObject(PoleCDO, Resolved);
+			}
 		}
-
-		if (Resolved.ReplacementPipeSupportHeadMesh.IsValid())
+		else if (Resolved.ReplacementPipeSupportHeadMesh.IsValid())
 		{
 			if (AFGBuildablePolePipe* PipePoleCDO = Cast<AFGBuildablePolePipe>(BuildableCDO))
 			{
@@ -9854,6 +10055,85 @@ bool FFantisVisualPatcher::ApplyMaterialSetOverride(
 	return OutPatchedStaticMeshes > 0 || OutPatchedLightweightEntries > 0;
 }
 
+struct FRampWallMatBinding
+{
+	const TCHAR* BuildClassPath;
+	const TCHAR* MaterialPath;
+	bool bPatchStaticMeshSlot0;
+};
+
+static int32 ApplyRampWallMaterialOverrides(
+	TArrayView<const FRampWallMatBinding> Bindings,
+	const TCHAR* LogLabel)
+{
+	FArrayProperty* InstancesProp = FindFProperty<FArrayProperty>(UAbstractInstanceDataObject::StaticClass(), TEXT("Instances"));
+	if (!InstancesProp)
+	{
+		return 0;
+	}
+
+	TMap<FString, UMaterialInterface*> MatCache;
+	int32 PatchedEntries = 0;
+
+	for (const FRampWallMatBinding& Binding : Bindings)
+	{
+		UMaterialInterface*& RampMat = MatCache.FindOrAdd(Binding.MaterialPath);
+		if (!RampMat)
+		{
+			RampMat = LoadObject<UMaterialInterface>(nullptr, Binding.MaterialPath);
+			if (!IsValid(RampMat))
+			{
+				UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher[%s]: Failed to load ramp wall MI '%s'."),
+					LogLabel, Binding.MaterialPath);
+				continue;
+			}
+			FFantisFactoryModule::KeepAssetAlive(RampMat);
+		}
+
+		UClass* BuildClass = LoadClass<UObject>(nullptr, Binding.BuildClassPath);
+		AFGBuildable* BuildCDO = BuildClass ? Cast<AFGBuildable>(BuildClass->GetDefaultObject()) : nullptr;
+		if (!IsValid(BuildCDO))
+		{
+			continue;
+		}
+		FFantisFactoryModule::KeepAssetAlive(BuildClass);
+		FFantisFactoryModule::KeepAssetAlive(BuildCDO);
+
+		UAbstractInstanceDataObject* DataObj = BuildCDO->GetLightweightInstanceData();
+		if (!IsValid(DataObj))
+		{
+			continue;
+		}
+		TArray<FInstanceData>* InstancesPtr = InstancesProp->ContainerPtrToValuePtr<TArray<FInstanceData>>(DataObj);
+		if (!InstancesPtr)
+		{
+			continue;
+		}
+		for (FInstanceData& Entry : *InstancesPtr)
+		{
+			if (!Entry.StaticMesh)
+			{
+				continue;
+			}
+			FFantisFactoryModule::KeepAssetAlive(Entry.StaticMesh);
+			if (Binding.bPatchStaticMeshSlot0)
+			{
+				TArray<FStaticMaterial>& StaticMats = Entry.StaticMesh->GetStaticMaterials();
+				if (StaticMats.Num() > 0 && StaticMats[0].MaterialInterface != RampMat)
+				{
+					StaticMats[0].MaterialInterface = RampMat;
+				}
+			}
+			Entry.OverridenMaterials.Reset();
+			Entry.OverridenMaterials.Add(RampMat);
+			++PatchedEntries;
+		}
+	}
+
+	UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher[%s]: RampWallPatchedEntries=%d."), LogLabel, PatchedEntries);
+	return PatchedEntries;
+}
+
 bool FFantisVisualPatcher::ApplyFoundationMaterialOverrides()
 {
 	static const TCHAR* FicsitMeshPaths[] = {
@@ -10058,6 +10338,26 @@ bool FFantisVisualPatcher::ApplyWallMaterialOverrides()
 		TEXT("TimberFicsitWalls"),
 		PatchedStaticMeshes,
 		PatchedLightweightEntries);
+
+	static const FRampWallMatBinding TimberRampWallBindings[] = {
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/FicsitWallSet/Build_Wall_Orange_Tris_8x1.Build_Wall_Orange_Tris_8x1_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_TimberWall_Ramp1m.MI_FF_TimberWall_Ramp1m"), false },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/FicsitWallSet/Build_Wall_Orange_FlipTris_8x1.Build_Wall_Orange_FlipTris_8x1_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_TimberWall_Ramp1m.MI_FF_TimberWall_Ramp1m"), false },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/FicsitWallSet/Build_Wall_Orange_Tris_8x2.Build_Wall_Orange_Tris_8x2_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_TimberWall_Ramp2m.MI_FF_TimberWall_Ramp2m"), true },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/FicsitWallSet/Build_Wall_Orange_FlipTris_8x2.Build_Wall_Orange_FlipTris_8x2_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_TimberWall_Ramp2m.MI_FF_TimberWall_Ramp2m"), true },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/FicsitWallSet/Build_Wall_Orange_Tris_8x4.Build_Wall_Orange_Tris_8x4_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_TimberWall_Ramp4m.MI_FF_TimberWall_Ramp4m"), true },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/FicsitWallSet/Build_Wall_Orange_FlipTris_8x4.Build_Wall_Orange_FlipTris_8x4_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_TimberWall_Ramp4m.MI_FF_TimberWall_Ramp4m"), true },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/FicsitWallSet/Build_Wall_Orange_Tris_8x8.Build_Wall_Orange_Tris_8x8_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_TimberWall_Ramp8m.MI_FF_TimberWall_Ramp8m"), true },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/FicsitWallSet/Build_Wall_Orange_FlipTris_8x8.Build_Wall_Orange_FlipTris_8x8_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_TimberWall_Ramp8m.MI_FF_TimberWall_Ramp8m"), true },
+	};
+	PatchedLightweightEntries += ApplyRampWallMaterialOverrides(MakeArrayView(TimberRampWallBindings), TEXT("TimberRampWalls"));
 
 	int32 IconsPatched = 0;
 	const FString WallSmall(TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberWall_256.T_Icon_TimberWall_256"));
@@ -10277,6 +10577,26 @@ bool FFantisVisualPatcher::ApplyDressedStoneWallOverrides()
 		TEXT("DressedStoneWalls"),
 		PatchedStaticMeshes,
 		PatchedLightweightEntries);
+
+	static const FRampWallMatBinding StoneRampWallBindings[] = {
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_Tris_8x1.Build_Wall_Concrete_Tris_8x1_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_DressedStoneWall_Ramp1m.MI_FF_DressedStoneWall_Ramp1m"), false },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_FlipTris_8x1.Build_Wall_Concrete_FlipTris_8x1_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_DressedStoneWall_Ramp1m.MI_FF_DressedStoneWall_Ramp1m"), false },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_Tris_8x2.Build_Wall_Concrete_Tris_8x2_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_DressedStoneWall_Ramp2m.MI_FF_DressedStoneWall_Ramp2m"), true },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_FlipTris_8x2.Build_Wall_Concrete_FlipTris_8x2_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_DressedStoneWall_Ramp2m.MI_FF_DressedStoneWall_Ramp2m"), true },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_Tris_8x4.Build_Wall_Concrete_Tris_8x4_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_DressedStoneWall_Ramp4m.MI_FF_DressedStoneWall_Ramp4m"), true },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_FlipTris_8x4.Build_Wall_Concrete_FlipTris_8x4_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_DressedStoneWall_Ramp4m.MI_FF_DressedStoneWall_Ramp4m"), true },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_Tris_8x8.Build_Wall_Concrete_Tris_8x8_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_DressedStoneWall_Ramp8m.MI_FF_DressedStoneWall_Ramp8m"), true },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_FlipTris_8x8.Build_Wall_Concrete_FlipTris_8x8_C"),
+		  TEXT("/FantisFactory/Materials/MI_FF_DressedStoneWall_Ramp8m.MI_FF_DressedStoneWall_Ramp8m"), true },
+	};
+	PatchedLightweightEntries += ApplyRampWallMaterialOverrides(MakeArrayView(StoneRampWallBindings), TEXT("DressedStoneRampWalls"));
 
 	int32 IconsPatched = 0;
 	const FString WallSmall(TEXT("/FantisFactory/Tier02/Icons/T_Icon_DressedStoneWall_256.T_Icon_DressedStoneWall_256"));
@@ -11871,9 +12191,26 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 #endif
 
 	const FFantisResolvedOverride* Resolved = GRuntimeOverridesByClass.Find(Buildable->GetClass());
+	if (!Resolved && Buildable->IsA(AFGBuildablePole::StaticClass()))
+	{
+		Resolved = FindResolvedPoleOverride(Buildable->GetClass());
+	}
 	if (!Resolved || !Resolved->ReplacementMesh.IsValid())
 	{
 		return;
+	}
+
+	if (AFGBuildablePole* Pole = Cast<AFGBuildablePole>(Buildable))
+	{
+		if (Resolved->PoleVariationMeshes.Num() > 0)
+		{
+			PatchPoleVariationsOnObject(Pole, *Resolved);
+			if (AFGBuildablePole* PoleCDO = Cast<AFGBuildablePole>(Pole->GetClass()->GetDefaultObject()))
+			{
+				PatchPoleVariationsOnObject(PoleCDO, *Resolved);
+			}
+			PatchPoleComponentsOnActor(Pole, *Resolved);
+		}
 	}
 
 	if (AFGBuildablePassthroughBase* Passthrough = Cast<AFGBuildablePassthroughBase>(Buildable))
@@ -14365,9 +14702,52 @@ bool FFantisVisualPatcher::ApplyDropPodVisualCaches()
 #endif
 	if (UClass* DropPodClass = LoadObject<UClass>(nullptr, TEXT("/Game/FactoryGame/World/Benefit/DropPod/BP_DropPod.BP_DropPod_C")))
 	{
+		FFantisFactoryModule::KeepAssetAlive(DropPodClass);
 		if (AFGCrashSiteBaseActor* CrashCDO = Cast<AFGCrashSiteBaseActor>(DropPodClass->GetDefaultObject()))
 		{
+			FFantisFactoryModule::KeepAssetAlive(CrashCDO);
 			CrashCDO->mDisplayName = FText::FromString(TEXT("Fallen Guild Vessel"));
+		}
+		if (UBlueprintGeneratedClass* DropPodBPGC = Cast<UBlueprintGeneratedClass>(DropPodClass))
+		{
+			bool bModifiedDropPodTemplate = false;
+			if (DropPodBPGC->SimpleConstructionScript)
+			{
+				for (USCS_Node* Node : DropPodBPGC->SimpleConstructionScript->GetAllNodes())
+				{
+					if (!Node)
+					{
+						continue;
+					}
+					if (UStaticMeshComponent* TemplateSMC = Cast<UStaticMeshComponent>(Node->GetActualComponentTemplate(DropPodBPGC)))
+					{
+						const UStaticMesh* VanillaSM = TemplateSMC->GetStaticMesh();
+						const FString MeshName = VanillaSM ? VanillaSM->GetName() : FString();
+						if (IsValid(CrashVesselMesh) && VanillaSM != CrashVesselMesh && MeshName.Contains(TEXT("DropPod"), ESearchCase::IgnoreCase))
+						{
+							TemplateSMC->SetStaticMesh(CrashVesselMesh);
+							if (!IsRunningDedicatedServer())
+							{
+								TemplateSMC->EmptyOverrideMaterials();
+							}
+							bModifiedDropPodTemplate = true;
+						}
+					}
+					else if (UDecalComponent* TemplateDecal = Cast<UDecalComponent>(Node->GetActualComponentTemplate(DropPodBPGC)))
+					{
+						TemplateDecal->SetVisibility(false);
+						TemplateDecal->SetHiddenInGame(true);
+						bModifiedDropPodTemplate = true;
+					}
+				}
+			}
+			if (bModifiedDropPodTemplate)
+			{
+				for (auto& Pair : DropPodBPGC->CookedComponentInstancingData)
+				{
+					Pair.Value.bHasValidCookedData = false;
+				}
+			}
 		}
 	}
 	for (const TCHAR* DebrisBPPath : {
@@ -14380,6 +14760,21 @@ bool FFantisVisualPatcher::ApplyDropPodVisualCaches()
 			if (AFGCrashSiteBaseActor* DebrisCDO = Cast<AFGCrashSiteBaseActor>(DebrisClass->GetDefaultObject()))
 			{
 				DebrisCDO->mDisplayName = FText::FromString(TEXT("Guild Vessel Wreckage"));
+			}
+		}
+	}
+
+	if (IsValid(CrashVesselMesh))
+	{
+		for (TObjectIterator<AFGDropPod> It; It; ++It)
+		{
+			AFGDropPod* ExistingPod = *It;
+			if (IsValid(ExistingPod)
+				&& !ExistingPod->HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject)
+				&& ExistingPod->GetWorld()
+				&& ExistingPod->GetWorld()->IsGameWorld())
+			{
+				OnDropPodBeginPlay(ExistingPod);
 			}
 		}
 	}
@@ -14436,6 +14831,7 @@ void FFantisVisualPatcher::OnDropPodBeginPlay(AFGDropPod* DropPod)
 			}
 		}
 	}
+	HideDropPodDecals(DropPod);
 
 	if (AFGCrashSiteDebris* LinkedDebris = DropPod->GetCrashSiteDebrisActor())
 	{
