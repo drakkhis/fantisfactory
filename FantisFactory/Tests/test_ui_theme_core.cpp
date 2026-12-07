@@ -28,6 +28,9 @@ void TestImagePreservation()
 {
 	// Item icons and custom FantisFactory slides/crystals must NEVER be overwritten
 	assert(ShouldPreserveOriginalImage("ItemIcon", "T_Icon_TimberPlank_256", "Widget_InventorySlot_C"));
+	assert(ShouldPreserveOriginalImage("ItemIcon", "T_Icon_HC_StoneBloomery_256", "Widget_InventorySlot_C"));
+	assert(ShouldPreserveOriginalImage("SignIcon", "T_Icon_Mono_SteamBoiler_256", "BPW_SignPrefab_C"));
+	assert(ShouldPreserveOriginalImage("TapeThumb", "T_FF_Tape_Medieval_Icon", "Widget_Boombox_C"));
 	assert(ShouldPreserveOriginalImage("Image_0", "T_FF_Slide_P1_S0_TopBanner", "FFPresentationSlideWidget"));
 	assert(ShouldPreserveOriginalImage("ButtonImage", "T_UI_HubCrystal_Active", "Widget_TradingPost_LaunchButton_C"));
 	assert(ShouldPreserveOriginalImage("Minimap", "T_Map_World", "Widget_Map_C"));

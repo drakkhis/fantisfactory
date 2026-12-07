@@ -6,6 +6,7 @@
 #include "FantisNarrativePatcher.h"
 #include "FantisProgressionContent.h"
 #include "FantisVisualPatcher.h"
+#include "UI/FantisIconPatcher.h"
 #include "UI/FantisUIThemePatcher.h"
 
 UFantisFactoryGameWorldModule::UFantisFactoryGameWorldModule()
@@ -49,6 +50,7 @@ void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase
 	{
 		FFantisProgressionPatcher::ScrubUnpatchedBuildableTooltips();
 		FFantisProgressionPatcher::SyncTooltipConfigFromWorld(GetWorld());
+		FFantisIconPatcher::SyncConfigFromWorld(GetWorld());
 		FFantisUIThemePatcher::SyncConfigFromWorld(GetWorld());
 		FFantisUIThemePatcher::ApplyAllUIThemeOverrides();
 		FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(GetWorld());
@@ -67,6 +69,7 @@ void UFantisFactoryGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Ph
 	{
 		UFFModConfiguration::EnsureInitialized();
 		ModConfigurations.AddUnique(UFFModConfiguration::StaticClass());
+		FFantisIconPatcher::RegisterPrimaryIconLibraryAsset();
 
 		FFantisVisualPatcher::ApplyAllVisualOverrides();
 		FFantisAudioPatcher::ApplyAllAudioOverrides();
@@ -79,6 +82,7 @@ void UFantisFactoryGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Ph
 	if (Phase == ELifecyclePhase::INITIALIZATION)
 	{
 		FFantisProgressionPatcher::SyncTooltipConfigFromGameInstance(GetGameInstance());
+		FFantisIconPatcher::SyncConfigFromGameInstance(GetGameInstance());
 		FFantisUIThemePatcher::SyncConfigFromGameInstance(GetGameInstance());
 		FFantisUIThemePatcher::ApplyAllUIThemeOverrides();
 	}

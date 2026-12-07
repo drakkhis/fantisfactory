@@ -28,13 +28,26 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MANIFEST = REPO_ROOT / "assets" / "packs" / "manifests" / "ue_import_manifest.json"
 
 
+def _resolve_manifest_path(manifest_path: Path) -> Path:
+    if not manifest_path.is_absolute() and not manifest_path.exists():
+        repo_candidate = REPO_ROOT / manifest_path
+        if repo_candidate.exists():
+            return repo_candidate
+    return manifest_path
+
+
 def _load_manifest(manifest_path: Path) -> dict[str, Any]:
-    if not manifest_path.exists():
-        return {"materials": [], "derived_materials": [], "material_instances": [], "icons": [], "meshes": [], "sound_waves": []}
-    return json.loads(manifest_path.read_text(encoding="utf-8"))
+    resolved = _resolve_manifest_path(manifest_path)
+    if not resolved.exists():
+        raise FileNotFoundError(f"Manifest file not found: {resolved}")
+    return json.loads(resolved.read_text(encoding="utf-8"))
 
 
 def validate_manifest(manifest_path: Path) -> int:
+    manifest_path = _resolve_manifest_path(manifest_path)
+    if not manifest_path.exists():
+        print(f"[ERROR] Manifest file not found: {manifest_path}", file=sys.stderr)
+        return 1
     data = _load_manifest(manifest_path)
     errors: list[str] = []
 
@@ -117,6 +130,41 @@ def validate_manifest(manifest_path: Path) -> int:
         if "wav" in sw and not (REPO_ROOT / sw["wav"]).exists():
             errors.append(f"Missing WAV file for SoundWave {sw.get('name')}: {REPO_ROOT / sw['wav']}")
 
+    icon_lib_spec = data.get("icon_library")
+    if icon_lib_spec is not None:
+        if not isinstance(icon_lib_spec, dict):
+            errors.append(f"'icon_library' must be an object, got: {type(icon_lib_spec).__name__}")
+        else:
+            for key in ("asset_path", "manifest"):
+                if key not in icon_lib_spec:
+                    errors.append(f"icon_library missing '{key}': {icon_lib_spec}")
+            if "manifest" in icon_lib_spec:
+                lib_manifest = REPO_ROOT / icon_lib_spec["manifest"]
+                if not lib_manifest.exists():
+                    errors.append(f"Missing icon_library manifest file: {lib_manifest}")
+                else:
+                    lib_data = json.loads(lib_manifest.read_text(encoding="utf-8"))
+                    seen_ids: set[int] = set()
+                    valid_types = {
+                        "ESIT_Building",
+                        "ESIT_Part",
+                        "ESIT_Equipment",
+                        "ESIT_Monochrome",
+                        "ESIT_Material",
+                        "ESIT_Custom",
+                        "ESIT_MapStamp",
+                        "ESIT_None",
+                    }
+                    for row in lib_data.get("entries", []):
+                        rid = row.get("id")
+                        rtype = row.get("icon_type")
+                        if not isinstance(rid, int) or rid < 0 or rid in seen_ids:
+                            errors.append(f"icon_library invalid/duplicate id: {row}")
+                        else:
+                            seen_ids.add(rid)
+                        if rtype not in valid_types:
+                            errors.append(f"icon_library invalid icon_type '{rtype}' in entry {rid}")
+
     if errors:
         for err in errors:
             print(f"[ERROR] {err}", file=sys.stderr)
@@ -144,8 +192,12 @@ def validate_manifest(manifest_path: Path) -> int:
 def run_ue_import(manifest_path: Path) -> None:
     import unreal  # type: ignore[import-not-found]
 
-    unreal.log(f"[FantisFactory] Using manifest: {manifest_path}")
+    manifest_path = _resolve_manifest_path(manifest_path)
     data = _load_manifest(manifest_path)
+    unreal.log(
+        f"[FantisFactory] Using manifest: {manifest_path} "
+        f"(icons={len(data.get('icons', []))}, icon_library={bool(data.get('icon_library'))})"
+    )
     unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(["/FantisFactory"], True)
 
     def import_texture(src_file: Path, dest_folder: str, asset_name: str, kind: str) -> Any:
@@ -176,6 +228,11 @@ def run_ue_import(manifest_path: Path) -> None:
             tex.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI)
             tex.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
             tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_EDITOR_ICON)
+        elif kind == "icon_compressed":
+            tex.set_editor_property("srgb", True)
+            tex.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI)
+            tex.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
+            tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_DEFAULT)
         elif kind == "ui_clamp":
             tex.set_editor_property("srgb", True)
             tex.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI)
@@ -898,13 +955,30 @@ def run_ue_import(manifest_path: Path) -> None:
         materials_by_name[mi_name] = mic
         unreal.log(f"[FantisFactory] Built UE MaterialInstance: {mic.get_path_name()}")
 
-    for icon_spec in data.get("icons", []):
+    icons = data.get("icons", [])
+    total_icons = len(icons)
+    for idx, icon_spec in enumerate(icons, start=1):
         import_texture(
             REPO_ROOT / icon_spec["file"],
             icon_spec["dest_folder"],
             icon_spec["name"],
             icon_spec.get("kind", "icon"),
         )
+        if idx % 200 == 0 or idx == total_icons:
+            unreal.log(f"[FantisFactory] Imported {idx}/{total_icons} icons")
+
+    icon_lib_spec = data.get("icon_library")
+    if isinstance(icon_lib_spec, dict):
+        lib_manifest_path = str(REPO_ROOT / icon_lib_spec["manifest"])
+        target_lib_asset = str(icon_lib_spec["asset_path"])
+        ok = unreal.FantisIconLibraryEditorHelper.build_or_update_icon_library_from_json(
+            lib_manifest_path,
+            target_lib_asset,
+        )
+        if not ok:
+            raise RuntimeError(
+                f"FantisIconLibraryEditorHelper.build_or_update_icon_library_from_json failed for {target_lib_asset}"
+            )
 
     for mesh_spec in data.get("meshes", []):
         import_lods = bool(mesh_spec.get("import_lods", False))
@@ -1184,6 +1258,7 @@ def main() -> int:
     parser.add_argument("--manifest", type=Path, default=default_manifest, help="Path to import manifest JSON.")
     parser.add_argument("--validate-only", action="store_true", help="Validate manifest paths outside UE5.")
     args, _unknown = parser.parse_known_args()
+    args.manifest = _resolve_manifest_path(args.manifest)
 
     if args.validate_only:
         return validate_manifest(args.manifest)

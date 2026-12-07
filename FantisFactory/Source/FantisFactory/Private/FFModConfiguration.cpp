@@ -9,7 +9,7 @@
 
 namespace
 {
-constexpr int32 FFExpectedConfigPropertyCount = 2;
+constexpr int32 FFExpectedConfigPropertyCount = 3;
 
 UClass* ResolveConfigPropertyClass(const TCHAR* BlueprintClassPath, UClass* NativeFallback)
 {
@@ -112,4 +112,15 @@ void UFFModConfiguration::EnsureInitialized()
 			"FantisFactory",
 			"Tip_EnableMagicalSteampunkUI",
 			"Opt-in / Experimental: Replaces standard sci-fi HUDs, windows, buttons, slots, progress bars, radial wheels, Spire/Keep consoles, and machine interfaces with FantisFactory's handcrafted mahogany, brass, parchment, and aether-tube UI theme. Off by default; can be toggled on or off live."));
+
+	MakeBoolProperty(
+		CDO->RootSection,
+		BoolClass,
+		kEnableHighContrastIconsKey,
+		false,
+		NSLOCTEXT("FantisFactory", "Prop_EnableHighContrastIcons", "High-Contrast Item & Build Icons"),
+		NSLOCTEXT(
+			"FantisFactory",
+			"Tip_EnableHighContrastIcons",
+			"Opt-in accessibility & readability option: swaps FantisFactory item, equipment, machine, build-menu, schematic, and Guild Shop icons to high-contrast shadow-lifted variants with crisp dual-tone contours so dark iron, coal, and stone icons remain clear against dark inventory slots and Steampunk Wood panels. Off by default; can be toggled on or off live."));
 }

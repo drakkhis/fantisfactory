@@ -140,7 +140,10 @@ enum class EFFUIWidgetRole : uint8_t
 	}
 
 	// Preserve all item, buildable, schematic, preview, glyph, banner, silhouette, and equipment icons
-	if (ContainsCaseInsensitive(ResourceName, "T_Icon_")
+	if (ContainsCaseInsensitive(ResourceName, "T_Icon_HC_")
+		|| ContainsCaseInsensitive(ResourceName, "T_Icon_Mono_")
+		|| ContainsCaseInsensitive(ResourceName, "T_Icon_")
+		|| ContainsCaseInsensitive(ResourceName, "T_FF_Tape_")
 		|| ContainsCaseInsensitive(ResourceName, "IconDesc_")
 		|| ContainsCaseInsensitive(ResourceName, "Icon_")
 		|| ContainsCaseInsensitive(ResourceName, "Silhouette")

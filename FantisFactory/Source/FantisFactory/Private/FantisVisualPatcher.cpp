@@ -2,6 +2,7 @@
 
 #include "FantisFactoryModule.h"
 #include "FantisFactoryProgressionCore.h"
+#include "UI/FantisIconPatcher.h"
 
 #include "Buildables/FGBuildable.h"
 #include "Buildables/FGBuildableBlueprintDesigner.h"
@@ -8851,28 +8852,7 @@ bool FFantisVisualPatcher::ApplyDescriptorIconsByPath(
 	FFantisFactoryModule::KeepAssetAlive(DescClass);
 	FFantisFactoryModule::KeepAssetAlive(DescCDO);
 
-	bool bModified = false;
-	if (!SmallIconPath.IsEmpty())
-	{
-		if (UTexture2D* SmallIcon = LoadObject<UTexture2D>(nullptr, *SmallIconPath))
-		{
-			FFantisFactoryModule::KeepAssetAlive(SmallIcon);
-			DescCDO->mSmallIcon = SmallIcon;
-			bModified = true;
-		}
-	}
-
-	if (!BigIconPath.IsEmpty())
-	{
-		if (UTexture2D* BigIcon = LoadObject<UTexture2D>(nullptr, *BigIconPath))
-		{
-			FFantisFactoryModule::KeepAssetAlive(BigIcon);
-			DescCDO->mPersistentBigIcon = BigIcon;
-			bModified = true;
-		}
-	}
-
-	return bModified;
+	return FFantisIconPatcher::RegisterAndApplyDescriptorIcons(DescCDO, SmallIconPath, BigIconPath, ContextLabel);
 }
 
 bool FFantisVisualPatcher::PatchDescriptorIcons(const FFantisVisualOverride& Override)

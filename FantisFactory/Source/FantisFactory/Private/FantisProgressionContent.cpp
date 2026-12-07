@@ -31,6 +31,7 @@
 #include "FantisAudioPatcher.h"
 #include "FantisFactoryModule.h"
 #include "FantisFactoryProgressionCore.h"
+#include "UI/FantisIconPatcher.h"
 #include "UI/FantisUIThemePatcher.h"
 #include "Misc/CoreMiscDefines.h"
 #include "Patching/NativeHookManager.h"
@@ -331,20 +332,11 @@ void FFantisProgressionPatcher::ApplyItemDescriptorMetadata(
 				CDO->mConveyorMesh = Mesh;
 			}
 		}
-		if (SmallIconPath && SmallIconPath[0] != TEXT('\0'))
-		{
-			if (UTexture2D* SmallIcon = LoadAndKeepAsset<UTexture2D>(SmallIconPath, Label))
-			{
-				CDO->mSmallIcon = SmallIcon;
-			}
-		}
-		if (BigIconPath && BigIconPath[0] != TEXT('\0'))
-		{
-			if (UTexture2D* BigIcon = LoadAndKeepAsset<UTexture2D>(BigIconPath, Label))
-			{
-				CDO->mPersistentBigIcon = BigIcon;
-			}
-		}
+		FFantisIconPatcher::RegisterAndApplyDescriptorIcons(
+			CDO,
+			(SmallIconPath && SmallIconPath[0] != TEXT('\0')) ? FString(SmallIconPath) : FString(),
+			(BigIconPath && BigIconPath[0] != TEXT('\0')) ? FString(BigIconPath) : FString(),
+			Label ? FString(Label) : FString(TEXT("ItemMetadata")));
 	}
 #else
 	(void)MeshPath;
@@ -605,20 +597,12 @@ void FFantisProgressionPatcher::ApplySchematicIcons(
 		return;
 	}
 
-	if (UTexture2D* BigTex = LoadAndKeepAsset<UTexture2D>(BigIconPath, Label))
-	{
-		SchematicCDO->mSchematicIcon.SetResourceObject(BigTex);
-		SchematicCDO->mSchematicIcon.DrawAs = ESlateBrushDrawType::Image;
-		SchematicCDO->mSchematicIcon.SetImageSize(BrushSize);
-	}
-
-	if (SmallIconPath != nullptr)
-	{
-		if (UTexture2D* SmallTex = LoadAndKeepAsset<UTexture2D>(SmallIconPath, Label))
-		{
-			SchematicCDO->mSmallSchematicIcon = SmallTex;
-		}
-	}
+	FFantisIconPatcher::RegisterAndApplySchematicIcons(
+		SchematicCDO,
+		(BigIconPath && BigIconPath[0] != TEXT('\0')) ? FString(BigIconPath) : FString(),
+		(SmallIconPath && SmallIconPath[0] != TEXT('\0')) ? FString(SmallIconPath) : FString(),
+		BrushSize,
+		Label ? FString(Label) : FString(TEXT("SchematicIcon")));
 }
 #endif
 
@@ -1381,11 +1365,24 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	UClass* UnlockRecipeBPClass = LoadAndKeepClass(kUnlockRecipeBPPath, TEXT("BP_UnlockRecipe"));
 	UClass* RecipeChainsawClass = LoadAndKeepClass(kRecipeChainsawPath, TEXT("Recipe_Chainsaw"));
 
-	// 1. Pre-load axe mesh on AFFWoodcuttersAxe CDO
+	// 1. Pre-load axe mesh on AFFWoodcuttersAxe CDO and register mixtape icon swapping
 	if (AFFWoodcuttersAxe* AxeCDO = GetMutableDefault<AFFWoodcuttersAxe>())
 	{
 		AxeCDO->EnsureAxeMeshLoaded();
 	}
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		if (UTape_FF_MedievalMixtape* TapeCDO = GetMutableDefault<UTape_FF_MedievalMixtape>())
+		{
+			FFantisIconPatcher::RegisterAndApplyTapeIcons(
+				TapeCDO,
+				TEXT("/FantisFactory/Audio/Boombox/T_FF_Tape_Medieval_Icon.T_FF_Tape_Medieval_Icon"),
+				TEXT("/FantisFactory/Audio/Boombox/T_FF_Tape_Medieval_Icon.T_FF_Tape_Medieval_Icon"),
+				TEXT("Tape_FF_MedievalMixtape"));
+		}
+	}
+#endif
 
 	// 2. Configure UDesc_FF_WoodcuttersAxe CDO
 	if (UDesc_FF_WoodcuttersAxe* DescCDO = GetMutableDefault<UDesc_FF_WoodcuttersAxe>())
@@ -1404,18 +1401,11 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 #if !UE_SERVER
 		if (!IsRunningDedicatedServer())
 		{
-			if (UTexture2D* SmallIcon = LoadAndKeepAsset<UTexture2D>(
+			FFantisIconPatcher::RegisterAndApplyDescriptorIcons(
+				DescCDO,
 				TEXT("/FantisFactory/Tier00/Icons/T_Icon_WoodcuttersAxe_256.T_Icon_WoodcuttersAxe_256"),
-				TEXT("T_Icon_WoodcuttersAxe_256")))
-			{
-				DescCDO->mSmallIcon = SmallIcon;
-			}
-			if (UTexture2D* BigIcon = LoadAndKeepAsset<UTexture2D>(
 				TEXT("/FantisFactory/Tier00/Icons/T_Icon_WoodcuttersAxe_512.T_Icon_WoodcuttersAxe_512"),
-				TEXT("T_Icon_WoodcuttersAxe_512")))
-			{
-				DescCDO->mPersistentBigIcon = BigIcon;
-			}
+				TEXT("Desc_FF_WoodcuttersAxe"));
 			if (UStaticMesh* AxeMesh = LoadAndKeepAsset<UStaticMesh>(
 				TEXT("/FantisFactory/Tier00/Equipment/SM_FF_WoodcuttersAxe.SM_FF_WoodcuttersAxe"),
 				TEXT("SM_FF_WoodcuttersAxe")))
@@ -1609,18 +1599,11 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 			{
 				PlanksCDO->mConveyorMesh = PlanksMesh;
 			}
-			if (UTexture2D* SmallIcon = LoadAndKeepAsset<UTexture2D>(
+			FFantisIconPatcher::RegisterAndApplyDescriptorIcons(
+				PlanksCDO,
 				TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberPlanks_256.T_Icon_TimberPlanks_256"),
-				TEXT("T_Icon_TimberPlanks_256")))
-			{
-				PlanksCDO->mSmallIcon = SmallIcon;
-			}
-			if (UTexture2D* BigIcon = LoadAndKeepAsset<UTexture2D>(
 				TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberPlanks_512.T_Icon_TimberPlanks_512"),
-				TEXT("T_Icon_TimberPlanks_512")))
-			{
-				PlanksCDO->mPersistentBigIcon = BigIcon;
-			}
+				TEXT("Desc_FF_TimberPlanks"));
 		}
 #endif
 	}
@@ -1748,14 +1731,11 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 					DescCDO->mConveyorMesh = Mesh;
 				}
 			}
-			if (UTexture2D* SmallIcon = LoadAndKeepAsset<UTexture2D>(SmallIconPath, Label))
-			{
-				DescCDO->mSmallIcon = SmallIcon;
-			}
-			if (UTexture2D* BigIcon = LoadAndKeepAsset<UTexture2D>(BigIconPath, Label))
-			{
-				DescCDO->mPersistentBigIcon = BigIcon;
-			}
+			FFantisIconPatcher::RegisterAndApplyDescriptorIcons(
+				DescCDO,
+				(SmallIconPath && SmallIconPath[0] != TEXT('\0')) ? FString(SmallIconPath) : FString(),
+				(BigIconPath && BigIconPath[0] != TEXT('\0')) ? FString(BigIconPath) : FString(),
+				Label ? FString(Label) : FString(TEXT("ConfigureItemCDO")));
 		}
 #endif
 	};
@@ -2226,18 +2206,11 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 #if !UE_SERVER
 		if (!IsRunningDedicatedServer())
 		{
-			if (UTexture2D* SmallIcon = LoadAndKeepAsset<UTexture2D>(
+			FFantisIconPatcher::RegisterAndApplyDescriptorIcons(
+				WindDescCDO,
 				TEXT("/FantisFactory/Tier01/Icons/T_Icon_TimberWindmill_256.T_Icon_TimberWindmill_256"),
-				TEXT("T_Icon_TimberWindmill_256")))
-			{
-				WindDescCDO->mSmallIcon = SmallIcon;
-			}
-			if (UTexture2D* BigIcon = LoadAndKeepAsset<UTexture2D>(
 				TEXT("/FantisFactory/Tier01/Icons/T_Icon_TimberWindmill_512.T_Icon_TimberWindmill_512"),
-				TEXT("T_Icon_TimberWindmill_512")))
-			{
-				WindDescCDO->mPersistentBigIcon = BigIcon;
-			}
+				TEXT("Desc_FF_TimberWindmill"));
 		}
 #endif
 	}
@@ -7962,12 +7935,11 @@ void FFantisProgressionPatcher::ApplyCategoryOverride(
 #if !UE_SERVER
 	if (!IsRunningDedicatedServer() && IconPath && IconPath[0] != TEXT('\0'))
 	{
-		if (UTexture2D* IconTex = LoadAndKeepAsset<UTexture2D>(IconPath, Label))
-		{
-			CatCDO->mCategoryIcon.SetResourceObject(IconTex);
-			CatCDO->mCategoryIcon.DrawAs = ESlateBrushDrawType::Image;
-			CatCDO->mCategoryIcon.SetImageSize(FVector2f(256.0f, 256.0f));
-		}
+		FFantisIconPatcher::RegisterAndApplyCategoryIcon(
+			CatCDO,
+			FString(IconPath),
+			FVector2f(256.0f, 256.0f),
+			Label ? FString(Label) : FString(TEXT("CategoryIcon")));
 	}
 #else
 	(void)IconPath;
@@ -8017,25 +7989,15 @@ bool FFantisProgressionPatcher::SyncShopSchematicFromUnlock(UFGSchematic* Schema
 #if !UE_SERVER
 	if (!IsRunningDedicatedServer())
 	{
-		UTexture2D* BigTex = UFGItemDescriptor::GetBigIcon(TargetItemClass);
-		UTexture2D* SmallTex = UFGItemDescriptor::GetSmallIcon(TargetItemClass);
-		const bool bHasFantisBig = IsValid(BigTex) && BigTex->GetPathName().StartsWith(TEXT("/FantisFactory/"));
-		const bool bHasFantisSmall = IsValid(SmallTex) && SmallTex->GetPathName().StartsWith(TEXT("/FantisFactory/"));
-		if (!bHasFantisBig && !bHasFantisSmall)
+		bSynced = FFantisIconPatcher::RegisterAndApplySchematicFromDescriptor(
+			SchematicCDO,
+			TargetItemClass,
+			FVector2f(256.0f, 256.0f),
+			SchematicCDO->GetName());
+		if (!bSynced)
 		{
 			return false;
 		}
-
-		UTexture2D* PrimaryTex = bHasFantisBig ? BigTex : SmallTex;
-		UTexture2D* ThumbTex = bHasFantisSmall ? SmallTex : PrimaryTex;
-		FFantisFactoryModule::KeepAssetAlive(PrimaryTex);
-		FFantisFactoryModule::KeepAssetAlive(ThumbTex);
-
-		SchematicCDO->mSchematicIcon.SetResourceObject(PrimaryTex);
-		SchematicCDO->mSchematicIcon.DrawAs = ESlateBrushDrawType::Image;
-		SchematicCDO->mSchematicIcon.SetImageSize(FVector2f(256.0f, 256.0f));
-		SchematicCDO->mSmallSchematicIcon = ThumbTex;
-		bSynced = true;
 	}
 #endif
 
@@ -8066,12 +8028,10 @@ void FFantisProgressionPatcher::PatchAwesomeShopWidgetChrome()
 		return;
 	}
 
-	UTexture2D* GuildWritTex = LoadAndKeepAsset<UTexture2D>(
-		TEXT("/FantisFactory/Tier02/Icons/T_Icon_GuildWrit_256.T_Icon_GuildWrit_256"),
-		TEXT("ShopChrome_GuildWrit"));
-	UTexture2D* GuildBannerTex = LoadAndKeepAsset<UTexture2D>(
-		TEXT("/FantisFactory/Tier02/Icons/Shop/T_Icon_Shop_GuildCrestBanner.T_Icon_Shop_GuildCrestBanner"),
-		TEXT("ShopChrome_GuildBanner"));
+	const FString GuildWritIconPath(TEXT("/FantisFactory/Tier02/Icons/T_Icon_GuildWrit_256.T_Icon_GuildWrit_256"));
+	const FString GuildBannerIconPath(TEXT("/FantisFactory/Tier02/Icons/Shop/T_Icon_Shop_GuildCrestBanner.T_Icon_Shop_GuildCrestBanner"));
+	UTexture2D* GuildWritTex = FFantisIconPatcher::LoadActiveIconTexture(GuildWritIconPath, true, TEXT("ShopChrome_GuildWrit"));
+	UTexture2D* GuildBannerTex = FFantisIconPatcher::LoadActiveIconTexture(GuildBannerIconPath, false, TEXT("ShopChrome_GuildBanner"));
 	if (!GuildWritTex && !GuildBannerTex)
 	{
 		return;
@@ -8110,13 +8070,17 @@ void FFantisProgressionPatcher::PatchAwesomeShopWidgetChrome()
 
 			if (GuildWritTex && ResName.Contains(TEXT("IconDesc_Ficsit_Coupon")))
 			{
-				Img->SetBrushResourceObject(GuildWritTex);
-				++SwappedCouponImages;
+				if (FFantisIconPatcher::RegisterAndApplyWidgetImageIcon(Img, GuildWritIconPath, TEXT("ShopChrome_GuildWrit")))
+				{
+					++SwappedCouponImages;
+				}
 			}
 			else if (GuildBannerTex && (ResName.Contains(TEXT("FicsItLogo")) || WidgetName.Contains(TEXT("FicsitAwesomeShopLogo"))))
 			{
-				Img->SetBrushResourceObject(GuildBannerTex);
-				++SwappedLogoImages;
+				if (FFantisIconPatcher::RegisterAndApplyWidgetImageIcon(Img, GuildBannerIconPath, TEXT("ShopChrome_GuildBanner")))
+				{
+					++SwappedLogoImages;
+				}
 			}
 		});
 	}
@@ -8885,8 +8849,6 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		if (!IsRunningDedicatedServer())
 		{
 			ApplySchematicIcons(SchemCDO, Pack.BigIconPath, Pack.SmallIconPath, FVector2f(256.0f, 256.0f), Pack.Label);
-			UTexture2D* BigTex = LoadAndKeepAsset<UTexture2D>(Pack.BigIconPath, Pack.Label);
-			UTexture2D* SmallTex = LoadAndKeepAsset<UTexture2D>(Pack.SmallIconPath, Pack.Label);
 
 			for (const TObjectPtr<UFGUnlock>& Unlock : SchemCDO->mUnlocks)
 			{
@@ -8916,14 +8878,11 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 						}
 						if (UFGItemDescriptor* ProdCDO = Cast<UFGItemDescriptor>(Prod.ItemClass->GetDefaultObject()))
 						{
-							if (SmallTex)
-							{
-								ProdCDO->mSmallIcon = SmallTex;
-							}
-							if (BigTex)
-							{
-								ProdCDO->mPersistentBigIcon = BigTex;
-							}
+							FFantisIconPatcher::RegisterAndApplyDescriptorIcons(
+								ProdCDO,
+								Pack.SmallIconPath ? FString(Pack.SmallIconPath) : FString(),
+								Pack.BigIconPath ? FString(Pack.BigIconPath) : FString(),
+								Pack.Label ? FString(Pack.Label) : FString(TEXT("ShopPackProd")));
 						}
 					}
 				}
@@ -9667,6 +9626,7 @@ void FFantisProgressionPatcher::SyncTooltipConfigFromManager(const UConfigManage
 		}
 	}
 	SetShowVanillaNamesInTooltips(bShowVanillaNames);
+	FFantisIconPatcher::SyncConfigFromManager(ConfigManager);
 	FFantisUIThemePatcher::SyncConfigFromManager(ConfigManager);
 }
 
