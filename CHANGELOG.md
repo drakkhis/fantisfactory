@@ -1,5 +1,24 @@
 # FantisFactory Changelog
 
+## [0.6.4] - 2026-12-08 (Beta)
+
+### Arcane Grimoire & Elemental Spell Orbs (Equipment, VFX & 11 SFX)
+- **Arcane Grimoire & 5 Elemental Spell Orbs (`Equip_NobeliskDetonator_C` / `Nobelisk` Ammo):** Replaced the vanilla Nobelisk Detonator with the open left-hand **Arcane Grimoire** (`SM_FF_AlchemicalDetonator`) and all 5 Nobelisk explosives with held and thrown **Elemental Spell Orbs** (`Fireball`, `Venom`, `Tempest`, `Cluster`, and `Nova` — `SM_FF_Orb_{Fireball,Venom,Tempest,Cluster,Nova}` plus updated grounded item meshes and icons).
+- **Dynamic Spellcasting VFX (`FantisVisualPatcher` — `0` New ShaderMaps):** Added 3 lightweight VFX meshes (`SM_FF_Spell_CometTrail`, `SM_FF_Spell_RuneHalo`, `SM_FF_Spell_SparkMote`), a charge-reactive spinning runic sigil (`FF_GrimoireCastSigil`) + glow light (`FF_GrimoireCastLight`) on the Grimoire pages, a counter-rotating `FF_HandOrbHalo` on held orbs, oriented speed-stretched comet wakes + pooled spark motes (`kMaxActiveSpellMotes = 48`) in flight, pulsing stuck halos on landing, and dual counter-rotating elemental shockwave rune rings + burst lighting on detonation (`OnExplode_Implementation`, including dual Sun-Gold / Astral-Violet supernova rings on `Nova`).
+- **11 Custom Spell & Grimoire SFX (`FantisAudioPatcher`):** Synthesized and integrated `11` mastered `48 kHz` mono SoundWaves (`SW_FF_Grimoire_{Equip,Charge,Detonate}`, `SW_FF_Spell_{Fireball,Venom,Tempest,Cluster,Nova}_Cast`, `SW_FF_Spell_Orb_Stick`, and `SW_FF_Spell_Detonate_{Elemental,Nova}`) with Wwise interception (`EFantisAudioBus::Spell`, concurrency `8`) and Dedicated Server `#else` stubs.
+
+### Bardic Soundbox & Guild Shop Decor Packs
+- **Bardic Soundbox (`AFGBoomBoxPlayer`):** Replaced vanilla Boombox held, placed, and item visuals with the medieval **Bardic Soundbox** (`SM_FF_BardicBoombox`, `SM_FF_BardicBoombox_Item`, `T_Icon_BardicBoombox_{256,512}`) and updated display/Codex text.
+- **Guild Torches & Braziers (`USchematic_FF_Shop_TorchlightPack`):** Added wall-mounted torches (`SM_FF_WallTorch`) and standing braziers (`SM_FF_StandingBrazier`) in `FFBuildableDecor` featuring sculpted flickering ember flames (`SM_FF_TorchFlame`), warm dynamic point lights, and custom wall/floor holograms.
+- **Guild Courtyard & Relics Pack (`USchematic_FF_Shop_GuildDecorPack`):** Added 5 medieval Guild Shop courtyard decor buildables: **Fallen Arrival Vessel Monument** (`SM_FF_ArrivalVessel_Monument`), **Hay Bale** (`SM_FF_Prop_HayBale`), **Oak Kegs** (`SM_FF_Prop_OakKegs`), **Guild Banner** (`SM_FF_Prop_GuildBanner`), and **Crate Stack** (`SM_FF_Prop_CrateStack`).
+
+### Master Aldric VO, Narrative & Icon Parity
+- **Master Aldric Voiceovers & Lore:** Rewrote and re-synthesized `6` Master Aldric VO lines (`VO_MSG_Sulfur_NobeliskDetonator`, `VO_MSG_Mycelia_GasNobelisk`, `VO_MSG_Quartz_PulseNobelisk`, `VO_MSG_Sulfur_ClusterNobelisk`, `VO_MSG_Sulfur_NukeNobelisk`, `VO_MSG_Shop_Boombox`) and narrative manifests for the Arcane Grimoire, Elemental Orbs, and Bardic Soundbox.
+- **Icon Parity Update:** Updated High-Contrast (`471` pairs), Monochrome (`471` icons), and `FF_IconLibrary` (`493` entries) with all new Spell Orb, Grimoire, Bardic Soundbox, Torch, and Courtyard Decor icons.
+
+### Verification
+- Verified C++20 unit tests (`run_tests.sh`), Linux Editor build, Win64 + Win64Server + LinuxServer Shipping packaging (`0` shader compile errors), strictly **5 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6`, pure `FantisFactory/Content/`, local deployment, and `check_env.sh`.
+
 ## [0.6.3] - 2026-12-08 (Beta)
 
 ### Architecture & Roofs
