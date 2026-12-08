@@ -265,35 +265,227 @@ enum class EFFUIWidgetRole : uint8_t
 	return HexToLinearRGBA(Palette::kIvoryGoldHex, 1.0f);
 }
 
+[[nodiscard]] inline std::string_view TrimAsciiWhitespace(std::string_view Input) noexcept
+{
+	size_t Start = 0;
+	while (Start < Input.size() && std::isspace(static_cast<unsigned char>(Input[Start])) != 0)
+	{
+		++Start;
+	}
+	size_t End = Input.size();
+	while (End > Start && std::isspace(static_cast<unsigned char>(Input[End - 1])) != 0)
+	{
+		--End;
+	}
+	return Input.substr(Start, End - Start);
+}
+
+[[nodiscard]] inline bool EqualsIgnoreCase(std::string_view A, std::string_view B) noexcept
+{
+	if (A.size() != B.size())
+	{
+		return false;
+	}
+	for (size_t i = 0; i < A.size(); ++i)
+	{
+		if (std::tolower(static_cast<unsigned char>(A[i])) != std::tolower(static_cast<unsigned char>(B[i])))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+[[nodiscard]] inline bool IsAllCapsAscii(std::string_view Input) noexcept
+{
+	bool bHasAlpha = false;
+	for (const char Ch : Input)
+	{
+		const unsigned char UCh = static_cast<unsigned char>(Ch);
+		if (std::isalpha(UCh) != 0)
+		{
+			bHasAlpha = true;
+			if (std::islower(UCh) != 0)
+			{
+				return false;
+			}
+		}
+	}
+	return bHasAlpha;
+}
+
 [[nodiscard]] inline std::string_view NormalizeFantasyHeaderText(std::string_view InText) noexcept
 {
-	if (ContainsCaseInsensitive(InText, "PROJECT ASSEMBLY"))
+	const std::string_view T = TrimAsciiWhitespace(InText);
+	if (T.empty() || T.size() > 64)
+	{
+		return {};
+	}
+	const bool bAllCaps = IsAllCapsAscii(T);
+
+	if (EqualsIgnoreCase(T, "MAM")
+		|| EqualsIgnoreCase(T, "M.A.M.")
+		|| EqualsIgnoreCase(T, "M.A.M")
+		|| ContainsCaseInsensitive(T, "MOLECULAR ANALYSIS MACHINE"))
+	{
+		return bAllCaps ? std::string_view("SCHOLAR'S STUDY") : std::string_view("Scholar's Study");
+	}
+	if (ContainsCaseInsensitive(T, "HARD DRIVE LIBRARY"))
+	{
+		return bAllCaps ? std::string_view("CIPHER-SLATE ARCHIVE") : std::string_view("Cipher-Slate Archive");
+	}
+	if (EqualsIgnoreCase(T, "HARD DRIVE SCANNER") || EqualsIgnoreCase(T, "SCAN HARD DRIVE"))
+	{
+		return bAllCaps ? std::string_view("DECIPHER CIPHER-SLATE") : std::string_view("Decipher Cipher-Slate");
+	}
+	if (ContainsCaseInsensitive(T, "PROJECT ASSEMBLY"))
+	{
+		return bAllCaps ? std::string_view("THE GREAT WORK") : std::string_view("The Great Work");
+	}
+	if (ContainsCaseInsensitive(T, "THE GREAT WORK") && ContainsCaseInsensitive(T, "SPIRE"))
 	{
 		return "THE GREAT WORK";
 	}
-	if (ContainsCaseInsensitive(InText, "THE GREAT WORK") && ContainsCaseInsensitive(InText, "SPIRE"))
+	if (ContainsCaseInsensitive(T, "SPACE ELEVATOR"))
 	{
-		return "THE GREAT WORK";
+		return bAllCaps ? std::string_view("SPIRE OF ASCENSION") : std::string_view("Spire of Ascension");
 	}
-	if (ContainsCaseInsensitive(InText, "SPACE ELEVATOR"))
+	if (ContainsCaseInsensitive(T, "FICSIT TOILET")
+		|| ContainsCaseInsensitive(T, "HUB TOILET")
+		|| EqualsIgnoreCase(T, "TOILET"))
 	{
-		return "SPIRE OF ASCENSION";
+		return bAllCaps ? std::string_view("VOID PRIVY") : std::string_view("Void Privy");
 	}
-	if (ContainsCaseInsensitive(InText, "HUB TERMINAL") || InText == "HUB")
+	if (ContainsCaseInsensitive(T, "HUB TERMINAL")
+		|| EqualsIgnoreCase(T, "HUB")
+		|| EqualsIgnoreCase(T, "THE HUB"))
 	{
-		return "THE KEEP";
+		return bAllCaps ? std::string_view("THE KEEP") : std::string_view("The Keep");
 	}
-	if (InText == "MAM" || ContainsCaseInsensitive(InText, "MOLECULAR ANALYSIS MACHINE"))
+	if (ContainsCaseInsensitive(T, "AWESOME SINK"))
 	{
-		return "SCHOLAR'S STUDY";
+		return bAllCaps ? std::string_view("TRIBUTE KILN") : std::string_view("Guild Tribute Kiln");
 	}
-	if (ContainsCaseInsensitive(InText, "FICSIT AWESOME") || ContainsCaseInsensitive(InText, "AWESOME SHOP"))
+	if (ContainsCaseInsensitive(T, "FICSIT AWESOME") || ContainsCaseInsensitive(T, "AWESOME SHOP"))
 	{
 		return "Guild Shop";
 	}
-	if (ContainsCaseInsensitive(InText, "AWESOME SINK"))
+	if (EqualsIgnoreCase(T, "PRINTABLE COUPONS"))
 	{
-		return "TRIBUTE KILN";
+		return bAllCaps ? std::string_view("PRINTABLE WRITS") : std::string_view("Printable Writs");
+	}
+	if (EqualsIgnoreCase(T, "PRINT COUPON"))
+	{
+		return bAllCaps ? std::string_view("ISSUE WRIT") : std::string_view("Issue Writ");
+	}
+	if (EqualsIgnoreCase(T, "FICSIT COUPON"))
+	{
+		return bAllCaps ? std::string_view("GUILD WRIT") : std::string_view("Guild Writ");
+	}
+	if (EqualsIgnoreCase(T, "THROUGHPUT MONITOR"))
+	{
+		return bAllCaps ? std::string_view("BRASS TALLY CHRONOMETER") : std::string_view("Brass Tally Chronometer");
+	}
+	if (EqualsIgnoreCase(T, "DIMENSIONAL DEPOT") || EqualsIgnoreCase(T, "DIMENSIONAL DEPOT UPLOADER"))
+	{
+		return bAllCaps ? std::string_view("DIMENSIONAL RIFT VAULT") : std::string_view("Dimensional Rift Vault");
+	}
+	if (EqualsIgnoreCase(T, "DROP POD") || EqualsIgnoreCase(T, "CRASH SITE"))
+	{
+		return bAllCaps ? std::string_view("FALLEN GUILD VESSEL") : std::string_view("Fallen Guild Vessel");
+	}
+	if (EqualsIgnoreCase(T, "PORTABLE MINER"))
+	{
+		return bAllCaps ? std::string_view("HAND DREDGE RIG") : std::string_view("Hand Dredge Rig");
+	}
+	if (ContainsCaseInsensitive(T, "FACTORY CART"))
+	{
+		return bAllCaps ? std::string_view("GUILD CLOCKWORK CART") : std::string_view("Guild Clockwork Cart");
+	}
+	if (EqualsIgnoreCase(T, "PERSONNEL ELEVATOR"))
+	{
+		return bAllCaps ? std::string_view("CLOCKWORK PERSONNEL LIFT") : std::string_view("Clockwork Personnel Lift");
+	}
+	if (EqualsIgnoreCase(T, "SELECT PORTAL"))
+	{
+		return bAllCaps ? std::string_view("SELECT ASTRAL GATE") : std::string_view("Select Astral Gate");
+	}
+	if (EqualsIgnoreCase(T, "MAIN PORTAL"))
+	{
+		return bAllCaps ? std::string_view("MAIN ASTRAL GATE") : std::string_view("Main Astral Gate");
+	}
+	if (EqualsIgnoreCase(T, "PORTAL"))
+	{
+		return bAllCaps ? std::string_view("ASTRAL GATE") : std::string_view("Astral Gate");
+	}
+	if (EqualsIgnoreCase(T, "GEOTHERMAL GENERATOR"))
+	{
+		return bAllCaps ? std::string_view("GEOTHERMAL VENT TAP") : std::string_view("Geothermal Vent Tap");
+	}
+	if (EqualsIgnoreCase(T, "TRAIN STATION"))
+	{
+		return bAllCaps ? std::string_view("GRAND RAILWAY TERMINAL") : std::string_view("Grand Railway Terminal");
+	}
+	if (EqualsIgnoreCase(T, "DRONE PORT"))
+	{
+		return bAllCaps ? std::string_view("ARCANE FAMILIAR ROOKERY") : std::string_view("Arcane Familiar Rookery");
+	}
+	if (EqualsIgnoreCase(T, "RADAR TOWER"))
+	{
+		return bAllCaps ? std::string_view("ASTRAL SCRYING SPIRE") : std::string_view("Astral Scrying Spire");
+	}
+	if (EqualsIgnoreCase(T, "ALIEN POWER AUGMENTER"))
+	{
+		return bAllCaps ? std::string_view("ASTRAL LEY-LINE AUGMENTER") : std::string_view("Astral Ley-Line Augmenter");
+	}
+	if (EqualsIgnoreCase(T, "BLUEPRINT DESIGNER") || EqualsIgnoreCase(T, "BLUEPRINT DESIGNER MK.1"))
+	{
+		return bAllCaps ? std::string_view("GUILD DRAFTING PAVILION") : std::string_view("Guild Drafting Pavilion");
+	}
+	if (EqualsIgnoreCase(T, "BLUEPRINT DESIGNER MK.2"))
+	{
+		return bAllCaps ? std::string_view("GRAND DRAFTING HALL MK.2") : std::string_view("Grand Drafting Hall Mk.2");
+	}
+	if (EqualsIgnoreCase(T, "BLUEPRINT DESIGNER MK.3"))
+	{
+		return bAllCaps ? std::string_view("GRAND DRAFTING BASILICA MK.3") : std::string_view("Grand Drafting Basilica Mk.3");
+	}
+	if (EqualsIgnoreCase(T, "CRAFT BENCH"))
+	{
+		return bAllCaps ? std::string_view("STONE WORKBENCH") : std::string_view("Stone Workbench");
+	}
+	if (EqualsIgnoreCase(T, "EQUIPMENT WORKSHOP"))
+	{
+		return bAllCaps ? std::string_view("TIMBER WORKSHOP") : std::string_view("Timber Workshop");
+	}
+	if (EqualsIgnoreCase(T, "TRUCK STATION"))
+	{
+		return bAllCaps ? std::string_view("COACH DEPOT") : std::string_view("Coach Depot");
+	}
+	if (EqualsIgnoreCase(T, "LIGHTS CONTROL PANEL"))
+	{
+		return bAllCaps ? std::string_view("LANTERN DIMMING SWITCHBOARD") : std::string_view("Lantern Dimming Switchboard");
+	}
+	if (EqualsIgnoreCase(T, "POWER POLE"))
+	{
+		return bAllCaps ? std::string_view("LANTERN CONDUIT POST") : std::string_view("Lantern Conduit Post");
+	}
+	if (EqualsIgnoreCase(T, "POWER STORAGE"))
+	{
+		return bAllCaps ? std::string_view("AETHER CAPACITOR") : std::string_view("Aether Capacitor");
+	}
+	if (EqualsIgnoreCase(T, "PRIORITY POWER SWITCH"))
+	{
+		return bAllCaps ? std::string_view("PRIORITY CUT-OFF LEVER") : std::string_view("Priority Cut-Off Lever");
+	}
+	if (EqualsIgnoreCase(T, "POWER SWITCH"))
+	{
+		return bAllCaps ? std::string_view("CONDUIT CUT-OFF LEVER") : std::string_view("Conduit Cut-Off Lever");
+	}
+	if (ContainsCaseInsensitive(T, "FICSMAS")
+		&& (ContainsCaseInsensitive(T, "CALENDAR") || EqualsIgnoreCase(T, "FICSMAS")))
+	{
+		return bAllCaps ? std::string_view("SOLSTICE ADVENT CALENDAR") : std::string_view("Solstice Advent Calendar");
 	}
 	return {};
 }
@@ -650,37 +842,6 @@ enum class EFFUIWidgetRole : uint8_t
 	return EFFUIWidgetRole::PanelMahogany;
 }
 
-[[nodiscard]] inline std::string_view TrimAsciiWhitespace(std::string_view Input) noexcept
-{
-	size_t Start = 0;
-	while (Start < Input.size() && std::isspace(static_cast<unsigned char>(Input[Start])) != 0)
-	{
-		++Start;
-	}
-	size_t End = Input.size();
-	while (End > Start && std::isspace(static_cast<unsigned char>(Input[End - 1])) != 0)
-	{
-		--End;
-	}
-	return Input.substr(Start, End - Start);
-}
-
-[[nodiscard]] inline bool EqualsIgnoreCase(std::string_view A, std::string_view B) noexcept
-{
-	if (A.size() != B.size())
-	{
-		return false;
-	}
-	for (size_t i = 0; i < A.size(); ++i)
-	{
-		if (std::tolower(static_cast<unsigned char>(A[i])) != std::tolower(static_cast<unsigned char>(B[i])))
-		{
-			return false;
-		}
-	}
-	return true;
-}
-
 [[nodiscard]] inline bool IsWordCharAscii(const char Ch) noexcept
 {
 	return std::isalnum(static_cast<unsigned char>(Ch)) != 0 || Ch == '_';
@@ -882,6 +1043,49 @@ inline bool ReplacePhraseCaseInsensitive(
 		|| ContainsCaseInsensitive(ClassName, "PA_Launch_")
 		|| ContainsCaseInsensitive(ClassName, "GameEndCredits")
 		|| ContainsCaseInsensitive(ClassName, "Widget_Credits");
+}
+
+[[nodiscard]] inline bool ShouldAlwaysNormalizeFantasyTitlesClass(std::string_view ClassName) noexcept
+{
+	static constexpr std::array<std::string_view, 29> kTitleWidgetPatterns = {
+		"Widget_Window_DarkMode",
+		"Widget_TabsContainer",
+		"Widget_SlidingTabs_Button",
+		"BPW_MAM",
+		"BPW_Hub",
+		"Widget_TradingPost",
+		"BPW_Toilet",
+		"BPW_SpaceElevator",
+		"BPW_ResourceSink",
+		"BPW_ConveyorMonitor",
+		"BPW_CentralStorage",
+		"Widget_DropPod_Repair",
+		"Widget_PortableMiner",
+		"Widget_GolfCart",
+		"BPW_Elevator",
+		"BPW_Portal",
+		"Widget_GeoThermal_Generator",
+		"Widget_TrainStation",
+		"BPW_Drone_Port",
+		"BPW_RadarTower",
+		"BPW_AlienPower",
+		"Widget_BlueprintDesigner",
+		"Widget_ManualManufacturing",
+		"Widget_DockingStation",
+		"BPW_LightsControlPanel",
+		"Widget_PowerPole",
+		"Widget_PowerStorage",
+		"BPW_PowerSwitch",
+		"BPW_ChristmasCalendar",
+	};
+	for (const std::string_view Pattern : kTitleWidgetPatterns)
+	{
+		if (ContainsCaseInsensitive(ClassName, Pattern))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 } // namespace FantisFactoryUI

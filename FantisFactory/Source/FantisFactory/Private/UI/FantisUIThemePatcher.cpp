@@ -1013,6 +1013,140 @@ UObject* ReadLaunchObjectProp(const UObject* Obj, const TCHAR* PropName)
 	return nullptr;
 }
 
+bool TryNormalizeHeaderFText(const FText& CurText, FText& OutRenamedText)
+{
+	const FString CurStr = CurText.ToString();
+	const FTCHARToUTF8 CurUtf8(*CurStr);
+	const std::string_view Renamed = FantisFactoryUI::NormalizeFantasyHeaderText(
+		std::string_view(CurUtf8.Get(), CurUtf8.Length()));
+	if (Renamed.empty())
+	{
+		return false;
+	}
+	const FUTF8ToTCHAR Conv(Renamed.data(), static_cast<int32>(Renamed.size()));
+	const FString RenamedFStr = FString::ConstructFromPtrSize(Conv.Get(), Conv.Length());
+	if (RenamedFStr == CurStr)
+	{
+		return false;
+	}
+	OutRenamedText = FText::FromString(RenamedFStr);
+	return true;
+}
+
+void NormalizeHeaderFTextProperty(UObject* Obj, const TCHAR* PropName)
+{
+	if (!IsValid(Obj) || !Obj->GetClass())
+	{
+		return;
+	}
+	if (const FTextProperty* TextProp = CastField<FTextProperty>(Obj->GetClass()->FindPropertyByName(PropName)))
+	{
+		FText RenamedText;
+		if (TryNormalizeHeaderFText(TextProp->GetPropertyValue_InContainer(Obj), RenamedText))
+		{
+			TextProp->SetPropertyValue_InContainer(Obj, RenamedText);
+		}
+	}
+}
+
+void NormalizeWindowTabsArray(UObject* WindowObj)
+{
+	if (!IsValid(WindowObj) || !WindowObj->GetClass())
+	{
+		return;
+	}
+	const FArrayProperty* TabsProp = CastField<FArrayProperty>(WindowObj->GetClass()->FindPropertyByName(TEXT("mTabs")));
+	if (!TabsProp)
+	{
+		return;
+	}
+	const FStructProperty* InnerStructProp = CastField<FStructProperty>(TabsProp->Inner);
+	if (!InnerStructProp || !InnerStructProp->Struct)
+	{
+		return;
+	}
+	void* ArrayPtr = TabsProp->ContainerPtrToValuePtr<void>(WindowObj);
+	FScriptArrayHelper Helper(TabsProp, ArrayPtr);
+	for (int32 i = 0; i < Helper.Num(); ++i)
+	{
+		void* ElemPtr = Helper.GetRawPtr(i);
+		for (TFieldIterator<FTextProperty> It(InnerStructProp->Struct); It; ++It)
+		{
+			const FTextProperty* FieldTextProp = *It;
+			FText RenamedText;
+			if (TryNormalizeHeaderFText(FieldTextProp->GetPropertyValue_InContainer(ElemPtr), RenamedText))
+			{
+				FieldTextProp->SetPropertyValue_InContainer(ElemPtr, RenamedText);
+			}
+		}
+	}
+}
+
+void NormalizeWindowAndLabelProperties(UObject* Obj)
+{
+	if (!IsValid(Obj) || !Obj->GetClass())
+	{
+		return;
+	}
+	NormalizeHeaderFTextProperty(Obj, TEXT("mTitleText"));
+	NormalizeHeaderFTextProperty(Obj, TEXT("mTitle"));
+	NormalizeHeaderFTextProperty(Obj, TEXT("mLabelText"));
+	const FString ClsName = Obj->GetClass()->GetName();
+	if (ClsName.Contains(TEXT("Widget_Window_DarkMode"), ESearchCase::IgnoreCase))
+	{
+		NormalizeWindowTabsArray(Obj);
+	}
+}
+
+void NormalizeFantasyTitlesInWidgetTree(UWidgetTree* Tree, TSet<UWidgetTree*>& VisitedTrees)
+{
+	if (!IsValid(Tree) || VisitedTrees.Contains(Tree))
+	{
+		return;
+	}
+	VisitedTrees.Add(Tree);
+
+	Tree->ForEachWidget([&](UWidget* Widget)
+	{
+		if (!IsValid(Widget))
+		{
+			return;
+		}
+		if (UUserWidget* Nested = Cast<UUserWidget>(Widget))
+		{
+			const FString NestedCls = Nested->GetClass() ? Nested->GetClass()->GetName() : FString();
+			if (NestedCls.Contains(TEXT("FFPresentationSlideWidget")))
+			{
+				return;
+			}
+			const FTCHARToUTF8 NestedUtf8(*NestedCls);
+			if (FantisFactoryUI::ShouldThemeProjectAssemblyClass(std::string_view(NestedUtf8.Get(), NestedUtf8.Length())))
+			{
+				return;
+			}
+			NormalizeWindowAndLabelProperties(Nested);
+			NormalizeFantasyTitlesInWidgetTree(Nested->WidgetTree, VisitedTrees);
+			return;
+		}
+		if (UTextBlock* Txt = Cast<UTextBlock>(Widget))
+		{
+			FText RenamedText;
+			if (TryNormalizeHeaderFText(Txt->GetText(), RenamedText))
+			{
+				Txt->SetText(RenamedText);
+			}
+		}
+		else if (URichTextBlock* RichTxt = Cast<URichTextBlock>(Widget))
+		{
+			FText RenamedText;
+			if (TryNormalizeHeaderFText(RichTxt->GetText(), RenamedText))
+			{
+				RichTxt->SetText(RenamedText);
+			}
+		}
+	});
+}
+
 void RewriteFTextProperty(UObject* Obj, const TCHAR* PropName)
 {
 	if (!IsValid(Obj) || !Obj->GetClass())
@@ -1748,6 +1882,7 @@ void ThemeWidgetTreeInternal(
 			const FString NestedClass = NestedUserWidget->GetClass() ? NestedUserWidget->GetClass()->GetName() : FString();
 			if (!NestedClass.Contains(TEXT("FFPresentationSlideWidget")))
 			{
+				NormalizeWindowAndLabelProperties(NestedUserWidget);
 				const bool bNestedArchetype = bIsArchetype || IsArchetypeOrTemplateWidget(NestedUserWidget);
 				if (!bNestedArchetype
 					&& (NestedClass.Contains(TEXT("SpaceElevator")) || NestedClass.Contains(TEXT("SpaceEleavtor"))))
@@ -2250,6 +2385,41 @@ static const TCHAR* kThemeTargetWidgetPaths[] = {
 	TEXT("/Game/FactoryGame/Interface/UI/InGame/-Shared/InputTextWarning/BPW_InputTextWarning.BPW_InputTextWarning_C"),
 };
 
+static const TCHAR* kAlwaysOnTitleWidgetPaths[] = {
+	TEXT("/Game/FactoryGame/Buildable/-Shared/WorkBench/BPW_MAM.BPW_MAM_C"),
+	TEXT("/Game/FactoryGame/Buildable/-Shared/WorkBench/BPW_MAM_HardDriveScanner.BPW_MAM_HardDriveScanner_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/TradingPost/UI/BPW_Hub.BPW_Hub_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/TradingPost/Widget_TradingPost.Widget_TradingPost_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/TradingPost/UI/BPW_Toilet.BPW_Toilet_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/SpaceElevator/UI/BPW_SpaceElevator.BPW_SpaceElevator_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/ResourceSink/UI/BPW_ResourceSink.BPW_ResourceSink_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/ResourceSinkShop/UI/BPW_ResourceSinkShop.BPW_ResourceSinkShop_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorMonitor/UI/BPW_ConveyorMonitor.BPW_ConveyorMonitor_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/CentralStorage/BPW_CentralStorage.BPW_CentralStorage_C"),
+	TEXT("/Game/FactoryGame/Character/Player/CentralStorageInventory/BPW_CentralStorage_Inventory.BPW_CentralStorage_Inventory_C"),
+	TEXT("/Game/FactoryGame/World/Benefit/DropPod/Widget_DropPod_Repair.Widget_DropPod_Repair_C"),
+	TEXT("/Game/FactoryGame/Resource/Equipment/PortableMiner/UI/Widget_PortableMiner.Widget_PortableMiner_C"),
+	TEXT("/Game/FactoryGame/Buildable/Vehicle/Golfcart/Widget_GolfCart.Widget_GolfCart_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/Elevator/UI/BPW_ElevatorStop.BPW_ElevatorStop_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/Elevator/UI/BPW_ElevatorFloorStop_Editor.BPW_ElevatorFloorStop_Editor_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/Portal/UI/BPW_Portal.BPW_Portal_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/Portal/UI/BPW_PortalSelector.BPW_PortalSelector_C"),
+	TEXT("/Game/FactoryGame/Buildable/-Shared/Widgets/Widget_GeoThermal_Generator.Widget_GeoThermal_Generator_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Widget_TrainStationNew.Widget_TrainStationNew_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/DroneStation/UI/BPW_Drone_Port.BPW_Drone_Port_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/RadarTower/UI/BPW_RadarTower.BPW_RadarTower_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/AlienPower/UI/BPW_AlienPower.BPW_AlienPower_C"),
+	TEXT("/Game/FactoryGame/Buildable/-Shared/Widgets/Widget_BlueprintDesigner.Widget_BlueprintDesigner_C"),
+	TEXT("/Game/FactoryGame/Buildable/-Shared/WorkBench/Widget_ManualManufacturing_Container.Widget_ManualManufacturing_Container_C"),
+	TEXT("/Game/FactoryGame/Buildable/-Shared/Widgets/Widget_DockingStation.Widget_DockingStation_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/LightsControlPanel/UI/BPW_LightsControlPanel.BPW_LightsControlPanel_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/PowerPoleMk1/UI/Widget_PowerPole.Widget_PowerPole_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/PowerStorage/UI/BPW_PowerStorage.BPW_PowerStorage_C"),
+	TEXT("/Game/FactoryGame/Buildable/Factory/PowerSwitch/UI/BPW_PowerSwitch.BPW_PowerSwitch_C"),
+	TEXT("/Game/FactoryGame/Events/Christmas/UI/Calendar/BPW_ChristmasCalendar2025.BPW_ChristmasCalendar2025_C"),
+	TEXT("/Game/FactoryGame/Events/Christmas/UI/Calendar/BPW_ChristmasCalendar2026.BPW_ChristmasCalendar2026_C"),
+};
+
 static const TCHAR* kAlwaysOnLaunchWidgetPaths[] = {
 	TEXT("/Game/FactoryGame/Buildable/Factory/SpaceElevator/UI/PA_Launch/BPW_ProjectAssemblyLaunch.BPW_ProjectAssemblyLaunch_C"),
 	TEXT("/Game/FactoryGame/Buildable/Factory/SpaceElevator/UI/PA_Launch/BPW_PA_Launch_Switch.BPW_PA_Launch_Switch_C"),
@@ -2264,6 +2434,58 @@ void ApplyAlwaysOnFantasyUIOverrides()
 	{
 		return;
 	}
+
+	// Always-on pure-text normalization across building/terminal windows & tabs (independent of Steampunk UI brushes)
+	int32 TitleArchetypes = 0;
+	for (const TCHAR* WidgetPath : kAlwaysOnTitleWidgetPaths)
+	{
+		if (UClass* WidgetCls = LoadClass<UUserWidget>(nullptr, WidgetPath))
+		{
+			FFantisFactoryModule::KeepAssetAlive(WidgetCls);
+			if (UWidgetBlueprintGeneratedClass* WBPGC = Cast<UWidgetBlueprintGeneratedClass>(WidgetCls))
+			{
+				if (UWidgetTree* Tree = WBPGC->GetWidgetTreeArchetype())
+				{
+					TSet<UWidgetTree*> VisitedTrees;
+					NormalizeFantasyTitlesInWidgetTree(Tree, VisitedTrees);
+					++TitleArchetypes;
+				}
+			}
+		}
+	}
+
+	int32 TitleLive = 0;
+	for (TObjectIterator<UUserWidget> It; It; ++It)
+	{
+		UUserWidget* Inst = *It;
+		if (!IsLiveMountedWidget(Inst))
+		{
+			continue;
+		}
+		const FString ClsName = Inst->GetClass() ? Inst->GetClass()->GetName() : FString();
+		const FTCHARToUTF8 ClsUtf8(*ClsName);
+		const std::string_view ClsView(ClsUtf8.Get(), ClsUtf8.Length());
+		if (FantisFactoryUI::ShouldThemeProjectAssemblyClass(ClsView)
+			|| !FantisFactoryUI::ShouldAlwaysNormalizeFantasyTitlesClass(ClsView))
+		{
+			continue;
+		}
+		NormalizeWindowAndLabelProperties(Inst);
+		if (IsValid(Inst->WidgetTree))
+		{
+			TSet<UWidgetTree*> VisitedTrees;
+			NormalizeFantasyTitlesInWidgetTree(Inst->WidgetTree, VisitedTrees);
+		}
+		++TitleLive;
+	}
+
+	if (TitleArchetypes > 0 || TitleLive > 0)
+	{
+		UE_LOG(LogFantisFactory, Log,
+			TEXT("FFantisUIThemePatcher: Normalized always-on fantasy window/tab titles (Archetypes=%d, Live=%d)."),
+			TitleArchetypes, TitleLive);
+	}
+
 	if (!EnsureThemeBrushesLoaded())
 	{
 		return;
@@ -2354,19 +2576,28 @@ bool OnUIAnimTick(float DeltaTime)
 			}
 			const FString ClsName = Inst->GetClass() ? Inst->GetClass()->GetName() : FString();
 			const FTCHARToUTF8 ClsUtf8(*ClsName);
-			if (!FantisFactoryUI::ShouldThemeProjectAssemblyClass(std::string_view(ClsUtf8.Get(), ClsUtf8.Length())))
+			const std::string_view ClsView(ClsUtf8.Get(), ClsUtf8.Length());
+			if (FantisFactoryUI::ShouldThemeProjectAssemblyClass(ClsView))
 			{
-				continue;
-			}
-			const bool bNewlyTracked = !GActiveLaunchWidgets.Contains(Inst);
-			if (EnsureThemeBrushesLoaded() && IsValid(Inst->WidgetTree))
-			{
-				GActiveLaunchWidgets.AddUnique(Inst);
-				TSet<UWidgetTree*> VisitedLaunchTrees;
-				PatchProjectAssemblyLaunchOrCreditsTree(Inst->WidgetTree, ClsName, VisitedLaunchTrees, false);
-				if (bNewlyTracked)
+				const bool bNewlyTracked = !GActiveLaunchWidgets.Contains(Inst);
+				if (EnsureThemeBrushesLoaded() && IsValid(Inst->WidgetTree))
 				{
-					UE_LOG(LogFantisFactory, Log, TEXT("FFantisUIThemePatcher: Skinned live %s instance."), *ClsName);
+					GActiveLaunchWidgets.AddUnique(Inst);
+					TSet<UWidgetTree*> VisitedLaunchTrees;
+					PatchProjectAssemblyLaunchOrCreditsTree(Inst->WidgetTree, ClsName, VisitedLaunchTrees, false);
+					if (bNewlyTracked)
+					{
+						UE_LOG(LogFantisFactory, Log, TEXT("FFantisUIThemePatcher: Skinned live %s instance."), *ClsName);
+					}
+				}
+			}
+			else if (FantisFactoryUI::ShouldAlwaysNormalizeFantasyTitlesClass(ClsView))
+			{
+				NormalizeWindowAndLabelProperties(Inst);
+				if (IsValid(Inst->WidgetTree))
+				{
+					TSet<UWidgetTree*> VisitedTitleTrees;
+					NormalizeFantasyTitlesInWidgetTree(Inst->WidgetTree, VisitedTitleTrees);
 				}
 			}
 		}
@@ -2534,6 +2765,12 @@ void FFantisUIThemePatcher::InstallRuntimeHooks()
 						}
 					}
 					return;
+				}
+				NormalizeWindowAndLabelProperties(Self);
+				if (IsValid(Self->WidgetTree))
+				{
+					TSet<UWidgetTree*> VisitedTitleTrees;
+					NormalizeFantasyTitlesInWidgetTree(Self->WidgetTree, VisitedTitleTrees);
 				}
 				if (GSteampunkUIEnabled)
 				{

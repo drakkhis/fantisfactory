@@ -84,9 +84,74 @@ void TestContrastAndHeaders()
 
 	// Header normalization prevents truncation and removes FICSIT labels
 	assert(NormalizeFantasyHeaderText("PROJECT ASSEMBLY") == "THE GREAT WORK");
+	assert(NormalizeFantasyHeaderText("Project Assembly") == "The Great Work");
 	assert(NormalizeFantasyHeaderText("AWESOME Shop") == "Guild Shop");
 	assert(NormalizeFantasyHeaderText("FICSIT AWESOME Sh") == "Guild Shop");
+	assert(NormalizeFantasyHeaderText("AWESOME SINK") == "TRIBUTE KILN");
+	assert(NormalizeFantasyHeaderText("AWESOME Sink") == "Guild Tribute Kiln");
 	assert(NormalizeFantasyHeaderText("MAM") == "SCHOLAR'S STUDY");
+	assert(NormalizeFantasyHeaderText("M.A.M.") == "SCHOLAR'S STUDY");
+	assert(NormalizeFantasyHeaderText("M.A.M") == "SCHOLAR'S STUDY");
+	assert(NormalizeFantasyHeaderText("Molecular Analysis Machine") == "Scholar's Study");
+	assert(NormalizeFantasyHeaderText("MOLECULAR ANALYSIS MACHINE") == "SCHOLAR'S STUDY");
+	assert(NormalizeFantasyHeaderText("Hard Drive Library") == "Cipher-Slate Archive");
+	assert(NormalizeFantasyHeaderText("Hard Drive Scanner") == "Decipher Cipher-Slate");
+	assert(NormalizeFantasyHeaderText("Scan Hard Drive") == "Decipher Cipher-Slate");
+	assert(NormalizeFantasyHeaderText("Space Elevator") == "Spire of Ascension");
+	assert(NormalizeFantasyHeaderText("SPACE ELEVATOR") == "SPIRE OF ASCENSION");
+	assert(NormalizeFantasyHeaderText("HUB Terminal") == "The Keep");
+	assert(NormalizeFantasyHeaderText("HUB") == "THE KEEP");
+	assert(NormalizeFantasyHeaderText("The HUB") == "The Keep");
+	assert(NormalizeFantasyHeaderText("FICSIT Toilet") == "Void Privy");
+	assert(NormalizeFantasyHeaderText("Printable Coupons") == "Printable Writs");
+	assert(NormalizeFantasyHeaderText("Print Coupon") == "Issue Writ");
+	assert(NormalizeFantasyHeaderText("FICSIT Coupon") == "Guild Writ");
+	assert(NormalizeFantasyHeaderText("Throughput Monitor") == "Brass Tally Chronometer");
+	assert(NormalizeFantasyHeaderText("Dimensional Depot") == "Dimensional Rift Vault");
+	assert(NormalizeFantasyHeaderText("Drop Pod") == "Fallen Guild Vessel");
+	assert(NormalizeFantasyHeaderText("Portable Miner") == "Hand Dredge Rig");
+	assert(NormalizeFantasyHeaderText("Factory Cart") == "Guild Clockwork Cart");
+	assert(NormalizeFantasyHeaderText("Personnel Elevator") == "Clockwork Personnel Lift");
+	assert(NormalizeFantasyHeaderText("Select Portal") == "Select Astral Gate");
+	assert(NormalizeFantasyHeaderText("Main Portal") == "Main Astral Gate");
+	assert(NormalizeFantasyHeaderText("Portal") == "Astral Gate");
+	assert(NormalizeFantasyHeaderText("Geothermal Generator") == "Geothermal Vent Tap");
+	assert(NormalizeFantasyHeaderText("Train Station") == "Grand Railway Terminal");
+	assert(NormalizeFantasyHeaderText("Drone Port") == "Arcane Familiar Rookery");
+	assert(NormalizeFantasyHeaderText("Radar Tower") == "Astral Scrying Spire");
+	assert(NormalizeFantasyHeaderText("Alien Power Augmenter") == "Astral Ley-Line Augmenter");
+	assert(NormalizeFantasyHeaderText("Blueprint Designer") == "Guild Drafting Pavilion");
+	assert(NormalizeFantasyHeaderText("Blueprint Designer Mk.1") == "Guild Drafting Pavilion");
+	assert(NormalizeFantasyHeaderText("Blueprint Designer Mk.2") == "Grand Drafting Hall Mk.2");
+	assert(NormalizeFantasyHeaderText("Blueprint Designer Mk.3") == "Grand Drafting Basilica Mk.3");
+	assert(NormalizeFantasyHeaderText("Craft Bench") == "Stone Workbench");
+	assert(NormalizeFantasyHeaderText("Equipment Workshop") == "Timber Workshop");
+	assert(NormalizeFantasyHeaderText("Truck Station") == "Coach Depot");
+	assert(NormalizeFantasyHeaderText("Lights Control Panel") == "Lantern Dimming Switchboard");
+	assert(NormalizeFantasyHeaderText("Power Pole") == "Lantern Conduit Post");
+	assert(NormalizeFantasyHeaderText("Power Storage") == "Aether Capacitor");
+	assert(NormalizeFantasyHeaderText("Power Switch") == "Conduit Cut-Off Lever");
+	assert(NormalizeFantasyHeaderText("Priority Power Switch") == "Priority Cut-Off Lever");
+	assert(NormalizeFantasyHeaderText("FICSMAS Advent Calendar") == "Solstice Advent Calendar");
+
+	// Idempotency & false-positive guards
+	static constexpr std::array<std::string_view, 12> kExpectedOutputs = {
+		"Scholar's Study", "SCHOLAR'S STUDY", "Cipher-Slate Archive", "Spire of Ascension",
+		"The Keep", "Void Privy", "Guild Tribute Kiln", "Guild Shop",
+		"Dimensional Rift Vault", "Guild Drafting Pavilion", "Astral Gate", "Solstice Advent Calendar"
+	};
+	for (const std::string_view Out : kExpectedOutputs)
+	{
+		assert(NormalizeFantasyHeaderText(Out).empty());
+	}
+	assert(NormalizeFantasyHeaderText("Iron Stackable Belt Portal").empty());
+	assert(NormalizeFantasyHeaderText("Stone Bloomery").empty());
+	assert(NormalizeFantasyHeaderText("This is a long descriptive sentence about Molecular Analysis Machine research trees that exceeds sixty four characters.").empty());
+
+	assert(ShouldAlwaysNormalizeFantasyTitlesClass("Widget_Window_DarkMode_C"));
+	assert(ShouldAlwaysNormalizeFantasyTitlesClass("BPW_MAM_C"));
+	assert(ShouldAlwaysNormalizeFantasyTitlesClass("BPW_ResourceSinkShop_C"));
+	assert(!ShouldAlwaysNormalizeFantasyTitlesClass("Widget_InventorySlot_C"));
 	assert(IsOverlayHitboxButtonName("mShopItemButton", "BPW_ResourceSinkShop_Item_C"));
 	assert(IsOverlayHitboxButtonName("mButton", "BPW_ResourceSinkShop_CategoryButtons_C"));
 	assert(ShouldPreserveOriginalImage("PioneerSilhouette", "T_Pioneer", "Widget_PlayerEquipmentInventory_C"));
