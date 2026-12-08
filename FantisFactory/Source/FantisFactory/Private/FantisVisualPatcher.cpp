@@ -875,6 +875,7 @@ TWeakObjectPtr<UStaticMesh> GCachedCisternWaveSurfaceMesh;
 TWeakObjectPtr<UStaticMesh> GCachedCisternGasLayerMesh;
 TWeakObjectPtr<UStaticMesh> GCachedPipeSightFluidMesh;
 TWeakObjectPtr<UStaticMesh> GCachedPipeSightGlassMesh;
+TWeakObjectPtr<UStaticMesh> GCachedPipeSightPulseRingMesh;
 TWeakObjectPtr<UMaterialInterface> GCachedClearCisternGlassMat;
 TWeakObjectPtr<UMaterialInterface> GCachedCisternLiquidMat;
 TWeakObjectPtr<UMaterialInterface> GCachedCisternGasMat;
@@ -951,7 +952,10 @@ struct FFantisFlowIndicatorVisual
 	TWeakObjectPtr<AFGBuildablePipelineFlowIndicator> FlowInd;
 	TWeakObjectPtr<UStaticMeshComponent> FluidComp;
 	TWeakObjectPtr<UMaterialInstanceDynamic> FluidMID;
+	TWeakObjectPtr<UStaticMeshComponent> PulseRingComps[3];
 	float SmoothedFill = 0.0f;
+	float SmoothedFlow = 0.0f;
+	float FlowPhase = 0.0f;
 	bool bNeedsInitialSync = true;
 };
 
@@ -1156,6 +1160,35 @@ bool UpdateFlowIndicatorVisual(FFantisFlowIndicatorVisual& Entry, float Dt)
 	Entry.SmoothedFill = (Dt > KINDA_SMALL_NUMBER)
 		? FMath::FInterpTo(Entry.SmoothedFill, ContentPct, Dt, 5.0f)
 		: ContentPct;
+	Entry.SmoothedFlow = (Dt > KINDA_SMALL_NUMBER)
+		? FMath::FInterpTo(Entry.SmoothedFlow, FlowPct, Dt, 5.0f)
+		: FlowPct;
+
+	// Update 3 expanding/pulsing mechanical collars (matches vanilla SM_StatusInd_01 fullness rings + directional flow wave)
+	const float AbsFlow = FMath::Abs(Entry.SmoothedFlow);
+	const float BaseRingScale = FMath::Lerp(1.00f, 1.15f, Entry.SmoothedFill);
+	if (AbsFlow > 0.015f && Entry.SmoothedFill > 0.01f && Dt > KINDA_SMALL_NUMBER)
+	{
+		Entry.FlowPhase = FMath::Fmod(Entry.FlowPhase + Dt * Entry.SmoothedFlow * 2.2f, 1000.0f);
+	}
+	static constexpr float kRingBaseX[3] = { -75.0f, 0.0f, 75.0f };
+	const float FlowAmp = (Entry.SmoothedFill > 0.01f && AbsFlow > 0.015f)
+		? FMath::Clamp(AbsFlow * 1.35f, 0.20f, 1.0f)
+		: 0.0f;
+	const float FlowDirSign = (Entry.SmoothedFlow >= 0.0f) ? 1.0f : -1.0f;
+	for (int32 i = 0; i < 3; ++i)
+	{
+		if (UStaticMeshComponent* RingComp = Entry.PulseRingComps[i].Get())
+		{
+			const float WaveRad = (Entry.FlowPhase - static_cast<float>(i) * 0.30f) * UE_TWO_PI;
+			const float SinVal = FMath::Sin(WaveRad);
+			const float Pulse = FMath::Pow(0.5f + 0.5f * SinVal, 3.0f);
+			const float RingScaleYZ = BaseRingScale + Pulse * 0.13f * FlowAmp;
+			const float RingOffsetX = kRingBaseX[i] + SinVal * 5.0f * FlowAmp * FlowDirSign;
+			RingComp->SetRelativeLocation(FVector(RingOffsetX, 0.0f, 0.0f));
+			RingComp->SetRelativeScale3D(FVector(1.0f, RingScaleYZ, RingScaleYZ));
+		}
+	}
 
 	const bool bShow = (FluidClass != nullptr) && (Entry.SmoothedFill > 0.005f);
 	if (FluidComp->IsVisible() != bShow)
@@ -1171,22 +1204,21 @@ bool UpdateFlowIndicatorVisual(FFantisFlowIndicatorVisual& Entry, float Dt)
 	float EmissiveBoost = 0.14f;
 	bool bDarkFluid = false;
 	const FLinearColor TintCol = ResolveFluidTintColor(FluidClass, bIsGas, EmissiveBoost, bDarkFluid);
-	const float RadialScale = FMath::Lerp(0.95f, 1.0f, Entry.SmoothedFill);
+	const float RadialScale = FMath::Lerp(0.89f, 1.01f, Entry.SmoothedFill);
 	FluidComp->SetRelativeScale3D(FVector(1.0f, RadialScale, RadialScale));
 
 	if (UMaterialInstanceDynamic* FluidMID = Entry.FluidMID.Get())
 	{
-		const float AbsFlow = FMath::Abs(FlowPct);
 		const float FlowOpacity = bIsGas
-			? FMath::Lerp(0.15f, 0.44f, Entry.SmoothedFill)
-			: (bDarkFluid ? FMath::Lerp(0.50f, 0.90f, Entry.SmoothedFill) : FMath::Lerp(0.35f, 0.85f, Entry.SmoothedFill));
-		const float WaveSpd = (AbsFlow > 0.02f) ? (FlowPct * 1.6f) : 0.08f;
+			? FMath::Lerp(0.20f, 0.55f, Entry.SmoothedFill)
+			: (bDarkFluid ? FMath::Lerp(0.55f, 0.94f, Entry.SmoothedFill) : FMath::Lerp(0.45f, 0.92f, Entry.SmoothedFill));
+		const float WaveSpd = (AbsFlow > 0.02f) ? (Entry.SmoothedFlow * 2.2f) : 0.06f;
 		FluidMID->SetVectorParameterValue(FName(TEXT("FluidColor")), TintCol);
 		FluidMID->SetScalarParameterValue(FName(TEXT("FluidOpacity")), FlowOpacity);
 		FluidMID->SetScalarParameterValue(FName(TEXT("WaveSpeed")), WaveSpd);
 		FluidMID->SetScalarParameterValue(FName(TEXT("RippleScale")), 0.012f);
 		FluidMID->SetScalarParameterValue(FName(TEXT("NormalStrength")), 0.35f);
-		FluidMID->SetScalarParameterValue(FName(TEXT("EmissiveBoost")), bDarkFluid ? 0.05f : FMath::Lerp(0.10f, 0.28f, AbsFlow));
+		FluidMID->SetScalarParameterValue(FName(TEXT("EmissiveBoost")), bDarkFluid ? 0.06f : FMath::Lerp(0.14f, 0.36f, AbsFlow));
 		FluidMID->SetScalarParameterValue(FName(TEXT("WaveAmplitude")), 0.0f);
 	}
 	return true;
@@ -1241,7 +1273,7 @@ void TickFluidVisuals(float DeltaTime)
 		}
 	}
 
-	constexpr double MaxFlowIndDistSq = 12000.0 * 12000.0;
+	constexpr double MaxFlowIndDistSq = 18000.0 * 18000.0;
 	for (int32 i = GFlowIndicatorVisuals.Num() - 1; i >= 0; --i)
 	{
 		FFantisFlowIndicatorVisual& Entry = GFlowIndicatorVisuals[i];
@@ -7399,6 +7431,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedCisternGasLayerMesh.Reset();
 	GCachedPipeSightFluidMesh.Reset();
 	GCachedPipeSightGlassMesh.Reset();
+	GCachedPipeSightPulseRingMesh.Reset();
 	GCachedClearCisternGlassMat.Reset();
 	GCachedCisternLiquidMat.Reset();
 	GCachedCisternGasMat.Reset();
@@ -8407,6 +8440,20 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 			if (IsValid(FloorStopCDO->mButtonMesh) && PatchStaticMeshComponent(FloorStopCDO->mButtonMesh, Resolved))
 			{
 				++PatchedComponents;
+			}
+		}
+
+		if (AFGBuildablePipelineFlowIndicator* FlowIndCDO = Cast<AFGBuildablePipelineFlowIndicator>(BuildableCDO))
+		{
+			if (IsValid(FlowIndCDO->mIndicatorComponent))
+			{
+				if (PatchStaticMeshComponent(FlowIndCDO->mIndicatorComponent, Resolved))
+				{
+					++PatchedComponents;
+				}
+				FlowIndCDO->mIndicatorComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				FlowIndCDO->mIndicatorComponent->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+				FlowIndCDO->mIndicatorComponent->SetGenerateOverlapEvents(false);
 			}
 		}
 
@@ -12239,6 +12286,9 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 		if (IsValid(FloorStop->mButtonMesh))
 		{
 			PatchStaticMeshComponent(FloorStop->mButtonMesh, *Resolved);
+			FloorStop->mButtonMesh->SetHiddenInGame(false);
+			FloorStop->mButtonMesh->SetVisibility(true, false);
+			FloorStop->mButtonMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 		}
 	}
 
@@ -12621,6 +12671,9 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 			if (IsValid(FlowInd->mIndicatorComponent))
 			{
 				PatchStaticMeshComponent(FlowInd->mIndicatorComponent, *Resolved);
+				FlowInd->mIndicatorComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				FlowInd->mIndicatorComponent->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+				FlowInd->mIndicatorComponent->SetGenerateOverlapEvents(false);
 			}
 		}
 	}
@@ -15227,6 +15280,9 @@ bool FFantisVisualPatcher::ApplyFluidVisualCaches()
 	UStaticMesh* PipeGlass = LoadKeepMesh(
 		TEXT("/FantisFactory/Tier03/Meshes/SM_FF_PipeSightGlass.SM_FF_PipeSightGlass"),
 		GCachedPipeSightGlassMesh);
+	UStaticMesh* PipePulseRing = LoadKeepMesh(
+		TEXT("/FantisFactory/Tier03/Meshes/SM_FF_PipeSightPulseRing.SM_FF_PipeSightPulseRing"),
+		GCachedPipeSightPulseRingMesh);
 
 	UMaterialInterface* GlassMat = LoadKeepMat(
 		TEXT("/FantisFactory/Materials/M_FF_ClearCisternGlass.M_FF_ClearCisternGlass"),
@@ -15238,7 +15294,7 @@ bool FFantisVisualPatcher::ApplyFluidVisualCaches()
 		TEXT("/FantisFactory/Materials/M_FF_CisternGas.M_FF_CisternGas"),
 		GCachedCisternGasMat);
 
-	return GrandGlass && StoneGlass && LiquidBody && WaveSurface && GasLayer && PipeFluid && PipeGlass
+	return GrandGlass && StoneGlass && LiquidBody && WaveSurface && GasLayer && PipeFluid && PipeGlass && PipePulseRing
 		&& GlassMat && LiquidMat && GasMat;
 }
 
@@ -15460,11 +15516,12 @@ void FFantisVisualPatcher::AttachFluidVisualsIfApplicable(AFGBuildable* Buildabl
 				GasComp->SetVisibility(false, false);
 			}
 		}
+		EnsureVisualAnimTickerStarted();
 	}
 	else if (bIsPipeSight)
 	{
 		AFGBuildablePipelineFlowIndicator* FlowInd = Cast<AFGBuildablePipelineFlowIndicator>(Buildable);
-		if (!IsValid(FlowInd) || !GCachedPipeSightFluidMesh.IsValid() || !GCachedPipeSightGlassMesh.IsValid())
+		if (!IsValid(FlowInd) || !GCachedPipeSightFluidMesh.IsValid() || !GCachedPipeSightGlassMesh.IsValid() || !GCachedPipeSightPulseRingMesh.IsValid())
 		{
 			return;
 		}
@@ -15513,6 +15570,29 @@ void FFantisVisualPatcher::AttachFluidVisualsIfApplicable(AFGBuildable* Buildabl
 			2,
 			false,
 			UnusedMID);
+
+		static constexpr float kRingInitX[3] = { -75.0f, 0.0f, 75.0f };
+		for (int32 i = 0; i < 3; ++i)
+		{
+			const FName RingTag(*FString::Printf(TEXT("FF_PipeSight_Ring_%d"), i));
+			UMaterialInstanceDynamic* UnusedRingMID = nullptr;
+			UStaticMeshComponent* RingComp = SpawnFluidLayerComp(
+				FlowInd,
+				RootComp,
+				RingTag,
+				GCachedPipeSightPulseRingMesh.Get(),
+				nullptr,
+				0,
+				false,
+				UnusedRingMID);
+			EntryPtr->PulseRingComps[i] = RingComp;
+			if (IsValid(RingComp))
+			{
+				RingComp->SetRelativeLocation(FVector(kRingInitX[i], 0.0f, 0.0f));
+				RingComp->SetRelativeScale3D(FVector(1.0f, 1.0f, 1.0f));
+			}
+		}
+		EnsureVisualAnimTickerStarted();
 	}
 }
 #else

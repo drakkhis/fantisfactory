@@ -6,7 +6,7 @@ Procedural Blender 5.3.0 generator for Scholar's Study (MAM) Eldritch Buildables
 
 Coordinate & Invariant Rules:
   - NEVER call center_xy_and_ground_z0 on either buildable (preserve exact vanilla pivot,
-    MercerLoc=(0.0, -1.054, +3.541), +Y conveyor intake on RiftVault, -X doorway on VoidPrivy).
+    MercerLoc=(0.0, -1.054, +3.541), +Y conveyor intake on RiftVault, -Y open doorway on VoidPrivy).
   - Inset M_FF_PortVoid plane inside the +Y conveyor intake archway of SM_FF_DimensionalRiftVault.
   - Strictly <= 12,000 tris for RiftVault and <= 6,000 tris for VoidPrivy; only existing M_FF_* / MI_FF_* materials.
 
@@ -16,6 +16,7 @@ Run:
 
 from __future__ import annotations
 
+import argparse
 import math
 import sys
 from pathlib import Path
@@ -190,8 +191,16 @@ def build_dimensional_rift_vault() -> None:
 def build_void_privy() -> None:
     """
     Medieval Oak & Wrought-Iron Rift Sanctuary Outhouse (Build_PortalPotty_C / SM_PortalPotty_01).
-    Envelope: X=[-1.12..1.12], Y=[-1.03..1.25], Z=[0..3.70].
-    Open doorway faces -X (X=-1.10..-0.86) aligned with SinkInteractionVolume (-85, 25, 140) UE.
+    Envelope: X=[-1.12..1.12], Y=[-1.05..1.18], Z=[0..3.68].
+    Vanilla SCS coordinate contract (UE -> Blender: (+x/100, -y/100, +z/100)):
+      - Open walk-in doorway on -Y (UE +Y): X=[-0.56..+0.56], Z=[0.12..2.46]
+      - SpawnPointComponent (FGPlayerStartRespawnPoint): (0.0, -0.25, 1.488) facing -Y
+      - SinkProximityVolume: X=[-0.40..+0.40], Y=[-0.65..+0.15], Z=[0.20..0.80]
+      - SinkInteractionSnapTarget: (-0.079, -0.25, 0.125) facing -X
+      - SinkInteractionVolume (-X wall): X=[-1.05..-0.65], Y=[-0.55..+0.05], Z=[1.10..1.70]
+      - NS_Hub_Faucet water jet: (-0.858, -0.25, 1.33)
+      - ToiletSpawnLocation (+Y back wall): (0.0, +0.50, 0.40)
+      - PointLight: (0.0, +0.20, 2.50) (interior ceiling at Z=2.60)
     """
     col, mats = _setup_scene()
     oak = mats["M_FF_WarmOak"]
@@ -205,65 +214,93 @@ def build_void_privy() -> None:
     violet = mats["MI_FF_AstralVioletGlow"]
     parts: list[bpy.types.Object] = []
 
-    cy = 0.10
-    # 1. Stepped stone & basalt foundation plinth + -X doorstep (X=-1.10..+1.06, Y=[-0.98..+1.18], Z=0..0.18)
-    parts.append(mp.create_part("Privy_FootPlinth", mp.bm_box((+0.02, cy, 0.08), (1.96, 2.08, 0.16)), basalt, col, 0.02, bevel_segments=1))
-    parts.append(mp.create_part("Privy_DoorStep", mp.bm_box((-0.94, cy, 0.09), (0.34, 1.18, 0.18)), stone, col, 0.015, bevel_segments=1))
-    parts.append(mp.create_part("Privy_FloorDeck", mp.bm_box((+0.04, cy, 0.19), (1.76, 1.88, 0.08)), planks, col, 0.01, bevel_segments=1))
+    cy = +0.06
+    # 1. Low Walkable Floor Plinth (Z_top=0.12 matching SinkInteractionSnapTarget Z=0.125 & vanilla floor 0.11) + -Y doorstep
+    parts.append(mp.create_part("Privy_FootPlinth", mp.bm_box((0.0, cy, 0.04), (2.04, 2.04, 0.08)), basalt, col, 0.015, bevel_segments=1))
+    parts.append(mp.create_part("Privy_FloorDeck", mp.bm_box((0.0, cy, 0.10), (1.92, 1.92, 0.04)), planks, col, 0.008, bevel_segments=1))
+    parts.append(mp.create_part("Privy_DoorStep", mp.bm_box((0.0, -1.00, 0.045), (1.24, 0.24, 0.09)), stone, col, 0.012, bevel_segments=1))
 
-    # 2. Corner timber posts + wrought-iron corner straps (Z=0.18..2.38)
-    for sx in (-0.78, +0.86):
-        for sy in (cy - 0.88, cy + 0.88):
-            parts.append(mp.create_part(f"Privy_Post_{sx:.2f}_{sy:.2f}", mp.bm_box((sx, sy, 1.28), (0.16, 0.16, 2.20)), mahogany, col, 0.012, bevel_segments=1))
-            parts.append(mp.create_part(f"Privy_PostBase_{sx:.2f}_{sy:.2f}", mp.bm_box((sx, sy, 0.34), (0.18, 0.18, 0.24)), iron, col, 0.008))
+    # 2. Corner Timber Posts + Wrought-Iron Bases (Z=[0.12..2.60], height=2.48)
+    for sx in (-0.94, +0.94):
+        for sy in (-0.90, +0.98):
+            parts.append(mp.create_part(f"Privy_Post_{sx:.2f}_{sy:.2f}", mp.bm_box((sx, sy, 1.36), (0.16, 0.16, 2.48)), mahogany, col, 0.012, bevel_segments=1))
+            parts.append(mp.create_part(f"Privy_PostBase_{sx:.2f}_{sy:.2f}", mp.bm_box((sx, sy, 0.24), (0.18, 0.18, 0.24)), iron, col, 0.008))
 
-    # 3. Solid Back (+X) and Side (-Y / +Y) Plank Walls
-    parts.append(mp.create_part("Privy_WallBack", mp.bm_box((+0.88, cy, 1.28), (0.10, 1.78, 2.16)), planks, col, 0.012, bevel_segments=1))
-    for sy_side in (-1.0, 1.0):
-        wy = cy + sy_side * 0.88
-        parts.append(mp.create_part(f"Privy_WallSide_{sy_side}", mp.bm_box((+0.04, wy, 1.28), (1.68, 0.10, 2.16)), planks, col, 0.012, bevel_segments=1))
-        # Horizontal iron strap braces & small arched crescent slit
-        for bz in (0.68, 1.88):
-            parts.append(mp.create_part(f"Privy_Strap_{sy_side}_{bz}", mp.bm_box((+0.04, wy + sy_side * 0.04, bz), (1.74, 0.05, 0.10)), iron, col, 0.008))
-        parts.append(mp.create_part(f"Privy_WindowRim_{sy_side}", mp.bm_box((+0.04, wy + sy_side * 0.04, 1.46), (0.34, 0.06, 0.44)), iron, col, 0.008))
-        parts.append(mp.create_part(f"Privy_WindowGlow_{sy_side}", mp.bm_box((+0.04, wy + sy_side * 0.05, 1.46), (0.20, 0.04, 0.30)), violet, col, 0.005))
+    # 3. Solid Back (+Y) and Side (-X / +X) Plank Walls (Z=[0.12..2.58], interior clear X=[-0.91..+0.91], Y=[-0.84..+0.92])
+    parts.append(mp.create_part("Privy_WallBack", mp.bm_box((0.0, +0.98, 1.35), (1.90, 0.12, 2.46)), planks, col, 0.012, bevel_segments=1))
+    parts.append(mp.create_part("Privy_WallLeft", mp.bm_box((-0.96, cy, 1.35), (0.10, 1.88, 2.46)), planks, col, 0.012, bevel_segments=1))
+    parts.append(mp.create_part("Privy_WallRight", mp.bm_box((+0.96, cy, 1.35), (0.10, 1.88, 2.46)), planks, col, 0.012, bevel_segments=1))
 
-    # 4. Front (-X) Doorway Frame (open doorway spanning Y=[-0.40..+0.60], Z=[0.20..2.12])
-    # Narrow flank wall strips beside the doorway + non-overlapping header lintel between corner posts
-    parts.append(mp.create_part("Privy_FrontPillarL", mp.bm_box((-0.78, cy - 0.62, 1.28), (0.12, 0.40, 2.14)), oak, col, 0.012, bevel_segments=1))
-    parts.append(mp.create_part("Privy_FrontPillarR", mp.bm_box((-0.78, cy + 0.62, 1.28), (0.12, 0.40, 2.14)), oak, col, 0.012, bevel_segments=1))
-    parts.append(mp.create_part("Privy_DoorLintel", mp.bm_box((-0.78, cy, 2.24), (0.14, 1.60, 0.22)), mahogany, col, 0.012, bevel_segments=1))
+    # Exterior horizontal wrought-iron strap braces on -X, +X, and +Y walls
+    for bz in (0.72, 2.04):
+        parts.append(mp.create_part(f"Privy_StrapBack_{bz}", mp.bm_box((0.0, +1.045, bz), (1.92, 0.04, 0.10)), iron, col, 0.008))
+        for sx_side in (-1.0, 1.0):
+            wx = sx_side * 1.015
+            parts.append(mp.create_part(f"Privy_StrapSide_{sx_side}_{bz}", mp.bm_box((wx, cy, bz), (0.04, 1.90, 0.10)), iron, col, 0.008))
 
-    # Brass Crest Medallion mounted cleanly proud on the front gable fascia (fascia front X=-0.99)
-    parts.append(mp.create_part("Privy_CrestPlate", mp.bm_cylinder((-0.99, cy, 2.48), 0.25, 0.08, 10, "X"), brass, col, 0.0))
-    parts.append(mp.create_part("Privy_CrestRing", mp.bm_tube_ring((-1.02, cy, 2.48), 0.22, 0.14, 0.05, 10, "X"), gold, col, 0.0))
-    parts.append(mp.create_part("Privy_CrestGem", mp.bm_cylinder((-1.03, cy, 2.48), 0.10, 0.05, 8, "X"), violet, col, 0.0))
+    # Small gothic violet slit windows on +X side wall and upper +Y back wall (strictly avoiding -X interior sink wall)
+    parts.append(mp.create_part("Privy_WindowRim_Right", mp.bm_box((+1.01, cy, 1.56), (0.05, 0.34, 0.44)), iron, col, 0.008))
+    parts.append(mp.create_part("Privy_WindowGlow_Right", mp.bm_box((+1.02, cy, 1.56), (0.04, 0.20, 0.30)), violet, col, 0.005))
+    parts.append(mp.create_part("Privy_WindowRim_Back", mp.bm_box((0.0, +1.045, 2.02), (0.34, 0.05, 0.36)), iron, col, 0.008))
+    parts.append(mp.create_part("Privy_WindowGlow_Back", mp.bm_box((0.0, +1.055, 2.02), (0.20, 0.04, 0.22)), violet, col, 0.005))
 
-    # Swung-open oak privy door hinged on -Y jamb (opening out toward -X/-Y) so doorway stands invitingly open!
-    door = mp.create_part("Privy_OpenDoor", mp.bm_box((-0.90, -0.78, 1.14), (0.58, 0.08, 1.76)), oak, col, 0.01, bevel_segments=1)
-    door.rotation_euler = Euler((0.0, 0.0, math.radians(-24.0)), "XYZ")
+    # 4. Open Front (-Y) Doorway Frame (clear opening X=[-0.56..+0.56], Z=[0.12..2.46])
+    parts.append(mp.create_part("Privy_FrontPillarL", mp.bm_box((-0.75, -0.90, 1.35), (0.38, 0.12, 2.46)), oak, col, 0.012, bevel_segments=1))
+    parts.append(mp.create_part("Privy_FrontPillarR", mp.bm_box((+0.75, -0.90, 1.35), (0.38, 0.12, 2.46)), oak, col, 0.012, bevel_segments=1))
+    parts.append(mp.create_part("Privy_DoorLintel", mp.bm_box((0.0, -0.90, 2.54), (1.88, 0.14, 0.16)), mahogany, col, 0.012, bevel_segments=1))
+
+    # Brass Crest Medallion mounted proud on front -Y gable fascia (gable front at Y=-1.00)
+    parts.append(mp.create_part("Privy_CrestPlate", mp.bm_cylinder((0.0, -1.03, 2.74), 0.24, 0.06, 10, "Y"), brass, col, 0.0))
+    parts.append(mp.create_part("Privy_CrestRing", mp.bm_tube_ring((0.0, -1.06, 2.74), 0.21, 0.13, 0.05, 10, "Y"), gold, col, 0.0))
+    parts.append(mp.create_part("Privy_CrestGem", mp.bm_cylinder((0.0, -1.07, 2.74), 0.10, 0.04, 8, "Y"), violet, col, 0.0))
+
+    # Swung-open oak privy door hinged on front-right (+X, -Y) jamb swinging wide outward (stays strictly X >= +0.58; NO UCX!)
+    hinge_x, hinge_y = +0.58, -0.96
+    door_ang = math.radians(-30.0)
+    ca, sa = math.cos(door_ang), math.sin(door_ang)
+    door_cx = hinge_x + 0.31 * ca
+    door_cy = hinge_y + 0.31 * sa
+    door = mp.create_part("Privy_OpenDoor", mp.bm_box((0.0, 0.0, 0.0), (0.62, 0.07, 2.18)), oak, col, 0.01, bevel_segments=1)
+    door.location = Vector((door_cx, door_cy, 1.24))
+    door.rotation_euler = Euler((0.0, 0.0, door_ang), "XYZ")
     parts.append(door)
-    for hz in (0.62, 1.64):
-        strap = mp.create_part(f"Privy_DoorHinge_{hz:.2f}", mp.bm_box((-0.88, -0.78, hz), (0.48, 0.11, 0.09)), iron, col, 0.006)
-        strap.rotation_euler = Euler((0.0, 0.0, math.radians(-24.0)), "XYZ")
+    for hz in (0.68, 1.82):
+        strap = mp.create_part(f"Privy_DoorHinge_{hz:.2f}", mp.bm_box((0.0, 0.0, 0.0), (0.50, 0.10, 0.09)), iron, col, 0.006)
+        strap.location = Vector((hinge_x + 0.27 * ca, hinge_y + 0.27 * sa, hz))
+        strap.rotation_euler = Euler((0.0, 0.0, door_ang), "XYZ")
         parts.append(strap)
-    handle = mp.create_part("Privy_DoorRing", mp.bm_tube_ring((-1.08, -0.84, 1.12), 0.065, 0.04, 0.03, 10, "Y"), brass, col, 0.0)
-    handle.rotation_euler = Euler((0.0, 0.0, math.radians(-24.0)), "XYZ")
+    handle = mp.create_part("Privy_DoorRing", mp.bm_tube_ring((0.0, 0.0, 0.0), 0.06, 0.036, 0.028, 10, "Y"), brass, col, 0.0)
+    handle.location = Vector((hinge_x + 0.50 * ca + 0.05 * sa, hinge_y + 0.50 * sa - 0.05 * ca, 1.18))
+    handle.rotation_euler = Euler((0.0, 0.0, door_ang), "XYZ")
     parts.append(handle)
 
-    # 5. Interior Void Rift Bench & Glowing Basin inside cabin (clearly visible through open -X doorway)
-    parts.append(mp.create_part("Privy_BenchBody", mp.bm_box((+0.44, cy, 0.50), (0.72, 1.64, 0.56)), oak, col, 0.015, bevel_segments=1))
-    parts.append(mp.create_part("Privy_BenchRim", mp.bm_tube_ring((+0.42, cy, 0.80), 0.34, 0.22, 0.08, 12, "Z"), basalt, col, 0.0))
-    parts.append(mp.create_part("Privy_RiftBasin", mp.bm_cylinder((+0.42, cy, 0.78), 0.21, 0.06, 12, "Z"), violet, col, 0.0))
-    parts.append(mp.create_part("Privy_VentPipe", mp.bm_cylinder((+0.70, cy + 0.66, 1.65), 0.08, 1.92, 10, "Z"), brass, col, 0.0))
+    # 5. Interior -X Wall Hand-Washing Basin & Brass Spigot (aligned to NS_Hub_Faucet (-0.858,-0.25,1.33) & SinkInteractionVolume)
+    parts.append(mp.create_part("Privy_SinkBasin", mp.bm_box((-0.78, -0.25, 0.94), (0.26, 0.50, 0.16)), stone, col, 0.014, bevel_segments=1))
+    parts.append(mp.create_part("Privy_SinkBowl", mp.bm_box((-0.77, -0.25, 1.025), (0.18, 0.38, 0.03)), basalt, col, 0.006))
+    parts.append(mp.create_part("Privy_SinkCorbel", mp.bm_box((-0.84, -0.25, 0.78), (0.14, 0.24, 0.18)), stone, col, 0.01, bevel_segments=1))
+    parts.append(mp.create_part("Privy_FaucetPlate", mp.bm_box((-0.895, -0.25, 1.33), (0.03, 0.18, 0.24)), brass, col, 0.005))
+    parts.append(mp.create_part("Privy_FaucetSpout", mp.bm_cylinder((-0.845, -0.25, 1.35), 0.022, 0.11, 10, "X"), brass, col, 0.0))
+    parts.append(mp.create_part("Privy_FaucetTip", mp.bm_cylinder((-0.80, -0.25, 1.33), 0.020, 0.05, 10, "Z"), brass, col, 0.0))
+    parts.append(mp.create_part("Privy_FaucetHandle", mp.bm_cylinder((-0.87, -0.17, 1.35), 0.018, 0.06, 8, "X"), gold, col, 0.0))
 
-    # 6. Stepped Gabled Timber Roof + Iron Ridge + Brass Spired Finial (peaking at Z=3.66 <= 3.70; bm_frustum takes HALF-extents!)
-    parts.append(mp.create_part("Privy_GableBase", mp.bm_box((+0.04, cy, 2.44), (2.06, 2.18, 0.18)), mahogany, col, 0.015, bevel_segments=1))
-    parts.append(mp.create_part("Privy_RoofLower", mp.bm_frustum(2.50, 2.98, 1.01, 1.06, 0.51, 0.99, cx=+0.04, cy=cy), planks, col, 0.018, bevel_segments=1))
-    parts.append(mp.create_part("Privy_RoofUpper", mp.bm_frustum(2.96, 3.24, 0.52, 0.99, 0.12, 0.94, cx=+0.04, cy=cy), iron, col, 0.015, bevel_segments=1))
-    parts.append(mp.create_part("Privy_RidgeCap", mp.bm_box((+0.04, cy, 3.26), (0.18, 1.96, 0.14)), brass, col, 0.01, bevel_segments=1))
-    parts.append(mp.create_part("Privy_RoofFinial", mp.bm_cylinder((+0.04, cy, 3.48), 0.12, 0.38, 8, "Z", radius2=0.025), gold, col, 0.0))
-    parts.append(mp.create_part("Privy_RoofJewel", mp.bm_cylinder((+0.04, cy, 3.38), 0.09, 0.10, 8, "Z"), violet, col, 0.0))
+    # 6. Interior +Y Back Wall Void Rift Throne / Privy Seat (aligned to ToiletSpawnLocation (0.0,+0.50,0.40))
+    parts.append(mp.create_part("Privy_BenchBody", mp.bm_box((0.0, +0.66, 0.36), (0.88, 0.52, 0.48)), oak, col, 0.014, bevel_segments=1))
+    parts.append(mp.create_part("Privy_BenchRim", mp.bm_tube_ring((0.0, +0.62, 0.635), 0.28, 0.18, 0.07, 14, "Z"), basalt, col, 0.0))
+    parts.append(mp.create_part("Privy_RiftBasin", mp.bm_cylinder((0.0, +0.62, 0.615), 0.18, 0.05, 14, "Z"), violet, col, 0.0))
+    parts.append(mp.create_part("Privy_CisternTank", mp.bm_box((0.0, +0.82, 1.56), (0.58, 0.20, 0.40)), oak, col, 0.012, bevel_segments=1))
+    parts.append(mp.create_part("Privy_CisternBand", mp.bm_box((0.0, +0.82, 1.56), (0.60, 0.22, 0.08)), iron, col, 0.006))
+    parts.append(mp.create_part("Privy_FlushPipe", mp.bm_cylinder((0.0, +0.84, 1.00), 0.032, 0.76, 10, "Z"), brass, col, 0.0))
+    parts.append(mp.create_part("Privy_PullChain", mp.bm_cylinder((+0.26, +0.76, 1.16), 0.012, 0.48, 8, "Z"), brass, col, 0.0))
+    parts.append(mp.create_part("Privy_PullHandle", mp.bm_cylinder((+0.26, +0.76, 0.90), 0.025, 0.08, 8, "Z"), gold, col, 0.0))
+    parts.append(mp.create_part("Privy_VentPipe", mp.bm_cylinder((+0.78, +0.80, 1.56), 0.07, 2.04, 10, "Z"), brass, col, 0.0))
+
+    # 7. High Gabled Timber Roof + Iron Ridge + Brass Finial (ceiling Z=2.60 clears PointLight 2.50 & SpawnPoint 2.39; peak <= 3.68)
+    parts.append(mp.create_part("Privy_GableBase", mp.bm_box((0.0, cy, 2.66), (2.16, 2.12, 0.12)), mahogany, col, 0.014, bevel_segments=1))
+    parts.append(mp.create_part("Privy_RoofLower", mp.bm_frustum(2.70, 3.12, 1.06, 1.04, 0.96, 0.50, cx=0.0, cy=cy), planks, col, 0.016, bevel_segments=1))
+    parts.append(mp.create_part("Privy_RoofUpper", mp.bm_frustum(3.10, 3.36, 0.96, 0.50, 0.90, 0.12, cx=0.0, cy=cy), iron, col, 0.014, bevel_segments=1))
+    parts.append(mp.create_part("Privy_RidgeCap", mp.bm_box((0.0, cy, 3.38), (1.84, 0.16, 0.12)), brass, col, 0.01, bevel_segments=1))
+    parts.append(mp.create_part("Privy_RoofFinial", mp.bm_cylinder((0.0, cy, 3.55), 0.11, 0.26, 8, "Z", radius2=0.025), gold, col, 0.0))
+    parts.append(mp.create_part("Privy_RoofJewel", mp.bm_cylinder((0.0, cy, 3.47), 0.08, 0.09, 8, "Z"), violet, col, 0.0))
 
     _check_budget("SM_FF_VoidPrivy", parts, 6000)
 
@@ -271,17 +308,23 @@ def build_void_privy() -> None:
         mesh_name="SM_FF_VoidPrivy",
         parts=parts,
         ucx_boxes=[
-            # Leave -X threshold slightly clear so player walks up to doorway cleanly without collision pushback
-            ("UCX_SM_FF_VoidPrivy_01", (+0.12, cy, 1.78), (1.76, 2.02, 3.46)),
+            ("UCX_SM_FF_VoidPrivy_01", (0.0, cy, 0.06), (2.04, 2.04, 0.12)),         # Floor plinth Z=[0.00..0.12]
+            ("UCX_SM_FF_VoidPrivy_02", (0.0, +0.98, 1.36), (2.04, 0.24, 2.48)),      # Back +Y wall Y=[0.86..1.10]
+            ("UCX_SM_FF_VoidPrivy_03", (-0.97, cy, 1.36), (0.18, 2.04, 2.48)),       # Left -X wall X=[-1.06..-0.88] (clears SinkInteractionVolume)
+            ("UCX_SM_FF_VoidPrivy_04", (+0.97, cy, 1.36), (0.18, 2.04, 2.48)),       # Right +X wall X=[0.88..1.06]
+            ("UCX_SM_FF_VoidPrivy_05", (-0.75, -0.90, 1.36), (0.38, 0.16, 2.48)),    # Front-Left jamb X=[-0.94..-0.56]
+            ("UCX_SM_FF_VoidPrivy_06", (+0.75, -0.90, 1.36), (0.38, 0.16, 2.48)),    # Front-Right jamb X=[0.56..0.94]
+            ("UCX_SM_FF_VoidPrivy_07", (0.0, cy, 3.14), (2.16, 2.16, 1.08)),         # Roof/Header Z=[2.60..3.68] (clears PointLight & SpawnPoint)
+            ("UCX_SM_FF_VoidPrivy_08", (0.0, +0.66, 0.40), (0.88, 0.52, 0.56)),      # Back throne bench Y=[0.40..0.92], Z=[0.12..0.68]
         ],
         export_col=col,
         mat_ucx=oak,
-        cam_loc=Vector((-4.6, -4.4, 3.4)),
-        target=Vector((0.0, cy, 1.65)),
+        cam_loc=Vector((-4.2, -5.0, 3.1)),
+        target=Vector((0.0, 0.05, 1.70)),
         lights=[
-            ("Studio_Key_Light", Vector((-7.5, -7.5, 8.5)), 1800.0, 4.5),
-            ("Studio_Fill_Light", Vector((-7.5, 6.5, 5.5)), 850.0, 6.0),
-            ("Studio_Rim_Light", Vector((7.5, 6.5, 8.0)), 1100.0, 5.0),
+            ("Studio_Key_Light", Vector((-6.5, -8.0, 8.5)), 2000.0, 4.5),
+            ("Studio_Fill_Light", Vector((6.5, -7.0, 5.5)), 950.0, 6.0),
+            ("Studio_Rim_Light", Vector((6.0, 7.5, 8.0)), 1150.0, 5.0),
         ],
         blend_out=BLEND_DIR / "SM_FF_VoidPrivy.blend",
         fbx_out=MESH_EXPORT_DIR / "SM_FF_VoidPrivy.fbx",
@@ -294,6 +337,13 @@ def build_void_privy() -> None:
 
 
 def main() -> int:
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser(description="Build MAM eldritch buildables (DimensionalRiftVault & VoidPrivy).")
+    parser.add_argument("--only-void-privy", action="store_true", help="Only rebuild SM_FF_VoidPrivy.")
+    args, _ = parser.parse_known_args(argv)
+    if args.only_void_privy:
+        build_void_privy()
+        return 0
     build_dimensional_rift_vault()
     build_void_privy()
     return 0

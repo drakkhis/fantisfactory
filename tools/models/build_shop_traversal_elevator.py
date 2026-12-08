@@ -12,6 +12,7 @@ Run:
 
 from __future__ import annotations
 
+import argparse
 import math
 import sys
 from pathlib import Path
@@ -303,8 +304,8 @@ def _build_elevator_floor_stop(mats: dict[str, bpy.types.Material], col: bpy.typ
         parts.append(sc.part(f"EFS_SillX_{sx}", mp.bm_box((sx, 0.0, -0.29), (0.33, 8.00, 0.58)), mats["M_FF_WroughtIron"], col, 0.01))
     for sy in (-3.84, 3.84):
         parts.append(sc.part(f"EFS_SillY_{sy}", mp.bm_box((0.0, sy, -0.29), (7.34, 0.33, 0.58)), mats["M_FF_WroughtIron"], col, 0.01))
-    # Brass call-button escutcheon directly behind vanilla ButtonMesh (UE (397.1,-184.7,162.6) -> Blender (3.971,+1.847,1.626))
-    parts.append(sc.part("EFS_ButtonEscutcheon", mp.bm_box((3.97, 1.847, 1.626), (0.04, 0.28, 0.44)), mats["M_FF_Brass"], col, 0.005))
+    # Flush brass call-button escutcheon directly behind vanilla ButtonMesh (UE (397.1,-184.7,162.6) -> Blender (3.971,+1.847,1.626))
+    parts.append(sc.part("EFS_ButtonEscutcheon", mp.bm_box((3.968, 1.847, 1.626), (0.012, 0.30, 0.44)), mats["M_FF_Brass"], col, 0.004))
     parts.append(sc.part("EFS_StopLanternL", mp.bm_cylinder((3.99, -1.52, 2.75), 0.10, 0.22, 8, "Z"), mats["M_FF_EmberGlow"], col, bevel=0.0))
     parts.append(sc.part("EFS_StopLanternR", mp.bm_cylinder((3.99, 1.52, 2.75), 0.10, 0.22, 8, "Z"), mats["M_FF_EmberGlow"], col, bevel=0.0))
     return parts
@@ -333,12 +334,15 @@ def _build_elevator_door(left: bool, mats: dict[str, bpy.types.Material], col: b
 
 
 def _build_elevator_button(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
-    """SM_FF_Elevator_Button: X=[-0.061..0.061], Y=[-0.014..0.010], Z=[-0.061..0.061], front facing -Y (matches UE +Y)."""
+    """SM_FF_Elevator_Button: X=[-0.09..0.09], Y=[-0.064..0.0], Z=[-0.11..0.11], front facing -Y (matches UE +Y; Actor +X with scale=1.2)."""
+    iron = mats["M_FF_WroughtIron"]
     brass = mats["M_FF_Brass"]
     ember = mats["M_FF_EmberGlow"]
     return [
-        sc.part("EB_Plate", mp.bm_box((0.0, 0.002, 0.0), (0.12, 0.014, 0.12)), brass, col, 0.002),
-        sc.part("EB_Gem", mp.bm_cylinder((0.0, -0.007, 0.0), 0.036, 0.014, 10, "Y"), ember, col, bevel=0.0),
+        sc.part("EB_MountPlate", mp.bm_box((0.0, -0.014, 0.0), (0.18, 0.028, 0.22)), iron, col, 0.004),
+        sc.part("EB_BrassBezel", mp.bm_box((0.0, -0.032, 0.0), (0.14, 0.018, 0.16)), brass, col, 0.003),
+        sc.part("EB_RingCollar", mp.bm_tube_ring((0.0, -0.045, 0.0), 0.056, 0.040, 0.016, 16, "Y"), brass, col, bevel=0.0),
+        sc.part("EB_Gem", mp.bm_cylinder((0.0, -0.052, 0.0), 0.044, 0.024, 16, "Y"), ember, col, bevel=0.0),
     ]
 
 
@@ -413,6 +417,40 @@ def _build_elevator_console(mats: dict[str, bpy.types.Material], col: bpy.types.
 
 
 def main() -> int:
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser(description="Build Wave S4 Clockwork Catwalks & Personnel Elevator.")
+    parser.add_argument(
+        "--only-floorstop-button",
+        action="store_true",
+        help="Only rebuild SM_FF_Elevator_FloorStop, SM_FF_Elevator_Button, and T_Icon_ElevatorFloorStop.",
+    )
+    args, _ = parser.parse_known_args(argv)
+    floorstop_ucx = [
+        ("UCX_SM_FF_Elevator_FloorStop_01", (-3.84, 0.0, 1.71), (0.30, 7.98, 4.58)),
+        ("UCX_SM_FF_Elevator_FloorStop_02", (0.0, -3.84, 1.71), (7.36, 0.30, 4.58)),
+        ("UCX_SM_FF_Elevator_FloorStop_03", (0.0, 3.84, 1.71), (7.36, 0.30, 4.58)),
+        ("UCX_SM_FF_Elevator_FloorStop_04", (3.82, -2.55, 1.71), (0.26, 2.86, 4.58)),
+        ("UCX_SM_FF_Elevator_FloorStop_05", (3.82, 2.55, 1.71), (0.26, 2.86, 4.58)),
+        ("UCX_SM_FF_Elevator_FloorStop_06", (3.84, 0.0, 3.42), (0.30, 2.32, 1.16)),
+        ("UCX_SM_FF_Elevator_FloorStop_07", (3.84, 0.0, -0.29), (0.30, 2.32, 0.58)),
+    ]
+    if args.only_floorstop_button:
+        sc.export_shop_mesh(WAVE, "SM_FF_Elevator_FloorStop", _build_elevator_floor_stop, floorstop_ucx, qa_name="SM_FF_Elevator_FloorStop", tri_budget=8000)
+        sc.export_shop_mesh(WAVE, "SM_FF_Elevator_Button", _build_elevator_button, [("UCX_SM_FF_Elevator_Button_01", (0.0, -0.034, 0.0), (0.20, 0.076, 0.24))], qa_name="SM_FF_Elevator_Button", az_deg=-132.0)
+        sc.render_composite_shop_icon(
+            "T_Icon_ElevatorFloorStop",
+            "SM_FF_ElevatorFloorStop",
+            [
+                (_build_elevator_floor_stop, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)),
+                (lambda m, c: _build_elevator_door(True, m, c), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)),
+                (lambda m, c: _build_elevator_door(False, m, c), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)),
+                (_build_elevator_button, (3.971, 1.847, 1.626), (0.0, 0.0, 90.0)),
+            ],
+            az_deg=34.0,
+            el_deg=20.0,
+        )
+        return 0
+
     # 1-6. Catwalks
     sc.export_shop_mesh(
         WAVE,
@@ -503,20 +541,11 @@ def main() -> int:
         ("UCX_SM_FF_Elevator_Shaft4m_04", (0.0, 3.84, 2.00), (7.36, 0.30, 4.00)),
     ]
     sc.export_shop_mesh(WAVE, "SM_FF_Elevator_Shaft4m", _build_elevator_shaft_4m, shaft4_ucx, qa_name="SM_FF_Elevator_Shaft4m", tri_budget=8000)
-    # FloorStop non-blocking perimeter UCX leaving core + +X doorway wide open
-    floorstop_ucx = [
-        ("UCX_SM_FF_Elevator_FloorStop_01", (-3.84, 0.0, 1.71), (0.30, 7.98, 4.58)),
-        ("UCX_SM_FF_Elevator_FloorStop_02", (0.0, -3.84, 1.71), (7.36, 0.30, 4.58)),
-        ("UCX_SM_FF_Elevator_FloorStop_03", (0.0, 3.84, 1.71), (7.36, 0.30, 4.58)),
-        ("UCX_SM_FF_Elevator_FloorStop_04", (3.84, -2.55, 1.71), (0.30, 2.86, 4.58)),
-        ("UCX_SM_FF_Elevator_FloorStop_05", (3.84, 2.55, 1.71), (0.30, 2.86, 4.58)),
-        ("UCX_SM_FF_Elevator_FloorStop_06", (3.84, 0.0, 3.42), (0.30, 2.32, 1.16)),
-        ("UCX_SM_FF_Elevator_FloorStop_07", (3.84, 0.0, -0.29), (0.30, 2.32, 0.58)),
-    ]
+    # FloorStop non-blocking perimeter UCX leaving core + +X doorway wide open and call-button front face clear
     sc.export_shop_mesh(WAVE, "SM_FF_Elevator_FloorStop", _build_elevator_floor_stop, floorstop_ucx, qa_name="SM_FF_Elevator_FloorStop", tri_budget=8000)
     sc.export_shop_mesh(WAVE, "SM_FF_Elevator_DoorL", lambda m, c: _build_elevator_door(True, m, c), [("UCX_SM_FF_Elevator_DoorL_01", (3.825, -0.56, 1.42), (0.14, 1.12, 2.74))])
     sc.export_shop_mesh(WAVE, "SM_FF_Elevator_DoorR", lambda m, c: _build_elevator_door(False, m, c), [("UCX_SM_FF_Elevator_DoorR_01", (3.825, 0.56, 1.42), (0.14, 1.12, 2.74))])
-    sc.export_shop_mesh(WAVE, "SM_FF_Elevator_Button", _build_elevator_button, [("UCX_SM_FF_Elevator_Button_01", (0.0, 0.0, 0.0), (0.12, 0.024, 0.12))], qa_name="SM_FF_Elevator_Button", az_deg=-132.0)
+    sc.export_shop_mesh(WAVE, "SM_FF_Elevator_Button", _build_elevator_button, [("UCX_SM_FF_Elevator_Button_01", (0.0, -0.034, 0.0), (0.20, 0.076, 0.24))], qa_name="SM_FF_Elevator_Button", az_deg=-132.0)
     cabin_ucx = [
         ("UCX_SM_FF_Elevator_Cabin_01", (0.0, 0.0, 0.14), (7.24, 7.24, 0.09)),
         ("UCX_SM_FF_Elevator_Cabin_02", (0.0, 0.0, 3.82), (7.24, 7.24, 0.16)),
@@ -544,7 +573,7 @@ def main() -> int:
             (_build_elevator_floor_stop, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)),
             (lambda m, c: _build_elevator_door(True, m, c), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)),
             (lambda m, c: _build_elevator_door(False, m, c), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)),
-            (_build_elevator_button, (3.99, 1.847, 1.626), (0.0, 0.0, 90.0)),
+            (_build_elevator_button, (3.971, 1.847, 1.626), (0.0, 0.0, 90.0)),
         ],
         az_deg=34.0,
         el_deg=20.0,

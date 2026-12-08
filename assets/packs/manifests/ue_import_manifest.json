@@ -9398,6 +9398,18 @@
       }
     },
     {
+      "name": "SM_FF_PipeSightPulseRing",
+      "dest_folder": "/FantisFactory/Tier03/Meshes",
+      "fbx": "assets/exports/tier03/meshes/SM_FF_PipeSightPulseRing.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
       "name": "SM_FF_CoachDepot",
       "dest_folder": "/FantisFactory/Tier03/Meshes",
       "fbx": "assets/exports/tier03/meshes/SM_FF_CoachDepot.fbx",
@@ -12425,6 +12437,7 @@
       "lod_group": "SmallProp",
       "lightmap_res": 128,
       "materials": {
+        "M_FF_WroughtIron": "M_FF_WroughtIron",
         "M_FF_Brass": "M_FF_Brass",
         "M_FF_EmberGlow": "M_FF_EmberGlow"
       }

@@ -31,7 +31,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Euler, Vector
 
 MODELS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = MODELS_DIR.parents[1]
@@ -806,7 +806,7 @@ def build_stone_cistern() -> None:
 
 
 def build_pipe_sight_ring() -> None:
-    """Export SM_FF_PipeSightRing + SM_FF_PipeSightFluid + SM_FF_PipeSightGlass (Build_PipelineFlowIndicator_C, X-aligned wrapping R=0.75m pipe)."""
+    """Export SM_FF_PipeSightRing + SM_FF_PipeSightFluid + SM_FF_PipeSightGlass + SM_FF_PipeSightPulseRing (Build_PipelineFlowIndicator_C, X-aligned wrapping R=0.75m pipe)."""
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     col = toolkit._get_or_create_collection("Export_Model")
     mats = mp.ensure_t2_materials()
@@ -815,29 +815,28 @@ def build_pipe_sight_ring() -> None:
     copper = mats["M_FF_Copper"]
     parts: list[bpy.types.Object] = []
 
-    # 1. Twin Stepped Brass & Iron End Collars at X = +-1.42 m (hugging R=0.75m copper pipe barrel)
+    # 1. Twin Stepped Brass & Iron End Collars at X = +-1.42 m (hugging R=0.75m pipe barrel, clear of pulse rings X in [-1.25..+1.25])
     bolt_bm = bmesh.new()
     for sx in (-1.0, 1.0):
-        parts.append(_part(f"PSR_IronCollar_{sx}", mp.bm_tube_ring((sx * 1.42, 0.0, 0.0), 1.04, 0.74, 0.24, 24, "X"), iron, col, 0.0, sharp_angle_deg=45.0))
-        parts.append(_part(f"PSR_BrassBezel_{sx}", mp.bm_tube_ring((sx * 1.30, 0.0, 0.0), 1.00, 0.74, 0.14, 24, "X"), brass, col, 0.0, sharp_angle_deg=45.0))
+        parts.append(_part(f"PSR_IronCollar_{sx}", mp.bm_tube_ring((sx * 1.42, 0.0, 0.0), 1.08, 0.74, 0.24, 24, "X"), iron, col, 0.0, sharp_angle_deg=45.0))
+        parts.append(_part(f"PSR_BrassBezel_{sx}", mp.bm_tube_ring((sx * 1.30, 0.0, 0.0), 1.04, 0.74, 0.14, 24, "X"), brass, col, 0.0, sharp_angle_deg=45.0))
         for k in range(6):
             ang = math.radians(k * 60.0 + 30.0)
-            by, bz = 0.92 * math.cos(ang), 0.92 * math.sin(ang)
+            by, bz = 0.94 * math.cos(ang), 0.94 * math.sin(ang)
             mp._append_bm(bolt_bm, mp.bm_cylinder((sx * 1.55, by, bz), 0.045, 0.06, 6, "X"))
     bmesh.ops.recalc_face_normals(bolt_bm, faces=bolt_bm.faces)
     parts.append(_part("PSR_CollarBolts", bolt_bm, copper, col, bevel_width=0.0, smooth=False))
 
-    # 2. 6 Wrought-Iron Protective Cage Bars at R=0.99m (keeping +-Y horizontal viewing angles wide open)
-    for k in range(6):
-        ang = math.radians(k * 60.0 + 30.0)
-        by, bz = 0.99 * math.cos(ang), 0.99 * math.sin(ang)
-        parts.append(_part(f"PSR_CageBar_{k}", mp.bm_cylinder((0.0, by, bz), 0.052, 2.72, 8, "X"), iron, col, 0.0))
+    # 2. 4 Slim Wrought-Iron Tie-Rods at 45/135/225/315 deg seated inside R=0.962m (leaving R > 0.97m 360-deg clear for 3 dynamic brass pulse rings!)
+    for k in range(4):
+        ang = math.radians(k * 90.0 + 45.0)
+        by, bz = 0.93 * math.cos(ang), 0.93 * math.sin(ang)
+        parts.append(_part(f"PSR_TieRod_{k}", mp.bm_cylinder((0.0, by, bz), 0.032, 2.72, 8, "X"), iron, col, 0.0))
 
-    # 3. Central Brass Gauge Compression Band & Top Sight-Gauge Mount (X=0, R_in=0.945 clear of R=0.93 glass)
-    parts.append(_part("PSR_CenterBand", mp.bm_tube_ring((0.0, 0.0, 0.0), 1.03, 0.945, 0.16, 24, "X"), brass, col, 0.0, sharp_angle_deg=45.0))
-    parts.append(_part("PSR_TopPedestal", mp.bm_cylinder((0.0, 0.0, 1.08), 0.16, 0.16, 12, "Z"), iron, col, 0.0))
-    parts.append(_part("PSR_TopDialRing", mp.bm_cylinder((0.0, 0.0, 1.24), 0.22, 0.12, 16, "Y"), brass, col, 0.0))
-    parts.append(_part("PSR_TopDialFace", mp.bm_cylinder((0.0, 0.0, 1.24), 0.17, 0.14, 14, "Y"), copper, col, 0.0))
+    # 3. Decorative Brass Pressure Dial Gauge relocated onto the -X End Collar (X=-1.42, Z=1.18) so it never clips expanding rings
+    parts.append(_part("PSR_CollarPedestal", mp.bm_cylinder((-1.42, 0.0, 1.12), 0.14, 0.16, 12, "Z"), iron, col, 0.0))
+    parts.append(_part("PSR_CollarDialRing", mp.bm_cylinder((-1.42, 0.0, 1.26), 0.20, 0.11, 16, "Y"), brass, col, 0.0))
+    parts.append(_part("PSR_CollarDialFace", mp.bm_cylinder((-1.42, 0.0, 1.26), 0.15, 0.13, 14, "Y"), copper, col, 0.0))
 
     tris_check = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in parts)
     print(f"[SM_FF_PipeSightRing] Pre-export tris={tris_check} (budget 3000)")
@@ -847,7 +846,7 @@ def build_pipe_sight_ring() -> None:
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_PipeSightRing",
         parts=parts,
-        ucx_boxes=[("UCX_SM_FF_PipeSightRing_01", (0.0, 0.0, 0.0), (3.40, 2.05, 2.05))],
+        ucx_boxes=[],  # Zero collision shapes matching vanilla SM_StatusInd_01 so traces click through to the pipeline underneath!
         export_col=col,
         mat_ucx=iron,
         cam_loc=Vector((3.2, -3.6, 2.2)),
@@ -864,7 +863,7 @@ def build_pipe_sight_ring() -> None:
 
     mp.export_simple_auxiliary_mesh(
         mesh_name="SM_FF_PipeSightFluid",
-        bm=mp.bm_cylinder((0.0, 0.0, 0.0), 0.83, 2.48, 20, "X"),
+        bm=mp.bm_cylinder((0.0, 0.0, 0.0), 0.87, 2.54, 24, "X"),
         mat_name="M_FF_CisternLiquid",
         blend_out=BLEND_DIR / "SM_FF_PipeSightFluid.blend",
         fbx_out=EXPORT_DIR / "SM_FF_PipeSightFluid.fbx",
@@ -879,7 +878,7 @@ def build_pipe_sight_ring() -> None:
 
     mp.export_simple_auxiliary_mesh(
         mesh_name="SM_FF_PipeSightGlass",
-        bm=mp.bm_open_cylinder((0.0, 0.0, 0.0), radius=0.93, depth=2.60, segments=24, axis="X", uv_scale_u=2.0, uv_scale_v=1.5),
+        bm=mp.bm_open_cylinder((0.0, 0.0, 0.0), radius=0.90, depth=2.60, segments=24, axis="X", uv_scale_u=2.0, uv_scale_v=1.5),
         mat_name="M_FF_ClearCisternGlass",
         blend_out=BLEND_DIR / "SM_FF_PipeSightGlass.blend",
         fbx_out=EXPORT_DIR / "SM_FF_PipeSightGlass.fbx",
@@ -892,15 +891,60 @@ def build_pipe_sight_ring() -> None:
         texels_per_meter=0.45,
     )
 
+    # 4. New SM_FF_PipeSightPulseRing (sculpted brass & wrought-iron dynamic expansion collar, 3 instances animated in C++)
+    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
+    p_col = toolkit._get_or_create_collection("Export_Model")
+    p_mats = mp.ensure_t2_materials()
+    p_brass = p_mats["M_FF_Brass"]
+    p_iron = p_mats["M_FF_WroughtIron"]
+    ring_parts: list[bpy.types.Object] = []
+    ring_parts.append(_part("PSPR_BrassBand", mp.bm_tube_ring((0.0, 0.0, 0.0), 1.075, 0.985, 0.24, 24, "X"), p_brass, p_col, 0.0, sharp_angle_deg=45.0))
+    for sx_rim in (-0.12, 0.12):
+        ring_parts.append(_part(f"PSPR_IronTrim_{sx_rim:+.2f}", mp.bm_tube_ring((sx_rim, 0.0, 0.0), 1.015, 0.985, 0.025, 24, "X"), p_iron, p_col, 0.0, sharp_angle_deg=45.0))
+    for k in range(8):
+        ang = math.radians(k * 45.0)
+        ly, lz = 1.08 * math.cos(ang), 1.08 * math.sin(ang)
+        lug = _part(f"PSPR_BrassLug_{k}", mp.bm_box((0.0, 0.0, 0.0), (0.20, 0.08, 0.06)), p_brass, p_col, 0.004)
+        lug.location = Vector((0.0, ly, lz))
+        lug.rotation_euler = Euler((ang, 0.0, 0.0), "XYZ")
+        ring_parts.append(lug)
+
+    pulse_tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in ring_parts)
+    print(f"[SM_FF_PipeSightPulseRing] Pre-export tris={pulse_tris} (budget 1000)")
+    if pulse_tris > 1000:
+        raise RuntimeError(f"SM_FF_PipeSightPulseRing tris {pulse_tris} exceeds 1000")
+
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_PipeSightPulseRing",
+        parts=ring_parts,
+        ucx_boxes=[],
+        export_col=p_col,
+        mat_ucx=p_iron,
+        cam_loc=Vector((2.6, -2.8, 1.8)),
+        target=Vector((0.0, 0.0, 0.0)),
+        lights=STD_LIGHTS,
+        blend_out=BLEND_DIR / "SM_FF_PipeSightPulseRing.blend",
+        fbx_out=EXPORT_DIR / "SM_FF_PipeSightPulseRing.fbx",
+        icon_256=None,
+        icon_512=None,
+        cam_lens=42.0,
+        texels_per_meter=0.45,
+        qa_out=QA_DIR / "QA_SM_FF_PipeSightPulseRing.png",
+    )
+
 
 def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description="Build Tier 3 pipe logistics, fittings, and cistern meshes.")
     parser.add_argument("--only-pipe-and-pump", action="store_true", help="Only rebuild SM_FF_CopperPipe_Mk1 and SM_FF_ClockworkPump.")
+    parser.add_argument("--only-pipe-sight", action="store_true", help="Only rebuild SM_FF_PipeSight* meshes.")
     args, _ = parser.parse_known_args(argv)
     if args.only_pipe_and_pump:
         build_copper_pipe()
         build_clockwork_pump()
+        return 0
+    if args.only_pipe_sight:
+        build_pipe_sight_ring()
         return 0
     build_copper_pipe()
     build_copper_pipe_supports()
