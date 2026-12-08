@@ -1,5 +1,25 @@
 # FantisFactory Changelog
 
+## [0.6.3] - 2026-12-08 (Beta)
+
+### Architecture & Roofs
+- **Thatched / Hay Roofs (`Build_Roof_Tar_*` & `MaterialDesc_Roof_Tar`):** Added seamless combed straw material `M_FF_ThatchedStraw` (`T_M_FF_ThatchedStraw_{BaseColor,NormalDX,ORM}`) and all 10 custom thatched roof meshes (`SM_FF_ThatchRoof_{Flat,1m,2m,4m,InCorner_1m/2m/4m,OutCorner_1m/2m/4m}`) replacing the vanilla Tar Roof set, plus `MaterialDesc_Roof_Tar` Customizer swatch icons (`T_Icon_ThatchRoof_*`) and medieval descriptor names.
+
+### Equipment & First-Person Visuals
+- **Artificer 1P/3P Gauntlets (`AFGCharacterPlayer`):** Baked `2048x2048` leather/brass/iron/arcane-rune gauntlet textures (`T_FF_ArtificerGlove_{BC,N,MREA,IDMask}`) overriding `PioneerGlove_01` across both first-person (`GetMesh1P()`) and third-person (`Get3PMesh()`) pioneer meshes.
+- **Hover Pack 1P Arcane Control Grips:** Added left and right `SM_FF_HoverGrip_L` and `SM_FF_HoverGrip_R` static meshes attached to `controller_l` / `controller_r` on `Hoverpack_1P_GEN_VARIABLE` (`SK_1pHoverPack_01`), dynamically tracking equipped/first-person/hover visibility states.
+- **Steam-Driven Timber Saw (`Equip_Chainsaw_C` / `Desc_Chainsaw_C`):** Replaced vanilla Chainsaw held/item visuals with `SM_FF_SteamTimberSaw`, grounded `SM_FF_SteamTimberSaw_Item`, and `T_Icon_SteamTimberSaw_{256,512}` (strictly preserving `AFFWoodcuttersAxe` unchanged).
+
+### Bugfixes (Void Privy, Pipe Sight Ring, Clockwork Elevator & Building Menu Headers)
+- **Always-On Building & Terminal Menu Headers (`FantisUIThemePatcher` / `FantisUIThemeCore`):** Normalized vanilla sci-fi window titles and tab headers unconditionally across all modes (even when the experimental Steampunk UI option is off), fixing `Molecular Analysis Machine` / `MAM` -> **Scholar's Study**, **Hard Drive Library** -> **Cipher-Slate Archive**, **Space Elevator** -> **Spire of Ascension**, **HUB Terminal** -> **The Keep**, **AWESOME Sink/Shop** -> **Guild Tribute Kiln** / **Guild Shop**, **Dimensional Depot** -> **Dimensional Rift Vault**, **Blueprint Designer** -> **Guild Drafting Pavilion / Grand Drafting Hall / Basilica**, **Drop Pod** -> **Fallen Guild Vessel**, and all remaining building/station/vehicle menus.
+- **Void Privy (`Build_FF_VoidPrivy`):** Fixed interior doorway collision and geometry so pioneers can walk cleanly inside, respawn, and use the basin to wash hands.
+- **Copper Pipe Sight Ring (`SM_FF_PipeSightRing`):** Restored standard pipeline click-through interaction and added `3` animated pulsing brass fullness and flow-wave collars (`SM_FF_PipeSightPulseRing`).
+- **Clockwork Elevator (`SM_FF_Elevator_FloorStop` / `SM_FF_Elevator_Button`):** Restored visible and interactive floor-stop Call buttons.
+
+### UI Icons & Verification
+- **Icon Parity Update:** Regenerated High-Contrast (`463` pairs), Monochrome (`463` icons), and `FF_IconLibrary` (`478` entries, `violations=0`) including all 11 new `ThatchRoof_*` and `SteamTimberSaw` icons.
+- **Technical:** Verified C++20 unit tests (`run_tests.sh`), Linux Editor build, Win64 + Win64Server + LinuxServer Shipping packaging (`0` shader compile errors), strictly **5 `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6`, pure `FantisFactory/Content/`, and local deployment (`check_env.sh`).
+
 ## [0.6.2] - 2026-12-07 (Beta)
 
 ### UI & Sign Icons
