@@ -494,6 +494,94 @@
       "looping": false,
       "compression_quality": 70,
       "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Grimoire_Equip",
+      "dest_folder": "/FantisFactory/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Grimoire_Equip.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Grimoire_Charge",
+      "dest_folder": "/FantisFactory/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Grimoire_Charge.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Grimoire_Detonate",
+      "dest_folder": "/FantisFactory/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Grimoire_Detonate.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Fireball_Cast",
+      "dest_folder": "/FantisFactory/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Fireball_Cast.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Venom_Cast",
+      "dest_folder": "/FantisFactory/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Venom_Cast.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Tempest_Cast",
+      "dest_folder": "/FantisFactory/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Tempest_Cast.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Cluster_Cast",
+      "dest_folder": "/FantisFactory/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Cluster_Cast.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Nova_Cast",
+      "dest_folder": "/FantisFactory/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Nova_Cast.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Orb_Stick",
+      "dest_folder": "/FantisFactory/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Orb_Stick.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Detonate_Elemental",
+      "dest_folder": "/FantisFactory/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Detonate_Elemental.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Detonate_Nova",
+      "dest_folder": "/FantisFactory/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Detonate_Nova.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
     }
   ]
 }

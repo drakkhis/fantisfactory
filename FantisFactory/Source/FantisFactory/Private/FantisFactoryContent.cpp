@@ -27,6 +27,8 @@ UFantisFactoryGameWorldModule::UFantisFactoryGameWorldModule()
 	mSchematics.AddUnique(USchematic_FF_Alternate_SteamChronoShard::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Alternate_SteamSingularityVessel::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Shop_MedievalMixtape::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_TorchlightPack::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_GuildDecorPack::StaticClass());
 }
 
 void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase)

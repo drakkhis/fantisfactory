@@ -61,13 +61,21 @@ float FFantisAudioPatcher::GetMedievalTapeTrackDuration(const int32 SongIndex)
 #include "Buildables/FGBuildableConveyorBelt.h"
 #include "Buildables/FGBuildableFactory.h"
 #include "Components/AudioComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/SplineComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Containers/Ticker.h"
 #include "Engine/Engine.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Equipment/FGAmmoType.h"
+#include "Equipment/FGWeapon.h"
+#include "FantisVisualPatcher.h"
 #include "FGBoomBoxPlayer.h"
 #include "FGGameUserSettings.h"
 #include "FGPortableMiner.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
@@ -371,6 +379,7 @@ TMap<EFantisAttenuationPreset, TWeakObjectPtr<USoundAttenuation>> GAttenuationCa
 TWeakObjectPtr<USoundConcurrency> GConcurrencyMachines;
 TWeakObjectPtr<USoundConcurrency> GConcurrencyBelts;
 TWeakObjectPtr<USoundConcurrency> GConcurrencyAxe;
+TWeakObjectPtr<USoundConcurrency> GConcurrencySpell;
 
 TMap<TWeakObjectPtr<UAudioComponent>, FTrackedLoopMeta> GTrackedLoops;
 TMap<TWeakObjectPtr<AActor>, TWeakObjectPtr<UAudioComponent>> GFactoryLoopComps;
@@ -383,6 +392,12 @@ TMap<TWeakObjectPtr<AFGBoomBoxPlayer>, FBoomboxRuntimePlayback> GBoomboxPlayback
 double GLastGuildBellWallSec = -10.0;
 double GLastPneumaticIntakeWallSec = -10.0;
 double GLastSpireSendOffWallSec = -100.0;
+double GLastGrimoireEquipSec = -10.0;
+double GLastGrimoireChargeSec = -10.0;
+double GLastGrimoireDetonateSec = -10.0;
+double GLastSpellCastSec = -10.0;
+double GLastSpellClusterSubCastSec = -10.0;
+double GLastSpellStickSec = -10.0;
 
 FTSTicker::FDelegateHandle GRefreshTickerHandle;
 FDelegateHandle GAkPostGameObjectHandle;
@@ -459,6 +474,7 @@ void GetBusOptionKeys(const EFantisAudioBus Bus, const TCHAR*& OutCategoryKey, c
 		OutCategoryKey = nullptr;
 		break;
 	case EFantisAudioBus::Equipment:
+	case EFantisAudioBus::Spell:
 		OutCategoryKey = TEXT("RTPC.Menu_Volume_Equipment");
 		break;
 	case EFantisAudioBus::Chainsaw:
@@ -695,6 +711,24 @@ USoundConcurrency* GetBeltLoopConcurrency()
 USoundConcurrency* GetAxeOneShotConcurrency()
 {
 	return GetConcurrencyPreset(GConcurrencyAxe, 3, EMaxConcurrentResolutionRule::StopOldest);
+}
+
+USoundConcurrency* GetSpellOneShotConcurrency()
+{
+	return GetConcurrencyPreset(GConcurrencySpell, 8, EMaxConcurrentResolutionRule::StopOldest);
+}
+
+USoundConcurrency* ResolveOneShotConcurrency(const EFantisAudioBus Bus)
+{
+	if (Bus == EFantisAudioBus::Spell)
+	{
+		return GetSpellOneShotConcurrency();
+	}
+	if (Bus == EFantisAudioBus::Equipment || Bus == EFantisAudioBus::Chainsaw)
+	{
+		return GetAxeOneShotConcurrency();
+	}
+	return nullptr;
 }
 
 bool FindLocalListenerLocation(UWorld* World, FVector& OutLocation)
@@ -983,6 +1017,146 @@ FString BuildBeltWavePath(const AFGBuildableConveyorBelt* Belt)
 	}
 	return TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_Belt_WoodRollers_Loop.SW_FF_Belt_WoodRollers_Loop");
 }
+
+EFantisSpellElement ResolveSpellElementFromHint(const FString& Hint)
+{
+	if (Hint.Contains(TEXT("Gas"), ESearchCase::IgnoreCase) || Hint.Contains(TEXT("Venom"), ESearchCase::IgnoreCase))
+	{
+		return EFantisSpellElement::Venom;
+	}
+	if (Hint.Contains(TEXT("Shock"), ESearchCase::IgnoreCase) || Hint.Contains(TEXT("Tempest"), ESearchCase::IgnoreCase))
+	{
+		return EFantisSpellElement::Tempest;
+	}
+	if (Hint.Contains(TEXT("Cluster"), ESearchCase::IgnoreCase))
+	{
+		return EFantisSpellElement::Cluster;
+	}
+	if (Hint.Contains(TEXT("Nuke"), ESearchCase::IgnoreCase) || Hint.Contains(TEXT("Nova"), ESearchCase::IgnoreCase))
+	{
+		return EFantisSpellElement::Nova;
+	}
+	return EFantisSpellElement::Fireball;
+}
+
+EFantisSpellElement ResolveSpellElementFromActor(AActor* OwnerActor)
+{
+	AFGWeapon* Weapon = Cast<AFGWeapon>(OwnerActor);
+	if (!IsValid(Weapon) && IsValid(OwnerActor))
+	{
+		TArray<AActor*> AttachedActors;
+		OwnerActor->GetAttachedActors(AttachedActors);
+		for (AActor* ChildActor : AttachedActors)
+		{
+			if (AFGWeapon* Candidate = Cast<AFGWeapon>(ChildActor))
+			{
+				if (Candidate->GetClass()->GetName().Contains(TEXT("NobeliskDetonator"), ESearchCase::IgnoreCase))
+				{
+					Weapon = Candidate;
+					break;
+				}
+			}
+		}
+	}
+	if (!IsValid(Weapon))
+	{
+		return EFantisSpellElement::Fireball;
+	}
+
+	if (const UFGAmmoType* AmmoDesc = Weapon->GetAmmoTypeDescriptor())
+	{
+		return ResolveSpellElementFromHint(AmmoDesc->GetClass()->GetName());
+	}
+
+	TArray<UStaticMeshComponent*> StaticComps;
+	Weapon->GetComponents<UStaticMeshComponent>(StaticComps);
+	for (const UStaticMeshComponent* SMC : StaticComps)
+	{
+		if (IsValid(SMC) && SMC->ComponentTags.Contains(TEXT("FF_NobeliskHandOrbMesh")))
+		{
+			if (const UStaticMesh* OrbMesh = SMC->GetStaticMesh())
+			{
+				return ResolveSpellElementFromHint(OrbMesh->GetName());
+			}
+		}
+	}
+
+	TArray<USkeletalMeshComponent*> SkelComps;
+	Weapon->GetComponents<USkeletalMeshComponent>(SkelComps);
+	for (const USkeletalMeshComponent* SkelComp : SkelComps)
+	{
+		if (!IsValid(SkelComp))
+		{
+			continue;
+		}
+		if (const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset())
+		{
+			const FString SkelName = SkelAsset->GetName();
+			if (SkelName.Contains(TEXT("Gas"), ESearchCase::IgnoreCase)
+				|| SkelName.Contains(TEXT("Shock"), ESearchCase::IgnoreCase)
+				|| SkelName.Contains(TEXT("Cluster"), ESearchCase::IgnoreCase)
+				|| SkelName.Contains(TEXT("Nuke"), ESearchCase::IgnoreCase)
+				|| SkelName.Contains(TEXT("Standard"), ESearchCase::IgnoreCase))
+			{
+				return ResolveSpellElementFromHint(SkelName);
+			}
+		}
+	}
+	return EFantisSpellElement::Fireball;
+}
+
+bool IsLocalPlayerActor(UWorld* World, AActor* Actor)
+{
+	if (!IsValid(World) || !IsValid(Actor))
+	{
+		return false;
+	}
+	APlayerController* PC = World->GetFirstPlayerController();
+	APawn* LocalPawn = PC ? PC->GetPawn() : nullptr;
+	if (!IsValid(LocalPawn))
+	{
+		return false;
+	}
+	const AActor* LocalActor = LocalPawn;
+	return Actor == LocalActor || Actor->GetOwner() == LocalActor || Actor->GetInstigator() == LocalPawn;
+}
+
+const TCHAR* GetSpellCastWavePath(const EFantisSpellElement Element)
+{
+	switch (Element)
+	{
+	case EFantisSpellElement::Venom:
+		return TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Venom_Cast.SW_FF_Spell_Venom_Cast");
+	case EFantisSpellElement::Tempest:
+		return TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Tempest_Cast.SW_FF_Spell_Tempest_Cast");
+	case EFantisSpellElement::Cluster:
+		return TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Cluster_Cast.SW_FF_Spell_Cluster_Cast");
+	case EFantisSpellElement::Nova:
+		return TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Nova_Cast.SW_FF_Spell_Nova_Cast");
+	case EFantisSpellElement::Fireball:
+	default:
+		return TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Fireball_Cast.SW_FF_Spell_Fireball_Cast");
+	}
+}
+
+void PlaySpellCue2DOr3D(
+	UWorld* World,
+	const FVector& Location,
+	const TCHAR* AssetPath,
+	const bool bIs2D,
+	const EFantisAttenuationPreset Preset,
+	const float Gain,
+	const float Pitch)
+{
+	if (bIs2D)
+	{
+		FFantisAudioPatcher::PlayOneShot2D(World, AssetPath, EFantisAudioBus::Spell, Gain, Pitch);
+	}
+	else
+	{
+		FFantisAudioPatcher::PlayOneShotAtLocation(World, AssetPath, Location, EFantisAudioBus::Spell, Preset, Gain, Pitch);
+	}
+}
 } // namespace
 
 bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
@@ -1045,6 +1219,95 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 			}
 		}
 		return true;
+	}
+
+	// 2b. Arcane Grimoire & Elemental Spell Orb events.
+	if (EventName.Contains(TEXT("Nobelisk"), ESearchCase::IgnoreCase))
+	{
+		const bool bLocal2D = IsLocalPlayerActor(ResolvedWorld, OwnerActor);
+		const double NowSec = FPlatformTime::Seconds();
+
+		if (EventName.StartsWith(TEXT("Stop_")))
+		{
+			return EventName.Contains(TEXT("Throw_Rope"), ESearchCase::IgnoreCase)
+				|| EventName.Contains(TEXT("Charge"), ESearchCase::IgnoreCase)
+				|| EventName.Contains(TEXT("Beep"), ESearchCase::IgnoreCase);
+		}
+
+		if (EventName.Contains(TEXT("Equip"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("Reload"), ESearchCase::IgnoreCase))
+		{
+			if ((NowSec - GLastGrimoireEquipSec) >= 0.20)
+			{
+				GLastGrimoireEquipSec = NowSec;
+				PlaySpellCue2DOr3D(
+					ResolvedWorld,
+					ResolvedLoc,
+					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Grimoire_Equip.SW_FF_Grimoire_Equip"),
+					bLocal2D,
+					EFantisAttenuationPreset::MachineSmall,
+					0.85f,
+					FMath::FRandRange(0.97f, 1.03f));
+			}
+			return true;
+		}
+
+		if (EventName.Contains(TEXT("ThrowCharge"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("Charge"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("Throw_Rope"), ESearchCase::IgnoreCase))
+		{
+			if ((NowSec - GLastGrimoireChargeSec) >= 0.35)
+			{
+				GLastGrimoireChargeSec = NowSec;
+				PlaySpellCue2DOr3D(
+					ResolvedWorld,
+					ResolvedLoc,
+					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Grimoire_Charge.SW_FF_Grimoire_Charge"),
+					bLocal2D,
+					EFantisAttenuationPreset::MachineSmall,
+					0.82f,
+					FMath::FRandRange(0.98f, 1.03f));
+			}
+			return true;
+		}
+
+		if (EventName.Contains(TEXT("Throw"), ESearchCase::IgnoreCase)
+			&& !EventName.Contains(TEXT("Explo"), ESearchCase::IgnoreCase)
+			&& !EventName.Contains(TEXT("Deton"), ESearchCase::IgnoreCase)
+			&& !EventName.Contains(TEXT("Charge"), ESearchCase::IgnoreCase)
+			&& !EventName.Contains(TEXT("Rope"), ESearchCase::IgnoreCase))
+		{
+			FFantisAudioPatcher::PlaySpellCastSFX(
+				ResolvedWorld,
+				ResolvedLoc,
+				ResolveSpellElementFromActor(OwnerActor),
+				bLocal2D,
+				false);
+			return true;
+		}
+
+		if ((EventName.Contains(TEXT("Release"), ESearchCase::IgnoreCase)
+				|| EventName.Contains(TEXT("Detonator"), ESearchCase::IgnoreCase)
+				|| EventName.Contains(TEXT("Trigger"), ESearchCase::IgnoreCase))
+			&& !EventName.Contains(TEXT("Explo"), ESearchCase::IgnoreCase)
+			&& !EventName.Contains(TEXT("ThrowRelease"), ESearchCase::IgnoreCase))
+		{
+			FFantisAudioPatcher::PlayGrimoireDetonateTriggerSFX(ResolvedWorld, ResolvedLoc, bLocal2D);
+			FFantisVisualPatcher::NotifyGrimoireDetonateFlash(OwnerActor);
+			return true;
+		}
+
+		if (EventName.Contains(TEXT("Beep"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("Armed"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("Click"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("Holster"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("Switch"), ESearchCase::IgnoreCase))
+		{
+			return true;
+		}
+
+		// Allow physical explosion / gas / shock / nuke / impact debris layers to fall through cleanly.
+		return false;
 	}
 
 	// 3. Overridden Tier 0-4 buildings & logistics actors.
@@ -1266,9 +1529,7 @@ void FFantisAudioPatcher::PlayOneShot2D(
 	{
 		return;
 	}
-	USoundConcurrency* Conc = (Bus == EFantisAudioBus::Equipment || Bus == EFantisAudioBus::Chainsaw)
-		? GetAxeOneShotConcurrency()
-		: nullptr;
+	USoundConcurrency* Conc = ResolveOneShotConcurrency(Bus);
 	UGameplayStatics::SpawnSound2D(World, Wave, Volume, Pitch, 0.0f, Conc, false, true);
 }
 
@@ -1296,9 +1557,7 @@ void FFantisAudioPatcher::PlayOneShotAtLocation(
 		return;
 	}
 	USoundAttenuation* Att = GetAttenuationPreset(Preset);
-	USoundConcurrency* Conc = (Bus == EFantisAudioBus::Equipment || Bus == EFantisAudioBus::Chainsaw)
-		? GetAxeOneShotConcurrency()
-		: nullptr;
+	USoundConcurrency* Conc = ResolveOneShotConcurrency(Bus);
 	UGameplayStatics::SpawnSoundAtLocation(World, Wave, Location, FRotator::ZeroRotator, Volume, Pitch, 0.0f, Att, Conc, true);
 }
 
@@ -1325,9 +1584,7 @@ void FFantisAudioPatcher::PlayOneShotAttached(
 		return;
 	}
 	USoundAttenuation* Att = GetAttenuationPreset(Preset);
-	USoundConcurrency* Conc = (Bus == EFantisAudioBus::Equipment || Bus == EFantisAudioBus::Chainsaw)
-		? GetAxeOneShotConcurrency()
-		: nullptr;
+	USoundConcurrency* Conc = ResolveOneShotConcurrency(Bus);
 	UGameplayStatics::SpawnSoundAttached(
 		Wave,
 		AttachTo,
@@ -1342,6 +1599,172 @@ void FFantisAudioPatcher::PlayOneShotAttached(
 		Att,
 		Conc,
 		true);
+}
+
+void FFantisAudioPatcher::PlaySpellCastSFX(
+	UWorld* World,
+	const FVector& Location,
+	const EFantisSpellElement Element,
+	const bool bIs2D,
+	const bool bIsClusterSub)
+{
+	if (IsRunningDedicatedServer() || IsRunningCommandlet() || !IsInGameThread() || !IsValid(World))
+	{
+		return;
+	}
+	const double NowSec = FPlatformTime::Seconds();
+	if (bIsClusterSub)
+	{
+		if ((NowSec - GLastSpellClusterSubCastSec) < 0.06)
+		{
+			return;
+		}
+		GLastSpellClusterSubCastSec = NowSec;
+		PlayOneShotAtLocation(
+			World,
+			GetSpellCastWavePath(Element),
+			Location,
+			EFantisAudioBus::Spell,
+			EFantisAttenuationPreset::MachineSmall,
+			0.55f,
+			FMath::FRandRange(1.16f, 1.32f));
+		return;
+	}
+
+	if ((NowSec - GLastSpellCastSec) < 0.12)
+	{
+		return;
+	}
+	GLastSpellCastSec = NowSec;
+	PlaySpellCue2DOr3D(
+		World,
+		Location,
+		GetSpellCastWavePath(Element),
+		bIs2D,
+		EFantisAttenuationPreset::MachineMedium,
+		0.92f,
+		FMath::FRandRange(0.95f, 1.05f));
+}
+
+void FFantisAudioPatcher::PlaySpellStickSFX(
+	UWorld* World,
+	const FVector& Location,
+	const EFantisSpellElement Element)
+{
+	if (IsRunningDedicatedServer() || IsRunningCommandlet() || !IsInGameThread() || !IsValid(World))
+	{
+		return;
+	}
+	const double NowSec = FPlatformTime::Seconds();
+	if ((NowSec - GLastSpellStickSec) < 0.05)
+	{
+		return;
+	}
+	GLastSpellStickSec = NowSec;
+
+	float Pitch = 1.00f;
+	switch (Element)
+	{
+	case EFantisSpellElement::Venom:
+		Pitch = 0.90f;
+		break;
+	case EFantisSpellElement::Tempest:
+		Pitch = 1.14f;
+		break;
+	case EFantisSpellElement::Cluster:
+		Pitch = 1.06f;
+		break;
+	case EFantisSpellElement::Nova:
+		Pitch = 0.82f;
+		break;
+	case EFantisSpellElement::Fireball:
+	default:
+		Pitch = 1.00f;
+		break;
+	}
+	PlayOneShotAtLocation(
+		World,
+		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Orb_Stick.SW_FF_Spell_Orb_Stick"),
+		Location,
+		EFantisAudioBus::Spell,
+		EFantisAttenuationPreset::MachineSmall,
+		0.80f,
+		Pitch);
+}
+
+void FFantisAudioPatcher::PlaySpellDetonateSFX(
+	UWorld* World,
+	const FVector& Location,
+	const EFantisSpellElement Element,
+	const bool bIsClusterSub)
+{
+	if (IsRunningDedicatedServer() || IsRunningCommandlet() || !IsInGameThread() || !IsValid(World))
+	{
+		return;
+	}
+	if (Element == EFantisSpellElement::Nova)
+	{
+		PlayOneShotAtLocation(
+			World,
+			TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Detonate_Nova.SW_FF_Spell_Detonate_Nova"),
+			Location,
+			EFantisAudioBus::Spell,
+			EFantisAttenuationPreset::DistantBell,
+			1.0f,
+			1.0f);
+		return;
+	}
+
+	float Pitch = 1.00f;
+	switch (Element)
+	{
+	case EFantisSpellElement::Venom:
+		Pitch = 0.86f;
+		break;
+	case EFantisSpellElement::Tempest:
+		Pitch = 1.18f;
+		break;
+	case EFantisSpellElement::Cluster:
+		Pitch = bIsClusterSub ? FMath::FRandRange(1.12f, 1.28f) : 0.98f;
+		break;
+	case EFantisSpellElement::Fireball:
+	default:
+		Pitch = 1.00f;
+		break;
+	}
+	PlayOneShotAtLocation(
+		World,
+		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Detonate_Elemental.SW_FF_Spell_Detonate_Elemental"),
+		Location,
+		EFantisAudioBus::Spell,
+		EFantisAttenuationPreset::MachineLarge,
+		bIsClusterSub ? 0.62f : 0.96f,
+		Pitch);
+}
+
+void FFantisAudioPatcher::PlayGrimoireDetonateTriggerSFX(
+	UWorld* World,
+	const FVector& Location,
+	const bool bIs2D)
+{
+	if (IsRunningDedicatedServer() || IsRunningCommandlet() || !IsInGameThread() || !IsValid(World))
+	{
+		return;
+	}
+	const double NowSec = FPlatformTime::Seconds();
+	if ((NowSec - GLastGrimoireDetonateSec) < 0.15)
+	{
+		return;
+	}
+	GLastGrimoireDetonateSec = NowSec;
+	PlaySpellCue2DOr3D(
+		World,
+		Location,
+		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Grimoire_Detonate.SW_FF_Grimoire_Detonate"),
+		bIs2D,
+		EFantisAttenuationPreset::MachineSmall,
+		0.90f,
+		FMath::FRandRange(0.97f, 1.03f));
 }
 
 UAudioComponent* FFantisAudioPatcher::CreateTrackedLoop(
@@ -2392,5 +2815,9 @@ void FFantisAudioPatcher::PlayOneShotAttached(USceneComponent*, const TCHAR*, EF
 UAudioComponent* FFantisAudioPatcher::CreateTrackedLoop(AActor*, USceneComponent*, const TCHAR*, EFantisAudioBus, EFantisAttenuationPreset, float, bool) { return nullptr; }
 void FFantisAudioPatcher::UpdateTrackedLoop(UAudioComponent*, float, float) {}
 void FFantisAudioPatcher::StopTrackedLoop(UAudioComponent*, float) {}
+void FFantisAudioPatcher::PlaySpellCastSFX(UWorld*, const FVector&, EFantisSpellElement, bool, bool) {}
+void FFantisAudioPatcher::PlaySpellStickSFX(UWorld*, const FVector&, EFantisSpellElement) {}
+void FFantisAudioPatcher::PlaySpellDetonateSFX(UWorld*, const FVector&, EFantisSpellElement, bool) {}
+void FFantisAudioPatcher::PlayGrimoireDetonateTriggerSFX(UWorld*, const FVector&, bool) {}
 
 #endif

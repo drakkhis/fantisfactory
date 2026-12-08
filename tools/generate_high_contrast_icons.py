@@ -126,6 +126,48 @@ NATIVE_DESCRIPTORS: list[tuple[str, str, str, str]] = [
         "Astral Steam Dynamo",
         "/FantisFactory/Tier07/Icons/T_Icon_AstralSteamDynamo_512.T_Icon_AstralSteamDynamo_512",
     ),
+    (
+        "/Script/FantisFactory.Desc_FF_WallTorch",
+        "ESIT_Building",
+        "Wrought-Iron Wall Torch",
+        "/FantisFactory/Shop/Icons/T_Icon_WallTorch_512.T_Icon_WallTorch_512",
+    ),
+    (
+        "/Script/FantisFactory.Desc_FF_StandingBrazier",
+        "ESIT_Building",
+        "Standing Iron Brazier",
+        "/FantisFactory/Shop/Icons/T_Icon_StandingBrazier_512.T_Icon_StandingBrazier_512",
+    ),
+    (
+        "/Script/FantisFactory.Desc_FF_ArrivalVesselDecor",
+        "ESIT_Building",
+        "Arrival Vessel Monument",
+        "/FantisFactory/Shop/Icons/T_Icon_ArrivalVesselMonument_512.T_Icon_ArrivalVesselMonument_512",
+    ),
+    (
+        "/Script/FantisFactory.Desc_FF_Prop_HayBale",
+        "ESIT_Building",
+        "Thatched Straw Bale Stack",
+        "/FantisFactory/Shop/Icons/T_Icon_Prop_HayBale_512.T_Icon_Prop_HayBale_512",
+    ),
+    (
+        "/Script/FantisFactory.Desc_FF_Prop_OakKegs",
+        "ESIT_Building",
+        "Guild Stillage & Oak Kegs",
+        "/FantisFactory/Shop/Icons/T_Icon_Prop_OakKegs_512.T_Icon_Prop_OakKegs_512",
+    ),
+    (
+        "/Script/FantisFactory.Desc_FF_Prop_GuildBanner",
+        "ESIT_Building",
+        "Guild Heraldic Banner",
+        "/FantisFactory/Shop/Icons/T_Icon_Prop_GuildBanner_512.T_Icon_Prop_GuildBanner_512",
+    ),
+    (
+        "/Script/FantisFactory.Desc_FF_Prop_CrateStack",
+        "ESIT_Building",
+        "Supply Crates & Grain Sacks",
+        "/FantisFactory/Shop/Icons/T_Icon_Prop_CrateStack_512.T_Icon_Prop_CrateStack_512",
+    ),
 ]
 
 

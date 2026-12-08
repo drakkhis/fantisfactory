@@ -6283,6 +6283,86 @@
       "name": "T_Icon_SteamTimberSaw_512",
       "dest_folder": "/FantisFactory/Tier03/Icons",
       "file": "assets/exports/tier03/icons/T_Icon_SteamTimberSaw_512.png"
+    },
+    {
+      "name": "T_Icon_WallTorch_256",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_WallTorch_256.png"
+    },
+    {
+      "name": "T_Icon_WallTorch_512",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_WallTorch_512.png"
+    },
+    {
+      "name": "T_Icon_StandingBrazier_256",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_StandingBrazier_256.png"
+    },
+    {
+      "name": "T_Icon_StandingBrazier_512",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_StandingBrazier_512.png"
+    },
+    {
+      "name": "T_Icon_ArrivalVesselMonument_256",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_ArrivalVesselMonument_256.png"
+    },
+    {
+      "name": "T_Icon_ArrivalVesselMonument_512",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_ArrivalVesselMonument_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_HayBale_256",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_HayBale_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_HayBale_512",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_HayBale_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_OakKegs_256",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_OakKegs_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_OakKegs_512",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_OakKegs_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_GuildBanner_256",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_GuildBanner_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_GuildBanner_512",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_GuildBanner_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_CrateStack_256",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_CrateStack_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_CrateStack_512",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_CrateStack_512.png"
+    },
+    {
+      "name": "T_Icon_BardicBoombox_256",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_BardicBoombox_256.png"
+    },
+    {
+      "name": "T_Icon_BardicBoombox_512",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_BardicBoombox_512.png"
     }
   ],
   "meshes": [
@@ -11476,12 +11556,13 @@
       "lod_group": "SmallProp",
       "lightmap_res": 64,
       "materials": {
-        "M_FF_Mahogany": "M_FF_Mahogany",
-        "M_FF_WroughtIron": "M_FF_WroughtIron",
-        "M_FF_Brass": "M_FF_Brass",
-        "M_FF_EmberGlow": "M_FF_EmberGlow",
-        "M_FF_Copper": "M_FF_Copper",
-        "M_FF_Leather": "M_FF_Leather"
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_SailCanvas": "/FantisFactory/Materials/M_FF_SailCanvas",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
       }
     },
     {
@@ -11838,11 +11919,11 @@
       "lod_group": "SmallProp",
       "lightmap_res": 64,
       "materials": {
-        "M_FF_WroughtIron": "M_FF_WroughtIron",
-        "M_FF_Brass": "M_FF_Brass",
-        "M_FF_Mahogany": "M_FF_Mahogany",
-        "M_FF_Leather": "M_FF_Leather",
-        "M_FF_EmberGlow": "M_FF_EmberGlow"
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold"
       }
     },
     {
@@ -11853,10 +11934,10 @@
       "lod_group": "SmallProp",
       "lightmap_res": 64,
       "materials": {
-        "M_FF_WroughtIron": "M_FF_WroughtIron",
-        "MI_FF_EmeraldRuneGlow": "MI_FF_EmeraldRuneGlow",
-        "M_FF_Brass": "M_FF_Brass",
-        "M_FF_WarmOak": "M_FF_WarmOak"
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_PatinaCopper": "/FantisFactory/Materials/M_FF_PatinaCopper",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
       }
     },
     {
@@ -11936,10 +12017,11 @@
       "lod_group": "SmallProp",
       "lightmap_res": 64,
       "materials": {
-        "M_FF_WroughtIron": "M_FF_WroughtIron",
-        "MI_FF_ArcaneCyanGlow": "MI_FF_ArcaneCyanGlow",
-        "M_FF_SunGold": "M_FF_SunGold",
-        "M_FF_Brass": "M_FF_Brass"
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_QuartzCrystal": "/FantisFactory/Materials/M_FF_QuartzCrystal",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
       }
     },
     {
@@ -13816,11 +13898,10 @@
       "lod_group": "SmallProp",
       "lightmap_res": 64,
       "materials": {
-        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
-        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
         "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
         "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
-        "M_FF_Brimstone": "/FantisFactory/Materials/M_FF_Brimstone"
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
       }
     },
     {
@@ -17443,11 +17524,12 @@
       "lod_group": "SmallProp",
       "lightmap_res": 64,
       "materials": {
-        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
-        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
-        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
         "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
-        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow"
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
       }
     },
     {
@@ -20944,6 +21026,272 @@
         "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
         "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
         "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_TorchFlame",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_TorchFlame.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 32,
+      "materials": {
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow"
+      }
+    },
+    {
+      "name": "SM_FF_WallTorch",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_WallTorch.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_StandingBrazier",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_StandingBrazier.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_ArrivalVessel_Monument",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_ArrivalVessel_Monument.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_CastleBrick": "/FantisFactory/Materials/M_FF_CastleBrick",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_HayBale",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_Prop_HayBale.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_ThatchedStraw": "/FantisFactory/Materials/M_FF_ThatchedStraw",
+        "M_FF_GoldenStraw": "/FantisFactory/Materials/M_FF_GoldenStraw",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_OakKegs",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_Prop_OakKegs.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_GuildBanner",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_Prop_GuildBanner.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_SailCanvas": "/FantisFactory/Materials/M_FF_SailCanvas",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_CrateStack",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_Prop_CrateStack.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SailCanvas": "/FantisFactory/Materials/M_FF_SailCanvas",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather"
+      }
+    },
+    {
+      "name": "SM_FF_BardicBoombox",
+      "dest_folder": "/FantisFactory/Shop/Equipment",
+      "fbx": "assets/exports/shop/equipment/SM_FF_BardicBoombox.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_SailCanvas": "/FantisFactory/Materials/M_FF_SailCanvas",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_BardicBoombox_Item",
+      "dest_folder": "/FantisFactory/Shop/Items",
+      "fbx": "assets/exports/shop/items/SM_FF_BardicBoombox_Item.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_SailCanvas": "/FantisFactory/Materials/M_FF_SailCanvas",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Orb_Fireball",
+      "dest_folder": "/FantisFactory/MAM/Equipment",
+      "fbx": "assets/exports/mam/equipment/SM_FF_Orb_Fireball.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 32,
+      "materials": {
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold"
+      }
+    },
+    {
+      "name": "SM_FF_Orb_Venom",
+      "dest_folder": "/FantisFactory/MAM/Equipment",
+      "fbx": "assets/exports/mam/equipment/SM_FF_Orb_Venom.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 32,
+      "materials": {
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_PatinaCopper": "/FantisFactory/Materials/M_FF_PatinaCopper",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_Orb_Tempest",
+      "dest_folder": "/FantisFactory/MAM/Equipment",
+      "fbx": "assets/exports/mam/equipment/SM_FF_Orb_Tempest.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 32,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_QuartzCrystal": "/FantisFactory/Materials/M_FF_QuartzCrystal"
+      }
+    },
+    {
+      "name": "SM_FF_Orb_Cluster",
+      "dest_folder": "/FantisFactory/MAM/Equipment",
+      "fbx": "assets/exports/mam/equipment/SM_FF_Orb_Cluster.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 32,
+      "materials": {
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Orb_Nova",
+      "dest_folder": "/FantisFactory/MAM/Equipment",
+      "fbx": "assets/exports/mam/equipment/SM_FF_Orb_Nova.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 32,
+      "materials": {
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Spell_CometTrail",
+      "dest_folder": "/FantisFactory/MAM/VFX",
+      "fbx": "assets/exports/mam/vfx/SM_FF_Spell_CometTrail.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 32,
+      "materials": {
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Spell_RuneHalo",
+      "dest_folder": "/FantisFactory/MAM/VFX",
+      "fbx": "assets/exports/mam/vfx/SM_FF_Spell_RuneHalo.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 32,
+      "materials": {
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Spell_SparkMote",
+      "dest_folder": "/FantisFactory/MAM/VFX",
+      "fbx": "assets/exports/mam/vfx/SM_FF_Spell_SparkMote.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 32,
+      "materials": {
         "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
       }
     }

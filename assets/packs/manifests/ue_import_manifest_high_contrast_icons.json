@@ -616,6 +616,24 @@
       "kind": "icon"
     },
     {
+      "name": "T_Icon_HC_ArrivalVesselMonument_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ArrivalVesselMonument_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ArrivalVesselMonument_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ArrivalVesselMonument_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_ArrivalVesselMonument_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ArrivalVesselMonument_256.png",
+      "kind": "icon"
+    },
+    {
       "name": "T_Icon_HC_AscendantAetherium_256",
       "dest_folder": "/FantisFactory/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_AscendantAetherium_256.png",
@@ -991,6 +1009,24 @@
       "name": "T_Icon_Mono_BaconAgaric_256",
       "dest_folder": "/FantisFactory/UI/IconsMono",
       "file": "assets/exports/ui_icons_mono/T_Icon_Mono_BaconAgaric_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_BardicBoombox_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_BardicBoombox_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_BardicBoombox_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_BardicBoombox_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_BardicBoombox_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_BardicBoombox_256.png",
       "kind": "icon"
     },
     {
@@ -4846,6 +4882,78 @@
       "kind": "icon"
     },
     {
+      "name": "T_Icon_HC_Prop_CrateStack_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Prop_CrateStack_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Prop_CrateStack_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Prop_CrateStack_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_Prop_CrateStack_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_Prop_CrateStack_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Prop_GuildBanner_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Prop_GuildBanner_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Prop_GuildBanner_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Prop_GuildBanner_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_Prop_GuildBanner_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_Prop_GuildBanner_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Prop_HayBale_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Prop_HayBale_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Prop_HayBale_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Prop_HayBale_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_Prop_HayBale_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_Prop_HayBale_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Prop_OakKegs_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Prop_OakKegs_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Prop_OakKegs_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Prop_OakKegs_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_Prop_OakKegs_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_Prop_OakKegs_256.png",
+      "kind": "icon"
+    },
+    {
       "name": "T_Icon_HC_PulseNobelisk_256",
       "dest_folder": "/FantisFactory/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_PulseNobelisk_256.png",
@@ -6265,6 +6373,24 @@
       "name": "T_Icon_Mono_Stairs_Right_256",
       "dest_folder": "/FantisFactory/UI/IconsMono",
       "file": "assets/exports/ui_icons_mono/T_Icon_Mono_Stairs_Right_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_StandingBrazier_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_StandingBrazier_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_StandingBrazier_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_StandingBrazier_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_StandingBrazier_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_StandingBrazier_256.png",
       "kind": "icon"
     },
     {
@@ -7849,6 +7975,24 @@
       "name": "T_Icon_Mono_WallConduitSconce_Mk3_256",
       "dest_folder": "/FantisFactory/UI/IconsMono",
       "file": "assets/exports/ui_icons_mono/T_Icon_Mono_WallConduitSconce_Mk3_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_WallTorch_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_WallTorch_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_WallTorch_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_WallTorch_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_WallTorch_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_WallTorch_256.png",
       "kind": "icon"
     },
     {

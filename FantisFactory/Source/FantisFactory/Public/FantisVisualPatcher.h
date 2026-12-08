@@ -4,6 +4,7 @@
 #include "Containers/ArrayView.h"
 #include "Templates/Function.h"
 
+class AFGBoomBoxPlayer;
 class AFGBuildGun;
 class AFGBuildable;
 class AFGBuildableConveyorLift;
@@ -23,6 +24,7 @@ class AFGManta;
 class AFGObjectScanner;
 class AFGPortableMiner;
 class AFGPortableMinerDispenser;
+class AFGProjectile;
 class AFGProjectAssembly;
 class AFGRailroadVehicle;
 class AFGRailroadVehicleHologram;
@@ -112,6 +114,10 @@ public:
 	static void StartPhase5GrandFinale(class UWorld* World, float StartAtSec = 0.0f, bool bIsTestRun = false);
 	static void StopPhase5GrandFinale();
 	static void OnSpaceElevatorBuildFinished(AFGBuildableSpaceElevator* Elevator);
+	static void SyncSingleBoomBoxPlayer(AFGBoomBoxPlayer* BoomBoxPlayer);
+	static void SyncSingleNobeliskWeapon(class AFGWeapon* Weapon);
+	static void NotifyGrimoireDetonateFlash(class AActor* InstigatorOrWeapon);
+	static void OnNobeliskProjectileExploded(AFGProjectile* Projectile);
 
 private:
 	static bool ApplySingleOverride(const FFantisVisualOverride& Override);
@@ -152,6 +158,9 @@ private:
 	static void PatchMamEquipmentChildVisuals(class AFGEquipmentChild* EquipChild, bool bEnsureReplacementVisible = true);
 	static void PatchPioneerHandsVisuals(class AFGCharacterPlayer* Player);
 	static void PatchHoverPack1PVisuals(class AFGHoverPack* HoverPack);
+	static void PatchBoomBoxPlayerVisuals(AFGBoomBoxPlayer* BoomBoxPlayer);
+	static void ApplyNobeliskProjectileOverrides();
+	static void PatchNobeliskProjectileActor(AFGProjectile* Projectile);
 	static void OnPortableMinerBeginPlay(AFGPortableMiner* Miner);
 	static void PatchHandheldPortableMiner(AFGPortableMinerDispenser* Dispenser, bool bEnsureReplacementVisible = true);
 	static void OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle);

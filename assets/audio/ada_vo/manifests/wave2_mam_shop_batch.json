@@ -884,7 +884,7 @@
     },
     {
       "id": "MSG_Mycelia_GasNobelisk__seg00",
-      "text": "Noxious Spore-Flask unlocked. Scatter unruly beasts beneath a stinging cloud of fumes.",
+      "text": "Venom Miasma Orb unlocked! Shatter its emerald glass cage with your Grimoire to steep unruly beasts in a lingering bog-cloud of alchemical fumes.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -893,7 +893,7 @@
     },
     {
       "id": "MSG_Mycelia_GasNobelisk__seg01",
-      "text": "Note: also afflicts careless apprentices. Not meant for parlor amusement.",
+      "text": "Do keep your Breath-Ward Mask handy; this enchantment shows admirable impartiality toward careless apprentices and makes dreadful parlor incense.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1865,7 +1865,7 @@
     },
     {
       "id": "MSG_Quartz_PulseNobelisk__seg00",
-      "text": "Pulse Nobelisk unlocked! This resonant charge unleashes a thunderous shockwave",
+      "text": "Aether Tempest Orb unlocked! Twin harmonic rings bottle a miniature gale inside cut crystal, unleashing a thunderous shockwave on command.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1874,7 +1874,7 @@
     },
     {
       "id": "MSG_Quartz_PulseNobelisk__seg01",
-      "text": "capable of hurling nearby objects skyward, including a careless apprentice.",
+      "text": "It clears brush cleanly and flings boulders, beasts, and overly inquisitive apprentices clear across the courtyard.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1883,7 +1883,7 @@
     },
     {
       "id": "MSG_Quartz_PulseNobelisk__seg02",
-      "text": "Purely by coincidence, please sign your Guild liability parchment.",
+      "text": "Purely as a formality, kindly initial the Guild's voluntary aviation parchment before testing it beneath your own boots.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2162,7 +2162,7 @@
     },
     {
       "id": "MSG_Sulfur_ClusterNobelisk__seg00",
-      "text": "Cluster Nobelisk unlocked. One satchel fractures mid-detonation into a merry chorus of smaller thunderclaps.",
+      "text": "Cinder Swarm Orb unlocked. Six volatile ruby ember-moons orbit a crimson core, scattering into a raucous chorus of secondary fireballs the instant your Grimoire seals the spell.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2171,7 +2171,7 @@
     },
     {
       "id": "MSG_Sulfur_ClusterNobelisk__seg01",
-      "text": "Ideal for clearing stubborn thickets, boulders, and sundry rustic inconveniences.",
+      "text": "Marvelous for clearing overgrown thickets, stubborn cliff-faces, and sundry frontier inconveniences.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2180,7 +2180,7 @@
     },
     {
       "id": "MSG_Sulfur_ClusterNobelisk__seg02",
-      "text": "Note well: inconveniences exclude meddling cousins, raccoons, tavern tabs, the dawn chorus,",
+      "text": "Note well: sanctioned inconveniences do not include rival wizards, tavern bards playing off-key, guild auditors,",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2189,7 +2189,7 @@
     },
     {
       "id": "MSG_Sulfur_ClusterNobelisk__seg03",
-      "text": "guild inspections, neighbors practicing bagpipes, carrier owls, or your favorite stage play losing its patron.",
+      "text": "midnight owl couriers, squeaky waterwheels, or your own suspiciously crooked conveyor lines.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2279,7 +2279,7 @@
     },
     {
       "id": "MSG_Sulfur_NobeliskDetonator__seg00",
-      "text": "Trigger rune and standard Nobelisk unlocked. Most stubborn obstacles yield politely to a brisk blast.",
+      "text": "Arcane Grimoire and Fireball Orb unlocked. At last, you graduate from hitting rocks with sticks to conjuring respectable pyromancy.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2288,7 +2288,7 @@
     },
     {
       "id": "MSG_Sulfur_NobeliskDetonator__seg01",
-      "text": "It excels at clearing overgrown briars, cracked stones, and brittle limestone outcroppings.",
+      "text": "Cast molten-amber Fireball Orbs to shatter stubborn boulders, tangled briars, and whatever architectural regrets you wish to erase.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2297,7 +2297,7 @@
     },
     {
       "id": "MSG_Sulfur_NobeliskDetonator__seg02",
-      "text": "Each thrown satchel clings to the first solid surface it strikes, queueing upon your trigger rune.",
+      "text": "Each orb clings dutifully to the first solid surface it strikes, humming in patient obedience until your Grimoire speaks the detonation sigil.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2306,7 +2306,7 @@
     },
     {
       "id": "MSG_Sulfur_NobeliskDetonator__seg03",
-      "text": "Should you forget the order in which you tossed them, remember the Arcane Guild accepts zero blame",
+      "text": "Do try to remember where you flung them all, as the Arcane Guild accepts zero liability",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2315,7 +2315,7 @@
     },
     {
       "id": "MSG_Sulfur_NobeliskDetonator__seg04",
-      "text": "for self-inflicted singeing, clumsy thumbs, or hereditary lapses in common sense.",
+      "text": "for singed eyebrows, melted boots, or apprentices who insist on admiring their own blast radius at arm's length.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2324,7 +2324,7 @@
     },
     {
       "id": "MSG_Sulfur_NukeNobelisk__seg00",
-      "text": "Void-Charge Nobelisk unlocked. This dreadful parcel splits volatile Void-Shards to unleash a blinding sun.",
+      "text": "Solar Nova Orb unlocked. You have somehow persuaded caged starfire and volatile Void-Shards to share a brass astrolabe, birthing a miniature sun.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2333,7 +2333,7 @@
     },
     {
       "id": "MSG_Sulfur_NukeNobelisk__seg01",
-      "text": "Clear all Guild apprentices from the valley before triggering it. Truly, you ought not use this.",
+      "text": "Evacuate the valley, the next valley, and any sentimental livestock before whispering the trigger incantation. Truly, you ought not cast this.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2342,7 +2342,7 @@
     },
     {
       "id": "MSG_Sulfur_NukeNobelisk__seg02",
-      "text": "I jest not. No refunds or resurrections are included.",
+      "text": "I jest not. The Guild treasury covers neither crater landscaping nor resurrections.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2351,7 +2351,7 @@
     },
     {
       "id": "MSG_Sulfur_NukeNobelisk__seg03",
-      "text": "Possible afflictions include glowing skin, extra fingers, liquified robes, sudden cravings for raw mutton,",
+      "text": "Reported side effects include luminous eyebrows, spontaneous levitation, liquefied robes, inexplicable fluency in badger,",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2360,7 +2360,7 @@
     },
     {
       "id": "MSG_Sulfur_NukeNobelisk__seg04",
-      "text": "vanishing hair, vanishing thumbs, general melancholy, heartburn, and ungentlemanly thunder.",
+      "text": "vanishing shadows, phantom harp music, acute melancholy, and deeply ungentlemanly thunder.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2369,7 +2369,7 @@
     },
     {
       "id": "MSG_Sulfur_NukeNobelisk__seg05",
-      "text": "Consult your nearest alchemical apothecary if symptoms linger beyond a Void-Shard's century-long curse.",
+      "text": "Consult the nearest apothecary should your glow persist beyond a modest century or two.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -3350,7 +3350,7 @@
     },
     {
       "id": "MSG_Shop_Boombox__seg00",
-      "text": "Scholars believe the earliest folk beat hollow logs and stretched hides",
+      "text": "Scholars insist the earliest folk beat hollow logs and stretched hides",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -3359,7 +3359,7 @@
     },
     {
       "id": "MSG_Shop_Boombox__seg01",
-      "text": "to conjure shared joy from rhythm, accompanied by spirited, questionable dancing.",
+      "text": "to conjure shared cheer through rhythm, accompanied by spirited and deeply questionable tavern dancing.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -3368,7 +3368,7 @@
     },
     {
       "id": "MSG_Shop_Boombox__seg02",
-      "text": "Congratulations on claiming a clockwork enchantment that achieves the very same end,",
+      "text": "Congratulations on claiming a handcrafted mahogany-and-brass Bardic Soundbox that achieves the very same end,",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -3377,7 +3377,7 @@
     },
     {
       "id": "MSG_Shop_Boombox__seg03",
-      "text": "only now it demands rare mithril fittings and distilled alchemical crystal.",
+      "text": "now with twin acoustic horns, parchment music scrolls, and enough bass resonance to rattle half the keep.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",

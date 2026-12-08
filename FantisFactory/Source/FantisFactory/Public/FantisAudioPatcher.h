@@ -19,6 +19,7 @@ enum class EFantisAudioBus : uint8
 {
 	MasterOnly = 0,
 	Equipment,
+	Spell,
 	Chainsaw,
 	Boombox,
 	Smelter,
@@ -52,6 +53,18 @@ enum class EFantisAttenuationPreset : uint8
 	Belt,
 	DistantBell,
 	Boombox3D
+};
+
+/**
+ * Elemental spell affinity mapped from Nobelisk orb types onto Arcane Grimoire SFX and VFX.
+ */
+enum class EFantisSpellElement : uint8
+{
+	Fireball = 0,
+	Venom,
+	Tempest,
+	Cluster,
+	Nova
 };
 
 /**
@@ -111,6 +124,11 @@ public:
 	static int32 GetMedievalTapeTrackCount();
 	static const TCHAR* GetMedievalTapeTrackPath(int32 SongIndex);
 	static float GetMedievalTapeTrackDuration(int32 SongIndex);
+
+	static void PlaySpellCastSFX(UWorld* World, const FVector& Location, EFantisSpellElement Element, bool bIs2D = false, bool bIsClusterSub = false);
+	static void PlaySpellStickSFX(UWorld* World, const FVector& Location, EFantisSpellElement Element);
+	static void PlaySpellDetonateSFX(UWorld* World, const FVector& Location, EFantisSpellElement Element, bool bIsClusterSub = false);
+	static void PlayGrimoireDetonateTriggerSFX(UWorld* World, const FVector& Location, bool bIs2D = false);
 
 private:
 #if !UE_SERVER

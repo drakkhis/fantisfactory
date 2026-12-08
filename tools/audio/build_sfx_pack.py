@@ -899,6 +899,212 @@ def build_belt_clockwork_loop() -> np.ndarray:
     return ticks_10s * 0.50 + gears * 0.30 + chain * 0.28
 
 
+def build_grimoire_equip() -> np.ndarray:
+    """0.85s parchment flutter + leather-oak clasp snap + warm golden chime shimmer."""
+    rustle = _ffmpeg_decode("rustle/rustle/rustle02.flac", start_s=0.0, dur_s=0.55, filters="highpass=f=420,lowpass=f=7200")
+    clasp = _ffmpeg_decode("wood_metal_v2/wood_and_metal_vol.2/wood5.aif", start_s=0.0, dur_s=0.35, filters="highpass=f=120,lowpass=f=5200")
+    chime = _ffmpeg_decode(
+        "clock_chime_handbells.wav",
+        start_s=2.00,
+        dur_s=0.72,
+        filters=f"asetrate=44100*1.18,aresample={SR},highpass=f=320",
+    )
+    out = np.zeros(int(0.85 * SR), dtype=np.float64)
+    out = _place_layer(out, _apply_fades(rustle, 0.005, 0.14), 0.00, 0.72)
+    out = _place_layer(out, _apply_fades(clasp, 0.003, 0.12), 0.09, 0.78)
+    out = _place_layer(out, _apply_fades(chime, 0.025, 0.35), 0.11, 0.56)
+    return _apply_fades(out, 0.004, 0.25)
+
+
+def build_grimoire_charge() -> np.ndarray:
+    """1.30s rising wind-aether vortex swell + blooming reversed bell resonance."""
+    dur_s = 1.30
+    n = int(round(dur_s * SR))
+    t = np.linspace(0.0, 1.0, n, endpoint=False)
+    swell = (t ** 1.65) * (1.0 - 0.15 * np.maximum(0.0, t - 0.88) / 0.12)
+
+    wind = _trim_or_pad(
+        _ffmpeg_decode("wind_whoosh_loop.ogg", start_s=0.2, dur_s=dur_s, filters="highpass=f=140,lowpass=f=4800"),
+        n,
+    )
+    bell_rev = _trim_or_pad(
+        _ffmpeg_decode(
+            "bell_sounds_marcelo.mp3",
+            start_s=0.0,
+            dur_s=1.22,
+            filters=f"asetrate=44100*1.08,aresample={SR},lowpass=f=2800,highpass=f=160",
+        ),
+        n,
+    )[::-1].copy()
+    chime = _trim_or_pad(
+        _ffmpeg_decode(
+            "clock_chime_handbells.wav",
+            start_s=4.0,
+            dur_s=1.22,
+            filters=f"asetrate=44100*1.25,aresample={SR},highpass=f=420",
+        ),
+        n,
+    )
+    out = (wind * 0.62 + bell_rev * 0.55 + chime * 0.42) * swell
+    return _apply_fades(out, 0.04, 0.06)
+
+
+def build_grimoire_detonate() -> np.ndarray:
+    """0.95s authoritative arcane seal strike + high crystal ping + crisp spell snap."""
+    cloche = _ffmpeg_decode("cloche_sainte_marie.ogg", start_s=8.65, dur_s=0.88, filters="highpass=f=85,lowpass=f=3800")
+    chime = _ffmpeg_decode(
+        "clock_chime_handbells.wav",
+        start_s=10.50,
+        dur_s=0.80,
+        filters=f"asetrate=44100*1.36,aresample={SR},highpass=f=360",
+    )
+    snap = _ffmpeg_decode("rustle/rustle/rustle05.flac", start_s=0.0, dur_s=0.28, filters="highpass=f=500")
+    out = np.zeros(int(0.95 * SR), dtype=np.float64)
+    out = _place_layer(out, _apply_fades(snap, 0.002, 0.08), 0.00, 0.58)
+    out = _place_layer(out, _apply_fades(cloche, 0.003, 0.42), 0.02, 0.85)
+    out = _place_layer(out, _apply_fades(chime, 0.004, 0.40), 0.05, 0.68)
+    return _apply_fades(out, 0.003, 0.30)
+
+
+def build_spell_fireball_cast() -> np.ndarray:
+    """0.90s roaring forge ignition + crisp crackling flames + airy throw whoosh."""
+    flame = _ffmpeg_decode("wws_fire_of_the_forge.ogg", start_s=2.0, dur_s=0.84, filters="highpass=f=70,lowpass=f=6800")
+    crackle = _ffmpeg_decode("fire_crackling_stoner.wav", start_s=1.0, dur_s=0.78, filters="highpass=f=320")
+    whoosh = _ffmpeg_decode("wind_whoosh_loop.ogg", start_s=0.2, dur_s=0.72, filters="highpass=f=180,lowpass=f=5200")
+    out = np.zeros(int(0.90 * SR), dtype=np.float64)
+    out = _place_layer(out, _apply_fades(flame, 0.006, 0.38), 0.00, 0.85)
+    out = _place_layer(out, _apply_fades(whoosh, 0.015, 0.32), 0.02, 0.56)
+    out = _place_layer(out, _apply_fades(crackle, 0.004, 0.28), 0.04, 0.52)
+    return _apply_fades(out, 0.004, 0.26)
+
+
+def build_spell_venom_cast() -> np.ndarray:
+    """0.90s pressurized alchemical hiss with subtle bubbling LFO + dark emerald resonance."""
+    hiss_a = _ffmpeg_decode("steam_hisses/steam hisses - Marker #2.wav", start_s=0.05, dur_s=0.82, filters="bandpass=f=1600:w=2200")
+    hiss_b = _ffmpeg_decode("steam_hisses/steam hisses - Marker #4.wav", start_s=0.05, dur_s=0.68, filters="highpass=f=480,lowpass=f=4800")
+    bell = _ffmpeg_decode(
+        "bell_sounds_marcelo.mp3",
+        start_s=0.0,
+        dur_s=0.82,
+        filters=f"asetrate=44100*0.76,aresample={SR},highpass=f=90,lowpass=f=2200",
+    )
+    out = np.zeros(int(0.90 * SR), dtype=np.float64)
+    t_h = np.linspace(0.0, hiss_a.size / float(SR), hiss_a.size, endpoint=False)
+    bubble_lfo = 0.68 + 0.32 * np.sin(2.0 * math.pi * 16.0 * t_h)
+    out = _place_layer(out, _apply_fades(hiss_a * bubble_lfo, 0.01, 0.35), 0.00, 0.78)
+    out = _place_layer(out, _apply_fades(hiss_b, 0.02, 0.30), 0.06, 0.45)
+    out = _place_layer(out, _apply_fades(bell, 0.015, 0.42), 0.03, 0.62)
+    return _apply_fades(out, 0.005, 0.28)
+
+
+def build_spell_tempest_cast() -> np.ndarray:
+    """0.85s brisk high gale whip + electric-cyan crystalline chord + high spark crackle."""
+    gale = _ffmpeg_decode(
+        "wind_whoosh_loop.ogg",
+        start_s=0.4,
+        dur_s=0.78,
+        filters=f"asetrate=48000*1.35,aresample={SR},highpass=f=240,lowpass=f=7600",
+    )
+    chime = _ffmpeg_decode(
+        "clock_chime_handbells.wav",
+        start_s=10.50,
+        dur_s=0.78,
+        filters=f"asetrate=44100*1.28,aresample={SR},highpass=f=440",
+    )
+    spark = _ffmpeg_decode("fire_crackling_stoner.wav", start_s=0.6, dur_s=0.42, filters="highpass=f=2400")
+    out = np.zeros(int(0.85 * SR), dtype=np.float64)
+    out = _place_layer(out, _apply_fades(gale, 0.008, 0.28), 0.00, 0.76)
+    out = _place_layer(out, _apply_fades(chime, 0.005, 0.36), 0.02, 0.68)
+    out = _place_layer(out, _apply_fades(spark, 0.003, 0.18), 0.04, 0.48)
+    return _apply_fades(out, 0.004, 0.24)
+
+
+def build_spell_cluster_cast() -> np.ndarray:
+    """0.95s blazing forge burst + three rapid shimmering ember-chime pings."""
+    flare = _ffmpeg_decode("wws_fire_of_the_forge.ogg", start_s=3.2, dur_s=0.80, filters="highpass=f=110,lowpass=f=6600")
+    out = np.zeros(int(0.95 * SR), dtype=np.float64)
+    out = _place_layer(out, _apply_fades(flare, 0.006, 0.34), 0.00, 0.78)
+    for k, mult in enumerate((1.00, 1.14, 1.28)):
+        ping = _ffmpeg_decode(
+            "clock_chime_handbells.wav",
+            start_s=2.0,
+            dur_s=0.48,
+            filters=f"asetrate=44100*{mult:.3f},aresample={SR},highpass=f=360",
+        )
+        out = _place_layer(out, _apply_fades(ping, 0.004, 0.24), k * 0.11, 0.48)
+    return _apply_fades(out, 0.004, 0.28)
+
+
+def build_spell_nova_cast() -> np.ndarray:
+    """1.30s monumental deep starfire bell strike + roaring forge + celestial chord."""
+    bell = _ffmpeg_decode(
+        "zajeci_church_bell.ogg",
+        start_s=0.0,
+        dur_s=1.24,
+        filters=f"asetrate=48000*0.65,aresample={SR},lowpass=f=2400,highpass=f=45",
+    )
+    forge = _ffmpeg_decode("wws_fire_of_the_forge.ogg", start_s=2.0, dur_s=1.12, filters="highpass=f=65,lowpass=f=6200")
+    chime = _ffmpeg_decode("clock_chime_handbells.wav", start_s=4.0, dur_s=1.15, filters="highpass=f=260")
+    out = np.zeros(int(1.30 * SR), dtype=np.float64)
+    out = _place_layer(out, _apply_fades(bell, 0.004, 0.55), 0.00, 0.86)
+    out = _place_layer(out, _apply_fades(forge, 0.015, 0.45), 0.04, 0.52)
+    out = _place_layer(out, _apply_fades(chime, 0.025, 0.55), 0.08, 0.46)
+    return _apply_fades(out, 0.004, 0.42)
+
+
+def build_spell_orb_stick() -> np.ndarray:
+    """0.65s crystalline anchor-seal lock ping when an orb binds to rock or wall."""
+    ping = _ffmpeg_decode(
+        "bell_sounds_marcelo.mp3",
+        start_s=0.0,
+        dur_s=0.58,
+        filters=f"asetrate=44100*1.25,aresample={SR},highpass=f=260",
+    )
+    ward = _ffmpeg_decode("cloche_sainte_marie.ogg", start_s=8.65, dur_s=0.56, filters="highpass=f=240,lowpass=f=3600")
+    out = np.zeros(int(0.65 * SR), dtype=np.float64)
+    out = _place_layer(out, _apply_fades(ping, 0.003, 0.30), 0.00, 0.72)
+    out = _place_layer(out, _apply_fades(ward, 0.005, 0.28), 0.02, 0.48)
+    return _apply_fades(out, 0.003, 0.22)
+
+
+def build_spell_detonate_elemental() -> np.ndarray:
+    """1.65s magical detonation sweetener: deep resonant boom + flame wash + crystal shimmer."""
+    cloche = _ffmpeg_decode(
+        "cloche_sainte_marie.ogg",
+        start_s=8.65,
+        dur_s=1.50,
+        filters=f"asetrate=48000*0.78,aresample={SR},highpass=f=45,lowpass=f=3200",
+    )
+    forge = _ffmpeg_decode("wws_fire_of_the_forge.ogg", start_s=2.0, dur_s=1.35, filters="highpass=f=55,lowpass=f=6800")
+    chime = _ffmpeg_decode("clock_chime_handbells.wav", start_s=10.50, dur_s=1.45, filters="highpass=f=320")
+    out = np.zeros(int(1.65 * SR), dtype=np.float64)
+    out = _place_layer(out, _apply_fades(cloche, 0.004, 0.65), 0.00, 0.85)
+    out = _place_layer(out, _apply_fades(forge, 0.008, 0.55), 0.02, 0.64)
+    out = _place_layer(out, _apply_fades(chime, 0.015, 0.75), 0.05, 0.48)
+    return _apply_fades(out, 0.003, 0.55)
+
+
+def build_spell_detonate_nova() -> np.ndarray:
+    """2.80s titanic Solar Nova eruption: deep sub church bell + forge roar + celestial octave chimes."""
+    bell_sub = _ffmpeg_decode(
+        "zajeci_church_bell.ogg",
+        start_s=0.0,
+        dur_s=2.70,
+        filters=f"asetrate=48000*0.55,aresample={SR},lowpass=f=2200,highpass=f=35",
+    )
+    forge = _ffmpeg_decode("wws_fire_of_the_forge.ogg", start_s=1.5, dur_s=2.20, filters="highpass=f=50,lowpass=f=7000")
+    gale = _ffmpeg_decode("wind_whoosh_loop.ogg", start_s=0.0, dur_s=2.30, filters="highpass=f=120,lowpass=f=4500")
+    chime_mid = _ffmpeg_decode("bell_sounds_marcelo.mp3", start_s=0.0, dur_s=2.40, filters="highpass=f=220")
+    chime_hi = _ffmpeg_decode("clock_chime_handbells.wav", start_s=10.5, dur_s=2.40, filters="highpass=f=320")
+    out = np.zeros(int(2.80 * SR), dtype=np.float64)
+    out = _place_layer(out, _apply_fades(bell_sub, 0.005, 1.25), 0.00, 0.92)
+    out = _place_layer(out, _apply_fades(forge, 0.010, 0.95), 0.02, 0.68)
+    out = _place_layer(out, _apply_fades(gale, 0.025, 1.10), 0.05, 0.42)
+    out = _place_layer(out, _apply_fades(chime_mid, 0.020, 1.20), 0.08, 0.45)
+    out = _place_layer(out, _apply_fades(chime_hi, 0.030, 1.30), 0.14, 0.38)
+    return _apply_fades(out, 0.004, 0.95)
+
+
 SFX_SPECS: tuple[MasteredSfxSpec, ...] = (
     # Keep / Milestone
     MasteredSfxSpec("Keep/SW_FF_Keep_GuildBell.wav", -15.0, False, build_keep_guild_bell),
@@ -960,6 +1166,19 @@ SFX_SPECS: tuple[MasteredSfxSpec, ...] = (
     MasteredSfxSpec("Logistics/SW_FF_PneumaticTube_Loop.wav", -20.0, True, build_pneumatic_tube_loop),
     MasteredSfxSpec("Logistics/SW_FF_PneumaticIntake_Whoosh.wav", -15.0, False, build_pneumatic_intake_whoosh),
     MasteredSfxSpec("Logistics/SW_FF_Belt_Clockwork_Loop.wav", -27.0, True, build_belt_clockwork_loop),
+
+    # Equipment: Arcane Grimoire & Elemental Spell Orbs
+    MasteredSfxSpec("Equipment/SW_FF_Grimoire_Equip.wav", -15.0, False, build_grimoire_equip),
+    MasteredSfxSpec("Equipment/SW_FF_Grimoire_Charge.wav", -16.0, False, build_grimoire_charge),
+    MasteredSfxSpec("Equipment/SW_FF_Grimoire_Detonate.wav", -14.5, False, build_grimoire_detonate),
+    MasteredSfxSpec("Equipment/SW_FF_Spell_Fireball_Cast.wav", -14.5, False, build_spell_fireball_cast),
+    MasteredSfxSpec("Equipment/SW_FF_Spell_Venom_Cast.wav", -15.0, False, build_spell_venom_cast),
+    MasteredSfxSpec("Equipment/SW_FF_Spell_Tempest_Cast.wav", -14.5, False, build_spell_tempest_cast),
+    MasteredSfxSpec("Equipment/SW_FF_Spell_Cluster_Cast.wav", -14.5, False, build_spell_cluster_cast),
+    MasteredSfxSpec("Equipment/SW_FF_Spell_Nova_Cast.wav", -14.0, False, build_spell_nova_cast),
+    MasteredSfxSpec("Equipment/SW_FF_Spell_Orb_Stick.wav", -15.5, False, build_spell_orb_stick),
+    MasteredSfxSpec("Equipment/SW_FF_Spell_Detonate_Elemental.wav", -14.0, False, build_spell_detonate_elemental),
+    MasteredSfxSpec("Equipment/SW_FF_Spell_Detonate_Nova.wav", -13.5, False, build_spell_detonate_nova),
 )
 
 

@@ -770,6 +770,154 @@ public:
 	USchematic_FF_Shop_MedievalMixtape();
 };
 
+// ---------------------------------------------------------------------------
+// Phase 3 Buildables, Recipes & Quartermaster Stall Shop Packs
+// ---------------------------------------------------------------------------
+
+/** Build descriptor for the Wrought-Iron Wall Torch (Organization -> Guild Lanterns). */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_WallTorch : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+public:
+	UDesc_FF_WallTorch();
+};
+
+/** Recipe for Wrought-Iron Wall Torch. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_WallTorch : public UFGRecipe
+{
+	GENERATED_BODY()
+public:
+	URecipe_FF_WallTorch();
+};
+
+/** Build descriptor for the Standing Iron Brazier (Organization -> Guild Lanterns). */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_StandingBrazier : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+public:
+	UDesc_FF_StandingBrazier();
+};
+
+/** Recipe for Standing Iron Brazier. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_StandingBrazier : public UFGRecipe
+{
+	GENERATED_BODY()
+public:
+	URecipe_FF_StandingBrazier();
+};
+
+/** Quartermaster Stall shop pack unlocking Wall Torch & Standing Iron Brazier. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Shop_TorchlightPack : public UFGSchematic
+{
+	GENERATED_BODY()
+public:
+	USchematic_FF_Shop_TorchlightPack();
+};
+
+/** Build descriptor for Decorative Arrival Vessel Monument. */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_ArrivalVesselDecor : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+public:
+	UDesc_FF_ArrivalVesselDecor();
+};
+
+/** Recipe for Decorative Arrival Vessel Monument. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_ArrivalVesselDecor : public UFGRecipe
+{
+	GENERATED_BODY()
+public:
+	URecipe_FF_ArrivalVesselDecor();
+};
+
+/** Build descriptor for Thatched Straw Bale Stack prop. */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_Prop_HayBale : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+public:
+	UDesc_FF_Prop_HayBale();
+};
+
+/** Recipe for Thatched Straw Bale Stack prop. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Prop_HayBale : public UFGRecipe
+{
+	GENERATED_BODY()
+public:
+	URecipe_FF_Prop_HayBale();
+};
+
+/** Build descriptor for Guild Stillage & Oak Kegs prop. */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_Prop_OakKegs : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+public:
+	UDesc_FF_Prop_OakKegs();
+};
+
+/** Recipe for Guild Stillage & Oak Kegs prop. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Prop_OakKegs : public UFGRecipe
+{
+	GENERATED_BODY()
+public:
+	URecipe_FF_Prop_OakKegs();
+};
+
+/** Build descriptor for Guild Heraldic Banner prop. */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_Prop_GuildBanner : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+public:
+	UDesc_FF_Prop_GuildBanner();
+};
+
+/** Recipe for Guild Heraldic Banner prop. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Prop_GuildBanner : public UFGRecipe
+{
+	GENERATED_BODY()
+public:
+	URecipe_FF_Prop_GuildBanner();
+};
+
+/** Build descriptor for Supply Crates & Grain Sacks prop. */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_Prop_CrateStack : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+public:
+	UDesc_FF_Prop_CrateStack();
+};
+
+/** Recipe for Supply Crates & Grain Sacks prop. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Prop_CrateStack : public UFGRecipe
+{
+	GENERATED_BODY()
+public:
+	URecipe_FF_Prop_CrateStack();
+};
+
+/** Quartermaster Stall shop pack unlocking the Arrival Vessel Monument and Medieval Courtyard Decor props. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Shop_GuildDecorPack : public UFGSchematic
+{
+	GENERATED_BODY()
+public:
+	USchematic_FF_Shop_GuildDecorPack();
+};
+
 /**
  * Populates FantisFactory equipment/recipe/schematic CDOs, configures Tier 0-1
  * item/buildable identities and build costs, moves Recipe_Chainsaw from Tier 2

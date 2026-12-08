@@ -1837,7 +1837,7 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/FlushItem/MSG_PlayerAction_Flush_Nobelisk.MSG_PlayerAction_Flush_Nobelisk",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Alchemical Blast-Charge Flushed",
+      "title": "Fireball Orb Flushed",
       "message": "What a charming little surprise for whichever poor soul clears the drains next.",
       "subtitles": [
         {
@@ -1852,7 +1852,7 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/FlushItem/MSG_PlayerAction_Flush_NobeliskNuclear_01.MSG_PlayerAction_Flush_NobeliskNuclear_01",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Void-Fire Charge Flushed",
+      "title": "Solar Nova Orb Flushed",
       "message": "You do understand you are tampering with void-fire entirely at your own peril?",
       "subtitles": [
         {
@@ -1867,7 +1867,7 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/FlushItem/MSG_PlayerAction_Flush_NobeliskNuclear_02.MSG_PlayerAction_Flush_NobeliskNuclear_02",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Void-Fire Charge Flushed",
+      "title": "Solar Nova Orb Flushed",
       "message": "Should any Guild visitors arrive, would you kindly tell them where you hid that?",
       "subtitles": [
         {
@@ -1882,7 +1882,7 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/FlushItem/MSG_PlayerAction_Flush_NobeliskNuclear_03.MSG_PlayerAction_Flush_NobeliskNuclear_03",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Void-Fire Charge Flushed",
+      "title": "Solar Nova Orb Flushed",
       "message": "Concealing a cataclysmic void-fire orb inside delicate porcelain plumbing could be called clever strategy. Or sheer, unbridled idiocy.",
       "subtitles": [
         {
@@ -5534,7 +5534,7 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Nuke.MSG_FICSMAS_Calendar_Nuke",
       "category": "Ficsmas",
       "audioMode": "custom_full",
-      "title": "Solstice Calendar — Sunfire Blast-Orb",
+      "title": "Solstice Calendar — Solar Nova Orb",
       "message": "It would be such a pity if you fumbled this volatile orb. Such a pity.",
       "subtitles": [
         {

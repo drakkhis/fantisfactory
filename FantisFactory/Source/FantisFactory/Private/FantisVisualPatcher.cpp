@@ -94,12 +94,15 @@
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundWave.h"
 #include "Equipment/FGBuildGun.h"
+#include "Equipment/FGChargedWeapon.h"
 #include "Equipment/FGEquipmentStunSpear.h"
 #include "Equipment/FGHoverPack.h"
 #include "Equipment/FGObjectScanner.h"
 #include "Equipment/FGResourceScanner.h"
 #include "Equipment/FGWeapon.h"
 #include "Equipment/FFWoodcuttersAxe.h"
+#include "Components/SceneComponent.h"
+#include "FGBoomBoxPlayer.h"
 #include "FGEquipmentChild.h"
 #include "FGCharacterPlayer.h"
 #include "FGDroneVehicle.h"
@@ -111,6 +114,7 @@
 #include "FGPipeConnectionComponent.h"
 #include "FGPortableMiner.h"
 #include "Equipment/FGPortableMinerDispenser.h"
+#include "FGProjectile.h"
 #include "FGRecipe.h"
 #include "FGStartingPod.h"
 #include "FGTextRenderer.h"
@@ -729,6 +733,14 @@ FDelegateHandle GEquipmentEquipHandle;
 FDelegateHandle GEquipmentUnEquipHandle;
 FDelegateHandle GWeaponEquipHandle;
 FDelegateHandle GWeaponInitMagHandle;
+FDelegateHandle GWeaponOnRepMagObjHandle;
+FDelegateHandle GBoomBoxBeginPlayHandle;
+FDelegateHandle GBoomBoxSetModeHandle;
+FDelegateHandle GBoomBoxModeChangedHandle;
+FDelegateHandle GBoomBoxUpdateCamMatsHandle;
+FDelegateHandle GProjectilePostInitHandle;
+FDelegateHandle GProjectileExplodeHandle;
+FDelegateHandle GChargedWeaponSecFireHandle;
 FDelegateHandle GStunSpearEquipHandle;
 FDelegateHandle GStunSpearUnEquipHandle;
 FDelegateHandle GEquipmentSetVisHandle;
@@ -792,6 +804,22 @@ TWeakObjectPtr<UStaticMesh> GCachedArcaneHoverCloakMesh;
 TWeakObjectPtr<UStaticMesh> GCachedHoverGripLeftMesh;
 TWeakObjectPtr<UStaticMesh> GCachedHoverGripRightMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSteamTimberSawMesh;
+TWeakObjectPtr<UStaticMesh> GCachedBardicBoomboxMesh;
+TWeakObjectPtr<UStaticMesh> GCachedOrbFireballMesh;
+TWeakObjectPtr<UStaticMesh> GCachedOrbVenomMesh;
+TWeakObjectPtr<UStaticMesh> GCachedOrbTempestMesh;
+TWeakObjectPtr<UStaticMesh> GCachedOrbClusterMesh;
+TWeakObjectPtr<UStaticMesh> GCachedOrbNovaMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpellCometTrailMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpellRuneHaloMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSpellSparkMoteMesh;
+TWeakObjectPtr<UMaterialInterface> GCachedMatEmberGlow;
+TWeakObjectPtr<UMaterialInterface> GCachedMatEmeraldGlow;
+TWeakObjectPtr<UMaterialInterface> GCachedMatArcaneCyanGlow;
+TWeakObjectPtr<UMaterialInterface> GCachedMatRubyBerryGlow;
+TWeakObjectPtr<UMaterialInterface> GCachedMatSunGoldGlow;
+TWeakObjectPtr<UMaterialInterface> GCachedMatAstralVioletGlow;
+TWeakObjectPtr<UMaterialInterface> GCachedMatStarlightGlow;
 TWeakObjectPtr<USkeletalMesh> GCachedDragonMesh;
 TWeakObjectPtr<UAnimSequence> GCachedDragonGlideAnim;
 TWeakObjectPtr<UStaticMesh> GCachedDragonHatchMesh;
@@ -940,6 +968,65 @@ TArray<TWeakObjectPtr<AFGObjectScanner>> GTrackedObjectScanners;
 TArray<TWeakObjectPtr<AFGResourceScanner>> GTrackedResourceScanners;
 TArray<TWeakObjectPtr<AFGCharacterPlayer>> GTrackedPlayerCharacters;
 TArray<TWeakObjectPtr<AFGHoverPack>> GTrackedHoverPacks;
+TArray<TWeakObjectPtr<AFGBoomBoxPlayer>> GTrackedBoomBoxPlayers;
+TArray<TWeakObjectPtr<AFGWeapon>> GTrackedNobeliskWeapons;
+
+struct FGrimoireVfxState
+{
+	double LastDetonateFlashSec = -100.0;
+	double LastTickSec = 0.0;
+	float SpinPhase = 0.0f;
+};
+
+struct FTrackedSpellProjectile
+{
+	TWeakObjectPtr<AFGProjectile> Projectile;
+	TWeakObjectPtr<UStaticMeshComponent> CometTrailSMC;
+	TWeakObjectPtr<UStaticMeshComponent> StuckHaloSMC;
+	TWeakObjectPtr<UPointLightComponent> GlowLight;
+	EFantisSpellElement Element = EFantisSpellElement::Fireball;
+	bool bIsClusterSub = false;
+	bool bIsStuck = false;
+	bool bExplodedHandled = false;
+	FVector PrevLocation = FVector::ZeroVector;
+	float AgeSec = 0.0f;
+	float MoteAccumSec = 0.0f;
+};
+
+struct FActiveSpellMote
+{
+	TWeakObjectPtr<UStaticMeshComponent> Comp;
+	FVector Location = FVector::ZeroVector;
+	FVector Velocity = FVector::ZeroVector;
+	float AgeSec = 0.0f;
+	float LifetimeSec = 0.45f;
+	float StartScale = 1.0f;
+	FRotator SpinRate = FRotator::ZeroRotator;
+};
+
+struct FActiveSpellBurst
+{
+	TWeakObjectPtr<UStaticMeshComponent> PrimaryRing;
+	TWeakObjectPtr<UStaticMeshComponent> SecondaryRing;
+	TWeakObjectPtr<UPointLightComponent> BurstLight;
+	float AgeSec = 0.0f;
+	float DurationSec = 0.55f;
+	float StartScale = 0.6f;
+	float EndScale = 5.0f;
+	float StartLightIntensity = 18.0f;
+};
+
+constexpr int32 kMaxActiveSpellMotes = 48;
+constexpr int32 kMaxActiveSpellBursts = 16;
+
+TMap<TWeakObjectPtr<AFGWeapon>, FGrimoireVfxState> GGrimoireVfxStates;
+TArray<FTrackedSpellProjectile> GTrackedSpellProjectiles;
+TArray<FActiveSpellMote> GActiveSpellMotes;
+TArray<FActiveSpellBurst> GActiveSpellBursts;
+TSet<TWeakObjectPtr<AFGProjectile>> GExplodedSpellProjectiles;
+TWeakObjectPtr<AActor> GSpellVfxHostActor;
+TWeakObjectPtr<UWorld> GSpellVfxHostWorld;
+
 FTSTicker::FDelegateHandle GAnimTickerHandle;
 
 struct FFantisReservoirFluidVisual
@@ -3119,6 +3206,746 @@ void SyncSingleHoverPack1P(AFGHoverPack* HoverPack)
 	}
 }
 
+struct FFantisNobeliskProjectileSpec
+{
+	const TCHAR* BlueprintPath;
+	const TCHAR* ClassMatch;
+	const TWeakObjectPtr<UStaticMesh>* OrbCache;
+	FVector RelativeScale;
+	FLinearColor LightColor;
+};
+
+static const FFantisNobeliskProjectileSpec kNobeliskProjectileSpecs[] = {
+	{
+		TEXT("/Game/FactoryGame/Equipment/NobeliskDetonator/Ammo/BP_NobeliskClusterProjectile.BP_NobeliskClusterProjectile_C"),
+		TEXT("NobeliskClusterProjectile"),
+		&GCachedOrbFireballMesh,
+		FVector(0.55f),
+		FLinearColor(1.0f, 0.416f, 0.102f)
+	},
+	{
+		TEXT("/Game/FactoryGame/Equipment/NobeliskDetonator/BP_NobeliskExplosive.BP_NobeliskExplosive_C"),
+		TEXT("NobeliskExplosive"),
+		&GCachedOrbFireballMesh,
+		FVector(1.5f),
+		FLinearColor(1.0f, 0.416f, 0.102f)
+	},
+	{
+		TEXT("/Game/FactoryGame/Equipment/NobeliskDetonator/Ammo/BP_NobeliskGas.BP_NobeliskGas_C"),
+		TEXT("NobeliskGas"),
+		&GCachedOrbVenomMesh,
+		FVector(1.5f),
+		FLinearColor(0.157f, 0.878f, 0.333f)
+	},
+	{
+		TEXT("/Game/FactoryGame/Equipment/NobeliskDetonator/Ammo/BP_NobeliskShockwave.BP_NobeliskShockwave_C"),
+		TEXT("NobeliskShockwave"),
+		&GCachedOrbTempestMesh,
+		FVector(1.5f),
+		FLinearColor(0.133f, 0.722f, 1.0f)
+	},
+	{
+		TEXT("/Game/FactoryGame/Equipment/NobeliskDetonator/Ammo/BP_NobeliskCluster.BP_NobeliskCluster_C"),
+		TEXT("NobeliskCluster"),
+		&GCachedOrbClusterMesh,
+		FVector(1.5f),
+		FLinearColor(1.0f, 0.416f, 0.102f)
+	},
+	{
+		TEXT("/Game/FactoryGame/Equipment/NobeliskDetonator/Ammo/BP_NobeliskNuke.BP_NobeliskNuke_C"),
+		TEXT("NobeliskNuke"),
+		&GCachedOrbNovaMesh,
+		FVector(1.5f),
+		FLinearColor(1.0f, 0.816f, 0.251f)
+	},
+};
+
+UStaticMesh* ResolveNobeliskOrbMesh(const FString& HintName)
+{
+	if (HintName.Contains(TEXT("Gas"), ESearchCase::IgnoreCase))
+	{
+		return GCachedOrbVenomMesh.Get();
+	}
+	if (HintName.Contains(TEXT("Shock"), ESearchCase::IgnoreCase))
+	{
+		return GCachedOrbTempestMesh.Get();
+	}
+	if (HintName.Contains(TEXT("Cluster"), ESearchCase::IgnoreCase))
+	{
+		return GCachedOrbClusterMesh.Get();
+	}
+	if (HintName.Contains(TEXT("Nuke"), ESearchCase::IgnoreCase))
+	{
+		return GCachedOrbNovaMesh.Get();
+	}
+	return GCachedOrbFireballMesh.Get();
+}
+
+EFantisSpellElement ResolveSpellElementFromHint(const FString& HintName)
+{
+	if (HintName.Contains(TEXT("Gas"), ESearchCase::IgnoreCase))
+	{
+		return EFantisSpellElement::Venom;
+	}
+	if (HintName.Contains(TEXT("Shock"), ESearchCase::IgnoreCase))
+	{
+		return EFantisSpellElement::Tempest;
+	}
+	if (HintName.Contains(TEXT("Cluster"), ESearchCase::IgnoreCase))
+	{
+		return EFantisSpellElement::Cluster;
+	}
+	if (HintName.Contains(TEXT("Nuke"), ESearchCase::IgnoreCase))
+	{
+		return EFantisSpellElement::Nova;
+	}
+	return EFantisSpellElement::Fireball;
+}
+
+template <typename TAsset>
+TAsset* LoadKeepSpellAsset(const TCHAR* AssetPath, TWeakObjectPtr<TAsset>& CacheSlot)
+{
+	if (TAsset* Cached = CacheSlot.Get(); IsValid(Cached))
+	{
+		return Cached;
+	}
+	TAsset* Loaded = LoadObject<TAsset>(nullptr, AssetPath);
+	if (IsValid(Loaded))
+	{
+		FFantisFactoryModule::KeepAssetAlive(Loaded);
+		CacheSlot = Loaded;
+	}
+	return Loaded;
+}
+
+struct FFantisSpellElementStyle
+{
+	UMaterialInterface* PrimaryMat = nullptr;
+	UMaterialInterface* SecondaryMat = nullptr;
+	FLinearColor LightColor = FLinearColor(1.0f, 0.416f, 0.102f);
+};
+
+FFantisSpellElementStyle GetSpellElementStyle(const EFantisSpellElement Element)
+{
+	UMaterialInterface* EmberMat = LoadKeepSpellAsset(
+		TEXT("/FantisFactory/Materials/M_FF_EmberGlow.M_FF_EmberGlow"),
+		GCachedMatEmberGlow);
+
+	FFantisSpellElementStyle Style;
+	Style.PrimaryMat = EmberMat;
+	Style.SecondaryMat = EmberMat;
+
+	switch (Element)
+	{
+	case EFantisSpellElement::Venom:
+	{
+		UMaterialInterface* Emerald = LoadKeepSpellAsset(
+			TEXT("/FantisFactory/Materials/MI_FF_EmeraldRuneGlow.MI_FF_EmeraldRuneGlow"),
+			GCachedMatEmeraldGlow);
+		Style.PrimaryMat = IsValid(Emerald) ? Emerald : EmberMat;
+		Style.SecondaryMat = Style.PrimaryMat;
+		Style.LightColor = FLinearColor(0.157f, 0.878f, 0.333f);
+		break;
+	}
+	case EFantisSpellElement::Tempest:
+	{
+		UMaterialInterface* Cyan = LoadKeepSpellAsset(
+			TEXT("/FantisFactory/Materials/MI_FF_ArcaneCyanGlow.MI_FF_ArcaneCyanGlow"),
+			GCachedMatArcaneCyanGlow);
+		UMaterialInterface* Starlight = LoadKeepSpellAsset(
+			TEXT("/FantisFactory/Materials/MI_FF_CelestialStarlightGlow.MI_FF_CelestialStarlightGlow"),
+			GCachedMatStarlightGlow);
+		Style.PrimaryMat = IsValid(Cyan) ? Cyan : EmberMat;
+		Style.SecondaryMat = IsValid(Starlight) ? Starlight : Style.PrimaryMat;
+		Style.LightColor = FLinearColor(0.133f, 0.722f, 1.0f);
+		break;
+	}
+	case EFantisSpellElement::Cluster:
+	{
+		UMaterialInterface* Ruby = LoadKeepSpellAsset(
+			TEXT("/FantisFactory/Materials/MI_FF_RubyBerryGlow.MI_FF_RubyBerryGlow"),
+			GCachedMatRubyBerryGlow);
+		Style.PrimaryMat = IsValid(Ruby) ? Ruby : EmberMat;
+		Style.SecondaryMat = IsValid(EmberMat) ? EmberMat : Style.PrimaryMat;
+		Style.LightColor = FLinearColor(1.0f, 0.416f, 0.102f);
+		break;
+	}
+	case EFantisSpellElement::Nova:
+	{
+		UMaterialInterface* SunGold = LoadKeepSpellAsset(
+			TEXT("/FantisFactory/Materials/MI_FF_SunGoldGlow.MI_FF_SunGoldGlow"),
+			GCachedMatSunGoldGlow);
+		UMaterialInterface* AstralViolet = LoadKeepSpellAsset(
+			TEXT("/FantisFactory/Materials/MI_FF_AstralVioletGlow.MI_FF_AstralVioletGlow"),
+			GCachedMatAstralVioletGlow);
+		Style.PrimaryMat = IsValid(SunGold) ? SunGold : EmberMat;
+		Style.SecondaryMat = IsValid(AstralViolet) ? AstralViolet : Style.PrimaryMat;
+		Style.LightColor = FLinearColor(1.0f, 0.816f, 0.251f);
+		break;
+	}
+	case EFantisSpellElement::Fireball:
+	default:
+		Style.LightColor = FLinearColor(1.0f, 0.416f, 0.102f);
+		break;
+	}
+	return Style;
+}
+
+void DestroySpellVfxHost(UWorld* MatchWorld)
+{
+	const bool bShouldDestroy = (MatchWorld == nullptr)
+		|| (GSpellVfxHostWorld.Get() == MatchWorld)
+		|| !GSpellVfxHostWorld.IsValid();
+	if (!bShouldDestroy)
+	{
+		return;
+	}
+
+	for (FActiveSpellMote& Mote : GActiveSpellMotes)
+	{
+		if (UStaticMeshComponent* Comp = Mote.Comp.Get(); IsValid(Comp))
+		{
+			Comp->DestroyComponent();
+		}
+	}
+	GActiveSpellMotes.Reset();
+
+	for (FActiveSpellBurst& Burst : GActiveSpellBursts)
+	{
+		if (UStaticMeshComponent* R1 = Burst.PrimaryRing.Get(); IsValid(R1))
+		{
+			R1->DestroyComponent();
+		}
+		if (UStaticMeshComponent* R2 = Burst.SecondaryRing.Get(); IsValid(R2))
+		{
+			R2->DestroyComponent();
+		}
+		if (UPointLightComponent* L = Burst.BurstLight.Get(); IsValid(L))
+		{
+			L->DestroyComponent();
+		}
+	}
+	GActiveSpellBursts.Reset();
+
+	if (AActor* Host = GSpellVfxHostActor.Get(); IsValid(Host))
+	{
+		Host->Destroy();
+	}
+	GSpellVfxHostActor.Reset();
+	GSpellVfxHostWorld.Reset();
+}
+
+AActor* EnsureSpellVfxHost(UWorld* World)
+{
+	if (!IsValid(World) || !World->IsGameWorld() || IsRunningDedicatedServer() || IsRunningCommandlet())
+	{
+		return nullptr;
+	}
+	if (AActor* Existing = GSpellVfxHostActor.Get(); IsValid(Existing) && GSpellVfxHostWorld.Get() == World)
+	{
+		return Existing;
+	}
+
+	DestroySpellVfxHost(nullptr);
+
+	FActorSpawnParameters Params;
+	Params.ObjectFlags = RF_Transient;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AActor* Host = World->SpawnActor<AActor>(AActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, Params);
+	if (!IsValid(Host))
+	{
+		return nullptr;
+	}
+	Host->SetActorEnableCollision(false);
+	Host->SetActorTickEnabled(false);
+	Host->SetReplicates(false);
+
+	USceneComponent* Root = NewObject<USceneComponent>(Host, TEXT("FF_SpellVfxHostRoot"), RF_Transient);
+	if (IsValid(Root))
+	{
+		Root->SetMobility(EComponentMobility::Movable);
+		Host->SetRootComponent(Root);
+		Root->RegisterComponent();
+	}
+	GSpellVfxHostActor = Host;
+	GSpellVfxHostWorld = World;
+	return Host;
+}
+
+UStaticMeshComponent* CreateSpellVfxStaticMeshComp(
+	AActor* Owner,
+	USceneComponent* Parent,
+	const FName BaseTag,
+	UStaticMesh* Mesh,
+	UMaterialInterface* GlowMat)
+{
+	if (!IsValid(Owner) || !IsValid(Parent) || !IsValid(Mesh))
+	{
+		return nullptr;
+	}
+	UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(
+		Owner,
+		MakeUniqueObjectName(Owner, UStaticMeshComponent::StaticClass(), BaseTag),
+		RF_Transient);
+	if (!IsValid(Comp))
+	{
+		return nullptr;
+	}
+	Comp->ComponentTags.AddUnique(BaseTag);
+	Comp->SetMobility(EComponentMobility::Movable);
+	Comp->SetStaticMesh(Mesh);
+	if (IsValid(GlowMat))
+	{
+		Comp->SetMaterial(0, GlowMat);
+	}
+	Comp->SetCastShadow(false);
+	Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Comp->SetGenerateOverlapEvents(false);
+	Comp->SetCanEverAffectNavigation(false);
+	Comp->SetupAttachment(Parent);
+	Comp->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+	Comp->SetRelativeScale3D(FVector::OneVector);
+	Comp->RegisterComponent();
+	return Comp;
+}
+
+UPointLightComponent* CreateSpellVfxPointLight(
+	AActor* Owner,
+	USceneComponent* Parent,
+	const FName BaseTag,
+	const FLinearColor& Color,
+	const float AttenuationRadius,
+	const float Intensity)
+{
+	if (!IsValid(Owner) || !IsValid(Parent))
+	{
+		return nullptr;
+	}
+	UPointLightComponent* Light = NewObject<UPointLightComponent>(
+		Owner,
+		MakeUniqueObjectName(Owner, UPointLightComponent::StaticClass(), BaseTag),
+		RF_Transient);
+	if (!IsValid(Light))
+	{
+		return nullptr;
+	}
+	Light->ComponentTags.AddUnique(BaseTag);
+	Light->SetMobility(EComponentMobility::Movable);
+	Light->SetCastShadows(false);
+	Light->SetIntensityUnits(ELightUnits::Unitless);
+	Light->bUseInverseSquaredFalloff = false;
+	Light->SetAttenuationRadius(AttenuationRadius);
+	Light->SetIntensity(Intensity);
+	Light->SetLightColor(Color, true);
+	Light->SetupAttachment(Parent);
+	Light->SetRelativeLocation(FVector::ZeroVector);
+	Light->RegisterComponent();
+	return Light;
+}
+
+void SpawnSpellMote(
+	UWorld* World,
+	const FVector& Location,
+	const FVector& Velocity,
+	UMaterialInterface* GlowMat,
+	const float StartScale,
+	const float LifetimeSec)
+{
+	AActor* Host = EnsureSpellVfxHost(World);
+	UStaticMesh* MoteMesh = LoadKeepSpellAsset(
+		TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_SparkMote.SM_FF_Spell_SparkMote"),
+		GCachedSpellSparkMoteMesh);
+	if (!IsValid(Host) || !IsValid(Host->GetRootComponent()) || !IsValid(MoteMesh))
+	{
+		return;
+	}
+	if (GActiveSpellMotes.Num() >= kMaxActiveSpellMotes)
+	{
+		if (UStaticMeshComponent* Old = GActiveSpellMotes[0].Comp.Get(); IsValid(Old))
+		{
+			Old->DestroyComponent();
+		}
+		GActiveSpellMotes.RemoveAtSwap(0);
+	}
+
+	UStaticMeshComponent* Comp = CreateSpellVfxStaticMeshComp(
+		Host,
+		Host->GetRootComponent(),
+		TEXT("FF_SpellMote"),
+		MoteMesh,
+		GlowMat);
+	if (!IsValid(Comp))
+	{
+		return;
+	}
+
+	const FRotator RandRot(
+		FMath::FRandRange(-180.0f, 180.0f),
+		FMath::FRandRange(-180.0f, 180.0f),
+		FMath::FRandRange(-180.0f, 180.0f));
+	Comp->SetWorldLocationAndRotation(Location, RandRot);
+	Comp->SetWorldScale3D(FVector(StartScale));
+
+	FActiveSpellMote Entry;
+	Entry.Comp = Comp;
+	Entry.Location = Location;
+	Entry.Velocity = Velocity;
+	Entry.AgeSec = 0.0f;
+	Entry.LifetimeSec = FMath::Max(LifetimeSec, 0.05f);
+	Entry.StartScale = StartScale;
+	Entry.SpinRate = FRotator(
+		FMath::FRandRange(-280.0f, 280.0f),
+		FMath::FRandRange(-360.0f, 360.0f),
+		FMath::FRandRange(-280.0f, 280.0f));
+	GActiveSpellMotes.Add(MoveTemp(Entry));
+}
+
+void SpawnSpellBurst(
+	UWorld* World,
+	const FVector& Location,
+	const EFantisSpellElement Element,
+	const bool bIsClusterSub)
+{
+	AActor* Host = EnsureSpellVfxHost(World);
+	UStaticMesh* HaloMesh = LoadKeepSpellAsset(
+		TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_RuneHalo.SM_FF_Spell_RuneHalo"),
+		GCachedSpellRuneHaloMesh);
+	if (!IsValid(Host) || !IsValid(Host->GetRootComponent()) || !IsValid(HaloMesh))
+	{
+		return;
+	}
+
+	if (GActiveSpellBursts.Num() >= kMaxActiveSpellBursts)
+	{
+		if (UStaticMeshComponent* Old1 = GActiveSpellBursts[0].PrimaryRing.Get(); IsValid(Old1))
+		{
+			Old1->DestroyComponent();
+		}
+		if (UStaticMeshComponent* Old2 = GActiveSpellBursts[0].SecondaryRing.Get(); IsValid(Old2))
+		{
+			Old2->DestroyComponent();
+		}
+		if (UPointLightComponent* OldL = GActiveSpellBursts[0].BurstLight.Get(); IsValid(OldL))
+		{
+			OldL->DestroyComponent();
+		}
+		GActiveSpellBursts.RemoveAtSwap(0);
+	}
+
+	const FFantisSpellElementStyle Style = GetSpellElementStyle(Element);
+	float DurationSec = 0.52f;
+	float StartScale = 0.70f;
+	float EndScale = 6.8f;
+	float LightIntensity = 22.0f;
+	float LightRadius = 560.0f;
+	int32 SparkCount = 10;
+	float SparkSpeedMin = 240.0f;
+	float SparkSpeedMax = 520.0f;
+	float SparkScaleMin = 0.75f;
+	float SparkScaleMax = 1.35f;
+
+	if (Element == EFantisSpellElement::Nova)
+	{
+		DurationSec = 0.85f;
+		StartScale = 1.15f;
+		EndScale = 16.0f;
+		LightIntensity = 36.0f;
+		LightRadius = 1100.0f;
+		SparkCount = 16;
+		SparkSpeedMin = 360.0f;
+		SparkSpeedMax = 760.0f;
+		SparkScaleMin = 1.05f;
+		SparkScaleMax = 1.85f;
+	}
+	else if (bIsClusterSub)
+	{
+		DurationSec = 0.36f;
+		StartScale = 0.45f;
+		EndScale = 3.2f;
+		LightIntensity = 12.0f;
+		LightRadius = 380.0f;
+		SparkCount = 5;
+		SparkSpeedMin = 170.0f;
+		SparkSpeedMax = 360.0f;
+		SparkScaleMin = 0.55f;
+		SparkScaleMax = 0.95f;
+	}
+
+	const float InitYaw = FMath::FRandRange(0.0f, 360.0f);
+	UStaticMeshComponent* Ring1 = CreateSpellVfxStaticMeshComp(
+		Host,
+		Host->GetRootComponent(),
+		TEXT("FF_SpellBurstRing1"),
+		HaloMesh,
+		Style.PrimaryMat);
+	if (IsValid(Ring1))
+	{
+		Ring1->SetWorldLocationAndRotation(Location + FVector(0.0f, 0.0f, 8.0f), FRotator(0.0f, InitYaw, 0.0f));
+		Ring1->SetWorldScale3D(FVector(StartScale));
+	}
+
+	UStaticMeshComponent* Ring2 = CreateSpellVfxStaticMeshComp(
+		Host,
+		Host->GetRootComponent(),
+		TEXT("FF_SpellBurstRing2"),
+		HaloMesh,
+		Style.SecondaryMat);
+	if (IsValid(Ring2))
+	{
+		Ring2->SetWorldLocationAndRotation(
+			Location + FVector(0.0f, 0.0f, 10.0f),
+			FRotator(62.0f, InitYaw + 30.0f, 18.0f));
+		Ring2->SetWorldScale3D(FVector(StartScale * 0.82f));
+	}
+
+	UPointLightComponent* BurstLight = CreateSpellVfxPointLight(
+		Host,
+		Host->GetRootComponent(),
+		TEXT("FF_SpellBurstLight"),
+		Style.LightColor,
+		LightRadius,
+		LightIntensity);
+	if (IsValid(BurstLight))
+	{
+		BurstLight->SetWorldLocation(Location + FVector(0.0f, 0.0f, 24.0f));
+	}
+
+	FActiveSpellBurst Burst;
+	Burst.PrimaryRing = Ring1;
+	Burst.SecondaryRing = Ring2;
+	Burst.BurstLight = BurstLight;
+	Burst.AgeSec = 0.0f;
+	Burst.DurationSec = DurationSec;
+	Burst.StartScale = StartScale;
+	Burst.EndScale = EndScale;
+	Burst.StartLightIntensity = LightIntensity;
+	GActiveSpellBursts.Add(MoveTemp(Burst));
+
+	for (int32 i = 0; i < SparkCount; ++i)
+	{
+		FVector Dir = FMath::VRand();
+		Dir.Z = FMath::Abs(Dir.Z) * 0.85f + 0.20f;
+		Dir = Dir.GetSafeNormal();
+		const float Speed = FMath::FRandRange(SparkSpeedMin, SparkSpeedMax);
+		const float Scale = FMath::FRandRange(SparkScaleMin, SparkScaleMax);
+		const float Life = FMath::FRandRange(0.35f, Element == EFantisSpellElement::Nova ? 0.85f : 0.58f);
+		UMaterialInterface* SparkMat = (Element == EFantisSpellElement::Nova && (i % 2 == 1))
+			? Style.SecondaryMat
+			: Style.PrimaryMat;
+		SpawnSpellMote(Host->GetWorld(), Location + Dir * 14.0f, Dir * Speed, SparkMat, Scale, Life);
+	}
+}
+
+void TickSpellVfx(const float Dt)
+{
+	// 1. Tracked Spell Orb Projectiles (flight trails + landing stick + explosion fallback)
+	for (int32 i = GTrackedSpellProjectiles.Num() - 1; i >= 0; --i)
+	{
+		FTrackedSpellProjectile& Entry = GTrackedSpellProjectiles[i];
+		AFGProjectile* Proj = Entry.Projectile.Get();
+		if (!IsValid(Proj) || !IsValid(Proj->GetWorld()) || Proj->IsActorBeingDestroyed())
+		{
+			GTrackedSpellProjectiles.RemoveAtSwap(i);
+			continue;
+		}
+		static const FBoolProperty* HasExplodedProp = FindFProperty<FBoolProperty>(
+			AFGProjectile::StaticClass(),
+			TEXT("mHasExploded"));
+		const bool bHasExploded = HasExplodedProp ? HasExplodedProp->GetPropertyValue_InContainer(Proj) : false;
+		if (bHasExploded && !Entry.bExplodedHandled)
+		{
+			FFantisVisualPatcher::OnNobeliskProjectileExploded(Proj);
+		}
+		if (Entry.bExplodedHandled)
+		{
+			GTrackedSpellProjectiles.RemoveAtSwap(i);
+			continue;
+		}
+
+		UWorld* World = Proj->GetWorld();
+		const FVector CurrLoc = Proj->GetActorLocation();
+		const FVector ActorVel = Proj->GetVelocity();
+		const FVector DeltaVel = (Entry.AgeSec > KINDA_SMALL_NUMBER && Dt > KINDA_SMALL_NUMBER)
+			? (CurrLoc - Entry.PrevLocation) / Dt
+			: ActorVel;
+		const FVector Vel = (Entry.AgeSec > 0.04f && !DeltaVel.IsNearlyZero(1.0f)) ? DeltaVel : ActorVel;
+		const float MoveSpeed = Vel.Size();
+		const float ActorSpeed = ActorVel.Size();
+		Entry.AgeSec += Dt;
+		Entry.PrevLocation = CurrLoc;
+
+		const bool bJustStuckNow = !Entry.bIsStuck
+			&& (Proj->GetAttachParentActor() != nullptr
+				|| (Entry.AgeSec > 0.14f && MoveSpeed <= 25.0f && ActorSpeed <= 25.0f));
+		if (bJustStuckNow)
+		{
+			Entry.bIsStuck = true;
+			Entry.MoteAccumSec = 0.0f;
+			if (UStaticMeshComponent* Comet = Entry.CometTrailSMC.Get(); IsValid(Comet))
+			{
+				Comet->SetVisibility(false, false);
+				Comet->SetHiddenInGame(true, false);
+			}
+			if (UStaticMeshComponent* Halo = Entry.StuckHaloSMC.Get(); IsValid(Halo))
+			{
+				Halo->SetVisibility(true, false);
+				Halo->SetHiddenInGame(false, false);
+			}
+			FFantisAudioPatcher::PlaySpellStickSFX(World, CurrLoc, Entry.Element);
+
+			const FFantisSpellElementStyle Style = GetSpellElementStyle(Entry.Element);
+			const int32 StickSparks = Entry.bIsClusterSub ? 2 : 4;
+			for (int32 s = 0; s < StickSparks; ++s)
+			{
+				FVector Scatter = FMath::VRand();
+				Scatter.Z = FMath::Abs(Scatter.Z) + 0.25f;
+				Scatter = Scatter.GetSafeNormal();
+				SpawnSpellMote(
+					World,
+					CurrLoc,
+					Scatter * FMath::FRandRange(110.0f, 220.0f),
+					Style.PrimaryMat,
+					Entry.bIsClusterSub ? 0.45f : 0.65f,
+					0.32f);
+			}
+		}
+
+		const FFantisSpellElementStyle Style = GetSpellElementStyle(Entry.Element);
+		if (!Entry.bIsStuck)
+		{
+			if (UStaticMeshComponent* Comet = Entry.CometTrailSMC.Get(); IsValid(Comet))
+			{
+				const FVector FlightDir = !Vel.IsNearlyZero(5.0f) ? Vel.GetSafeNormal() : Proj->GetActorForwardVector();
+				FRotator TrailRot = FlightDir.Rotation();
+				TrailRot.Roll = FMath::Fmod(Entry.AgeSec * 540.0f, 360.0f);
+				Comet->SetWorldRotation(TrailRot);
+				const float SubMult = Entry.bIsClusterSub ? 0.58f : 1.0f;
+				const float StretchX = FMath::Clamp(MoveSpeed / 950.0f, 0.55f, 1.85f) * SubMult;
+				const float RadYZ = 0.92f * SubMult;
+				Comet->SetWorldScale3D(FVector(StretchX, RadYZ, RadYZ));
+			}
+
+			Entry.MoteAccumSec += Dt;
+			const float EmitInterval = Entry.bIsClusterSub ? 0.085f : 0.042f;
+			if (Entry.MoteAccumSec >= EmitInterval)
+			{
+				Entry.MoteAccumSec = 0.0f;
+				const FVector FlightDir = !Vel.IsNearlyZero(5.0f) ? Vel.GetSafeNormal() : Proj->GetActorForwardVector();
+				const FVector Jitter = FVector(
+					FMath::FRandRange(-45.0f, 45.0f),
+					FMath::FRandRange(-45.0f, 45.0f),
+					FMath::FRandRange(-45.0f, 45.0f));
+				SpawnSpellMote(
+					World,
+					CurrLoc - FlightDir * 14.0f,
+					-FlightDir * 95.0f + Jitter,
+					Style.PrimaryMat,
+					Entry.bIsClusterSub ? 0.45f : 0.72f,
+					0.36f);
+			}
+		}
+		else
+		{
+			const float Pulse = 0.86f + 0.18f * FMath::Sin(Entry.AgeSec * 5.2f);
+			if (UStaticMeshComponent* Halo = Entry.StuckHaloSMC.Get(); IsValid(Halo))
+			{
+				const float BaseScale = (Entry.Element == EFantisSpellElement::Nova ? 1.25f : 0.90f)
+					* (Entry.bIsClusterSub ? 0.55f : 1.0f);
+				Halo->SetWorldScale3D(FVector(BaseScale * Pulse));
+				Halo->SetWorldRotation(FRotator(0.0f, FMath::Fmod(Entry.AgeSec * 115.0f, 360.0f), 0.0f));
+			}
+			if (UPointLightComponent* Light = Entry.GlowLight.Get(); IsValid(Light))
+			{
+				Light->SetIntensity((Entry.bIsClusterSub ? 3.2f : 5.5f) + 2.4f * FMath::Sin(Entry.AgeSec * 5.2f));
+			}
+			Entry.MoteAccumSec += Dt;
+			if (Entry.MoteAccumSec >= (Entry.bIsClusterSub ? 0.35f : 0.22f))
+			{
+				Entry.MoteAccumSec = 0.0f;
+				const FVector Drift(
+					FMath::FRandRange(-28.0f, 28.0f),
+					FMath::FRandRange(-28.0f, 28.0f),
+					FMath::FRandRange(85.0f, 145.0f));
+				SpawnSpellMote(
+					World,
+					CurrLoc + FVector(FMath::FRandRange(-8.0f, 8.0f), FMath::FRandRange(-8.0f, 8.0f), 6.0f),
+					Drift,
+					(Entry.Element == EFantisSpellElement::Nova) ? Style.SecondaryMat : Style.PrimaryMat,
+					Entry.bIsClusterSub ? 0.35f : 0.52f,
+					0.45f);
+			}
+		}
+	}
+
+	// 2. Pooled flying spark motes
+	for (int32 i = GActiveSpellMotes.Num() - 1; i >= 0; --i)
+	{
+		FActiveSpellMote& Mote = GActiveSpellMotes[i];
+		UStaticMeshComponent* Comp = Mote.Comp.Get();
+		Mote.AgeSec += Dt;
+		if (!IsValid(Comp) || Mote.AgeSec >= Mote.LifetimeSec)
+		{
+			if (IsValid(Comp))
+			{
+				Comp->DestroyComponent();
+			}
+			GActiveSpellMotes.RemoveAtSwap(i);
+			continue;
+		}
+		Mote.Location += Mote.Velocity * Dt;
+		Mote.Velocity.Z -= 240.0f * Dt;
+		const float Alpha = 1.0f - (Mote.AgeSec / Mote.LifetimeSec);
+		const float Scale = FMath::Max(Mote.StartScale * Alpha, 0.01f);
+		Comp->SetWorldLocationAndRotation(
+			Mote.Location,
+			Comp->GetComponentRotation() + Mote.SpinRate * Dt);
+		Comp->SetWorldScale3D(FVector(Scale));
+	}
+
+	// 3. Expanding elemental detonation rune rings + light burst
+	for (int32 i = GActiveSpellBursts.Num() - 1; i >= 0; --i)
+	{
+		FActiveSpellBurst& Burst = GActiveSpellBursts[i];
+		Burst.AgeSec += Dt;
+		if (Burst.AgeSec >= Burst.DurationSec)
+		{
+			if (UStaticMeshComponent* R1 = Burst.PrimaryRing.Get(); IsValid(R1))
+			{
+				R1->DestroyComponent();
+			}
+			if (UStaticMeshComponent* R2 = Burst.SecondaryRing.Get(); IsValid(R2))
+			{
+				R2->DestroyComponent();
+			}
+			if (UPointLightComponent* L = Burst.BurstLight.Get(); IsValid(L))
+			{
+				L->DestroyComponent();
+			}
+			GActiveSpellBursts.RemoveAtSwap(i);
+			continue;
+		}
+		const float U = FMath::Clamp(Burst.AgeSec / Burst.DurationSec, 0.0f, 1.0f);
+		const float Ease = 1.0f - FMath::Pow(1.0f - U, 2.5f);
+		const float RingScaleXY = FMath::Lerp(Burst.StartScale, Burst.EndScale, Ease);
+		const float RingScaleZ = FMath::Lerp(1.25f, 0.25f, U);
+		if (UStaticMeshComponent* R1 = Burst.PrimaryRing.Get(); IsValid(R1))
+		{
+			R1->SetWorldScale3D(FVector(RingScaleXY, RingScaleXY, RingScaleZ));
+			R1->AddWorldRotation(FRotator(0.0f, 180.0f * Dt, 0.0f));
+		}
+		if (UStaticMeshComponent* R2 = Burst.SecondaryRing.Get(); IsValid(R2))
+		{
+			const float R2XY = RingScaleXY * 0.85f;
+			R2->SetWorldScale3D(FVector(R2XY, R2XY, RingScaleZ));
+			R2->AddWorldRotation(FRotator(0.0f, -240.0f * Dt, 90.0f * Dt));
+		}
+		if (UPointLightComponent* L = Burst.BurstLight.Get(); IsValid(L))
+		{
+			L->SetIntensity(Burst.StartLightIntensity * FMath::Pow(1.0f - U, 1.8f));
+		}
+	}
+}
+
 bool TickVisualAnimations(float DeltaTime)
 {
 	if (!IsInGameThread() || IsRunningDedicatedServer())
@@ -3513,6 +4340,29 @@ bool TickVisualAnimations(float DeltaTime)
 		SyncSingleHoverPack1P(HoverPack);
 	}
 
+	for (int32 i = GTrackedBoomBoxPlayers.Num() - 1; i >= 0; --i)
+	{
+		AFGBoomBoxPlayer* BoomBoxPlayer = GTrackedBoomBoxPlayers[i].Get();
+		if (!IsValid(BoomBoxPlayer) || !IsValid(BoomBoxPlayer->GetWorld()) || BoomBoxPlayer->IsActorBeingDestroyed())
+		{
+			GTrackedBoomBoxPlayers.RemoveAtSwap(i);
+			continue;
+		}
+		FFantisVisualPatcher::SyncSingleBoomBoxPlayer(BoomBoxPlayer);
+	}
+
+	for (int32 i = GTrackedNobeliskWeapons.Num() - 1; i >= 0; --i)
+	{
+		AFGWeapon* Weapon = GTrackedNobeliskWeapons[i].Get();
+		if (!IsValid(Weapon) || !IsValid(Weapon->GetWorld()) || Weapon->IsActorBeingDestroyed())
+		{
+			GTrackedNobeliskWeapons.RemoveAtSwap(i);
+			continue;
+		}
+		FFantisVisualPatcher::SyncSingleNobeliskWeapon(Weapon);
+	}
+
+	TickSpellVfx(Dt);
 	TickSkyRuneAnimations(Dt);
 	TickBifrostSequences(Dt);
 	TickFluidVisuals(DeltaTime);
@@ -6966,6 +7816,67 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 					PatchMamEquipmentVisuals(Self, Self->IsEquipped() && !Self->IsHidden());
 				}
 			});
+		GWeaponOnRepMagObjHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGWeapon::OnRep_CurrentMagazineObject,
+			[](AFGWeapon* Self, UFGAmmoType* /*OldMagazineObject*/)
+			{
+				if (Self)
+				{
+					PatchMamEquipmentVisuals(Self, Self->IsEquipped() && !Self->IsHidden());
+				}
+			});
+		GBoomBoxBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBoomBoxPlayer,
+			BeginPlay,
+			[](AFGBoomBoxPlayer* Self)
+			{
+				PatchBoomBoxPlayerVisuals(Self);
+			});
+		GBoomBoxSetModeHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGBoomBoxPlayer::SetMode,
+			[](AFGBoomBoxPlayer* Self, EBoomBoxMode /*Mode*/)
+			{
+				PatchBoomBoxPlayerVisuals(Self);
+			});
+		GBoomBoxModeChangedHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBoomBoxPlayer,
+			OnModeChanged_Implementation,
+			[](AFGBoomBoxPlayer* Self)
+			{
+				PatchBoomBoxPlayerVisuals(Self);
+			});
+		GBoomBoxUpdateCamMatsHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGBoomBoxPlayer::UpdateMaterialsFromCameraMode,
+			[](AFGBoomBoxPlayer* Self)
+			{
+				PatchBoomBoxPlayerVisuals(Self);
+			});
+		GProjectilePostInitHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGProjectile,
+			PostInitializeComponents,
+			[](AFGProjectile* Self)
+			{
+				PatchNobeliskProjectileActor(Self);
+			});
+		GProjectileExplodeHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGProjectile,
+			OnExplode_Implementation,
+			[](AFGProjectile* Self)
+			{
+				OnNobeliskProjectileExploded(Self);
+			});
+		GChargedWeaponSecFireHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGChargedWeapon::ExecuteSecondaryFire,
+			[](AFGChargedWeapon* Self)
+			{
+				if (IsValid(Self) && Self->GetClass()->GetName().Contains(TEXT("NobeliskDetonator"), ESearchCase::IgnoreCase))
+				{
+					NotifyGrimoireDetonateFlash(Self);
+					const APawn* InstPawn = Self->GetInstigator();
+					const bool bLocal2D = IsValid(InstPawn) && InstPawn->IsLocallyControlled();
+					FFantisAudioPatcher::PlayGrimoireDetonateTriggerSFX(Self->GetWorld(), Self->GetActorLocation(), bLocal2D);
+				}
+			});
 		GStunSpearEquipHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGEquipmentStunSpear,
 			Equip,
@@ -7281,6 +8192,54 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 						GTrackedHoverPacks.RemoveAtSwap(i);
 					}
 				}
+				for (int32 i = GTrackedBoomBoxPlayers.Num() - 1; i >= 0; --i)
+				{
+					AFGBoomBoxPlayer* BoomBoxPlayer = GTrackedBoomBoxPlayers[i].Get();
+					if (!IsValid(BoomBoxPlayer) || CleanupWorld == nullptr || BoomBoxPlayer->GetWorld() == CleanupWorld)
+					{
+						GTrackedBoomBoxPlayers.RemoveAtSwap(i);
+					}
+				}
+				for (int32 i = GTrackedNobeliskWeapons.Num() - 1; i >= 0; --i)
+				{
+					AFGWeapon* Weapon = GTrackedNobeliskWeapons[i].Get();
+					if (!IsValid(Weapon) || CleanupWorld == nullptr || Weapon->GetWorld() == CleanupWorld)
+					{
+						GTrackedNobeliskWeapons.RemoveAtSwap(i);
+					}
+				}
+				DestroySpellVfxHost(CleanupWorld);
+				for (int32 i = GTrackedSpellProjectiles.Num() - 1; i >= 0; --i)
+				{
+					AFGProjectile* Proj = GTrackedSpellProjectiles[i].Projectile.Get();
+					if (!IsValid(Proj) || CleanupWorld == nullptr || Proj->GetWorld() == CleanupWorld)
+					{
+						GTrackedSpellProjectiles.RemoveAtSwap(i);
+					}
+				}
+				for (auto It = GGrimoireVfxStates.CreateIterator(); It; ++It)
+				{
+					AFGWeapon* Weapon = It.Key().Get();
+					if (!IsValid(Weapon) || CleanupWorld == nullptr || Weapon->GetWorld() == CleanupWorld)
+					{
+						It.RemoveCurrent();
+					}
+				}
+				if (CleanupWorld == nullptr)
+				{
+					GExplodedSpellProjectiles.Reset();
+				}
+				else
+				{
+					for (auto It = GExplodedSpellProjectiles.CreateIterator(); It; ++It)
+					{
+						AFGProjectile* Proj = It->Get();
+						if (!IsValid(Proj) || Proj->GetWorld() == CleanupWorld)
+						{
+							It.RemoveCurrent();
+						}
+					}
+				}
 			});
 	}
 #endif
@@ -7410,6 +8369,46 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		{
 			UNSUBSCRIBE_METHOD(AFGWeapon::InitializeMagazineObject, GWeaponInitMagHandle);
 			GWeaponInitMagHandle.Reset();
+		}
+		if (GWeaponOnRepMagObjHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGWeapon::OnRep_CurrentMagazineObject, GWeaponOnRepMagObjHandle);
+			GWeaponOnRepMagObjHandle.Reset();
+		}
+		if (GBoomBoxBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBoomBoxPlayer, BeginPlay, GBoomBoxBeginPlayHandle);
+			GBoomBoxBeginPlayHandle.Reset();
+		}
+		if (GBoomBoxSetModeHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGBoomBoxPlayer::SetMode, GBoomBoxSetModeHandle);
+			GBoomBoxSetModeHandle.Reset();
+		}
+		if (GBoomBoxModeChangedHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBoomBoxPlayer, OnModeChanged_Implementation, GBoomBoxModeChangedHandle);
+			GBoomBoxModeChangedHandle.Reset();
+		}
+		if (GBoomBoxUpdateCamMatsHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGBoomBoxPlayer::UpdateMaterialsFromCameraMode, GBoomBoxUpdateCamMatsHandle);
+			GBoomBoxUpdateCamMatsHandle.Reset();
+		}
+		if (GProjectilePostInitHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGProjectile, PostInitializeComponents, GProjectilePostInitHandle);
+			GProjectilePostInitHandle.Reset();
+		}
+		if (GProjectileExplodeHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGProjectile, OnExplode_Implementation, GProjectileExplodeHandle);
+			GProjectileExplodeHandle.Reset();
+		}
+		if (GChargedWeaponSecFireHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGChargedWeapon::ExecuteSecondaryFire, GChargedWeaponSecFireHandle);
+			GChargedWeaponSecFireHandle.Reset();
 		}
 		if (GStunSpearEquipHandle.IsValid())
 		{
@@ -7630,6 +8629,28 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GTrackedResourceScanners.Reset();
 	GTrackedPlayerCharacters.Reset();
 	GTrackedHoverPacks.Reset();
+	GTrackedBoomBoxPlayers.Reset();
+	GTrackedNobeliskWeapons.Reset();
+	DestroySpellVfxHost(nullptr);
+	GTrackedSpellProjectiles.Reset();
+	GGrimoireVfxStates.Reset();
+	GExplodedSpellProjectiles.Reset();
+	GCachedBardicBoomboxMesh.Reset();
+	GCachedOrbFireballMesh.Reset();
+	GCachedOrbVenomMesh.Reset();
+	GCachedOrbTempestMesh.Reset();
+	GCachedOrbClusterMesh.Reset();
+	GCachedOrbNovaMesh.Reset();
+	GCachedSpellCometTrailMesh.Reset();
+	GCachedSpellRuneHaloMesh.Reset();
+	GCachedSpellSparkMoteMesh.Reset();
+	GCachedMatEmberGlow.Reset();
+	GCachedMatEmeraldGlow.Reset();
+	GCachedMatArcaneCyanGlow.Reset();
+	GCachedMatRubyBerryGlow.Reset();
+	GCachedMatSunGoldGlow.Reset();
+	GCachedMatAstralVioletGlow.Reset();
+	GCachedMatStarlightGlow.Reset();
 	GCachedPioneerGloveBC.Reset();
 	GCachedPioneerGloveN.Reset();
 	GCachedPioneerGloveMREA.Reset();
@@ -13256,6 +14277,56 @@ bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
 	UStaticMesh* SteamTimberSaw = LoadKeepEquipmentMesh(
 		TEXT("/FantisFactory/Tier03/Equipment/SM_FF_SteamTimberSaw.SM_FF_SteamTimberSaw"),
 		GCachedSteamTimberSawMesh);
+	UStaticMesh* BardicBoombox = LoadKeepEquipmentMesh(
+		TEXT("/FantisFactory/Shop/Equipment/SM_FF_BardicBoombox.SM_FF_BardicBoombox"),
+		GCachedBardicBoomboxMesh);
+	UStaticMesh* OrbFireball = LoadKeepEquipmentMesh(
+		TEXT("/FantisFactory/MAM/Equipment/SM_FF_Orb_Fireball.SM_FF_Orb_Fireball"),
+		GCachedOrbFireballMesh);
+	UStaticMesh* OrbVenom = LoadKeepEquipmentMesh(
+		TEXT("/FantisFactory/MAM/Equipment/SM_FF_Orb_Venom.SM_FF_Orb_Venom"),
+		GCachedOrbVenomMesh);
+	UStaticMesh* OrbTempest = LoadKeepEquipmentMesh(
+		TEXT("/FantisFactory/MAM/Equipment/SM_FF_Orb_Tempest.SM_FF_Orb_Tempest"),
+		GCachedOrbTempestMesh);
+	UStaticMesh* OrbCluster = LoadKeepEquipmentMesh(
+		TEXT("/FantisFactory/MAM/Equipment/SM_FF_Orb_Cluster.SM_FF_Orb_Cluster"),
+		GCachedOrbClusterMesh);
+	UStaticMesh* OrbNova = LoadKeepEquipmentMesh(
+		TEXT("/FantisFactory/MAM/Equipment/SM_FF_Orb_Nova.SM_FF_Orb_Nova"),
+		GCachedOrbNovaMesh);
+	LoadKeepSpellAsset(
+		TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_CometTrail.SM_FF_Spell_CometTrail"),
+		GCachedSpellCometTrailMesh);
+	LoadKeepSpellAsset(
+		TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_RuneHalo.SM_FF_Spell_RuneHalo"),
+		GCachedSpellRuneHaloMesh);
+	LoadKeepSpellAsset(
+		TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_SparkMote.SM_FF_Spell_SparkMote"),
+		GCachedSpellSparkMoteMesh);
+	LoadKeepSpellAsset(
+		TEXT("/FantisFactory/Materials/M_FF_EmberGlow.M_FF_EmberGlow"),
+		GCachedMatEmberGlow);
+	LoadKeepSpellAsset(
+		TEXT("/FantisFactory/Materials/MI_FF_EmeraldRuneGlow.MI_FF_EmeraldRuneGlow"),
+		GCachedMatEmeraldGlow);
+	LoadKeepSpellAsset(
+		TEXT("/FantisFactory/Materials/MI_FF_ArcaneCyanGlow.MI_FF_ArcaneCyanGlow"),
+		GCachedMatArcaneCyanGlow);
+	LoadKeepSpellAsset(
+		TEXT("/FantisFactory/Materials/MI_FF_RubyBerryGlow.MI_FF_RubyBerryGlow"),
+		GCachedMatRubyBerryGlow);
+	LoadKeepSpellAsset(
+		TEXT("/FantisFactory/Materials/MI_FF_SunGoldGlow.MI_FF_SunGoldGlow"),
+		GCachedMatSunGoldGlow);
+	LoadKeepSpellAsset(
+		TEXT("/FantisFactory/Materials/MI_FF_AstralVioletGlow.MI_FF_AstralVioletGlow"),
+		GCachedMatAstralVioletGlow);
+	LoadKeepSpellAsset(
+		TEXT("/FantisFactory/Materials/MI_FF_CelestialStarlightGlow.MI_FF_CelestialStarlightGlow"),
+		GCachedMatStarlightGlow);
+
+	ApplyNobeliskProjectileOverrides();
 
 	if (GEngine != nullptr)
 	{
@@ -13271,6 +14342,22 @@ bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
 				{
 					PatchHoverPack1PVisuals(*It);
 				}
+				for (TActorIterator<AFGBoomBoxPlayer> It(World); It; ++It)
+				{
+					PatchBoomBoxPlayerVisuals(*It);
+				}
+				for (TActorIterator<AFGWeapon> It(World); It; ++It)
+				{
+					AFGWeapon* Weapon = *It;
+					if (IsValid(Weapon) && Weapon->GetClass()->GetName().Contains(TEXT("NobeliskDetonator"), ESearchCase::IgnoreCase))
+					{
+						PatchMamEquipmentVisuals(Weapon, Weapon->IsEquipped() && !Weapon->IsHidden());
+					}
+				}
+				for (TActorIterator<AFGProjectile> It(World); It; ++It)
+				{
+					PatchNobeliskProjectileActor(*It);
+				}
 			}
 		}
 	}
@@ -13279,7 +14366,9 @@ bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
 		&& IsValid(BoltLauncher) && bObjectScannerReskinOk && bPioneerGlovesOk && IsValid(AlchDetonator)
 		&& IsValid(BrassZipline) && IsValid(HerbalElixir) && IsValid(PlagueMask) && IsValid(SpringGreave)
 		&& IsValid(AetherWings) && IsValid(ArcaneArquebus) && IsValid(HoverCloak)
-		&& IsValid(HoverGripL) && IsValid(HoverGripR) && IsValid(SteamTimberSaw);
+		&& IsValid(HoverGripL) && IsValid(HoverGripR) && IsValid(SteamTimberSaw)
+		&& IsValid(BardicBoombox) && IsValid(OrbFireball) && IsValid(OrbVenom)
+		&& IsValid(OrbTempest) && IsValid(OrbCluster) && IsValid(OrbNova);
 }
 
 void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun* BuildGun, bool bEnsureReplacementVisible)
@@ -13660,6 +14749,726 @@ void FFantisVisualPatcher::PatchHoverPack1PVisuals(AFGHoverPack* HoverPack)
 	SyncSingleHoverPack1P(HoverPack);
 }
 
+void FFantisVisualPatcher::SyncSingleBoomBoxPlayer(AFGBoomBoxPlayer* BoomBoxPlayer)
+{
+	if (!IsValid(BoomBoxPlayer) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	UStaticMesh* BardicMesh = GCachedBardicBoomboxMesh.Get();
+	if (!IsValid(BardicMesh))
+	{
+		return;
+	}
+	USkeletalMeshComponent* BoomBoxMesh = BoomBoxPlayer->mMesh.Get();
+	if (!IsValid(BoomBoxMesh))
+	{
+		return;
+	}
+
+	BoomBoxMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	if (BoomBoxMesh->bRenderInMainPass)
+	{
+		HideMeshRenderPassKeepVisibility(BoomBoxMesh);
+	}
+
+	const FName PartTag(TEXT("FF_BardicBoomboxMesh"));
+	UStaticMeshComponent* PartSMC = nullptr;
+	for (USceneComponent* Child : BoomBoxMesh->GetAttachChildren())
+	{
+		if (UStaticMeshComponent* Candidate = Cast<UStaticMeshComponent>(Child))
+		{
+			if (Candidate->ComponentTags.Contains(PartTag) || Candidate->GetName().StartsWith(TEXT("FF_BardicBoomboxMesh")))
+			{
+				PartSMC = Candidate;
+				break;
+			}
+		}
+	}
+	if (!IsValid(PartSMC))
+	{
+		const USkeletalMesh* SkelAsset = BoomBoxMesh->GetSkeletalMeshAsset();
+		const FName AttachBone(TEXT("Boombox_JNT"));
+		const bool bHasBone = IsValid(SkelAsset) && SkelAsset->GetRefSkeleton().FindBoneIndex(AttachBone) != INDEX_NONE;
+		PartSMC = bHasBone
+			? AttachPartToRefBoneSpace(BoomBoxPlayer, BoomBoxMesh, AttachBone, PartTag, BardicMesh)
+			: AttachOrRefreshVehicleStaticPart(BoomBoxPlayer, BoomBoxMesh, NAME_None, PartTag, BardicMesh);
+		if (IsValid(PartSMC))
+		{
+			PartSMC->EmptyOverrideMaterials();
+		}
+	}
+	if (!IsValid(PartSMC))
+	{
+		return;
+	}
+
+	const bool bShow = BoomBoxMesh->IsVisible() && !BoomBoxMesh->bHiddenInGame && !BoomBoxPlayer->IsHidden();
+	if (PartSMC->bOnlyOwnerSee != BoomBoxMesh->bOnlyOwnerSee)
+	{
+		PartSMC->SetOnlyOwnerSee(BoomBoxMesh->bOnlyOwnerSee);
+	}
+	if (PartSMC->bOwnerNoSee != BoomBoxMesh->bOwnerNoSee)
+	{
+		PartSMC->SetOwnerNoSee(BoomBoxMesh->bOwnerNoSee);
+	}
+	if (PartSMC->IsVisible() != bShow)
+	{
+		PartSMC->SetVisibility(bShow, false);
+	}
+	if (PartSMC->bHiddenInGame == bShow)
+	{
+		PartSMC->SetHiddenInGame(!bShow, false);
+	}
+}
+
+void FFantisVisualPatcher::SyncSingleNobeliskWeapon(AFGWeapon* Weapon)
+{
+	if (!IsValid(Weapon) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	if (IsValid(Weapon->mEjectMagazineMesh) && Weapon->mEjectMagazineMesh->bRenderInMainPass)
+	{
+		HideMeshRenderPassOnly(Weapon->mEjectMagazineMesh);
+	}
+
+	USkeletalMeshComponent* MagSkel = Weapon->mCurrentMagazineMesh.Get();
+	const USkeletalMesh* SkelAsset = IsValid(MagSkel) ? MagSkel->GetSkeletalMeshAsset() : nullptr;
+	FString Hint = IsValid(SkelAsset) ? SkelAsset->GetName() : FString();
+	if (!Hint.Contains(TEXT("Gas"), ESearchCase::IgnoreCase)
+		&& !Hint.Contains(TEXT("Shock"), ESearchCase::IgnoreCase)
+		&& !Hint.Contains(TEXT("Cluster"), ESearchCase::IgnoreCase)
+		&& !Hint.Contains(TEXT("Nuke"), ESearchCase::IgnoreCase)
+		&& !Hint.Contains(TEXT("Standard"), ESearchCase::IgnoreCase))
+	{
+		if (Weapon->mCurrentAmmunitionClass)
+		{
+			Hint = Weapon->mCurrentAmmunitionClass->GetName();
+		}
+		else if (Weapon->mDesiredAmmoClass)
+		{
+			Hint = Weapon->mDesiredAmmoClass->GetName();
+		}
+	}
+
+	const EFantisSpellElement Element = ResolveSpellElementFromHint(Hint);
+	const FFantisSpellElementStyle Style = GetSpellElementStyle(Element);
+	const double NowSec = FPlatformTime::Seconds();
+	FGrimoireVfxState& VfxState = GGrimoireVfxStates.FindOrAdd(Weapon);
+	const float Dt = (VfxState.LastTickSec > 0.0)
+		? FMath::Clamp(static_cast<float>(NowSec - VfxState.LastTickSec), 0.0f, 0.05f)
+		: 0.0f;
+	VfxState.LastTickSec = NowSec;
+
+	float ChargePct = 0.0f;
+	if (const AFGChargedWeapon* ChargedWeapon = Cast<AFGChargedWeapon>(Weapon))
+	{
+		ChargePct = FMath::Clamp(ChargedWeapon->GetChargePct(), 0.0f, 1.0f);
+	}
+	const float FlashAlpha = FMath::Clamp(
+		1.0f - static_cast<float>((NowSec - VfxState.LastDetonateFlashSec) / 0.45),
+		0.0f,
+		1.0f);
+	const float SpinSpeedDeg = 45.0f + 280.0f * ChargePct + 420.0f * FlashAlpha;
+	VfxState.SpinPhase = FMath::Fmod(VfxState.SpinPhase + SpinSpeedDeg * Dt, 360.0f);
+
+	auto MirrorCompVisibility = [](USceneComponent* TargetComp, const USceneComponent* RefComp, const bool bShow)
+	{
+		if (!IsValid(TargetComp) || !IsValid(RefComp))
+		{
+			return;
+		}
+		if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(TargetComp))
+		{
+			if (const UPrimitiveComponent* RefPrim = Cast<UPrimitiveComponent>(RefComp))
+			{
+				if (Prim->bOnlyOwnerSee != RefPrim->bOnlyOwnerSee)
+				{
+					Prim->SetOnlyOwnerSee(RefPrim->bOnlyOwnerSee);
+				}
+				if (Prim->bOwnerNoSee != RefPrim->bOwnerNoSee)
+				{
+					Prim->SetOwnerNoSee(RefPrim->bOwnerNoSee);
+				}
+			}
+		}
+		if (TargetComp->IsVisible() != bShow)
+		{
+			TargetComp->SetVisibility(bShow, false);
+		}
+		if (TargetComp->bHiddenInGame == bShow)
+		{
+			TargetComp->SetHiddenInGame(!bShow, false);
+		}
+	};
+
+	auto FindTaggedChildSMC = [](USceneComponent* ParentComp, const FName Tag) -> UStaticMeshComponent*
+	{
+		if (!IsValid(ParentComp))
+		{
+			return nullptr;
+		}
+		const FString Prefix = Tag.ToString();
+		for (USceneComponent* Child : ParentComp->GetAttachChildren())
+		{
+			if (UStaticMeshComponent* Candidate = Cast<UStaticMeshComponent>(Child))
+			{
+				if (Candidate->ComponentTags.Contains(Tag) || Candidate->GetName().StartsWith(Prefix))
+				{
+					return Candidate;
+				}
+			}
+		}
+		return nullptr;
+	};
+
+	UStaticMesh* HaloMesh = LoadKeepSpellAsset(
+		TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_RuneHalo.SM_FF_Spell_RuneHalo"),
+		GCachedSpellRuneHaloMesh);
+
+	// Left-hand Arcane Grimoire floating cast sigil & elemental glow light.
+	const FName GrimoireTag(TEXT("FF_AlchemicalDetonatorMesh"));
+	UStaticMeshComponent* GrimoireSMC = nullptr;
+	TArray<UStaticMeshComponent*> WeaponSMCs;
+	Weapon->GetComponents<UStaticMeshComponent>(WeaponSMCs);
+	for (UStaticMeshComponent* Candidate : WeaponSMCs)
+	{
+		if (IsValid(Candidate) && Candidate->ComponentTags.Contains(GrimoireTag))
+		{
+			GrimoireSMC = Candidate;
+			break;
+		}
+	}
+	if (IsValid(GrimoireSMC) && IsValid(HaloMesh))
+	{
+		const FName SigilTag(TEXT("FF_GrimoireCastSigil"));
+		UStaticMeshComponent* SigilSMC = FindTaggedChildSMC(GrimoireSMC, SigilTag);
+		if (!IsValid(SigilSMC))
+		{
+			SigilSMC = CreateSpellVfxStaticMeshComp(Weapon, GrimoireSMC, SigilTag, HaloMesh, Style.PrimaryMat);
+			if (IsValid(SigilSMC))
+			{
+				SigilSMC->SetRelativeLocation(FVector(0.0f, 0.0f, 16.0f));
+			}
+		}
+		if (IsValid(SigilSMC))
+		{
+			if (IsValid(Style.PrimaryMat) && SigilSMC->GetMaterial(0) != Style.PrimaryMat)
+			{
+				SigilSMC->SetMaterial(0, Style.PrimaryMat);
+			}
+			const float SigilScale = 0.28f
+				+ 0.03f * FMath::Sin(static_cast<float>(NowSec * 3.2))
+				+ 0.40f * ChargePct
+				+ 0.30f * FlashAlpha;
+			SigilSMC->SetRelativeRotation(FRotator(0.0f, VfxState.SpinPhase, 0.0f));
+			SigilSMC->SetRelativeScale3D(FVector(SigilScale));
+		}
+
+		const FName CastLightTag(TEXT("FF_GrimoireCastLight"));
+		UPointLightComponent* CastLight = nullptr;
+		for (USceneComponent* Child : GrimoireSMC->GetAttachChildren())
+		{
+			if (UPointLightComponent* Candidate = Cast<UPointLightComponent>(Child))
+			{
+				if (Candidate->ComponentTags.Contains(CastLightTag))
+				{
+					CastLight = Candidate;
+					break;
+				}
+			}
+		}
+		if (!IsValid(CastLight))
+		{
+			CastLight = CreateSpellVfxPointLight(
+				Weapon,
+				GrimoireSMC,
+				CastLightTag,
+				Style.LightColor,
+				200.0f,
+				2.0f);
+			if (IsValid(CastLight))
+			{
+				CastLight->SetRelativeLocation(FVector(0.0f, 0.0f, 20.0f));
+			}
+		}
+
+		const bool bShowGrimoire = Weapon->IsEquipped()
+			&& !Weapon->IsHidden()
+			&& GrimoireSMC->IsVisible()
+			&& !GrimoireSMC->bHiddenInGame;
+		MirrorCompVisibility(SigilSMC, GrimoireSMC, bShowGrimoire);
+		if (IsValid(CastLight))
+		{
+			CastLight->SetLightColor(Style.LightColor, true);
+			CastLight->SetIntensity(1.6f + 5.5f * ChargePct + 9.0f * FlashAlpha);
+			CastLight->SetVisibility(bShowGrimoire, false);
+			CastLight->SetHiddenInGame(!bShowGrimoire, false);
+		}
+	}
+
+	if (!IsValid(MagSkel))
+	{
+		return;
+	}
+
+	MagSkel->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	if (MagSkel->bRenderInMainPass)
+	{
+		HideMeshRenderPassKeepVisibility(MagSkel);
+	}
+
+	UStaticMesh* OrbMesh = ResolveNobeliskOrbMesh(Hint);
+	if (!IsValid(OrbMesh))
+	{
+		return;
+	}
+
+	const FName PartTag(TEXT("FF_NobeliskHandOrbMesh"));
+	UStaticMeshComponent* PartSMC = FindTaggedChildSMC(MagSkel, PartTag);
+
+	const FName BombBone(TEXT("Bomb"));
+	const bool bHasBombBone = IsValid(SkelAsset) && SkelAsset->GetRefSkeleton().FindBoneIndex(BombBone) != INDEX_NONE;
+	const FName TargetSocket = bHasBombBone ? BombBone : NAME_None;
+
+	if (!IsValid(PartSMC))
+	{
+		PartSMC = bHasBombBone
+			? AttachPartToRefBoneSpace(Weapon, MagSkel, BombBone, PartTag, OrbMesh)
+			: AttachOrRefreshVehicleStaticPart(Weapon, MagSkel, NAME_None, PartTag, OrbMesh);
+		if (IsValid(PartSMC))
+		{
+			PartSMC->EmptyOverrideMaterials();
+		}
+	}
+	else
+	{
+		if (PartSMC->GetAttachSocketName() != TargetSocket)
+		{
+			PartSMC->AttachToComponent(MagSkel, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TargetSocket);
+			if (bHasBombBone)
+			{
+				PartSMC->SetRelativeTransform(ComputeBoneRefComponentTransform(SkelAsset, BombBone).Inverse());
+			}
+			else
+			{
+				PartSMC->SetRelativeTransform(FTransform::Identity);
+			}
+		}
+		if (PartSMC->GetStaticMesh() != OrbMesh)
+		{
+			PartSMC->SetStaticMesh(OrbMesh);
+			PartSMC->EmptyOverrideMaterials();
+		}
+	}
+
+	if (!IsValid(PartSMC))
+	{
+		return;
+	}
+
+	const bool bShowOrb = Weapon->IsEquipped()
+		&& !Weapon->IsHidden()
+		&& MagSkel->IsVisible()
+		&& !MagSkel->bHiddenInGame;
+	MirrorCompVisibility(PartSMC, MagSkel, bShowOrb);
+
+	if (IsValid(HaloMesh))
+	{
+		const FName OrbHaloTag(TEXT("FF_HandOrbHalo"));
+		UStaticMeshComponent* OrbHaloSMC = FindTaggedChildSMC(PartSMC, OrbHaloTag);
+		if (!IsValid(OrbHaloSMC))
+		{
+			OrbHaloSMC = CreateSpellVfxStaticMeshComp(Weapon, PartSMC, OrbHaloTag, HaloMesh, Style.PrimaryMat);
+		}
+		if (IsValid(OrbHaloSMC))
+		{
+			if (IsValid(Style.PrimaryMat) && OrbHaloSMC->GetMaterial(0) != Style.PrimaryMat)
+			{
+				OrbHaloSMC->SetMaterial(0, Style.PrimaryMat);
+			}
+			const float OrbHaloScale = 0.38f + 0.24f * ChargePct + 0.16f * FlashAlpha;
+			OrbHaloSMC->SetRelativeRotation(FRotator(0.0f, -VfxState.SpinPhase * 1.3f, 18.0f));
+			OrbHaloSMC->SetRelativeScale3D(FVector(OrbHaloScale));
+			MirrorCompVisibility(OrbHaloSMC, PartSMC, bShowOrb);
+		}
+	}
+}
+
+void FFantisVisualPatcher::PatchBoomBoxPlayerVisuals(AFGBoomBoxPlayer* BoomBoxPlayer)
+{
+	if (!IsValid(BoomBoxPlayer) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	if (!GCachedBardicBoomboxMesh.IsValid())
+	{
+		ApplyEquipmentVisualCaches();
+	}
+	SyncSingleBoomBoxPlayer(BoomBoxPlayer);
+	GTrackedBoomBoxPlayers.AddUnique(BoomBoxPlayer);
+	EnsureVisualAnimTickerStarted();
+}
+
+void FFantisVisualPatcher::ApplyNobeliskProjectileOverrides()
+{
+	if (IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	for (const FFantisNobeliskProjectileSpec& Spec : kNobeliskProjectileSpecs)
+	{
+		UStaticMesh* OrbMesh = Spec.OrbCache ? Spec.OrbCache->Get() : nullptr;
+		if (!IsValid(OrbMesh))
+		{
+			continue;
+		}
+		UClass* ProjClass = LoadClass<AActor>(nullptr, Spec.BlueprintPath);
+		if (!IsValid(ProjClass))
+		{
+			continue;
+		}
+		FFantisFactoryModule::KeepAssetAlive(ProjClass);
+
+		auto PatchProjectileTemplate = [&](UObject* Template) -> bool
+		{
+			if (!IsValid(Template))
+			{
+				return false;
+			}
+			if (UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(Template))
+			{
+				SMC->SetStaticMesh(OrbMesh);
+				SMC->EmptyOverrideMaterials();
+				SMC->SetRelativeRotation(FRotator::ZeroRotator);
+				SMC->SetRelativeScale3D(Spec.RelativeScale);
+				return true;
+			}
+			if (UPointLightComponent* Light = Cast<UPointLightComponent>(Template))
+			{
+				Light->SetLightColor(Spec.LightColor, true);
+				return true;
+			}
+			return false;
+		};
+
+		int32 PatchedCount = 0;
+		UBlueprintGeneratedClass* MostDerivedBPGC = Cast<UBlueprintGeneratedClass>(ProjClass);
+		for (UClass* WalkClass = ProjClass; IsValid(WalkClass); WalkClass = WalkClass->GetSuperClass())
+		{
+			UBlueprintGeneratedClass* BPGC = Cast<UBlueprintGeneratedClass>(WalkClass);
+			if (!IsValid(BPGC))
+			{
+				break;
+			}
+			if (WalkClass == ProjClass)
+			{
+				if (UObject* DefaultObj = BPGC->GetDefaultObject(false))
+				{
+					TArray<UObject*> Subobjects;
+					DefaultObj->GetDefaultSubobjects(Subobjects);
+					for (UObject* Sub : Subobjects)
+					{
+						if (PatchProjectileTemplate(Sub))
+						{
+							++PatchedCount;
+						}
+					}
+				}
+			}
+
+			bool bClearedCookedData = false;
+			if (BPGC->SimpleConstructionScript)
+			{
+				for (USCS_Node* Node : BPGC->SimpleConstructionScript->GetAllNodes())
+				{
+					if (!IsValid(Node))
+					{
+						continue;
+					}
+					bool bNodePatched = false;
+					UActorComponent* ActualTemplate = MostDerivedBPGC ? Node->GetActualComponentTemplate(MostDerivedBPGC) : nullptr;
+					if (ActualTemplate && (BPGC == MostDerivedBPGC || ActualTemplate != Node->ComponentTemplate) && PatchProjectileTemplate(ActualTemplate))
+					{
+						++PatchedCount;
+						bNodePatched = true;
+					}
+					if (BPGC == MostDerivedBPGC && PatchProjectileTemplate(Node->ComponentTemplate))
+					{
+						++PatchedCount;
+						bNodePatched = true;
+					}
+					if (bNodePatched)
+					{
+						Node->CookedComponentInstancingData.bHasValidCookedData = false;
+						bClearedCookedData = true;
+					}
+				}
+			}
+
+			if (UInheritableComponentHandler* ICH = BPGC->GetInheritableComponentHandler(false))
+			{
+				for (auto It = ICH->CreateRecordIterator(); It; ++It)
+				{
+					if (PatchProjectileTemplate(It->ComponentTemplate))
+					{
+						++PatchedCount;
+						It->CookedComponentInstancingData.bHasValidCookedData = false;
+						bClearedCookedData = true;
+					}
+				}
+			}
+
+			if (bClearedCookedData || PatchedCount > 0)
+			{
+				for (auto& Pair : BPGC->CookedComponentInstancingData)
+				{
+					Pair.Value.bHasValidCookedData = false;
+				}
+			}
+		}
+
+		UE_LOG(LogFantisFactory, Log,
+			TEXT("FFantisVisualPatcher: Patched Nobelisk projectile BP '%s' (%d templates -> %s)."),
+			Spec.ClassMatch,
+			PatchedCount,
+			*OrbMesh->GetName());
+	}
+}
+
+void FFantisVisualPatcher::PatchNobeliskProjectileActor(AFGProjectile* Projectile)
+{
+	if (!IsValid(Projectile) || IsRunningDedicatedServer() || Projectile->IsTemplate())
+	{
+		return;
+	}
+	const FString ClassName = Projectile->GetClass()->GetName();
+	if (!ClassName.Contains(TEXT("Nobelisk"), ESearchCase::IgnoreCase))
+	{
+		return;
+	}
+	if (!GCachedOrbFireballMesh.IsValid())
+	{
+		ApplyEquipmentVisualCaches();
+	}
+
+	const FFantisNobeliskProjectileSpec* MatchedSpec = nullptr;
+	for (const FFantisNobeliskProjectileSpec& Spec : kNobeliskProjectileSpecs)
+	{
+		if (ClassName.Contains(Spec.ClassMatch, ESearchCase::IgnoreCase))
+		{
+			MatchedSpec = &Spec;
+			break;
+		}
+	}
+	if (!MatchedSpec || !MatchedSpec->OrbCache)
+	{
+		return;
+	}
+	UStaticMesh* OrbMesh = MatchedSpec->OrbCache->Get();
+	if (!IsValid(OrbMesh))
+	{
+		return;
+	}
+
+	TArray<UStaticMeshComponent*> StaticComponents;
+	Projectile->GetComponents<UStaticMeshComponent>(StaticComponents);
+	for (UStaticMeshComponent* SMC : StaticComponents)
+	{
+		if (!IsValid(SMC))
+		{
+			continue;
+		}
+		if (SMC->GetStaticMesh() != OrbMesh)
+		{
+			SMC->SetStaticMesh(OrbMesh);
+			SMC->EmptyOverrideMaterials();
+		}
+		SMC->SetRelativeRotation(FRotator::ZeroRotator);
+		SMC->SetRelativeScale3D(MatchedSpec->RelativeScale);
+	}
+
+	TArray<UPointLightComponent*> PointLights;
+	Projectile->GetComponents<UPointLightComponent>(PointLights);
+	UPointLightComponent* GlowLight = nullptr;
+	for (UPointLightComponent* Light : PointLights)
+	{
+		if (IsValid(Light))
+		{
+			Light->SetLightColor(MatchedSpec->LightColor, true);
+			if (!GlowLight)
+			{
+				GlowLight = Light;
+			}
+		}
+	}
+
+	const EFantisSpellElement Element = ResolveSpellElementFromHint(ClassName);
+	const bool bIsClusterSub = ClassName.Contains(TEXT("NobeliskClusterProjectile"), ESearchCase::IgnoreCase);
+	const FFantisSpellElementStyle Style = GetSpellElementStyle(Element);
+
+	bool bAlreadyTracked = false;
+	for (const FTrackedSpellProjectile& Existing : GTrackedSpellProjectiles)
+	{
+		if (Existing.Projectile.Get() == Projectile)
+		{
+			bAlreadyTracked = true;
+			break;
+		}
+	}
+	if (!bAlreadyTracked && IsValid(Projectile->GetRootComponent()))
+	{
+		UStaticMesh* CometMesh = LoadKeepSpellAsset(
+			TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_CometTrail.SM_FF_Spell_CometTrail"),
+			GCachedSpellCometTrailMesh);
+		UStaticMesh* HaloMesh = LoadKeepSpellAsset(
+			TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_RuneHalo.SM_FF_Spell_RuneHalo"),
+			GCachedSpellRuneHaloMesh);
+
+		UStaticMeshComponent* CometSMC = CreateSpellVfxStaticMeshComp(
+			Projectile,
+			Projectile->GetRootComponent(),
+			TEXT("FF_SpellCometTrail"),
+			CometMesh,
+			Style.PrimaryMat);
+		UStaticMeshComponent* HaloSMC = CreateSpellVfxStaticMeshComp(
+			Projectile,
+			Projectile->GetRootComponent(),
+			TEXT("FF_SpellStuckHalo"),
+			HaloMesh,
+			Style.PrimaryMat);
+		if (IsValid(HaloSMC))
+		{
+			HaloSMC->SetVisibility(false, false);
+			HaloSMC->SetHiddenInGame(true, false);
+		}
+		if (!IsValid(GlowLight))
+		{
+			GlowLight = CreateSpellVfxPointLight(
+				Projectile,
+				Projectile->GetRootComponent(),
+				TEXT("FF_SpellOrbLight"),
+				Style.LightColor,
+				bIsClusterSub ? 180.0f : 260.0f,
+				bIsClusterSub ? 3.5f : 6.0f);
+		}
+
+		FTrackedSpellProjectile Tracked;
+		Tracked.Projectile = Projectile;
+		Tracked.CometTrailSMC = CometSMC;
+		Tracked.StuckHaloSMC = HaloSMC;
+		Tracked.GlowLight = GlowLight;
+		Tracked.Element = Element;
+		Tracked.bIsClusterSub = bIsClusterSub;
+		Tracked.PrevLocation = Projectile->GetActorLocation();
+		GTrackedSpellProjectiles.Add(MoveTemp(Tracked));
+		EnsureVisualAnimTickerStarted();
+
+		if (bIsClusterSub)
+		{
+			FFantisAudioPatcher::PlaySpellCastSFX(
+				Projectile->GetWorld(),
+				Projectile->GetActorLocation(),
+				Element,
+				false,
+				true);
+		}
+	}
+}
+
+void FFantisVisualPatcher::NotifyGrimoireDetonateFlash(AActor* InstigatorOrWeapon)
+{
+	if (!IsValid(InstigatorOrWeapon) || IsRunningDedicatedServer() || !IsInGameThread())
+	{
+		return;
+	}
+	const double NowSec = FPlatformTime::Seconds();
+	if (AFGWeapon* DirectWeapon = Cast<AFGWeapon>(InstigatorOrWeapon))
+	{
+		if (DirectWeapon->GetClass()->GetName().Contains(TEXT("NobeliskDetonator"), ESearchCase::IgnoreCase))
+		{
+			GGrimoireVfxStates.FindOrAdd(DirectWeapon).LastDetonateFlashSec = NowSec;
+		}
+		return;
+	}
+	for (const TWeakObjectPtr<AFGWeapon>& WeaponWeak : GTrackedNobeliskWeapons)
+	{
+		AFGWeapon* Weapon = WeaponWeak.Get();
+		if (!IsValid(Weapon))
+		{
+			continue;
+		}
+		if (Weapon->GetOwner() == InstigatorOrWeapon
+			|| Weapon->GetInstigator() == InstigatorOrWeapon
+			|| Weapon == InstigatorOrWeapon->GetOwner())
+		{
+			GGrimoireVfxStates.FindOrAdd(Weapon).LastDetonateFlashSec = NowSec;
+		}
+	}
+}
+
+void FFantisVisualPatcher::OnNobeliskProjectileExploded(AFGProjectile* Projectile)
+{
+	if (!IsValid(Projectile) || IsRunningDedicatedServer() || Projectile->IsTemplate() || !IsInGameThread())
+	{
+		return;
+	}
+	const FString ClassName = Projectile->GetClass()->GetName();
+	if (!ClassName.Contains(TEXT("Nobelisk"), ESearchCase::IgnoreCase))
+	{
+		return;
+	}
+	if (GExplodedSpellProjectiles.Contains(Projectile))
+	{
+		return;
+	}
+	if (GExplodedSpellProjectiles.Num() > 128)
+	{
+		for (auto It = GExplodedSpellProjectiles.CreateIterator(); It; ++It)
+		{
+			if (!It->IsValid())
+			{
+				It.RemoveCurrent();
+			}
+		}
+	}
+	GExplodedSpellProjectiles.Add(Projectile);
+
+	for (FTrackedSpellProjectile& Entry : GTrackedSpellProjectiles)
+	{
+		if (Entry.Projectile.Get() == Projectile)
+		{
+			Entry.bExplodedHandled = true;
+			if (UStaticMeshComponent* Comet = Entry.CometTrailSMC.Get(); IsValid(Comet))
+			{
+				Comet->SetVisibility(false, false);
+				Comet->SetHiddenInGame(true, false);
+			}
+			if (UStaticMeshComponent* Halo = Entry.StuckHaloSMC.Get(); IsValid(Halo))
+			{
+				Halo->SetVisibility(false, false);
+				Halo->SetHiddenInGame(true, false);
+			}
+			if (UPointLightComponent* Light = Entry.GlowLight.Get(); IsValid(Light))
+			{
+				Light->SetIntensity(0.0f);
+			}
+			break;
+		}
+	}
+
+	const EFantisSpellElement Element = ResolveSpellElementFromHint(ClassName);
+	const bool bIsClusterSub = ClassName.Contains(TEXT("NobeliskClusterProjectile"), ESearchCase::IgnoreCase);
+	UWorld* World = Projectile->GetWorld();
+	const FVector Loc = Projectile->GetActorLocation();
+
+	FFantisAudioPatcher::PlaySpellDetonateSFX(World, Loc, Element, bIsClusterSub);
+	SpawnSpellBurst(World, Loc, Element, bIsClusterSub);
+	EnsureVisualAnimTickerStarted();
+}
+
 void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, bool bEnsureReplacementVisible)
 {
 	if (!IsValid(Equipment) || IsRunningDedicatedServer())
@@ -13690,7 +15499,8 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 		if (!GCachedIronBoltLauncherMesh.IsValid()
 			|| !GCachedSpringGreaveMesh.IsValid()
 			|| !GCachedHoverGripLeftMesh.IsValid()
-			|| !GCachedSteamTimberSawMesh.IsValid())
+			|| !GCachedSteamTimberSawMesh.IsValid()
+			|| !GCachedOrbFireballMesh.IsValid())
 		{
 			ApplyEquipmentVisualCaches();
 		}
@@ -13733,6 +15543,7 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 		}
 		const AFGWeapon* Weapon = Cast<AFGWeapon>(Equipment);
 		const bool bIsRifle = ClassName.Contains(TEXT("Rifle"), ESearchCase::IgnoreCase);
+		const bool bIsNobelisk = ClassName.Contains(TEXT("NobeliskDetonator"), ESearchCase::IgnoreCase);
 		const bool bHideVanillaMag = bIsRifle || ClassName.Contains(TEXT("RebarGun"), ESearchCase::IgnoreCase);
 		const bool bShowReplacement = ShouldShowEquipmentReplacement(Equipment, bEnsureReplacementVisible, Spec.bHideInFirstPerson);
 		TArray<USkeletalMeshComponent*> SkelComponents;
@@ -13757,7 +15568,7 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 			if (bIsWeaponMagComp || bIsMagMesh)
 			{
 				// Hide the vanilla sci-fi magazine clip on the Arcane Arquebus and Rebar on the Iron-Bolt Launcher
-				// (which already models its loaded crossbow bolt); leave Nobelisk bombs visible in hand.
+				// (which already models its loaded crossbow bolt); Nobelisk right-hand bomb uses Elemental Spell Orbs.
 				if (bHideVanillaMag)
 				{
 					HideMeshRenderPassOnly(SkelComp);
@@ -13776,6 +15587,13 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 			{
 				ReplaceWeaponSkelWithStaticMesh(Equipment, SkelComp, Spec.AttachBone, Spec.PartTag, MeshAsset, bShowReplacement);
 			}
+		}
+		if (bIsNobelisk && Weapon != nullptr)
+		{
+			AFGWeapon* MutableWeapon = const_cast<AFGWeapon*>(Weapon);
+			GTrackedNobeliskWeapons.AddUnique(MutableWeapon);
+			EnsureVisualAnimTickerStarted();
+			SyncSingleNobeliskWeapon(MutableWeapon);
 		}
 		return;
 	}
@@ -16063,6 +17881,13 @@ bool FFantisVisualPatcher::EnsureObjectScannerReskinMaterials() { return false; 
 bool FFantisVisualPatcher::EnsurePioneerGloveReskinMaterials() { return false; }
 void FFantisVisualPatcher::PatchPioneerHandsVisuals(AFGCharacterPlayer*) {}
 void FFantisVisualPatcher::PatchHoverPack1PVisuals(AFGHoverPack*) {}
+void FFantisVisualPatcher::PatchBoomBoxPlayerVisuals(AFGBoomBoxPlayer*) {}
+void FFantisVisualPatcher::SyncSingleBoomBoxPlayer(AFGBoomBoxPlayer*) {}
+void FFantisVisualPatcher::SyncSingleNobeliskWeapon(AFGWeapon*) {}
+void FFantisVisualPatcher::NotifyGrimoireDetonateFlash(AActor*) {}
+void FFantisVisualPatcher::ApplyNobeliskProjectileOverrides() {}
+void FFantisVisualPatcher::PatchNobeliskProjectileActor(AFGProjectile*) {}
+void FFantisVisualPatcher::OnNobeliskProjectileExploded(AFGProjectile*) {}
 bool FFantisVisualPatcher::ApplyVehicleVisualCaches() { return false; }
 bool FFantisVisualPatcher::ApplyFluidVisualCaches() { return false; }
 void FFantisVisualPatcher::AttachFluidVisualsIfApplicable(AFGBuildable*, FName) {}

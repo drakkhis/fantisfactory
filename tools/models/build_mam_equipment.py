@@ -257,6 +257,8 @@ def build_iron_bolt_launcher() -> None:
 
 def build_alchemical_detonator() -> None:
     """
+    NOTE: Superseded in Phase 3 by build_arcane_grimoire() in tools/models/build_phase3_equipment.py
+    which exports the Arcane Grimoire Spellbook directly to SM_FF_AlchemicalDetonator.fbx.
     Mahogany & Forged-Iron Nobelisk Trigger Plunger Box (BP_EquipmentDescriptorNobeliskDetonator_C / Equip_NobeliskDetonator_C).
     Origin Body=(0,0,0), brass T-handle rising up along +Z to +0.23.
     """

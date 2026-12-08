@@ -1,6 +1,7 @@
 #include "FantisProgressionContent.h"
 
 #include "AvailabilityDependencies/FGSchematicPurchasedDependency.h"
+#include "Buildables/FFBuildableDecor.h"
 #include "Buildables/FFBuildableSteamBoiler.h"
 #include "Buildables/FFBuildableSteamTurbine.h"
 #include "Buildables/FFBuildableWindmill.h"
@@ -1086,7 +1087,7 @@ void FFantisProgressionPatcher::InitShopTapeSchematicCDO(UFGSchematic* SchemCDO)
 	SchemCDO->mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Shop_MedievalMixtape_Desc",
-		"Free guild-commissioned Boombox tape featuring seven royalty-free tavern airs, bardic lute ballads, and minstrel dances.");
+		"Free guild-commissioned Bardic Soundbox scroll featuring seven royalty-free tavern airs, bardic lute ballads, and minstrel dances.");
 	SchemCDO->mTechTier = 0;
 	SchemCDO->mMenuPriority = 999.0f;
 	SchemCDO->mTimeToComplete = 0.0f;
@@ -1336,6 +1337,60 @@ UTape_FF_MedievalMixtape::UTape_FF_MedievalMixtape()
 USchematic_FF_Shop_MedievalMixtape::USchematic_FF_Shop_MedievalMixtape()
 {
 	FFantisProgressionPatcher::InitShopTapeSchematicCDO(this);
+}
+
+#define DEFINE_FF_DECOR_DESC_RECIPE(ClassSuffix, BuildableCls, PriorityVal) \
+	UDesc_FF_##ClassSuffix::UDesc_FF_##ClassSuffix() \
+	{ \
+		mBuildableClass = BuildableCls::StaticClass(); \
+		mUseDisplayNameAndDescription = false; \
+		mStackSize = EStackSize::SS_MEDIUM; \
+		mCachedStackSize = 100; \
+		mCanBeDiscarded = true; \
+		mMenuPriority = PriorityVal; \
+	} \
+	URecipe_FF_##ClassSuffix::URecipe_FF_##ClassSuffix() \
+	{ \
+		mDisplayNameOverride = false; \
+		mManufactoringDuration = 1.0f; \
+		mManualManufacturingMultiplier = 1.0f; \
+		mManufacturingMenuPriority = PriorityVal; \
+	}
+
+DEFINE_FF_DECOR_DESC_RECIPE(WallTorch, AFFBuildableWallTorch, 2.1f)
+DEFINE_FF_DECOR_DESC_RECIPE(StandingBrazier, AFFBuildableStandingBrazier, 2.2f)
+DEFINE_FF_DECOR_DESC_RECIPE(ArrivalVesselDecor, AFFBuildableArrivalVesselDecor, 10.0f)
+DEFINE_FF_DECOR_DESC_RECIPE(Prop_HayBale, AFFBuildablePropHayBale, 10.1f)
+DEFINE_FF_DECOR_DESC_RECIPE(Prop_OakKegs, AFFBuildablePropOakKegs, 10.2f)
+DEFINE_FF_DECOR_DESC_RECIPE(Prop_GuildBanner, AFFBuildablePropGuildBanner, 10.3f)
+DEFINE_FF_DECOR_DESC_RECIPE(Prop_CrateStack, AFFBuildablePropCrateStack, 10.4f)
+
+#undef DEFINE_FF_DECOR_DESC_RECIPE
+
+USchematic_FF_Shop_TorchlightPack::USchematic_FF_Shop_TorchlightPack()
+{
+	mType = ESchematicType::EST_ResourceSink;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Shop_TorchlightPack_Name", "Guild Torches & Braziers");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Shop_TorchlightPack_Desc",
+		"Fuel-free wrought-iron wall torches and stepped stone standing braziers casting warm flickering firelight across halls and courtyards. Press [E] to snuff or relight.");
+	mTechTier = 0;
+	mMenuPriority = 50.0f;
+	mTimeToComplete = 0.0f;
+}
+
+USchematic_FF_Shop_GuildDecorPack::USchematic_FF_Shop_GuildDecorPack()
+{
+	mType = ESchematicType::EST_ResourceSink;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Shop_GuildDecorPack_Name", "Guild Courtyard & Relics Pack");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Shop_GuildDecorPack_Desc",
+		"Unlocks Master Aldric's Arrival Vessel Memorial Monument along with thatched straw bales, oak stillage kegs, heraldic guild banners, and supply crates.");
+	mTechTier = 0;
+	mMenuPriority = 55.0f;
+	mTimeToComplete = 0.0f;
 }
 
 void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
@@ -2262,6 +2317,144 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 #endif
 	}
 
+	// 5d. Configure Phase 3 Torches, Braziers, Arrival Vessel Monument & Courtyard Decor Props
+	AFFBuildableTorchBase::ConfigureCDOVisuals();
+	AFFBuildableDecorProp::ConfigureCDOVisuals();
+
+	UClass* BCOrganizationClass = LoadAndKeepClass(
+		TEXT("/Game/FactoryGame/Interface/UI/InGame/BuildMenu/BuildCategories/BC_Organization.BC_Organization_C"),
+		TEXT("BC_Organization"));
+	UClass* SCLightsClass = LoadAndKeepClass(
+		TEXT("/Game/FactoryGame/Interface/UI/InGame/BuildMenu/BuildCategories/Sub_Organisation/SC_Lights.SC_Lights_C"),
+		TEXT("SC_Lights"));
+	UClass* SCUtilityClass = LoadAndKeepClass(
+		TEXT("/Game/FactoryGame/Interface/UI/InGame/BuildMenu/BuildCategories/Sub_Organisation/SC_Utility.SC_Utility_C"),
+		TEXT("SC_Utility"));
+
+	auto ConfigureDecorDescAndRecipe = [&](
+		UClass* DescCls,
+		UClass* RecipeCls,
+		UClass* SubCatCls,
+		float PriorityVal,
+		const TCHAR* Icon256Path,
+		const TCHAR* Icon512Path,
+		const TCHAR* IconLabel,
+		std::initializer_list<FRecipeIngredientSpec> Costs)
+	{
+		if (UFGBuildDescriptor* DescCDO = DescCls ? Cast<UFGBuildDescriptor>(DescCls->GetDefaultObject()) : nullptr)
+		{
+			if (BCOrganizationClass && BCOrganizationClass->IsChildOf(UFGCategory::StaticClass()))
+			{
+				DescCDO->mCategory = BCOrganizationClass;
+			}
+			if (SubCatCls && SubCatCls->IsChildOf(UFGCategory::StaticClass()))
+			{
+				DescCDO->mSubCategories.Reset();
+				DescCDO->mSubCategories.Add(SubCatCls);
+			}
+			DescCDO->mMenuPriority = PriorityVal;
+#if !UE_SERVER
+			if (!IsRunningDedicatedServer())
+			{
+				FFantisIconPatcher::RegisterAndApplyDescriptorIcons(
+					DescCDO,
+					Icon256Path,
+					Icon512Path,
+					IconLabel);
+			}
+#endif
+		}
+		if (UFGRecipe* RecipeCDO = RecipeCls ? Cast<UFGRecipe>(RecipeCls->GetDefaultObject()) : nullptr)
+		{
+			RecipeCDO->mIngredients.Reset();
+			for (const FRecipeIngredientSpec& Cost : Costs)
+			{
+				AppendCostEntry(RecipeCDO->mIngredients, Cost.DescPath, Cost.Label, Cost.Amount);
+			}
+			RecipeCDO->mProduct.Reset();
+			if (DescCls)
+			{
+				RecipeCDO->mProduct.Emplace(TSubclassOf<UFGItemDescriptor>(DescCls), 1);
+			}
+			RecipeCDO->mProducedIn.Reset();
+			if (BuildGunClass)
+			{
+				RecipeCDO->mProducedIn.Add(TSoftClassPtr<UObject>(BuildGunClass));
+			}
+			RecipeCDO->mManufacturingMenuPriority = PriorityVal;
+		}
+	};
+
+	ConfigureDecorDescAndRecipe(
+		UDesc_FF_WallTorch::StaticClass(),
+		URecipe_FF_WallTorch::StaticClass(),
+		SCLightsClass,
+		2.1f,
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_WallTorch_256.T_Icon_WallTorch_256"),
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_WallTorch_512.T_Icon_WallTorch_512"),
+		TEXT("Desc_FF_WallTorch"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 1 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 2 }, { kDescLeavesPath, TEXT("Desc_Leaves"), 4 } });
+
+	ConfigureDecorDescAndRecipe(
+		UDesc_FF_StandingBrazier::StaticClass(),
+		URecipe_FF_StandingBrazier::StaticClass(),
+		SCLightsClass,
+		2.2f,
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_StandingBrazier_256.T_Icon_StandingBrazier_256"),
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_StandingBrazier_512.T_Icon_StandingBrazier_512"),
+		TEXT("Desc_FF_StandingBrazier"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 4 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 4 }, { kDescWoodPath, TEXT("Desc_Wood"), 4 } });
+
+	ConfigureDecorDescAndRecipe(
+		UDesc_FF_ArrivalVesselDecor::StaticClass(),
+		URecipe_FF_ArrivalVesselDecor::StaticClass(),
+		SCUtilityClass,
+		10.0f,
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_ArrivalVesselMonument_256.T_Icon_ArrivalVesselMonument_256"),
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_ArrivalVesselMonument_512.T_Icon_ArrivalVesselMonument_512"),
+		TEXT("Desc_FF_ArrivalVesselDecor"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 20 }, { kDescPlanksPath, TEXT("TimberPlanks"), 12 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 12 }, { kDescCopperSheetPath, TEXT("Desc_CopperSheet"), 8 } });
+
+	ConfigureDecorDescAndRecipe(
+		UDesc_FF_Prop_HayBale::StaticClass(),
+		URecipe_FF_Prop_HayBale::StaticClass(),
+		SCUtilityClass,
+		10.1f,
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_Prop_HayBale_256.T_Icon_Prop_HayBale_256"),
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_Prop_HayBale_512.T_Icon_Prop_HayBale_512"),
+		TEXT("Desc_FF_Prop_HayBale"),
+		{ { kDescLeavesPath, TEXT("Desc_Leaves"), 12 }, { kDescPlanksPath, TEXT("TimberPlanks"), 4 } });
+
+	ConfigureDecorDescAndRecipe(
+		UDesc_FF_Prop_OakKegs::StaticClass(),
+		URecipe_FF_Prop_OakKegs::StaticClass(),
+		SCUtilityClass,
+		10.2f,
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_Prop_OakKegs_256.T_Icon_Prop_OakKegs_256"),
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_Prop_OakKegs_512.T_Icon_Prop_OakKegs_512"),
+		TEXT("Desc_FF_Prop_OakKegs"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 8 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 4 }, { kDescCopperSheetPath, TEXT("Desc_CopperSheet"), 2 } });
+
+	ConfigureDecorDescAndRecipe(
+		UDesc_FF_Prop_GuildBanner::StaticClass(),
+		URecipe_FF_Prop_GuildBanner::StaticClass(),
+		SCUtilityClass,
+		10.3f,
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_Prop_GuildBanner_256.T_Icon_Prop_GuildBanner_256"),
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_Prop_GuildBanner_512.T_Icon_Prop_GuildBanner_512"),
+		TEXT("Desc_FF_Prop_GuildBanner"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 4 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 4 }, { kDescLeavesPath, TEXT("Desc_Leaves"), 8 } });
+
+	ConfigureDecorDescAndRecipe(
+		UDesc_FF_Prop_CrateStack::StaticClass(),
+		URecipe_FF_Prop_CrateStack::StaticClass(),
+		SCUtilityClass,
+		10.4f,
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_Prop_CrateStack_256.T_Icon_Prop_CrateStack_256"),
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_Prop_CrateStack_512.T_Icon_Prop_CrateStack_512"),
+		TEXT("Desc_FF_Prop_CrateStack"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 10 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 4 }, { kDescLeavesPath, TEXT("Desc_Leaves"), 6 } });
+
 	// 6. Tier 0-2 fantasy descriptor renames, descriptions, conveyor meshes, and UI icons
 	struct FItemOverrideSpec
 	{
@@ -2776,22 +2969,22 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_ShockWardBolt_512.T_Icon_ShockWardBolt_512"),
 		  TEXT("Desc_Rebar_Stunshot") },
 		{ TEXT("/Game/FactoryGame/Resource/Parts/NobeliskExplosive/Desc_NobeliskExplosive.Desc_NobeliskExplosive_C"),
-		  TEXT("Nobelisk"), TEXT("Nobelisk"),
-		  TEXT("Iron-hooped oak powder satchel brimming with compacted blasting alchemicals. Cast by hand and detonated remotely."),
+		  TEXT("Fireball Orb"), TEXT("Fireball"),
+		  TEXT("Volatile molten-amber elemental spell orb caged in forged iron meridian ribs. Cast by hand and detonated via an Arcane Grimoire."),
 		  TEXT("/FantisFactory/MAM/Items/SM_FF_Nobelisk.SM_FF_Nobelisk"),
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_Nobelisk_256.T_Icon_Nobelisk_256"),
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_Nobelisk_512.T_Icon_Nobelisk_512"),
 		  TEXT("Desc_NobeliskExplosive") },
 		{ TEXT("/Game/FactoryGame/Equipment/NobeliskDetonator/Ammo/Desc_NobeliskGas.Desc_NobeliskGas_C"),
-		  TEXT("Noxious Spore-Flask"), TEXT("Spore-Flask"),
-		  TEXT("Brass-caged alchemical toxin ampoule filled with volatile mycelial fumes that linger over impact sites."),
+		  TEXT("Venom Miasma Orb"), TEXT("Venom Orb"),
+		  TEXT("Emerald alchemical miasma sphere bound in forged iron bands that releases lingering poison clouds upon detonation."),
 		  TEXT("/FantisFactory/MAM/Items/SM_FF_NoxiousSporeFlask.SM_FF_NoxiousSporeFlask"),
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_NoxiousSporeFlask_256.T_Icon_NoxiousSporeFlask_256"),
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_NoxiousSporeFlask_512.T_Icon_NoxiousSporeFlask_512"),
 		  TEXT("Desc_NobeliskGas") },
 		{ TEXT("/Game/FactoryGame/Equipment/NobeliskDetonator/Ammo/Desc_NobeliskShockwave.Desc_NobeliskShockwave_C"),
-		  TEXT("Pulse Nobelisk"), TEXT("Pulse Charge"),
-		  TEXT("Quartz-tuned concussive brass resonator charge designed to scatter foliage and clear cavern walls with non-lethal shockwaves."),
+		  TEXT("Aether Tempest Orb"), TEXT("Tempest Orb"),
+		  TEXT("Spinning crystalline cyan shockwave orb encased in twin brass harmonic rings to scatter brush and clear caverns cleanly."),
 		  TEXT("/FantisFactory/MAM/Items/SM_FF_PulseNobelisk.SM_FF_PulseNobelisk"),
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_PulseNobelisk_256.T_Icon_PulseNobelisk_256"),
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_PulseNobelisk_512.T_Icon_PulseNobelisk_512"),
@@ -2847,12 +3040,19 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_DowsingCompass_512.T_Icon_DowsingCompass_512"),
 		  TEXT("BP_EquipmentDescriptorObjectScanner") },
 		{ TEXT("/Game/FactoryGame/Resource/Equipment/NobeliskDetonator/BP_EquipmentDescriptorNobeliskDetonator.BP_EquipmentDescriptorNobeliskDetonator_C"),
-		  TEXT("Nobelisk Trigger"), TEXT("Trigger"),
-		  TEXT("Mahogany-and-brass arcane T-handle spark-plunger used to cast and ignite primed Nobelisk charges from safe distance."),
+		  TEXT("Arcane Grimoire"), TEXT("Grimoire"),
+		  TEXT("Gilded leather-bound spellbook radiating a hovering arcane casting sigil to conjure and detonate Elemental Spell Orbs from safe distance."),
 		  TEXT("/FantisFactory/MAM/Equipment/SM_FF_AlchemicalDetonator.SM_FF_AlchemicalDetonator"),
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_AlchemicalDetonator_256.T_Icon_AlchemicalDetonator_256"),
 		  TEXT("/FantisFactory/MAM/Icons/T_Icon_AlchemicalDetonator_512.T_Icon_AlchemicalDetonator_512"),
 		  TEXT("BP_EquipmentDescriptorNobeliskDetonator") },
+		{ TEXT("/Game/FactoryGame/Equipment/BoomBox/Desc_BoomBox.Desc_BoomBox_C"),
+		  TEXT("Bardic Soundbox"), TEXT("Soundbox"),
+		  TEXT("Mahogany-and-brass acoustic scroll box with twin flared horn speakers and hand-wound parchment tapes. Playable in hand or placed in courtyard workshops."),
+		  TEXT("/FantisFactory/Shop/Items/SM_FF_BardicBoombox_Item.SM_FF_BardicBoombox_Item"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_BardicBoombox_256.T_Icon_BardicBoombox_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_BardicBoombox_512.T_Icon_BardicBoombox_512"),
+		  TEXT("Desc_BoomBox") },
 		{ TEXT("/Game/FactoryGame/Resource/Equipment/Zipline/BP_EqDescZipLine.BP_EqDescZipLine_C"),
 		  TEXT("Conduit-Glide Hook"), TEXT("Glide Hook"),
 		  TEXT("Forged iron shepherd's grip crowned with twin Sun-Gold trolley sheaves for sliding cleanly along overhead arcane power conduits."),
@@ -3052,8 +3252,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_BlastingIronBolt_512.T_Icon_BlastingIronBolt_512"),
 		  TEXT("Desc_Rebar_Explosive") },
 		{ TEXT("/Game/FactoryGame/Equipment/NobeliskDetonator/Ammo/Desc_NobeliskCluster.Desc_NobeliskCluster_C"),
-		  TEXT("Cluster Nobelisk"), TEXT("Cluster"),
-		  TEXT("Segmented iron-and-brass fragmentation satchel splitting into five secondary alchemical blasts upon detonation."),
+		  TEXT("Cinder Swarm Orb"), TEXT("Cinder Orb"),
+		  TEXT("Unstable crimson spell orb ringed by six orbiting fiery sub-spheres that scatter secondary fireballs across the impact zone."),
 		  TEXT("/FantisFactory/Tier05/Items/SM_FF_ClusterNobelisk.SM_FF_ClusterNobelisk"),
 		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_ClusterNobelisk_256.T_Icon_ClusterNobelisk_256"),
 		  TEXT("/FantisFactory/Tier05/Icons/T_Icon_ClusterNobelisk_512.T_Icon_ClusterNobelisk_512"),
@@ -3541,8 +3741,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/Tier08/Icons/T_Icon_FlaskCelestialPlasma_512.T_Icon_FlaskCelestialPlasma_512"),
 		  TEXT("Desc_PackagedIonizedFuel") },
 		{ TEXT("/Game/FactoryGame/Equipment/NobeliskDetonator/Ammo/Desc_NobeliskNuke.Desc_NobeliskNuke_C"),
-		  TEXT("Void-Burst Satchel"), TEXT("Void Satchel"),
-		  TEXT("Dread-charged Void-Shard demolition satchel unleashing a cataclysmic emerald blast when triggered."),
+		  TEXT("Solar Nova Orb"), TEXT("Nova Orb"),
+		  TEXT("Cataclysmic sun-gold and astral-violet celestial orb releasing a blinding arcane nova blast upon ignition."),
 		  TEXT("/FantisFactory/Tier08/Items/SM_FF_VoidBurstSatchel.SM_FF_VoidBurstSatchel"),
 		  TEXT("/FantisFactory/Tier08/Icons/T_Icon_VoidBurstSatchel_256.T_Icon_VoidBurstSatchel_256"),
 		  TEXT("/FantisFactory/Tier08/Icons/T_Icon_VoidBurstSatchel_512.T_Icon_VoidBurstSatchel_512"),
@@ -5656,8 +5856,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("BPD_ResearchTree_Quartz") },
 		{ TEXT("/Game/FactoryGame/Schematics/Research/BPD_ResearchTree_Sulfur.BPD_ResearchTree_Sulfur_C"),
 		  TEXT("Brimstone Alchemy"),
-		  TEXT("Gather pungent yellow Brimstone Ore to open pyrotechnic studies in Blasting Powder, Nobelisk charges, and Compacted Coal."),
-		  TEXT("Alchemical studies in Brimstone Sulfur, Blasting Powder, Nobelisk charges, Trigger runes, and high-heat Compacted Coal."),
+		  TEXT("Gather pungent yellow Brimstone Ore to open pyrotechnic studies in Blasting Powder, the Arcane Grimoire, Elemental Spell Orbs, and Compacted Coal."),
+		  TEXT("Alchemical studies in Brimstone Sulfur, Blasting Powder, the Arcane Grimoire, Fireball & Solar Nova Orbs, and high-heat Compacted Coal."),
 		  TEXT("/FantisFactory/Tier04/Icons/T_Icon_BrimstoneOre_512.T_Icon_BrimstoneOre_512"),
 		  TEXT("BPD_ResearchTree_Sulfur") },
 		{ TEXT("/Game/FactoryGame/Schematics/Research/BPD_ResearchTree_PowerSlugs.BPD_ResearchTree_PowerSlugs_C"),
@@ -5764,8 +5964,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Research/Quartz_RS/Research_Quartz_PriorityMerger.Research_Quartz_PriorityMerger_C"), TEXT("Priority Merger"),
 		  TEXT("Unlocks Priority Mergers and Lift Mergers calibrated to favor primary supply trunks over side feeds."),
 		  TEXT("Research_Quartz_PriorityMerger") },
-		{ TEXT("/Game/FactoryGame/Schematics/Research/Quartz_RS/Research_Quartz_3_4.Research_Quartz_3_4_C"), TEXT("Pulse Nobelisk"),
-		  TEXT("Resonates Nobelisk charges with Crystal Oscillators to hurl nearby stones and brutes skyward via shockwave."),
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Quartz_RS/Research_Quartz_3_4.Research_Quartz_3_4_C"), TEXT("Aether Tempest Orb"),
+		  TEXT("Tunes crystalline Spell Orbs with harmonic brass rings to hurl boulders, brush, and brutes skyward via shockwave."),
 		  TEXT("Research_Quartz_3_4") },
 		{ TEXT("/Game/FactoryGame/Schematics/Research/Quartz_RS/Research_Quartz_3.Research_Quartz_3_C"), TEXT("Signal Systems"),
 		  TEXT("Combines Crystal Oscillators with Clockwork Cogitators to open long-range arcane scrying studies."),
@@ -5784,8 +5984,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ kResearchSulfur2Path, TEXT("Volatile Applications"),
 		  TEXT("Prepares stabilized blasting ordnance formulas for boulder clearing and siege demolition."),
 		  TEXT("Research_Sulfur_2") },
-		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_3_1.Research_Sulfur_3_1_C"), TEXT("Nobelisk Trigger"),
-		  TEXT("Forges the handheld Nobelisk Trigger plunger and banded Nobelisk demolition charges."),
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_3_1.Research_Sulfur_3_1_C"), TEXT("Arcane Grimoire & Fireball Orb"),
+		  TEXT("Binds the gilded Arcane Grimoire casting spellbook and volatile molten-amber Fireball Orbs for clearing boulders and briars."),
 		  TEXT("Research_Sulfur_3_1") },
 		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_5.Research_Sulfur_5_C"), TEXT("Expanded Apprentice Belt"),
 		  TEXT("Folds brimstone pocket wards into your belt to carry an additional handheld tool slot."),
@@ -5839,8 +6039,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Research/Mycelia_RS/Research_Mycelia_7.Research_Mycelia_7_C"), TEXT("Expanded Toolbelt"),
 		  TEXT("Sews reinforced Fungal Fabric harness loops to add an extra handheld equipment slot."),
 		  TEXT("Research_Mycelia_7") },
-		{ TEXT("/Game/FactoryGame/Schematics/Research/Mycelia_RS/Research_Mycelia_8.Research_Mycelia_8_C"), TEXT("Noxious Spore-Flask"),
-		  TEXT("Infuses Nobelisk charges with fungal toxins to scatter unruly beasts beneath a stinging cloud."),
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Mycelia_RS/Research_Mycelia_8.Research_Mycelia_8_C"), TEXT("Venom Miasma Orb"),
+		  TEXT("Infuses caged Spell Orbs with emerald fungal toxins to blanket unruly beasts beneath a stinging alchemical cloud."),
 		  TEXT("Research_Mycelia_8") },
 		{ TEXT("/Game/FactoryGame/Schematics/Research/Mycelia_RS/Research_Mycelia_GasMask.Research_Mycelia_GasMask_C"), TEXT("Breath-Ward Mask"),
 		  TEXT("Fashions a stitched leather-and-brass Breath-Ward Mask with charcoal filters against swamp miasma."),
@@ -5972,8 +6172,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_4_2.Research_Sulfur_4_2_C"), TEXT("Blasting Iron Bolt"),
 		  TEXT("Forwards Smokeless Powder charges into explosive Blasting Iron Bolts for heavy armor-breaking crossbow volleys."),
 		  TEXT("Research_Sulfur_4_2") },
-		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_4.Research_Sulfur_4_C"), TEXT("Cluster Nobelisk"),
-		  TEXT("Compounds multi-chambered Cluster Nobelisk satchels inside the Cobble Gear-Mason for sweeping demolition."),
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_4.Research_Sulfur_4_C"), TEXT("Cinder Swarm Orb"),
+		  TEXT("Compounds multi-orb crimson Cinder Swarm spheres inside the Cobble Gear-Mason that burst into six orbiting fireballs."),
 		  TEXT("Research_Sulfur_4") },
 		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_TurboFuel.Research_Sulfur_TurboFuel_C"), TEXT("Turbofuel Spirits"),
 		  TEXT("Infuses Distilled Aether Spirits with Compacted Coal in the Distillation Alembic to brew volatile Turbofuel Spirits."),
@@ -6007,8 +6207,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Synthesizes glowing Astral Power Matrices inside the Arcane Singularity Forge to boost Astral Ley-Line Augmenters from 10% to 30% realm power multiplication."),
 		  TEXT("Research_Alien_BoosterFuel") },
 		// Tier 7–8 Scholar's Study (MAM) Sulfur Endgame Nodes
-		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_5_1.Research_Sulfur_5_1_C"), TEXT("Void-Burst Satchel"),
-		  TEXT("Fuses Enriched Runed Void-Cells with Archmage explosives in the Clockwork Grand Assembler to forge the devastating Void-Burst Satchel."),
+		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_5_1.Research_Sulfur_5_1_C"), TEXT("Solar Nova Orb"),
+		  TEXT("Fuses Enriched Runed Void-Cells with Archmage starfire in the Clockwork Grand Assembler to forge the cataclysmic Solar Nova Orb."),
 		  TEXT("Research_Sulfur_5_1") },
 		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_5_2.Research_Sulfur_5_2_C"), TEXT("Runic Volley Shot"),
 		  TEXT("Bottles Turbofuel Spirits around Runed Shot inside a Pressurized Alchemical Calcinator to empower rapid-fire Runic Volley Shot."),
@@ -8530,6 +8730,10 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		  TEXT("Architectural Fixtures"),
 		  TEXT("/FantisFactory/Shop/Icons/T_Icon_TimberDraftWheel_512.T_Icon_TimberDraftWheel_512"),
 		  TEXT("SC_RSS_Accessories") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Boombox.SC_RSS_Boombox_C"),
+		  TEXT("Bardic Soundbox"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_BardicBoombox_512.T_Icon_BardicBoombox_512"),
+		  TEXT("SC_RSS_Boombox") },
 	};
 	for (const FShopCategorySpec& Cat : kCategorySpecs)
 	{
@@ -9257,6 +9461,150 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 			TEXT("FFantisProgressionPatcher: Configured free AWESOME Shop schematic for Bard's Guild medieval mixtape."));
 	}
 
+	// Update repeatable ResourceSink_Boombox_C metadata & icon to Bardic Soundbox (leaving mUnlocks intact).
+	if (UClass* BoomboxSchemCls = LoadGenericClass(
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_Boombox.ResourceSink_Boombox_C"),
+		UFGSchematic::StaticClass(),
+		TEXT("Shop_Boombox")))
+	{
+		if (UFGSchematic* BoomboxCDO = Cast<UFGSchematic>(BoomboxSchemCls->GetDefaultObject()))
+		{
+			BoomboxCDO->mDisplayName = NSLOCTEXT("FantisFactory", "Shop_Boombox_Name", "Bardic Soundbox");
+			BoomboxCDO->mDescription = NSLOCTEXT(
+				"FantisFactory",
+				"Shop_Boombox_Desc",
+				"Boost workshop morale with the handcrafted mahogany-and-brass Bardic Soundbox! Play tavern scrolls in hand or set it down across guild courtyards.");
+#if !UE_SERVER
+			if (!IsRunningDedicatedServer())
+			{
+				ApplySchematicIcons(
+					BoomboxCDO,
+					TEXT("/FantisFactory/Shop/Icons/T_Icon_BardicBoombox_512.T_Icon_BardicBoombox_512"),
+					TEXT("/FantisFactory/Shop/Icons/T_Icon_BardicBoombox_256.T_Icon_BardicBoombox_256"),
+					FVector2f(256.0f, 256.0f),
+					TEXT("Shop_BardicBoombox"));
+			}
+#endif
+		}
+	}
+
+	// Populate Quartermaster Stall schematics for Phase 3 Torches & Guild Courtyard Decor Pack
+	UClass* UnlockRecipeBPCls = LoadAndKeepClass(
+		TEXT("/Game/FactoryGame/Unlocks/BP_UnlockRecipe.BP_UnlockRecipe_C"),
+		TEXT("Shop_UnlockRecipe"));
+	auto ConfigureShopRecipePack = [&](
+		UFGSchematic* SchemCDO,
+		const int32 CouponCost,
+		const TCHAR* CategoryTemplateSchemPath,
+		const TCHAR* FallbackCatPath,
+		const TCHAR* FallbackSubCatPath,
+		const TCHAR* Icon512Path,
+		const TCHAR* Icon256Path,
+		std::initializer_list<TSubclassOf<UFGRecipe>> Recipes,
+		const TCHAR* Label)
+	{
+		if (!IsValid(SchemCDO))
+		{
+			return;
+		}
+		SchemCDO->mType = ESchematicType::EST_ResourceSink;
+		SchemCDO->mTechTier = 0;
+		SchemCDO->mCost.Empty();
+		static const TCHAR* kCouponDescPath = TEXT("/Game/FactoryGame/Resource/Parts/ResourceSinkCoupon/Desc_ResourceSinkCoupon.Desc_ResourceSinkCoupon_C");
+		if (TSubclassOf<UFGItemDescriptor> CouponCls = LoadItemDescriptor(kCouponDescPath, Label))
+		{
+			SchemCDO->mCost.Add(FItemAmount(CouponCls, CouponCost));
+		}
+
+		SchemCDO->mSubCategories.Reset();
+		if (UClass* TemplateCls = LoadGenericClass(CategoryTemplateSchemPath, UFGSchematic::StaticClass(), Label))
+		{
+			if (const UFGSchematic* TemplateCDO = Cast<UFGSchematic>(TemplateCls->GetDefaultObject()))
+			{
+				SchemCDO->mSchematicCategory = TemplateCDO->mSchematicCategory;
+				SchemCDO->mSubCategories = TemplateCDO->mSubCategories;
+			}
+		}
+		if (!SchemCDO->mSchematicCategory && FallbackCatPath)
+		{
+			if (UClass* CatCls = LoadGenericClass(FallbackCatPath, UFGSchematicCategory::StaticClass(), Label))
+			{
+				SchemCDO->mSchematicCategory = CatCls;
+			}
+		}
+		if (SchemCDO->mSubCategories.Num() == 0 && FallbackSubCatPath)
+		{
+			if (UClass* SubCls = LoadGenericClass(FallbackSubCatPath, UFGSchematicCategory::StaticClass(), Label))
+			{
+				SchemCDO->mSubCategories.AddUnique(SubCls);
+			}
+		}
+
+		UClass* UnlockCls = IsValid(UnlockRecipeBPCls) ? UnlockRecipeBPCls : UFGUnlockRecipe::StaticClass();
+		UFGUnlockRecipe* UnlockObj = nullptr;
+		if (SchemCDO->mUnlocks.Num() == 1 && IsValid(SchemCDO->mUnlocks[0]) && SchemCDO->mUnlocks[0]->IsA(UnlockCls))
+		{
+			UnlockObj = Cast<UFGUnlockRecipe>(SchemCDO->mUnlocks[0]);
+		}
+		else
+		{
+			UnlockObj = NewObject<UFGUnlockRecipe>(SchemCDO, UnlockCls);
+		}
+		if (IsValid(UnlockObj))
+		{
+			FFantisFactoryModule::KeepAssetAlive(UnlockObj);
+			UnlockObj->mRecipes.Reset();
+			for (const TSubclassOf<UFGRecipe>& R : Recipes)
+			{
+				if (R)
+				{
+					UnlockObj->mRecipes.AddUnique(R);
+				}
+			}
+			SchemCDO->mUnlocks.Reset();
+			SchemCDO->mUnlocks.Add(UnlockObj);
+		}
+
+#if WITH_EDITORONLY_DATA
+		SchemCDO->mIncludeInBuilds = EIncludeInBuilds::IIB_PublicBuilds;
+#endif
+#if !UE_SERVER
+		if (!IsRunningDedicatedServer())
+		{
+			ApplySchematicIcons(SchemCDO, Icon512Path, Icon256Path, FVector2f(256.0f, 256.0f), Label);
+		}
+#endif
+		FFantisFactoryModule::KeepAssetAlive(SchemCDO);
+	};
+
+	ConfigureShopRecipePack(
+		GetMutableDefault<USchematic_FF_Shop_TorchlightPack>(),
+		2,
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_StreetLight.ResourceSink_StreetLight_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Organization.SC_RSS_Organization_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Lighting.SC_RSS_Lighting_C"),
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_WallTorch_512.T_Icon_WallTorch_512"),
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_WallTorch_256.T_Icon_WallTorch_256"),
+		{ URecipe_FF_WallTorch::StaticClass(), URecipe_FF_StandingBrazier::StaticClass() },
+		TEXT("Shop_TorchlightPack"));
+
+	ConfigureShopRecipePack(
+		GetMutableDefault<USchematic_FF_Shop_GuildDecorPack>(),
+		3,
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_FactoryFence.ResourceSink_FactoryFence_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Architecture.SC_RSS_Architecture_C"),
+		nullptr,
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_ArrivalVesselMonument_512.T_Icon_ArrivalVesselMonument_512"),
+		TEXT("/FantisFactory/Shop/Icons/T_Icon_ArrivalVesselMonument_256.T_Icon_ArrivalVesselMonument_256"),
+		{
+			URecipe_FF_ArrivalVesselDecor::StaticClass(),
+			URecipe_FF_Prop_HayBale::StaticClass(),
+			URecipe_FF_Prop_OakKegs::StaticClass(),
+			URecipe_FF_Prop_GuildBanner::StaticClass(),
+			URecipe_FF_Prop_CrateStack::StaticClass(),
+		},
+		TEXT("Shop_GuildDecorPack"));
+
 #if !UE_SERVER
 	PatchAwesomeShopWidgetChrome();
 #endif
@@ -9517,6 +9865,49 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 		TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_EnrichedCoal.Schematic_Alternate_EnrichedCoal_C"),
 		CompactedCoalSteamRecipes,
 		TEXT("Schematic_Alternate_EnrichedCoal"));
+
+	auto EnsureNativeSchematicRecipes = [&](
+		TSubclassOf<UFGSchematic> NativeSchemCls,
+		TArrayView<const TSubclassOf<UFGRecipe>> Recipes,
+		const TCHAR* Label)
+	{
+		if (!NativeSchemCls || !SchematicManager->IsSchematicPurchased(NativeSchemCls))
+		{
+			return;
+		}
+		for (const TSubclassOf<UFGRecipe>& RecipeCls : Recipes)
+		{
+			if (RecipeCls && !RecipeManager->IsRecipeAvailable(RecipeCls))
+			{
+				RecipeManager->AddAvailableRecipe(RecipeCls);
+				UE_LOG(LogFantisFactory, Log,
+					TEXT("FFantisProgressionPatcher: Granted '%s' on loaded save where '%s' was already purchased."),
+					*RecipeCls->GetName(),
+					Label);
+			}
+		}
+	};
+
+	const TSubclassOf<UFGRecipe> TorchShopRecipes[] = {
+		URecipe_FF_WallTorch::StaticClass(),
+		URecipe_FF_StandingBrazier::StaticClass(),
+	};
+	EnsureNativeSchematicRecipes(
+		USchematic_FF_Shop_TorchlightPack::StaticClass(),
+		TorchShopRecipes,
+		TEXT("USchematic_FF_Shop_TorchlightPack"));
+
+	const TSubclassOf<UFGRecipe> DecorShopRecipes[] = {
+		URecipe_FF_ArrivalVesselDecor::StaticClass(),
+		URecipe_FF_Prop_HayBale::StaticClass(),
+		URecipe_FF_Prop_OakKegs::StaticClass(),
+		URecipe_FF_Prop_GuildBanner::StaticClass(),
+		URecipe_FF_Prop_CrateStack::StaticClass(),
+	};
+	EnsureNativeSchematicRecipes(
+		USchematic_FF_Shop_GuildDecorPack::StaticClass(),
+		DecorShopRecipes,
+		TEXT("USchematic_FF_Shop_GuildDecorPack"));
 
 	// Ensure legacy Coal-Powered Generator is revoked on loaded saves
 	if (TSubclassOf<UFGRecipe> CoalGenRecipeSub = LoadRecipeClass(
