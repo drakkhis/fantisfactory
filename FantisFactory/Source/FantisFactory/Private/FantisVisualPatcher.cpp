@@ -95,9 +95,11 @@
 #include "Sound/SoundWave.h"
 #include "Equipment/FGBuildGun.h"
 #include "Equipment/FGEquipmentStunSpear.h"
+#include "Equipment/FGHoverPack.h"
 #include "Equipment/FGObjectScanner.h"
 #include "Equipment/FGResourceScanner.h"
 #include "Equipment/FGWeapon.h"
+#include "Equipment/FFWoodcuttersAxe.h"
 #include "FGEquipmentChild.h"
 #include "FGCharacterPlayer.h"
 #include "FGDroneVehicle.h"
@@ -760,6 +762,7 @@ FDelegateHandle GFactoryBuildFinishedHandle;
 FDelegateHandle GSpaceElevatorSetStateHandle;
 FDelegateHandle GSpaceElevatorRepStateHandle;
 FDelegateHandle GSpaceElevatorUpgradeTimerHandle;
+FDelegateHandle GPlayerBeginPlayHandle;
 TWeakObjectPtr<UStaticMesh> GCachedArchitectsStaffMesh;
 TWeakObjectPtr<UStaticMesh> GCachedWardingRodMesh;
 TWeakObjectPtr<UStaticMesh> GCachedThunderMaulMesh;
@@ -772,6 +775,12 @@ TWeakObjectPtr<UTexture2D> GCachedObjectScannerAOMasks;
 TWeakObjectPtr<UTexture2D> GCachedObjectScannerRefl;
 TWeakObjectPtr<UMaterialInstanceDynamic> GCachedObjectScannerReskinMID_3P;
 TWeakObjectPtr<UMaterialInstanceDynamic> GCachedObjectScannerReskinMID_1P;
+TWeakObjectPtr<UTexture2D> GCachedPioneerGloveBC;
+TWeakObjectPtr<UTexture2D> GCachedPioneerGloveN;
+TWeakObjectPtr<UTexture2D> GCachedPioneerGloveMREA;
+TWeakObjectPtr<UTexture2D> GCachedPioneerGloveIDMask;
+TWeakObjectPtr<UMaterialInstanceDynamic> GCachedPioneerGloveReskinMID_3P;
+TWeakObjectPtr<UMaterialInstanceDynamic> GCachedPioneerGloveReskinMID_1P;
 TWeakObjectPtr<UStaticMesh> GCachedAlchemicalDetonatorMesh;
 TWeakObjectPtr<UStaticMesh> GCachedBrassPulleyZiplineMesh;
 TWeakObjectPtr<UStaticMesh> GCachedHerbalElixirFlaskMesh;
@@ -780,6 +789,9 @@ TWeakObjectPtr<UStaticMesh> GCachedSpringGreaveMesh;
 TWeakObjectPtr<UStaticMesh> GCachedAetherWingHarnessMesh;
 TWeakObjectPtr<UStaticMesh> GCachedArcaneArquebusMesh;
 TWeakObjectPtr<UStaticMesh> GCachedArcaneHoverCloakMesh;
+TWeakObjectPtr<UStaticMesh> GCachedHoverGripLeftMesh;
+TWeakObjectPtr<UStaticMesh> GCachedHoverGripRightMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSteamTimberSawMesh;
 TWeakObjectPtr<USkeletalMesh> GCachedDragonMesh;
 TWeakObjectPtr<UAnimSequence> GCachedDragonGlideAnim;
 TWeakObjectPtr<UStaticMesh> GCachedDragonHatchMesh;
@@ -867,6 +879,7 @@ bool GbAppliedEquipmentCaches = false;
 bool GbAppliedVehicleCaches = false;
 bool GbAppliedMantaDragon = false;
 bool GbAppliedShopTierSkins = false;
+bool GbAppliedThatchRoofMatIcon = false;
 bool GbAppliedFluidVisualCaches = false;
 TWeakObjectPtr<UStaticMesh> GCachedGrandGlassCisternGlassMesh;
 TWeakObjectPtr<UStaticMesh> GCachedStoneCisternGlassMesh;
@@ -925,6 +938,8 @@ TArray<TWeakObjectPtr<AActor>> GActiveResourceSinks;
 TArray<TWeakObjectPtr<AActor>> GTrackedRailroadStations;
 TArray<TWeakObjectPtr<AFGObjectScanner>> GTrackedObjectScanners;
 TArray<TWeakObjectPtr<AFGResourceScanner>> GTrackedResourceScanners;
+TArray<TWeakObjectPtr<AFGCharacterPlayer>> GTrackedPlayerCharacters;
+TArray<TWeakObjectPtr<AFGHoverPack>> GTrackedHoverPacks;
 FTSTicker::FDelegateHandle GAnimTickerHandle;
 
 struct FFantisReservoirFluidVisual
@@ -1406,6 +1421,8 @@ void SuppressBlenderLiquidAndVfx(AActor* Owner);
 void SuppressWaterPumpFloatingVfx(AActor* Owner);
 void SuppressResourceSinkDebrisVfx(AActor* Owner);
 void EnsureVisualAnimTickerStarted();
+void SyncSinglePlayerHands(AFGCharacterPlayer* Player);
+void SyncSingleHoverPack1P(AFGHoverPack* HoverPack);
 
 void SyncGrandTerminalSignRenderers(AActor* Station)
 {
@@ -3000,6 +3017,108 @@ void SyncSingleResourceScanner(AFGResourceScanner* ResourceScanner)
 	}
 }
 
+void SyncSinglePlayerHands(AFGCharacterPlayer* Player)
+{
+	if (!IsValid(Player) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	auto ApplyGloveMat = [](USkeletalMeshComponent* SkelComp, UMaterialInstanceDynamic* TargetMID)
+	{
+		if (!IsValid(SkelComp) || !IsValid(TargetMID))
+		{
+			return;
+		}
+		int32 GloveSlot = SkelComp->GetMaterialIndex(FName(TEXT("PioneerGlove_01")));
+		if (GloveSlot == INDEX_NONE && SkelComp->GetNumMaterials() > 1)
+		{
+			if (const UMaterialInterface* Slot1Mat = SkelComp->GetMaterial(1))
+			{
+				if (Slot1Mat->GetName().Contains(TEXT("Glove"), ESearchCase::IgnoreCase))
+				{
+					GloveSlot = 1;
+				}
+			}
+		}
+		if (GloveSlot != INDEX_NONE && SkelComp->GetMaterial(GloveSlot) != TargetMID)
+		{
+			SkelComp->SetMaterial(GloveSlot, TargetMID);
+		}
+	};
+
+	ApplyGloveMat(Player->GetMesh1P(), GCachedPioneerGloveReskinMID_1P.Get());
+	ApplyGloveMat(Player->Get3PMesh(), GCachedPioneerGloveReskinMID_3P.Get());
+}
+
+void SyncSingleHoverPack1P(AFGHoverPack* HoverPack)
+{
+	if (!IsValid(HoverPack) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	const AFGCharacterPlayer* OwnerChar = HoverPack->GetInstigatorCharacter();
+	const bool bOwnerFirstPerson = IsValid(OwnerChar) && OwnerChar->IsFirstPerson();
+	const FName LeftTag(TEXT("FF_HoverGripLeftMesh"));
+	const FName RightTag(TEXT("FF_HoverGripRightMesh"));
+
+	TArray<USkeletalMeshComponent*> SkelComponents;
+	HoverPack->GetComponents<USkeletalMeshComponent>(SkelComponents);
+	for (USkeletalMeshComponent* SkelComp : SkelComponents)
+	{
+		if (!IsValid(SkelComp))
+		{
+			continue;
+		}
+		const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
+		const FString SkelName = SkelAsset ? SkelAsset->GetName() : FString();
+		const FString CompName = SkelComp->GetName();
+		if (!SkelName.Contains(TEXT("1pHoverPack"), ESearchCase::IgnoreCase)
+			&& !CompName.Contains(TEXT("Hoverpack_1P"), ESearchCase::IgnoreCase))
+		{
+			continue;
+		}
+
+		if (SkelComp->bRenderInMainPass)
+		{
+			HideMeshRenderPassKeepVisibility(SkelComp);
+		}
+
+		const bool bShow1P = HoverPack->IsEquipped()
+			&& !HoverPack->IsHidden()
+			&& bOwnerFirstPerson
+			&& SkelComp->IsVisible()
+			&& !SkelComp->bHiddenInGame;
+
+		for (USceneComponent* Child : SkelComp->GetAttachChildren())
+		{
+			UStaticMeshComponent* GripSMC = Cast<UStaticMeshComponent>(Child);
+			if (!IsValid(GripSMC)
+				|| (!GripSMC->ComponentTags.Contains(LeftTag) && !GripSMC->ComponentTags.Contains(RightTag)))
+			{
+				continue;
+			}
+			if (!GripSMC->bOnlyOwnerSee)
+			{
+				GripSMC->SetOnlyOwnerSee(true);
+			}
+			if (GripSMC->bOwnerNoSee)
+			{
+				GripSMC->SetOwnerNoSee(false);
+			}
+			if (GripSMC->IsVisible() != bShow1P)
+			{
+				GripSMC->SetVisibility(bShow1P, false);
+			}
+			if (GripSMC->bHiddenInGame == bShow1P)
+			{
+				GripSMC->SetHiddenInGame(!bShow1P, false);
+			}
+		}
+	}
+}
+
 bool TickVisualAnimations(float DeltaTime)
 {
 	if (!IsInGameThread() || IsRunningDedicatedServer())
@@ -3370,6 +3489,28 @@ bool TickVisualAnimations(float DeltaTime)
 			continue;
 		}
 		SyncSingleResourceScanner(ResourceScanner);
+	}
+
+	for (int32 i = GTrackedPlayerCharacters.Num() - 1; i >= 0; --i)
+	{
+		AFGCharacterPlayer* Player = GTrackedPlayerCharacters[i].Get();
+		if (!IsValid(Player) || !IsValid(Player->GetWorld()) || Player->IsActorBeingDestroyed())
+		{
+			GTrackedPlayerCharacters.RemoveAtSwap(i);
+			continue;
+		}
+		SyncSinglePlayerHands(Player);
+	}
+
+	for (int32 i = GTrackedHoverPacks.Num() - 1; i >= 0; --i)
+	{
+		AFGHoverPack* HoverPack = GTrackedHoverPacks[i].Get();
+		if (!IsValid(HoverPack) || !IsValid(HoverPack->GetWorld()) || HoverPack->IsActorBeingDestroyed())
+		{
+			GTrackedHoverPacks.RemoveAtSwap(i);
+			continue;
+		}
+		SyncSingleHoverPack1P(HoverPack);
 	}
 
 	TickSkyRuneAnimations(Dt);
@@ -5540,6 +5681,48 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Orange_OutCorner_03.Build_Roof_Orange_OutCorner_03_C"),
 		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Desc_Roof_Orange_OutCorner_03.Desc_Roof_Orange_OutCorner_03_C"),
 		  TEXT("SM_Roof_Orange_04_Outwards_01"), TEXT("SM_FF_TimberRoof_OutCorner_4m"), TEXT("T_Icon_TimberRoof_OutCorner_4m"), nullptr, false },
+
+		// Phase 2: Combed Reed Thatched Straw Roofs (10 Tar Roof variants)
+		{ TEXT("Shop_ThatchRoof_Flat"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Tar_01.Build_Roof_Tar_01_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Desc_Roof_Tar_01.Desc_Roof_Tar_01_C"),
+		  TEXT("SM_Roof_Tar_01"), TEXT("SM_FF_ThatchRoof_Flat"), TEXT("T_Icon_ThatchRoof_Flat"), nullptr, false },
+		{ TEXT("Shop_ThatchRoof_1m"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Tar_02.Build_Roof_Tar_02_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Desc_Roof_Tar_02.Desc_Roof_Tar_02_C"),
+		  TEXT("SM_Roof_Tar_02"), TEXT("SM_FF_ThatchRoof_1m"), TEXT("T_Icon_ThatchRoof_1m"), nullptr, false },
+		{ TEXT("Shop_ThatchRoof_2m"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Tar_03.Build_Roof_Tar_03_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Desc_Roof_Tar_03.Desc_Roof_Tar_03_C"),
+		  TEXT("SM_Roof_Tar_03"), TEXT("SM_FF_ThatchRoof_2m"), TEXT("T_Icon_ThatchRoof_2m"), nullptr, false },
+		{ TEXT("Shop_ThatchRoof_4m"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Tar_04.Build_Roof_Tar_04_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Desc_Roof_Tar_04.Desc_Roof_Tar_04_C"),
+		  TEXT("SM_Roof_Tar_04"), TEXT("SM_FF_ThatchRoof_4m"), TEXT("T_Icon_ThatchRoof_4m"), nullptr, false },
+		{ TEXT("Shop_ThatchRoof_InCorner_1m"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Tar_InCorner_01.Build_Roof_Tar_InCorner_01_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Desc_Roof_Tar_InCorner_01.Desc_Roof_Tar_InCorner_01_C"),
+		  TEXT("SM_Roof_Tar_02_Inwards_01"), TEXT("SM_FF_ThatchRoof_InCorner_1m"), TEXT("T_Icon_ThatchRoof_InCorner_1m"), nullptr, false },
+		{ TEXT("Shop_ThatchRoof_InCorner_2m"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Tar_InCorner_02.Build_Roof_Tar_InCorner_02_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Desc_Roof_Tar_InCorner_02.Desc_Roof_Tar_InCorner_02_C"),
+		  TEXT("SM_Roof_Tar_03_Inwards_01"), TEXT("SM_FF_ThatchRoof_InCorner_2m"), TEXT("T_Icon_ThatchRoof_InCorner_2m"), nullptr, false },
+		{ TEXT("Shop_ThatchRoof_InCorner_4m"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Tar_InCorner_03.Build_Roof_Tar_InCorner_03_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Desc_Roof_Tar_InCorner_03.Desc_Roof_Tar_InCorner_03_C"),
+		  TEXT("SM_Roof_Tar_04_Inwards_01"), TEXT("SM_FF_ThatchRoof_InCorner_4m"), TEXT("T_Icon_ThatchRoof_InCorner_4m"), nullptr, false },
+		{ TEXT("Shop_ThatchRoof_OutCorner_1m"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Tar_OutCorner_01.Build_Roof_Tar_OutCorner_01_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Desc_Roof_Tar_OutCorner_01.Desc_Roof_Tar_OutCorner_01_C"),
+		  TEXT("SM_Roof_Tar_02_Outwards_01"), TEXT("SM_FF_ThatchRoof_OutCorner_1m"), TEXT("T_Icon_ThatchRoof_OutCorner_1m"), nullptr, false },
+		{ TEXT("Shop_ThatchRoof_OutCorner_2m"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Tar_OutCorner_02.Build_Roof_Tar_OutCorner_02_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Desc_Roof_Tar_OutCorner_02.Desc_Roof_Tar_OutCorner_02_C"),
+		  TEXT("SM_Roof_Tar_03_Outwards_01"), TEXT("SM_FF_ThatchRoof_OutCorner_2m"), TEXT("T_Icon_ThatchRoof_OutCorner_2m"), nullptr, false },
+		{ TEXT("Shop_ThatchRoof_OutCorner_4m"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Tar_OutCorner_03.Build_Roof_Tar_OutCorner_03_C"),
+		  TEXT("/Game/FactoryGame/Buildable/Building/Roof/Desc_Roof_Tar_OutCorner_03.Desc_Roof_Tar_OutCorner_03_C"),
+		  TEXT("SM_Roof_Tar_04_Outwards_01"), TEXT("SM_FF_ThatchRoof_OutCorner_4m"), TEXT("T_Icon_ThatchRoof_OutCorner_4m"), nullptr, false },
 		{ TEXT("Shop_SignBillboard_Huge"),
 		  TEXT("/Game/FactoryGame/Buildable/Factory/SignDigital/Build_StandaloneWidgetSign_Huge.Build_StandaloneWidgetSign_Huge_C"),
 		  TEXT("/Game/FactoryGame/Buildable/Factory/SignDigital/Desc_StandaloneWidgetSign_Huge.Desc_StandaloneWidgetSign_Huge_C"),
@@ -6666,6 +6849,10 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			{
 				return;
 			}
+			if (AFGCharacterPlayer* InstigatorChar = Equipment->GetInstigatorCharacter())
+			{
+				PatchPioneerHandsVisuals(InstigatorChar);
+			}
 			const bool bShow = bRequestedVisible && Equipment->IsEquipped() && !Equipment->IsHidden();
 			if (AFGBuildGun* BuildGun = Cast<AFGBuildGun>(Equipment))
 			{
@@ -6846,6 +7033,13 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			[](AFGPortableMiner* Self)
 			{
 				OnPortableMinerBeginPlay(Self);
+			});
+		GPlayerBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGCharacterPlayer,
+			BeginPlay,
+			[](AFGCharacterPlayer* Self)
+			{
+				PatchPioneerHandsVisuals(Self);
 			});
 		GGamePhaseOnRepHandle = SUBSCRIBE_METHOD_AFTER(
 			AFGGamePhaseManager::OnRep_CurrentGamePhase,
@@ -7071,6 +7265,22 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 				{
 					FFantisVisualPatcher::StopPhase5GrandFinale();
 				}
+				for (int32 i = GTrackedPlayerCharacters.Num() - 1; i >= 0; --i)
+				{
+					AFGCharacterPlayer* Player = GTrackedPlayerCharacters[i].Get();
+					if (!IsValid(Player) || CleanupWorld == nullptr || Player->GetWorld() == CleanupWorld)
+					{
+						GTrackedPlayerCharacters.RemoveAtSwap(i);
+					}
+				}
+				for (int32 i = GTrackedHoverPacks.Num() - 1; i >= 0; --i)
+				{
+					AFGHoverPack* HoverPack = GTrackedHoverPacks[i].Get();
+					if (!IsValid(HoverPack) || CleanupWorld == nullptr || HoverPack->GetWorld() == CleanupWorld)
+					{
+						GTrackedHoverPacks.RemoveAtSwap(i);
+					}
+				}
 			});
 	}
 #endif
@@ -7246,6 +7456,11 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGPortableMiner, BeginPlay, GPortableMinerBeginPlayHandle);
 			GPortableMinerBeginPlayHandle.Reset();
 		}
+		if (GPlayerBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGCharacterPlayer, BeginPlay, GPlayerBeginPlayHandle);
+			GPlayerBeginPlayHandle.Reset();
+		}
 		if (GGamePhaseOnRepHandle.IsValid())
 		{
 			UNSUBSCRIBE_METHOD(AFGGamePhaseManager::OnRep_CurrentGamePhase, GGamePhaseOnRepHandle);
@@ -7413,6 +7628,17 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GTrackedRailroadStations.Reset();
 	GTrackedObjectScanners.Reset();
 	GTrackedResourceScanners.Reset();
+	GTrackedPlayerCharacters.Reset();
+	GTrackedHoverPacks.Reset();
+	GCachedPioneerGloveBC.Reset();
+	GCachedPioneerGloveN.Reset();
+	GCachedPioneerGloveMREA.Reset();
+	GCachedPioneerGloveIDMask.Reset();
+	GCachedPioneerGloveReskinMID_3P.Reset();
+	GCachedPioneerGloveReskinMID_1P.Reset();
+	GCachedHoverGripLeftMesh.Reset();
+	GCachedHoverGripRightMesh.Reset();
+	GCachedSteamTimberSawMesh.Reset();
 	GReservoirFluidVisuals.Reset();
 	GFlowIndicatorVisuals.Reset();
 	GbAppliedFoundationMaterial = false;
@@ -7423,6 +7649,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GbAppliedVehicleCaches = false;
 	GbAppliedMantaDragon = false;
 	GbAppliedShopTierSkins = false;
+	GbAppliedThatchRoofMatIcon = false;
 	GbAppliedFluidVisualCaches = false;
 	GCachedGrandGlassCisternGlassMesh.Reset();
 	GCachedStoneCisternGlassMesh.Reset();
@@ -8026,7 +8253,8 @@ bool ApplyShopTierSkins()
 
 	UE_LOG(LogFantisFactory, Log,
 		TEXT("ShopTierSkins: rules=%d, classes patched=%d, class not found=%d, lightweight entries=%d, template components=%d (%.2fs)."),
-		UE_ARRAY_COUNT(GShopSkinRules), ClassesTouched, ClassesMissing, LightweightEntries, TemplateComponents, FPlatformTime::Seconds() - StartTime);
+		UE_ARRAY_COUNT(GShopSkinRules), ClassesTouched, ClassesMissing, LightweightEntries, TemplateComponents,
+		FPlatformTime::Seconds() - StartTime);
 	return ClassesTouched > 0;
 }
 } // namespace
@@ -8075,6 +8303,14 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 		if (!GbAppliedShopTierSkins && ApplyShopTierSkins())
 		{
 			GbAppliedShopTierSkins = true;
+		}
+		if (!GbAppliedThatchRoofMatIcon && ApplyDescriptorIconsByPath(
+			TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Roof_Tar.MaterialDesc_Roof_Tar_C"),
+			TEXT("/FantisFactory/Shop/Icons/T_Icon_ThatchRoof_2m_256.T_Icon_ThatchRoof_2m_256"),
+			TEXT("/FantisFactory/Shop/Icons/T_Icon_ThatchRoof_2m_512.T_Icon_ThatchRoof_2m_512"),
+			TEXT("ThatchRoofMaterial")))
+		{
+			GbAppliedThatchRoofMatIcon = true;
 		}
 		if (!GbAppliedEquipmentCaches && ApplyEquipmentVisualCaches())
 		{
@@ -12832,6 +13068,115 @@ bool FFantisVisualPatcher::EnsureObjectScannerReskinMaterials()
 	return true;
 }
 
+bool FFantisVisualPatcher::EnsurePioneerGloveReskinMaterials()
+{
+	if (GCachedPioneerGloveReskinMID_3P.IsValid() && GCachedPioneerGloveReskinMID_1P.IsValid())
+	{
+		return true;
+	}
+
+	auto LoadKeepTexture = [](const TCHAR* AssetPath, TWeakObjectPtr<UTexture2D>& OutCache) -> UTexture2D*
+	{
+		if (OutCache.IsValid())
+		{
+			return OutCache.Get();
+		}
+		UTexture2D* Loaded = LoadObject<UTexture2D>(nullptr, AssetPath);
+		if (!IsValid(Loaded))
+		{
+			UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher: Failed to load ArtificerGlove texture '%s'."), AssetPath);
+			return nullptr;
+		}
+		FFantisFactoryModule::KeepAssetAlive(Loaded);
+		OutCache = Loaded;
+		return Loaded;
+	};
+
+	UTexture2D* TexBC = LoadKeepTexture(
+		TEXT("/FantisFactory/Tier07/Equipment/Textures/T_FF_ArtificerGlove_BC.T_FF_ArtificerGlove_BC"),
+		GCachedPioneerGloveBC);
+	UTexture2D* TexN = LoadKeepTexture(
+		TEXT("/FantisFactory/Tier07/Equipment/Textures/T_FF_ArtificerGlove_N.T_FF_ArtificerGlove_N"),
+		GCachedPioneerGloveN);
+	UTexture2D* TexMREA = LoadKeepTexture(
+		TEXT("/FantisFactory/Tier07/Equipment/Textures/T_FF_ArtificerGlove_MREA.T_FF_ArtificerGlove_MREA"),
+		GCachedPioneerGloveMREA);
+	UTexture2D* TexIDMask = LoadKeepTexture(
+		TEXT("/FantisFactory/Tier07/Equipment/Textures/T_FF_ArtificerGlove_IDMask.T_FF_ArtificerGlove_IDMask"),
+		GCachedPioneerGloveIDMask);
+	if (!IsValid(TexBC) || !IsValid(TexN) || !IsValid(TexMREA) || !IsValid(TexIDMask))
+	{
+		return false;
+	}
+
+	auto CreateKeepGloveMID = [&](const TCHAR* BaseMatPath, TWeakObjectPtr<UMaterialInstanceDynamic>& OutMID) -> UMaterialInstanceDynamic*
+	{
+		if (OutMID.IsValid())
+		{
+			return OutMID.Get();
+		}
+		UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, BaseMatPath);
+		if (!IsValid(BaseMat))
+		{
+			UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher: Failed to load vanilla Pioneer glove material '%s'."), BaseMatPath);
+			return nullptr;
+		}
+		FFantisFactoryModule::KeepAssetAlive(BaseMat);
+		UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(BaseMat, GetTransientPackage());
+		if (!IsValid(MID))
+		{
+			return nullptr;
+		}
+		FFantisFactoryModule::KeepAssetAlive(MID);
+		MID->SetTextureParameterValue(FName(TEXT("Albedo")), TexBC);
+		MID->SetTextureParameterValue(FName(TEXT("Normal")), TexN);
+		MID->SetTextureParameterValue(FName(TEXT("ReflectionMap")), TexMREA);
+		MID->SetTextureParameterValue(FName(TEXT("ID Mask")), TexIDMask);
+		MID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), FLinearColor(0.15f, 0.85f, 1.15f, 1.0f));
+		MID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), 1.6f);
+		OutMID = MID;
+		return MID;
+	};
+
+	UMaterialInstanceDynamic* MID_3P = CreateKeepGloveMID(
+		TEXT("/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Gloves.MI_Pioneer_Gloves"),
+		GCachedPioneerGloveReskinMID_3P);
+	UMaterialInstanceDynamic* MID_1P = CreateKeepGloveMID(
+		TEXT("/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Gloves_1P.MI_Pioneer_Gloves_1P"),
+		GCachedPioneerGloveReskinMID_1P);
+	if (!IsValid(MID_3P) || !IsValid(MID_1P))
+	{
+		return false;
+	}
+
+	if (UClass* PlayerBPClass = LoadClass<AFGCharacterPlayer>(nullptr, TEXT("/Game/FactoryGame/Character/Player/Char_Player.Char_Player_C")))
+	{
+		if (AFGCharacterPlayer* PlayerCDO = Cast<AFGCharacterPlayer>(PlayerBPClass->GetDefaultObject()))
+		{
+			auto PatchCDOSlot = [](USkeletalMeshComponent* SkelComp, UMaterialInstanceDynamic* TargetMID)
+			{
+				if (!IsValid(SkelComp))
+				{
+					return;
+				}
+				int32 GloveSlot = SkelComp->GetMaterialIndex(FName(TEXT("PioneerGlove_01")));
+				if (GloveSlot == INDEX_NONE && SkelComp->GetNumMaterials() > 1)
+				{
+					GloveSlot = 1;
+				}
+				if (GloveSlot != INDEX_NONE)
+				{
+					SkelComp->SetMaterial(GloveSlot, TargetMID);
+				}
+			};
+			PatchCDOSlot(PlayerCDO->GetMesh1P(), MID_1P);
+			PatchCDOSlot(PlayerCDO->Get3PMesh(), MID_3P);
+		}
+	}
+
+	return true;
+}
+
 bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
 {
 	auto LoadKeepEquipmentMesh = [](const TCHAR* AssetPath, TWeakObjectPtr<UStaticMesh>& OutCache) -> UStaticMesh*
@@ -12898,13 +13243,43 @@ bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
 	UStaticMesh* ArcaneArquebus = LoadKeepEquipmentMesh(
 		TEXT("/FantisFactory/Tier05/Equipment/SM_FF_ArcaneArquebus.SM_FF_ArcaneArquebus"),
 		GCachedArcaneArquebusMesh);
+	const bool bPioneerGlovesOk = EnsurePioneerGloveReskinMaterials();
 	UStaticMesh* HoverCloak = LoadKeepEquipmentMesh(
 		TEXT("/FantisFactory/Tier07/Equipment/SM_FF_ArcaneHoverCloak.SM_FF_ArcaneHoverCloak"),
 		GCachedArcaneHoverCloakMesh);
+	UStaticMesh* HoverGripL = LoadKeepEquipmentMesh(
+		TEXT("/FantisFactory/Tier07/Equipment/SM_FF_HoverGrip_L.SM_FF_HoverGrip_L"),
+		GCachedHoverGripLeftMesh);
+	UStaticMesh* HoverGripR = LoadKeepEquipmentMesh(
+		TEXT("/FantisFactory/Tier07/Equipment/SM_FF_HoverGrip_R.SM_FF_HoverGrip_R"),
+		GCachedHoverGripRightMesh);
+	UStaticMesh* SteamTimberSaw = LoadKeepEquipmentMesh(
+		TEXT("/FantisFactory/Tier03/Equipment/SM_FF_SteamTimberSaw.SM_FF_SteamTimberSaw"),
+		GCachedSteamTimberSawMesh);
+
+	if (GEngine != nullptr)
+	{
+		for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+		{
+			if (UWorld* World = Ctx.World(); IsValid(World) && World->IsGameWorld())
+			{
+				for (TActorIterator<AFGCharacterPlayer> It(World); It; ++It)
+				{
+					PatchPioneerHandsVisuals(*It);
+				}
+				for (TActorIterator<AFGHoverPack> It(World); It; ++It)
+				{
+					PatchHoverPack1PVisuals(*It);
+				}
+			}
+		}
+	}
+
 	return IsValid(StaffMesh) && IsValid(WardingRodMesh) && IsValid(ThunderMaulMesh) && IsValid(DredgeMesh)
-		&& IsValid(BoltLauncher) && bObjectScannerReskinOk && IsValid(AlchDetonator)
+		&& IsValid(BoltLauncher) && bObjectScannerReskinOk && bPioneerGlovesOk && IsValid(AlchDetonator)
 		&& IsValid(BrassZipline) && IsValid(HerbalElixir) && IsValid(PlagueMask) && IsValid(SpringGreave)
-		&& IsValid(AetherWings) && IsValid(ArcaneArquebus) && IsValid(HoverCloak);
+		&& IsValid(AetherWings) && IsValid(ArcaneArquebus) && IsValid(HoverCloak)
+		&& IsValid(HoverGripL) && IsValid(HoverGripR) && IsValid(SteamTimberSaw);
 }
 
 void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun* BuildGun, bool bEnsureReplacementVisible)
@@ -13221,13 +13596,80 @@ void FFantisVisualPatcher::PatchResourceScannerVisuals(AFGResourceScanner* Resou
 	SyncSingleResourceScanner(ResourceScanner);
 }
 
+void FFantisVisualPatcher::PatchPioneerHandsVisuals(AFGCharacterPlayer* Player)
+{
+	if (!IsValid(Player) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	if (!EnsurePioneerGloveReskinMaterials())
+	{
+		return;
+	}
+	GTrackedPlayerCharacters.AddUnique(Player);
+	EnsureVisualAnimTickerStarted();
+	SyncSinglePlayerHands(Player);
+}
+
+void FFantisVisualPatcher::PatchHoverPack1PVisuals(AFGHoverPack* HoverPack)
+{
+	if (!IsValid(HoverPack) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	if (!GCachedHoverGripLeftMesh.IsValid() || !GCachedHoverGripRightMesh.IsValid())
+	{
+		ApplyEquipmentVisualCaches();
+	}
+	UStaticMesh* GripLeftMesh = GCachedHoverGripLeftMesh.Get();
+	UStaticMesh* GripRightMesh = GCachedHoverGripRightMesh.Get();
+	if (!IsValid(GripLeftMesh) || !IsValid(GripRightMesh))
+	{
+		return;
+	}
+
+	const FName LeftTag(TEXT("FF_HoverGripLeftMesh"));
+	const FName RightTag(TEXT("FF_HoverGripRightMesh"));
+	TArray<USkeletalMeshComponent*> SkelComponents;
+	HoverPack->GetComponents<USkeletalMeshComponent>(SkelComponents);
+	for (USkeletalMeshComponent* SkelComp : SkelComponents)
+	{
+		if (!IsValid(SkelComp))
+		{
+			continue;
+		}
+		const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
+		const FString SkelName = SkelAsset ? SkelAsset->GetName() : FString();
+		const FString CompName = SkelComp->GetName();
+		if (!SkelName.Contains(TEXT("1pHoverPack"), ESearchCase::IgnoreCase)
+			&& !CompName.Contains(TEXT("Hoverpack_1P"), ESearchCase::IgnoreCase))
+		{
+			continue;
+		}
+
+		// Keep Blueprint-driven IsVisible()/bHiddenInGame intact so SyncSingleHoverPack1P mirrors HoverPack active state.
+		SkelComp->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+		HideMeshRenderPassKeepVisibility(SkelComp);
+
+		AttachPartToRefBoneSpace(HoverPack, SkelComp, FName(TEXT("controller_l")), LeftTag, GripLeftMesh);
+		AttachPartToRefBoneSpace(HoverPack, SkelComp, FName(TEXT("controller_r")), RightTag, GripRightMesh);
+	}
+
+	GTrackedHoverPacks.AddUnique(HoverPack);
+	EnsureVisualAnimTickerStarted();
+	SyncSingleHoverPack1P(HoverPack);
+}
+
 void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, bool bEnsureReplacementVisible)
 {
 	if (!IsValid(Equipment) || IsRunningDedicatedServer())
 	{
 		return;
 	}
-	if (Equipment->IsA<AFGBuildGun>() || Equipment->IsA<AFGEquipmentStunSpear>() || Equipment->IsA<AFGPortableMinerDispenser>())
+	if (Equipment->IsA<AFGBuildGun>()
+		|| Equipment->IsA<AFGEquipmentStunSpear>()
+		|| Equipment->IsA<AFGPortableMinerDispenser>()
+		|| Equipment->IsA<AFFWoodcuttersAxe>())
 	{
 		return;
 	}
@@ -13245,7 +13687,10 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 	const FString ClassName = Equipment->GetClass()->GetName();
 	auto EnsureCaches = []()
 	{
-		if (!GCachedIronBoltLauncherMesh.IsValid() || !GCachedSpringGreaveMesh.IsValid())
+		if (!GCachedIronBoltLauncherMesh.IsValid()
+			|| !GCachedSpringGreaveMesh.IsValid()
+			|| !GCachedHoverGripLeftMesh.IsValid()
+			|| !GCachedSteamTimberSawMesh.IsValid())
 		{
 			ApplyEquipmentVisualCaches();
 		}
@@ -13261,6 +13706,7 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 		bool bHideInFirstPerson;
 	};
 	static const FMamSkelSpec kSkelSpecs[] = {
+		{ TEXT("Chainsaw"),          TEXT("Chainsaw"),          FName(TEXT("RightHandle")),   FName(TEXT("FF_SteamTimberSawMesh")),      &GCachedSteamTimberSawMesh,      false },
 		{ TEXT("RebarGun"),          TEXT("RebarGun"),          FName(TEXT("Handle")),        FName(TEXT("FF_IronBoltLauncherMesh")),    &GCachedIronBoltLauncherMesh,    false },
 		{ TEXT("NobeliskDetonator"), TEXT("NobeliskDetonator"), FName(TEXT("Body")),          FName(TEXT("FF_AlchemicalDetonatorMesh")), &GCachedAlchemicalDetonatorMesh, false },
 		{ TEXT("Zipline"),           TEXT("Zipline"),           FName(TEXT("handle")),        FName(TEXT("FF_BrassPulleyZiplineMesh")), &GCachedBrassPulleyZiplineMesh, false },
@@ -13276,6 +13722,10 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 			continue;
 		}
 		EnsureCaches();
+		if (AFGHoverPack* HoverPack = Cast<AFGHoverPack>(Equipment))
+		{
+			PatchHoverPack1PVisuals(HoverPack);
+		}
 		UStaticMesh* MeshAsset = Spec.CachePtr->Get();
 		if (!IsValid(MeshAsset))
 		{
@@ -15610,6 +16060,9 @@ bool FFantisVisualPatcher::ApplyDescriptorIconsByPath(const FString&, const FStr
 void FFantisVisualPatcher::OnFactoryProductionEffectsStarted(AFGBuildableFactory*, bool) {}
 bool FFantisVisualPatcher::ApplyEquipmentVisualCaches() { return false; }
 bool FFantisVisualPatcher::EnsureObjectScannerReskinMaterials() { return false; }
+bool FFantisVisualPatcher::EnsurePioneerGloveReskinMaterials() { return false; }
+void FFantisVisualPatcher::PatchPioneerHandsVisuals(AFGCharacterPlayer*) {}
+void FFantisVisualPatcher::PatchHoverPack1PVisuals(AFGHoverPack*) {}
 bool FFantisVisualPatcher::ApplyVehicleVisualCaches() { return false; }
 bool FFantisVisualPatcher::ApplyFluidVisualCaches() { return false; }
 void FFantisVisualPatcher::AttachFluidVisualsIfApplicable(AFGBuildable*, FName) {}

@@ -131,6 +131,7 @@ private:
 	static bool ApplyProductionIndicatorGlobalOverride();
 	static bool ApplyEquipmentVisualCaches();
 	static bool EnsureObjectScannerReskinMaterials();
+	static bool EnsurePioneerGloveReskinMaterials();
 	static bool ApplySpirePhaseVisualCaches();
 	static bool ApplyVehicleVisualCaches();
 	static bool ApplyDropPodVisualCaches();
@@ -149,6 +150,8 @@ private:
 	static void PatchResourceScannerVisuals(AFGResourceScanner* ResourceScanner);
 	static void PatchMamEquipmentVisuals(class AFGEquipment* Equipment, bool bEnsureReplacementVisible = true);
 	static void PatchMamEquipmentChildVisuals(class AFGEquipmentChild* EquipChild, bool bEnsureReplacementVisible = true);
+	static void PatchPioneerHandsVisuals(class AFGCharacterPlayer* Player);
+	static void PatchHoverPack1PVisuals(class AFGHoverPack* HoverPack);
 	static void OnPortableMinerBeginPlay(AFGPortableMiner* Miner);
 	static void PatchHandheldPortableMiner(AFGPortableMinerDispenser* Dispenser, bool bEnsureReplacementVisible = true);
 	static void OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle);

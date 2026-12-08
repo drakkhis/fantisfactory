@@ -85,6 +85,11 @@ CUSTOM_STARTER_MATERIALS: dict[str, tuple[Path, Path, Path]] = {
         REPO_ROOT / "assets" / "textures" / "custom" / "golden_straw" / "T_FF_GoldenStraw_NormalDX.png",
         REPO_ROOT / "assets" / "textures" / "custom" / "golden_straw" / "T_FF_GoldenStraw_ORM.png",
     ),
+    "M_FF_ThatchedStraw": (
+        REPO_ROOT / "assets" / "textures" / "custom" / "thatched_straw" / "T_FF_ThatchedStraw_BaseColor.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "thatched_straw" / "T_FF_ThatchedStraw_NormalDX.png",
+        REPO_ROOT / "assets" / "textures" / "custom" / "thatched_straw" / "T_FF_ThatchedStraw_ORM.png",
+    ),
     "M_FF_DressedStoneFoundation": (
         REPO_ROOT / "assets" / "textures" / "custom" / "dressed_stone_foundation" / "T_FF_DressedStoneFoundation_BaseColor.png",
         REPO_ROOT / "assets" / "textures" / "custom" / "dressed_stone_foundation" / "T_FF_DressedStoneFoundation_NormalDX.png",

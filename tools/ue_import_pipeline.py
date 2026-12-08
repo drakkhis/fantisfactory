@@ -222,6 +222,7 @@ def run_ue_import(manifest_path: Path) -> None:
             tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
         elif kind == "orm":
             tex.set_editor_property("srgb", False)
+            tex.set_editor_property("compression_no_alpha", False)
             tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
         elif kind == "icon":
             tex.set_editor_property("srgb", True)

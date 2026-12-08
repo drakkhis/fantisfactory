@@ -135,6 +135,7 @@ def ensure_t2_materials() -> dict[str, bpy.types.Material]:
         "M_FF_PatinaCopper",
         "M_FF_StoneCobble",
         "M_FF_GoldenStraw",
+        "M_FF_ThatchedStraw",
         "M_FF_DressedStoneFoundation",
         "M_FF_DressedStoneWall",
         "M_FF_SailCanvas",
