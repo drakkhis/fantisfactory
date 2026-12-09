@@ -236,11 +236,15 @@ def main() -> int:
         rivet_rough=0.38,
     )
 
-    # 5. Assemble RGBA BaseColor (Alpha=255 locked everywhere!), RGB NormalDX, RGBA MREO
+    # 5. Assemble RGBA BaseColor with selective MMU_Pipeline paint masks:
+    #    void bore caps (U <= 0.012 | U >= 0.988) -> 255 (unpainted),
+    #    brass flanges -> 0 (Secondary), copper barrel -> 96/255 (Primary).
     bc_rgba = np.ones((SIZE, SIZE, 4), dtype=np.float32)
     bc_rgba[..., :3] = np.clip(bc_rgb, 0.0, 1.0)
+    bc_rgba[..., 3] = np.where(void_mask, 1.0, np.where(flange_mask, 0.0, 96.0 / 255.0))
     bc_u8 = (bc_rgba * 255.0).round().astype(np.uint8)
-    assert int(bc_u8[..., 3].min()) == 255, "Alpha must be 255 everywhere"
+    assert int(bc_u8[:, :5, 3].min()) == 255 and int(bc_u8[:, -5:, 3].min()) == 255, "Bore void caps must stay Alpha=255"
+    assert int(bc_u8[:, SIZE // 2, 3].mean()) == 96, "Copper pipe barrel must stay Alpha=96"
 
     mreo = np.zeros((SIZE, SIZE, 4), dtype=np.float32)
     mreo[..., 0] = np.clip(metal, 0.0, 1.0)

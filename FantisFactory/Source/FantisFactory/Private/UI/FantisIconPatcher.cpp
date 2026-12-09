@@ -9,6 +9,7 @@
 #include "Engine/World.h"
 #include "FFModConfiguration.h"
 #include "FGCategory.h"
+#include "FGFactoryColoringTypes.h"
 #include "FGIconDatabaseSubsystem.h"
 #include "FGIconLibrary.h"
 #include "FGSchematic.h"
@@ -281,6 +282,19 @@ bool FFantisIconPatcher::ApplyDescriptorTextures(
 		}
 		DescCDO->mPersistentBigIcon = BigTex;
 		bModified = true;
+	}
+	if (UFGFactoryCustomizationDescriptor* CustomDesc = Cast<UFGFactoryCustomizationDescriptor>(DescCDO))
+	{
+		UTexture2D* CustomIconTex = IsValid(SmallTex) ? SmallTex : BigTex;
+		if (IsValid(CustomIconTex))
+		{
+			if (OutSwaps)
+			{
+				RecordTexSwap(*OutSwaps, CustomDesc->mIcon.Get(), CustomIconTex);
+			}
+			CustomDesc->mIcon = CustomIconTex;
+			bModified = true;
+		}
 	}
 	return bModified;
 }

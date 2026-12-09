@@ -17,22 +17,39 @@ cpp = (ROOT / 'FantisFactory/Source/FantisFactory/Private/FantisVisualPatcher.cp
 
 shop = [i for i in reg if 'AWESOME Shop' in i['unlock_reason'] and 'Recipe_ResourceSink' not in i['recipe_class']]
 
-# ---- existing material-set coverage: class names listed inside each Apply*Overrides function
-SETS = {
-    'ApplyFoundationMaterialOverrides': 'M_FF_TimberFoundation (T0 timber)',
-    'ApplyWallMaterialOverrides': 'M_FF_TimberWall (T0 timber)',
-    'ApplyDressedStoneFoundationOverrides': 'M_FF_DressedStoneFoundation (T2 stone)',
-    'ApplyDressedStoneWallOverrides': 'M_FF_DressedStoneWall (T2 stone)',
+# ---- existing material-set coverage: generated customizer table + Apply*Overrides function
+INL_PATH = ROOT / 'FantisFactory/Source/FantisFactory/Private/FantisCustomizerMaterialsGenerated.inl'
+inl = INL_PATH.read_text(encoding='utf-8', errors='ignore') if INL_PATH.exists() else ''
+INL_KEY_LABELS = {
+    'TimberFicsitFoundations': 'M_FF_TimberFoundation (T0 timber)',
+    'DressedStoneFoundations': 'M_FF_DressedStoneFoundation (T2 stone)',
+    'BasaltCobbleFoundations': 'M_FF_StoneCobble (Basalt Cobblestone)',
+    'RivetedIronFoundations': 'M_FF_RivetedIronDeck (Riveted Iron Decking)',
+    'BurnishedMarbleFoundations': 'M_FF_PolishedMarble (Burnished Marble Flagstone)',
+    'TimberFicsitWalls': 'M_FF_TimberWall (T0 timber)',
+    'DressedStoneWalls': 'M_FF_DressedStoneWall (T2 stone)',
+    'IronBastionWalls': 'M_FF_IronBastionWall (Iron-Clad Bastion Wall)',
+    'PatinaCopperRoofs': 'M_FF_PatinaCopperRoof (Patina Copper Roof)',
 }
 covered_cls, covered_prefix, covered_sub = {}, {}, {}
-for fn, mat in SETS.items():
-    m = re.search(r'bool FFantisVisualPatcher::%s\(\)\s*\{' % fn, cpp)
-    if not m: continue
-    body = cpp[m.start():m.start() + 40000]
-    end = re.search(r'\n}\n', body); body = body[:end.end()] if end else body
-    for c in re.findall(r'(Build_[A-Za-z0-9_]+?)_C"', body): covered_cls.setdefault(c + '_C', []).append(mat)
-    for p in re.findall(r'StartsWith\(TEXT\("([A-Za-z0-9_]+)"', body): covered_prefix.setdefault(p, []).append(mat)
-    for p in re.findall(r'Contains\(TEXT\("([A-Za-z0-9_]+)"', body): covered_sub.setdefault(p, []).append(mat)
+for key, mat in INL_KEY_LABELS.items():
+    m_arr = re.search(r'kCustomizer%sBuildClasses\[\]\s*=\s*\{(.*?)\};' % key, inl, re.DOTALL)
+    if not m_arr:
+        continue
+    for c in re.findall(r'(Build_[A-Za-z0-9_]+?)_C"', m_arr.group(1)):
+        covered_cls.setdefault(c + '_C', []).append(mat)
+
+m_arch = re.search(r'bool FFantisVisualPatcher::ApplyCustomizerArchitecturalMaterialOverrides\(\)\s*\{', cpp)
+if m_arch:
+    body = cpp[m_arch.start():m_arch.start() + 40000]
+    end = re.search(r'\n}\n', body)
+    body = body[:end.end()] if end else body
+    for c in re.findall(r'(Build_[A-Za-z0-9_]+?)_C"', body):
+        covered_cls.setdefault(c + '_C', []).append('ApplyCustomizerArchitecturalMaterialOverrides')
+    for p in re.findall(r'StartsWith\(TEXT\("([A-Za-z0-9_]+)"', body):
+        covered_prefix.setdefault(p, []).append('ApplyCustomizerArchitecturalMaterialOverrides')
+    for p in re.findall(r'Contains\(TEXT\("([A-Za-z0-9_]+)"', body):
+        covered_sub.setdefault(p, []).append('ApplyCustomizerArchitecturalMaterialOverrides')
 
 # ---- lane + look heuristics
 TIER_LOOK = {2: 'Dressed stone / cobble / dark basalt + riveted wrought iron', 3: 'Steel-strapped frames, patina copper, brass fittings',

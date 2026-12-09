@@ -10,6 +10,7 @@
 #include "Engine/StaticMesh.h"
 #include "FGCharacterPlayer.h"
 #include "FGPlayerController.h"
+#include "FGSwatchGroup.h"
 #include "Net/UnrealNetwork.h"
 
 namespace
@@ -96,9 +97,10 @@ AFFBuildableTorchBase::AFFBuildableTorchBase()
 	mHologramClass = AFFWallTorchHologram::StaticClass();
 	mIsUseable = true;
 	mInteractWidgetSoftClass = nullptr;
-	mAllowColoring = false;
+	mAllowColoring = true;
 	mAllowPatterning = false;
-	mShouldApplyCustomizationData = false;
+	mShouldApplyCustomizationData = true;
+	mSwatchGroup = UFGSwatchGroup_Standard::StaticClass();
 	mCanContainLightweightInstances = false;
 	mManagedByLightweightBuildableSubsystem = false;
 
@@ -289,6 +291,12 @@ void AFFBuildableTorchBase::BeginPlay()
 	ApplyCachedVisualMeshes();
 	Super::BeginPlay();
 	ApplyCachedVisualMeshes();
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		ApplyMeshPrimitiveData(GetCustomizationData_Native());
+	}
+#endif
 
 	const FVector Loc = GetActorLocation();
 	mFlickerPhase = static_cast<float>(FMath::Fmod(FMath::Abs(Loc.X * 0.013f + Loc.Y * 0.029f + Loc.Z * 0.007f), UE_TWO_PI));
@@ -419,9 +427,10 @@ AFFBuildableDecorProp::AFFBuildableDecorProp()
 {
 	mHologramClass = AFFDecorFloorHologram::StaticClass();
 	mIsUseable = false;
-	mAllowColoring = false;
+	mAllowColoring = true;
 	mAllowPatterning = false;
-	mShouldApplyCustomizationData = false;
+	mShouldApplyCustomizationData = true;
+	mSwatchGroup = UFGSwatchGroup_Standard::StaticClass();
 	mCanContainLightweightInstances = false;
 	mManagedByLightweightBuildableSubsystem = false;
 
@@ -517,6 +526,12 @@ void AFFBuildableDecorProp::BeginPlay()
 	ApplyCachedVisualMeshes();
 	Super::BeginPlay();
 	ApplyCachedVisualMeshes();
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		ApplyMeshPrimitiveData(GetCustomizationData_Native());
+	}
+#endif
 }
 
 AFFBuildableArrivalVesselDecor::AFFBuildableArrivalVesselDecor()

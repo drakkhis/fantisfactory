@@ -710,5 +710,5 @@ Exhaustive inventory of every player-placeable buildable extracted from Satisfac
 ### 3. Appendices
 
 - **Unmapped Architecture, Lighting & Signs (136):** Mostly AWESOME Shop cosmetic/structural packs unlocked at Tier 2+ (Foundations/Half-Foundations/Ramps/Roofs/Walls/Windows/Doors/Gates/Railings/Catwalks/Walkways/Pillars/Beams/Ladders/Signs/Flood & Street Lights/Wall Power Outlets) — these can be reskinned via shared medieval Timber, Dressed Stone, Brass, and Runed Mithril material kits.
-- **Customizer Material Variants Excluded (252):** Concrete, Asphalt, Coated Concrete, Grip Metal, and Steel foundation/wall/roof skin variants (`CBG_*`).
+- **Customizer Material Variants Covered via Phase 3 Table (252):** Concrete, Asphalt (Basalt Cobblestone), Coated Concrete (Burnished Marble Flagstone), Grip Metal (Riveted Iron Decking), Steel Wall/Roof (Iron-Clad Bastion & Patina Copper), and Glass architectural finish variants (`CBG_*`) — tracked across all 14 `MaterialDesc_*` sets in [`docs/customizer_material_sets.json`](customizer_material_sets.json) and `FantisCustomizerMaterialsGenerated.inl`.
 - **Seasonal FICSMAS Buildables Excluded (8):** FICSMAS Candy Cane, FICSMAS Snow Cannon, FICSMAS Snow Dispenser, FICSMAS Snowman, FICSMAS Gift Tree, FICSMAS Decoration, Giant FICSMAS Tree, FICSMAS Power Light.

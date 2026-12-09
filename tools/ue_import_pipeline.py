@@ -263,6 +263,20 @@ def run_ue_import(manifest_path: Path) -> None:
     elif data.get("materials"):
         raise RuntimeError("Manifest missing required 'shared_macro_texture' for shared PBR anti-tiling.")
 
+    needs_stencil_atlas = any(
+        bool(m.get("base_color")) and not m.get("material_kind")
+        for m in data.get("materials", [])
+    )
+    stencil_atlas_tex = None
+    if needs_stencil_atlas:
+        stencil_atlas_tex = unreal.EditorAssetLibrary.load_asset(
+            "/Game/FactoryGame/Buildable/Building/Foundation/Stencils/TX_Stencils_8192x8192"
+        )
+        if stencil_atlas_tex is None:
+            raise RuntimeError(
+                "Failed to load vanilla stencil atlas /Game/FactoryGame/Buildable/Building/Foundation/Stencils/TX_Stencils_8192x8192"
+            )
+
     for mat_spec in data.get("materials", []):
         mat_name = mat_spec["name"]
         dest_folder = mat_spec["dest_folder"]
@@ -859,11 +873,389 @@ def run_ue_import(manifest_path: Path) -> None:
             _connect_expr(flat_n, "", n_out, "B")
             _connect_expr(n_dist_w, "", n_out, "Alpha")
 
-            _connect_prop(bc_out, "", unreal.MaterialProperty.MP_BASE_COLOR)
-            _connect_prop(n_out, "", unreal.MaterialProperty.MP_NORMAL)
+            # Customizer support (zero StaticSwitch permutations -> shared opaque ShaderMapHash):
+            # Reads PerInstanceCustomData on ISM/HISM with CustomPrimitiveData fallback for non-ISM meshes.
+            def _read_custom_float(data_index: int, param_name: str, default_val: float, x: int, y: int) -> Any:
+                sp = _scalar_param(param_name, default_val, x - 380, y + 40, group="Customization")
+                sp.set_editor_property("use_custom_primitive_data", True)
+                sp.set_editor_property("primitive_data_index", int(data_index))
+                picd = mel.create_material_expression(
+                    mat, unreal.MaterialExpressionPerInstanceCustomData, x - 180, y
+                )
+                picd.set_editor_property("data_index", int(data_index))
+                picd.set_editor_property("const_default_value", float(default_val))
+                _connect_expr(sp, "", picd, "DefaultValue")
+                vi = mel.create_material_expression(
+                    mat, unreal.MaterialExpressionVertexInterpolator, x, y - 40
+                )
+                _connect_expr(picd, "", vi, "")
+                ssw = mel.create_material_expression(
+                    mat, unreal.MaterialExpressionShaderStageSwitch, x + 160, y
+                )
+                _connect_expr(vi, "", ssw, "PixelShader")
+                _connect_expr(picd, "", ssw, "VertexShader")
+                nanite_rep = mel.create_material_expression(
+                    mat, unreal.MaterialExpressionNaniteReplace, x + 320, y
+                )
+                _connect_expr(ssw, "", nanite_rep, "Default")
+                _connect_expr(picd, "", nanite_rep, "Nanite")
+                return nanite_rep
+
+            cust = mat_spec.get("customization", {})
+            p_r = _read_custom_float(0, "FF_PrimaryR", 1.0, -900, 1280)
+            p_g = _read_custom_float(1, "FF_PrimaryG", 1.0, -900, 1420)
+            p_b = _read_custom_float(2, "FF_PrimaryB", 1.0, -900, 1560)
+            p_rg = _bin_op(unreal.MaterialExpressionAppendVector, p_r, "", p_g, "", -400, 1340)
+            primary_rgb = _bin_op(unreal.MaterialExpressionAppendVector, p_rg, "", p_b, "", -240, 1420)
+
+            s_r = _read_custom_float(3, "FF_SecondaryR", 1.0, -900, 1740)
+            s_g = _read_custom_float(4, "FF_SecondaryG", 1.0, -900, 1880)
+            s_b = _read_custom_float(5, "FF_SecondaryB", 1.0, -900, 2020)
+            s_rg = _bin_op(unreal.MaterialExpressionAppendVector, s_r, "", s_g, "", -400, 1800)
+            secondary_rgb = _bin_op(unreal.MaterialExpressionAppendVector, s_rg, "", s_b, "", -240, 1880)
+
+            cdi_metal = _read_custom_float(9, "FF_PaintMetallic", 0.0, -900, 2200)
+            cdi_rough = _read_custom_float(10, "FF_PaintRoughness", 1.0, -900, 2340)
+            paint_active_raw = _read_custom_float(19, "FF_PaintActive", 0.0, -900, 2480)
+            paint_active = _un_op(unreal.MaterialExpressionSaturate, paint_active_raw, "", -400, 2480)
+
+            p_channel = _scalar_param("PaintChannel", float(cust.get("PaintChannel", 0.0)), -400, 1140, "Customization")
+            p_tint = _scalar_param("PaintTintStrength", float(cust.get("PaintTintStrength", 0.0)), 140, 1140, "Customization")
+            p_luma = _scalar_param("PaintNeutralLuma", float(cust.get("PaintNeutralLuma", 0.35)), -240, 1140, "Customization")
+            p_finish = _scalar_param("PaintFinishInfluence", float(cust.get("PaintFinishInfluence", 0.0)), 140, 2140, "Customization")
+
+            pri_diff = _bin_op(unreal.MaterialExpressionSubtract, p_channel, "", one_const, "", -220, 1220)
+            pri_abs = _un_op(unreal.MaterialExpressionAbs, pri_diff, "", -80, 1220)
+            primary_mask = _un_op(
+                unreal.MaterialExpressionSaturate,
+                _bin_op(unreal.MaterialExpressionSubtract, one_const, "", pri_abs, "", 60, 1220),
+                "",
+                200,
+                1220,
+            )
+
+            sec_diff = _bin_op(
+                unreal.MaterialExpressionSubtract, p_channel, "", _const_val(2.0, -400, 1280), "", -220, 1620
+            )
+            sec_abs = _un_op(unreal.MaterialExpressionAbs, sec_diff, "", -80, 1620)
+            secondary_mask = _un_op(
+                unreal.MaterialExpressionSaturate,
+                _bin_op(unreal.MaterialExpressionSubtract, one_const, "", sec_abs, "", 60, 1620),
+                "",
+                200,
+                1620,
+            )
+
+            channel_active = _un_op(
+                unreal.MaterialExpressionSaturate,
+                _bin_op(unreal.MaterialExpressionAdd, primary_mask, "", secondary_mask, "", 340, 1420),
+                "",
+                480,
+                1420,
+            )
+            swatch_pri = _bin_op(unreal.MaterialExpressionMultiply, primary_rgb, "", primary_mask, "", 340, 1280)
+            swatch_sec = _bin_op(unreal.MaterialExpressionMultiply, secondary_rgb, "", secondary_mask, "", 340, 1740)
+            swatch_rgb = _bin_op(unreal.MaterialExpressionAdd, swatch_pri, "", swatch_sec, "", 500, 1560)
+
+            luma_weights = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, 340, -140)
+            luma_weights.set_editor_property("constant", unreal.LinearColor(0.299, 0.587, 0.114, 1.0))
+            bc_luma = _bin_op(unreal.MaterialExpressionDotProduct, bc_out, "", luma_weights, "", 520, -160)
+            safe_luma_ref = _bin_op(
+                unreal.MaterialExpressionMax, p_luma, "", _const_val(0.08, -80, 1140), "", 520, -20
+            )
+            detail_raw = _bin_op(unreal.MaterialExpressionDivide, bc_luma, "", safe_luma_ref, "", 680, -100)
+            detail_factor = mel.create_material_expression(mat, unreal.MaterialExpressionClamp, 820, -100)
+            _connect_expr(detail_raw, "", detail_factor, "")
+            _connect_expr(_const_val(0.30, 680, 10), "", detail_factor, "Min")
+            _connect_expr(_const_val(1.60, 680, 90), "", detail_factor, "Max")
+
+            painted_bc = _bin_op(unreal.MaterialExpressionMultiply, swatch_rgb, "", detail_factor, "", 820, 420)
+            paint_gate = _bin_op(unreal.MaterialExpressionMultiply, paint_active, "", channel_active, "", 640, 1500)
+            paint_alpha = _bin_op(unreal.MaterialExpressionMultiply, paint_gate, "", p_tint, "", 820, 1280)
+            final_bc = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 1020, -140)
+            _connect_expr(bc_out, "", final_bc, "A")
+            _connect_expr(painted_bc, "", final_bc, "B")
+            _connect_expr(paint_alpha, "", final_bc, "Alpha")
+
+            finish_alpha = _bin_op(unreal.MaterialExpressionMultiply, paint_gate, "", p_finish, "", 820, 2080)
+            metal_mask = _un_op(unreal.MaterialExpressionSaturate, cdi_metal, "", -400, 2200)
+
+            rough_mul = mel.create_material_expression(mat, unreal.MaterialExpressionClamp, 860, 740)
+            _connect_expr(_bin_op(unreal.MaterialExpressionMultiply, r_out, "", cdi_rough, "", 720, 860), "", rough_mul, "")
+            _connect_expr(_const_val(0.12, 720, 980), "", rough_mul, "Min")
+            _connect_expr(_const_val(0.98, 720, 1060), "", rough_mul, "Max")
+
+            orm_g_var = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 540, 2260)
+            _connect_expr(_const_val(0.85, 360, 2200), "", orm_g_var, "A")
+            _connect_expr(_const_val(1.15, 360, 2300), "", orm_g_var, "B")
+            _connect_expr(orm_node, "G", orm_g_var, "Alpha")
+
+            rough_metal_target = mel.create_material_expression(mat, unreal.MaterialExpressionClamp, 860, 2260)
+            _connect_expr(
+                _bin_op(unreal.MaterialExpressionMultiply, cdi_rough, "", orm_g_var, "", 700, 2260),
+                "",
+                rough_metal_target,
+                "",
+            )
+            _connect_expr(_const_val(0.14, 700, 2380), "", rough_metal_target, "Min")
+            _connect_expr(_const_val(0.95, 700, 2460), "", rough_metal_target, "Max")
+
+            rough_target = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 1020, 1980)
+            _connect_expr(rough_mul, "", rough_target, "A")
+            _connect_expr(rough_metal_target, "", rough_target, "B")
+            _connect_expr(metal_mask, "", rough_target, "Alpha")
+
+            final_rough = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 1180, 1100)
+            _connect_expr(r_out, "", final_rough, "A")
+            _connect_expr(rough_target, "", final_rough, "B")
+            _connect_expr(finish_alpha, "", final_rough, "Alpha")
+
+            final_metal = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 1180, 1800)
+            _connect_expr(orm_node, "B", final_metal, "A")
+            _connect_expr(metal_mask, "", final_metal, "B")
+            _connect_expr(finish_alpha, "", final_metal, "Alpha")
+
+            # Native 4-orientation foundation stencil patterns (Option 4B):
+            # Gated by scalar EnablePatterns (1.0 on foundations, 0.0 elsewhere) with zero StaticSwitch permutations.
+            raw_pattern_id = _read_custom_float(7, "FF_PatternID", 0.0, -900, 2660)
+            p_enable_patterns = _scalar_param(
+                "EnablePatterns", float(cust.get("EnablePatterns", 0.0)), 140, 2620, "Customization"
+            )
+            p_default_stencil_col = _vector_param(
+                "DefaultStencilColor",
+                list(cust.get("DefaultStencilColor", [0.86, 0.81, 0.70])),
+                140,
+                2760,
+                "Customization",
+            )
+
+            hp_add = _bin_op(
+                unreal.MaterialExpressionAdd,
+                raw_pattern_id,
+                "",
+                _const_val(0.5, -520, 2720),
+                "",
+                -400,
+                2660,
+            )
+            hp_floor = _un_op(unreal.MaterialExpressionFloor, hp_add, "", -260, 2660)
+            has_pattern = _un_op(unreal.MaterialExpressionSaturate, hp_floor, "", -120, 2660)
+
+            # Float32 safety epsilon (-0.88 instead of -0.90) prevents PatternID=9,rot=0 underflow while encoding rot in {0.02..0.32}.
+            cur_sub = _bin_op(
+                unreal.MaterialExpressionSubtract,
+                raw_pattern_id,
+                "",
+                _const_val(0.88, -520, 2860),
+                "",
+                -400,
+                2820,
+            )
+            cur_id = _bin_op(
+                unreal.MaterialExpressionMax,
+                cur_sub,
+                "",
+                _const_val(0.0, -400, 2920),
+                "",
+                -260,
+                2820,
+            )
+            tile_idx = _un_op(unreal.MaterialExpressionFloor, cur_id, "", -120, 2820)
+            tile_col = _bin_op(
+                unreal.MaterialExpressionFmod,
+                tile_idx,
+                "",
+                _const_val(8.0, -120, 2940),
+                "",
+                20,
+                2820,
+            )
+            tile_row_scaled = _bin_op(
+                unreal.MaterialExpressionMultiply,
+                tile_idx,
+                "",
+                _const_val(0.125, -120, 3040),
+                "",
+                20,
+                2980,
+            )
+            tile_row = _un_op(unreal.MaterialExpressionFloor, tile_row_scaled, "", 160, 2980)
+            tile_col_row = _bin_op(unreal.MaterialExpressionAppendVector, tile_col, "", tile_row, "", 300, 2900)
+            c_inv8 = _const_val(0.125, 300, 3040)
+            uv_offset = _bin_op(unreal.MaterialExpressionMultiply, tile_col_row, "", c_inv8, "", 440, 2920)
+
+            rot_frac = _un_op(unreal.MaterialExpressionFrac, cur_id, "", -120, 3140)
+            rot_scaled = _bin_op(
+                unreal.MaterialExpressionMultiply,
+                rot_frac,
+                "",
+                _const_val(10.0, -120, 3240),
+                "",
+                20,
+                3160,
+            )
+            rot_idx = _un_op(unreal.MaterialExpressionFloor, rot_scaled, "", 160, 3160)
+            rot_angle = _bin_op(
+                unreal.MaterialExpressionMultiply,
+                rot_idx,
+                "",
+                _const_val(0.25, 160, 3260),
+                "",
+                300,
+                3160,
+            )
+            sin_a = _un_op(unreal.MaterialExpressionSine, rot_angle, "", 440, 3120)
+            sin_a.set_editor_property("period", 1.0)
+            cos_a = _un_op(unreal.MaterialExpressionCosine, rot_angle, "", 440, 3240)
+            cos_a.set_editor_property("period", 1.0)
+
+            uv1 = mel.create_material_expression(mat, unreal.MaterialExpressionTextureCoordinate, -260, 3400)
+            uv1.set_editor_property("coordinate_index", 1)
+            uv1_u = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -80, 3360)
+            uv1_u.set_editor_property("r", True)
+            uv1_u.set_editor_property("g", False)
+            uv1_u.set_editor_property("b", False)
+            uv1_u.set_editor_property("a", False)
+            _connect_expr(uv1, "", uv1_u, "")
+            uv1_v = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -80, 3460)
+            uv1_v.set_editor_property("r", False)
+            uv1_v.set_editor_property("g", True)
+            uv1_v.set_editor_property("b", False)
+            uv1_v.set_editor_property("a", False)
+            _connect_expr(uv1, "", uv1_v, "")
+
+            c_half = _const_val(0.5, -80, 3560)
+            du = _bin_op(unreal.MaterialExpressionSubtract, uv1_u, "", c_half, "", 100, 3360)
+            dv = _bin_op(unreal.MaterialExpressionSubtract, uv1_v, "", c_half, "", 100, 3480)
+            du_cos = _bin_op(unreal.MaterialExpressionMultiply, du, "", cos_a, "", 580, 3280)
+            dv_sin = _bin_op(unreal.MaterialExpressionMultiply, dv, "", sin_a, "", 580, 3380)
+            du_rot = _bin_op(unreal.MaterialExpressionSubtract, du_cos, "", dv_sin, "", 720, 3320)
+            du_sin = _bin_op(unreal.MaterialExpressionMultiply, du, "", sin_a, "", 580, 3480)
+            dv_cos = _bin_op(unreal.MaterialExpressionMultiply, dv, "", cos_a, "", 580, 3580)
+            dv_rot = _bin_op(unreal.MaterialExpressionAdd, du_sin, "", dv_cos, "", 720, 3520)
+
+            d_vec = _bin_op(unreal.MaterialExpressionAppendVector, du_rot, "", dv_rot, "", 860, 3420)
+            d_inset = _bin_op(
+                unreal.MaterialExpressionMultiply,
+                d_vec,
+                "",
+                _const_val(0.90, 720, 3660),
+                "",
+                1000,
+                3420,
+            )
+            tile_uv = _bin_op(unreal.MaterialExpressionAdd, d_inset, "", c_half, "", 1140, 3420)
+            tile_uv_scaled = _bin_op(unreal.MaterialExpressionMultiply, tile_uv, "", c_inv8, "", 1280, 3360)
+            atlas_uv = _bin_op(unreal.MaterialExpressionAdd, tile_uv_scaled, "", uv_offset, "", 1420, 3160)
+
+            stencil_sample = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, 1580, 3160)
+            stencil_sample.set_editor_property("texture", stencil_atlas_tex)
+            stencil_sample.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_ALPHA)
+            stencil_sample.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
+            _connect_expr(atlas_uv, "", stencil_sample, "UVs")
+
+            st_sub = _bin_op(unreal.MaterialExpressionSubtract, stencil_sample, "R", c_half, "", 1760, 3160)
+            st_mul = _bin_op(
+                unreal.MaterialExpressionMultiply,
+                st_sub,
+                "",
+                _const_val(2.0, 1760, 3260),
+                "",
+                1900,
+                3160,
+            )
+            smooth_stencil = _un_op(unreal.MaterialExpressionSaturate, st_mul, "", 2040, 3160)
+
+            vn_ws = mel.create_material_expression(mat, unreal.MaterialExpressionVertexNormalWS, 860, 2760)
+            vn_z = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, 1020, 2760)
+            vn_z.set_editor_property("r", False)
+            vn_z.set_editor_property("g", False)
+            vn_z.set_editor_property("b", True)
+            vn_z.set_editor_property("a", False)
+            _connect_expr(vn_ws, "", vn_z, "")
+            vn_sub = _bin_op(
+                unreal.MaterialExpressionSubtract,
+                vn_z,
+                "",
+                _const_val(0.01, 1020, 2860),
+                "",
+                1180,
+                2760,
+            )
+            up_mask = _un_op(
+                unreal.MaterialExpressionSaturate,
+                _un_op(unreal.MaterialExpressionCeil, vn_sub, "", 1320, 2760),
+                "",
+                1460,
+                2760,
+            )
+            vc_node = mel.create_material_expression(mat, unreal.MaterialExpressionVertexColor, 860, 2940)
+            vc_r = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, 1020, 2940)
+            vc_r.set_editor_property("r", True)
+            vc_r.set_editor_property("g", False)
+            vc_r.set_editor_property("b", False)
+            vc_r.set_editor_property("a", False)
+            _connect_expr(vc_node, "", vc_r, "")
+
+            top_raw = _bin_op(unreal.MaterialExpressionMultiply, up_mask, "", vc_r, "", 1600, 2840)
+            top_vi = mel.create_material_expression(mat, unreal.MaterialExpressionVertexInterpolator, 1760, 2820)
+            _connect_expr(top_raw, "", top_vi, "")
+            top_mask = mel.create_material_expression(mat, unreal.MaterialExpressionNaniteReplace, 1920, 2840)
+            _connect_expr(top_vi, "", top_mask, "Default")
+            _connect_expr(top_raw, "", top_mask, "Nanite")
+
+            st_m1 = _bin_op(unreal.MaterialExpressionMultiply, smooth_stencil, "", top_mask, "", 2180, 2980)
+            st_m2 = _bin_op(unreal.MaterialExpressionMultiply, has_pattern, "", p_enable_patterns, "", 2180, 2660)
+            stencil_mask = _bin_op(unreal.MaterialExpressionMultiply, st_m1, "", st_m2, "", 2340, 2840)
+
+            stencil_color = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 1180, 2480)
+            _connect_expr(p_default_stencil_col, "", stencil_color, "A")
+            _connect_expr(secondary_rgb, "", stencil_color, "B")
+            _connect_expr(paint_active, "", stencil_color, "Alpha")
+
+            out_bc = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 2500, -140)
+            _connect_expr(final_bc, "", out_bc, "A")
+            _connect_expr(stencil_color, "", out_bc, "B")
+            _connect_expr(stencil_mask, "", out_bc, "Alpha")
+
+            stencil_rough = _bin_op(
+                unreal.MaterialExpressionMultiply,
+                final_rough,
+                "",
+                _const_val(0.72, 2340, 1280),
+                "",
+                2480,
+                1220,
+            )
+            out_rough = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 2660, 1100)
+            _connect_expr(final_rough, "", out_rough, "A")
+            _connect_expr(stencil_rough, "", out_rough, "B")
+            _connect_expr(stencil_mask, "", out_rough, "Alpha")
+
+            out_metal = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 2660, 1800)
+            _connect_expr(final_metal, "", out_metal, "A")
+            _connect_expr(_const_val(0.0, 2480, 1920), "", out_metal, "B")
+            _connect_expr(stencil_mask, "", out_metal, "Alpha")
+
+            n_flat_alpha = _bin_op(
+                unreal.MaterialExpressionMultiply,
+                stencil_mask,
+                "",
+                _const_val(0.45, 2340, 220),
+                "",
+                2480,
+                180,
+            )
+            out_normal = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 2660, 40)
+            _connect_expr(n_out, "", out_normal, "A")
+            _connect_expr(flat_n, "", out_normal, "B")
+            _connect_expr(n_flat_alpha, "", out_normal, "Alpha")
+
+            _connect_prop(out_bc, "", unreal.MaterialProperty.MP_BASE_COLOR)
+            _connect_prop(out_normal, "", unreal.MaterialProperty.MP_NORMAL)
             _connect_prop(orm_node, "R", unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
-            _connect_prop(r_out, "", unreal.MaterialProperty.MP_ROUGHNESS)
-            _connect_prop(orm_node, "B", unreal.MaterialProperty.MP_METALLIC)
+            _connect_prop(out_rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+            _connect_prop(out_metal, "", unreal.MaterialProperty.MP_METALLIC)
         else:
             bc_rgb = mat_spec.get("base_color_rgb", [0.08, 0.03, 0.01])
             bc_param = _vector_param("BaseColor", list(bc_rgb), -420, -200, "Emissive")

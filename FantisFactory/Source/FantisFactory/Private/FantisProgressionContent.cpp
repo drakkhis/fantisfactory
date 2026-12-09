@@ -16,6 +16,7 @@
 #include "EngineUtils.h"
 #include "Equipment/FFWoodcuttersAxe.h"
 #include "FFModConfiguration.h"
+#include "FGBuildableSubsystem.h"
 #include "FGCategory.h"
 #include "FGConveyorChainSubsystem.h"
 #include "FGItemCategory.h"
@@ -2682,6 +2683,13 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/Tier02/Icons/T_Icon_DressedStoneWall_256.T_Icon_DressedStoneWall_256"),
 		  TEXT("/FantisFactory/Tier02/Icons/T_Icon_DressedStoneWall_512.T_Icon_DressedStoneWall_512"),
 		  TEXT("MaterialDesc_Wall_Concrete") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Roof_Ficsit.MaterialDesc_Roof_Ficsit_C"),
+		  TEXT("Timber & Slate Roof"), TEXT("Slate Roof"),
+		  TEXT("Hand-split dark basalt slate courses framed in warm oak rafters and brass eave gutters."),
+		  nullptr,
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_TimberRoof_2m_256.T_Icon_TimberRoof_2m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_TimberRoof_2m_512.T_Icon_TimberRoof_2m_512"),
+		  TEXT("MaterialDesc_Roof_Ficsit") },
 		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Roof_Tar.MaterialDesc_Roof_Tar_C"),
 		  TEXT("Thatched Straw Roof"), TEXT("Thatched"),
 		  TEXT("Hand-combed golden reed thatch bound tightly in overlapping weather-shedding courses over warm oak rafters."),
@@ -2689,6 +2697,62 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ThatchRoof_2m_256.T_Icon_ThatchRoof_2m_256"),
 		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ThatchRoof_2m_512.T_Icon_ThatchRoof_2m_512"),
 		  TEXT("MaterialDesc_Roof_Tar") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Foundation_Asphalt.MaterialDesc_Foundation_Asphalt_C"),
+		  TEXT("Basalt Cobblestone"), TEXT("Cobble"),
+		  TEXT("Heavy dark basalt cobble pavers set in mossy mortar with riveted wrought-iron corner brackets."),
+		  nullptr,
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_CobbleFoundation_256.T_Icon_CobbleFoundation_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_CobbleFoundation_512.T_Icon_CobbleFoundation_512"),
+		  TEXT("MaterialDesc_Foundation_Asphalt") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Foundation_GripMetal.MaterialDesc_Foundation_GripMetal_C"),
+		  TEXT("Riveted Iron Decking"), TEXT("Iron Deck"),
+		  TEXT("Diamond-tread forged iron deck plating framed in riveted structural steel girders and brass dado bands."),
+		  nullptr,
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_IronDeckFoundation_256.T_Icon_IronDeckFoundation_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_IronDeckFoundation_512.T_Icon_IronDeckFoundation_512"),
+		  TEXT("MaterialDesc_Foundation_GripMetal") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Foundation_PolishedConcrete.MaterialDesc_Foundation_PolishedConcrete_C"),
+		  TEXT("Burnished Marble Flagstone"), TEXT("Marble"),
+		  TEXT("Honed palace marble flagstone slabs veined in smoky grey and bordered by gilded brass trim."),
+		  nullptr,
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_MarbleFoundation_256.T_Icon_MarbleFoundation_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_MarbleFoundation_512.T_Icon_MarbleFoundation_512"),
+		  TEXT("MaterialDesc_Foundation_PolishedConcrete") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Foundation_Glass.MaterialDesc_Foundation_Glass_C"),
+		  TEXT("Leaded Crystal Skylight"), TEXT("Skylight"),
+		  TEXT("Transmissive beveled crystal floor panes leaded into a heavy wrought-iron grid frame."),
+		  nullptr,
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_SkylightFoundation_256.T_Icon_SkylightFoundation_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_SkylightFoundation_512.T_Icon_SkylightFoundation_512"),
+		  TEXT("MaterialDesc_Foundation_Glass") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Wall_Steel.MaterialDesc_Wall_Steel_C"),
+		  TEXT("Iron-Clad Bastion Wall"), TEXT("Iron Wall"),
+		  TEXT("Lap-riveted wrought-iron bastion armor plates reinforced with vertical pilasters and forged coping."),
+		  nullptr,
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_IronBastionWall_256.T_Icon_IronBastionWall_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_IronBastionWall_512.T_Icon_IronBastionWall_512"),
+		  TEXT("MaterialDesc_Wall_Steel") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Wall_Glass.MaterialDesc_Wall_Glass_C"),
+		  TEXT("Leaded Casement Wall"), TEXT("Casement"),
+		  TEXT("Tall arched oak-and-iron window mullions housing leaded crystal panes for bright workshop halls."),
+		  nullptr,
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Window_Timber_01_256.T_Icon_Window_Timber_01_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Window_Timber_01_512.T_Icon_Window_Timber_01_512"),
+		  TEXT("MaterialDesc_Wall_Glass") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Roof_Metal.MaterialDesc_Roof_Metal_C"),
+		  TEXT("Patina Copper Roof"), TEXT("Copper Roof"),
+		  TEXT("Standing-seam sheet copper roofing weathered with natural verdigris patina over oak rafters and brass eaves."),
+		  nullptr,
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_CopperRoof_256.T_Icon_CopperRoof_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_CopperRoof_512.T_Icon_CopperRoof_512"),
+		  TEXT("MaterialDesc_Roof_Metal") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Roof_Glass.MaterialDesc_Roof_Glass_C"),
+		  TEXT("Leaded Conservatory Roof"), TEXT("Glass Roof"),
+		  TEXT("Crystal greenhouse skylight panes set in leaded wrought-iron rafters with brass ridge finials."),
+		  nullptr,
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ConservatoryRoof_256.T_Icon_ConservatoryRoof_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ConservatoryRoof_512.T_Icon_ConservatoryRoof_512"),
+		  TEXT("MaterialDesc_Roof_Glass") },
 		{ kDescWaterPath, TEXT("Pure Spring Water"), TEXT("Spring Water"),
 		  TEXT("Cool subterranean and river spring water raised by Waterwheel Pumps for steam boilers and alchemical vats."),
 		  nullptr,
@@ -4145,6 +4209,50 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Dressed Stone Wall (4m)"),
 		  TEXT("Full-height coursed limestone fortress wall with iron tie cramps."),
 		  TEXT("Build_Wall_Concrete_8x4") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_Foundation_Asphalt_8x1.Build_Foundation_Asphalt_8x1_C"),
+		  TEXT("Basalt Cobblestone Foundation (1m)"),
+		  TEXT("Heavy dark basalt cobble pavers set in mossy mortar (1m) with forged-iron corner brackets."),
+		  TEXT("Build_Foundation_Asphalt_8x1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_Foundation_Asphalt_8x2.Build_Foundation_Asphalt_8x2_C"),
+		  TEXT("Basalt Cobblestone Foundation (2m)"),
+		  TEXT("Coursed basalt cobblestone foundry deck (2m) bound with riveted wrought-iron corner straps."),
+		  TEXT("Build_Foundation_Asphalt_8x2") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_Foundation_Asphalt_8x4.Build_Foundation_Asphalt_8x4_C"),
+		  TEXT("Basalt Cobblestone Foundation (4m)"),
+		  TEXT("Monumental dark basalt cobble bastion plinth (4m) for industrial yards and tramways."),
+		  TEXT("Build_Foundation_Asphalt_8x4") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/GripMetal/Build_Foundation_Metal_8x1.Build_Foundation_Metal_8x1_C"),
+		  TEXT("Riveted Iron Decking (1m)"),
+		  TEXT("Diamond-tread forged iron deck plate (1m) trimmed with riveted girders and brass dado bands."),
+		  TEXT("Build_Foundation_Metal_8x1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/GripMetal/Build_Foundation_Metal_8x2.Build_Foundation_Metal_8x2_C"),
+		  TEXT("Riveted Iron Decking (2m)"),
+		  TEXT("Heavy diamond-tread wrought-iron platform (2m) built for heavy steamworks and forging floors."),
+		  TEXT("Build_Foundation_Metal_8x2") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/GripMetal/Build_Foundation_Metal_8x4.Build_Foundation_Metal_8x4_C"),
+		  TEXT("Riveted Iron Decking (4m)"),
+		  TEXT("Deep riveted iron industrial bulkhead plinth (4m) supporting high-mass arcane engines."),
+		  TEXT("Build_Foundation_Metal_8x4") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_Foundation_ConcretePolished_8x1.Build_Foundation_ConcretePolished_8x1_C"),
+		  TEXT("Burnished Marble Flagstone (1m)"),
+		  TEXT("Honed palace marble paver deck (1m) trimmed with gilded brass edge inlays."),
+		  TEXT("Build_Foundation_ConcretePolished_8x1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_Foundation_ConcretePolished_8x2_2.Build_Foundation_ConcretePolished_8x2_2_C"),
+		  TEXT("Burnished Marble Flagstone (2m)"),
+		  TEXT("Thick honed marble courtyard slab (2m) inlaid with brushed brass dado bands."),
+		  TEXT("Build_Foundation_ConcretePolished_8x2_2") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_Foundation_ConcretePolished_8x4.Build_Foundation_ConcretePolished_8x4_C"),
+		  TEXT("Burnished Marble Flagstone (4m)"),
+		  TEXT("Grand citadel plinth of veined honed marble (4m) with burnished brass corner piers."),
+		  TEXT("Build_Foundation_ConcretePolished_8x4") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/SteelWallSet/Build_SteelWall_8x1.Build_SteelWall_8x1_C"),
+		  TEXT("Iron-Clad Bastion Wall (1m)"),
+		  TEXT("Low riveted wrought-iron parapet plate (1m) with forged coping and vertical pilasters."),
+		  TEXT("Build_SteelWall_8x1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_8x4_02.Build_Wall_8x4_02_C"),
+		  TEXT("Iron-Clad Bastion Wall (4m)"),
+		  TEXT("Full-height lap-riveted iron bastion armor wall braced by forged structural pilasters."),
+		  TEXT("Build_Wall_8x4_02") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/FoundryMk1/Build_FoundryMk1.Build_FoundryMk1_C"),
 		  TEXT("Brass Foundry"),
 		  TEXT("Dual-feed brick blast furnace that alloys Brass Ingots and refines Crucible Steel from ore and Anthracite Coal."),
@@ -4793,6 +4901,86 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Steep Thatch Hip Corner 4m"),
 		  TEXT("Steep hipped cottage turret corner turning 4m thatched gables seamlessly around towers."),
 		  TEXT("Build_Roof_Tar_OutCorner_03") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_A_01.Build_Roof_A_01_C"),
+		  TEXT("Patina Copper Roof (Flat)"),
+		  TEXT("Flat standing-seam copper terrace deck weathered with verdigris over oak beams and brass flashing."),
+		  TEXT("Build_Roof_A_01") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_A_02.Build_Roof_A_02_C"),
+		  TEXT("Patina Copper Roof 1m"),
+		  TEXT("Gentle 1m standing-seam patina copper slope with warm oak rafters and brass drip edge."),
+		  TEXT("Build_Roof_A_02") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_A_03.Build_Roof_A_03_C"),
+		  TEXT("Patina Copper Roof 2m"),
+		  TEXT("Classic 2m pitched copper hall roof with burnished standing seams and verdigris weathering."),
+		  TEXT("Build_Roof_A_03") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_A_04.Build_Roof_A_04_C"),
+		  TEXT("Patina Copper Roof 4m"),
+		  TEXT("Steep 4m cathedral-grade copper gable bay shed with rainwater-patinated green oxidation."),
+		  TEXT("Build_Roof_A_04") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Metal_InCorner_01.Build_Roof_Metal_InCorner_01_C"),
+		  TEXT("Shallow Copper Valley Corner 1m"),
+		  TEXT("Soldered copper valley gutter connecting intersecting 1m patina copper roof slopes."),
+		  TEXT("Build_Roof_Metal_InCorner_01") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Metal_InCorner_02.Build_Roof_Metal_InCorner_02_C"),
+		  TEXT("Pitched Copper Valley Corner 2m"),
+		  TEXT("Reinforced copper-and-brass valley gutter uniting converging 2m hall gables."),
+		  TEXT("Build_Roof_Metal_InCorner_02") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Metal_InCorner_03.Build_Roof_Metal_InCorner_03_C"),
+		  TEXT("Steep Copper Valley Corner 4m"),
+		  TEXT("Deep diagonal copper valley flashing linking intersecting 4m copper spire gables."),
+		  TEXT("Build_Roof_Metal_InCorner_03") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Metal_OutCorner_01.Build_Roof_Metal_OutCorner_01_C"),
+		  TEXT("Shallow Copper Hip Corner 1m"),
+		  TEXT("Crimped standing-seam copper hip corner wrapping 1m roof eaves smoothly around corners."),
+		  TEXT("Build_Roof_Metal_OutCorner_01") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Metal_OutCorner_02.Build_Roof_Metal_OutCorner_02_C"),
+		  TEXT("Pitched Copper Hip Corner 2m"),
+		  TEXT("Ribbed verdigris copper hip corner turning 2m pitched roofs cleanly around wings."),
+		  TEXT("Build_Roof_Metal_OutCorner_02") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Metal_OutCorner_03.Build_Roof_Metal_OutCorner_03_C"),
+		  TEXT("Steep Copper Hip Corner 4m"),
+		  TEXT("Towering 4m patina copper pavilion corner with standing-seam ribs and brass cap trim."),
+		  TEXT("Build_Roof_Metal_OutCorner_03") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Window_01.Build_Roof_Window_01_C"),
+		  TEXT("Leaded Conservatory Roof (Flat)"),
+		  TEXT("Flat overhead crystal skylight grid framed in wrought-iron transoms and oak fascia."),
+		  TEXT("Build_Roof_Window_01") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Window_02.Build_Roof_Window_02_C"),
+		  TEXT("Leaded Conservatory Roof 1m"),
+		  TEXT("Low-pitch leaded glass atrium roof bathing workshops in natural daylight."),
+		  TEXT("Build_Roof_Window_02") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Window_03.Build_Roof_Window_03_C"),
+		  TEXT("Leaded Conservatory Roof 2m"),
+		  TEXT("Arched botanical glasshouse roof bay leaded into heavy wrought-iron rafters."),
+		  TEXT("Build_Roof_Window_03") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Window_04.Build_Roof_Window_04_C"),
+		  TEXT("Leaded Conservatory Roof 4m"),
+		  TEXT("Steep crystal observatory roof gable letting high-altitude light flood forge halls."),
+		  TEXT("Build_Roof_Window_04") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Window_InCorner_01.Build_Roof_Window_InCorner_01_C"),
+		  TEXT("Shallow Conservatory Valley Corner 1m"),
+		  TEXT("Forged iron valley mullion joining intersecting 1m leaded glasshouse roof slopes."),
+		  TEXT("Build_Roof_Window_InCorner_01") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Window_InCorner_02.Build_Roof_Window_InCorner_02_C"),
+		  TEXT("Pitched Conservatory Valley Corner 2m"),
+		  TEXT("Heavy leaded-iron valley hip glazing converging 2m conservatory skylight bays."),
+		  TEXT("Build_Roof_Window_InCorner_02") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Window_InCorner_03.Build_Roof_Window_InCorner_03_C"),
+		  TEXT("Steep Conservatory Valley Corner 4m"),
+		  TEXT("Soaring wrought-iron valley mullion uniting intersecting 4m crystal roof gables."),
+		  TEXT("Build_Roof_Window_InCorner_03") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Window_OutCorner_01.Build_Roof_Window_OutCorner_01_C"),
+		  TEXT("Shallow Conservatory Hip Corner 1m"),
+		  TEXT("Glazed corner hip wrapping 1m leaded skylight eaves seamlessly around bays."),
+		  TEXT("Build_Roof_Window_OutCorner_01") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Window_OutCorner_02.Build_Roof_Window_OutCorner_02_C"),
+		  TEXT("Pitched Conservatory Hip Corner 2m"),
+		  TEXT("Mitred wrought-iron and crystal hip turning 2m conservatory roofs around wings."),
+		  TEXT("Build_Roof_Window_OutCorner_02") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Roof/Build_Roof_Window_OutCorner_03.Build_Roof_Window_OutCorner_03_C"),
+		  TEXT("Steep Conservatory Hip Corner 4m"),
+		  TEXT("Octagonal glass pavilion corner crowning 4m botanical conservatory towers."),
+		  TEXT("Build_Roof_Window_OutCorner_03") },
 
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/SignDigital/Build_StandaloneWidgetSign_Huge.Build_StandaloneWidgetSign_Huge_C"),
 		  TEXT("Grand Guild Hoarding 16x8"),
@@ -5302,6 +5490,59 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Wall_Concrete.Recipe_Material_Wall_Concrete_C"),
 		{ { kDescCementPath, TEXT("Desc_Cement"), 2 } },
 		TEXT("Recipe_Material_Wall_Concrete"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Wall_Steel.Recipe_Material_Wall_Steel_C"),
+		{ { kDescSteelBeamPath, TEXT("Desc_SteelPlate"), 2 } },
+		TEXT("Recipe_Material_Wall_Steel"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Roof_Ficsit.Recipe_Material_Roof_Ficsit_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 2 }, { kDescCementPath, TEXT("Desc_Cement"), 1 } },
+		TEXT("Recipe_Material_Roof_Ficsit"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Roof_Tar.Recipe_Material_Roof_Tar_C"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 3 } },
+		TEXT("Recipe_Material_Roof_Tar"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Roof_Metal.Recipe_Material_Roof_Metal_C"),
+		{ { kDescCopperSheetPath, TEXT("Desc_CopperSheet"), 2 } },
+		TEXT("Recipe_Material_Roof_Metal"));
+	ApplyBuildingCost(TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/Recipe_Material_Roof_Glass.Recipe_Material_Roof_Glass_C"),
+		{ { kDescSilicaPath, TEXT("Desc_Silica"), 2 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 1 } },
+		TEXT("Recipe_Material_Roof_Glass"));
+
+	static const TCHAR* kCopperRoofBuildRecipes[] = {
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_A_01.Recipe_Roof_A_01_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_A_02.Recipe_Roof_A_02_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_A_03.Recipe_Roof_A_03_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_A_04.Recipe_Roof_A_04_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Metal_InCorner_01.Recipe_Roof_Metal_InCorner_01_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Metal_InCorner_02.Recipe_Roof_Metal_InCorner_02_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Metal_InCorner_03.Recipe_Roof_Metal_InCorner_03_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Metal_OutCorner_01.Recipe_Roof_Metal_OutCorner_01_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Metal_OutCorner_02.Recipe_Roof_Metal_OutCorner_02_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Metal_OutCorner_03.Recipe_Roof_Metal_OutCorner_03_C"),
+	};
+	for (const TCHAR* RecipePath : kCopperRoofBuildRecipes)
+	{
+		ApplyBuildingCost(RecipePath,
+			{ { kDescCopperSheetPath, TEXT("Desc_CopperSheet"), 3 }, { kDescPlanksPath, TEXT("TimberPlanks"), 2 } },
+			TEXT("CopperRoofBuild"));
+	}
+
+	static const TCHAR* kConservatoryRoofBuildRecipes[] = {
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Window_01.Recipe_Roof_Window_01_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Window_02.Recipe_Roof_Window_02_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Window_03.Recipe_Roof_Window_03_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Window_04.Recipe_Roof_Window_04_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Window_InCorner_01.Recipe_Roof_Window_InCorner_01_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Window_InCorner_02.Recipe_Roof_Window_InCorner_02_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Window_InCorner_03.Recipe_Roof_Window_InCorner_03_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Window_OutCorner_01.Recipe_Roof_Window_OutCorner_01_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Window_OutCorner_02.Recipe_Roof_Window_OutCorner_02_C"),
+		TEXT("/Game/FactoryGame/Recipes/Buildings/Roof/Recipe_Roof_Window_OutCorner_03.Recipe_Roof_Window_OutCorner_03_C"),
+	};
+	for (const TCHAR* RecipePath : kConservatoryRoofBuildRecipes)
+	{
+		ApplyBuildingCost(RecipePath,
+			{ { kDescSilicaPath, TEXT("Desc_Silica"), 3 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 2 } },
+			TEXT("ConservatoryRoofBuild"));
+	}
 
 	ApplyMilestone(TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_2-1.Schematic_2-1_C"),
 		TEXT("Masonry & Gearworks"),
@@ -8197,6 +8438,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	}
 
 	ApplyAwesomeShopOverrides();
+	ApplyCustomizerPhase4Overrides();
 #if !UE_SERVER
 	PatchHubLaunchButtonWidgetChrome();
 #endif
@@ -8601,9 +8843,17 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		  TEXT("/FantisFactory/Tier02/Icons/Shop/T_Icon_Shop_Cat_Architecture_512.T_Icon_Shop_Cat_Architecture_512"),
 		  TEXT("SC_RSS_Architecture") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Customizer.SC_RSS_Customizer_C"),
-		  TEXT("Guild Finishes"),
+		  TEXT("Artisan's Palette"),
 		  TEXT("/FantisFactory/Tier02/Icons/Shop/T_Icon_Shop_Cat_Customizer_512.T_Icon_Shop_Cat_Customizer_512"),
 		  TEXT("SC_RSS_Customizer") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_FoundationPatterns.SC_RSS_FoundationPatterns_C"),
+		  TEXT("Mason's Stencils"),
+		  TEXT("/FantisFactory/Tier02/Icons/Shop/T_Icon_Shop_Cat_Customizer_512.T_Icon_Shop_Cat_Customizer_512"),
+		  TEXT("SC_RSS_FoundationPatterns") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_CarbonSteelPaintFinish.SC_RSS_CarbonSteelPaintFinish_C"),
+		  TEXT("Metallurgy Finishes"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Finish_WroughtIron_512.T_Icon_Finish_WroughtIron_512"),
+		  TEXT("SC_RSS_CarbonSteelPaintFinish") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Foundations.SC_RSS_Foundations_C"),
 		  TEXT("Foundations"),
 		  TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberFoundation_512.T_Icon_TimberFoundation_512"),
@@ -8870,6 +9120,42 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ThatchRoof_2m_512.T_Icon_ThatchRoof_2m_512"),
 		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ThatchRoof_2m_256.T_Icon_ThatchRoof_2m_256"),
 		  TEXT("ResourceSink_Customizer_TarRoofMaterial") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Customizer/ResourceSink_Customizer_Asphalt_FoundationMaterial.ResourceSink_Customizer_Asphalt_FoundationMaterial_C"),
+		  TEXT("Basalt Cobblestone Foundation Material"),
+		  TEXT("Allows foundations, ramps, and stairs to be refinished in heavy Basalt Cobblestone with the Architect's Staff."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_CobbleFoundation_512.T_Icon_CobbleFoundation_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_CobbleFoundation_256.T_Icon_CobbleFoundation_256"),
+		  TEXT("ResourceSink_Customizer_Asphalt_FoundationMaterial") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Customizer/ResourceSink_Customizer_GripMetal_FoundationMaterial.ResourceSink_Customizer_GripMetal_FoundationMaterial_C"),
+		  TEXT("Riveted Iron Decking Foundation Material"),
+		  TEXT("Allows foundations, ramps, and stairs to be plated in Riveted Iron Decking with the Architect's Staff."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_IronDeckFoundation_512.T_Icon_IronDeckFoundation_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_IronDeckFoundation_256.T_Icon_IronDeckFoundation_256"),
+		  TEXT("ResourceSink_Customizer_GripMetal_FoundationMaterial") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Customizer/ResourceSink_Customizer_PolishedConcrete_FoundationMaterial.ResourceSink_Customizer_PolishedConcrete_FoundationMaterial_C"),
+		  TEXT("Burnished Marble Flagstone Material"),
+		  TEXT("Allows foundations, ramps, and stairs to be honed into Burnished Marble Flagstone with the Architect's Staff."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_MarbleFoundation_512.T_Icon_MarbleFoundation_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_MarbleFoundation_256.T_Icon_MarbleFoundation_256"),
+		  TEXT("ResourceSink_Customizer_PolishedConcrete_FoundationMaterial") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Customizer/ResourceSink_Customizer_SteelWallMaterial.ResourceSink_Customizer_SteelWallMaterial_C"),
+		  TEXT("Iron-Clad Bastion Wall Material"),
+		  TEXT("Allows structural walls, gates, and bastions to be armored in Iron-Clad Bastion plates with the Architect's Staff."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_IronBastionWall_512.T_Icon_IronBastionWall_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_IronBastionWall_256.T_Icon_IronBastionWall_256"),
+		  TEXT("ResourceSink_Customizer_SteelWallMaterial") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Customizer/ResourceSink_Customizer_SteelRoofMaterial.ResourceSink_Customizer_SteelRoofMaterial_C"),
+		  TEXT("Patina Copper Roof Material"),
+		  TEXT("Allows roofs and corner valleys to be clad in verdigris Patina Copper standing-seam sheets with the Architect's Staff."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_CopperRoof_512.T_Icon_CopperRoof_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_CopperRoof_256.T_Icon_CopperRoof_256"),
+		  TEXT("ResourceSink_Customizer_SteelRoofMaterial") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Customizer/ResourceSink_Customizer_GlassRoofMaterial.ResourceSink_Customizer_GlassRoofMaterial_C"),
+		  TEXT("Leaded Conservatory Roof Material"),
+		  TEXT("Allows roofs and gables to be glazed in crystal Leaded Conservatory skylights with the Architect's Staff."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ConservatoryRoof_512.T_Icon_ConservatoryRoof_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ConservatoryRoof_256.T_Icon_ConservatoryRoof_256"),
+		  TEXT("ResourceSink_Customizer_GlassRoofMaterial") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_NoIndicator_PipelineMK1.ResourceSink_NoIndicator_PipelineMK1_C"),
 		  TEXT("Clean Copper Pipe Mk.1"),
 		  TEXT("Smooth uninterrupted copper-and-brass pressure conduit rated to 300 m3/min without sight rings."),
@@ -9112,6 +9398,54 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ThatchRoof_OutCorner_2m_512.T_Icon_ThatchRoof_OutCorner_2m_512"),
 		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ThatchRoof_OutCorner_2m_256.T_Icon_ThatchRoof_OutCorner_2m_256"),
 		  TEXT("CBG_Roofs_Corners_Tar") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Customizer_Background/CBG_Roofs_Basic_Steel.CBG_Roofs_Basic_Steel_C"),
+		  TEXT("Patina Copper Roofs Basic"),
+		  TEXT("Standing-seam verdigris copper roof slopes in flat, 1m, 2m, and 4m pitches."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_CopperRoof_512.T_Icon_CopperRoof_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_CopperRoof_256.T_Icon_CopperRoof_256"),
+		  TEXT("CBG_Roofs_Basic_Steel") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Customizer_Background/CBG_Roofs_Corners_Steel.CBG_Roofs_Corners_Steel_C"),
+		  TEXT("Patina Copper Roof Corners"),
+		  TEXT("Soldered copper valley gutters and crimped standing-seam hip corners."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_CopperRoof_512.T_Icon_CopperRoof_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_CopperRoof_256.T_Icon_CopperRoof_256"),
+		  TEXT("CBG_Roofs_Corners_Steel") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Customizer_Background/CBG_Roofs_Basic_Glass.CBG_Roofs_Basic_Glass_C"),
+		  TEXT("Leaded Conservatory Roofs Basic"),
+		  TEXT("Overhead wrought-iron skylight conservatory bays in flat, 1m, 2m, and 4m pitches."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ConservatoryRoof_512.T_Icon_ConservatoryRoof_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ConservatoryRoof_256.T_Icon_ConservatoryRoof_256"),
+		  TEXT("CBG_Roofs_Basic_Glass") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Customizer_Background/CBG_Roofs_Corners_Glass.CBG_Roofs_Corners_Glass_C"),
+		  TEXT("Leaded Conservatory Roof Corners"),
+		  TEXT("Glazed iron-mullion valley and pavilion hip corners for bright glasshouse halls."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ConservatoryRoof_512.T_Icon_ConservatoryRoof_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ConservatoryRoof_256.T_Icon_ConservatoryRoof_256"),
+		  TEXT("CBG_Roofs_Corners_Glass") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Customizer_Background/CBG_Foundations_Asphalt.CBG_Foundations_Asphalt_C"),
+		  TEXT("Basalt Cobblestone Foundations & Ramps"),
+		  TEXT("Heavy dark basalt cobble decks and graded ramps with wrought-iron straps."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_CobbleFoundation_512.T_Icon_CobbleFoundation_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_CobbleFoundation_256.T_Icon_CobbleFoundation_256"),
+		  TEXT("CBG_Foundations_Asphalt") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Customizer_Background/CBG_Foundations_Metal.CBG_Foundations_Metal_C"),
+		  TEXT("Riveted Iron Decking Foundations & Ramps"),
+		  TEXT("Diamond-tread forged iron deck platforms and heavy structural ramps."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_IronDeckFoundation_512.T_Icon_IronDeckFoundation_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_IronDeckFoundation_256.T_Icon_IronDeckFoundation_256"),
+		  TEXT("CBG_Foundations_Metal") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Customizer_Background/CBG_Foundations_Coated.CBG_Foundations_Coated_C"),
+		  TEXT("Burnished Marble Foundations & Ramps"),
+		  TEXT("Honed palace marble flagstone platforms and brass-inlaid approach ramps."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_MarbleFoundation_512.T_Icon_MarbleFoundation_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_MarbleFoundation_256.T_Icon_MarbleFoundation_256"),
+		  TEXT("CBG_Foundations_Coated") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Customizer_Background/CBG_Steel_Walls_Basic.CBG_Steel_Walls_Basic_C"),
+		  TEXT("Basic Iron-Clad Bastion Walls"),
+		  TEXT("Lap-riveted wrought-iron bastion armor walls reinforced with forged pilasters."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_IronBastionWall_512.T_Icon_IronBastionWall_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_IronBastionWall_256.T_Icon_IronBastionWall_256"),
+		  TEXT("CBG_Steel_Walls_Basic") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_BillboardSigns.ResourceSink_BillboardSigns_C"),
 		  TEXT("Grand Guild Hoardings"),
 		  TEXT("Massive 8x4m and 16x8m carved mahogany guild hoardings with brass corner escutcheons."),
@@ -9614,6 +9948,461 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		static_cast<int32>(UE_ARRAY_COUNT(kCategorySpecs)),
 		static_cast<int32>(UE_ARRAY_COUNT(kShopPacks)),
 		SyncedParts);
+}
+
+void FFantisProgressionPatcher::ApplyCustomizerPhase4Overrides()
+{
+	// A. Customizer UI Categories & Subcategories (keep native tab/folder icons when IconPath == nullptr)
+	struct FCustomizerCategorySpec
+	{
+		const TCHAR* Path;
+		const TCHAR* DisplayName;
+		const TCHAR* Label;
+	};
+	static const FCustomizerCategorySpec kCustomizerCategories[] = {
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CC_Swatch.CC_Swatch_C"), TEXT("Pigments"), TEXT("CC_Swatch") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CC_Material.CC_Material_C"), TEXT("Materials"), TEXT("CC_Material") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CC_Pattern.CC_Pattern_C"), TEXT("Stencils"), TEXT("CC_Pattern") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CC_Skin.CC_Skin_C"), TEXT("Glamours"), TEXT("CC_Skin") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Swatch_Default.CSC_Swatch_Default_C"), TEXT("Guild Defaults"), TEXT("CSC_Swatch_Default") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Swatch_Regular.CSC_Swatch_Regular_C"), TEXT("Heraldic Swatches"), TEXT("CSC_Swatch_Regular") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Swatch_Custom.CSC_Swatch_Custom_C"), TEXT("Artisan's Custom"), TEXT("CSC_Swatch_Custom") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_FinishRegular.CSC_FinishRegular_C"), TEXT("Metallic Finishes"), TEXT("CSC_FinishRegular") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Material_Foundations.CSC_Material_Foundations_C"), TEXT("Foundation Masonry"), TEXT("CSC_Material_Foundations") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Material_Walls.CSC_Material_Walls_C"), TEXT("Wall Masonry"), TEXT("CSC_Material_Walls") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Material_Roofs.CSC_Material_Roofs_C"), TEXT("Roofing"), TEXT("CSC_Material_Roofs") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Pattern_Default.CSC_Pattern_Default_C"), TEXT("Stencil Eraser"), TEXT("CSC_Pattern_Default") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Pattern_Arrows.CSC_Pattern_Arrows_C"), TEXT("Wayfinder Arrows"), TEXT("CSC_Pattern_Arrows") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Pattern_Lines.CSC_Pattern_Lines_C"), TEXT("Surveyor's Lines"), TEXT("CSC_Pattern_Lines") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Pattern_Paths.CSC_Pattern_Paths_C"), TEXT("Guild Pathways"), TEXT("CSC_Pattern_Paths") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Pattern_Zones.CSC_Pattern_Zones_C"), TEXT("Yard Wards"), TEXT("CSC_Pattern_Zones") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Pattern_Numbers.CSC_Pattern_Numbers_C"), TEXT("Guild Numerals"), TEXT("CSC_Pattern_Numbers") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Pattern_Icons.CSC_Pattern_Icons_C"), TEXT("Guild Marks"), TEXT("CSC_Pattern_Icons") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Pattern_Images.CSC_Pattern_Images_C"), TEXT("Emblems"), TEXT("CSC_Pattern_Images") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Pattern_Info.CSC_Pattern_Info_C"), TEXT("Notices"), TEXT("CSC_Pattern_Info") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_SkinTest.CSC_SkinTest_C"), TEXT("Frosttide Glamours"), TEXT("CSC_SkinTest") },
+	};
+	for (const FCustomizerCategorySpec& Cat : kCustomizerCategories)
+	{
+		ApplyCategoryOverride(Cat.Path, Cat.DisplayName, nullptr, Cat.Label);
+	}
+
+	auto PatchShopSchematicMetadata = [](
+		const TCHAR* SchematicPath,
+		const TCHAR* DisplayName,
+		const TCHAR* Description,
+		const TCHAR* BigIconPath,
+		const TCHAR* SmallIconPath,
+		const TCHAR* Label) -> bool
+	{
+		UClass* SchemClass = LoadGenericClass(SchematicPath, UFGSchematic::StaticClass(), Label);
+		if (!SchemClass)
+		{
+			return false;
+		}
+		UFGSchematic* SchemCDO = Cast<UFGSchematic>(SchemClass->GetDefaultObject());
+		if (!IsValid(SchemCDO))
+		{
+			return false;
+		}
+		if (DisplayName && DisplayName[0] != TEXT('\0'))
+		{
+			SchemCDO->mDisplayName = FText::FromString(DisplayName);
+		}
+		if (Description && Description[0] != TEXT('\0'))
+		{
+			SchemCDO->mDescription = FText::FromString(Description);
+		}
+#if !UE_SERVER
+		if (!IsRunningDedicatedServer() && BigIconPath && BigIconPath[0] != TEXT('\0'))
+		{
+			ApplySchematicIcons(SchemCDO, BigIconPath, SmallIconPath, FVector2f(256.0f, 256.0f), Label);
+		}
+#else
+		(void)BigIconPath;
+		(void)SmallIconPath;
+#endif
+		return true;
+	};
+
+	// B. Paint Finish Descriptors & Shop Schematics (preserve vanilla coupon mCost)
+	struct FPaintFinishSpec
+	{
+		const TCHAR* DescPath;
+		const TCHAR* SchematicPath;
+		const TCHAR* DisplayName;
+		const TCHAR* DescDescription;
+		const TCHAR* SchemDescription;
+		const TCHAR* BigIconPath;
+		const TCHAR* SmallIconPath;
+		const TCHAR* Label;
+	};
+	static const FPaintFinishSpec kPaintFinishes[] = {
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/PaintFinishes/PaintFinishDesc_Default.PaintFinishDesc_Default_C"),
+		  nullptr,
+		  TEXT("Natural Artisan Finish"),
+		  TEXT("Applied with the Architect's Staff to clear metallic paint finishes and restore natural timber, stone, and wrought-iron luster."),
+		  nullptr,
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Finish_Natural_512.T_Icon_Finish_Natural_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Finish_Natural_256.T_Icon_Finish_Natural_256"),
+		  TEXT("PaintFinishDesc_Default") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/PaintFinishes/Metals/PaintFinishDesc_Copper.PaintFinishDesc_Copper_C"),
+		  TEXT("/Game/FactoryGame/Schematics/ResourceSink/Patterns/ResourceSink_Copper_PaintFinish.ResourceSink_Copper_PaintFinish_C"),
+		  TEXT("Burnished Copper Finish"),
+		  TEXT("Applied to workshops and metalwork with the Architect's Staff to bestow a warm burnished copper sheen."),
+		  TEXT("Unlocks the Burnished Copper Finish in the Artisan's Palette for gilding workshops and fixtures with warm hammered copper."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Finish_Copper_512.T_Icon_Finish_Copper_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Finish_Copper_256.T_Icon_Finish_Copper_256"),
+		  TEXT("PaintFinishDesc_Copper") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/PaintFinishes/Metals/PaintFinishDesc_Caterium.PaintFinishDesc_Caterium_C"),
+		  TEXT("/Game/FactoryGame/Schematics/ResourceSink/Patterns/ResourceSink_Caterium_PaintFinish.ResourceSink_Caterium_PaintFinish_C"),
+		  TEXT("Gilded Sun-Gold Finish"),
+		  TEXT("Applied to workshops and metalwork with the Architect's Staff to clad surfaces in radiant Guild Sun-Gold leaf."),
+		  TEXT("Unlocks the Gilded Sun-Gold Finish in the Artisan's Palette for ornamenting royal workshops with luminous Sun-Gold."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Finish_SunGold_512.T_Icon_Finish_SunGold_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Finish_SunGold_256.T_Icon_Finish_SunGold_256"),
+		  TEXT("PaintFinishDesc_Caterium") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/PaintFinishes/Metals/PaintFinishDesc_Chrome.PaintFinishDesc_Chrome_C"),
+		  TEXT("/Game/FactoryGame/Schematics/ResourceSink/Patterns/ResourceSink_Chrome_PaintFinish.ResourceSink_Chrome_PaintFinish_C"),
+		  TEXT("Polished Mithril Finish"),
+		  TEXT("Applied to workshops and metalwork with the Architect's Staff for a mirror-bright elven Mithril gleam."),
+		  TEXT("Unlocks the Polished Mithril Finish in the Artisan's Palette for finishing structures in mirror-bright silvered Mithril."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Finish_Mithril_512.T_Icon_Finish_Mithril_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Finish_Mithril_256.T_Icon_Finish_Mithril_256"),
+		  TEXT("PaintFinishDesc_Chrome") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/PaintFinishes/Metals/PaintFinishDesc_CarbonSteel.PaintFinishDesc_CarbonSteel_C"),
+		  TEXT("/Game/FactoryGame/Schematics/ResourceSink/Patterns/ResourceSink_CarbonSteel_PaintFinish.ResourceSink_CarbonSteel_PaintFinish_C"),
+		  TEXT("Dark Wrought Iron Finish"),
+		  TEXT("Applied to workshops and metalwork with the Architect's Staff for a deep forge-blackened wrought-iron satin patina."),
+		  TEXT("Unlocks the Dark Wrought Iron Finish in the Artisan's Palette for armoring workshops in blackened forge iron."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Finish_WroughtIron_512.T_Icon_Finish_WroughtIron_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Finish_WroughtIron_256.T_Icon_Finish_WroughtIron_256"),
+		  TEXT("PaintFinishDesc_CarbonSteel") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/PaintFinishes/Metals/PaintFinishDesc_Unpainted.PaintFinishDesc_Unpainted_C"),
+		  TEXT("/Game/FactoryGame/Schematics/ResourceSink/Patterns/ResourceSink_UnPainted_PaintFinish.ResourceSink_UnPainted_PaintFinish_C"),
+		  TEXT("Raw Forged Finish"),
+		  TEXT("Applied to structures with the Architect's Staff to impart raw brushed anvil-tempered steel texture."),
+		  TEXT("Unlocks the Raw Forged Finish in the Artisan's Palette, imparting honest brushed blacksmith steel without colored lacquer."),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Finish_RawForged_512.T_Icon_Finish_RawForged_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Finish_RawForged_256.T_Icon_Finish_RawForged_256"),
+		  TEXT("PaintFinishDesc_Unpainted") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/PaintFinishes/PaintFinishDesc_Matte.PaintFinishDesc_Matte_C"),
+		  nullptr,
+		  TEXT("Matte Chalk Finish"),
+		  TEXT("Applies a soft non-reflective limewash chalk surface texture."),
+		  nullptr,
+		  nullptr,
+		  nullptr,
+		  TEXT("PaintFinishDesc_Matte") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/PaintFinishes/PaintFinishDesc_Shiny.PaintFinishDesc_Shiny_C"),
+		  nullptr,
+		  TEXT("Lacquered Finish"),
+		  TEXT("Applies a glossy alchemical varnish coat."),
+		  nullptr,
+		  nullptr,
+		  nullptr,
+		  TEXT("PaintFinishDesc_Shiny") },
+	};
+	for (const FPaintFinishSpec& Finish : kPaintFinishes)
+	{
+		ApplyItemDescriptorMetadata(
+			Finish.DescPath,
+			Finish.DisplayName,
+			TEXT(""),
+			Finish.DescDescription,
+			nullptr,
+			Finish.SmallIconPath,
+			Finish.BigIconPath,
+			Finish.Label);
+		if (Finish.SchematicPath && Finish.SchematicPath[0] != TEXT('\0'))
+		{
+			PatchShopSchematicMetadata(
+				Finish.SchematicPath,
+				Finish.DisplayName,
+				Finish.SchemDescription,
+				Finish.BigIconPath,
+				Finish.SmallIconPath,
+				Finish.Label);
+		}
+	}
+
+	// C. Foundation Stencil Shop Schematics & Background Unlocks (preserve native pattern icons & coupon mCost)
+	struct FPatternSchematicSpec
+	{
+		const TCHAR* Path;
+		const TCHAR* DisplayName;
+		const TCHAR* Description;
+		const TCHAR* Label;
+	};
+	static const FPatternSchematicSpec kPatternSchematics[] = {
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Patterns/ResourceSink_Arrows_FoundationPatterns.ResourceSink_Arrows_FoundationPatterns_C"),
+		  TEXT("Wayfinder Arrow Stencils"),
+		  TEXT("Guild Mason's Wayfinder arrow stencils for chalking belt lanes and carriage routes across foundation courtyards."),
+		  TEXT("ResourceSink_Arrows_FoundationPatterns") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Patterns/ResourceSink_DotLines_FoundationPatterns.ResourceSink_DotLines_FoundationPatterns_C"),
+		  TEXT("Dashed Survey Line Stencils"),
+		  TEXT("Chalked dashed surveyor lines for dividing mason courtyards and staging aisles on foundation decks."),
+		  TEXT("ResourceSink_DotLines_FoundationPatterns") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Patterns/ResourceSink_FullLines_FoundationPatterns.ResourceSink_FullLines_FoundationPatterns_C"),
+		  TEXT("Solid Boundary Line Stencils"),
+		  TEXT("Crisp solid chalk boundary lines for framing workshop bays and main avenues across foundations."),
+		  TEXT("ResourceSink_FullLines_FoundationPatterns") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Patterns/ResourceSink_Pathways_FoundationPatterns.ResourceSink_Pathways_FoundationPatterns_C"),
+		  TEXT("Courtyard Pathway Stencils"),
+		  TEXT("Flagstone lane, handcart track, and crossing stencils for guiding foot traffic through bustling Guild yards."),
+		  TEXT("ResourceSink_Pathways_FoundationPatterns") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Patterns/ResourceSink_Zones_FoundationPatterns.ResourceSink_Zones_FoundationPatterns_C"),
+		  TEXT("Workshop Yard Ward Stencils"),
+		  TEXT("Quarter, half, and full ward markings crafted by Guild surveyors to demarcate crafting districts."),
+		  TEXT("ResourceSink_Zones_FoundationPatterns") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Patterns/ResourceSink_Number_FoundationPatterns.ResourceSink_Number_FoundationPatterns_C"),
+		  TEXT("Guild Numeral Stencils"),
+		  TEXT("Boldly inked numerals zero through nine for numbering storage bays, blast furnaces, and airship berths."),
+		  TEXT("ResourceSink_Number_FoundationPatterns") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Patterns/ResourceSink_IconsFactory_FoundationPatterns.ResourceSink_IconsFactory_FoundationPatterns_C"),
+		  TEXT("Workshop Trade Mark Stencils"),
+		  TEXT("Heraldic workshop emblems depicting power conduits, cisterns, vaults, arcane hazard wards, and smithy marks."),
+		  TEXT("ResourceSink_IconsFactory_FoundationPatterns") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Patterns/ResourceSink_IconsTransport_FoundationPatterns.ResourceSink_IconsTransport_FoundationPatterns_C"),
+		  TEXT("Carriage & Roadway Stencils"),
+		  TEXT("Roadway emblems for marking steam coach stops, cargo wain bays, handcart lanes, and halts."),
+		  TEXT("ResourceSink_IconsTransport_FoundationPatterns") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Patterns/CBG_PatternRemoval.CBG_PatternRemoval_C"),
+		  TEXT("Mason's Stencil Eraser"),
+		  TEXT("Standard mason's brush unlocked alongside any stencil pack to scrub chalk markings cleanly from stonework."),
+		  TEXT("CBG_PatternRemoval") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Customizer_Background/CBG_Colour_ConcreteSwatch.CBG_Colour_ConcreteSwatch_C"),
+		  TEXT("Dressed Stone Swatch"),
+		  TEXT("Default pigment preset unlocked for Dressed Stone and Burnished Marble Masonry."),
+		  TEXT("CBG_Colour_ConcreteSwatch") },
+	};
+	for (const FPatternSchematicSpec& Schem : kPatternSchematics)
+	{
+		PatchShopSchematicMetadata(Schem.Path, Schem.DisplayName, Schem.Description, nullptr, nullptr, Schem.Label);
+	}
+
+	// D. All 65 Pattern Descriptors (58 active + 7 removers, preserve native stencil preview icons)
+	struct FPatternDescSpec
+	{
+		const TCHAR* Path;
+		const TCHAR* DisplayName;
+		const TCHAR* Description;
+		const TCHAR* Label;
+	};
+	static const TCHAR* kPatternDescBody = TEXT("Applied to foundation stonework with the Architect's Staff to chalk Guild survey lanes and heraldic bay markings.");
+	static const TCHAR* kPatternRemoverBody = TEXT("Scrubs chalked Guild Mason's Stencils cleanly from foundation stonework.");
+	static const FPatternDescSpec kPatternDescs[] = {
+		// Removers (7)
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/PatternDesc_Remover.PatternDesc_Remover_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_Remover_Arrows.PatternDesc_Remover_Arrows_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Arrows") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Remover_Icons.PatternDesc_Remover_Icons_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Icons") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_Remover_Lines.PatternDesc_Remover_Lines_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Lines") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Remover_Numbers.PatternDesc_Remover_Numbers_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Numbers") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_Remover_Paths.PatternDesc_Remover_Paths_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Paths") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Zones/PatternDesc_Remover_Zones.PatternDesc_Remover_Zones_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Zones") },
+
+		// Wayfinder Arrows (7)
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_ArrowStraight.PatternDesc_ArrowStraight_C"), TEXT("Straight Wayfinder"), kPatternDescBody, TEXT("PatternDesc_ArrowStraight") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_ArrowLeft.PatternDesc_ArrowLeft_C"), TEXT("Left Wayfinder"), kPatternDescBody, TEXT("PatternDesc_ArrowLeft") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_ArrowRight.PatternDesc_ArrowRight_C"), TEXT("Right Wayfinder"), kPatternDescBody, TEXT("PatternDesc_ArrowRight") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_ArrowBack.PatternDesc_ArrowBack_C"), TEXT("Turnabout Wayfinder"), kPatternDescBody, TEXT("PatternDesc_ArrowBack") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_NO_ArrowStraight.PatternDesc_NO_ArrowStraight_C"), TEXT("No Straight Passage"), kPatternDescBody, TEXT("PatternDesc_NO_ArrowStraight") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_NO_ArrowLeft.PatternDesc_NO_ArrowLeft_C"), TEXT("No Left Passage"), kPatternDescBody, TEXT("PatternDesc_NO_ArrowLeft") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_NO_ArrowRight.PatternDesc_NO_ArrowRight_C"), TEXT("No Right Passage"), kPatternDescBody, TEXT("PatternDesc_NO_ArrowRight") },
+
+		// Surveyor Solid Lines (7)
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineCentre.PatternDesc_LineCentre_C"), TEXT("Center Survey Line"), kPatternDescBody, TEXT("PatternDesc_LineCentre") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineSide.PatternDesc_LineSide_C"), TEXT("Edge Survey Line"), kPatternDescBody, TEXT("PatternDesc_LineSide") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineDouble.PatternDesc_LineDouble_C"), TEXT("Double Survey Line"), kPatternDescBody, TEXT("PatternDesc_LineDouble") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineCross.PatternDesc_LineCross_C"), TEXT("Cross Survey Line"), kPatternDescBody, TEXT("PatternDesc_LineCross") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineSplit.PatternDesc_LineSplit_C"), TEXT("Forked Survey Line"), kPatternDescBody, TEXT("PatternDesc_LineSplit") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineCentreCorner.PatternDesc_LineCentreCorner_C"), TEXT("Center Corner Line"), kPatternDescBody, TEXT("PatternDesc_LineCentreCorner") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineSideCorner.PatternDesc_LineSideCorner_C"), TEXT("Edge Corner Line"), kPatternDescBody, TEXT("PatternDesc_LineSideCorner") },
+
+		// Surveyor Dashed Lines (7)
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedCentre.PatternDesc_DottedCentre_C"), TEXT("Center Dashed Line"), kPatternDescBody, TEXT("PatternDesc_DottedCentre") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedSide.PatternDesc_DottedSide_C"), TEXT("Edge Dashed Line"), kPatternDescBody, TEXT("PatternDesc_DottedSide") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedDouble.PatternDesc_DottedDouble_C"), TEXT("Double Dashed Line"), kPatternDescBody, TEXT("PatternDesc_DottedDouble") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedCross.PatternDesc_DottedCross_C"), TEXT("Cross Dashed Line"), kPatternDescBody, TEXT("PatternDesc_DottedCross") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedSplit.PatternDesc_DottedSplit_C"), TEXT("Forked Dashed Line"), kPatternDescBody, TEXT("PatternDesc_DottedSplit") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedCentreCorner.PatternDesc_DottedCentreCorner_C"), TEXT("Center Corner Dashed"), kPatternDescBody, TEXT("PatternDesc_DottedCentreCorner") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedSideCorner.PatternDesc_DottedSideCorner_C"), TEXT("Edge Corner Dashed"), kPatternDescBody, TEXT("PatternDesc_DottedSideCorner") },
+
+		// Courtyard Pathways (8)
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathStraight.PatternDesc_PathStraight_C"), TEXT("Straight Pathway"), kPatternDescBody, TEXT("PatternDesc_PathStraight") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathCorner.PatternDesc_PathCorner_C"), TEXT("Corner Pathway"), kPatternDescBody, TEXT("PatternDesc_PathCorner") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathCross.PatternDesc_PathCross_C"), TEXT("Crossroads Pathway"), kPatternDescBody, TEXT("PatternDesc_PathCross") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathSplit.PatternDesc_PathSplit_C"), TEXT("Branching Pathway"), kPatternDescBody, TEXT("PatternDesc_PathSplit") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathCart.PatternDesc_PathCart_C"), TEXT("Handcart Lane"), kPatternDescBody, TEXT("PatternDesc_PathCart") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathPioneer.PatternDesc_PathPioneer_C"), TEXT("Artificer's Footpath"), kPatternDescBody, TEXT("PatternDesc_PathPioneer") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathZebra.PatternDesc_PathZebra_C"), TEXT("Narrow Crossing"), kPatternDescBody, TEXT("PatternDesc_PathZebra") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_FullZebra.PatternDesc_FullZebra_C"), TEXT("Broad Crossing"), kPatternDescBody, TEXT("PatternDesc_FullZebra") },
+
+		// Yard Wards (4)
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Zones/PatternDesc_ZoneFull.PatternDesc_ZoneFull_C"), TEXT("Full Yard Ward"), kPatternDescBody, TEXT("PatternDesc_ZoneFull") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Zones/PatternDesc_ZoneHalf.PatternDesc_ZoneHalf_C"), TEXT("Half Yard Ward"), kPatternDescBody, TEXT("PatternDesc_ZoneHalf") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Zones/PatternDesc_ZoneQuarter.PatternDesc_ZoneQuarter_C"), TEXT("Quarter Yard Ward"), kPatternDescBody, TEXT("PatternDesc_ZoneQuarter") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Zones/PatternDesc_ZoneLine.PatternDesc_ZoneLine_C"), TEXT("Yard Ward Border"), kPatternDescBody, TEXT("PatternDesc_ZoneLine") },
+
+		// Guild Marks & Transport Emblems (15)
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Nuclear.PatternDesc_Icon_Nuclear_C"), TEXT("Arcane Hazard Sigil"), kPatternDescBody, TEXT("PatternDesc_Icon_Nuclear") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Cart.PatternDesc_Icon_Cart_C"), TEXT("Handcart Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Cart") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_NO_Cart.PatternDesc_NO_Cart_C"), TEXT("No Handcarts Emblem"), kPatternDescBody, TEXT("PatternDesc_NO_Cart") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Pioneer.PatternDesc_Icon_Pioneer_C"), TEXT("Artificer Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Pioneer") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_NO_Pioneer.PatternDesc_NO_Pioneer_C"), TEXT("No Foot Traffic Emblem"), kPatternDescBody, TEXT("PatternDesc_NO_Pioneer") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Factory.PatternDesc_Icon_Factory_C"), TEXT("Guild Workshop Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Factory") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Tractor.PatternDesc_Icon_Tractor_C"), TEXT("Steam Coach Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Tractor") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Truck.PatternDesc_Icon_Truck_C"), TEXT("Cargo Wain Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Truck") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Explorer.PatternDesc_Icon_Explorer_C"), TEXT("Scout Carriage Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Explorer") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Parking.PatternDesc_Icon_Parking_C"), TEXT("Coach Bay Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Parking") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_NO_Parking.PatternDesc_NO_Parking_C"), TEXT("No Coach Halting Emblem"), kPatternDescBody, TEXT("PatternDesc_NO_Parking") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Power.PatternDesc_Icon_Power_C"), TEXT("Aether Power Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Power") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Liquid.PatternDesc_Icon_Liquid_C"), TEXT("Cistern & Fluid Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Liquid") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Storage.PatternDesc_Icon_Storage_C"), TEXT("Vault & Chest Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Storage") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_StopCross.PatternDesc_Icon_StopCross_C"), TEXT("Halt Cross Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_StopCross") },
+
+		// Guild Numerals (10)
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number0.PatternDesc_Number0_C"), TEXT("Guild Numeral 0"), kPatternDescBody, TEXT("PatternDesc_Number0") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number1.PatternDesc_Number1_C"), TEXT("Guild Numeral 1"), kPatternDescBody, TEXT("PatternDesc_Number1") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number2.PatternDesc_Number2_C"), TEXT("Guild Numeral 2"), kPatternDescBody, TEXT("PatternDesc_Number2") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number3.PatternDesc_Number3_C"), TEXT("Guild Numeral 3"), kPatternDescBody, TEXT("PatternDesc_Number3") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number4.PatternDesc_Number4_C"), TEXT("Guild Numeral 4"), kPatternDescBody, TEXT("PatternDesc_Number4") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number5.PatternDesc_Number5_C"), TEXT("Guild Numeral 5"), kPatternDescBody, TEXT("PatternDesc_Number5") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number6.PatternDesc_Number6_C"), TEXT("Guild Numeral 6"), kPatternDescBody, TEXT("PatternDesc_Number6") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number7.PatternDesc_Number7_C"), TEXT("Guild Numeral 7"), kPatternDescBody, TEXT("PatternDesc_Number7") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number8.PatternDesc_Number8_C"), TEXT("Guild Numeral 8"), kPatternDescBody, TEXT("PatternDesc_Number8") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number9.PatternDesc_Number9_C"), TEXT("Guild Numeral 9"), kPatternDescBody, TEXT("PatternDesc_Number9") },
+	};
+	for (const FPatternDescSpec& Pat : kPatternDescs)
+	{
+		ApplyItemDescriptorMetadata(Pat.Path, Pat.DisplayName, TEXT(""), Pat.Description, nullptr, nullptr, nullptr, Pat.Label);
+	}
+
+	// E. All 25 Swatch Descriptors (preserve 01_White UI color swatch tile by passing nullptr icons)
+	struct FSwatchDescSpec
+	{
+		const TCHAR* Path;
+		const TCHAR* DisplayName;
+		const TCHAR* Description;
+		const TCHAR* Label;
+	};
+	static const TCHAR* kHeraldicSwatchDesc = TEXT(
+		"Guild heraldic pigment swatch from the Artisan's Palette.\n\n"
+		"Warning: Editing this swatch repaints every structure in the realm currently bearing it.");
+	static const FSwatchDescSpec kSwatchDescs[] = {
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot0.SwatchDesc_Slot0_C"),
+		  TEXT("Guild Masterwork (Natural)"),
+		  TEXT("Applied to workshops by default. Leaving its pigments at stock preserves handcrafted Guild timber, stone, and wrought iron; editing tints unpainted workshops across the realm."),
+		  TEXT("SwatchDesc_Slot0") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot16.SwatchDesc_Slot16_C"),
+		  TEXT("Masonry Foundation Swatch"),
+		  TEXT("Applied to Timber & Masonry Foundations by default. Untouched stock preserves natural Guild stonework and oak planks."),
+		  TEXT("SwatchDesc_Slot16") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_FoundationOverride.SwatchDesc_FoundationOverride_C"),
+		  TEXT("Masonry Foundation Swatch"),
+		  TEXT("Applied to Timber & Masonry Foundations by default. Untouched stock preserves natural Guild stonework and oak planks."),
+		  TEXT("SwatchDesc_FoundationOverride") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot17.SwatchDesc_Slot17_C"),
+		  TEXT("Copper Pipework Swatch"),
+		  TEXT("Applied to Copper & Mithril Pipework by default. Untouched stock preserves natural hammered metal."),
+		  TEXT("SwatchDesc_Slot17") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Concrete.SwatchDesc_Concrete_C"),
+		  TEXT("Dressed Stone Swatch"),
+		  TEXT("Applied to Dressed Stone & Burnished Marble Masonry by default. Untouched stock preserves natural quarry stone."),
+		  TEXT("SwatchDesc_Concrete") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_ProjectAssembly.SwatchDesc_ProjectAssembly_C"),
+		  TEXT("Astral Spire Swatch"),
+		  TEXT("Applied to the Astral Spire by default. Untouched stock preserves sacred Guild masonry and gilded brass."),
+		  TEXT("SwatchDesc_ProjectAssembly") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Custom.SwatchDesc_Custom_C"),
+		  TEXT("Artisan's Freehand Swatch"),
+		  TEXT("Mix bespoke pigments freely in the Artisan's Palette without altering previously painted workshops."),
+		  TEXT("SwatchDesc_Custom") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot1.SwatchDesc_Slot1_C"), TEXT("Royal Crimson & Sun-Gold"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot1") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot2.SwatchDesc_Slot2_C"), TEXT("Guild Forest & Burnished Oak"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot2") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot3.SwatchDesc_Slot3_C"), TEXT("Cobalt Keep & Mithril Silver"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot3") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot4.SwatchDesc_Slot4_C"), TEXT("Obsidian Forge & Clockwork Brass"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot4") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot5.SwatchDesc_Slot5_C"), TEXT("Aether Teal & Pale Mithril"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot5") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot6.SwatchDesc_Slot6_C"), TEXT("Amethyst Spire & Antique Gold"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot6") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot7.SwatchDesc_Slot7_C"), TEXT("Parchment Ivory & Mahogany"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot7") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot8.SwatchDesc_Slot8_C"), TEXT("Verdigris Patina & Copper"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot8") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot9.SwatchDesc_Slot9_C"), TEXT("Saffron Guild & Iron Slate"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot9") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot10.SwatchDesc_Slot10_C"), TEXT("Terracotta Kiln & Limestone"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot10") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot11.SwatchDesc_Slot11_C"), TEXT("Midnight Indigo & Starlight"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot11") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot12.SwatchDesc_Slot12_C"), TEXT("Emerald Alchemist & Brass"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot12") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot13.SwatchDesc_Slot13_C"), TEXT("Burgundy Velvet & Rose Copper"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot13") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot14.SwatchDesc_Slot14_C"), TEXT("Glacier Frost & Sapphire"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot14") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot15.SwatchDesc_Slot15_C"), TEXT("Charcoal Basalt & Ember Ochre"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot15") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot18.SwatchDesc_Slot18_C"), TEXT("Heraldic Banner I"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot18") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot19.SwatchDesc_Slot19_C"), TEXT("Heraldic Banner II"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot19") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot20.SwatchDesc_Slot20_C"), TEXT("Heraldic Banner III"), kHeraldicSwatchDesc, TEXT("SwatchDesc_Slot20") },
+	};
+	for (const FSwatchDescSpec& Swatch : kSwatchDescs)
+	{
+		ApplyItemDescriptorMetadata(Swatch.Path, Swatch.DisplayName, TEXT(""), Swatch.Description, nullptr, nullptr, nullptr, Swatch.Label);
+	}
+
+	// F. Seed New Saves' Player Swatches 1..15 on BP_BuildableSubsystem CDO (Slots 0, 16, 17, 18, 19..27 remain strictly stock)
+	int32 SeededSlots = 0;
+	if (UClass* BSClass = LoadGenericClass(
+			TEXT("/Game/FactoryGame/-Shared/Blueprint/BP_BuildableSubsystem.BP_BuildableSubsystem_C"),
+			AFGBuildableSubsystem::StaticClass(),
+			TEXT("BP_BuildableSubsystem")))
+	{
+		if (AFGBuildableSubsystem* BSCDO = Cast<AFGBuildableSubsystem>(BSClass->GetDefaultObject()))
+		{
+			struct FHeraldicPaletteSlot
+			{
+				uint8 SlotIndex;
+				FLinearColor Primary;
+				FLinearColor Secondary;
+			};
+			static const FHeraldicPaletteSlot kHeraldicPalette[] = {
+				{  1, FLinearColor(0.42f, 0.035f, 0.045f, 1.0f), FLinearColor(0.76f, 0.50f, 0.09f, 1.0f) },  // Royal Crimson & Sun-Gold
+				{  2, FLinearColor(0.045f, 0.20f, 0.08f, 1.0f),  FLinearColor(0.42f, 0.25f, 0.09f, 1.0f) },  // Guild Forest & Burnished Oak
+				{  3, FLinearColor(0.04f, 0.13f, 0.42f, 1.0f),   FLinearColor(0.58f, 0.64f, 0.72f, 1.0f) },  // Cobalt Keep & Mithril Silver
+				{  4, FLinearColor(0.035f, 0.035f, 0.045f, 1.0f),FLinearColor(0.66f, 0.44f, 0.12f, 1.0f) },  // Obsidian Forge & Clockwork Brass
+				{  5, FLinearColor(0.03f, 0.34f, 0.38f, 1.0f),   FLinearColor(0.62f, 0.74f, 0.78f, 1.0f) },  // Aether Teal & Pale Mithril
+				{  6, FLinearColor(0.22f, 0.055f, 0.36f, 1.0f),  FLinearColor(0.72f, 0.52f, 0.14f, 1.0f) },  // Amethyst Spire & Antique Gold
+				{  7, FLinearColor(0.78f, 0.72f, 0.56f, 1.0f),   FLinearColor(0.24f, 0.075f, 0.045f, 1.0f) },// Parchment Ivory & Mahogany
+				{  8, FLinearColor(0.09f, 0.32f, 0.26f, 1.0f),   FLinearColor(0.64f, 0.24f, 0.09f, 1.0f) },  // Verdigris Patina & Hammered Copper
+				{  9, FLinearColor(0.74f, 0.46f, 0.05f, 1.0f),   FLinearColor(0.11f, 0.13f, 0.17f, 1.0f) },  // Saffron Guild & Iron Slate
+				{ 10, FLinearColor(0.52f, 0.14f, 0.065f, 1.0f),  FLinearColor(0.68f, 0.62f, 0.48f, 1.0f) },  // Terracotta Kiln & Warm Limestone
+				{ 11, FLinearColor(0.035f, 0.055f, 0.20f, 1.0f), FLinearColor(0.70f, 0.75f, 0.86f, 1.0f) },  // Midnight Indigo & Starlight Silver
+				{ 12, FLinearColor(0.035f, 0.34f, 0.15f, 1.0f),  FLinearColor(0.55f, 0.38f, 0.10f, 1.0f) },  // Emerald Alchemist & Tarnished Brass
+				{ 13, FLinearColor(0.26f, 0.025f, 0.085f, 1.0f), FLinearColor(0.62f, 0.28f, 0.20f, 1.0f) },  // Burgundy Velvet & Rose Copper
+				{ 14, FLinearColor(0.48f, 0.68f, 0.80f, 1.0f),   FLinearColor(0.05f, 0.14f, 0.34f, 1.0f) },  // Glacier Frost & Deep Sapphire
+				{ 15, FLinearColor(0.085f, 0.085f, 0.095f, 1.0f),FLinearColor(0.72f, 0.24f, 0.04f, 1.0f) },  // Charcoal Basalt & Ember Ochre
+			};
+			if (BSCDO->mColorSlots_Data.Num() > 15)
+			{
+				for (const FHeraldicPaletteSlot& Entry : kHeraldicPalette)
+				{
+					const int32 Idx = static_cast<int32>(Entry.SlotIndex);
+					BSCDO->mColorSlots_Data[Idx].PrimaryColor = Entry.Primary;
+					BSCDO->mColorSlots_Data[Idx].SecondaryColor = Entry.Secondary;
+					if (BSCDO->mColorSlotsPrimary_Linear.IsValidIndex(Idx))
+					{
+						BSCDO->mColorSlotsPrimary_Linear[Idx] = Entry.Primary;
+					}
+					if (BSCDO->mColorSlotsSecondary_Linear.IsValidIndex(Idx))
+					{
+						BSCDO->mColorSlotsSecondary_Linear[Idx] = Entry.Secondary;
+					}
+					++SeededSlots;
+				}
+			}
+		}
+	}
+
+	UE_LOG(LogFantisFactory, Log,
+		TEXT("FFantisProgressionPatcher: Applied Phase 4 Customizer overhaul (Categories=%d, Finishes=%d, PatternSchems=%d, Patterns=%d, Swatches=%d, SeededPaletteSlots=%d)."),
+		static_cast<int32>(UE_ARRAY_COUNT(kCustomizerCategories)),
+		static_cast<int32>(UE_ARRAY_COUNT(kPaintFinishes)),
+		static_cast<int32>(UE_ARRAY_COUNT(kPatternSchematics)),
+		static_cast<int32>(UE_ARRAY_COUNT(kPatternDescs)),
+		static_cast<int32>(UE_ARRAY_COUNT(kSwatchDescs)),
+		SeededSlots);
 }
 
 void FFantisProgressionPatcher::SyncAwesomeShopSchematicsInWorld(UWorld* World)

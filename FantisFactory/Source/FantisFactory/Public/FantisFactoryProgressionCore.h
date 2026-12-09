@@ -778,4 +778,56 @@ struct FFantisFinaleVisualState
 	return bIsGameCompleted || ForcedStageOverride >= 5;
 }
 
+/// Returns true when resolved customization differs from untouched vanilla stock defaults
+/// (or uses any non-default Paint Finish), preserving handcrafted visuals on unpainted buildables.
+[[nodiscard]] constexpr bool IsFantisPaintActive(
+	float PrimaryR,
+	float PrimaryG,
+	float PrimaryB,
+	float SecondaryR,
+	float SecondaryG,
+	float SecondaryB,
+	float Roughness,
+	float Metallic) noexcept
+{
+	auto AbsDiff = [](float A, float B) constexpr noexcept -> float
+	{
+		return (A >= B) ? (A - B) : (B - A);
+	};
+
+	if (AbsDiff(Metallic, 0.0f) > 0.02f || AbsDiff(Roughness, 1.0f) > 0.02f)
+	{
+		return true;
+	}
+
+	constexpr float kEps = 0.015f;
+	auto MatchesColor = [&](float R, float G, float B, float TR, float TG, float TB) constexpr noexcept -> bool
+	{
+		return AbsDiff(R, TR) <= kEps && AbsDiff(G, TG) <= kEps && AbsDiff(B, TB) <= kEps;
+	};
+	auto MatchesPair = [&](float PR, float PG, float PB, float SR, float SG, float SB) constexpr noexcept -> bool
+	{
+		return MatchesColor(PrimaryR, PrimaryG, PrimaryB, PR, PG, PB)
+			&& MatchesColor(SecondaryR, SecondaryG, SecondaryB, SR, SG, SB);
+	};
+
+	// Untouched vanilla default swatches (BP_BuildableSubsystem.mColorSlots_Data):
+	// 1. Slot 0 / Slot 17 / Slot 27 (FICSIT Factory / Pipeline / Project Assembly)
+	// 2. Slot 16 (FICSIT Foundation — modern)
+	// 3. Slot 16 (FICSIT Foundation — legacy secondary)
+	// 4. Slot 17 (Pipeline — legacy magenta secondary)
+	// 5. Slot 18 (Concrete Structure)
+	// 6. Uninitialized / FResolvedFactoryCustomizationData ctor defaults
+	const bool bMatchesStockDefault =
+		MatchesPair(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f)
+		|| MatchesPair(0.109804f, 0.109804f, 0.109804f, 0.952941f, 0.301961f, 0.066667f)
+		|| MatchesPair(0.109804f, 0.109804f, 0.109804f, 0.188235f, 0.188235f, 0.188235f)
+		|| MatchesPair(0.952941f, 0.301961f, 0.066667f, 1.0f, 0.0f, 0.929412f)
+		|| MatchesPair(1.0f, 1.0f, 1.0f, 0.952941f, 0.301961f, 0.066667f)
+		|| MatchesPair(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f)
+		|| MatchesPair(1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f);
+
+	return !bMatchesStockDefault;
+}
+
 } // namespace FantisFactoryCore

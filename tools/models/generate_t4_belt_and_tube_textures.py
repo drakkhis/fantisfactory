@@ -319,15 +319,19 @@ def _generate_clockwork_belt(
     )
 
     bc_out[:, 1024:, :3] = np.tile(tile_bc, (4, 1, 1))
-    bc_out[:, :, 3] = 1.0
     n_out[:, 1024:, :] = np.tile(tile_n, (4, 1, 1))
     mreo_out[:, 1024:, 0] = np.tile(tile_m, (4, 1))
     mreo_out[:, 1024:, 1] = np.tile(tile_r, (4, 1))
     mreo_out[:, 1024:, 2] = np.tile(tile_em, (4, 1))
     mreo_out[:, 1024:, 3] = np.tile(tile_ao, (4, 1))
+    # Selective MM_ConveyorBelt paint masks: rails=Primary (96/255), straps=Secondary (0), track/emissives=Unpainted (255)
+    bc_out[:, :768, 3] = 96.0 / 255.0
+    bc_out[:, 768:1024, 3] = 0.0
+    bc_out[:, 1024:, 3] = 1.0
+    bc_out[..., 3] = np.where(mreo_out[..., 2] > 0.05, 1.0, bc_out[..., 3])
 
     bc_u8 = (np.clip(bc_out, 0.0, 1.0) * 255.0).round().astype(np.uint8)
-    assert int(bc_u8[..., 3].min()) == 255, "Alpha must be 255 everywhere"
+    assert int(bc_u8[:, :768, 3].mean()) == 96 and int(bc_u8[:, 768:1024, 3].max()) == 0 and int(bc_u8[:, 1024:, 3].min()) == 255, "Unexpected belt paint mask bands"
     assert float(np.abs(bc_out[0, 1024:, :3] - bc_out[512, 1024:, :3]).max()) < 0.015, "512px V tile periodicity check failed"
 
     Image.fromarray(bc_u8, "RGBA").save(BELT_OUT_DIR / "T_FF_ClockworkTrackBelt_BC.png", optimize=True)
@@ -423,8 +427,10 @@ def _generate_pneumatic_tube_atlas(
 
     bc_rgba = np.ones((SIZE, SIZE, 4), dtype=np.float32)
     bc_rgba[..., :3] = np.clip(bc_rgb, 0.0, 1.0)
+    # Selective MM_FactoryBaked paint masks: cage ribs U in [0.14, 0.86] = Primary (96/255), flanges = Secondary (0)
+    bc_rgba[..., 3] = np.where((u >= 0.14) & (u <= 0.86), 96.0 / 255.0, 0.0)
     bc_u8 = (bc_rgba * 255.0).round().astype(np.uint8)
-    assert int(bc_u8[..., 3].min()) == 255, "Alpha must be 255 everywhere"
+    assert int(bc_u8[..., 3].min()) == 0 and int(bc_u8[..., 3].max()) == 96, "Unexpected pneumatic tube alpha mask"
 
     v_edge_diff = float(np.abs(bc_rgba[0, :, :3] - bc_rgba[-1, :, :3]).mean())
     assert v_edge_diff < 0.015, f"Pneumatic tube atlas V seam too large: {v_edge_diff:.4f}"

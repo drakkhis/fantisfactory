@@ -18,6 +18,7 @@
 #include "FGPlayerController.h"
 #include "FGPowerConnectionComponent.h"
 #include "FGPowerInfoComponent.h"
+#include "FGSwatchGroup.h"
 #include "Hologram/FGFactoryHologram.h"
 #include "Misc/CoreMiscDefines.h"
 #include "Net/UnrealNetwork.h"
@@ -81,9 +82,10 @@ AFFBuildableWindmill::AFFBuildableWindmill()
 	mInteractWidgetSoftClass = nullptr;
 	mInteractionRegisterPlayerWithCircuit = true;
 
-	mAllowColoring = false;
+	mAllowColoring = true;
 	mAllowPatterning = false;
-	mShouldApplyCustomizationData = false;
+	mShouldApplyCustomizationData = true;
+	mSwatchGroup = UFGSwatchGroup_Standard::StaticClass();
 	mCanContainLightweightInstances = false;
 	mManagedByLightweightBuildableSubsystem = false;
 
@@ -260,6 +262,12 @@ void AFFBuildableWindmill::BeginPlay()
 	}
 
 	ApplyCachedVisualMeshes();
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		ApplyMeshPrimitiveData(GetCustomizationData_Native());
+	}
+#endif
 
 	const FVector Loc = GetActorLocation();
 	mWindPhaseRad = static_cast<float>(FMath::Fmod(FMath::Abs(Loc.X * 0.0017f + Loc.Y * 0.0029f), UE_TWO_PI));

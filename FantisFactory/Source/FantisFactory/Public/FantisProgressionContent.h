@@ -1005,6 +1005,7 @@ private:
 		const TCHAR* Label);
 	static bool SyncShopSchematicFromUnlock(UFGSchematic* SchematicCDO, bool bSyncDisplayName);
 	static void ApplyAwesomeShopOverrides();
+	static void ApplyCustomizerPhase4Overrides();
 #if !UE_SERVER
 	static void ApplySchematicIcons(
 		UFGSchematic* SchematicCDO,

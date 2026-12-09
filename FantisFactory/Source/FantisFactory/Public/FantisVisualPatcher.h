@@ -56,7 +56,7 @@ struct FFantisVisualOverride
 	FString ReplacementStaticMeshPath;
 	FString ReplacementSmallIconPath;
 	FString ReplacementBigIconPath;
-	bool bBlockVanillaColoring = true;
+	bool bBlockVanillaColoring = false;
 	bool bPatchConveyorBeltSplineMesh = false;
 	TArray<FString> ReplacementPoleVariationMeshPaths;
 	FString HiddenVfxProxyMeshPath;
@@ -128,16 +128,17 @@ private:
 		TFunctionRef<bool(const FString&)> MeshNamePredicate,
 		const TCHAR* LogLabel,
 		int32& OutPatchedStaticMeshes,
-		int32& OutPatchedLightweightEntries);
-	static bool ApplyFoundationMaterialOverrides();
-	static bool ApplyWallMaterialOverrides();
-	static bool ApplyDressedStoneFoundationOverrides();
-	static bool ApplyDressedStoneWallOverrides();
+		int32& OutPatchedLightweightEntries,
+		bool bPatchStaticMeshSlot0 = true);
+	static bool ApplyCustomizerArchitecturalMaterialOverrides();
+	static bool ApplyRoofVanillaMeshFallbackMaterials();
 	static bool ApplyFactoryLegsSettingsOverride();
 	static bool ApplyProductionIndicatorGlobalOverride();
 	static bool ApplyEquipmentVisualCaches();
 	static bool EnsureObjectScannerReskinMaterials();
 	static bool EnsurePioneerGloveReskinMaterials();
+	static bool EnsureHoverGrip1PMaterial();
+	static bool EnsureArcaneArquebusMaterials();
 	static bool ApplySpirePhaseVisualCaches();
 	static bool ApplyVehicleVisualCaches();
 	static bool ApplyDropPodVisualCaches();

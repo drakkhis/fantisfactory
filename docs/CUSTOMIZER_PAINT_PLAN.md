@@ -133,20 +133,20 @@ Reskin, rename, re-icon, and rebalance all **14 architectural `MaterialDesc_*` s
 
 | Category | Vanilla Asset | FantisFactory Theme | Target Material (`M_FF_*`) | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| Foundation | `MaterialDesc_Foundation_Default` | **Timber-Framed** | `M_FF_TimberFoundation` | Done (add paint support) |
-| Foundation | `MaterialDesc_Foundation_Concrete` | **Dressed Stone Masonry** | `M_FF_DressedStoneFoundation` | Done (add paint support) |
-| Foundation | `MaterialDesc_Foundation_Asphalt` | **Basalt Cobblestone** | `M_FF_DarkBasalt` / `M_FF_StoneCobble` | Phase 3 |
-| Foundation | `MaterialDesc_Foundation_GripMetal` | **Riveted Iron Decking** | `M_FF_WroughtIron` | Phase 3 |
-| Foundation | `MaterialDesc_Foundation_PolishedConcrete` | **Burnished Marble Flagstone** | New `M_FF_PolishedMarble` (shared ShaderMap) | Phase 3 |
-| Foundation | `MaterialDesc_Foundation_Glass` | **Leaded Crystal Skylight** | `M_FF_WroughtIron` frame + keep vanilla glass | Phase 3 |
-| Wall | `MaterialDesc_Wall_Orange` | **Timber & Plaster** | `M_FF_TimberWall` | Done (add paint support) |
-| Wall | `MaterialDesc_Wall_Concrete` | **Dressed Stone Wall** | `M_FF_DressedStoneWall` | Done (add paint support) |
-| Wall | `MaterialDesc_Wall_Steel` | **Iron-Clad Bastion Wall** | `M_FF_WroughtIron` / `M_FF_MithrilSteel` | Phase 3 |
-| Wall | `MaterialDesc_Wall_Glass` | **Leaded Casement Wall** | `M_FF_WroughtIron` mullion + keep vanilla glass | Phase 3 |
-| Roof | `MaterialDesc_Roof_Ficsit` | **Timber Shingle Roof** | `M_FF_TimberPlanks` / `M_FF_WarmOak` | Phase 3 |
-| Roof | `MaterialDesc_Roof_Tar` | **Dark Slate Shingle Roof** | New `M_FF_DarkSlate` (shared ShaderMap) | Phase 3 |
-| Roof | `MaterialDesc_Roof_Metal` | **Patina Copper Standing-Seam Roof** | `M_FF_PatinaCopper` | Phase 3 |
-| Roof | `MaterialDesc_Roof_Glass` | **Leaded Conservatory Roof** | `M_FF_WroughtIron` frame + keep vanilla glass | Phase 3 |
+| Foundation | `MaterialDesc_Foundation_Default` | **Timber-Framed** | `M_FF_TimberFoundation` | Done (Phase 3) |
+| Foundation | `MaterialDesc_Foundation_Concrete` | **Dressed Stone Masonry** | `M_FF_DressedStoneFoundation` | Done (Phase 3) |
+| Foundation | `MaterialDesc_Foundation_Asphalt` | **Basalt Cobblestone** | `M_FF_StoneCobble` (`bPatchStaticMeshSlot0 = false`) | Done (Phase 3) |
+| Foundation | `MaterialDesc_Foundation_GripMetal` | **Riveted Iron Decking** | `M_FF_RivetedIronDeck` (`bPatchStaticMeshSlot0 = false`) | Done (Phase 3) |
+| Foundation | `MaterialDesc_Foundation_PolishedConcrete` | **Burnished Marble Flagstone** | `M_FF_PolishedMarble` (`bPatchStaticMeshSlot0 = false`) | Done (Phase 3) |
+| Foundation | `MaterialDesc_Foundation_Glass` | **Leaded Crystal Skylight** | `SM_FF_SkylightFoundation` (preserve glass) | Done (Phase 3) |
+| Wall | `MaterialDesc_Wall_Orange` | **Timber & Plaster** | `M_FF_TimberWall` | Done (Phase 3) |
+| Wall | `MaterialDesc_Wall_Concrete` | **Dressed Stone Wall** | `M_FF_DressedStoneWall` | Done (Phase 3) |
+| Wall | `MaterialDesc_Wall_Steel` | **Iron-Clad Bastion Wall** | `M_FF_IronBastionWall` | Done (Phase 3) |
+| Wall | `MaterialDesc_Wall_Glass` | **Leaded Casement Wall** | `SM_FF_Window_Timber_01` (preserve glass) | Done (Phase 3) |
+| Roof | `MaterialDesc_Roof_Ficsit` | **Timber & Slate Roof** | `SM_FF_TimberRoof_*` + fallback `M_FF_SlateShingles` | Done (Phase 3) |
+| Roof | `MaterialDesc_Roof_Tar` | **Thatched Straw Roof** | `SM_FF_ThatchRoof_*` + fallback `M_FF_ThatchedStraw` | Done (Phase 3) |
+| Roof | `MaterialDesc_Roof_Metal` | **Patina Copper Roof** | `M_FF_PatinaCopperRoof` | Done (Phase 3) |
+| Roof | `MaterialDesc_Roof_Glass` | **Leaded Conservatory Roof** | Single-slot `MI_GlassBuilding_SingleSided` preserved | Done (Phase 3) |
 
 ### Phase 3 Implementation Tasks
 1. Refactor `ApplyFoundationMaterialOverrides()`, `ApplyWallMaterialOverrides()`, `ApplyDressedStoneFoundationOverrides()`, and `ApplyDressedStoneWallOverrides()` in `FantisVisualPatcher.cpp` into a single data-driven Customizer material table covering all 14 sets, preserving glass/window/emissive material slots (matching `ShouldKeepShopSlotMaterial()`).
@@ -155,19 +155,17 @@ Reskin, rename, re-icon, and rebalance all **14 architectural `MaterialDesc_*` s
 
 ---
 
-## 6. Phase 4 — Foundation Patterns (Stencils) & Customizer UI / Fantasy Palette Scrub
+## 6. Phase 4 — Foundation Patterns (Stencils) & Customizer UI / Fantasy Palette Scrub (**Done**)
 
 ### 6.1 Foundation Patterns (`TX_Stencils_8192x8192`, `CDI_PatternID`, `PatternRotation`)
-1. Inspect vanilla `/Game/FactoryGame/MasterMaterials/MM_BakedStencil_01` in `UnrealEditor-Cmd` Python (`bUseStencil`, `StencilAtlas`, `StencilColor`, `PaternRotationAngle`, `MF_PaternID`, `MF_GetSecondaryColor`, `MF_MaterialID`).
-2. Evaluate two clean options:
-   - **Option 4A (Preferred — 0 extra `ShaderMapHash`es):** If `MM_BakedStencil_01` supports our 2K seamless foundation textures cleanly with world-aligned tiling and no FICSIT orange bleed (while honoring the unpainted default guard), parent foundation material instances to `MM_BakedStencil_01` / `MMI_FoundationSet_Concrete` for 100% native parity across all 10 Pattern packs, 4 orientations, and build-effect dissolve.
-   - **Option 4B (Fallback):** Wire `TX_Stencils_8192x8192` + `CDI_PatternID` (`[7]`) + `PatternRotation` into our shared opaque PBR graph gated by a scalar `EnablePatterns` (`0.0` on machines/walls, `1.0` on foundations) — keeping 1 shared opaque `ShaderMapHash` while preserving custom anti-tiling and `PaintActive` control.
+1. Inspected vanilla `/Game/FactoryGame/MasterMaterials/MM_BakedStencil_01` and `MF_PaternID` in headless UE5 Python (`/Game/FactoryGame/Buildable/Building/Foundation/Stencils/TX_Stencils_8192x8192` `TC_ALPHA`, `UV1` 90° tile rotation, `0.90` inset, `VertexNormalWS.z > 0.01 && VertexColor.r` top-face mask).
+2. **Selected & Shipped Option 4B:** Wired native 4-orientation foundation pattern stencils directly into our shared opaque PBR graph (`tools/ue_import_pipeline.py`) gated by scalar `EnablePatterns` (`1.0` on the 5 foundation materials: `M_FF_TimberFoundation`, `M_FF_DressedStoneFoundation`, `M_FF_StoneCobble`, `M_FF_RivetedIronDeck`, `M_FF_PolishedMarble`; `0.0` on the other 37 opaque PBR materials). Uses float32 safety epsilon (`-0.88` instead of `-0.90` to avoid `PatternID=9, rot=0` underflow) and anti-orange `DefaultStencilColor` lerp gated by `FF_PaintActive` (`[19]`) so unpainted foundations render patterns in Guild chalk/bronze while painted foundations use the player's Swatch Secondary color. Maintained **strictly 5 `ShaderMapHash`es** across all 42 opaque PBR materials.
 
-### 6.2 Customizer UI & Fantasy Swatch Lore Scrub
-- Update all Paint Finish names/descriptions/icons (`PaintFinishDesc_Default`, `Copper`, `Caterium`, `Chrome`, `CarbonSteel`) to match fantasy metallurgy (*Natural Artisan Finish*, *Burnished Copper*, *Gilded Sun-Gold*, *Polished Mithril*, *Dark Wrought Iron*).
-- Rename the 10 Pattern packs (`ResourceSink_*_FoundationPatterns`) and their `PatternDesc_*` entries to Guild Mason's Stencils (arrows, waylines, yard zones, guild marks).
-- Align all Customizer shop category/unlock strings with Master Aldric's *"Artisan's Palette"* voice-over lore (`MSG_Shop_Customizer_01` in `FantisNarrativeManifestGenerated.inl`).
-- *(Optional UX polish)* Seed **new saves'** Swatches 1–15 (`AFGGameState::mBuildingColorSlots_Data[1..15]`) with a curated medieval/steampunk/arcane heraldic palette (Royal Crimson & Gold, Guild Forest & Oak, Cobalt & Silver, Obsidian & Brass, Aether Teal & Mithril, etc.) while leaving Slot 0 untouched/unpainted and keeping all slots freely editable by players.
+### 6.2 Customizer UI & Fantasy Swatch Lore Scrub (**Done**)
+- Rendered 6 new fantasy Paint Finish medallion icons (`T_Icon_Finish_{Natural,Copper,SunGold,Mithril,WroughtIron,RawForged}_{256,512}` + HC/Mono variants in `FF_IconLibrary`) and updated all 8 `PaintFinishDesc_*` descriptors + 5 `ResourceSink_*_PaintFinish` AWESOME Shop schematics (*Natural Artisan Finish*, *Burnished Copper Finish*, *Gilded Sun-Gold Finish*, *Polished Mithril Finish*, *Dark Wrought Iron Finish*, *Raw Forged Finish*, *Matte Chalk Finish*, *Lacquered Finish*).
+- Renamed all 9 Pattern/Remover shop schematics + `CBG_Colour_ConcreteSwatch` and all 65 active/remover `PatternDesc_*` descriptors to Guild Mason's Stencils (removing all modern/FICSIT terminology).
+- Renamed `SC_RSS_Customizer` -> *"Artisan's Palette"* (aligned with Master Aldric's `MSG_Shop_Customizer_01` VO lore), added `SC_RSS_FoundationPatterns` (*"Mason's Stencils"*) and `SC_RSS_CarbonSteelPaintFinish` (*"Metallurgy Finishes"*), and localized all 21 `CC_*` / `CSC_*` Customizer UI categories.
+- Seeded **new saves'** player Swatches 1–15 on `BP_BuildableSubsystem` CDO (`mColorSlots_Data[1..15]` + matching `SwatchDesc_Slot1..15` names) with a curated medieval/steampunk/arcane heraldic palette while keeping Slots `0`, `16`, `17`, `18`, and `27` at exact stock values (`IsFantisPaintActive` preserves unpainted handcrafted visuals; existing saves keep their saved swatches undisturbed).
 
 ---
 
@@ -193,7 +191,7 @@ Use Satisfactory's native Skin system (`UFGFactoryCustomizationDescriptor_Skin`,
 3. `./tools/build_editor.sh` (0 errors/warnings).
 4. `./tools/run_tests.sh` (pure-C++20 tests + Python validation pass).
 5. `./tools/package_release.sh` (Shipping `Win64` + `Win64Server` + `LinuxServer`).
-6. Audit all 4 `tools/reference/sml/Saved/Shaders/*/ShaderAssetInfo-FantisFactory-*.assetinfo.json` (`PCD3D_SM5`, `PCD3D_SM6`, `VULKAN_SM5`, `VULKAN_SM6`) grouped by `ShaderMapHash` — confirm **strictly 2 `ShaderMapHash`es** per platform and zero custom `BLEND_Masked` belt shaders.
+6. Audit all 4 `tools/reference/sml/Saved/Shaders/*/ShaderAssetInfo-FantisFactory-*.assetinfo.json` (`PCD3D_SM5`, `PCD3D_SM6`, `VULKAN_SM5`, `VULKAN_SM6`) grouped by `ShaderCodeToAssets` keys — confirm **strictly 5 `ShaderMapHash`es** per platform (1 shared opaque PBR hash across all 42 opaque PBR materials + `M_FF_EmberGlow` + 3 translucent cistern materials) and zero custom `BLEND_Masked` belt shaders.
 7. `./tools/deploy_local.sh` and `./tools/check_env.sh` (`ALL CHECKS PASSED.`).
 
 ### 8.2 In-Game Playtest Matrix (New Save + Existing Save + Dedicated Server)

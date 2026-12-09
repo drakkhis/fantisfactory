@@ -15,6 +15,7 @@
 #include "FGFactoryLegsComponent.h"
 #include "FGPipeConnectionFactory.h"
 #include "FGPowerConnectionComponent.h"
+#include "FGSwatchGroup.h"
 #include "Hologram/FGFactoryHologram.h"
 #include "Misc/CoreMiscDefines.h"
 #include "UObject/UObjectGlobals.h"
@@ -89,9 +90,10 @@ AFFBuildableSteamTurbine::AFFBuildableSteamTurbine()
 	mInteractWidgetSoftClass = TSoftClassPtr<UFGInteractWidget>(
 		FSoftObjectPath(TEXT("/Game/FactoryGame/Buildable/-Shared/Widgets/Widget_Generator.Widget_Generator_C")));
 
-	mAllowColoring = false;
+	mAllowColoring = true;
 	mAllowPatterning = false;
-	mShouldApplyCustomizationData = false;
+	mShouldApplyCustomizationData = true;
+	mSwatchGroup = UFGSwatchGroup_Standard::StaticClass();
 	mCanContainLightweightInstances = false;
 	mManagedByLightweightBuildableSubsystem = false;
 
@@ -267,6 +269,12 @@ void AFFBuildableSteamTurbine::BeginPlay()
 	}
 
 	ApplyCachedVisualMeshes();
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		ApplyMeshPrimitiveData(GetCustomizationData_Native());
+	}
+#endif
 
 	if (IsRunningDedicatedServer())
 	{

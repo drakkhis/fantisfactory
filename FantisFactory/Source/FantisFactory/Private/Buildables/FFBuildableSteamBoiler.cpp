@@ -10,6 +10,7 @@
 #include "FGFactoryConnectionComponent.h"
 #include "FGFactoryLegsComponent.h"
 #include "FGPipeConnectionFactory.h"
+#include "FGSwatchGroup.h"
 #include "Hologram/FGFactoryHologram.h"
 #include "Misc/CoreMiscDefines.h"
 #include "UObject/UObjectGlobals.h"
@@ -76,9 +77,10 @@ AFFBuildableSteamBoiler::AFFBuildableSteamBoiler()
 	mInteractWidgetSoftClass = TSoftClassPtr<UFGInteractWidget>(
 		FSoftObjectPath(TEXT("/Game/FactoryGame/Buildable/-Shared/Widgets/Widget_Manufacturing.Widget_Manufacturing_C")));
 
-	mAllowColoring = false;
+	mAllowColoring = true;
 	mAllowPatterning = false;
-	mShouldApplyCustomizationData = false;
+	mShouldApplyCustomizationData = true;
+	mSwatchGroup = UFGSwatchGroup_Standard::StaticClass();
 	mCanContainLightweightInstances = false;
 	mManagedByLightweightBuildableSubsystem = false;
 
@@ -210,6 +212,12 @@ void AFFBuildableSteamBoiler::BeginPlay()
 	// leaving belt-input / pipe-only-output manufacturers unable to pull items off belts.
 	mHasSolidInput = (mFactoryInputConnections.Num() > 0) ? 1 : 0;
 	ApplyCachedVisualMeshes();
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		ApplyMeshPrimitiveData(GetCustomizationData_Native());
+	}
+#endif
 }
 
 AFFBuildableMithrilBoiler::AFFBuildableMithrilBoiler()

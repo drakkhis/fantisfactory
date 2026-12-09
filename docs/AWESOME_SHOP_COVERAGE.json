@@ -1310,7 +1310,9 @@
   },
   "lane": "A",
   "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
-  "current_cover": [],
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
   "look_matches_tier": false
  },
  {
@@ -1458,7 +1460,8 @@
   "lane": "A",
   "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
   "current_cover": [
-   "M_FF_TimberWall (T0 timber)"
+   "M_FF_TimberWall (T0 timber)",
+   "ApplyCustomizerArchitecturalMaterialOverrides"
   ],
   "look_matches_tier": false
  },
@@ -1481,7 +1484,8 @@
   "lane": "A",
   "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
   "current_cover": [
-   "M_FF_TimberWall (T0 timber)"
+   "M_FF_TimberWall (T0 timber)",
+   "ApplyCustomizerArchitecturalMaterialOverrides"
   ],
   "look_matches_tier": false
  },
@@ -1515,7 +1519,8 @@
   "lane": "A",
   "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
   "current_cover": [
-   "M_FF_TimberWall (T0 timber)"
+   "M_FF_TimberWall (T0 timber)",
+   "ApplyCustomizerArchitecturalMaterialOverrides"
   ],
   "look_matches_tier": false
  },
@@ -1541,7 +1546,8 @@
   "lane": "A",
   "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
   "current_cover": [
-   "M_FF_TimberWall (T0 timber)"
+   "M_FF_TimberWall (T0 timber)",
+   "ApplyCustomizerArchitecturalMaterialOverrides"
   ],
   "look_matches_tier": false
  },
@@ -1879,7 +1885,9 @@
   },
   "lane": "A",
   "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
-  "current_cover": [],
+  "current_cover": [
+   "M_FF_TimberFoundation (T0 timber)"
+  ],
   "look_matches_tier": false
  },
  {
@@ -2034,7 +2042,8 @@
   "lane": "A",
   "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
   "current_cover": [
-   "M_FF_TimberWall (T0 timber)"
+   "M_FF_TimberWall (T0 timber)",
+   "ApplyCustomizerArchitecturalMaterialOverrides"
   ],
   "look_matches_tier": false
  },
@@ -2057,7 +2066,8 @@
   "lane": "A",
   "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
   "current_cover": [
-   "M_FF_TimberWall (T0 timber)"
+   "M_FF_TimberWall (T0 timber)",
+   "ApplyCustomizerArchitecturalMaterialOverrides"
   ],
   "look_matches_tier": false
  },
@@ -2091,7 +2101,8 @@
   "lane": "A",
   "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
   "current_cover": [
-   "M_FF_TimberWall (T0 timber)"
+   "M_FF_TimberWall (T0 timber)",
+   "ApplyCustomizerArchitecturalMaterialOverrides"
   ],
   "look_matches_tier": false
  },
@@ -2117,7 +2128,8 @@
   "lane": "A",
   "target_look": "Dressed stone / cobble / dark basalt + riveted wrought iron",
   "current_cover": [
-   "M_FF_TimberWall (T0 timber)"
+   "M_FF_TimberWall (T0 timber)",
+   "ApplyCustomizerArchitecturalMaterialOverrides"
   ],
   "look_matches_tier": false
  },
@@ -3252,10 +3264,8 @@
   },
   "lane": "A",
   "target_look": "Steel-strapped frames, patina copper, brass fittings",
-  "current_cover": [
-   "M_FF_TimberFoundation (T0 timber)"
-  ],
-  "look_matches_tier": true
+  "current_cover": [],
+  "look_matches_tier": false
  },
  {
   "tier": 3,
@@ -3414,10 +3424,8 @@
   },
   "lane": "A",
   "target_look": "Steel-strapped frames, patina copper, brass fittings",
-  "current_cover": [
-   "M_FF_TimberFoundation (T0 timber)"
-  ],
-  "look_matches_tier": true
+  "current_cover": [],
+  "look_matches_tier": false
  },
  {
   "tier": 3,

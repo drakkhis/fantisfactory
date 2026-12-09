@@ -2092,6 +2092,24 @@
       "kind": "icon"
     },
     {
+      "name": "T_Icon_HC_CobbleFoundation_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_CobbleFoundation_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_CobbleFoundation_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_CobbleFoundation_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_CobbleFoundation_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_CobbleFoundation_256.png",
+      "kind": "icon"
+    },
+    {
       "name": "T_Icon_HC_CobbleGearMason_256",
       "dest_folder": "/FantisFactory/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_CobbleGearMason_256.png",
@@ -2215,6 +2233,24 @@
       "name": "T_Icon_Mono_ConjuredTimber_256",
       "dest_folder": "/FantisFactory/UI/IconsMono",
       "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ConjuredTimber_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_ConservatoryRoof_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ConservatoryRoof_256.png",
       "kind": "icon"
     },
     {
@@ -2377,6 +2413,24 @@
       "name": "T_Icon_Mono_CopperPipe_Mk1_256",
       "dest_folder": "/FantisFactory/UI/IconsMono",
       "file": "assets/exports/ui_icons_mono/T_Icon_Mono_CopperPipe_Mk1_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_CopperRoof_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_CopperRoof_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_CopperRoof_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_CopperRoof_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_CopperRoof_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_CopperRoof_256.png",
       "kind": "icon"
     },
     {
@@ -2917,6 +2971,114 @@
       "name": "T_Icon_Mono_Fence_WoodIron_256",
       "dest_folder": "/FantisFactory/UI/IconsMono",
       "file": "assets/exports/ui_icons_mono/T_Icon_Mono_Fence_WoodIron_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Finish_Copper_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Finish_Copper_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Finish_Copper_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Finish_Copper_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_Finish_Copper_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_Finish_Copper_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Finish_Mithril_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Finish_Mithril_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Finish_Mithril_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Finish_Mithril_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_Finish_Mithril_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_Finish_Mithril_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Finish_Natural_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Finish_Natural_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Finish_Natural_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Finish_Natural_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_Finish_Natural_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_Finish_Natural_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Finish_RawForged_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Finish_RawForged_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Finish_RawForged_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Finish_RawForged_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_Finish_RawForged_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_Finish_RawForged_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Finish_SunGold_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Finish_SunGold_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Finish_SunGold_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Finish_SunGold_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_Finish_SunGold_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_Finish_SunGold_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Finish_WroughtIron_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Finish_WroughtIron_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Finish_WroughtIron_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Finish_WroughtIron_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_Finish_WroughtIron_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_Finish_WroughtIron_256.png",
       "kind": "icon"
     },
     {
@@ -3550,6 +3712,24 @@
       "kind": "icon"
     },
     {
+      "name": "T_Icon_HC_IronBastionWall_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_IronBastionWall_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_IronBastionWall_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_IronBastionWall_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_IronBastionWall_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_IronBastionWall_256.png",
+      "kind": "icon"
+    },
+    {
       "name": "T_Icon_HC_IronBolt_256",
       "dest_folder": "/FantisFactory/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_IronBolt_256.png",
@@ -3727,6 +3907,24 @@
       "name": "T_Icon_Mono_IronConveyorPole_Stackable_256",
       "dest_folder": "/FantisFactory/UI/IconsMono",
       "file": "assets/exports/ui_icons_mono/T_Icon_Mono_IronConveyorPole_Stackable_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_IronDeckFoundation_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_IronDeckFoundation_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_IronDeckFoundation_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_IronDeckFoundation_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_IronDeckFoundation_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_IronDeckFoundation_256.png",
       "kind": "icon"
     },
     {
@@ -4123,6 +4321,24 @@
       "name": "T_Icon_Mono_ManualRiftUploader_256",
       "dest_folder": "/FantisFactory/UI/IconsMono",
       "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ManualRiftUploader_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_MarbleFoundation_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_MarbleFoundation_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_MarbleFoundation_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_MarbleFoundation_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_MarbleFoundation_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_MarbleFoundation_256.png",
       "kind": "icon"
     },
     {

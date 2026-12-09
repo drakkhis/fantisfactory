@@ -315,14 +315,17 @@ def main() -> int:
 
     # Tile 4x vertically across right half
     bc_out[:, 1024:, :3] = np.tile(tile_bc, (4, 1, 1))
-    bc_out[:, :, 3] = 1.0
+    # Selective MM_ConveyorBelt paint masks: rails=Primary (96/255), straps=Secondary (0), rollers=Unpainted (255)
+    bc_out[:, :768, 3] = 96.0 / 255.0
+    bc_out[:, 768:1024, 3] = 0.0
+    bc_out[:, 1024:, 3] = 1.0
     n_out[:, 1024:, :] = np.tile(tile_n, (4, 1, 1))
     mreo_out[:, 1024:, 0] = np.tile(tile_m, (4, 1))
     mreo_out[:, 1024:, 1] = np.tile(tile_r, (4, 1))
     mreo_out[:, 1024:, 3] = np.tile(tile_ao, (4, 1))
 
     bc_u8 = (np.clip(bc_out, 0.0, 1.0) * 255.0).round().astype(np.uint8)
-    assert int(bc_u8[..., 3].min()) == 255, f"Expected Alpha=255 everywhere, got min={bc_u8[..., 3].min()}"
+    assert int(bc_u8[:, :768, 3].mean()) == 96 and int(bc_u8[:, 768:1024, 3].max()) == 0 and int(bc_u8[:, 1024:, 3].min()) == 255, "Unexpected belt paint mask bands"
 
     Image.fromarray(bc_u8, "RGBA").save(OUT_DIR / "T_FF_IronRollerBelt_BC.png", optimize=True)
     Image.fromarray((np.clip(n_out, 0.0, 1.0) * 255.0).round().astype(np.uint8), "RGB").save(

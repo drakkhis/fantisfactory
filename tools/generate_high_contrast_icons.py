@@ -580,6 +580,12 @@ def _extract_stem_display_names() -> dict[str, str]:
     stem_names: dict[str, str] = {
         "Tape_Medieval": "Bard's Guild Mixtape",
         "Shop_GuildCrestBanner": "Guild Crest Banner",
+        "Finish_Natural": "Natural Artisan Finish",
+        "Finish_Copper": "Burnished Copper Finish",
+        "Finish_SunGold": "Gilded Sun-Gold Finish",
+        "Finish_Mithril": "Polished Mithril Finish",
+        "Finish_WroughtIron": "Dark Wrought Iron Finish",
+        "Finish_RawForged": "Raw Forged Finish",
     }
 
     prog_cpp = (REPO_ROOT / "FantisFactory" / "Source" / "FantisFactory" / "Private" / "FantisProgressionContent.cpp").read_text(

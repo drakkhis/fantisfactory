@@ -236,15 +236,25 @@ def _generate_astral_conduit_mk6() -> None:
         tile_em = np.where(chev_core, 1.0, tile_em)
 
     bc_out[:, 1024:, :3] = np.tile(tile_bc, (4, 1, 1))
-    bc_out[:, :, 3] = 1.0
     n_out[:, 1024:, :] = np.tile(tile_n, (4, 1, 1))
     mreo_out[:, 1024:, 0] = np.tile(tile_m, (4, 1))
     mreo_out[:, 1024:, 1] = np.tile(tile_r, (4, 1))
     mreo_out[:, 1024:, 2] = np.tile(tile_em, (4, 1))
     mreo_out[:, 1024:, 3] = np.tile(tile_ao, (4, 1))
+    # Selective MM_ConveyorBelt paint masks: rails=Primary (96/255), straps=Secondary (0), light/emissives=Unpainted (255)
+    bc_out[:, :768, 3] = 96.0 / 255.0
+    bc_out[:, 768:1024, 3] = 0.0
+    bc_out[:, 1024:, 3] = 1.0
+    bc_out[..., 3] = np.where(mreo_out[..., 2] > 0.05, 1.0, bc_out[..., 3])
 
     bc_u8 = (np.clip(bc_out, 0.0, 1.0) * 255.0).round().astype(np.uint8)
-    assert int(bc_u8[..., 3].min()) == 255, "Alpha must be 255 everywhere"
+    non_emissive = mreo_out[..., 2] <= 0.05
+    assert (
+        set(np.unique(bc_u8[:, :768, 3][non_emissive[:, :768]]).tolist()) == {96}
+        and set(np.unique(bc_u8[:, 768:1024, 3][non_emissive[:, 768:1024]]).tolist()) == {0}
+        and int(bc_u8[..., 3][~non_emissive].min()) == 255
+        and int(bc_u8[:, 1024:, 3].min()) == 255
+    ), "Unexpected belt paint mask bands"
     assert float(np.abs(bc_out[0, 1024:, :3] - bc_out[512, 1024:, :3]).max()) < 0.015, "512px V periodicity failed"
 
     Image.fromarray(bc_u8, "RGBA").save(OUT_DIR / "T_FF_AstralConduitMk6_BC.png", optimize=True)

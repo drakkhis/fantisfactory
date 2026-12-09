@@ -207,15 +207,19 @@ def _generate_levitation_belt_mk5() -> None:
         tile_em = np.where(chev_core, 1.0, tile_em)
 
     bc_out[:, 1024:, :3] = np.tile(tile_bc, (4, 1, 1))
-    bc_out[:, :, 3] = 1.0
     n_out[:, 1024:, :] = np.tile(tile_n, (4, 1, 1))
     mreo_out[:, 1024:, 0] = np.tile(tile_m, (4, 1))
     mreo_out[:, 1024:, 1] = np.tile(tile_r, (4, 1))
     mreo_out[:, 1024:, 2] = np.tile(tile_em, (4, 1))
     mreo_out[:, 1024:, 3] = np.tile(tile_ao, (4, 1))
+    # Selective MM_ConveyorBelt paint masks: rails=Primary (96/255), plates=Secondary (0), stream/emissives=Unpainted (255)
+    bc_out[:, :768, 3] = 96.0 / 255.0
+    bc_out[:, 768:1024, 3] = 0.0
+    bc_out[:, 1024:, 3] = 1.0
+    bc_out[..., 3] = np.where(mreo_out[..., 2] > 0.05, 1.0, bc_out[..., 3])
 
     bc_u8 = (np.clip(bc_out, 0.0, 1.0) * 255.0).round().astype(np.uint8)
-    assert int(bc_u8[..., 3].min()) == 255, "Alpha must be 255 everywhere"
+    assert int(bc_u8[:, 768:1024, 3].max()) == 0 and int(bc_u8[:, 1024:, 3].min()) == 255, "Unexpected belt paint mask bands"
     assert float(np.abs(bc_out[0, 1024:, :3] - bc_out[512, 1024:, :3]).max()) < 0.015, "512px V periodicity failed"
 
     Image.fromarray(bc_u8, "RGBA").save(OUT_DIR / "T_FF_LevitationBeltMk5_BC.png", optimize=True)

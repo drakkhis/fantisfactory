@@ -554,6 +554,50 @@ int main()
 		static_assert(ShouldShowPermanentSkyPortal(true, -1));
 	}
 
+	// Customizer unpainted default sentinel & paint finish detection checks
+	{
+		// 1. All 7 untouched default pairs with Default finish (R=1.0, M=0.0) -> PaintActive=false
+		static_assert(!IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f, 1.0f, 0.0f));
+		static_assert(!IsFantisPaintActive(0.109804f, 0.109804f, 0.109804f, 0.952941f, 0.301961f, 0.066667f, 1.0f, 0.0f));
+		static_assert(!IsFantisPaintActive(0.109804f, 0.109804f, 0.109804f, 0.188235f, 0.188235f, 0.188235f, 1.0f, 0.0f));
+		static_assert(!IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 1.0f, 0.0f, 0.929412f, 1.0f, 0.0f));
+		static_assert(!IsFantisPaintActive(1.0f, 1.0f, 1.0f, 0.952941f, 0.301961f, 0.066667f, 1.0f, 0.0f));
+		static_assert(!IsFantisPaintActive(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f));
+		static_assert(!IsFantisPaintActive(1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f));
+
+		// 2. Painted swatches -> PaintActive=true
+		static_assert(IsFantisPaintActive(0.0f, 0.144128f, 0.386430f, 0.904661f, 0.456411f, 0.015996f, 1.0f, 0.0f)); // Swatch 1
+		static_assert(IsFantisPaintActive(0.114435f, 0.132868f, 0.262251f, 0.955973f, 0.300544f, 0.066626f, 1.0f, 0.0f)); // Swatch 15
+		static_assert(IsFantisPaintActive(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f)); // Custom pure white
+		static_assert(IsFantisPaintActive(0.80f, 0.10f, 0.10f, 0.113725f, 0.133333f, 0.262745f, 1.0f, 0.0f)); // Edited Slot 0
+
+		// 3. Slot 0 colors combined with ANY non-default Paint Finish -> PaintActive=true
+		static_assert(IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f, 4.0f, 0.0f)); // Matte
+		static_assert(IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f, 0.4f, 0.0f)); // Shiny
+		static_assert(IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f, 0.5f, 1.0f)); // Copper
+		static_assert(IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f, 0.33f, 1.0f)); // Caterium
+		static_assert(IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f, 0.2f, 1.0f)); // Chrome
+		static_assert(IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f, 0.35f, 1.0f)); // CarbonSteel
+		static_assert(IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f, 0.55f, 1.0f)); // Unpainted
+
+		// 4. All 15 curated Phase 4 heraldic swatches trigger PaintActive=true (no false-negative collisions)
+		static_assert(IsFantisPaintActive(0.42f, 0.035f, 0.045f, 0.76f, 0.50f, 0.09f, 1.0f, 0.0f));   // 1: Royal Crimson & Sun-Gold
+		static_assert(IsFantisPaintActive(0.045f, 0.20f, 0.08f, 0.42f, 0.25f, 0.09f, 1.0f, 0.0f));   // 2: Guild Forest & Burnished Oak
+		static_assert(IsFantisPaintActive(0.04f, 0.13f, 0.42f, 0.58f, 0.64f, 0.72f, 1.0f, 0.0f));    // 3: Cobalt Keep & Mithril Silver
+		static_assert(IsFantisPaintActive(0.035f, 0.035f, 0.045f, 0.66f, 0.44f, 0.12f, 1.0f, 0.0f)); // 4: Obsidian Forge & Clockwork Brass
+		static_assert(IsFantisPaintActive(0.03f, 0.34f, 0.38f, 0.62f, 0.74f, 0.78f, 1.0f, 0.0f));    // 5: Aether Teal & Pale Mithril
+		static_assert(IsFantisPaintActive(0.22f, 0.055f, 0.36f, 0.72f, 0.52f, 0.14f, 1.0f, 0.0f));   // 6: Amethyst Spire & Antique Gold
+		static_assert(IsFantisPaintActive(0.78f, 0.72f, 0.56f, 0.24f, 0.075f, 0.045f, 1.0f, 0.0f));  // 7: Parchment Ivory & Mahogany
+		static_assert(IsFantisPaintActive(0.09f, 0.32f, 0.26f, 0.64f, 0.24f, 0.09f, 1.0f, 0.0f));    // 8: Verdigris Patina & Hammered Copper
+		static_assert(IsFantisPaintActive(0.74f, 0.46f, 0.05f, 0.11f, 0.13f, 0.17f, 1.0f, 0.0f));    // 9: Saffron Guild & Iron Slate
+		static_assert(IsFantisPaintActive(0.52f, 0.14f, 0.065f, 0.68f, 0.62f, 0.48f, 1.0f, 0.0f));   // 10: Terracotta Kiln & Warm Limestone
+		static_assert(IsFantisPaintActive(0.035f, 0.055f, 0.20f, 0.70f, 0.75f, 0.86f, 1.0f, 0.0f));  // 11: Midnight Indigo & Starlight Silver
+		static_assert(IsFantisPaintActive(0.035f, 0.34f, 0.15f, 0.55f, 0.38f, 0.10f, 1.0f, 0.0f));   // 12: Emerald Alchemist & Tarnished Brass
+		static_assert(IsFantisPaintActive(0.26f, 0.025f, 0.085f, 0.62f, 0.28f, 0.20f, 1.0f, 0.0f));  // 13: Burgundy Velvet & Rose Copper
+		static_assert(IsFantisPaintActive(0.48f, 0.68f, 0.80f, 0.05f, 0.14f, 0.34f, 1.0f, 0.0f));    // 14: Glacier Frost & Deep Sapphire
+		static_assert(IsFantisPaintActive(0.085f, 0.085f, 0.095f, 0.72f, 0.24f, 0.04f, 1.0f, 0.0f)); // 15: Charcoal Basalt & Ember Ochre
+	}
+
 	std::cout << "FantisFactory progression & narrative core tests passed (10 tiers, 50 pipeline steps).\n";
 	return 0;
 }

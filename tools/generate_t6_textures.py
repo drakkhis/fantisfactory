@@ -109,13 +109,17 @@ def _save_atlas(
     rough: np.ndarray,
     emissive: np.ndarray,
     ao: np.ndarray,
+    bc_alpha: np.ndarray | None = None,
 ) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     h, w, _ = bc_rgb.shape
     bc_rgba = np.ones((h, w, 4), dtype=np.float32)
     bc_rgba[..., :3] = np.clip(bc_rgb, 0.0, 1.0)
+    if bc_alpha is not None:
+        bc_rgba[..., 3] = np.clip(bc_alpha, 0.0, 1.0)
     bc_u8 = (bc_rgba * 255.0).round().astype(np.uint8)
-    assert int(bc_u8[..., 3].min()) == 255, "BaseColor alpha must be locked to 255"
+    if bc_alpha is None:
+        assert int(bc_u8[..., 3].min()) == 255, "BaseColor alpha must be locked to 255"
 
     mreo = np.zeros((h, w, 4), dtype=np.float32)
     mreo[..., 0] = np.clip(metal, 0.0, 1.0)
@@ -244,7 +248,13 @@ def generate_mithril_pipe_mk2() -> None:
         rivet_rgb=(0.24, 0.22, 0.20), rivet_metal=0.88, rivet_rough=0.42,
     )
 
-    _save_atlas(PIPE_OUT, "T_FF_MithrilPipeMk2", bc_rgb, ndx, metal, rough, emissive, ao)
+    bc_alpha = np.where(
+        void_mask | rune_glyph | (emissive > 0.05),
+        1.0,
+        np.where(flange_mask, 0.0, 96.0 / 255.0),
+    ).astype(np.float32)
+    bc_alpha = np.broadcast_to(bc_alpha, (SIZE, SIZE)).copy()
+    _save_atlas(PIPE_OUT, "T_FF_MithrilPipeMk2", bc_rgb, ndx, metal, rough, emissive, ao, bc_alpha=bc_alpha)
     print(f"[OK] Generated 1024x1024 Mithril Pipe Mk.2 PBR atlas -> {PIPE_OUT}")
 
 

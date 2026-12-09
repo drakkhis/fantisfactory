@@ -31,7 +31,9 @@ from pathlib import Path
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Euler, Matrix, Vector
+from PIL import Image
 
 MODELS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = MODELS_DIR.parents[1]
@@ -50,7 +52,21 @@ MESH_EXPORT_DIR = REPO_ROOT / "assets" / "exports" / "tier05" / "meshes"
 ICON_DIR = REPO_ROOT / "assets" / "exports" / "tier05" / "icons"
 QA_DIR = REPO_ROOT / "assets" / "exports" / "tier05" / "qa"
 BLEND_DIR = REPO_ROOT / "assets" / "blender" / "tier05" / "mam"
+TEX_ARQUEBUS_DIR = REPO_ROOT / "assets" / "textures" / "ue_ready" / "tier05" / "arcane_arquebus"
 SCRATCH_BLEND_DIR = REPO_ROOT / "build" / "icon_scenes"
+
+ARQUEBUS_BAKE_RES = 1024
+ARQUEBUS_BAKE_MARGIN = 6
+
+ARQUEBUS_PBR_SOURCES = {
+    "mahogany": REPO_ROOT / "assets" / "textures" / "custom" / "mahogany" / "T_FF_Mahogany_BaseColor.png",
+    "oak": REPO_ROOT / "assets" / "textures" / "custom" / "wood_roller_belt" / "T_FF_WarmOak_BC.png",
+    "leather": REPO_ROOT / "assets" / "textures" / "ue_ready" / "brown_leather" / "T_brown_leather_BaseColor.png",
+    "brass": REPO_ROOT / "assets" / "textures" / "custom" / "brass" / "T_FF_Brass_BaseColor.png",
+    "sungold": REPO_ROOT / "assets" / "textures" / "custom" / "sungold" / "T_FF_SunGold_BaseColor.png",
+    "mithril": REPO_ROOT / "assets" / "textures" / "ue_ready" / "Metal055A" / "T_Metal055A_BaseColor.png",
+    "iron": REPO_ROOT / "assets" / "textures" / "custom" / "wrought_iron" / "T_FF_WroughtIron_BaseColor.png",
+}
 
 ITEM_LIGHTS = t5_items.ITEM_LIGHTS
 MACHINE_LIGHTS = t5_mach.MACHINE_LIGHTS
@@ -347,39 +363,453 @@ def build_cluster_nobelisk() -> None:
 
 
 # ---------------------------------------------------------------------------
-# 7. Arcane Arquebus (Equip_Rifle_C / SK_Rifle_01) — ZERO degenerate faces!
+# 7. Arcane Arquebus (Equip_Rifle_C / SK_Rifle_01) — Hand-Aligned + 1P Panini
 # ---------------------------------------------------------------------------
+
+def _add_arquebus_box_tex_chain(
+    nt: bpy.types.NodeTree,
+    img_path: Path,
+    scale: float,
+    x_pos: float,
+    y_pos: float,
+) -> bpy.types.Node:
+    tex_coord = nt.nodes.get("FF_TexCoord") or nt.nodes.new("ShaderNodeTexCoord")
+    tex_coord.name = "FF_TexCoord"
+    tex_coord.location = (-1250, 0)
+
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    mapping.location = (x_pos - 260, y_pos)
+    mapping.inputs["Scale"].default_value = (scale, scale, scale)
+    nt.links.new(tex_coord.outputs["Object"], mapping.inputs["Vector"])
+
+    img = bpy.data.images.load(str(img_path), check_existing=True)
+    img.colorspace_settings.name = "sRGB"
+
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.location = (x_pos, y_pos)
+    tex.image = img
+    tex.projection = "BOX"
+    tex.projection_blend = 0.25
+    nt.links.new(mapping.outputs["Vector"], tex.inputs["Vector"])
+    return tex
+
+
+def _build_arquebus_zone_material(
+    name: str,
+    bc_path: Path | None,
+    box_scale: float,
+    tint_rgba: tuple[float, float, float, float],
+    metallic: float,
+    rough_range: tuple[float, float],
+    bump_strength: float = 0.14,
+    bump_scale: float = 140.0,
+    emissive: float = 0.0,
+    solid_color: tuple[float, float, float, float] | None = None,
+) -> bpy.types.Material:
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    out.location = (520, 0)
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.location = (220, 0)
+    bsdf.inputs["Metallic"].default_value = metallic
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    a_metal = nt.nodes.new("ShaderNodeValue")
+    a_metal.name = "FF_BakeMetallic"
+    a_metal.outputs[0].default_value = metallic
+    a_metal.location = (-200, -520)
+
+    a_emit = nt.nodes.new("ShaderNodeValue")
+    a_emit.name = "FF_BakeEmissive"
+    a_emit.outputs[0].default_value = emissive
+    a_emit.location = (-200, -640)
+
+    if bc_path is not None:
+        tex_bc = _add_arquebus_box_tex_chain(nt, bc_path, box_scale, -740, 260)
+        vm_tint = nt.nodes.new("ShaderNodeVectorMath")
+        vm_tint.operation = "MULTIPLY"
+        vm_tint.inputs[1].default_value = tint_rgba[:3]
+        vm_tint.location = (-360, 260)
+        nt.links.new(tex_bc.outputs["Color"], vm_tint.inputs[0])
+        nt.links.new(vm_tint.outputs["Vector"], bsdf.inputs["Base Color"])
+
+        rgb2bw = nt.nodes.new("ShaderNodeRGBToBW")
+        rgb2bw.location = (-440, 20)
+        nt.links.new(tex_bc.outputs["Color"], rgb2bw.inputs["Color"])
+
+        noise = nt.nodes.new("ShaderNodeTexNoise")
+        noise.location = (-740, -180)
+        noise.inputs["Scale"].default_value = bump_scale
+        noise.inputs["Detail"].default_value = 6.0
+        noise.inputs["Roughness"].default_value = 0.6
+        tex_coord = nt.nodes.get("FF_TexCoord")
+        nt.links.new(tex_coord.outputs["Object"], noise.inputs["Vector"])
+
+        mix_h = nt.nodes.new("ShaderNodeMix")
+        mix_h.data_type = "FLOAT"
+        mix_h.inputs["Factor"].default_value = 0.35
+        mix_h.location = (-240, -40)
+        nt.links.new(rgb2bw.outputs["Val"], mix_h.inputs["A"])
+        nt.links.new(noise.outputs["Fac"], mix_h.inputs["B"])
+
+        map_r = nt.nodes.new("ShaderNodeMapRange")
+        map_r.location = (-30, 60)
+        map_r.inputs["From Min"].default_value = 0.15
+        map_r.inputs["From Max"].default_value = 0.85
+        map_r.inputs["To Min"].default_value = rough_range[0]
+        map_r.inputs["To Max"].default_value = rough_range[1]
+        nt.links.new(mix_h.outputs["Result"], map_r.inputs["Value"])
+        nt.links.new(map_r.outputs["Result"], bsdf.inputs["Roughness"])
+
+        bump = nt.nodes.new("ShaderNodeBump")
+        bump.location = (-30, -180)
+        bump.inputs["Strength"].default_value = bump_strength
+        bump.inputs["Distance"].default_value = 0.0012
+        nt.links.new(mix_h.outputs["Result"], bump.inputs["Height"])
+        nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    else:
+        bsdf.inputs["Base Color"].default_value = solid_color or tint_rgba
+        bsdf.inputs["Roughness"].default_value = 0.5 * (rough_range[0] + rough_range[1])
+
+    return mat
+
+
+def _build_arquebus_bake_zone_materials() -> dict[str, bpy.types.Material]:
+    return {
+        "M_FF_Mahogany": _build_arquebus_zone_material(
+            "ArqZone_Mahogany", ARQUEBUS_PBR_SOURCES["mahogany"], 4.5,
+            (0.88, 0.78, 0.74, 1.0), 0.0, (0.44, 0.64), 0.18, 120.0,
+        ),
+        "M_FF_WarmOak": _build_arquebus_zone_material(
+            "ArqZone_Oak", ARQUEBUS_PBR_SOURCES["oak"], 4.5,
+            (0.95, 0.88, 0.80, 1.0), 0.0, (0.48, 0.68), 0.16, 120.0,
+        ),
+        "M_FF_Leather": _build_arquebus_zone_material(
+            "ArqZone_Leather", ARQUEBUS_PBR_SOURCES["leather"], 8.0,
+            (0.92, 0.82, 0.74, 1.0), 0.0, (0.56, 0.76), 0.22, 200.0,
+        ),
+        "M_FF_Brass": _build_arquebus_zone_material(
+            "ArqZone_Brass", ARQUEBUS_PBR_SOURCES["brass"], 6.0,
+            (1.0, 0.94, 0.82, 1.0), 1.0, (0.24, 0.42), 0.10, 180.0,
+        ),
+        "M_FF_SunGold": _build_arquebus_zone_material(
+            "ArqZone_SunGold", ARQUEBUS_PBR_SOURCES["sungold"], 7.0,
+            (1.0, 0.94, 0.80, 1.0), 1.0, (0.20, 0.36), 0.08, 180.0,
+        ),
+        "M_FF_MithrilSteel": _build_arquebus_zone_material(
+            "ArqZone_Mithril", ARQUEBUS_PBR_SOURCES["mithril"], 6.0,
+            (0.92, 0.96, 1.0, 1.0), 1.0, (0.22, 0.38), 0.10, 180.0,
+        ),
+        "M_FF_WroughtIron": _build_arquebus_zone_material(
+            "ArqZone_Iron", ARQUEBUS_PBR_SOURCES["iron"], 5.5,
+            (0.84, 0.86, 0.90, 1.0), 1.0, (0.40, 0.62), 0.16, 160.0,
+        ),
+        "MI_FF_ArcaneCyanGlow": _build_arquebus_zone_material(
+            "ArqZone_Cyan", None, 1.0,
+            (0.14, 0.84, 1.0, 1.0), 0.0, (0.18, 0.28), 0.0, 100.0,
+            emissive=1.0, solid_color=(0.14, 0.84, 1.0, 1.0),
+        ),
+        "M_FF_PortVoid": _build_arquebus_zone_material(
+            "ArqZone_Void", None, 1.0,
+            (0.015, 0.015, 0.018, 1.0), 0.0, (0.90, 0.96), 0.0, 100.0,
+            emissive=0.0, solid_color=(0.015, 0.015, 0.018, 1.0),
+        ),
+    }
+
+
+def _make_arq_bake_image(name: str, colorspace: str) -> bpy.types.Image:
+    img = bpy.data.images.new(name, width=ARQUEBUS_BAKE_RES, height=ARQUEBUS_BAKE_RES, alpha=True, float_buffer=False)
+    img.colorspace_settings.name = colorspace
+    return img
+
+
+def _set_arq_bake_targets(zone_mats: dict[str, bpy.types.Material], img: bpy.types.Image) -> None:
+    for mat in zone_mats.values():
+        nt = mat.node_tree
+        node = nt.nodes.get("FF_BakeImageTarget")
+        if node is None:
+            node = nt.nodes.new("ShaderNodeTexImage")
+            node.name = "FF_BakeImageTarget"
+            node.location = (520, -320)
+        node.image = img
+        for n in nt.nodes:
+            n.select = False
+        node.select = True
+        nt.nodes.active = node
+
+
+def _wire_arq_scalar_to_emit(zone_mats: dict[str, bpy.types.Material], val_node_name: str) -> None:
+    for mat in zone_mats.values():
+        nt = mat.node_tree
+        out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+        emit = nt.nodes.get("FF_BakeEmitShader") or nt.nodes.new("ShaderNodeEmission")
+        emit.name = "FF_BakeEmitShader"
+        emit.location = (220, -480)
+        val = nt.nodes.get(val_node_name)
+        for lk in list(emit.inputs["Color"].links):
+            nt.links.remove(lk)
+        emit.inputs["Color"].default_value = (val.outputs[0].default_value,) * 3 + (1.0,)
+        emit.inputs["Strength"].default_value = 1.0
+        for lk in list(out.inputs["Surface"].links):
+            nt.links.remove(lk)
+        nt.links.new(emit.outputs["Emission"], out.inputs["Surface"])
+
+
+def _restore_arq_bsdf_surface(zone_mats: dict[str, bpy.types.Material]) -> None:
+    for mat in zone_mats.values():
+        nt = mat.node_tree
+        out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+        bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+        for lk in list(out.inputs["Surface"].links):
+            nt.links.remove(lk)
+        nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+
+def _arq_img_to_u8(img: bpy.types.Image) -> np.ndarray:
+    arr = np.array(img.pixels[:], dtype=np.float32).reshape((ARQUEBUS_BAKE_RES, ARQUEBUS_BAKE_RES, 4))
+    return np.clip(arr[::-1, :, :] * 255.0 + 0.5, 0.0, 255.0).astype(np.uint8)
+
+
+def _bake_arcane_arquebus_textures(
+    hero_obj: bpy.types.Object,
+    zone_mats: dict[str, bpy.types.Material],
+) -> dict[str, Path]:
+    TEX_ARQUEBUS_DIR.mkdir(parents=True, exist_ok=True)
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    toolkit.configure_fast_cycles_device(scene)
+    scene.cycles.bake_type = "DIFFUSE"
+    scene.render.bake.margin = ARQUEBUS_BAKE_MARGIN
+    scene.render.bake.use_clear = True
+    scene.render.bake.use_selected_to_active = False
+
+    prev_hide = {o: o.hide_render for o in bpy.data.objects}
+    for o in bpy.data.objects:
+        o.hide_render = o != hero_obj
+
+    bpy.ops.object.select_all(action="DESELECT")
+    hero_obj.select_set(True)
+    bpy.context.view_layer.objects.active = hero_obj
+    hero_obj.data.uv_layers.active_index = 0
+    hero_obj.data.uv_layers[0].active_render = True
+
+    try:
+        for mat in zone_mats.values():
+            bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            bsdf.inputs["Metallic"].default_value = 0.0
+        img_bc = _make_arq_bake_image("Arq_Bake_BC", "sRGB")
+        _set_arq_bake_targets(zone_mats, img_bc)
+        scene.cycles.samples = 16
+        scene.render.bake.use_pass_direct = False
+        scene.render.bake.use_pass_indirect = False
+        scene.render.bake.use_pass_color = True
+        bpy.ops.object.bake(type="DIFFUSE")
+        for mat in zone_mats.values():
+            bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            bsdf.inputs["Metallic"].default_value = mat.node_tree.nodes["FF_BakeMetallic"].outputs[0].default_value
+        bc_arr = _arq_img_to_u8(img_bc)
+        bc_rgb = bc_arr[..., :3].copy()
+        bc_rgb[bc_arr[..., 3] < 128] = (46, 30, 22)
+        bc_path = TEX_ARQUEBUS_DIR / "T_FF_ArcaneArquebus_BC.png"
+        Image.fromarray(bc_rgb, mode="RGB").save(bc_path)
+
+        img_n = _make_arq_bake_image("Arq_Bake_N", "Non-Color")
+        _set_arq_bake_targets(zone_mats, img_n)
+        scene.cycles.samples = 8
+        scene.render.bake.normal_space = "TANGENT"
+        scene.render.bake.normal_r = "POS_X"
+        scene.render.bake.normal_g = "NEG_Y"
+        scene.render.bake.normal_b = "POS_Z"
+        bpy.ops.object.bake(type="NORMAL")
+        n_arr = _arq_img_to_u8(img_n)
+        n_rgb = n_arr[..., :3].copy()
+        n_rgb[n_arr[..., 3] < 128] = (128, 128, 255)
+        n_path = TEX_ARQUEBUS_DIR / "T_FF_ArcaneArquebus_N.png"
+        Image.fromarray(n_rgb, mode="RGB").save(n_path)
+
+        img_ao = _make_arq_bake_image("Arq_Bake_AO", "Non-Color")
+        _set_arq_bake_targets(zone_mats, img_ao)
+        scene.cycles.samples = 64
+        bpy.ops.object.bake(type="AO")
+        ao_arr = _arq_img_to_u8(img_ao)
+        ao_r = ao_arr[..., 0].astype(np.float32) / 255.0
+        ao_r = np.clip(82.0 + (255.0 - 82.0) * ao_r + 0.5, 82.0, 255.0).astype(np.uint8)
+        ao_r[ao_arr[..., 3] < 128] = 255
+        zero_u8 = np.zeros_like(ao_r)
+        ao_path = TEX_ARQUEBUS_DIR / "T_FF_ArcaneArquebus_AOMasks.png"
+        Image.fromarray(np.dstack([ao_r, zero_u8, zero_u8]), mode="RGB").save(ao_path)
+
+        img_rough = _make_arq_bake_image("Arq_Bake_Rough", "Non-Color")
+        _set_arq_bake_targets(zone_mats, img_rough)
+        scene.cycles.samples = 8
+        bpy.ops.object.bake(type="ROUGHNESS")
+        rough_arr = _arq_img_to_u8(img_rough)
+        rough_g = np.clip(rough_arr[..., 0], 56, 224).astype(np.uint8)
+        rough_g[rough_arr[..., 3] < 128] = 140
+
+        _wire_arq_scalar_to_emit(zone_mats, "FF_BakeMetallic")
+        img_metal = _make_arq_bake_image("Arq_Bake_Metal", "Non-Color")
+        _set_arq_bake_targets(zone_mats, img_metal)
+        scene.cycles.samples = 4
+        bpy.ops.object.bake(type="EMIT")
+        metal_arr = _arq_img_to_u8(img_metal)
+        metal_r = metal_arr[..., 0].copy()
+        metal_r[metal_arr[..., 3] < 128] = 0
+
+        _wire_arq_scalar_to_emit(zone_mats, "FF_BakeEmissive")
+        img_em = _make_arq_bake_image("Arq_Bake_Emit", "Non-Color")
+        _set_arq_bake_targets(zone_mats, img_em)
+        scene.cycles.samples = 4
+        bpy.ops.object.bake(type="EMIT")
+        em_arr = _arq_img_to_u8(img_em)
+        em_b = np.where((em_arr[..., 3] >= 128) & (em_arr[..., 0] >= 128), np.uint8(255), np.uint8(0))
+        _restore_arq_bsdf_surface(zone_mats)
+
+        refl_path = TEX_ARQUEBUS_DIR / "T_FF_ArcaneArquebus_Refl.png"
+        Image.fromarray(np.dstack([metal_r, rough_g, em_b]), mode="RGB").save(refl_path)
+    finally:
+        for o, was_hidden in prev_hide.items():
+            o.hide_render = was_hidden
+
+    print(f"[OK] Baked {ARQUEBUS_BAKE_RES}x{ARQUEBUS_BAKE_RES} ArcaneArquebus textures into {TEX_ARQUEBUS_DIR}", flush=True)
+    return {"bc": bc_path, "n": n_path, "aomasks": ao_path, "refl": refl_path}
+
+
+def _build_arquebus_baked_preview_material(tex_paths: dict[str, Path]) -> bpy.types.Material:
+    mat = bpy.data.materials.get("M_FF_ArcaneArquebus_1P") or bpy.data.materials.new("M_FF_ArcaneArquebus_1P")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    out.location = (640, 0)
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.location = (320, 0)
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    tex_coord.location = (-860, 0)
+
+    def _load(p: Path, cs: str) -> bpy.types.Image:
+        im = bpy.data.images.load(str(p), check_existing=False)
+        im.colorspace_settings.name = cs
+        return im
+
+    tex_bc = nt.nodes.new("ShaderNodeTexImage")
+    tex_bc.location = (-560, 300)
+    tex_bc.image = _load(tex_paths["bc"], "sRGB")
+    nt.links.new(tex_coord.outputs["UV"], tex_bc.inputs["Vector"])
+
+    tex_ao = nt.nodes.new("ShaderNodeTexImage")
+    tex_ao.location = (-560, 40)
+    tex_ao.image = _load(tex_paths["aomasks"], "Non-Color")
+    nt.links.new(tex_coord.outputs["UV"], tex_ao.inputs["Vector"])
+    sep_ao = nt.nodes.new("ShaderNodeSeparateColor")
+    sep_ao.location = (-280, 40)
+    nt.links.new(tex_ao.outputs["Color"], sep_ao.inputs["Color"])
+
+    mix_ao = nt.nodes.new("ShaderNodeMix")
+    mix_ao.data_type = "RGBA"
+    mix_ao.blend_type = "MULTIPLY"
+    mix_ao.inputs["Factor"].default_value = 0.80
+    mix_ao.location = (40, 240)
+    nt.links.new(tex_bc.outputs["Color"], mix_ao.inputs["A"])
+    nt.links.new(sep_ao.outputs["Red"], mix_ao.inputs["B"])
+    nt.links.new(mix_ao.outputs["Result"], bsdf.inputs["Base Color"])
+
+    tex_refl = nt.nodes.new("ShaderNodeTexImage")
+    tex_refl.location = (-560, -220)
+    tex_refl.image = _load(tex_paths["refl"], "Non-Color")
+    nt.links.new(tex_coord.outputs["UV"], tex_refl.inputs["Vector"])
+    sep_refl = nt.nodes.new("ShaderNodeSeparateColor")
+    sep_refl.location = (-280, -220)
+    nt.links.new(tex_refl.outputs["Color"], sep_refl.inputs["Color"])
+    nt.links.new(sep_refl.outputs["Red"], bsdf.inputs["Metallic"])
+    nt.links.new(sep_refl.outputs["Green"], bsdf.inputs["Roughness"])
+
+    if "Emission Color" in bsdf.inputs:
+        bsdf.inputs["Emission Color"].default_value = (0.14, 0.82, 1.0, 1.0)
+    if "Emission Strength" in bsdf.inputs:
+        em_mul = nt.nodes.new("ShaderNodeMath")
+        em_mul.operation = "MULTIPLY"
+        em_mul.inputs[1].default_value = 4.0
+        em_mul.location = (40, -140)
+        nt.links.new(sep_refl.outputs["Blue"], em_mul.inputs[0])
+        nt.links.new(em_mul.outputs["Value"], bsdf.inputs["Emission Strength"])
+
+    tex_n = nt.nodes.new("ShaderNodeTexImage")
+    tex_n.location = (-560, -480)
+    tex_n.image = _load(tex_paths["n"], "Non-Color")
+    nt.links.new(tex_coord.outputs["UV"], tex_n.inputs["Vector"])
+    sep_n = nt.nodes.new("ShaderNodeSeparateColor")
+    sep_n.location = (-300, -480)
+    nt.links.new(tex_n.outputs["Color"], sep_n.inputs["Color"])
+    inv_g = nt.nodes.new("ShaderNodeMath")
+    inv_g.operation = "SUBTRACT"
+    inv_g.inputs[0].default_value = 1.0
+    inv_g.location = (-120, -500)
+    nt.links.new(sep_n.outputs["Green"], inv_g.inputs[1])
+    comb_n = nt.nodes.new("ShaderNodeCombineColor")
+    comb_n.location = (60, -480)
+    nt.links.new(sep_n.outputs["Red"], comb_n.inputs["Red"])
+    nt.links.new(inv_g.outputs["Value"], comb_n.inputs["Green"])
+    nt.links.new(sep_n.outputs["Blue"], comb_n.inputs["Blue"])
+    norm_map = nt.nodes.new("ShaderNodeNormalMap")
+    norm_map.location = (180, -340)
+    nt.links.new(comb_n.outputs["Color"], norm_map.inputs["Color"])
+    nt.links.new(norm_map.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
 
 def _assemble_arcane_arquebus(col: bpy.types.Collection, m: dict[str, bpy.types.Material]) -> list[bpy.types.Object]:
     """
-    Ergonomic Alchemical Wheel-Lock Arquebus in SK_Rifle_01 local coordinates:
-      - Origin = handle bone (0,0,0), -Y = muzzle (-0.68), +Y = buttstock (+0.26).
-      - Uses clean bevel=0.0 on fine trim pieces so degenerate face count is strictly 0.
+    Hand-Aligned Alchemical Wheel-Lock Arquebus in SK_Rifle_01 local coordinates:
+      - Origin = handle bone (0,0,0), -Y = muzzle (-0.69), +Y = buttstock (+0.289).
+      - Pistol grip angled ~38 deg backward through (0,+0.012,-0.004)->(0,+0.084,-0.094), open thumb web above.
+      - Under-barrel foregrip swell & continuous leather/mahogany rail at Z=-0.093..-0.059 (Y=-0.16..-0.665).
     """
-    mahog, oak, brass, iron, mithril, gold, cyan, void = (
-        m["M_FF_Mahogany"],
-        m["M_FF_WarmOak"],
-        m["M_FF_Brass"],
-        m["M_FF_WroughtIron"],
-        m["M_FF_MithrilSteel"],
-        m["M_FF_SunGold"],
-        m["MI_FF_ArcaneCyanGlow"],
-        m["M_FF_PortVoid"],
-    )
+    mahog = m["M_FF_Mahogany"]
+    oak = m["M_FF_WarmOak"]
+    leather = m.get("M_FF_Leather", mahog)
+    brass = m["M_FF_Brass"]
+    iron = m["M_FF_WroughtIron"]
+    mithril = m["M_FF_MithrilSteel"]
+    gold = m["M_FF_SunGold"]
+    cyan = m["MI_FF_ArcaneCyanGlow"]
+    void = m["M_FF_PortVoid"]
+
     parts = [
-        # Contoured Mahogany Pistol Grip & Trigger Bow at handle=(0,0,0)
-        _p("AA_Grip", mp.bm_box((0.0, 0.014, -0.022), (0.040, 0.058, 0.120), (24.0, 0.0, 0.0)), mahog, col, bevel=0.004),
-        _p("AA_GripCap", mp.bm_cylinder((0.0, 0.038, -0.078), 0.025, 0.018, 10, "Z"), brass, col, 0.0),
-        _p("AA_TrigGuard", mp.bm_tube_ring((0.0, -0.042, -0.024), 0.034, 0.025, 0.014, 12, "X"), brass, col, 0.0),
-        _p("AA_Trigger", mp.bm_box((0.0, -0.040, -0.016), (0.008, 0.012, 0.028), (-20.0, 0.0, 0.0)), gold, col, 0.0, smooth=False),
-        # Continuous Fluted Mahogany Stock (+Y buttstock & tapered -Y forestock w/ ramrod)
-        _p("AA_StockWrist", mp.bm_beam((0.0, -0.015, 0.024), (0.0, 0.175, -0.014), 0.040, 0.058), mahog, col, 0.0, smooth=False),
-        _p("AA_StockComb", mp.bm_beam((0.0, 0.060, 0.036), (0.0, 0.268, 0.010), 0.040, 0.038), mahog, col, 0.0, smooth=False),
-        _p("AA_WristCollar", mp.bm_box((0.0, 0.128, 0.004), (0.046, 0.022, 0.068), (-10.0, 0.0, 0.0)), brass, col, 0.0, smooth=False),
-        _p("AA_ButtBody", mp.bm_box((0.0, 0.195, -0.026), (0.044, 0.155, 0.096), (-12.0, 0.0, 0.0)), mahog, col, bevel=0.004),
-        _p("AA_ButtPlate", mp.bm_box((0.0, 0.272, -0.040), (0.048, 0.022, 0.128), (-8.0, 0.0, 0.0)), brass, col, 0.0, smooth=False),
-        _p("AA_Forestock", mp.bm_box((0.0, -0.31, 0.038), (0.042, 0.34, 0.042)), oak, col, bevel=0.004),
-        _p("AA_Ramrod", mp.bm_cylinder((0.0, -0.42, 0.014), 0.009, 0.44, 8, "Y"), brass, col, 0.0),
+        # Right-hand Pistol Grip matching SK_Rifle_01 handle trajectory & pommel cap (clear thumb web above Z=0!)
+        _p("AA_Grip", mp.bm_beam((0.0, -0.004, 0.018), (0.0, 0.084, -0.094), 0.034, 0.042), mahog, col, bevel=0.004),
+        _p("AA_GripLeather", mp.bm_beam((0.0, 0.022, -0.016), (0.0, 0.072, -0.079), 0.037, 0.045), leather, col, bevel=0.003),
+        _p("AA_GripCap", mp.bm_box((0.0, 0.086, -0.095), (0.038, 0.046, 0.016), (-38.0, 0.0, 0.0)), brass, col, 0.002),
+        # Lower trigger housing & brass tang anchoring trigger bow + grip into receiver (zero floating gaps)
+        _p("AA_LowerReceiver", mp.bm_box((0.0, -0.068, 0.022), (0.046, 0.180, 0.042)), iron, col, bevel=0.004),
+        _p("AA_TrigTang", mp.bm_box((0.0, -0.038, 0.004), (0.022, 0.110, 0.016)), brass, col, bevel=0.002),
+        # Trigger Bow & Curved Golden Trigger aligned to bone trigger=(0,-0.0423,+0.0133)
+        _p("AA_TrigGuard", mp.bm_tube_ring((0.0, -0.042, -0.024), 0.035, 0.026, 0.014, 12, "X"), brass, col, 0.0),
+        _p("AA_Trigger", mp.bm_box((0.0, -0.042, -0.016), (0.008, 0.011, 0.040), (-18.0, 0.0, 0.0)), gold, col, 0.0, smooth=False),
+        # High arched stock neck clearing right thumb-web -> continuous contoured shoulder buttstock
+        _p("AA_StockNeck", mp.bm_beam((0.0, -0.005, 0.048), (0.0, 0.275, 0.034), 0.038, 0.034), mahog, col, bevel=0.003),
+        _p("AA_WristCollar", mp.bm_box((0.0, 0.140, 0.036), (0.042, 0.022, 0.042), (-6.0, 0.0, 0.0)), brass, col, 0.002),
+        _p("AA_ButtBody", mp.bm_box((0.0, 0.214, -0.018), (0.042, 0.132, 0.134), (-6.0, 0.0, 0.0)), mahog, col, bevel=0.004),
+        _p("AA_GripHeelStrut", mp.bm_beam((0.0, 0.080, -0.088), (0.0, 0.272, -0.082), 0.026, 0.020), brass, col, bevel=0.002),
+        _p("AA_ButtPlate", mp.bm_box((0.0, 0.280, -0.020), (0.046, 0.018, 0.150), (-2.0, 0.0, 0.0)), brass, col, 0.002),
+        # Left-hand Foregrip Swell + Stitched Leather Wrap + Continuous Under-Barrel Rail (Z=-0.093..-0.059)
+        _p("AA_ForegripSwell", mp.bm_box((0.0, -0.238, -0.026), (0.044, 0.185, 0.130)), mahog, col, bevel=0.004),
+        _p("AA_ForegripLeather", mp.bm_box((0.0, -0.250, -0.052), (0.048, 0.120, 0.076)), leather, col, bevel=0.003),
+        _p("AA_UnderRail", mp.bm_beam((0.0, -0.155, -0.076), (0.0, -0.665, -0.076), 0.040, 0.034), mahog, col, bevel=0.003),
+        _p("AA_UnderRailLeather", mp.bm_beam((0.0, -0.390, -0.076), (0.0, -0.585, -0.076), 0.044, 0.038), leather, col, bevel=0.003),
+        _p("AA_MidCradle", mp.bm_box((0.0, -0.425, -0.018), (0.036, 0.028, 0.130)), brass, col, bevel=0.002),
+        _p("AA_FrontCradle", mp.bm_box((0.0, -0.655, -0.002), (0.042, 0.032, 0.172)), iron, col, bevel=0.003),
+        _p("AA_FrontRailCap", mp.bm_box((0.0, -0.660, -0.076), (0.046, 0.040, 0.042)), brass, col, bevel=0.002),
+        # Upper Oak Forestock Bed & Brass Ramrod
+        _p("AA_Forestock", mp.bm_box((0.0, -0.335, 0.038), (0.044, 0.370, 0.042)), oak, col, bevel=0.004),
+        _p("AA_Ramrod", mp.bm_cylinder((0.0, -0.435, 0.014), 0.009, 0.45, 8, "Y"), brass, col, 0.0),
         # Chamfered Wheel-Lock Receiver, Lockplate, Serpentine Striker & Aperture Sight
         _p("AA_Receiver", mp.bm_box((0.0, -0.085, 0.062), (0.054, 0.19, 0.068)), iron, col, bevel=0.005),
         _p("AA_LockPlate", mp.bm_box((0.030, -0.075, 0.062), (0.012, 0.145, 0.048)), brass, col, 0.0, smooth=False),
@@ -398,38 +828,91 @@ def _assemble_arcane_arquebus(col: bpy.types.Collection, m: dict[str, bpy.types.
         _p("AA_MuzzleBell", mp.bm_cylinder((0.0, -0.662, 0.080), 0.038, 0.070, 12, "Y", radius2=0.024), brass, col, 0.0),
         _p("AA_MuzzleBore", mp.bm_cylinder((0.0, -0.696, 0.080), 0.020, 0.006, 10, "Y"), void, col, 0.0),
     ]
-    for by in (-0.285, -0.420, -0.555):
+    for by in (-0.285, -0.425, -0.555):
         parts.append(_p(f"AA_Band_{by:.2f}", mp.bm_tube_ring((0.0, by, 0.076), 0.030, 0.020, 0.022, 10, "Y"), gold, col, 0.0))
+    for ry in (-0.185, -0.355, -0.590):
+        parts.append(_p(f"AA_RailBand_{ry:.2f}", mp.bm_box((0.0, ry, -0.076), (0.046, 0.016, 0.040)), gold, col, 0.0015))
     return parts
 
 
 def build_arcane_arquebus() -> None:
-    # 1. Held Mesh (Origin = handle(0,0,0), NEVER grounded!)
+    # 1. Held Mesh (Origin = handle(0,0,0), NEVER grounded! Cycles-baked single-slot M_FF_ArcaneArquebus_1P)
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     col = toolkit._get_or_create_collection("Export_Model")
-    m = sc.ensure_shop_materials()
-    hparts = _assemble_arcane_arquebus(col, m)
+    zone_mats = _build_arquebus_bake_zone_materials()
+    hparts = _assemble_arcane_arquebus(col, zone_mats)
     _check_budget("SM_FF_ArcaneArquebus", hparts, 4400)
-    mp.finalize_and_export_hero(
-        mesh_name="SM_FF_ArcaneArquebus",
-        parts=hparts,
-        ucx_boxes=[],
-        export_col=col,
-        mat_ucx=m["M_FF_Brass"],
-        cam_loc=Vector((0.88, -0.50, 0.36)),
-        target=Vector((0.0, -0.22, 0.04)),
-        lights=[
-            ("Studio_Key_Light", Vector((1.2, -1.0, 1.4)), 150.0, 1.0),
-            ("Studio_Fill_Light", Vector((-1.2, -0.6, 0.8)), 75.0, 1.4),
-            ("Studio_Rim_Light", Vector((-0.6, 1.0, 1.2)), 110.0, 1.0),
-        ],
-        blend_out=BLEND_DIR / "SM_FF_ArcaneArquebus.blend",
-        fbx_out=EQUIP_EXPORT_DIR / "SM_FF_ArcaneArquebus.fbx",
-        texels_per_meter=2.0,
-        qa_out=QA_DIR / "QA_SM_FF_ArcaneArquebus_Held.png",
-    )
 
-    # 2. Grounded Conveyor/Icon Mesh
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in hparts:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = hparts[0]
+    bpy.ops.object.join()
+
+    hero = bpy.context.active_object
+    hero.name = "SM_FF_ArcaneArquebus"
+    hero.data.name = "SM_FF_ArcaneArquebus"
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+
+    while len(hero.data.uv_layers) < 2:
+        hero.data.uv_layers.new(name="Lightmap")
+    hero.data.uv_layers[0].name = "UVMap"
+    hero.data.uv_layers[1].name = "Lightmap"
+
+    bpy.ops.object.mode_set(mode="EDIT")
+    hero.data.uv_layers.active_index = 0
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.012, scale_to_bounds=True)
+    hero.data.uv_layers.active_index = 1
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.02, scale_to_bounds=True)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    hero.data.uv_layers.active_index = 0
+    hero.data.uv_layers[0].active_render = True
+
+    mp.apply_weighted_normals(hero)
+    tex_paths = _bake_arcane_arquebus_textures(hero, zone_mats)
+
+    preview_mat = _build_arquebus_baked_preview_material(tex_paths)
+    hero.data.materials.clear()
+    hero.data.materials.append(preview_mat)
+    for poly in hero.data.polygons:
+        poly.material_index = 0
+
+    tris_h = sum(len(p.vertices) - 2 for p in hero.data.polygons)
+    degen_h = sum(1 for p in hero.data.polygons if p.area <= 1e-8)
+    print(f"[SM_FF_ArcaneArquebus] final tris={tris_h}, mats={len(hero.data.materials)}, degens={degen_h}", flush=True)
+    if tris_h > 4400 or len(hero.data.materials) != 1 or degen_h != 0:
+        raise RuntimeError(f"SM_FF_ArcaneArquebus invalid budget/slots/degens: tris={tris_h}, mats={len(hero.data.materials)}, degen={degen_h}")
+
+    cam = bpy.data.objects.get("Studio_Icon_Camera")
+    cam_loc = Vector((0.88, -0.50, 0.36))
+    target = Vector((0.0, -0.22, 0.02))
+    if cam is not None:
+        cam.location = cam_loc
+        cam.data.lens = 45.0
+        toolkit._point_at(cam, target)
+    for lname, loc, energy, lsize in (
+        ("Studio_Key_Light", Vector((1.2, -1.0, 1.4)), 150.0, 1.0),
+        ("Studio_Fill_Light", Vector((-1.2, -0.6, 0.8)), 75.0, 1.4),
+        ("Studio_Rim_Light", Vector((-0.6, 1.0, 1.2)), 110.0, 1.0),
+    ):
+        lobj = bpy.data.objects.get(lname)
+        if lobj is not None:
+            lobj.location = loc
+            lobj.data.energy = energy
+            lobj.data.size = lsize
+            toolkit._point_at(lobj, target)
+
+    blend_held = BLEND_DIR / "SM_FF_ArcaneArquebus.blend"
+    fbx_held = EQUIP_EXPORT_DIR / "SM_FF_ArcaneArquebus.fbx"
+    blend_held.parent.mkdir(parents=True, exist_ok=True)
+    fbx_held.parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(blend_held))
+    toolkit.cmd_validate_export(blend_held, fbx_held)
+    mp.render_qa_sheet(blend_held, QA_DIR / "QA_SM_FF_ArcaneArquebus_Held.png", cam_loc, target, cam_lens=45.0)
+
+    # 2. Grounded Conveyor/Icon Mesh (multi-slot M_FF_* materials + normalized square icons)
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     col_i = toolkit._get_or_create_collection("Export_Model")
     mi = sc.ensure_shop_materials()
