@@ -1,5 +1,20 @@
 # FantisFactory Changelog
 
+## [0.6.5] - 2026-12-09 (Beta)
+
+### Artisan's Palette — Full Customizer Painting & Paint Finishes
+- **Zero-Collision Customizer Painting (`Phases 1–2`):** Enabled native Customizer swatch and finish painting, eyedropper copy, and Blueprint Designer persistence across buildable machines, native C++ power buildings, belts, pipes, and Hyper Tubes while preserving untouched handcrafted textures by default.
+- **Pure In-Shader `paint_active` Detection (Railroad & Spline Fix):** Replaced index-`19` (`CDI_Max`) primitive-data writes with pure in-shader detection using standard indices `0..5, 9, 10` (`CDI_LastPlusOne = 11`), eliminating `mSplineInstanceStartDataIndex` collisions on railroad track splines (`15..26`) and conveyor/pipe splines (`20..31`).
+- **Protected Port Voids & Emissives:** Kept matte-black `M_FF_PortVoid` conveyor/pipe insets and glowing hearth/rune emissives (`M_FF_EmberGlow`) isolated from swatch tinting.
+
+### All 14 Architectural Material Sets, Foundation Stencils & Heraldic Palette
+- **Complete Architectural Material Coverage (`Phase 3`):** Reskinned all remaining Foundation (`Asphalt`, `GripMetal`, `PolishedConcrete`, `Glass`), Wall (`Steel`, `Glass`), and Roof (`Ficsit`, `Tar`, `Metal`, `Glass`) material sets to join Timber-Framed and Dressed Stone Masonry, including fixing the slate roof texture fallback.
+- **Native 4-Orientation Foundation Stencils (`Phase 4`):** Integrated 4-orientation foundation pattern projection directly inside the shared opaque PBR graph so arrows, pathways, zones, and markings render cleanly over fantasy foundations within the strict `5`-`ShaderMapHash` budget (`42` opaque PBR materials sharing 1 hash + `M_FF_EmberGlow` + 3 translucent fluid/glass shaders).
+- **Icons, Heraldic Swatches & Lore Scrub (`Phase 4`):** Added 6 Paint Finish medallion icons (`505` entries in `FF_IconLibrary`, `483` HC/Mono icon stems), added a 15-slot heraldic default palette, and scrubbed AWESOME Shop, Customizer pattern, and swatch names/descriptions for medieval fantasy lore consistency.
+
+### Equipment & Mesh Polish
+- **Hover Pack & Arcane Arquebus:** Fixed first-person Hover Pack controller grip alignment and Arcane Arquebus hand positioning/material alignment.
+
 ## [0.6.4] - 2026-12-08 (Beta)
 
 ### Arcane Grimoire & Elemental Spell Orbs (Equipment, VFX & 11 SFX)
