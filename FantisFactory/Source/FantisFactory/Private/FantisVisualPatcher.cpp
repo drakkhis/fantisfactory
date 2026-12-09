@@ -202,9 +202,10 @@ void ConfigureColorProxy(UStaticMeshComponent* SMC, bool bBlockColoring)
 	{
 		Proxy->mBlockColoring = bBlockColoring;
 		Proxy->mBlockBuildableCustomizationUpdates = bBlockColoring;
-		if (!bBlockColoring && Proxy->GetNumCustomDataFloats() < BUILDABLE_CUSTOM_DATA_NUM)
+		constexpr int32 kMinColorDataFloats = static_cast<int32>(BuildableColorConstants::EColorDataIndices::CDI_LastPlusOne);
+		if (!bBlockColoring && Proxy->GetNumCustomDataFloats() < kMinColorDataFloats)
 		{
-			Proxy->SetNumCustomDataFloats(BUILDABLE_CUSTOM_DATA_NUM);
+			Proxy->SetNumCustomDataFloats(kMinColorDataFloats);
 		}
 	}
 }
@@ -789,27 +790,8 @@ FDelegateHandle GSpaceElevatorSetStateHandle;
 FDelegateHandle GSpaceElevatorRepStateHandle;
 FDelegateHandle GSpaceElevatorUpgradeTimerHandle;
 FDelegateHandle GPlayerBeginPlayHandle;
-FDelegateHandle GCustomizationInitHandle;
-FDelegateHandle GCustomizationApplyPICHandle;
-FDelegateHandle GCustomizationApplyMeshHandle;
-FDelegateHandle GBuildableApplyMeshPrimHandle;
 FDelegateHandle GBeltSetupAbstractInstancesHandle;
 FDelegateHandle GPipeSetupAbstractInstancesHandle;
-
-float ComputePaintActive(const FResolvedFactoryCustomizationData& Data)
-{
-	return FantisFactoryCore::IsFantisPaintActive(
-		Data.PrimaryColor.R,
-		Data.PrimaryColor.G,
-		Data.PrimaryColor.B,
-		Data.SecondaryColor.R,
-		Data.SecondaryColor.G,
-		Data.SecondaryColor.B,
-		Data.Roughness,
-		Data.Metallic)
-		? 1.0f
-		: 0.0f;
-}
 
 float ComputePaintActiveFromArray(const TArray<float>& Data)
 {
@@ -847,10 +829,6 @@ void NeutralizeUnpaintedSplineInstances(const FFactoryCustomizationData& Customi
 			Inst.DefaultPerInstanceCustomData[5] = 1.0f;
 			Inst.DefaultPerInstanceCustomData[9] = 0.0f;
 			Inst.DefaultPerInstanceCustomData[10] = 1.0f;
-			if (Inst.DefaultPerInstanceCustomData.Num() >= BUILDABLE_CUSTOM_DATA_NUM)
-			{
-				Inst.DefaultPerInstanceCustomData[static_cast<int32>(BuildableColorConstants::EColorDataIndices::CDI_Max)] = 0.0f;
-			}
 		}
 	}
 }
@@ -7871,68 +7849,6 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			{
 				OnFactoryProductionEffectsStarted(Self, false);
 			});
-		GCustomizationInitHandle = SUBSCRIBE_METHOD_AFTER(
-			FFactoryCustomizationData::Initialize,
-			[](FFactoryCustomizationData* Self, AFGGameState* /*GameState*/, int32 /*ForceDataSize*/)
-			{
-				if (!Self)
-				{
-					return;
-				}
-				const float PaintActive = ComputePaintActiveFromArray(Self->Data);
-				if (Self->Data.Num() < BUILDABLE_CUSTOM_DATA_NUM)
-				{
-					Self->Data.SetNumZeroed(BUILDABLE_CUSTOM_DATA_NUM);
-				}
-				Self->Data[static_cast<int32>(BuildableColorConstants::EColorDataIndices::CDI_Max)] = PaintActive;
-			});
-		GCustomizationApplyPICHandle = SUBSCRIBE_METHOD_AFTER(
-			FResolvedFactoryCustomizationData::ApplyToPerInstanceCustomData,
-			[](const FResolvedFactoryCustomizationData* Self, TArray<float>& OutData)
-			{
-				if (!Self)
-				{
-					return;
-				}
-				const float PaintActive = ComputePaintActive(*Self);
-				if (OutData.Num() < BUILDABLE_CUSTOM_DATA_NUM)
-				{
-					OutData.SetNumZeroed(BUILDABLE_CUSTOM_DATA_NUM);
-				}
-				OutData[static_cast<int32>(BuildableColorConstants::EColorDataIndices::CDI_Max)] = PaintActive;
-			});
-		GCustomizationApplyMeshHandle = SUBSCRIBE_METHOD_AFTER(
-			FResolvedFactoryCustomizationData::ApplyToMeshComponent,
-			[](const FResolvedFactoryCustomizationData* Self, UMeshComponent* MeshComp)
-			{
-				if (Self && IsValid(MeshComp))
-				{
-					MeshComp->SetCustomPrimitiveDataFloat(
-						static_cast<int32>(BuildableColorConstants::EColorDataIndices::CDI_Max),
-						ComputePaintActive(*Self));
-				}
-			});
-		GBuildableApplyMeshPrimHandle = SUBSCRIBE_METHOD_AFTER(
-			AFGBuildable::ApplyMeshPrimitiveData,
-			[](AFGBuildable* Self, const FFactoryCustomizationData& CustomizationData)
-			{
-				if (!IsValid(Self))
-				{
-					return;
-				}
-				const float PaintActive = ComputePaintActiveFromArray(CustomizationData.Data);
-				TInlineComponentArray<UMeshComponent*> MeshComps;
-				Self->GetComponents<UMeshComponent>(MeshComps);
-				for (UMeshComponent* Comp : MeshComps)
-				{
-					if (IsValid(Comp))
-					{
-						Comp->SetCustomPrimitiveDataFloat(
-							static_cast<int32>(BuildableColorConstants::EColorDataIndices::CDI_Max),
-							PaintActive);
-					}
-				}
-			});
 		GBeltSetupAbstractInstancesHandle = SUBSCRIBE_UOBJECT_METHOD(
 			AFGBuildableConveyorBelt,
 			SetupAbstractInstances,
@@ -8577,26 +8493,6 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		{
 			UNSUBSCRIBE_METHOD(AFGBuildableFactory::TryStopProductionLoopEffects, GStopProductionEffectsHandle);
 			GStopProductionEffectsHandle.Reset();
-		}
-		if (GCustomizationInitHandle.IsValid())
-		{
-			UNSUBSCRIBE_METHOD(FFactoryCustomizationData::Initialize, GCustomizationInitHandle);
-			GCustomizationInitHandle.Reset();
-		}
-		if (GCustomizationApplyPICHandle.IsValid())
-		{
-			UNSUBSCRIBE_METHOD(FResolvedFactoryCustomizationData::ApplyToPerInstanceCustomData, GCustomizationApplyPICHandle);
-			GCustomizationApplyPICHandle.Reset();
-		}
-		if (GCustomizationApplyMeshHandle.IsValid())
-		{
-			UNSUBSCRIBE_METHOD(FResolvedFactoryCustomizationData::ApplyToMeshComponent, GCustomizationApplyMeshHandle);
-			GCustomizationApplyMeshHandle.Reset();
-		}
-		if (GBuildableApplyMeshPrimHandle.IsValid())
-		{
-			UNSUBSCRIBE_METHOD(AFGBuildable::ApplyMeshPrimitiveData, GBuildableApplyMeshPrimHandle);
-			GBuildableApplyMeshPrimHandle.Reset();
 		}
 		if (GBeltSetupAbstractInstancesHandle.IsValid())
 		{
@@ -9505,7 +9401,7 @@ bool ApplyShopTierSkins()
 						}
 					}
 					Entry.OverridenMaterials = MoveTemp(NewMats);
-					Entry.NumCustomDataFloats = FMath::Max(Entry.NumCustomDataFloats, BUILDABLE_CUSTOM_DATA_NUM);
+					Entry.NumCustomDataFloats = FMath::Max(Entry.NumCustomDataFloats, static_cast<int32>(BuildableColorConstants::EColorDataIndices::CDI_LastPlusOne));
 					++LightweightEntries;
 					bTouched = true;
 				}
@@ -10493,7 +10389,7 @@ int32 FFantisVisualPatcher::PatchLightweightInstances(AFGBuildable* BuildableCDO
 				? ResolveTradingPostStageMeshFromVanillaName(MeshName, Resolved.ReplacementMesh.Get())
 				: Resolved.ReplacementMesh.Get();
 			Entry.OverridenMaterials.Empty();
-			Entry.NumCustomDataFloats = FMath::Max(Entry.NumCustomDataFloats, BUILDABLE_CUSTOM_DATA_NUM);
+			Entry.NumCustomDataFloats = FMath::Max(Entry.NumCustomDataFloats, static_cast<int32>(BuildableColorConstants::EColorDataIndices::CDI_LastPlusOne));
 			++PatchedCount;
 		}
 		else
@@ -10505,7 +10401,7 @@ int32 FFantisVisualPatcher::PatchLightweightInstances(AFGBuildable* BuildableCDO
 				{
 					Entry.StaticMesh = SecPair.Value.Get();
 					Entry.OverridenMaterials.Empty();
-					Entry.NumCustomDataFloats = FMath::Max(Entry.NumCustomDataFloats, BUILDABLE_CUSTOM_DATA_NUM);
+					Entry.NumCustomDataFloats = FMath::Max(Entry.NumCustomDataFloats, static_cast<int32>(BuildableColorConstants::EColorDataIndices::CDI_LastPlusOne));
 					++PatchedCount;
 					bMatchedSecondary = true;
 					break;
@@ -10520,7 +10416,7 @@ int32 FFantisVisualPatcher::PatchLightweightInstances(AFGBuildable* BuildableCDO
 					{
 						Entry.StaticMesh = LanternMesh;
 						Entry.OverridenMaterials.Empty();
-						Entry.NumCustomDataFloats = FMath::Max(Entry.NumCustomDataFloats, BUILDABLE_CUSTOM_DATA_NUM);
+						Entry.NumCustomDataFloats = FMath::Max(Entry.NumCustomDataFloats, static_cast<int32>(BuildableColorConstants::EColorDataIndices::CDI_LastPlusOne));
 						++PatchedCount;
 						bMatchedSecondary = true;
 					}
@@ -11645,7 +11541,7 @@ bool FFantisVisualPatcher::ApplyMaterialSetOverride(
 						NewMats.Add(ShouldKeepShopSlotMaterial(Base) ? Base : CustomMat);
 					}
 					Entry.OverridenMaterials = MoveTemp(NewMats);
-					Entry.NumCustomDataFloats = FMath::Max(Entry.NumCustomDataFloats, BUILDABLE_CUSTOM_DATA_NUM);
+					Entry.NumCustomDataFloats = FMath::Max(Entry.NumCustomDataFloats, static_cast<int32>(BuildableColorConstants::EColorDataIndices::CDI_LastPlusOne));
 					if (bPatchStaticMeshSlot0 && PatchStaticMeshSlot0(Entry.StaticMesh))
 					{
 						++OutPatchedStaticMeshes;
@@ -11809,7 +11705,7 @@ static int32 ApplyRampWallMaterialOverrides(
 			}
 			Entry.OverridenMaterials.Reset();
 			Entry.OverridenMaterials.Add(RampMat);
-			Entry.NumCustomDataFloats = FMath::Max(Entry.NumCustomDataFloats, BUILDABLE_CUSTOM_DATA_NUM);
+			Entry.NumCustomDataFloats = FMath::Max(Entry.NumCustomDataFloats, static_cast<int32>(BuildableColorConstants::EColorDataIndices::CDI_LastPlusOne));
 			++PatchedEntries;
 		}
 	}

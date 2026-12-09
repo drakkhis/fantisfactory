@@ -80,8 +80,9 @@ Before writing Phase 1 shader or C++ code, run a read-only check in `UnrealEdito
 Add Customizer support directly into the existing world-space anti-tiling opaque PBR graph so all opaque `M_FF_*` materials continue compiling to **1 shared `ShaderMapHash`**:
 
 - **Material Expressions Added (Shared Across All Opaque PBR Materials):**
-  - Primary RGB (`Index = 0`) & Secondary RGB (`Index = 3`): `MaterialExpressionPerInstanceCustomData3Vector` backed by `VectorParameter` (`bUseCustomPrimitiveData = true`, `PrimitiveDataIndex = 0 / 3`) on `DefaultValue`.
-  - Metallic (`Index = 9`), Roughness (`Index = 10`), and `PaintActive` (`Index = 19`, or verified free index): `MaterialExpressionPerInstanceCustomData` backed by `ScalarParameter` (`bUseCustomPrimitiveData = true`) on `DefaultValue`.
+  - Primary RGB (`Index = 0..2`) & Secondary RGB (`Index = 3..5`): `MaterialExpressionPerInstanceCustomData` (`0..5`, default `0.0`) backed by `ScalarParameter` (`bUseCustomPrimitiveData = true`).
+  - Metallic (`Index = 9`) & Roughness (`Index = 10`): `MaterialExpressionPerInstanceCustomData` (`9..10`) backed by `ScalarParameter` (`bUseCustomPrimitiveData = true`).
+  - **Pure In-Shader `paint_active` Evaluation (Zero Extra CustomData Floats):** Computed directly in the material graph from `0..5, 9, 10` against all 7 untouched stock default pairs (`min_stock_dist < 0.002` && `abs(metal) + abs(rough - 1.0) < 0.02`), eliminating any collision with `AFGBuildableRailroadTrack::mSplineInstanceStartDataIndex = 15` (`15..26`) or belt/pipe spline data (`20..31`).
 - **4 Per-Material Tuning `ScalarParameter`s (Group `"Customization"`, Zero Extra Shaders):**
   1. `PaintChannel`:
      - `0.0` — **Unpaintable** (`M_FF_PortVoid`, `M_FF_Brimstone`)
@@ -96,15 +97,10 @@ Add Customizer support directly into the existing world-space anti-tiling opaque
   4. `PaintFinishInfluence` (`0.0–1.0`) — when `PaintActive > 0.5` and `PaintChannel > 0.5`, lerps roughness and metallic toward `CDI_Roughness` (`[10]`) and `CDI_Metallic` (`[9]`) scaled by `PaintFinishInfluence` (preserving `M_FF_PortVoid` roughness `1.0`).
 - *(Note: `M_FF_EmberGlow` and its `MI_FF_*Glow` instances remain completely untouched and unpaintable.)*
 
-### 3.3 Natural Unpainted Default Resolution Hook (`FantisVisualPatcher.cpp`)
-To satisfy **Unpainted = Current Handcrafted Look** on both **new and existing saves**:
-- Hook `FResolvedFactoryCustomizationData::ApplyToPerInstanceCustomData` and `FResolvedFactoryCustomizationData::ApplyToMeshComponent` (plus fallback handling in `FFactoryCustomizationData::Initialize` if needed) via SML `SUBSCRIBE_METHOD_AFTER`.
-- Evaluate whether the resolved customization represents an **untouched vanilla default**:
-  - `PaintActive = 0.0f` when **both**:
-    1. `PrimaryColor` and `SecondaryColor` match untouched stock defaults (Slot 0 FICSIT Orange/Steel Blue, untouched Concrete default, or untouched Pipeline default — verified exact linear RGB values from Phase 1.1 audit), **and**
-    2. `Roughness` / `Metallic` match the default Paint Finish (no `Copper`, `Caterium`, `Chrome`, `CarbonSteel`, `Matte`, `Shiny`, or `Unpainted` finish applied).
-  - `PaintActive = 1.0f` whenever the player paints with **Swatches 1–15**, **Custom Swatch**, any **non-default Paint Finish**, **reassigns a `UFGSwatchGroup` default**, or **edits Slot 0's colors** in the Customizer.
-- Write `PaintActive` into `out_perInstanceCustomData[19]` (resizing to `>= 20`) and `meshComponent->SetCustomPrimitiveDataFloat(19, PaintActive)` on non-instanced components.
+### 3.3 Pure In-Shader Unpainted Default Detection (`ue_import_pipeline.py`)
+To satisfy **Unpainted = Current Handcrafted Look** on both **new and existing saves** without resizing `FFactoryCustomizationData::Data` or colliding with `AFGBuildableRailroadTrack::mSplineInstanceStartDataIndex = 15`:
+- Evaluate whether the resolved customization in slots `0..5, 9, 10` represents an **untouched stock default** directly inside the shared opaque PBR graph (`paint_active = 0.0` vs `1.0`).
+- `IsFantisPaintActive` remains on C++ `AFGBuildableConveyorBelt::SetupAbstractInstances` / `AFGBuildablePipeBase::SetupAbstractInstances` (`NeutralizeUnpaintedSplineInstances`) to keep vanilla belt/pipe shaders (`Alpha < 255`) neutral on indices `0..5, 9, 10` without writing past index `10`.
 
 ---
 
@@ -159,7 +155,7 @@ Reskin, rename, re-icon, and rebalance all **14 architectural `MaterialDesc_*` s
 
 ### 6.1 Foundation Patterns (`TX_Stencils_8192x8192`, `CDI_PatternID`, `PatternRotation`)
 1. Inspected vanilla `/Game/FactoryGame/MasterMaterials/MM_BakedStencil_01` and `MF_PaternID` in headless UE5 Python (`/Game/FactoryGame/Buildable/Building/Foundation/Stencils/TX_Stencils_8192x8192` `TC_ALPHA`, `UV1` 90° tile rotation, `0.90` inset, `VertexNormalWS.z > 0.01 && VertexColor.r` top-face mask).
-2. **Selected & Shipped Option 4B:** Wired native 4-orientation foundation pattern stencils directly into our shared opaque PBR graph (`tools/ue_import_pipeline.py`) gated by scalar `EnablePatterns` (`1.0` on the 5 foundation materials: `M_FF_TimberFoundation`, `M_FF_DressedStoneFoundation`, `M_FF_StoneCobble`, `M_FF_RivetedIronDeck`, `M_FF_PolishedMarble`; `0.0` on the other 37 opaque PBR materials). Uses float32 safety epsilon (`-0.88` instead of `-0.90` to avoid `PatternID=9, rot=0` underflow) and anti-orange `DefaultStencilColor` lerp gated by `FF_PaintActive` (`[19]`) so unpainted foundations render patterns in Guild chalk/bronze while painted foundations use the player's Swatch Secondary color. Maintained **strictly 5 `ShaderMapHash`es** across all 42 opaque PBR materials.
+2. **Selected & Shipped Option 4B:** Wired native 4-orientation foundation pattern stencils directly into our shared opaque PBR graph (`tools/ue_import_pipeline.py`) gated by scalar `EnablePatterns` (`1.0` on the 5 foundation materials: `M_FF_TimberFoundation`, `M_FF_DressedStoneFoundation`, `M_FF_StoneCobble`, `M_FF_RivetedIronDeck`, `M_FF_PolishedMarble`; `0.0` on the other 37 opaque PBR materials). Uses float32 safety epsilon (`-0.88` instead of `-0.90` to avoid `PatternID=9, rot=0` underflow) and anti-orange `DefaultStencilColor` lerp gated by pure-shader `paint_active` (computed from indices `0..5, 9, 10`) so unpainted foundations render patterns in Guild chalk/bronze while painted foundations use the player's Swatch Secondary color. Maintained **strictly 5 `ShaderMapHash`es** across all 42 opaque PBR materials.
 
 ### 6.2 Customizer UI & Fantasy Swatch Lore Scrub (**Done**)
 - Rendered 6 new fantasy Paint Finish medallion icons (`T_Icon_Finish_{Natural,Copper,SunGold,Mithril,WroughtIron,RawForged}_{256,512}` + HC/Mono variants in `FF_IconLibrary`) and updated all 8 `PaintFinishDesc_*` descriptors + 5 `ResourceSink_*_PaintFinish` AWESOME Shop schematics (*Natural Artisan Finish*, *Burnished Copper Finish*, *Gilded Sun-Gold Finish*, *Polished Mithril Finish*, *Dark Wrought Iron Finish*, *Raw Forged Finish*, *Matte Chalk Finish*, *Lacquered Finish*).

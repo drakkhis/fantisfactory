@@ -902,22 +902,90 @@ def run_ue_import(manifest_path: Path) -> None:
                 return nanite_rep
 
             cust = mat_spec.get("customization", {})
-            p_r = _read_custom_float(0, "FF_PrimaryR", 1.0, -900, 1280)
-            p_g = _read_custom_float(1, "FF_PrimaryG", 1.0, -900, 1420)
-            p_b = _read_custom_float(2, "FF_PrimaryB", 1.0, -900, 1560)
+            p_r = _read_custom_float(0, "FF_PrimaryR", 0.0, -900, 1280)
+            p_g = _read_custom_float(1, "FF_PrimaryG", 0.0, -900, 1420)
+            p_b = _read_custom_float(2, "FF_PrimaryB", 0.0, -900, 1560)
             p_rg = _bin_op(unreal.MaterialExpressionAppendVector, p_r, "", p_g, "", -400, 1340)
             primary_rgb = _bin_op(unreal.MaterialExpressionAppendVector, p_rg, "", p_b, "", -240, 1420)
 
-            s_r = _read_custom_float(3, "FF_SecondaryR", 1.0, -900, 1740)
-            s_g = _read_custom_float(4, "FF_SecondaryG", 1.0, -900, 1880)
-            s_b = _read_custom_float(5, "FF_SecondaryB", 1.0, -900, 2020)
+            s_r = _read_custom_float(3, "FF_SecondaryR", 0.0, -900, 1740)
+            s_g = _read_custom_float(4, "FF_SecondaryG", 0.0, -900, 1880)
+            s_b = _read_custom_float(5, "FF_SecondaryB", 0.0, -900, 2020)
             s_rg = _bin_op(unreal.MaterialExpressionAppendVector, s_r, "", s_g, "", -400, 1800)
             secondary_rgb = _bin_op(unreal.MaterialExpressionAppendVector, s_rg, "", s_b, "", -240, 1880)
 
             cdi_metal = _read_custom_float(9, "FF_PaintMetallic", 0.0, -900, 2200)
             cdi_rough = _read_custom_float(10, "FF_PaintRoughness", 1.0, -900, 2340)
-            paint_active_raw = _read_custom_float(19, "FF_PaintActive", 0.0, -900, 2480)
-            paint_active = _un_op(unreal.MaterialExpressionSaturate, paint_active_raw, "", -400, 2480)
+
+            # Pure in-shader stock-default detection from indices 0..5, 9, 10 (no index-19 overwrite
+            # -> zero collision with AFGBuildableRailroadTrack::mSplineInstanceStartDataIndex = 15).
+            stock_pairs = (
+                ((0.952941, 0.301961, 0.066667), (0.113725, 0.133333, 0.262745)),  # Slot 0 / 17 / 27
+                ((0.109804, 0.109804, 0.109804), (0.952941, 0.301961, 0.066667)),  # Slot 16 Foundation
+                ((0.109804, 0.109804, 0.109804), (0.188235, 0.188235, 0.188235)),  # Slot 16 legacy
+                ((0.952941, 0.301961, 0.066667), (1.0, 0.0, 0.929412)),            # Slot 17 legacy
+                ((1.0, 1.0, 1.0), (0.952941, 0.301961, 0.066667)),                 # Slot 18 Concrete
+                ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0)),                                # Uninit / shader default
+                ((1.0, 1.0, 1.0), (0.0, 0.0, 0.0)),                                # Resolved ctor default
+            )
+            min_stock_dist = None
+            for idx_sp, (sp_pri, sp_sec) in enumerate(stock_pairs):
+                sy = 2480 + idx_sp * 140
+                cp = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -900, sy)
+                cp.set_editor_property("constant", unreal.LinearColor(sp_pri[0], sp_pri[1], sp_pri[2], 1.0))
+                cs = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -900, sy + 70)
+                cs.set_editor_property("constant", unreal.LinearColor(sp_sec[0], sp_sec[1], sp_sec[2], 1.0))
+                dp = _bin_op(unreal.MaterialExpressionSubtract, primary_rgb, "", cp, "", -740, sy)
+                ds = _bin_op(unreal.MaterialExpressionSubtract, secondary_rgb, "", cs, "", -740, sy + 70)
+                dp2 = _bin_op(unreal.MaterialExpressionDotProduct, dp, "", dp, "", -600, sy)
+                ds2 = _bin_op(unreal.MaterialExpressionDotProduct, ds, "", ds, "", -600, sy + 70)
+                dsum = _bin_op(unreal.MaterialExpressionAdd, dp2, "", ds2, "", -460, sy + 30)
+                min_stock_dist = dsum if min_stock_dist is None else _bin_op(
+                    unreal.MaterialExpressionMin, min_stock_dist, "", dsum, "", -320, sy + 30
+                )
+
+            c_eps_col = _const_val(0.002, -320, 2480)
+            c_col_gain = _const_val(1000.0, -180, 2560)
+            col_margin = _bin_op(unreal.MaterialExpressionSubtract, c_eps_col, "", min_stock_dist, "", -180, 2480)
+            is_color_stock = _un_op(
+                unreal.MaterialExpressionSaturate,
+                _bin_op(unreal.MaterialExpressionMultiply, col_margin, "", c_col_gain, "", -40, 2480),
+                "",
+                100,
+                2480,
+            )
+
+            fin_m_abs = _un_op(unreal.MaterialExpressionAbs, cdi_metal, "", -460, 2320)
+            fin_r_sub = _bin_op(unreal.MaterialExpressionSubtract, cdi_rough, "", one_const, "", -460, 2400)
+            fin_r_abs = _un_op(unreal.MaterialExpressionAbs, fin_r_sub, "", -320, 2400)
+            fin_diff = _bin_op(unreal.MaterialExpressionAdd, fin_m_abs, "", fin_r_abs, "", -180, 2360)
+            fin_margin = _bin_op(
+                unreal.MaterialExpressionSubtract,
+                _const_val(0.02, -180, 2280),
+                "",
+                fin_diff,
+                "",
+                -40,
+                2340,
+            )
+            is_finish_default = _un_op(
+                unreal.MaterialExpressionSaturate,
+                _bin_op(
+                    unreal.MaterialExpressionMultiply,
+                    fin_margin,
+                    "",
+                    _const_val(200.0, -40, 2260),
+                    "",
+                    100,
+                    2340,
+                ),
+                "",
+                240,
+                2340,
+            )
+
+            is_untouched = _bin_op(unreal.MaterialExpressionMultiply, is_color_stock, "", is_finish_default, "", 380, 2400)
+            paint_active = _un_op(unreal.MaterialExpressionOneMinus, is_untouched, "", 520, 2400)
 
             p_channel = _scalar_param("PaintChannel", float(cust.get("PaintChannel", 0.0)), -400, 1140, "Customization")
             p_tint = _scalar_param("PaintTintStrength", float(cust.get("PaintTintStrength", 0.0)), 140, 1140, "Customization")
