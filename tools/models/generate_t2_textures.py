@@ -140,6 +140,7 @@ def _build_ashlar_grid(
     mortar_hw: float,
     bevel_w: float,
     seed: int,
+    tone_range: tuple[float, float] = (0.84, 1.15),
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Return (block_tone, block_shift_y, block_shift_x, mortar_mask, bevel_normal_dx) modulo SIZE."""
     rng = np.random.default_rng(seed)
@@ -157,7 +158,7 @@ def _build_ashlar_grid(
     x_in_col = (xx_stagger % col_w) - col_w * 0.5
     dx_edge = col_w * 0.5 - np.abs(x_in_col)
 
-    tone_table = rng.uniform(0.84, 1.15, size=(n_rows, n_cols)).astype(np.float32)
+    tone_table = rng.uniform(tone_range[0], tone_range[1], size=(n_rows, n_cols)).astype(np.float32)
     warm_table = rng.uniform(-0.025, 0.025, size=(n_rows, n_cols)).astype(np.float32)
     block_tone = np.stack(
         [
@@ -231,7 +232,7 @@ def generate_dressed_stone_foundation() -> None:
     out_dir = OUT_BASE / "dressed_stone_foundation"
     base_bc, base_n, base_orm = _sample_clean_stone_for_ashlar(seed=310)
     block_tone, sy, sx, mortar, bevel_n = _build_ashlar_grid(
-        n_rows=4, n_cols=4, stagger_frac=0.5, mortar_hw=9.5, bevel_w=17.0, seed=412
+        n_rows=4, n_cols=4, stagger_frac=0.5, mortar_hw=9.5, bevel_w=17.0, seed=412, tone_range=(0.93, 1.07)
     )
     yy, xx = np.mgrid[0:SIZE, 0:SIZE]
     iy = (yy + sy) % SIZE

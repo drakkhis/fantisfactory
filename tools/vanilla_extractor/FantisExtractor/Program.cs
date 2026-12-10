@@ -85,6 +85,7 @@ internal static class Program
         string? dumpNarrativeOut = null;
         string? inspectTex = null;
         string? dumpAssets = null;
+        string? exportIconsCatalog = null;
         string? outDir = Path.Combine(repoRoot, "assets", "reference_models", "raw_glbs");
 
         for (var i = 0; i < args.Length; i++)
@@ -99,11 +100,13 @@ internal static class Program
                 inspectTex = args[++i];
             else if (args[i].Equals("--dump-assets", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                 dumpAssets = args[++i];
+            else if (args[i].Equals("--export-icons", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                exportIconsCatalog = args[++i];
             else if (args[i].Equals("--out", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                 outDir = args[++i];
         }
 
-        if (!smokeTest && !extractAll && filter is null && dumpSpecsOut is null && dumpNarrativeOut is null && inspectTex is null && dumpAssets is null)
+        if (!smokeTest && !extractAll && filter is null && dumpSpecsOut is null && dumpNarrativeOut is null && inspectTex is null && dumpAssets is null && exportIconsCatalog is null)
         {
             Console.WriteLine("Usage: FantisExtractor [--smoke-test] [--extract-all] [--filter <sub>] [--with-materials] [--out <dir>] [--dump-specs <json_out>] [--dump-narrative <json_out>] [--inspect-tex <sub>]");
             return 1;
@@ -252,6 +255,11 @@ internal static class Program
         if (dumpAssets is not null)
         {
             DumpAssetsGeneric(provider, dumpAssets, outDir);
+        }
+
+        if (exportIconsCatalog is not null)
+        {
+            ExportIconsFromCatalog(provider, exportIconsCatalog, outDir);
         }
 
         return 0;
@@ -835,6 +843,171 @@ internal static class Program
                 }
             }
         }
+    }
+
+    private sealed class IconCatalogRoot
+    {
+        [JsonPropertyName("items")]
+        public List<IconCatalogEntry> Items { get; set; } = [];
+    }
+
+    private sealed class IconCatalogEntry
+    {
+        [JsonPropertyName("assetId")]
+        public string AssetId { get; set; } = "";
+        [JsonPropertyName("descriptorPackagePath")]
+        public string DescriptorPackagePath { get; set; } = "";
+        [JsonPropertyName("vanillaIconPath")]
+        public string VanillaIconPath { get; set; } = "";
+        [JsonPropertyName("status")]
+        public string Status { get; set; } = "";
+    }
+
+    private static string ToGameFilePath(string uePath)
+    {
+        var s = uePath.Trim();
+        if (s.StartsWith("Texture2D ", StringComparison.OrdinalIgnoreCase))
+            s = s.Substring("Texture2D ".Length).Trim();
+        var lastSlash = s.LastIndexOf('/');
+        var lastDot = s.LastIndexOf('.');
+        if (lastDot > lastSlash && lastDot > 0)
+            s = s.Substring(0, lastDot);
+        if (s.StartsWith("/Game/", StringComparison.OrdinalIgnoreCase))
+            s = "FactoryGame/Content/" + s.Substring("/Game/".Length);
+        else if (s.StartsWith("/", StringComparison.Ordinal))
+            s = "FactoryGame/Content/" + s.Substring(1);
+        if (!s.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase))
+            s += ".uasset";
+        return s;
+    }
+
+    private static UTexture? ResolveTextureFromObjPath(DefaultFileProvider provider, string? uePath)
+    {
+        if (string.IsNullOrWhiteSpace(uePath))
+            return null;
+        var filePath = ToGameFilePath(uePath);
+        if (!provider.Files.TryGetValue(filePath, out var gf))
+            return null;
+        if (!provider.TryLoadPackage(gf, out var pkg))
+            return null;
+        return pkg.GetExports().OfType<UTexture>().FirstOrDefault();
+    }
+
+    private static UTexture? FindTextureInCdoProps(DefaultFileProvider provider, UObject obj)
+    {
+        foreach (var propName in new[] { "mPersistentBigIcon", "mSmallIcon", "mIcon", "mPreviewIcon", "mTexture" })
+        {
+            var idx = obj.GetOrDefault<FPackageIndex?>(propName);
+            if (idx is { IsNull: false })
+            {
+                if (idx.TryLoad<UTexture>(out var directTex))
+                    return directTex;
+                var resolved = idx.ResolvedObject?.GetPathName();
+                var fromPath = ResolveTextureFromObjPath(provider, resolved);
+                if (fromPath is not null)
+                    return fromPath;
+            }
+        }
+        foreach (var prop in obj.Properties)
+        {
+            if (prop.Tag is ObjectProperty op && op.Value is { IsNull: false } opIdx)
+            {
+                if (opIdx.TryLoad<UTexture>(out var t))
+                    return t;
+            }
+            else if (prop.Tag is StructProperty sp && sp.Value?.StructType is FStructFallback sf)
+            {
+                var resIdx = sf.GetOrDefault<FPackageIndex?>("ResourceObject");
+                if (resIdx is { IsNull: false } && resIdx.TryLoad<UTexture>(out var brushTex))
+                    return brushTex;
+            }
+        }
+        return null;
+    }
+
+    private static void ExportIconsFromCatalog(DefaultFileProvider provider, string catalogPath, string outDir)
+    {
+        Directory.CreateDirectory(outDir);
+        var catalog = JsonSerializer.Deserialize<IconCatalogRoot>(File.ReadAllText(catalogPath))
+            ?? throw new InvalidOperationException($"Failed to parse {catalogPath}");
+
+        var options = new ExportOptions();
+        var exported = new List<object>();
+        var missing = new List<string>();
+
+        foreach (var item in catalog.Items)
+        {
+            if (string.Equals(item.Status, "New Addition", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            UTexture? tex = ResolveTextureFromObjPath(provider, item.VanillaIconPath);
+
+            if (tex is null && !string.IsNullOrWhiteSpace(item.DescriptorPackagePath))
+            {
+                var descFile = ToGameFilePath(item.DescriptorPackagePath);
+                if (provider.Files.TryGetValue(descFile, out var gf) && provider.TryLoadPackage(gf, out var pkg))
+                {
+                    var exports = pkg.GetExports().ToList();
+                    var cdo = exports.FirstOrDefault(e => e.Name.StartsWith("Default__", StringComparison.OrdinalIgnoreCase));
+                    if (cdo is not null)
+                        tex = FindTextureInCdoProps(provider, cdo);
+                    if (tex is null)
+                    {
+                        foreach (var bp in exports.OfType<UBlueprintGeneratedClass>())
+                        {
+                            if (bp.ClassDefaultObject is { IsNull: false } cdoPtr && cdoPtr.TryLoad(out var bpCdo))
+                            {
+                                tex = FindTextureInCdoProps(provider, bpCdo);
+                                if (tex is not null) break;
+                            }
+                        }
+                    }
+                    if (tex is null)
+                        tex = exports.OfType<UTexture>().FirstOrDefault();
+                }
+            }
+
+            if (tex is null)
+            {
+                missing.Add(item.AssetId);
+                continue;
+            }
+
+            try
+            {
+                var decoded = tex.Decode(options);
+                if (decoded is null || decoded.Data.Length == 0 || decoded.Width <= 0 || decoded.Height <= 0)
+                {
+                    missing.Add(item.AssetId);
+                    continue;
+                }
+                var rawName = $"{item.AssetId}.raw";
+                File.WriteAllBytes(Path.Combine(outDir, rawName), decoded.Data);
+                var bpp = decoded.Data.Length / Math.Max(1, decoded.Width * decoded.Height);
+                exported.Add(new
+                {
+                    assetId = item.AssetId,
+                    width = decoded.Width,
+                    height = decoded.Height,
+                    pixelFormat = decoded.PixelFormat.ToString(),
+                    bpp,
+                    rawFile = rawName,
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[WARN] {item.AssetId}: decode failed ({ex.Message})");
+                missing.Add(item.AssetId);
+            }
+        }
+
+        var manifestObj = new { count = exported.Count, missingCount = missing.Count, missing, icons = exported };
+        File.WriteAllText(
+            Path.Combine(outDir, "manifest.json"),
+            JsonSerializer.Serialize(manifestObj, new JsonSerializerOptions { WriteIndented = true }));
+        Console.WriteLine($"Exported {exported.Count} vanilla icon raw dump(s), {missing.Count} missing.");
+        if (missing.Count > 0)
+            Console.WriteLine("Missing sample: " + string.Join(", ", missing.Take(20)));
     }
 
     private sealed class NarrativeSenderInfo

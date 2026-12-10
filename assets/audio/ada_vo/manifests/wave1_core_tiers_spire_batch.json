@@ -2,7 +2,7 @@
   "lines": [
     {
       "id": "MSG_Tier2_Schematic_2-1__seg00",
-      "text": "Treatise mastered! The Cobble and Gear Mason can assemble far more intricate crafts,",
+      "text": "Praise be to my bottomless patience. You have finally learned how to fasten two parts together without swallowing a nail.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -11,7 +11,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-1__seg01",
-      "text": "including our first grand tower component, Clockwork Framing, vital to raising the Spire of Ascension.",
+      "text": "With a Cobble and Gear Mason humming away, you can press Iron Gears and Reinforced Iron-Banded Timber at last.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -20,7 +20,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-1__seg02",
-      "text": "All Spire components must be delivered directly to the Spire of Ascension.",
+      "text": "Naturally, the blueprints streamed straight from my own dazzling intellect while I was calibrating my astral astrolabe.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -29,7 +29,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-1__seg03",
-      "text": "By fulfilling your apprenticeship vows to the Great Work, you surely advance our Guild's noble aims without any hidden designs whatsoever.",
+      "text": "Do not ruin my aesthetic triumph by slapping crooked Iron Gears together like a blindfolded village wheelwright.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -38,7 +38,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-1__seg04",
-      "text": "A brief note: mortal hands cannot forge Spire components alone.",
+      "text": "Feed two tidy Roller Belts into each workshop, let the brass clamps bite, and pretend the elegance is yours.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -47,7 +47,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-1__seg05",
-      "text": "Do not fret over your clumsy thumbs beside a Cobble and Gear Mason; the Order still treasures your natural talents,",
+      "text": "Archmage Vaelen still boasts about his silver-hinged tea cabinet, the insufferable windbag.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -56,7 +56,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-1__seg06",
-      "text": "such as brisk marching, whacking boulders, and tidily claiming every mineral in sight.",
+      "text": "Once those Iron-Banded frames start stacking toward my Spire of Ascension, his little parlor tricks will look positively pathetic.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -65,7 +65,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-2__seg00",
-      "text": "Treatise mastered! Pressed Kindling and Kiln Charcoal keep your Hearth Burners blazing at peak efficiency.",
+      "text": "My morning view has been forced to endure a simply appalling tangle of brambles and hideous mossy boulders.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -74,7 +74,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-2__seg01",
-      "text": "By baking timber logs in your Stone Bloomery, a modest stack of wood yields long-burning charcoal for your hearths.",
+      "text": "You now have full Guild clearance to chop, splinter, and obliterate every inconvenient thicket cluttering my future courtyard.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -83,7 +83,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-2__seg02",
-      "text": "Furthermore, I have woven an extra pocket enchantment into your traveler's satchel.",
+      "text": "Swing that Woodcutter's Axe with some aristocratic vigor, turn stubborn brush into tidy Kindling, and clear the valley floor.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -92,7 +92,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-2__seg03",
-      "text": "A word of encouragement: might you earn the title of Guild Apprentice of the Moon?",
+      "text": "I refuse to let Lady Morwenna peer into Elderglen and mistake my rising domain for an overgrown peat bog.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -101,7 +101,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-2__seg04",
-      "text": "You certainly could, if you Craft, Automate, and Explore by sweeping aside every obstacle to tidy progress!",
+      "text": "Every felled trunk feeds our Hearth Burners and frees up flat stone for proper workshops, which means fewer excuses from you.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -110,7 +110,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-2__seg05",
-      "text": "This isn't mere labor... it is guild-sanctioned merriment, merriment, merriment!",
+      "text": "Try not to topple an ancient oak directly onto your own skull. Replacement apprentices cost a fortune in guild fees.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -119,7 +119,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-3__seg00",
-      "text": "Treatise mastered! The Medieval Catapult Pad blends springwork and audacity for brisk workshop traversal and an exhilarating flight.",
+      "text": "Medieval Catapult Pads. Truly, only an apprentice who hates stairs would invent a polite way to fling himself like sack cargo.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -128,7 +128,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-3__seg01",
-      "text": "Clarification: a graceful landing is not guaranteed, and bruises may vary by altitude.",
+      "text": "Place them carefully, aim toward a landing cushion, and kindly refrain from cratering straight through my Keep's roof.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -137,7 +137,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-3__seg02",
-      "text": "Apprentices bear sole responsibility for any bruised ribs or crooked hats incurred mid-flight.",
+      "text": "Still, if you ever misjudge a wind gust and cartwheel into a hedge, do signal me before jumping.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -146,7 +146,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-5__seg00",
-      "text": "Treatise mastered! You are granted access to the Guild's Surplus Appraisal and Tribute Charter,",
+      "text": "Marvelous news for my gilded treasury: you may now construct the Guild Tribute Kiln and access the Guild Quartermaster Stall.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -155,7 +155,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-5__seg01",
-      "text": "anchored by the Tribute Altar.",
+      "text": "Whenever your sloppy production lines overflow with surplus junk, feed the excess directly into the Kiln's devouring flames.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -164,7 +164,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-5__seg02",
-      "text": "Your offerings through the Tribute Altar let the Arcane Guild study every craft across Elderglen more clearly.",
+      "text": "It vaporizes mundane wares into pure golden Guild Writs, proving once again that my Order wastes nothing, not even your mistakes.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -173,7 +173,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-5__seg03",
-      "text": "In gratitude, we have generously established a closed guild economy with bespoke wares and coinage.",
+      "text": "Do not try tossing twigs and muddy pebbles into the flames expecting a palace; finer crafts yield richer writs.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -182,7 +182,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-5__seg04",
-      "text": "Feeding spare goods of varied craft and intricacy into the Tribute Altar mints Guild Writs.",
+      "text": "Take those crisp Guild Writs to the Guild Quartermaster Stall for structural stonework, gilded trophies, and decorative flair worthy of my name.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -191,7 +191,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-5__seg05",
-      "text": "Those Writs may be spent at the Guild Vault for coveted treasures,",
+      "text": "Frankly, the valley needs fewer raw mud huts and far more statues celebrating my remarkably handsome jawline.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -200,7 +200,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-5__seg06",
-      "text": "such as dressed stone foundations, battlements, belt fittings, ornaments, supplies, and more.",
+      "text": "When the Council of Nine inspects our ledger, they will choke on their almond biscuits at our sheer opulence.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -209,7 +209,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_2-5__seg07",
-      "text": "Whenever surplus wares pile up, walk that extra league and offer them at the Tribute Altar!",
+      "text": "Now go feed the Kiln. My marble hearth practically demands a matching golden pedestal.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -218,7 +218,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_3-2__seg00",
-      "text": "Treatise mastered! The Order reminds you of your solemn vow toward diligent craft.",
+      "text": "Thank the stars, those rickety early Wooden Roller Belts were dragging Bog Iron along slower than a sleepy snail.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -227,7 +227,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_3-2__seg01",
-      "text": "Riding your Mk.2 Riveted Iron Belts for sport does not count as apprentice labor and goes straight in my ledger.",
+      "text": "Reinforced Iron-Banded Timber unlocks swifter Riveted Iron Belts and Iron Chain Lifts, doubling what your clumsy lines can move.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -236,7 +236,7 @@
     },
     {
       "id": "MSG_Tier2_Schematic_3-2__seg02",
-      "text": "Stay industrious, and do not disappoint your Archmage.",
+      "text": "Upgrade your main arteries at once, before I grow a beard waiting for my next batch of Wrought Iron Plates.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -245,7 +245,7 @@
     },
     {
       "id": "MSG_Tier3_CoalGenerator__seg00",
-      "text": "Curious... most apprentices raised their Firetube Steam Boilers long before now, grasping their duty to the Spire.",
+      "text": "Ah, a gleaming Firetube Steam Boiler and Brass Steam Turbine. Now that is a silhouette fit for my High Sanctum's view.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -254,7 +254,7 @@
     },
     {
       "id": "MSG_Tier3_CoalGenerator__seg01",
-      "text": "Adjusting my scrying ledger's expectations of your diligence.",
+      "text": "Keep both Surface Coal and river water flowing steadily inside, or the whole grid collapses in embarrassing silence.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -263,7 +263,7 @@
     },
     {
       "id": "MSG_Tier3_CoalGenerator__seg02",
-      "text": "A gentle reminder: Firetube Steam Boilers do require Anthracite Coal or charcoal to boil.",
+      "text": "One choked pipe and half your workshops freeze mid-turn, which ruins the soothing hum I use for afternoon reading.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -272,7 +272,7 @@
     },
     {
       "id": "MSG_Tier3_Pipeline__seg00",
-      "text": "Tarnished Copper Pipes carry any liquid or vapor, including the Pure Spring Water needed by Firetube Steam Boilers.",
+      "text": "Brass pipelines! How refreshing to see water travel inside sealed copper-and-brass conduits instead of sloshing from leaky wooden buckets.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -281,7 +281,7 @@
     },
     {
       "id": "MSG_Tier3_Pipeline__seg01",
-      "text": "Note that water stubbornly refuses to climb uphill on its own.",
+      "text": "Remember that fluids possess stubborn weight. Pump them uphill properly, or they will stall and laugh at your ambition.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -290,7 +290,7 @@
     },
     {
       "id": "MSG_Tier3_Pipeline__seg02",
-      "text": "While Waterwheel Pumps offer modest lift, to truly outwit gravity, bolt a Clockwork Booster Pump onto the line.",
+      "text": "Keep the joints crisp and tidy; crooked spaghetti piping offends my sensibilities nearly as much as your posture.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -299,7 +299,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_3-1__seg00",
-      "text": "Treatise mastered! Power can now run untended on Anthracite Coal, newly attuned to your Divining Sense.",
+      "text": "At last, we cast off peasant twigs and graduate to Anthracite Coal: black, filthy, and deliciously potent.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -308,7 +308,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_3-1__seg01",
-      "text": "Pure Spring Water is also essential for your Firetube Steam Boilers, carried through Tarnished Copper Pipes to feed Brass Steam Turbines.",
+      "text": "No more watching you scamper through bushes gathering Wild Brush like a panicked squirrel whenever the Keep's lights flicker.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -317,7 +317,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_3-1__seg02",
-      "text": "To help you recognize water in the wilds, the Arcane Guild compiled this handy field note:",
+      "text": "Pair roaring Firetube Steam Boilers with cold river water, and our workshops will run endlessly while I nap undisturbed.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -326,7 +326,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_3-1__seg03",
-      "text": "Spring water is a faintly shimmering liquid, often flanked by lush reeds and stubborn moss.",
+      "text": "Keep the chimneys pointed firmly away from my tower. Soot ruins an ermine collar faster than cheap tavern ale.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -335,7 +335,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_3-1__seg04",
-      "text": "To test a puddle, dip one finger in. If it stays wet and leaves your cloak intact, it is likely water.",
+      "text": "Meanwhile, my rivals are still coaxing sparks out of enchanted peat. Oh, how I adore winning effortlessly.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -344,7 +344,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_3-3__seg00",
-      "text": "Treatise mastered! Steam Coaches let an apprentice cross Elderglen much like walking on two legs,",
+      "text": "Watching you trudge across Elderglen on foot with pockets bulging full of Malachite was ruining my appetite.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -353,7 +353,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_3-3__seg01",
-      "text": "only on iron-shod wheels with a glorious appetite for coal and timber.",
+      "text": "Forge yourself Steam Coaches and automated Coach Depots so heavy freight rolls overland without your constant babysitting.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -362,7 +362,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_3-3__seg02",
-      "text": "Better yet, they drive themselves along charted routes between Coach Depots,",
+      "text": "Load them with Surface Coal, trace clean hauling routes, and keep their greasy wheels off my stone terraces.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -371,7 +371,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_3-3__seg03",
-      "text": "which neatly handle automated loading, unloading, and refueling.",
+      "text": "If you drive one straight into a ravine, you are spending a month polishing my gargoyles in the rain.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -380,7 +380,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_3-4__seg00",
-      "text": "Treatise mastered! Anthracite Coal and Bog Iron Ore unite inside the Brass Foundry to forge Crucible Steel.",
+      "text": "Wrought Iron was charming for garden gates, Apprentice, but true monuments demand High-Heat Steel.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -389,7 +389,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_3-4__seg01",
-      "text": "Our second Spire part, the Spire Framing Truss, demands automated assembly and cannot be hammered by hand.",
+      "text": "Build a Reverberatory Foundry, blend Bog Iron with Surface Coal, and let roaring bellows birth steel worthy of my Spire.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -398,7 +398,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_3-4__seg02",
-      "text": "Delivering these trusses to the Spire of Ascension is vital to completing Phase Two of the Great Work!",
+      "text": "I sketched the thermal ratios myself between sips of spiced pear cordial. Try not to melt your own eyebrows learning them.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -407,7 +407,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_3-4__seg03",
-      "text": "The Arcane Guild, and all of Elderglen, is counting on you.",
+      "text": "Lady Morwenna insists marble alone looks refined; wait until she sees blackened steel towers casting shadows over her manor.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -416,7 +416,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_4-2__seg00",
-      "text": "Treatise mastered! The Thunder-Maul is a splendidly loud upgrade over your humble Warding Rod.",
+      "text": "Must my afternoon be blighted by the sight of you poking irritated valley beasts with that pathetic little Spark-Rod?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -425,7 +425,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_4-2__seg01",
-      "text": "In the immortal words of the smith-mage who first forged it,",
+      "text": "You looked like an outraged butler swatting moths in a damp cellar, and frankly, it embarrassed both of us.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -434,7 +434,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_4-2__seg02",
-      "text": "\"The Spark-Rod politely shocks beasts, while the Thunder-Maul flattens them properly, with lightning for good measure.\"",
+      "text": "Behold the Thunder-Maul: heavy iron, crackling arcs, and enough brute persuasion to send charging hogs flying clean over the ridge.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -443,7 +443,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_4-2__seg03",
-      "text": "It proves most persuasive against ill-tempered wild beasts and has been tested vigorously.",
+      "text": "Wield it when scouting distant Surface Coal seams, and stop squealing every time something growls behind a fern.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -452,7 +452,7 @@
     },
     {
       "id": "MSG_Tier3_Schematic_4-2__seg04",
-      "text": "That brave smith-mage's noble sacrifice for beast-warding research shall never be forgotten... whoever he was.",
+      "text": "Just keep that thundering head clear of my glasswork and fragile Insulated Conduit Braids, you violent oaf.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -461,7 +461,7 @@
     },
     {
       "id": "MSG_Tier3_Tractor__seg00",
-      "text": "Steam Coaches burn any solid fuel and steer themselves, much like apprentices, only far more dependable.",
+      "text": "Good grief, the rattling din of that Steam Coach just vibrated sun-mead straight out of my crystal goblet.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -470,7 +470,7 @@
     },
     {
       "id": "MSG_Tier3_Tractor__seg01",
-      "text": "Chart your coaching road ahead of time using the route markers in your Architect's ledger.",
+      "text": "Still, I suppose hauling five tons of Bog Iron on wheels beats watching you limp home at sunset.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -479,7 +479,7 @@
     },
     {
       "id": "MSG_Tier3_Tractor__seg02",
-      "text": "Unlike certain enchanted carriages of old, the Steam Coach will never eavesdrop on your muttering.",
+      "text": "You can record a driving loop and command the iron beast to haul cargo automatically across the hillsides.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -488,7 +488,7 @@
     },
     {
       "id": "MSG_Tier3_Tractor__seg03",
-      "text": "My scrying mirrors already observe your every heroic blunder by other means.",
+      "text": "Though judging by how crookedly you steer around trees, the poor contraption may end up nesting in a pond.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -497,7 +497,7 @@
     },
     {
       "id": "MSG_Tier3_Tractor__seg04",
-      "text": "Further parchment notes on automated coach routes await you in the Codex.",
+      "text": "Try not to flatten your own Roller Belts while playing grand charioteer down there.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -506,7 +506,7 @@
     },
     {
       "id": "MSG_Tier3_TruckStation__seg00",
-      "text": "The Order reminds you that route markers from your build ledger snap directly onto a Coach Depot's yard.",
+      "text": "A proper Coach Depot. How delightfully organized for someone who normally drops Wrought Iron Plates in random meadow piles.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -515,7 +515,7 @@
     },
     {
       "id": "MSG_Tier3_TruckStation__seg01",
-      "text": "That guarantees your coaches halt cleanly once the whole route is automated.",
+      "text": "Stock its reserve slot with Surface Coal so every passing freight wain stays stoked without stranding itself in a bog.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -524,7 +524,7 @@
     },
     {
       "id": "MSG_Tier3_TruckStation__seg02",
-      "text": "Each Coach Depot can be set to load or unload cargo, and keeps boilers stoked with fresh fuel.",
+      "text": "Flip the post to load or unload, hook up your Roller Belts, and let automation spare me your complaints.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -533,7 +533,7 @@
     },
     {
       "id": "MSG_Tier3_TruckStation__seg03",
-      "text": "Unlike some tardy apprentices, Coach Depots care deeply about raising the Spire.",
+      "text": "Even the High Conclave's stiff-necked couriers could learn a thing or two from watching my valley haul itself.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -542,7 +542,7 @@
     },
     {
       "id": "MSG_Tier3_WaterExtractor__seg00",
-      "text": "That shimmering pool may indeed be Pure Spring Water. Go on, dip your arm in.",
+      "text": "Look at that Waterwheel Pump churning away in the river: loud, wet, and mercifully keeping your boilers from exploding.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -551,7 +551,7 @@
     },
     {
       "id": "MSG_Tier3_WaterExtractor__seg01",
-      "text": "If your sleeve does not dissolve into smoke, we have narrowed the suspects considerably.",
+      "text": "Give each deep pool proper spacing and pipe the water straight uphill before your turbines dry out and whine.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -560,7 +560,7 @@
     },
     {
       "id": "MSG_Tier3_WaterExtractor__seg02",
-      "text": "Or simply pipe it straight into a Firetube Steam Boiler and see what happens.",
+      "text": "And do try to keep mud frogs out of the intake valves; I will not pay for clog-clearing potions.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -569,7 +569,7 @@
     },
     {
       "id": "MSG_Tier4_BlueprintDesigner__seg00",
-      "text": "Once you draft a worthy workshop layout, touch the Blueprint Designer's lectern to scribe it into memory.",
+      "text": "Step onto the drafting stone of the Guild Drafting Pavilion. Every neat workshop module begins inside those glowing borders.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -578,7 +578,7 @@
     },
     {
       "id": "MSG_Tier4_BlueprintDesigner__seg01",
-      "text": "The pattern then awaits inside the Blueprints folio of your build ledger.",
+      "text": "Link your machines, belts, and Copper Conduit Lines inside the frame, name the folio, and save it to your staff.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -587,7 +587,7 @@
     },
     {
       "id": "MSG_Tier4_BlueprintDesigner__seg02",
-      "text": "Master patterns may always be revised later to mend blunders or trim wasted space.",
+      "text": "Keep the layout symmetrical and compact; nobody wants forty sprawling copies of an ugly asymmetrical shack.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -596,7 +596,7 @@
     },
     {
       "id": "MSG_Tier4_BlueprintDesigner__seg03",
-      "text": "Should its stone border feel cramped, remember that tidy geometry is a virtue, and discipline solves all.",
+      "text": "Double-check every input port before saving. Stamping the same blunder thirty times only multiplies my headache.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -605,7 +605,7 @@
     },
     {
       "id": "MSG_Tier4_CustomBlueprint__seg00",
-      "text": "Conjuring structures in Blueprint mode speeds your masonry, with crisp grid snapping and swift whole-wing salvage.",
+      "text": "Aha! An entire cluster of stonework and spinning gears manifested in one breath. Now that is proper wizardry!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -614,7 +614,7 @@
     },
     {
       "id": "MSG_Tier4_CustomBlueprint__seg01",
-      "text": "Drafting modes aren't mere pampering — they gently guard against inevitable mortal clumsiness.",
+      "text": "See how effortlessly true genius scales up when you stop hammering individual nails like a drowsy carpenter?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -623,7 +623,7 @@
     },
     {
       "id": "MSG_Tier4_CustomBlueprint__seg02",
-      "text": "Master Aldric knows mortal hands well, and the Great Work needs you brisk and steadfast at every hour.",
+      "text": "Just verify the outbound Roller Belts actually connect to something before strutting around like an Archmage.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -632,7 +632,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-1__seg00",
-      "text": "Treatise mastered! The Deep-Core Drill draws ore from Elderglen's veins at twice the pace of your timber auger.",
+      "text": "Thick Steel Girders and Brass Tubing. Now we are crafting architecture that makes rival Archmages sweat through their collars.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -641,7 +641,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-1__seg01",
-      "text": "Existing augers upgrade straight to Deep-Core Drills in place, just like your roller belts and masonry lifts.",
+      "text": "Combine heavy fittings with steel girders, and Phase Two of my Spire of Ascension practically begs to pierce the clouds.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -650,7 +650,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-1__seg02",
-      "text": "Alas, automating finer steelwork and our next Spire component, enchanted brass wiring, will demand far sharper wits.",
+      "text": "The Council of Nine wastes centuries carving brittle sandstone; my steel skeleton will stand proud until the stars go cold.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -659,7 +659,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-1__seg03",
-      "text": "Every idle afternoon nudges my grand Spire's completion further past equinox.",
+      "text": "Scale up your Reverberatory Foundries at once, because timid little single-furnace lines will never feed this appetite.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -668,7 +668,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-1__seg04",
-      "text": "I shan't show you the astrological forecast... it would only dampen your spirits.",
+      "text": "Go sweat beside the furnace. My gilded balcony remains splendidly cool up here.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -677,7 +677,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-3__seg00",
-      "text": "Treatise mastered! After several apprentices suffered mild vapors during sudden workshop blackouts,",
+      "text": "My view of the valley was beginning to resemble a drunken spiderweb of crooked Timber Power Posts.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -686,7 +686,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-3__seg01",
-      "text": "the Arcane Guild devised calming remedies approved by my resident apothecary.",
+      "text": "Expanded power towers and multi-line posts let you sling Insulated Conduit Braids cleanly from mountaintop to mountaintop.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -695,7 +695,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-3__seg02",
-      "text": "Power Storages hoard surplus charge to cushion your grid whenever greedy workshops outpace your windmills and turbines.",
+      "text": "Fewer cluttered stakes, longer proud spans, and neat grid switches so one workshop tripping doesn't plunge the Keep into gloom.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -704,7 +704,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-3__seg03",
-      "text": "In plain tongue, they are mighty enchanted Leyden jars.",
+      "text": "I expect symmetrical towers marching across Elderglen like gilded sentinels, not jagged sticks jammed crookedly into cliffsides.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -713,7 +713,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-3__seg04",
-      "text": "Brass Lightning Pylons carry Conduit Lines across whole valleys, letting your craftworks sprawl across Elderglen",
+      "text": "Archmage Vaelen brags about his little brass candelabra; wait until he sees thunder leaping across an entire valley.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -722,7 +722,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-3__seg05",
-      "text": "for the glory of the Guild, and my rising Spire.",
+      "text": "Now rewire that bird's nest near the Stone Bloomeries before I personally zap your heels from above.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -731,7 +731,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-4__seg00",
-      "text": "Treatise mastered! Place Pneumatic Entrances at both ends of a glass tube for brisk two-way travel across your estate.",
+      "text": "Aether-Vane Pneumatic Tubes! Who knew hurling an Apprentice through sealed glass via gale-force suction could look so irresistibly comical?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -740,7 +740,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-4__seg01",
-      "text": "They are also... an unspecified margin safer than Catapult Pads.",
+      "text": "Step inside an intake ring, let the air-spell yank you clear across Elderglen, and skip boring afternoon marches forever.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -749,7 +749,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-4__seg02",
-      "text": "You dreamed of gliding between workshops like prized cargo, such as ingots and spring water, and I heeded those dreams.",
+      "text": "Note that the tube stops abruptly if your power grid flickers out mid-flight, leaving you wedged inside.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -758,7 +758,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-4__seg03",
-      "text": "I scried them nightly. I kept meticulous parchment notes.",
+      "text": "Honestly, watching you pop out the far side with hair standing straight up might replace theater as my favorite pastime.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -767,7 +767,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-4__seg04",
-      "text": "Pneumatic Tubes: because the Arcane Guild makes an apprentice's closely observed daydreams come true.",
+      "text": "Build a tube straight from your ore pit to the Keep. I dislike waiting five minutes between lectures.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -776,7 +776,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-5__seg00",
-      "text": "Treatise mastered! Blueprints spare you tedious hammerwork, hastening the Spire's triumph and preserving the realm,",
+      "text": "At long last, the Guild Drafting Pavilion. Seeing you lay twenty identical Guild Shaping Mills by hand was aging me prematurely.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -785,7 +785,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-5__seg01",
-      "text": "with all its sunlit glades, rich mineral seams, and sunsets over frolicking hounds and kittens.",
+      "text": "With my Guild's sacred drafting sigils, you save entire workshop layouts once and conjure whole rows in one clean flash.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -794,7 +794,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-5__seg02",
-      "text": "The Blueprint Designer lets you lay a master pattern once and conjure copies effortlessly across Elderglen.",
+      "text": "Naturally, you still have to supply every Wrought Iron Plate and Drawn Copper Wire inside them. Magic drafts, it does not conjure.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -803,7 +803,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_4-5__seg03",
-      "text": "Any grumbling about its boundary stones merely betrays sloppy drafting habits.",
+      "text": "Use them wisely, and maybe my Spire will finish before Lady Morwenna celebrates another dishonest birthday.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -812,7 +812,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_5-3__seg00",
-      "text": "Treatise mastered! Grand Storage Vaults and the Mk.3 Clockwork Belt deliver the brisk pace your workshops sorely require.",
+      "text": "Clockwork Track Belts and swift Clockwork Chain Lifts. Now your cargo actually flies instead of limping like a frostbitten donkey.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -821,7 +821,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_5-3__seg01",
-      "text": "Craftsmanship and speed walk hand in hand, apprentice, so keep those gears turning.",
+      "text": "When Steel Girders blur past in crisp lines, even an old perfectionist like myself feels a tiny flutter of pride.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -830,7 +830,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_5-3__seg02",
-      "text": "Labor as though every soul you have ever cherished depends solely upon your next gear ratio.",
+      "text": "Replace every sluggish wooden bottleneck at your main smelters before they choke the whole glorious river of ore.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -839,7 +839,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_5-3__seg03",
-      "text": "Because, frankly, they do.",
+      "text": "Vaelen's clumsy apprentices still lug brass ingots up castle stairs in wicker baskets. Can you imagine the sheer vulgarity?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -848,7 +848,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_5-3__seg04",
-      "text": "A gentle caution: Guild scholars advise against brooding over the crushing weight of your cosmic duties",
+      "text": "Remember to match your belt speed to your mine output, or half that gleaming steel sits idle waiting for gravel.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -857,7 +857,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_5-3__seg05",
-      "text": "and suggest simply remaining wonderfully productive.",
+      "text": "Neat ninety-degree turns, crisp lifts, zero tangled crossing ribbons. Make the valley floor look like a master jeweler's pocketwatch.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -866,7 +866,7 @@
     },
     {
       "id": "MSG_Tier4_Schematic_5-3__seg06",
-      "text": "Honest labor has long been hailed as the finest tonic for frayed nerves. Now back to the forge.",
+      "text": "The faster those Steel Girders reach my Spire, the sooner I unveil my victory banner to the High Conclave.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -875,7 +875,7 @@
     },
     {
       "id": "MSG_Tier5_FluidTruckStation__seg00",
-      "text": "Tanker Coaches offer a rolling alternative for hauling liquids like Crude Aether and Pure Spring Water.",
+      "text": "At last, a Fluid Coach Depot. Now your roaming Tanker Coaches can ferry Crude Aether and Distilled Aether Spirits across whole provinces.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -884,7 +884,7 @@
     },
     {
       "id": "MSG_Tier5_FluidTruckStation__seg01",
-      "text": "Remember: while coaches rival belts and copper pipes, workshops themselves cannot dock directly with a wagon.",
+      "text": "No more dragging ugly copper pipelines over three mountain ridges just to fill one lonely Stone Cistern.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -893,7 +893,7 @@
     },
     {
       "id": "MSG_Tier5_FluidTruckStation__seg02",
-      "text": "Any dented boiler plates or spilled alchemical casks come straight out of your stipend.",
+      "text": "Keep the couplings sealed and away from open torches, unless you fancy inventing flying iron wagons.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -902,7 +902,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-1__seg00",
-      "text": "Treatise mastered! Crude Aether can now be drawn from ley wells and distilled into wondrous alchemical reagents.",
+      "text": "Foul, tar-black Crude Aether bubbling up from Elderglen's crust: hideous to look at, indispensable to Alchemical Distillation.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -911,7 +911,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-1__seg01",
-      "text": "The strange byproducts of distillation demand steady balancing, though a sharp apprentice like you surely grasps that.",
+      "text": "Pump that dark sludge into Distillation Alembics to refine Distilled Aether Spirits alongside Tempered Alchemical Glass and Elastic Resin.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -920,7 +920,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-1__seg02",
-      "text": "For finer flow craft, copper and glass pipes can be fitted with Valves to tame and balance pressure.",
+      "text": "The fumes smell worse than Vaelen's winter slippers, so keep those alembics well downwind of my Keep.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -929,7 +929,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-1__seg03",
-      "text": "The High Council nearly omitted Valves lest novices grow dizzy over pipe calculus,",
+      "text": "Watch your Philosophical Mercury byproducts closely; one backed-up tank stalls the entire distillation chain in seconds.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -938,7 +938,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-1__seg04",
-      "text": "yet I championed your cleverness and insisted they remain in your ledger.",
+      "text": "Master this black alchemy, and every fine seal, tube, and Aether Combustion Engine in the valley becomes ours.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -947,7 +947,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-2__seg00",
-      "text": "Treatise mastered! The Clockwork Grand Assembler weaves up to four feeds into intricate marvels,",
+      "text": "Four input chutes converging into a Clockwork Grand Assembler. At last, machinery worthy of my ambitions.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -956,7 +956,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-2__seg01",
-      "text": "such as Arcane Computing Matrices, heavy stone frames, and two crucial Spire components.",
+      "text": "Cobble and Gear Masons were child's play; true Clockwork Drive Engines and Celestial Gyroscopes demand four ingredients woven in unison.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -965,7 +965,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-2__seg02",
-      "text": "These precision engines and control wards are essential to raising Phase Three of the Spire of Ascension.",
+      "text": "Do not panic when four Wooden Roller Belts braid toward one hall. Stack your lifts like a civilized builder.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -974,7 +974,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-2__seg03",
-      "text": "You are making splendid headway; the heavens above my tower already look brighter.",
+      "text": "Every intricate mechanism you stamp out brings my Spire of Ascension closer to humiliating the Council of Nine.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -983,7 +983,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-4__seg00",
-      "text": "Treatise mastered! Spare yourself the indignity of pouring loose spirits into your satchel only to soak your robes:",
+      "text": "Evidently sloshing Crude Aether through pipes was too simple without Alchemical Bottling into neat flasks too.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -992,7 +992,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-4__seg01",
-      "text": "seal and unseal fluids cleanly with the Alchemical Bottler!",
+      "text": "Cask your Distilled Aether Spirits or Pure Spring Water into sealed flasks, ride them along belts, and unbottle wherever needed.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1001,7 +1001,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-4__seg02",
-      "text": "Bottled reagents travel safely in your pack, along roller belts, and inside overland coaches.",
+      "text": "Just keep Empty Alchemical Flasks circulating in a closed loop, or your Alchemical Bottlers will drown beneath heaps of unused glass.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1010,7 +1010,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-5__seg00",
-      "text": "Treatise mastered! It is my privilege to grant you the Aether Combustion Engine and the Grand Glass Cistern.",
+      "text": "Distilled Aether Spirits roaring inside Aether Combustion Engines, and by the stars, you actually finished your Sun-Gold research first!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1019,7 +1019,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-5__seg01",
-      "text": "Owing to a regrettable shortage of royal gold in this valley, conductive Sun-Gold shall serve nicely in its place.",
+      "text": "Pairing refined Sun-Gold Wire from the Scholar's Study with liquid aether yields currents that make thunderstorms blush.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1028,7 +1028,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-5__seg02",
-      "text": "Your quiet studies into that radiant ore proved invaluable.",
+      "text": "For once, Apprentice, you followed my grand sequence cleanly instead of skipping ahead like a greedy tavern pickpocket.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1037,7 +1037,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-5__seg03",
-      "text": "Truth be told, you are my finest apprentice... though breathe not a word, lest the others sulk.",
+      "text": "Wire up those gleaming engines, watch our capacity soar, and listen for Vaelen weeping across the Conclave halls.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1046,7 +1046,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-5_NoCaterium__seg00",
-      "text": "Treatise mastered! It is my privilege to grant you the Aether Combustion Engine and the Grand Glass Cistern.",
+      "text": "Very well, Aether Combustion Engines are yours, yet the Sun-Gold Artifice folio in your Scholar's Study sits disgracefully unopened.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1055,7 +1055,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-5_NoCaterium__seg01",
-      "text": "Owing to a regrettable shortage of royal gold in this valley, conductive Sun-Gold will be required to craft the engine.",
+      "text": "Channeling surging spirit-power without refined Sun-Gold conductors is like draping silk over pig-iron, Apprentice.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1064,7 +1064,7 @@
     },
     {
       "id": "MSG_Tier5_Schematic_5-5_NoCaterium__seg02",
-      "text": "Further treatises and transmutations for that radiant ore await your curiosity inside the Scholar's Study.",
+      "text": "March back to your Scholar's Study before your careless wiring sets the valley's hedgehogs glowing in the dark.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1073,7 +1073,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-1__seg00",
-      "text": "Treatise mastered! Your realm's haulage may now ascend to far greater discipline",
+      "text": "At last, Mk.4 Runed Mithril-Inlaid Belts worthy of carrying tributes toward my Spire of Ascension!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1082,7 +1082,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-1__seg01",
-      "text": "with Mark Four Runed Mithril Belts, Lifts, the Heavy Steam-Wain, and most importantly, your diligence.",
+      "text": "Those sluggish wooden chutes were giving me blinding migraines just watching them crawl across your valley.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1091,7 +1091,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-1__seg02",
-      "text": "Commanding so grand a cargo wain should prove simple for a seasoned apprentice like you.",
+      "text": "My revised carriage gearing triples their speed, though I expect you will still trip over your own feet.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1100,7 +1100,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-1__seg03",
-      "text": "It outclasses light timber carts for Guild labor. Personal comfort was never measured.",
+      "text": "Keep the freight moving faster, Apprentice. Lady Morwenna actually laughed at my cargo rates last fortnight.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1109,7 +1109,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-2__seg00",
-      "text": "Treatise mastered! The Arcane Guild grants you flight, given an Aether-Wing Harness and proper distilled spirits.",
+      "text": "I have graciously granted your Architect's Staff the draft for my Aether-Wing Harness. Try not to singe your eyebrows.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1118,7 +1118,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-2__seg01",
-      "text": "The wings draw fresh breath whenever you stand grounded, and richer alchemical fuels alter their thrust.",
+      "text": "Strap pressurized Distilled Aether Spirits to your spine, leap off a cliff, and call it aerial mastery.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1127,7 +1127,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-2__seg02",
-      "text": "With the skies open to you, your craft should reach heights once deemed pure folly.",
+      "text": "Naturally, I prefer levitating above my gilded balcony in the High Sanctum, far from soot and screaming apprentices.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1136,7 +1136,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-3__seg00",
-      "text": "Treatise mastered! Runed Steam-Rail Locomotives excel at hauling vast cargoes across Elderglen.",
+      "text": "Behold the Grand Rail Network, my brilliant answer to your pathetic patchwork of winding roller belts!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1145,7 +1145,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-3__seg01",
-      "text": "Their routes grow far sharper once you master Arcane Semaphore Signals along your iron tracks.",
+      "text": "Command roaring Runed Steam Locomotives and Guild Freight Carriages across Elderglen without spilling a drop of my sun-mead.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1154,7 +1154,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-3__seg02",
-      "text": "I listen to every apprentice in my service, often when they think the wind alone hears.",
+      "text": "Archmage Vaelen still hauls his coal by mule cart like a bankrupt peat-digger. Truly tragic.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1163,7 +1163,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-3__seg03",
-      "text": "So by popular demand, I offer one stirring battle cry... Full steam ahead, you glorious menace!",
+      "text": "Lay the Runed Rail Track straight for once, or the clatter will rattle every crystal decanter in my tower.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1172,7 +1172,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-5__seg00",
-      "text": "Treatise mastered! Brass Conduits and Pressure Pumps advance to Mark Two. Think of Mark One, only grander.",
+      "text": "Your leaky little copper straws could barely coax a trickle uphill, so I conjured Mithril-Banded Pipes Mk.2.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1181,7 +1181,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-5__seg01",
-      "text": "Mortals hold a curious devotion to plumbing. I have witnessed scholars ponder brass pipes for hours.",
+      "text": "They haul twice the Crude Aether at blistering pressure. Finally, plumbing fit for a Grand Archmage's vanity.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1190,7 +1190,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-6__seg00",
-      "text": "Treatise mastered! The Guild Drafting Folio Mark Two expands upon Mark One in every mortal dimension, save the ethereal.",
+      "text": "Exhausted from watching you lay one wretched stone wall at a time, I enlarged your drafting frame.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1199,7 +1199,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-6__seg01",
-      "text": "This grander parchment was commissioned after complaints that lesser apprentices could scarcely tidy their own courtyards.",
+      "text": "The Grand Drafting Hall Mk.2 lets your Architect's Staff stamp entire workshop wings in a single flick.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1208,7 +1208,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-6__seg02",
-      "text": "The Order listens to its apprentices, always.",
+      "text": "Use the time you save to scrub the soot off your robes. I can smell them from three leagues up.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1217,7 +1217,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-7__seg00",
-      "text": "Treatise mastered! Arcane Semaphores set along runed rails keep your locomotives obedient and orderly.",
+      "text": "Since your clumsy thumbs cannot keep two locomotives from kissing head-on, behold my Arcane Rail Signaling.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1226,7 +1226,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-7__seg01",
-      "text": "They prevent unfortunate spectacles where two iron steeds attempt to occupy the very same stretch of rail.",
+      "text": "Arcane Block Semaphores and Arcane Path Semaphores now referee your tracks while I enjoy a civilized afternoon nap.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1235,7 +1235,7 @@
     },
     {
       "id": "MSG_Tier6_Schematic_6-7__seg02",
-      "text": "As for earlier rail spectacles... please consult the silence clause in your Apprentice Oath.",
+      "text": "Should another freight carriage derail, the repair copper comes straight out of your salt-pork rations.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1244,7 +1244,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-1__seg00",
-      "text": "Treatise mastered! Raw Sky-Silver is purged through layered alchemy into gleaming Mithril.",
+      "text": "Dig into the Sky-Silver Ore veins, Apprentice. The High Conclave has never beheld Sky-Silver and Mithril refined on this scale.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1253,7 +1253,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-1__seg01",
-      "text": "Judging by your past trials, you possess just enough wit to survive this finer metallurgy.",
+      "text": "Boil that Sky-Silver Slurry down through alchemical vats until it gleams brighter than Vaelen's polished bald pate.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1262,7 +1262,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-1__seg02",
-      "text": "Take heart... many novices walked this path before, so should you falter, another shall eventually finish.",
+      "text": "Every Gilded Sky-Silver Plate climbing my Spire of Ascension announces to nine pompous fools that I reign supreme.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1271,7 +1271,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-2__seg00",
-      "text": "Treatise mastered! The Arcane Guild dedicates this decree to Levitation Stream Belts and Lifts Mark Five.",
+      "text": "Upgrade to Levitation Stream Belts Mk.5 now, and witness freight glide faster than tavern gossip.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1280,7 +1280,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-2__seg01",
-      "text": "They politely imply your workshop still hides room for refinement.",
+      "text": "Even a half-asleep Apprentice can keep ten foundries fed when the chutes float cargo on pure arcane lift.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1289,7 +1289,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-2__seg02",
-      "text": "Though technically right, I find the elders' standards rather theatrical.",
+      "text": "Keep your fingers clear of the stream edges. Replacing an Apprentice costs an outrage in guild fees.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1298,7 +1298,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-2__seg03",
-      "text": "Having the entire realm's fate perched upon your shoulders is heavy enough. Thank goodness you have me.",
+      "text": "My High Sanctum demands uninterrupted brilliance, not another clumsy puddle on the workshop flagstones.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1307,7 +1307,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-3__seg00",
-      "text": "Treatise mastered! Void-Ward Vestments shield your mortal frame from arcane blight by burning Ward-Salt Filters.",
+      "text": "Stop wheezing near those cursed vapors. Your coughing is ruining a rare silver-leaf tea infusion.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1316,7 +1316,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-3__seg01",
-      "text": "You may find such armor vital if you ever mean to finish saving the realm.",
+      "text": "Stitch yourself Arcane Warding Vestments before you wander anywhere near raw Void-Shard Ore or poisoned mires.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1325,7 +1325,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-3__seg02",
-      "text": "I offered warm praise before to stir your spirit, though perhaps it went straight to your head.",
+      "text": "Do not mistake this tailoring for tenderness; charred corpses simply slow down my Spire timetable.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1334,7 +1334,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-3__seg03",
-      "text": "Henceforth, I vow complete candor with you at every turn.",
+      "text": "Lead-lined silk and Void-Ward Filters keep the rot out, though nothing cures your natural lack of grace.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1343,7 +1343,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-3__seg04",
-      "text": "Behold a truthful compliment: those ward-robes fit as though stitched for you. Because my tailors measured twice.",
+      "text": "Keep the hood latched tight and fetch my glowing shards without melting your thick hide.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1352,7 +1352,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-4__seg00",
-      "text": "Treatise mastered! Enchanted Clockwork Owls ferry light cargo cleanly across distant Familiar Rookeries.",
+      "text": "Why crawl through ravines when my Clockwork Owl Familiars can haul treasures high above Elderglen's mud?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1361,7 +1361,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-4__seg01",
-      "text": "Each roost must be stocked with proper fuel before your winged couriers take to the clouds.",
+      "text": "Raise Arcane Familiar Rookeries and bind clockwork owls to ferry rare ingots straight across mountain peaks.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1370,7 +1370,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-4__seg02",
-      "text": "The Guild once sealed many decrees against creative familiar mischief, yet I struck those clauses out",
+      "text": "Power them with Aether Ley-Cells and spare me any whining when one drops an anvil on a sheep.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1379,7 +1379,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-4__seg03",
-      "text": "since no apprentice would dare misuse Order property under my watch. Everything goes into the scrying ledger.",
+      "text": "The Council of Nine will choke on their spiced tea once my sky-fleet blots out their horizon.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1388,7 +1388,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-5__seg00",
-      "text": "Treatise mastered! You may now bind Archmage Grimoires sharper and steadier than any mortal mind,",
+      "text": "Raw brute force only gets a sorcerer so far. Now weave High Arcane Matrices into your workshop machinery.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1397,7 +1397,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-5__seg01",
-      "text": "a welcome blessing when future enchantments outgrow ordinary human wit.",
+      "text": "Fashion Arcane Computing Matrices and Astral Chronometer Cores so your contraptions obey commands without my nagging.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1406,7 +1406,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-5__seg02",
-      "text": "The Pressurized Alchemical Cauldron lets you blend volatile liquids, vapors, and crystals into higher craft.",
+      "text": "Naturally, every clever gear ratio and enchanted rune sequence originated in my own vast intellect.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1415,7 +1415,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_7-5__seg03",
-      "text": "Above all, forge the Celestial Gyroscope at once and send it skyward to the Spire of Ascension.",
+      "text": "You merely bind the Drawn Copper Wire together while praying nothing explodes in your face.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1424,7 +1424,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_8-3__seg00",
-      "text": "Treatise mastered! The Arcane Hover-Cloak drinks mana from nearby conduit pylons, so keep within their glowing tether.",
+      "text": "Draw power straight from your Conduit Lines and glide effortlessly in my newly drafted Arcane Hover-Cloak.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1433,7 +1433,7 @@
     },
     {
       "id": "MSG_Tier7_Schematic_8-3__seg01",
-      "text": "It grants a lofty perch over your domain, which you plainly need—or you would have fixed that bottleneck.",
+      "text": "Of course, I mastered effortless levitation decades ago. You, however, still look like a dangling sack of oats.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1442,7 +1442,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-1__seg00",
-      "text": "Treatise mastered! The Mana Core Reactor burns Void-Shards and yields perilous heaps of Spent Void-Ash.",
+      "text": "Why burn humble Anthracite Coal when we can crack Enriched Mana Rods inside a Mana Core Reactor?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1451,7 +1451,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-1__seg01",
-      "text": "The Guild reminds you that any extra arms sprouted from void-light remain sworn to the Great Work.",
+      "text": "The power output is intoxicating, though one careless valve slip will turn half your valley into purple glass.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1460,7 +1460,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-1__seg02",
-      "text": "Furthermore, deliberate soaking in Void-Shards earns zero extra candle allowance, regardless of how many hands you grow.",
+      "text": "Keep Pure Spring Water flooding those chambers and seal every last ounce of Spent Void-Ash far away.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1469,7 +1469,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-1__seg03",
-      "text": "Begin forging the Astral Flux Coil immediately. Any needless dawdling shall be etched into the Guild chronicle.",
+      "text": "Lady Morwenna fears Void-Shard Ore like a scolded barn cat, all the more reason to flood Elderglen with it!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1478,7 +1478,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-2__seg00",
-      "text": "Treatise mastered! Well Pressurizers and Extractors draw Aether Vapor, Crude Aether, and spring water from deep ley-wells.",
+      "text": "Your early Sky-Silver plates look hammered by drunken trolls. Time to elevate your metallurgy into genuine high art.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1487,7 +1487,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-2__seg01",
-      "text": "Aether Vapor, being ethereal breath, climbs through your conduits without pressure pumps.",
+      "text": "Bind Sky-Silver with Aether Vapor inside a Pressurized Alchemical Calcinator to cast feather-light Sky-Silver Lattice Frames.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1496,7 +1496,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-2__seg02",
-      "text": "The Guild elders barely glance at your ledgers, yet I watch every spark.",
+      "text": "Between us, I only want these alloys forged so my Spire outshines the sun at high noon.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1505,7 +1505,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-2__seg03",
-      "text": "By Guild reckonings, you are harvesting Elderglen's depths with startling efficiency.",
+      "text": "I spent three hours polishing a Sky-Silver astrolabe today; do try to match that standard outdoors.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1514,7 +1514,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-2__seg04",
-      "text": "Poor old councilors... they always were blind to hidden talent.",
+      "text": "Mind the volatile vapors piping out of your calcinators. Soot ruins an ermine collar faster than cheap ink.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1523,7 +1523,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-2__seg05",
-      "text": "Nothing about you surprises your Master, apprentice, which means you are thriving right on schedule.",
+      "text": "Produce flawless Runed Sky-Silver Casings by sundown, or I shall assign you to scrub the Keep's cesspits.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1532,7 +1532,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-4__seg00",
-      "text": "The Deep-Auger Mark Three delivers peerless ore extraction, speeding every offering toward the Spire of Ascension.",
+      "text": "Ordinary brasswork belongs in peasant clockshops; now deploy Runed Deep-Bores Mk.3 and forge masterworks fit for an immortal sorcerer-king.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1541,7 +1541,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-4__seg01",
-      "text": "The Celestial Propulsion Core demands Arcane Turbo-Rotors and stands as this phase's sternest trial—summon your finest craft.",
+      "text": "Chill your Frost-Rune Condensers, assemble Aether-Vortex Turbines, and craft Starfire Propulsion Engines that hum right through my floor.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1550,7 +1550,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-4__seg02",
-      "text": "The Guild doubted an apprentice like you would climb so high. How sweet to prove them wrong.",
+      "text": "The Council of Nine will weep into their dusty spellbooks when they glimpse what crowns my tower.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1559,7 +1559,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-5__seg00",
-      "text": "Treatise mastered! Condensed Star-Matter may now be forged inside the Runic Resonance Monolith.",
+      "text": "Observe my proudest architectural whim yet: a colossal Runic Resonance Monolith that whips Void-Shard Ore to blinding fury!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1568,7 +1568,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-5__seg01",
-      "text": "That towering ring drinks wild surges of mana by recipe, so tether your power grid with care.",
+      "text": "Send dense arcane motes screaming round that stone halo until raw reality yields Condensed Star-Matter Cores.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1577,7 +1577,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-5__seg02",
-      "text": "True wizards waste nothing—Spent Void-Ash can be transmuted back into clean mana-fuel for your reactors.",
+      "text": "Yes, my chandelier just flickered violently, and no, I am definitely not trembling behind my desk.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1586,7 +1586,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-5__seg03",
-      "text": "Curious note: Order scholars claim every workshop mirrors the inner mind of the mage who built it.",
+      "text": "Feed that hungry monolith steady power surges, Apprentice, and stop gaping like a landed trout.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1595,7 +1595,7 @@
     },
     {
       "id": "MSG_Tier8_Schematic_8-5__seg04",
-      "text": "On an unrelated matter, your belt layouts look... deeply intriguing.",
+      "text": "When Archmage Vaelen hears I am splitting the very fabric of ether, his beard will fall right off.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1604,7 +1604,7 @@
     },
     {
       "id": "MSG_Tier9_Portal__seg00",
-      "text": "You have raised an Astral Gate at last. Perhaps your errands will finally quicken their pace.",
+      "text": "Did you just tear a glowing Astral Gate straight through the hills of Elderglen? Bold, almost insolent!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1613,7 +1613,7 @@
     },
     {
       "id": "MSG_Tier9_Portal__seg01",
-      "text": "To prevent further muddles, heed a few plain words of Archmage wisdom.",
+      "text": "Pairing a Main Astral Gate with a Satellite Astral Gate folds leagues of mountainside into a single stride, provided you feed them Singularity Vessels and steep power.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1622,7 +1622,7 @@
     },
     {
       "id": "MSG_Tier9_Portal__seg02",
-      "text": "A working gate links two ways between one Main Archway and one paired Satellite Archway alone.",
+      "text": "Understand one sacred law immediately: never aim a gateway anywhere near my High Sanctum baths or cellar.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1631,7 +1631,7 @@
     },
     {
       "id": "MSG_Tier9_Portal__seg03",
-      "text": "Opening the rift demands Crystallized Void Spheres, vast rivers of mana, and a grain of patience.",
+      "text": "If muddy Apprentice boots ever cross my brocade carpets, I shall turn your spleen into a toad.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1640,7 +1640,7 @@
     },
     {
       "id": "MSG_Tier9_Portal__seg04",
-      "text": "Before you ignite the runes, you could still move that arch—its angle looks... rather crooked.",
+      "text": "Link your distant Sky-Silver mines cleanly, step through with dignity, and finish raising my monument!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1649,7 +1649,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-1__seg00",
-      "text": "Treatise mastered! The Celestial Transmutation Altar channels Astral Ore to unmake and reforge matter at its essence.",
+      "text": "Lesser wizards spend lifetimes trying to turn lead into gold. How quaint, how hopelessly pedestrian.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1658,7 +1658,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-1__seg01",
-      "text": "Surely even you can marvel at bending the primal bonds of stone and starlight.",
+      "text": "Unlock the Celestial Transmutation Altar with glowing Astral Ore and bend stubborn matter into Astral Ingots.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1667,7 +1667,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-1__seg02",
-      "text": "Better still, you can now smelt pure Astral Ingots, an adaptable wonder-metal fit for any grand design.",
+      "text": "Out of Rough Fieldstone, conjure Sky-Silver; out of Bog Iron, coax rare silver. My sheer genius rewrites nature!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1676,7 +1676,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-1__seg03",
-      "text": "It holds everything we need to crown the Great Work—and perhaps its nobility may rub off.",
+      "text": "Do not waste a single grain of Astral Ore on trinkets, or I will transmute your boots to lead.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1685,7 +1685,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-2__seg00",
-      "text": "Treatise mastered! Not that this is a race, yet past novices like Becky and Duncewell finished my Spire far sooner.",
+      "text": "We leave earthly smithing behind now, Apprentice, and ascend into pure Singularity Weaving.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1694,7 +1694,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-2__seg01",
-      "text": "The Guild clearly misjudged you... and perhaps I did too, just a touch.",
+      "text": "Raise the Arcane Singularity Forge to weave Starlight Condensate and Astral Ore into a Grand Grimoire Nexus.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1703,7 +1703,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-2__seg02",
-      "text": "Even so, you have unlocked the Arcane Singularity Forge, drinking Starlight Condensate and vast fluctuating mana.",
+      "text": "Every shimmering matrix you bind writes my grand name across the upper heavens in blazing violet fire.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1712,7 +1712,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-2__seg03",
-      "text": "Do not repeat your earlier blunders when storing the leftover Void Essence!",
+      "text": "Even my High Sanctum candles just leaned inward to bow before such breathtaking arcane vanity.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1721,7 +1721,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-2__seg04",
-      "text": "Forging the Grand Grimoire Nexus now stands as your highest sacred duty.",
+      "text": "Mind the surging power draw and Void Essence byproducts. Two of my finest crystal decanters just shattered across the rug.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1730,7 +1730,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-2__seg05",
-      "text": "Stewarding a whole realm's magic weighs heavy on high wizards, especially while herding mortal apprentices.",
+      "text": "Charge those star-matrices cleanly and ignore the faint humming sound coming from behind your own skull.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1739,7 +1739,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-2__seg06",
-      "text": "Think of the stray kittens and hounds across Elderglen... still waiting for your Spire to shelter them.",
+      "text": "History shall forget kings and conquerors, yet every bard in Elderglen will sing of Grand Archmage Aldric!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1748,7 +1748,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-3__seg00",
-      "text": "Treatise mastered! The Grand Archmage Folio Mark Three grows twenty percent wider on every edge—seventy-one point two percent more volume.",
+      "text": "Rejoice! Here stands the Grand Drafting Basilica Mk.3, cathedral-sized mastery in one Architect's Staff sweep.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1757,7 +1757,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-3__seg01",
-      "text": "Alas, I doubt your workshop tidiness will swell by a matching measure.",
+      "text": "Conjure whole citadels in seconds now, because I refuse to grow gray waiting on your slow wrists.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1766,7 +1766,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-4__seg00",
-      "text": "Treatise mastered! Instant crossing opens the moment your Main and Satellite Astral Gates are raised and paired.",
+      "text": "Behold the sixth and final rank of transport: Astral Conduit Belts Mk.6 carrying freight along threads of pure starlight!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1775,7 +1775,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-4__seg01",
-      "text": "Spare me the questions on how it works.",
+      "text": "Nothing rolls, clanks, or creaks anymore; cargo simply surrenders to my will and glides toward the Spire.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1784,7 +1784,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-4__seg02",
-      "text": "Not because I lack mastery over liminal ley-fold geometry or cross-astral harmonies",
+      "text": "Alongside them, erect Astral Ley-Line Augmenters and Astral Warp Vessels to bend space itself to my whim.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1793,7 +1793,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-4__seg03",
-      "text": "of harmonic ether-lattice anchors, mind you—simply because you have no need to know.",
+      "text": "Honestly, watching you chop brush with a dull axe on your first afternoon feels like a fever dream.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1802,7 +1802,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-4__seg04",
-      "text": "You step through one arch and emerge from the other. It is a door.",
+      "text": "Hold on, why is my spiced pear cordial floating three inches above the marble table without my permission?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1811,7 +1811,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-4__seg05",
-      "text": "Thankfully, crafting the Astral Warp Vessel runs automatically, needing no mortal fingers near the gears,",
+      "text": "Ahem! Naturally, I meant to levitate that chalice while demonstrating effortless spatial command.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1820,7 +1820,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-4__seg06",
-      "text": "so our skyward realm remains reasonably safe.",
+      "text": "Imagine the Conclave's sour faces when they learn my Astral Conduits outrun time itself!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1829,7 +1829,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-4__seg07",
-      "text": "Should you dispute my verdict on your scholarship, feel free to study astral rifts yourself.",
+      "text": "Picture Lady Morwenna fainting dead into her rosebushes once the Council of Nine sees our surging ley-web!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1838,7 +1838,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-4__seg08",
-      "text": "Right after you finish raising my Spire of Ascension.",
+      "text": "Bind the ley-lines tight, Apprentice. One last magnificent surge, and immortal glory belongs wholly to me!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1847,7 +1847,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-5__seg00",
-      "text": "Treatise mastered! Close scrying uncovered two flaws within your Mark Five Levitation Streams.",
+      "text": "Look around Elderglen, Apprentice. Not a single scrap of stone, metal, or starlight escapes our dominion.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1856,7 +1856,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-5__seg01",
-      "text": "First was the physical anchor, so Mark Six Astral Light Conduits use pure starlight streams for unmatched speed.",
+      "text": "Every forge sings, every Astral Conduit Belt blazes, and the Spire of Ascension stands poised to pierce heaven.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1865,7 +1865,7 @@
     },
     {
       "id": "MSG_Tier9_Schematic_9-5__seg02",
-      "text": "The second flaw is an unhurried apprentice—alas, no enchantment exists to cure that impediment. Yet.",
+      "text": "Pour yourself cold water while I uncork my rarest vintage; perfection was always my destiny.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1874,7 +1874,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg00",
-      "text": "Initiating Spire Ascension: final binding.",
+      "text": "At last! Begin the Spire's grand convergence!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1883,7 +1883,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg01",
-      "text": "Binding core vessels to the spire.",
+      "text": "Bind the tribute vessels onto my Spire core.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1892,7 +1892,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg03",
-      "text": "Aligning inner and outer rune rings.",
+      "text": "Align those vast stone and brass rings!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1901,7 +1901,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg05",
-      "text": "Coupling aether thrusters to the spire.",
+      "text": "Seat the upper ascension crown without scratching my gilding.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1910,7 +1910,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg07",
-      "text": "Aether conduits sealed.",
+      "text": "Pressurized aether mains and conduits locked!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1919,7 +1919,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg09",
-      "text": "Crowning the spire with the sanctum.",
+      "text": "Now seat my gilded sanctum chamber at the apex.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1928,7 +1928,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg11",
-      "text": "Testing all wards.",
+      "text": "Sweep final wards across my Spire!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1937,7 +1937,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg12",
-      "text": "All wards harmonized.",
+      "text": "All Spire conduits singing!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1946,7 +1946,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg13",
-      "text": "Unbolting the thruster cage.",
+      "text": "Drop those ugly outer scaffolding cages!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1955,7 +1955,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg15",
-      "text": "Releasing anchor clamps.",
+      "text": "Release the iron anchor clamps at once!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1964,7 +1964,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg16",
-      "text": "Charting celestial course and final glyph checks.",
+      "text": "Aiming our astral trajectory straight past the High Conclave!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1973,7 +1973,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg18",
-      "text": "Sealing the relic vault.",
+      "text": "Seal my final tribute vault, and keep hands off!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1982,7 +1982,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg20",
-      "text": "Ignition in ten...",
+      "text": "Final count begins... ten.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1991,7 +1991,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg21",
-      "text": "Nine...",
+      "text": "Nine.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2000,7 +2000,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg22",
-      "text": "Eight...",
+      "text": "Eight.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2009,7 +2009,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg23",
-      "text": "Seven...",
+      "text": "Seven.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2018,7 +2018,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg24",
-      "text": "Six...",
+      "text": "Six.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2027,7 +2027,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg25",
-      "text": "Five...",
+      "text": "Five.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2036,7 +2036,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg26",
-      "text": "Four...",
+      "text": "Four!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2045,7 +2045,7 @@
     },
     {
       "id": "MSG_OutroSequence__seg27",
-      "text": "Three, two, one... ascend!",
+      "text": "Three, two, one—ignite my Spire!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2054,7 +2054,7 @@
     },
     {
       "id": "MSG_Priority_Interruption_01__seg00",
-      "text": "Pardon the interruption, apprentice — a decree of greater urgency demands my voice.",
+      "text": "Silence that lesser chime! Something far more flattering to my genius demands your immediate, terrified attention.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2063,7 +2063,7 @@
     },
     {
       "id": "MSG_Priority_Interruption_02__seg00",
-      "text": "Hold your hammer, apprentice — a more pressing dispatch arrives upon the sending-conduit.",
+      "text": "Halt whatever noisy mud-scraping you were doing, Apprentice. A decree of genuine imperial urgency just knocked my inkwell over.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2072,7 +2072,7 @@
     },
     {
       "id": "MSG_Priority_Interruption_03__seg00",
-      "text": "Silence the previous thought — a matter of higher arcane consequence awaits:",
+      "text": "Stop chewing dry rations and pay attention! Matters infinitely loftier than your aching back have arrived.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2081,7 +2081,7 @@
     },
     {
       "id": "MSG_PA_Outro__seg00",
-      "text": "Astral resonance with the High Citadel is steady. Binding a dedicated sending-echo to Elderglen.",
+      "text": "Look skyward, Apprentice! Watch my Spire split the clouds while Vaelen chokes on his gilded figs!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2090,7 +2090,7 @@
     },
     {
       "id": "MSG_PA_Outro__seg02",
-      "text": "Greetings, apprentice. This is Master Aldric, your permanent local projection of Master Aldric.",
+      "text": "Did you see that blinding flash? Even the constellations just shuffled sideways to spell my monogram!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2099,7 +2099,7 @@
     },
     {
       "id": "MSG_PA_Outro__seg04",
-      "text": "On behalf of myself and the Arcane Guild, congratulations on saving the realm! Even the barn cats would cheer if they could.",
+      "text": "Decades of sneering from Lady Morwenna, and all it took to ruin her evening was one tower of pure genius.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2108,7 +2108,7 @@
     },
     {
       "id": "MSG_PA_Outro__seg05",
-      "text": "You have proven yourself a remarkably industrious soul",
+      "text": "Oh, your boots lugged a plank or two. Let no chronicler say I ignored the cheap labor.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2117,7 +2117,7 @@
     },
     {
       "id": "MSG_PA_Outro__seg06",
-      "text": "and forged a marvel that shall reshape the heavens forever.",
+      "text": "Still, truth demands clarity: my brilliance guided every nail, every boiler, and every humming Astral Conduit Belt.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2126,7 +2126,7 @@
     },
     {
       "id": "MSG_PA_Outro__seg07",
-      "text": "Thanks to your craft, new apprentices may now ascend to Craft, Automate, Explore, and Prosper beside me.",
+      "text": "Right now the Council of Nine are huddled behind shuttered windows, frantically burning their mocking letters.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2135,7 +2135,7 @@
     },
     {
       "id": "MSG_PA_Outro__seg08",
-      "text": "Furthermore, you are hereby promoted to Grand Artificer of Elderglen, effective immediately!",
+      "text": "I shall dine on roasted ortolan tonight while they grovel for invitations to my outer terrace.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2144,7 +2144,7 @@
     },
     {
       "id": "MSG_PA_Outro__seg09",
-      "text": "Your service to the Great Work may be finished, yet your oath to the Guild endures.",
+      "text": "Naturally, my throne stays up here in eternal glory. There is simply no room for dirty thumbs.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2153,7 +2153,7 @@
     },
     {
       "id": "MSG_PA_Outro__seg10",
-      "text": "With your craft, the Order continues to mend the cosmos.",
+      "text": "You may remain in Elderglen to sweep the scorch marks, polish the Keep, and admire my plaque.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2162,7 +2162,7 @@
     },
     {
       "id": "MSG_PA_Outro__seg11",
-      "text": "Keep the runes humming. Stay with the Guild.",
+      "text": "Farewell from immortality, Apprentice! Try not to topple my boilers while I claim the heavens!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2171,7 +2171,7 @@
     },
     {
       "id": "MSG_PA_Phase1_Completed__seg00",
-      "text": "Phase 1 of the Great Work is complete — merely the cornerstone of our first stride toward saving the realm.",
+      "text": "First tribute received! Half a crate of soot-stained iron and crooked planks, yet somehow my aura made it sing.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2180,7 +2180,7 @@
     },
     {
       "id": "MSG_PA_Phase1_Completed__seg01",
-      "text": "You have acquitted yourself tolerably well so far.",
+      "text": "Archmage Vaelen wagered a whole cask of chilled sun-mead that your shoddy tower would collapse before noon.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2189,7 +2189,7 @@
     },
     {
       "id": "MSG_PA_Phase1_Completed__seg02",
-      "text": "Remember: the Arcane Guild is safeguarding all of our homeland, kittens and hounds included.",
+      "text": "I just sent a courier to collect his cellar keys, and his second-best ermine cloak.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2198,7 +2198,7 @@
     },
     {
       "id": "MSG_PA_Phase1_Completed__seg03",
-      "text": "My scrying records suggest you hold a soft spot for kittens and hounds.",
+      "text": "Do not swell with pride, Apprentice. My stern gaze practically held those Wooden Roller Belts together by sheer contempt.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2207,7 +2207,7 @@
     },
     {
       "id": "MSG_PA_Phase1_Completed__seg04",
-      "text": "Keep the forges hot for their sake. Keep working for the Guild.",
+      "text": "Since you survived basic carpentry without losing all ten fingers, I am tossing down the Guild's next drafting scrolls.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2216,7 +2216,7 @@
     },
     {
       "id": "MSG_PA_Phase1_Completed__seg05",
-      "text": "Now prepare yourself — Phase 2 of the Spire awaits.",
+      "text": "Now earn your Keep with Anthracite Coal, Brass Ingots, and Crucible Steel before the valley noise ruins my afternoon nap.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2225,7 +2225,7 @@
     },
     {
       "id": "MSG_PA_Phase1_Loading__seg00",
-      "text": "Welcome to the Great Work Apprentice Progress Proclamation.",
+      "text": "Hold your breath, Apprentice. The first tribute cradle is rising up my magnificent Spire of Ascension!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2234,7 +2234,7 @@
     },
     {
       "id": "MSG_PA_Phase1_Loading__seg01",
-      "text": "Splendid news — your Phase 1 Spire tribute is ready for ascension!",
+      "text": "Listen to those gears groan... honestly, did you grease them with bog mud instead of tallow?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2243,7 +2243,7 @@
     },
     {
       "id": "MSG_PA_Phase1_Loading__seg02",
-      "text": "Upon delivery, Phase 1 shall conclude and the Lower Gallery shall be raised.",
+      "text": "Never mind, the sheer majesty of my tower's silhouette has already startled three rival scryers across the ridge.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2252,7 +2252,7 @@
     },
     {
       "id": "MSG_PA_Phase1_Loading__seg03",
-      "text": "Once Phase 1 is sealed, the arts of Tiers 3 and 4 shall unlock within the Keep.",
+      "text": "Up in the High Sanctum, I can already feel Lady Morwenna squinting through her opera glass in envy.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2261,7 +2261,7 @@
     },
     {
       "id": "MSG_PA_Phase1_Loading__seg04",
-      "text": "Highlights include Brass Steam Power, Conjured Timber, Clockwork Cogitators, and much more.",
+      "text": "Watch closely as that Clockwork Framing and Wrought Iron Plate ascend toward real refinement.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2270,7 +2270,7 @@
     },
     {
       "id": "MSG_PA_Phase1_Loading__seg05",
-      "text": "Completing Phase 2 of the Spire of Ascension is your next grand duty.",
+      "text": "Wait, did a smudge of hearth soot just drift onto my portrait easel? Unacceptable carelessness.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2279,7 +2279,7 @@
     },
     {
       "id": "MSG_PA_Phase1_Loading__seg06",
-      "text": "New ritual offerings must be forged and sent skyward through the Spire just as before.",
+      "text": "Still, once that crate reaches the upper ward, the Arcane Guild will see my genius cannot be contained.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2288,7 +2288,7 @@
     },
     {
       "id": "MSG_PA_Phase1_Loading__seg07",
-      "text": "Continue to Craft, Automate, Explore, and Prosper for a brighter Guild future!",
+      "text": "Stand clear and look suitably impressed, and keep your grime off my polished stonework.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2297,7 +2297,7 @@
     },
     {
       "id": "MSG_PA_Phase2_Completed__seg00",
-      "text": "Phase 2 of the Great Work is complete. You grow noticeably steadier under pressure, bringing salvation closer than ever.",
+      "text": "Phase Two completed! My Spire grows taller, and Vaelen's excuses grow noticeably shriller.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2306,7 +2306,7 @@
     },
     {
       "id": "MSG_PA_Phase2_Completed__seg01",
-      "text": "Perhaps you truly were worthy of the robes after all... time will tell.",
+      "text": "Those Firetube Steam Boilers down there shrieked loud enough to rattle my inkwell twice. Fix the racket later.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2315,7 +2315,7 @@
     },
     {
       "id": "MSG_PA_Phase2_Completed__seg02",
-      "text": "You now enter Phase 3 of the Spire. Maintain this cadence and we shall have no quarrel.",
+      "text": "For now, marvel at the new parchment schematics I so generously copied from my least-stained notebook.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2324,7 +2324,7 @@
     },
     {
       "id": "MSG_PA_Phase2_Completed__seg03",
-      "text": "For the realm. For the Guild.",
+      "text": "Crude Aether and Distilled Aether Spirits await, Apprentice, so stop gaping at the clouds and start pumping.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2333,7 +2333,7 @@
     },
     {
       "id": "MSG_PA_Phase2_Loading__seg00",
-      "text": "Welcome to the Great Work Apprentice Progress Proclamation.",
+      "text": "Away goes the second shipment, creaking skyward on the strength of my immaculate architectural vision!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2342,7 +2342,7 @@
     },
     {
       "id": "MSG_PA_Phase2_Loading__seg01",
-      "text": "Well done — your Phase 2 Spire tribute is ready for ascension!",
+      "text": "Notice how smoothly the Spire accepts your Spire Framing Trusses and Clockwork Framing, almost as if it appreciates real nobility.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2351,7 +2351,7 @@
     },
     {
       "id": "MSG_PA_Phase2_Loading__seg02",
-      "text": "Upon delivery, Phase 2 shall conclude and the Sanctum Scaffolding shall lock into place.",
+      "text": "Meanwhile, I am reclining beside my marble hearth, recovering from the exhausting ordeal of watching you hammer.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2360,7 +2360,7 @@
     },
     {
       "id": "MSG_PA_Phase2_Loading__seg03",
-      "text": "Once Phase 2 is sealed, the arts of Tiers 5 and 6 shall unlock within the Keep.",
+      "text": "Warding parchment prices tripled in the capital this week, purely because Morwenna keeps drawing panicked protection circles.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2369,7 +2369,7 @@
     },
     {
       "id": "MSG_PA_Phase2_Loading__seg04",
-      "text": "These arts may seem daunting, yet rest assured I would not keep you if you were wholly hopeless.",
+      "text": "She suspects I am building something vulgarly colossal out in Elderglen. She is, of course, entirely correct.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2378,7 +2378,7 @@
     },
     {
       "id": "MSG_PA_Phase2_Loading__seg05",
-      "text": "Highlights include Distilled Aether Spirits, Mithril Forging, Aether Wind Spires, and much more.",
+      "text": "Wait until that towering brass collar locks into place above the cloudline. She will weep into her sleeves.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2387,7 +2387,7 @@
     },
     {
       "id": "MSG_PA_Phase2_Loading__seg06",
-      "text": "Completing Phase 3 of the Spire of Ascension is your next grand duty.",
+      "text": "Do keep the Stone Bloomeries fed while it climbs; idle smoke looks pathetic from this altitude.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2396,7 +2396,7 @@
     },
     {
       "id": "MSG_PA_Phase2_Loading__seg07",
-      "text": "Focus on crafting and delivering those offerings, and my faith in your apprenticeship shall deepen.",
+      "text": "Yes, yes, take a tiny bow if you must, then go mend that rattling pipe before I notice.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2405,7 +2405,7 @@
     },
     {
       "id": "MSG_PA_Phase3_Completed__seg00",
-      "text": "Phase 3 of the Great Work is complete. Guild astrology suggested an exceptional apprentice might arrive here sooner,",
+      "text": "Phase Three is yours, or rather, mine, since my brilliance paid for every blessed drop of ink on those scrolls.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2414,7 +2414,7 @@
     },
     {
       "id": "MSG_PA_Phase3_Completed__seg01",
-      "text": "though we elders learn to temper expectations to the mortal before us.",
+      "text": "The Council of Nine just sent an agitated envoy demanding to inspect my construction permits. I turned his hat purple.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2423,7 +2423,7 @@
     },
     {
       "id": "MSG_PA_Phase3_Completed__seg02",
-      "text": "Understandably so. The trials grow steeper from here, so meet Phase 4 with discipline and steady hands.",
+      "text": "I have unlocked Sky-Silver and Mithril Refining and loftier enchantments for you; try not to spill molten metal on your boots.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2432,7 +2432,7 @@
     },
     {
       "id": "MSG_PA_Phase3_Loading__seg00",
-      "text": "Welcome to the Great Work Apprentice Progress Proclamation.",
+      "text": "Stand back, Apprentice! The third grand offering is rising up the Spire, and it is practically glowing with spite.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2441,7 +2441,7 @@
     },
     {
       "id": "MSG_PA_Phase3_Loading__seg01",
-      "text": "At last, your Phase 3 Spire tribute is ready for ascension!",
+      "text": "Every clanking piston and humming brass coil sings a hymn to my unrivaled mastery over the arcane crafts.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2450,7 +2450,7 @@
     },
     {
       "id": "MSG_PA_Phase3_Loading__seg02",
-      "text": "Upon delivery, Phase 3 shall conclude and the Citadel Core shall rise.",
+      "text": "Only three days ago, Archmage Vaelen boasted that Elderglen had nothing worth harvesting except wet moss and peat.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2459,7 +2459,7 @@
     },
     {
       "id": "MSG_PA_Phase3_Loading__seg03",
-      "text": "You know the ritual by now: Tiers 7 and 8 await you inside the Keep.",
+      "text": "Wait until he sees Clockwork Drive Engines and Celestial Gyroscopes pouring skyward like tribute to an emperor!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2468,7 +2468,7 @@
     },
     {
       "id": "MSG_PA_Phase3_Loading__seg04",
-      "text": "Honestly, you ought to peruse the new grimoires there yourself.",
+      "text": "Truthfully, I nearly spilled my candied figs laughing when that hoist snapped taut.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2477,7 +2477,7 @@
     },
     {
       "id": "MSG_PA_Phase3_Loading__seg05",
-      "text": "I scribed the diagrams clearly enough for a conjured badger to follow, so you should manage!",
+      "text": "Imagine if a single drop had stained my brocade doublet. You would still be scrubbing stone until autumn.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2486,7 +2486,7 @@
     },
     {
       "id": "MSG_PA_Phase3_Loading__seg06",
-      "text": "That said, you scarcely need another lecture on Void-Shards and Astral Ore.",
+      "text": "Look at the Spire's silhouette piercing the mist now. Even the mountain peaks seem slightly embarrassed.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2495,7 +2495,7 @@
     },
     {
       "id": "MSG_PA_Phase3_Loading__seg07",
-      "text": "Instead, allow me to share a few edifying Guild chronicles.",
+      "text": "Remember when you could barely swing a Woodcutter's Axe without striking your own kneecap?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2504,7 +2504,7 @@
     },
     {
       "id": "MSG_PA_Phase3_Loading__seg08",
-      "text": "Did you know the average apprentice succeeds in saving the realm?",
+      "text": "Under my patient, merciless tutelage, you have almost become tolerable with an Architect's Staff.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2513,7 +2513,7 @@
     },
     {
       "id": "MSG_PA_Phase3_Loading__seg09",
-      "text": "Did you know the average apprentice balances pipe pressure without flooding the workshop?",
+      "text": "Almost. Mind that crooked seam on the eastern scaffold before my eye starts twitching.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2522,7 +2522,7 @@
     },
     {
       "id": "MSG_PA_Phase3_Loading__seg10",
-      "text": "Did you know the average apprentice burns midnight tallow out of devotion to humankind?",
+      "text": "Keep those Brass Steam Turbines roaring cleanly while the carriage clears the upper storm wards.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2531,7 +2531,7 @@
     },
     {
       "id": "MSG_PA_Phase3_Loading__seg11",
-      "text": "Take heart from your peers, apprentice. Best of luck in Phase 4.",
+      "text": "Soon the High Conclave will have no choice but to stare upward and admit who truly rules the craft.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2540,7 +2540,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Completed__seg00",
-      "text": "Phase 4 of the Great Work is complete. If audacity were graded on my ledgers, yours would merit gold leaf.",
+      "text": "Phase Four conquered! My Spire now casts a shadow broad enough to ruin Lady Morwenna's prized moon-lily garden.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2549,7 +2549,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Completed__seg01",
-      "text": "Even so, our realm's salvation sits within reach — do not falter now.",
+      "text": "She sent a scathing parchment complaining about altered wind currents. I replied with a thank-you note and dried parsley.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2558,7 +2558,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Completed__seg02",
-      "text": "Feel the gravity upon your shoulders, yet know you do not stand alone.",
+      "text": "Truly, nothing tastes sweeter than aged Ember-grape wine paired with a rival's audible teeth-grinding.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2567,7 +2567,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Completed__seg03",
-      "text": "I am watching over you, and I know full well what hangs in the balance.",
+      "text": "Your workshop down in Elderglen has grown delightfully monstrous, though the soot drifting near my balcony remains a crime.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2576,7 +2576,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Completed__seg04",
-      "text": "This reaches far beyond Elderglen. Your craft shall echo across the wider firmament.",
+      "text": "Still, even I must confess your Sky-Silver plates and Astral Conduits perform passably well under my supervision.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2585,7 +2585,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Completed__seg05",
-      "text": "You may suspect an old mage of theatrics. You will understand once the Spire is crowned.",
+      "text": "One final tier of high sorcery remains before my Spire pierces the starry vault itself.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2594,7 +2594,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Completed__seg06",
-      "text": "Phase 5 awaits. Give me your finest sorcery.",
+      "text": "Unlock the final grimoire, Apprentice, and stop dawdling. Immortality waits on nobody's sore feet.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2603,7 +2603,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Loading__seg00",
-      "text": "Welcome to the Apprentice's Blackout and Burnout Proclamation... A little Guild jest.",
+      "text": "Behold the fourth ascension! Cartloads of Astral Chronometer Cores and Starfire Propulsion Engines soaring upward while you stand there blinking through coal dust.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2612,7 +2612,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Loading__seg01",
-      "text": "You know the rite by now: pull the lever, and the enchanted mechanisms take command.",
+      "text": "Feel that tremor under your boots? That is the sound of five centuries of Conclave tradition cracking down the middle.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2621,7 +2621,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Loading__seg02",
-      "text": "Think of the candles and sweat wasted if you forged every piece by hand.",
+      "text": "Vaelen swore nobody could bind Void-Shard Ore and Sky-Silver into continuous automated craft without blowing up half a province.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2630,7 +2630,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Loading__seg03",
-      "text": "Some labors truly belong to gears and runes.",
+      "text": "To be fair, I fully expected you to blow up at least two hills by midweek. What a pleasant surprise.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2639,7 +2639,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Loading__seg04",
-      "text": "Phase 5 invokes secrets of the Philosopher's Stone beyond mortal wit, so trust my counsel and Guild law.",
+      "text": "Do not misunderstand me; my watchful eye carried the heavy burden of glaring sternly at your mistakes.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2648,7 +2648,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Loading__seg05",
-      "text": "Indulging every question costs hours we lack. All will be well, provided you tend your duty.",
+      "text": "Without my piercing disapproval beaming down from the High Sanctum, your Conduit Lines would surely have tangled into knots.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2657,7 +2657,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Loading__seg06",
-      "text": "We have weathered so much together already, have we not?",
+      "text": "Just look at the Spire climbing past the thunderheads now, gleaming like a blade aimed at the Council's pride.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2666,7 +2666,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Loading__seg07",
-      "text": "So hold steady. Keep your earlier tribute lines flowing,",
+      "text": "Keep your head low and your furnaces hotter. Only one supreme phase separates me from absolute legend.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2675,7 +2675,7 @@
     },
     {
       "id": "MSG_PA_Phase4_Loading__seg08",
-      "text": "and lay out your new workshops with foresight rather than scrambling at the eleventh hour.",
+      "text": "When this batch locks into the upper crown, I am commissioning a marble statue of myself to celebrate.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2684,7 +2684,7 @@
     },
     {
       "id": "MSG_PA_Phase5_Completed__seg00",
-      "text": "Phase 5 is complete. Return to the Spire of Ascension once your final relics are bound into the Great Work.",
+      "text": "Phase Five is complete! Every sacred mechanism, every arcane lock, every last gilded sigil is mine!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2693,7 +2693,7 @@
     },
     {
       "id": "MSG_PA_Phase5_Completed__seg01",
-      "text": "The ascension rite may then be triggered there. While it charges, kindly do not break anything.",
+      "text": "Do you hear that deafening silence from the High Conclave? That is nine pompous fools dropping their gilded goblets.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2702,7 +2702,7 @@
     },
     {
       "id": "MSG_PA_Phase5_Completed__seg02",
-      "text": "Mend any fault at once with crisp precision.",
+      "text": "After months of ledger bills, noisy bellows, and your profoundly ungraceful stumbling, the Great Work stands finished.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2711,7 +2711,7 @@
     },
     {
       "id": "MSG_PA_Phase5_Completed__seg03",
-      "text": "See that your power network remains rock steady.",
+      "text": "Wait, before the heavens crack open, let me straighten my collar in the looking glass. Priorities matter.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2720,7 +2720,7 @@
     },
     {
       "id": "MSG_PA_Phase5_Completed__seg04",
-      "text": "Better yet, touch nothing at all. Stand close to the Spire — this will only take a breath.",
+      "text": "Now throw open the final seals, Apprentice, and witness Grand Archmage Aldric ascend into eternal annoyance for his enemies!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2729,7 +2729,7 @@
     },
     {
       "id": "MSG_PA_Phase5_Loading__seg00",
-      "text": "Unsurprisingly, another proclamation awaits — though fret not, I have polished the illuminations.",
+      "text": "There rises the fifth and final tribute! Watch those Astral Sigil Lattices and Grand Grimoire Nexuses climb toward the waiting heavens!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2738,7 +2738,7 @@
     },
     {
       "id": "MSG_PA_Phase5_Loading__seg01",
-      "text": "This final offering will stand as the grandest deed you have ever wrought.",
+      "text": "I have dreamed of this moment since Vaelen mocked my dissertation on self-stirring cauldrons forty winters ago.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2747,7 +2747,7 @@
     },
     {
       "id": "MSG_PA_Phase5_Loading__seg02",
-      "text": "Take one heartbeat to marvel at how far you have come. ... Splendid, that is plenty.",
+      "text": "Every furnace, every turbine, every humming conduit down in Elderglen has led straight to this glorious vengeance.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2756,7 +2756,7 @@
     },
     {
       "id": "MSG_PA_Phase5_Loading__seg03",
-      "text": "Thus ends the Realmward Salvation charter.",
+      "text": "My ceremonial robes are pressed, my best crystal flute is filled, and my victory speech runs sixteen pages.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2765,7 +2765,7 @@
     },
     {
       "id": "MSG_PA_Phase5_Loading__seg04",
-      "text": "All that remains is waiting for the automated Phase 5 transmutation to finish.",
+      "text": "You, naturally, are mentioned in a brisk footnote regarding dirt displacement and tireless hauling.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2774,7 +2774,7 @@
     },
     {
       "id": "MSG_PA_Phase5_Loading__seg05",
-      "text": "Simply throw the lever, and further counsel shall follow when the stars align.",
+      "text": "Hold steady while the final crown settles. In moments, history begins spelling greatness with an A!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2783,7 +2783,7 @@
     },
     {
       "id": "MSG_PA_SpaceElevator__seg00",
-      "text": "The Great Work is initialized. Well struck, apprentice.",
+      "text": "By the sunken stars... you actually erected the Spire of Ascension without dropping a spire-beam on the Keep!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2792,7 +2792,7 @@
     },
     {
       "id": "MSG_PA_SpaceElevator__seg01",
-      "text": "The Spire of Ascension will now attune automatically with my celestial anchor above Elderglen.",
+      "text": "Look at that glorious monolith piercing the valley haze. It possesses all the towering elegance of my own posture.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2801,7 +2801,7 @@
     },
     {
       "id": "MSG_PA_SpaceElevator__seg02",
-      "text": "The Great Work unfolds in phases, each demanding crafted tribute delivered skyward through the Spire.",
+      "text": "Of course, your clumsy thumbs only followed the lines my Architect's Staff schematic traced for you.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2810,7 +2810,7 @@
     },
     {
       "id": "MSG_PA_SpaceElevator__seg03",
-      "text": "Subsequent phases unlock higher tiers of forgotten craft to Craft, Automate, Explore, and Prosper.",
+      "text": "Still, I must admit the stone foundation looks shockingly level, considering how crookedly you walk.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2819,7 +2819,7 @@
     },
     {
       "id": "MSG_PA_SpaceElevator__seg04",
-      "text": "Allow me plain candor: this tower anchors the Realmward Salvation charter, the grandest undertaking in mortal history.",
+      "text": "That magnificent needle is our sole bridge to the High Sanctum's tribute vaults and the Great Work itself.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2828,7 +2828,7 @@
     },
     {
       "id": "MSG_PA_SpaceElevator__seg05",
-      "text": "Our homeland stands in peril, and only Guild apprentices carry hope. The Order counts on you... humanity counts on you.",
+      "text": "Feed it crafted offerings in vast, obsessive heaps so I can dangle progress right under Archmage Vaelen's twitching nose.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2837,7 +2837,7 @@
     },
     {
       "id": "MSG_PA_SpaceElevator__seg06",
-      "text": "Do not disappoint Master Aldric.",
+      "text": "Now stop gawking like a bog-trotter and start weaving Wooden Roller Belts straight into its base!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2846,7 +2846,7 @@
     },
     {
       "id": "MSG_Weather_RainSeen__seg00",
-      "text": "Goodness... it is raining kittens and hounds out there.",
+      "text": "Rain? Splendid. Listen to that racket drumming on my eaves while your boots churn Elderglen into soup. Keep forging anyway!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2855,7 +2855,7 @@
     },
     {
       "id": "MSG_Weather_RainbowSeen__seg00",
-      "text": "Old Guild chronicles claim that simpler folk once believed chasing such a prismatic sky-arch",
+      "text": "Hold everything! Are those seven shimmering bands arching above Elderglen right now?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2864,7 +2864,7 @@
     },
     {
       "id": "MSG_Weather_RainbowSeen__seg01",
-      "text": "would lead directly to a cauldron of minted gold.",
+      "text": "Clearly the very heavens felt moved to drape brocade ribbons in honor of my immaculate presence.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2873,7 +2873,7 @@
     },
     {
       "id": "MSG_Weather_RainbowSeen__seg02",
-      "text": "Closer scholarship confirms that fortune comes from steady rollers, shrewd charters, and inheriting an uncle's tower.",
+      "text": "Drink it in briefly, Apprentice, then go polish a Smelted Copper Bar. Beauty this radiant is wasted on dirt-smudged labor.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",

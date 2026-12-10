@@ -484,23 +484,23 @@ def _make_masonry_wm_tower_parts(mats: dict[str, bpy.types.Material], col: bpy.t
     parts.append(_part("Mwm_OctUpper", _oct_ring_frustum(5.20, 12.20, 2.38, 1.88), stone, col, 0.025, bevel_segments=1))
 
     # Iron tension hoops & carved oak doorway + ember-lit mullioned windows
-    for hz, hr in ((3.20, 2.74), (6.80, 2.30), (10.80, 2.02)):
+    for hz, hr in ((3.20, 2.74), (5.10, 2.52), (10.80, 2.02)):
         parts.append(_part(f"Mwm_IronHoop_{hz:.1f}", mp.bm_tube_ring((0.0, 0.0, hz), hr, hr - 0.14, 0.18, 16, "Z"), iron, col, 0.0))
 
     # Front oak doorway arch & mullioned windows
     parts.append(_part("Mwm_DoorFrame", mp.bm_box((+2.68, 0.0, 1.55), (0.34, 1.38, 2.10)), stone, col, 0.02))
     parts.append(_part("Mwm_DoorLeaf", mp.bm_box((+2.72, 0.0, 1.48), (0.14, 1.02, 1.88)), oak, col, 0.01))
-    mp.add_mullioned_window(parts, "Mwm_WinF", (+2.14, 0.0, 7.60), 0.72, 1.15, 0.22, "+X", oak, iron, ember, col)
-    mp.add_mullioned_window(parts, "Mwm_WinR", (-2.14, 0.0, 7.60), 0.72, 1.15, 0.22, "-X", oak, iron, ember, col)
+    mp.add_mullioned_window(parts, "Mwm_WinF", (+2.12, 0.0, 7.25), 0.72, 1.15, 0.22, "+X", oak, iron, ember, col)
+    mp.add_mullioned_window(parts, "Mwm_WinR", (-2.12, 0.0, 7.25), 0.72, 1.15, 0.22, "-X", oak, iron, ember, col)
 
-    # 3. Cantilevered Octagonal Reefing Gallery Deck at Z = 9.40m
-    parts.append(_part("Mwm_GalleryDeck", _oct_ring_frustum(9.10, 9.45, 2.85, 2.85), oak, col, 0.015))
-    parts.append(_part("Mwm_GalleryRail", mp.bm_tube_ring((0.0, 0.0, 10.20), 2.78, 2.66, 0.14, 16, "Z"), brass, col, 0.0))
+    # 3. Cantilevered Octagonal Reefing Gallery Deck at Z = 6.55m (Top Rail Z = 7.30m, 0.69m below lowest sail tip 8.06m)
+    parts.append(_part("Mwm_GalleryDeck", _oct_ring_frustum(6.20, 6.55, 3.05, 3.05), oak, col, 0.015))
+    parts.append(_part("Mwm_GalleryRail", mp.bm_tube_ring((0.0, 0.0, 7.30), 2.98, 2.86, 0.14, 16, "Z"), brass, col, 0.0))
     for k in range(8):
         th = math.radians(k * 45.0)
-        rx, ry = 2.72 * math.cos(th), 2.72 * math.sin(th)
-        parts.append(_part(f"Mwm_GalPost_{k}", mp.bm_box((rx, ry, 9.82), (0.14, 0.14, 0.78)), oak, col, 0.0))
-        parts.append(_part(f"Mwm_GalCorbel_{k}", mp.bm_beam((2.00 * math.cos(th), 2.00 * math.sin(th), 8.20), (rx, ry, 9.15), 0.20, 0.20), oak, col, 0.0))
+        rx, ry = 2.92 * math.cos(th), 2.92 * math.sin(th)
+        parts.append(_part(f"Mwm_GalPost_{k}", mp.bm_box((rx, ry, 6.92), (0.14, 0.14, 0.78)), oak, col, 0.0))
+        parts.append(_part(f"Mwm_GalCorbel_{k}", mp.bm_beam((2.15 * math.cos(th), 2.15 * math.sin(th), 5.25), (rx, ry, 6.25), 0.20, 0.20), oak, col, 0.0))
 
     # 4. Copper-Clad Dome Turret Cap (Z = 12.2..16.4m) + Brass Windshaft Bearing + Rear Fantail Vane
     parts.append(_part("Mwm_CapCurb", mp.bm_cylinder((0.0, 0.0, 12.45), 2.04, 0.56, 16, "Z"), brass, col, 0.0))
@@ -508,9 +508,9 @@ def _make_masonry_wm_tower_parts(mats: dict[str, bpy.types.Material], col: bpy.t
     parts.append(_part("Mwm_CapCone", mp.bm_cylinder((0.0, 0.0, 15.05), 1.94, 1.35, 20, "Z", radius2=0.35), copper, col, 0.0, sharp_angle_deg=45.0))
     parts.append(_part("Mwm_FinialSpire", mp.bm_cylinder((0.0, 0.0, 16.05), 0.24, 0.95, 12, "Z", radius2=0.04), brass, col, 0.0))
 
-    # Windshaft housing at (+1.95, 0.0, 13.60) receiving Sail Hub at (+2.25, 0.0, 13.60)
-    parts.append(_part("Mwm_ShaftBox", mp.bm_box((+1.55, 0.0, 13.60), (0.85, 0.78, 0.74)), iron, col, 0.01))
-    parts.append(_part("Mwm_ShaftFlange", mp.bm_cylinder((+2.00, 0.0, 13.60), 0.42, 0.24, 14, "X"), brass, col, 0.0))
+    # Windshaft housing at (+2.18, 0.0, 13.60) receiving Sail Hub at (+2.25, 0.0, 13.60)
+    parts.append(_part("Mwm_ShaftBox", mp.bm_box((+1.65, 0.0, 13.60), (1.05, 0.78, 0.74)), iron, col, 0.01))
+    parts.append(_part("Mwm_ShaftFlange", mp.bm_cylinder((+2.18, 0.0, 13.60), 0.42, 0.28, 14, "X"), brass, col, 0.0))
 
     # Ornate Rear Brass/Oak Fantail Rudder Wheel at X = -3.15, Z = 14.30
     for sy in (-0.42, +0.42):
@@ -572,24 +572,24 @@ def _make_masonry_wm_sail_parts(mats: dict[str, bpy.types.Material], col: bpy.ty
     canvas = mats["M_FF_SailCanvas"]
     parts: list[bpy.types.Object] = []
 
-    parts.append(_part("Msail_Shaft", mp.bm_cylinder((-0.14, 0.0, 0.0), 0.22, 0.52, 16, "X"), iron, col, 0.01))
-    parts.append(_part("Msail_Hub", mp.bm_cylinder((0.12, 0.0, 0.0), 0.44, 0.42, 12, "X"), oak, col, 0.015))
-    parts.append(_part("Msail_HubBand", mp.bm_cylinder((0.26, 0.0, 0.0), 0.46, 0.14, 14, "X"), brass, col, 0.008))
-    parts.append(_part("Msail_NoseCap", mp.bm_cylinder((0.46, 0.0, 0.0), 0.34, 0.28, 14, "X", radius2=0.10), brass, col, 0.01))
+    parts.append(_part("Msail_Shaft", mp.bm_cylinder((0.10, 0.0, 0.0), 0.22, 0.90, 16, "X"), iron, col, 0.01))
+    parts.append(_part("Msail_Hub", mp.bm_cylinder((0.46, 0.0, 0.0), 0.44, 0.42, 12, "X"), oak, col, 0.015))
+    parts.append(_part("Msail_HubBand", mp.bm_cylinder((0.60, 0.0, 0.0), 0.46, 0.14, 14, "X"), brass, col, 0.008))
+    parts.append(_part("Msail_NoseCap", mp.bm_cylinder((0.80, 0.0, 0.0), 0.34, 0.28, 14, "X", radius2=0.10), brass, col, 0.01))
 
     tilt_m = Matrix.Rotation(math.radians(14.0), 4, "Z")
     for k in range(4):
         arm_rot = Matrix.Rotation(math.radians(k * 90.0), 4, "X")
         arm_parts: list[bpy.types.Object] = []
-        arm_parts.append(_part(f"Msail_Stock_{k}", mp.bm_beam((0.12, 0.0, 0.26), (0.12, 0.0, 5.48), 0.24, 0.20), oak, col, 0.0))
-        arm_parts.append(_part(f"Msail_BrassStrut_{k}", mp.bm_beam((0.24, 0.0, 0.32), (0.24, 0.0, 5.20), 0.09, 0.06), brass, col, 0.0))
+        arm_parts.append(_part(f"Msail_Stock_{k}", mp.bm_beam((0.48, 0.0, 0.26), (0.48, 0.0, 5.48), 0.24, 0.20), oak, col, 0.0))
+        arm_parts.append(_part(f"Msail_BrassStrut_{k}", mp.bm_beam((0.60, 0.0, 0.32), (0.60, 0.0, 5.20), 0.09, 0.06), brass, col, 0.0))
         # Shuttered sail cloth from r = 1.15m .. 5.38m, width +0.08..+1.38m
-        arm_parts.append(_part(f"Msail_LeadHem_{k}", mp.bm_beam((0.16, -0.22, 1.15), (0.16, -0.22, 5.38), 0.08, 0.08), oak, col, 0.0))
-        arm_parts.append(_part(f"Msail_TrailHem_{k}", mp.bm_beam((0.16, +1.36, 1.15), (0.16, +1.28, 5.38), 0.08, 0.08), oak, col, 0.0))
+        arm_parts.append(_part(f"Msail_LeadHem_{k}", mp.bm_beam((0.52, -0.22, 1.15), (0.52, -0.22, 5.38), 0.08, 0.08), oak, col, 0.0))
+        arm_parts.append(_part(f"Msail_TrailHem_{k}", mp.bm_beam((0.52, +1.36, 1.15), (0.52, +1.28, 5.38), 0.08, 0.08), oak, col, 0.0))
         for j, zr in enumerate((1.15, 2.20, 3.25, 4.30, 5.35)):
             y_end = 1.36 if j < 2 else 1.28
-            arm_parts.append(_part(f"Msail_Bar_{k}_{j}", mp.bm_beam((0.16, -0.22, zr), (0.16, y_end, zr), 0.07, 0.07), oak, col, 0.0))
-        arm_parts.append(_part(f"Msail_Cloth_{k}", _make_cloth_panel_bm(1.18, 5.32, +0.08, +1.30, 0.14), canvas, col, 0.0))
+            arm_parts.append(_part(f"Msail_Bar_{k}_{j}", mp.bm_beam((0.52, -0.22, zr), (0.52, y_end, zr), 0.07, 0.07), oak, col, 0.0))
+        arm_parts.append(_part(f"Msail_Cloth_{k}", _make_cloth_panel_bm(1.18, 5.32, +0.08, +1.30, 0.50), canvas, col, 0.0))
 
         full_m = arm_rot @ tilt_m
         for ap in arm_parts:
@@ -692,9 +692,12 @@ def build_masonry_windmill() -> None:
 def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     only_boiler = "--only-boiler" in argv
-    build_steam_boiler()
-    if not only_boiler:
+    only_windmill = "--only-windmill" in argv
+    if not only_windmill:
+        build_steam_boiler()
+    if not only_boiler and not only_windmill:
         build_steam_turbine()
+    if not only_boiler:
         build_masonry_windmill()
     return 0
 

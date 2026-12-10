@@ -1,4 +1,7 @@
 {
+  "save_dirs": [
+    "/FantisFactory/Audio/VO"
+  ],
   "sound_waves": [
     {
       "name": "VO_MSG_IntroSequence",

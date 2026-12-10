@@ -1,12 +1,6 @@
 {
   "icons": [
     {
-      "name": "T_FF_Slide_AscensionCrest",
-      "dest_folder": "/FantisFactory/UI/Slides",
-      "kind": "ui_clamp",
-      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_AscensionCrest.png"
-    },
-    {
       "name": "T_FF_Slide_AstrolabeInner",
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
@@ -61,6 +55,12 @@
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S0_TopBanner.png"
     },
     {
+      "name": "T_FF_Slide_P1_S1_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S1_Backdrop.png"
+    },
+    {
       "name": "T_FF_Slide_P1_S1_Blueprint",
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
@@ -77,6 +77,12 @@
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S1_Item0.png"
+    },
+    {
+      "name": "T_FF_Slide_P1_S2_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S2_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P1_S2_Card0",
@@ -113,6 +119,12 @@
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S2_Ribbon.png"
+    },
+    {
+      "name": "T_FF_Slide_P1_S3_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S3_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P1_S3_Header",
@@ -169,6 +181,12 @@
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S0_TopBanner.png"
     },
     {
+      "name": "T_FF_Slide_P2_S1_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S1_Backdrop.png"
+    },
+    {
       "name": "T_FF_Slide_P2_S1_Blueprint",
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
@@ -197,6 +215,12 @@
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S1_Item2.png"
+    },
+    {
+      "name": "T_FF_Slide_P2_S2_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S2_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P2_S2_Card0",
@@ -233,6 +257,12 @@
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S2_Ribbon.png"
+    },
+    {
+      "name": "T_FF_Slide_P2_S3_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S3_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P2_S3_Header",
@@ -289,6 +319,12 @@
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S0_TopBanner.png"
     },
     {
+      "name": "T_FF_Slide_P3_S1_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S1_Backdrop.png"
+    },
+    {
       "name": "T_FF_Slide_P3_S1_Blueprint",
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
@@ -317,6 +353,12 @@
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S1_Item2.png"
+    },
+    {
+      "name": "T_FF_Slide_P3_S2_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S2_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P3_S2_Card0",
@@ -353,6 +395,12 @@
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S2_Stamp.png"
+    },
+    {
+      "name": "T_FF_Slide_P3_S3_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S3_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P3_S3_Header",
@@ -397,6 +445,12 @@
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S3_Spire.png"
     },
     {
+      "name": "T_FF_Slide_P3_S4_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S4_Backdrop.png"
+    },
+    {
       "name": "T_FF_Slide_P3_S4_Card0",
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
@@ -427,6 +481,12 @@
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S4_Plaque.png"
     },
     {
+      "name": "T_FF_Slide_P4_S0_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S0_Backdrop.png"
+    },
+    {
       "name": "T_FF_Slide_P4_S0_BotBanner",
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
@@ -449,6 +509,12 @@
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S0_TopBanner.png"
+    },
+    {
+      "name": "T_FF_Slide_P4_S1_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S1_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P4_S1_Blueprint",
@@ -487,6 +553,12 @@
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S1_Item3.png"
     },
     {
+      "name": "T_FF_Slide_P4_S2_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S2_Backdrop.png"
+    },
+    {
       "name": "T_FF_Slide_P4_S2_Card0",
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
@@ -521,6 +593,12 @@
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S2_Ribbon.png"
+    },
+    {
+      "name": "T_FF_Slide_P4_S3_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S3_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P4_S3_Blueprint",
@@ -565,6 +643,12 @@
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S3_Req3.png"
     },
     {
+      "name": "T_FF_Slide_P4_S4_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S4_Backdrop.png"
+    },
+    {
       "name": "T_FF_Slide_P4_S4_Card0",
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
@@ -587,6 +671,12 @@
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S4_Header.png"
+    },
+    {
+      "name": "T_FF_Slide_P5_S0_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S0_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P5_S0_BotBanner",
@@ -613,6 +703,12 @@
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S0_TopBanner.png"
     },
     {
+      "name": "T_FF_Slide_P5_S1_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S1_Backdrop.png"
+    },
+    {
       "name": "T_FF_Slide_P5_S1_Card0",
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
@@ -635,6 +731,12 @@
       "dest_folder": "/FantisFactory/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S1_Stamp.png"
+    },
+    {
+      "name": "T_FF_Slide_P5_S2_Backdrop",
+      "dest_folder": "/FantisFactory/UI/Slides",
+      "kind": "ui_clamp",
+      "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S2_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P5_S2_Card0",

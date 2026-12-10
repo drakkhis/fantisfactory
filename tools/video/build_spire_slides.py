@@ -2,8 +2,8 @@
 """
 Generate animated medieval parchment Space Elevator ("Spire of Ascension")
 slideshow layers, UE5 import manifest, C++ slide layout manifest, and 5 QA
-contact sheets matching Master Aldric's Phases 1-5 voiceovers and the
-FantisFactory Drop Pod intro cinematic aesthetic.
+contact sheets matching Master Aldric's Phases 1-5 voiceovers and Mode A
+Nano Banana 3 illuminated parchment plates.
 """
 
 from __future__ import annotations
@@ -13,20 +13,20 @@ import math
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 sys.path.insert(0, str(REPO_ROOT / "tools" / "video"))
 
 from generate_sender_logo_textures import remove_chroma_green  # noqa: E402
-from build_intro_video import find_font, make_guild_seal, make_parchment_canvas  # noqa: E402
+from build_intro_video import find_font, make_parchment_canvas  # noqa: E402
 
 INTRO_PLATES_DIR = REPO_ROOT / "assets" / "video" / "intro_plates"
 SPIRE_PLATES_DIR = REPO_ROOT / "assets" / "video" / "spire_plates"
+VO_MANIFEST_PATH = REPO_ROOT / "assets" / "audio" / "ada_vo" / "ada_vo_manifest.json"
 OUT_ROOT = REPO_ROOT / "assets" / "video" / "spire_slides"
 UE_LAYERS_DIR = OUT_ROOT / "ue_layers"
 UE_MANIFEST_PATH = REPO_ROOT / "assets" / "packs" / "manifests" / "ue_import_manifest_spire_slides.json"
@@ -67,11 +67,11 @@ INK_WARM = (94, 62, 26, 255)
 GOLD_BRIGHT = (224, 178, 84, 255)
 GOLD_MID = (182, 138, 56, 255)
 GOLD_DARK = (128, 92, 34, 255)
-IRONWOOD_BG = (30, 21, 15, 242)
+IRONWOOD_BG = (30, 21, 15, 244)
 CREAM_GOLD = (248, 230, 182, 255)
 CREAM_SOFT = (232, 208, 154, 255)
-PARCHMENT_CARD = (246, 235, 208, 240)
-STAMP_RED = (118, 24, 24, 246)
+PARCHMENT_CARD = (246, 235, 208, 242)
+STAMP_RED = (118, 24, 24, 248)
 STAMP_TEXT = (252, 238, 192, 255)
 
 
@@ -98,7 +98,7 @@ class SlideSpec:
     start_sub_idx: int
     slide_start_sec: float
     display_duration_sec: float
-    hero_tex: str  # Empty if no center hero crest
+    hero_tex: str  # Empty if none; 1280x720 for Mode A backdrop; 530x530 for Guild Crest splash
     hero_x: int
     hero_y: int
     hero_w: int
@@ -129,6 +129,52 @@ class FontKit:
 
 def _ue_tex_path(tex_name: str) -> str:
     return f"/FantisFactory/UI/Slides/{tex_name}.{tex_name}"
+
+
+def _find_mode_a_plate(phase: int, slide_idx: int) -> Path | None:
+    matches = sorted(SPIRE_PLATES_DIR.glob(f"plate_spire_p{phase}_s{slide_idx}_*.png"))
+    if not matches:
+        return None
+    if len(matches) > 1:
+        raise RuntimeError(f"Multiple Mode A plates matched p{phase}_s{slide_idx}: {[p.name for p in matches]}")
+    return matches[0]
+
+
+def _prepare_mode_a_backdrop(phase: int, slide_idx: int) -> str | None:
+    src = _find_mode_a_plate(phase, slide_idx)
+    if src is None:
+        return None
+    tex_name = f"T_FF_Slide_P{phase}_S{slide_idx}_Backdrop"
+    with Image.open(src) as im:
+        rgb = im.convert("RGB")
+        if rgb.size != (VIRTUAL_W, VIRTUAL_H):
+            rgb = rgb.resize((VIRTUAL_W, VIRTUAL_H), Image.Resampling.LANCZOS)
+        UE_LAYERS_DIR.mkdir(parents=True, exist_ok=True)
+        rgb.save(UE_LAYERS_DIR / f"{tex_name}.png", "PNG")
+    return _ue_tex_path(tex_name)
+
+
+def _load_vo_phase_timings() -> dict[str, tuple[float, list[float]]]:
+    data = json.loads(VO_MANIFEST_PATH.read_text(encoding="utf-8"))
+    out: dict[str, tuple[float, list[float]]] = {}
+    for msg in data.get("messages", []):
+        name = msg.get("assetName", "")
+        if name.startswith("MSG_PA_Phase") and name.endswith("_Loading"):
+            offs = [float(s["audioOffsetSec"]) for s in msg.get("subtitles", [])]
+            out[name] = (float(msg["totalDurationSec"]), offs)
+    expected = {
+        "MSG_PA_Phase1_Loading": 8,
+        "MSG_PA_Phase2_Loading": 8,
+        "MSG_PA_Phase3_Loading": 12,
+        "MSG_PA_Phase4_Loading": 9,
+        "MSG_PA_Phase5_Loading": 6,
+    }
+    for name, cnt in expected.items():
+        if name not in out:
+            raise KeyError(f"Missing {name} in {VO_MANIFEST_PATH}")
+        if len(out[name][1]) != cnt:
+            raise RuntimeError(f"{name}: expected {cnt} subtitles, got {len(out[name][1])}")
+    return out
 
 
 def _crop_and_save_layer(canvas_2x: Image.Image, tex_name: str, pad_1x: int = 2) -> tuple[int, int, int, int]:
@@ -172,6 +218,23 @@ def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFon
     return lines
 
 
+def _fit_single_line_font(
+    draw: ImageDraw.ImageDraw,
+    fonts: FontKit,
+    style: str,
+    text: str,
+    max_w_2x: int,
+    start_size_1x: int,
+    min_size_1x: int = 11,
+) -> ImageFont.FreeTypeFont:
+    for sz in range(start_size_1x, min_size_1x - 1, -1):
+        cand = fonts.get(style, sz)
+        bbox = draw.textbbox((0, 0), text, font=cand)
+        if (bbox[2] - bbox[0]) <= max_w_2x:
+            return cand
+    return fonts.get(style, min_size_1x)
+
+
 def _draw_centered_text(
     draw: ImageDraw.ImageDraw,
     cx: int,
@@ -209,7 +272,7 @@ def _draw_ironwood_plaque_box(
 ) -> None:
     x0, y0, x1, y1 = rect
     draw = ImageDraw.Draw(canvas)
-    rad = 10 * SS
+    rad = 9 * SS
     draw.rounded_rectangle([x0 + 3 * SS, y0 + 4 * SS, x1 + 3 * SS, y1 + 4 * SS], radius=rad, fill=(12, 8, 5, 130))
     draw.rounded_rectangle([x0, y0, x1, y1], radius=rad, fill=IRONWOOD_BG)
     draw.rounded_rectangle([x0, y0, x1, y1], radius=rad, outline=GOLD_BRIGHT, width=2 * SS)
@@ -220,18 +283,10 @@ def _draw_ironwood_plaque_box(
     _draw_diamond(draw, x0 + dia_off, cy, 5 * SS, GOLD_BRIGHT, (74, 50, 18, 255))
     _draw_diamond(draw, x1 - dia_off, cy, 5 * SS, GOLD_BRIGHT, (74, 50, 18, 255))
 
-    max_inner_w = (x1 - x0) - (dia_off * 2 + 28 * SS)
+    max_inner_w = (x1 - x0) - (dia_off * 2 + 26 * SS)
     chosen_font = font
     if fonts_kit is not None and base_font_size_1x is not None:
-        sz = base_font_size_1x
-        while sz > 11:
-            cand = fonts_kit.get("bold", sz)
-            cb = draw.textbbox((0, 0), label, font=cand)
-            if (cb[2] - cb[0]) <= max_inner_w:
-                chosen_font = cand
-                break
-            sz -= 1
-            chosen_font = cand
+        chosen_font = _fit_single_line_font(draw, fonts_kit, "bold", label, max_inner_w, base_font_size_1x, min_size_1x=11)
 
     bbox = draw.textbbox((0, 0), label, font=chosen_font)
     tw = bbox[2] - bbox[0]
@@ -269,12 +324,11 @@ def _fit_icon_center(canvas: Image.Image, icon: Image.Image, cx: int, cy: int, b
 
 
 def _make_shared_assets(crest_plate: Image.Image) -> dict[str, str]:
-    """Build shared backgrounds, animated rings, ember motes, seal, arrow, and hero crests."""
+    """Build shared parchment, rotating rings, ember motes, seal, arrow, and Guild Crest."""
     shared_paths: dict[str, str] = {}
 
-    # 1. Parchment Canvas (1280x720 RGB) matching Drop Pod intro
+    # 1. Parchment Canvas (1280x720 RGB)
     parchment_full = make_parchment_canvas(crest_plate)
-    # Soft elliptical vignette
     y_lin = np.linspace(-1.0, 1.0, 1080, dtype=np.float32)[:, None]
     x_lin = np.linspace(-1.0, 1.0, 1920, dtype=np.float32)[None, :]
     r2 = (x_lin * x_lin) * 0.90 + (y_lin * y_lin) * 1.05
@@ -285,7 +339,7 @@ def _make_shared_assets(crest_plate: Image.Image) -> dict[str, str]:
     parchment_1x.save(UE_LAYERS_DIR / f"{p_canvas_name}.png", "PNG")
     shared_paths["parchment"] = _ue_tex_path(p_canvas_name)
 
-    # 2. Rotating Astrolabe Outer (680x680 RGBA) & Inner (480x480 RGBA)
+    # 2. Rotating Astrolabe Outer (640x640 RGBA) & Inner (440x440 RGBA)
     def build_astrolabe_ring(tex_name: str, size_1x: int, radii_1x: list[int], ticks: bool) -> str:
         s2 = size_1x * SS
         img = Image.new("RGBA", (s2, s2), (0, 0, 0, 0))
@@ -324,7 +378,7 @@ def _make_shared_assets(crest_plate: Image.Image) -> dict[str, str]:
     shared_paths["astrolabe_outer"] = build_astrolabe_ring("T_FF_Slide_AstrolabeOuter", 640, [295, 250], True)
     shared_paths["astrolabe_inner"] = build_astrolabe_ring("T_FF_Slide_AstrolabeInner", 440, [196, 158], False)
 
-    # 3. Arcane Guild Wax Seal (192x192 RGBA, 2x supersampled with crisp proportional spire & rays)
+    # 3. Arcane Guild Wax Seal (192x192 RGBA)
     seal_s2 = 192 * SS
     seal_2x = Image.new("RGBA", (seal_s2, seal_s2), (0, 0, 0, 0))
     sd = ImageDraw.Draw(seal_2x)
@@ -373,7 +427,7 @@ def _make_shared_assets(crest_plate: Image.Image) -> dict[str, str]:
     Image.fromarray(mote_rgba, mode="RGBA").save(UE_LAYERS_DIR / f"{mote_name}.png", "PNG")
     shared_paths["ember_mote"] = _ue_tex_path(mote_name)
 
-    # 5. Guild Crest Circular Feathered Cutout (640x640 RGBA)
+    # 5. Guild Crest Circular Feathered Cutout (640x640 RGBA for P1-P3 splash slides)
     crest_crop = crest_plate.crop((520, 85, 1400, 965)).resize((640, 640), Image.Resampling.LANCZOS).convert("RGBA")
     cy_grid, cx_grid = np.mgrid[0:640, 0:640].astype(np.float32)
     dr = np.sqrt(((cx_grid - 320.0) / 306.0) ** 2 + ((cy_grid - 320.0) / 306.0) ** 2)
@@ -384,18 +438,7 @@ def _make_shared_assets(crest_plate: Image.Image) -> dict[str, str]:
     Image.fromarray(c_arr, mode="RGBA").save(UE_LAYERS_DIR / f"{crest_name}.png", "PNG")
     shared_paths["guild_crest"] = _ue_tex_path(crest_name)
 
-    # 6. Phase 5 Radiant Ascension Crest Cutout (640x640 RGBA from plate_spire_p5_ascension.png)
-    p5_plate = Image.open(SPIRE_PLATES_DIR / "plate_spire_p5_ascension.png").convert("RGB")
-    p5_crop = p5_plate.crop((318, 12, 1058, 752)).resize((640, 640), Image.Resampling.LANCZOS).convert("RGBA")
-    dr5 = np.sqrt(((cx_grid - 320.0) / 310.0) ** 2 + ((cy_grid - 320.0) / 310.0) ** 2)
-    p5_alpha = np.clip(1.0 - (dr5 - 0.74) / 0.22, 0.0, 1.0) ** 1.5
-    p5_arr = np.asarray(p5_crop, dtype=np.uint8).copy()
-    p5_arr[:, :, 3] = np.clip(p5_alpha * 255.0, 0, 255).astype(np.uint8)
-    p5_crest_name = "T_FF_Slide_AscensionCrest"
-    Image.fromarray(p5_arr, mode="RGBA").save(UE_LAYERS_DIR / f"{p5_crest_name}.png", "PNG")
-    shared_paths["ascension_crest"] = _ue_tex_path(p5_crest_name)
-
-    # 7. Ornate Gilded Brass Arrow (144x72 RGBA)
+    # 6. Ornate Gilded Brass Arrow (144x72 RGBA)
     aw, ah = 144 * SS, 72 * SS
     arr_im = Image.new("RGBA", (aw, ah), (0, 0, 0, 0))
     ad = ImageDraw.Draw(arr_im)
@@ -439,35 +482,44 @@ def _render_header_beat(
     subtitle: str,
     start_sec: float = 0.0,
     anim_dur: float = 0.42,
+    compact_for_ribbon: bool = False,
 ) -> BeatSpec:
+    """Render top banner strictly inside y=0..112 (above Mode A y=128 plate border)."""
     c2 = Image.new("RGBA", (VIRTUAL_W * SS, VIRTUAL_H * SS), (0, 0, 0, 0))
     draw = ImageDraw.Draw(c2)
     cx = (VIRTUAL_W * SS) // 2
 
-    f_title = fonts.get("bold", 30)
-    bbox = draw.textbbox((0, 0), title, font=f_title)
-    pw = max(640 * SS, (bbox[2] - bbox[0]) + 140 * SS)
-    pw = min(1040 * SS, pw)
-    x0 = cx - pw // 2
-    x1 = cx + pw // 2
-    _draw_ironwood_plaque_box(c2, (x0, 22 * SS, x1, 80 * SS), title, f_title)
+    if compact_for_ribbon:
+        box_top, box_bot = 8 * SS, 50 * SS
+        sub_y = 54 * SS
+        line_y = 65 * SS
+        title_sz, sub_sz = 24, 16
+    else:
+        box_top, box_bot = 10 * SS, 62 * SS
+        sub_y = 70 * SS
+        line_y = 82 * SS
+        title_sz, sub_sz = 28, 18
 
-    f_sub = fonts.get("bold", 20)
+    f_title = _fit_single_line_font(draw, fonts, "bold", title, 920 * SS, title_sz, min_size_1x=18)
+    bbox = draw.textbbox((0, 0), title, font=f_title)
+    pw = max(580 * SS, min(1040 * SS, (bbox[2] - bbox[0]) + 130 * SS))
+    _draw_ironwood_plaque_box(c2, (cx - pw // 2, box_top, cx + pw // 2, box_bot), title, f_title)
+
+    f_sub = _fit_single_line_font(draw, fonts, "bold", subtitle, 860 * SS, sub_sz, min_size_1x=13)
     sbbox = draw.textbbox((0, 0), subtitle, font=f_sub)
     sw = sbbox[2] - sbbox[0]
-    line_y = 104 * SS
     _draw_centered_text(
         draw,
         cx,
-        92 * SS,
+        sub_y,
         subtitle,
         f_sub,
         fill=INK_CRIMSON,
-        shadow=(252, 240, 212, 210),
+        shadow=(252, 240, 212, 235),
         shadow_off=(SS, SS),
     )
-    half_gap = sw // 2 + 18 * SS
-    line_outer = min(560 * SS, max(half_gap + 90 * SS, 380 * SS))
+    half_gap = sw // 2 + 16 * SS
+    line_outer = min(560 * SS, max(half_gap + 75 * SS, 380 * SS))
     if line_outer > half_gap + 14 * SS:
         draw.line([(cx - line_outer, line_y), (cx - half_gap, line_y)], fill=GOLD_DARK, width=2 * SS)
         draw.line([(cx + half_gap, line_y), (cx + line_outer, line_y)], fill=GOLD_DARK, width=2 * SS)
@@ -487,18 +539,18 @@ def _render_plaque_beat(
     start_sec: float,
     anim_style: str = "SlideUp",
     anim_dur: float = 0.42,
-    font_size_1x: int = 24,
+    font_size_1x: int = 21,
     min_w_1x: int = 580,
     max_w_1x: int = 920,
-    height_1x: int = 58,
+    height_1x: int = 50,
+    center_x_1x: int = VIRTUAL_W // 2,
 ) -> BeatSpec:
     c2 = Image.new("RGBA", (VIRTUAL_W * SS, VIRTUAL_H * SS), (0, 0, 0, 0))
     draw = ImageDraw.Draw(c2)
-    f = fonts.get("bold", font_size_1x)
+    f = _fit_single_line_font(draw, fonts, "bold", text, (max_w_1x - 96) * SS, font_size_1x, min_size_1x=13)
     bbox = draw.textbbox((0, 0), text, font=f)
-    pw = max(min_w_1x * SS, (bbox[2] - bbox[0]) + 110 * SS)
-    pw = min(max_w_1x * SS, pw)
-    cx = (VIRTUAL_W * SS) // 2
+    pw = max(min_w_1x * SS, min(max_w_1x * SS, (bbox[2] - bbox[0]) + 100 * SS))
+    cx = center_x_1x * SS
     cy = center_y_1x * SS
     hh = (height_1x * SS) // 2
     _draw_ironwood_plaque_box(c2, (cx - pw // 2, cy - hh, cx + pw // 2, cy + hh), text, f)
@@ -516,23 +568,35 @@ def _render_ribbon_beat(
     start_sec: float,
     anim_style: str = "FadeIn",
     anim_dur: float = 0.40,
-    font_size_1x: int = 19,
+    font_size_1x: int = 17,
+    height_1x: int = 34,
+    max_w_1x: int = 860,
 ) -> BeatSpec:
     c2 = Image.new("RGBA", (VIRTUAL_W * SS, VIRTUAL_H * SS), (0, 0, 0, 0))
     draw = ImageDraw.Draw(c2)
-    f = fonts.get("bold", font_size_1x)
+    f = _fit_single_line_font(draw, fonts, "bold", text, (max_w_1x - 84) * SS, font_size_1x, min_size_1x=12)
     bbox = draw.textbbox((0, 0), text, font=f)
-    pw = (bbox[2] - bbox[0]) + 92 * SS
-    ph = 38 * SS
+    pw = min(max_w_1x * SS, (bbox[2] - bbox[0]) + 86 * SS)
+    ph = height_1x * SS
     cx, cy = cx_1x * SS, cy_1x * SS
     x0, y0, x1, y1 = cx - pw // 2, cy - ph // 2, cx + pw // 2, cy + ph // 2
 
     draw.rounded_rectangle([x0 + 2 * SS, y0 + 2 * SS, x1 + 2 * SS, y1 + 2 * SS], radius=8 * SS, fill=(14, 9, 4, 90))
-    draw.rounded_rectangle([x0, y0, x1, y1], radius=8 * SS, fill=(244, 228, 190, 244), outline=GOLD_DARK, width=2 * SS)
-    draw.rounded_rectangle([x0 + 4 * SS, y0 + 4 * SS, x1 - 4 * SS, y1 - 4 * SS], radius=6 * SS, outline=GOLD_BRIGHT, width=SS)
-    _draw_diamond(draw, x0 + 18 * SS, cy, 5 * SS, INK_CRIMSON, GOLD_DARK)
-    _draw_diamond(draw, x1 - 18 * SS, cy, 5 * SS, INK_CRIMSON, GOLD_DARK)
-    _draw_centered_text(draw, cx, y0 + 8 * SS, text, f, fill=INK_DARK, shadow=(255, 248, 224, 200), shadow_off=(SS, SS))
+    draw.rounded_rectangle([x0, y0, x1, y1], radius=8 * SS, fill=(244, 228, 190, 246), outline=GOLD_DARK, width=2 * SS)
+    draw.rounded_rectangle([x0 + 4 * SS, y0 + 4 * SS, x1 - 4 * SS, y1 - 4 * SS], radius=5 * SS, outline=GOLD_BRIGHT, width=SS)
+    _draw_diamond(draw, x0 + 18 * SS, cy, 4 * SS, INK_CRIMSON, GOLD_DARK)
+    _draw_diamond(draw, x1 - 18 * SS, cy, 4 * SS, INK_CRIMSON, GOLD_DARK)
+    th = bbox[3] - bbox[1]
+    _draw_centered_text(
+        draw,
+        cx,
+        cy - th // 2 - SS,
+        text,
+        f,
+        fill=INK_DARK,
+        shadow=(255, 248, 224, 200),
+        shadow_off=(SS, SS),
+    )
     x, y, w, h = _crop_and_save_layer(c2, tex_name)
     return BeatSpec(slot_id, tex_name, x, y, w, h, start_sec, anim_dur, anim_style)
 
@@ -546,19 +610,19 @@ def _render_wax_stamp_beat(
     cy_1x: int,
     angle_deg: float,
     start_sec: float,
-    font_size_1x: int = 21,
+    font_size_1x: int = 19,
 ) -> BeatSpec:
     """Render an angled crimson-and-gold wax-ribbon seal stamp on transparent canvas."""
     c2 = Image.new("RGBA", (VIRTUAL_W * SS, VIRTUAL_H * SS), (0, 0, 0, 0))
-    f = fonts.get("bold", font_size_1x)
     tmp_draw = ImageDraw.Draw(c2)
+    f = _fit_single_line_font(tmp_draw, fonts, "bold", text, 760 * SS, font_size_1x, min_size_1x=14)
     bbox = tmp_draw.textbbox((0, 0), text, font=f)
     tw = bbox[2] - bbox[0]
     th = bbox[3] - bbox[1]
 
-    bw = tw + 88 * SS
-    bh = max(48 * SS, th + 28 * SS)
-    pad = 24 * SS
+    bw = tw + 80 * SS
+    bh = max(42 * SS, th + 24 * SS)
+    pad = 20 * SS
     stamp = Image.new("RGBA", (bw + pad * 2, bh + pad * 2), (0, 0, 0, 0))
     sd = ImageDraw.Draw(stamp)
     x0, y0, x1, y1 = pad, pad, pad + bw, pad + bh
@@ -568,8 +632,8 @@ def _render_wax_stamp_beat(
     sd.rounded_rectangle([x0, y0, x1, y1], radius=rad, outline=GOLD_BRIGHT, width=3 * SS)
     sd.rounded_rectangle([x0 + 5 * SS, y0 + 5 * SS, x1 - 5 * SS, y1 - 5 * SS], radius=5 * SS, outline=(242, 206, 118, 215), width=SS)
     cy_s = (y0 + y1) // 2
-    _draw_diamond(sd, x0 + 18 * SS, cy_s, 6 * SS, GOLD_BRIGHT, (56, 12, 12, 255))
-    _draw_diamond(sd, x1 - 18 * SS, cy_s, 6 * SS, GOLD_BRIGHT, (56, 12, 12, 255))
+    _draw_diamond(sd, x0 + 17 * SS, cy_s, 5 * SS, GOLD_BRIGHT, (56, 12, 12, 255))
+    _draw_diamond(sd, x1 - 17 * SS, cy_s, 5 * SS, GOLD_BRIGHT, (56, 12, 12, 255))
 
     tx = (x0 + x1 - tw) // 2 - bbox[0]
     ty = (y0 + y1 - th) // 2 - bbox[1] - SS
@@ -587,87 +651,17 @@ def _render_wax_stamp_beat(
 
 def _draw_parchment_card_frame(canvas: Image.Image, x0: int, y0: int, x1: int, y1: int, accent_crimson: bool = False) -> None:
     d = ImageDraw.Draw(canvas)
-    rad = 12 * SS
-    d.rounded_rectangle([x0 + 4 * SS, y0 + 5 * SS, x1 + 4 * SS, y1 + 5 * SS], radius=rad, fill=(18, 11, 6, 120))
+    rad = 10 * SS
+    d.rounded_rectangle([x0 + 3 * SS, y0 + 4 * SS, x1 + 3 * SS, y1 + 4 * SS], radius=rad, fill=(18, 11, 6, 125))
     d.rounded_rectangle([x0, y0, x1, y1], radius=rad, fill=PARCHMENT_CARD)
-    d.rounded_rectangle([x0, y0, x1, y1], radius=rad, outline=(78, 54, 30, 235), width=3 * SS)
+    d.rounded_rectangle([x0, y0, x1, y1], radius=rad, outline=(78, 54, 30, 238), width=2 * SS)
     inner_col = INK_CRIMSON if accent_crimson else GOLD_BRIGHT
-    d.rounded_rectangle([x0 + 6 * SS, y0 + 6 * SS, x1 - 6 * SS, y1 - 6 * SS], radius=max(2, rad - 4 * SS), outline=inner_col, width=2 * SS)
-    for cx, cy in ((x0 + 14 * SS, y0 + 14 * SS), (x1 - 14 * SS, y0 + 14 * SS), (x0 + 14 * SS, y1 - 14 * SS), (x1 - 14 * SS, y1 - 14 * SS)):
-        _draw_diamond(d, cx, cy, 4 * SS, GOLD_BRIGHT, (78, 54, 30, 230))
+    d.rounded_rectangle([x0 + 5 * SS, y0 + 5 * SS, x1 - 5 * SS, y1 - 5 * SS], radius=max(2, rad - 3 * SS), outline=inner_col, width=max(1, SS))
+    for cx, cy in ((x0 + 11 * SS, y0 + 11 * SS), (x1 - 11 * SS, y0 + 11 * SS), (x0 + 11 * SS, y1 - 11 * SS), (x1 - 11 * SS, y1 - 11 * SS)):
+        _draw_diamond(d, cx, cy, 3 * SS, GOLD_BRIGHT, (78, 54, 30, 230))
 
 
-def _render_vertical_card_beat(
-    fonts: FontKit,
-    slot_id: str,
-    tex_name: str,
-    x_1x: int,
-    y_1x: int,
-    w_1x: int,
-    h_1x: int,
-    icon_src: Path | str | None,
-    title: str,
-    sub_label: str | None,
-    start_sec: float,
-    anim_style: str = "SlideUp",
-    anim_dur: float = 0.42,
-    chroma_key: bool = False,
-    custom_medallion: str | None = None,
-    badge_text: str | None = None,
-    italic_sub: bool = False,
-) -> BeatSpec:
-    c2 = Image.new("RGBA", (VIRTUAL_W * SS, VIRTUAL_H * SS), (0, 0, 0, 0))
-    x0, y0 = x_1x * SS, y_1x * SS
-    x1, y1 = (x_1x + w_1x) * SS, (y_1x + h_1x) * SS
-    _draw_parchment_card_frame(c2, x0, y0, x1, y1)
-
-    d = ImageDraw.Draw(c2)
-    cx = (x0 + x1) // 2
-
-    # Compute available icon area inside card
-    footer_h = (92 if sub_label else 64) * SS
-    if badge_text:
-        footer_h += 38 * SS
-    icon_top = y0 + 18 * SS
-    icon_bot = y1 - footer_h
-    icon_box = max(64 * SS, min((w_1x - 44) * SS, icon_bot - icon_top))
-    icon_cy = (icon_top + icon_bot) // 2
-
-    # Soft golden halo behind icon
-    halo_r = int(icon_box * 0.46)
-    d.ellipse([cx - halo_r, icon_cy - halo_r, cx + halo_r, icon_cy + halo_r], fill=(224, 188, 110, 56), outline=(194, 150, 62, 120), width=max(1, SS))
-
-    if custom_medallion == "guild_seal":
-        crest = Image.open(UE_LAYERS_DIR / "T_FF_Slide_GuildCrest.png").convert("RGBA")
-        _fit_icon_center(c2, crest, cx, icon_cy, icon_box, icon_box)
-    elif icon_src is not None:
-        ic = _load_icon_rgba(icon_src, chroma_key=chroma_key)
-        _fit_icon_center(c2, ic, cx, icon_cy, icon_box, icon_box)
-
-    # Title lines
-    f_title = fonts.get("bold", 19 if w_1x < 250 else 21)
-    lines = _wrap_text(d, title, f_title, (w_1x - 28) * SS)
-    ty = icon_bot + 6 * SS
-    for line in lines[:2]:
-        lh = _draw_centered_text(d, cx, ty, line, f_title, fill=INK_DARK, shadow=(255, 248, 224, 180), shadow_off=(SS, SS))
-        ty += lh + 6 * SS
-
-    if sub_label:
-        f_sub = fonts.get("italic" if italic_sub else "regular", 15 if w_1x < 280 else 17)
-        for line in _wrap_text(d, sub_label, f_sub, (w_1x - 32) * SS)[:2]:
-            lh = _draw_centered_text(d, cx, ty + 2 * SS, line, f_sub, fill=INK_CRIMSON, shadow=(255, 248, 224, 160), shadow_off=(SS, SS))
-            ty += lh + 4 * SS
-
-    if badge_text:
-        by1 = y1 - 16 * SS
-        by0 = by1 - 30 * SS
-        _draw_ironwood_plaque_box(c2, (x0 + 24 * SS, by0, x1 - 24 * SS, by1), badge_text, fonts.get("bold", 14))
-
-    x, y, w, h = _crop_and_save_layer(c2, tex_name)
-    return BeatSpec(slot_id, tex_name, x, y, w, h, start_sec, anim_dur, anim_style)
-
-
-def _render_row_card_beat(
+def _render_mode_a_card_beat(
     fonts: FontKit,
     slot_id: str,
     tex_name: str,
@@ -683,8 +677,9 @@ def _render_row_card_beat(
     anim_dur: float = 0.42,
     chroma_key: bool = False,
     custom_medallion: str | None = None,
+    italic_body: bool = False,
 ) -> BeatSpec:
-    """Render an illuminated horizontal offering / chronicle / counsel banner card."""
+    """Render an illuminated horizontal callout card scaled gracefully to the bottom rail (h=56..100px)."""
     c2 = Image.new("RGBA", (VIRTUAL_W * SS, VIRTUAL_H * SS), (0, 0, 0, 0))
     x0, y0 = x_1x * SS, y_1x * SS
     x1, y1 = (x_1x + w_1x) * SS, (y_1x + h_1x) * SS
@@ -692,45 +687,73 @@ def _render_row_card_beat(
 
     d = ImageDraw.Draw(c2)
     cy = (y0 + y1) // 2
-    med_diam = (h_1x - 24) * SS
-    icx = x0 + 18 * SS + med_diam // 2
 
-    d.ellipse(
-        [icx - med_diam // 2, cy - med_diam // 2, icx + med_diam // 2, cy + med_diam // 2],
-        fill=(230, 206, 152, 160),
-        outline=GOLD_DARK,
-        width=2 * SS,
-    )
-    if custom_medallion == "laurel_crest":
-        crest = Image.open(UE_LAYERS_DIR / "T_FF_Slide_GuildCrest.png").convert("RGBA")
-        _fit_icon_center(c2, crest, icx, cy, int(med_diam * 0.90), int(med_diam * 0.90))
-    elif icon_src is not None:
-        ic = _load_icon_rgba(icon_src, chroma_key=chroma_key)
-        _fit_icon_center(c2, ic, icx, cy, int(med_diam * 0.84), int(med_diam * 0.84))
+    has_medallion = (icon_src is not None) or (custom_medallion is not None)
+    if has_medallion:
+        med_diam_1x = max(36, min(h_1x - 12, 60))
+        med_diam = med_diam_1x * SS
+        icx = x0 + 14 * SS + med_diam // 2
+        d.ellipse(
+            [icx - med_diam // 2, cy - med_diam // 2, icx + med_diam // 2, cy + med_diam // 2],
+            fill=(230, 206, 152, 185),
+            outline=GOLD_DARK,
+            width=2 * SS,
+        )
+        if custom_medallion == "guild_seal":
+            crest = Image.open(UE_LAYERS_DIR / "T_FF_Slide_GuildCrest.png").convert("RGBA")
+            _fit_icon_center(c2, crest, icx, cy, int(med_diam * 0.90), int(med_diam * 0.90))
+        elif icon_src is not None:
+            ic = _load_icon_rgba(icon_src, chroma_key=chroma_key)
+            _fit_icon_center(c2, ic, icx, cy, int(med_diam * 0.86), int(med_diam * 0.86))
+        tx0 = icx + med_diam // 2 + 12 * SS
+    else:
+        tx0 = x0 + 14 * SS
 
-    tx0 = icx + med_diam // 2 + 20 * SS
-    max_tw = (x1 - 24 * SS) - tx0
-    f_title = fonts.get("bold", 20 if w_1x > 600 else 19)
-    f_body = fonts.get("regular", 17 if w_1x > 600 else 15)
+    max_tw = (x1 - 12 * SS) - tx0
+    base_title_sz = 19 if h_1x >= 90 else (16 if h_1x >= 68 else 15)
+    f_title = _fit_single_line_font(d, fonts, "bold", title, max_tw, base_title_sz, min_size_1x=11)
 
-    title_lines = _wrap_text(d, title, f_title, max_tw)[:1]
-    body_lines = _wrap_text(d, body, f_body, max_tw)[:2]
+    body_style = "italic" if italic_body else "regular"
+    base_body_sz = 15 if h_1x >= 90 else (14 if h_1x >= 68 else 13)
+    max_body_lines = 2 if h_1x >= 68 else 1
+    chosen_f_body = fonts.get(body_style, base_body_sz)
+    body_lines: list[str] = []
+    if max_body_lines == 1:
+        chosen_f_body = _fit_single_line_font(d, fonts, body_style, body, max_tw, base_body_sz, min_size_1x=10)
+        body_lines = [body]
+    else:
+        for sz in range(base_body_sz, 10, -1):
+            cand = fonts.get(body_style, sz)
+            wrapped = _wrap_text(d, body, cand, max_tw)
+            if len(wrapped) <= 2:
+                chosen_f_body = cand
+                body_lines = wrapped
+                break
+        if not body_lines:
+            chosen_f_body = fonts.get(body_style, 11)
+            body_lines = _wrap_text(d, body, chosen_f_body, max_tw)[:2]
 
-    total_text_h = len(title_lines) * (24 * SS) + len(body_lines) * (21 * SS)
-    cur_y = cy - total_text_h // 2
-    for tl in title_lines:
-        d.text((tx0 + SS, cur_y + SS), tl, font=f_title, fill=(255, 248, 224, 180))
-        d.text((tx0, cur_y), tl, font=f_title, fill=INK_CRIMSON)
-        cur_y += 26 * SS
-    for bl in body_lines:
-        d.text((tx0, cur_y), bl, font=f_body, fill=INK_DARK)
-        cur_y += 22 * SS
+    tb = d.textbbox((0, 0), title, font=f_title)
+    th = tb[3] - tb[1]
+    bh_list = [d.textbbox((0, 0), bl, font=chosen_f_body) for bl in body_lines]
+    bh_each = max((b[3] - b[1]) for b in bh_list) if bh_list else 0
+    title_gap = 6 * SS if h_1x >= 68 else 4 * SS
+    line_gap = 4 * SS
+    total_h = th + title_gap + len(body_lines) * bh_each + max(0, len(body_lines) - 1) * line_gap
+    cur_y = cy - total_h // 2
+
+    d.text((tx0 + SS, cur_y - tb[1] + SS), title, font=f_title, fill=(255, 248, 224, 180))
+    d.text((tx0, cur_y - tb[1]), title, font=f_title, fill=INK_CRIMSON)
+    cur_y += th + title_gap
+    for bl, bb in zip(body_lines, bh_list):
+        d.text((tx0, cur_y - bb[1]), bl, font=chosen_f_body, fill=INK_DARK)
+        cur_y += bh_each + line_gap
 
     x, y, w, h = _crop_and_save_layer(c2, tex_name)
     return BeatSpec(slot_id, tex_name, x, y, w, h, start_sec, anim_dur, anim_style)
 
 
-def _render_spire_blueprint_beat(
+def _render_mode_a_strip_beat(
     fonts: FontKit,
     slot_id: str,
     tex_name: str,
@@ -738,51 +761,59 @@ def _render_spire_blueprint_beat(
     y_1x: int,
     w_1x: int,
     h_1x: int,
-    plate_filename: str,
-    crop_box: tuple[int, int, int, int],
-    caption: str,
+    icon_src: Path | str | None,
+    headline: str,
+    sub_text: str | None,
     start_sec: float,
     anim_style: str = "SlideLeft",
     anim_dur: float = 0.48,
 ) -> BeatSpec:
-    """Render an ornate framed architectural Spire blueprint illustration with ironwood caption."""
+    """Render an ironwood-and-gold destination strip for Mode A blueprint/spire callouts."""
     c2 = Image.new("RGBA", (VIRTUAL_W * SS, VIRTUAL_H * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(c2)
     x0, y0 = x_1x * SS, y_1x * SS
     x1, y1 = (x_1x + w_1x) * SS, (y_1x + h_1x) * SS
-    _draw_parchment_card_frame(c2, x0, y0, x1, y1)
+    cy = (y0 + y1) // 2
+    rad = 9 * SS
 
-    plate = Image.open(SPIRE_PLATES_DIR / plate_filename).convert("RGB").crop(crop_box)
-    ap_x0, ap_y0 = x0 + 16 * SS, y0 + 16 * SS
-    ap_x1, ap_y1 = x1 - 16 * SS, y1 - 68 * SS
-    ap_w, ap_h = ap_x1 - ap_x0, ap_y1 - ap_y0
+    d.rounded_rectangle([x0 + 3 * SS, y0 + 4 * SS, x1 + 3 * SS, y1 + 4 * SS], radius=rad, fill=(12, 8, 5, 130))
+    d.rounded_rectangle([x0, y0, x1, y1], radius=rad, fill=IRONWOOD_BG)
+    d.rounded_rectangle([x0, y0, x1, y1], radius=rad, outline=GOLD_BRIGHT, width=2 * SS)
+    d.rounded_rectangle([x0 + 5 * SS, y0 + 5 * SS, x1 - 5 * SS, y1 - 5 * SS], radius=max(2, rad - 3 * SS), outline=(164, 124, 52, 210), width=max(1, SS))
 
-    # Fit plate inside blueprint aperture without distortion
-    scale = min(ap_w / plate.width, ap_h / plate.height)
-    nw = max(2, int(round(plate.width * scale)))
-    nh = max(2, int(round(plate.height * scale)))
-    resized = plate.resize((nw, nh), Image.Resampling.LANCZOS).convert("RGBA")
+    _draw_diamond(d, x1 - 16 * SS, cy, 4 * SS, GOLD_BRIGHT, (74, 50, 18, 255))
 
-    # Feather edges gently into the warm parchment card background
-    ay = np.linspace(-1.0, 1.0, nh, dtype=np.float32)[:, None]
-    ax = np.linspace(-1.0, 1.0, nw, dtype=np.float32)[None, :]
-    edge_mask = np.clip((1.0 - np.maximum(np.abs(ax), np.abs(ay))) / 0.10, 0.0, 1.0)
-    r_arr = np.asarray(resized, dtype=np.uint8).copy()
-    r_arr[:, :, 3] = np.clip(edge_mask * 255.0, 0, 255).astype(np.uint8)
-    feathered = Image.fromarray(r_arr, mode="RGBA")
-    c2.alpha_composite(feathered, (ap_x0 + (ap_w - nw) // 2, ap_y0 + (ap_h - nh) // 2))
+    if icon_src is not None:
+        med_diam = max(34, min(h_1x - 10, 68)) * SS
+        icx = x0 + 16 * SS + med_diam // 2
+        d.ellipse([icx - med_diam // 2, cy - med_diam // 2, icx + med_diam // 2, cy + med_diam // 2], fill=(56, 40, 24, 220), outline=GOLD_BRIGHT, width=2 * SS)
+        ic = _load_icon_rgba(icon_src, chroma_key=False)
+        _fit_icon_center(c2, ic, icx, cy, int(med_diam * 0.88), int(med_diam * 0.88))
+        tx0 = icx + med_diam // 2 + 14 * SS
+    else:
+        _draw_diamond(d, x0 + 16 * SS, cy, 4 * SS, GOLD_BRIGHT, (74, 50, 18, 255))
+        tx0 = x0 + 30 * SS
 
-    # Fine golden aperture inset line
-    d = ImageDraw.Draw(c2)
-    d.rectangle([ap_x0, ap_y0, ap_x1, ap_y1], outline=(168, 126, 56, 160), width=SS)
-
-    _draw_ironwood_plaque_box(
-        c2,
-        (x0 + 20 * SS, y1 - 58 * SS, x1 - 20 * SS, y1 - 14 * SS),
-        caption,
-        fonts.get("bold", 16),
-        fonts_kit=fonts,
-        base_font_size_1x=16,
-    )
+    max_tw = (x1 - 28 * SS) - tx0
+    if h_1x >= 76 and sub_text:
+        f_head = _fit_single_line_font(d, fonts, "bold", headline, max_tw, 19, min_size_1x=13)
+        f_sub = _fit_single_line_font(d, fonts, "regular", sub_text, max_tw, 15, min_size_1x=11)
+        hb = d.textbbox((0, 0), headline, font=f_head)
+        sb = d.textbbox((0, 0), sub_text, font=f_sub)
+        hh, sh = hb[3] - hb[1], sb[3] - sb[1]
+        gap = 8 * SS
+        top_y = cy - (hh + gap + sh) // 2
+        d.text((tx0 + 2 * SS, top_y - hb[1] + 2 * SS), headline, font=f_head, fill=(6, 4, 2, 225))
+        d.text((tx0, top_y - hb[1]), headline, font=f_head, fill=CREAM_GOLD)
+        d.text((tx0, top_y + hh + gap - sb[1]), sub_text, font=f_sub, fill=CREAM_SOFT)
+    else:
+        combined = f"{headline}   —   {sub_text}" if sub_text else headline
+        f_line = _fit_single_line_font(d, fonts, "bold", combined, max_tw, 17, min_size_1x=12)
+        lb = d.textbbox((0, 0), combined, font=f_line)
+        lh = lb[3] - lb[1]
+        ty = cy - lh // 2 - lb[1] - SS
+        d.text((tx0 + 2 * SS, ty + 2 * SS), combined, font=f_line, fill=(6, 4, 2, 225))
+        d.text((tx0, ty), combined, font=f_line, fill=CREAM_GOLD)
 
     x, y, w, h = _crop_and_save_layer(c2, tex_name)
     return BeatSpec(slot_id, tex_name, x, y, w, h, start_sec, anim_dur, anim_style)
@@ -790,19 +821,21 @@ def _render_spire_blueprint_beat(
 
 def _render_arrow_beat(
     slot_id: str,
-    cx_1x: int,
-    cy_1x: int,
+    x_1x: int,
+    y_1x: int,
     start_sec: float,
+    w_1x: int = 108,
+    h_1x: int = 54,
     anim_dur: float = 0.36,
 ) -> BeatSpec:
     # Arrow sprite is shared across slides so only one T_FF_Slide_GildedArrow.uasset is needed
     return BeatSpec(
         slot_id=slot_id,
         tex_name="T_FF_Slide_GildedArrow",
-        x=cx_1x - 72,
-        y=cy_1x - 36,
-        w=144,
-        h=72,
+        x=x_1x,
+        y=y_1x,
+        w=w_1x,
+        h=h_1x,
         start_sec=start_sec,
         anim_dur_sec=anim_dur,
         anim_style="WipeRight",
@@ -810,50 +843,98 @@ def _render_arrow_beat(
 
 
 def _build_all_slides(fonts: FontKit, shared: dict[str, str]) -> list[SlideSpec]:
+    vo_timings = _load_vo_phase_timings()
+
+    def slide_window(msg_asset: str, start_sub: int, next_start_sub: int | None) -> tuple[float, float]:
+        total_dur, offs = vo_timings[msg_asset]
+        s0 = offs[start_sub]
+        s1 = offs[next_start_sub] if next_start_sub is not None else total_dur
+        return (s0, s1 - s0)
+
     slides: list[SlideSpec] = []
     sid = 0
 
-    def add_splash(phase: int, msg_asset: str, start_sec: float, dur: float, sub_banner: str, phase_pill: str, extra_stamp: tuple[str, float] | None = None, extra_ribbon: tuple[str, float] | None = None) -> None:
+    def add_splash(
+        phase: int,
+        msg_asset: str,
+        next_start_sub: int | None,
+        top_banner: str,
+        bot_banner: str,
+        phase_pill: str,
+        top_start: float = 0.00,
+        bot_start: float = 0.45,
+        pill_start: float = 0.85,
+        extra_stamp: tuple[str, float] | None = None,
+        extra_ribbon: tuple[str, float] | None = None,
+    ) -> None:
         nonlocal sid
         p_tag = f"P{phase}_S0"
-        hero = shared["ascension_crest"] if phase == 5 else shared["guild_crest"]
+        s_start, s_dur = slide_window(msg_asset, 0, next_start_sub)
+        backdrop_tex = _prepare_mode_a_backdrop(phase, 0)
+        is_mode_a = backdrop_tex is not None
+
+        if is_mode_a:
+            # Keep y=128..592 illuminated painting completely clear:
+            # Top safe band y=0..124, Bottom safe band y=594..716 (with seal clearing x >= 164)
+            top_cy = 40
+            pill_cy = 98 if extra_ribbon is None else 612
+            bot_cy = 656 if extra_ribbon is None else 665
+            pill_cx = 640 if extra_ribbon is None else 703
+            bot_cx = 703
+            bot_max_w = 940
+            astrolabe_alpha = 0.13
+            hero_tex = backdrop_tex
+            hx, hy, hw, hh = 0, 0, VIRTUAL_W, VIRTUAL_H
+        else:
+            top_cy = 54
+            pill_cy = 574
+            bot_cy = 634
+            pill_cx = 640
+            bot_cx = 640
+            bot_max_w = 920
+            astrolabe_alpha = 0.68
+            hero_tex = shared["guild_crest"]
+            hx, hy, hw, hh = 375, 98, 530, 530
+
         beats: list[BeatSpec] = [
             _render_plaque_beat(
                 fonts,
                 "top_banner",
                 f"T_FF_Slide_{p_tag}_TopBanner",
-                "THE ARCANE GUILD — FINAL PROCLAMATION" if phase == 5 else "THE ARCANE GUILD",
-                54,
-                0.00,
+                top_banner,
+                top_cy,
+                top_start,
                 "SlideDown",
-                font_size_1x=28 if phase == 5 else 32,
+                font_size_1x=25 if len(top_banner) > 26 else 30,
                 min_w_1x=600,
-                max_w_1x=860,
-                height_1x=62,
+                max_w_1x=900,
+                height_1x=54 if is_mode_a else 62,
             ),
             _render_plaque_beat(
                 fonts,
                 "bottom_banner",
                 f"T_FF_Slide_{p_tag}_BotBanner",
-                sub_banner,
-                634,
-                0.35,
+                bot_banner,
+                bot_cy,
+                bot_start,
                 "SlideUp",
-                font_size_1x=23 if len(sub_banner) > 42 else 25,
-                min_w_1x=680,
-                max_w_1x=920,
-                height_1x=60,
+                font_size_1x=22 if len(bot_banner) > 40 else 24,
+                min_w_1x=660,
+                max_w_1x=bot_max_w,
+                height_1x=56 if is_mode_a else 60,
+                center_x_1x=bot_cx,
             ),
             _render_ribbon_beat(
                 fonts,
                 "phase_pill",
                 f"T_FF_Slide_{p_tag}_PhasePill",
                 phase_pill,
-                640,
-                576,
-                0.65,
+                pill_cx,
+                pill_cy,
+                pill_start,
                 "FadeIn",
-                font_size_1x=18,
+                font_size_1x=17 if is_mode_a else 18,
+                height_1x=34 if is_mode_a else 38,
             ),
         ]
         if extra_stamp:
@@ -863,11 +944,11 @@ def _build_all_slides(fonts: FontKit, shared: dict[str, str]) -> list[SlideSpec]
                     "jest_stamp",
                     f"T_FF_Slide_{p_tag}_Stamp",
                     extra_stamp[0],
-                    890,
-                    485,
-                    -6.0,
+                    1032 if is_mode_a else 890,
+                    540 if is_mode_a else 485,
+                    -5.0,
                     extra_stamp[1],
-                    font_size_1x=20,
+                    font_size_1x=19,
                 )
             )
         if extra_ribbon:
@@ -878,12 +959,14 @@ def _build_all_slides(fonts: FontKit, shared: dict[str, str]) -> list[SlideSpec]
                     f"T_FF_Slide_{p_tag}_Ribbon",
                     extra_ribbon[0],
                     640,
-                    118,
+                    98 if is_mode_a else 118,
                     extra_ribbon[1],
                     "ScalePop",
-                    font_size_1x=19,
+                    font_size_1x=17,
+                    height_1x=34,
                 )
             )
+
         slides.append(
             SlideSpec(
                 slide_id=sid,
@@ -892,16 +975,54 @@ def _build_all_slides(fonts: FontKit, shared: dict[str, str]) -> list[SlideSpec]
                 slide_idx=0,
                 message_asset=msg_asset,
                 start_sub_idx=0,
-                slide_start_sec=start_sec,
-                display_duration_sec=dur,
-                hero_tex=hero,
-                hero_x=435 if phase == 5 else 375,
-                hero_y=144 if phase == 5 else 98,
-                hero_w=410 if phase == 5 else 530,
-                hero_h=410 if phase == 5 else 530,
+                slide_start_sec=s_start,
+                display_duration_sec=s_dur,
+                hero_tex=hero_tex,
+                hero_x=hx,
+                hero_y=hy,
+                hero_w=hw,
+                hero_h=hh,
                 astrolabe_cx=640,
-                astrolabe_cy=350 if phase == 5 else 360,
-                astrolabe_alpha=0.68,
+                astrolabe_cy=360,
+                astrolabe_alpha=astrolabe_alpha,
+                show_guild_seal=True,
+                beats=beats,
+            )
+        )
+        sid += 1
+
+    def make_mode_a_slide(
+        class_name: str,
+        phase: int,
+        slide_idx: int,
+        msg_asset: str,
+        start_sub: int,
+        next_start_sub: int | None,
+        beats: list[BeatSpec],
+    ) -> None:
+        nonlocal sid
+        backdrop = _prepare_mode_a_backdrop(phase, slide_idx)
+        if backdrop is None:
+            raise FileNotFoundError(f"Missing Mode A plate for Phase {phase} Slide {slide_idx}")
+        s_start, s_dur = slide_window(msg_asset, start_sub, next_start_sub)
+        slides.append(
+            SlideSpec(
+                slide_id=sid,
+                class_name=class_name,
+                phase=phase,
+                slide_idx=slide_idx,
+                message_asset=msg_asset,
+                start_sub_idx=start_sub,
+                slide_start_sec=s_start,
+                display_duration_sec=s_dur,
+                hero_tex=backdrop,
+                hero_x=0,
+                hero_y=0,
+                hero_w=VIRTUAL_W,
+                hero_h=VIRTUAL_H,
+                astrolabe_cx=640,
+                astrolabe_cy=360,
+                astrolabe_alpha=0.11,
                 show_guild_seal=True,
                 beats=beats,
             )
@@ -910,684 +1031,534 @@ def _build_all_slides(fonts: FontKit, shared: dict[str, str]) -> list[SlideSpec]
 
     # ==================== PHASE 1 ====================
     add_splash(
+        phase=1,
+        msg_asset="MSG_PA_Phase1_Loading",
+        next_start_sub=1,
+        top_banner="THE ARCANE GUILD",
+        bot_banner="FIRST TRIBUTE CRADLE — ASCENDING",
+        phase_pill="PHASE I  •  THE LOWER GALLERY",
+        top_start=0.00,
+        bot_start=0.45,
+        pill_start=0.85,
+    )
+
+    make_mode_a_slide(
+        "UFFSlide_Phase1_1_ShipmentReady",
+        1,
         1,
         "MSG_PA_Phase1_Loading",
-        0.00,
-        3.89,
-        "THE GREAT WORK — PROGRESS PROCLAMATION",
-        "PHASE I  •  THE LOWER GALLERY",
+        1,
+        3,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P1_S1_Header", "THE LOWER GALLERY ASCENDS", "GREASED WITH BOG MUD INSTEAD OF TALLOW?"),
+            _render_mode_a_card_beat(
+                fonts,
+                "tribute_0",
+                "T_FF_Slide_P1_S1_Item0",
+                166,
+                598,
+                404,
+                100,
+                "assets/exports/tier02/icons/T_Icon_ClockworkFraming_512.png",
+                "Groaning Hoist Gears",
+                "Tallow, Apprentice — never bog mud!",
+                0.35,
+                "ScalePop",
+            ),
+            _render_arrow_beat("arrow", 582, 612, 6.21, w_1x=144, h_1x=72),
+            _render_mode_a_strip_beat(
+                fonts,
+                "blueprint",
+                "T_FF_Slide_P1_S1_Blueprint",
+                738,
+                598,
+                502,
+                100,
+                "assets/exports/tier00/icons/T_Icon_SpireOfAscension_Phase1_512.png",
+                "THREE RIVAL SCRYERS STARTLED",
+                "Gawking across the ridge at my silhouette",
+                6.56,
+                "SlideLeft",
+            ),
+        ],
     )
 
-    # Phase 1 Slide 1: Shipment Ready (Sub 1 @ 3.89s, Sub 2 @ 8.67s -> offset 4.78s)
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase1_1_ShipmentReady",
-            phase=1,
-            slide_idx=1,
-            message_asset="MSG_PA_Phase1_Loading",
-            start_sub_idx=1,
-            slide_start_sec=3.8946,
-            display_duration_sec=10.50,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=955,
-            astrolabe_cy=370,
-            astrolabe_alpha=0.22,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P1_S1_Header", "TRIBUTE READY FOR ASCENSION!", "PHASE I: THE LOWER GALLERY"),
-                _render_vertical_card_beat(
-                    fonts,
-                    "tribute_0",
-                    "T_FF_Slide_P1_S1_Item0",
-                    136,
-                    158,
-                    372,
-                    422,
-                    "assets/exports/tier02/icons/T_Icon_ClockworkFraming_512.png",
-                    "Clockwork Framing",
-                    "Phase I Spire Offering",
-                    0.25,
-                    "ScalePop",
-                    badge_text="READY FOR ASCENSION",
-                ),
-                _render_arrow_beat("arrow", 602, 368, 4.55),
-                _render_spire_blueprint_beat(
-                    fonts,
-                    "blueprint",
-                    "T_FF_Slide_P1_S1_Blueprint",
-                    696,
-                    158,
-                    508,
-                    422,
-                    "plate_spire_p1_gallery.png",
-                    (110, 28, 1266, 740),
-                    "CONSTRUCTING: LOWER GALLERY",
-                    4.80,
-                    "SlideLeft",
-                ),
-            ],
-        )
+    make_mode_a_slide(
+        "UFFSlide_Phase1_2_Upcoming",
+        1,
+        2,
+        "MSG_PA_Phase1_Loading",
+        3,
+        5,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P1_S2_Header", "HIGH SANCTUM ENVY", "CLOCKWORK FRAMING & WROUGHT IRON PLATE", compact_for_ribbon=True),
+            _render_ribbon_beat(fonts, "ribbon", "T_FF_Slide_P1_S2_Ribbon", "LADY MORWENNA SQUINTING THROUGH HER OPERA GLASS", 640, 96, 0.55, "FadeIn"),
+            _render_mode_a_card_beat(fonts, "card_0", "T_FF_Slide_P1_S2_Card0", 166, 598, 258, 100, "assets/exports/mam/icons/T_Icon_ClockworkExplorer_512.png", "Lady Morwenna", "Jeweled opera glass", 2.20, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "card_1", "T_FF_Slide_P1_S2_Card1", 438, 598, 258, 100, "assets/exports/tier02/icons/T_Icon_ClockworkFraming_512.png", "Clockwork Framing", "To real refinement", 7.70, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "card_2", "T_FF_Slide_P1_S2_Card2", 710, 598, 258, 100, "assets/exports/tier00/icons/T_Icon_WroughtIronPlate_512.png", "Wrought Iron Plate", "Forged Guild craft", 8.90, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "card_3", "T_FF_Slide_P1_S2_Card3", 982, 598, 258, 100, None, "Spire Upper Ward", "True refinement", 10.10, "ScalePop", custom_medallion="guild_seal"),
+        ],
     )
-    sid += 1
 
-    # Phase 1 Slide 2: Upcoming Arts (Sub 3 @ 14.39s, Sub 4 @ 20.91s)
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase1_2_Upcoming",
-            phase=1,
-            slide_idx=2,
-            message_asset="MSG_PA_Phase1_Loading",
-            start_sub_idx=3,
-            slide_start_sec=14.3946,
-            display_duration_sec=14.29,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=640,
-            astrolabe_cy=385,
-            astrolabe_alpha=0.18,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P1_S2_Header", "UPCOMING GUILD ARTS", "TIERS III & IV — STEAM & HIGH CLOCKWORK"),
-                _render_ribbon_beat(fonts, "ribbon", "T_FF_Slide_P1_S2_Ribbon", "UNLOCKED WITHIN THE KEEP ONCE PHASE I IS SEALED", 640, 162, 0.55, "FadeIn", font_size_1x=18),
-                _render_vertical_card_beat(fonts, "card_0", "T_FF_Slide_P1_S2_Card0", 76, 206, 264, 344, "assets/exports/tier03/icons/T_Icon_SteamBoiler_512.png", "Brass Steam Power", "Boilers & Turbines", 7.20, "SlideUp"),
-                _render_vertical_card_beat(fonts, "card_1", "T_FF_Slide_P1_S2_Card1", 362, 206, 264, 344, "assets/exports/tier04/icons/T_Icon_ConjuredTimber_512.png", "Conjured Timber", "Automated Forestry", 9.65, "SlideUp"),
-                _render_vertical_card_beat(fonts, "card_2", "T_FF_Slide_P1_S2_Card2", 648, 206, 264, 344, "assets/exports/tier04/icons/T_Icon_ClockworkCogitator_512.png", "Clockwork Cogitators", "Computing Matrices", 11.15, "SlideUp"),
-                _render_vertical_card_beat(fonts, "card_3", "T_FF_Slide_P1_S2_Card3", 934, 206, 264, 344, None, "And Much More!", "Explore the Keep Grimoires", 12.80, "ScalePop", custom_medallion="guild_seal"),
-            ],
-        )
+    make_mode_a_slide(
+        "UFFSlide_Phase1_3_NextObjective",
+        1,
+        3,
+        "MSG_PA_Phase1_Loading",
+        5,
+        None,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P1_S3_Header", "HIGH SANCTUM SANCTUARY", "MIND MY PORTRAIT EASEL & POLISHED STONEWORK!"),
+            _render_mode_a_card_beat(fonts, "req_0", "T_FF_Slide_P1_S3_Req0", 166, 532, 348, 56, "assets/exports/tier00/icons/T_Icon_HearthBurner_512.png", "Hearth Soot Alert", "Smudge on my easel!", 0.45, "SlideRight"),
+            _render_mode_a_card_beat(fonts, "req_1", "T_FF_Slide_P1_S3_Req1", 529, 532, 348, 56, "assets/exports/tier03/icons/T_Icon_SpireFramingTruss_512.png", "Upper Ward Bound", "Uncontained genius", 8.67, "SlideRight"),
+            _render_mode_a_card_beat(fonts, "req_2", "T_FF_Slide_P1_S3_Req2", 892, 532, 348, 56, "assets/exports/tier02/icons/T_Icon_DressedStoneWall_512.png", "Polished Stonework", "Keep your grime away!", 16.13, "SlideRight"),
+            _render_arrow_beat("arrow", 172, 594, 8.32, w_1x=104, h_1x=52),
+            _render_mode_a_strip_beat(
+                fonts,
+                "spire_dest",
+                "T_FF_Slide_P1_S3_Spire",
+                288,
+                594,
+                952,
+                52,
+                "assets/exports/tier02/icons/T_Icon_SpireOfAscension_Phase2_512.png",
+                "UPPER WARD",
+                "STAND CLEAR & LOOK SUITABLY IMPRESSED",
+                8.77,
+                "ScalePop",
+            ),
+            _render_plaque_beat(fonts, "vow_plaque", "T_FF_Slide_P1_S3_Plaque", "KEEP YOUR GRIME OFF MY POLISHED STONEWORK", 679, 16.73, "SlideUp", center_x_1x=703, height_1x=50),
+        ],
     )
-    sid += 1
-
-    # Phase 1 Slide 3: Next Objective (Sub 5 @ 28.68s, Sub 6 @ 33.62s, Sub 7 @ 39.78s)
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase1_3_NextObjective",
-            phase=1,
-            slide_idx=3,
-            message_asset="MSG_PA_Phase1_Loading",
-            start_sub_idx=5,
-            slide_start_sec=28.6825,
-            display_duration_sec=17.29,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=960,
-            astrolabe_cy=365,
-            astrolabe_alpha=0.22,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P1_S3_Header", "NEXT GRAND DUTY", "PHASE II: SANCTUM SCAFFOLDING"),
-                _render_row_card_beat(fonts, "req_0", "T_FF_Slide_P1_S3_Req0", 76, 158, 464, 124, "assets/exports/tier02/icons/T_Icon_ClockworkFraming_512.png", "Clockwork Framing", "Forged Timber & Iron Chassis", 0.40, "SlideRight"),
-                _render_row_card_beat(fonts, "req_1", "T_FF_Slide_P1_S3_Req1", 76, 298, 464, 124, "assets/exports/tier03/icons/T_Icon_SpireFramingTruss_512.png", "Spire Framing Truss", "Crucible-Steel Latticework", 1.10, "SlideRight"),
-                _render_row_card_beat(fonts, "req_2", "T_FF_Slide_P1_S3_Req2", 76, 438, 464, 124, "assets/exports/tier04/icons/T_Icon_AstralAstrolabe_512.png", "Astral Astrolabe", "Celestial Brass Gyro-Instrument", 1.80, "SlideRight"),
-                _render_arrow_beat("arrow", 624, 360, 4.94),
-                _render_vertical_card_beat(fonts, "spire_dest", "T_FF_Slide_P1_S3_Spire", 714, 158, 486, 404, "assets/exports/tier02/icons/T_Icon_SpireOfAscension_Phase2_512.png", "SPIRE OF ASCENSION", "Deliver Offerings Skyward", 5.30, "ScalePop", badge_text="PHASE II OBJECTIVE"),
-                _render_plaque_beat(fonts, "vow_plaque", "T_FF_Slide_P1_S3_Plaque", "CRAFT   •   AUTOMATE   •   EXPLORE   •   PROSPER", 632, 11.10, "SlideUp", font_size_1x=22),
-            ],
-        )
-    )
-    sid += 1
 
     # ==================== PHASE 2 ====================
     add_splash(
+        phase=2,
+        msg_asset="MSG_PA_Phase2_Loading",
+        next_start_sub=1,
+        top_banner="THE ARCANE GUILD",
+        bot_banner="SECOND SHIPMENT — IMMACULATE ARCHITECTURAL VISION",
+        phase_pill="PHASE II  •  SANCTUM SCAFFOLDING",
+        top_start=0.00,
+        bot_start=0.40,
+        pill_start=0.75,
+    )
+
+    make_mode_a_slide(
+        "UFFSlide_Phase2_1_ShipmentReady",
+        2,
+        1,
+        "MSG_PA_Phase2_Loading",
+        1,
+        3,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P2_S1_Header", "SANCTUM SCAFFOLDING", "ALMOST AS IF THE SPIRE APPRECIATES REAL NOBILITY"),
+            _render_mode_a_card_beat(fonts, "req_0", "T_FF_Slide_P2_S1_Item0", 166, 590, 348, 56, "assets/exports/tier03/icons/T_Icon_SpireFramingTruss_512.png", "Spire Framing Trusses", "Accepted gracefully", 0.35, "ScalePop"),
+            _render_mode_a_card_beat(fonts, "req_1", "T_FF_Slide_P2_S1_Item1", 529, 590, 348, 56, "assets/exports/tier02/icons/T_Icon_ClockworkFraming_512.png", "Clockwork Framing", "Ascending smoothly", 0.90, "ScalePop"),
+            _render_mode_a_card_beat(fonts, "req_2", "T_FF_Slide_P2_S1_Item2", 892, 590, 348, 56, "assets/exports/tier00/icons/T_Icon_HearthBurner_512.png", "Marble Hearth Lounge", "Exhausting ordeal!", 8.73, "ScalePop"),
+            _render_arrow_beat("arrow", 172, 652, 8.43, w_1x=108, h_1x=54),
+            _render_mode_a_strip_beat(
+                fonts,
+                "blueprint",
+                "T_FF_Slide_P2_S1_Blueprint",
+                292,
+                652,
+                948,
+                54,
+                "assets/exports/tier02/icons/T_Icon_SpireOfAscension_Phase2_512.png",
+                "RECLINING BESIDE MY MARBLE HEARTH",
+                "Recovering from the ordeal of watching you hammer",
+                8.88,
+                "SlideLeft",
+            ),
+        ],
+    )
+
+    make_mode_a_slide(
+        "UFFSlide_Phase2_2_Upcoming",
+        2,
         2,
         "MSG_PA_Phase2_Loading",
-        0.00,
-        3.93,
-        "THE GREAT WORK — PROGRESS PROCLAMATION",
-        "PHASE II  •  SANCTUM SCAFFOLDING",
+        3,
+        6,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P2_S2_Header", "CAPITAL PARCHMENT PANIC", "MORWENNA WEEPING INTO HER SLEEVES", compact_for_ribbon=True),
+            _render_ribbon_beat(fonts, "ribbon", "T_FF_Slide_P2_S2_Ribbon", "WARDING PARCHMENT PRICES TRIPLED IN THE CAPITAL", 640, 96, 0.65, "FadeIn"),
+            _render_mode_a_card_beat(fonts, "card_0", "T_FF_Slide_P2_S2_Card0", 166, 598, 258, 100, "assets/exports/tier02/icons/T_Icon_GuildWrit_512.png", "Panicked Circles", "Drawing protection nonstop", 2.50, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "card_1", "T_FF_Slide_P2_S2_Card1", 438, 598, 258, 100, "assets/exports/tier04/icons/T_Icon_DraftingPavilion_512.png", "Vulgarly Colossal", "She is entirely correct", 7.43, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "card_2", "T_FF_Slide_P2_S2_Card2", 710, 598, 258, 100, "assets/exports/tier03/icons/T_Icon_BrassFoundry_512.png", "Grand Brass Collar", "Locks above cloudline", 15.04, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "card_3", "T_FF_Slide_P2_S2_Card3", 982, 598, 258, 100, None, "Lady Morwenna", "Weeping into sleeves", 16.89, "ScalePop", custom_medallion="guild_seal"),
+        ],
     )
 
-    # Phase 2 Slide 1: Shipment Ready
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase2_1_ShipmentReady",
-            phase=2,
-            slide_idx=1,
-            message_asset="MSG_PA_Phase2_Loading",
-            start_sub_idx=1,
-            slide_start_sec=3.9286,
-            display_duration_sec=10.66,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=955,
-            astrolabe_cy=370,
-            astrolabe_alpha=0.22,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P2_S1_Header", "TRIBUTE READY FOR ASCENSION!", "PHASE II: SANCTUM SCAFFOLDING"),
-                _render_row_card_beat(fonts, "req_0", "T_FF_Slide_P2_S1_Item0", 76, 158, 464, 124, "assets/exports/tier02/icons/T_Icon_ClockworkFraming_512.png", "Clockwork Framing", "Offering Sealed", 0.25, "ScalePop"),
-                _render_row_card_beat(fonts, "req_1", "T_FF_Slide_P2_S1_Item1", 76, 298, 464, 124, "assets/exports/tier03/icons/T_Icon_SpireFramingTruss_512.png", "Spire Framing Truss", "Offering Sealed", 0.65, "ScalePop"),
-                _render_row_card_beat(fonts, "req_2", "T_FF_Slide_P2_S1_Item2", 76, 438, 464, 124, "assets/exports/tier04/icons/T_Icon_AstralAstrolabe_512.png", "Astral Astrolabe", "Offering Sealed", 1.05, "ScalePop"),
-                _render_arrow_beat("arrow", 620, 366, 4.55),
-                _render_spire_blueprint_beat(
-                    fonts,
-                    "blueprint",
-                    "T_FF_Slide_P2_S1_Blueprint",
-                    702,
-                    158,
-                    502,
-                    422,
-                    "plate_spire_p2_sanctum.png",
-                    (220, 14, 1156, 754),
-                    "LOCKING IN: SANCTUM SCAFFOLDING",
-                    4.75,
-                    "SlideLeft",
-                ),
-            ],
-        )
+    make_mode_a_slide(
+        "UFFSlide_Phase2_3_NextObjective",
+        2,
+        3,
+        "MSG_PA_Phase2_Loading",
+        6,
+        None,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P2_S3_Header", "STILL CLIMBING SKYWARD", "FEED THOSE STONE BLOOMERIES & MEND THAT PIPE!"),
+            _render_mode_a_card_beat(fonts, "req_0", "T_FF_Slide_P2_S3_Req0", 166, 532, 348, 56, "assets/exports/tier00/icons/T_Icon_StoneBloomery_512.png", "Stone Bloomeries", "Keep hearth coals burning", 0.35, "SlideRight"),
+            _render_mode_a_card_beat(fonts, "req_1", "T_FF_Slide_P2_S3_Req1", 529, 532, 348, 56, "assets/exports/tier00/icons/T_Icon_HearthBurner_512.png", "Idle Smoke Check", "Pathetic from up here", 1.35, "SlideRight"),
+            _render_mode_a_card_beat(fonts, "req_2", "T_FF_Slide_P2_S3_Req2", 892, 532, 348, 56, "assets/exports/tier03/icons/T_Icon_CopperPipe_Mk1_512.png", "Rattling Copper Pipe", "Mend before I notice!", 6.33, "SlideRight"),
+            _render_arrow_beat("arrow", 172, 594, 5.98, w_1x=104, h_1x=52),
+            _render_mode_a_strip_beat(
+                fonts,
+                "spire_dest",
+                "T_FF_Slide_P2_S3_Spire",
+                288,
+                594,
+                952,
+                52,
+                "assets/exports/tier04/icons/T_Icon_SpireOfAscension_Phase3_512.png",
+                "TAKE A TINY BOW",
+                "Then go mend that rattling pipe cleanly",
+                6.43,
+                "ScalePop",
+            ),
+            _render_plaque_beat(fonts, "vow_plaque", "T_FF_Slide_P2_S3_Plaque", "KEEP BLOOMERIES FED — MEND THAT RATTLING PIPE", 679, 7.78, "SlideUp", center_x_1x=703, height_1x=50),
+        ],
     )
-    sid += 1
-
-    # Phase 2 Slide 2: Upcoming Arts
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase2_2_Upcoming",
-            phase=2,
-            slide_idx=2,
-            message_asset="MSG_PA_Phase2_Loading",
-            start_sub_idx=3,
-            slide_start_sec=14.5862,
-            display_duration_sec=21.96,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=640,
-            astrolabe_cy=385,
-            astrolabe_alpha=0.18,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P2_S2_Header", "UPCOMING GUILD ARTS", "TIERS V & VI — ALCHEMY & AETHER-TECH"),
-                _render_ribbon_beat(fonts, "ribbon", "T_FF_Slide_P2_S2_Ribbon", "REST ASSURED — YOU ARE NOT WHOLLY HOPELESS", 640, 162, 6.45, "FadeIn", font_size_1x=18),
-                _render_vertical_card_beat(fonts, "card_0", "T_FF_Slide_P2_S2_Card0", 76, 206, 264, 344, "assets/exports/tier05/icons/T_Icon_DistillationAlembic_512.png", "Distilled Aether Spirits", "Alchemical Refining", 14.10, "SlideUp"),
-                _render_vertical_card_beat(fonts, "card_1", "T_FF_Slide_P2_S2_Card1", 362, 206, 264, 344, "assets/exports/tier06/icons/T_Icon_MithrilBoiler_512.png", "Mithril Forging", "Pressurized Metallurgy", 16.75, "SlideUp"),
-                _render_vertical_card_beat(fonts, "card_2", "T_FF_Slide_P2_S2_Card2", 648, 206, 264, 344, "assets/exports/tier06/icons/T_Icon_AetherWindSpire_512.png", "Aether Wind Spires", "High-Altitude Power", 18.60, "SlideUp"),
-                _render_vertical_card_beat(fonts, "card_3", "T_FF_Slide_P2_S2_Card3", 934, 206, 264, 344, None, "And Much More!", "Grand Railways & Skiffs", 20.15, "ScalePop", custom_medallion="guild_seal"),
-            ],
-        )
-    )
-    sid += 1
-
-    # Phase 2 Slide 3: Next Objective
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase2_3_NextObjective",
-            phase=2,
-            slide_idx=3,
-            message_asset="MSG_PA_Phase2_Loading",
-            start_sub_idx=6,
-            slide_start_sec=36.5509,
-            display_duration_sec=12.29,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=960,
-            astrolabe_cy=365,
-            astrolabe_alpha=0.22,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P2_S3_Header", "NEXT GRAND DUTY", "PHASE III: THE CITADEL CORE"),
-                _render_row_card_beat(fonts, "req_0", "T_FF_Slide_P2_S3_Req0", 76, 158, 464, 124, "assets/exports/tier03/icons/T_Icon_SpireFramingTruss_512.png", "Spire Framing Truss", "Crucible-Steel Latticework", 0.35, "SlideRight"),
-                _render_row_card_beat(fonts, "req_1", "T_FF_Slide_P2_S3_Req1", 76, 298, 464, 124, "assets/exports/tier06/icons/T_Icon_ClockworkDriveEngine_512.png", "Clockwork Drive Engine", "Twin-Piston Mithril Core", 0.90, "SlideRight"),
-                _render_row_card_beat(fonts, "req_2", "T_FF_Slide_P2_S3_Req2", 76, 438, 464, 124, "assets/exports/tier06/icons/T_Icon_CelestialGyroscope_512.png", "Celestial Gyroscope", "Sun-Gold Astral Harmonizer", 1.45, "SlideRight"),
-                _render_arrow_beat("arrow", 624, 360, 3.80),
-                _render_vertical_card_beat(fonts, "spire_dest", "T_FF_Slide_P2_S3_Spire", 714, 158, 486, 404, "assets/exports/tier04/icons/T_Icon_SpireOfAscension_Phase3_512.png", "SPIRE OF ASCENSION", "Crown the Citadel Core", 4.15, "ScalePop", badge_text="PHASE III OBJECTIVE"),
-                _render_plaque_beat(fonts, "faith_plaque", "T_FF_Slide_P2_S3_Plaque", "FOCUS ON OFFERINGS — MY FAITH SHALL DEEPEN", 632, 5.26, "SlideUp", font_size_1x=22),
-            ],
-        )
-    )
-    sid += 1
 
     # ==================== PHASE 3 ====================
     add_splash(
+        phase=3,
+        msg_asset="MSG_PA_Phase3_Loading",
+        next_start_sub=1,
+        top_banner="THE ARCANE GUILD",
+        bot_banner="THIRD GRAND OFFERING — GLOWING WITH SPITE",
+        phase_pill="PHASE III  •  THE CITADEL CORE",
+        top_start=0.00,
+        bot_start=0.45,
+        pill_start=0.85,
+    )
+
+    make_mode_a_slide(
+        "UFFSlide_Phase3_1_ShipmentReady",
+        3,
+        1,
+        "MSG_PA_Phase3_Loading",
+        1,
+        3,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P3_S1_Header", "UNRIVALED ARCANE MASTERY", "WET MOSS & PEAT INDEED — MOCK ARCHMAGE VAELEN!"),
+            _render_mode_a_card_beat(fonts, "req_0", "T_FF_Slide_P3_S1_Item0", 166, 590, 348, 56, "assets/exports/tier06/icons/T_Icon_ClockworkDriveEngine_512.png", "Clanking Pistons", "Hymn to my brilliance", 0.35, "ScalePop"),
+            _render_mode_a_card_beat(fonts, "req_1", "T_FF_Slide_P3_S1_Item1", 529, 590, 348, 56, "assets/exports/tier06/icons/T_Icon_CelestialGyroscope_512.png", "Humming Brass Coils", "Pure arcane mastery", 1.15, "ScalePop"),
+            _render_mode_a_card_beat(fonts, "req_2", "T_FF_Slide_P3_S1_Item2", 892, 590, 348, 56, "assets/exports/tier02/icons/T_Icon_MulchedBiomass_512.png", "Vaelen's Claim", "'Only wet moss & peat!'", 7.34, "ScalePop"),
+            _render_arrow_beat("arrow", 172, 652, 6.99, w_1x=108, h_1x=54),
+            _render_mode_a_strip_beat(
+                fonts,
+                "blueprint",
+                "T_FF_Slide_P3_S1_Blueprint",
+                292,
+                652,
+                948,
+                54,
+                "assets/exports/tier04/icons/T_Icon_SpireOfAscension_Phase3_512.png",
+                "THE CITADEL CORE RISES",
+                "Archmage Vaelen glumly inspecting soggy moss & peat",
+                7.44,
+                "SlideLeft",
+            ),
+        ],
+    )
+
+    make_mode_a_slide(
+        "UFFSlide_Phase3_2_Upcoming",
+        3,
+        2,
+        "MSG_PA_Phase3_Loading",
+        3,
+        6,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P3_S2_Header", "TRIBUTE TO AN EMPEROR", "MIND MY CANDIED FIGS & BROCADE DOUBLET!"),
+            _render_mode_a_card_beat(fonts, "card_0", "T_FF_Slide_P3_S2_Card0", 166, 564, 258, 68, "assets/exports/tier06/icons/T_Icon_ClockworkDriveEngine_512.png", "Drive Engines", "Pouring skyward", 0.50, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "card_1", "T_FF_Slide_P3_S2_Card1", 438, 564, 258, 68, "assets/exports/tier06/icons/T_Icon_CelestialGyroscope_512.png", "Celestial Gyros", "Imperial tribute", 1.80, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "card_2", "T_FF_Slide_P3_S2_Card2", 710, 564, 258, 68, "assets/exports/mam/icons/T_Icon_Paleberry_512.png", "Candied Figs", "Spilled laughing", 7.12, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "card_3", "T_FF_Slide_P3_S2_Card3", 982, 564, 258, 68, None, "Brocade Doublet", "Scrub till autumn!", 12.09, "SlideUp", custom_medallion="guild_seal"),
+            _render_wax_stamp_beat(fonts, "doublet_stamp", "T_FF_Slide_P3_S2_Stamp", "NO STAINS ON MY BROCADE DOUBLET!", 704, 668, -2.5, 13.54, font_size_1x=19),
+        ],
+    )
+
+    make_mode_a_slide(
+        "UFFSlide_Phase3_3_NextObjective",
+        3,
         3,
         "MSG_PA_Phase3_Loading",
-        0.00,
-        4.17,
-        "THE GREAT WORK — PROGRESS PROCLAMATION",
-        "PHASE III  •  THE CITADEL CORE",
+        6,
+        8,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P3_S3_Header", "PIERCING THE ALPINE MIST", "EMBARRASSING THE VERY MOUNTAIN PEAKS"),
+            _render_mode_a_card_beat(fonts, "req_0", "T_FF_Slide_P3_S3_Req0", 166, 532, 258, 56, "assets/exports/tier08/icons/T_Icon_SpireOfAscension_Phase4_512.png", "Spire Silhouette", "Piercing silver clouds", 0.30, "ScalePop"),
+            _render_mode_a_card_beat(fonts, "req_1", "T_FF_Slide_P3_S3_Req1", 438, 532, 258, 56, "assets/exports/mam/icons/T_Icon_AstralOre_512.png", "Mountain Peaks", "Properly embarrassed", 1.10, "ScalePop"),
+            _render_mode_a_card_beat(fonts, "req_2", "T_FF_Slide_P3_S3_Req2", 710, 532, 258, 56, "assets/exports/tier00/icons/T_Icon_WoodcuttersAxe_512.png", "Woodcutter's Axe", "Clumsy early swings", 6.78, "ScalePop"),
+            _render_mode_a_card_beat(fonts, "req_3", "T_FF_Slide_P3_S3_Req3", 982, 532, 258, 56, "assets/exports/tier00/icons/T_Icon_ArchitectsStaff_512.png", "Spared Kneecap", "Narrowly avoided!", 7.68, "ScalePop"),
+            _render_arrow_beat("arrow", 172, 594, 6.53, w_1x=104, h_1x=52),
+            _render_mode_a_strip_beat(
+                fonts,
+                "spire_dest",
+                "T_FF_Slide_P3_S3_Spire",
+                288,
+                594,
+                952,
+                52,
+                "assets/exports/tier08/icons/T_Icon_SpireOfAscension_Phase4_512.png",
+                "SPIRE VS. MOUNTAINS",
+                "Dwarfed summits vs. your clumsy Woodcutter's Axe past",
+                2.20,
+                "ScalePop",
+            ),
+            _render_plaque_beat(fonts, "vow_plaque", "T_FF_Slide_P3_S3_Plaque", "FROM WOODCUTTER'S AXE TO HIGH CONCLAVE ENVY", 679, 8.53, "SlideUp", center_x_1x=703, height_1x=50),
+        ],
     )
 
-    # Phase 3 Slide 1: Shipment Ready
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase3_1_ShipmentReady",
-            phase=3,
-            slide_idx=1,
-            message_asset="MSG_PA_Phase3_Loading",
-            start_sub_idx=1,
-            slide_start_sec=4.1690,
-            display_duration_sec=10.38,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=955,
-            astrolabe_cy=370,
-            astrolabe_alpha=0.22,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P3_S1_Header", "TRIBUTE READY FOR ASCENSION!", "PHASE III: THE CITADEL CORE"),
-                _render_row_card_beat(fonts, "req_0", "T_FF_Slide_P3_S1_Item0", 76, 158, 464, 124, "assets/exports/tier03/icons/T_Icon_SpireFramingTruss_512.png", "Spire Framing Truss", "Offering Sealed", 0.25, "ScalePop"),
-                _render_row_card_beat(fonts, "req_1", "T_FF_Slide_P3_S1_Item1", 76, 298, 464, 124, "assets/exports/tier06/icons/T_Icon_ClockworkDriveEngine_512.png", "Clockwork Drive Engine", "Offering Sealed", 0.65, "ScalePop"),
-                _render_row_card_beat(fonts, "req_2", "T_FF_Slide_P3_S1_Item2", 76, 438, 464, 124, "assets/exports/tier06/icons/T_Icon_CelestialGyroscope_512.png", "Celestial Gyroscope", "Offering Sealed", 1.05, "ScalePop"),
-                _render_arrow_beat("arrow", 620, 366, 4.20),
-                _render_spire_blueprint_beat(
-                    fonts,
-                    "blueprint",
-                    "T_FF_Slide_P3_S1_Blueprint",
-                    702,
-                    158,
-                    502,
-                    422,
-                    "plate_spire_p3_citadel.png",
-                    (220, 14, 1156, 754),
-                    "RAISING: THE CITADEL CORE",
-                    4.45,
-                    "SlideLeft",
-                ),
-            ],
-        )
+    make_mode_a_slide(
+        "UFFSlide_Phase3_4_Chronicles",
+        3,
+        4,
+        "MSG_PA_Phase3_Loading",
+        8,
+        None,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P3_S4_Header", "MASTER'S SEVERE ASSESSMENT", "THE HIGH CONCLAVE IS WATCHING"),
+            _render_mode_a_card_beat(fonts, "assess_0", "T_FF_Slide_P3_S4_Card0", 166, 590, 348, 58, "assets/exports/tier00/icons/T_Icon_ArchitectsStaff_512.png", "Almost Tolerable", "Passable Architect's Staff", 0.35, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "assess_1", "T_FF_Slide_P3_S4_Card1", 529, 590, 348, 58, "assets/exports/tier03/icons/T_Icon_BrassValve_512.png", "Crooked Eastern Seam", "Before my eye twitches!", 6.89, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "assess_2", "T_FF_Slide_P3_S4_Card2", 892, 590, 348, 58, "assets/exports/tier03/icons/T_Icon_SteamTurbine_512.png", "Brass Steam Turbines", "Roaring through storm wards", 12.68, "SlideUp"),
+            _render_plaque_beat(fonts, "closing_plaque", "T_FF_Slide_P3_S4_Plaque", "SOON THE HIGH CONCLAVE ADMITS WHO RULES THE CRAFT", 679, 19.26, "FadeIn", center_x_1x=703, height_1x=50),
+        ],
     )
-    sid += 1
-
-    # Phase 3 Slide 2: Upcoming Arts (Badger stamp @ 8.90s!)
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase3_2_Upcoming",
-            phase=3,
-            slide_idx=2,
-            message_asset="MSG_PA_Phase3_Loading",
-            start_sub_idx=3,
-            slide_start_sec=14.5544,
-            display_duration_sec=14.92,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=640,
-            astrolabe_cy=385,
-            astrolabe_alpha=0.18,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P3_S2_Header", "UPCOMING GUILD ARTS", "TIERS VII & VIII — PERUSE THE KEEP GRIMOIRES"),
-                _render_vertical_card_beat(fonts, "card_0", "T_FF_Slide_P3_S2_Card0", 76, 178, 264, 348, "assets/exports/tier07/icons/T_Icon_SkySilverIngot_512.png", "Sky-Silver & Void-Shards", "High-Arcane Refining", 0.60, "SlideUp"),
-                _render_vertical_card_beat(fonts, "card_1", "T_FF_Slide_P3_S2_Card1", 362, 178, 264, 348, "assets/exports/tier07/icons/T_Icon_ArcaneHoverCloak_512.png", "Arcane Hover Cloak", "Ley-Line Flight", 1.40, "SlideUp"),
-                _render_vertical_card_beat(fonts, "card_2", "T_FF_Slide_P3_S2_Card2", 648, 178, 264, 348, "assets/exports/tier08/icons/T_Icon_ClockworkOwlFamiliar_512.png", "Clockwork Owl Familiars", "Aerial Couriers", 2.20, "SlideUp"),
-                _render_vertical_card_beat(fonts, "card_3", "T_FF_Slide_P3_S2_Card3", 934, 178, 264, 348, "assets/exports/tier08/icons/T_Icon_ManaCoreReactor_512.png", "Mana Core Reactors", "Void-Shard Energy", 3.00, "SlideUp"),
-                _render_wax_stamp_beat(fonts, "badger_stamp", "T_FF_Slide_P3_S2_Stamp", "CLEAR ENOUGH FOR A CONJURED BADGER!", 690, 588, -3.5, 8.90, font_size_1x=22),
-            ],
-        )
-    )
-    sid += 1
-
-    # Phase 3 Slide 3: Next Objective (4 parts 2x2 grid -> Phase 4 Spire)
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase3_3_NextObjective",
-            phase=3,
-            slide_idx=3,
-            message_asset="MSG_PA_Phase3_Loading",
-            start_sub_idx=6,
-            slide_start_sec=29.4696,
-            display_duration_sec=10.46,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=960,
-            astrolabe_cy=365,
-            astrolabe_alpha=0.22,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P3_S3_Header", "NEXT GRAND DUTY", "PHASE IV: THE CELESTIAL CROWN"),
-                _render_vertical_card_beat(fonts, "req_0", "T_FF_Slide_P3_S3_Req0", 76, 152, 224, 196, "assets/exports/tier08/icons/T_Icon_AetherFluxCore_512.png", "Aether Flux Core", None, 0.30, "ScalePop"),
-                _render_vertical_card_beat(fonts, "req_1", "T_FF_Slide_P3_S3_Req1", 316, 152, 224, 196, "assets/exports/tier07/icons/T_Icon_AstralChronometerCore_512.png", "Astral Chronometer", None, 0.70, "ScalePop"),
-                _render_vertical_card_beat(fonts, "req_2", "T_FF_Slide_P3_S3_Req2", 76, 360, 224, 196, "assets/exports/tier08/icons/T_Icon_StarfirePropulsionEngine_512.png", "Starfire Engine", None, 1.10, "ScalePop"),
-                _render_vertical_card_beat(fonts, "req_3", "T_FF_Slide_P3_S3_Req3", 316, 360, 224, 196, "assets/exports/tier08/icons/T_Icon_CondensedStarCore_512.png", "Star-Matter Core", None, 1.50, "ScalePop"),
-                _render_arrow_beat("arrow", 624, 360, 3.20),
-                _render_vertical_card_beat(fonts, "spire_dest", "T_FF_Slide_P3_S3_Spire", 714, 158, 486, 408, "assets/exports/tier08/icons/T_Icon_SpireOfAscension_Phase4_512.png", "SPIRE OF ASCENSION", "Prepare Void-Shards & Astral Ore", 3.55, "ScalePop", badge_text="PHASE IV OBJECTIVE"),
-                _render_plaque_beat(fonts, "chron_plaque", "T_FF_Slide_P3_S3_Plaque", "EDIFYING GUILD CHRONICLES FOLLOW...", 632, 5.50, "SlideUp", font_size_1x=22),
-            ],
-        )
-    )
-    sid += 1
-
-    # Phase 3 Slide 4: Edifying Guild Chronicles (Sub 8, 9, 10, 11)
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase3_4_Chronicles",
-            phase=3,
-            slide_idx=4,
-            message_asset="MSG_PA_Phase3_Loading",
-            start_sub_idx=8,
-            slide_start_sec=39.9303,
-            display_duration_sec=19.61,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=640,
-            astrolabe_cy=360,
-            astrolabe_alpha=0.16,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P3_S4_Header", "EDIFYING GUILD CHRONICLES", "JOIN YOUR FELLOW APPRENTICES — EXCEED THE AVERAGE!"),
-                _render_row_card_beat(fonts, "chron_0", "T_FF_Slide_P3_S4_Card0", 168, 156, 944, 130, None, "REALMWARD SALVATION", "Did you know the average apprentice succeeds in saving the realm?", 0.20, "SlideUp", custom_medallion="laurel_crest"),
-                _render_row_card_beat(fonts, "chron_1", "T_FF_Slide_P3_S4_Card1", 168, 302, 944, 130, "assets/exports/tier03/icons/T_Icon_BrassValve_512.png", "CONDUIT PRESSURE", "Balances pipe pressure cleanly without flooding the workshop!", 4.20, "SlideUp"),
-                _render_row_card_beat(fonts, "chron_2", "T_FF_Slide_P3_S4_Card2", 168, 448, 944, 130, "assets/exports/tier00/icons/T_Icon_HearthBurner_512.png", "MIDNIGHT TALLOW", "Burns midnight tallow out of pure devotion to humankind!", 9.25, "SlideUp"),
-                _render_plaque_beat(fonts, "closing_plaque", "T_FF_Slide_P3_S4_Plaque", "TAKE HEART FROM YOUR PEERS — BEST OF LUCK IN PHASE IV", 632, 14.75, "FadeIn", font_size_1x=21),
-            ],
-        )
-    )
-    sid += 1
 
     # ==================== PHASE 4 ====================
     add_splash(
+        phase=4,
+        msg_asset="MSG_PA_Phase4_Loading",
+        next_start_sub=1,
+        top_banner="THE ARCANE GUILD — FOURTH ASCENSION",
+        bot_banner="ASTRAL CHRONOMETERS & STARFIRE ENGINES SOARING",
+        phase_pill="PHASE IV  •  THE CELESTIAL CROWN",
+        top_start=0.00,
+        bot_start=0.50,
+        pill_start=0.90,
+        extra_stamp=("BLINKING THROUGH COAL DUST!", 5.20),
+    )
+
+    make_mode_a_slide(
+        "UFFSlide_Phase4_1_ShipmentReady",
+        4,
+        1,
+        "MSG_PA_Phase4_Loading",
+        1,
+        3,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P4_S1_Header", "FIVE CENTURIES CRACKING", "ARCHMAGE VAELEN PROVED SPECTACULARLY WRONG"),
+            _render_mode_a_card_beat(fonts, "req_0", "T_FF_Slide_P4_S1_Item0", 166, 590, 258, 56, "assets/exports/tier01/icons/T_Icon_RunicCipherSlate_512.png", "Conclave Tradition", "Cracking down middle", 0.35, "ScalePop"),
+            _render_mode_a_card_beat(fonts, "req_1", "T_FF_Slide_P4_S1_Item1", 438, 590, 258, 56, "assets/exports/tier08/icons/T_Icon_AetherFluxCore_512.png", "Tremor Underfoot", "Historic seismic shift", 1.35, "ScalePop"),
+            _render_mode_a_card_beat(fonts, "req_2", "T_FF_Slide_P4_S1_Item2", 710, 590, 258, 56, "assets/exports/tier08/icons/T_Icon_VoidShardOre_512.png", "Void-Shard Ore", "Bound unexploded!", 8.04, "ScalePop"),
+            _render_mode_a_card_beat(fonts, "req_3", "T_FF_Slide_P4_S1_Item3", 982, 590, 258, 56, "assets/exports/tier07/icons/T_Icon_SkySilverIngot_512.png", "Sky-Silver Ingots", "Automated continuous", 9.14, "ScalePop"),
+            _render_arrow_beat("arrow", 172, 652, 7.69, w_1x=108, h_1x=54),
+            _render_mode_a_strip_beat(
+                fonts,
+                "blueprint",
+                "T_FF_Slide_P4_S1_Blueprint",
+                292,
+                652,
+                948,
+                54,
+                "assets/exports/tier08/icons/T_Icon_SpireOfAscension_Phase4_512.png",
+                "VAELEN'S BLAST SHIELD UNNEEDED",
+                "Half a province completely unexploded",
+                9.89,
+                "SlideLeft",
+            ),
+        ],
+    )
+
+    make_mode_a_slide(
+        "UFFSlide_Phase4_2_Upcoming",
+        4,
+        2,
+        "MSG_PA_Phase4_Loading",
+        3,
+        5,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P4_S2_Header", "A PLEASANT SURPRISE", "TWO HILLS STILL INTACT BY MIDWEEK", compact_for_ribbon=True),
+            _render_ribbon_beat(fonts, "ribbon", "T_FF_Slide_P4_S2_Ribbon", "EXPECTED TWO EXPLODED HILLS BY MIDWEEK — WELL DONE!", 640, 96, 0.50, "FadeIn"),
+            _render_mode_a_card_beat(fonts, "card_0", "T_FF_Slide_P4_S2_Card0", 166, 598, 258, 100, "assets/exports/mam/icons/T_Icon_AlchemicalDetonator_512.png", "Elderglen Hill I", "Still standing intact", 1.25, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "card_1", "T_FF_Slide_P4_S2_Card1", 438, 598, 258, 100, "assets/exports/tier04/icons/T_Icon_BlastingPowder_512.png", "Elderglen Hill II", "Zero craters today!", 2.35, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "card_2", "T_FF_Slide_P4_S2_Card2", 710, 598, 258, 100, "assets/exports/mam/icons/T_Icon_AstralScryingSpire_512.png", "My Watchful Eye", "Heavy glare burden", 6.64, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "card_3", "T_FF_Slide_P4_S2_Card3", 982, 598, 258, 100, None, "Stern Disapproval", "Fixing your mistakes", 8.14, "SlideUp", custom_medallion="guild_seal"),
+        ],
+    )
+
+    make_mode_a_slide(
+        "UFFSlide_Phase4_3_NextObjective",
+        4,
+        3,
+        "MSG_PA_Phase4_Loading",
+        5,
+        7,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P4_S3_Header", "ABOVE THE THUNDERHEADS", "A GLEAMING BLADE AIMED AT THE COUNCIL'S PRIDE"),
+            _render_mode_a_card_beat(fonts, "req_0", "T_FF_Slide_P4_S3_Req0", 166, 532, 258, 56, "assets/exports/mam/icons/T_Icon_AstralScryingSpire_512.png", "Piercing Gaze", "From High Sanctum", 0.35, "ScalePop"),
+            _render_mode_a_card_beat(fonts, "req_1", "T_FF_Slide_P4_S3_Req1", 438, 532, 258, 56, "assets/exports/tier00/icons/T_Icon_ConduitBraid_512.png", "Unknotted Conduits", "Razor-straight lines", 1.65, "ScalePop"),
+            _render_mode_a_card_beat(fonts, "req_2", "T_FF_Slide_P4_S3_Req2", 710, 532, 258, 56, "assets/exports/tier08/icons/T_Icon_StarfirePropulsionEngine_512.png", "Past Thunderheads", "Storms defeated", 8.50, "ScalePop"),
+            _render_mode_a_card_beat(fonts, "req_3", "T_FF_Slide_P4_S3_Req3", 982, 532, 258, 56, "assets/exports/tier08/icons/T_Icon_CondensedStarCore_512.png", "Gleaming Blade", "Aimed at Council", 9.60, "ScalePop"),
+            _render_arrow_beat("arrow", 172, 594, 8.25, w_1x=104, h_1x=52),
+            _render_mode_a_strip_beat(
+                fonts,
+                "blueprint",
+                "T_FF_Slide_P4_S3_Blueprint",
+                288,
+                594,
+                952,
+                52,
+                "assets/exports/tier09/icons/T_Icon_SpireOfAscension_Phase5_512.png",
+                "SPIRE-BLADE RISING",
+                "Past thunderheads with razor-straight braided Conduits",
+                8.70,
+                "ScalePop",
+            ),
+            _render_plaque_beat(fonts, "duty_plaque", "T_FF_Slide_P4_S3_Plaque", "A GLEAMING BLADE AIMED AT THE COUNCIL'S PRIDE", 679, 10.75, "SlideUp", center_x_1x=703, height_1x=50),
+        ],
+    )
+
+    make_mode_a_slide(
+        "UFFSlide_Phase4_4_Counsel",
+        4,
         4,
         "MSG_PA_Phase4_Loading",
-        0.00,
-        6.01,
-        "APPRENTICE'S BLACKOUT & BURNOUT PROCLAMATION",
-        "PHASE IV  •  THE CELESTIAL CROWN",
-        extra_stamp=("— A LITTLE GUILD JEST —", 4.05),
+        7,
+        None,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P4_S4_Header", "ONE PHASE FROM LEGEND", "FURNACES HOTTER — COMMEMORATIVE MONUMENT AHEAD"),
+            _render_mode_a_card_beat(fonts, "counsel_0", "T_FF_Slide_P4_S4_Card0", 166, 598, 348, 100, "assets/exports/tier00/icons/T_Icon_HearthBurner_512.png", "FURNACES HOTTER!", "Keep heads low through Phase IV", 0.35, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "counsel_1", "T_FF_Slide_P4_S4_Card1", 529, 598, 348, 100, "assets/exports/tier09/icons/T_Icon_SpireOfAscension_Phase5_512.png", "ONE SUPREME PHASE", "Separates Aldric from legend", 2.25, "SlideUp"),
+            _render_mode_a_card_beat(fonts, "counsel_2", "T_FF_Slide_P4_S4_Card2", 892, 598, 348, 100, "assets/exports/tier07/icons/T_Icon_ArchmageGrimoire_512.png", "MARBLE STATUE DECREE", "Heroic monument of Myself!", 7.59, "SlideUp"),
+        ],
     )
-
-    # Phase 4 Slide 1: Shipment Ready
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase4_1_ShipmentReady",
-            phase=4,
-            slide_idx=1,
-            message_asset="MSG_PA_Phase4_Loading",
-            start_sub_idx=1,
-            slide_start_sec=6.0125,
-            display_duration_sec=10.58,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=955,
-            astrolabe_cy=370,
-            astrolabe_alpha=0.22,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P4_S1_Header", "TRIBUTE READY FOR ASCENSION!", "PHASE IV: THE CELESTIAL CROWN"),
-                _render_vertical_card_beat(fonts, "req_0", "T_FF_Slide_P4_S1_Item0", 76, 158, 224, 204, "assets/exports/tier08/icons/T_Icon_AetherFluxCore_512.png", "Aether Flux Core", None, 0.25, "ScalePop"),
-                _render_vertical_card_beat(fonts, "req_1", "T_FF_Slide_P4_S1_Item1", 316, 158, 224, 204, "assets/exports/tier07/icons/T_Icon_AstralChronometerCore_512.png", "Astral Chronometer", None, 0.55, "ScalePop"),
-                _render_vertical_card_beat(fonts, "req_2", "T_FF_Slide_P4_S1_Item2", 76, 376, 224, 204, "assets/exports/tier08/icons/T_Icon_StarfirePropulsionEngine_512.png", "Starfire Engine", None, 0.85, "ScalePop"),
-                _render_vertical_card_beat(fonts, "req_3", "T_FF_Slide_P4_S1_Item3", 316, 376, 224, 204, "assets/exports/tier08/icons/T_Icon_CondensedStarCore_512.png", "Star-Matter Core", None, 1.15, "ScalePop"),
-                _render_arrow_beat("arrow", 620, 368, 5.40),
-                _render_spire_blueprint_beat(
-                    fonts,
-                    "blueprint",
-                    "T_FF_Slide_P4_S1_Blueprint",
-                    702,
-                    158,
-                    502,
-                    422,
-                    "plate_spire_p4_crown.png",
-                    (220, 14, 1156, 754),
-                    "CROWNING: THE CELESTIAL CROWN",
-                    5.65,
-                    "SlideLeft",
-                ),
-            ],
-        )
-    )
-    sid += 1
-
-    # Phase 4 Slide 2: Upcoming Ascendant Arts (Tier 9 secrecy)
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase4_2_Upcoming",
-            phase=4,
-            slide_idx=2,
-            message_asset="MSG_PA_Phase4_Loading",
-            start_sub_idx=3,
-            slide_start_sec=16.5909,
-            display_duration_sec=11.71,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=640,
-            astrolabe_cy=385,
-            astrolabe_alpha=0.18,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P4_S2_Header", "UPCOMING ASCENDANT ARTS", "TIER IX — SOME LABORS BELONG TO GEARS & RUNES"),
-                _render_ribbon_beat(fonts, "ribbon", "T_FF_Slide_P4_S2_Ribbon", "SECRETS BEYOND MORTAL WIT — TRUST MY COUNSEL & GUILD LAW", 640, 162, 0.45, "FadeIn", font_size_1x=18),
-                _render_vertical_card_beat(fonts, "card_0", "T_FF_Slide_P4_S2_Card0", 76, 206, 264, 344, "assets/video/spire_plates/icon_t9_transmutation.png", "Arcane Transmutation", "\"Far above your station\"", 3.80, "SlideUp", chroma_key=True, italic_sub=True),
-                _render_vertical_card_beat(fonts, "card_1", "T_FF_Slide_P4_S2_Card1", 362, 206, 264, 344, "assets/video/spire_plates/icon_t9_philosophers_stone.png", "Philosopher's Stone", "\"Do not inquire\"", 5.10, "SlideUp", chroma_key=True, italic_sub=True),
-                _render_vertical_card_beat(fonts, "card_2", "T_FF_Slide_P4_S2_Card2", 648, 206, 264, 344, "assets/video/spire_plates/icon_t9_singularity_forge.png", "Singularity Forge", "\"Beyond mortal wit\"", 6.40, "SlideUp", chroma_key=True, italic_sub=True),
-                _render_vertical_card_beat(fonts, "card_3", "T_FF_Slide_P4_S2_Card3", 934, 206, 264, 344, "assets/video/spire_plates/icon_t9_astral_gateway.png", "Astral Gateways", "\"Trust Guild law\"", 7.70, "SlideUp", chroma_key=True, italic_sub=True),
-            ],
-        )
-    )
-    sid += 1
-
-    # Phase 4 Slide 3: Next Objective -> Phase 5 Final Ascension
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase4_3_NextObjective",
-            phase=4,
-            slide_idx=3,
-            message_asset="MSG_PA_Phase4_Loading",
-            start_sub_idx=5,
-            slide_start_sec=28.3034,
-            display_duration_sec=10.84,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=955,
-            astrolabe_cy=370,
-            astrolabe_alpha=0.22,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P4_S3_Header", "NEXT GRAND DUTY", "PHASE V: FINAL ASCENSION"),
-                _render_vertical_card_beat(fonts, "req_0", "T_FF_Slide_P4_S3_Req0", 76, 152, 224, 196, "assets/exports/tier08/icons/T_Icon_CondensedStarCore_512.png", "Star-Matter Core", None, 0.35, "ScalePop"),
-                _render_vertical_card_beat(fonts, "req_1", "T_FF_Slide_P4_S3_Req1", 316, 152, 224, 196, "assets/video/spire_plates/icon_t9_philosophers_stone.png", "Philosopher's Stone", None, 0.80, "ScalePop", chroma_key=True),
-                _render_vertical_card_beat(fonts, "req_2", "T_FF_Slide_P4_S3_Req2", 76, 360, 224, 196, "assets/video/spire_plates/icon_t9_singularity_forge.png", "Void Singularity", None, 1.25, "ScalePop", chroma_key=True),
-                _render_vertical_card_beat(fonts, "req_3", "T_FF_Slide_P4_S3_Req3", 316, 360, 224, 196, "assets/video/spire_plates/icon_t9_astral_gateway.png", "Reality Anchor", None, 1.70, "ScalePop", chroma_key=True),
-                _render_arrow_beat("arrow", 620, 364, 3.50),
-                _render_spire_blueprint_beat(
-                    fonts,
-                    "blueprint",
-                    "T_FF_Slide_P4_S3_Blueprint",
-                    702,
-                    158,
-                    502,
-                    414,
-                    "plate_spire_p5_ascension.png",
-                    (220, 14, 1156, 754),
-                    "PHASE V: FINAL ASCENSION",
-                    3.85,
-                    "ScalePop",
-                ),
-                _render_plaque_beat(fonts, "duty_plaque", "T_FF_Slide_P4_S3_Plaque", "ALL WILL BE WELL — PROVIDED YOU TEND YOUR DUTY", 632, 7.40, "SlideUp", font_size_1x=21),
-            ],
-        )
-    )
-    sid += 1
-
-    # Phase 4 Slide 4: Master Aldric's Counsel (Sub 7, Sub 8)
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase4_4_Counsel",
-            phase=4,
-            slide_idx=4,
-            message_asset="MSG_PA_Phase4_Loading",
-            start_sub_idx=7,
-            slide_start_sec=39.1418,
-            display_duration_sec=10.15,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=640,
-            astrolabe_cy=360,
-            astrolabe_alpha=0.16,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P4_S4_Header", "MASTER ALDRIC'S COUNSEL", "HEED THESE PRECEPTS BEFORE THE FINAL RITE"),
-                _render_row_card_beat(fonts, "counsel_0", "T_FF_Slide_P4_S4_Card0", 168, 160, 944, 134, "assets/exports/tier02/icons/T_Icon_IronGear_512.png", "HOLD STEADY!", "Keep your earlier Spire tribute lines flowing without pause.", 0.25, "SlideUp"),
-                _render_row_card_beat(fonts, "counsel_1", "T_FF_Slide_P4_S4_Card1", 168, 312, 944, 134, "assets/exports/tier00/icons/T_Icon_ScholarsStudy_512.png", "DRAFT WITH FORESIGHT!", "Lay out your new Phase V workshops with care and grand forethought.", 4.75, "SlideUp"),
-                _render_row_card_beat(fonts, "counsel_2", "T_FF_Slide_P4_S4_Card2", 168, 464, 944, 134, "assets/exports/tier07/icons/T_Icon_AstralChronometerCore_512.png", "THE ELEVENTH HOUR", "Never scramble at the last moment when the Magnum Opus comes due!", 6.75, "SlideUp"),
-            ],
-        )
-    )
-    sid += 1
 
     # ==================== PHASE 5 ====================
     add_splash(
+        phase=5,
+        msg_asset="MSG_PA_Phase5_Loading",
+        next_start_sub=1,
+        top_banner="THE ARCANE GUILD — FIFTH & FINAL TRIBUTE",
+        bot_banner="ASTRAL SIGIL LATTICES & GRAND GRIMOIRE NEXUSES",
+        phase_pill="PHASE V  •  FINAL ASCENSION",
+        top_start=0.00,
+        bot_start=0.45,
+        pill_start=0.85,
+        extra_ribbon=("CLIMBING TOWARD THE WAITING HEAVENS", 3.20),
+    )
+
+    make_mode_a_slide(
+        "UFFSlide_Phase5_1_Marvel",
         5,
+        1,
         "MSG_PA_Phase5_Loading",
-        0.00,
-        6.93,
-        "PHASE V  •  THE MAGNUM OPUS",
-        "REALMWARD SALVATION CHARTER",
-        extra_ribbon=("NEWLY GILDED ILLUMINATIONS", 3.35),
+        1,
+        3,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P5_S1_Header", "FORTY WINTERS IN THE MAKING", "SELF-STIRRING CAULDRONS TO GLORIOUS VENGEANCE"),
+            _render_mode_a_card_beat(
+                fonts,
+                "marvel_0",
+                "T_FF_Slide_P5_S1_Card0",
+                166,
+                564,
+                528,
+                68,
+                "assets/exports/tier07/icons/T_Icon_ArchmageGrimoire_512.png",
+                "CAULDRON DISSERTATION",
+                "Forty winters since Vaelen mocked my ladles",
+                0.35,
+                "SlideUp",
+            ),
+            _render_mode_a_card_beat(
+                fonts,
+                "marvel_1",
+                "T_FF_Slide_P5_S1_Card1",
+                712,
+                564,
+                528,
+                68,
+                "assets/exports/tier06/icons/T_Icon_MithrilSteamTurbine_512.png",
+                "EVERY FURNACE & CONDUIT",
+                "Forged across Elderglen for sweet payback",
+                6.72,
+                "SlideUp",
+            ),
+            _render_wax_stamp_beat(fonts, "vengeance_stamp", "T_FF_Slide_P5_S1_Stamp", "AT LAST: SWEETEST VENGEANCE!", 704, 668, -2.5, 9.57, font_size_1x=19),
+        ],
     )
 
-    # Phase 5 Slide 1: Time to Marvel (Sub 1 @ 6.93s, Sub 2 @ 12.17s, stamp @ 9.20s!)
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase5_1_Marvel",
-            phase=5,
-            slide_idx=1,
-            message_asset="MSG_PA_Phase5_Loading",
-            start_sub_idx=1,
-            slide_start_sec=6.9279,
-            display_duration_sec=11.41,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=640,
-            astrolabe_cy=360,
-            astrolabe_alpha=0.18,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P5_S1_Header", "TIME TO MARVEL", "YOUR FINAL OFFERING TO THE SPIRE OF ASCENSION"),
-                _render_vertical_card_beat(
-                    fonts,
-                    "marvel_0",
-                    "T_FF_Slide_P5_S1_Card0",
-                    136,
-                    168,
-                    470,
-                    372,
-                    "assets/exports/tier07/icons/T_Icon_ArchmageGrimoire_512.png",
-                    "THE GRANDEST DEED",
-                    "The pinnacle of all you have wrought.",
-                    0.30,
-                    "SlideUp",
-                ),
-                _render_vertical_card_beat(
-                    fonts,
-                    "marvel_1",
-                    "T_FF_Slide_P5_S1_Card1",
-                    674,
-                    168,
-                    470,
-                    372,
-                    "assets/video/spire_plates/icon_t9_philosophers_stone.png",
-                    "ONE HEARTBEAT",
-                    "Marvel at how far you have journeyed...",
-                    5.25,
-                    "SlideUp",
-                    chroma_key=True,
-                ),
-                _render_wax_stamp_beat(fonts, "plenty_stamp", "T_FF_Slide_P5_S1_Stamp", "SPLENDID — THAT IS PLENTY.", 640, 614, -2.5, 9.20, font_size_1x=23),
-            ],
-        )
+    # Note: keep x >= 1000 in bottom band free on p5_s2 to preserve the wheelbarrow apprentice vignette!
+    make_mode_a_slide(
+        "UFFSlide_Phase5_2_Finale",
+        5,
+        2,
+        "MSG_PA_Phase5_Loading",
+        3,
+        None,
+        [
+            _render_header_beat(fonts, "T_FF_Slide_P5_S2_Header", "VICTORY PREPARATIONS", "SPELLING GREATNESS WITH AN 'A'"),
+            _render_mode_a_card_beat(
+                fonts,
+                "finale_0",
+                "T_FF_Slide_P5_S2_Card0",
+                166,
+                590,
+                404,
+                58,
+                "assets/exports/tier00/icons/T_Icon_ScholarsStudy_512.png",
+                "SIXTEEN-PAGE SPEECH",
+                "Robes pressed & crystal flute filled",
+                0.35,
+                "SlideUp",
+            ),
+            _render_mode_a_card_beat(
+                fonts,
+                "finale_1",
+                "T_FF_Slide_P5_S2_Card1",
+                584,
+                590,
+                404,
+                58,
+                "assets/exports/tier00/icons/T_Icon_WoodcuttersAxe_512.png",
+                "APPENDIX F: FOOTNOTE",
+                "Your brisk dirt-hauling credit",
+                8.18,
+                "SlideUp",
+            ),
+            _render_plaque_beat(
+                fonts,
+                "final_plaque",
+                "T_FF_Slide_P5_S2_Plaque",
+                "HISTORY BEGINS SPELLING GREATNESS WITH AN 'A'!",
+                679,
+                13.65,
+                "FadeIn",
+                font_size_1x=20,
+                min_w_1x=580,
+                max_w_1x=822,
+                height_1x=50,
+                center_x_1x=577,
+            ),
+        ],
     )
-    sid += 1
-
-    # Phase 5 Slide 2: Finale (Sub 3 @ 18.34s, Sub 4 @ 21.50s, Sub 5 @ 27.11s)
-    slides.append(
-        SlideSpec(
-            slide_id=sid,
-            class_name="UFFSlide_Phase5_2_Finale",
-            phase=5,
-            slide_idx=2,
-            message_asset="MSG_PA_Phase5_Loading",
-            start_sub_idx=3,
-            slide_start_sec=18.3352,
-            display_duration_sec=14.19,
-            hero_tex="",
-            hero_x=0,
-            hero_y=0,
-            hero_w=0,
-            hero_h=0,
-            astrolabe_cx=640,
-            astrolabe_cy=355,
-            astrolabe_alpha=0.22,
-            beats=[
-                _render_header_beat(fonts, "T_FF_Slide_P5_S2_Header", "THE CHARTER CONCLUDES", "THE REALM SHALL SOON BE SAVED!"),
-                _render_vertical_card_beat(
-                    fonts,
-                    "finale_0",
-                    "T_FF_Slide_P5_S2_Card0",
-                    136,
-                    168,
-                    470,
-                    378,
-                    "assets/video/spire_plates/icon_t9_transmutation.png",
-                    "AUTOMATED TRANSMUTATION",
-                    "Await Phase V completion — do NOT meddle.",
-                    3.15,
-                    "SlideUp",
-                    chroma_key=True,
-                ),
-                _render_vertical_card_beat(
-                    fonts,
-                    "finale_1",
-                    "T_FF_Slide_P5_S2_Card1",
-                    674,
-                    168,
-                    470,
-                    378,
-                    "assets/exports/tier05/icons/T_Icon_PriorityCutOffLever_512.png",
-                    "THROW THE LEVER!",
-                    "Further counsel follows when the stars align.",
-                    8.75,
-                    "SlideUp",
-                ),
-                _render_plaque_beat(fonts, "final_plaque", "T_FF_Slide_P5_S2_Plaque", "REALMWARD SALVATION CHARTER — COMPLETE", 632, 10.20, "FadeIn", font_size_1x=22),
-            ],
-        )
-    )
-    sid += 1
 
     assert len(slides) == 21, f"Expected 21 slides, got {len(slides)}"
+    total_beats = sum(len(s.beats) for s in slides)
+    assert total_beats == 111, f"Expected 111 beats, got {total_beats}"
+
+    for s in slides:
+        for b in s.beats:
+            assert 0.0 <= b.start_sec <= max(0.0, s.display_duration_sec - 0.50), (
+                f"{s.class_name}/{b.slot_id}: beat start {b.start_sec:.2f}s exceeds window {s.display_duration_sec:.2f}s"
+            )
+
     return slides
 
 
@@ -1596,6 +1567,8 @@ def _write_ue_manifest(shared: dict[str, str], slides: list[SlideSpec]) -> None:
     for ue_path in shared.values():
         tex_names.add(ue_path.split("/")[-1].split(".")[0])
     for s in slides:
+        if s.hero_tex:
+            tex_names.add(s.hero_tex.split("/")[-1].split(".")[0])
         for b in s.beats:
             tex_names.add(b.tex_name)
 
@@ -1714,8 +1687,6 @@ def _write_cpp_manifest(shared: dict[str, str], slides: list[SlideSpec]) -> None
     lines.append("\t};")
     lines.append("")
 
-    # Build explicit subtitle -> slide lookup routes across all 5 phases
-    # Subtitle counts match FantisNarrativeManifestGenerated.inl strictly (8, 8, 12, 9, 6).
     sub_counts = {
         "MSG_PA_Phase1_Loading": 8,
         "MSG_PA_Phase2_Loading": 8,
@@ -1735,7 +1706,7 @@ def _write_cpp_manifest(shared: dict[str, str], slides: list[SlideSpec]) -> None
             for cand in msg_slides:
                 if cand.start_sub_idx <= sub_idx:
                     active = cand
-            is_start = (sub_idx == active.start_sub_idx)
+            is_start = sub_idx == active.start_sub_idx
             lines.append(
                 f"\t\t{{ {_cpp_str(msg_asset)}, {sub_idx}, {active.slide_id}, "
                 f"{'true' if is_start else 'false'}, {active.slide_start_sec:.4f}f }},"
@@ -1758,6 +1729,12 @@ def _compose_slide_preview(shared: dict[str, str], slide: SlideSpec) -> Image.Im
     mote_name = shared["ember_mote"].split("/")[-1].split(".")[0]
 
     bg = Image.open(UE_LAYERS_DIR / f"{parchment_name}.png").convert("RGBA")
+    is_full_bleed = bool(slide.hero_tex) and slide.hero_w >= 1200 and slide.hero_h >= 680
+
+    if is_full_bleed:
+        hname = slide.hero_tex.split("/")[-1].split(".")[0]
+        him = Image.open(UE_LAYERS_DIR / f"{hname}.png").convert("RGBA").resize((slide.hero_w, slide.hero_h), Image.Resampling.LANCZOS)
+        bg.alpha_composite(him, (slide.hero_x, slide.hero_y))
 
     def paste_centered_tinted(tex_name: str, cx: int, cy: int, alpha_mul: float, angle_deg: float = 0.0) -> None:
         im = Image.open(UE_LAYERS_DIR / f"{tex_name}.png").convert("RGBA")
@@ -1783,7 +1760,7 @@ def _compose_slide_preview(shared: dict[str, str], slide: SlideSpec) -> Image.Im
         a = a.point(lambda p: int(round(p * 0.65)))
         bg.alpha_composite(Image.merge("RGBA", (r, g, b, a)), (mx - ms // 2, my - ms // 2))
 
-    if slide.hero_tex:
+    if slide.hero_tex and not is_full_bleed:
         hname = slide.hero_tex.split("/")[-1].split(".")[0]
         him = Image.open(UE_LAYERS_DIR / f"{hname}.png").convert("RGBA").resize((slide.hero_w, slide.hero_h), Image.Resampling.LANCZOS)
         bg.alpha_composite(him, (slide.hero_x, slide.hero_y))

@@ -20,6 +20,7 @@ class AFGBuildableDroneHologram;
 class AFGElevatorCabin;
 class AFGEquipmentStunSpear;
 class AFGGamePhaseManager;
+class AFGItemPickup_Spawnable;
 class AFGManta;
 class AFGObjectScanner;
 class AFGPortableMiner;
@@ -36,10 +37,12 @@ class AFGWheeledVehicleProxyActor;
 class UClass;
 class UFGFactoryLegsComponent;
 class UFGGamePhase;
+class ULevel;
 class UObject;
 class USkeletalMeshComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
+class UWorld;
 struct FFantisResolvedOverride;
 
 /**
@@ -118,6 +121,7 @@ public:
 	static void SyncSingleNobeliskWeapon(class AFGWeapon* Weapon);
 	static void NotifyGrimoireDetonateFlash(class AActor* InstigatorOrWeapon);
 	static void OnNobeliskProjectileExploded(AFGProjectile* Projectile);
+	static void SweepWorldCrashSitesAndPickups(UWorld* World);
 
 private:
 	static bool ApplySingleOverride(const FFantisVisualOverride& Override);
@@ -130,6 +134,7 @@ private:
 		int32& OutPatchedStaticMeshes,
 		int32& OutPatchedLightweightEntries,
 		bool bPatchStaticMeshSlot0 = true);
+	static bool ApplySeamlessStoneFoundationMeshes();
 	static bool ApplyCustomizerArchitecturalMaterialOverrides();
 	static bool ApplyRoofVanillaMeshFallbackMaterials();
 	static bool ApplyFactoryLegsSettingsOverride();
@@ -180,6 +185,8 @@ private:
 	static void OnDropPodBeginPlay(AFGDropPod* DropPod);
 	static void OnCrashSiteDebrisActorBeginPlay(AFGCrashSiteDebrisActor* DebrisActor);
 	static void OnCrashSiteDebrisBeginPlay(AFGCrashSiteDebris* CrashDebris);
+	static void OnItemPickupSpawnableBeginPlay(AFGItemPickup_Spawnable* Pickup);
+	static void SweepLevelCrashSitesAndPickups(ULevel* Level, UWorld* World);
 	static void OnMantaBeginPlay(AFGManta* Manta);
 	static bool PatchFactoryLegsComponent(UFGFactoryLegsComponent* LegsComp, const FFantisResolvedOverride& Resolved);
 	static bool PatchStaticMeshComponent(UStaticMeshComponent* SMC, const FFantisResolvedOverride& Resolved);

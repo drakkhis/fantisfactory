@@ -456,6 +456,14 @@ def main() -> int:
         help="Also emit ue_import_manifest_new_waves.json scoped to these wave name(s)",
     )
     parser.add_argument("--pause-sec", type=float, default=0.25, help="Silence gap between stitched segments in seconds")
+    parser.add_argument(
+        "--segments-dir",
+        type=Path,
+        default=None,
+        help="Optional single flat directory holding <AssetName>__seg<NN>.wav and manifest_out.json",
+    )
+    parser.add_argument("--voice", default="fantis_wizard", help="Voice Studio profile ID recorded in manifest")
+    parser.add_argument("--engine", default="qwen-clone", help="TTS engine recorded in manifest")
     parser.add_argument("--skip-synth", action="store_true", help="Skip calling voice-studio batch; stitch/emit from existing WAVs")
     parser.add_argument("--validate-only", action="store_true", help="Validate scripts & write batch manifests without TTS/stitching")
     args = parser.parse_args()
@@ -481,7 +489,7 @@ def main() -> int:
 
         pause_sec = float(script_data.get("interSegmentPauseSec", args.pause_sec))
         batch_manifest = MANIFESTS_DIR / f"{wave}_batch.json"
-        segments_dir = SEGMENTS_ROOT / wave
+        segments_dir = args.segments_dir or (SEGMENTS_ROOT / wave)
 
         batch_lines = build_batch_manifest(script_data, batch_manifest)
         print(f"[{wave}] Prepared {len(batch_lines)} Master Aldric segments -> {batch_manifest}")
@@ -803,8 +811,8 @@ def main() -> int:
         json.dumps(
             {
                 "masterName": "Master Aldric",
-                "voice": "fantis_wizard",
-                "engine": "qwen-clone",
+                "voice": args.voice,
+                "engine": args.engine,
                 "fx": "clean",
                 "messageCount": len(master_entries),
                 "voicedCount": len(ue_sound_waves),
@@ -819,12 +827,18 @@ def main() -> int:
     )
 
     UE_IMPORT_MANIFEST_PATH.write_text(
-        json.dumps({"sound_waves": ue_sound_waves}, indent=2, ensure_ascii=False) + "\n",
+        json.dumps({"save_dirs": ["/FantisFactory/Audio/VO"], "sound_waves": ue_sound_waves}, indent=2, ensure_ascii=False)
+        + "\n",
         encoding="utf-8",
     )
     if emit_for_set:
         UE_IMPORT_NEW_WAVES_MANIFEST_PATH.write_text(
-            json.dumps({"sound_waves": ue_new_waves_sound_waves}, indent=2, ensure_ascii=False) + "\n",
+            json.dumps(
+                {"save_dirs": ["/FantisFactory/Audio/VO"], "sound_waves": ue_new_waves_sound_waves},
+                indent=2,
+                ensure_ascii=False,
+            )
+            + "\n",
             encoding="utf-8",
         )
         print(

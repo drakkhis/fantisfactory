@@ -46,6 +46,9 @@ tools/vanilla_extractor/FantisExtractor/obj/
 # Generated Voice Studio WAV segments & stitched voiceover WAVs (reproducible via tools/audio/build_ada_vo.py)
 assets/audio/ada_vo/segments/
 assets/audio/ada_vo/wav_final/
+assets/audio/ada_vo/segments_*/
+assets/audio/ada_vo/auditions_*/
+assets/audio/ada_vo/smoke_*/
 
 # Downloaded CC0/CC-BY audio sources & mastered WAVs (reproducible via tools/audio/)
 assets/audio/sfx_raw/

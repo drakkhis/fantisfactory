@@ -356,18 +356,19 @@ TSharedRef<SWidget> UFFPresentationSlideWidget::RebuildWidget()
 		}
 	}
 
-	// Z = 3: Optional animated hero crest (Splash slides)
+	// Z = 0.5 (full-bleed Mode A backdrop) or Z = 3 (small Guild Crest splash hero)
 	if (Spec->HeroTexturePath && Spec->HeroTexturePath[0] != TEXT('\0'))
 	{
 		if (UTexture2D* HeroTex = LoadAndKeepTexture(Spec->HeroTexturePath))
 		{
+			const bool bFullBleedHero = (Spec->HeroW >= 1200.0f && Spec->HeroH >= 680.0f);
 			const FSlateBrush* HeroBrush = MakeBrush(HeroTex, Spec->HeroW, Spec->HeroH);
 			Canvas->AddSlot()
 				.Anchors(FAnchors(0.0f, 0.0f))
 				.Alignment(FVector2D(0.0f, 0.0f))
 				.AutoSize(false)
 				.Offset(FMargin(Spec->HeroX, Spec->HeroY, Spec->HeroW, Spec->HeroH))
-				.ZOrder(3.0f)
+				.ZOrder(bFullBleedHero ? 0.5f : 3.0f)
 				[
 					SAssignNew(SlateState->HeroImage, SImage)
 					.Image(HeroBrush)
@@ -548,9 +549,19 @@ void UFFPresentationSlideWidget::ApplyVisualStateForElapsed()
 
 	if (SlateState->HeroImage)
 	{
-		const float CrestU = FMath::Clamp(ElapsedSec / 5.50f, 0.0f, 1.0f);
-		const float CrestScale = 0.95f + 0.08f * FantisNarrativeCore::ComputeEaseOutCubic(CrestU);
-		SlateState->HeroImage->SetRenderTransform(FSlateRenderTransform(FScale2D(CrestScale, CrestScale)));
+		const bool bFullBleedHero = (Spec->HeroW >= 1200.0f && Spec->HeroH >= 680.0f);
+		float HeroScale = 1.0f;
+		if (bFullBleedHero)
+		{
+			const float PanU = FMath::Clamp(ElapsedSec / 12.0f, 0.0f, 1.0f);
+			HeroScale = 1.00f + 0.035f * FantisNarrativeCore::ComputeEaseOutCubic(PanU);
+		}
+		else
+		{
+			const float CrestU = FMath::Clamp(ElapsedSec / 5.50f, 0.0f, 1.0f);
+			HeroScale = 0.95f + 0.08f * FantisNarrativeCore::ComputeEaseOutCubic(CrestU);
+		}
+		SlateState->HeroImage->SetRenderTransform(FSlateRenderTransform(FScale2D(HeroScale, HeroScale)));
 		SlateState->HeroImage->SetRenderOpacity(SlideFade);
 	}
 

@@ -2254,6 +2254,186 @@
       "kind": "icon"
     },
     {
+      "name": "T_Icon_HC_ConservatoryRoof_1m_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_1m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_1m_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_1m_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_ConservatoryRoof_1m_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ConservatoryRoof_1m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_2m_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_2m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_2m_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_2m_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_ConservatoryRoof_2m_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ConservatoryRoof_2m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_4m_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_4m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_4m_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_4m_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_ConservatoryRoof_4m_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ConservatoryRoof_4m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_Flat_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_Flat_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_Flat_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_Flat_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_ConservatoryRoof_Flat_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ConservatoryRoof_Flat_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_InCorner_1m_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_InCorner_1m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_InCorner_1m_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_InCorner_1m_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_ConservatoryRoof_InCorner_1m_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ConservatoryRoof_InCorner_1m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_InCorner_2m_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_InCorner_2m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_InCorner_2m_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_InCorner_2m_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_ConservatoryRoof_InCorner_2m_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ConservatoryRoof_InCorner_2m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_InCorner_4m_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_InCorner_4m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_InCorner_4m_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_InCorner_4m_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_ConservatoryRoof_InCorner_4m_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ConservatoryRoof_InCorner_4m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_OutCorner_1m_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_OutCorner_1m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_OutCorner_1m_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_OutCorner_1m_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_ConservatoryRoof_OutCorner_1m_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ConservatoryRoof_OutCorner_1m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_OutCorner_2m_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_OutCorner_2m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_OutCorner_2m_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_OutCorner_2m_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_ConservatoryRoof_OutCorner_2m_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ConservatoryRoof_OutCorner_2m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_OutCorner_4m_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_OutCorner_4m_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ConservatoryRoof_OutCorner_4m_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_OutCorner_4m_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_ConservatoryRoof_OutCorner_4m_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ConservatoryRoof_OutCorner_4m_256.png",
+      "kind": "icon"
+    },
+    {
       "name": "T_Icon_HC_ConveyorCeilingMount_256",
       "dest_folder": "/FantisFactory/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConveyorCeilingMount_256.png",

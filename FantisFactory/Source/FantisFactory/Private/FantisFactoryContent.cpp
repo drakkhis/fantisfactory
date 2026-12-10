@@ -57,6 +57,7 @@ void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase
 		FFantisUIThemePatcher::ApplyAllUIThemeOverrides();
 		FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(GetWorld());
 		FFantisProgressionPatcher::SyncAwesomeShopSchematicsInWorld(GetWorld());
+		FFantisVisualPatcher::SweepWorldCrashSitesAndPickups(GetWorld());
 	}
 }
 

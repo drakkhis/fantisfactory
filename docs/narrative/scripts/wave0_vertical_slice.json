@@ -11,47 +11,252 @@
       "title": "",
       "message": "",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "Convoy severance complete.", "fixedTimeStamp": 0.0 },
-        { "index": 1, "sender": "master", "text": "Apprentice cohort eight dispatched toward the frontier marches.", "fixedTimeStamp": 2.5 },
-        { "index": 2, "sender": "master", "text": "All novices intact. Initiating realm dispersion.", "fixedTimeStamp": 6.0 },
-        { "index": 3, "sender": "pause", "text": "", "fixedTimeStamp": 10.0 },
-        { "index": 4, "sender": "master", "text": "Attention, apprentice. I am Master Aldric, Archmage of the Order and proprietor of your impending tower.", "fixedTimeStamp": 13.0 },
-        { "index": 5, "sender": "master", "text": "Welcome to the Arcane Guild's Grand Spire commission.", "fixedTimeStamp": 20.0 },
-        { "index": 6, "sender": "master", "text": "Every worthy apprentice obeys three sacred vows:", "fixedTimeStamp": 24.0 },
-        { "index": 7, "sender": "master", "text": "Craft. All apprentices must honor Master Aldric's blueprints when raising any workshop or hearth.", "fixedTimeStamp": 27.5 },
-        { "index": 8, "sender": "master", "text": "Automate. You are entrusted with weaving steady roller lines, frontier keeps, and reliable power networks.", "fixedTimeStamp": 35.0 },
-        { "index": 9, "sender": "pause", "text": "", "fixedTimeStamp": 43.5 },
-        { "index": 10, "sender": "master", "text": "Explore the Wilds. These untouched valleys brim with timber, bog iron, and forgotten relics ripe for study.", "fixedTimeStamp": 44.5 },
-        { "index": 11, "sender": "master", "text": "Stay within your appointed—", "fixedTimeStamp": 52.0 },
-        { "index": 12, "sender": "alien", "text": "H E A R   O U R   S O N G", "fixedTimeStamp": 53.5 },
-        { "index": 13, "sender": "master", "text": "and that is why the Order counts on apprentices like you!", "fixedTimeStamp": 55.5 },
-        { "index": 14, "sender": "master", "text": "The Arcane Guild: swift magic for ancient ambitions.", "fixedTimeStamp": 59.0 },
-        { "index": 15, "sender": "pause", "text": "", "fixedTimeStamp": 63.0 },
-        { "index": 16, "sender": "master", "text": "Initiating realmfall...", "fixedTimeStamp": 65.5 },
-        { "index": 17, "sender": "pause", "text": "", "fixedTimeStamp": 67.5 },
-        { "index": 18, "sender": "master", "text": "Cloud breach in three...", "fixedTimeStamp": 69.5 },
-        { "index": 19, "sender": "master", "text": "two...", "fixedTimeStamp": 71.8 },
-        { "index": 20, "sender": "master", "text": "one...", "fixedTimeStamp": 72.8 },
-        { "index": 21, "sender": "master", "text": "Engaging wind-ward braking.", "fixedTimeStamp": 75.0 },
-        { "index": 22, "sender": "pause", "text": "", "fixedTimeStamp": 77.5 },
-        { "index": 23, "sender": "master", "text": "Aetheric drag within tolerable bounds.", "fixedTimeStamp": 78.5 },
-        { "index": 24, "sender": "pause", "text": "", "fixedTimeStamp": 82.0 },
-        { "index": 25, "sender": "master", "text": "Descending now. Slowing your fall.", "fixedTimeStamp": 88.0 },
-        { "index": 26, "sender": "pause", "text": "", "fixedTimeStamp": 91.0 },
-        { "index": 27, "sender": "master", "text": "Unfurling silk canopy.", "fixedTimeStamp": 92.0 },
-        { "index": 28, "sender": "master", "text": "Unfurling spare silk canopy.", "fixedTimeStamp": 95.5 },
-        { "index": 29, "sender": "master", "text": "Never mind the canopies.", "fixedTimeStamp": 98.5 },
-        { "index": 30, "sender": "master", "text": "Landing phase begun. Kindling arresting runes.", "fixedTimeStamp": 100.5 },
-        { "index": 31, "sender": "pause", "text": "", "fixedTimeStamp": 105.0 },
-        { "index": 32, "sender": "master", "text": "Touchdown.", "fixedTimeStamp": 120.0 },
-        { "index": 33, "sender": "master", "text": "Descent complete.", "fixedTimeStamp": 122.0 },
-        { "index": 34, "sender": "master", "text": "Vessel integrity: intact.", "fixedTimeStamp": 123.5 },
-        { "index": 35, "sender": "master", "text": "Apprentice cloak and gear: serviceable.", "fixedTimeStamp": 126.0 },
-        { "index": 36, "sender": "master", "text": "Apprentice: passable.", "fixedTimeStamp": 129.0 },
-        { "index": 37, "sender": "pause", "text": "", "fixedTimeStamp": 132.0 },
-        { "index": 38, "sender": "master", "text": "Splendid. You are the third apprentice here to survive arrival.", "fixedTimeStamp": 145.0 },
-        { "index": 39, "sender": "master", "text": "Welcome to the wild frontier of Elderglen, where my Spire of Ascension shall rise.", "fixedTimeStamp": 149.5 },
-        { "index": 40, "sender": "pause", "text": "SIGNALS END OF SUBTITLE. DO NOT REMOVE.", "fixedTimeStamp": 156.0 }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "My portal barge unhooks above Elderglen.",
+          "fixedTimeStamp": 0.0
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Eighth descent vessel hurled toward my frontier valley.",
+          "fixedTimeStamp": 2.5
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Arrival Vessel steadied. Keep muddy boots off the trim.",
+          "fixedTimeStamp": 6.0
+        },
+        {
+          "index": 3,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 10.0
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Heed me, Apprentice. I am Grand Archmage Aldric, speaking through my obsidian scrying crystal.",
+          "fixedTimeStamp": 13.0
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "You were summoned to raise my Spire of Ascension.",
+          "fixedTimeStamp": 20.0
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Your mortal service entails precisely three sacred duties.",
+          "fixedTimeStamp": 24.0
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "First, erect my Keep and workshops so grandly that Archmage Vaelen chokes on his sour evening wine.",
+          "fixedTimeStamp": 27.5
+        },
+        {
+          "index": 8,
+          "sender": "master",
+          "text": "Second, automate every forge and roller belt, lest a single speck of grime spoil my brocade doublet.",
+          "fixedTimeStamp": 35.0
+        },
+        {
+          "index": 9,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 43.5
+        },
+        {
+          "index": 10,
+          "sender": "master",
+          "text": "Third, strip Elderglen bare of every ore vein and forgotten relic, for my High Sanctum demands tribute.",
+          "fixedTimeStamp": 44.5
+        },
+        {
+          "index": 11,
+          "sender": "master",
+          "text": "Never cross the border—",
+          "fixedTimeStamp": 52.0
+        },
+        {
+          "index": 12,
+          "sender": "alien",
+          "text": "H E A R   O U R   S O N G",
+          "fixedTimeStamp": 53.5
+        },
+        {
+          "index": 13,
+          "sender": "master",
+          "text": "Nothing interrupted! The High Conclave expects brilliant results.",
+          "fixedTimeStamp": 55.5
+        },
+        {
+          "index": 14,
+          "sender": "master",
+          "text": "My motto: toil ceaselessly, glorify Aldric.",
+          "fixedTimeStamp": 59.0
+        },
+        {
+          "index": 15,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 63.0
+        },
+        {
+          "index": 16,
+          "sender": "master",
+          "text": "Entering the storm clouds.",
+          "fixedTimeStamp": 65.5
+        },
+        {
+          "index": 17,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 67.5
+        },
+        {
+          "index": 18,
+          "sender": "master",
+          "text": "Brace your knees. Three...",
+          "fixedTimeStamp": 69.5
+        },
+        {
+          "index": 19,
+          "sender": "master",
+          "text": "Two...",
+          "fixedTimeStamp": 71.8
+        },
+        {
+          "index": 20,
+          "sender": "master",
+          "text": "One... try not to scream.",
+          "fixedTimeStamp": 72.8
+        },
+        {
+          "index": 21,
+          "sender": "master",
+          "text": "My windward braking spell just flared.",
+          "fixedTimeStamp": 75.0
+        },
+        {
+          "index": 22,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 77.5
+        },
+        {
+          "index": 23,
+          "sender": "master",
+          "text": "Wind gusts remain bearable, especially from my balcony.",
+          "fixedTimeStamp": 78.5
+        },
+        {
+          "index": 24,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 82.0
+        },
+        {
+          "index": 25,
+          "sender": "master",
+          "text": "Plunging fast. My slowing charms are straining.",
+          "fixedTimeStamp": 88.0
+        },
+        {
+          "index": 26,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 91.0
+        },
+        {
+          "index": 27,
+          "sender": "master",
+          "text": "Unfurling silk canopy. Hideously expensive fabric.",
+          "fixedTimeStamp": 92.0
+        },
+        {
+          "index": 28,
+          "sender": "master",
+          "text": "Releasing the reserve cloth. Do hold steady.",
+          "fixedTimeStamp": 95.5
+        },
+        {
+          "index": 29,
+          "sender": "master",
+          "text": "Wretched rigging snapped!",
+          "fixedTimeStamp": 98.5
+        },
+        {
+          "index": 30,
+          "sender": "master",
+          "text": "Firing emergency impact wards! Mind my paintwork, clumsy fool!",
+          "fixedTimeStamp": 100.5
+        },
+        {
+          "index": 31,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 105.0
+        },
+        {
+          "index": 32,
+          "sender": "master",
+          "text": "Groundfall! My vintage spilled!",
+          "fixedTimeStamp": 120.0
+        },
+        {
+          "index": 33,
+          "sender": "master",
+          "text": "Landing complete.",
+          "fixedTimeStamp": 122.0
+        },
+        {
+          "index": 34,
+          "sender": "master",
+          "text": "Arrival Vessel scuffed, yet still serviceable.",
+          "fixedTimeStamp": 123.5
+        },
+        {
+          "index": 35,
+          "sender": "master",
+          "text": "Your guild robes and warding charms survived.",
+          "fixedTimeStamp": 126.0
+        },
+        {
+          "index": 36,
+          "sender": "master",
+          "text": "Pulse steady, spine crooked. Passable enough.",
+          "fixedTimeStamp": 129.0
+        },
+        {
+          "index": 37,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 132.0
+        },
+        {
+          "index": 38,
+          "sender": "master",
+          "text": "Honestly, you landed better than my last four novices.",
+          "fixedTimeStamp": 145.0
+        },
+        {
+          "index": 39,
+          "sender": "master",
+          "text": "Rise and welcome to Elderglen, Apprentice. Now step outside and begin constructing my immortal glory.",
+          "fixedTimeStamp": 149.5
+        },
+        {
+          "index": 40,
+          "sender": "pause",
+          "text": "SIGNALS END OF SUBTITLE. DO NOT REMOVE.",
+          "fixedTimeStamp": 156.0
+        }
       ]
     },
     {
@@ -60,9 +265,14 @@
       "category": "Onboarding",
       "audioMode": "custom_full",
       "title": "Awakening the Apprentice",
-      "message": "Opening the arcane sending-conduit... Ah, splendid! Welcome to your apprenticeship, young builder.",
+      "message": "Step lively into Elderglen! My spiced pear cordial is warming while you gawk at mud instead of laying stone.",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "Opening the arcane sending-conduit... Ah, splendid! Welcome to your apprenticeship, young builder.", "fixedTimeStamp": null }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Step lively into Elderglen! My spiced pear cordial is warming while you gawk at mud instead of laying stone.",
+          "fixedTimeStamp": null
+        }
       ]
     },
     {
@@ -71,10 +281,20 @@
       "category": "Onboarding",
       "audioMode": "custom_full",
       "title": "Take Up the Warding Rod",
-      "message": "I have packed a modest spark-rod for your safety, as the local beasts have terribly poor manners. Mind your Master's counsel and equip your warding rod before wandering beyond the landing clearing.",
+      "message": "Equip your Warding Rod at once! Elderglen's feral beasts lack any proper reverence for my robes or my investment in you. Should a creature bite your shins, strike back briskly; replacing an Apprentice costs more than your yearly stipend.",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "I have packed a modest spark-rod for your safety, as the local beasts have terribly poor manners.", "fixedTimeStamp": null },
-        { "index": 1, "sender": "master", "text": "Mind your Master's counsel and equip your warding rod before wandering beyond the landing clearing.", "fixedTimeStamp": null }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Equip your Warding Rod at once! Elderglen's feral beasts lack any proper reverence for my robes or my investment in you.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Should a creature bite your shins, strike back briskly; replacing an Apprentice costs more than your yearly stipend.",
+          "fixedTimeStamp": null
+        }
       ]
     },
     {
@@ -83,10 +303,20 @@
       "category": "Onboarding",
       "audioMode": "custom_full",
       "title": "Salvage the Arrival Vessel",
-      "message": "Your first task is simple: dismantle your arrival vessel. An Archmage's guild does not squander good timber and iron. Reclaim every bolt and beam, for they shall form the foundation of your Keep, the heart of your frontier workshop.",
+      "message": "First order of business: wave that Architect's Staff and unbind the Arrival Vessel before rust ruins what little salvage value remains. I refuse to pay High Conclave freight tariffs for scrap iron, so strip every bolt and plank for my Keep's foundation.",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "Your first task is simple: dismantle your arrival vessel. An Archmage's guild does not squander good timber and iron.", "fixedTimeStamp": null },
-        { "index": 1, "sender": "master", "text": "Reclaim every bolt and beam, for they shall form the foundation of your Keep, the heart of your frontier workshop.", "fixedTimeStamp": null }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "First order of business: wave that Architect's Staff and unbind the Arrival Vessel before rust ruins what little salvage value remains.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "I refuse to pay High Conclave freight tariffs for scrap iron, so strip every bolt and plank for my Keep's foundation.",
+          "fixedTimeStamp": null
+        }
       ]
     },
     {
@@ -95,10 +325,20 @@
       "category": "Onboarding",
       "audioMode": "custom_full",
       "title": "Seek Bog Iron",
-      "message": "Next, use your divining sense to locate and gather raw bog iron ore so you may raise the Keep. If you cannot find iron, look harder. My scrying crystal assures me this valley is practically tripping over the stuff.",
+      "message": "Channel your Divining Sense to sniff out nearby Bog Iron, and pry chunks loose with those remarkably uncalloused thumbs. Yes, it is beneath a wizard to scrape dirt, which is precisely why I hired you instead of dirtying my rings.",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "Next, use your divining sense to locate and gather raw bog iron ore so you may raise the Keep.", "fixedTimeStamp": null },
-        { "index": 1, "sender": "master", "text": "If you cannot find iron, look harder. My scrying crystal assures me this valley is practically tripping over the stuff.", "fixedTimeStamp": null }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Channel your Divining Sense to sniff out nearby Bog Iron, and pry chunks loose with those remarkably uncalloused thumbs.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Yes, it is beneath a wizard to scrape dirt, which is precisely why I hired you instead of dirtying my rings.",
+          "fixedTimeStamp": null
+        }
       ]
     },
     {
@@ -107,10 +347,20 @@
       "category": "Onboarding",
       "audioMode": "custom_full",
       "title": "Raise the Keep",
-      "message": "Now take up your Architect's Staff and construct the Keep. Wrought iron and timber are the backbone of every great craft, so build your Keep near a seam of iron. I am an Archmage, apprentice, not a pack mule.",
+      "message": "You have hoarded enough scrap. Summon my Keep onto solid ground, preferably somewhere flat enough to flatter my architectural taste. Choose a scenic clearing; when I inspect your camp, I refuse to squint at crooked beams and weeds.",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "Now take up your Architect's Staff and construct the Keep. Wrought iron and timber are the backbone of every great craft,", "fixedTimeStamp": null },
-        { "index": 1, "sender": "master", "text": "so build your Keep near a seam of iron. I am an Archmage, apprentice, not a pack mule.", "fixedTimeStamp": null }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "You have hoarded enough scrap. Summon my Keep onto solid ground, preferably somewhere flat enough to flatter my architectural taste.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Choose a scenic clearing; when I inspect your camp, I refuse to squint at crooked beams and weeds.",
+          "fixedTimeStamp": null
+        }
       ]
     },
     {
@@ -119,11 +369,26 @@
       "category": "Onboarding",
       "audioMode": "custom_full",
       "title": "Keep Foundation Raised",
-      "message": "The Keep's foundation stands! A humble ledger desk and stone workbench may seem modest for a wizard's apprentice, yet every grand citadel begins with a sturdy bench. Once finished, the Keep shall serve as your hall of operations. Your next task: complete Keep Upgrade One.",
+      "message": "Well, the Keep's foundation stands, crooked by half a finger, yet still basking in my brilliant design. Feed Bog Iron into the Keep's drafting forge and raise the next wing before Archmage Vaelen laughs himself hoarse at us. And kindly keep ash off the flagstones; soot stains take three novices and an hour of scrubbing to vanish.",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "The Keep's foundation stands! A humble ledger desk and stone workbench may seem modest for a wizard's apprentice,", "fixedTimeStamp": null },
-        { "index": 1, "sender": "master", "text": "yet every grand citadel begins with a sturdy bench. Once finished, the Keep shall serve as your hall of operations.", "fixedTimeStamp": null },
-        { "index": 2, "sender": "master", "text": "Your next task: complete Keep Upgrade One.", "fixedTimeStamp": null }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Well, the Keep's foundation stands, crooked by half a finger, yet still basking in my brilliant design.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Feed Bog Iron into the Keep's drafting forge and raise the next wing before Archmage Vaelen laughs himself hoarse at us.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "And kindly keep ash off the flagstones; soot stains take three novices and an hour of scrubbing to vanish.",
+          "fixedTimeStamp": null
+        }
       ]
     },
     {
@@ -132,11 +397,26 @@
       "category": "Onboarding",
       "audioMode": "custom_full",
       "title": "Keep Upgrade 1 Completed",
-      "message": "Keep Upgrade One, timber frame and cellar chest, is complete. Tools like the Woodcutter's Axe and Pit Miner can now be forged at your workshop. Well done on your first milestone, the first of many treatises unlocking finer crafts for the construction of my Tower. Onward, apprentice: complete Keep Upgrade Two.",
+      "message": "Splendid! With my ingenious Keep expansion complete, you may now smelt Bog Iron inside a proper Stone Bloomery instead of banging rocks. Set a Hand-Crank Pit Miner over a seam too, unless you secretly enjoy swinging a pickaxe until dusk like a peat-digger. Do hurry along. Lady Morwenna sent a smug owl bragging about her bronze balconies, and I intend to outshine her horribly.",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "Keep Upgrade One, timber frame and cellar chest, is complete. Tools like the Woodcutter's Axe and Pit Miner can now be forged at your workshop.", "fixedTimeStamp": null },
-        { "index": 1, "sender": "master", "text": "Well done on your first milestone, the first of many treatises unlocking finer crafts for the construction of my Tower.", "fixedTimeStamp": null },
-        { "index": 2, "sender": "master", "text": "Onward, apprentice: complete Keep Upgrade Two.", "fixedTimeStamp": null }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Splendid! With my ingenious Keep expansion complete, you may now smelt Bog Iron inside a proper Stone Bloomery instead of banging rocks.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Set a Hand-Crank Pit Miner over a seam too, unless you secretly enjoy swinging a pickaxe until dusk like a peat-digger.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Do hurry along. Lady Morwenna sent a smug owl bragging about her bronze balconies, and I intend to outshine her horribly.",
+          "fixedTimeStamp": null
+        }
       ]
     },
     {
@@ -145,13 +425,38 @@
       "category": "Onboarding",
       "audioMode": "custom_full",
       "title": "Keep Upgrade 2 Completed",
-      "message": "Keep Upgrade Two, stonework and hearth, is complete. The Stone Bloomery smelts raw bog iron and native copper into ingots, while the Hearth Burner kindles logs and brush into steady power. A curious scholarly note: nearly all the wild flora and brush in this realm burns wonderfully in our braziers. Do refrain from tossing your boots or forbidden relics into the hearth, lest I deduct it from your weekly candle allowance. Next objective: complete Keep Upgrade Three.",
+      "message": "My genius strikes again! Your Keep has sprouted fresh crafting alcoves, sparing me the agony of watching you hammer iron by hand. Put a Guild Shaping Mill to work forming Wrought Iron Plates and Drawn Copper Wire while I enjoy a civilized nap. Do keep the clanging muffled, by the way. That valley racket rattled straight into my study and ruined my afternoon reading. Every clever bevel and copper winding comes straight from my private grimoires, though you may sign your initials in the dust. Now gather more Malachite and Bog Iron before the Conclave finishes another tedious debate about my budget.",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "Keep Upgrade Two, stonework and hearth, is complete.", "fixedTimeStamp": null },
-        { "index": 1, "sender": "master", "text": "The Stone Bloomery smelts raw bog iron and native copper into ingots, while the Hearth Burner kindles logs and brush into steady power.", "fixedTimeStamp": null },
-        { "index": 2, "sender": "master", "text": "A curious scholarly note: nearly all the wild flora and brush in this realm burns wonderfully in our braziers.", "fixedTimeStamp": null },
-        { "index": 3, "sender": "master", "text": "Do refrain from tossing your boots or forbidden relics into the hearth, lest I deduct it from your weekly candle allowance.", "fixedTimeStamp": null },
-        { "index": 4, "sender": "master", "text": "Next objective: complete Keep Upgrade Three.", "fixedTimeStamp": null }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "My genius strikes again! Your Keep has sprouted fresh crafting alcoves, sparing me the agony of watching you hammer iron by hand.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Put a Guild Shaping Mill to work forming Wrought Iron Plates and Drawn Copper Wire while I enjoy a civilized nap.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Do keep the clanging muffled, by the way. That valley racket rattled straight into my study and ruined my afternoon reading.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Every clever bevel and copper winding comes straight from my private grimoires, though you may sign your initials in the dust.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Now gather more Malachite and Bog Iron before the Conclave finishes another tedious debate about my budget.",
+          "fixedTimeStamp": null
+        }
       ]
     },
     {
@@ -160,12 +465,32 @@
       "category": "Onboarding",
       "audioMode": "custom_full",
       "title": "Keep Upgrade 3 Completed",
-      "message": "Keep Upgrade Three, hall furnishings, is complete. The Guild Shaping Mill shapes lumber, stone, and fittings, while Timber Power Posts carry your lines outward. When you inevitably misplace a wall or crooked beam, your Architect's Staff unweaves structures with full salvage, honoring our guild's sacred vow against waste. After all, apprentices are only mortal, and wonderfully prone to error. Now press on: complete Keep Upgrade Four.",
+      "message": "Look at that: another wing raised, entirely thanks to my impeccable supervision from this marble hearth. You will need Timber Power Posts and Copper Conduit Lines strung tightly, lest your workshops gasp and die mid-stroke. Feed Wild Brush and Kindling into your Hearth Burners properly; dark furnaces make my Keep look like a peasant's root cellar. And stop blowing smoke toward the sky. Even from leagues above, greasy squalor offends my refined High Sanctum sensibilities.",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "Keep Upgrade Three, hall furnishings, is complete. The Guild Shaping Mill shapes lumber, stone, and fittings, while Timber Power Posts carry your lines outward.", "fixedTimeStamp": null },
-        { "index": 1, "sender": "master", "text": "When you inevitably misplace a wall or crooked beam, your Architect's Staff unweaves structures with full salvage,", "fixedTimeStamp": null },
-        { "index": 2, "sender": "master", "text": "honoring our guild's sacred vow against waste. After all, apprentices are only mortal, and wonderfully prone to error.", "fixedTimeStamp": null },
-        { "index": 3, "sender": "master", "text": "Now press on: complete Keep Upgrade Four.", "fixedTimeStamp": null }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Look at that: another wing raised, entirely thanks to my impeccable supervision from this marble hearth.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "You will need Timber Power Posts and Copper Conduit Lines strung tightly, lest your workshops gasp and die mid-stroke.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Feed Wild Brush and Kindling into your Hearth Burners properly; dark furnaces make my Keep look like a peasant's root cellar.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "And stop blowing smoke toward the sky. Even from leagues above, greasy squalor offends my refined High Sanctum sensibilities.",
+          "fixedTimeStamp": null
+        }
       ]
     },
     {
@@ -174,14 +499,44 @@
       "category": "Onboarding",
       "audioMode": "custom_full",
       "title": "Keep Upgrade 4 Completed",
-      "message": "Keep Upgrade Four, courtyard and timber yard, is complete. Wooden Roller Belts carry timber, stone, and ingots smoothly from one workshop's chute straight into the next. Owing to several bewildering past apprentices, I must clarify: hand-crank Pit Miners, obviously, cannot connect to Roller Belts. Nothing in their wooden tripod or iron auger even remotely suggests a conveyor chute. If this still puzzles you, fret not. The tower always needs someone to polish the gargoyles. Next task: complete Keep Upgrade Five.",
+      "message": "Four Keep expansions raised, and yet my Spire of Ascension remains tragically absent from the horizon. Do try to accelerate. With proper Timber-Frame Augers biting into the stone, you finally have no excuse left for whining about sore blisters. Let those augers chew through Bog Iron and Rough Fieldstone night and day while my High Sanctum basks in quiet luxury. Yesterday the Council of Nine mocked my valley venture over cheese platters. I mean to shove a towering Spire down their throats. Every nail, timber beam, and smelted bar you stack brings Archmage Vaelen one step closer to weeping openly in public. So polish your Architect's Staff, dust off your breeches, and finish the final Keep expansion before my silver-leaf tea cools.",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "Keep Upgrade Four, courtyard and timber yard, is complete.", "fixedTimeStamp": null },
-        { "index": 1, "sender": "master", "text": "Wooden Roller Belts carry timber, stone, and ingots smoothly from one workshop's chute straight into the next.", "fixedTimeStamp": null },
-        { "index": 2, "sender": "master", "text": "Owing to several bewildering past apprentices, I must clarify: hand-crank Pit Miners, obviously, cannot connect to Roller Belts.", "fixedTimeStamp": null },
-        { "index": 3, "sender": "master", "text": "Nothing in their wooden tripod or iron auger even remotely suggests a conveyor chute.", "fixedTimeStamp": null },
-        { "index": 4, "sender": "master", "text": "If this still puzzles you, fret not. The tower always needs someone to polish the gargoyles.", "fixedTimeStamp": null },
-        { "index": 5, "sender": "master", "text": "Next task: complete Keep Upgrade Five.", "fixedTimeStamp": null }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Four Keep expansions raised, and yet my Spire of Ascension remains tragically absent from the horizon. Do try to accelerate.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "With proper Timber-Frame Augers biting into the stone, you finally have no excuse left for whining about sore blisters.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Let those augers chew through Bog Iron and Rough Fieldstone night and day while my High Sanctum basks in quiet luxury.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Yesterday the Council of Nine mocked my valley venture over cheese platters. I mean to shove a towering Spire down their throats.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Every nail, timber beam, and smelted bar you stack brings Archmage Vaelen one step closer to weeping openly in public.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "So polish your Architect's Staff, dust off your breeches, and finish the final Keep expansion before my silver-leaf tea cools.",
+          "fixedTimeStamp": null
+        }
       ]
     },
     {
@@ -190,13 +545,38 @@
       "category": "Onboarding",
       "audioMode": "custom_full",
       "title": "Keep Upgrade 5 Completed",
-      "message": "Keep Upgrade Five, brazier expansion, is complete. Unlike hand-crank miners, the Timber-Frame Auger feeds Roller Belts directly and requires steady power. Take heed: as your workshops multiply, their hunger for energy may soon overwhelm your hearths. I structured this apprenticeship carefully, as summoning portals are notorious for muddling a novice's memory. Should you suffer nosebleeds, dizziness, existential dread, or an itchy scalp, pay it no mind. The arcane static fades within five to seven moons. Final Keep task: complete Keep Upgrade Six.",
+      "message": "Magnificent! Five expansions complete, and the Keep finally looks less like an outhouse and almost worthy of bearing my crest. All that remains before we leave wooden shacks behind is raising the final chambers and locking every furnace to steady toil. I practically rebuilt that courtyard through sheer force of personality while sitting for my latest portrait. Do not grow smug, Apprentice. The High Conclave measures prestige in towering stone spires, not quaint little wooden cottages. Complete this last Keep upgrade swiftly, and perhaps I shall stop referring to you solely by number in my ledger.",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "Keep Upgrade Five, brazier expansion, is complete. Unlike hand-crank miners, the Timber-Frame Auger feeds Roller Belts directly and requires steady power.", "fixedTimeStamp": null },
-        { "index": 1, "sender": "master", "text": "Take heed: as your workshops multiply, their hunger for energy may soon overwhelm your hearths.", "fixedTimeStamp": null },
-        { "index": 2, "sender": "master", "text": "I structured this apprenticeship carefully, as summoning portals are notorious for muddling a novice's memory.", "fixedTimeStamp": null },
-        { "index": 3, "sender": "master", "text": "Should you suffer nosebleeds, dizziness, existential dread, or an itchy scalp, pay it no mind. The arcane static fades within five to seven moons.", "fixedTimeStamp": null },
-        { "index": 4, "sender": "master", "text": "Final Keep task: complete Keep Upgrade Six.", "fixedTimeStamp": null }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Magnificent! Five expansions complete, and the Keep finally looks less like an outhouse and almost worthy of bearing my crest.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "All that remains before we leave wooden shacks behind is raising the final chambers and locking every furnace to steady toil.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "I practically rebuilt that courtyard through sheer force of personality while sitting for my latest portrait.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Do not grow smug, Apprentice. The High Conclave measures prestige in towering stone spires, not quaint little wooden cottages.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Complete this last Keep upgrade swiftly, and perhaps I shall stop referring to you solely by number in my ledger.",
+          "fixedTimeStamp": null
+        }
       ]
     },
     {
@@ -205,14 +585,44 @@
       "category": "Onboarding",
       "audioMode": "custom_full",
       "title": "Apprenticeship Begun",
-      "message": "Keep Upgrade Six, grand hearth and signal brazier, is complete. Your courier rigging stands ready. Splendid work! You have finished your basic schooling and achieved the absolute bare minimum competence expected of my apprentice. I eagerly anticipate your future triumphs, for a grander Tower for Master Aldric means slightly fewer chores for you. Tier One and Tier Two treatises are now unlocked at the Keep, and Hearth Burners may now be raised wherever you please. Your first true grand commission is to raise the foundation of my Tower: the Spire of Ascension. A wizard's Spire demands mountains of timber, iron, and ingenuity, so roll up your sleeves and get to work.",
+      "message": "At last! Your pathetic little shanty has matured into a genuine Keep, and Tier One charters now lie open before you. Take a moment to admire my handiwork; few Archmages could coax a masterpiece out of one clumsy novice and stray planks. Your days of frantic hand-hammering should now dwindle, replaced by proper arcane workshops churning ceaselessly for my eternal glory. Next, master Timber and Masonry Estate, Logistics, and the Scholar's Study, unless you prefer explaining why we stalled at firewood. Wait... did I just dribble candied fig syrup down my ermine collar? Blast your distracting clatter down there in Elderglen! Never mind my laundry bills. March back to your drafting desk, claim your next charters, and begin building in earnest!",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "Keep Upgrade Six, grand hearth and signal brazier, is complete. Your courier rigging stands ready.", "fixedTimeStamp": null },
-        { "index": 1, "sender": "master", "text": "Splendid work! You have finished your basic schooling and achieved the absolute bare minimum competence expected of my apprentice.", "fixedTimeStamp": null },
-        { "index": 2, "sender": "master", "text": "I eagerly anticipate your future triumphs, for a grander Tower for Master Aldric means slightly fewer chores for you.", "fixedTimeStamp": null },
-        { "index": 3, "sender": "master", "text": "Tier One and Tier Two treatises are now unlocked at the Keep, and Hearth Burners may now be raised wherever you please.", "fixedTimeStamp": null },
-        { "index": 4, "sender": "master", "text": "Your first true grand commission is to raise the foundation of my Tower: the Spire of Ascension.", "fixedTimeStamp": null },
-        { "index": 5, "sender": "master", "text": "A wizard's Spire demands mountains of timber, iron, and ingenuity, so roll up your sleeves and get to work.", "fixedTimeStamp": null }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "At last! Your pathetic little shanty has matured into a genuine Keep, and Tier One charters now lie open before you.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Take a moment to admire my handiwork; few Archmages could coax a masterpiece out of one clumsy novice and stray planks.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Your days of frantic hand-hammering should now dwindle, replaced by proper arcane workshops churning ceaselessly for my eternal glory.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Next, master Timber and Masonry Estate, Logistics, and the Scholar's Study, unless you prefer explaining why we stalled at firewood.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Wait... did I just dribble candied fig syrup down my ermine collar? Blast your distracting clatter down there in Elderglen!",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Never mind my laundry bills. March back to your drafting desk, claim your next charters, and begin building in earnest!",
+          "fixedTimeStamp": null
+        }
       ]
     },
     {
@@ -221,12 +631,32 @@
       "category": "Tier1",
       "audioMode": "custom_full",
       "title": "Tier 1 - Timber Foundations & Watch",
-      "message": "Treatise mastered! Sturdy timber foundations, palisade walls, and watchtowers are now yours to command. Level foundations impose clean geometry upon unruly hills, keeping your workshops tidy and your lines straight. Should the summoning transit have clouded your memories of village life before arriving here, take comfort in knowing that fond memories of old tavern friends or stray hounds would only distract you from raising my Spire.",
+      "message": "Aha! Cut Stone foundations and proper masonry walls are finally yours. No more scattering crooked workshops straight into bog mud! Lay crisp stone terraces across the hillsides; even a tyrannical Archmage appreciates clean sightlines from above. Raise lookout towers too, so you can admire the sweeping glory of my future dominion, and spot charging beasts before they bite. Wait until Lady Morwenna sees fortified stone ramps instead of mud paths; she will swallow her jeweled spectacles whole.",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "Treatise mastered! Sturdy timber foundations, palisade walls, and watchtowers are now yours to command.", "fixedTimeStamp": null },
-        { "index": 1, "sender": "master", "text": "Level foundations impose clean geometry upon unruly hills, keeping your workshops tidy and your lines straight.", "fixedTimeStamp": null },
-        { "index": 2, "sender": "master", "text": "Should the summoning transit have clouded your memories of village life before arriving here,", "fixedTimeStamp": null },
-        { "index": 3, "sender": "master", "text": "take comfort in knowing that fond memories of old tavern friends or stray hounds would only distract you from raising my Spire.", "fixedTimeStamp": null }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Aha! Cut Stone foundations and proper masonry walls are finally yours. No more scattering crooked workshops straight into bog mud!",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Lay crisp stone terraces across the hillsides; even a tyrannical Archmage appreciates clean sightlines from above.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Raise lookout towers too, so you can admire the sweeping glory of my future dominion, and spot charging beasts before they bite.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Wait until Lady Morwenna sees fortified stone ramps instead of mud paths; she will swallow her jeweled spectacles whole.",
+          "fixedTimeStamp": null
+        }
       ]
     },
     {
@@ -235,14 +665,44 @@
       "category": "Tier1",
       "audioMode": "custom_full",
       "title": "Tier 1 - Wooden Logistics",
-      "message": "Treatise mastered! Your Wooden Roller Belts can now split, merge, and ascend via wooden bucket lifts to save precious ground. A wise builder thinks upward as well as outward, apprentice. Stack your craftworks as I stack my spellbooks. If all these chutes and flywheels leave your head spinning, close your eyes and picture a calm, endless sea. Breathe in deeply. Picture every scholar in the Arcane Guild counting on my Spire. The sea is an ocean of bearded archmages, every last one peering over their spectacles at your conveyor belts in quiet judgment. Breathe out. Feel refreshed, centered, and ready to tidy those belts.",
+      "message": "Rejoice, Apprentice! My peerless Logistics charters now bestow Wooden Roller Belts, Wooden Bucket Elevators, splitters, and tidy mergers upon you. No longer must you haul armfuls of Bog Iron like a pack mule while I wait impatiently in the Sanctum. Link every Timber-Frame Auger to a Stone Bloomery, and feed those Smelted Copper Bars straight into humming Guild Shaping Mills. Keep your roller lines neat and straight. Tangled knots of belt make me violently ill, and nausea ruins a perfectly good evening. If a single roller line jams through sloppy placement, do not blame my arcane drafts; blame your own clumsy, mud-caked fingers. Send those Wooden Bucket Elevators skyward in graceful rows so even the Council of Nine squints northward with envious dread.",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "Treatise mastered! Your Wooden Roller Belts can now split, merge, and ascend via wooden bucket lifts to save precious ground.", "fixedTimeStamp": null },
-        { "index": 1, "sender": "master", "text": "A wise builder thinks upward as well as outward, apprentice. Stack your craftworks as I stack my spellbooks.", "fixedTimeStamp": null },
-        { "index": 2, "sender": "master", "text": "If all these chutes and flywheels leave your head spinning, close your eyes and picture a calm, endless sea.", "fixedTimeStamp": null },
-        { "index": 3, "sender": "master", "text": "Breathe in deeply. Picture every scholar in the Arcane Guild counting on my Spire.", "fixedTimeStamp": null },
-        { "index": 4, "sender": "master", "text": "The sea is an ocean of bearded archmages, every last one peering over their spectacles at your conveyor belts in quiet judgment.", "fixedTimeStamp": null },
-        { "index": 5, "sender": "master", "text": "Breathe out. Feel refreshed, centered, and ready to tidy those belts.", "fixedTimeStamp": null }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Rejoice, Apprentice! My peerless Logistics charters now bestow Wooden Roller Belts, Wooden Bucket Elevators, splitters, and tidy mergers upon you.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "No longer must you haul armfuls of Bog Iron like a pack mule while I wait impatiently in the Sanctum.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Link every Timber-Frame Auger to a Stone Bloomery, and feed those Smelted Copper Bars straight into humming Guild Shaping Mills.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Keep your roller lines neat and straight. Tangled knots of belt make me violently ill, and nausea ruins a perfectly good evening.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "If a single roller line jams through sloppy placement, do not blame my arcane drafts; blame your own clumsy, mud-caked fingers.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Send those Wooden Bucket Elevators skyward in graceful rows so even the Council of Nine squints northward with envious dread.",
+          "fixedTimeStamp": null
+        }
       ]
     },
     {
@@ -251,13 +711,38 @@
       "category": "Tier1",
       "audioMode": "custom_full",
       "title": "Tier 1 - The Scholar's Study",
-      "message": "Treatise mastered! Stock the Scholar's Study with curious ores, flora, and crystals from the wilds to uncover forgotten arts. Your experiments may yield clever field tools, sturdy armaments, and wondrous new contraptions. Such curiosity is vital to our guild's three golden vows: Craft, Automate, and Explore the Wilds. To hasten the rising of my Spire, every strange relic, mineral, and eldritch whisper you encounter must be studied thoroughly, regardless of minor hazards, scorched eyebrows, or ominous humming, as clearly inked in the fine print of your apprenticeship scroll.",
+      "message": "You have unlocked the Scholar's Study, my personal excuse to have you pry into Elderglen's strangest stones, beasts, and glowing curiosities. Assemble a study desk immediately and feed it samples from the wilds; every weird mushroom or crystal could outclass Vaelen's library. Do not dare sniff unfamiliar spores before bottling them. Explaining liquefied apprentices to the Guild clerk wastes priceless parchment. Chart the realm properly while poking through ruins, and remember that any dazzling discovery belongs legally to my personal collection. Now hurry back out into the brush; my display shelves look barren, and plundered valley secrets make splendid dinner conversation.",
       "subtitles": [
-        { "index": 0, "sender": "master", "text": "Treatise mastered! Stock the Scholar's Study with curious ores, flora, and crystals from the wilds to uncover forgotten arts.", "fixedTimeStamp": null },
-        { "index": 1, "sender": "master", "text": "Your experiments may yield clever field tools, sturdy armaments, and wondrous new contraptions.", "fixedTimeStamp": null },
-        { "index": 2, "sender": "master", "text": "Such curiosity is vital to our guild's three golden vows: Craft, Automate, and Explore the Wilds.", "fixedTimeStamp": null },
-        { "index": 3, "sender": "master", "text": "To hasten the rising of my Spire, every strange relic, mineral, and eldritch whisper you encounter must be studied thoroughly,", "fixedTimeStamp": null },
-        { "index": 4, "sender": "master", "text": "regardless of minor hazards, scorched eyebrows, or ominous humming, as clearly inked in the fine print of your apprenticeship scroll.", "fixedTimeStamp": null }
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "You have unlocked the Scholar's Study, my personal excuse to have you pry into Elderglen's strangest stones, beasts, and glowing curiosities.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Assemble a study desk immediately and feed it samples from the wilds; every weird mushroom or crystal could outclass Vaelen's library.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Do not dare sniff unfamiliar spores before bottling them. Explaining liquefied apprentices to the Guild clerk wastes priceless parchment.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Chart the realm properly while poking through ruins, and remember that any dazzling discovery belongs legally to my personal collection.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Now hurry back out into the brush; my display shelves look barren, and plundered valley secrets make splendid dinner conversation.",
+          "fixedTimeStamp": null
+        }
       ]
     }
   ]
