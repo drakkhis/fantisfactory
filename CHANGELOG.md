@@ -1,5 +1,20 @@
 # FantisFactory Changelog
 
+## [0.6.6] - 2026-12-10 (Beta)
+
+### Master Aldric Voiceover Overhaul & Illuminated Spire Slides
+- **Full Master Aldric Re-Voice (`628` Lines):** Re-voiced all `628` Master Aldric narrative messages (`aldric_rsc_baritone` via `chatterbox-turbo`) with updated scripts across all four narrative waves (`wave0`–`wave3`) and refreshed intro/outro timing alignment.
+- **Illuminated Spire Presentation Slides (Phases 1–5):** Upgraded the Spire of Ascension phase presentation slides with full-bleed illuminated parchment artwork backdrops and smooth pan animations synchronized to the new Phase 1–5 Master Aldric voiceovers.
+
+### Architecture & Visual Polish
+- **Leaded Conservatory Roofs (10 Pieces + Icons):** Added all `10` custom **Leaded Conservatory Roof** meshes (`Flat`, `1m/2m/4m`, and inner/outer corners) in wrought iron, warm oak, brass bosses, and leaded skylight crystal, plus matching standard, High-Contrast, and Monochrome icons.
+- **Seamless Stone, Cobble & Marble Foundations:** Added flush square-top `8x1`, `8x2`, and `8x4` seamless foundation meshes for **Dressed Stone Masonry**, **Basalt Cobblestone**, and **Burnished Marble Flagstone** (eliminating 8m chamfer V-groove hairline seams while preserving Customizer Mason's Stencils), and softened Dressed Stone block tones for smoother tiling.
+- **Masonry Windmill Sail Clearance:** Lowered the Masonry Windmill reefing gallery deck and extended the windshaft hub forward so rotating sails clear the walkway cleanly.
+
+### World Crash Sites & Ground Parts Fix
+- **Drop Pods, Ship Wrecks & Scattered Debris:** Fixed `EComponentMobility::Static` runtime mesh replacement via `FComponentReregisterContext` and added World Partition cell-streaming sweeps (`FWorldDelegates::LevelAddedToWorld`) so **Fallen Guild Vessels** (`BP_DropPod`), **Fallen Guild Hulls** (`BP_Ship`, with sci-fi crash/soil decals hidden), **Guild Vessel Wreckage** (`BP_DebrisActor_01..03`), and scattered `Spaceship_Debris_01..08` pieces remesh reliably across the map and Dune Desert.
+- **Ground Item Pickups (`AFGItemPickup_Spawnable`):** Added runtime `BeginPlay` and post-init world sweeps so lootable ground items around crash sites display their FantisFactory meshes even on existing saves.
+
 ## [0.6.5] - 2026-12-09 (Beta)
 
 ### Artisan's Palette — Full Customizer Painting & Paint Finishes
