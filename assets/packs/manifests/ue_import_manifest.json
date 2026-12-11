@@ -576,6 +576,39 @@
       }
     },
     {
+      "name": "M_FF_CobbleFoundation",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/CobbleFoundation",
+      "base_color": "assets/textures/custom/cobble_foundation/T_FF_CobbleFoundation_BaseColor.png",
+      "normal_dx": "assets/textures/custom/cobble_foundation/T_FF_CobbleFoundation_NormalDX.png",
+      "orm": "assets/textures/custom/cobble_foundation/T_FF_CobbleFoundation_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.00062,
+        "MacroScaleB": 0.00165,
+        "MacroColorStrength": 0.18,
+        "MacroRoughnessStrength": 0.14,
+        "RoughnessMin": 0.45,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.82,
+        "DistanceBlendStart": 2000.0,
+        "DistanceBlendRange": 5000.0,
+        "DistanceRoughnessBlend": 0.45,
+        "DistanceNormalFade": 0.35
+      },
+      "customization": {
+        "PaintChannel": 1.0,
+        "PaintTintStrength": 0.72,
+        "PaintNeutralLuma": 0.3,
+        "PaintFinishInfluence": 0.8,
+        "EnablePatterns": 1.0,
+        "DefaultStencilColor": [
+          0.88,
+          0.84,
+          0.74
+        ]
+      }
+    },
+    {
       "name": "M_FF_PatinaCopper",
       "dest_folder": "/FantisFactory/Materials",
       "texture_folder": "/FantisFactory/Materials/Textures/PatinaCopper",

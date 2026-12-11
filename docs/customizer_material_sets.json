@@ -194,7 +194,7 @@
       "vanilla_display_name": "Asphalt Foundation",
       "theme": "Basalt Cobblestone",
       "mode": "material_override",
-      "material_asset": "/FantisFactory/Materials/M_FF_StoneCobble.M_FF_StoneCobble",
+      "material_asset": "/FantisFactory/Materials/M_FF_CobbleFoundation.M_FF_CobbleFoundation",
       "patch_sm_slot0": false,
       "recipe": "Recipe_Material_Foundation_Asphalt",
       "shop_schematic": "ResourceSink_Customizer_Asphalt_FoundationMaterial",

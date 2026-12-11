@@ -98,7 +98,7 @@ SET_METADATA: dict[str, dict[str, Any]] = {
     "MaterialDesc_Foundation_Asphalt": {
         "theme": "Basalt Cobblestone",
         "mode": "material_override",
-        "material_asset": "/FantisFactory/Materials/M_FF_StoneCobble.M_FF_StoneCobble",
+        "material_asset": "/FantisFactory/Materials/M_FF_CobbleFoundation.M_FF_CobbleFoundation",
         "patch_sm_slot0": False,
         "key": "BasaltCobbleFoundations",
         "log_label": "BasaltCobbleFoundations",

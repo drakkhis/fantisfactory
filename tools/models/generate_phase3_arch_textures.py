@@ -127,8 +127,7 @@ def _generate_polished_marble() -> None:
 
     tile = 512
     row = yy // tile  # 0..3
-    x_shifted = (xx + (row % 2) * (tile // 2)) % SIZE
-    col = x_shifted // tile  # 0..3
+    col = xx // tile  # 0..3 (aligned 4x4 flagstone grid for exact 4-way 0/90/180/270 rotational tiling)
 
     # Warm Ivory/Cream burnished marble flagstone palette with subtle slab-to-slab tonal variation
     slab_luma = np.array(
@@ -167,9 +166,9 @@ def _generate_polished_marble() -> None:
     bc[..., 1] = np.clip(bc[..., 1] * 0.99 * luma_mod, 0.0, 0.93)
     bc[..., 2] = np.clip(bc[..., 2] * 0.89 * luma_mod / warm_mod, 0.0, 0.88)
 
-    # Periodic ashlar bevel & lime mortar joints
+    # Periodic ashlar bevel & lime mortar joints (symmetric along X and Y borders)
     d_y = _periodic_coord_dist(yy.astype(np.float32) % tile, 0.0, float(tile))
-    d_x = _periodic_coord_dist(x_shifted.astype(np.float32) % tile, 0.0, float(tile))
+    d_x = _periodic_coord_dist(xx.astype(np.float32) % tile, 0.0, float(tile))
     d_edge = np.minimum(d_x, d_y)
 
     bevel = _smoothstep(3.5, 11.5, d_edge)  # 0 inside groove, 1 on slab face
@@ -177,7 +176,9 @@ def _generate_polished_marble() -> None:
 
     height = bevel * 2.2
     seam_n = _height_to_normal_dx(height, strength=1.2)
-    ndx = _blend_normals_dx(n_base, seam_n, weight=0.95)
+    flat_n = np.array([0.5, 0.5, 1.0], dtype=np.float32)[None, None, :]
+    n_face = flat_n * (1.0 - bevel[:, :, None]) + n_base * bevel[:, :, None]
+    ndx = _blend_normals_dx(n_face, seam_n, weight=0.95)
 
     # Warm gold-ivory lime mortar & subtle shadow in bevel
     mortar_col = np.array([0.46, 0.42, 0.36], dtype=np.float32)[None, None, :]
@@ -190,6 +191,247 @@ def _generate_polished_marble() -> None:
     orm[..., 2] = 0.02 * (1.0 - mortar)
 
     _save_triplet(CUSTOM / "polished_marble", "T_FF_PolishedMarble", bc, ndx, orm)
+
+
+def _periodic_fbm_field(size: int, seed: int, octaves: list[tuple[int, float]]) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    total = np.zeros((size, size), dtype=np.float32)
+    amp_sum = 0.0
+    yy = np.fft.fftfreq(size)[:, None] * size
+    xx = np.fft.fftfreq(size)[None, :] * size
+    r2 = xx * xx + yy * yy
+    for cutoff, weight in octaves:
+        white = rng.standard_normal((size, size))
+        spec = np.fft.fft2(white)
+        band = np.fft.ifft2(spec * np.exp(-r2 / (2.0 * float(cutoff) ** 2))).real.astype(np.float32)
+        band -= band.mean()
+        total += (band / (float(band.std()) + 1e-8)) * float(weight)
+        amp_sum += float(weight)
+    return np.clip(0.5 + 0.19 * (total / max(amp_sum, 1e-6)), 0.0, 1.0)
+
+
+def _generate_cobble_foundation() -> None:
+    """8x8 hand-laid Basalt Cobblestone foundation texture that is 4-way (0/90/180/270) rotationally seamless.
+
+    Every stone stays strictly clear of the perimeter half-joint so adjacent foundations form normal-width
+    sandy-moss joints with zero sliced cobbles at any orientation while rotating naturally with the part.
+    """
+    plaster_bc = _load_rgb(UE_READY / "clay_plaster" / "T_clay_plaster_BaseColor.png")
+    plaster_n = _load_rgb(UE_READY / "clay_plaster" / "T_clay_plaster_NormalDX.png")
+    plaster_orm = _load_rgb(UE_READY / "clay_plaster" / "T_clay_plaster_ORM.png")
+
+    rock_bc = _load_rgb(UE_READY / "Rock064" / "T_Rock064_BaseColor.png")
+    rock_n = _load_rgb(UE_READY / "Rock064" / "T_Rock064_NormalDX.png")
+    rock_orm = _load_rgb(UE_READY / "Rock064" / "T_Rock064_ORM.png")
+
+    m_bc = _load_rgb(UE_READY / "Marble012" / "T_Marble012_BaseColor.png")
+    m_n = _load_rgb(UE_READY / "Marble012" / "T_Marble012_NormalDX.png")
+
+    mon_bc = _load_rgb(UE_READY / "monastery_stone_floor" / "T_monastery_stone_floor_BaseColor.png")
+    mon_n = _load_rgb(UE_READY / "monastery_stone_floor" / "T_monastery_stone_floor_NormalDX.png")
+
+    # Desaturated earthy basalt stone donor + photogrammetry micro-grain
+    r_luma = 0.299 * rock_bc[..., 0] + 0.587 * rock_bc[..., 1] + 0.114 * rock_bc[..., 2]
+    m_luma = 0.299 * m_bc[..., 0] + 0.587 * m_bc[..., 1] + 0.114 * m_bc[..., 2]
+    p_luma = 0.299 * plaster_bc[..., 0] + 0.587 * plaster_bc[..., 1] + 0.114 * plaster_bc[..., 2]
+    grain_fbm = _periodic_fbm_field(SIZE, seed=1301, octaves=[(16, 0.35), (56, 0.35), (160, 0.30)])
+    grit_fbm = _periodic_fbm_field(SIZE, seed=1409, octaves=[(48, 0.45), (140, 0.35), (320, 0.20)])
+    moss_fbm = _periodic_fbm_field(SIZE, seed=1511, octaves=[(24, 0.45), (72, 0.35), (200, 0.20)])
+
+    stone_luma = np.clip(0.42 * r_luma + 0.28 * m_luma + 0.18 * p_luma + 0.12 * grain_fbm, 0.08, 0.72)
+    stone_donor_bc = np.stack(
+        [stone_luma * 1.03, stone_luma * 0.96, stone_luma * 0.85], axis=-1
+    ) * 0.88 + plaster_bc * 0.12
+    stone_donor_n = _blend_normals_dx(
+        _blend_normals_dx(rock_n, plaster_n, 0.55),
+        _blend_normals_dx(m_n, _height_to_normal_dx(grain_fbm, 3.2), 0.50),
+        0.45,
+    )
+    stone_donor_rough = np.clip(0.55 * rock_orm[..., 1] + 0.30 * plaster_orm[..., 1] + 0.15, 0.56, 0.90)
+
+    # Sandy limestone grit mortar bed (matches T_cobblestone_01 warm sandy-grey grit between tight stones)
+    mortar_base_col = np.array([0.39, 0.34, 0.27], dtype=np.float32)[None, None, :]
+    mortar_bc = np.clip(
+        mortar_base_col * (0.80 + 0.40 * grit_fbm[:, :, None]) * 0.72 + mon_bc * 0.28,
+        0.16,
+        0.65,
+    )
+    mortar_n = _blend_normals_dx(_height_to_normal_dx(grit_fbm, 3.0), mon_n, 0.45)
+
+    n_cells = 8
+    cell = SIZE // n_cells  # 256 px (~1.0m cobbles on an 8m foundation)
+    rng = np.random.default_rng(8421)
+
+    stone_height = np.zeros((SIZE, SIZE), dtype=np.float32)
+    stone_mask = np.zeros((SIZE, SIZE), dtype=np.float32)
+    stone_bc_accum = np.zeros((SIZE, SIZE, 3), dtype=np.float32)
+    stone_n_accum = np.broadcast_to(np.array([0.5, 0.5, 1.0], dtype=np.float32), (SIZE, SIZE, 3)).copy()
+    stone_rough_accum = np.full((SIZE, SIZE), 0.72, dtype=np.float32)
+    stone_ao_accum = np.ones((SIZE, SIZE), dtype=np.float32)
+
+    pad = 152
+    for r in range(n_cells):
+        for c in range(n_cells):
+            base_cx = (c + 0.5) * cell
+            base_cy = (r + 0.5) * cell
+
+            # Subtle organic center jitter while keeping outer row/col margin symmetric across tile borders
+            jx = float(rng.uniform(-7.0, 7.0))
+            jy = float(rng.uniform(-7.0, 7.0))
+            if c == 0:
+                jx = float(rng.uniform(0.0, 6.0))
+            elif c == n_cells - 1:
+                jx = float(rng.uniform(-6.0, 0.0))
+            if r == 0:
+                jy = float(rng.uniform(0.0, 6.0))
+            elif r == n_cells - 1:
+                jy = float(rng.uniform(-6.0, 0.0))
+
+            cx = base_cx + jx
+            cy = base_cy + jy
+
+            x0 = max(0, int(np.floor(cx - pad)))
+            x1 = min(SIZE, int(np.ceil(cx + pad)))
+            y0 = max(0, int(np.floor(cy - pad)))
+            y1 = min(SIZE, int(np.ceil(cy + pad)))
+            ys = np.arange(y0, y1, dtype=np.float32)[:, None]
+            xs = np.arange(x0, x1, dtype=np.float32)[None, :]
+
+            dx = xs - cx
+            dy = ys - cy
+            ang = float(rng.uniform(-0.14, 0.14))
+            ca, sa = float(np.cos(ang)), float(np.sin(ang))
+            lx = dx * ca + dy * sa
+            ly = -dx * sa + dy * ca
+
+            # Tightly packed squarish hand-split medieval cobbles (~224-236px across 256px cell -> 20-32px joints)
+            rx = float(rng.uniform(111.0, 120.0))
+            ry = float(rng.uniform(111.0, 120.0))
+            # Clamp outward border to exact 9..11px half-joint so 2 adjacent tiles form ~18-22px normal joints!
+            if c == 0:
+                rx = min(rx, cx - 10.0)
+            elif c == n_cells - 1:
+                rx = min(rx, (SIZE - 1 - cx) - 10.0)
+            if r == 0:
+                ry = min(ry, cy - 10.0)
+            elif r == n_cells - 1:
+                ry = min(ry, (SIZE - 1 - cy) - 10.0)
+
+            p_exp = float(rng.uniform(3.6, 5.8))
+            u = lx / rx
+            v = ly / ry
+            d_sq = (np.abs(u) ** p_exp + np.abs(v) ** p_exp + 1e-6) ** (1.0 / p_exp)
+            phi = np.arctan2(v, u)
+
+            a2, p2 = float(rng.uniform(0.0, 0.035)), float(rng.uniform(0, 2 * np.pi))
+            a3, p3 = float(rng.uniform(0.015, 0.05)), float(rng.uniform(0, 2 * np.pi))
+            a5, p5 = float(rng.uniform(0.012, 0.04)), float(rng.uniform(0, 2 * np.pi))
+            near_border = np.minimum(
+                np.minimum(xs, (SIZE - 1) - xs),
+                np.minimum(ys, (SIZE - 1) - ys),
+            )
+            border_keep = np.clip((near_border - 10.0) / 10.0, 0.0, 1.0)
+            # Add chiseled stone edge micro-knapping along contour
+            chip_mod = (grain_fbm[y0:y1, x0:x1] - 0.5) * 0.045 * border_keep
+            warp = 1.0 + (a2 * np.cos(2 * phi + p2) + a3 * np.cos(3 * phi + p3) + a5 * np.cos(5 * phi + p5)) * border_keep + chip_mod
+            d_norm = (d_sq / warp) * np.where(near_border < 8.5, 2.0, 1.0)
+
+            # Chiseled bevel + broad walkable flattened cobble crown with slight pillow & cleave
+            edge_dist_px = (1.0 - d_norm) * min(rx, ry)
+            in_stone = edge_dist_px > 0.0
+            if not np.any(in_stone):
+                continue
+
+            prof = _smoothstep(0.0, 18.0, edge_dist_px) * (0.84 + 0.16 * _smoothstep(18.0, 64.0, edge_dist_px))
+            ox = int(rng.integers(0, SIZE))
+            oy = int(rng.integers(0, SIZE))
+            rot_k = int(rng.integers(0, 4))
+            iy_l = np.arange(y0, y1, dtype=np.int32)[:, None]
+            ix_l = np.arange(x0, x1, dtype=np.int32)[None, :]
+            if rot_k == 0:
+                sy = (iy_l + oy) % SIZE
+                sx = (ix_l + ox) % SIZE
+            elif rot_k == 1:
+                sy = (ix_l + oy) % SIZE
+                sx = (SIZE - 1 - (iy_l + ox) % SIZE)
+            elif rot_k == 2:
+                sy = (SIZE - 1 - (iy_l + oy) % SIZE)
+                sx = (SIZE - 1 - (ix_l + ox) % SIZE)
+            else:
+                sy = (SIZE - 1 - (ix_l + oy) % SIZE)
+                sx = (iy_l + ox) % SIZE
+
+            relief = (0.72 * grain_fbm[sy, sx] + 0.28 * grit_fbm[sy, sx] - 0.5) * 0.28
+            h_loc = prof * (2.8 + relief * prof)
+
+            # Warm basalt-grey / taupe stone albedo matching T_cobblestone_01_BaseColor
+            val_tint = float(rng.uniform(0.86, 1.16))
+            warm_tint = float(rng.uniform(-0.02, 0.025))
+            c_bc = stone_donor_bc[sy, sx].copy()
+            c_bc[..., 0] = np.clip(c_bc[..., 0] * val_tint * 1.12 + warm_tint, 0.14, 0.72)
+            c_bc[..., 1] = np.clip(c_bc[..., 1] * val_tint * 1.10, 0.13, 0.68)
+            c_bc[..., 2] = np.clip(c_bc[..., 2] * val_tint * 1.04 - warm_tint, 0.11, 0.62)
+            crown_rim = np.clip(1.0 - np.abs(edge_dist_px - 16.0) / 12.0, 0.0, 1.0) * 0.07
+            c_bc = np.clip(c_bc * (0.85 + 0.15 * prof[:, :, None] + crown_rim[:, :, None]), 0.10, 0.75)
+
+            c_n = stone_donor_n[sy, sx].copy()
+            if rot_k == 1:
+                nx_o, ny_o = c_n[..., 0].copy(), c_n[..., 1].copy()
+                c_n[..., 0] = ny_o
+                c_n[..., 1] = 1.0 - nx_o
+            elif rot_k == 2:
+                c_n[..., 0] = 1.0 - c_n[..., 0]
+                c_n[..., 1] = 1.0 - c_n[..., 1]
+            elif rot_k == 3:
+                nx_o, ny_o = c_n[..., 0].copy(), c_n[..., 1].copy()
+                c_n[..., 0] = 1.0 - ny_o
+                c_n[..., 1] = nx_o
+
+            c_r = np.clip(stone_donor_rough[sy, sx] * (1.05 - 0.14 * prof) + float(rng.uniform(-0.04, 0.04)), 0.54, 0.90)
+            c_ao = np.clip(0.50 + 0.50 * prof, 0.44, 1.0)
+
+            s_alpha = _smoothstep(0.0, 5.0, edge_dist_px)
+            w_patch = in_stone & (s_alpha > stone_mask[y0:y1, x0:x1])
+            stone_height[y0:y1, x0:x1] = np.where(in_stone, np.maximum(stone_height[y0:y1, x0:x1], h_loc), stone_height[y0:y1, x0:x1])
+            stone_mask[y0:y1, x0:x1] = np.where(w_patch, s_alpha, stone_mask[y0:y1, x0:x1])
+            stone_bc_accum[y0:y1, x0:x1] = np.where(w_patch[:, :, None], c_bc, stone_bc_accum[y0:y1, x0:x1])
+            stone_n_accum[y0:y1, x0:x1] = np.where(w_patch[:, :, None], c_n, stone_n_accum[y0:y1, x0:x1])
+            stone_rough_accum[y0:y1, x0:x1] = np.where(w_patch, c_r, stone_rough_accum[y0:y1, x0:x1])
+            stone_ao_accum[y0:y1, x0:x1] = np.where(w_patch, c_ao, stone_ao_accum[y0:y1, x0:x1])
+
+    # D4-symmetric narrow 3px outer seam match so there is ZERO visible border band between slabs!
+    yy_i, xx_i = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+    outer_d = np.minimum(np.minimum(xx_i, (SIZE - 1) - xx_i), np.minimum(yy_i, (SIZE - 1) - yy_i))
+    border_t = _smoothstep(0.5, 4.0, outer_d)
+
+    # Fresh bright-olive clover moss tufts nestled tightly into shaded stone crevices
+    crevice = (1.0 - stone_mask) * _smoothstep(1.0, 0.25, stone_height) * border_t
+    moss_mask = np.clip((moss_fbm - 0.52) * 3.4 * crevice, 0.0, 0.85)
+    moss_col = np.array([0.23, 0.34, 0.08], dtype=np.float32)[None, None, :] * (0.76 + 0.48 * grit_fbm[:, :, None])
+
+    border_mortar_col = mortar_bc.mean(axis=(0, 1))[None, None, :]
+    bed_bc = border_mortar_col * (1.0 - border_t[:, :, None]) + mortar_bc * border_t[:, :, None]
+    bed_bc = bed_bc * (1.0 - moss_mask[:, :, None]) + moss_col * moss_mask[:, :, None]
+
+    total_h = stone_height + grit_fbm * 0.24 * border_t * (1.0 - stone_mask) + moss_mask * 0.16
+    dom_n = _height_to_normal_dx(total_h, strength=3.6)
+
+    flat_n = np.array([0.5, 0.5, 1.0], dtype=np.float32)[None, None, :]
+    bed_n = flat_n * (1.0 - border_t[:, :, None]) + mortar_n * border_t[:, :, None]
+    micro_n = bed_n * (1.0 - stone_mask[:, :, None]) + stone_n_accum * stone_mask[:, :, None]
+    ndx = _blend_normals_dx(micro_n, dom_n, weight=0.95)
+
+    bc = bed_bc * (1.0 - stone_mask[:, :, None]) + stone_bc_accum * stone_mask[:, :, None]
+    crevice_shadow = np.clip(0.76 + 0.24 * np.maximum(stone_mask, 1.0 - crevice * 0.7), 0.68, 1.0)
+    bc = np.clip(bc * crevice_shadow[:, :, None], 0.06, 0.82)
+
+    bed_ao = 0.52 * (1.0 - border_t) + np.clip(0.42 + 0.22 * grit_fbm, 0.36, 0.72) * border_t
+    ao = np.clip(bed_ao * (1.0 - stone_mask) + stone_ao_accum * stone_mask, 0.32, 1.0)
+    bed_rough = 0.90 * (1.0 - border_t) + np.clip(0.86 + 0.08 * moss_mask + (0.5 - grit_fbm) * 0.08, 0.82, 0.96) * border_t
+    rough = np.clip(bed_rough * (1.0 - stone_mask) + stone_rough_accum * stone_mask, 0.50, 0.96)
+    orm = np.stack([ao, rough, np.zeros((SIZE, SIZE), dtype=np.float32)], axis=-1)
+
+    _save_triplet(CUSTOM / "cobble_foundation", "T_FF_CobbleFoundation", bc, ndx, orm)
 
 
 def _generate_riveted_iron_deck() -> None:
@@ -403,6 +645,7 @@ def _generate_patina_copper_roof() -> None:
 
 def main() -> int:
     _generate_polished_marble()
+    _generate_cobble_foundation()
     _generate_riveted_iron_deck()
     _generate_iron_bastion_wall()
     _generate_patina_copper_roof()

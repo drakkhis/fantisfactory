@@ -228,24 +228,110 @@ def _sample_clean_stone_for_ashlar(seed: int) -> tuple[np.ndarray, np.ndarray, n
     return stone_bc, stone_n, stone_orm
 
 
+def _build_basketweave_ashlar_grid(
+    n_bays: int,
+    mortar_hw: float,
+    bevel_w: float,
+    seed: int,
+    tone_range: tuple[float, float] = (0.91, 1.09),
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Build a 4-way (0/90/180/270) rotationally seamless basketweave dressed ashlar grid.
+
+    Each 2m x 2m bay (512 px for n_bays=4) is split into two 2m x 1m dressed blocks,
+    alternating horizontal and vertical orientations across bays so every perimeter edge
+    is a continuous clean mortar seam matching all 4 rotations.
+    """
+    rng = np.random.default_rng(seed)
+    bay_s = SIZE / float(n_bays)
+    half_s = bay_s * 0.5
+    yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+
+    bay_r = np.floor(yy / bay_s).astype(np.int32) % n_bays
+    bay_c = np.floor(xx / bay_s).astype(np.int32) % n_bays
+    y_in_bay = yy - bay_r * bay_s
+    x_in_bay = xx - bay_c * bay_s
+
+    is_horiz = ((bay_r + bay_c) % 2) == 0
+    sub_idx = np.where(
+        is_horiz,
+        (y_in_bay >= half_s).astype(np.int32),
+        (x_in_bay >= half_s).astype(np.int32),
+    )
+
+    # Distance to enclosing block edges (before wobble)
+    dy_bay = np.minimum(y_in_bay, bay_s - y_in_bay)
+    dx_bay = np.minimum(x_in_bay, bay_s - x_in_bay)
+    dy_split = np.abs(y_in_bay - half_s)
+    dx_split = np.abs(x_in_bay - half_s)
+    dist_y_raw = np.where(is_horiz, np.minimum(dy_bay, dy_split), dy_bay)
+    dist_x_raw = np.where(is_horiz, dx_bay, np.minimum(dx_bay, dx_split))
+
+    # D4-symmetric perimeter guard so outer tile borders (x=0/SIZE, y=0/SIZE) stay identically smooth across all 4 rotations
+    outer_dist = np.minimum(
+        np.minimum(xx, (SIZE - 1) - xx),
+        np.minimum(yy, (SIZE - 1) - yy),
+    )
+    interior_t = np.clip((outer_dist - 4.0) / 22.0, 0.0, 1.0)
+    interior_wobble = interior_t * interior_t * (3.0 - 2.0 * interior_t)
+
+    px = 2.0 * np.pi * xx / float(SIZE)
+    py = 2.0 * np.pi * yy / float(SIZE)
+    # Multi-scale chisel wobble (FBM) with zero periodic sine-pinching along joints
+    chisel_n_x = _periodic_fbm(SIZE, seed=seed + 13, octaves=[(18, 0.5), (54, 0.5)])
+    chisel_n_y = _periodic_fbm(SIZE, seed=seed + 29, octaves=[(18, 0.5), (54, 0.5)])
+    wobble_x = ((chisel_n_x - 0.5) * 4.5 + 0.6 * np.cos(12.0 * py + 0.4)) * interior_wobble
+    wobble_y = ((chisel_n_y - 0.5) * 4.5 + 0.6 * np.cos(12.0 * px + 0.4)) * interior_wobble
+
+    dist_x = np.maximum(0.0, dist_x_raw + wobble_x)
+    dist_y = np.maximum(0.0, dist_y_raw + wobble_y)
+    edge_dist = np.minimum(dist_x, dist_y)
+
+    # Height profile -> crisp mortar trough (0 on outer edge) + chiseled bevel (up to 1.0 on face)
+    t_m = np.clip((edge_dist - mortar_hw * 0.55) / bevel_w, 0.0, 1.0)
+    height = t_m * t_m * (3.0 - 2.0 * t_m)
+    bevel_n = _height_to_normal_dx(height, strength=13.0)
+
+    mortar = 1.0 - np.clip((edge_dist - mortar_hw * 0.42) / (mortar_hw * 0.52), 0.0, 1.0)
+    mortar = 0.5 - 0.5 * np.cos(np.pi * mortar)
+
+    tone_table = rng.uniform(tone_range[0], tone_range[1], size=(n_bays, n_bays, 2)).astype(np.float32)
+    warm_table = rng.uniform(-0.025, 0.025, size=(n_bays, n_bays, 2)).astype(np.float32)
+    t_val = tone_table[bay_r, bay_c, sub_idx]
+    w_val = warm_table[bay_r, bay_c, sub_idx]
+    block_tone = np.stack([t_val + w_val, t_val, t_val - w_val], axis=-1)
+
+    sy_table = rng.integers(0, SIZE, size=(n_bays, n_bays, 2), dtype=np.int32)
+    sx_table = rng.integers(0, SIZE, size=(n_bays, n_bays, 2), dtype=np.int32)
+    shift_y = sy_table[bay_r, bay_c, sub_idx]
+    shift_x = sx_table[bay_r, bay_c, sub_idx]
+    return block_tone, shift_y, shift_x, mortar, bevel_n, height
+
+
 def generate_dressed_stone_foundation() -> None:
     out_dir = OUT_BASE / "dressed_stone_foundation"
     base_bc, base_n, base_orm = _sample_clean_stone_for_ashlar(seed=310)
-    block_tone, sy, sx, mortar, bevel_n = _build_ashlar_grid(
-        n_rows=4, n_cols=4, stagger_frac=0.5, mortar_hw=9.5, bevel_w=17.0, seed=412, tone_range=(0.93, 1.07)
+    block_tone, sy, sx, mortar, bevel_n, block_h = _build_basketweave_ashlar_grid(
+        n_bays=4, mortar_hw=7.2, bevel_w=15.0, seed=412, tone_range=(0.91, 1.08)
     )
     yy, xx = np.mgrid[0:SIZE, 0:SIZE]
     iy = (yy + sy) % SIZE
     ix = (xx + sx) % SIZE
 
     stone_bc = np.clip(base_bc[iy, ix] * block_tone * 0.96, 0.12, 0.70)
-    mortar_col = np.array([0.14, 0.135, 0.125], dtype=np.float32)
+    mortar_col = np.array([0.145, 0.138, 0.126], dtype=np.float32)
     bc_out = stone_bc * (1.0 - mortar[:, :, None]) + mortar_col[None, None, :] * mortar[:, :, None]
 
-    n_out = _blend_normals_dx(base_n[iy, ix], bevel_n, 0.88)
+    # Attenuate micro-grain normal inside deep mortar seam so all 4 perimeter edges match cleanly
+    micro_w = np.clip(block_h * 1.15, 0.0, 1.0)[:, :, None]
+    flat_n = np.array([0.5, 0.5, 1.0], dtype=np.float32)[None, None, :]
+    grain_n = flat_n * (1.0 - micro_w) + base_n[iy, ix] * micro_w
+    n_out = _blend_normals_dx(grain_n, bevel_n, 0.92)
+
     orm_blk = base_orm[iy, ix]
-    ao = np.clip(orm_blk[..., 0] * (1.0 - 0.56 * mortar), 0.22, 1.0)
-    rough = np.clip(orm_blk[..., 1] + 0.14 * mortar, 0.50, 0.96)
+    ao_face = np.clip(orm_blk[..., 0] * (0.48 + 0.52 * block_h), 0.24, 1.0)
+    ao = ao_face * (1.0 - mortar) + 0.26 * mortar
+    rough_face = np.clip(orm_blk[..., 1], 0.50, 0.92)
+    rough = np.clip(rough_face * (1.0 - mortar) + 0.90 * mortar, 0.50, 0.96)
     orm_out = np.stack([ao, rough, np.zeros((SIZE, SIZE), dtype=np.float32)], axis=-1)
 
     _save_rgb(bc_out, out_dir / "T_FF_DressedStoneFoundation_BaseColor.png")

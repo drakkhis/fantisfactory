@@ -23,7 +23,7 @@ inl = INL_PATH.read_text(encoding='utf-8', errors='ignore') if INL_PATH.exists()
 INL_KEY_LABELS = {
     'TimberFicsitFoundations': 'M_FF_TimberFoundation (T0 timber)',
     'DressedStoneFoundations': 'M_FF_DressedStoneFoundation (T2 stone)',
-    'BasaltCobbleFoundations': 'M_FF_StoneCobble (Basalt Cobblestone)',
+    'BasaltCobbleFoundations': 'M_FF_CobbleFoundation (Basalt Cobblestone)',
     'RivetedIronFoundations': 'M_FF_RivetedIronDeck (Riveted Iron Decking)',
     'BurnishedMarbleFoundations': 'M_FF_PolishedMarble (Burnished Marble Flagstone)',
     'TimberFicsitWalls': 'M_FF_TimberWall (T0 timber)',
