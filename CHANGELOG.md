@@ -1,5 +1,13 @@
 # FantisFactory Changelog
 
+## [0.6.7] - 2026-12-11 (Beta)
+
+### Seamless 4-Way Rotational Foundations
+- **Dressed Stone Masonry (`M_FF_DressedStoneFoundation`):** Replaced the 1-way staggered brick layout with a `4×4`-bay (`2m×1m` limestone blocks) basketweave ashlar texture that tiles seamlessly across all `0°`, `90°`, `180°`, and `270°` foundation rotations while staying bound to local part UVs.
+- **Basalt Cobblestone (`M_FF_CobbleFoundation`):** Added a dedicated `8×8` hand-split basalt cobblestone foundation material (`T_FF_CobbleFoundation`) wired to the Asphalt / Basalt Cobblestone Customizer set so rotated cobble foundations join cleanly without cutting stones along edges (leaving `M_FF_StoneCobble` on existing buildings untouched).
+- **Burnished Marble Flagstone (`M_FF_PolishedMarble`):** Aligned the marble flagstone tile grid (`4×4`) with flat perimeter bevels for seamless `0°/90°/180°/270°` tiling on rotated foundations.
+- **Local `UV0` Parity:** Kept all foundation materials bound to local `UV0` coordinates so textures move and rotate naturally with placed foundations rather than locking to world space, while maintaining strictly `5` cooked `ShaderMapHash`es across all four Windows shader formats.
+
 ## [0.6.6] - 2026-12-10 (Beta)
 
 ### Master Aldric Voiceover Overhaul & Illuminated Spire Slides
