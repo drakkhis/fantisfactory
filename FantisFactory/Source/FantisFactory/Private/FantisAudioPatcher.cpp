@@ -393,7 +393,6 @@ double GLastGuildBellWallSec = -10.0;
 double GLastPneumaticIntakeWallSec = -10.0;
 double GLastSpireSendOffWallSec = -100.0;
 double GLastGrimoireEquipSec = -10.0;
-double GLastGrimoireChargeSec = -10.0;
 double GLastGrimoireDetonateSec = -10.0;
 double GLastSpellCastSec = -10.0;
 double GLastSpellClusterSubCastSec = -10.0;
@@ -1252,30 +1251,23 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 			return true;
 		}
 
+		// Throw windup / charge (Play_E_Nobelisk_Throw, ThrowCharge_3P, Throw_Rope):
+		// suppress vanilla rope/charge audio silently without playing a bell cue.
 		if (EventName.Contains(TEXT("ThrowCharge"), ESearchCase::IgnoreCase)
 			|| EventName.Contains(TEXT("Charge"), ESearchCase::IgnoreCase)
-			|| EventName.Contains(TEXT("Throw_Rope"), ESearchCase::IgnoreCase))
+			|| EventName.Contains(TEXT("Throw_Rope"), ESearchCase::IgnoreCase)
+			|| (EventName.Contains(TEXT("Throw"), ESearchCase::IgnoreCase)
+				&& !EventName.Contains(TEXT("Release"), ESearchCase::IgnoreCase)
+				&& !EventName.Contains(TEXT("Explo"), ESearchCase::IgnoreCase)))
 		{
-			if ((NowSec - GLastGrimoireChargeSec) >= 0.35)
-			{
-				GLastGrimoireChargeSec = NowSec;
-				PlaySpellCue2DOr3D(
-					ResolvedWorld,
-					ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Grimoire_Charge.SW_FF_Grimoire_Charge"),
-					bLocal2D,
-					EFantisAttenuationPreset::MachineSmall,
-					0.82f,
-					FMath::FRandRange(0.98f, 1.03f));
-			}
 			return true;
 		}
 
-		if (EventName.Contains(TEXT("Throw"), ESearchCase::IgnoreCase)
-			&& !EventName.Contains(TEXT("Explo"), ESearchCase::IgnoreCase)
-			&& !EventName.Contains(TEXT("Deton"), ESearchCase::IgnoreCase)
-			&& !EventName.Contains(TEXT("Charge"), ESearchCase::IgnoreCase)
-			&& !EventName.Contains(TEXT("Rope"), ESearchCase::IgnoreCase))
+		// Actual Orb throw release (1P Play_E_Nobelisk_Release & 3P Play_E_Nobelisk_ThrowRelease_3P):
+		// play a clean bell-free elemental throw whoosh/cast — never the detonation bell cue.
+		// Right-click detonation trigger is handled directly via AFGChargedWeapon::ExecuteSecondaryFire.
+		if (EventName.Contains(TEXT("Release"), ESearchCase::IgnoreCase)
+			&& !EventName.Contains(TEXT("Explo"), ESearchCase::IgnoreCase))
 		{
 			FFantisAudioPatcher::PlaySpellCastSFX(
 				ResolvedWorld,
@@ -1283,17 +1275,6 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 				ResolveSpellElementFromActor(OwnerActor),
 				bLocal2D,
 				false);
-			return true;
-		}
-
-		if ((EventName.Contains(TEXT("Release"), ESearchCase::IgnoreCase)
-				|| EventName.Contains(TEXT("Detonator"), ESearchCase::IgnoreCase)
-				|| EventName.Contains(TEXT("Trigger"), ESearchCase::IgnoreCase))
-			&& !EventName.Contains(TEXT("Explo"), ESearchCase::IgnoreCase)
-			&& !EventName.Contains(TEXT("ThrowRelease"), ESearchCase::IgnoreCase))
-		{
-			FFantisAudioPatcher::PlayGrimoireDetonateTriggerSFX(ResolvedWorld, ResolvedLoc, bLocal2D);
-			FFantisVisualPatcher::NotifyGrimoireDetonateFlash(OwnerActor);
 			return true;
 		}
 

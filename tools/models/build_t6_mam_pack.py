@@ -627,10 +627,19 @@ def _make_augmenter_base_parts(m: dict[str, bpy.types.Material], col: bpy.types.
         parts.append(_p(f"APA_LensSleeve_{idx}", mp.bm_box((ux * (r_p1 - 1.35), uy * (r_p1 - 1.35), z_p1), (0.52, 0.56, 0.56), rot_deg=(0.0, 0.0, ang_deg)), mithril, col, 0.0))
         parts.append(_p(f"APA_LensCrystal_{idx}", mp.bm_box((ux * (r_p1 - 1.64), uy * (r_p1 - 1.64), z_p1), (0.24, 0.34, 0.34), rot_deg=(0.0, 0.0, ang_deg)), cyan, col, 0.0, smooth=False))
 
-        # Upper Gothic Spire & Finial atop Halo Crown (finial tips ~18.30 m)
-        parts.append(_p(f"APA_CrownPed_{idx}", mp.bm_box((ux * r_p3, uy * r_p3, 17.25), (0.64, 0.64, 0.72), rot_deg=(0.0, 0.0, ang_deg)), brass, col, 0.0))
-        parts.append(_p(f"APA_FinialSpire_{idx}", mp.bm_cylinder((ux * r_p3, uy * r_p3, 17.82), 0.30, 1.00, 6, "Z", radius2=0.05), gold, col, 0.0))
-        parts.append(_p(f"APA_FinialGem_{idx}", mp.bm_cylinder((ux * r_p3, uy * r_p3, 17.55), 0.22, 0.34, 6, "Z"), violet, col, 0.0, smooth=False))
+        # Upper Gothic Spire & Finial perched cleanly outside the crown rib springings (finial tips ~18.55 m)
+        parts.append(_p(f"APA_CrownPed_{idx}", mp.bm_box((ux * (r_p3 + 0.36), uy * (r_p3 + 0.36), 17.32), (0.62, 0.62, 0.72), rot_deg=(0.0, 0.0, ang_deg)), brass, col, 0.0))
+        parts.append(_p(f"APA_FinialSpire_{idx}", mp.bm_cylinder((ux * (r_p3 + 0.36), uy * (r_p3 + 0.36), 17.92), 0.28, 1.00, 6, "Z", radius2=0.05), gold, col, 0.0))
+        parts.append(_p(f"APA_FinialGem_{idx}", mp.bm_cylinder((ux * (r_p3 + 0.36), uy * (r_p3 + 0.36), 17.64), 0.20, 0.32, 6, "Z"), violet, col, 0.0, smooth=False))
+
+        # 5b. Eight Arched Gothic-Arcane Crown Ribs rising from Halo Crown (r=5.48, Z=17.25) to Collector Cap (r=2.72, Z=21.25)
+        r_c1, z_c1 = 4.22, 19.65
+        r_c2, z_c2 = 2.72, 21.25
+        parts.append(_p(f"APA_CapRibIn0_{idx}", mp.bm_beam((ux * r_p3, uy * r_p3, 17.25), (ux * r_c1, uy * r_c1, z_c1), 0.36, 0.36), iron, col, 0.0))
+        parts.append(_p(f"APA_CapRibIn1_{idx}", mp.bm_beam((ux * r_c1, uy * r_c1, z_c1), (ux * r_c2, uy * r_c2, z_c2), 0.32, 0.32), mithril, col, 0.0))
+        parts.append(_p(f"APA_CapRibOut0_{idx}", mp.bm_beam((ux * (r_p3 + 0.30), uy * (r_p3 + 0.30), 17.42), (ux * (r_c1 + 0.34), uy * (r_c1 + 0.34), z_c1 + 0.16), 0.18, 0.18), brass, col, 0.0))
+        parts.append(_p(f"APA_CapRibOut1_{idx}", mp.bm_beam((ux * (r_c1 + 0.34), uy * (r_c1 + 0.34), z_c1 + 0.16), (ux * (r_c2 + 0.24), uy * (r_c2 + 0.24), z_c2 + 0.14), 0.16, 0.16), gold, col, 0.0))
+        parts.append(_p(f"APA_CapRibTie_{idx}", mp.bm_beam((ux * r_c1, uy * r_c1, z_c1), (ux * (r_c1 + 0.36), uy * (r_c1 + 0.36), z_c1 + 0.16), 0.22, 0.22), gold, col, 0.0))
 
     # 4. Mid-Level Cross-Bracing Tension Ring (Z=11.30m) & Detailed Curtain Walls
     for i in range(len(ring_pts)):
@@ -661,6 +670,46 @@ def _make_augmenter_base_parts(m: dict[str, bpy.types.Material], col: bpy.types.
     parts.append(_p("APA_HaloInnerCyan", mp.bm_tube_ring((0.0, 0.0, 16.92), 5.06, 4.90, 0.24, 20, "Z"), cyan, col, 0.0, smooth=False))
     parts.append(_p("APA_HaloUpperBrass", mp.bm_tube_ring((0.0, 0.0, 17.42), 5.42, 4.90, 0.28, 20, "Z"), brass, col, 0.0))
     parts.append(_p("APA_HaloUpperViolet", mp.bm_tube_ring((0.0, 0.0, 17.42), 4.88, 4.76, 0.16, 20, "Z"), violet, col, 0.0, smooth=False))
+
+    # 5c. Overhead Arcane Collector Cap & Radiant Beacon Crystal (Z = 20.55..26.25 m)
+    # Catches both unfueled (~21.8 m) and fueled (~22.8 m) vertical Somersloop beams cleanly inside its recessed focal bell!
+    parts.append(_p("APA_CapBellRim", mp.bm_tube_ring((0.0, 0.0, 20.78), 2.52, 1.56, 0.42, 16, "Z"), brass, col, 0.0))
+    parts.append(_p("APA_CapBellGlow", mp.bm_tube_ring((0.0, 0.0, 20.68), 1.58, 1.30, 0.22, 16, "Z"), cyan, col, 0.0, smooth=False))
+    parts.append(_p("APA_CapBellVoid", mp.bm_cylinder((0.0, 0.0, 20.92), 1.32, 0.16, 12, "Z"), void, col, 0.0, smooth=False))
+    parts.append(_p("APA_CapCorniceBase", _bm_oct_frustum(20.96, 21.48, 3.18, 2.98), basalt, col, 0.02))
+    parts.append(_p("APA_CapCorniceGold", mp.bm_tube_ring((0.0, 0.0, 21.22), 3.24, 2.86, 0.18, 16, "Z"), gold, col, 0.0))
+    parts.append(_p("APA_CapCupolaMain", _bm_oct_frustum(21.48, 23.48, 2.86, 1.18), basalt, col, 0.02))
+    parts.append(_p("APA_CapMidBand", mp.bm_tube_ring((0.0, 0.0, 22.42), 2.12, 1.92, 0.20, 16, "Z"), mithril, col, 0.0))
+    parts.append(_p("APA_CapTopCollar", _bm_oct_frustum(23.48, 23.86, 1.34, 0.96), brass, col, 0.015))
+    parts.append(_p("APA_CapTopRing", mp.bm_tube_ring((0.0, 0.0, 23.88), 1.02, 0.72, 0.14, 16, "Z"), gold, col, 0.0))
+
+    # 8 Gold Hip Ribs & Mid-Dome Rune Medallions accenting the octagonal cupola
+    cap_ribs_bm = bmesh.new()
+    cap_gems_bm = bmesh.new()
+    for k in range(8):
+        ang = math.radians(k * 45.0 + 22.5)
+        cx_k, cy_k = math.cos(ang), math.sin(ang)
+        mp._append_bm(cap_ribs_bm, mp.bm_beam((cx_k * 2.90, cy_k * 2.90, 21.44), (cx_k * 1.24, cy_k * 1.24, 23.52), 0.16, 0.16))
+        ang_f = math.radians(k * 45.0)
+        fx_k, fy_k = math.cos(ang_f), math.sin(ang_f)
+        mp._append_bm(cap_gems_bm, mp.bm_box((fx_k * 1.98, fy_k * 1.98, 22.42), (0.14, 0.26, 0.42), rot_deg=(0.0, 0.0, k * 45.0)))
+    bmesh.ops.recalc_face_normals(cap_ribs_bm, faces=cap_ribs_bm.faces)
+    bmesh.ops.recalc_face_normals(cap_gems_bm, faces=cap_gems_bm.faces)
+    parts.append(_p("APA_CapHipRibs", cap_ribs_bm, gold, col, 0.0))
+    parts.append(_p("APA_CapRuneGems", cap_gems_bm, violet, col, 0.0, smooth=False))
+
+    # Crowning Double-Terminated Radiant Arcane Beacon Crystal + 4 Gold Prongs + Astrolabe Collar (Z = 23.90..26.25 m)
+    parts.append(_p("APA_BeaconCrystalBot", mp.bm_cylinder((0.0, 0.0, 24.42), 0.36, 1.04, 6, "Z", radius2=0.78), cyan, col, 0.0, smooth=False))
+    parts.append(_p("APA_BeaconCrystalTop", mp.bm_cylinder((0.0, 0.0, 25.60), 0.78, 1.32, 6, "Z", radius2=0.05), cyan, col, 0.0, smooth=False))
+    parts.append(_p("APA_BeaconHaloRing", mp.bm_tube_ring((0.0, 0.0, 24.92), 1.36, 1.18, 0.12, 16, "Z"), gold, col, 0.0))
+    claw_bm = bmesh.new()
+    for k in range(4):
+        ang = math.radians(k * 90.0 + 45.0)
+        kx, ky = math.cos(ang), math.sin(ang)
+        mp._append_bm(claw_bm, mp.bm_beam((kx * 0.90, ky * 0.90, 23.82), (kx * 1.24, ky * 1.24, 24.92), 0.14, 0.14))
+        mp._append_bm(claw_bm, mp.bm_beam((kx * 1.24, ky * 1.24, 24.92), (kx * 0.88, ky * 0.88, 25.45), 0.10, 0.10))
+    bmesh.ops.recalc_face_normals(claw_bm, faces=claw_bm.faces)
+    parts.append(_p("APA_BeaconClaws", claw_bm, gold, col, 0.0))
 
     # 6. Conveyor Input0 Portal at Blender (0.0, -9.10, +1.00) facing -Y
     parts.append(_p("APA_InletSill", mp.bm_box((0.0, -8.55, 0.48), (2.86, 1.52, 0.64)), basalt, col, 0.015))
@@ -767,11 +816,12 @@ def build_astral_power_augmenter() -> None:
             ("UCX_SM_FF_AstralPowerAugmenter_Ring", (0.0, 0.0, 1.35), (22.4, 22.4, 2.7)),
             ("UCX_SM_FF_AstralPowerAugmenter_Mid", (0.0, 0.0, AUGMENTER_CORE_Z), (17.8, 17.8, 1.2)),
             ("UCX_SM_FF_AstralPowerAugmenter_Halo", (0.0, 0.0, 17.15), (12.2, 12.2, 2.4)),
+            ("UCX_SM_FF_AstralPowerAugmenter_Cap", (0.0, 0.0, 22.35), (6.5, 6.5, 3.5)),
         ],
         export_col=col,
         mat_ucx=m["M_FF_WroughtIron"],
-        cam_loc=Vector((27.0, -31.0, 23.5)),
-        target=Vector((0.0, 0.0, 8.5)),
+        cam_loc=Vector((31.0, -36.0, 28.0)),
+        target=Vector((0.0, 0.0, 12.0)),
         lights=LARGE_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_AstralPowerAugmenter.blend",
         fbx_out=EXPORT_DIR / "SM_FF_AstralPowerAugmenter.fbx",
@@ -805,8 +855,8 @@ def build_astral_power_augmenter() -> None:
             (_make_augmenter_base_parts, Vector((0.0, 0.0, 0.0)), None),
             (_make_augmenter_core_parts, Vector((0.0, 0.0, AUGMENTER_CORE_Z)), (12.0, 18.0, 15.0)),
         ],
-        cam_loc=Vector((30.0, -35.0, 25.5)),
-        target=Vector((0.0, 0.0, 9.2)),
+        cam_loc=Vector((34.0, -40.0, 29.0)),
+        target=Vector((0.0, 0.0, 12.5)),
         lights=LARGE_LIGHTS,
         texels_per_meter=0.22,
         comp_blend=ICON_SCENE_DIR / "Icon_AstralPowerAugmenter.blend",

@@ -267,6 +267,8 @@ VANILLA_OVERRIDES: dict[str, str] = {
     "BP_EquipmentDescriptorJumpingStilts_C": "Blade Runners",
     "BP_EquipmentDescriptorCandyCane_C": "Candy Cane Basher",
     "BP_EquipmentDescriptorSnowballProjectile_C": "Snowball",
+    "BP_EquipmentDescriptorCup_C": "FICSIT Coffee Cup",
+    "BP_EquipmentDescriptorCupGold_C": "'Employee of the Planet' Cup",
     "Desc_Chainsaw_C": "Chainsaw",
     "Desc_PortableMiner_C": "Portable Miner",
     "Desc_BoomBox_C": "Boom Box",

@@ -1011,6 +1011,7 @@ TWeakObjectPtr<UStaticMesh> GCachedCalcinatorAgitatorMesh;
 TWeakObjectPtr<UStaticMesh> GCachedManaCoreReactorRingMesh;
 TWeakObjectPtr<UStaticMesh> GCachedDeepBoreMk3BitMesh;
 TWeakObjectPtr<UStaticMesh> GCachedMonolithRingMesh;
+TWeakObjectPtr<UStaticMesh> GCachedMonolithLightningArcMesh;
 TWeakObjectPtr<UStaticMesh> GCachedCelestialAltarAstrolabeMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSingularityForgeNebulaCoreMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSingularityForgeRingsMesh;
@@ -1127,6 +1128,31 @@ struct FFantisAnimatedAttachment
 };
 
 TArray<FFantisAnimatedAttachment> GAnimatedAttachments;
+
+struct FFantisMonolithElectricState
+{
+	TWeakObjectPtr<AActor> Owner;
+	TWeakObjectPtr<UStaticMeshComponent> CometA;
+	TWeakObjectPtr<UStaticMeshComponent> CometB;
+	TWeakObjectPtr<UStaticMeshComponent> CoilRingA;
+	TWeakObjectPtr<UStaticMeshComponent> CoilRingB;
+	TWeakObjectPtr<UStaticMeshComponent> ShockwaveComp;
+	TWeakObjectPtr<UStaticMeshComponent> LightningArcs[5];
+	TWeakObjectPtr<UPointLightComponent> CometLight;
+	TWeakObjectPtr<UPointLightComponent> LanternLight;
+	float PhaseA = 0.0f;
+	float PhaseB = 0.5f;
+	float PrevProgress = 0.0f;
+	float ClimaxTimer = 0.0f;
+	float SmoothedCharge = 0.0f;
+	float TimeSec = 0.0f;
+	float ArcCooldown[5] = { 0.0f, 0.02f, 0.04f, 0.06f, 0.08f };
+	float ArcLife[5] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+	uint32 RngState = 0x9E3779B9u;
+	bool bHiddenForDistance = false;
+};
+
+TArray<FFantisMonolithElectricState> GTrackedMonolithElectricShows;
 TArray<TWeakObjectPtr<AActor>> GActiveResourceSinks;
 TArray<TWeakObjectPtr<AActor>> GTrackedRailroadStations;
 TArray<TWeakObjectPtr<AFGObjectScanner>> GTrackedObjectScanners;
@@ -4044,7 +4070,7 @@ void TickSpellVfx(const float Dt)
 				Halo->SetVisibility(true, false);
 				Halo->SetHiddenInGame(false, false);
 			}
-			FFantisAudioPatcher::PlaySpellStickSFX(World, CurrLoc, Entry.Element);
+			// Keep vanilla physical StickBump thud on landing rather than ringing a bell cue on throw/stick.
 
 			const FFantisSpellElementStyle Style = GetSpellElementStyle(Entry.Element);
 			const int32 StickSparks = Entry.bIsClusterSub ? 2 : 4;
@@ -4195,6 +4221,655 @@ void TickSpellVfx(const float Dt)
 		if (UPointLightComponent* L = Burst.BurstLight.Get(); IsValid(L))
 		{
 			L->SetIntensity(Burst.StartLightIntensity * FMath::Pow(1.0f - U, 1.8f));
+		}
+	}
+}
+
+namespace
+{
+	// Exact 8 gilded induction yoke centers converted from Blender (bx, by, bz)
+	// into Build_HadronCollider_C Actor space: ax = 1000 - 100*bx, ay = -200 + 100*by, az = 100*bz + 132
+	// (+132 cm sits right above the glowing cyan RRM_AcceleratorCore channel at +124 cm).
+	static const FVector kMonolithLoopCtrlPts[8] = {
+		FVector(  680.0,  680.0,  652.0), // Yoke 0 (north entry)
+		FVector(  -50.0,  830.0,  777.0), // Yoke 1 (north-east curve)
+		FVector( -860.0,  770.0,  957.0), // Yoke 2 (far north-east climb)
+		FVector(-1430.0,  420.0, 1077.0), // Yoke 3 (eastern apex)
+		FVector(-1380.0, -190.0, 1012.0), // Yoke 4 (far south-east apex)
+		FVector( -800.0, -560.0,  852.0), // Yoke 5 (south-east return)
+		FVector(  -60.0, -360.0,  732.0), // Yoke 6 (south bend)
+		FVector(  680.0, -320.0,  652.0), // Yoke 7 (south exit)
+	};
+
+	static const FVector kMonolithLanternLoc(1130.0, 0.0, 2010.0);
+	static const FVector kMonolithHaloLoc(1130.0, 0.0, 2450.0);
+	static const FVector kMonolithApexCrystalLoc(1130.0, 0.0, 3115.0);
+
+	inline uint32 MonolithNextRng(uint32& State)
+	{
+		uint32 X = State ? State : 0x9E3779B9u;
+		X ^= X << 13;
+		X ^= X >> 17;
+		X ^= X << 5;
+		State = X;
+		return X;
+	}
+
+	inline float MonolithRng01(uint32& State)
+	{
+		return static_cast<float>(MonolithNextRng(State) & 0x00FFFFFFu) / 16777216.0f;
+	}
+
+	void SampleMonolithAcceleratorLoop(const float LoopPhase01, FVector& OutPos, FVector& OutTangent)
+	{
+		const float Wrapped = FMath::Fmod(FMath::Fmod(LoopPhase01, 1.0f) + 1.0f, 1.0f);
+		const float Scaled = Wrapped * 8.0f;
+		const int32 Seg = FMath::Clamp(FMath::FloorToInt(Scaled), 0, 7);
+		const float T = Scaled - static_cast<float>(Seg);
+		const float T2 = T * T;
+		const float T3 = T2 * T;
+
+		const FVector& P0 = kMonolithLoopCtrlPts[(Seg + 7) & 7];
+		const FVector& P1 = kMonolithLoopCtrlPts[Seg];
+		const FVector& P2 = kMonolithLoopCtrlPts[(Seg + 1) & 7];
+		const FVector& P3 = kMonolithLoopCtrlPts[(Seg + 2) & 7];
+
+		OutPos = 0.5 * (
+			(2.0 * P1)
+			+ (-P0 + P2) * T
+			+ (2.0 * P0 - 5.0 * P1 + 4.0 * P2 - P3) * T2
+			+ (-P0 + 3.0 * P1 - 3.0 * P2 + P3) * T3);
+
+		const FVector Deriv = 0.5 * (
+			(-P0 + P2)
+			+ 2.0 * (2.0 * P0 - 5.0 * P1 + 4.0 * P2 - P3) * T
+			+ 3.0 * (-P0 + 3.0 * P1 - 3.0 * P2 + P3) * T2);
+		OutTangent = Deriv.GetSafeNormal(1e-4, FVector::ForwardVector);
+	}
+
+	void SetMonolithVfxVisibility(FFantisMonolithElectricState& State, const bool bVisible)
+	{
+		auto ApplyVis = [bVisible](UStaticMeshComponent* Comp)
+		{
+			if (IsValid(Comp))
+			{
+				Comp->SetVisibility(bVisible, false);
+			}
+		};
+		ApplyVis(State.CometA.Get());
+		ApplyVis(State.CometB.Get());
+		ApplyVis(State.CoilRingA.Get());
+		ApplyVis(State.CoilRingB.Get());
+		ApplyVis(State.ShockwaveComp.Get());
+		for (int32 k = 0; k < 5; ++k)
+		{
+			ApplyVis(State.LightningArcs[k].Get());
+		}
+		if (UPointLightComponent* L = State.CometLight.Get(); IsValid(L))
+		{
+			L->SetVisibility(bVisible, false);
+			if (!bVisible)
+			{
+				L->SetIntensity(0.0f);
+			}
+		}
+		if (UPointLightComponent* L = State.LanternLight.Get(); IsValid(L))
+		{
+			L->SetVisibility(bVisible, false);
+			if (!bVisible)
+			{
+				L->SetIntensity(0.0f);
+			}
+		}
+	}
+
+	void PlaceMonolithLightningBolt(
+		UStaticMeshComponent* ArcComp,
+		const FVector& StartLoc,
+		const FVector& EndLoc,
+		const float ThicknessMult,
+		const float RollDeg,
+		const bool bFlipY,
+		const bool bFlipZ,
+		UMaterialInterface* BoltMat)
+	{
+		if (!IsValid(ArcComp))
+		{
+			return;
+		}
+		const FVector Delta = EndLoc - StartLoc;
+		const double DistCm = Delta.Size();
+		if (DistCm < 50.0)
+		{
+			ArcComp->SetVisibility(false, false);
+			return;
+		}
+		const FVector Dir = Delta / DistCm;
+		FRotator BoltRot = FRotationMatrix::MakeFromX(Dir).Rotator();
+		BoltRot.Roll = RollDeg;
+		// Mesh spans X=0..1m (100 cm), so Scale.X = DistCm / 100.0 hits EndLoc accurately.
+		const float ScaleX = static_cast<float>(DistCm / 100.0);
+		const float BaseThick = FMath::Clamp(static_cast<float>(DistCm / 520.0), 0.70f, 2.85f) * ThicknessMult;
+		const float ScaleY = bFlipY ? -BaseThick : BaseThick;
+		const float ScaleZ = bFlipZ ? -BaseThick : BaseThick;
+
+		if (IsValid(BoltMat) && ArcComp->GetMaterial(0) != BoltMat)
+		{
+			ArcComp->SetMaterial(0, BoltMat);
+		}
+		ArcComp->SetRelativeLocationAndRotation(StartLoc, BoltRot, false, nullptr, ETeleportType::None);
+		ArcComp->SetRelativeScale3D(FVector(ScaleX, ScaleY, ScaleZ));
+		ArcComp->SetVisibility(true, false);
+	}
+}
+
+void AttachOrSyncMonolithElectricShow(AActor* Owner)
+{
+	if (!IsValid(Owner) || IsRunningDedicatedServer() || Owner->IsTemplate())
+	{
+		return;
+	}
+	USceneComponent* RootComp = Owner->GetRootComponent();
+	UWorld* World = Owner->GetWorld();
+	if (!IsValid(RootComp) || !IsValid(World) || !World->IsGameWorld())
+	{
+		return;
+	}
+
+	for (const FFantisMonolithElectricState& Existing : GTrackedMonolithElectricShows)
+	{
+		if (Existing.Owner.Get() == Owner && Existing.CometA.IsValid())
+		{
+			return;
+		}
+	}
+
+	UStaticMesh* CometMesh = GCachedSpellCometTrailMesh.Get();
+	UStaticMesh* HaloMesh = GCachedSpellRuneHaloMesh.Get();
+	UStaticMesh* ArcMesh = GCachedMonolithLightningArcMesh.Get();
+	UStaticMesh* ShockwaveMesh = GCachedBifrostShockwaveMesh.Get();
+	UMaterialInterface* CyanMat = GCachedArcaneCyanGlowMat.IsValid() ? GCachedArcaneCyanGlowMat.Get() : GCachedMatArcaneCyanGlow.Get();
+	UMaterialInterface* VioletMat = GCachedAstralVioletGlowMat.IsValid() ? GCachedAstralVioletGlowMat.Get() : GCachedMatAstralVioletGlow.Get();
+
+	if (!IsValid(CometMesh) && !IsValid(ArcMesh))
+	{
+		return;
+	}
+
+	auto FindOrCreateVfxMesh = [Owner, RootComp](const FName CompName, UStaticMesh* Mesh, UMaterialInterface* Mat) -> UStaticMeshComponent*
+	{
+		if (!IsValid(Mesh))
+		{
+			return nullptr;
+		}
+		TArray<UStaticMeshComponent*> ExistingComps;
+		Owner->GetComponents<UStaticMeshComponent>(ExistingComps);
+		for (UStaticMeshComponent* Existing : ExistingComps)
+		{
+			if (IsValid(Existing) && Existing->GetFName() == CompName)
+			{
+				Existing->SetStaticMesh(Mesh);
+				if (IsValid(Mat))
+				{
+					Existing->SetMaterial(0, Mat);
+				}
+				return Existing;
+			}
+		}
+		UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(Owner, CompName, RF_Transient);
+		if (!IsValid(Comp))
+		{
+			return nullptr;
+		}
+		Comp->SetMobility(EComponentMobility::Movable);
+		Comp->SetStaticMesh(Mesh);
+		if (IsValid(Mat))
+		{
+			Comp->SetMaterial(0, Mat);
+		}
+		Comp->SetCastShadow(false);
+		Comp->bCastStaticShadow = false;
+		Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Comp->SetGenerateOverlapEvents(false);
+		Comp->SetCanEverAffectNavigation(false);
+		Comp->SetComponentTickEnabled(false);
+		Comp->SetupAttachment(RootComp);
+		Comp->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+		Comp->SetRelativeScale3D(FVector::OneVector);
+		Comp->SetVisibility(false, false);
+		Comp->RegisterComponent();
+		return Comp;
+	};
+
+	auto FindOrCreateVfxLight = [Owner, RootComp](const FName CompName, const FLinearColor& Color, const float Radius) -> UPointLightComponent*
+	{
+		TArray<UPointLightComponent*> ExistingLights;
+		Owner->GetComponents<UPointLightComponent>(ExistingLights);
+		for (UPointLightComponent* Existing : ExistingLights)
+		{
+			if (IsValid(Existing) && Existing->GetFName() == CompName)
+			{
+				return Existing;
+			}
+		}
+		UPointLightComponent* Light = NewObject<UPointLightComponent>(Owner, CompName, RF_Transient);
+		if (!IsValid(Light))
+		{
+			return nullptr;
+		}
+		Light->SetMobility(EComponentMobility::Movable);
+		Light->SetCastShadows(false);
+		Light->SetIntensityUnits(ELightUnits::Unitless);
+		Light->bUseInverseSquaredFalloff = false;
+		Light->SetAttenuationRadius(Radius);
+		Light->SetIntensity(0.0f);
+		Light->SetLightColor(Color, true);
+		Light->SetComponentTickEnabled(false);
+		Light->SetupAttachment(RootComp);
+		Light->SetRelativeLocation(kMonolithLanternLoc);
+		Light->SetVisibility(false, false);
+		Light->RegisterComponent();
+		return Light;
+	};
+
+	FFantisMonolithElectricState State;
+	State.Owner = Owner;
+	State.RngState = GetTypeHash(Owner) ^ 0xA511E9B3u;
+	if (State.RngState == 0u)
+	{
+		State.RngState = 0x9E3779B9u;
+	}
+	State.PhaseA = MonolithRng01(State.RngState);
+	State.PhaseB = FMath::Fmod(State.PhaseA + 0.5f, 1.0f);
+
+	State.CometA = FindOrCreateVfxMesh(FName(TEXT("FF_Monolith_CometA")), CometMesh, CyanMat);
+	State.CometB = FindOrCreateVfxMesh(FName(TEXT("FF_Monolith_CometB")), CometMesh, VioletMat);
+	State.CoilRingA = FindOrCreateVfxMesh(FName(TEXT("FF_Monolith_CoilRingA")), HaloMesh, CyanMat);
+	State.CoilRingB = FindOrCreateVfxMesh(FName(TEXT("FF_Monolith_CoilRingB")), HaloMesh, VioletMat);
+	State.ShockwaveComp = FindOrCreateVfxMesh(FName(TEXT("FF_Monolith_ClimaxShockwave")), ShockwaveMesh, nullptr);
+
+	static const FName kArcNames[5] = {
+		FName(TEXT("FF_Monolith_Arc0")),
+		FName(TEXT("FF_Monolith_Arc1")),
+		FName(TEXT("FF_Monolith_Arc2")),
+		FName(TEXT("FF_Monolith_Arc3")),
+		FName(TEXT("FF_Monolith_Arc4")),
+	};
+	for (int32 k = 0; k < 5; ++k)
+	{
+		State.LightningArcs[k] = FindOrCreateVfxMesh(kArcNames[k], ArcMesh, (k % 2 == 0) ? CyanMat : VioletMat);
+		State.ArcCooldown[k] = 0.02f * static_cast<float>(k);
+	}
+
+	State.CometLight = FindOrCreateVfxLight(FName(TEXT("FF_Monolith_CometLight")), FLinearColor(0.20f, 0.88f, 1.0f), 2200.0f);
+	State.LanternLight = FindOrCreateVfxLight(FName(TEXT("FF_Monolith_LanternLight")), FLinearColor(0.28f, 0.86f, 1.0f), 2800.0f);
+
+	GTrackedMonolithElectricShows.Add(State);
+}
+
+void TickMonolithElectricShows(const float Dt)
+{
+	if (GTrackedMonolithElectricShows.Num() == 0)
+	{
+		return;
+	}
+
+	UMaterialInterface* CyanMat = GCachedArcaneCyanGlowMat.IsValid() ? GCachedArcaneCyanGlowMat.Get() : GCachedMatArcaneCyanGlow.Get();
+	UMaterialInterface* VioletMat = GCachedAstralVioletGlowMat.IsValid() ? GCachedAstralVioletGlowMat.Get() : GCachedMatAstralVioletGlow.Get();
+	UMaterialInterface* StarMat = GCachedStarlightGlowMat.IsValid() ? GCachedStarlightGlowMat.Get() : GCachedMatStarlightGlow.Get();
+
+	constexpr double kMaxViewDistSq = 28000.0 * 28000.0; // 280 m culling radius
+
+	for (int32 i = GTrackedMonolithElectricShows.Num() - 1; i >= 0; --i)
+	{
+		FFantisMonolithElectricState& State = GTrackedMonolithElectricShows[i];
+		AActor* Owner = State.Owner.Get();
+		if (!IsValid(Owner) || Owner->IsActorBeingDestroyed() || !IsValid(Owner->GetWorld()))
+		{
+			GTrackedMonolithElectricShows.RemoveAtSwap(i);
+			continue;
+		}
+
+		// Distance culling against local camera
+		bool bTooFar = false;
+		if (UWorld* World = Owner->GetWorld())
+		{
+			if (APlayerController* PC = World->GetFirstPlayerController())
+			{
+				if (PC->PlayerCameraManager)
+				{
+					const FVector CamLoc = PC->PlayerCameraManager->GetCameraLocation();
+					bTooFar = FVector::DistSquared(CamLoc, Owner->GetActorLocation()) > kMaxViewDistSq;
+				}
+			}
+		}
+		if (bTooFar)
+		{
+			if (!State.bHiddenForDistance)
+			{
+				SetMonolithVfxVisibility(State, false);
+				State.bHiddenForDistance = true;
+			}
+			continue;
+		}
+		State.bHiddenForDistance = false;
+
+		State.TimeSec += Dt;
+		const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+		const bool bHasPower = Factory && Factory->HasPower();
+		const bool bProducing = Factory && Factory->IsProducing();
+		const float RawProgress = bProducing ? FMath::Clamp(Factory->GetProductionProgress(), 0.0f, 1.0f) : 0.0f;
+
+		// Detect production cycle wrap (peak -> reset) to fire climax discharge shockwave
+		if (bProducing && State.PrevProgress > 0.78f && RawProgress < 0.30f)
+		{
+			State.ClimaxTimer = 1.20f;
+		}
+		State.PrevProgress = RawProgress;
+		if (State.ClimaxTimer > 0.0f)
+		{
+			State.ClimaxTimer = FMath::Max(0.0f, State.ClimaxTimer - Dt);
+		}
+		const float ClimaxFrac = State.ClimaxTimer / 1.20f;
+
+		const float TargetCharge = bProducing
+			? FMath::Lerp(0.32f, 1.0f, FMath::Pow(RawProgress, 0.85f))
+			: (bHasPower ? 0.14f : 0.0f);
+		State.SmoothedCharge = FMath::FInterpTo(State.SmoothedCharge, FMath::Max(TargetCharge, ClimaxFrac), Dt, 4.5f);
+		const float Charge = State.SmoothedCharge;
+
+		// Dormant / unpowered: keep everything cleanly hidden
+		if (!bHasPower && !bProducing && Charge < 0.02f && ClimaxFrac <= 0.0f)
+		{
+			SetMonolithVfxVisibility(State, false);
+			continue;
+		}
+
+		// --- Layer 1: Counter-racing plasma comets along the 8-yoke Catmull-Rom torus loop ---
+		const float RevSpeedA = bProducing
+			? FMath::Lerp(0.45f, 4.20f, FMath::Pow(Charge, 1.35f)) + 1.80f * ClimaxFrac
+			: 0.16f;
+		const float RevSpeedB = bProducing
+			? FMath::Lerp(0.38f, 3.60f, FMath::Pow(Charge, 1.35f)) + 1.50f * ClimaxFrac
+			: 0.12f;
+
+		State.PhaseA = FMath::Fmod(State.PhaseA + RevSpeedA * Dt, 1.0f);
+		State.PhaseB = FMath::Fmod(State.PhaseB - RevSpeedB * Dt + 1.0f, 1.0f);
+
+		FVector PosA, TanA;
+		SampleMonolithAcceleratorLoop(State.PhaseA, PosA, TanA);
+		FVector PosB, TanB;
+		SampleMonolithAcceleratorLoop(State.PhaseB, PosB, TanB);
+
+		if (UStaticMeshComponent* CometA = State.CometA.Get(); IsValid(CometA))
+		{
+			UMaterialInterface* DesiredMat = (ClimaxFrac > 0.25f || Charge > 0.84f) ? StarMat : CyanMat;
+			if (IsValid(DesiredMat) && CometA->GetMaterial(0) != DesiredMat)
+			{
+				CometA->SetMaterial(0, DesiredMat);
+			}
+			FRotator RotA = TanA.Rotation();
+			RotA.Roll = FMath::Fmod(State.TimeSec * (240.0f + 540.0f * Charge), 360.0f);
+			const float LenA = FMath::Lerp(1.8f, 6.2f, Charge) + 2.2f * ClimaxFrac;
+			const float RadA = FMath::Lerp(1.5f, 3.4f, Charge) + 1.1f * ClimaxFrac;
+			CometA->SetRelativeLocationAndRotation(PosA, RotA, false, nullptr, ETeleportType::None);
+			CometA->SetRelativeScale3D(FVector(LenA, RadA, RadA));
+			CometA->SetVisibility(true, false);
+		}
+
+		if (UStaticMeshComponent* CometB = State.CometB.Get(); IsValid(CometB))
+		{
+			if (bProducing || ClimaxFrac > 0.05f)
+			{
+				UMaterialInterface* DesiredMat = (ClimaxFrac > 0.35f || Charge > 0.90f) ? StarMat : VioletMat;
+				if (IsValid(DesiredMat) && CometB->GetMaterial(0) != DesiredMat)
+				{
+					CometB->SetMaterial(0, DesiredMat);
+				}
+				// Counter-clockwise heading: negate tangent so -X comet tail streams behind motion
+				FRotator RotB = (-TanB).Rotation();
+				RotB.Roll = FMath::Fmod(-State.TimeSec * (210.0f + 480.0f * Charge) + 360.0f, 360.0f);
+				const float LenB = FMath::Lerp(2.0f, 5.6f, Charge) + 2.0f * ClimaxFrac;
+				const float RadB = FMath::Lerp(1.4f, 3.1f, Charge) + 1.0f * ClimaxFrac;
+				CometB->SetRelativeLocationAndRotation(PosB, RotB, false, nullptr, ETeleportType::None);
+				CometB->SetRelativeScale3D(FVector(LenB, RadB, RadB));
+				CometB->SetVisibility(true, false);
+			}
+			else
+			{
+				CometB->SetVisibility(false, false);
+			}
+		}
+
+		if (UPointLightComponent* CometLight = State.CometLight.Get(); IsValid(CometLight))
+		{
+			CometLight->SetRelativeLocation(PosA + FVector(0.0, 0.0, 80.0));
+			const FLinearColor CColor = FMath::Lerp(
+				FLinearColor(0.18f, 0.85f, 1.0f),
+				FLinearColor(0.82f, 0.95f, 1.0f),
+				FMath::Clamp(Charge * 0.65f + ClimaxFrac * 0.6f, 0.0f, 1.0f));
+			CometLight->SetLightColor(CColor, true);
+			CometLight->SetIntensity(FMath::Lerp(6.0f, 36.0f, Charge) + 32.0f * ClimaxFrac);
+			CometLight->SetVisibility(true, false);
+		}
+
+		// --- Layer 2: Sequential pulsing induction coil rune halos around the 8 gilded yokes ---
+		auto UpdateCoilRing = [&](UStaticMeshComponent* RingComp, const float CometPhase, const bool bActive, const bool bAltColor)
+		{
+			if (!IsValid(RingComp))
+			{
+				return;
+			}
+			if (!bActive)
+			{
+				RingComp->SetVisibility(false, false);
+				return;
+			}
+			const float YokeFloat = CometPhase * 8.0f;
+			const int32 NearestYoke = FMath::RoundToInt(YokeFloat) & 7;
+			const float DistToYoke = FMath::Abs(YokeFloat - FMath::RoundToFloat(YokeFloat)); // 0..0.5
+			const float Pulse = FMath::Clamp(1.0f - DistToYoke / 0.34f, 0.0f, 1.0f);
+			if (Pulse <= 0.02f && ClimaxFrac <= 0.05f)
+			{
+				RingComp->SetVisibility(false, false);
+				return;
+			}
+			FVector YokePos, YokeTan;
+			SampleMonolithAcceleratorLoop(static_cast<float>(NearestYoke) / 8.0f, YokePos, YokeTan);
+			// Center ring around tube axis (132 cm below top energy strip)
+			const FVector TubeCenter = YokePos - FVector(0.0, 0.0, 132.0);
+			FRotator RingRot = FRotationMatrix::MakeFromZ(YokeTan).Rotator();
+			const float SpinZ = FMath::Fmod(State.TimeSec * (bAltColor ? -280.0f : 320.0f), 360.0f);
+			RingRot = (FQuat(RingRot) * FQuat(FVector::UpVector, FMath::DegreesToRadians(SpinZ))).Rotator();
+			const float EffPulse = FMath::Max(Pulse, ClimaxFrac);
+			const float RingXY = FMath::Lerp(7.8f, 12.6f, EffPulse) * FMath::Lerp(0.85f, 1.15f, Charge);
+			const float RingZ = FMath::Lerp(2.2f, 4.2f, EffPulse);
+			UMaterialInterface* DesiredMat = (ClimaxFrac > 0.30f || Charge > 0.88f) ? StarMat : (bAltColor ? VioletMat : CyanMat);
+			if (IsValid(DesiredMat) && RingComp->GetMaterial(0) != DesiredMat)
+			{
+				RingComp->SetMaterial(0, DesiredMat);
+			}
+			RingComp->SetRelativeLocationAndRotation(TubeCenter, RingRot, false, nullptr, ETeleportType::None);
+			RingComp->SetRelativeScale3D(FVector(RingXY, RingXY, RingZ));
+			RingComp->SetVisibility(true, false);
+		};
+		UpdateCoilRing(State.CoilRingA.Get(), State.PhaseA, true, false);
+		UpdateCoilRing(State.CoilRingB.Get(), State.PhaseB, bProducing || ClimaxFrac > 0.05f, true);
+
+		// --- Layer 3: 5 Dynamic crackling forked lightning arcs (yoke-to-yoke, cross-loop, tower conduit, crown) ---
+		const float StrobePeriod = FMath::Lerp(0.115f, 0.042f, Charge);
+		for (int32 k = 0; k < 5; ++k)
+		{
+			UStaticMeshComponent* ArcComp = State.LightningArcs[k].Get();
+			if (!IsValid(ArcComp))
+			{
+				continue;
+			}
+			State.ArcCooldown[k] -= Dt;
+			if (State.ArcLife[k] > 0.0f)
+			{
+				State.ArcLife[k] -= Dt;
+				if (State.ArcLife[k] <= 0.0f)
+				{
+					ArcComp->SetVisibility(false, false);
+				}
+			}
+
+			if (State.ArcCooldown[k] > 0.0f)
+			{
+				continue;
+			}
+
+			// Gate higher-tier bolts by charge level so the storm visibly escalates from 0% -> 100%
+			bool bArcEnabled = false;
+			if (ClimaxFrac > 0.05f)
+			{
+				bArcEnabled = true;
+			}
+			else if (bProducing)
+			{
+				if (k == 0 || k == 2)
+				{
+					bArcEnabled = true; // Track & Conduit bolts always active while producing
+				}
+				else if (k == 1 || k == 3)
+				{
+					bArcEnabled = (Charge >= 0.42f); // Cross-loop & Crown bolts kick in at mid-cycle
+				}
+				else
+				{
+					bArcEnabled = (Charge >= 0.68f); // 5th overdrive storm whip near peak power
+				}
+			}
+			else if (bHasPower && k == 0)
+			{
+				// Occasional soft idle spark between adjacent yokes when powered standby
+				bArcEnabled = (MonolithRng01(State.RngState) < 0.28f);
+			}
+
+			if (!bArcEnabled)
+			{
+				ArcComp->SetVisibility(false, false);
+				State.ArcCooldown[k] = bProducing ? 0.08f : 0.45f;
+				continue;
+			}
+
+			FVector StartPt = kMonolithLoopCtrlPts[0];
+			FVector EndPt = kMonolithLoopCtrlPts[1];
+			float ThickMult = FMath::Lerp(0.75f, 1.45f, Charge) + 0.65f * ClimaxFrac;
+			const float HaloAngleRad = MonolithRng01(State.RngState) * 2.0f * PI;
+			const FVector HaloRimPt = kMonolithHaloLoc + FVector(
+				540.0 * FMath::Cos(HaloAngleRad),
+				540.0 * FMath::Sin(HaloAngleRad),
+				120.0 * FMath::Sin(HaloAngleRad * 2.0f));
+
+			if (k == 0)
+			{
+				// Yoke-to-yoke arc chasing around CometA
+				const int32 BaseYoke = FMath::FloorToInt(State.PhaseA * 8.0f) & 7;
+				const int32 Span = (Charge > 0.65f && MonolithRng01(State.RngState) > 0.45f) ? 2 : 1;
+				StartPt = kMonolithLoopCtrlPts[BaseYoke];
+				EndPt = kMonolithLoopCtrlPts[(BaseYoke + Span) & 7];
+			}
+			else if (k == 1)
+			{
+				// Dramatic cross-loop plasma bridge across the open center of the accelerator torus
+				const int32 YokeA = 1 + static_cast<int32>(MonolithNextRng(State.RngState) % 3u); // 1, 2, or 3
+				const int32 YokeB = (YokeA + 3 + static_cast<int32>(MonolithNextRng(State.RngState) % 2u)) & 7; // 4..7
+				StartPt = kMonolithLoopCtrlPts[YokeA];
+				EndPt = kMonolithLoopCtrlPts[YokeB];
+				ThickMult *= 1.10f;
+			}
+			else if (k == 2)
+			{
+				// High-voltage conduit strike jumping from the elevated track up to the Observatory Lantern / Halo
+				const int32 TrackYoke = 2 + static_cast<int32>(MonolithNextRng(State.RngState) % 3u); // 2, 3, or 4 (apex)
+				StartPt = kMonolithLoopCtrlPts[TrackYoke];
+				EndPt = (MonolithRng01(State.RngState) > 0.45f) ? kMonolithLanternLoc : HaloRimPt;
+				ThickMult *= 1.15f;
+			}
+			else if (k == 3)
+			{
+				// Crown discharge crackling between the spinning Astrolabe Halo, Lantern Prism, and Apex Crystal
+				if (MonolithRng01(State.RngState) > 0.45f)
+				{
+					StartPt = HaloRimPt;
+					EndPt = kMonolithApexCrystalLoc;
+				}
+				else
+				{
+					StartPt = kMonolithLanternLoc;
+					EndPt = HaloRimPt;
+				}
+				ThickMult *= 0.95f;
+			}
+			else
+			{
+				// Overdrive 5th bolt: Apex Crystal / Halo blasting straight down to the far apex of the ring or CometA
+				StartPt = kMonolithApexCrystalLoc;
+				EndPt = (MonolithRng01(State.RngState) > 0.5f) ? PosA : kMonolithLoopCtrlPts[3];
+				ThickMult *= 1.25f;
+			}
+
+			// Pick bolt color: Cyan / Violet mix shifting hotter toward Starlight white-blue at peak & climax
+			UMaterialInterface* BoltMat = CyanMat;
+			const float ColorRoll = MonolithRng01(State.RngState);
+			if (ClimaxFrac > 0.25f || (Charge > 0.78f && ColorRoll < 0.55f))
+			{
+				BoltMat = StarMat;
+			}
+			else if (ColorRoll < 0.42f)
+			{
+				BoltMat = VioletMat;
+			}
+
+			const float RollDeg = MonolithRng01(State.RngState) * 360.0f;
+			const bool bFlipY = (MonolithNextRng(State.RngState) & 1u) != 0u;
+			const bool bFlipZ = (MonolithNextRng(State.RngState) & 2u) != 0u;
+			PlaceMonolithLightningBolt(ArcComp, StartPt, EndPt, ThickMult, RollDeg, bFlipY, bFlipZ, BoltMat);
+
+			const float Jitter = 0.65f + 0.75f * MonolithRng01(State.RngState);
+			const float Duty = FMath::Lerp(0.55f, 0.92f, Charge);
+			const float NextCd = (bProducing ? StrobePeriod : 0.42f) * Jitter;
+			State.ArcCooldown[k] = NextCd;
+			State.ArcLife[k] = FMath::Max(0.035f, NextCd * Duty);
+		}
+
+		// --- Layer 4: Observatory Lantern Overload Point Light ---
+		if (UPointLightComponent* LanternLight = State.LanternLight.Get(); IsValid(LanternLight))
+		{
+			const float Flicker = 1.0f + 0.18f * FMath::Sin(State.TimeSec * (11.0f + 22.0f * Charge));
+			const float BaseIntensity = bProducing
+				? FMath::Lerp(12.0f, 52.0f, Charge) * Flicker
+				: 7.5f * (0.90f + 0.10f * FMath::Sin(State.TimeSec * 2.5f));
+			LanternLight->SetIntensity(BaseIntensity + 68.0f * ClimaxFrac);
+			const FLinearColor LColor = FMath::Lerp(
+				FLinearColor(0.22f, 0.84f, 1.0f),
+				FLinearColor(0.88f, 0.95f, 1.0f),
+				FMath::Clamp(Charge * 0.55f + ClimaxFrac * 0.75f, 0.0f, 1.0f));
+			LanternLight->SetLightColor(LColor, true);
+			LanternLight->SetRelativeLocation(kMonolithLanternLoc);
+			LanternLight->SetVisibility(true, false);
+		}
+
+		// --- Layer 5: Cycle-Completion Climax Discharge Shockwave ---
+		if (UStaticMeshComponent* ShockComp = State.ShockwaveComp.Get(); IsValid(ShockComp))
+		{
+			if (ClimaxFrac > 0.01f)
+			{
+				const float U = 1.0f - ClimaxFrac; // 0 -> 1 over 1.2s
+				const float EaseOut = 1.0f - FMath::Pow(1.0f - U, 2.4f);
+				const float ScaleXY = FMath::Lerp(0.18f, 1.95f, EaseOut);
+				const float ScaleZ = FMath::Lerp(1.60f, 0.18f, U);
+				const FRotator SwRot(0.0f, FMath::Fmod(U * 220.0f, 360.0f), 0.0f);
+				ShockComp->SetRelativeLocationAndRotation(kMonolithHaloLoc, SwRot, false, nullptr, ETeleportType::None);
+				ShockComp->SetRelativeScale3D(FVector(ScaleXY, ScaleXY, ScaleZ));
+				ShockComp->SetVisibility(true, false);
+			}
+			else
+			{
+				ShockComp->SetVisibility(false, false);
+			}
 		}
 	}
 }
@@ -4415,11 +5090,18 @@ bool TickVisualAnimations(float DeltaTime)
 		case EAnimatedVisualKind::MonolithRing:
 		{
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
-			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.2f;
-			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.2f);
+			const bool bProducing = Factory && Factory->IsProducing();
+			const float ProdProgress = bProducing ? FMath::Clamp(Factory->GetProductionProgress(), 0.0f, 1.0f) : 0.0f;
+			// Ramp astrolabe spin smoothly from idle (28 deg/s) up to high-energy climax (440 deg/s)
+			const float TargetBlend = bProducing
+				? FMath::Lerp(0.95f, 4.60f, FMath::Pow(ProdProgress, 1.25f))
+				: ((Factory && Factory->HasPower()) ? 0.30f : 0.05f);
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.8f);
 			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 95.0f * Entry.SpeedBlend * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
-			NewRot.Roll = 8.0f * Entry.SpeedBlend * FMath::Cos(0.85f * Entry.PhaseSec);
+			const float WobbleAmp = FMath::Clamp(Entry.SpeedBlend, 0.15f, 2.2f);
+			NewRot.Roll = 8.0f * WobbleAmp * FMath::Cos((0.85f + 0.55f * ProdProgress) * Entry.PhaseSec);
+			NewRot.Pitch = 5.5f * WobbleAmp * FMath::Sin((0.70f + 0.45f * ProdProgress) * Entry.PhaseSec);
 			break;
 		}
 
@@ -4629,6 +5311,7 @@ bool TickVisualAnimations(float DeltaTime)
 	TickSpellVfx(Dt);
 	TickSkyRuneAnimations(Dt);
 	TickBifrostSequences(Dt);
+	TickMonolithElectricShows(Dt);
 	TickFluidVisuals(DeltaTime);
 	return true;
 }
@@ -8984,6 +9667,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GLastSyncedSkyCompleted = false;
 	GLastSyncedSkyForcedStage = -1;
 	GAnimatedAttachments.Reset();
+	GTrackedMonolithElectricShows.Reset();
 	GActiveResourceSinks.Reset();
 	GTrackedRailroadStations.Reset();
 	GTrackedObjectScanners.Reset();
@@ -9085,6 +9769,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedManaCoreReactorRingMesh.Reset();
 	GCachedDeepBoreMk3BitMesh.Reset();
 	GCachedMonolithRingMesh.Reset();
+	GCachedMonolithLightningArcMesh.Reset();
 	GCachedCelestialAltarAstrolabeMesh.Reset();
 	GCachedSingularityForgeNebulaCoreMesh.Reset();
 	GCachedSingularityForgeRingsMesh.Reset();
@@ -12533,6 +13218,18 @@ bool FFantisVisualPatcher::ApplySpirePhaseVisualCaches()
 			GCachedMonolithRingMesh,
 			TEXT("MonolithRing"));
 		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier08/Meshes/SM_FF_Monolith_LightningArc.SM_FF_Monolith_LightningArc"),
+			GCachedMonolithLightningArcMesh,
+			TEXT("MonolithLightningArc"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_CometTrail.SM_FF_Spell_CometTrail"),
+			GCachedSpellCometTrailMesh,
+			TEXT("SpellCometTrail"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_RuneHalo.SM_FF_Spell_RuneHalo"),
+			GCachedSpellRuneHaloMesh,
+			TEXT("SpellRuneHalo"));
+		LoadAndKeepStaticMeshAsset(
 			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_CelestialAltar_Astrolabe.SM_FF_CelestialAltar_Astrolabe"),
 			GCachedCelestialAltarAstrolabeMesh,
 			TEXT("CelestialAltarAstrolabe"));
@@ -14293,6 +14990,9 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 					|| !GCachedManaCoreReactorRingMesh.IsValid()
 					|| !GCachedDeepBoreMk3BitMesh.IsValid()
 					|| !GCachedMonolithRingMesh.IsValid()
+					|| !GCachedMonolithLightningArcMesh.IsValid()
+					|| !GCachedSpellCometTrailMesh.IsValid()
+					|| !GCachedSpellRuneHaloMesh.IsValid()
 					|| !GCachedCelestialAltarAstrolabeMesh.IsValid()
 					|| !GCachedSingularityForgeNebulaCoreMesh.IsValid()
 					|| !GCachedSingularityForgeRingsMesh.IsValid()
@@ -14391,6 +15091,7 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 						GCachedMonolithRingMesh.Get(),
 						FVector(1130.0, 0.0, 2450.0),
 						EAnimatedVisualKind::MonolithRing);
+					AttachOrSyncMonolithElectricShow(Buildable);
 				}
 				else if (Resolved->Id == kCelestialAltarId)
 				{
@@ -17384,7 +18085,19 @@ void FFantisVisualPatcher::OnDroneVehicleBeginPlay(AFGDroneVehicle* Drone)
 		HideMeshRenderPassOnly(SMC);
 	}
 
-	AttachOrRefreshVehicleStaticPart(Drone, DroneMesh, NAME_None, OwlTag, OwlMesh);
+	// Attach to the animated 'drone' bone (child of 'root') so the Clockwork Owl follows
+	// Land_01 (root -> +800,0,-294.6), TakeOff_01 (drone -> +800,0,-294.6..0), and FlyingIdle_01 bobbing
+	// right into the center of the Arcane Familiar Rookery landing pad.
+	const USkeletalMesh* DroneSkelAsset = DroneMesh->GetSkeletalMeshAsset();
+	const FName DroneBodyBone(TEXT("drone"));
+	if (IsValid(DroneSkelAsset) && DroneSkelAsset->GetRefSkeleton().FindBoneIndex(DroneBodyBone) != INDEX_NONE)
+	{
+		AttachPartToRefBoneSpace(Drone, DroneMesh, DroneBodyBone, OwlTag, OwlMesh);
+	}
+	else
+	{
+		AttachOrRefreshVehicleStaticPart(Drone, DroneMesh, NAME_None, OwlTag, OwlMesh);
+	}
 }
 
 void FFantisVisualPatcher::OnDroneHologramBeginPlay(AFGBuildableDroneHologram* Hologram)

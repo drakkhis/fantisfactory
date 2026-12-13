@@ -753,9 +753,14 @@ def build_singularity_forge_rings() -> None:
 
 def _build_astral_gate_arch(is_main: bool) -> None:
     """
-    Shared Gothic Runestone & Sun-Gold Astral Waygate builder:
-      - Doorway aperture X in [-1.0,+3.8], Y in [-2.85,+2.85], Z in [0.08, 7.60] kept 100% OPEN!
-      - Split UCX convex hulls keep walkthrough collision-free.
+    Monumental Gothic Runestone & Sun-Gold Astral Waygate (Build_Portal_C / Build_PortalSatellite_C):
+      - Matches exact vanilla PortalCollisionBox (X=1.174+-0.16, Y in [-0.96,+0.96], Z in [2.04, 5.72])
+        and Niagara Portal vortex (loc=(1.25, 0, 3.95), ~1.96m wide x 3.60m tall).
+      - Grand walkable ceremonial staircase climbs smoothly from X=+4.35m (Z=0.00) up to raised
+        sanctuary dais at X=+1.75m (Z=2.12m, gentle 39.2deg slope -> zero snagging).
+      - Carved inner stone jambs (|Y|=0.92m) and stepped tympanum header (Z=5.64m) seal flush around
+        all 4 edges of the glowing portal vortex, backed by a matte-black M_FF_PortVoid alcove and
+        solid rear basalt sanctuary monolith (eliminating floating portal gaps and rear power bars).
       - Exports all 11 exact SM_Portal_{A,B}_01 sockets for lightning & PortalEntrance.
     """
     mesh_name = "SM_FF_MainAstralGate" if is_main else "SM_FF_SatelliteAstralGate"
@@ -770,26 +775,75 @@ def _build_astral_gate_arch(is_main: bool) -> None:
     )
     parts: list[bpy.types.Object] = []
 
-    # 1. Low Walkable Threshold Apron & Stepped Obsidian-Basalt + Mithril Piers (strictly outside |Y| >= 2.95m!)
-    parts.append(_p("AG_ThresholdSlab", mp.bm_box((0.90, 0.0, -0.08), (5.80, 7.80, 0.22)), basalt, col, 0.02))
-    parts.append(_p("AG_RunwayGold", mp.bm_box((1.25, 0.0, 0.06), (0.48, 5.65, 0.05)), gold, col, 0.008))
-    parts.append(_p("AG_RunwayGlow", mp.bm_box((1.25, 0.0, 0.105), (0.18, 5.25, 0.03)), aurora, col, 0.0, smooth=False))
-
     arch_h = 9.05 if is_main else 8.15
-    for sy in (-1.0, 1.0):
-        py = sy * 3.55
-        parts.append(_p(f"AG_PierPlinth_{sy:+.0f}", mp.bm_frustum(0.0, 1.32, 2.15, 1.05, 1.82, 0.86, cx=1.15, cy=py), basalt, col, 0.025))
-        parts.append(_p(f"AG_PierShaft_{sy:+.0f}", mp.bm_box((1.15, py, 4.50), (3.00, 1.32, 6.20)), basalt, col, 0.025))
-        parts.append(_p(f"AG_PierCluster_{sy:+.0f}", mp.bm_box((1.15, py - sy * 0.72, 4.50), (2.30, 0.16, 5.75)), mithril, col, 0.015))
-        parts.append(_p(f"AG_PierRune_{sy:+.0f}", mp.bm_box((1.15, py - sy * 0.84, 4.50), (0.20, 0.06, 5.10)), star, col, 0.0, smooth=False))
-        # Outer clustered Mithril & Gold gothic pilaster shafts on front/back faces (+X/-X faces)
-        parts.append(_p(f"AG_PierFrontRib_{sy:+.0f}", mp.bm_box((2.72, py, 4.50), (0.22, 0.56, 5.95)), mithril, col, 0.015))
-        parts.append(_p(f"AG_PierFrontGem_{sy:+.0f}", mp.bm_octa_crystal((2.88, py, 7.25), 0.18, 0.48), void_g, col, 0.0, smooth=False))
-        parts.append(_p(f"AG_PierCap_{sy:+.0f}", mp.bm_box((1.15, py, 7.82), (3.45, 1.66, 0.42)), gold, col, 0.02))
-        parts.append(_p(f"AG_OutSpire_{sy:+.0f}", mp.bm_frustum(1.36, 6.45, 0.72, 0.72, 0.20, 0.20, cx=1.15, cy=sy * 4.46), mithril, col, 0.015))
-        parts.append(_p(f"AG_OutGem_{sy:+.0f}", mp.bm_octa_crystal((1.15, sy * 4.46, 7.05), 0.28, 0.85), void_g, col, 0.0, smooth=False))
 
-        # Continuous lofted Swept Pointed Gothic Arch per side -> razor-sharp crown cleanly joining KeystoneCollar (0 Z-fighting!)
+    # 1. Grounded Foundation Apron & Raised Sanctuary Dais (Z=0.00..2.12m)
+    parts.append(_p("AG_BaseApron", mp.bm_box((1.10, 0.0, -0.06), (6.50, 7.80, 0.20)), basalt, col, 0.02))
+    parts.append(_p("AG_DaisCore", mp.bm_box((0.92, 0.0, 1.06), (1.78, 5.90, 2.12)), basalt, col, 0.02))
+    parts.append(_p("AG_DaisTopDeck", mp.bm_box((0.96, 0.0, 2.04), (1.88, 5.70, 0.16)), stone, col, 0.015))
+    parts.append(_p("AG_ThresholdGold", mp.bm_box((1.48, 0.0, 2.14), (0.34, 2.20, 0.05)), gold, col, 0.008))
+    parts.append(_p("AG_ThresholdGlow", mp.bm_box((1.48, 0.0, 2.175), (0.14, 1.96, 0.03)), aurora, col, 0.0, smooth=False))
+
+    # 2. Grand Ceremonial Front Staircase (X=+4.35 -> +1.75m, Z=0.00 -> 2.12m, 8 crisp dressed-stone steps)
+    n_steps = 8
+    step_run = 2.60 / float(n_steps)
+    step_rise = 2.12 / float(n_steps)
+    stairs_stone_bm = bmesh.new()
+    stairs_gold_bm = bmesh.new()
+    for si in range(n_steps):
+        sx_front = 4.35 - si * step_run
+        sz_top = (si + 1) * step_rise
+        s_depth = sx_front - 1.72
+        s_cx = 0.5 * (sx_front + 1.72)
+        mp._append_bm(stairs_stone_bm, mp.bm_box((s_cx, 0.0, sz_top - 0.5 * step_rise), (s_depth, 3.24, step_rise)))
+        mp._append_bm(stairs_gold_bm, mp.bm_box((sx_front - 0.03, 0.0, sz_top - 0.025), (0.08, 3.16, 0.05)))
+    bmesh.ops.recalc_face_normals(stairs_stone_bm, faces=stairs_stone_bm.faces)
+    bmesh.ops.recalc_face_normals(stairs_gold_bm, faces=stairs_gold_bm.faces)
+    parts.append(_p("AG_StairsStone", stairs_stone_bm, stone, col, 0.012))
+    parts.append(_p("AG_StairsGoldNosings", stairs_gold_bm, gold, col, 0.0))
+
+    # Flanking Stepped Stair Balustrades & Front Wayfinder Lanterns (end cleanly at X=1.96m so spinning halo at X=1.71m clears 100%!)
+    for sy in (-1.0, 1.0):
+        by = sy * 1.92
+        parts.append(_p(f"AG_StairRail_{sy:+.0f}", mp.bm_beam((4.30, by, 0.52), (1.96, by, 2.48), 0.50, 0.58), basalt, col, 0.018))
+        parts.append(_p(f"AG_StairCap_{sy:+.0f}", mp.bm_beam((4.34, by, 0.84), (1.94, by, 2.80), 0.58, 0.14), brass, col, 0.012))
+        parts.append(_p(f"AG_StairPost_{sy:+.0f}", mp.bm_box((4.18, by, 0.62), (0.68, 0.68, 1.24)), basalt, col, 0.018))
+        parts.append(_p(f"AG_StairPostCap_{sy:+.0f}", mp.bm_box((4.18, by, 1.28), (0.76, 0.76, 0.14)), gold, col, 0.01))
+        parts.append(_p(f"AG_StairPostGem_{sy:+.0f}", mp.bm_octa_crystal((4.18, by, 1.66), 0.20, 0.54), aurora, col, 0.0, smooth=False))
+
+    # 3. Tightly Framed Gothic Portal Jambs (|Y|=0.92..2.45m, front face X<=1.62m behind spinning halo at X=1.71m!)
+    # Seals flush around the 1.96m x 3.60m Niagara portal vortex at (1.25, 0, 3.95) with ZERO air gaps!
+    for sy in (-1.0, 1.0):
+        # Inner stone jambs (inner face cleanly at |Y| = 0.92m, front face at X = 1.60m)
+        parts.append(_p(f"AG_JambWall_{sy:+.0f}", mp.bm_box((1.04, sy * 1.92, 4.92), (1.12, 2.00, 5.60)), stone, col, 0.02))
+        parts.append(_p(f"AG_JambTrimGold_{sy:+.0f}", mp.bm_box((1.50, sy * 0.96, 3.92), (0.24, 0.18, 3.64)), gold, col, 0.012))
+        parts.append(_p(f"AG_JambMithril_{sy:+.0f}", mp.bm_box((1.54, sy * 1.18, 3.92), (0.16, 0.24, 3.74)), mithril, col, 0.012))
+        parts.append(_p(f"AG_JambRune_{sy:+.0f}", mp.bm_box((1.62, sy * 1.48, 3.92), (0.06, 0.14, 3.30)), star, col, 0.0, smooth=False))
+        parts.append(_p(f"AG_JambCorbel_{sy:+.0f}", mp.bm_box((1.38, sy * 1.02, 5.68), (0.50, 0.42, 0.34)), brass, col, 0.012))
+
+    # Portal Lintel & Solid Gothic Tympanum Spandrel (bottom at Z=5.64m sealing portal top!)
+    parts.append(_p("AG_PortalLintelGold", mp.bm_box((1.50, 0.0, 5.70), (0.26, 2.26, 0.22)), gold, col, 0.012))
+    parts.append(_p("AG_PortalLintelBeam", mp.bm_box((1.04, 0.0, 6.08), (1.20, 5.80, 0.72)), basalt, col, 0.02))
+    parts.append(_p("AG_TympanumLower", mp.bm_box((1.04, 0.0, 7.12), (1.10, 5.20, 1.46)), stone, col, 0.02))
+    parts.append(_p("AG_TympanumUpper", mp.bm_frustum(7.80, arch_h + 1.45, 0.54, 2.45, 0.50, 0.35, cx=1.04, cy=0.0), stone, col, 0.02))
+    parts.append(_p("AG_TympanumCrestRing", mp.bm_tube_ring((1.62, 0.0, 7.15), 0.86, 0.64, 0.14, 16, "X"), gold, col, 0.0))
+    parts.append(_p("AG_TympanumCrestGem", mp.bm_octa_crystal((1.66, 0.0, 7.15), 0.36, 0.92), void_g, col, 0.0, smooth=False))
+
+    # Recessed Matte-Black Dimensional Alcove Backdrop (X=+0.56m, 69cm behind portal vortex)
+    parts.append(_p("AG_PortalBackVoid", mp.bm_box((0.56, 0.0, 3.92), (0.10, 2.16, 3.68)), void, col, 0.0, smooth=False))
+
+    # 4. Outer Monumental Twin Obsidian-Basalt & Mithril Gothic Piers + Swept Pointed Arch
+    for sy in (-1.0, 1.0):
+        py = sy * 3.35
+        parts.append(_p(f"AG_PierPlinth_{sy:+.0f}", mp.bm_frustum(0.0, 1.32, 2.05, 1.05, 1.75, 0.88, cx=1.15, cy=py), basalt, col, 0.025))
+        parts.append(_p(f"AG_PierShaft_{sy:+.0f}", mp.bm_box((1.15, py, 4.50), (2.75, 1.28, 6.20)), basalt, col, 0.025))
+        parts.append(_p(f"AG_PierFrontRib_{sy:+.0f}", mp.bm_box((2.58, py, 4.50), (0.22, 0.56, 5.95)), mithril, col, 0.015))
+        parts.append(_p(f"AG_PierFrontGem_{sy:+.0f}", mp.bm_octa_crystal((2.74, py, 7.15), 0.18, 0.48), void_g, col, 0.0, smooth=False))
+        parts.append(_p(f"AG_PierCap_{sy:+.0f}", mp.bm_box((1.15, py, 7.82), (3.15, 1.62, 0.42)), gold, col, 0.02))
+        parts.append(_p(f"AG_OutSpire_{sy:+.0f}", mp.bm_frustum(1.36, 6.45, 0.68, 0.68, 0.20, 0.20, cx=1.15, cy=sy * 4.22), mithril, col, 0.015))
+        parts.append(_p(f"AG_OutGem_{sy:+.0f}", mp.bm_octa_crystal((1.15, sy * 4.22, 7.05), 0.28, 0.85), void_g, col, 0.0, smooth=False))
+
+        # Continuous lofted Swept Pointed Gothic Arch per side
         n_aseg = 8
         arc_pts: list[tuple[float, float, float]] = []
         m_pts: list[tuple[float, float, float]] = []
@@ -799,25 +853,25 @@ def _build_astral_gate_arch(is_main: bool) -> None:
         w_trims: list[float] = []
         for si in range(n_aseg + 1):
             t = si / float(n_aseg)
-            ay = sy * (0.08 + 3.47 * (1.0 - t) ** 1.15)
+            ay = sy * (0.08 + 3.27 * (1.0 - t) ** 1.15)
             az = 7.95 + (arch_h + 2.02 - 7.95) * math.sin(t * math.pi * 0.5)
-            w_r = 2.36 - t * 0.44
+            w_r = 2.24 - t * 0.42
             arc_pts.append((1.15, ay, az))
             m_pts.append((1.15, ay * 0.96, az + 0.30))
             g_pts.append((1.15, ay * 0.88, az - 0.36))
             w_ribs.append(w_r)
             w_molds.append(w_r + 0.24)
-            w_trims.append(w_r + 0.36)
-        parts.append(_p(f"AG_GothicVoussoir_{sy:+.0f}", _bm_loft_rect_path(arc_pts, w_ribs, 0.84, side_vec=(1.0, 0.0, 0.0)), basalt, col, 0.02))
-        parts.append(_p(f"AG_GothicMolding_{sy:+.0f}", _bm_loft_rect_path(m_pts, w_molds, 0.26, side_vec=(1.0, 0.0, 0.0)), mithril, col, 0.015))
-        parts.append(_p(f"AG_GothicGoldTrim_{sy:+.0f}", _bm_loft_rect_path(g_pts, w_trims, 0.18, side_vec=(1.0, 0.0, 0.0)), gold, col, 0.010))
+            w_trims.append(w_r + 0.34)
+        parts.append(_p(f"AG_GothicVoussoir_{sy:+.0f}", _bm_loft_rect_path(arc_pts, w_ribs, 0.82, side_vec=(1.0, 0.0, 0.0)), basalt, col, 0.02))
+        parts.append(_p(f"AG_GothicMolding_{sy:+.0f}", _bm_loft_rect_path(m_pts, w_molds, 0.24, side_vec=(1.0, 0.0, 0.0)), mithril, col, 0.015))
+        parts.append(_p(f"AG_GothicGoldTrim_{sy:+.0f}", _bm_loft_rect_path(g_pts, w_trims, 0.16, side_vec=(1.0, 0.0, 0.0)), gold, col, 0.010))
 
     # Apex Pointed Keystone Pinnacle Spire
-    parts.append(_p("AG_KeystoneCollar", mp.bm_frustum(arch_h + 1.55, arch_h + 2.65, 1.38, 0.95, 0.72, 0.52, cx=1.15, cy=0.0), gold, col, 0.02))
-    parts.append(_p("AG_KeystoneSpire", mp.bm_frustum(arch_h + 2.70, arch_h + 4.35, 0.65, 0.65, 0.14, 0.14, cx=1.15, cy=0.0), mithril, col, 0.015))
+    parts.append(_p("AG_KeystoneCollar", mp.bm_frustum(arch_h + 1.55, arch_h + 2.65, 1.34, 0.92, 0.70, 0.50, cx=1.15, cy=0.0), gold, col, 0.02))
+    parts.append(_p("AG_KeystoneSpire", mp.bm_frustum(arch_h + 2.70, arch_h + 4.35, 0.62, 0.62, 0.14, 0.14, cx=1.15, cy=0.0), mithril, col, 0.015))
     parts.append(_p("AG_KeystoneStar", mp.bm_octa_crystal((1.15, 0.0, arch_h + 4.85), 0.34, 0.95), star, col, 0.0, smooth=False))
 
-    # 2. Sculpted Sun-Gold & Crystal Arcane Lightning Horns matching ALL 10 Lightning sockets!
+    # 5. Sculpted Sun-Gold & Crystal Arcane Lightning Horns matching ALL 10 Lightning sockets
     horn_coords = [
         (0.75, -2.20 if is_main else -2.00, 5.00),
         (0.75, +2.00, 5.00),
@@ -826,26 +880,28 @@ def _build_astral_gate_arch(is_main: bool) -> None:
         (1.65, 0.00, 8.45 if is_main else 7.45),
     ]
     for idx, (hx, hy, hz) in enumerate(horn_coords):
-        anchor_y = max(-3.30, min(3.30, hy * 1.45))
-        anchor_z = min(hz, 8.20) if abs(hy) > 1.0 else arch_h + 1.30
-        parts.append(_p(f"AG_HornArm_{idx}", mp.bm_beam((1.15, anchor_y, anchor_z), (hx, hy, hz), 0.22, 0.22), gold, col, 0.01))
+        anchor_y = max(-3.10, min(3.10, hy * 1.25))
+        anchor_z = min(hz, 7.90) if abs(hy) > 1.0 else min(hz + 0.50, arch_h + 0.90)
+        parts.append(_p(f"AG_HornArm_{idx}", mp.bm_beam((1.15, anchor_y, anchor_z), (hx, hy, hz), 0.20, 0.20), gold, col, 0.01))
         parts.append(_p(f"AG_HornGem_{idx}", mp.bm_octa_crystal((hx, hy, hz), 0.18, 0.42), aurora, col, 0.0, smooth=False))
 
-    # 3. Main Gate Fuel Chamber (-X side) + Belt Port (-3.00,0,1.00) + Power Mast (-1.57,0,9.83 / 8.28)
+    # 6. Rear Sanctuary Monolith / Main Fuel Chamber (-X side) + Power Mast (-1.57, 0, 9.83 / 8.2827)
+    # Cleanly grounded behind the solid tympanum (X <= +0.52m) — ZERO hanging bars inside the arch!
     if is_main:
-        parts.append(_p("AG_FuelChamber", mp.bm_box((-1.55, 0.0, 2.35), (2.20, 3.60, 4.66)), basalt, col, 0.025))
-        parts.append(_p("AG_FuelCornice", mp.bm_box((-1.55, 0.0, 4.78), (2.44, 3.84, 0.20)), gold, col, 0.015))
-        parts.append(_p("AG_FuelRoof", mp.bm_frustum(4.92, 6.25, 1.25, 1.80, 0.45, 1.55, cx=-1.65, cy=0.0), mithril, col, 0.02))
-        parts.append(_p("AG_FuelGlass", mp.bm_open_cylinder((-1.65, 0.0, 7.15), 0.72, 1.75, 14, "Z"), glass, col, 0.0, recalc_normals=False))
-        parts.append(_p("AG_FuelOrb", mp.bm_octa_crystal((-1.65, 0.0, 7.15), 0.42, 1.25), void_g, col, 0.0, smooth=False))
-        c_pts = mp.sample_cubic_bezier((-1.65, 0.0, 8.15), (-1.20, 0.0, 9.40), (-0.15, 0.0, arch_h + 1.35), (0.85, 0.0, arch_h + 1.50), steps=6)
-        parts.append(_p("AG_FuelSpine", _bm_loft_rect_path(c_pts, 0.54, 0.50, side_vec=(0.0, 1.0, 0.0)), gold, col, 0.015))
+        parts.append(_p("AG_FuelChamber", mp.bm_box((-1.15, 0.0, 2.85), (3.30, 3.80, 5.70)), basalt, col, 0.025))
+        parts.append(_p("AG_FuelCornice", mp.bm_box((-1.15, 0.0, 5.78), (3.52, 4.02, 0.22)), gold, col, 0.015))
+        parts.append(_p("AG_FuelRoof", mp.bm_frustum(5.90, 7.15, 1.55, 1.85, 0.55, 1.45, cx=-1.45, cy=0.0), mithril, col, 0.02))
+        parts.append(_p("AG_FuelGlass", mp.bm_open_cylinder((-1.57, 0.0, 7.95), 0.68, 1.55, 14, "Z"), glass, col, 0.0, recalc_normals=False))
+        parts.append(_p("AG_FuelOrb", mp.bm_octa_crystal((-1.57, 0.0, 7.95), 0.40, 1.15), void_g, col, 0.0, smooth=False))
+        parts.append(_p("AG_FuelSpine", mp.bm_beam((-1.57, 0.0, 8.75), (0.55, 0.0, 8.75), 0.46, 0.44), gold, col, 0.015))
         _add_belt_port_bay_x(parts, "AG_BeltFuelIn", (-3.00, 0.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.26)
-        _add_gilded_power_spire(parts, "AG_Power", (-1.57, 0.00, 9.83), 7.80, (-0.35, 0.0, 9.20), mithril, gold, star, col)
+        _add_gilded_power_spire(parts, "AG_Power", (-1.57, 0.00, 9.83), 8.65, (0.45, 0.0, 9.10), mithril, gold, star, col)
     else:
-        c_pts = mp.sample_cubic_bezier((-1.57, 0.0, 7.65), (-0.95, 0.0, 8.40), (0.05, 0.0, arch_h + 1.15), (0.95, 0.0, arch_h + 1.35), steps=5)
-        parts.append(_p("AG_SatBridge", _bm_loft_rect_path(c_pts, 0.58, 0.58, side_vec=(0.0, 1.0, 0.0)), basalt, col, 0.015))
-        _add_gilded_power_spire(parts, "AG_Power", (-1.57, 0.00, 8.2827), 7.60, (0.30, 0.0, 8.55), mithril, gold, star, col)
+        parts.append(_p("AG_SatBackVault", mp.bm_box((-0.62, 0.0, 3.10), (2.28, 3.60, 6.20)), basalt, col, 0.025))
+        parts.append(_p("AG_SatBackCornice", mp.bm_box((-0.62, 0.0, 6.26), (2.48, 3.82, 0.22)), gold, col, 0.015))
+        parts.append(_p("AG_SatBackRoof", mp.bm_frustum(6.38, 7.55, 1.18, 1.82, 0.42, 1.18, cx=-0.72, cy=0.0), mithril, col, 0.02))
+        parts.append(_p("AG_SatBackButtress", mp.bm_beam((-1.57, 0.0, 6.25), (-1.57, 0.0, 7.65), 0.56, 0.56), basalt, col, 0.015))
+        _add_gilded_power_spire(parts, "AG_Power", (-1.57, 0.00, 8.2827), 7.45, (0.45, 0.0, 7.55), mithril, gold, star, col)
 
     # All 11 exact sockets (Blender coords converted from UE5 cm: (+ux/100, -uy/100, +uz/100))
     sockets = [
@@ -862,15 +918,28 @@ def _build_astral_gate_arch(is_main: bool) -> None:
         ("LightningEndLocSocketB", (1.00, 2.00, 8.45 if is_main else 7.45)),
     ]
 
-    # Split UCX hulls leaving doorway aperture completely passable!
+    # Split UCX hulls: smooth walkable front ramp + raised dais + open 1.84m x 3.55m portal doorway!
     ucx_boxes = [
-        (f"UCX_{mesh_name}_Floor", (0.90, 0.0, -0.08), (5.80, 7.80, 0.24)),
-        (f"UCX_{mesh_name}_PierL", (1.15, -3.75, 4.20), (3.40, 1.80, 8.20)),
-        (f"UCX_{mesh_name}_PierR", (1.15, +3.75, 4.20), (3.40, 1.80, 8.20)),
-        (f"UCX_{mesh_name}_Crown", (1.15, 0.0, arch_h + 0.90), (3.00, 6.40, 2.40)),
+        (f"UCX_{mesh_name}_Dais", (0.96, 0.0, 1.06), (1.84, 5.60, 2.12)),
+        (f"UCX_{mesh_name}_PierL", (1.15, -2.55, 4.40), (2.80, 3.10, 8.60)),
+        (f"UCX_{mesh_name}_PierR", (1.15, +2.55, 4.40), (2.80, 3.10, 8.60)),
+        (f"UCX_{mesh_name}_Crown", (1.15, 0.0, 7.65), (2.40, 5.80, 4.00)),
+        (f"UCX_{mesh_name}_Rear", (-0.85 if not is_main else -1.25, 0.0, 3.15), (2.60 if not is_main else 3.40, 3.80, 6.30)),
     ]
-    if is_main:
-        ucx_boxes.append((f"UCX_{mesh_name}_Fuel", (-1.85, 0.0, 2.80), (2.70, 3.80, 5.60)))
+    # Add true sloped walkable ramp hull for the front stairs (39.2deg pitch from X=4.35,Z=0 to X=1.75,Z=2.12)
+    ramp_bm = bmesh.new()
+    v0 = ramp_bm.verts.new((4.35, -1.62, 0.00))
+    v1 = ramp_bm.verts.new((4.35, +1.62, 0.00))
+    v2 = ramp_bm.verts.new((1.75, +1.62, 0.00))
+    v3 = ramp_bm.verts.new((1.75, -1.62, 0.00))
+    v4 = ramp_bm.verts.new((1.75, +1.62, 2.12))
+    v5 = ramp_bm.verts.new((1.75, -1.62, 2.12))
+    ramp_bm.faces.new((v0, v3, v2, v1))
+    ramp_bm.faces.new((v0, v1, v4, v5))
+    ramp_bm.faces.new((v3, v5, v4, v2))
+    ramp_bm.faces.new((v0, v5, v3))
+    ramp_bm.faces.new((v1, v2, v4))
+    bmesh.ops.recalc_face_normals(ramp_bm, faces=ramp_bm.faces)
 
     _check_budget(mesh_name, parts, limit=12000 if is_main else 10000)
     mp.finalize_and_export_hero(
@@ -890,26 +959,32 @@ def _build_astral_gate_arch(is_main: bool) -> None:
         texels_per_meter=0.30,
         sockets=sockets,
         qa_out=QA_DIR / f"QA_{mesh_name}.png",
+        ucx_bmeshes=[(f"UCX_{mesh_name}_StairRamp", ramp_bm)],
     )
 
 
 def build_astral_gate_halo() -> None:
-    """Floating YZ-plane Sun-Gold rune glyph halo orbiting Portal Niagara aperture (0 Z-fighting!)."""
+    """
+    Spinning YZ-plane Sun-Gold Stargate rune halo tightly hugging the 1.84m x 3.56m portal doorway
+    (mounted at Actor (1.25, 0, 3.95), offset X=+0.52m proud of doorway stonework at X=1.68m).
+    r_inner=1.96m, r_outer=2.24m -> matches doorway corner radius 2.00m and tucks cleanly into the Z=2.12m dais!
+    """
     col, m = _setup_scene()
     gold, mithril, star, aurora, void_g = (
         m["M_FF_SunGold"], m["M_FF_MithrilSteel"],
         m["MI_FF_CelestialStarlightGlow"], m["MI_FF_AuroraTealGlow"], m["MI_FF_VoidAbyssGlow"],
     )
+    hx = 0.48
     parts = [
-        _p("AGH_OuterRing", mp.bm_tube_ring((0.0, 0.0, 0.0), 3.68, 3.38, 0.26, 36, "X"), gold, col, 0.01),
-        _p("AGH_InnerRing", mp.bm_tube_ring((0.0, 0.0, 0.0), 3.24, 3.04, 0.16, 32, "X"), mithril, col, 0.01),
+        _p("AGH_OuterRing", mp.bm_tube_ring((hx, 0.0, 0.0), 2.24, 2.08, 0.12, 36, "X"), gold, col, 0.008),
+        _p("AGH_InnerRing", mp.bm_tube_ring((hx, 0.0, 0.0), 2.04, 1.94, 0.08, 32, "X"), mithril, col, 0.006),
     ]
     for k in range(8):
         th = math.radians(k * 45.0)
-        py, pz = 3.52 * math.cos(th), 3.52 * math.sin(th)
+        py, pz = 2.15 * math.cos(th), 2.15 * math.sin(th)
         gmat = star if k % 2 == 0 else (aurora if k % 4 == 1 else void_g)
-        parts.append(_p(f"AGH_RuneSpoke_{k}", mp.bm_beam((0.0, 3.08 * math.cos(th), 3.08 * math.sin(th)), (0.0, 3.74 * math.cos(th), 3.74 * math.sin(th)), 0.09, 0.14), gold, col, 0.008))
-        parts.append(_p(f"AGH_Prism_{k}", mp.bm_octa_crystal((0.0, py * 1.07, pz * 1.07), 0.22, 0.56), gmat, col, 0.0, smooth=False))
+        parts.append(_p(f"AGH_RuneSpoke_{k}", mp.bm_beam((hx, 1.96 * math.cos(th), 1.96 * math.sin(th)), (hx, 2.28 * math.cos(th), 2.28 * math.sin(th)), 0.06, 0.09), gold, col, 0.006))
+        parts.append(_p(f"AGH_Prism_{k}", mp.bm_octa_crystal((hx + 0.03, py * 1.07, pz * 1.07), 0.13, 0.34), gmat, col, 0.0, smooth=False))
     _check_budget("SM_FF_AstralGate_Halo", parts, limit=3000)
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_AstralGate_Halo",
@@ -917,8 +992,8 @@ def build_astral_gate_halo() -> None:
         ucx_boxes=[],
         export_col=col,
         mat_ucx=gold,
-        cam_loc=Vector((9.0, -7.5, 4.2)),
-        target=Vector((0.0, 0.0, 0.0)),
+        cam_loc=Vector((6.8, -5.8, 3.2)),
+        target=Vector((0.52, 0.0, 0.0)),
         lights=SUB_LIGHTS,
         blend_out=BLEND_MACH_DIR / "SM_FF_AstralGate_Halo.blend",
         fbx_out=EXPORT_DIR / "SM_FF_AstralGate_Halo.fbx",
@@ -934,12 +1009,16 @@ def main() -> int:
     QA_DIR.mkdir(parents=True, exist_ok=True)
     BLEND_MACH_DIR.mkdir(parents=True, exist_ok=True)
 
-    build_celestial_altar_vfx_proxy()
-    build_celestial_altar()
-    build_celestial_altar_astrolabe()
-    build_arcane_singularity_forge()
-    build_singularity_forge_nebula_core()
-    build_singularity_forge_rings()
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    only_portals = "--only-portals" in argv
+
+    if not only_portals:
+        build_celestial_altar_vfx_proxy()
+        build_celestial_altar()
+        build_celestial_altar_astrolabe()
+        build_arcane_singularity_forge()
+        build_singularity_forge_nebula_core()
+        build_singularity_forge_rings()
     _build_astral_gate_arch(is_main=True)
     _build_astral_gate_arch(is_main=False)
     build_astral_gate_halo()

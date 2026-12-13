@@ -1,5 +1,5 @@
 {
-  "count": 1238,
+  "count": 1244,
   "entries": [
     {
       "category": "World & Lore Terms",
@@ -2271,6 +2271,18 @@
     },
     {
       "category": "Equipment & Tools",
+      "original": "'Employee of the Planet' Cup",
+      "new": "'Grand Artificer of the Realm' Chalice",
+      "abbrev": "Chalice",
+      "assetIds": [
+        "BP_EquipmentDescriptorCupGold_C"
+      ],
+      "sources": [
+        "FantisProgressionContent.cpp (kItemOverrides)"
+      ]
+    },
+    {
+      "category": "Equipment & Tools",
       "original": "Blade Runners",
       "new": "Wind Riders",
       "abbrev": "Wind Riders",
@@ -2372,6 +2384,18 @@
       "abbrev": "Guild Cart",
       "assetIds": [
         "Desc_GolfCart_C"
+      ],
+      "sources": [
+        "FantisProgressionContent.cpp (kItemOverrides)"
+      ]
+    },
+    {
+      "category": "Equipment & Tools",
+      "original": "FICSIT Coffee Cup",
+      "new": "Guild Artificer's Tankard",
+      "abbrev": "Tankard",
+      "assetIds": [
+        "BP_EquipmentDescriptorCup_C"
       ],
       "sources": [
         "FantisProgressionContent.cpp (kItemOverrides)"
@@ -10072,6 +10096,18 @@
     },
     {
       "category": "AWESOME Shop",
+      "original": "Absolute FICSIT Boombox Tape",
+      "new": "Guild Anthem Soundbox Scroll",
+      "abbrev": "",
+      "assetIds": [
+        "Schematic_AbsoluteFicsit_C"
+      ],
+      "sources": [
+        "FantisProgressionContent.cpp (kShopNoveltyTexts)"
+      ]
+    },
+    {
+      "category": "AWESOME Shop",
       "original": "Accessories",
       "new": "Architectural Fixtures",
       "abbrev": "",
@@ -10456,6 +10492,18 @@
     },
     {
       "category": "AWESOME Shop",
+      "original": "Cyber Wagon available in the AWESOME Shop",
+      "new": "Ironclad Relic Cart available in the Guild Shop",
+      "abbrev": "",
+      "assetIds": [
+        "ResourceSink_CyberWagon_Unlock_C"
+      ],
+      "sources": [
+        "FantisProgressionContent.cpp (kShopNoveltyTexts)"
+      ]
+    },
+    {
+      "category": "AWESOME Shop",
       "original": "Display Sign Bundle",
       "new": "Guild Signboards & Crests",
       "abbrev": "",
@@ -10552,6 +10600,18 @@
     },
     {
       "category": "AWESOME Shop",
+      "original": "FICSIT Anniversary Boombox Tape",
+      "new": "Guild Anniversary Soundbox Scroll",
+      "abbrev": "",
+      "assetIds": [
+        "Schematic_Ficsday2025_C"
+      ],
+      "sources": [
+        "FantisProgressionContent.cpp (kShopNoveltyTexts)"
+      ]
+    },
+    {
+      "category": "AWESOME Shop",
       "original": "FICSIT Checkmark™",
       "new": "Guildmaster's Seal",
       "abbrev": "",
@@ -10596,6 +10656,18 @@
       ],
       "sources": [
         "FantisProgressionContent.cpp (kShopPacks)"
+      ]
+    },
+    {
+      "category": "AWESOME Shop",
+      "original": "FICSIT™ Coffee Cup",
+      "new": "Guild Artificer's Tankard",
+      "abbrev": "",
+      "assetIds": [
+        "ResourceSink_CoffeeCup_C"
+      ],
+      "sources": [
+        "FantisProgressionContent.cpp (kShopNoveltyTexts)"
       ]
     },
     {

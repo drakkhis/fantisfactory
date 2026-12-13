@@ -74,8 +74,8 @@ Tracking follow-up polish, lore rebrands, and geometry/socket fixes for upcoming
 ---
 
 ## 6. Discord Community Suggestions (Unaddressed — For Review)
-- [ ] **Astral Ley-Line Augmenter — Upper Blue Beam** *(`2026-12-10` by `babyjeus` in `#suggestion-box` → `Astral Aug`, Thread `1580666305231458364`)*
-  - Suggestion to remove or rework the upper vertical blue Somersloop beam so it doesn't look like it shoots into empty sky.
+- [x] **Astral Ley-Line Augmenter — Upper Blue Beam** *(`2026-12-10` by `babyjeus` in `#suggestion-box` → `Astral Aug`, Thread `1580666305231458364`)*
+  - Fixed: Added an AAA 8-ribbed arched Gothic-Arcane octagonal collector cupola, underside glowing focal bell + `M_FF_PortVoid` receiver socket (`Z = 20.55–23.86 m`, catching both unfueled `~21.8 m` and fueled `~22.8 m` beams cleanly), and crowning double-terminated radiant Arcane Cyan Beacon Crystal (`Z = 23.90–26.25 m`) to `SM_FF_AstralPowerAugmenter` (`11,936` tris), plus updated standard/HC/Mono icons.
 - [ ] **Factory Cart & Cyber Wagon Medieval Reskins** *(`2026-12-11` by `babyjeus` in `#suggestion-box` → `Factory cart ideas`, Thread `1580813235337044090`)*
   - Hovering/floating arcane style for the Factory Cart + medieval reskin concept for the Cyber Wagon (reference images posted in thread).
 - [ ] **New Guild Shop Decor & Interactive Prop Pack** *(`2026-12-11` by `babyjeus` in `#suggestion-box` → `Prop Ideas`, Thread `1580819243535171624`)*

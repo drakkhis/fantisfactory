@@ -55,6 +55,9 @@ LEGACY_EXTRA_BUILDABLES: dict[str, list[str]] = {
         "/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Concrete_Tris_Glass_8x8.Build_Wall_Concrete_Tris_Glass_8x8_C",
         "/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Build_Wall_Inverted_Concrete_Tris_Curved_8x8.Build_Wall_Inverted_Concrete_Tris_Curved_8x8_C",
     ],
+    "MaterialDesc_Wall_Steel": [
+        "/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_Conveyor_8x4_04_Steel.Build_Wall_Conveyor_8x4_04_Steel_C",
+    ],
 }
 
 LEGACY_EXTRA_MESHES: dict[str, list[str]] = {
@@ -306,7 +309,25 @@ def _load_or_build_doc() -> dict[str, Any]:
 
     if not SETS_DOC_PATH.exists():
         raise FileNotFoundError(f"Neither {AUDIT_TMP} nor {SETS_DOC_PATH} exists.")
-    return json.loads(SETS_DOC_PATH.read_text(encoding="utf-8"))
+    doc = json.loads(SETS_DOC_PATH.read_text(encoding="utf-8"))
+    modified = False
+    for mname, extras in LEGACY_EXTRA_BUILDABLES.items():
+        s = doc.get("sets", {}).get(mname)
+        if not s:
+            continue
+        merged = sorted(
+            tb
+            for tb in (set(s.get("buildables", [])) | set(extras))
+            if _short_name(tb) not in EXCLUDED_CUSTOM_MESH_BUILDABLES
+        )
+        if merged != s.get("buildables", []):
+            s["buildables"] = merged
+            s["buildable_count"] = len(merged)
+            modified = True
+    if modified:
+        SETS_DOC_PATH.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        print(f"[OK] Updated {SETS_DOC_PATH.relative_to(REPO_ROOT)} with LEGACY_EXTRA_BUILDABLES")
+    return doc
 
 
 def _emit_cpp_string_array(name: str, values: list[str]) -> list[str]:

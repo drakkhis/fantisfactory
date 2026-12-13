@@ -3955,6 +3955,14 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Ironclad Relic Cart"), TEXT("Relic Cart"),
 		  TEXT("Suspiciously angular wrought-iron carriage forged from forgotten guild plans. Indestructible, if somewhat boxy."),
 		  nullptr, nullptr, nullptr, TEXT("Desc_CyberWagon") },
+		{ TEXT("/Game/FactoryGame/Resource/Equipment/Cup/BP_EquipmentDescriptorCup.BP_EquipmentDescriptorCup_C"),
+		  TEXT("Guild Artificer's Tankard"), TEXT("Tankard"),
+		  TEXT("Sturdy pewter-and-oak guild tankard brewed to keep tireless artificers sharp through long nights at the forge."),
+		  nullptr, nullptr, nullptr, TEXT("BP_EquipmentDescriptorCup") },
+		{ TEXT("/Game/FactoryGame/Resource/Equipment/GoldenCup/BP_EquipmentDescriptorCupGold.BP_EquipmentDescriptorCupGold_C"),
+		  TEXT("'Grand Artificer of the Realm' Chalice"), TEXT("Chalice"),
+		  TEXT("Heavy gilded goblet commemorating full mastery of Elderglen's guild workshops and the Spire of Ascension."),
+		  nullptr, nullptr, nullptr, TEXT("BP_EquipmentDescriptorCupGold") },
 	};
 	for (const FItemOverrideSpec& Spec : kItemOverrides)
 	{
@@ -9656,6 +9664,22 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		  TEXT("Ironclad Relic Cart"),
 		  TEXT("An oddly angular wrought-iron carriage stamped with forgotten guild hallmarks. Practically indestructible."),
 		  TEXT("Shop_CyberWagon") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_CyberWagon_Unlock.ResourceSink_CyberWagon_Unlock_C"),
+		  TEXT("Ironclad Relic Cart available in the Guild Shop"),
+		  TEXT("Unlocks the Ironclad Relic Cart schematic for purchase in the Guild Shop."),
+		  TEXT("Shop_CyberWagon_Unlock") },
+		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Equipment/ResourceSink_CoffeeCup.ResourceSink_CoffeeCup_C"),
+		  TEXT("Guild Artificer's Tankard"),
+		  TEXT("Worried about fatigue interrupting your workshop craft? The Guild proudly supplies its artificers with a hearty pewter tankard worthy of the forge."),
+		  TEXT("Shop_CoffeeCup") },
+		{ TEXT("/Game/FactoryGame/Schematics/Tapes/Schematic_AbsoluteFicsit.Schematic_AbsoluteFicsit_C"),
+		  TEXT("Guild Anthem Soundbox Scroll"),
+		  TEXT("The finest guild march across the realm.\n\nSoundbox Scrolls are automatically added to the Bardic Soundbox when obtained."),
+		  TEXT("Shop_Tape_AbsoluteGuild") },
+		{ TEXT("/Game/FactoryGame/Schematics/Tapes/Schematic_Ficsday2025.Schematic_Ficsday2025_C"),
+		  TEXT("Guild Anniversary Soundbox Scroll"),
+		  TEXT("Commemorative festive compositions celebrating the founding of Elderglen's Guild.\n\nSoundbox Scrolls are automatically added to the Bardic Soundbox when obtained."),
+		  TEXT("Shop_Tape_GuildAnniversary") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_Checkmark.ResourceSink_Checkmark_C"),
 		  TEXT("Guildmaster's Seal"),
 		  TEXT("A gleaming brass-and-enamel Quartermaster emblem signifying exemplary guild craftsmanship."),
@@ -10946,7 +10970,15 @@ void FFantisProgressionPatcher::ScrubUnpatchedBuildableTooltips()
 	auto ScrubSciFiText = [](FString& Text) -> bool
 	{
 		const FString Original = Text;
+		Text.ReplaceInline(TEXT("FICSIT\u2122"), TEXT("Guild"), ESearchCase::IgnoreCase);
 		Text.ReplaceInline(TEXT("FICSIT"), TEXT("Guild"), ESearchCase::IgnoreCase);
+		Text.ReplaceInline(TEXT("AWESOME Shop"), TEXT("Guild Shop"), ESearchCase::IgnoreCase);
+		Text.ReplaceInline(TEXT("AWESOME Sink"), TEXT("Guild Tribute Kiln"), ESearchCase::IgnoreCase);
+		Text.ReplaceInline(TEXT("Boombox Tapes"), TEXT("Soundbox Scrolls"), ESearchCase::IgnoreCase);
+		Text.ReplaceInline(TEXT("Boombox Tape"), TEXT("Soundbox Scroll"), ESearchCase::IgnoreCase);
+		Text.ReplaceInline(TEXT("Boombox"), TEXT("Bardic Soundbox"), ESearchCase::IgnoreCase);
+		Text.ReplaceInline(TEXT("Somersloop"), TEXT("Astral Relic"), ESearchCase::IgnoreCase);
+		Text.ReplaceInline(TEXT("Nuclear Waste"), TEXT("Void Waste"), ESearchCase::IgnoreCase);
 		Text.ReplaceInline(TEXT("Pioneers"), TEXT("Artificers"), ESearchCase::CaseSensitive);
 		Text.ReplaceInline(TEXT("pioneers"), TEXT("artificers"), ESearchCase::CaseSensitive);
 		Text.ReplaceInline(TEXT("Pioneer"), TEXT("Artificer"), ESearchCase::CaseSensitive);
@@ -10960,12 +10992,12 @@ void FFantisProgressionPatcher::ScrubUnpatchedBuildableTooltips()
 	};
 
 	int32 ScrubbedCount = 0;
+	int32 ScrubbedSchematicsCount = 0;
 	for (TObjectIterator<UClass> It; It; ++It)
 	{
 		UClass* Cls = *It;
 		if (!IsValid(Cls)
-			|| Cls->HasAnyClassFlags(CLASS_Abstract | CLASS_NewerVersionExists)
-			|| !Cls->IsChildOf(AFGBuildable::StaticClass()))
+			|| Cls->HasAnyClassFlags(CLASS_Abstract | CLASS_NewerVersionExists))
 		{
 			continue;
 		}
@@ -10974,38 +11006,66 @@ void FFantisProgressionPatcher::ScrubUnpatchedBuildableTooltips()
 		{
 			continue;
 		}
-		if (!Cls->GetPathName().StartsWith(TEXT("/Game/FactoryGame/Buildable/")))
+		const FString PathName = Cls->GetPathName();
+
+		if (Cls->IsChildOf(AFGBuildable::StaticClass()) && PathName.StartsWith(TEXT("/Game/FactoryGame/Buildable/")))
 		{
+			AFGBuildable* CDO = Cast<AFGBuildable>(Cls->GetDefaultObject(false));
+			if (!IsValid(CDO) || GTooltipEntries.Contains(CDO))
+			{
+				continue;
+			}
+
+			FString DescStr = CDO->mDescription.ToString();
+			FString NameStr = CDO->mDisplayName.ToString();
+			const FString VanillaNameStr = NameStr;
+			const bool bDescChanged = !DescStr.IsEmpty() && ScrubSciFiText(DescStr);
+			const bool bNameChanged = !NameStr.IsEmpty() && ScrubSciFiText(NameStr);
+			if (!bDescChanged && !bNameChanged)
+			{
+				continue;
+			}
+
+			if (bNameChanged)
+			{
+				CDO->mDisplayName = FText::FromString(NameStr);
+			}
+			RegisterAndApplyTooltipEntry(CDO, EFFTooltipTargetKind::Buildable, VanillaNameStr, NameStr, DescStr);
+			++ScrubbedCount;
 			continue;
 		}
 
-		AFGBuildable* CDO = Cast<AFGBuildable>(Cls->GetDefaultObject(false));
-		if (!IsValid(CDO) || GTooltipEntries.Contains(CDO))
+		if (Cls->IsChildOf(UFGSchematic::StaticClass()) && PathName.StartsWith(TEXT("/Game/FactoryGame/Schematics/")))
 		{
-			continue;
+			UFGSchematic* SchemCDO = Cast<UFGSchematic>(Cls->GetDefaultObject(false));
+			if (!IsValid(SchemCDO))
+			{
+				continue;
+			}
+			FString NameStr = SchemCDO->mDisplayName.ToString();
+			FString DescStr = SchemCDO->mDescription.ToString();
+			const bool bNameChanged = !NameStr.IsEmpty() && ScrubSciFiText(NameStr);
+			const bool bDescChanged = !DescStr.IsEmpty() && ScrubSciFiText(DescStr);
+			if (bNameChanged)
+			{
+				SchemCDO->mDisplayName = FText::FromString(NameStr);
+			}
+			if (bDescChanged)
+			{
+				SchemCDO->mDescription = FText::FromString(DescStr);
+			}
+			if (bNameChanged || bDescChanged)
+			{
+				++ScrubbedSchematicsCount;
+			}
 		}
-
-		FString DescStr = CDO->mDescription.ToString();
-		FString NameStr = CDO->mDisplayName.ToString();
-		const FString VanillaNameStr = NameStr;
-		const bool bDescChanged = !DescStr.IsEmpty() && ScrubSciFiText(DescStr);
-		const bool bNameChanged = !NameStr.IsEmpty() && ScrubSciFiText(NameStr);
-		if (!bDescChanged && !bNameChanged)
-		{
-			continue;
-		}
-
-		if (bNameChanged)
-		{
-			CDO->mDisplayName = FText::FromString(NameStr);
-		}
-		RegisterAndApplyTooltipEntry(CDO, EFFTooltipTargetKind::Buildable, VanillaNameStr, NameStr, DescStr);
-		++ScrubbedCount;
 	}
 
-	if (ScrubbedCount > 0)
+	if (ScrubbedCount > 0 || ScrubbedSchematicsCount > 0)
 	{
-		UE_LOG(LogFantisFactory, Log, TEXT("FFantisProgressionPatcher: Scrubbed %d unpatched vanilla buildable tooltips."), ScrubbedCount);
+		UE_LOG(LogFantisFactory, Log,
+			TEXT("FFantisProgressionPatcher: Scrubbed %d unpatched vanilla buildable tooltips and %d unpatched vanilla schematics."),
+			ScrubbedCount, ScrubbedSchematicsCount);
 	}
 }
 

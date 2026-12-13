@@ -1175,11 +1175,101 @@ def build_runic_resonance_monolith_ring() -> None:
     )
 
 
+def build_monolith_lightning_arc() -> None:
+    """SM_FF_Monolith_LightningArc: Unit-X (0..1m) forked high-voltage arcane lightning bolt VFX."""
+    col, m = _setup_scene()
+    cyan = m["MI_FF_ArcaneCyanGlow"]
+    parts: list[bpy.types.Object] = []
+
+    def _add_polyline(prefix: str, pts: list[tuple[float, float, float]], width_mid: float, width_tip: float) -> None:
+        n_segs = len(pts) - 1
+        for i in range(n_segs):
+            p0 = Vector(pts[i])
+            p1 = Vector(pts[i + 1])
+            d = (p1 - p0)
+            if d.length < 1e-5:
+                continue
+            dir_v = d.normalized()
+            u = (i + 0.5) / float(n_segs)
+            taper = math.sin(u * math.pi)
+            w = width_tip + (width_mid - width_tip) * taper
+            # Slight overlap at bends so sharp lightning corners never crack open
+            ext = w * 0.45
+            s0 = p0 - dir_v * (0.0 if i == 0 else ext)
+            s1 = p1 + dir_v * (0.0 if i == n_segs - 1 else ext)
+            parts.append(
+                _p(
+                    f"{prefix}_{i}",
+                    mp.bm_beam(tuple(s0), tuple(s1), w, w),
+                    cyan,
+                    col,
+                    bevel=0.0,
+                    smooth=False,
+                )
+            )
+
+    # Primary jagged bolt from X=0.0 -> X=1.0 (zero lateral offset at endpoints for exact anchoring)
+    main_pts = [
+        (0.00,  0.000,  0.000),
+        (0.11,  0.048,  0.032),
+        (0.21, -0.062,  0.068),
+        (0.32,  0.084, -0.028),
+        (0.43, -0.044, -0.076),
+        (0.54,  0.078,  0.054),
+        (0.66, -0.088,  0.022),
+        (0.77,  0.056, -0.064),
+        (0.88, -0.042,  0.036),
+        (1.00,  0.000,  0.000),
+    ]
+    _add_polyline("Arc_Main", main_pts, width_mid=0.034, width_tip=0.018)
+
+    # 3 forked high-voltage branches shooting off sharp bends
+    branches = [
+        ("Arc_ForkA", [main_pts[2], (0.29, -0.145, 0.135), (0.39, -0.180, 0.195)]),
+        ("Arc_ForkB", [main_pts[5], (0.61,  0.165, 0.125), (0.70,  0.220, 0.085)]),
+        ("Arc_ForkC", [main_pts[6], (0.72, -0.155, -0.065), (0.81, -0.195, -0.135)]),
+    ]
+    for name, bpts in branches:
+        _add_polyline(name, bpts, width_mid=0.017, width_tip=0.010)
+
+    # Secondary crackling leader arc bridging bends 1 -> 4 -> 7
+    leader_pts = [
+        main_pts[1],
+        (0.27,  0.018, -0.052),
+        main_pts[4],
+        (0.60, -0.018,  0.078),
+        main_pts[7],
+    ]
+    _add_polyline("Arc_Leader", leader_pts, width_mid=0.014, width_tip=0.010)
+
+    _check_budget("SM_FF_Monolith_LightningArc", parts, limit=450)
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_Monolith_LightningArc",
+        parts=parts,
+        ucx_boxes=[],
+        export_col=col,
+        mat_ucx=cyan,
+        cam_loc=Vector((0.50, -1.55, 0.65)),
+        target=Vector((0.50, 0.0, 0.0)),
+        lights=OWL_LIGHTS,
+        blend_out=BLEND_MACH_DIR / "SM_FF_Monolith_LightningArc.blend",
+        fbx_out=EXPORT_DIR / "SM_FF_Monolith_LightningArc.fbx",
+        cam_lens=45.0,
+        texels_per_meter=1.0,
+        qa_out=QA_DIR / "QA_SM_FF_Monolith_LightningArc.png",
+    )
+
+
 def main() -> int:
     EXPORT_DIR.mkdir(parents=True, exist_ok=True)
     ICON_DIR.mkdir(parents=True, exist_ok=True)
     QA_DIR.mkdir(parents=True, exist_ok=True)
     BLEND_MACH_DIR.mkdir(parents=True, exist_ok=True)
+
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if "--only-monolith-vfx" in argv:
+        build_monolith_lightning_arc()
+        return 0
 
     build_mana_core_reactor()
     build_mana_core_reactor_ring()
@@ -1191,6 +1281,7 @@ def main() -> int:
     build_runed_deep_bore_mk3_bit()
     build_runic_resonance_monolith()
     build_runic_resonance_monolith_ring()
+    build_monolith_lightning_arc()
     return 0
 
 

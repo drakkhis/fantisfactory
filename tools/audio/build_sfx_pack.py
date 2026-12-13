@@ -979,77 +979,64 @@ def build_spell_fireball_cast() -> np.ndarray:
 
 
 def build_spell_venom_cast() -> np.ndarray:
-    """0.90s pressurized alchemical hiss with subtle bubbling LFO + dark emerald resonance."""
-    hiss_a = _ffmpeg_decode("steam_hisses/steam hisses - Marker #2.wav", start_s=0.05, dur_s=0.82, filters="bandpass=f=1600:w=2200")
-    hiss_b = _ffmpeg_decode("steam_hisses/steam hisses - Marker #4.wav", start_s=0.05, dur_s=0.68, filters="highpass=f=480,lowpass=f=4800")
-    bell = _ffmpeg_decode(
-        "bell_sounds_marcelo.mp3",
-        start_s=0.0,
-        dur_s=0.82,
-        filters=f"asetrate=44100*0.76,aresample={SR},highpass=f=90,lowpass=f=2200",
-    )
-    out = np.zeros(int(0.90 * SR), dtype=np.float64)
+    """0.85s pressurized alchemical hiss with bubbling LFO + airy throw whoosh (bell-free)."""
+    hiss_a = _ffmpeg_decode("steam_hisses/steam hisses - Marker #2.wav", start_s=0.05, dur_s=0.78, filters="bandpass=f=1600:w=2200")
+    hiss_b = _ffmpeg_decode("steam_hisses/steam hisses - Marker #4.wav", start_s=0.05, dur_s=0.66, filters="highpass=f=480,lowpass=f=4800")
+    whoosh = _ffmpeg_decode("wind_whoosh_loop.ogg", start_s=0.25, dur_s=0.72, filters="highpass=f=140,lowpass=f=4200")
+    out = np.zeros(int(0.85 * SR), dtype=np.float64)
     t_h = np.linspace(0.0, hiss_a.size / float(SR), hiss_a.size, endpoint=False)
     bubble_lfo = 0.68 + 0.32 * np.sin(2.0 * math.pi * 16.0 * t_h)
-    out = _place_layer(out, _apply_fades(hiss_a * bubble_lfo, 0.01, 0.35), 0.00, 0.78)
-    out = _place_layer(out, _apply_fades(hiss_b, 0.02, 0.30), 0.06, 0.45)
-    out = _place_layer(out, _apply_fades(bell, 0.015, 0.42), 0.03, 0.62)
-    return _apply_fades(out, 0.005, 0.28)
+    out = _place_layer(out, _apply_fades(hiss_a * bubble_lfo, 0.01, 0.35), 0.00, 0.80)
+    out = _place_layer(out, _apply_fades(whoosh, 0.015, 0.34), 0.01, 0.62)
+    out = _place_layer(out, _apply_fades(hiss_b, 0.02, 0.30), 0.06, 0.48)
+    return _apply_fades(out, 0.005, 0.26)
 
 
 def build_spell_tempest_cast() -> np.ndarray:
-    """0.85s brisk high gale whip + electric-cyan crystalline chord + high spark crackle."""
+    """0.80s brisk high gale whip + rush of air + sharp storm spark crackle (bell-free)."""
     gale = _ffmpeg_decode(
         "wind_whoosh_loop.ogg",
         start_s=0.4,
-        dur_s=0.78,
+        dur_s=0.74,
         filters=f"asetrate=48000*1.35,aresample={SR},highpass=f=240,lowpass=f=7600",
     )
-    chime = _ffmpeg_decode(
-        "clock_chime_handbells.wav",
-        start_s=10.50,
-        dur_s=0.78,
-        filters=f"asetrate=44100*1.28,aresample={SR},highpass=f=440",
-    )
-    spark = _ffmpeg_decode("fire_crackling_stoner.wav", start_s=0.6, dur_s=0.42, filters="highpass=f=2400")
-    out = np.zeros(int(0.85 * SR), dtype=np.float64)
-    out = _place_layer(out, _apply_fades(gale, 0.008, 0.28), 0.00, 0.76)
-    out = _place_layer(out, _apply_fades(chime, 0.005, 0.36), 0.02, 0.68)
-    out = _place_layer(out, _apply_fades(spark, 0.003, 0.18), 0.04, 0.48)
+    gust = _ffmpeg_decode("wind_pack/wind/Wind3.ogg", start_s=0.2, dur_s=0.68, filters="highpass=f=160,lowpass=f=5400")
+    spark = _ffmpeg_decode("fire_crackling_stoner.wav", start_s=0.6, dur_s=0.45, filters="highpass=f=2400")
+    out = np.zeros(int(0.80 * SR), dtype=np.float64)
+    out = _place_layer(out, _apply_fades(gale, 0.008, 0.28), 0.00, 0.82)
+    out = _place_layer(out, _apply_fades(gust, 0.012, 0.30), 0.02, 0.58)
+    out = _place_layer(out, _apply_fades(spark, 0.003, 0.18), 0.04, 0.54)
     return _apply_fades(out, 0.004, 0.24)
 
 
 def build_spell_cluster_cast() -> np.ndarray:
-    """0.95s blazing forge burst + three rapid shimmering ember-chime pings."""
-    flare = _ffmpeg_decode("wws_fire_of_the_forge.ogg", start_s=3.2, dur_s=0.80, filters="highpass=f=110,lowpass=f=6600")
-    out = np.zeros(int(0.95 * SR), dtype=np.float64)
-    out = _place_layer(out, _apply_fades(flare, 0.006, 0.34), 0.00, 0.78)
-    for k, mult in enumerate((1.00, 1.14, 1.28)):
-        ping = _ffmpeg_decode(
-            "clock_chime_handbells.wav",
-            start_s=2.0,
-            dur_s=0.48,
-            filters=f"asetrate=44100*{mult:.3f},aresample={SR},highpass=f=360",
-        )
-        out = _place_layer(out, _apply_fades(ping, 0.004, 0.24), k * 0.11, 0.48)
-    return _apply_fades(out, 0.004, 0.28)
+    """0.88s blazing forge burst + airy throw whoosh + rapid ember crackle scatter (bell-free)."""
+    flare = _ffmpeg_decode("wws_fire_of_the_forge.ogg", start_s=3.2, dur_s=0.78, filters="highpass=f=110,lowpass=f=6600")
+    whoosh = _ffmpeg_decode("wind_whoosh_loop.ogg", start_s=0.15, dur_s=0.70, filters="highpass=f=180,lowpass=f=5200")
+    out = np.zeros(int(0.88 * SR), dtype=np.float64)
+    out = _place_layer(out, _apply_fades(flare, 0.006, 0.34), 0.00, 0.82)
+    out = _place_layer(out, _apply_fades(whoosh, 0.012, 0.30), 0.01, 0.58)
+    for k, start_s in enumerate((0.4, 1.1, 1.8)):
+        crackle = _ffmpeg_decode("fire_crackling_stoner.wav", start_s=start_s, dur_s=0.34, filters="highpass=f=680")
+        out = _place_layer(out, _apply_fades(crackle, 0.004, 0.18), k * 0.10, 0.46)
+    return _apply_fades(out, 0.004, 0.26)
 
 
 def build_spell_nova_cast() -> np.ndarray:
-    """1.30s monumental deep starfire bell strike + roaring forge + celestial chord."""
-    bell = _ffmpeg_decode(
-        "zajeci_church_bell.ogg",
-        start_s=0.0,
-        dur_s=1.24,
-        filters=f"asetrate=48000*0.65,aresample={SR},lowpass=f=2400,highpass=f=45",
+    """1.05s deep roaring solar forge surge + heavy rushing gale + radiant crackle (bell-free)."""
+    forge_low = _ffmpeg_decode(
+        "wws_fire_of_the_forge.ogg",
+        start_s=2.0,
+        dur_s=0.98,
+        filters=f"asetrate=48000*0.78,aresample={SR},highpass=f=50,lowpass=f=3600",
     )
-    forge = _ffmpeg_decode("wws_fire_of_the_forge.ogg", start_s=2.0, dur_s=1.12, filters="highpass=f=65,lowpass=f=6200")
-    chime = _ffmpeg_decode("clock_chime_handbells.wav", start_s=4.0, dur_s=1.15, filters="highpass=f=260")
-    out = np.zeros(int(1.30 * SR), dtype=np.float64)
-    out = _place_layer(out, _apply_fades(bell, 0.004, 0.55), 0.00, 0.86)
-    out = _place_layer(out, _apply_fades(forge, 0.015, 0.45), 0.04, 0.52)
-    out = _place_layer(out, _apply_fades(chime, 0.025, 0.55), 0.08, 0.46)
-    return _apply_fades(out, 0.004, 0.42)
+    whoosh = _ffmpeg_decode("wind_whoosh_loop.ogg", start_s=0.1, dur_s=0.90, filters="highpass=f=120,lowpass=f=5600")
+    crackle = _ffmpeg_decode("fire_crackling_stoner.wav", start_s=0.8, dur_s=0.82, filters="highpass=f=420")
+    out = np.zeros(int(1.05 * SR), dtype=np.float64)
+    out = _place_layer(out, _apply_fades(forge_low, 0.006, 0.44), 0.00, 0.88)
+    out = _place_layer(out, _apply_fades(whoosh, 0.015, 0.40), 0.02, 0.62)
+    out = _place_layer(out, _apply_fades(crackle, 0.006, 0.34), 0.05, 0.50)
+    return _apply_fades(out, 0.004, 0.34)
 
 
 def build_spell_orb_stick() -> np.ndarray:

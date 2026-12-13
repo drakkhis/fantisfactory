@@ -19071,6 +19071,17 @@
       }
     },
     {
+      "name": "SM_FF_Monolith_LightningArc",
+      "dest_folder": "/FantisFactory/Tier08/Meshes",
+      "fbx": "assets/exports/tier08/meshes/SM_FF_Monolith_LightningArc.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 32,
+      "materials": {
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
       "name": "SM_FF_SpireOfAscension_Phase4",
       "dest_folder": "/FantisFactory/Tier08/Meshes",
       "fbx": "assets/exports/tier08/meshes/SM_FF_SpireOfAscension_Phase4.fbx",
@@ -20502,12 +20513,15 @@
       "lod_group": "LargeProp",
       "lightmap_res": 256,
       "materials": {
-        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
-        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
         "MI_FF_AuroraTealGlow": "/FantisFactory/Materials/MI_FF_AuroraTealGlow",
-        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
         "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
-        "MI_FF_VoidAbyssGlow": "/FantisFactory/Materials/MI_FF_VoidAbyssGlow"
+        "MI_FF_VoidAbyssGlow": "/FantisFactory/Materials/MI_FF_VoidAbyssGlow",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold"
       },
       "sockets": [
         {

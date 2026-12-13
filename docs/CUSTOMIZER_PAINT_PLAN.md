@@ -1,6 +1,6 @@
 # FantisFactory — Customizer, Swatches, Materials & Skins Overhaul Plan
 
-> **Status:** **Pinned (Post-Tier-9 Milestone)** — To be executed **after Tiers 5–9 are complete**.  
+> **Status:** **Completed (`v0.6.5`–`v0.6.7`)** — Implemented across Phases 1–4 with pure in-shader `paint_active` detection, all 14 architectural material sets, native 4-orientation foundation stencils, heraldic palette, and 4-way seamless stone/cobble/marble foundations within strictly 5 cooked `ShaderMapHash`es.  
 > **Related Docs:** [`PROJECT_MASTER_ROADMAP.md`](PROJECT_MASTER_ROADMAP.md) · [`TIER_BUILDABLES_REGISTRY.md`](TIER_BUILDABLES_REGISTRY.md) · [`AWESOME_SHOP_COVERAGE.md`](AWESOME_SHOP_COVERAGE.md)
 
 ---

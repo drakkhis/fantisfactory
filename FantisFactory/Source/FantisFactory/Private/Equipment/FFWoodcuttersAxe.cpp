@@ -1334,6 +1334,7 @@ void AFFWoodcuttersAxe::PlayChopMontage()
 		ChopMontage.Montage_3P = Selected3P;
 		PlayEquipmentMontage(ChopMontage);
 	}
+	// Note: Swing whoosh SFX (SW_FF_Axe_Swing_*) intentionally omitted — only impact/chop/fell SFX play.
 #endif
 }
 
