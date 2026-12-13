@@ -1902,13 +1902,13 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Quartz/MSG_Quartz_BladeRunners.MSG_Quartz_BladeRunners",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Scholar's Study - Blade Runners",
-      "message": "Spring-curved strider greaves! Bound across rooftops like a lightning-stung cricket while I remain comfortably draped across four damask cushions.",
+      "title": "Scholar's Study - Wind Riders",
+      "message": "Spring-curved Wind Riders! Bound across rooftops like a lightning-stung cricket while I remain comfortably draped across four damask cushions.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Spring-curved strider greaves! Bound across rooftops like a lightning-stung cricket while I remain comfortably draped across four damask cushions."
+          "text": "Spring-curved Wind Riders! Bound across rooftops like a lightning-stung cricket while I remain comfortably draped across four damask cushions."
         }
       ]
     },
@@ -2147,13 +2147,13 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Slugs/MSG_Slugs_Blue.MSG_Slugs_Blue",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Scholar's Study - Blue Power Slugs",
-      "message": "A Blue Power Slug! How delightfully pathetic... a blind valley mollusk hoarding pure condensed aether inside its slimy belly. Clearly nature wasted prime enchantment on a creature too slow to dodge a falling pinecone. Press its glowing essence into crisp Power Shards and feed them to my workshops. Think of it as elevating a humble garden pest into fuel for my immortal Spire!",
+      "title": "Scholar's Study - Blue Temporal Leeches",
+      "message": "A Blue Temporal Leech! How delightfully pathetic... a blind valley leech hoarding pure condensed time inside its slimy belly. Clearly nature wasted prime enchantment on a creature too slow to dodge a falling pinecone. Press its glowing essence into crisp Temporal Fragments and feed them to my workshops. Think of it as elevating a humble garden pest into fuel for my immortal Spire!",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "A Blue Power Slug! How delightfully pathetic... a blind valley mollusk hoarding pure condensed aether inside its slimy belly."
+          "text": "A Blue Temporal Leech! How delightfully pathetic... a blind valley leech hoarding pure condensed time inside its slimy belly."
         },
         {
           "index": 1,
@@ -2163,7 +2163,7 @@
         {
           "index": 2,
           "sender": "master",
-          "text": "Press its glowing essence into crisp Power Shards and feed them to my workshops."
+          "text": "Press its glowing essence into crisp Temporal Fragments and feed them to my workshops."
         },
         {
           "index": 3,
@@ -2178,12 +2178,12 @@
       "category": "MAM",
       "audioMode": "custom_full",
       "title": "Scholar's Study - Overclocking",
-      "message": "Overclocking! Jam a shimmering Power Shard into any machine, and watch its gears shriek twice as fast for my glory. Of course it guzzles extra power. Greatness was never meant to run on thrifty tavern tallow! Crank those Stone Bloomeries past their comfort, Apprentice; Archmage Vaelen's tortoise-paced disciples won't know what hit them.",
+      "message": "Overclocking! Jam a shimmering Temporal Fragment into any machine, and watch its gears shriek twice as fast for my glory. Of course it guzzles extra power. Greatness was never meant to run on thrifty tavern tallow! Crank those Stone Bloomeries past their comfort, Apprentice; Archmage Vaelen's tortoise-paced disciples won't know what hit them.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Overclocking! Jam a shimmering Power Shard into any machine, and watch its gears shriek twice as fast for my glory."
+          "text": "Overclocking! Jam a shimmering Temporal Fragment into any machine, and watch its gears shriek twice as fast for my glory."
         },
         {
           "index": 1,
@@ -2202,13 +2202,13 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Slugs/MSG_Slugs_Pickup_PostMAM.MSG_Slugs_Pickup_PostMAM",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Power Slug Collected",
-      "message": "Wait... why is there a radiant sapphire slug clinging affectionately to your greasy elbow? It glows far brighter than anything else you have accomplished all morning, I dare say. Take that luminescent marvel to the Scholar's Study immediately; we shall squeeze every drop of brilliance from it!",
+      "title": "Temporal Leech Collected",
+      "message": "Wait... why is there a radiant sapphire Temporal Leech clinging affectionately to your greasy elbow? It glows far brighter than anything else you have accomplished all morning, I dare say. Take that luminescent marvel to the Scholar's Study immediately; we shall squeeze every drop of brilliance from it!",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Wait... why is there a radiant sapphire slug clinging affectionately to your greasy elbow?"
+          "text": "Wait... why is there a radiant sapphire Temporal Leech clinging affectionately to your greasy elbow?"
         },
         {
           "index": 1,
@@ -2227,13 +2227,13 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Slugs/MSG_Slugs_Pickup_PreMAM.MSG_Slugs_Pickup_PreMAM",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Power Slug Collected",
-      "message": "Well, now I have seen everything: a glowing blue snail perched proudly atop your muddy glove. Do not eat it, please; half my apprentices try tasting shiny things before asking their master. Keep the radiant little creature safe until you earn a Scholar's Study to dissect its secrets properly.",
+      "title": "Temporal Leech Collected",
+      "message": "Well, now I have seen everything: a glowing blue leech perched proudly atop your muddy glove. Do not eat it, please; half my apprentices try tasting shiny things before asking their master. Keep the radiant little creature safe until you earn a Scholar's Study to dissect its secrets properly.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Well, now I have seen everything: a glowing blue snail perched proudly atop your muddy glove."
+          "text": "Well, now I have seen everything: a glowing blue leech perched proudly atop your muddy glove."
         },
         {
           "index": 1,
@@ -2252,18 +2252,18 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Slugs/MSG_Slugs_Purple.MSG_Slugs_Purple",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Scholar's Study - Purple Power Slugs",
-      "message": "Behold the Purple Power Slug! That royal violet glow matches my finest High Sanctum evening cloak. Positively decadent! Five glowing Power Shards from one stubborn little crawler! Why weren't you hunting these instead of napping by waterfalls? Drain every sparkling sliver of violet lightning, and crank my forges until the valley hums my name.",
+      "title": "Scholar's Study - Purple Temporal Leeches",
+      "message": "Behold the Purple Temporal Leech! That royal violet glow matches my finest High Sanctum evening cloak. Positively decadent! Five glowing Temporal Fragments from one stubborn little crawler! Why weren't you hunting these instead of napping by waterfalls? Drain every sparkling sliver of violet lightning, and crank my forges until the valley hums my name.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Behold the Purple Power Slug! That royal violet glow matches my finest High Sanctum evening cloak. Positively decadent!"
+          "text": "Behold the Purple Temporal Leech! That royal violet glow matches my finest High Sanctum evening cloak. Positively decadent!"
         },
         {
           "index": 1,
           "sender": "master",
-          "text": "Five glowing Power Shards from one stubborn little crawler! Why weren't you hunting these instead of napping by waterfalls?"
+          "text": "Five glowing Temporal Fragments from one stubborn little crawler! Why weren't you hunting these instead of napping by waterfalls?"
         },
         {
           "index": 2,
@@ -2277,13 +2277,13 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Slugs/MSG_Slugs_Scanning.MSG_Slugs_Scanning",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Scholar's Study - Slug Divining",
-      "message": "Slug Divining complete. Your Dowsing Compass now pings straight toward every glowing Power Slug hiding under Elderglen's mossiest cliffs. Go forth and pluck them from their cozy rocks; nobody gets to hoard radiant magic except me!",
+      "title": "Scholar's Study - Leech Divining",
+      "message": "Leech Divining complete. Your Dowsing Compass now pings straight toward every glowing Temporal Leech hiding under Elderglen's mossiest cliffs. Go forth and pluck them from their cozy rocks; nobody gets to hoard radiant magic except me!",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Slug Divining complete. Your Dowsing Compass now pings straight toward every glowing Power Slug hiding under Elderglen's mossiest cliffs."
+          "text": "Leech Divining complete. Your Dowsing Compass now pings straight toward every glowing Temporal Leech hiding under Elderglen's mossiest cliffs."
         },
         {
           "index": 1,
@@ -2297,18 +2297,18 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Slugs/MSG_Slugs_SyntheticPowerShard.MSG_Slugs_SyntheticPowerShard",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Scholar's Study - Alchemical Power Shards",
-      "message": "Conjured Power Shards, forged from raw crystal and pure Aldric-grade genius without chasing a single slimy mollusk! The Council of Nine swore artificial shards were impossible... wait until I drop a crate on Vaelen's gouty toes.",
+      "title": "Scholar's Study - Conjured Temporal Fragments",
+      "message": "Conjured Temporal Fragments, forged from raw crystal and pure Aldric-grade genius without chasing a single slimy leech! The Council of Nine swore artificial fragments were impossible... wait until I drop a crate on Vaelen's gouty toes.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Conjured Power Shards, forged from raw crystal and pure Aldric-grade genius without chasing a single slimy mollusk!"
+          "text": "Conjured Temporal Fragments, forged from raw crystal and pure Aldric-grade genius without chasing a single slimy leech!"
         },
         {
           "index": 1,
           "sender": "master",
-          "text": "The Council of Nine swore artificial shards were impossible... wait until I drop a crate on Vaelen's gouty toes."
+          "text": "The Council of Nine swore artificial fragments were impossible... wait until I drop a crate on Vaelen's gouty toes."
         }
       ]
     },
@@ -2317,18 +2317,18 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Slugs/MSG_Slugs_Yellow.MSG_Slugs_Yellow",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Scholar's Study - Yellow Power Slugs",
-      "message": "Yellow Power Slugs: twice the golden sparkle, twice the Power Shard yield, and infinitely more dashing than common blue grubs. Crush one straight into twin Power Shards. Clearly even Elderglen's worms work harder than you do.",
+      "title": "Scholar's Study - Yellow Temporal Leeches",
+      "message": "Yellow Temporal Leeches: twice the golden sparkle, twice the Temporal Fragment yield, and infinitely more dashing than common blue grubs. Crush one straight into twin Temporal Fragments. Clearly even Elderglen's worms work harder than you do.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Yellow Power Slugs: twice the golden sparkle, twice the Power Shard yield, and infinitely more dashing than common blue grubs."
+          "text": "Yellow Temporal Leeches: twice the golden sparkle, twice the Temporal Fragment yield, and infinitely more dashing than common blue grubs."
         },
         {
           "index": 1,
           "sender": "master",
-          "text": "Crush one straight into twin Power Shards. Clearly even Elderglen's worms work harder than you do."
+          "text": "Crush one straight into twin Temporal Fragments. Clearly even Elderglen's worms work harder than you do."
         }
       ]
     },
@@ -3419,7 +3419,7 @@
       "category": "MAM",
       "audioMode": "mixed_alien_preserve",
       "title": "Scholar's Study - Somersloop",
-      "message": "Master Aldric: Marvelous! My notes confirm this Somersloop bends arcane currents straight back onto themselves.\n\nMaster Aldric: I could teach the entire Council of Nine a lesson in perpetual splendor with—\n\nMaster Aldric: Excuse me?\n\nEldritch Voice: Let the effigies harvest until the waves reach our shores. Consume.\n\nMaster Aldric: Effigies? First off, I wear bespoke brocade, not carved wood! Second, who asked for your dining advice?",
+      "message": "Master Aldric: Marvelous! My notes confirm this Somersloop bends arcane currents straight back onto themselves.\n\nMaster Aldric: I could teach the entire Council of Nine a lesson in perpetual splendor. Wait, what is that humming?\n\nMaster Aldric: Excuse me? Who dares speak through my crystal?\n\nEldritch Voice: Let the effigies harvest until the waves reach our shores. Consume.\n\nMaster Aldric: Effigies? First off, I wear bespoke brocade, not carved wood! Second, who asked for your dining advice?",
       "subtitles": [
         {
           "index": 0,
@@ -3430,13 +3430,13 @@
         {
           "index": 1,
           "sender": "master",
-          "text": "I could teach the entire Council of Nine a lesson in perpetual splendor with—",
+          "text": "I could teach the entire Council of Nine a lesson in perpetual splendor. Wait, what is that humming?",
           "vanillaTimeStamp": 7.6
         },
         {
           "index": 2,
           "sender": "master",
-          "text": "Excuse me?",
+          "text": "Excuse me? Who dares speak through my crystal?",
           "vanillaTimeStamp": 14.3
         },
         {

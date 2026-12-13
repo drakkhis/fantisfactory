@@ -178,8 +178,18 @@ def build_timber_auger() -> int:
     for side in (-1.0, 1.0):
         parts.append(mp.create_part(f"BunkerRoofSlope_{side}", mp.bm_box((side * 1.18, -3.55, 4.82), (2.58, 3.98, 0.22), (0.0, side * 18.0, 0.0)), mat_planks, export_col, 0.02, bevel_segments=1))
     parts.append(mp.create_part("BunkerRidge", mp.bm_box((0.0, -3.55, 5.25), (0.36, 4.08, 0.30)), mat_oak, export_col, 0.015, bevel_segments=1))
-    # Service walkway landing under Ladder_1 (Blender +2.50, -3.05, 4.50)
+    # Service walkway landing & sculpted ladder under Ladder_1 (Blender +2.50, -3.05, 0.50..8.50)
     parts.append(mp.create_part("LadderWalkway", mp.bm_box((2.20, -3.05, 4.46), (0.72, 1.25, 0.18)), mat_oak, export_col, 0.015))
+    lad_x, lad_y = 2.50, -3.05
+    lad_z0, lad_z1 = 0.50, 8.45
+    for sy_r in (-0.26, 0.26):
+        parts.append(mp.create_part(f"Auger_LadRail_{sy_r:.2f}", mp.bm_box((lad_x, lad_y + sy_r, 0.5 * (lad_z0 + lad_z1)), (0.09, 0.09, lad_z1 - lad_z0)), mat_oak, export_col, 0.008))
+    for ri in range(19):
+        rz = lad_z0 + 0.25 + ri * 0.42
+        parts.append(mp.create_part(f"Auger_LadRung_{ri}", mp.bm_cylinder((lad_x, lad_y, rz), 0.032, 0.52, 8, "Y"), mat_iron, export_col, 0.0))
+    for bz, tx, ty in ((1.20, 2.15, -3.05), (2.80, 2.15, -3.05), (4.46, 2.15, -3.05), (6.20, 1.55, -1.55)):
+        for sy_r in (-0.26, 0.26):
+            parts.append(mp.create_part(f"Auger_LadStrut_{bz:.1f}_{sy_r:.2f}", mp.bm_beam((lad_x - 0.04, lad_y + sy_r, bz), (tx, ty + sy_r * 0.5, bz), 0.09, 0.09), mat_iron, export_col, 0.006))
 
     # 6. Output0 Ore Discharge Hood overlapping 12cm past Y = -8.00 -> outer face Y = -8.12 m
     # Clear opening: 1.88m wide (X in [-0.94, +0.94]), sill Z=0.80m, lintel Z=1.98m

@@ -168,6 +168,10 @@ struct FFantisResolvedOverride
 	TWeakObjectPtr<UStaticMesh> ReplacementLegMesh;
 	TWeakObjectPtr<UStaticMesh> ReplacementFootMesh;
 	bool bVerifyLadderOverlap = false;
+	bool bOverrideLadderTransform = false;
+	FVector LadderRelativeLocation = FVector::ZeroVector;
+	FRotator LadderRelativeRotation = FRotator::ZeroRotator;
+	FVector LadderBoxExtent = FVector::ZeroVector;
 	TMap<FString, TWeakObjectPtr<UStaticMesh>> SecondaryMeshReplacements;
 	bool bPatchPipelineSplineMesh = false;
 	TWeakObjectPtr<UStaticMesh> ReplacementPipeSupportHeadMesh;
@@ -1138,6 +1142,7 @@ struct FGrimoireVfxState
 	double LastDetonateFlashSec = -100.0;
 	double LastTickSec = 0.0;
 	float SpinPhase = 0.0f;
+	float PulsePhaseRad = 0.0f;
 };
 
 struct FTrackedSpellProjectile
@@ -5042,6 +5047,10 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 			O.ProductionIndicatorRelativeLocation = FVector(-225.0, -365.0, 455.0);
 			O.bDisableVatVfx = true;
 			O.bVerifyLadderOverlap = true;
+			O.bOverrideLadderTransform = true;
+			O.LadderRelativeLocation = FVector(265.0, 195.0, 310.0);
+			O.LadderRelativeRotation = FRotator(0.0, 180.0, 0.0);
+			O.LadderBoxExtent = FVector(50.0, 45.0, 265.0);
 			return O;
 		}(),
 		[]() {
@@ -9807,6 +9816,10 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 	Resolved.bPatchTradingPostStages = Override.bPatchTradingPostStages;
 	Resolved.bUseActorChimneyForVatLocal = Override.bUseActorChimneyForVatLocal;
 	Resolved.bVerifyLadderOverlap = Override.bVerifyLadderOverlap;
+	Resolved.bOverrideLadderTransform = Override.bOverrideLadderTransform;
+	Resolved.LadderRelativeLocation = Override.LadderRelativeLocation;
+	Resolved.LadderRelativeRotation = Override.LadderRelativeRotation;
+	Resolved.LadderBoxExtent = Override.LadderBoxExtent;
 	Resolved.bOwnClassBlueprintOnly = Override.bOwnClassBlueprintOnly;
 	Resolved.bDisableVatSfx = Override.bDisableVatSfx;
 	Resolved.SuppressVfxPropertyNames = Override.SuppressVfxPropertyNames;
@@ -10369,6 +10382,53 @@ bool PatchHubCollisionBoxComponent(UBoxComponent* BoxComp, const FFantisResolved
 			BoxComp->SetGenerateOverlapEvents(false);
 			BoxComp->SetBoxExtent(FVector::ZeroVector, false);
 			return bChanged;
+		}
+	}
+
+	if (Resolved.bOverrideLadderTransform)
+	{
+		if (UFGLadderComponent* LadderComp = Cast<UFGLadderComponent>(BoxComp))
+		{
+			const bool bNeedsLoc = !LadderComp->GetRelativeLocation().Equals(Resolved.LadderRelativeLocation, 0.5f);
+			const bool bNeedsRot = !LadderComp->GetRelativeRotation().Equals(Resolved.LadderRelativeRotation, 0.5f);
+			const bool bNeedsExtent = !Resolved.LadderBoxExtent.IsNearlyZero()
+				&& !LadderComp->GetUnscaledBoxExtent().Equals(Resolved.LadderBoxExtent, 0.5f);
+			if (bNeedsLoc || bNeedsRot || bNeedsExtent)
+			{
+				if (LadderComp->IsRegistered() && LadderComp->Mobility != EComponentMobility::Movable)
+				{
+					LadderComp->SetMobility(EComponentMobility::Movable);
+				}
+				if (bNeedsLoc || bNeedsRot)
+				{
+					LadderComp->SetRelativeLocationAndRotation(
+						Resolved.LadderRelativeLocation,
+						Resolved.LadderRelativeRotation,
+						false,
+						nullptr,
+						ETeleportType::TeleportPhysics);
+				}
+				if (bNeedsExtent)
+				{
+					if (LadderComp->IsRegistered())
+					{
+						LadderComp->SetBoxExtent(Resolved.LadderBoxExtent, true);
+					}
+					else
+					{
+						LadderComp->InitBoxExtent(Resolved.LadderBoxExtent);
+					}
+				}
+				if (LadderComp->IsRegistered())
+				{
+					LadderComp->UpdateComponentToWorld();
+					const FTransform WorldXf = LadderComp->GetComponentTransform();
+					LadderComp->mWallDirection = WorldXf.GetUnitAxis(EAxis::X);
+					LadderComp->mClimbDirection = WorldXf.GetUnitAxis(EAxis::Z);
+					LadderComp->UpdateOverlaps();
+				}
+				return true;
+			}
 		}
 	}
 
@@ -14089,8 +14149,33 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 		{
 			if (IsValid(LadderComp))
 			{
+				if (Resolved->bOverrideLadderTransform)
+				{
+					if (LadderComp->Mobility != EComponentMobility::Movable)
+					{
+						LadderComp->SetMobility(EComponentMobility::Movable);
+					}
+					LadderComp->SetRelativeLocationAndRotation(
+						Resolved->LadderRelativeLocation,
+						Resolved->LadderRelativeRotation,
+						false,
+						nullptr,
+						ETeleportType::TeleportPhysics);
+					if (!Resolved->LadderBoxExtent.IsNearlyZero())
+					{
+						LadderComp->SetBoxExtent(Resolved->LadderBoxExtent, true);
+					}
+					LadderComp->UpdateComponentToWorld();
+					const FTransform WorldXf = LadderComp->GetComponentTransform();
+					LadderComp->mWallDirection = WorldXf.GetUnitAxis(EAxis::X);
+					LadderComp->mClimbDirection = WorldXf.GetUnitAxis(EAxis::Z);
+				}
 				LadderComp->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 				LadderComp->SetGenerateOverlapEvents(true);
+				if (Resolved->bOverrideLadderTransform)
+				{
+					LadderComp->UpdateOverlaps();
+				}
 			}
 		}
 	}
@@ -15485,6 +15570,7 @@ void FFantisVisualPatcher::SyncSingleNobeliskWeapon(AFGWeapon* Weapon)
 		1.0f);
 	const float SpinSpeedDeg = 45.0f + 280.0f * ChargePct + 420.0f * FlashAlpha;
 	VfxState.SpinPhase = FMath::Fmod(VfxState.SpinPhase + SpinSpeedDeg * Dt, 360.0f);
+	VfxState.PulsePhaseRad = FMath::Fmod(VfxState.PulsePhaseRad + 3.2f * Dt, UE_TWO_PI);
 
 	auto MirrorCompVisibility = [](USceneComponent* TargetComp, const USceneComponent* RefComp, const bool bShow)
 	{
@@ -15572,7 +15658,7 @@ void FFantisVisualPatcher::SyncSingleNobeliskWeapon(AFGWeapon* Weapon)
 				SigilSMC->SetMaterial(0, Style.PrimaryMat);
 			}
 			const float SigilScale = 0.28f
-				+ 0.03f * FMath::Sin(static_cast<float>(NowSec * 3.2))
+				+ 0.03f * FMath::Sin(VfxState.PulsePhaseRad)
 				+ 0.40f * ChargePct
 				+ 0.30f * FlashAlpha;
 			SigilSMC->SetRelativeRotation(FRotator(0.0f, VfxState.SpinPhase, 0.0f));

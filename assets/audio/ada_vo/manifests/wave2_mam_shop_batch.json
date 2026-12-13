@@ -1757,7 +1757,7 @@
     },
     {
       "id": "MSG_Quartz_BladeRunners__seg00",
-      "text": "Spring-curved strider greaves! Bound across rooftops like a lightning-stung cricket while I remain comfortably draped across four damask cushions.",
+      "text": "Spring-curved Wind Riders! Bound across rooftops like a lightning-stung cricket while I remain comfortably draped across four damask cushions.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1946,7 +1946,7 @@
     },
     {
       "id": "MSG_Slugs_Blue__seg00",
-      "text": "A Blue Power Slug! How delightfully pathetic... a blind valley mollusk hoarding pure condensed aether inside its slimy belly.",
+      "text": "A Blue Temporal Leech! How delightfully pathetic... a blind valley leech hoarding pure condensed time inside its slimy belly.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1964,7 +1964,7 @@
     },
     {
       "id": "MSG_Slugs_Blue__seg02",
-      "text": "Press its glowing essence into crisp Power Shards and feed them to my workshops.",
+      "text": "Press its glowing essence into crisp Temporal Fragments and feed them to my workshops.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1982,7 +1982,7 @@
     },
     {
       "id": "MSG_Slugs_Overclocking__seg00",
-      "text": "Overclocking! Jam a shimmering Power Shard into any machine, and watch its gears shriek twice as fast for my glory.",
+      "text": "Overclocking! Jam a shimmering Temporal Fragment into any machine, and watch its gears shriek twice as fast for my glory.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2009,7 +2009,7 @@
     },
     {
       "id": "MSG_Slugs_Pickup_PostMAM__seg00",
-      "text": "Wait... why is there a radiant sapphire slug clinging affectionately to your greasy elbow?",
+      "text": "Wait... why is there a radiant sapphire Temporal Leech clinging affectionately to your greasy elbow?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2036,7 +2036,7 @@
     },
     {
       "id": "MSG_Slugs_Pickup_PreMAM__seg00",
-      "text": "Well, now I have seen everything: a glowing blue snail perched proudly atop your muddy glove.",
+      "text": "Well, now I have seen everything: a glowing blue leech perched proudly atop your muddy glove.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2063,7 +2063,7 @@
     },
     {
       "id": "MSG_Slugs_Purple__seg00",
-      "text": "Behold the Purple Power Slug! That royal violet glow matches my finest High Sanctum evening cloak. Positively decadent!",
+      "text": "Behold the Purple Temporal Leech! That royal violet glow matches my finest High Sanctum evening cloak. Positively decadent!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2072,7 +2072,7 @@
     },
     {
       "id": "MSG_Slugs_Purple__seg01",
-      "text": "Five glowing Power Shards from one stubborn little crawler! Why weren't you hunting these instead of napping by waterfalls?",
+      "text": "Five glowing Temporal Fragments from one stubborn little crawler! Why weren't you hunting these instead of napping by waterfalls?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2090,7 +2090,7 @@
     },
     {
       "id": "MSG_Slugs_Scanning__seg00",
-      "text": "Slug Divining complete. Your Dowsing Compass now pings straight toward every glowing Power Slug hiding under Elderglen's mossiest cliffs.",
+      "text": "Leech Divining complete. Your Dowsing Compass now pings straight toward every glowing Temporal Leech hiding under Elderglen's mossiest cliffs.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2108,7 +2108,7 @@
     },
     {
       "id": "MSG_Slugs_SyntheticPowerShard__seg00",
-      "text": "Conjured Power Shards, forged from raw crystal and pure Aldric-grade genius without chasing a single slimy mollusk!",
+      "text": "Conjured Temporal Fragments, forged from raw crystal and pure Aldric-grade genius without chasing a single slimy leech!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2117,7 +2117,7 @@
     },
     {
       "id": "MSG_Slugs_SyntheticPowerShard__seg01",
-      "text": "The Council of Nine swore artificial shards were impossible... wait until I drop a crate on Vaelen's gouty toes.",
+      "text": "The Council of Nine swore artificial fragments were impossible... wait until I drop a crate on Vaelen's gouty toes.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2126,7 +2126,7 @@
     },
     {
       "id": "MSG_Slugs_Yellow__seg00",
-      "text": "Yellow Power Slugs: twice the golden sparkle, twice the Power Shard yield, and infinitely more dashing than common blue grubs.",
+      "text": "Yellow Temporal Leeches: twice the golden sparkle, twice the Temporal Fragment yield, and infinitely more dashing than common blue grubs.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -2135,7 +2135,7 @@
     },
     {
       "id": "MSG_Slugs_Yellow__seg01",
-      "text": "Crush one straight into twin Power Shards. Clearly even Elderglen's worms work harder than you do.",
+      "text": "Crush one straight into twin Temporal Fragments. Clearly even Elderglen's worms work harder than you do.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -3089,7 +3089,7 @@
     },
     {
       "id": "MSG_AlienTech_Somersloop_Stage1__seg01",
-      "text": "I could teach the entire Council of Nine a lesson in perpetual splendor with—",
+      "text": "I could teach the entire Council of Nine a lesson in perpetual splendor. Wait, what is that humming?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -3098,7 +3098,7 @@
     },
     {
       "id": "MSG_AlienTech_Somersloop_Stage1__seg02",
-      "text": "Excuse me?",
+      "text": "Excuse me? Who dares speak through my crystal?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",

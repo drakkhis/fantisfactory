@@ -94,6 +94,10 @@ struct FFantisVisualOverride
 	TArray<FString> SuppressVfxPropertyNames;
 	bool bPatchRailroadTrackSplineMesh = false;
 	FString LeftHandedSignalMeshPath;
+	bool bOverrideLadderTransform = false;
+	FVector LadderRelativeLocation = FVector::ZeroVector;
+	FRotator LadderRelativeRotation = FRotator::ZeroRotator;
+	FVector LadderBoxExtent = FVector::ZeroVector;
 };
 
 /**

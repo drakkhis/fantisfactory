@@ -5195,7 +5195,7 @@
       "message": "What in Elderglen is that writhing crimson knot humming right through my study? A Somersloop! How dare an artifact rattle louder than my own velvety baritone? Haul it back to the Scholar's Study immediately, and tell it to stop muttering about my hairline. Wait... you didn't hear it say anything about my hairline, did you? Move along!",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_Somersloop_Pickup_PostMAM.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_AlienTech_Somersloop_Pickup_PostMAM.VO_MSG_AlienTech_Somersloop_Pickup_PostMAM",
-      "totalDurationSec": 21.7419,
+      "totalDurationSec": 22.1588,
       "subtitles": [
         {
           "index": 0,
@@ -5212,15 +5212,15 @@
           "text": "A Somersloop! How dare an artifact rattle louder than my own velvety baritone?",
           "timeStamp": 5.0885,
           "audioOffsetSec": 5.0885,
-          "durationSec": 5.5605,
+          "durationSec": 5.9775,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_Somersloop_Pickup_PostMAM__seg01.wav"
         },
         {
           "index": 2,
           "sender": "master",
           "text": "Haul it back to the Scholar's Study immediately, and tell it to stop muttering about my hairline.",
-          "timeStamp": 10.899,
-          "audioOffsetSec": 10.899,
+          "timeStamp": 11.3159,
+          "audioOffsetSec": 11.3159,
           "durationSec": 5.5902,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_Somersloop_Pickup_PostMAM__seg02.wav"
         },
@@ -5228,8 +5228,8 @@
           "index": 3,
           "sender": "master",
           "text": "Wait... you didn't hear it say anything about my hairline, did you? Move along!",
-          "timeStamp": 16.7392,
-          "audioOffsetSec": 16.7392,
+          "timeStamp": 17.1561,
+          "audioOffsetSec": 17.1561,
           "durationSec": 4.7527,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_Somersloop_Pickup_PostMAM__seg03.wav"
         }
@@ -5245,7 +5245,7 @@
       "message": "Ugh, what is that hideous buzzing noise? Did you swallow a cursed hornet's nest? Ah, a Somersloop! No wonder my silver-leaf tea just vibrated right off the saucer. Wrap the wretched loop in thick wool so it stops ruining my afternoon rest. Then build a Scholar's Study at once so I can dissect whatever madness lurks inside.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_Somersloop_Pickup_PreMAM.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_AlienTech_Somersloop_Pickup_PreMAM.VO_MSG_AlienTech_Somersloop_Pickup_PreMAM",
-      "totalDurationSec": 21.7843,
+      "totalDurationSec": 22.0743,
       "subtitles": [
         {
           "index": 0,
@@ -5262,15 +5262,15 @@
           "text": "Ah, a Somersloop! No wonder my silver-leaf tea just vibrated right off the saucer.",
           "timeStamp": 5.4505,
           "audioOffsetSec": 5.4505,
-          "durationSec": 5.8086,
+          "durationSec": 6.0986,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_Somersloop_Pickup_PreMAM__seg01.wav"
         },
         {
           "index": 2,
           "sender": "master",
           "text": "Wrap the wretched loop in thick wool so it stops ruining my afternoon rest.",
-          "timeStamp": 11.5091,
-          "audioOffsetSec": 11.5091,
+          "timeStamp": 11.7991,
+          "audioOffsetSec": 11.7991,
           "durationSec": 4.1265,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_Somersloop_Pickup_PreMAM__seg02.wav"
         },
@@ -5278,8 +5278,8 @@
           "index": 3,
           "sender": "master",
           "text": "Then build a Scholar's Study at once so I can dissect whatever madness lurks inside.",
-          "timeStamp": 15.8856,
-          "audioOffsetSec": 15.8856,
+          "timeStamp": 16.1756,
+          "audioOffsetSec": 16.1756,
           "durationSec": 5.6487,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_Somersloop_Pickup_PreMAM__seg03.wav"
         }
@@ -8061,19 +8061,19 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Quartz/MSG_Quartz_BladeRunners.MSG_Quartz_BladeRunners",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Scholar's Study - Blade Runners",
-      "message": "Spring-curved strider greaves! Bound across rooftops like a lightning-stung cricket while I remain comfortably draped across four damask cushions.",
+      "title": "Scholar's Study - Wind Riders",
+      "message": "Spring-curved Wind Riders! Bound across rooftops like a lightning-stung cricket while I remain comfortably draped across four damask cushions.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Quartz_BladeRunners.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_Quartz_BladeRunners.VO_MSG_Quartz_BladeRunners",
-      "totalDurationSec": 10.9642,
+      "totalDurationSec": 8.9883,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Spring-curved strider greaves! Bound across rooftops like a lightning-stung cricket while I remain comfortably draped across four damask cushions.",
+          "text": "Spring-curved Wind Riders! Bound across rooftops like a lightning-stung cricket while I remain comfortably draped across four damask cushions.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 10.7142,
+          "durationSec": 8.7383,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Quartz_BladeRunners__seg00.wav"
         }
       ]
@@ -8446,45 +8446,45 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Slugs/MSG_Slugs_Blue.MSG_Slugs_Blue",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Scholar's Study - Blue Power Slugs",
-      "message": "A Blue Power Slug! How delightfully pathetic... a blind valley mollusk hoarding pure condensed aether inside its slimy belly. Clearly nature wasted prime enchantment on a creature too slow to dodge a falling pinecone. Press its glowing essence into crisp Power Shards and feed them to my workshops. Think of it as elevating a humble garden pest into fuel for my immortal Spire!",
+      "title": "Scholar's Study - Blue Temporal Leeches",
+      "message": "A Blue Temporal Leech! How delightfully pathetic... a blind valley leech hoarding pure condensed time inside its slimy belly. Clearly nature wasted prime enchantment on a creature too slow to dodge a falling pinecone. Press its glowing essence into crisp Temporal Fragments and feed them to my workshops. Think of it as elevating a humble garden pest into fuel for my immortal Spire!",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_Blue.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_Slugs_Blue.VO_MSG_Slugs_Blue",
-      "totalDurationSec": 25.2922,
+      "totalDurationSec": 25.9873,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "A Blue Power Slug! How delightfully pathetic... a blind valley mollusk hoarding pure condensed aether inside its slimy belly.",
+          "text": "A Blue Temporal Leech! How delightfully pathetic... a blind valley leech hoarding pure condensed time inside its slimy belly.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 8.9046,
+          "durationSec": 9.4501,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Blue__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
           "text": "Clearly nature wasted prime enchantment on a creature too slow to dodge a falling pinecone.",
-          "timeStamp": 9.1546,
-          "audioOffsetSec": 9.1546,
+          "timeStamp": 9.7001,
+          "audioOffsetSec": 9.7001,
           "durationSec": 5.5296,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Blue__seg01.wav"
         },
         {
           "index": 2,
           "sender": "master",
-          "text": "Press its glowing essence into crisp Power Shards and feed them to my workshops.",
-          "timeStamp": 14.9342,
-          "audioOffsetSec": 14.9342,
-          "durationSec": 4.6589,
+          "text": "Press its glowing essence into crisp Temporal Fragments and feed them to my workshops.",
+          "timeStamp": 15.4797,
+          "audioOffsetSec": 15.4797,
+          "durationSec": 4.8084,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Blue__seg02.wav"
         },
         {
           "index": 3,
           "sender": "master",
           "text": "Think of it as elevating a humble garden pest into fuel for my immortal Spire!",
-          "timeStamp": 19.843,
-          "audioOffsetSec": 19.843,
+          "timeStamp": 20.5381,
+          "audioOffsetSec": 20.5381,
           "durationSec": 5.1991,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Blue__seg03.wav"
         }
@@ -8497,26 +8497,26 @@
       "category": "MAM",
       "audioMode": "custom_full",
       "title": "Scholar's Study - Overclocking",
-      "message": "Overclocking! Jam a shimmering Power Shard into any machine, and watch its gears shriek twice as fast for my glory. Of course it guzzles extra power. Greatness was never meant to run on thrifty tavern tallow! Crank those Stone Bloomeries past their comfort, Apprentice; Archmage Vaelen's tortoise-paced disciples won't know what hit them.",
+      "message": "Overclocking! Jam a shimmering Temporal Fragment into any machine, and watch its gears shriek twice as fast for my glory. Of course it guzzles extra power. Greatness was never meant to run on thrifty tavern tallow! Crank those Stone Bloomeries past their comfort, Apprentice; Archmage Vaelen's tortoise-paced disciples won't know what hit them.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_Overclocking.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_Slugs_Overclocking.VO_MSG_Slugs_Overclocking",
-      "totalDurationSec": 22.7479,
+      "totalDurationSec": 24.3771,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Overclocking! Jam a shimmering Power Shard into any machine, and watch its gears shriek twice as fast for my glory.",
+          "text": "Overclocking! Jam a shimmering Temporal Fragment into any machine, and watch its gears shriek twice as fast for my glory.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 7.5272,
+          "durationSec": 9.1564,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Overclocking__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
           "text": "Of course it guzzles extra power. Greatness was never meant to run on thrifty tavern tallow!",
-          "timeStamp": 7.7772,
-          "audioOffsetSec": 7.7772,
+          "timeStamp": 9.4064,
+          "audioOffsetSec": 9.4064,
           "durationSec": 6.0162,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Overclocking__seg01.wav"
         },
@@ -8524,8 +8524,8 @@
           "index": 2,
           "sender": "master",
           "text": "Crank those Stone Bloomeries past their comfort, Apprentice; Archmage Vaelen's tortoise-paced disciples won't know what hit them.",
-          "timeStamp": 14.0434,
-          "audioOffsetSec": 14.0434,
+          "timeStamp": 15.6726,
+          "audioOffsetSec": 15.6726,
           "durationSec": 8.4545,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Overclocking__seg02.wav"
         }
@@ -8537,27 +8537,27 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Slugs/MSG_Slugs_Pickup_PostMAM.MSG_Slugs_Pickup_PostMAM",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Power Slug Collected",
-      "message": "Wait... why is there a radiant sapphire slug clinging affectionately to your greasy elbow? It glows far brighter than anything else you have accomplished all morning, I dare say. Take that luminescent marvel to the Scholar's Study immediately; we shall squeeze every drop of brilliance from it!",
+      "title": "Temporal Leech Collected",
+      "message": "Wait... why is there a radiant sapphire Temporal Leech clinging affectionately to your greasy elbow? It glows far brighter than anything else you have accomplished all morning, I dare say. Take that luminescent marvel to the Scholar's Study immediately; we shall squeeze every drop of brilliance from it!",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_Pickup_PostMAM.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_Slugs_Pickup_PostMAM.VO_MSG_Slugs_Pickup_PostMAM",
-      "totalDurationSec": 18.4934,
+      "totalDurationSec": 18.6171,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Wait... why is there a radiant sapphire slug clinging affectionately to your greasy elbow?",
+          "text": "Wait... why is there a radiant sapphire Temporal Leech clinging affectionately to your greasy elbow?",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 5.3438,
+          "durationSec": 5.4675,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Pickup_PostMAM__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
           "text": "It glows far brighter than anything else you have accomplished all morning, I dare say.",
-          "timeStamp": 5.5938,
-          "audioOffsetSec": 5.5938,
+          "timeStamp": 5.7175,
+          "audioOffsetSec": 5.7175,
           "durationSec": 5.2661,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Pickup_PostMAM__seg01.wav"
         },
@@ -8565,8 +8565,8 @@
           "index": 2,
           "sender": "master",
           "text": "Take that luminescent marvel to the Scholar's Study immediately; we shall squeeze every drop of brilliance from it!",
-          "timeStamp": 11.1099,
-          "audioOffsetSec": 11.1099,
+          "timeStamp": 11.2336,
+          "audioOffsetSec": 11.2336,
           "durationSec": 7.1335,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Pickup_PostMAM__seg02.wav"
         }
@@ -8578,27 +8578,27 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Slugs/MSG_Slugs_Pickup_PreMAM.MSG_Slugs_Pickup_PreMAM",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Power Slug Collected",
-      "message": "Well, now I have seen everything: a glowing blue snail perched proudly atop your muddy glove. Do not eat it, please; half my apprentices try tasting shiny things before asking their master. Keep the radiant little creature safe until you earn a Scholar's Study to dissect its secrets properly.",
+      "title": "Temporal Leech Collected",
+      "message": "Well, now I have seen everything: a glowing blue leech perched proudly atop your muddy glove. Do not eat it, please; half my apprentices try tasting shiny things before asking their master. Keep the radiant little creature safe until you earn a Scholar's Study to dissect its secrets properly.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_Pickup_PreMAM.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_Slugs_Pickup_PreMAM.VO_MSG_Slugs_Pickup_PreMAM",
-      "totalDurationSec": 18.2354,
+      "totalDurationSec": 18.1602,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Well, now I have seen everything: a glowing blue snail perched proudly atop your muddy glove.",
+          "text": "Well, now I have seen everything: a glowing blue leech perched proudly atop your muddy glove.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 6.0397,
+          "durationSec": 5.9646,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Pickup_PreMAM__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
           "text": "Do not eat it, please; half my apprentices try tasting shiny things before asking their master.",
-          "timeStamp": 6.2897,
-          "audioOffsetSec": 6.2897,
+          "timeStamp": 6.2146,
+          "audioOffsetSec": 6.2146,
           "durationSec": 5.5155,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Pickup_PreMAM__seg01.wav"
         },
@@ -8606,8 +8606,8 @@
           "index": 2,
           "sender": "master",
           "text": "Keep the radiant little creature safe until you earn a Scholar's Study to dissect its secrets properly.",
-          "timeStamp": 12.0553,
-          "audioOffsetSec": 12.0553,
+          "timeStamp": 11.9801,
+          "audioOffsetSec": 11.9801,
           "durationSec": 5.9301,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Pickup_PreMAM__seg02.wav"
         }
@@ -8619,36 +8619,36 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Slugs/MSG_Slugs_Purple.MSG_Slugs_Purple",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Scholar's Study - Purple Power Slugs",
-      "message": "Behold the Purple Power Slug! That royal violet glow matches my finest High Sanctum evening cloak. Positively decadent! Five glowing Power Shards from one stubborn little crawler! Why weren't you hunting these instead of napping by waterfalls? Drain every sparkling sliver of violet lightning, and crank my forges until the valley hums my name.",
+      "title": "Scholar's Study - Purple Temporal Leeches",
+      "message": "Behold the Purple Temporal Leech! That royal violet glow matches my finest High Sanctum evening cloak. Positively decadent! Five glowing Temporal Fragments from one stubborn little crawler! Why weren't you hunting these instead of napping by waterfalls? Drain every sparkling sliver of violet lightning, and crank my forges until the valley hums my name.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_Purple.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_Slugs_Purple.VO_MSG_Slugs_Purple",
-      "totalDurationSec": 23.408,
+      "totalDurationSec": 24.5637,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Behold the Purple Power Slug! That royal violet glow matches my finest High Sanctum evening cloak. Positively decadent!",
+          "text": "Behold the Purple Temporal Leech! That royal violet glow matches my finest High Sanctum evening cloak. Positively decadent!",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 8.9162,
+          "durationSec": 9.2248,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Purple__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
-          "text": "Five glowing Power Shards from one stubborn little crawler! Why weren't you hunting these instead of napping by waterfalls?",
-          "timeStamp": 9.1662,
-          "audioOffsetSec": 9.1662,
-          "durationSec": 6.908,
+          "text": "Five glowing Temporal Fragments from one stubborn little crawler! Why weren't you hunting these instead of napping by waterfalls?",
+          "timeStamp": 9.4748,
+          "audioOffsetSec": 9.4748,
+          "durationSec": 7.7552,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Purple__seg01.wav"
         },
         {
           "index": 2,
           "sender": "master",
           "text": "Drain every sparkling sliver of violet lightning, and crank my forges until the valley hums my name.",
-          "timeStamp": 16.3243,
-          "audioOffsetSec": 16.3243,
+          "timeStamp": 17.48,
+          "audioOffsetSec": 17.48,
           "durationSec": 6.8337,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Purple__seg02.wav"
         }
@@ -8660,27 +8660,27 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Slugs/MSG_Slugs_Scanning.MSG_Slugs_Scanning",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Scholar's Study - Slug Divining",
-      "message": "Slug Divining complete. Your Dowsing Compass now pings straight toward every glowing Power Slug hiding under Elderglen's mossiest cliffs. Go forth and pluck them from their cozy rocks; nobody gets to hoard radiant magic except me!",
+      "title": "Scholar's Study - Leech Divining",
+      "message": "Leech Divining complete. Your Dowsing Compass now pings straight toward every glowing Temporal Leech hiding under Elderglen's mossiest cliffs. Go forth and pluck them from their cozy rocks; nobody gets to hoard radiant magic except me!",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_Scanning.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_Slugs_Scanning.VO_MSG_Slugs_Scanning",
-      "totalDurationSec": 15.2042,
+      "totalDurationSec": 16.6165,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Slug Divining complete. Your Dowsing Compass now pings straight toward every glowing Power Slug hiding under Elderglen's mossiest cliffs.",
+          "text": "Leech Divining complete. Your Dowsing Compass now pings straight toward every glowing Temporal Leech hiding under Elderglen's mossiest cliffs.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 8.5445,
+          "durationSec": 9.9568,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Scanning__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
           "text": "Go forth and pluck them from their cozy rocks; nobody gets to hoard radiant magic except me!",
-          "timeStamp": 8.7945,
-          "audioOffsetSec": 8.7945,
+          "timeStamp": 10.2068,
+          "audioOffsetSec": 10.2068,
           "durationSec": 6.1597,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Scanning__seg01.wav"
         }
@@ -8692,28 +8692,28 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Slugs/MSG_Slugs_SyntheticPowerShard.MSG_Slugs_SyntheticPowerShard",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Scholar's Study - Alchemical Power Shards",
-      "message": "Conjured Power Shards, forged from raw crystal and pure Aldric-grade genius without chasing a single slimy mollusk! The Council of Nine swore artificial shards were impossible... wait until I drop a crate on Vaelen's gouty toes.",
+      "title": "Scholar's Study - Conjured Temporal Fragments",
+      "message": "Conjured Temporal Fragments, forged from raw crystal and pure Aldric-grade genius without chasing a single slimy leech! The Council of Nine swore artificial fragments were impossible... wait until I drop a crate on Vaelen's gouty toes.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_SyntheticPowerShard.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_Slugs_SyntheticPowerShard.VO_MSG_Slugs_SyntheticPowerShard",
-      "totalDurationSec": 15.6046,
+      "totalDurationSec": 15.1719,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Conjured Power Shards, forged from raw crystal and pure Aldric-grade genius without chasing a single slimy mollusk!",
+          "text": "Conjured Temporal Fragments, forged from raw crystal and pure Aldric-grade genius without chasing a single slimy leech!",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 7.9301,
+          "durationSec": 7.6482,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_SyntheticPowerShard__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
-          "text": "The Council of Nine swore artificial shards were impossible... wait until I drop a crate on Vaelen's gouty toes.",
-          "timeStamp": 8.1801,
-          "audioOffsetSec": 8.1801,
-          "durationSec": 7.1745,
+          "text": "The Council of Nine swore artificial fragments were impossible... wait until I drop a crate on Vaelen's gouty toes.",
+          "timeStamp": 7.8982,
+          "audioOffsetSec": 7.8982,
+          "durationSec": 7.0236,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_SyntheticPowerShard__seg01.wav"
         }
       ]
@@ -8724,28 +8724,28 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Slugs/MSG_Slugs_Yellow.MSG_Slugs_Yellow",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Scholar's Study - Yellow Power Slugs",
-      "message": "Yellow Power Slugs: twice the golden sparkle, twice the Power Shard yield, and infinitely more dashing than common blue grubs. Crush one straight into twin Power Shards. Clearly even Elderglen's worms work harder than you do.",
+      "title": "Scholar's Study - Yellow Temporal Leeches",
+      "message": "Yellow Temporal Leeches: twice the golden sparkle, twice the Temporal Fragment yield, and infinitely more dashing than common blue grubs. Crush one straight into twin Temporal Fragments. Clearly even Elderglen's worms work harder than you do.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Slugs_Yellow.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_Slugs_Yellow.VO_MSG_Slugs_Yellow",
-      "totalDurationSec": 15.2696,
+      "totalDurationSec": 16.0298,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Yellow Power Slugs: twice the golden sparkle, twice the Power Shard yield, and infinitely more dashing than common blue grubs.",
+          "text": "Yellow Temporal Leeches: twice the golden sparkle, twice the Temporal Fragment yield, and infinitely more dashing than common blue grubs.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 8.7801,
+          "durationSec": 8.9068,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Yellow__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
-          "text": "Crush one straight into twin Power Shards. Clearly even Elderglen's worms work harder than you do.",
-          "timeStamp": 9.0301,
-          "audioOffsetSec": 9.0301,
-          "durationSec": 5.9895,
+          "text": "Crush one straight into twin Temporal Fragments. Clearly even Elderglen's worms work harder than you do.",
+          "timeStamp": 9.1568,
+          "audioOffsetSec": 9.1568,
+          "durationSec": 6.623,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Slugs_Yellow__seg01.wav"
         }
       ]
@@ -10001,7 +10001,7 @@
       "message": "Master Aldric: Watch how an Archmage multiplies lightning—\n\nEldritch Voice: Harvest.\n\nMaster Aldric: I am harvesting, impatient echo! Keep your nose out!\n\nMaster Aldric: This Astral Ley-Line Augmenter weaves your entire conduit grid into a roaring crescendo, drawn straight from one Somersloop!\n\nMaster Aldric: Wait... why do the runes smell faintly of singed eyebrows?\n\nEldritch Voice: Do not loop the loop-organ, it will shred and tear and unravel the threads, many temples burned.\n\nMaster Aldric: Burned? Obviously those ancient builders skimped on fireproof wards. My genius never scorches, though your boots might!",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_PowerAugmenter.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_AlienTech_PowerAugmenter.VO_MSG_AlienTech_PowerAugmenter",
-      "totalDurationSec": 28.5166,
+      "totalDurationSec": 29.0195,
       "subtitles": [
         {
           "index": 0,
@@ -10035,7 +10035,7 @@
           "text": "This Astral Ley-Line Augmenter weaves your entire conduit grid into a roaring crescendo, drawn straight from one Somersloop!",
           "timeStamp": 9.1,
           "audioOffsetSec": 7.0825,
-          "durationSec": 8.184,
+          "durationSec": 8.6869,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_PowerAugmenter__seg03.wav"
         },
         {
@@ -10043,7 +10043,7 @@
           "sender": "master",
           "text": "Wait... why do the runes smell faintly of singed eyebrows?",
           "timeStamp": 17.8,
-          "audioOffsetSec": 15.6665,
+          "audioOffsetSec": 16.1694,
           "durationSec": 3.7475,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_PowerAugmenter__seg04.wav"
         },
@@ -10060,7 +10060,7 @@
           "sender": "master",
           "text": "Burned? Obviously those ancient builders skimped on fireproof wards. My genius never scorches, though your boots might!",
           "timeStamp": 28.5,
-          "audioOffsetSec": 19.814,
+          "audioOffsetSec": 20.3169,
           "durationSec": 8.4526,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_PowerAugmenter__seg06.wav"
         }
@@ -10133,7 +10133,7 @@
       "message": "Master Aldric: Why build two workshops when my Arcane Workshop Amplifier lets one forge spit out double the goods for free?\n\nMaster Aldric: Slot a Somersloop inside any craft house and watch the surplus overflow.\n\nMaster Aldric: Free ingots! Eat your ledger, Vaelen!\n\nEldritch Voice: Flow-cycles within flow-cycles make explosions into temples into explosions into temples.\n\nEldritch Voice: The spin-sphere of woven windows.\n\nEldritch Voice: Each tiny body contains tinier bodies until the line-layers fold into curves which folds into threads which weave the tapestry.\n\nEldritch Voice: A song of light and leaf and flower, a dance of matter-clouds and-\n\nMaster Aldric: Enough! One more word about flowers and threads and I will dunk this lens in vinegar!\n\nMaster Aldric: Pay no heed to the buzzing poetic pest, Apprentice. Double those forged parts before my tea goes cold.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_ProductionAmplifier.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_AlienTech_ProductionAmplifier.VO_MSG_AlienTech_ProductionAmplifier",
-      "totalDurationSec": 30.8004,
+      "totalDurationSec": 30.3316,
       "subtitles": [
         {
           "index": 0,
@@ -10150,7 +10150,7 @@
           "text": "Slot a Somersloop inside any craft house and watch the surplus overflow.",
           "timeStamp": 8.2,
           "audioOffsetSec": 7.5066,
-          "durationSec": 4.2824,
+          "durationSec": 4.5459,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_ProductionAmplifier__seg01.wav"
         },
         {
@@ -10158,7 +10158,7 @@
           "sender": "master",
           "text": "Free ingots! Eat your ledger, Vaelen!",
           "timeStamp": 14.2,
-          "audioOffsetSec": 12.189,
+          "audioOffsetSec": 12.4525,
           "durationSec": 3.3404,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_ProductionAmplifier__seg02.wav"
         },
@@ -10199,7 +10199,7 @@
           "sender": "master",
           "text": "Enough! One more word about flowers and threads and I will dunk this lens in vinegar!",
           "timeStamp": 39.3,
-          "audioOffsetSec": 15.9294,
+          "audioOffsetSec": 16.1929,
           "durationSec": 6.1178,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_ProductionAmplifier__seg07.wav"
         },
@@ -10208,8 +10208,8 @@
           "sender": "master",
           "text": "Pay no heed to the buzzing poetic pest, Apprentice. Double those forged parts before my tea goes cold.",
           "timeStamp": 45.9,
-          "audioOffsetSec": 22.4471,
-          "durationSec": 8.1033,
+          "audioOffsetSec": 22.7107,
+          "durationSec": 7.371,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_ProductionAmplifier__seg08.wav"
         }
       ]
@@ -10385,10 +10385,10 @@
       "category": "MAM",
       "audioMode": "mixed_alien_preserve",
       "title": "Scholar's Study - Somersloop",
-      "message": "Master Aldric: Marvelous! My notes confirm this Somersloop bends arcane currents straight back onto themselves.\n\nMaster Aldric: I could teach the entire Council of Nine a lesson in perpetual splendor with—\n\nMaster Aldric: Excuse me?\n\nEldritch Voice: Let the effigies harvest until the waves reach our shores. Consume.\n\nMaster Aldric: Effigies? First off, I wear bespoke brocade, not carved wood! Second, who asked for your dining advice?",
+      "message": "Master Aldric: Marvelous! My notes confirm this Somersloop bends arcane currents straight back onto themselves.\n\nMaster Aldric: I could teach the entire Council of Nine a lesson in perpetual splendor. Wait, what is that humming?\n\nMaster Aldric: Excuse me? Who dares speak through my crystal?\n\nEldritch Voice: Let the effigies harvest until the waves reach our shores. Consume.\n\nMaster Aldric: Effigies? First off, I wear bespoke brocade, not carved wood! Second, who asked for your dining advice?",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_Somersloop_Stage1.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_AlienTech_Somersloop_Stage1.VO_MSG_AlienTech_Somersloop_Stage1",
-      "totalDurationSec": 22.8389,
+      "totalDurationSec": 24.5706,
       "subtitles": [
         {
           "index": 0,
@@ -10396,25 +10396,25 @@
           "text": "Marvelous! My notes confirm this Somersloop bends arcane currents straight back onto themselves.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 6.1595,
+          "durationSec": 6.2892,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_Somersloop_Stage1__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
-          "text": "I could teach the entire Council of Nine a lesson in perpetual splendor with—",
+          "text": "I could teach the entire Council of Nine a lesson in perpetual splendor. Wait, what is that humming?",
           "timeStamp": 7.6,
-          "audioOffsetSec": 6.5595,
-          "durationSec": 4.4786,
+          "audioOffsetSec": 6.6892,
+          "durationSec": 6.398,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_Somersloop_Stage1__seg01.wav"
         },
         {
           "index": 2,
           "sender": "master",
-          "text": "Excuse me?",
+          "text": "Excuse me? Who dares speak through my crystal?",
           "timeStamp": 14.3,
-          "audioOffsetSec": 11.4381,
-          "durationSec": 1.2171,
+          "audioOffsetSec": 13.4872,
+          "durationSec": 3.1835,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_Somersloop_Stage1__seg02.wav"
         },
         {
@@ -10430,8 +10430,8 @@
           "sender": "master",
           "text": "Effigies? First off, I wear bespoke brocade, not carved wood! Second, who asked for your dining advice?",
           "timeStamp": 19.8,
-          "audioOffsetSec": 13.0552,
-          "durationSec": 9.5337,
+          "audioOffsetSec": 17.0706,
+          "durationSec": 7.25,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_Somersloop_Stage1__seg04.wav"
         }
       ]
@@ -10446,7 +10446,7 @@
       "message": "Master Aldric: Another Somersloop mastered, and I scarcely had to set down my spiced pear cordial!\n\nMaster Aldric: Every twisted coil in this thing practically begs to multiply my forge outputs.\n\nMaster Aldric: Yes, yes, our pesky crystal-tenant is doubtless clearing its eerie throat to recite spooky riddles again.\n\nMaster Aldric: Spare me the poetry about shores and temples, voice. I'm busy!\n\nMaster Aldric: And don't you dare say—\n\nEldritch Voice: Let the effigies harvest until the waves reach our shores. Consume.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_AlienTech_Somersloop_Stage2.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_AlienTech_Somersloop_Stage2.VO_MSG_AlienTech_Somersloop_Stage2",
-      "totalDurationSec": 24.6844,
+      "totalDurationSec": 24.6142,
       "subtitles": [
         {
           "index": 0,
@@ -10454,7 +10454,7 @@
           "text": "Another Somersloop mastered, and I scarcely had to set down my spiced pear cordial!",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 5.3348,
+          "durationSec": 5.2646,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_Somersloop_Stage2__seg00.wav"
         },
         {
@@ -10462,7 +10462,7 @@
           "sender": "master",
           "text": "Every twisted coil in this thing practically begs to multiply my forge outputs.",
           "timeStamp": 7.5,
-          "audioOffsetSec": 5.7348,
+          "audioOffsetSec": 5.6646,
           "durationSec": 5.0341,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_Somersloop_Stage2__seg01.wav"
         },
@@ -10471,7 +10471,7 @@
           "sender": "master",
           "text": "Yes, yes, our pesky crystal-tenant is doubtless clearing its eerie throat to recite spooky riddles again.",
           "timeStamp": 14.3,
-          "audioOffsetSec": 11.1689,
+          "audioOffsetSec": 11.0986,
           "durationSec": 6.3191,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_Somersloop_Stage2__seg02.wav"
         },
@@ -10480,7 +10480,7 @@
           "sender": "master",
           "text": "Spare me the poetry about shores and temples, voice. I'm busy!",
           "timeStamp": 20.9,
-          "audioOffsetSec": 17.888,
+          "audioOffsetSec": 17.8178,
           "durationSec": 4.517,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_Somersloop_Stage2__seg03.wav"
         },
@@ -10489,7 +10489,7 @@
           "sender": "master",
           "text": "And don't you dare say—",
           "timeStamp": 25.5,
-          "audioOffsetSec": 22.805,
+          "audioOffsetSec": 22.7348,
           "durationSec": 1.6294,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_AlienTech_Somersloop_Stage2__seg04.wav"
         },
@@ -15430,19 +15430,19 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/FlushItem/MSG_PlayerAction_Flush_Powershard_01.MSG_PlayerAction_Flush_Powershard_01",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Aether-Shard Flushed",
-      "message": "A Power Shard? Do you have any idea how many workshops that glowing jewel could overcharge before you drowned it?",
+      "title": "Temporal Fragment Flushed",
+      "message": "A Temporal Fragment? Do you have any idea how many workshops that glowing jewel could overcharge before you drowned it?",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Powershard_01.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_PlayerAction_Flush_Powershard_01.VO_MSG_PlayerAction_Flush_Powershard_01",
-      "totalDurationSec": 7.1838,
+      "totalDurationSec": 7.5891,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "A Power Shard? Do you have any idea how many workshops that glowing jewel could overcharge before you drowned it?",
+          "text": "A Temporal Fragment? Do you have any idea how many workshops that glowing jewel could overcharge before you drowned it?",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 6.9338,
+          "durationSec": 7.3391,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_PlayerAction_Flush_Powershard_01__seg00.wav"
         }
       ]
@@ -15453,19 +15453,19 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/FlushItem/MSG_PlayerAction_Flush_Powershard_02.MSG_PlayerAction_Flush_Powershard_02",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Aether-Shard Flushed",
-      "message": "My ward-glass just flickered in horror! You tossed a priceless Power Shard down the drain like a chipped pebble!",
+      "title": "Temporal Fragment Flushed",
+      "message": "My ward-glass just flickered in horror! You tossed a priceless Temporal Fragment down the drain like a chipped pebble!",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Powershard_02.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_PlayerAction_Flush_Powershard_02.VO_MSG_PlayerAction_Flush_Powershard_02",
-      "totalDurationSec": 7.1407,
+      "totalDurationSec": 7.6037,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "My ward-glass just flickered in horror! You tossed a priceless Power Shard down the drain like a chipped pebble!",
+          "text": "My ward-glass just flickered in horror! You tossed a priceless Temporal Fragment down the drain like a chipped pebble!",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 6.8907,
+          "durationSec": 7.3537,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_PlayerAction_Flush_Powershard_02__seg00.wav"
         }
       ]
@@ -15476,19 +15476,19 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/FlushItem/MSG_PlayerAction_Flush_Powershard_03.MSG_PlayerAction_Flush_Powershard_03",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Aether-Shard Flushed",
-      "message": "Archmage Vaelen would sell his left eyebrow for a single Power Shard, and my Apprentice uses one to test the plumbing!",
+      "title": "Temporal Fragment Flushed",
+      "message": "Archmage Vaelen would sell his left eyebrow for a single Temporal Fragment, and my Apprentice uses one to test the plumbing!",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Powershard_03.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_PlayerAction_Flush_Powershard_03.VO_MSG_PlayerAction_Flush_Powershard_03",
-      "totalDurationSec": 7.1594,
+      "totalDurationSec": 8.4061,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Archmage Vaelen would sell his left eyebrow for a single Power Shard, and my Apprentice uses one to test the plumbing!",
+          "text": "Archmage Vaelen would sell his left eyebrow for a single Temporal Fragment, and my Apprentice uses one to test the plumbing!",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 6.9094,
+          "durationSec": 8.1561,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_PlayerAction_Flush_Powershard_03__seg00.wav"
         }
       ]
@@ -15615,18 +15615,18 @@
       "category": "PlayerActions",
       "audioMode": "custom_full",
       "title": "Forbidden Item Flushed",
-      "message": "My own warning plaque clearly forbids dumping Spent Void-Ash, Power Slugs, or raw ore down that chute. Illiteracy is no excuse!",
+      "message": "My own warning plaque clearly forbids dumping Spent Void-Ash, Temporal Leeches, or raw ore down that chute. Illiteracy is no excuse!",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_SignItem_01.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_PlayerAction_Flush_SignItem_01.VO_MSG_PlayerAction_Flush_SignItem_01",
-      "totalDurationSec": 9.8006,
+      "totalDurationSec": 9.1847,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "My own warning plaque clearly forbids dumping Spent Void-Ash, Power Slugs, or raw ore down that chute. Illiteracy is no excuse!",
+          "text": "My own warning plaque clearly forbids dumping Spent Void-Ash, Temporal Leeches, or raw ore down that chute. Illiteracy is no excuse!",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 9.5506,
+          "durationSec": 8.9347,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_PlayerAction_Flush_SignItem_01__seg00.wav"
         }
       ]
@@ -15963,7 +15963,7 @@
       "message": "You flushed a priceless Somersloop down the garderobe? Do you know how many centuries that eerie relic sang before meeting you?",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Somersloop_01.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_PlayerAction_Flush_Somersloop_01.VO_MSG_PlayerAction_Flush_Somersloop_01",
-      "totalDurationSec": 8.2308,
+      "totalDurationSec": 8.7983,
       "subtitles": [
         {
           "index": 0,
@@ -15971,7 +15971,7 @@
           "text": "You flushed a priceless Somersloop down the garderobe? Do you know how many centuries that eerie relic sang before meeting you?",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 7.9808,
+          "durationSec": 8.5483,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_PlayerAction_Flush_Somersloop_01__seg00.wav"
         }
       ]
@@ -16009,7 +16009,7 @@
       "message": "That Somersloop could have doubled our workshop yields and turned Vaelen green, yet you fed it to damp gravel.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_PlayerAction_Flush_Somersloop_05.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_PlayerAction_Flush_Somersloop_05.VO_MSG_PlayerAction_Flush_Somersloop_05",
-      "totalDurationSec": 7.7104,
+      "totalDurationSec": 8.2997,
       "subtitles": [
         {
           "index": 0,
@@ -16017,7 +16017,7 @@
           "text": "That Somersloop could have doubled our workshop yields and turned Vaelen green, yet you fed it to damp gravel.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 7.4604,
+          "durationSec": 8.0497,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_PlayerAction_Flush_Somersloop_05__seg00.wav"
         }
       ]

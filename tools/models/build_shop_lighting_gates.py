@@ -87,6 +87,12 @@ def _build_hall_chandelier(mats: dict[str, bpy.types.Material], col: bpy.types.C
         px, py = 5.15 * ca, 5.15 * sa
         parts.append(sc.part(f"HC_LanternCup_{i}", mp.bm_cylinder((px, py, -0.42), 0.26, 0.14, 8, "Z"), brass, col, bevel=0.0))
         parts.append(sc.part(f"HC_LanternFlame_{i}", mp.bm_cylinder((px, py, -0.72), 0.20, 0.26, 8, "Z", radius2=0.14), gold, col, bevel=0.0))
+
+    # Power feed: vanilla PowerConnection (Root) Actor (0, -600, -60) -> Blender (0, +6.00, -0.60).
+    # Iron conduit arm reaches out past the +Y lantern to a brass insulator whose outer face is the wire point.
+    parts.append(sc.part("HC_PowerArm", mp.bm_beam((0.0, 5.30, -0.58), (0.0, 5.90, -0.60), 0.12, 0.12), iron, col, 0.006))
+    parts.append(sc.part("HC_PowerBracket", mp.bm_beam((0.0, 5.05, -0.20), (0.0, 5.80, -0.56), 0.08, 0.08), iron, col, 0.004))
+    parts.append(sc.part("HC_PowerInsulator", mp.bm_cylinder((0.0, 5.92, -0.60), 0.10, 0.16, 10, "Y", radius2=0.07), brass, col, bevel=0.0))
     return parts
 
 
@@ -127,6 +133,14 @@ def _build_beacon_mast_tower(mats: dict[str, bpy.types.Material], col: bpy.types
     # Central iron cable conduit + top brass trunnion saddle for SM_FloodLight_02
     parts.append(sc.part("BMT_CorePipe", mp.bm_cylinder((0.0, 0.0, 18.0), 0.20, 32.0, 8, "Z"), brass, col, bevel=0.0))
     parts.append(sc.part("BMT_TopCradle", mp.bm_box((-0.20, 0.0, 34.00), (1.70, 2.75, 0.44)), iron, col, 0.015))
+
+    # Power feed: vanilla PowerConnection (mesh proxy) MeshLocal (-141.5, -3.4, 784.2) -> Blender (-1.415, +0.034, 7.842).
+    # Forged junction bracket cantilevers off the central conduit to a brass insulator ending on the wire point.
+    pz, py = 7.842, 0.034
+    parts.append(sc.part("BMT_PowerBracket", mp.bm_beam((-0.15, py, pz), (-1.24, py, pz), 0.16, 0.16), iron, col, 0.008))
+    parts.append(sc.part("BMT_PowerStrut", mp.bm_beam((-0.15, py, pz - 0.85), (-1.10, py, pz - 0.06), 0.10, 0.10), iron, col, 0.006))
+    parts.append(sc.part("BMT_PowerJunction", mp.bm_box((-1.14, py, pz), (0.22, 0.30, 0.30)), iron, col, 0.01))
+    parts.append(sc.part("BMT_PowerInsulator", mp.bm_cylinder((-1.33, py, pz), 0.10, 0.17, 10, "X", radius2=0.07), brass, col, bevel=0.0))
     return parts
 
 
@@ -143,6 +157,11 @@ def _build_beacon_wall_mount(mats: dict[str, bpy.types.Material], col: bpy.types
     for sy in (-0.84, 0.84):
         parts.append(sc.part(f"BWM_Gusset_{sy}", mp.bm_beam((0.16, sy, -0.82), (0.72, sy, -0.05), 0.16, 0.18), iron, col, 0.008))
         parts.append(sc.part(f"BWM_Trunnion_{sy}", mp.bm_cylinder((0.57, sy * 1.10, 0.05), 0.14, 0.18, 10, "Y"), brass, col, bevel=0.0))
+
+    # Power feed: vanilla PowerConnection (Root) Actor (27.5, 0, -94.2) -> Blender (+0.275, 0, -0.942).
+    # Iron junction box on the wall plate foot with a brass stud whose face is the wire point.
+    parts.append(sc.part("BWM_PowerJunction", mp.bm_box((0.195, 0.0, -0.90), (0.13, 0.30, 0.20)), iron, col, 0.01))
+    parts.append(sc.part("BWM_PowerStud", mp.bm_cylinder((0.268, 0.0, -0.942), 0.06, 0.016, 10, "X"), brass, col, bevel=0.0))
     return parts
 
 
@@ -189,6 +208,11 @@ def _build_lantern_switchboard(mats: dict[str, bpy.types.Material], col: bpy.typ
     for idx, (sx, gmat) in enumerate(((-0.46, ember), (0.0, cyan), (0.46, ember))):
         parts.append(sc.part(f"LSB_DialRing_{idx}", mp.bm_cylinder((sx, 0.27, 1.82), 0.18, 0.07, 12, "Y"), brass, col, bevel=0.0))
         parts.append(sc.part(f"LSB_DialCore_{idx}", mp.bm_cylinder((sx, 0.30, 1.82), 0.13, 0.04, 12, "Y"), gmat, col, bevel=0.0))
+
+    # Downstream power feed: vanilla DownstreamConnection (mesh proxy) (79.5, 0, 272.0) -> Blender (+0.795, 0, 2.720).
+    # Brass insulator post rising from the right iron stile; its cap top is the wire point.
+    parts.append(sc.part("LSB_PowerPost", mp.bm_cylinder((0.795, 0.0, 2.54), 0.055, 0.30, 10, "Z"), iron, col, bevel=0.0))
+    parts.append(sc.part("LSB_PowerInsulator", mp.bm_cylinder((0.795, 0.0, 2.665), 0.09, 0.11, 10, "Z", radius2=0.06), brass, col, bevel=0.0))
     return parts
 
 

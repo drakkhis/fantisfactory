@@ -897,11 +897,23 @@ def build_runed_deep_bore_mk3() -> None:
     parts.append(_p("DBM3_CrownPulley", mp.bm_spoked_wheel((0.0, 0.0, 15.05), "X", 0.92, 0.22, 0.26, 6, 0.07, 14), gold, col, 0.0))
     parts.append(_p("DBM3_CrownBeacon", mp.bm_octa_crystal((0.0, 0.0, 19.55), 0.36, 0.78), violet, col, 0.0, smooth=False))
 
-    # Power=(+1.391, -0.208, 17.985), Ind=(0, -7.648, 2.500)
+    # Power=(+1.391, -0.208, 17.985), Ind=(0, -7.648, 2.500), Ladder=(+2.50, -3.10, 0.48..8.48)
     t5_mach._add_power_truss(parts, "DBM3_Power", (1.391, -0.208, 17.985), 16.20, (0.80, -0.15, 16.80), iron, copper, brass, col)
     parts.append(_p("DBM3_IndPlinth", mp.bm_box((0.0, -7.76, 2.28), (0.86, 0.72, 0.26)), basalt, col, 0.015))
     parts.append(_p("DBM3_IndCap", mp.bm_box((0.0, -7.78, 2.42), (0.74, 0.62, 0.12)), iron, col, 0.01))
     parts.append(_p("DBM3_IndPad", mp.bm_box((0.0, -7.79, 2.49), (0.62, 0.52, 0.06)), gold, col, 0.01))
+
+    lad_x, lad_y = 2.50, -3.10
+    lad_z0, lad_z1 = 0.48, 8.40
+    for sy_r in (-0.26, 0.26):
+        parts.append(_p(f"DBM3_LadRail_{sy_r:.2f}", mp.bm_box((lad_x, lad_y + sy_r, 0.5 * (lad_z0 + lad_z1)), (0.09, 0.09, lad_z1 - lad_z0)), iron, col, 0.008))
+    for ri in range(19):
+        rz = lad_z0 + 0.25 + ri * 0.42
+        parts.append(_p(f"DBM3_LadRung_{ri}", mp.bm_cylinder((lad_x, lad_y, rz), 0.032, 0.52, 8, "Y"), brass, col, 0.0))
+    for bz, tx, ty in ((1.60, 1.65, -3.10), (3.80, 1.65, -3.10), (6.20, 1.95, -2.15), (8.20, 1.65, -1.65)):
+        for sy_r in (-0.26, 0.26):
+            parts.append(_p(f"DBM3_LadStrut_{bz:.1f}_{sy_r:.2f}", mp.bm_beam((lad_x - 0.04, lad_y + sy_r, bz), (tx, ty + sy_r * 0.5, bz), 0.09, 0.09), iron, col, 0.006))
+    parts.append(_p("DBM3_LadWalkway", mp.bm_box((2.15, -2.65, 6.20), (0.85, 1.15, 0.22)), mahog, col, 0.015))
 
     sockets = [(f"foot_{i:02d}", coord) for i, coord in enumerate(foot_coords, start=1)]
     ucx_boxes = [

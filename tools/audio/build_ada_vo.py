@@ -394,6 +394,7 @@ def emit_generated_inl(master_entries: list[dict[str, Any]], inl_path: Path) -> 
         "struct FFantisNarrativeOverrideSpec",
         "{",
         "\tconst TCHAR* AssetName;",
+        "\tconst TCHAR* Category;",
         "\tconst TCHAR* MessageObjectPath;",
         "\tconst TCHAR* Title;",
         "\tconst TCHAR* Message;",
@@ -431,7 +432,8 @@ def emit_generated_inl(master_entries: list[dict[str, Any]], inl_path: Path) -> 
         sw_path = msg.get("ueSoundWavePath") or ""
         arr_name = f"GFantisNarrativeSubtitles_{i}"
         lines.append(
-            f"\t{{ TEXT(\"{cpp_escape(msg['assetName'])}\"), TEXT(\"{cpp_escape(msg['ueObjectPath'])}\"), "
+            f"\t{{ TEXT(\"{cpp_escape(msg['assetName'])}\"), TEXT(\"{cpp_escape(msg.get('category', 'Unknown'))}\"), "
+            f"TEXT(\"{cpp_escape(msg['ueObjectPath'])}\"), "
             f"TEXT(\"{cpp_escape(msg['title'])}\"), TEXT(\"{cpp_escape(msg['message'])}\"), "
             f"{mode_enum}, TEXT(\"{cpp_escape(sw_path)}\"), {msg['totalDurationSec']:.4f}f, "
             f"{arr_name}, UE_ARRAY_COUNT({arr_name}) }},"

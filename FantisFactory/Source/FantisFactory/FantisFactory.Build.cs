@@ -31,6 +31,7 @@ public class FantisFactory : ModuleRules
 		if (Target.Type != TargetRules.TargetType.Server)
 		{
 			PrivateDependencyModuleNames.AddRange(new string[] {
+				"ApplicationCore",
 				"MediaAssets",
 				"LevelSequence",
 				"MovieScene",

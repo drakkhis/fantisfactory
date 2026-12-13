@@ -2,6 +2,29 @@
 
 #include "CoreMinimal.h"
 
+struct FFantisNarrativeSubtitleLineInfo
+{
+	int32 Index = 0;
+	FString SenderKind;
+	FString Text;
+	float TimeStamp = 0.0f;
+	float AudioOffsetSec = 0.0f;
+	float DurationSec = 0.0f;
+};
+
+struct FFantisNarrativeClipInfo
+{
+	FString AssetName;
+	FString Category;
+	FString Title;
+	FString AudioModeLabel;
+	bool bIsMixedAlien = false;
+	bool bIsFixedTimeline = false;
+	float TotalDurationSec = 0.0f;
+	FString FirstLinePreview;
+	TArray<FFantisNarrativeSubtitleLineInfo> Subtitles;
+};
+
 /**
  * Patches vanilla Satisfactory ADA senders, UFGMessage assets, and UFGAudioMessage
  * playback at runtime with Master Aldric fantasy texts and synthesized voiceovers.
@@ -18,4 +41,9 @@ public:
 	static bool StartOutroVoice(class UWorld* World, float StartOffsetSec = 0.0f);
 	static void StopOutroVoice();
 	static bool IsOutroVoiceActive();
+
+	static void GetAllNarrativeClips(TArray<FFantisNarrativeClipInfo>& OutClips);
+	static bool PlayNarrativeClipByAssetName(class UWorld* World, const FString& AssetName);
+	static void StopActiveNarrativeClip(class UWorld* World);
+	static FString GetActiveNarrativeClipAssetName(class UWorld* World);
 };

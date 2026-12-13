@@ -67,7 +67,7 @@ AFFBuildableWindmill::AFFBuildableWindmill()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Build_TimberWindmill_Desc",
-		"Fuel-free medieval timber windmill harnessing hillside winds. Generates 14-28 MW scaled by altitude, hilltop spacing (28 m clear radius), and gentle gusts. Press [E] to engage or release the wooden brake.");
+		"Fuel-free medieval timber windmill harnessing hillside winds. Generates 14-28 MW scaled by altitude, hilltop spacing (28 m clear radius), and gentle gusts. Press [E] to inspect wind output or engage the brake.");
 
 	mWindmillBaseMW = FantisFactoryCore::kTier1WindmillBaseMW;
 	mWindmillSpacingRadiusCm = FantisFactoryCore::kWindmillSpacingRadiusCm;
@@ -79,7 +79,8 @@ AFFBuildableWindmill::AFFBuildableWindmill()
 	mPowerProduction = FantisFactoryCore::kTier1WindmillNominalMW;
 	mHologramClass = AFGFactoryHologram::StaticClass();
 	mIsUseable = true;
-	mInteractWidgetSoftClass = nullptr;
+	mInteractWidgetSoftClass = TSoftClassPtr<UFGInteractWidget>(
+		FSoftObjectPath(TEXT("/Game/FactoryGame/Buildable/-Shared/Widgets/Widget_GeoThermal_Generator.Widget_GeoThermal_Generator_C")));
 	mInteractionRegisterPlayerWithCircuit = true;
 
 	mAllowColoring = true;
@@ -254,7 +255,8 @@ void AFFBuildableWindmill::BeginPlay()
 		mPowerConnection->SetPowerInfo(GetPowerInfo());
 	}
 
-	Super::BeginPlay();
+	// Bypass AFGBuildableGeneratorGeoThermal::BeginPlay (geyser node binding) and run AFGBuildableGenerator::BeginPlay.
+	AFGBuildableGenerator::BeginPlay();
 
 	if (IsValid(mPowerConnection) && mPowerConnection->GetPowerInfo() != GetPowerInfo())
 	{
@@ -287,6 +289,11 @@ void AFFBuildableWindmill::BeginPlay()
 #endif
 }
 
+void AFFBuildableWindmill::Destroyed()
+{
+	AFGBuildableGenerator::Destroyed();
+}
+
 void AFFBuildableWindmill::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 #if !UE_SERVER
@@ -297,7 +304,22 @@ void AFFBuildableWindmill::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 #endif
 	NotifyNearbyWindmillsOfRemoval();
-	Super::EndPlay(EndPlayReason);
+	AFGBuildableGenerator::EndPlay(EndPlayReason);
+}
+
+void AFFBuildableWindmill::PostLoadGame_Implementation(int32 saveVersion, int32 gameVersion)
+{
+	AFGBuildableGenerator::PostLoadGame_Implementation(saveVersion, gameVersion);
+}
+
+void AFFBuildableWindmill::Factory_Tick(float dt)
+{
+	AFGBuildableGenerator::Factory_Tick(dt);
+}
+
+void AFFBuildableWindmill::OnRep_IsProducing()
+{
+	AFGBuildableGenerator::OnRep_IsProducing();
 }
 
 void AFFBuildableWindmill::RecomputeLocalSiteEfficiency()
@@ -331,6 +353,13 @@ void AFFBuildableWindmill::RecomputeLocalSiteEfficiency()
 
 	if (HasAuthority())
 	{
+		const float MinOutputMW = FantisFactoryCore::ComputeWindmillOutputMW(mWindmillBaseMW, AltMult, SpaceMult, 0.88f);
+		const float MaxOutputMW = FantisFactoryCore::ComputeWindmillOutputMW(mWindmillBaseMW, AltMult, SpaceMult, 1.12f);
+		const float NominalOutputMW = FantisFactoryCore::ComputeWindmillOutputMW(mWindmillBaseMW, AltMult, SpaceMult, 1.0f);
+		mMinPowerProduction = MinOutputMW;
+		mMaxPowerProduction = MaxOutputMW;
+		mPowerProduction = NominalOutputMW;
+
 		const float BreezeMult = mAtomicBreezeMult.load(std::memory_order_relaxed);
 		const float OutputMW = IsProductionPaused()
 			? 0.0f
@@ -403,6 +432,7 @@ void AFFBuildableWindmill::Factory_StartPowerProduction_Implementation()
 
 	if (HasAuthority())
 	{
+		mPowerProduction = OutputMW;
 		if (UFGPowerInfoComponent* PowerInfo = GetPowerInfo())
 		{
 			PowerInfo->SetDynamicProductionCapacity(0.0f);
@@ -428,6 +458,7 @@ void AFFBuildableWindmill::Factory_TickPowerProduction_Implementation(float dt)
 
 	if (HasAuthority())
 	{
+		mPowerProduction = OutputMW;
 		if (UFGPowerInfoComponent* PowerInfo = GetPowerInfo())
 		{
 			PowerInfo->SetDynamicProductionCapacity(0.0f);
@@ -441,6 +472,8 @@ void AFFBuildableWindmill::Factory_StopPowerProduction_Implementation()
 	mAtomicCurrentOutputMW.store(0.0f, std::memory_order_relaxed);
 	if (HasAuthority())
 	{
+		mPowerProduction = 0.0f;
+		mReplicatedOutputMW = 0.0f;
 		if (UFGPowerInfoComponent* PowerInfo = GetPowerInfo())
 		{
 			PowerInfo->SetDynamicProductionCapacity(0.0f);
@@ -526,26 +559,6 @@ void AFFBuildableWindmill::Tick(float DeltaSeconds)
 #endif
 }
 
-void AFFBuildableWindmill::OnUse_Implementation(AFGCharacterPlayer* byCharacter, const FUseState& state)
-{
-	if (HasAuthority())
-	{
-		const bool bNowPaused = !IsProductionPaused();
-		SetIsProductionPaused(bNowPaused);
-		if (bNowPaused)
-		{
-			mAtomicCurrentOutputMW.store(0.0f, std::memory_order_relaxed);
-			mReplicatedOutputMW = 0.0f;
-			if (UFGPowerInfoComponent* PowerInfo = GetPowerInfo())
-			{
-				PowerInfo->SetDynamicProductionCapacity(0.0f);
-				PowerInfo->SetBaseProduction(0.0f);
-			}
-		}
-	}
-	Super::OnUse_Implementation(byCharacter, state);
-}
-
 FText AFFBuildableWindmill::GetLookAtDecription_Implementation(AFGCharacterPlayer* byCharacter, const FUseState& state) const
 {
 	AFGPlayerController* PC = Cast<AFGPlayerController>(byCharacter ? byCharacter->GetController() : nullptr);
@@ -572,12 +585,12 @@ FText AFFBuildableWindmill::GetLookAtDecription_Implementation(AFGCharacterPlaye
 
 	const FString DescStr = IsProductionPaused()
 		? FString::Printf(
-			TEXT("Press [%s] to Release Brake - %s (Braked | 0.0 MW | %s)"),
+			TEXT("Press [%s] to Inspect %s (Standby | 0.0 MW | %s)"),
 			*KeyText.ToString(),
 			mWindmillDisplayLabel,
 			GridStr)
 		: FString::Printf(
-			TEXT("Press [%s] to Brake %s (%.1f MW | Alt +%d%% | %s | Breeze %s | %s)"),
+			TEXT("Press [%s] to Inspect %s (%.1f MW | Alt +%d%% | %s | Breeze %s | %s)"),
 			*KeyText.ToString(),
 			mWindmillDisplayLabel,
 			OutputMW,
@@ -595,7 +608,7 @@ AFFBuildableMasonryWindmill::AFFBuildableMasonryWindmill()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Build_MasonryWindmill_Desc",
-		"Tall dressed-stone smock windmill with brass fantail vane. Fuel-free generation of 44-88 MW scaled by altitude, hilltop spacing (36 m clear radius), and gentle gusts. Press [E] to engage or release the iron brake.");
+		"Tall dressed-stone smock windmill with brass fantail vane. Fuel-free generation of 44-88 MW scaled by altitude, hilltop spacing (36 m clear radius), and gentle gusts. Press [E] to inspect wind output or engage the brake.");
 
 	mWindmillBaseMW = FantisFactoryCore::kTier3MasonryWindmillBaseMW;
 	mWindmillSpacingRadiusCm = FantisFactoryCore::kTier3MasonryWindmillSpacingRadiusCm;
@@ -648,7 +661,7 @@ AFFBuildableAetherWindSpire::AFFBuildableAetherWindSpire()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Build_AetherWindSpire_Desc",
-		"Monumental mithril-trussed arcane spire with glowing aether-vein sails. Fuel-free generation of 140-252 MW scaled by elevation, clear tower spacing (45 m radius), and mountain gusts. Press [E] to engage or release the iron brake.");
+		"Monumental mithril-trussed arcane spire with glowing aether-vein sails. Fuel-free generation of 140-252 MW scaled by elevation, clear tower spacing (45 m radius), and mountain gusts. Press [E] to inspect wind output or engage the brake.");
 
 	mWindmillBaseMW = FantisFactoryCore::kTier6AetherWindSpireBaseMW;
 	mWindmillSpacingRadiusCm = FantisFactoryCore::kTier6AetherWindSpireSpacingRadiusCm;

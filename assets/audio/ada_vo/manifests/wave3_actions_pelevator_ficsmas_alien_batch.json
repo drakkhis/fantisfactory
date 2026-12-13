@@ -1244,7 +1244,7 @@
     },
     {
       "id": "MSG_PlayerAction_Flush_Powershard_01__seg00",
-      "text": "A Power Shard? Do you have any idea how many workshops that glowing jewel could overcharge before you drowned it?",
+      "text": "A Temporal Fragment? Do you have any idea how many workshops that glowing jewel could overcharge before you drowned it?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1253,7 +1253,7 @@
     },
     {
       "id": "MSG_PlayerAction_Flush_Powershard_02__seg00",
-      "text": "My ward-glass just flickered in horror! You tossed a priceless Power Shard down the drain like a chipped pebble!",
+      "text": "My ward-glass just flickered in horror! You tossed a priceless Temporal Fragment down the drain like a chipped pebble!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1262,7 +1262,7 @@
     },
     {
       "id": "MSG_PlayerAction_Flush_Powershard_03__seg00",
-      "text": "Archmage Vaelen would sell his left eyebrow for a single Power Shard, and my Apprentice uses one to test the plumbing!",
+      "text": "Archmage Vaelen would sell his left eyebrow for a single Temporal Fragment, and my Apprentice uses one to test the plumbing!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1316,7 +1316,7 @@
     },
     {
       "id": "MSG_PlayerAction_Flush_SignItem_01__seg00",
-      "text": "My own warning plaque clearly forbids dumping Spent Void-Ash, Power Slugs, or raw ore down that chute. Illiteracy is no excuse!",
+      "text": "My own warning plaque clearly forbids dumping Spent Void-Ash, Temporal Leeches, or raw ore down that chute. Illiteracy is no excuse!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",

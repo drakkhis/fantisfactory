@@ -240,16 +240,21 @@ def _make_power_tower_parts(mats: dict[str, bpy.types.Material], col: bpy.types.
         parts.append(_p(f"Twr_LowStrut_{sy_arm:.1f}", mp.bm_beam((0.0, sy_arm * 0.55, 10.65), (0.0, sy_arm, 12.05), 0.20, 0.20), iron, col, 0.01))
         _add_bell_insulator(parts, f"Twr_LowBell_{sy_arm:.1f}", (0.0, sy_arm, 11.75), mats, col, hang_dir=-1.0)
 
-    # 4. High-Tension Sweeping Y-Axis Crown at Z=27.1..30.0m (PowerTowerConnection (0,0,2770), matches vanilla Y=+-6.9m)
+    # 4. High-Tension Sweeping Y-Axis Crown at Z=27.1..30.0m (PowerTowerConnection (0,0,2770), wire_locs Y=+-6.10m, Z=24.50m)
     parts.append(_p("Twr_CrownDeck", mp.bm_box((0.0, 0.0, 27.15), (2.75, 2.75, 0.52)), stone, col, 0.025))
     parts.append(_p("Twr_CrownCornice", mp.bm_box((0.0, 0.0, 27.46), (2.92, 2.92, 0.18)), brass, col, 0.015))
-    parts.append(_p("Twr_CrownArmMain", mp.bm_box((0.0, 0.0, 27.78), (0.62, 12.40, 0.40)), iron, col, 0.02))
-    parts.append(_p("Twr_CrownArmCap", mp.bm_box((0.0, 0.0, 28.04), (0.72, 12.60, 0.16)), gold, col, 0.012))
+    parts.append(_p("Twr_CrownArmMain", mp.bm_box((0.0, 0.0, 27.78), (0.62, 12.80, 0.40)), iron, col, 0.02))
+    parts.append(_p("Twr_CrownArmCap", mp.bm_box((0.0, 0.0, 28.04), (0.72, 13.00, 0.16)), gold, col, 0.012))
     for sy_cr in (-1.0, 1.0):
         parts.append(_p(f"Twr_CrownKnee_{sy_cr:.0f}", mp.bm_beam((0.0, sy_cr * 1.15, 24.40), (0.0, sy_cr * 5.20, 27.62), 0.26, 0.26), iron, col, 0.012))
         parts.append(_p(f"Twr_CrownTie_{sy_cr:.0f}", mp.bm_beam((0.0, sy_cr * 2.15, 27.85), (0.0, sy_cr * 4.50, 28.65), 0.16, 0.16), brass, col, 0.008))
-        _add_bell_insulator(parts, f"Twr_HiBellOut_{sy_cr:.0f}", (0.0, sy_cr * 5.65, 27.52), mats, col, hang_dir=-1.0)
         _add_bell_insulator(parts, f"Twr_HiBellIn_{sy_cr:.0f}", (0.0, sy_cr * 3.45, 27.52), mats, col, hang_dir=-1.0)
+        # Drop hanger post from outer crossbar (Z=27.60m) down to exact wire_loc (0, +-6.10, 24.50) so wires & zip-lines clear the tower
+        dy = sy_cr * 6.10
+        parts.append(_p(f"Twr_HiDropCollar_{sy_cr:.0f}", mp.bm_box((0.0, dy, 27.54), (0.44, 0.44, 0.20)), brass, col, 0.01))
+        parts.append(_p(f"Twr_HiDropPost_{sy_cr:.0f}", mp.bm_box((0.0, dy, 26.46), (0.28, 0.28, 2.28)), iron, col, 0.012))
+        _add_bell_insulator(parts, f"Twr_HiBellDrop_{sy_cr:.0f}", (0.0, dy, 25.32), mats, col, hang_dir=-1.0)
+        parts.append(_p(f"Twr_HiDropLug_{sy_cr:.0f}", mp.bm_cylinder((0.0, dy, 24.48), 0.12, 0.14, 10, "Z"), brass, col, 0.008))
 
     parts.append(_p("Twr_CrownOrbBase", mp.bm_cylinder((0.0, 0.0, 28.25), 0.85, 0.36, 12, "Z"), brass, col, 0.015))
     parts.append(_p("Twr_CrownOrb", mp.bm_cylinder((0.0, 0.0, 28.75), 0.56, 0.92, 12, "Z"), cyan, col, 0.015))

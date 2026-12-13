@@ -502,6 +502,23 @@ def build_guild_shaping_mill() -> int:
     parts.append(mp.create_part("Indicator_Brace", mp.bm_beam((-2.20, 2.45, ind_z - 0.68), (ind_x, ind_y - 0.15, ind_z), 0.10, 0.10), mat_iron, export_col, 0.0))
     parts.append(mp.create_part("Indicator_Pad", mp.bm_box((ind_x, ind_y, ind_z - 0.04), (0.32, 0.32, 0.12)), mat_iron, export_col, 0.0))
 
+    # 10. Sculpted Timber & Wrought-Iron Maintenance Ladder on +X side = Blender (+2.52, -1.95, 0.45..5.70)
+    #     Aligned to relocated BP_LadderComponent_C at UE (+265, +195, 310) cm, Yaw=180 (clear of flywheel & indicator light).
+    lad_x, lad_y = 2.52, -1.95
+    lad_z0, lad_z1 = 0.45, 5.70
+    lad_h = lad_z1 - lad_z0
+    lad_cz = 0.5 * (lad_z0 + lad_z1)
+    for sy_r in (-0.24, 0.24):
+        parts.append(mp.create_part(f"Sawmill_LadRail_{sy_r:.2f}", mp.bm_box((lad_x, lad_y + sy_r, lad_cz), (0.08, 0.08, lad_h)), mat_oak, export_col, 0.008))
+    n_rungs = 13
+    for ri in range(n_rungs):
+        rz = lad_z0 + 0.22 + ri * 0.42
+        parts.append(mp.create_part(f"Sawmill_LadRung_{ri}", mp.bm_cylinder((lad_x, lad_y, rz), 0.032, 0.48, 8, "Y"), mat_iron, export_col, 0.0))
+    for bz in (0.45, 2.55, 5.40):
+        for sy_r in (-0.24, 0.24):
+            parts.append(mp.create_part(f"Sawmill_LadBracket_{bz:.1f}_{sy_r:.2f}", mp.bm_beam((lad_x - 0.04, lad_y + sy_r, bz), (2.20, lad_y + sy_r, bz), 0.10, 0.10), mat_iron, export_col, 0.006))
+    parts.append(mp.create_part("Sawmill_LadTopStep", mp.bm_box((2.32, lad_y, 5.42), (0.46, 0.68, 0.14)), mat_oak, export_col, 0.01))
+
     ucx_boxes = [
         ("UCX_SM_FF_TimberSawmill_01", (0.0, 0.0, 2.85), (4.85, 5.20, 5.70)),
         ("UCX_SM_FF_TimberSawmill_02", (0.0, 0.0, 1.20), (2.80, 6.24, 2.40)),

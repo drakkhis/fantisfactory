@@ -1,5 +1,5 @@
 {
-  "count": 1229,
+  "count": 1238,
   "entries": [
     {
       "category": "World & Lore Terms",
@@ -548,6 +548,18 @@
       "abbrev": "Cobalt Bauble",
       "assetIds": [
         "Desc_XmasBall2_C"
+      ],
+      "sources": [
+        "FantisProgressionContent.cpp (kItemOverrides)"
+      ]
+    },
+    {
+      "category": "Resources & Parts",
+      "original": "Blue Power Slug",
+      "new": "Blue Temporal Leech",
+      "abbrev": "Blue Leech",
+      "assetIds": [
+        "Desc_Crystal_C"
       ],
       "sources": [
         "FantisProgressionContent.cpp (kItemOverrides)"
@@ -1719,11 +1731,35 @@
     },
     {
       "category": "Resources & Parts",
+      "original": "Power Shard",
+      "new": "Temporal Fragment",
+      "abbrev": "Fragment",
+      "assetIds": [
+        "Desc_CrystalShard_C"
+      ],
+      "sources": [
+        "FantisProgressionContent.cpp (kItemOverrides)"
+      ]
+    },
+    {
+      "category": "Resources & Parts",
       "original": "Pressure Conversion Cube",
       "new": "Arcane Containment Cube",
       "abbrev": "Containment Cube",
       "assetIds": [
         "Desc_PressureConversionCube_C"
+      ],
+      "sources": [
+        "FantisProgressionContent.cpp (kItemOverrides)"
+      ]
+    },
+    {
+      "category": "Resources & Parts",
+      "original": "Purple Power Slug",
+      "new": "Purple Temporal Leech",
+      "abbrev": "Purple Leech",
+      "assetIds": [
+        "Desc_Crystal_mk3_C"
       ],
       "sources": [
         "FantisProgressionContent.cpp (kItemOverrides)"
@@ -2216,6 +2252,30 @@
       "abbrev": "Logs",
       "assetIds": [
         "Desc_Wood_C"
+      ],
+      "sources": [
+        "FantisProgressionContent.cpp (kItemOverrides)"
+      ]
+    },
+    {
+      "category": "Resources & Parts",
+      "original": "Yellow Power Slug",
+      "new": "Yellow Temporal Leech",
+      "abbrev": "Yellow Leech",
+      "assetIds": [
+        "Desc_Crystal_mk2_C"
+      ],
+      "sources": [
+        "FantisProgressionContent.cpp (kItemOverrides)"
+      ]
+    },
+    {
+      "category": "Equipment & Tools",
+      "original": "Blade Runners",
+      "new": "Wind Riders",
+      "abbrev": "Wind Riders",
+      "assetIds": [
+        "BP_EquipmentDescriptorJumpingStilts_C"
       ],
       "sources": [
         "FantisProgressionContent.cpp (kItemOverrides)"
@@ -7023,6 +7083,30 @@
     },
     {
       "category": "MAM / Scholar's Study",
+      "original": "Blade Runners",
+      "new": "Wind Riders",
+      "abbrev": "",
+      "assetIds": [
+        "Research_Caterium_4_3_C"
+      ],
+      "sources": [
+        "FantisProgressionContent.cpp (kMamNodes)"
+      ]
+    },
+    {
+      "category": "MAM / Scholar's Study",
+      "original": "Blue Power Slugs",
+      "new": "Blue Temporal Leeches",
+      "abbrev": "",
+      "assetIds": [
+        "Research_PowerSlugs_1_C"
+      ],
+      "sources": [
+        "FantisProgressionContent.cpp (kMamNodes)"
+      ]
+    },
+    {
+      "category": "MAM / Scholar's Study",
       "original": "Bullet Guidance System",
       "new": "Seeker Shot Guidance",
       "abbrev": "",
@@ -7841,7 +7925,7 @@
     {
       "category": "MAM / Scholar's Study",
       "original": "Power Shard (1)",
-      "new": "Power Shard (Blue Slug)",
+      "new": "Temporal Fragment (Blue Leech)",
       "abbrev": "",
       "assetIds": [
         "Recipe_PowerCrystalShard_1_C"
@@ -7853,7 +7937,7 @@
     {
       "category": "MAM / Scholar's Study",
       "original": "Power Shard (2)",
-      "new": "Power Shard (Yellow Slug)",
+      "new": "Temporal Fragment (Yellow Leech)",
       "abbrev": "",
       "assetIds": [
         "Recipe_PowerCrystalShard_2_C"
@@ -7865,7 +7949,7 @@
     {
       "category": "MAM / Scholar's Study",
       "original": "Power Shard (5)",
-      "new": "Power Shard (Purple Slug)",
+      "new": "Temporal Fragment (Purple Leech)",
       "abbrev": "",
       "assetIds": [
         "Recipe_PowerCrystalShard_3_C"
@@ -7877,7 +7961,7 @@
     {
       "category": "MAM / Scholar's Study",
       "original": "Power Slugs (MAM Research Tree)",
-      "new": "Aether Slugs & Overclocking",
+      "new": "Temporal Leeches & Overclocking",
       "abbrev": "",
       "assetIds": [
         "BPD_ResearchTree_PowerSlugs_C"
@@ -7944,6 +8028,18 @@
       ],
       "sources": [
         "FantisProgressionContent.cpp (kMamNamedRecipes)"
+      ]
+    },
+    {
+      "category": "MAM / Scholar's Study",
+      "original": "Purple Power Slugs",
+      "new": "Purple Temporal Leeches",
+      "abbrev": "",
+      "assetIds": [
+        "Research_PowerSlugs_5_C"
+      ],
+      "sources": [
+        "FantisProgressionContent.cpp (kMamNodes)"
       ]
     },
     {
@@ -8117,7 +8213,7 @@
     {
       "category": "MAM / Scholar's Study",
       "original": "Slug Scanning",
-      "new": "Slug Divining",
+      "new": "Leech Divining",
       "abbrev": "",
       "assetIds": [
         "Research_PowerSlugs_3_C"
@@ -8309,7 +8405,7 @@
     {
       "category": "MAM / Scholar's Study",
       "original": "Synthetic Power Shard",
-      "new": "Conjured Power Shard",
+      "new": "Conjured Temporal Fragment",
       "abbrev": "",
       "assetIds": [
         "Recipe_SyntheticPowerShard_C"
@@ -8321,7 +8417,7 @@
     {
       "category": "MAM / Scholar's Study",
       "original": "Synthetic Power Shards",
-      "new": "Conjured Power Shards",
+      "new": "Conjured Temporal Fragments",
       "abbrev": "",
       "assetIds": [
         "Research_PowerSlugs_6_C"
@@ -8664,6 +8760,18 @@
       ],
       "sources": [
         "FantisProgressionContent.cpp (kMamNamedRecipes)"
+      ]
+    },
+    {
+      "category": "MAM / Scholar's Study",
+      "original": "Yellow Power Slugs",
+      "new": "Yellow Temporal Leeches",
+      "abbrev": "",
+      "assetIds": [
+        "Research_PowerSlugs_4_C"
+      ],
+      "sources": [
+        "FantisProgressionContent.cpp (kMamNodes)"
       ]
     },
     {

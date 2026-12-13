@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Buildables/FGBuildableGenerator.h"
+#include "Buildables/FGBuildableGeneratorGeoThermal.h"
 #include <atomic>
 #include "FFBuildableWindmill.generated.h"
 
@@ -18,7 +18,7 @@ class UStaticMeshComponent;
  * and gentle wind-breeze gusts, with an interactive [E] wooden brake toggle.
  */
 UCLASS()
-class FANTISFACTORY_API AFFBuildableWindmill : public AFGBuildableGenerator
+class FANTISFACTORY_API AFFBuildableWindmill : public AFGBuildableGeneratorGeoThermal
 {
 	GENERATED_BODY()
 
@@ -30,10 +30,11 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void BeginPlay() override;
+	virtual void Destroyed() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	virtual void PostLoadGame_Implementation(int32 saveVersion, int32 gameVersion) override;
 	virtual void Tick(float DeltaSeconds) override;
 
-	virtual void OnUse_Implementation(AFGCharacterPlayer* byCharacter, const FUseState& state) override;
 	virtual FText GetLookAtDecription_Implementation(AFGCharacterPlayer* byCharacter, const FUseState& state) const override;
 
 	//~ Begin IFGFactoryClipboardInterface
@@ -51,6 +52,8 @@ public:
 
 protected:
 	static void ConfigureCDOVisualsFor(AFFBuildableWindmill* TargetCDO);
+	virtual void Factory_Tick(float dt) override;
+	virtual void OnRep_IsProducing() override;
 	virtual bool CanStartPowerProduction_Implementation() const override;
 	virtual void Factory_StartPowerProduction_Implementation() override;
 	virtual void Factory_TickPowerProduction_Implementation(float dt) override;

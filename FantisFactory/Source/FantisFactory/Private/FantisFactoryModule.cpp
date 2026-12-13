@@ -5,6 +5,7 @@
 #include "FantisNarrativePatcher.h"
 #include "FantisProgressionContent.h"
 #include "FantisVisualPatcher.h"
+#include "UI/FantisAudioReviewHUD.h"
 #include "UI/FantisIconPatcher.h"
 #include "UI/FantisUIThemePatcher.h"
 #include "Misc/CoreMiscDefines.h"
@@ -59,6 +60,7 @@ void FFantisFactoryModule::StartupModule()
 		FFantisNarrativePatcher::InstallRuntimeHooks();
 		FFantisIconPatcher::InstallRuntimeHooks();
 		FFantisUIThemePatcher::InstallRuntimeHooks();
+		FFantisAudioReviewHUD::InstallRuntimeHooks();
 		UE_LOG(LogFantisFactory, Log, TEXT("FantisFactory runtime module initialized."));
 	}
 	else
@@ -82,6 +84,7 @@ void FFantisFactoryModule::KeepAssetAlive(UObject* Object)
 
 void FFantisFactoryModule::ShutdownModule()
 {
+	FFantisAudioReviewHUD::UninstallRuntimeHooks();
 	FFantisUIThemePatcher::UninstallRuntimeHooks();
 	FFantisIconPatcher::UninstallRuntimeHooks();
 	FFantisNarrativePatcher::UninstallRuntimeHooks();

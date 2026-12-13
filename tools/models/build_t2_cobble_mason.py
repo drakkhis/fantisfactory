@@ -8,7 +8,7 @@ Verified Coordinate Transform (FGColoredInstanceMeshProxy loc=(0,-50,-20)cm, rot
   - Input0:  Actor (+200, -600, 100)       -> Blender (+2.000, +5.500, 1.200) (Hood +Y -> +5.64)
   - Input1:  Actor (-200, -600, 100)       -> Blender (-2.000, +5.500, 1.200) (Hood +Y -> +5.64)
   - Output0: Actor (   0, +500, 100)       -> Blender ( 0.000, -5.500, 1.200) (Hood -Y -> -5.64)
-  - Power:   Actor (+483.5, +123.6, +695.0)-> Blender (+4.835, -1.736, 7.150)
+  - Power:   MeshLocal (+483.5, +123.6, +695.0) [parent = mesh proxy] -> Blender (+4.835, -1.236, 6.950)
   - Indicat: Actor (+144.2,  -58.0, +737.1)-> Blender (+1.442, +0.080, 7.571)
   - Sockets: 6x foot_01..foot_06 at exact UE mesh-local coords (Z=1.00m)
 
@@ -210,14 +210,17 @@ def build_cobble_gear_mason() -> int:
     for bz in (1.50, 6.48):
         parts.append(mp.create_part(f"Mason_LadStandoff_{bz:.2f}", mp.bm_box((-4.02, 0.0, bz), (0.86, 0.56, 0.14)), iron, export_col, 0.01, bevel_segments=1))
 
-    # 7. Exact Power Mast at PowerInput = Blender (+4.835, -1.736, 7.150)
-    pm_x, pm_y, pm_z = 4.835, -1.736, 7.150
+    # 7. Exact Power Mast at PowerInput. FGPowerConnectionComponent is parented to the
+    #    FGColoredInstanceMeshProxy (mesh-local, NOT Actor space): MeshLocal (483.5, 123.6, 695.0) cm
+    #    -> Blender (+4.835, -1.236, 6.950). Copper insulator cap top sits exactly on the wire point.
+    pm_x, pm_y, pm_z = 4.835, -1.236, 6.950
+    shaft_bot, shaft_top = 0.575, pm_z - 0.20
     parts.append(mp.create_part("Mason_PowPlinth", mp.bm_frustum(0.0, 0.65, 0.44, 0.44, 0.34, 0.34, pm_x, pm_y), stone, export_col, 0.02, bevel_segments=1))
-    parts.append(mp.create_part("Mason_PowShaft", mp.bm_box((pm_x, pm_y, 3.80), (0.28, 0.28, 6.45)), oak, export_col, 0.015, bevel_segments=1))
-    parts.append(mp.create_part("Mason_PowBraceTop", mp.bm_beam((3.62, -1.736, 6.62), (pm_x, pm_y, 6.62), 0.22, 0.22), iron, export_col, 0.01, bevel_segments=1))
-    parts.append(mp.create_part("Mason_PowBraceDiag", mp.bm_beam((3.62, -1.736, 4.65), (pm_x, pm_y, 6.50), 0.18, 0.18), oak, export_col, 0.01, bevel_segments=1))
-    parts.append(mp.create_part("Mason_PowRing", mp.bm_tube_ring((pm_x, pm_y, pm_z), 0.28, 0.19, 0.18, 16, "Z"), iron, export_col, 0.01, bevel_segments=1))
-    parts.append(mp.create_part("Mason_PowCoil", mp.bm_cylinder((pm_x, pm_y, pm_z), 0.13, 0.30, 14, "Z"), copper, export_col, 0.008, bevel_segments=1))
+    parts.append(mp.create_part("Mason_PowShaft", mp.bm_box((pm_x, pm_y, 0.5 * (shaft_bot + shaft_top)), (0.28, 0.28, shaft_top - shaft_bot)), oak, export_col, 0.015, bevel_segments=1))
+    parts.append(mp.create_part("Mason_PowBraceTop", mp.bm_beam((3.62, pm_y, 6.45), (pm_x, pm_y, 6.45), 0.22, 0.22), iron, export_col, 0.01, bevel_segments=1))
+    parts.append(mp.create_part("Mason_PowBraceDiag", mp.bm_beam((3.62, pm_y, 4.65), (pm_x, pm_y, 6.30), 0.18, 0.18), oak, export_col, 0.01, bevel_segments=1))
+    parts.append(mp.create_part("Mason_PowRing", mp.bm_tube_ring((pm_x, pm_y, pm_z - 0.12), 0.28, 0.19, 0.18, 16, "Z"), iron, export_col, 0.01, bevel_segments=1))
+    parts.append(mp.create_part("Mason_PowCoil", mp.bm_cylinder((pm_x, pm_y, pm_z - 0.13), 0.13, 0.26, 14, "Z"), copper, export_col, 0.008, bevel_segments=1))
 
     # 8. Production Indicator Pedestal rising from Press Crown at Actor (144.2, -58.0, 737.1) -> Blender (+1.442, +0.080, 7.571)
     ind_x, ind_y, ind_z = 1.442, 0.080, 7.571

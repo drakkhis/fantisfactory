@@ -82,6 +82,8 @@ TMap<TWeakObjectPtr<UFGAudioMessage>, FFantisActiveVoicePlayback> GActivePlaybac
 TMap<FString, TWeakObjectPtr<USoundWave>> GCachedSoundWaves;
 FFantisIntroVoiceState GActiveIntroVoice;
 FFantisOutroVoiceState GActiveOutroVoice;
+TWeakObjectPtr<UAudioComponent> GReviewPreviewAudioComp;
+FString GReviewPreviewAssetName;
 
 float GIntroVoiceLeadInSec = 0.0f;
 
@@ -672,11 +674,11 @@ void HandleAudioMessagePlayNextAfter(UFGAudioMessage* Self, bool bSkipToNextTime
 		}
 		else if (SubSpec && SubSpec->DurationSec > 0.1f)
 		{
-			SegDur = FMath::Max(0.30f, SubSpec->DurationSec + 0.20f);
+			SegDur = FMath::Max(0.35f, SubSpec->DurationSec + 0.45f);
 		}
 		else
 		{
-			SegDur = FMath::Max(0.30f, (Playback->Spec->TotalDurationSec - StartOffset) + 0.20f);
+			SegDur = FMath::Max(0.35f, (Playback->Spec->TotalDurationSec - StartOffset) + 0.45f);
 		}
 		ScheduleSubtitleAdvanceTimer(Self, SegDur);
 		return;
@@ -694,7 +696,22 @@ void HandleAudioMessagePlayNextAfter(UFGAudioMessage* Self, bool bSkipToNextTime
 		const bool bForceSeek = Playback->bLastTurnWasAlien || bSkipToNextTimeStamp || !Playback->bAudioStarted;
 		Playback->bLastTurnWasAlien = false;
 		PlayOrSeekMasterVoice(Self, *Playback, SubSpec->AudioOffsetSec, Volume, bForceSeek);
-		ScheduleSubtitleAdvanceTimer(Self, FMath::Max(0.25f, SubSpec->DurationSec + 0.18f));
+
+		// Follow exact baked silence spacing between consecutive Master turns (0.00s drift),
+		// and add 0.45s tail slack before transitioning to an Alien turn or ending playback.
+		float TurnDur = FMath::Max(0.35f, SubSpec->DurationSec + 0.45f);
+		if (const FFantisSubtitleOverrideSpec* NextSub = FindSubtitleSpec(Playback->Spec, CurIdx + 1))
+		{
+			if (NextSub->SenderKind && FCString::Stricmp(NextSub->SenderKind, TEXT("master")) == 0)
+			{
+				const float AudioDelta = NextSub->AudioOffsetSec - SubSpec->AudioOffsetSec;
+				if (AudioDelta > SubSpec->DurationSec + 0.05f)
+				{
+					TurnDur = AudioDelta;
+				}
+			}
+		}
+		ScheduleSubtitleAdvanceTimer(Self, TurnDur);
 		return;
 	}
 
@@ -1426,6 +1443,12 @@ void FFantisNarrativePatcher::UninstallRuntimeHooks()
 
 	StopActiveIntroVoice();
 	StopOutroVoice();
+	if (GReviewPreviewAudioComp.IsValid())
+	{
+		GReviewPreviewAudioComp->Stop();
+	}
+	GReviewPreviewAudioComp.Reset();
+	GReviewPreviewAssetName.Reset();
 	PruneAndStopActivePlayback(nullptr);
 	GActivePlaybacks.Reset();
 
@@ -1720,4 +1743,199 @@ bool FFantisNarrativePatcher::IsOutroVoiceActive()
 #else
 	return false;
 #endif
+}
+
+void FFantisNarrativePatcher::GetAllNarrativeClips(TArray<FFantisNarrativeClipInfo>& OutClips)
+{
+	OutClips.Reset();
+#if !UE_SERVER
+	OutClips.Reserve(static_cast<int32>(UE_ARRAY_COUNT(GFantisNarrativeOverrides)));
+	for (const FFantisNarrativeOverrideSpec& Spec : GFantisNarrativeOverrides)
+	{
+		FFantisNarrativeClipInfo Info;
+		Info.AssetName = Spec.AssetName ? FString(Spec.AssetName) : FString();
+		Info.Category = (Spec.Category && Spec.Category[0] != TEXT('\0')) ? FString(Spec.Category) : TEXT("Other");
+		Info.Title = Spec.Title ? FString(Spec.Title) : FString();
+		Info.TotalDurationSec = Spec.TotalDurationSec;
+
+		switch (Spec.AudioMode)
+		{
+		case EFantisNarrativeAudioMode::CustomFull:
+			Info.AudioModeLabel = TEXT("Aldric");
+			break;
+		case EFantisNarrativeAudioMode::MixedAlienPreserve:
+			Info.AudioModeLabel = TEXT("2-Way Alien");
+			Info.bIsMixedAlien = true;
+			break;
+		case EFantisNarrativeAudioMode::FixedTimeline:
+			Info.AudioModeLabel = TEXT("Cutscene");
+			Info.bIsFixedTimeline = true;
+			break;
+		default:
+			Info.AudioModeLabel = TEXT("SubOnly");
+			break;
+		}
+
+		Info.Subtitles.Reserve(Spec.NumSubtitles);
+		for (int32 i = 0; i < Spec.NumSubtitles; ++i)
+		{
+			const FFantisSubtitleOverrideSpec& Sub = Spec.Subtitles[i];
+			FFantisNarrativeSubtitleLineInfo Line;
+			Line.Index = Sub.Index;
+			Line.SenderKind = Sub.SenderKind ? FString(Sub.SenderKind) : FString();
+			Line.Text = Sub.Text ? FString(Sub.Text) : FString();
+			Line.TimeStamp = Sub.TimeStamp;
+			Line.AudioOffsetSec = Sub.AudioOffsetSec;
+			Line.DurationSec = Sub.DurationSec;
+
+			if (Info.FirstLinePreview.IsEmpty() && !Line.Text.IsEmpty() && !Line.SenderKind.Equals(TEXT("pause"), ESearchCase::IgnoreCase))
+			{
+				Info.FirstLinePreview = Line.Text;
+			}
+			Info.Subtitles.Add(MoveTemp(Line));
+		}
+
+		if (Info.FirstLinePreview.IsEmpty() && !Info.Title.IsEmpty())
+		{
+			Info.FirstLinePreview = Info.Title;
+		}
+
+		OutClips.Add(MoveTemp(Info));
+	}
+#endif
+}
+
+void FFantisNarrativePatcher::StopActiveNarrativeClip(UWorld* World)
+{
+#if !UE_SERVER
+	if (GReviewPreviewAudioComp.IsValid())
+	{
+		GReviewPreviewAudioComp->Stop();
+	}
+	GReviewPreviewAudioComp.Reset();
+	GReviewPreviewAssetName.Reset();
+
+	if (IsValid(World))
+	{
+		if (AFGPlayerController* PC = Cast<AFGPlayerController>(World->GetFirstPlayerController()))
+		{
+			UFGGameUI* GameUI = PC->GetGameUI();
+			if (!IsValid(GameUI))
+			{
+				if (AFGHUD* HUD = PC->GetHUD<AFGHUD>())
+				{
+					GameUI = HUD->GetGameUI();
+				}
+			}
+			if (IsValid(GameUI))
+			{
+				if (UFGAudioMessage* ActiveMsg = GameUI->GetActiveAudioMessage())
+				{
+					ActiveMsg->CancelPlayback();
+				}
+			}
+		}
+	}
+#endif
+}
+
+bool FFantisNarrativePatcher::PlayNarrativeClipByAssetName(UWorld* World, const FString& AssetName)
+{
+#if !UE_SERVER
+	if (!IsValid(World) || AssetName.IsEmpty())
+	{
+		return false;
+	}
+
+	EnsureSpecsIndexed();
+	PatchSenderAssets();
+
+	const FFantisNarrativeOverrideSpec* Spec = FindSpecByAssetName(*AssetName);
+	if (!Spec)
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("[AudioReview] Unknown narrative asset '%s'."), *AssetName);
+		return false;
+	}
+
+	StopActiveNarrativeClip(World);
+
+	// Cutscene fixed-timeline clips (Intro/Outro) play their master SoundWave directly.
+	if (Spec->AudioMode == EFantisNarrativeAudioMode::FixedTimeline)
+	{
+		if (!Spec->SoundWaveAssetPath || Spec->SoundWaveAssetPath[0] == TEXT('\0'))
+		{
+			return false;
+		}
+		USoundWave* Wave = LoadAndKeepSoundWave(Spec->SoundWaveAssetPath);
+		if (!IsValid(Wave))
+		{
+			return false;
+		}
+		UAudioComponent* Comp = UGameplayStatics::SpawnSound2D(
+			World,
+			Wave,
+			GetCurrentMasterDialogueVolume(),
+			1.0f,
+			0.0f,
+			nullptr,
+			false,
+			true);
+		if (!IsValid(Comp))
+		{
+			return false;
+		}
+		Comp->bIsUISound = true;
+		GReviewPreviewAudioComp = Comp;
+		GReviewPreviewAssetName = AssetName;
+		UE_LOG(LogFantisFactory, Log, TEXT("[AudioReview] Playing FixedTimeline preview '%s'."), *AssetName);
+		return true;
+	}
+
+	AFGPlayerController* PC = Cast<AFGPlayerController>(World->GetFirstPlayerController());
+	UFGGameUI* GameUI = PC ? PC->GetGameUI() : nullptr;
+	if (!IsValid(GameUI) && PC)
+	{
+		if (AFGHUD* HUD = PC->GetHUD<AFGHUD>())
+		{
+			GameUI = HUD->GetGameUI();
+		}
+	}
+	if (!IsValid(GameUI))
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("[AudioReview] UFGGameUI unavailable; cannot play '%s'."), *AssetName);
+		return false;
+	}
+
+	UFGMessage* Msg = LoadObject<UFGMessage>(nullptr, Spec->MessageObjectPath);
+	if (!IsValid(Msg))
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("[AudioReview] Failed to load UFGMessage '%s'."), Spec->MessageObjectPath);
+		return false;
+	}
+
+	PatchSingleMessageAsset(Msg, *Spec);
+	GameUI->PlayAudioMessage(Msg);
+	UE_LOG(LogFantisFactory, Log, TEXT("[AudioReview] Playing '%s' (%s) via UFGGameUI::PlayAudioMessage."), *AssetName, Spec->Category ? Spec->Category : TEXT("?"));
+	return true;
+#else
+	return false;
+#endif
+}
+
+FString FFantisNarrativePatcher::GetActiveNarrativeClipAssetName(UWorld* World)
+{
+#if !UE_SERVER
+	if (GReviewPreviewAudioComp.IsValid() && GReviewPreviewAudioComp->IsPlaying() && !GReviewPreviewAssetName.IsEmpty())
+	{
+		return GReviewPreviewAssetName;
+	}
+	for (const TPair<TWeakObjectPtr<UFGAudioMessage>, FFantisActiveVoicePlayback>& Pair : GActivePlaybacks)
+	{
+		if (Pair.Key.IsValid() && Pair.Value.Spec && Pair.Value.Spec->AssetName)
+		{
+			return FString(Pair.Value.Spec->AssetName);
+		}
+	}
+#endif
+	return FString();
 }
