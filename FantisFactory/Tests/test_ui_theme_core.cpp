@@ -263,6 +263,15 @@ void TestProjectAssemblyLaunchRewrite()
 	assert(ShouldThemeProjectAssemblyClass("BPW_GameEndCredits_C"));
 	assert(ShouldThemeProjectAssemblyClass("Widget_Credits_C"));
 	assert(!ShouldThemeProjectAssemblyClass("Widget_InventorySlot_C"));
+
+	// Top-right HUD GamePhase / Onboarding objective normalization (always-on, even with Steampunk UI off)
+	assert(ShouldAlwaysNormalizeFantasyTitlesClass("BPW_GamePhaseInfo_C"));
+	assert(ShouldAlwaysNormalizeFantasyTitlesClass("BPW_OnboardingObjective_C"));
+	assert(NormalizeFantasyHeaderText("Build the Space Elevator") == "Build the Spire of Ascension");
+	assert(NormalizeFantasyHeaderText("BUILD THE SPACE ELEVATOR") == "BUILD THE SPIRE OF ASCENSION");
+	assert(NormalizeFantasyHeaderText("Objective: Build the Space Elevator") == "Objective: Build the Spire of Ascension");
+	assert(NormalizeFantasyHeaderText("OBJECTIVE: BUILD THE SPACE ELEVATOR") == "OBJECTIVE: BUILD THE SPIRE OF ASCENSION");
+	assert(NormalizeFantasyHeaderText("Space Elevator") == "Spire of Ascension");
 }
 } // namespace
 

@@ -12398,6 +12398,10 @@ bool FFantisVisualPatcher::ApplyRoofVanillaMeshFallbackMaterials()
 		TEXT("/Game/FactoryGame/Buildable/Building/Roof/Mesh/SM_Roof_Orange_04_Outwards_01.SM_Roof_Orange_04_Outwards_01"),
 	};
 
+	static const TCHAR* FluidNozzleMeshPaths[] = {
+		TEXT("/Game/FactoryGame/Buildable/Factory/TruckStation/Mesh/SK_TruckStation_Fluid_nozzle.SK_TruckStation_Fluid_nozzle"),
+	};
+
 	const int32 TarPatched = PatchMeshArray(
 		TEXT("/FantisFactory/Materials/M_FF_ThatchedStraw.M_FF_ThatchedStraw"),
 		MakeArrayView(TarRoofMeshPaths),
@@ -12406,11 +12410,15 @@ bool FFantisVisualPatcher::ApplyRoofVanillaMeshFallbackMaterials()
 		TEXT("/FantisFactory/Materials/M_FF_SlateShingles.M_FF_SlateShingles"),
 		MakeArrayView(OrangeRoofMeshPaths),
 		TEXT("OrangeRoofFallback"));
+	const int32 FluidNozzlePatched = PatchMeshArray(
+		TEXT("/FantisFactory/Materials/M_FF_Brass.M_FF_Brass"),
+		MakeArrayView(FluidNozzleMeshPaths),
+		TEXT("FluidCoachNozzle"));
 
 	UE_LOG(LogFantisFactory, Log,
-		TEXT("FFantisVisualPatcher[RoofVanillaFallback]: Patched TarRoofMeshes=%d, OrangeRoofMeshes=%d."),
-		TarPatched, OrangePatched);
-	return TarPatched > 0 || OrangePatched > 0;
+		TEXT("FFantisVisualPatcher[RoofVanillaFallback]: Patched TarRoofMeshes=%d, OrangeRoofMeshes=%d, FluidNozzle=%d."),
+		TarPatched, OrangePatched, FluidNozzlePatched);
+	return TarPatched > 0 || OrangePatched > 0 || FluidNozzlePatched > 0;
 }
 #endif
 

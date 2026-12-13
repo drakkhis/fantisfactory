@@ -15215,9 +15215,9 @@
         "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
         "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
         "M_FF_PatinaCopper": "/FantisFactory/Materials/M_FF_PatinaCopper",
-        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Tier04/Materials/MI_FF_PneumaticTube_Glass",
         "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
-        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold"
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak"
       }
     },
     {

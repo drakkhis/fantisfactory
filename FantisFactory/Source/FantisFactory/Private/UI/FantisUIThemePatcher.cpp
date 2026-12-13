@@ -1016,6 +1016,17 @@ UObject* ReadLaunchObjectProp(const UObject* Obj, const TCHAR* PropName)
 bool TryNormalizeHeaderFText(const FText& CurText, FText& OutRenamedText)
 {
 	const FString CurStr = CurText.ToString();
+	if (CurStr.Contains(TEXT("<")) && CurStr.Contains(TEXT("Space Elevator"), ESearchCase::IgnoreCase))
+	{
+		FString Rewritten = CurStr;
+		Rewritten.ReplaceInline(TEXT("SPACE ELEVATOR"), TEXT("SPIRE OF ASCENSION"), ESearchCase::CaseSensitive);
+		Rewritten.ReplaceInline(TEXT("Space Elevator"), TEXT("Spire of Ascension"), ESearchCase::IgnoreCase);
+		if (Rewritten != CurStr)
+		{
+			OutRenamedText = FText::FromString(MoveTemp(Rewritten));
+			return true;
+		}
+	}
 	const FTCHARToUTF8 CurUtf8(*CurStr);
 	const std::string_view Renamed = FantisFactoryUI::NormalizeFantasyHeaderText(
 		std::string_view(CurUtf8.Get(), CurUtf8.Length()));

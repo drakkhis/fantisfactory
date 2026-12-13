@@ -348,6 +348,18 @@ enum class EFFUIWidgetRole : uint8_t
 	}
 	if (ContainsCaseInsensitive(T, "SPACE ELEVATOR"))
 	{
+		if (ContainsCaseInsensitive(T, "BUILD"))
+		{
+			if (ContainsCaseInsensitive(T, "OBJECTIVE"))
+			{
+				return bAllCaps
+					? std::string_view("OBJECTIVE: BUILD THE SPIRE OF ASCENSION")
+					: std::string_view("Objective: Build the Spire of Ascension");
+			}
+			return bAllCaps
+				? std::string_view("BUILD THE SPIRE OF ASCENSION")
+				: std::string_view("Build the Spire of Ascension");
+		}
 		return bAllCaps ? std::string_view("SPIRE OF ASCENSION") : std::string_view("Spire of Ascension");
 	}
 	if (ContainsCaseInsensitive(T, "FICSIT TOILET")
@@ -1047,10 +1059,12 @@ inline bool ReplacePhraseCaseInsensitive(
 
 [[nodiscard]] inline bool ShouldAlwaysNormalizeFantasyTitlesClass(std::string_view ClassName) noexcept
 {
-	static constexpr std::array<std::string_view, 29> kTitleWidgetPatterns = {
+	static constexpr std::array<std::string_view, 31> kTitleWidgetPatterns = {
 		"Widget_Window_DarkMode",
 		"Widget_TabsContainer",
 		"Widget_SlidingTabs_Button",
+		"BPW_GamePhaseInfo",
+		"BPW_Onboarding",
 		"BPW_MAM",
 		"BPW_Hub",
 		"Widget_TradingPost",

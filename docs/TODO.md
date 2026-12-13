@@ -62,3 +62,35 @@ Tracking follow-up polish, lore rebrands, and geometry/socket fixes for upcoming
   - [x] Confirmed `SM_FF_DeepCoreDrill` already has its sculpted ladder and added sculpted ladders + stand-off brackets/landings to `tools/models/build_t0_timber_sawmill.py` (`SM_FF_TimberSawmill`), `tools/models/build_t0_timber_auger.py` (`SM_FF_TimberAuger_Mk1`), and `tools/models/build_t8_machines_pack.py` (`SM_FF_RunedDeepBoreMk3`).
   - [x] Re-exported `.fbx`, inspected QA contact sheets, passed `normalize_icons.py --audit`, and re-imported into UE5.
   - [x] Verify climbing alignment in-game on Constructor & Miners.
+
+---
+
+## 5. Discord Bug Reports (Unaddressed — Triage & Fixes)
+- [x] **Fluid Transfer Tube Animation Misplaced / Floating** *(Reported `2026-12-11` by `babyjeus` in `#bug-reports` → `Thats Not suppose to go there.`, Thread `1578252842408616068`, Msg `1580852846260256948`)*
+  - Fixed: Realigned `SM_FF_FluidCoachDepot` filling bell to `Hose Starting Point (0.00, 0.00, 8.71) m`, patched `SK_TruckStation_Fluid_nozzle` to `M_FF_Brass`, and gave `SM_FF_FluidCoachDepot` an AAA coach-house & cantilevered timber/slate canopy overhaul (open ground drive lane for players' own foundations).
+- [x] **Top-Right HUD Objective Text Still Says `"Space Elevator"`** *(Reported `2026-12-07` by `babyjeus` in `#bug-reports` → `Thats Not suppose to go there.`, Thread `1578252842408616068`, Msg `1579624846998904952`)*
+  - Fixed: Added `BPW_GamePhaseInfo` and `BPW_Onboarding` to `ShouldAlwaysNormalizeFantasyTitlesClass()` in `FantisUIThemeCore.h` and preserved `"Build the Spire of Ascension"` / `"Objective: Build the Spire of Ascension"` (plus rich-text tag preservation in `FantisUIThemePatcher.cpp`) even with Steampunk UI off.
+
+---
+
+## 6. Discord Community Suggestions (Unaddressed — For Review)
+- [ ] **Astral Ley-Line Augmenter — Upper Blue Beam** *(`2026-12-10` by `babyjeus` in `#suggestion-box` → `Astral Aug`, Thread `1580666305231458364`)*
+  - Suggestion to remove or rework the upper vertical blue Somersloop beam so it doesn't look like it shoots into empty sky.
+- [ ] **Factory Cart & Cyber Wagon Medieval Reskins** *(`2026-12-11` by `babyjeus` in `#suggestion-box` → `Factory cart ideas`, Thread `1580813235337044090`)*
+  - Hovering/floating arcane style for the Factory Cart + medieval reskin concept for the Cyber Wagon (reference images posted in thread).
+- [ ] **New Guild Shop Decor & Interactive Prop Pack** *(`2026-12-11` by `babyjeus` in `#suggestion-box` → `Prop Ideas`, Thread `1580819243535171624`)*
+  - **Dragon Head** trophy *(possibly unlocked/awarded when petting the Manta Dragon)*
+  - **Guild Notice Board**
+  - **Medieval Water Well**
+  - **Ore & Stone Cart** *(wooden cart filled with Bog Iron ore and Field Stone)*
+  - **Workable Training Dummy** *(interactive target for melee/weapons)*
+- [ ] **Pioneer Apprentice Skin / Outfits & PSW Mod Review** *(`2026-12-01` & `2026-12-12` by `babyjeus` in `#suggestion-box` → `Pioneer skin` `1577357796549206209` & `Partner Mod ideas` `1581105383689297970`)*
+  - Full 3P Pioneer medieval apprentice outfit (planned for late-Beta / `1.0`), plus check the **PSW** mod for outfit/compatibility ideas.
+- [ ] **Manta Dragon Fire Breath, Rare Dragon SFX & Train VO Callback** *(`2026-12-08` & `2026-12-10` by `babyjeus` in `#suggestion-box` → `Dragon Fire`, Thread `1579681211083915424`)*
+  - Occasional fire-breath VFX from the flying Manta Dragon.
+  - Very rare ambient dragon roar / comedic Master Aldric reaction (optional/low-frequency so it stays fun).
+  - Review whether to add a subtle Master Aldric callback to the vanilla *"Choo choo"* easter egg on the Trains unlock VO.
+- [ ] **Additional Medieval Boombox Mixtapes / Longer Tracks** *(`2026-12-08` by `babyjeus` in `#suggestion-box` → `Medeival music tape`, Thread `1577350611408658464`, Msg `1579878544127959051`)*
+  - Add more royalty-free medieval/fantasy mixtapes or longer tracks for the **Bardic Soundbox**.
+- [ ] **Optional Future Machine Silhouette Polish** *(`2026-12-01` by `babyjeus` in `#suggestion-box` → `Polished buildings`, Thread `1577361767053660260`)*
+  - Low-priority / deferred visual ideas for future machine silhouette passes (current machine looks approved for now).
