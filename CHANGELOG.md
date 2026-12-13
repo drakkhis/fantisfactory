@@ -1,5 +1,26 @@
 # FantisFactory Changelog
 
+## [0.6.8] - 2026-12-13 (Beta)
+
+### Runic Resonance Monolith — Cycle-Reactive Arcane Electric Show
+- **6-Layer Particle Accelerator Spectacle (`Build_HadronCollider_C`):** Added a full cycle-reactive arcane storm driven by live production progress (`0% → 100%`) and power state:
+  - Counter-racing cyan & violet plasma comets (`SM_FF_Spell_CometTrail`) + dynamic sweeping light accelerating along the 8-yoke Catmull-Rom track (`0.45 → 4.2 rev/s`).
+  - Sequential pulsing runic induction coil halos (`SM_FF_Spell_RuneHalo`) flashing around all 8 gilded yokes as the beams pass.
+  - 5 escalating jagged forked lightning arcs (`SM_FF_Monolith_LightningArc`) crackling at `10–24 Hz` between yokes, across the open center of the loop, up to the Observatory Lantern, and across the Astrolabe Halo and Apex Crystal.
+  - Observatory Lantern overload point light, cycle-completion climax discharge shockwave (`SM_FF_Bifrost_Shockwave`), and speed-ramping Astrolabe Halo spin (`28 → 440 deg/s`), all distance-culled (`<= 280 m`) and keeping strictly `5` cooked `ShaderMapHash`es.
+
+### Monumental Machine & Logistics Polish
+- **Main & Satellite Astral Gates (`Build_Portal` / `Build_PortalSatellite`):** Added walkable ceremonial stone stairs with sloped ramp collision up to the raised dais, tight gilded jambs & solid tympanum sealing the portal veil cleanly on all four edges, recessed dark backing alcove, and resized spinning `SM_FF_AstralGate_Halo`.
+- **Astral Ley-Line Augmenter (`Build_AlienPowerBuilding`):** Added an arched wrought-iron and ribbed dark-basalt collector cupola with underside focal receiver and crowning Arcane Cyan Beacon Crystal to terminate the vertical energy beam cleanly.
+- **Arcane Familiar Rookery (Drone Port):** Fixed Clockwork Owl Familiar bone-space attachment (`drone` bone) so familiars land and take off squarely in the center of the landing rune circle.
+- **Fluid Coach Depot (Fluid Freight Platform):** Overhauled the overhead timber-and-copper canopy, loading gantry, fluid nozzle alignment, and UI icons.
+- **Ladder, Power-Line & Fixture Polish:** Refined power-line connections, ladders, and High-Contrast/Monochrome icons across Tier 0–8 machines (`Timber Sawmill`, `Timber Auger`, `Cobble Gear Mason`, `Power Tower`, `Runed Deep Bore Mk.3`) and Guild Shop lighting fixtures.
+
+### Audio, Lore & Customizer Refinements
+- **Arcane Grimoire & Spell Orbs:** Removed the handbell chime when throwing and sticking Spell Orbs so only clean elemental cast audio plays on throw and chime/blast audio plays on detonation.
+- **Woodcutter's Axe:** Kept swing sound silent while retaining crisp wood chop, brush clear, stone hit, and tree-fell audio.
+- **Wind Riders, Temporal Fragments & HUD Polish:** Rebranded Blade Runners to **Wind Riders** and Power Slugs/Shards to **Temporal Leeches / Temporal Fragments** with `21` refreshed Master Aldric VO lines; fixed Space Elevator HUD objective text, scrubbed remaining Shop trophy/cup items and schematics, and added Customizer Steel Conveyor Wall (`Build_Wall_Conveyor_8x4_04_Steel_C`) material coverage.
+
 ## [0.6.7] - 2026-12-11 (Beta)
 
 ### Seamless 4-Way Rotational Foundations
