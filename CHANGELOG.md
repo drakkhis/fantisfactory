@@ -1,5 +1,11 @@
 # FantisFactory Changelog
 
+## [0.7.1] - 2026-12-14 (Beta)
+
+### Minor Audio Fix & Cleanup
+- **Minor Audio Fix:** Updated Master Aldric milestone voiceover audio.
+- **Dev Tools Removed:** Removed the internal `F9` audio testing developer menu from Shipping builds.
+
 ## [0.7.0] - 2026-12-14 (Beta)
 
 ### All-Building Kinetic Animation & Arcane VFX Overhaul (Tiers 0–9 + MAM)

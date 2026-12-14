@@ -928,7 +928,7 @@
       "category": "Tier6",
       "audioMode": "custom_full",
       "title": "Tier 6 - Runed Steam-Rail Locomotives",
-      "message": "Behold the Grand Rail Network, my brilliant answer to your pathetic patchwork of winding roller belts! Command roaring Runed Steam Locomotives and Guild Freight Carriages across Elderglen without spilling a drop of my sun-mead. Archmage Vaelen still hauls his coal by mule cart like a bankrupt peat-digger. Truly tragic. Lay the Runed Rail Track straight for once, or the clatter will rattle every crystal decanter in my tower.",
+      "message": "Behold the Grand Rail Network, my brilliant answer to your pathetic patchwork of winding roller belts! Command roaring Runed Steam Locomotives and Guild Freight Carriages across Elderglen without spilling a drop of my sun-mead. Archmage Vaelen still hauls his coal by mule cart like a bankrupt peat-digger. Truly tragic. Lay the Runed Rail Track straight for once, or the clatter will rattle every crystal decanter in my tower. Choo choo, motherfucker.",
       "subtitles": [
         {
           "index": 0,
@@ -948,7 +948,7 @@
         {
           "index": 3,
           "sender": "master",
-          "text": "Lay the Runed Rail Track straight for once, or the clatter will rattle every crystal decanter in my tower."
+          "text": "Lay the Runed Rail Track straight for once, or the clatter will rattle every crystal decanter in my tower. Choo choo, motherfucker."
         }
       ]
     },

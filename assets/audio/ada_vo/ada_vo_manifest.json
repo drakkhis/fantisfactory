@@ -2653,10 +2653,10 @@
       "category": "Tier6",
       "audioMode": "custom_full",
       "title": "Tier 6 - Runed Steam-Rail Locomotives",
-      "message": "Behold the Grand Rail Network, my brilliant answer to your pathetic patchwork of winding roller belts! Command roaring Runed Steam Locomotives and Guild Freight Carriages across Elderglen without spilling a drop of my sun-mead. Archmage Vaelen still hauls his coal by mule cart like a bankrupt peat-digger. Truly tragic. Lay the Runed Rail Track straight for once, or the clatter will rattle every crystal decanter in my tower.",
+      "message": "Behold the Grand Rail Network, my brilliant answer to your pathetic patchwork of winding roller belts! Command roaring Runed Steam Locomotives and Guild Freight Carriages across Elderglen without spilling a drop of my sun-mead. Archmage Vaelen still hauls his coal by mule cart like a bankrupt peat-digger. Truly tragic. Lay the Runed Rail Track straight for once, or the clatter will rattle every crystal decanter in my tower. Choo choo, motherfucker.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Tier6_Schematic_6-3.wav",
       "ueSoundWavePath": "/FantisFactory/Audio/VO/VO_MSG_Tier6_Schematic_6-3.VO_MSG_Tier6_Schematic_6-3",
-      "totalDurationSec": 29.5136,
+      "totalDurationSec": 31.4908,
       "subtitles": [
         {
           "index": 0,
@@ -2688,10 +2688,10 @@
         {
           "index": 3,
           "sender": "master",
-          "text": "Lay the Runed Rail Track straight for once, or the clatter will rattle every crystal decanter in my tower.",
+          "text": "Lay the Runed Rail Track straight for once, or the clatter will rattle every crystal decanter in my tower. Choo choo, motherfucker.",
           "timeStamp": 23.0623,
           "audioOffsetSec": 23.0623,
-          "durationSec": 6.2013,
+          "durationSec": 8.1785,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier6_Schematic_6-3__seg03.wav"
         }
       ]
