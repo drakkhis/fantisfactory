@@ -25,7 +25,8 @@ public class FantisFactory : ModuleRules
 			"DummyHeaders",
 			"FactoryGame",
 			"SML",
-			"AbstractInstance"
+			"AbstractInstance",
+			"ChaosVehicles"
 		});
 
 		if (Target.Type != TargetRules.TargetType.Server)

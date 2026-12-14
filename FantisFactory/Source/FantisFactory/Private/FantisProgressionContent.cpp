@@ -1,5 +1,6 @@
 #include "FantisProgressionContent.h"
 
+#include "Animation/AnimSequence.h"
 #include "AvailabilityDependencies/FGSchematicPurchasedDependency.h"
 #include "Buildables/FFBuildableDecor.h"
 #include "Buildables/FFBuildableSteamBoiler.h"
@@ -13,6 +14,8 @@
 #include "CoreGlobals.h"
 #include "Engine/DataTable.h"
 #include "Engine/GameInstance.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/SkeletalMeshSocket.h"
 #include "EngineUtils.h"
 #include "Equipment/FFWoodcuttersAxe.h"
 #include "FFModConfiguration.h"
@@ -29,7 +32,13 @@
 #include "FGSchematicManager.h"
 #include "FGUnlockSubsystem.h"
 #include "FGUnlockTape.h"
+#include "ChaosVehicleWheel.h"
+#include "ChaosWheeledVehicleMovementComponent.h"
+#include "Curves/CurveFloat.h"
+#include "FGInventoryComponent.h"
 #include "FGVehicle.h"
+#include "WheeledVehicles/FGWheeledVehicle.h"
+#include "WheeledVehicles/FGWheeledVehicleMovementComponent.h"
 #include "FantisAudioPatcher.h"
 #include "FantisFactoryModule.h"
 #include "FantisFactoryProgressionCore.h"
@@ -228,6 +237,11 @@ void RegisterAndApplyTooltipEntry(
 		Entry.BaseDescription = NewBaseDescription;
 	}
 	ApplyFormattedDescriptionToCDO(CDO, Entry, GShowVanillaNamesInTooltips);
+}
+
+void FFNoOpZeroArgBpEvent(UObject* /*Context*/, FFrame& Stack, RESULT_DECL)
+{
+	P_FINISH;
 }
 
 void ApplyVehicleMetadata(
@@ -3965,9 +3979,12 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ClockworkAutomaton_512.T_Icon_ClockworkAutomaton_512"),
 		  TEXT("Desc_VehiclePath_FactoryCart") },
 		{ TEXT("/Game/FactoryGame/Buildable/Vehicle/Cyberwagon/Desc_CyberWagon.Desc_CyberWagon_C"),
-		  TEXT("Ironclad Relic Cart"), TEXT("Relic Cart"),
-		  TEXT("Suspiciously angular wrought-iron carriage forged from forgotten guild plans. Indestructible, if somewhat boxy."),
-		  nullptr, nullptr, nullptr, TEXT("Desc_CyberWagon") },
+		  TEXT("Guild Timber Wagon"), TEXT("Wagon"),
+		  TEXT("A sturdy oak-and-canvas guild freight wagon on four tall iron-rimmed spoked wheels, outfitted with a massive 48-slot cargo bed equal to an Industrial Storage Container."),
+		  TEXT("/FantisFactory/Shop/Meshes/SM_FF_GuildTimberWagon_Proxy.SM_FF_GuildTimberWagon_Proxy"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_GuildTimberWagon_256.T_Icon_GuildTimberWagon_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_GuildTimberWagon_512.T_Icon_GuildTimberWagon_512"),
+		  TEXT("Desc_CyberWagon") },
 		{ TEXT("/Game/FactoryGame/Resource/Equipment/Cup/BP_EquipmentDescriptorCup.BP_EquipmentDescriptorCup_C"),
 		  TEXT("Guild Artificer's Tankard"), TEXT("Tankard"),
 		  TEXT("Sturdy pewter-and-oak guild tankard brewed to keep tireless artificers sharp through long nights at the forge."),
@@ -5233,9 +5250,218 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		TEXT("BP_GolfcartGold"));
 	ApplyVehicleMetadata(
 		TEXT("/Game/FactoryGame/Buildable/Vehicle/Cyberwagon/Testa_BP_WB.Testa_BP_WB_C"),
-		TEXT("Ironclad Relic Cart"),
-		TEXT("Suspiciously angular wrought-iron carriage forged from forgotten guild plans. Indestructible, if somewhat boxy."),
+		TEXT("Guild Timber Wagon"),
+		TEXT("A sturdy oak-and-canvas guild freight wagon on four tall iron-rimmed spoked wheels, outfitted with a massive 48-slot cargo bed equal to an Industrial Storage Container."),
 		TEXT("Testa_BP_WB"));
+
+	// 7b. Guild Timber Wagon (Cyber Wagon) Drivability & 48-Slot Industrial Storage Overhaul
+	{
+		if (UClass* WagonClass = LoadGenericClass(
+			TEXT("/Game/FactoryGame/Buildable/Vehicle/Cyberwagon/Testa_BP_WB.Testa_BP_WB_C"),
+			AFGWheeledVehicle::StaticClass(),
+			TEXT("Testa_BP_WB_Overhaul")))
+		{
+			// Neutralize all 6 vanilla Cyber Wagon joke sabotages:
+			// right-turn-only lock, off-road impulses, spaceship bump impulses, sticky throttle, and throttle drop.
+			static const TCHAR* kSabotageEventNames[] = {
+				TEXT("CheckSteeringInput"),
+				TEXT("OffRoadingFeature"),
+				TEXT("SpaceShipFeature"),
+				TEXT("StickyThrottleFailure"),
+				TEXT("StickThrottleToFloor"),
+				TEXT("DecreaseThrottleInput"),
+			};
+			int32 NeutralizedEvents = 0;
+			for (const TCHAR* EvName : kSabotageEventNames)
+			{
+				if (UFunction* Fn = WagonClass->FindFunctionByName(FName(EvName), EIncludeSuperFlag::ExcludeSuper))
+				{
+					if (Fn->GetOuter() == WagonClass && Fn->ParmsSize == 0)
+					{
+						Fn->SetNativeFunc(&FFNoOpZeroArgBpEvent);
+						Fn->FunctionFlags |= FUNC_Native;
+						Fn->EventGraphFunction = nullptr;
+						++NeutralizedEvents;
+					}
+					else
+					{
+						UE_LOG(LogFantisFactory, Warning,
+							TEXT("FFantisProgressionPatcher: Testa_BP_WB sabotage event '%s' had unexpected ParmsSize=%u"),
+							EvName, static_cast<uint32>(Fn->ParmsSize));
+					}
+				}
+			}
+
+			if (AFGWheeledVehicle* WagonCDO = Cast<AFGWheeledVehicle>(WagonClass->GetDefaultObject()))
+			{
+				// Empty BumpLocArray on CDO so no impulse anchor points exist even if referenced
+				if (FArrayProperty* BumpArrProp = CastField<FArrayProperty>(WagonClass->FindPropertyByName(TEXT("BumpLocArray"))))
+				{
+					FScriptArrayHelper ArrHelper(BumpArrProp, BumpArrProp->ContainerPtrToValuePtr<void>(WagonCDO));
+					ArrHelper.EmptyValues();
+				}
+				// Upgrade trunk storage from 1 slot to 48 slots (Industrial Storage Container parity) & sensible fuel burn
+				if (FIntProperty* InvSizeProp = CastField<FIntProperty>(WagonClass->FindPropertyByName(TEXT("mInventorySize"))))
+				{
+					InvSizeProp->SetPropertyValue_InContainer(WagonCDO, 48);
+				}
+				if (FFloatProperty* FuelProp = CastField<FFloatProperty>(WagonClass->FindPropertyByName(TEXT("mManualFuelConsumption"))))
+				{
+					FuelProp->SetPropertyValue_InContainer(WagonCDO, 65.0f);
+				}
+
+				// Replace cramped Golfcart crouch (`CartDriving_01`) with custom Guild Timber Wagon seated pose
+				// (`Anim_FF_GuildWagon_Driving`: ExplorerDriving_01 seated legs + forward arms, upright chest, snug neck, level road gaze)
+				UAnimSequence* SeatedDriveAnim = LoadObject<UAnimSequence>(
+					nullptr, TEXT("/FantisFactory/Shop/Animations/Anim_FF_GuildWagon_Driving.Anim_FF_GuildWagon_Driving"));
+				if (!IsValid(SeatedDriveAnim))
+				{
+					SeatedDriveAnim = LoadObject<UAnimSequence>(
+						nullptr, TEXT("/Game/FactoryGame/Character/Player/Animation/ThirdPerson/ExplorerDriving_01.ExplorerDriving_01"));
+				}
+				if (IsValid(SeatedDriveAnim))
+				{
+					FFantisFactoryModule::KeepAssetAlive(SeatedDriveAnim);
+					if (FObjectPropertyBase* SeatAnimProp = CastField<FObjectPropertyBase>(WagonClass->FindPropertyByName(TEXT("mDriverSeatAnimation"))))
+					{
+						SeatAnimProp->SetObjectPropertyValue_InContainer(WagonCDO, SeatedDriveAnim);
+					}
+				}
+
+				// Add `driverSocket` plus `steeringwheelSocket_l` / `steeringwheelSocket_r` onto SK_Cyberwagon_01:
+				// - Vanilla SK_Cyberwagon_01 has NO `driverSocket` (falling back to root (0,0,0) under the wagon).
+				// - Pioneer 3P AnimBP also runs Two-Bone Hand IK targeting `steeringwheelSocket_l` & `steeringwheelSocket_r`;
+				//   without those sockets, IK yanks both arms backward toward Root (0,0,0) behind the seat!
+				if (USkeletalMesh* WagonSkelMesh = LoadObject<USkeletalMesh>(
+					nullptr, TEXT("/Game/FactoryGame/Buildable/Vehicle/Cyberwagon/SK_Cyberwagon_01.SK_Cyberwagon_01")))
+				{
+					FFantisFactoryModule::KeepAssetAlive(WagonSkelMesh);
+					const FName RootBone = (WagonSkelMesh->GetRefSkeleton().GetNum() > 0)
+						? WagonSkelMesh->GetRefSkeleton().GetBoneName(0)
+						: FName(TEXT("Root"));
+
+					auto UpsertWagonSocket = [&](const TCHAR* SocketNameStr, const FVector& Loc)
+					{
+						const FName SockName(SocketNameStr);
+						USkeletalMeshSocket* Sock = WagonSkelMesh->FindSocket(SockName);
+						if (!IsValid(Sock))
+						{
+							Sock = NewObject<USkeletalMeshSocket>(WagonSkelMesh);
+							Sock->SocketName = SockName;
+							Sock->BoneName = RootBone;
+							WagonSkelMesh->GetMeshOnlySocketList().Add(Sock);
+						}
+						Sock->RelativeLocation = Loc;
+						Sock->RelativeRotation = FRotator::ZeroRotator;
+						Sock->RelativeScale = FVector::OneVector;
+						FFantisFactoryModule::KeepAssetAlive(Sock);
+					};
+
+					// Bench cushion top sits at Z=+184 cm; ExplorerDriving_01 pelvis sits 102 cm below driverSocket.Z -> Z=+286 cm.
+					// Hand IK targets sit (+32 cm forward, +/-19 cm wide, -52 cm below driverSocket) matching SK_Explorer ergonomics.
+					UpsertWagonSocket(TEXT("driverSocket"), FVector(264.0f, 0.0f, 286.0f));
+					UpsertWagonSocket(TEXT("steeringwheelSocket_l"), FVector(296.0f, -19.0f, 234.0f));
+					UpsertWagonSocket(TEXT("steeringwheelSocket_r"), FVector(296.0f, +19.0f, 234.0f));
+					WagonSkelMesh->RebuildSocketMap();
+				}
+
+				// Retune front & rear wheels (round 64 cm spoked wooden wheels, high grip, plush leaf-spring travel)
+				auto RetuneWheelCDO = [](const TCHAR* WheelPath, const bool bIsFront)
+				{
+					if (UClass* WheelCls = LoadGenericClass(WheelPath, UChaosVehicleWheel::StaticClass(), TEXT("GuildWagonWheel")))
+					{
+						if (UChaosVehicleWheel* WheelCDO = Cast<UChaosVehicleWheel>(WheelCls->GetDefaultObject()))
+						{
+							WheelCDO->WheelRadius = 64.0f;
+							WheelCDO->WheelWidth = 30.0f;
+							WheelCDO->WheelMass = 140.0f;
+							WheelCDO->MaxSteerAngle = bIsFront ? 36.0f : -6.0f;
+							WheelCDO->bAffectedBySteering = true;
+							WheelCDO->bAffectedByEngine = true;
+							WheelCDO->bAffectedByBrake = true;
+							WheelCDO->bAffectedByHandbrake = !bIsFront;
+							WheelCDO->FrictionForceMultiplier = bIsFront ? 10.5f : 7.5f;
+							WheelCDO->CorneringStiffness = bIsFront ? 850.0f : 1000.0f;
+							WheelCDO->SideSlipModifier = bIsFront ? 0.85f : 1.0f;
+							WheelCDO->SpringRate = bIsFront ? 70.0f : 80.0f;
+							WheelCDO->SuspensionMaxRaise = 35.0f;
+							WheelCDO->SuspensionMaxDrop = 35.0f;
+							WheelCDO->SuspensionDampingRatio = 0.55f;
+							WheelCDO->WheelLoadRatio = 0.5f;
+						}
+					}
+				};
+				RetuneWheelCDO(TEXT("/Game/FactoryGame/Buildable/Vehicle/Cyberwagon/BP_Wheel_Cyberwagon_Front.BP_Wheel_Cyberwagon_Front_C"), true);
+				RetuneWheelCDO(TEXT("/Game/FactoryGame/Buildable/Vehicle/Cyberwagon/BP_Wheel_Cyberwagon_Back.BP_Wheel_Cyberwagon_Back_C"), false);
+
+				// Retune Chaos movement component: smooth torque curve, 4-speed gearbox, clean monotonic steering curve
+				if (UFGWheeledVehicleMovementComponent* MoveCDO = WagonCDO->GetVehicleMovementComponent())
+				{
+					MoveCDO->Mass = 1600.0f;
+					MoveCDO->DragCoefficient = 0.55f;
+					MoveCDO->bEnableCenterOfMassOverride = true;
+					MoveCDO->CenterOfMassOverride = FVector(-10.0f, 0.0f, 15.0f);
+
+					MoveCDO->EngineSetup.TorqueCurve.ExternalCurve = LoadObject<UCurveFloat>(
+						nullptr, TEXT("/Game/FactoryGame/Buildable/Vehicle/Tractor/Tractor_TorqueCurve.Tractor_TorqueCurve"));
+					if (MoveCDO->EngineSetup.TorqueCurve.ExternalCurve)
+					{
+						FFantisFactoryModule::KeepAssetAlive(MoveCDO->EngineSetup.TorqueCurve.ExternalCurve);
+					}
+					FRichCurve& TorqueRich = MoveCDO->EngineSetup.TorqueCurve.EditorCurveData;
+					TorqueRich.Reset();
+					TorqueRich.AddKey(0.0f, 0.85f);
+					TorqueRich.AddKey(2200.0f, 1.0f);
+					TorqueRich.AddKey(4200.0f, 0.65f);
+					MoveCDO->EngineSetup.MaxTorque = 580.0f;
+					MoveCDO->EngineSetup.MaxRPM = 4200.0f;
+					MoveCDO->EngineSetup.EngineIdleRPM = 700.0f;
+					MoveCDO->EngineSetup.EngineBrakeEffect = 0.35f;
+					MoveCDO->EngineSetup.EngineRevUpMOI = 1.2f;
+					MoveCDO->EngineSetup.EngineRevDownRate = 2000.0f;
+
+					MoveCDO->DifferentialSetup.DifferentialType = EVehicleDifferential::AllWheelDrive;
+					MoveCDO->DifferentialSetup.FrontRearSplit = 0.55f;
+
+					MoveCDO->TransmissionSetup.bUseAutomaticGears = true;
+					MoveCDO->TransmissionSetup.bUseAutoReverse = true;
+					MoveCDO->TransmissionSetup.FinalRatio = 12.5f;
+					MoveCDO->TransmissionSetup.ForwardGearRatios = { 2.60f, 1.65f, 1.15f, 0.88f };
+					MoveCDO->TransmissionSetup.ReverseGearRatios = { 3.20f };
+					MoveCDO->TransmissionSetup.ChangeUpRPM = 3600.0f;
+					MoveCDO->TransmissionSetup.ChangeDownRPM = 2200.0f;
+					MoveCDO->TransmissionSetup.GearChangeTime = 0.15f;
+					MoveCDO->TransmissionSetup.TransmissionEfficiency = 0.90f;
+
+					MoveCDO->SteeringSetup.SteeringType = ESteeringType::Ackermann;
+					MoveCDO->SteeringSetup.AngleRatio = 0.65f;
+					MoveCDO->SteeringSetup.SteeringCurve.ExternalCurve = nullptr;
+					FRichCurve& SteerRich = MoveCDO->SteeringSetup.SteeringCurve.EditorCurveData;
+					SteerRich.Reset();
+					SteerRich.AddKey(0.0f, 0.90f);
+					SteerRich.AddKey(25.0f, 0.72f);
+					SteerRich.AddKey(50.0f, 0.55f);
+					SteerRich.AddKey(80.0f, 0.44f);
+					SteerRich.AddKey(120.0f, 0.36f);
+
+					for (FChaosWheelSetup& WS : MoveCDO->WheelSetups)
+					{
+						const FString BoneStr = WS.BoneName.ToString();
+						const bool bIsLeft = BoneStr.EndsWith(TEXT("_l"), ESearchCase::IgnoreCase);
+						const bool bIsRight = BoneStr.EndsWith(TEXT("_r"), ESearchCase::IgnoreCase);
+						if (bIsLeft || bIsRight)
+						{
+							WS.AdditionalOffset = FVector(0.0f, bIsLeft ? -50.0f : +50.0f, 0.0f);
+						}
+					}
+				}
+			}
+
+			UE_LOG(LogFantisFactory, Log,
+				TEXT("FFantisProgressionPatcher: Overhauled Guild Timber Wagon (Testa_BP_WB_C): 48-slot storage, retuned Chaos physics, neutralized %d/6 sabotage events."),
+				NeutralizedEvents);
+		}
+	}
 
 	// 8. Timber-and-stone Tier 0-1 building & customizer recipe cost overhaul
 	auto ApplyBuildingCost = [](const TCHAR* Path, std::initializer_list<FRecipeIngredientSpec> List, const TCHAR* Label)
@@ -6590,6 +6816,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		TEXT("/Game/FactoryGame/Buildable/Vehicle/Truck/Recipe_VehiclePath_Truck.Recipe_VehiclePath_Truck_C"),
 		TEXT("/Game/FactoryGame/Recipes/Vehicle/Recipe_FactoryCart.Recipe_FactoryCart_C"),
 		TEXT("/Game/FactoryGame/Recipes/Vehicle/Recipe_GoldenCart.Recipe_GoldenCart_C"),
+		TEXT("/Game/FactoryGame/Recipes/Vehicle/Recipe_CyberWagon.Recipe_CyberWagon_C"),
 		TEXT("/Game/FactoryGame/Buildable/Vehicle/Golfcart/Recipe_VehiclePath_FactoryCart.Recipe_VehiclePath_FactoryCart_C"),
 		TEXT("/Game/FactoryGame/Recipes/Equipment/Recipe_JetPack.Recipe_JetPack_C"),
 		TEXT("/Game/FactoryGame/Recipes/Manufacturer/Recipe_HighSpeedConnector.Recipe_HighSpeedConnector_C"),
@@ -9706,12 +9933,12 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		  TEXT("How did you accumulate this many Guild Writs? Regardless, Grand Artificer, you have earned this Sun-Gold-plated clockwork automaton."),
 		  TEXT("Shop_GoldenCart") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_CyberWagon.ResourceSink_CyberWagon_C"),
-		  TEXT("Ironclad Relic Cart"),
-		  TEXT("An oddly angular wrought-iron carriage stamped with forgotten guild hallmarks. Practically indestructible."),
+		  TEXT("Guild Timber Wagon"),
+		  TEXT("A sturdy oak-and-canvas guild freight wagon on four tall iron-rimmed spoked wheels, outfitted with a massive 48-slot cargo bed equal to an Industrial Storage Container."),
 		  TEXT("Shop_CyberWagon") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_CyberWagon_Unlock.ResourceSink_CyberWagon_Unlock_C"),
-		  TEXT("Ironclad Relic Cart available in the Guild Shop"),
-		  TEXT("Unlocks the Ironclad Relic Cart schematic for purchase in the Guild Shop."),
+		  TEXT("Guild Timber Wagon available in the Guild Shop"),
+		  TEXT("Unlocks the Guild Timber Wagon schematic for purchase in the Guild Shop."),
 		  TEXT("Shop_CyberWagon_Unlock") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Equipment/ResourceSink_CoffeeCup.ResourceSink_CoffeeCup_C"),
 		  TEXT("Guild Artificer's Tankard"),

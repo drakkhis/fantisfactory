@@ -1,5 +1,18 @@
 # FantisFactory Changelog
 
+## [0.7.2] - 2026-12-15 (Beta)
+
+### Guild Timber Wagon (Cyber Wagon Complete Overhaul)
+- **High-Poly Covered Freight Wagon (`Testa_BP_WB_C` / `Desc_CyberWagon_C`):** Replaced the vanilla Cyber Wagon with a High-Poly Hero oak-and-canvas Guild Timber Wagon (`SM_FF_GuildTimberWagon_Body`, `SM_FF_GuildTimberWagon_Wheel`, `SM_FF_GuildTimberWagon_Proxy`) featuring a weathered oak cargo box, arched cream-linen canvas canopy with rolled side flap revealing crates and sacks, quilted leather driver bench, twin glowing brass carriage lanterns, and four tall 1.28 m spoked wooden carriage wheels.
+- **Actually Drivable & Smooth Suspension:** Retuned Chaos vehicle wheels, engine torque, 4-speed gearbox, Ackermann steering curve, and center of mass, and neutralized all 6 vanilla Cyber Wagon driving sabotages (`CheckSteeringInput`, `OffRoadingFeature`, `SpaceShipFeature`, `StickyThrottleFailure`, `StickThrottleToFloor`, `DecreaseThrottleInput`) plus cleared `BumpLocArray` so random bumping, locked steering, and sticky throttle are completely eliminated.
+- **48-Slot Industrial Storage Trunk:** Upgraded the wagon trunk from 1 slot to 48 slots (Industrial Storage Container parity) on both newly built wagons and existing saves across Single Player and Dedicated Servers.
+- **Custom Seated Driving Pose & Hand IK:** Added `driverSocket`, `steeringwheelSocket_l`, and `steeringwheelSocket_r` onto `SK_Cyberwagon_01` and authored [Anim_FF_GuildWagon_Driving](FantisFactory/Content/Shop/Animations/Anim_FF_GuildWagon_Driving.uasset) so the Pioneer sits naturally upright on the quilted leather bench with boots on the footboard and hands forward.
+- **Custom Acoustic Wagon Audio:** Replaced the electric Cybertruck engine, gear shift, tire, and horn sounds with a speed-reactive iron-rimmed wooden wheel rolling loop (`SW_FF_GuildWagon_RollLoop`, silent when parked) and a vintage brass carriage bulb horn (`SW_FF_GuildWagon_Horn`).
+
+### Clockwork Automaton & High-Poly Keep Courtyard Overhaul
+- **Clockwork Automaton & Gilded Clockwork Automaton (`BP_Golfcart_C` / `BP_GolfcartGold_C`):** Complete High-Poly Hero brass-and-oak wheeled clockwork automaton overhaul for both standard and golden variants, plus fixed hover text and HUD naming so `"Factory Cart"` no longer leaks into UI labels.
+- **High-Poly Keep / HUB Interior & Courtyard:** Upgraded the HUB workbench, twin burners, and milestone kiosk to High-Poly Hero sculpts, added a roaring Courtyard Brazier with live fire and smoke VFX, and replaced courtyard lamp posts with 4 High-Poly clear-glass wrought-iron lanterns with live flickering flames.
+
 ## [0.7.1] - 2026-12-14 (Beta)
 
 ### Minor Audio Fix & Cleanup

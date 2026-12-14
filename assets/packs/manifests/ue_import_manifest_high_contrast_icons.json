@@ -3694,6 +3694,24 @@
       "kind": "icon"
     },
     {
+      "name": "T_Icon_HC_GuildTimberWagon_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_GuildTimberWagon_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_GuildTimberWagon_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_GuildTimberWagon_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_GuildTimberWagon_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_GuildTimberWagon_256.png",
+      "kind": "icon"
+    },
+    {
       "name": "T_Icon_HC_GuildTributeKiln_256",
       "dest_folder": "/FantisFactory/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_GuildTributeKiln_256.png",

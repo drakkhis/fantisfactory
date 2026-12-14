@@ -109,6 +109,7 @@ echo "=== [2/3] Checking Python tooling syntax ==="
   "${REPO_ROOT}/tools/models/build_phase4_customizer_icons.py" \
   "${REPO_ROOT}/tools/models/build_shop_conservatory_roofs.py" \
   "${REPO_ROOT}/tools/models/build_shop_clockwork_automaton.py" \
+  "${REPO_ROOT}/tools/models/build_shop_guild_timber_wagon.py" \
   "${REPO_ROOT}/tools/models/build_t0_hub_lantern_post_d3d.py" \
   "${REPO_ROOT}/tools/generate_buildables_registry.py" \
   "${REPO_ROOT}/tools/organize_reference_models.py" \

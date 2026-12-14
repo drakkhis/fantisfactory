@@ -942,6 +942,22 @@
       "looping": false,
       "compression_quality": 55,
       "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_GuildWagon_Horn",
+      "dest_folder": "/FantisFactory/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_GuildWagon_Horn.wav",
+      "looping": false,
+      "compression_quality": 65,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_GuildWagon_RollLoop",
+      "dest_folder": "/FantisFactory/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_GuildWagon_RollLoop.wav",
+      "looping": true,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_EFFECTS"
     }
   ]
 }

@@ -1444,6 +1444,60 @@
         "PaintNeutralLuma": 0.35,
         "PaintFinishInfluence": 0.0
       }
+    },
+    {
+      "name": "M_FF_GuildWagonBody",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/GuildWagonBody",
+      "base_color": "assets/textures/custom/guild_wagon_body/T_FF_GuildWagonBody_BaseColor.png",
+      "normal_dx": "assets/textures/custom/guild_wagon_body/T_FF_GuildWagonBody_NormalDX.png",
+      "orm": "assets/textures/custom/guild_wagon_body/T_FF_GuildWagonBody_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.0025,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.08,
+        "RoughnessMax": 0.98,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 50000.0,
+        "DistanceBlendRange": 50000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.45,
+        "PaintFinishInfluence": 0.0
+      }
+    },
+    {
+      "name": "M_FF_GuildWagonWheel",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/GuildWagonWheel",
+      "base_color": "assets/textures/custom/guild_wagon_wheel/T_FF_GuildWagonWheel_BaseColor.png",
+      "normal_dx": "assets/textures/custom/guild_wagon_wheel/T_FF_GuildWagonWheel_NormalDX.png",
+      "orm": "assets/textures/custom/guild_wagon_wheel/T_FF_GuildWagonWheel_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.0025,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.08,
+        "RoughnessMax": 0.98,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 50000.0,
+        "DistanceBlendRange": 50000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.4,
+        "PaintFinishInfluence": 0.0
+      }
     }
   ],
   "derived_materials": [],
@@ -7266,6 +7320,16 @@
       "name": "T_Icon_GildedAutomaton_512",
       "dest_folder": "/FantisFactory/Shop/Icons",
       "file": "assets/exports/shop/icons/T_Icon_GildedAutomaton_512.png"
+    },
+    {
+      "name": "T_Icon_GuildTimberWagon_256",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_GuildTimberWagon_256.png"
+    },
+    {
+      "name": "T_Icon_GuildTimberWagon_512",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_GuildTimberWagon_512.png"
     }
   ],
   "meshes": [
@@ -22707,6 +22771,42 @@
         "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
         "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
         "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_GuildTimberWagon_Body",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_GuildTimberWagon_Body.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_GuildWagonBody": "/FantisFactory/Materials/M_FF_GuildWagonBody",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_GuildTimberWagon_Wheel",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_GuildTimberWagon_Wheel.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_GuildWagonWheel": "/FantisFactory/Materials/M_FF_GuildWagonWheel"
+      }
+    },
+    {
+      "name": "SM_FF_GuildTimberWagon_Proxy",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_GuildTimberWagon_Proxy.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_GuildWagonBody": "/FantisFactory/Materials/M_FF_GuildWagonBody",
+        "M_FF_GuildWagonWheel": "/FantisFactory/Materials/M_FF_GuildWagonWheel",
         "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
       }
     }

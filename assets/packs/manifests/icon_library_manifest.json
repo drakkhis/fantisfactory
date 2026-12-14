@@ -5942,6 +5942,18 @@
       "animated": false
     },
     {
+      "id": 1495,
+      "key": "mono:GuildTimberWagon",
+      "icon_type": "ESIT_Monochrome",
+      "icon_name": "Guild Timber Wagon",
+      "display_name_override": true,
+      "texture": "/FantisFactory/UI/IconsMono/T_Icon_Mono_GuildTimberWagon_256.T_Icon_Mono_GuildTimberWagon_256",
+      "item_descriptor": "",
+      "hidden": false,
+      "search_only": false,
+      "animated": false
+    },
+    {
       "id": 2000,
       "key": "desc:/Script/FantisFactory.Desc_FF_WoodcuttersAxe",
       "icon_type": "ESIT_Equipment",

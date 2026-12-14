@@ -470,12 +470,14 @@ TSet<TWeakObjectPtr<AFGBuildableConveyorBelt>> GKnownAudioBelts;
 TMap<TWeakObjectPtr<AActor>, TWeakObjectPtr<UAudioComponent>> GPortableMinerComps;
 TMap<TWeakObjectPtr<AActor>, TWeakObjectPtr<UAudioComponent>> GHandheldLoopComps;
 TMap<TWeakObjectPtr<AActor>, FString> GHandheldLoopWavePaths;
+TMap<TWeakObjectPtr<AActor>, TWeakObjectPtr<UAudioComponent>> GGuildWagonRollLoops;
 TMap<TWeakObjectPtr<AFGBoomBoxPlayer>, FBoomboxRuntimePlayback> GBoomboxPlaybacks;
 
 double GLastHandheldCueWallSec[12] = { -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0 };
 
 double GLastGuildBellWallSec = -10.0;
 double GLastPneumaticIntakeWallSec = -10.0;
+double GLastGuildWagonHornSec = -10.0;
 double GLastSpireSendOffWallSec = -100.0;
 double GLastGrimoireEquipSec = -10.0;
 double GLastGrimoireDetonateSec = -10.0;
@@ -1160,6 +1162,64 @@ void StartOrSwitchHandheldLoop(
 	}
 }
 
+bool IsGuildTimberWagonActor(const AActor* Actor)
+{
+	if (!IsValid(Actor))
+	{
+		return false;
+	}
+	const FString ClsName = Actor->GetClass()->GetName();
+	return ClsName.Contains(TEXT("Testa"), ESearchCase::IgnoreCase)
+		|| ClsName.Contains(TEXT("Cyberwagon"), ESearchCase::IgnoreCase);
+}
+
+void StopGuildWagonRollLoop(AActor* OwnerActor, const float FadeOutSec = 0.28f)
+{
+	if (!IsValid(OwnerActor))
+	{
+		return;
+	}
+	if (const TWeakObjectPtr<UAudioComponent>* Found = GGuildWagonRollLoops.Find(OwnerActor))
+	{
+		FFantisAudioPatcher::StopTrackedLoop(Found->Get(), FadeOutSec);
+		GGuildWagonRollLoops.Remove(OwnerActor);
+	}
+}
+
+void StartGuildWagonRollLoop(AActor* OwnerActor)
+{
+	if (!IsValid(OwnerActor) || OwnerActor->IsActorBeingDestroyed())
+	{
+		return;
+	}
+	if (const TWeakObjectPtr<UAudioComponent>* Existing = GGuildWagonRollLoops.Find(OwnerActor))
+	{
+		if (Existing->IsValid())
+		{
+			return;
+		}
+		GGuildWagonRollLoops.Remove(OwnerActor);
+	}
+	UAudioComponent* Comp = FFantisAudioPatcher::CreateTrackedLoop(
+		OwnerActor,
+		OwnerActor->GetRootComponent(),
+		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_GuildWagon_RollLoop.SW_FF_GuildWagon_RollLoop"),
+		EFantisAudioBus::Equipment,
+		EFantisAttenuationPreset::MachineLarge,
+		0.85f,
+		false);
+	if (IsValid(Comp))
+	{
+		GGuildWagonRollLoops.Add(OwnerActor, Comp);
+		// Start silent when parked; OnAudioRefreshTick scales volume & pitch smoothly with wagon speed.
+		const float SpeedCms = OwnerActor->GetVelocity().Size();
+		const float SpeedAlpha = FMath::Clamp((SpeedCms - 20.0f) / 1200.0f, 0.0f, 1.0f);
+		const float GainScale = (SpeedCms < 20.0f) ? 0.0f : FMath::Lerp(0.24f, 1.0f, FMath::Pow(SpeedAlpha, 0.68f));
+		const float Pitch = FMath::Lerp(0.82f, 1.24f, SpeedAlpha);
+		FFantisAudioPatcher::UpdateTrackedLoop(Comp, GainScale, Pitch);
+	}
+}
+
 void PlayEquipmentCue2DOr3D(
 	UWorld* World,
 	const FVector& Location,
@@ -1344,13 +1404,19 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 
 	const FString EventName = AkEvent->GetName();
 
-	// Stop tracked native handheld loops cleanly before vanilla Stop_* events fall through.
+	// Stop tracked native handheld & vehicle loops cleanly before vanilla Stop_* events fall through.
 	if (EventName.StartsWith(TEXT("Stop_")))
 	{
 		if (EventName.Contains(TEXT("Chainsaw"), ESearchCase::IgnoreCase)
 			|| EventName.Contains(TEXT("Zipline"), ESearchCase::IgnoreCase))
 		{
 			StopHandheldLoop(OwnerActor, 0.16f);
+		}
+		else if (EventName.Contains(TEXT("CyberWagon_Engine"), ESearchCase::IgnoreCase)
+			|| (IsGuildTimberWagonActor(OwnerActor) && EventName.Contains(TEXT("Engine"), ESearchCase::IgnoreCase)))
+		{
+			StopGuildWagonRollLoop(OwnerActor, 0.28f);
+			return true;
 		}
 		return false;
 	}
@@ -1381,6 +1447,50 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 	{
 		TryPlayFantasyLaunchConsoleSFX(ResolvedWorld, EventName);
 		return true;
+	}
+
+	// 1c. Guild Timber Wagon (Cyber Wagon) audio overhaul: vintage brass bulb horn + speed-reactive wooden wheel rolling loop.
+	if (EventName.Contains(TEXT("CyberWagon_Horn"), ESearchCase::IgnoreCase))
+	{
+		if (!EventName.StartsWith(TEXT("Stop_"), ESearchCase::IgnoreCase))
+		{
+			const double NowSec = FPlatformTime::Seconds();
+			if ((NowSec - GLastGuildWagonHornSec) >= 0.35)
+			{
+				GLastGuildWagonHornSec = NowSec;
+				FFantisAudioPatcher::PlayOneShotAtLocation(
+					ResolvedWorld,
+					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_GuildWagon_Horn.SW_FF_GuildWagon_Horn"),
+					ResolvedLoc,
+					EFantisAudioBus::Equipment,
+					EFantisAttenuationPreset::MachineLarge,
+					1.0f,
+					FMath::FRandRange(0.96f, 1.04f));
+			}
+		}
+		return true;
+	}
+	if (EventName.Contains(TEXT("CyberWagon_Engine"), ESearchCase::IgnoreCase))
+	{
+		StartGuildWagonRollLoop(OwnerActor);
+		return true;
+	}
+	if (IsGuildTimberWagonActor(OwnerActor))
+	{
+		if (EventName.Contains(TEXT("Shutdown"), ESearchCase::IgnoreCase))
+		{
+			StopGuildWagonRollLoop(OwnerActor, 0.25f);
+			return true;
+		}
+		if (EventName.Contains(TEXT("Engine"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("Gear"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("Transmission"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("Tire"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("Skid"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("Turbo"), ESearchCase::IgnoreCase))
+		{
+			return true;
+		}
 	}
 
 	// 2. Player-mounted Hypertube travel cues (owner may be character or world location).
@@ -2651,6 +2761,32 @@ bool FFantisAudioPatcher::OnAudioRefreshTick(const float /*DeltaTime*/)
 		GHandheldLoopWavePaths.Remove(Key);
 	}
 
+	// 2c. Update speed-reactive Guild Timber Wagon wooden wheel-rolling loops
+	TArray<TWeakObjectPtr<AActor>> StaleWagons;
+	for (const auto& Pair : GGuildWagonRollLoops)
+	{
+		AActor* Wagon = Pair.Key.Get();
+		UAudioComponent* Comp = Pair.Value.Get();
+		if (!IsValid(Wagon) || Wagon->IsActorBeingDestroyed() || !IsValid(Comp))
+		{
+			if (IsValid(Comp))
+			{
+				StopTrackedLoop(Comp, 0.22f);
+			}
+			StaleWagons.Add(Pair.Key);
+			continue;
+		}
+		const float SpeedCms = Wagon->GetVelocity().Size();
+		const float SpeedAlpha = FMath::Clamp((SpeedCms - 20.0f) / 1200.0f, 0.0f, 1.0f);
+		const float TargetGainScale = (SpeedCms < 20.0f) ? 0.0f : FMath::Lerp(0.24f, 1.0f, FMath::Pow(SpeedAlpha, 0.68f));
+		const float TargetPitch = FMath::Lerp(0.82f, 1.24f, SpeedAlpha);
+		UpdateTrackedLoop(Comp, TargetGainScale, TargetPitch);
+	}
+	for (const TWeakObjectPtr<AActor>& Key : StaleWagons)
+	{
+		GGuildWagonRollLoops.Remove(Key);
+	}
+
 	// 3. Refresh nearest spline locations on active conveyor belt loops & start nearby significant belts
 	if (!GBeltLoopComps.IsEmpty() || !GKnownAudioBelts.IsEmpty())
 	{
@@ -3046,6 +3182,7 @@ void FFantisAudioPatcher::UninstallRuntimeHooks()
 	GPortableMinerComps.Reset();
 	GHandheldLoopComps.Reset();
 	GHandheldLoopWavePaths.Reset();
+	GGuildWagonRollLoops.Reset();
 
 	TArray<TWeakObjectPtr<AFGBoomBoxPlayer>> BoomboxesToStop;
 	GBoomboxPlaybacks.GetKeys(BoomboxesToStop);

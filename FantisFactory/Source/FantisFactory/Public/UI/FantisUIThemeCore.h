@@ -424,6 +424,10 @@ enum class EFFUIWidgetRole : uint8_t
 	{
 		return bAllCaps ? std::string_view("CLOCKWORK AUTOMATON") : std::string_view("Clockwork Automaton");
 	}
+	if (EqualsIgnoreCase(T, "CYBER WAGON") || EqualsIgnoreCase(T, "CYBERWAGON"))
+	{
+		return bAllCaps ? std::string_view("GUILD TIMBER WAGON") : std::string_view("Guild Timber Wagon");
+	}
 	if (EqualsIgnoreCase(T, "PERSONNEL ELEVATOR"))
 	{
 		return bAllCaps ? std::string_view("CLOCKWORK PERSONNEL LIFT") : std::string_view("Clockwork Personnel Lift");
@@ -1153,6 +1157,8 @@ inline bool ReplacePhrasePreservingAllCaps(
 	bModified |= ReplacePhrasePreservingAllCaps(Out, "FICSIT Factory Cart", "Clockwork Automaton", "CLOCKWORK AUTOMATON");
 	bModified |= ReplacePhrasePreservingAllCaps(Out, "Factory Cart\xE2\x84\xA2", "Clockwork Automaton", "CLOCKWORK AUTOMATON");
 	bModified |= ReplacePhrasePreservingAllCaps(Out, "Factory Cart", "Clockwork Automaton", "CLOCKWORK AUTOMATON");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Cyber Wagon", "Guild Timber Wagon", "GUILD TIMBER WAGON");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Cyberwagon", "Guild Timber Wagon", "GUILD TIMBER WAGON");
 	bModified |= ReplacePhrasePreservingAllCaps(Out, "Space Elevator", "Spire of Ascension", "SPIRE OF ASCENSION");
 	return bModified ? Out : std::string();
 }

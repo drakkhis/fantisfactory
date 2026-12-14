@@ -121,6 +121,9 @@ void TestContrastAndHeaders()
 	assert(RewriteAlwaysOnFantasyUIText("Factory Cart\xE2\x84\xA2 Inventory") == "Clockwork Automaton Inventory");
 	assert(RewriteAlwaysOnFantasyUIText("Place Golden FICSIT Factory Cart\xE2\x84\xA2") == "Place Gilded Clockwork Automaton");
 	assert(RewriteAlwaysOnFantasyUIText("DISMANTLE FACTORY CART\xE2\x84\xA2") == "DISMANTLE CLOCKWORK AUTOMATON");
+	assert(NormalizeFantasyHeaderText("Cyber Wagon") == "Guild Timber Wagon");
+	assert(RewriteAlwaysOnFantasyUIText("Press [E] to Drive <Bold>Cyber Wagon</>") == "Press [E] to Drive <Bold>Guild Timber Wagon</>");
+	assert(RewriteAlwaysOnFantasyUIText("CYBER WAGON STORAGE") == "GUILD TIMBER WAGON STORAGE");
 	assert(RewriteAlwaysOnFantasyUIText("Deliver to <Bold>Space Elevator</>") == "Deliver to <Bold>Spire of Ascension</>");
 	assert(RewriteAlwaysOnFantasyUIText("Press [E] to Drive <Bold>Clockwork Automaton</>").empty());
 	assert(ShouldAlwaysNormalizePerFrameHudClass("Widget_PlayerInteraction_C"));
