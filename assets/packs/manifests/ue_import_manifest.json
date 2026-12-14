@@ -22130,6 +22130,220 @@
       "materials": {
         "M_FF_DressedStoneFoundation": "M_FF_DressedStoneFoundation"
       }
+    },
+    {
+      "name": "SM_FF_LeyWellResonator_Plunger",
+      "dest_folder": "/FantisFactory/Tier08/Meshes",
+      "fbx": "assets/exports/tier08/meshes/SM_FF_LeyWellResonator_Plunger.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DarkBasalt": "/FantisFactory/Materials/M_FF_DarkBasalt",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
+      "name": "SM_FF_LeyLineExtractor_Beam",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_LeyLineExtractor_Beam.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold"
+      }
+    },
+    {
+      "name": "SM_FF_LeyLineExtractor_Rod",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_LeyLineExtractor_Rod.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_LeyLineExtractor_Pitman",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_LeyLineExtractor_Pitman.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_LeyLineExtractor_Flywheels",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_LeyLineExtractor_Flywheels.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_AlchemicalBottler_Carousel",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_AlchemicalBottler_Carousel.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
+      "name": "SM_FF_AetherCombustionEngine_Flywheels",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_AetherCombustionEngine_Flywheels.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_GeothermalVentTap_Flywheels",
+      "dest_folder": "/FantisFactory/Tier05/Meshes",
+      "fbx": "assets/exports/tier05/meshes/SM_FF_GeothermalVentTap_Flywheels.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_BrassFoundry_Bellows",
+      "dest_folder": "/FantisFactory/Tier03/Meshes",
+      "fbx": "assets/exports/tier03/meshes/SM_FF_BrassFoundry_Bellows.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_CobbleGearMason_TopWheel",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_CobbleGearMason_TopWheel.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_CobbleGearMason_Flywheel",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_CobbleGearMason_Flywheel.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper"
+      }
+    },
+    {
+      "name": "SM_FF_CobbleGearMason_GearBig",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_CobbleGearMason_GearBig.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_CobbleGearMason_PressRam",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_CobbleGearMason_PressRam.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel"
+      }
+    },
+    {
+      "name": "SM_FF_TimberSawmill_Flywheel",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_TimberSawmill_Flywheel.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_TimberSawmill_PressRam",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_TimberSawmill_PressRam.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_TimberAuger_Mk1_Bit",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_TimberAuger_Mk1_Bit.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper"
+      }
+    },
+    {
+      "name": "SM_FF_StoneBloomery_Bellows",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_StoneBloomery_Bellows.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks"
+      }
     }
   ]
 }

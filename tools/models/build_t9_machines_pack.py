@@ -276,7 +276,7 @@ def _add_pipe_port_collar_y(
         parts.append(_p(f"{prefix}_Saddle", mp.bm_box((px, py + d_in * 0.52, pz - 0.48), (1.20, 0.36, 0.16)), iron, col, 0.0))
     else:
         parts.append(_p(f"{prefix}_WallBolster", mp.bm_tube_ring((px, py + d_in * 0.48, pz), 0.64, 0.35, 0.20, 14, "Y"), iron, col, 0.0))
-    parts.append(_p(f"{prefix}_Neck", mp.bm_cylinder((px, py + d_in * (0.20 + neck_len * 0.5), pz), 0.36, neck_len, 14, "Y"), copper, col, 0.0))
+    parts.append(_p(f"{prefix}_Neck", mp.bm_cylinder((px, py + d_in * (0.10 + neck_len * 0.5), pz), 0.36, neck_len, 14, "Y"), copper, col, 0.0))
     parts.append(_p(f"{prefix}_Flange", mp.bm_tube_ring((px, py + d_in * 0.06, pz), 0.56, 0.35, 0.14, 14, "Y"), brass, col, 0.0))
     mp.add_pipe_port_void_disc(
         parts,
@@ -305,7 +305,7 @@ def _add_gilded_power_spire(
     """Grounded Tier 9 Mithril & Sun-Gold power insulator mast centered on verified PowerInput coordinate."""
     tx, ty, tz = tip_xyz
     h_post = max(0.80, tz - base_z)
-    parts.append(_p(f"{prefix}_Mast", mp.bm_cylinder((tx, ty, base_z + h_post * 0.48), 0.22, h_post * 0.96, 10, "Z", radius2=0.14), mithril, col, 0.0))
+    parts.append(_p(f"{prefix}_Mast", mp.bm_cylinder((tx, ty, base_z + h_post * 0.50), 0.22, h_post, 10, "Z", radius2=0.14), mithril, col, 0.0))
     parts.append(_p(f"{prefix}_TipKnob", mp.bm_cylinder((tx, ty, tz - 0.04), 0.20, 0.24, 10, "Z"), gold, col, 0.0))
     parts.append(_p(f"{prefix}_CrownGem", mp.bm_octa_crystal((tx, ty, tz + 0.18), 0.16, 0.32), star, col, 0.0, smooth=False))
     for k in range(3):
@@ -577,8 +577,9 @@ def build_arcane_singularity_forge() -> None:
 
     # 2. All 6 Verified Logistics Bays (North +Y Inputs, South -Y Outputs) — Obsidian & Mithril Portal Hood
     parts.append(_p("SF_NorthGateExt", mp.bm_box((0.0, 22.10, 1.60), (8.10, 3.80, 3.10)), basalt, col, 0.025))
-    parts.append(_p("SF_NorthVaultLow", mp.bm_frustum(3.22, 4.10, 4.10, 1.95, 2.75, 1.80, cx=0.0, cy=22.10), mithril, col, 0.02))
-    parts.append(_p("SF_NorthVaultCap", mp.bm_frustum(4.15, 5.10, 2.55, 1.65, 0.55, 1.40, cx=0.0, cy=22.10), gold, col, 0.015))
+    parts.append(_p("SF_NorthVaultLow", mp.bm_frustum(3.10, 4.14, 4.10, 1.95, 2.75, 1.80, cx=0.0, cy=22.10), mithril, col, 0.02))
+    parts.append(_p("SF_NorthVaultCap", mp.bm_frustum(4.08, 5.10, 2.55, 1.65, 0.55, 1.40, cx=0.0, cy=22.10), gold, col, 0.015))
+    parts.append(_p("SF_SouthGateExt", mp.bm_box((0.0, -19.95, 1.48), (8.00, 2.60, 2.84)), basalt, col, 0.025))
     _add_belt_port_bay_y(parts, "SF_BeltIn1", (2.00, 24.60, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58)
     _add_belt_port_bay_y(parts, "SF_BeltIn2", (-2.00, 24.60, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58)
     _add_belt_port_bay_y(parts, "SF_BeltIn3", (-6.00, 21.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.46)
@@ -867,8 +868,8 @@ def _build_astral_gate_arch(is_main: bool) -> None:
         parts.append(_p(f"AG_GothicGoldTrim_{sy:+.0f}", _bm_loft_rect_path(g_pts, w_trims, 0.16, side_vec=(1.0, 0.0, 0.0)), gold, col, 0.010))
 
     # Apex Pointed Keystone Pinnacle Spire
-    parts.append(_p("AG_KeystoneCollar", mp.bm_frustum(arch_h + 1.55, arch_h + 2.65, 1.34, 0.92, 0.70, 0.50, cx=1.15, cy=0.0), gold, col, 0.02))
-    parts.append(_p("AG_KeystoneSpire", mp.bm_frustum(arch_h + 2.70, arch_h + 4.35, 0.62, 0.62, 0.14, 0.14, cx=1.15, cy=0.0), mithril, col, 0.015))
+    parts.append(_p("AG_KeystoneCollar", mp.bm_frustum(arch_h + 1.55, arch_h + 2.68, 1.34, 0.92, 0.70, 0.50, cx=1.15, cy=0.0), gold, col, 0.02))
+    parts.append(_p("AG_KeystoneSpire", mp.bm_frustum(arch_h + 2.60, arch_h + 4.35, 0.62, 0.62, 0.14, 0.14, cx=1.15, cy=0.0), mithril, col, 0.015))
     parts.append(_p("AG_KeystoneStar", mp.bm_octa_crystal((1.15, 0.0, arch_h + 4.85), 0.34, 0.95), star, col, 0.0, smooth=False))
 
     # 5. Sculpted Sun-Gold & Crystal Arcane Lightning Horns matching ALL 10 Lightning sockets
@@ -1011,6 +1012,13 @@ def main() -> int:
 
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     only_portals = "--only-portals" in argv
+    only_fixes = "--only-fixes" in argv
+
+    if only_fixes:
+        build_arcane_singularity_forge()
+        _build_astral_gate_arch(is_main=True)
+        _build_astral_gate_arch(is_main=False)
+        return 0
 
     if not only_portals:
         build_celestial_altar_vfx_proxy()

@@ -869,6 +869,8 @@ FDelegateHandle GWheeledVehicleBeginPlayHandle;
 FDelegateHandle GWheeledVehicleProxyBeginPlayHandle;
 FDelegateHandle GWheeledVehicleHologramBeginPlayHandle;
 FDelegateHandle GRailroadSignalApplyStateHandle;
+FDelegateHandle GRailroadSignalBuildFinishedHandle;
+FDelegateHandle GRailroadSignalLegacyBuildFinishedHandle;
 FDelegateHandle GRailroadVehicleBeginPlayHandle;
 FDelegateHandle GRailroadVehicleHologramBeginPlayHandle;
 FDelegateHandle GDroneVehicleBeginPlayHandle;
@@ -1016,6 +1018,23 @@ TWeakObjectPtr<UStaticMesh> GCachedCelestialAltarAstrolabeMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSingularityForgeNebulaCoreMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSingularityForgeRingsMesh;
 TWeakObjectPtr<UStaticMesh> GCachedAstralGateHaloMesh;
+TWeakObjectPtr<UStaticMesh> GCachedLeyWellResonatorPlungerMesh;
+TWeakObjectPtr<UStaticMesh> GCachedLeyLineExtractorBeamMesh;
+TWeakObjectPtr<UStaticMesh> GCachedLeyLineExtractorRodMesh;
+TWeakObjectPtr<UStaticMesh> GCachedLeyLineExtractorPitmanMesh;
+TWeakObjectPtr<UStaticMesh> GCachedLeyLineExtractorFlywheelsMesh;
+TWeakObjectPtr<UStaticMesh> GCachedAlchemicalBottlerCarouselMesh;
+TWeakObjectPtr<UStaticMesh> GCachedAetherCombustionEngineFlywheelsMesh;
+TWeakObjectPtr<UStaticMesh> GCachedGeothermalVentTapFlywheelsMesh;
+TWeakObjectPtr<UStaticMesh> GCachedBrassFoundryBellowsMesh;
+TWeakObjectPtr<UStaticMesh> GCachedCobbleGearMasonTopWheelMesh;
+TWeakObjectPtr<UStaticMesh> GCachedCobbleGearMasonFlywheelMesh;
+TWeakObjectPtr<UStaticMesh> GCachedCobbleGearMasonGearBigMesh;
+TWeakObjectPtr<UStaticMesh> GCachedCobbleGearMasonPressRamMesh;
+TWeakObjectPtr<UStaticMesh> GCachedTimberSawmillFlywheelMesh;
+TWeakObjectPtr<UStaticMesh> GCachedTimberSawmillPressRamMesh;
+TWeakObjectPtr<UStaticMesh> GCachedTimberAugerMk1BitMesh;
+TWeakObjectPtr<UStaticMesh> GCachedStoneBloomeryBellowsMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSkyRuneStage0SeedMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSkyRuneStage1HexagramMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSkyRuneStage2AstrolabeMesh;
@@ -1114,6 +1133,23 @@ enum class EAnimatedVisualKind : uint8
 	SpireP5Crown,
 	SpireP5Aurora,
 	LocomotiveAetherCore,
+	LeyWellResonatorPlunger,
+	LeyLineExtractorBeam,
+	LeyLineExtractorRod,
+	LeyLineExtractorPitman,
+	LeyLineExtractorFlywheels,
+	AlchemicalBottlerCarousel,
+	AetherCombustionEngineFlywheels,
+	GeothermalVentTapFlywheels,
+	BrassFoundryBellows,
+	CobbleGearMasonTopWheel,
+	CobbleGearMasonFlywheel,
+	CobbleGearMasonGearBig,
+	CobbleGearMasonPressRam,
+	TimberSawmillFlywheel,
+	TimberSawmillPressRam,
+	TimberAugerMk1Bit,
+	StoneBloomeryBellows,
 };
 
 struct FFantisAnimatedAttachment
@@ -1122,6 +1158,7 @@ struct FFantisAnimatedAttachment
 	TWeakObjectPtr<UStaticMeshComponent> Comp;
 	EAnimatedVisualKind Kind = EAnimatedVisualKind::SpireP2Halo;
 	FVector BaseLocation = FVector::ZeroVector;
+	FRotator BaseRotation = FRotator::ZeroRotator;
 	float PhaseSec = 0.0f;
 	float AngleDeg = 0.0f;
 	float SpeedBlend = 0.0f;
@@ -1153,6 +1190,46 @@ struct FFantisMonolithElectricState
 };
 
 TArray<FFantisMonolithElectricState> GTrackedMonolithElectricShows;
+
+enum class EBuildingVfxKind : uint8
+{
+	SingularityForge,
+	CelestialAltar,
+	ManaCoreReactor,
+	LeyWellResonator,
+	ScryingSpire,
+	LeyLineExtractor,
+	DistillationAlembic,
+	AetherCombustionEngine,
+	GeothermalVentTap,
+	StoneBloomery,
+	BrassFoundry,
+	HearthBurner,
+	GuildTributeKiln,
+};
+
+struct FFantisBuildingVfxState
+{
+	TWeakObjectPtr<AActor> Owner;
+	EBuildingVfxKind Kind = EBuildingVfxKind::SingularityForge;
+	FTransform MeshToActor = FTransform::Identity;
+	TWeakObjectPtr<UStaticMeshComponent> Arcs[4];
+	TWeakObjectPtr<UStaticMeshComponent> HaloA;
+	TWeakObjectPtr<UStaticMeshComponent> HaloB;
+	TWeakObjectPtr<UStaticMeshComponent> Shockwave;
+	TWeakObjectPtr<UPointLightComponent> GlowLight;
+	float TimeSec = 0.0f;
+	float PrevProgress = 0.0f;
+	float ClimaxTimer = 0.0f;
+	float SmoothedCharge = 0.0f;
+	float SeedPhase = 0.0f;
+	float ArcCooldown[4] = { 0.0f, 0.04f, 0.08f, 0.12f };
+	float ArcLife[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+	uint32 RngState = 0x9E3779B9u;
+	bool bHiddenForDistance = false;
+};
+
+TArray<FFantisBuildingVfxState> GTrackedBuildingVfxShows;
 TArray<TWeakObjectPtr<AActor>> GActiveResourceSinks;
 TArray<TWeakObjectPtr<AActor>> GTrackedRailroadStations;
 TArray<TWeakObjectPtr<AFGObjectScanner>> GTrackedObjectScanners;
@@ -1613,13 +1690,62 @@ void DestroyAnimatedComponentsByPrefix(AActor* Owner, const TCHAR* Prefix)
 	}
 }
 
+void EnsureVisualAnimTickerStarted();
+
+FTransform GetMainMeshLocalToActorTransform(AActor* Owner, const UStaticMesh* ExpectedMainMesh)
+{
+	if (!IsValid(Owner))
+	{
+		return FTransform::Identity;
+	}
+	USceneComponent* RootComp = Owner->GetRootComponent();
+	TArray<UStaticMeshComponent*> MeshComps;
+	Owner->GetComponents<UStaticMeshComponent>(MeshComps);
+	for (UStaticMeshComponent* SMC : MeshComps)
+	{
+		if (!IsValid(SMC) || SMC->GetName().StartsWith(TEXT("FF_"), ESearchCase::IgnoreCase))
+		{
+			continue;
+		}
+		if (ExpectedMainMesh && SMC->GetStaticMesh() == ExpectedMainMesh)
+		{
+			if (SMC->GetAttachParent() == RootComp)
+			{
+				return SMC->GetRelativeTransform();
+			}
+			return SMC->GetComponentTransform().GetRelativeTransform(Owner->GetActorTransform());
+		}
+	}
+	if (const AFGBuildable* Buildable = Cast<AFGBuildable>(Owner))
+	{
+		if (UAbstractInstanceDataObject* DataObj = Buildable->GetLightweightInstanceData(); IsValid(DataObj))
+		{
+			if (FArrayProperty* InstancesProp = FindFProperty<FArrayProperty>(UAbstractInstanceDataObject::StaticClass(), TEXT("Instances")))
+			{
+				if (const TArray<FInstanceData>* InstancesPtr = InstancesProp->ContainerPtrToValuePtr<TArray<FInstanceData>>(DataObj))
+				{
+					for (const FInstanceData& Entry : *InstancesPtr)
+					{
+						if (ExpectedMainMesh && Entry.StaticMesh == ExpectedMainMesh)
+						{
+							return Entry.RelativeTransform;
+						}
+					}
+				}
+			}
+		}
+	}
+	return FTransform::Identity;
+}
+
 void AttachOrSyncAnimatedComponent(
 	AActor* Owner,
 	const FName CompName,
 	UStaticMesh* Mesh,
 	const FVector& BaseLocalLoc,
 	const EAnimatedVisualKind Kind,
-	USceneComponent* AttachParentOverride = nullptr)
+	USceneComponent* AttachParentOverride = nullptr,
+	const FRotator& BaseLocalRot = FRotator::ZeroRotator)
 {
 	if (!IsValid(Owner) || !IsValid(Mesh) || IsRunningDedicatedServer() || Owner->IsTemplate())
 	{
@@ -1658,13 +1784,13 @@ void AttachOrSyncAnimatedComponent(
 		TargetSMC->bCastStaticShadow = false;
 		TargetSMC->SetComponentTickEnabled(false);
 		TargetSMC->SetupAttachment(AttachParent);
-		TargetSMC->SetRelativeLocationAndRotation(BaseLocalLoc, FRotator::ZeroRotator);
+		TargetSMC->SetRelativeLocationAndRotation(BaseLocalLoc, BaseLocalRot);
 		TargetSMC->RegisterComponent();
 	}
 	else if (TargetSMC->GetAttachParent() != AttachParent)
 	{
 		TargetSMC->AttachToComponent(AttachParent, FAttachmentTransformRules::KeepRelativeTransform);
-		TargetSMC->SetRelativeLocationAndRotation(BaseLocalLoc, FRotator::ZeroRotator);
+		TargetSMC->SetRelativeLocationAndRotation(BaseLocalLoc, BaseLocalRot);
 	}
 
 	if (TargetSMC->GetStaticMesh() != Mesh)
@@ -1683,6 +1809,8 @@ void AttachOrSyncAnimatedComponent(
 			Entry.Owner = Owner;
 			Entry.Kind = Kind;
 			Entry.BaseLocation = BaseLocalLoc;
+			Entry.BaseRotation = BaseLocalRot;
+			EnsureVisualAnimTickerStarted();
 			return;
 		}
 	}
@@ -1692,15 +1820,35 @@ void AttachOrSyncAnimatedComponent(
 	NewEntry.Comp = TargetSMC;
 	NewEntry.Kind = Kind;
 	NewEntry.BaseLocation = BaseLocalLoc;
+	NewEntry.BaseRotation = BaseLocalRot;
 	NewEntry.PhaseSec = FMath::Abs(FMath::Fmod(Owner->GetActorLocation().X * 0.0017f + Owner->GetActorLocation().Y * 0.0023f, 6.283185f));
 	GAnimatedAttachments.Add(MoveTemp(NewEntry));
+	EnsureVisualAnimTickerStarted();
+}
+
+void AttachAnimatedPartInMeshSpace(
+	AActor* Owner,
+	const FName CompName,
+	UStaticMesh* SubMesh,
+	const FVector& BlenderMetersPivot,
+	const EAnimatedVisualKind Kind,
+	const UStaticMesh* ExpectedMainMesh)
+{
+	if (!IsValid(Owner) || !IsValid(SubMesh))
+	{
+		return;
+	}
+	const FTransform MeshToActor = GetMainMeshLocalToActorTransform(Owner, ExpectedMainMesh);
+	const FVector MeshLocalCm(BlenderMetersPivot.X * 100.0, -BlenderMetersPivot.Y * 100.0, BlenderMetersPivot.Z * 100.0);
+	const FVector ActorLocalLoc = MeshToActor.TransformPosition(MeshLocalCm);
+	const FRotator ActorLocalRot = MeshToActor.GetRotation().Rotator();
+	AttachOrSyncAnimatedComponent(Owner, CompName, SubMesh, ActorLocalLoc, Kind, nullptr, ActorLocalRot);
 }
 
 void HideMeshRenderPassOnly(UMeshComponent* MeshComp);
 void SuppressBlenderLiquidAndVfx(AActor* Owner);
 void SuppressWaterPumpFloatingVfx(AActor* Owner);
 void SuppressResourceSinkDebrisVfx(AActor* Owner);
-void EnsureVisualAnimTickerStarted();
 void SyncSinglePlayerHands(AFGCharacterPlayer* Player);
 void SyncSingleHoverPack1P(AFGHoverPack* HoverPack);
 
@@ -4874,6 +5022,989 @@ void TickMonolithElectricShows(const float Dt)
 	}
 }
 
+namespace
+{
+	inline FVector BuildingBlenderToActor(const FTransform& MeshToActor, const double Bx, const double By, const double Bz)
+	{
+		return MeshToActor.TransformPosition(FVector(Bx * 100.0, -By * 100.0, Bz * 100.0));
+	}
+
+	inline void EvalLeyWellThumperStroke(const float U, float& OutLiftCm, bool& OutCharging)
+	{
+		if (U < 0.78f)
+		{
+			const float T = U / 0.78f;
+			OutLiftCm = 155.0f * (0.5f - 0.5f * FMath::Cos(PI * T));
+			OutCharging = true;
+		}
+		else if (U < 0.85f)
+		{
+			OutLiftCm = 155.0f;
+			OutCharging = true;
+		}
+		else if (U < 0.94f)
+		{
+			const float T = (U - 0.85f) / 0.09f;
+			OutLiftCm = 155.0f * FMath::Max(0.0f, 1.0f - T * T);
+			OutCharging = false;
+		}
+		else
+		{
+			OutLiftCm = 0.0f;
+			OutCharging = false;
+		}
+	}
+
+	void SetBuildingVfxVisibility(FFantisBuildingVfxState& State, const bool bVisible)
+	{
+		for (int32 k = 0; k < 4; ++k)
+		{
+			if (UStaticMeshComponent* Arc = State.Arcs[k].Get(); IsValid(Arc))
+			{
+				Arc->SetVisibility(bVisible, false);
+			}
+		}
+		if (UStaticMeshComponent* H = State.HaloA.Get(); IsValid(H))
+		{
+			H->SetVisibility(bVisible, false);
+		}
+		if (UStaticMeshComponent* H = State.HaloB.Get(); IsValid(H))
+		{
+			H->SetVisibility(bVisible, false);
+		}
+		if (UStaticMeshComponent* S = State.Shockwave.Get(); IsValid(S))
+		{
+			S->SetVisibility(bVisible, false);
+		}
+		if (UPointLightComponent* L = State.GlowLight.Get(); IsValid(L))
+		{
+			L->SetVisibility(bVisible, false);
+			if (!bVisible)
+			{
+				L->SetIntensity(0.0f);
+			}
+		}
+	}
+}
+
+void AttachOrSyncBuildingVfxShow(AActor* Owner, const EBuildingVfxKind Kind, const UStaticMesh* ExpectedMainMesh)
+{
+	if (!IsValid(Owner) || IsRunningDedicatedServer() || Owner->IsTemplate())
+	{
+		return;
+	}
+	USceneComponent* RootComp = Owner->GetRootComponent();
+	UWorld* World = Owner->GetWorld();
+	if (!IsValid(RootComp) || !IsValid(World) || !World->IsGameWorld())
+	{
+		return;
+	}
+
+	for (FFantisBuildingVfxState& Existing : GTrackedBuildingVfxShows)
+	{
+		if (Existing.Owner.Get() == Owner && Existing.Kind == Kind)
+		{
+			Existing.MeshToActor = GetMainMeshLocalToActorTransform(Owner, ExpectedMainMesh);
+			EnsureVisualAnimTickerStarted();
+			return;
+		}
+	}
+
+	UStaticMesh* ArcMesh = GCachedMonolithLightningArcMesh.Get();
+	UStaticMesh* HaloMesh = GCachedSpellRuneHaloMesh.Get();
+	UStaticMesh* ShockwaveMesh = GCachedBifrostShockwaveMesh.Get();
+	UMaterialInterface* CyanMat = GCachedArcaneCyanGlowMat.IsValid() ? GCachedArcaneCyanGlowMat.Get() : GCachedMatArcaneCyanGlow.Get();
+	UMaterialInterface* VioletMat = GCachedAstralVioletGlowMat.IsValid() ? GCachedAstralVioletGlowMat.Get() : GCachedMatAstralVioletGlow.Get();
+	UMaterialInterface* EmeraldMat = GCachedEmeraldRuneGlowMat.IsValid() ? GCachedEmeraldRuneGlowMat.Get() : GCachedMatEmeraldGlow.Get();
+	UMaterialInterface* StarMat = GCachedStarlightGlowMat.IsValid() ? GCachedStarlightGlowMat.Get() : GCachedMatStarlightGlow.Get();
+
+	auto FindOrCreateVfxMesh = [Owner, RootComp](const FName CompName, UStaticMesh* Mesh, UMaterialInterface* Mat) -> UStaticMeshComponent*
+	{
+		if (!IsValid(Mesh))
+		{
+			return nullptr;
+		}
+		TArray<UStaticMeshComponent*> ExistingComps;
+		Owner->GetComponents<UStaticMeshComponent>(ExistingComps);
+		for (UStaticMeshComponent* Existing : ExistingComps)
+		{
+			if (IsValid(Existing) && Existing->GetFName() == CompName)
+			{
+				Existing->SetStaticMesh(Mesh);
+				if (IsValid(Mat))
+				{
+					Existing->SetMaterial(0, Mat);
+				}
+				return Existing;
+			}
+		}
+		UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(Owner, CompName, RF_Transient);
+		if (!IsValid(Comp))
+		{
+			return nullptr;
+		}
+		Comp->SetMobility(EComponentMobility::Movable);
+		Comp->SetStaticMesh(Mesh);
+		if (IsValid(Mat))
+		{
+			Comp->SetMaterial(0, Mat);
+		}
+		Comp->SetCastShadow(false);
+		Comp->bCastStaticShadow = false;
+		Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Comp->SetGenerateOverlapEvents(false);
+		Comp->SetCanEverAffectNavigation(false);
+		Comp->SetComponentTickEnabled(false);
+		Comp->SetupAttachment(RootComp);
+		Comp->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+		Comp->SetRelativeScale3D(FVector::OneVector);
+		Comp->SetVisibility(false, false);
+		Comp->RegisterComponent();
+		return Comp;
+	};
+
+	auto FindOrCreateVfxLight = [Owner, RootComp](const FName CompName, const FLinearColor& Color, const float Radius) -> UPointLightComponent*
+	{
+		TArray<UPointLightComponent*> ExistingLights;
+		Owner->GetComponents<UPointLightComponent>(ExistingLights);
+		for (UPointLightComponent* Existing : ExistingLights)
+		{
+			if (IsValid(Existing) && Existing->GetFName() == CompName)
+			{
+				return Existing;
+			}
+		}
+		UPointLightComponent* Light = NewObject<UPointLightComponent>(Owner, CompName, RF_Transient);
+		if (!IsValid(Light))
+		{
+			return nullptr;
+		}
+		Light->SetMobility(EComponentMobility::Movable);
+		Light->SetCastShadows(false);
+		Light->SetIntensityUnits(ELightUnits::Unitless);
+		Light->bUseInverseSquaredFalloff = false;
+		Light->SetAttenuationRadius(Radius);
+		Light->SetIntensity(0.0f);
+		Light->SetLightColor(Color, true);
+		Light->SetComponentTickEnabled(false);
+		Light->SetupAttachment(RootComp);
+		Light->SetRelativeLocation(FVector::ZeroVector);
+		Light->SetVisibility(false, false);
+		Light->RegisterComponent();
+		return Light;
+	};
+
+	FFantisBuildingVfxState State;
+	State.Owner = Owner;
+	State.Kind = Kind;
+	State.MeshToActor = GetMainMeshLocalToActorTransform(Owner, ExpectedMainMesh);
+	State.RngState = GetTypeHash(Owner) ^ (0x51F15E1Du + static_cast<uint32>(Kind) * 2654435761u);
+	if (State.RngState == 0u)
+	{
+		State.RngState = 0x9E3779B9u;
+	}
+	State.SeedPhase = FMath::Abs(FMath::Fmod(Owner->GetActorLocation().X * 0.0017f + Owner->GetActorLocation().Y * 0.0023f, 6.283185f));
+
+	static const FName kArcNames[4] = {
+		FName(TEXT("FF_BVfx_Arc0")),
+		FName(TEXT("FF_BVfx_Arc1")),
+		FName(TEXT("FF_BVfx_Arc2")),
+		FName(TEXT("FF_BVfx_Arc3")),
+	};
+
+	switch (Kind)
+	{
+	case EBuildingVfxKind::SingularityForge:
+		for (int32 k = 0; k < 4; ++k)
+		{
+			State.Arcs[k] = FindOrCreateVfxMesh(kArcNames[k], ArcMesh, (k % 2 == 0) ? VioletMat : StarMat);
+			State.ArcCooldown[k] = 0.03f * static_cast<float>(k);
+		}
+		State.Shockwave = FindOrCreateVfxMesh(FName(TEXT("FF_BVfx_Shockwave")), ShockwaveMesh, nullptr);
+		State.GlowLight = FindOrCreateVfxLight(FName(TEXT("FF_BVfx_GlowLight")), FLinearColor(0.68f, 0.34f, 1.0f), 2600.0f);
+		break;
+
+	case EBuildingVfxKind::CelestialAltar:
+		for (int32 k = 0; k < 4; ++k)
+		{
+			State.Arcs[k] = FindOrCreateVfxMesh(kArcNames[k], ArcMesh, (k % 2 == 0) ? CyanMat : VioletMat);
+			State.ArcCooldown[k] = 0.035f * static_cast<float>(k);
+		}
+		State.HaloA = FindOrCreateVfxMesh(FName(TEXT("FF_BVfx_HaloA")), HaloMesh, VioletMat);
+		State.GlowLight = FindOrCreateVfxLight(FName(TEXT("FF_BVfx_GlowLight")), FLinearColor(0.56f, 0.52f, 1.0f), 2200.0f);
+		break;
+
+	case EBuildingVfxKind::ManaCoreReactor:
+		for (int32 k = 0; k < 3; ++k)
+		{
+			State.Arcs[k] = FindOrCreateVfxMesh(kArcNames[k], ArcMesh, EmeraldMat);
+			State.ArcCooldown[k] = 0.05f * static_cast<float>(k);
+		}
+		State.HaloA = FindOrCreateVfxMesh(FName(TEXT("FF_BVfx_HaloA")), HaloMesh, EmeraldMat);
+		State.HaloB = FindOrCreateVfxMesh(FName(TEXT("FF_BVfx_HaloB")), HaloMesh, EmeraldMat);
+		State.GlowLight = FindOrCreateVfxLight(FName(TEXT("FF_BVfx_GlowLight")), FLinearColor(0.18f, 0.96f, 0.52f), 2800.0f);
+		break;
+
+	case EBuildingVfxKind::LeyWellResonator:
+		for (int32 k = 0; k < 2; ++k)
+		{
+			State.Arcs[k] = FindOrCreateVfxMesh(kArcNames[k], ArcMesh, CyanMat);
+			State.ArcCooldown[k] = 0.04f * static_cast<float>(k);
+		}
+		State.HaloA = FindOrCreateVfxMesh(FName(TEXT("FF_BVfx_HaloA")), HaloMesh, CyanMat);
+		State.GlowLight = FindOrCreateVfxLight(FName(TEXT("FF_BVfx_GlowLight")), FLinearColor(0.20f, 0.88f, 1.0f), 2400.0f);
+		break;
+
+	case EBuildingVfxKind::ScryingSpire:
+		State.HaloA = FindOrCreateVfxMesh(FName(TEXT("FF_BVfx_HaloA")), HaloMesh, StarMat);
+		State.GlowLight = FindOrCreateVfxLight(FName(TEXT("FF_BVfx_GlowLight")), FLinearColor(0.32f, 0.88f, 1.0f), 2400.0f);
+		break;
+
+	case EBuildingVfxKind::LeyLineExtractor:
+		State.GlowLight = FindOrCreateVfxLight(FName(TEXT("FF_BVfx_GlowLight")), FLinearColor(0.68f, 0.28f, 1.0f), 1400.0f);
+		break;
+
+	case EBuildingVfxKind::DistillationAlembic:
+		State.GlowLight = FindOrCreateVfxLight(FName(TEXT("FF_BVfx_GlowLight")), FLinearColor(0.20f, 0.86f, 1.0f), 1800.0f);
+		break;
+
+	case EBuildingVfxKind::AetherCombustionEngine:
+		State.GlowLight = FindOrCreateVfxLight(FName(TEXT("FF_BVfx_GlowLight")), FLinearColor(1.0f, 0.72f, 0.22f), 1800.0f);
+		break;
+
+	case EBuildingVfxKind::GeothermalVentTap:
+		State.GlowLight = FindOrCreateVfxLight(FName(TEXT("FF_BVfx_GlowLight")), FLinearColor(0.22f, 0.88f, 1.0f), 2000.0f);
+		break;
+
+	case EBuildingVfxKind::StoneBloomery:
+		State.GlowLight = FindOrCreateVfxLight(FName(TEXT("FF_BVfx_GlowLight")), FLinearColor(1.0f, 0.44f, 0.12f), 900.0f);
+		break;
+
+	case EBuildingVfxKind::BrassFoundry:
+		State.GlowLight = FindOrCreateVfxLight(FName(TEXT("FF_BVfx_GlowLight")), FLinearColor(1.0f, 0.48f, 0.14f), 1050.0f);
+		break;
+
+	case EBuildingVfxKind::HearthBurner:
+		State.GlowLight = FindOrCreateVfxLight(FName(TEXT("FF_BVfx_GlowLight")), FLinearColor(1.0f, 0.50f, 0.16f), 950.0f);
+		break;
+
+	case EBuildingVfxKind::GuildTributeKiln:
+		State.GlowLight = FindOrCreateVfxLight(FName(TEXT("FF_BVfx_GlowLight")), FLinearColor(1.0f, 0.46f, 0.14f), 1100.0f);
+		break;
+	}
+
+	GTrackedBuildingVfxShows.Add(MoveTemp(State));
+	EnsureVisualAnimTickerStarted();
+}
+
+void TickBuildingVfxShows(const float Dt)
+{
+	if (GTrackedBuildingVfxShows.Num() == 0)
+	{
+		return;
+	}
+
+	UMaterialInterface* CyanMat = GCachedArcaneCyanGlowMat.IsValid() ? GCachedArcaneCyanGlowMat.Get() : GCachedMatArcaneCyanGlow.Get();
+	UMaterialInterface* VioletMat = GCachedAstralVioletGlowMat.IsValid() ? GCachedAstralVioletGlowMat.Get() : GCachedMatAstralVioletGlow.Get();
+	UMaterialInterface* EmeraldMat = GCachedEmeraldRuneGlowMat.IsValid() ? GCachedEmeraldRuneGlowMat.Get() : GCachedMatEmeraldGlow.Get();
+	UMaterialInterface* StarMat = GCachedStarlightGlowMat.IsValid() ? GCachedStarlightGlowMat.Get() : GCachedMatStarlightGlow.Get();
+	UMaterialInterface* GoldMat = GCachedSunGoldGlowMat.IsValid() ? GCachedSunGoldGlowMat.Get() : GCachedMatSunGoldGlow.Get();
+
+	for (int32 i = GTrackedBuildingVfxShows.Num() - 1; i >= 0; --i)
+	{
+		FFantisBuildingVfxState& State = GTrackedBuildingVfxShows[i];
+		AActor* Owner = State.Owner.Get();
+		if (!IsValid(Owner) || Owner->IsActorBeingDestroyed() || !IsValid(Owner->GetWorld()))
+		{
+			GTrackedBuildingVfxShows.RemoveAtSwap(i);
+			continue;
+		}
+
+		double MaxDistCm = 24000.0;
+		switch (State.Kind)
+		{
+		case EBuildingVfxKind::SingularityForge:
+		case EBuildingVfxKind::ManaCoreReactor:
+		case EBuildingVfxKind::ScryingSpire:
+			MaxDistCm = 26000.0;
+			break;
+		case EBuildingVfxKind::CelestialAltar:
+		case EBuildingVfxKind::LeyWellResonator:
+			MaxDistCm = 24000.0;
+			break;
+		case EBuildingVfxKind::GeothermalVentTap:
+			MaxDistCm = 16000.0;
+			break;
+		case EBuildingVfxKind::AetherCombustionEngine:
+			MaxDistCm = 14000.0;
+			break;
+		case EBuildingVfxKind::LeyLineExtractor:
+		case EBuildingVfxKind::DistillationAlembic:
+			MaxDistCm = 12000.0;
+			break;
+		case EBuildingVfxKind::StoneBloomery:
+		case EBuildingVfxKind::BrassFoundry:
+		case EBuildingVfxKind::HearthBurner:
+		case EBuildingVfxKind::GuildTributeKiln:
+			MaxDistCm = 8500.0;
+			break;
+		}
+
+		bool bTooFar = false;
+		if (UWorld* World = Owner->GetWorld())
+		{
+			if (APlayerController* PC = World->GetFirstPlayerController())
+			{
+				if (PC->PlayerCameraManager)
+				{
+					const FVector CamLoc = PC->PlayerCameraManager->GetCameraLocation();
+					bTooFar = FVector::DistSquared(CamLoc, Owner->GetActorLocation()) > (MaxDistCm * MaxDistCm);
+				}
+			}
+		}
+		if (bTooFar)
+		{
+			if (!State.bHiddenForDistance)
+			{
+				SetBuildingVfxVisibility(State, false);
+				State.bHiddenForDistance = true;
+			}
+			continue;
+		}
+		State.bHiddenForDistance = false;
+
+		State.TimeSec += Dt;
+		const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+		const bool bHasPower = Factory && Factory->HasPower();
+		const bool bProducing = Factory && Factory->IsProducing();
+		const float RawProgress = bProducing ? FMath::Clamp(Factory->GetProductionProgress(), 0.0f, 1.0f) : 0.0f;
+		const FTransform& M2A = State.MeshToActor;
+		const FQuat BaseQ = M2A.GetRotation();
+
+		switch (State.Kind)
+		{
+		case EBuildingVfxKind::SingularityForge:
+		{
+			if (bProducing && State.PrevProgress > 0.78f && RawProgress < 0.30f)
+			{
+				State.ClimaxTimer = 1.15f;
+			}
+			State.PrevProgress = RawProgress;
+			if (State.ClimaxTimer > 0.0f)
+			{
+				State.ClimaxTimer = FMath::Max(0.0f, State.ClimaxTimer - Dt);
+			}
+			const float ClimaxFrac = State.ClimaxTimer / 1.15f;
+			const float TargetCharge = bProducing
+				? FMath::Lerp(0.32f, 1.0f, FMath::Pow(RawProgress, 0.85f))
+				: (bHasPower ? 0.14f : 0.0f);
+			State.SmoothedCharge = FMath::FInterpTo(State.SmoothedCharge, FMath::Max(TargetCharge, ClimaxFrac), Dt, 4.2f);
+			const float Charge = State.SmoothedCharge;
+
+			if (!bHasPower && !bProducing && Charge < 0.02f && ClimaxFrac <= 0.0f)
+			{
+				SetBuildingVfxVisibility(State, false);
+				break;
+			}
+
+			const FVector CorePt = BuildingBlenderToActor(M2A, 0.0, 0.0, 10.50);
+			const FVector CanopyPt = BuildingBlenderToActor(M2A, 0.0, 0.0, 20.85);
+			const FVector WellPt = BuildingBlenderToActor(M2A, 0.0, 0.0, 4.10);
+			static constexpr double kPinSigns[4][2] = { { -1.0, -1.0 }, { 1.0, -1.0 }, { 1.0, 1.0 }, { -1.0, 1.0 } };
+
+			const float StrobePeriod = FMath::Lerp(0.135f, 0.048f, Charge);
+			for (int32 k = 0; k < 4; ++k)
+			{
+				UStaticMeshComponent* ArcComp = State.Arcs[k].Get();
+				if (!IsValid(ArcComp))
+				{
+					continue;
+				}
+				State.ArcCooldown[k] -= Dt;
+				if (State.ArcLife[k] > 0.0f)
+				{
+					State.ArcLife[k] -= Dt;
+					if (State.ArcLife[k] <= 0.0f)
+					{
+						ArcComp->SetVisibility(false, false);
+					}
+				}
+				if (State.ArcCooldown[k] > 0.0f)
+				{
+					continue;
+				}
+
+				bool bEnabled = (ClimaxFrac > 0.05f);
+				if (!bEnabled && bProducing)
+				{
+					bEnabled = (k < 2) || (k == 2 && Charge >= 0.42f) || (k == 3 && Charge >= 0.68f);
+				}
+				else if (!bEnabled && bHasPower && k == 0)
+				{
+					bEnabled = (MonolithRng01(State.RngState) < 0.25f);
+				}
+
+				if (!bEnabled)
+				{
+					ArcComp->SetVisibility(false, false);
+					State.ArcCooldown[k] = bProducing ? 0.09f : 0.48f;
+					continue;
+				}
+
+				const int32 PierIdx = static_cast<int32>(MonolithNextRng(State.RngState) & 3u);
+				const FVector PinPt = BuildingBlenderToActor(M2A, kPinSigns[PierIdx][0] * 6.355, kPinSigns[PierIdx][1] * 5.699, 16.55);
+				const FVector PierCorePt = BuildingBlenderToActor(M2A, kPinSigns[PierIdx][0] * 7.75, kPinSigns[PierIdx][1] * 6.95, 8.00);
+
+				FVector StartPt = PinPt;
+				FVector EndPt = CorePt;
+				float ThickMult = FMath::Lerp(0.80f, 1.45f, Charge) + 0.55f * ClimaxFrac;
+				if (k == 1)
+				{
+					StartPt = PierCorePt;
+					EndPt = CorePt;
+				}
+				else if (k == 2)
+				{
+					StartPt = CorePt;
+					EndPt = (MonolithRng01(State.RngState) > 0.45f) ? CanopyPt : WellPt;
+					ThickMult *= 1.15f;
+				}
+				else if (k == 3)
+				{
+					const int32 NextPier = (PierIdx + 1 + static_cast<int32>(MonolithNextRng(State.RngState) & 1u)) & 3;
+					StartPt = PinPt;
+					EndPt = BuildingBlenderToActor(M2A, kPinSigns[NextPier][0] * 6.355, kPinSigns[NextPier][1] * 5.699, 16.55);
+					ThickMult *= 1.10f;
+				}
+
+				UMaterialInterface* BoltMat = VioletMat;
+				const float RollC = MonolithRng01(State.RngState);
+				if (ClimaxFrac > 0.25f || (Charge > 0.78f && RollC < 0.55f))
+				{
+					BoltMat = StarMat;
+				}
+				else if (RollC < 0.32f)
+				{
+					BoltMat = CyanMat;
+				}
+
+				PlaceMonolithLightningBolt(
+					ArcComp,
+					StartPt,
+					EndPt,
+					ThickMult,
+					MonolithRng01(State.RngState) * 360.0f,
+					(MonolithNextRng(State.RngState) & 1u) != 0u,
+					(MonolithNextRng(State.RngState) & 2u) != 0u,
+					BoltMat);
+
+				const float NextCd = (bProducing ? StrobePeriod : 0.45f) * (0.65f + 0.75f * MonolithRng01(State.RngState));
+				State.ArcCooldown[k] = NextCd;
+				State.ArcLife[k] = FMath::Max(0.035f, NextCd * FMath::Lerp(0.55f, 0.90f, Charge));
+			}
+
+			if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+			{
+				const float Flicker = 1.0f + 0.16f * FMath::Sin(State.TimeSec * (9.0f + 18.0f * Charge));
+				const float BaseI = bProducing ? FMath::Lerp(12.0f, 50.0f, Charge) * Flicker : 7.0f;
+				Light->SetRelativeLocation(CorePt);
+				Light->SetLightColor(FMath::Lerp(FLinearColor(0.68f, 0.30f, 1.0f), FLinearColor(0.92f, 0.90f, 1.0f), FMath::Clamp(Charge * 0.55f + ClimaxFrac * 0.7f, 0.0f, 1.0f)), true);
+				Light->SetIntensity(BaseI + 55.0f * ClimaxFrac);
+				Light->SetVisibility(true, false);
+			}
+
+			if (UStaticMeshComponent* Shock = State.Shockwave.Get(); IsValid(Shock))
+			{
+				if (ClimaxFrac > 0.01f)
+				{
+					const float U = 1.0f - ClimaxFrac;
+					const float EaseOut = 1.0f - FMath::Pow(1.0f - U, 2.4f);
+					const float ScaleXY = FMath::Lerp(0.20f, 1.75f, EaseOut);
+					const float ScaleZ = FMath::Lerp(1.45f, 0.18f, U);
+					Shock->SetRelativeLocationAndRotation(CorePt, FRotator(0.0f, FMath::Fmod(U * 200.0f, 360.0f), 0.0f), false, nullptr, ETeleportType::None);
+					Shock->SetRelativeScale3D(FVector(ScaleXY, ScaleXY, ScaleZ));
+					Shock->SetVisibility(true, false);
+				}
+				else
+				{
+					Shock->SetVisibility(false, false);
+				}
+			}
+			break;
+		}
+
+		case EBuildingVfxKind::CelestialAltar:
+		{
+			const float TargetCharge = bProducing
+				? FMath::Lerp(0.35f, 1.0f, FMath::Pow(RawProgress, 0.85f))
+				: (bHasPower ? 0.16f : 0.0f);
+			State.SmoothedCharge = FMath::FInterpTo(State.SmoothedCharge, TargetCharge, Dt, 3.8f);
+			const float Charge = State.SmoothedCharge;
+
+			if (!bHasPower && !bProducing && Charge < 0.02f)
+			{
+				SetBuildingVfxVisibility(State, false);
+				break;
+			}
+
+			const FVector AstroPt = BuildingBlenderToActor(M2A, 0.0, 0.0, 7.60);
+			const FVector CrownPt = BuildingBlenderToActor(M2A, 0.0, 0.0, 13.55);
+			static constexpr double kQuadSigns[4][2] = { { -1.0, -1.0 }, { 1.0, -1.0 }, { 1.0, 1.0 }, { -1.0, 1.0 } };
+
+			const float StrobePeriod = FMath::Lerp(0.15f, 0.055f, Charge);
+			for (int32 k = 0; k < 4; ++k)
+			{
+				UStaticMeshComponent* ArcComp = State.Arcs[k].Get();
+				if (!IsValid(ArcComp))
+				{
+					continue;
+				}
+				State.ArcCooldown[k] -= Dt;
+				if (State.ArcLife[k] > 0.0f)
+				{
+					State.ArcLife[k] -= Dt;
+					if (State.ArcLife[k] <= 0.0f)
+					{
+						ArcComp->SetVisibility(false, false);
+					}
+				}
+				if (State.ArcCooldown[k] > 0.0f)
+				{
+					continue;
+				}
+
+				bool bEnabled = bProducing ? ((k < 2) || (k == 2 && Charge >= 0.45f) || (k == 3 && Charge >= 0.72f))
+					: (bHasPower && k == 0 && MonolithRng01(State.RngState) < 0.22f);
+				if (!bEnabled)
+				{
+					ArcComp->SetVisibility(false, false);
+					State.ArcCooldown[k] = bProducing ? 0.09f : 0.50f;
+					continue;
+				}
+
+				const int32 Corner = static_cast<int32>(MonolithNextRng(State.RngState) & 3u);
+				const FVector CenserPt = BuildingBlenderToActor(M2A, kQuadSigns[Corner][0] * 2.32, kQuadSigns[Corner][1] * 2.32, 11.65);
+				const FVector PylonPt = BuildingBlenderToActor(M2A, kQuadSigns[Corner][0] * 4.84, kQuadSigns[Corner][1] * 4.84, 5.75);
+				const FVector StartPt = (k % 2 == 0) ? CenserPt : PylonPt;
+				const FVector EndPt = (k == 3 && MonolithRng01(State.RngState) > 0.5f) ? CrownPt : AstroPt;
+
+				UMaterialInterface* BoltMat = (k % 2 == 0) ? CyanMat : VioletMat;
+				if (Charge > 0.80f && MonolithRng01(State.RngState) < 0.45f)
+				{
+					BoltMat = GoldMat ? GoldMat : StarMat;
+				}
+
+				PlaceMonolithLightningBolt(
+					ArcComp,
+					StartPt,
+					EndPt,
+					FMath::Lerp(0.75f, 1.30f, Charge),
+					MonolithRng01(State.RngState) * 360.0f,
+					(MonolithNextRng(State.RngState) & 1u) != 0u,
+					(MonolithNextRng(State.RngState) & 2u) != 0u,
+					BoltMat);
+
+				const float NextCd = (bProducing ? StrobePeriod : 0.48f) * (0.70f + 0.65f * MonolithRng01(State.RngState));
+				State.ArcCooldown[k] = NextCd;
+				State.ArcLife[k] = FMath::Max(0.04f, NextCd * FMath::Lerp(0.55f, 0.88f, Charge));
+			}
+
+			if (UStaticMeshComponent* Halo = State.HaloA.Get(); IsValid(Halo))
+			{
+				const float RiseFrac = bProducing ? RawProgress : FMath::Fmod(State.TimeSec * 0.14f + State.SeedPhase, 1.0f);
+				const double HaloZ = FMath::Lerp(3.85, 13.10, static_cast<double>(RiseFrac));
+				const float HaloRadiusScale = FMath::Lerp(13.5f, 7.2f, RiseFrac) * FMath::Lerp(0.85f, 1.12f, Charge);
+				const FRotator HaloRot = (BaseQ * FQuat(FVector::UpVector, FMath::DegreesToRadians(FMath::Fmod(State.TimeSec * (45.0f + 120.0f * Charge), 360.0f)))).Rotator();
+				UMaterialInterface* HaloMat = (Charge > 0.78f && GoldMat) ? GoldMat : VioletMat;
+				if (IsValid(HaloMat) && Halo->GetMaterial(0) != HaloMat)
+				{
+					Halo->SetMaterial(0, HaloMat);
+				}
+				Halo->SetRelativeLocationAndRotation(BuildingBlenderToActor(M2A, 0.0, 0.0, HaloZ), HaloRot, false, nullptr, ETeleportType::None);
+				Halo->SetRelativeScale3D(FVector(HaloRadiusScale, HaloRadiusScale, 2.2f));
+				Halo->SetVisibility(true, false);
+			}
+
+			if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+			{
+				const float Pulse = 0.88f + 0.12f * FMath::Sin(State.TimeSec * 6.5f);
+				Light->SetRelativeLocation(AstroPt);
+				Light->SetLightColor(FMath::Lerp(FLinearColor(0.32f, 0.76f, 1.0f), FLinearColor(0.86f, 0.56f, 1.0f), Charge), true);
+				Light->SetIntensity(FMath::Lerp(8.0f, 38.0f, Charge) * Pulse);
+				Light->SetVisibility(true, false);
+			}
+			break;
+		}
+
+		case EBuildingVfxKind::ManaCoreReactor:
+		{
+			const float TargetCharge = bProducing ? 1.0f : (bHasPower ? 0.25f : 0.0f);
+			State.SmoothedCharge = FMath::FInterpTo(State.SmoothedCharge, TargetCharge, Dt, 2.6f);
+			const float Charge = State.SmoothedCharge;
+
+			if (!bHasPower && !bProducing && Charge < 0.02f)
+			{
+				SetBuildingVfxVisibility(State, false);
+				break;
+			}
+
+			const FVector CorePt = BuildingBlenderToActor(M2A, 0.0, 0.0, 15.20);
+
+			auto UpdateContainmentRing = [&](UStaticMeshComponent* RingComp, const float PhaseOff, const float SpinDir)
+			{
+				if (!IsValid(RingComp))
+				{
+					return;
+				}
+				const float U = FMath::Fmod(State.TimeSec * FMath::Lerp(0.12f, 0.34f, Charge) + PhaseOff, 1.0f);
+				const double Z = FMath::Lerp(7.2, 23.8, static_cast<double>(U));
+				const float Bell = FMath::Sin(U * PI);
+				const float ScaleXY = FMath::Lerp(9.2f, 11.4f, Bell);
+				const FRotator Rot = (BaseQ * FQuat(FVector::UpVector, FMath::DegreesToRadians(FMath::Fmod(SpinDir * State.TimeSec * 65.0f + 3600.0f, 360.0f)))).Rotator();
+				RingComp->SetRelativeLocationAndRotation(BuildingBlenderToActor(M2A, 0.0, 0.0, Z), Rot, false, nullptr, ETeleportType::None);
+				RingComp->SetRelativeScale3D(FVector(ScaleXY, ScaleXY, FMath::Lerp(1.6f, 3.0f, Bell)));
+				RingComp->SetVisibility(true, false);
+			};
+			UpdateContainmentRing(State.HaloA.Get(), 0.0f, 1.0f);
+			UpdateContainmentRing(State.HaloB.Get(), 0.5f, -1.0f);
+
+			for (int32 k = 0; k < 3; ++k)
+			{
+				UStaticMeshComponent* ArcComp = State.Arcs[k].Get();
+				if (!IsValid(ArcComp))
+				{
+					continue;
+				}
+				State.ArcCooldown[k] -= Dt;
+				if (State.ArcLife[k] > 0.0f)
+				{
+					State.ArcLife[k] -= Dt;
+					if (State.ArcLife[k] <= 0.0f)
+					{
+						ArcComp->SetVisibility(false, false);
+					}
+				}
+				if (State.ArcCooldown[k] > 0.0f)
+				{
+					continue;
+				}
+				if (!bProducing)
+				{
+					ArcComp->SetVisibility(false, false);
+					State.ArcCooldown[k] = 0.35f;
+					continue;
+				}
+
+				const int32 ObeliskIdx = static_cast<int32>(MonolithNextRng(State.RngState) & 7u);
+				const double AngRad = FMath::DegreesToRadians(static_cast<double>(ObeliskIdx) * 45.0 + 22.5);
+				const FVector TipPt = BuildingBlenderToActor(M2A, 11.40 * FMath::Cos(AngRad), 11.40 * FMath::Sin(AngRad), 16.40);
+				const FVector CoreTarget = BuildingBlenderToActor(M2A, 0.0, 0.0, 12.0 + 6.5 * MonolithRng01(State.RngState));
+				PlaceMonolithLightningBolt(
+					ArcComp,
+					TipPt,
+					CoreTarget,
+					1.10f,
+					MonolithRng01(State.RngState) * 360.0f,
+					(MonolithNextRng(State.RngState) & 1u) != 0u,
+					(MonolithNextRng(State.RngState) & 2u) != 0u,
+					(MonolithRng01(State.RngState) < 0.25f && StarMat) ? StarMat : EmeraldMat);
+
+				const float NextCd = 0.14f * (0.65f + 0.80f * MonolithRng01(State.RngState));
+				State.ArcCooldown[k] = NextCd;
+				State.ArcLife[k] = FMath::Max(0.04f, NextCd * 0.72f);
+			}
+
+			if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+			{
+				const float Pulse = 0.86f + 0.14f * FMath::Sin(State.TimeSec * 4.2f);
+				Light->SetRelativeLocation(CorePt);
+				Light->SetIntensity(FMath::Lerp(10.0f, 44.0f, Charge) * Pulse);
+				Light->SetVisibility(true, false);
+			}
+			break;
+		}
+
+		case EBuildingVfxKind::LeyWellResonator:
+		{
+			const float TargetCharge = bProducing ? 1.0f : (bHasPower ? 0.15f : 0.0f);
+			State.SmoothedCharge = FMath::FInterpTo(State.SmoothedCharge, TargetCharge, Dt, 3.0f);
+			const float Charge = State.SmoothedCharge;
+
+			if (!bHasPower && !bProducing && Charge < 0.02f && State.ClimaxTimer <= 0.0f)
+			{
+				SetBuildingVfxVisibility(State, false);
+				break;
+			}
+
+			const float WorldSec = static_cast<float>(Owner->GetWorld()->GetTimeSeconds());
+			const float U = FMath::Fmod(WorldSec + FMath::Fmod(State.SeedPhase, 3.2f), 3.2f) / 3.2f;
+			float LiftCm = 0.0f;
+			bool bCharging = false;
+			EvalLeyWellThumperStroke(U, LiftCm, bCharging);
+			LiftCm *= Charge;
+
+			if (bProducing && State.PrevProgress < 0.935f && U >= 0.935f)
+			{
+				State.ClimaxTimer = 0.78f;
+			}
+			State.PrevProgress = U;
+			if (State.ClimaxTimer > 0.0f)
+			{
+				State.ClimaxTimer = FMath::Max(0.0f, State.ClimaxTimer - Dt);
+			}
+			const float ImpactFrac = State.ClimaxTimer / 0.78f;
+
+			static constexpr double kRailSigns[4][2] = { { -1.0, -1.0 }, { 1.0, -1.0 }, { 1.0, 1.0 }, { -1.0, 1.0 } };
+			const FVector HammerTipPt = BuildingBlenderToActor(M2A, 0.0, 0.0, 1.15 + static_cast<double>(LiftCm) / 100.0);
+
+			for (int32 k = 0; k < 2; ++k)
+			{
+				UStaticMeshComponent* ArcComp = State.Arcs[k].Get();
+				if (!IsValid(ArcComp))
+				{
+					continue;
+				}
+				State.ArcCooldown[k] -= Dt;
+				if (State.ArcLife[k] > 0.0f)
+				{
+					State.ArcLife[k] -= Dt;
+					if (State.ArcLife[k] <= 0.0f)
+					{
+						ArcComp->SetVisibility(false, false);
+					}
+				}
+				if (State.ArcCooldown[k] > 0.0f)
+				{
+					continue;
+				}
+				if (!bProducing || (!bCharging && ImpactFrac <= 0.05f))
+				{
+					ArcComp->SetVisibility(false, false);
+					State.ArcCooldown[k] = 0.08f;
+					continue;
+				}
+
+				const int32 RailIdx = static_cast<int32>(MonolithNextRng(State.RngState) & 3u);
+				const FVector RailTopPt = BuildingBlenderToActor(M2A, kRailSigns[RailIdx][0] * 1.59, kRailSigns[RailIdx][1] * 1.59, 6.20);
+				PlaceMonolithLightningBolt(
+					ArcComp,
+					RailTopPt,
+					HammerTipPt,
+					0.85f + 0.55f * ImpactFrac,
+					MonolithRng01(State.RngState) * 360.0f,
+					(MonolithNextRng(State.RngState) & 1u) != 0u,
+					(MonolithNextRng(State.RngState) & 2u) != 0u,
+					(ImpactFrac > 0.30f && StarMat) ? StarMat : CyanMat);
+
+				const float NextCd = 0.09f * (0.70f + 0.65f * MonolithRng01(State.RngState));
+				State.ArcCooldown[k] = NextCd;
+				State.ArcLife[k] = FMath::Max(0.035f, NextCd * 0.78f);
+			}
+
+			if (UStaticMeshComponent* Ring = State.HaloA.Get(); IsValid(Ring))
+			{
+				if (ImpactFrac > 0.01f)
+				{
+					const float P = 1.0f - ImpactFrac;
+					const float EaseOut = 1.0f - FMath::Pow(1.0f - P, 2.2f);
+					const float ScaleXY = FMath::Lerp(10.0f, 44.0f, EaseOut);
+					const float ScaleZ = FMath::Lerp(3.2f, 0.35f, P);
+					const FRotator Rot = (BaseQ * FQuat(FVector::UpVector, FMath::DegreesToRadians(P * 140.0f))).Rotator();
+					UMaterialInterface* RingMat = (ImpactFrac > 0.60f && StarMat) ? StarMat : CyanMat;
+					if (IsValid(RingMat) && Ring->GetMaterial(0) != RingMat)
+					{
+						Ring->SetMaterial(0, RingMat);
+					}
+					Ring->SetRelativeLocationAndRotation(BuildingBlenderToActor(M2A, 0.0, 0.0, 0.55), Rot, false, nullptr, ETeleportType::None);
+					Ring->SetRelativeScale3D(FVector(ScaleXY, ScaleXY, ScaleZ));
+					Ring->SetVisibility(true, false);
+				}
+				else
+				{
+					Ring->SetVisibility(false, false);
+				}
+			}
+
+			if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+			{
+				const float ChargeGlow = bCharging ? FMath::Lerp(8.0f, 22.0f, FMath::Clamp(LiftCm / 155.0f, 0.0f, 1.0f)) : 8.0f;
+				Light->SetRelativeLocation(BuildingBlenderToActor(M2A, 0.0, 0.0, 2.20));
+				Light->SetIntensity(ChargeGlow * Charge + 52.0f * ImpactFrac);
+				Light->SetVisibility(true, false);
+			}
+			break;
+		}
+
+		case EBuildingVfxKind::ScryingSpire:
+		{
+			const bool bActive = bHasPower || bProducing;
+			if (!bActive)
+			{
+				SetBuildingVfxVisibility(State, false);
+				break;
+			}
+			const FVector CrownPt = BuildingBlenderToActor(M2A, 0.0, 0.0, 104.0);
+			const float ScanU = FMath::Fmod(State.TimeSec + State.SeedPhase, 6.0f) / 6.0f;
+			if (UStaticMeshComponent* Halo = State.HaloA.Get(); IsValid(Halo))
+			{
+				if (ScanU < 0.42f)
+				{
+					const float P = ScanU / 0.42f;
+					const float EaseOut = 1.0f - FMath::Pow(1.0f - P, 2.0f);
+					const float ScaleXY = FMath::Lerp(6.0f, 42.0f, EaseOut);
+					const float ScaleZ = FMath::Lerp(2.4f, 0.25f, P);
+					const FRotator Rot = (BaseQ * FQuat(FVector::UpVector, FMath::DegreesToRadians(P * 180.0f))).Rotator();
+					Halo->SetRelativeLocationAndRotation(CrownPt, Rot, false, nullptr, ETeleportType::None);
+					Halo->SetRelativeScale3D(FVector(ScaleXY, ScaleXY, ScaleZ));
+					Halo->SetVisibility(true, false);
+				}
+				else
+				{
+					Halo->SetVisibility(false, false);
+				}
+			}
+			if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+			{
+				const float Beacon = 14.0f + 16.0f * (ScanU < 0.25f ? (1.0f - ScanU / 0.25f) : 0.0f);
+				Light->SetRelativeLocation(CrownPt);
+				Light->SetIntensity(Beacon);
+				Light->SetVisibility(true, false);
+			}
+			break;
+		}
+
+		case EBuildingVfxKind::LeyLineExtractor:
+		{
+			const float Target = bProducing ? 1.0f : (bHasPower ? 0.22f : 0.0f);
+			State.SmoothedCharge = FMath::FInterpTo(State.SmoothedCharge, Target, Dt, 2.5f);
+			if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+			{
+				if (State.SmoothedCharge > 0.02f)
+				{
+					const float Pulse = 0.72f + 0.28f * FMath::Sin(2.65f * (State.TimeSec + State.SeedPhase));
+					Light->SetRelativeLocation(BuildingBlenderToActor(M2A, 0.0, 0.55, 5.20));
+					Light->SetIntensity(20.0f * State.SmoothedCharge * Pulse);
+					Light->SetVisibility(true, false);
+				}
+				else
+				{
+					Light->SetVisibility(false, false);
+					Light->SetIntensity(0.0f);
+				}
+			}
+			break;
+		}
+
+		case EBuildingVfxKind::DistillationAlembic:
+		{
+			const float Target = bProducing ? 1.0f : (bHasPower ? 0.20f : 0.0f);
+			State.SmoothedCharge = FMath::FInterpTo(State.SmoothedCharge, Target, Dt, 2.5f);
+			if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+			{
+				if (State.SmoothedCharge > 0.02f)
+				{
+					const float Pulse = 0.80f + 0.20f * FMath::Sin(2.2f * State.TimeSec + State.SeedPhase);
+					Light->SetRelativeLocation(BuildingBlenderToActor(M2A, 0.0, 7.20, 25.40));
+					Light->SetIntensity(22.0f * State.SmoothedCharge * Pulse);
+					Light->SetVisibility(true, false);
+				}
+				else
+				{
+					Light->SetVisibility(false, false);
+					Light->SetIntensity(0.0f);
+				}
+			}
+			break;
+		}
+
+		case EBuildingVfxKind::AetherCombustionEngine:
+		{
+			const float Target = bProducing ? 1.0f : 0.0f;
+			State.SmoothedCharge = FMath::FInterpTo(State.SmoothedCharge, Target, Dt, 2.8f);
+			if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+			{
+				if (State.SmoothedCharge > 0.02f)
+				{
+					const float Cadence = 0.78f + 0.22f * FMath::Sin(9.5f * State.TimeSec + State.SeedPhase);
+					Light->SetRelativeLocation(BuildingBlenderToActor(M2A, 0.0, 0.0, 7.70));
+					Light->SetIntensity(24.0f * State.SmoothedCharge * Cadence);
+					Light->SetVisibility(true, false);
+				}
+				else
+				{
+					Light->SetVisibility(false, false);
+					Light->SetIntensity(0.0f);
+				}
+			}
+			break;
+		}
+
+		case EBuildingVfxKind::GeothermalVentTap:
+		{
+			if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+			{
+				// Matches vanilla 15s sinusoidal geothermal geyser power cycle
+				const float GeyserWave = 0.5f + 0.5f * FMath::Sin(0.418879f * State.TimeSec + State.SeedPhase);
+				Light->SetRelativeLocation(BuildingBlenderToActor(M2A, 1.85, 0.0, 26.30));
+				Light->SetIntensity(FMath::Lerp(10.0f, 32.0f, GeyserWave));
+				Light->SetVisibility(true, false);
+			}
+			break;
+		}
+
+		case EBuildingVfxKind::StoneBloomery:
+		case EBuildingVfxKind::BrassFoundry:
+		case EBuildingVfxKind::HearthBurner:
+		case EBuildingVfxKind::GuildTributeKiln:
+		{
+			const float Target = bProducing ? 1.0f : (bHasPower ? 0.22f : 0.0f);
+			State.SmoothedCharge = FMath::FInterpTo(State.SmoothedCharge, Target, Dt, 3.2f);
+			if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+			{
+				if (State.SmoothedCharge > 0.02f)
+				{
+					const float T = State.TimeSec + State.SeedPhase;
+					const float Flicker = 0.78f
+						+ 0.14f * FMath::Sin(11.3f * T)
+						+ 0.08f * FMath::Sin(23.7f * T + 1.4f);
+					FVector LightLoc = FVector::ZeroVector;
+					float MaxInt = 12.0f;
+					if (State.Kind == EBuildingVfxKind::StoneBloomery)
+					{
+						LightLoc = BuildingBlenderToActor(M2A, -2.15, -0.20, 1.45);
+						MaxInt = 11.5f;
+					}
+					else if (State.Kind == EBuildingVfxKind::BrassFoundry)
+					{
+						LightLoc = BuildingBlenderToActor(M2A, 0.0, -2.65, 1.95);
+						MaxInt = 13.5f;
+					}
+					else if (State.Kind == EBuildingVfxKind::HearthBurner)
+					{
+						LightLoc = BuildingBlenderToActor(M2A, 0.0, 0.0, 1.85);
+						MaxInt = 12.0f;
+					}
+					else
+					{
+						LightLoc = BuildingBlenderToActor(M2A, 5.10, -2.30, 2.15);
+						MaxInt = 14.0f;
+					}
+					Light->SetRelativeLocation(LightLoc);
+					Light->SetIntensity(MaxInt * State.SmoothedCharge * Flicker);
+					Light->SetVisibility(true, false);
+				}
+				else
+				{
+					Light->SetVisibility(false, false);
+					Light->SetIntensity(0.0f);
+				}
+			}
+			break;
+		}
+		}
+	}
+}
+
 bool TickVisualAnimations(float DeltaTime)
 {
 	if (!IsInGameThread() || IsRunningDedicatedServer())
@@ -4901,6 +6032,7 @@ bool TickVisualAnimations(float DeltaTime)
 		Entry.PhaseSec += Dt;
 		FVector NewLoc = Entry.BaseLocation;
 		FRotator NewRot = FRotator::ZeroRotator;
+		bool bComposeInBaseSpace = false;
 
 		switch (Entry.Kind)
 		{
@@ -5119,38 +6251,53 @@ bool TickVisualAnimations(float DeltaTime)
 		case EAnimatedVisualKind::CelestialAltarAstrolabe:
 		{
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
-			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.25f;
-			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.2f);
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 48.0f * Entry.SpeedBlend * Dt, 360.0f);
+			const bool bProducing = Factory && Factory->IsProducing();
+			const float ProdProgress = bProducing ? FMath::Clamp(Factory->GetProductionProgress(), 0.0f, 1.0f) : 0.0f;
+			const float TargetBlend = bProducing
+				? FMath::Lerp(1.0f, 2.75f, FMath::Pow(ProdProgress, 1.15f))
+				: ((Factory && Factory->HasPower()) ? 0.30f : 0.12f);
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.4f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 56.0f * Entry.SpeedBlend * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
-			NewRot.Pitch = 7.0f * Entry.SpeedBlend * FMath::Sin(0.85f * Entry.PhaseSec);
-			NewRot.Roll = 6.0f * Entry.SpeedBlend * FMath::Cos(0.70f * Entry.PhaseSec);
-			NewLoc.Z += 18.0f * Entry.SpeedBlend * FMath::Sin(1.15f * Entry.PhaseSec);
+			const float Wob = FMath::Clamp(Entry.SpeedBlend, 0.2f, 2.0f);
+			NewRot.Pitch = 7.5f * Wob * FMath::Sin(0.85f * Entry.PhaseSec);
+			NewRot.Roll = 6.5f * Wob * FMath::Cos(0.70f * Entry.PhaseSec);
+			NewLoc.Z += 18.0f * FMath::Min(Entry.SpeedBlend, 1.4f) * FMath::Sin(1.15f * Entry.PhaseSec);
 			break;
 		}
 
 		case EAnimatedVisualKind::SingularityForgeNebulaCore:
 		{
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
-			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.30f;
-			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.0f);
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg - 62.0f * Entry.SpeedBlend * Dt + 360.0f, 360.0f);
+			const bool bProducing = Factory && Factory->IsProducing();
+			const float ProdProgress = bProducing ? FMath::Clamp(Factory->GetProductionProgress(), 0.0f, 1.0f) : 0.0f;
+			const float TargetBlend = bProducing
+				? FMath::Lerp(1.0f, 3.10f, FMath::Pow(ProdProgress, 1.2f))
+				: ((Factory && Factory->HasPower()) ? 0.32f : 0.15f);
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.4f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg - 68.0f * Entry.SpeedBlend * Dt + 360.0f, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
-			NewRot.Pitch = 10.0f * Entry.SpeedBlend * FMath::Sin(0.95f * Entry.PhaseSec);
-			NewRot.Roll = 9.0f * Entry.SpeedBlend * FMath::Cos(0.80f * Entry.PhaseSec);
-			NewLoc.Z += 26.0f * Entry.SpeedBlend * FMath::Sin(1.05f * Entry.PhaseSec);
+			const float Wob = FMath::Clamp(Entry.SpeedBlend, 0.2f, 2.1f);
+			NewRot.Pitch = 10.5f * Wob * FMath::Sin(0.95f * Entry.PhaseSec);
+			NewRot.Roll = 9.5f * Wob * FMath::Cos(0.80f * Entry.PhaseSec);
+			NewLoc.Z += 26.0f * FMath::Min(Entry.SpeedBlend, 1.45f) * FMath::Sin(1.05f * Entry.PhaseSec);
 			break;
 		}
 
 		case EAnimatedVisualKind::SingularityForgeRings:
 		{
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
-			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.25f;
-			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.2f);
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 84.0f * Entry.SpeedBlend * Dt, 360.0f);
+			const bool bProducing = Factory && Factory->IsProducing();
+			const float ProdProgress = bProducing ? FMath::Clamp(Factory->GetProductionProgress(), 0.0f, 1.0f) : 0.0f;
+			const float TargetBlend = bProducing
+				? FMath::Lerp(1.0f, 3.25f, FMath::Pow(ProdProgress, 1.2f))
+				: ((Factory && Factory->HasPower()) ? 0.28f : 0.12f);
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.5f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 92.0f * Entry.SpeedBlend * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
-			NewRot.Pitch = 14.0f * Entry.SpeedBlend * FMath::Sin(0.90f * Entry.PhaseSec);
-			NewRot.Roll = 12.0f * Entry.SpeedBlend * FMath::Cos(1.10f * Entry.PhaseSec);
+			const float Wob = FMath::Clamp(Entry.SpeedBlend, 0.2f, 2.0f);
+			NewRot.Pitch = 14.0f * Wob * FMath::Sin(0.90f * Entry.PhaseSec);
+			NewRot.Roll = 12.0f * Wob * FMath::Cos(1.10f * Entry.PhaseSec);
 			break;
 		}
 
@@ -5204,6 +6351,222 @@ bool TickVisualAnimations(float DeltaTime)
 			NewRot.Yaw = Entry.AngleDeg;
 			NewLoc.Z += 110.0f * FMath::Sin(0.45f * Entry.PhaseSec);
 			break;
+
+		case EAnimatedVisualKind::LeyWellResonatorPlunger:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 3.0f);
+			const float Seed = FMath::Abs(FMath::Fmod(Owner->GetActorLocation().X * 0.0017f + Owner->GetActorLocation().Y * 0.0023f, 6.283185f));
+			const float U = FMath::Fmod(static_cast<float>(Owner->GetWorld()->GetTimeSeconds()) + FMath::Fmod(Seed, 3.2f), 3.2f) / 3.2f;
+			float LiftCm = 0.0f;
+			bool bCharging = false;
+			EvalLeyWellThumperStroke(U, LiftCm, bCharging);
+			NewLoc.Z = LiftCm * Entry.SpeedBlend;
+			break;
+		}
+
+		case EAnimatedVisualKind::LeyLineExtractorBeam:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.5f);
+			NewRot.Roll = 10.5f * Entry.SpeedBlend * FMath::Sin(2.65f * Entry.PhaseSec);
+			break;
+		}
+
+		case EAnimatedVisualKind::LeyLineExtractorRod:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.5f);
+			const float RollDeg = 10.5f * Entry.SpeedBlend * FMath::Sin(2.65f * Entry.PhaseSec);
+			NewLoc.Z = FRotator(0.0f, 0.0f, RollDeg).RotateVector(FVector(0.0, 110.0, 0.0)).Z;
+			break;
+		}
+
+		case EAnimatedVisualKind::LeyLineExtractorPitman:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.5f);
+			const float RollDeg = 10.5f * Entry.SpeedBlend * FMath::Sin(2.65f * Entry.PhaseSec);
+			NewLoc.Z = FRotator(0.0f, 0.0f, RollDeg).RotateVector(FVector(0.0, -260.0, 0.0)).Z;
+			break;
+		}
+
+		case EAnimatedVisualKind::LeyLineExtractorFlywheels:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.5f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 151.83f * Entry.SpeedBlend * Dt, 360.0f);
+			NewRot.Roll = Entry.AngleDeg;
+			break;
+		}
+
+		case EAnimatedVisualKind::AlchemicalBottlerCarousel:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.8f);
+			// Gentle 6-station indexing pulse so phials pause briefly under the filler spouts
+			const float Cadence = 0.65f + 0.35f * FMath::Sin(6.0f * FMath::DegreesToRadians(Entry.AngleDeg));
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 52.0f * Cadence * Entry.SpeedBlend * Dt, 360.0f);
+			NewRot.Yaw = Entry.AngleDeg;
+			break;
+		}
+
+		case EAnimatedVisualKind::AetherCombustionEngineFlywheels:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.2f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 260.0f * Entry.SpeedBlend * Dt, 360.0f);
+			NewRot.Roll = Entry.AngleDeg;
+			break;
+		}
+
+		case EAnimatedVisualKind::GeothermalVentTapFlywheels:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const float GeyserWave = 0.5f + 0.5f * FMath::Sin(0.418879f * Entry.PhaseSec);
+			const float SpinRate = FMath::Lerp(95.0f, 255.0f, GeyserWave);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + SpinRate * Dt, 360.0f);
+			NewRot.Pitch = Entry.AngleDeg;
+			break;
+		}
+
+		case EAnimatedVisualKind::BrassFoundryBellows:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.8f);
+			const float Pump = 0.5f - 0.5f * FMath::Cos(3.2f * Entry.PhaseSec);
+			NewRot.Pitch = -11.5f * Entry.SpeedBlend * Pump;
+			break;
+		}
+
+		case EAnimatedVisualKind::CobbleGearMasonTopWheel:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.8f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 140.0f * Entry.SpeedBlend * Dt, 360.0f);
+			NewRot.Yaw = Entry.AngleDeg;
+			break;
+		}
+
+		case EAnimatedVisualKind::CobbleGearMasonFlywheel:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.8f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 195.0f * Entry.SpeedBlend * Dt, 360.0f);
+			NewRot.Roll = Entry.AngleDeg;
+			break;
+		}
+
+		case EAnimatedVisualKind::CobbleGearMasonGearBig:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.8f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg - 115.0f * Entry.SpeedBlend * Dt + 360.0f, 360.0f);
+			NewRot.Roll = Entry.AngleDeg;
+			break;
+		}
+
+		case EAnimatedVisualKind::CobbleGearMasonPressRam:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 3.0f);
+			// Stamping press ram: smooth lift, crisp stamp down
+			const float Wave = FMath::Sin(2.8f * Entry.PhaseSec);
+			NewLoc.Z = Entry.SpeedBlend * (-10.0f + 36.0f * Wave);
+			break;
+		}
+
+		case EAnimatedVisualKind::TimberSawmillFlywheel:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 3.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 210.0f * Entry.SpeedBlend * Dt, 360.0f);
+			NewRot.Roll = Entry.AngleDeg;
+			break;
+		}
+
+		case EAnimatedVisualKind::TimberSawmillPressRam:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 3.2f);
+			const float Wave = FMath::Sin(3.4f * Entry.PhaseSec);
+			NewLoc.Z = Entry.SpeedBlend * (-4.0f + 26.0f * Wave);
+			break;
+		}
+
+		case EAnimatedVisualKind::TimberAugerMk1Bit:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 3.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 230.0f * Entry.SpeedBlend * Dt, 360.0f);
+			NewRot.Yaw = Entry.AngleDeg;
+			NewLoc.Z = 18.0f * Entry.SpeedBlend * FMath::Sin(3.2f * Entry.PhaseSec);
+			break;
+		}
+
+		case EAnimatedVisualKind::StoneBloomeryBellows:
+		{
+			bComposeInBaseSpace = true;
+			NewLoc = FVector::ZeroVector;
+			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.8f);
+			const float Pump = 0.5f - 0.5f * FMath::Cos(3.4f * Entry.PhaseSec);
+			NewRot.Pitch = 10.5f * Entry.SpeedBlend * Pump;
+			break;
+		}
+		}
+
+		if (bComposeInBaseSpace)
+		{
+			NewLoc = Entry.BaseLocation + Entry.BaseRotation.RotateVector(NewLoc);
+			NewRot = (Entry.BaseRotation.Quaternion() * NewRot.Quaternion()).Rotator();
 		}
 
 		Comp->SetRelativeLocationAndRotation(NewLoc, NewRot, false, nullptr, ETeleportType::None);
@@ -5312,6 +6675,7 @@ bool TickVisualAnimations(float DeltaTime)
 	TickSkyRuneAnimations(Dt);
 	TickBifrostSequences(Dt);
 	TickMonolithElectricShows(Dt);
+	TickBuildingVfxShows(Dt);
 	TickFluidVisuals(DeltaTime);
 	return true;
 }
@@ -5349,6 +6713,10 @@ void SuppressBlenderLiquidAndVfx(AActor* Owner)
 				{
 					if (SMC->GetStaticMesh() != nullptr || SMC->IsVisible() || !SMC->bHiddenInGame)
 					{
+						if (SMC->Mobility != EComponentMobility::Movable)
+						{
+							SMC->SetMobility(EComponentMobility::Movable);
+						}
 						SMC->SetStaticMesh(nullptr);
 						HideMeshRenderPassOnly(SMC);
 						SMC->SetRelativeScale3D(FVector::ZeroVector);
@@ -5383,6 +6751,10 @@ void SuppressBlenderLiquidAndVfx(AActor* Owner)
 		const bool bMatchesComp = CompName.Contains(TEXT("Liquid")) || CompName.Contains(TEXT("Mixer"));
 		if ((bMatchesMesh || bMatchesComp) && (IsValid(SM) || SMC->IsVisible() || !SMC->bHiddenInGame))
 		{
+			if (SMC->Mobility != EComponentMobility::Movable)
+			{
+				SMC->SetMobility(EComponentMobility::Movable);
+			}
 			SMC->SetStaticMesh(nullptr);
 			HideMeshRenderPassOnly(SMC);
 			SMC->SetRelativeScale3D(FVector::ZeroVector);
@@ -9007,6 +10379,20 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			{
 				PatchRailroadSignalVisuals(Self);
 			});
+		GRailroadSignalBuildFinishedHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildableRailroadSignal,
+			OnBuildEffectFinished,
+			[](AFGBuildableRailroadSignal* Self)
+			{
+				PatchRailroadSignalVisuals(Self);
+			});
+		GRailroadSignalLegacyBuildFinishedHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildableRailroadSignal,
+			OnLegacyBuildEffectFinished,
+			[](AFGBuildableRailroadSignal* Self)
+			{
+				PatchRailroadSignalVisuals(Self);
+			});
 		GRailroadVehicleBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGRailroadVehicle,
 			BeginPlay,
@@ -9534,6 +10920,16 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_METHOD(AFGBuildableRailroadSignal::ApplyVisualState, GRailroadSignalApplyStateHandle);
 			GRailroadSignalApplyStateHandle.Reset();
 		}
+		if (GRailroadSignalBuildFinishedHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableRailroadSignal, OnBuildEffectFinished, GRailroadSignalBuildFinishedHandle);
+			GRailroadSignalBuildFinishedHandle.Reset();
+		}
+		if (GRailroadSignalLegacyBuildFinishedHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableRailroadSignal, OnLegacyBuildEffectFinished, GRailroadSignalLegacyBuildFinishedHandle);
+			GRailroadSignalLegacyBuildFinishedHandle.Reset();
+		}
 		if (GRailroadVehicleBeginPlayHandle.IsValid())
 		{
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGRailroadVehicle, BeginPlay, GRailroadVehicleBeginPlayHandle);
@@ -9668,6 +11064,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GLastSyncedSkyForcedStage = -1;
 	GAnimatedAttachments.Reset();
 	GTrackedMonolithElectricShows.Reset();
+	GTrackedBuildingVfxShows.Reset();
 	GActiveResourceSinks.Reset();
 	GTrackedRailroadStations.Reset();
 	GTrackedObjectScanners.Reset();
@@ -9774,6 +11171,23 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedSingularityForgeNebulaCoreMesh.Reset();
 	GCachedSingularityForgeRingsMesh.Reset();
 	GCachedAstralGateHaloMesh.Reset();
+	GCachedLeyWellResonatorPlungerMesh.Reset();
+	GCachedLeyLineExtractorBeamMesh.Reset();
+	GCachedLeyLineExtractorRodMesh.Reset();
+	GCachedLeyLineExtractorPitmanMesh.Reset();
+	GCachedLeyLineExtractorFlywheelsMesh.Reset();
+	GCachedAlchemicalBottlerCarouselMesh.Reset();
+	GCachedAetherCombustionEngineFlywheelsMesh.Reset();
+	GCachedGeothermalVentTapFlywheelsMesh.Reset();
+	GCachedBrassFoundryBellowsMesh.Reset();
+	GCachedCobbleGearMasonTopWheelMesh.Reset();
+	GCachedCobbleGearMasonFlywheelMesh.Reset();
+	GCachedCobbleGearMasonGearBigMesh.Reset();
+	GCachedCobbleGearMasonPressRamMesh.Reset();
+	GCachedTimberSawmillFlywheelMesh.Reset();
+	GCachedTimberSawmillPressRamMesh.Reset();
+	GCachedTimberAugerMk1BitMesh.Reset();
+	GCachedStoneBloomeryBellowsMesh.Reset();
 	GCachedSkyRuneStage0SeedMesh.Reset();
 	GCachedSkyRuneStage1HexagramMesh.Reset();
 	GCachedSkyRuneStage2AstrolabeMesh.Reset();
@@ -13245,6 +14659,74 @@ bool FFantisVisualPatcher::ApplySpirePhaseVisualCaches()
 			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_AstralGate_Halo.SM_FF_AstralGate_Halo"),
 			GCachedAstralGateHaloMesh,
 			TEXT("AstralGateHalo"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier08/Meshes/SM_FF_LeyWellResonator_Plunger.SM_FF_LeyWellResonator_Plunger"),
+			GCachedLeyWellResonatorPlungerMesh,
+			TEXT("LeyWellResonatorPlunger"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier05/Meshes/SM_FF_LeyLineExtractor_Beam.SM_FF_LeyLineExtractor_Beam"),
+			GCachedLeyLineExtractorBeamMesh,
+			TEXT("LeyLineExtractorBeam"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier05/Meshes/SM_FF_LeyLineExtractor_Rod.SM_FF_LeyLineExtractor_Rod"),
+			GCachedLeyLineExtractorRodMesh,
+			TEXT("LeyLineExtractorRod"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier05/Meshes/SM_FF_LeyLineExtractor_Pitman.SM_FF_LeyLineExtractor_Pitman"),
+			GCachedLeyLineExtractorPitmanMesh,
+			TEXT("LeyLineExtractorPitman"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier05/Meshes/SM_FF_LeyLineExtractor_Flywheels.SM_FF_LeyLineExtractor_Flywheels"),
+			GCachedLeyLineExtractorFlywheelsMesh,
+			TEXT("LeyLineExtractorFlywheels"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier05/Meshes/SM_FF_AlchemicalBottler_Carousel.SM_FF_AlchemicalBottler_Carousel"),
+			GCachedAlchemicalBottlerCarouselMesh,
+			TEXT("AlchemicalBottlerCarousel"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier05/Meshes/SM_FF_AetherCombustionEngine_Flywheels.SM_FF_AetherCombustionEngine_Flywheels"),
+			GCachedAetherCombustionEngineFlywheelsMesh,
+			TEXT("AetherCombustionEngineFlywheels"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier05/Meshes/SM_FF_GeothermalVentTap_Flywheels.SM_FF_GeothermalVentTap_Flywheels"),
+			GCachedGeothermalVentTapFlywheelsMesh,
+			TEXT("GeothermalVentTapFlywheels"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier03/Meshes/SM_FF_BrassFoundry_Bellows.SM_FF_BrassFoundry_Bellows"),
+			GCachedBrassFoundryBellowsMesh,
+			TEXT("BrassFoundryBellows"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_CobbleGearMason_TopWheel.SM_FF_CobbleGearMason_TopWheel"),
+			GCachedCobbleGearMasonTopWheelMesh,
+			TEXT("CobbleGearMasonTopWheel"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_CobbleGearMason_Flywheel.SM_FF_CobbleGearMason_Flywheel"),
+			GCachedCobbleGearMasonFlywheelMesh,
+			TEXT("CobbleGearMasonFlywheel"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_CobbleGearMason_GearBig.SM_FF_CobbleGearMason_GearBig"),
+			GCachedCobbleGearMasonGearBigMesh,
+			TEXT("CobbleGearMasonGearBig"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier02/Meshes/SM_FF_CobbleGearMason_PressRam.SM_FF_CobbleGearMason_PressRam"),
+			GCachedCobbleGearMasonPressRamMesh,
+			TEXT("CobbleGearMasonPressRam"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TimberSawmill_Flywheel.SM_FF_TimberSawmill_Flywheel"),
+			GCachedTimberSawmillFlywheelMesh,
+			TEXT("TimberSawmillFlywheel"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TimberSawmill_PressRam.SM_FF_TimberSawmill_PressRam"),
+			GCachedTimberSawmillPressRamMesh,
+			TEXT("TimberSawmillPressRam"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_TimberAuger_Mk1_Bit.SM_FF_TimberAuger_Mk1_Bit"),
+			GCachedTimberAugerMk1BitMesh,
+			TEXT("TimberAugerMk1Bit"));
+		LoadAndKeepStaticMeshAsset(
+			TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneBloomery_Bellows.SM_FF_StoneBloomery_Bellows"),
+			GCachedStoneBloomeryBellowsMesh,
+			TEXT("StoneBloomeryBellows"));
 
 		LoadAndKeepStaticMeshAsset(
 			TEXT("/FantisFactory/Tier09/Meshes/SM_FF_SkyRune_Stage0_Seed.SM_FF_SkyRune_Stage0_Seed"),
@@ -14940,6 +16422,7 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 			{
 				SuppressResourceSinkDebrisVfx(Buildable);
 				GActiveResourceSinks.AddUnique(Buildable);
+				AttachOrSyncBuildingVfxShow(Buildable, EBuildingVfxKind::GuildTributeKiln, Resolved->ReplacementMesh.Get());
 				EnsureVisualAnimTickerStarted();
 			}
 
@@ -14951,30 +16434,54 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 				EnsureVisualAnimTickerStarted();
 			}
 
+			static const FName kStoneBloomeryId(TEXT("Stage0_StoneBloomery"));
+			static const FName kTimberSawmillId(TEXT("Stage0_TimberSawmill"));
+			static const FName kHearthBurnerId(TEXT("Stage0_HearthBurner"));
+			static const FName kTimberAugerMk1Id(TEXT("Stage0_TimberAugerMk1"));
+			static const FName kCobbleGearMasonId(TEXT("Stage2_CobbleGearMason"));
+			static const FName kBrassFoundryId(TEXT("Stage3_BrassFoundry"));
 			static const FName kWaterWheelPumpId(TEXT("Stage3_WaterWheelPump"));
 			static const FName kGrandAssemblerId(TEXT("Stage4_ClockworkGrandAssembler"));
 			static const FName kDeepCoreDrillId(TEXT("Stage4_DeepCoreDrill"));
 			static const FName kAetherCapacitorId(TEXT("Stage4_AetherCapacitor"));
+			static const FName kLeyLineExtractorId(TEXT("Stage5_LeyLineExtractor"));
+			static const FName kDistillationAlembicId(TEXT("Stage5_DistillationAlembic"));
+			static const FName kAlchemicalBottlerId(TEXT("Stage5_AlchemicalBottler"));
+			static const FName kAetherCombustionEngineId(TEXT("Stage5_AetherCombustionEngine"));
+			static const FName kGeothermalVentTapId(TEXT("Stage5_GeothermalVentTap"));
 			static const FName kScryingSpireId(TEXT("Stage6_AstralScryingSpire"));
 			static const FName kPowerAugmenterId(TEXT("Stage6_AstralPowerAugmenter"));
 			static const FName kCalcinatorId(TEXT("Stage7_AlchemicalCalcinator"));
 			static const FName kManaCoreId(TEXT("Stage8_ManaCoreReactor"));
 			static const FName kDeepBoreMk3Id(TEXT("Stage8_RunedDeepBoreMk3"));
 			static const FName kMonolithId(TEXT("Stage8_RunicResonanceMonolith"));
+			static const FName kLeyWellResonatorId(TEXT("Stage8_LeyWellResonator"));
 			static const FName kCelestialAltarId(TEXT("Stage9_CelestialAltar"));
 			static const FName kSingularityForgeId(TEXT("Stage9_ArcaneSingularityForge"));
 			static const FName kMainAstralGateId(TEXT("Stage9_MainAstralGate"));
 			static const FName kSatelliteAstralGateId(TEXT("Stage9_SatelliteAstralGate"));
-			if (Resolved->Id == kWaterWheelPumpId
+			if (Resolved->Id == kStoneBloomeryId
+				|| Resolved->Id == kTimberSawmillId
+				|| Resolved->Id == kHearthBurnerId
+				|| Resolved->Id == kTimberAugerMk1Id
+				|| Resolved->Id == kCobbleGearMasonId
+				|| Resolved->Id == kBrassFoundryId
+				|| Resolved->Id == kWaterWheelPumpId
 				|| Resolved->Id == kGrandAssemblerId
 				|| Resolved->Id == kDeepCoreDrillId
 				|| Resolved->Id == kAetherCapacitorId
+				|| Resolved->Id == kLeyLineExtractorId
+				|| Resolved->Id == kDistillationAlembicId
+				|| Resolved->Id == kAlchemicalBottlerId
+				|| Resolved->Id == kAetherCombustionEngineId
+				|| Resolved->Id == kGeothermalVentTapId
 				|| Resolved->Id == kScryingSpireId
 				|| Resolved->Id == kPowerAugmenterId
 				|| Resolved->Id == kCalcinatorId
 				|| Resolved->Id == kManaCoreId
 				|| Resolved->Id == kDeepBoreMk3Id
 				|| Resolved->Id == kMonolithId
+				|| Resolved->Id == kLeyWellResonatorId
 				|| Resolved->Id == kCelestialAltarId
 				|| Resolved->Id == kSingularityForgeId
 				|| Resolved->Id == kMainAstralGateId
@@ -14996,11 +16503,113 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 					|| !GCachedCelestialAltarAstrolabeMesh.IsValid()
 					|| !GCachedSingularityForgeNebulaCoreMesh.IsValid()
 					|| !GCachedSingularityForgeRingsMesh.IsValid()
-					|| !GCachedAstralGateHaloMesh.IsValid())
+					|| !GCachedAstralGateHaloMesh.IsValid()
+					|| !GCachedLeyWellResonatorPlungerMesh.IsValid()
+					|| !GCachedLeyLineExtractorBeamMesh.IsValid()
+					|| !GCachedLeyLineExtractorRodMesh.IsValid()
+					|| !GCachedLeyLineExtractorPitmanMesh.IsValid()
+					|| !GCachedLeyLineExtractorFlywheelsMesh.IsValid()
+					|| !GCachedAlchemicalBottlerCarouselMesh.IsValid()
+					|| !GCachedAetherCombustionEngineFlywheelsMesh.IsValid()
+					|| !GCachedGeothermalVentTapFlywheelsMesh.IsValid()
+					|| !GCachedBrassFoundryBellowsMesh.IsValid()
+					|| !GCachedCobbleGearMasonTopWheelMesh.IsValid()
+					|| !GCachedCobbleGearMasonFlywheelMesh.IsValid()
+					|| !GCachedCobbleGearMasonGearBigMesh.IsValid()
+					|| !GCachedCobbleGearMasonPressRamMesh.IsValid()
+					|| !GCachedTimberSawmillFlywheelMesh.IsValid()
+					|| !GCachedTimberSawmillPressRamMesh.IsValid()
+					|| !GCachedTimberAugerMk1BitMesh.IsValid()
+					|| !GCachedStoneBloomeryBellowsMesh.IsValid())
 				{
 					ApplySpirePhaseVisualCaches();
 				}
-				if (Resolved->Id == kWaterWheelPumpId)
+				const UStaticMesh* MainMesh = Resolved->ReplacementMesh.Get();
+				if (Resolved->Id == kStoneBloomeryId)
+				{
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_StoneBloomeryBellows")),
+						GCachedStoneBloomeryBellowsMesh.Get(),
+						FVector(1.42, -0.20, 1.38),
+						EAnimatedVisualKind::StoneBloomeryBellows,
+						MainMesh);
+					AttachOrSyncBuildingVfxShow(Buildable, EBuildingVfxKind::StoneBloomery, MainMesh);
+				}
+				else if (Resolved->Id == kTimberSawmillId)
+				{
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_TimberSawmillFlywheel")),
+						GCachedTimberSawmillFlywheelMesh.Get(),
+						FVector(-2.56, 0.0, 3.25),
+						EAnimatedVisualKind::TimberSawmillFlywheel,
+						MainMesh);
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_TimberSawmillPressRam")),
+						GCachedTimberSawmillPressRamMesh.Get(),
+						FVector(0.0, 0.0, 2.08),
+						EAnimatedVisualKind::TimberSawmillPressRam,
+						MainMesh);
+				}
+				else if (Resolved->Id == kHearthBurnerId)
+				{
+					AttachOrSyncBuildingVfxShow(Buildable, EBuildingVfxKind::HearthBurner, MainMesh);
+				}
+				else if (Resolved->Id == kTimberAugerMk1Id)
+				{
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_TimberAugerMk1Bit")),
+						GCachedTimberAugerMk1BitMesh.Get(),
+						FVector(0.0, 0.0, 0.0),
+						EAnimatedVisualKind::TimberAugerMk1Bit,
+						MainMesh);
+				}
+				else if (Resolved->Id == kCobbleGearMasonId)
+				{
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_CobbleGearMasonTopWheel")),
+						GCachedCobbleGearMasonTopWheelMesh.Get(),
+						FVector(0.0, 0.0, 7.82),
+						EAnimatedVisualKind::CobbleGearMasonTopWheel,
+						MainMesh);
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_CobbleGearMasonFlywheel")),
+						GCachedCobbleGearMasonFlywheelMesh.Get(),
+						FVector(3.98, 0.0, 3.80),
+						EAnimatedVisualKind::CobbleGearMasonFlywheel,
+						MainMesh);
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_CobbleGearMasonGearBig")),
+						GCachedCobbleGearMasonGearBigMesh.Get(),
+						FVector(-3.96, -1.85, 3.15),
+						EAnimatedVisualKind::CobbleGearMasonGearBig,
+						MainMesh);
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_CobbleGearMasonPressRam")),
+						GCachedCobbleGearMasonPressRamMesh.Get(),
+						FVector(0.0, 0.0, 3.35),
+						EAnimatedVisualKind::CobbleGearMasonPressRam,
+						MainMesh);
+				}
+				else if (Resolved->Id == kBrassFoundryId)
+				{
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_BrassFoundryBellows")),
+						GCachedBrassFoundryBellowsMesh.Get(),
+						FVector(-2.72, -0.15, 3.75),
+						EAnimatedVisualKind::BrassFoundryBellows,
+						MainMesh);
+					AttachOrSyncBuildingVfxShow(Buildable, EBuildingVfxKind::BrassFoundry, MainMesh);
+				}
+				else if (Resolved->Id == kWaterWheelPumpId)
 				{
 					SuppressWaterPumpFloatingVfx(Buildable);
 					AttachOrSyncAnimatedComponent(
@@ -15037,6 +16646,74 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 						FVector(0.0, 0.0, 560.0),
 						EAnimatedVisualKind::AetherCapacitorRotor);
 				}
+				else if (Resolved->Id == kLeyLineExtractorId)
+				{
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_LeyLineExtractorBeam")),
+						GCachedLeyLineExtractorBeamMesh.Get(),
+						FVector(0.0, 1.65, 16.05),
+						EAnimatedVisualKind::LeyLineExtractorBeam,
+						MainMesh);
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_LeyLineExtractorRod")),
+						GCachedLeyLineExtractorRodMesh.Get(),
+						FVector(0.0, 0.55, 11.65),
+						EAnimatedVisualKind::LeyLineExtractorRod,
+						MainMesh);
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_LeyLineExtractorPitman")),
+						GCachedLeyLineExtractorPitmanMesh.Get(),
+						FVector(0.0, 4.25, 10.90),
+						EAnimatedVisualKind::LeyLineExtractorPitman,
+						MainMesh);
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_LeyLineExtractorFlywheels")),
+						GCachedLeyLineExtractorFlywheelsMesh.Get(),
+						FVector(0.0, 4.25, 5.75),
+						EAnimatedVisualKind::LeyLineExtractorFlywheels,
+						MainMesh);
+					AttachOrSyncBuildingVfxShow(Buildable, EBuildingVfxKind::LeyLineExtractor, MainMesh);
+				}
+				else if (Resolved->Id == kDistillationAlembicId)
+				{
+					AttachOrSyncBuildingVfxShow(Buildable, EBuildingVfxKind::DistillationAlembic, MainMesh);
+				}
+				else if (Resolved->Id == kAlchemicalBottlerId)
+				{
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_AlchemicalBottlerCarousel")),
+						GCachedAlchemicalBottlerCarouselMesh.Get(),
+						FVector(0.0, 0.0, 0.0),
+						EAnimatedVisualKind::AlchemicalBottlerCarousel,
+						MainMesh);
+				}
+				else if (Resolved->Id == kAetherCombustionEngineId)
+				{
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_AetherCombustionEngineFlywheels")),
+						GCachedAetherCombustionEngineFlywheelsMesh.Get(),
+						FVector(0.0, 0.0, 6.50),
+						EAnimatedVisualKind::AetherCombustionEngineFlywheels,
+						MainMesh);
+					AttachOrSyncBuildingVfxShow(Buildable, EBuildingVfxKind::AetherCombustionEngine, MainMesh);
+				}
+				else if (Resolved->Id == kGeothermalVentTapId)
+				{
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_GeothermalVentTapFlywheels")),
+						GCachedGeothermalVentTapFlywheelsMesh.Get(),
+						FVector(1.85, 0.0, 11.60),
+						EAnimatedVisualKind::GeothermalVentTapFlywheels,
+						MainMesh);
+					AttachOrSyncBuildingVfxShow(Buildable, EBuildingVfxKind::GeothermalVentTap, MainMesh);
+				}
 				else if (Resolved->Id == kScryingSpireId)
 				{
 					AttachOrSyncAnimatedComponent(
@@ -15045,6 +16722,7 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 						GCachedScryingSpireCrownMesh.Get(),
 						FVector(0.0, 0.0, 10400.0),
 						EAnimatedVisualKind::ScryingSpireCrown);
+					AttachOrSyncBuildingVfxShow(Buildable, EBuildingVfxKind::ScryingSpire, MainMesh);
 				}
 				else if (Resolved->Id == kPowerAugmenterId)
 				{
@@ -15073,6 +16751,7 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 						GCachedManaCoreReactorRingMesh.Get(),
 						FVector(0.0, 0.0, 3920.0),
 						EAnimatedVisualKind::ManaCoreRing);
+					AttachOrSyncBuildingVfxShow(Buildable, EBuildingVfxKind::ManaCoreReactor, MainMesh);
 				}
 				else if (Resolved->Id == kDeepBoreMk3Id)
 				{
@@ -15093,6 +16772,17 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 						EAnimatedVisualKind::MonolithRing);
 					AttachOrSyncMonolithElectricShow(Buildable);
 				}
+				else if (Resolved->Id == kLeyWellResonatorId)
+				{
+					AttachAnimatedPartInMeshSpace(
+						Buildable,
+						FName(TEXT("FF_Anim_LeyWellResonatorPlunger")),
+						GCachedLeyWellResonatorPlungerMesh.Get(),
+						FVector(0.0, 0.0, 0.0),
+						EAnimatedVisualKind::LeyWellResonatorPlunger,
+						MainMesh);
+					AttachOrSyncBuildingVfxShow(Buildable, EBuildingVfxKind::LeyWellResonator, MainMesh);
+				}
 				else if (Resolved->Id == kCelestialAltarId)
 				{
 					AttachOrSyncAnimatedComponent(
@@ -15101,6 +16791,7 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 						GCachedCelestialAltarAstrolabeMesh.Get(),
 						FVector(0.0, 0.0, 760.0),
 						EAnimatedVisualKind::CelestialAltarAstrolabe);
+					AttachOrSyncBuildingVfxShow(Buildable, EBuildingVfxKind::CelestialAltar, MainMesh);
 				}
 				else if (Resolved->Id == kSingularityForgeId)
 				{
@@ -15116,6 +16807,7 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 						GCachedSingularityForgeRingsMesh.Get(),
 						FVector(0.0, 0.0, 1050.0),
 						EAnimatedVisualKind::SingularityForgeRings);
+					AttachOrSyncBuildingVfxShow(Buildable, EBuildingVfxKind::SingularityForge, MainMesh);
 				}
 				else if (Resolved->Id == kMainAstralGateId || Resolved->Id == kSatelliteAstralGateId)
 				{
@@ -17774,31 +19466,108 @@ void FFantisVisualPatcher::PatchRailroadSignalVisuals(AFGBuildableRailroadSignal
 		return;
 	}
 
+	UStaticMesh* TargetMesh = SignalSMC->GetStaticMesh();
 	if (const UFGBuildableRailroadSignalSparseData* Sparse = Signal->GetRailroadSignalSparesData())
 	{
-		UStaticMesh* TargetMesh = Signal->IsLeftHanded() ? Sparse->mLeftHandedMesh.Get() : Sparse->mRightHandedMesh.Get();
-		if (IsValid(TargetMesh) && SignalSMC->GetStaticMesh() != TargetMesh)
+		UStaticMesh* SparseMesh = Signal->IsLeftHanded() ? Sparse->mLeftHandedMesh.Get() : Sparse->mRightHandedMesh.Get();
+		if (IsValid(SparseMesh))
 		{
-			SignalSMC->SetStaticMesh(TargetMesh);
-			if (!IsRunningDedicatedServer())
-			{
-				SignalSMC->EmptyOverrideMaterials();
-			}
+			TargetMesh = SparseMesh;
 		}
 	}
 
-	SignalSMC->mBlockInstancing = true;
-	SignalSMC->mBlockBuildableCustomizationUpdates = true;
-	SignalSMC->mBlockColoring = true;
+	if (IsValid(TargetMesh) && SignalSMC->GetStaticMesh() != TargetMesh)
+	{
+		if (SignalSMC->Mobility != EComponentMobility::Movable)
+		{
+			SignalSMC->SetMobility(EComponentMobility::Movable);
+		}
+		SignalSMC->SetStaticMesh(TargetMesh);
+		if (!IsRunningDedicatedServer())
+		{
+			SignalSMC->EmptyOverrideMaterials();
+		}
+	}
 
 #if !UE_SERVER
 	if (!IsRunningDedicatedServer())
 	{
-		UStaticMesh* SigMesh = SignalSMC->GetStaticMesh();
-		if (!IsValid(SigMesh))
+		if (!IsValid(TargetMesh))
 		{
 			return;
 		}
+
+		// Let the build-effect materialize animation finish cleanly on SignalSMC before swapping to our non-instanced visual.
+		if (Signal->IsPlayingBuildEffect())
+		{
+			return;
+		}
+
+		// Suppress SignalSMC's own instancing & main-pass draw (keep hierarchy visibility + collision for dismantle/targeting),
+		// and render through a dedicated plain UStaticMeshComponent so OnBuildEffectFinished / significance changes can NEVER
+		// drop the render state and make the built signal invisible, while preserving live per-signal aspect MIDs.
+		SignalSMC->mBlockInstancing = true;
+		SignalSMC->mBlockBuildableCustomizationUpdates = true;
+		SignalSMC->mBlockColoring = true;
+		SignalSMC->SetInstanced(false);
+		HideMeshRenderPassKeepVisibility(SignalSMC);
+
+		static const FName kVisualCompName(TEXT("FF_RailroadSignalVisual"));
+		UStaticMeshComponent* VisualSMC = nullptr;
+		TArray<UStaticMeshComponent*> MeshComps;
+		Signal->GetComponents<UStaticMeshComponent>(MeshComps);
+		for (UStaticMeshComponent* Comp : MeshComps)
+		{
+			if (IsValid(Comp) && Comp->GetFName() == kVisualCompName)
+			{
+				VisualSMC = Comp;
+				break;
+			}
+		}
+
+		USceneComponent* RootComp = Signal->GetRootComponent();
+		USceneComponent* AttachParent = IsValid(RootComp) ? RootComp : static_cast<USceneComponent*>(SignalSMC);
+		const FTransform DesiredRelXf = (AttachParent == RootComp)
+			? ((SignalSMC->GetAttachParent() == RootComp)
+				? SignalSMC->GetRelativeTransform()
+				: SignalSMC->GetComponentTransform().GetRelativeTransform(Signal->GetActorTransform()))
+			: FTransform::Identity;
+
+		if (!IsValid(VisualSMC))
+		{
+			VisualSMC = NewObject<UStaticMeshComponent>(Signal, kVisualCompName, RF_Transient);
+			if (!IsValid(VisualSMC))
+			{
+				return;
+			}
+			VisualSMC->SetMobility(EComponentMobility::Movable);
+			VisualSMC->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			VisualSMC->SetGenerateOverlapEvents(false);
+			VisualSMC->SetCanEverAffectNavigation(false);
+			VisualSMC->SetCastShadow(true);
+			VisualSMC->bCastStaticShadow = false;
+			VisualSMC->SetComponentTickEnabled(false);
+			VisualSMC->SetupAttachment(AttachParent);
+			VisualSMC->SetRelativeTransform(DesiredRelXf);
+			VisualSMC->RegisterComponent();
+		}
+		else
+		{
+			if (VisualSMC->GetAttachParent() != AttachParent)
+			{
+				VisualSMC->AttachToComponent(AttachParent, FAttachmentTransformRules::KeepRelativeTransform);
+			}
+			VisualSMC->SetRelativeTransform(DesiredRelXf);
+		}
+
+		if (VisualSMC->GetStaticMesh() != TargetMesh)
+		{
+			VisualSMC->SetStaticMesh(TargetMesh);
+			VisualSMC->EmptyOverrideMaterials();
+		}
+		VisualSMC->bRenderInMainPass = true;
+		VisualSMC->SetVisibility(true, false);
+		VisualSMC->SetHiddenInGame(false, false);
 
 		const ERailroadBlockValidation Validation = Signal->GetBlockValidation();
 		const ERailroadSignalAspect Aspect = Signal->GetAspect();
@@ -17825,7 +19594,7 @@ void FFantisVisualPatcher::PatchRailroadSignalVisuals(AFGBuildableRailroadSignal
 			}
 		}
 
-		const TArray<FStaticMaterial>& StaticMats = SigMesh->GetStaticMaterials();
+		const TArray<FStaticMaterial>& StaticMats = TargetMesh->GetStaticMaterials();
 		for (int32 SlotIdx = 0; SlotIdx < StaticMats.Num(); ++SlotIdx)
 		{
 			UMaterialInterface* BaseMat = StaticMats[SlotIdx].MaterialInterface;
@@ -17833,10 +19602,10 @@ void FFantisVisualPatcher::PatchRailroadSignalVisuals(AFGBuildableRailroadSignal
 			{
 				continue;
 			}
-			UMaterialInstanceDynamic* MID = Cast<UMaterialInstanceDynamic>(SignalSMC->GetMaterial(SlotIdx));
+			UMaterialInstanceDynamic* MID = Cast<UMaterialInstanceDynamic>(VisualSMC->GetMaterial(SlotIdx));
 			if (!IsValid(MID))
 			{
-				MID = SignalSMC->CreateDynamicMaterialInstance(SlotIdx, BaseMat);
+				MID = VisualSMC->CreateDynamicMaterialInstance(SlotIdx, BaseMat);
 			}
 			if (IsValid(MID))
 			{
@@ -17844,6 +19613,7 @@ void FFantisVisualPatcher::PatchRailroadSignalVisuals(AFGBuildableRailroadSignal
 				MID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), AspectStrength);
 			}
 		}
+		VisualSMC->MarkRenderStateDirty();
 	}
 #endif
 }

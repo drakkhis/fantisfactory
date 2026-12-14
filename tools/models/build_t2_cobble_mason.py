@@ -162,53 +162,40 @@ def build_cobble_gear_mason() -> int:
     for sy in (-1.0, 1.0):
         parts.append(mp.create_part(f"Mason_PressCross_{sy}", mp.bm_box((0.0, sy * 1.55, 6.62), (7.50, 0.38, 0.40)), oak, export_col, 0.018, bevel_segments=1))
 
-    # 4. Central Forged-Iron Screw Press Assembly & Work Anvil Platform (Z = 1.04..8.20m)
+    # 4. Central Forged-Iron Screw Press Assembly & Work Anvil Platform (moving platen & top wheel split to animated sub-meshes!)
     parts.append(mp.create_part("Mason_PressBed", mp.bm_frustum(1.00, 1.95, 2.25, 2.35, 1.85, 1.95, 0.0, 0.0), stone, export_col, 0.025, bevel_segments=1))
     parts.append(mp.create_part("Mason_AnvilDie", mp.bm_box((0.0, 0.0, 2.15), (2.40, 2.50, 0.40)), iron, export_col, 0.02, bevel_segments=1))
-    parts.append(mp.create_part("Mason_PlatenDie", mp.bm_box((0.0, 0.0, 3.35), (2.15, 2.15, 0.42)), iron, export_col, 0.02, bevel_segments=1))
     for sx in (-1.0, 1.0):
         parts.append(mp.create_part(f"Mason_PressCol_{sx}", mp.bm_box((sx * 1.25, 0.0, 4.35), (0.34, 0.56, 4.65)), iron, export_col, 0.016, bevel_segments=1))
-    # Heavy vertical threaded screw spindle & brass drive nut + top capstan handwheel
-    parts.append(mp.create_part("Mason_ScrewShaft", mp.bm_cylinder((0.0, 0.0, 5.55), 0.22, 4.40, 12, "Z"), steel, export_col, 0.008, bevel_segments=1))
-    for tz in range(8):
-        parts.append(mp.create_part(f"Mason_ScrewThread_{tz}", mp.bm_cylinder((0.0, 0.0, 3.85 + tz * 0.28), 0.26, 0.09, 10, "Z"), iron, export_col, 0.0, bevel_segments=1))
     parts.append(mp.create_part("Mason_PressCrownBox", mp.bm_box((0.0, 0.0, 6.72), (2.85, 1.25, 0.65)), iron, export_col, 0.02, bevel_segments=1))
     parts.append(mp.create_part("Mason_PressBrassNut", mp.bm_cylinder((0.0, 0.0, 7.25), 0.44, 0.52, 12, "Z"), brass, export_col, 0.01, bevel_segments=1))
-    parts.append(mp.create_part("Mason_TopWheelRim", mp.bm_tube_ring((0.0, 0.0, 7.82), 1.38, 1.18, 0.22, 16, "Z"), iron, export_col, 0.01, bevel_segments=1))
-    for k in range(6):
-        ang = k * (math.pi / 3.0)
-        parts.append(mp.create_part(f"Mason_TopWheelSpoke_{k}", mp.bm_beam((0.0, 0.0, 7.82), (1.24 * math.cos(ang), 1.24 * math.sin(ang), 7.82), 0.12, 0.12), iron, export_col, 0.0, bevel_segments=1))
 
     # Twin internal timber feed troughs from Input0/1 merging onto the Anvil Die -> Output0
     for sx in (-1.0, 1.0):
         parts.append(mp.create_part(f"Mason_InChute_{sx}", mp.bm_beam((sx * 2.00, 4.65, 1.04), (sx * 0.65, 1.15, 1.98), 1.05, 0.16), iron, export_col, 0.01, bevel_segments=1))
     parts.append(mp.create_part("Mason_OutChute", mp.bm_beam((0.0, -1.15, 1.98), (0.0, -4.45, 1.04), 0.16, 1.18), iron, export_col, 0.01, bevel_segments=1))
 
-    # 5. Three Large Meshed Exterior Spur Gears on -X Flank (matching T2_02 left hero silhouette) + +X Flywheel
+    # 5. Exterior Spur Gears on -X Flank shifted clear of Y=0 ladder corridor (Big brass gear & +X flywheel split to animated sub-meshes!)
     gears = [
-        ("Mason_GearBig", (-3.96, -1.35, 3.15), 1.48, 1.22, 0.24, 14, brass),
-        ("Mason_GearTop", (-3.96, 1.05, 4.45), 1.12, 0.90, 0.24, 12, iron),
-        ("Mason_GearPinion", (-3.96, 1.72, 2.35), 0.78, 0.62, 0.24, 10, iron),
+        ("Mason_GearTop", (-3.96, 1.58, 4.45), 1.10, 0.88, 0.24, 12, iron),
+        ("Mason_GearPinion", (-3.96, 2.15, 2.35), 0.78, 0.62, 0.24, 10, iron),
     ]
     for gname, (gx, gy, gz), r_out, r_root, bore, nt, gmat in gears:
         parts.append(mp.create_part(gname, mp.bm_spur_gear((gx, gy, gz), r_out, r_root, bore, 0.30, n_teeth=nt, axis="X"), gmat, export_col, 0.0, bevel_segments=1))
         parts.append(mp.create_part(f"{gname}_Axle", mp.bm_cylinder((gx + 0.26, gy, gz), bore * 0.92, 0.85, 10, "X"), steel, export_col, 0.0, bevel_segments=1))
         parts.append(mp.create_part(f"{gname}_HubCap", mp.bm_cylinder((gx - 0.14, gy, gz), bore * 1.45, 0.16, 10, "X"), brass if gmat == iron else iron, export_col, 0.006, bevel_segments=1))
+    # Static axle journal & pillow block for animated Mason_GearBig at (-3.96, -1.85, 3.15) & +X Flywheel at (3.98, 0.0, 3.80)
+    parts.append(mp.create_part("Mason_GearBig_Pillow", mp.bm_box((-3.62, -1.85, 2.94), (0.48, 0.56, 0.62)), iron, export_col, 0.01, bevel_segments=1))
+    parts.append(mp.create_part("Mason_GearBig_Axle", mp.bm_cylinder((-3.70, -1.85, 3.15), 0.22, 0.85, 10, "X"), steel, export_col, 0.0, bevel_segments=1))
+    parts.append(mp.create_part("Mason_FlyHub_Journal", mp.bm_cylinder((3.72, 0.0, 3.80), 0.26, 0.68, 12, "X"), copper, export_col, 0.008, bevel_segments=1))
 
-    # +X Side Drive Pulley & Horizontal Shaft tying into Press
-    parts.append(mp.create_part("Mason_Flywheel", mp.bm_tube_ring((3.98, 0.0, 3.80), 1.32, 1.14, 0.28, 16, "X"), iron, export_col, 0.01, bevel_segments=1))
-    parts.append(mp.create_part("Mason_FlyHub", mp.bm_cylinder((3.82, 0.0, 3.80), 0.28, 0.68, 12, "X"), copper, export_col, 0.008, bevel_segments=1))
-    for k in range(6):
-        ang = k * (math.pi / 3.0)
-        parts.append(mp.create_part(f"Mason_FlySpoke_{k}", mp.bm_beam((3.98, 0.0, 3.80), (3.98, 1.20 * math.cos(ang), 3.80 + 1.20 * math.sin(ang)), 0.10, 0.10), iron, export_col, 0.0, bevel_segments=1))
-
-    # 6. Ladder Bracket along -X cleared past exterior spur gears (Actor (-450,-50,270) -> Blender (-4.50,0,2.90))
+    # 6. Ladder Bracket along -X cleanly clear of exterior spur gears (Y in [-0.28..+0.28] vs gears <= -0.37 / >= +0.48!)
     for sy in (-1.0, 1.0):
-        parts.append(mp.create_part(f"Mason_LadRail_{sy}", mp.bm_box((-4.44, sy * 0.28, 3.55), (0.09, 0.09, 6.20)), iron, export_col, 0.0, bevel_segments=1))
+        parts.append(mp.create_part(f"Mason_LadRail_{sy}", mp.bm_box((-4.48, sy * 0.28, 3.55), (0.09, 0.09, 6.20)), iron, export_col, 0.0, bevel_segments=1))
     for ri in range(12):
-        parts.append(mp.create_part(f"Mason_LadRung_{ri}", mp.bm_cylinder((-4.44, 0.0, 0.65 + ri * 0.50), 0.032, 0.56, 6, "Y"), steel, export_col, 0.0, bevel_segments=1))
+        parts.append(mp.create_part(f"Mason_LadRung_{ri}", mp.bm_cylinder((-4.48, 0.0, 0.65 + ri * 0.50), 0.032, 0.56, 6, "Y"), steel, export_col, 0.0, bevel_segments=1))
     for bz in (1.50, 6.48):
-        parts.append(mp.create_part(f"Mason_LadStandoff_{bz:.2f}", mp.bm_box((-4.02, 0.0, bz), (0.86, 0.56, 0.14)), iron, export_col, 0.01, bevel_segments=1))
+        parts.append(mp.create_part(f"Mason_LadStandoff_{bz:.2f}", mp.bm_box((-4.04, 0.0, bz), (0.90, 0.56, 0.14)), iron, export_col, 0.01, bevel_segments=1))
 
     # 7. Exact Power Mast at PowerInput. FGPowerConnectionComponent is parented to the
     #    FGColoredInstanceMeshProxy (mesh-local, NOT Actor space): MeshLocal (483.5, 123.6, 695.0) cm
@@ -257,6 +244,81 @@ def build_cobble_gear_mason() -> int:
         texels_per_meter=0.35,
         sockets=MASON_SOCKETS,
         qa_out=mp.QA_T2_DIR / "QA_SM_FF_CobbleGearMason.png",
+    )
+
+    # Export 4 animated kinetic sub-meshes pivoted cleanly at their local centers!
+    sub_lights = [
+        ("Studio_Key_Light", Vector((-6.5, -6.5, 7.5)), 2400.0, 5.0),
+        ("Studio_Fill_Light", Vector((6.0, -5.0, 5.0)), 1100.0, 6.0),
+        ("Studio_Rim_Light", Vector((4.5, 6.5, 6.0)), 1400.0, 5.0),
+    ]
+    blend_dir = BLEND_OUT.parent
+    fbx_dir = FBX_OUT.parent
+
+    # 1. SM_FF_CobbleGearMason_TopWheel (pivot=(0,0,7.82), spins around Z)
+    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
+    col_s = toolkit._get_or_create_collection("Export_Model")
+    ms = mp.ensure_t2_materials()
+    sp = [mp.create_part("MTW_Rim", mp.bm_tube_ring((0.0, 0.0, 0.0), 1.38, 1.18, 0.22, 16, "Z"), ms["M_FF_WroughtIron"], col_s, 0.01, bevel_segments=1)]
+    sp.append(mp.create_part("MTW_Hub", mp.bm_cylinder((0.0, 0.0, 0.0), 0.30, 0.34, 12, "Z"), ms["M_FF_Brass"], col_s, 0.008, bevel_segments=1))
+    for k in range(6):
+        ang = k * (math.pi / 3.0)
+        sp.append(mp.create_part(f"MTW_Spoke_{k}", mp.bm_beam((0.0, 0.0, 0.0), (1.24 * math.cos(ang), 1.24 * math.sin(ang), 0.0), 0.12, 0.12), ms["M_FF_WroughtIron"], col_s, 0.0, bevel_segments=1))
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_CobbleGearMason_TopWheel", parts=sp, ucx_boxes=[], export_col=col_s, mat_ucx=ms["M_FF_WroughtIron"],
+        cam_loc=Vector((3.5, -3.5, 3.2)), target=Vector((0.0, 0.0, 0.0)), lights=sub_lights,
+        blend_out=blend_dir / "SM_FF_CobbleGearMason_TopWheel.blend", fbx_out=fbx_dir / "SM_FF_CobbleGearMason_TopWheel.fbx",
+        cam_lens=45.0, texels_per_meter=0.50, qa_out=mp.QA_T2_DIR / "QA_SM_FF_CobbleGearMason_TopWheel.png",
+    )
+
+    # 2. SM_FF_CobbleGearMason_Flywheel (pivot=(3.98, 0.0, 3.80), spins around X)
+    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
+    col_s = toolkit._get_or_create_collection("Export_Model")
+    ms = mp.ensure_t2_materials()
+    sp = [
+        mp.create_part("MFW_Rim", mp.bm_tube_ring((0.0, 0.0, 0.0), 1.32, 1.14, 0.28, 16, "X"), ms["M_FF_WroughtIron"], col_s, 0.01, bevel_segments=1),
+        mp.create_part("MFW_Hub", mp.bm_cylinder((0.0, 0.0, 0.0), 0.28, 0.42, 12, "X"), ms["M_FF_Copper"], col_s, 0.008, bevel_segments=1),
+    ]
+    for k in range(6):
+        ang = k * (math.pi / 3.0)
+        sp.append(mp.create_part(f"MFW_Spoke_{k}", mp.bm_beam((0.0, 0.0, 0.0), (0.0, 1.20 * math.cos(ang), 1.20 * math.sin(ang)), 0.10, 0.10), ms["M_FF_WroughtIron"], col_s, 0.0, bevel_segments=1))
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_CobbleGearMason_Flywheel", parts=sp, ucx_boxes=[], export_col=col_s, mat_ucx=ms["M_FF_WroughtIron"],
+        cam_loc=Vector((3.8, -3.2, 2.0)), target=Vector((0.0, 0.0, 0.0)), lights=sub_lights,
+        blend_out=blend_dir / "SM_FF_CobbleGearMason_Flywheel.blend", fbx_out=fbx_dir / "SM_FF_CobbleGearMason_Flywheel.fbx",
+        cam_lens=45.0, texels_per_meter=0.50, qa_out=mp.QA_T2_DIR / "QA_SM_FF_CobbleGearMason_Flywheel.png",
+    )
+
+    # 3. SM_FF_CobbleGearMason_GearBig (pivot=(-3.96, -1.85, 3.15), spins around X)
+    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
+    col_s = toolkit._get_or_create_collection("Export_Model")
+    ms = mp.ensure_t2_materials()
+    sp = [
+        mp.create_part("MGB_Gear", mp.bm_spur_gear((0.0, 0.0, 0.0), 1.48, 1.22, 0.24, 0.30, n_teeth=14, axis="X"), ms["M_FF_Brass"], col_s, 0.0, bevel_segments=1),
+        mp.create_part("MGB_HubCap", mp.bm_cylinder((-0.14, 0.0, 0.0), 0.35, 0.16, 10, "X"), ms["M_FF_WroughtIron"], col_s, 0.006, bevel_segments=1),
+    ]
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_CobbleGearMason_GearBig", parts=sp, ucx_boxes=[], export_col=col_s, mat_ucx=ms["M_FF_WroughtIron"],
+        cam_loc=Vector((-4.0, -3.2, 2.0)), target=Vector((0.0, 0.0, 0.0)), lights=sub_lights,
+        blend_out=blend_dir / "SM_FF_CobbleGearMason_GearBig.blend", fbx_out=fbx_dir / "SM_FF_CobbleGearMason_GearBig.fbx",
+        cam_lens=45.0, texels_per_meter=0.50, qa_out=mp.QA_T2_DIR / "QA_SM_FF_CobbleGearMason_GearBig.png",
+    )
+
+    # 4. SM_FF_CobbleGearMason_PressRam (pivot=(0.0, 0.0, 3.35), strokes vertically along Z)
+    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
+    col_s = toolkit._get_or_create_collection("Export_Model")
+    ms = mp.ensure_t2_materials()
+    sp = [
+        mp.create_part("MPR_PlatenDie", mp.bm_box((0.0, 0.0, 0.0), (2.15, 2.15, 0.42)), ms["M_FF_WroughtIron"], col_s, 0.02, bevel_segments=1),
+        mp.create_part("MPR_ScrewShaft", mp.bm_cylinder((0.0, 0.0, 2.20), 0.22, 4.40, 12, "Z"), ms["M_FF_MithrilSteel"], col_s, 0.008, bevel_segments=1),
+    ]
+    for tz in range(8):
+        sp.append(mp.create_part(f"MPR_Thread_{tz}", mp.bm_cylinder((0.0, 0.0, 0.50 + tz * 0.28), 0.26, 0.09, 10, "Z"), ms["M_FF_WroughtIron"], col_s, 0.0, bevel_segments=1))
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_CobbleGearMason_PressRam", parts=sp, ucx_boxes=[], export_col=col_s, mat_ucx=ms["M_FF_WroughtIron"],
+        cam_loc=Vector((-5.2, -5.2, 3.8)), target=Vector((0.0, 0.0, 1.8)), lights=sub_lights,
+        blend_out=blend_dir / "SM_FF_CobbleGearMason_PressRam.blend", fbx_out=fbx_dir / "SM_FF_CobbleGearMason_PressRam.fbx",
+        cam_lens=45.0, texels_per_meter=0.50, qa_out=mp.QA_T2_DIR / "QA_SM_FF_CobbleGearMason_PressRam.png",
     )
     return 0
 

@@ -1,5 +1,31 @@
 # FantisFactory Changelog
 
+## [0.7.0] - 2026-12-14 (Beta)
+
+### All-Building Kinetic Animation & Arcane VFX Overhaul (Tiers 0–9 + MAM)
+- **17 New Animated Sub-Meshes Across Early, Mid & Late Tiers:** Split and wired kinetic moving parts directly onto production and power machines driven by live power/production state:
+  - **Guild Shaping Mill** (`SM_FF_TimberSawmill_Flywheel` + `PressRam`), **Cobble & Gear Mason** (`TopWheel`, `Flywheel`, `GearBig`, `PressRam`), **Timber-Frame Auger** (`Bit`), **Stone Bloomery** (`Bellows`), and **Brass Foundry** (`Bellows`).
+  - **Ley-Line Extractor** (`Beam`, `Rod`, `Pitman`, `Flywheels`), **Alchemical Bottler** (`Carousel`), **Aether Combustion Engine** (`Flywheels`), **Geothermal Vent Tap** (`Flywheels`), and **Ley-Well Resonator** (`Plunger`).
+- **13 Bespoke Building VFX Shows (`EBuildingVfxKind`):**
+  - **Arcane Singularity Forge:** Cycle-reactive arcane lightning arcs and climax discharge shockwave.
+  - **Celestial Transmutation Altar:** Converging astral arcs and rising resonance halo.
+  - **Mana Core Reactor:** Ascending emerald mana rings and obelisk lightning arcs.
+  - **Ley-Well Resonator:** Synced 3.2 s hammer charge arcs and ground impact shockwave.
+  - **Astral Scrying Spire:** 6 s sweeping astral radar halo.
+  - **Dynamic Hearth & Machine Lighting:** Pulsing/flickering shadowless furnace and arcane lights on **Hearth Burner**, **Stone Bloomery**, **Brass Foundry**, **Guild Tribute Kiln**, **Ley-Line Extractor**, **Distillation Alembic**, **Aether Combustion Engine**, and **Geothermal Vent Tap**.
+- **All-58-Building Geometry & Grounding Cleanup:** Eliminated every unintended floating structural piece and clipping detail across Tiers 0–9:
+  - **Runic Resonance Monolith:** Added an octagonal stone cathedral crossing plinth, basalt collar, gilded ring, and four diagonal corner buttresses to seat the central tower cleanly into the peaked roof ridge.
+  - **Clearance & Structural Fixes:** Fixed ladder-gear clearance on **Cobble & Gear Mason**, ladder eaves on **Timber-Frame Auger**, freight platform hoist cables and poly budget (`11,684` tris), pipe collars, power spires, vault caps, gate spires, rookery beacons, **High-Tension Power Tower** insulators, combustion engine gauge bosses, brass foundry valve, and coach depot lantern rods.
+
+### Full Stable Audio Open 1.0 Soundscape Overhaul
+- **97 Newly Crafted Bespoke SFX (`109` Total Custom SoundWaves):** Generated and mastered Vanilla-level (`48 kHz` mono PCM, seamless loops) fantasy soundscapes for **every** Tier 0–9 + MAM machine (active & idle loops), **Mk.1–6 Belts** (including the **Mk.6 Arcane Conveyor Belt**), and handheld equipment (**Woodcutter's Axe**, **Warding Rod**, **Thunder Maul**, **Steam Timber-Saw**, **Arcane Arquebus**, **Arcane Grimoire & all 5 Spell Orbs**, **Divining Compass**, **Herbal Elixir Flask**, **Brass Pulley Zipline**, and **Silk Glider**).
+- **Playtest-Tuned Audio Balance:** Preserved vanilla audio on **Jetpack (`Aether Wing Harness`)**, **Crossbow (`Iron Bolt-Launcher`)**, and **Arcane Hover Cloak (`HoverPack`)**, kept **Woodcutter's Axe** swing silent, and kept **Spell Orb** throws bell-free.
+
+### Critical Bug Fixes & Runtime Polish
+- **Built Train Signals Visible Again (`AFGBuildableRailroadSignal`):** Fixed Block and Path Semaphores disappearing after the build animation finished by rendering built signals via a dedicated non-instanced visual mesh sibling matching the exact Left/Right-handed semaphore transform with live glowing aspect lights (`Green` Clear, `Red` Stop, `Cyan` Dock, `Amber` Error).
+- **Alchemical Calcinator (`Build_Blender_C`) Log Cleanup:** Switched suppressed vanilla subcomponents to `Movable` before clearing their meshes, eliminating per-frame `Static` mobility warning spam in game logs.
+- **Shader & Content Purity:** Maintained strictly `5` cooked `ShaderMapHash`es across all 4 Windows shader formats (`PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, `SF_VULKAN_SM6`) with `0` shader compile errors.
+
 ## [0.6.8] - 2026-12-13 (Beta)
 
 ### Runic Resonance Monolith — Cycle-Reactive Arcane Electric Show

@@ -253,6 +253,7 @@ def _make_power_tower_parts(mats: dict[str, bpy.types.Material], col: bpy.types.
         dy = sy_cr * 6.10
         parts.append(_p(f"Twr_HiDropCollar_{sy_cr:.0f}", mp.bm_box((0.0, dy, 27.54), (0.44, 0.44, 0.20)), brass, col, 0.01))
         parts.append(_p(f"Twr_HiDropPost_{sy_cr:.0f}", mp.bm_box((0.0, dy, 26.46), (0.28, 0.28, 2.28)), iron, col, 0.012))
+        parts.append(_p(f"Twr_HiDropCore_{sy_cr:.0f}", mp.bm_cylinder((0.0, dy, 24.92), 0.11, 0.96, 8, "Z"), iron, col, 0.0))
         _add_bell_insulator(parts, f"Twr_HiBellDrop_{sy_cr:.0f}", (0.0, dy, 25.32), mats, col, hang_dir=-1.0)
         parts.append(_p(f"Twr_HiDropLug_{sy_cr:.0f}", mp.bm_cylinder((0.0, dy, 24.48), 0.12, 0.14, 10, "Z"), brass, col, 0.008))
 
@@ -527,6 +528,7 @@ def main() -> int:
         ("UCX_SM_FF_PowerTower_MidShaft", (0.0, 0.0, 15.60), (4.80, 4.80, 22.80)),
         ("UCX_SM_FF_PowerTower_Crown", (0.0, 0.0, 28.10), (2.80, 12.40, 3.00)),
     ]
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     _export_asset(
         "SM_FF_PowerTower",
         _make_power_tower_parts,
@@ -539,6 +541,8 @@ def main() -> int:
         qa_out=QA_DIR / "QA_SM_FF_PowerTower.png",
         texels=0.25,
     )
+    if "--only-tower" in argv:
+        return 0
     _export_asset(
         "SM_FF_PowerTower_Platform",
         _make_power_tower_platform_parts,

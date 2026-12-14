@@ -393,17 +393,11 @@ def build_stone_bloomery() -> int:
     parts.append(_create_part("Hearth_GrateCross", _bm_box((-1.82, cy, 1.42), (0.06, 1.10, 0.08)), mats["M_FF_WroughtIron"], export_col, 0.008))
 
     # ------------------------------------------------------------------
-    # 5. Twin Leather Bellows & Iron Tuyere Assembly (+X side)
-    # ------------------------------------------------------------------
+    # 5. Twin Leather Bellows Bases & Tuyeres (+X side; moving upper lids/pleats split to SM_FF_StoneBloomery_Bellows!)
     parts.append(_create_part("Bellows_StonePad", _bm_box((1.72, cy, 0.36), (0.95, 1.90, 0.68)), mats["M_FF_RoughStone"], export_col, 0.025))
     for bi, by in enumerate((-0.70, 0.30)):
         parts.append(_create_part(f"Bellows_Bot_{bi}", _bm_box((1.76, by, 0.80), (0.86, 0.74, 0.10)), mats["M_FF_TimberPlanks"], col=export_col, bevel_width=0.015))
-        for ri, rz in enumerate((0.92, 1.06, 1.20)):
-            scl = 1.0 - ri * 0.07
-            parts.append(_create_part(f"Bellows_Pleat_{bi}_{ri}", _bm_box((1.76, by, rz), (0.76 * scl, 0.64 * scl, 0.13)), mats["M_FF_Leather"], export_col, 0.02))
-        top_bm = _bm_box((1.78, by, 1.38), (0.90, 0.76, 0.11))
-        bmesh.ops.rotate(top_bm, cent=Vector((1.42, by, 1.38)), matrix=Matrix.Rotation(math.radians(-12.0), 3, "Y"))
-        parts.append(_create_part(f"Bellows_Top_{bi}", top_bm, mats["M_FF_TimberPlanks"], export_col, 0.015))
+        parts.append(_create_part(f"Bellows_Pleat0_{bi}", _bm_box((1.76, by, 0.92), (0.76, 0.64, 0.13)), mats["M_FF_Leather"], export_col, 0.02))
         parts.append(
             _create_part(
                 f"Bellows_Tuyere_{bi}",
@@ -564,6 +558,38 @@ def build_stone_bloomery() -> int:
 
     toolkit.cmd_render_icon(OUT_BLEND, ICON_256, ICON_512)
     mp.render_qa_sheet(OUT_BLEND, mp.QA_DIR / "QA_SM_FF_StoneBloomery.png", Vector((-10.5, -11.2, 8.6)), target, cam_lens=45.0)
+
+    # Export animated twin blacksmith bellows lids (pivot=(1.42, -0.20, 1.38), pumps around Y!)
+    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
+    col_b = toolkit._get_or_create_collection("Export_Model")
+    mb = mp.ensure_t0_materials()
+    px, py, pz = 1.42, -0.20, 1.38
+    bparts = []
+    for bi, by in enumerate((-0.70, 0.30)):
+        ly = by - py
+        for ri, rz in enumerate((1.06, 1.20), start=1):
+            scl = 1.0 - ri * 0.07
+            bparts.append(mp.create_part(f"SBB_Pleat_{bi}_{ri}", mp.bm_box((1.76 - px, ly, rz - pz), (0.76 * scl, 0.64 * scl, 0.14)), mb["M_FF_Leather"], col_b, 0.015))
+        bparts.append(mp.create_part(f"SBB_Lid_{bi}", mp.bm_box((1.78 - px, ly, 0.0), (0.90, 0.76, 0.11), rot_deg=(0.0, -12.0, 0.0)), mb["M_FF_TimberPlanks"], col_b, 0.012))
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_StoneBloomery_Bellows",
+        parts=bparts,
+        ucx_boxes=[],
+        export_col=col_b,
+        mat_ucx=mb["M_FF_WroughtIron"],
+        cam_loc=Vector((2.5, -2.8, 1.6)),
+        target=Vector((0.3, 0.0, -0.1)),
+        lights=[
+            ("Studio_Key_Light", Vector((-4.5, -4.5, 5.5)), 1500.0, 4.0),
+            ("Studio_Fill_Light", Vector((4.5, -3.5, 3.5)), 800.0, 5.0),
+            ("Studio_Rim_Light", Vector((3.5, 4.5, 4.5)), 900.0, 4.0),
+        ],
+        blend_out=OUT_BLEND.parent / "SM_FF_StoneBloomery_Bellows.blend",
+        fbx_out=HERO_FBX.parent / "SM_FF_StoneBloomery_Bellows.fbx",
+        cam_lens=45.0,
+        texels_per_meter=0.60,
+        qa_out=mp.QA_DIR / "QA_SM_FF_StoneBloomery_Bellows.png",
+    )
     return build_vfx_socket_proxy()
 
 

@@ -426,17 +426,10 @@ def build_guild_shaping_mill() -> int:
         parts.append(mp.create_part(f"PressStanchionBase_{sx}", mp.bm_box((sx * 1.14, 0.0, 0.88), (0.42, 0.54, 0.24)), mat_iron, export_col, 0.0))
         parts.append(mp.create_part(f"PressStanchionPlate_{sx}", mp.bm_box((sx * 1.30, 0.0, 2.70), (0.06, 0.30, 3.40)), mat_iron, export_col, 0.0))
         parts.append(mp.create_part(f"PressGuideRod_{sx}", mp.bm_cylinder((sx * 0.84, 0.0, 2.66), 0.055, 3.22, 10, "Z"), mat_iron, export_col, 0.0))
-        parts.append(mp.create_part(f"CrossheadBushing_{sx}", mp.bm_cylinder((sx * 0.84, 0.0, 2.48), 0.125, 0.38, 10, "Z"), mat_brass, export_col, 0.0))
         parts.append(mp.create_part(f"PressCrownBraceY_{sx}", mp.bm_beam((sx * 1.14, 0.0, 4.38), (sx * 1.14, 1.45, 5.36), 0.16, 0.16), mat_oak, export_col, 0.0))
         parts.append(mp.create_part(f"PressCrownBraceYBack_{sx}", mp.bm_beam((sx * 1.14, 0.0, 4.38), (sx * 1.14, -1.45, 5.36), 0.16, 0.16), mat_oak, export_col, 0.0))
 
-    parts.append(mp.create_part("PressUpperDieBrass", mp.bm_box((0.0, 0.0, 1.78), (0.94, 0.56, 0.18)), mat_brass, export_col, 0.0))
-    parts.append(mp.create_part("PressDropHammerBlock", mp.bm_box((0.0, 0.0, 2.08), (1.30, 0.70, 0.44)), mat_iron, export_col, 0.014, bevel_segments=1))
-    parts.append(mp.create_part("PressCrossheadBar", mp.bm_box((0.0, 0.0, 2.46), (1.92, 0.44, 0.30)), mat_iron, export_col, 0.012, bevel_segments=1))
-
-    parts.append(mp.create_part("PressScrewSpindle", mp.bm_cylinder((0.0, 0.0, 3.42), 0.11, 1.78, 12, "Z"), mat_iron, export_col, 0.0))
-    for tz in range(6):
-        parts.append(mp.create_part(f"PressScrewCollar_{tz}", mp.bm_cylinder((0.0, 0.0, 2.78 + tz * 0.18), 0.145, 0.055, 10, "Z"), mat_iron, export_col, 0.0))
+    # Moving drop-hammer ram, crosshead & screw spindle split to SM_FF_TimberSawmill_PressRam!
     parts.append(mp.create_part("PressThrustNut", mp.bm_cylinder((0.0, 0.0, 4.02), 0.24, 0.34, 8, "Z"), mat_brass, export_col, 0.0))
 
     parts.append(mp.create_part("PressCrownBeam", mp.bm_box((0.0, 0.0, 4.24), (4.06, 0.44, 0.36)), mat_oak, export_col, 0.014, bevel_segments=1))
@@ -445,8 +438,6 @@ def build_guild_shaping_mill() -> int:
 
     for sx in (-1.0, 1.0):
         parts.append(mp.create_part(f"CamLobe_{sx}", mp.bm_cylinder((sx * 0.42, 0.04, 4.42), 0.24, 0.16, 12, "X"), mat_brass, export_col, 0.0))
-        parts.append(mp.create_part(f"CamPitmanLink_{sx}", mp.bm_beam((sx * 0.42, 0.04, 4.42), (sx * 0.52, 0.0, 2.52), 0.11, 0.12), mat_iron, export_col, 0.0))
-        parts.append(mp.create_part(f"CamPivotPin_{sx}", mp.bm_cylinder((sx * 0.52, 0.0, 2.58), 0.07, 0.22, 8, "X"), mat_brass, export_col, 0.0))
 
     parts.append(mp.create_part("BullGear", mp.bm_spur_gear((-1.58, 0.0, 4.42), 0.76, 0.62, 0.12, 0.22, n_teeth=14, axis="X"), mat_iron, export_col, 0.0))
     parts.append(mp.create_part("BullGearBrassHub", mp.bm_cylinder((-1.58, 0.0, 4.42), 0.26, 0.28, 12, "X"), mat_brass, export_col, 0.0))
@@ -456,19 +447,9 @@ def build_guild_shaping_mill() -> int:
     parts.append(mp.create_part("FlywheelBearingPost", mp.bm_box((-2.20, 0.0, 2.90), (0.36, 0.44, 0.80)), mat_oak, export_col, 0.0))
     parts.append(mp.create_part("FlywheelPillowCap", mp.bm_box((-2.20, 0.0, 3.25), (0.38, 0.48, 0.34)), mat_brass, export_col, 0.0))
 
-    # 6. Heavy 8-Spoked Wrought-Iron Flywheel & Leather Belt Transmission (-X Side, X = -2.56)
+    # 6. Static Drive Axle & Leather Belt Transmission (8-spoked flywheel split to SM_FF_TimberSawmill_Flywheel!)
     fw_x, fw_z, fw_r = -2.56, 3.25, 1.32
-    parts.append(mp.create_part("FlywheelRim", mp.bm_tube_ring((fw_x, 0.0, fw_z), fw_r, fw_r - 0.17, 0.24, segments=20, axis="X"), mat_iron, export_col, 0.0))
-    parts.append(mp.create_part("FlywheelHub", mp.bm_cylinder((fw_x + 0.04, 0.0, fw_z), 0.27, 0.44, 16, "X"), mat_copper, export_col, 0.0))
     parts.append(mp.create_part("DriveAxleShaft", mp.bm_cylinder((-2.02, 0.0, fw_z), 0.10, 1.62, 12, "X"), mat_iron, export_col, 0.0))
-    for k in range(8):
-        ang = k * (math.pi / 4.0)
-        py0, pz0 = 0.22 * math.cos(ang), fw_z + 0.22 * math.sin(ang)
-        py, pz = (fw_r - 0.15) * math.cos(ang), fw_z + (fw_r - 0.15) * math.sin(ang)
-        parts.append(mp.create_part(f"FlywheelSpoke_{k}", mp.bm_beam((fw_x, py0, pz0), (fw_x, py, pz), 0.095, 0.095), mat_iron, export_col, 0.0))
-        if k % 2 == 0:
-            cy_r, cz_r = (fw_r - 0.04) * math.cos(ang), fw_z + (fw_r - 0.04) * math.sin(ang)
-            parts.append(mp.create_part(f"FlywheelBoss_{k}", mp.bm_cylinder((fw_x - 0.13, cy_r, cz_r), 0.045, 0.05, 6, "X"), mat_brass, export_col, 0.0))
 
     pul_y, pul_z, pul_r = -1.70, 1.25, 0.44
     parts.append(mp.create_part("LowerPulleyStonePed", mp.bm_box((-2.20, pul_y, 0.42), (0.56, 0.64, 0.84)), mat_stone, export_col, 0.015, bevel_segments=1))
@@ -551,6 +532,56 @@ def build_guild_shaping_mill() -> int:
             ("foot_03", (-2.20, 2.45, 1.00)),
             ("foot_04", (-2.20, -2.45, 1.00)),
         ],
+    )
+
+    # Export animated Flywheel & PressRam sub-meshes for Guild Shaping Mill!
+    sub_lights = [
+        ("Studio_Key_Light", Vector((-5.5, 5.5, 6.0)), 1800.0, 5.0),
+        ("Studio_Fill_Light", Vector((5.0, 4.5, 4.5)), 900.0, 6.0),
+        ("Studio_Rim_Light", Vector((4.0, -5.5, 5.5)), 1100.0, 5.0),
+    ]
+    blend_dir = BLEND_OUT.parent
+    fbx_dir = FBX_OUT.parent
+
+    # 1. SM_FF_TimberSawmill_Flywheel (pivot=(-2.56, 0.0, 3.25), spins around X)
+    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
+    col_s = toolkit._get_or_create_collection("Export_Model")
+    ms = mp.ensure_t0_materials()
+    sp = [
+        mp.create_part("SMF_Rim", mp.bm_tube_ring((0.0, 0.0, 0.0), 1.32, 1.15, 0.24, segments=20, axis="X"), ms["M_FF_WroughtIron"], col_s, 0.0),
+        mp.create_part("SMF_Hub", mp.bm_cylinder((0.04, 0.0, 0.0), 0.27, 0.44, 16, "X"), ms["M_FF_Copper"], col_s, 0.0),
+    ]
+    for k in range(8):
+        ang = k * (math.pi / 4.0)
+        sp.append(mp.create_part(f"SMF_Spoke_{k}", mp.bm_beam((0.0, 0.22 * math.cos(ang), 0.22 * math.sin(ang)), (0.0, 1.17 * math.cos(ang), 1.17 * math.sin(ang)), 0.095, 0.095), ms["M_FF_WroughtIron"], col_s, 0.0))
+        if k % 2 == 0:
+            sp.append(mp.create_part(f"SMF_Boss_{k}", mp.bm_cylinder((-0.13, 1.28 * math.cos(ang), 1.28 * math.sin(ang)), 0.045, 0.05, 6, "X"), ms["M_FF_Brass"], col_s, 0.0))
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_TimberSawmill_Flywheel", parts=sp, ucx_boxes=[], export_col=col_s, mat_ucx=ms["M_FF_WroughtIron"],
+        cam_loc=Vector((-4.2, 3.2, 2.2)), target=Vector((0.0, 0.0, 0.0)), lights=sub_lights,
+        blend_out=blend_dir / "SM_FF_TimberSawmill_Flywheel.blend", fbx_out=fbx_dir / "SM_FF_TimberSawmill_Flywheel.fbx",
+        cam_lens=45.0, texels_per_meter=0.50, qa_out=mp.QA_DIR / "QA_SM_FF_TimberSawmill_Flywheel.png",
+    )
+
+    # 2. SM_FF_TimberSawmill_PressRam (pivot=(0.0, 0.0, 2.08), strokes vertically along Z)
+    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
+    col_s = toolkit._get_or_create_collection("Export_Model")
+    ms = mp.ensure_t0_materials()
+    sp = [
+        mp.create_part("SMR_UpperDieBrass", mp.bm_box((0.0, 0.0, -0.30), (0.94, 0.56, 0.18)), ms["M_FF_Brass"], col_s, 0.0),
+        mp.create_part("SMR_HammerBlock", mp.bm_box((0.0, 0.0, 0.0), (1.30, 0.70, 0.44)), ms["M_FF_WroughtIron"], col_s, 0.014, bevel_segments=1),
+        mp.create_part("SMR_CrossheadBar", mp.bm_box((0.0, 0.0, 0.38), (1.92, 0.44, 0.30)), ms["M_FF_WroughtIron"], col_s, 0.012, bevel_segments=1),
+        mp.create_part("SMR_ScrewSpindle", mp.bm_cylinder((0.0, 0.0, 1.34), 0.11, 1.98, 12, "Z"), ms["M_FF_WroughtIron"], col_s, 0.0),
+    ]
+    for sx in (-1.0, 1.0):
+        sp.append(mp.create_part(f"SMR_Bushing_{sx}", mp.bm_cylinder((sx * 0.84, 0.0, 0.40), 0.125, 0.38, 10, "Z"), ms["M_FF_Brass"], col_s, 0.0))
+    for tz in range(6):
+        sp.append(mp.create_part(f"SMR_Collar_{tz}", mp.bm_cylinder((0.0, 0.0, 0.70 + tz * 0.18), 0.145, 0.055, 10, "Z"), ms["M_FF_WroughtIron"], col_s, 0.0))
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_TimberSawmill_PressRam", parts=sp, ucx_boxes=[], export_col=col_s, mat_ucx=ms["M_FF_WroughtIron"],
+        cam_loc=Vector((-4.2, 4.2, 2.8)), target=Vector((0.0, 0.0, 0.6)), lights=sub_lights,
+        blend_out=blend_dir / "SM_FF_TimberSawmill_PressRam.blend", fbx_out=fbx_dir / "SM_FF_TimberSawmill_PressRam.fbx",
+        cam_lens=45.0, texels_per_meter=0.50, qa_out=mp.QA_DIR / "QA_SM_FF_TimberSawmill_PressRam.png",
     )
     return 0
 

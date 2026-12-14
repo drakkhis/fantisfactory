@@ -232,24 +232,14 @@ def build_brass_foundry() -> None:
     parts.append(mp.create_part("Fdy_ChimneyCrown", mp.bm_tube_ring((scx, scy, 8.70), 0.90, 0.48, 0.22, 14, "Z"), brass, export_col, 0.0))
     parts.append(mp.create_part("Fdy_ChimneyGlow", mp.bm_cylinder((scx, scy, 8.58), 0.44, 0.08, 12, "Z"), ember, export_col, 0.0))
 
-    # 4. Twin Grounded Oak-and-Leather Great Bellows Assembly along West Deck + Overhead Rocker Linkage
+    # 4. Twin Grounded Oak-and-Leather Great Bellows Bases & Tuyeres (moving upper lids/folds split to SM_FF_BrassFoundry_Bellows!)
     for idx, by in enumerate((-1.25, +0.95)):
-        # Grounded timber trestle frame seated solidly onto West Parapet Z = 2.79m
         for ty_leg in (-0.42, +0.42):
             parts.append(mp.create_part(f"Fdy_BellowLeg_{idx}_{ty_leg:+.2f}", mp.bm_box((-3.38, by + ty_leg, 2.94), (0.96, 0.16, 0.42)), oak, export_col, 0.008, bevel_segments=1))
         parts.append(mp.create_part(f"Fdy_BellowBase_{idx}", mp.bm_box((-3.32, by, 3.16), (1.18, 1.28, 0.16)), oak, export_col, 0.01, bevel_segments=1))
-        # Stacked articulated pleated leather bellows chambers + brass rib straps
-        for f_k, (fz, ftilt, fw) in enumerate(((3.38, 6.0, 1.06), (3.62, 12.0, 1.00), (3.86, 18.0, 0.94))):
-            parts.append(mp.create_part(f"Fdy_BellowFold_{idx}_{f_k}", mp.bm_box((-3.32, by, fz), (fw, 1.12 - f_k * 0.05, 0.20), rot_deg=(0.0, ftilt, 0.0)), leather, export_col, 0.008, bevel_segments=1))
-            parts.append(mp.create_part(f"Fdy_BellowRib_{idx}_{f_k}", mp.bm_box((-3.32, by, fz + 0.09), (fw + 0.06, 1.16 - f_k * 0.05, 0.05), rot_deg=(0.0, ftilt + 3.0, 0.0)), brass, export_col, 0.0))
-        parts.append(mp.create_part(f"Fdy_BellowLid_{idx}", mp.bm_box((-3.28, by, 4.10), (1.20, 1.28, 0.18), rot_deg=(0.0, 22.0, 0.0)), oak, export_col, 0.01, bevel_segments=1))
+        parts.append(mp.create_part(f"Fdy_BellowFold0_{idx}", mp.bm_box((-3.32, by, 3.36), (1.06, 1.12, 0.22), rot_deg=(0.0, 4.0, 0.0)), leather, export_col, 0.008, bevel_segments=1))
         parts.append(mp.create_part(f"Fdy_BellowHinge_{idx}", mp.bm_cylinder((-2.72, by, 3.75), 0.12, 1.18, 10, "Y"), iron, export_col, 0.0))
         parts.append(mp.create_part(f"Fdy_TuyereMain_{idx}", mp.bm_beam((-2.76, by, 3.35), (-2.95, by, 4.75), 0.18, 0.18), brass, export_col, 0.0))
-
-    # Shared iron rocker beam tying both bellows lids together
-    parts.append(mp.create_part("Fdy_BellowRockerBar", mp.bm_box((-3.68, -0.15, 4.46), (0.14, 2.55, 0.14)), iron, export_col, 0.0))
-    for by_r in (-1.25, +0.95):
-        parts.append(mp.create_part(f"Fdy_BellowLink_{by_r:+.2f}", mp.bm_beam((-3.68, by_r, 4.46), (-3.55, by_r, 4.12), 0.10, 0.10), iron, export_col, 0.0))
 
     # 5. East Casting Launder, Tilting Brass Crucible Ladle & Jib Hoist Gantry above Output2 (+2.00, +1.55)
     parts.append(mp.create_part("Fdy_PourTrough", mp.bm_beam((-0.25, +0.35, 3.72), (+1.85, +1.35, 3.16), 0.56, 0.34), iron, export_col, 0.01, bevel_segments=1))
@@ -270,9 +260,10 @@ def build_brass_foundry() -> None:
     parts.append(mp.create_part("Fdy_LadleGlow", mp.bm_cylinder((lx, ly, 4.18), 0.34, 0.08, 12, "Z"), ember, export_col, 0.0))
     mp.add_handwheel_valve(parts, "Fdy_HoistWheel", (lx + 0.88, ly, 4.02), "+X", 0.32, brass, iron, export_col)
 
-    # Front Mezzanine Furnace Pressure Gauge & Valve Control
+    # Front Mezzanine Furnace Pressure Gauge & Valve Control (seated cleanly on deck pedestals!)
     parts.append(mp.create_part("Fdy_GaugePedestal", mp.bm_cylinder((+1.35, -1.75, 3.45), 0.12, 0.68, 10, "Z"), iron, export_col, 0.0))
     mp.add_pressure_gauge(parts, "Fdy_TempGauge", (+1.35, -1.82, 3.88), "-Y", 0.36, brass, ember, iron, export_col)
+    parts.append(mp.create_part("Fdy_BlastValvePedestal", mp.bm_cylinder((+2.20, -1.52, 3.24), 0.12, 0.62, 10, "Z"), iron, export_col, 0.0))
     mp.add_handwheel_valve(parts, "Fdy_BlastValve", (+2.20, -1.75, 3.50), "-Y", 0.30, brass, iron, export_col)
 
     # 6. ProductionIndicator Pedestal Bracket at EXACT RootComponent ActorInv (+3.573, +2.364, 3.411)
@@ -322,6 +313,40 @@ def build_brass_foundry() -> None:
         texels_per_meter=0.38,
         sockets=FOUNDRY_SOCKETS,
         qa_out=QA_DIR / "QA_SM_FF_BrassFoundry.png",
+    )
+
+
+def build_brass_foundry_bellows() -> None:
+    """Animated Twin Great Bellows Lids & Rocker Bar for SM_FF_BrassFoundry (pivot=(-2.72, -0.15, 3.75), rocks around Y)."""
+    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
+    export_col = toolkit._get_or_create_collection("Export_Model")
+    mats = mp.ensure_t2_materials()
+    oak, leather, brass, iron = mats["M_FF_WarmOak"], mats["M_FF_Leather"], mats["M_FF_Brass"], mats["M_FF_WroughtIron"]
+    px, py, pz = -2.72, -0.15, 3.75
+    parts: list[bpy.types.Object] = []
+    for idx, by in enumerate((-1.25, +0.95)):
+        ly = by - py
+        for f_k, (fz, ftilt, fw) in enumerate(((3.62, 12.0, 1.00), (3.86, 18.0, 0.94))):
+            parts.append(mp.create_part(f"FdyB_Fold_{idx}_{f_k}", mp.bm_box((-3.32 - px, ly, fz - pz), (fw, 1.07 - f_k * 0.05, 0.20), rot_deg=(0.0, ftilt, 0.0)), leather, export_col, 0.008, bevel_segments=1))
+            parts.append(mp.create_part(f"FdyB_Rib_{idx}_{f_k}", mp.bm_box((-3.32 - px, ly, fz + 0.09 - pz), (fw + 0.06, 1.11 - f_k * 0.05, 0.05), rot_deg=(0.0, ftilt + 3.0, 0.0)), brass, export_col, 0.0))
+        parts.append(mp.create_part(f"FdyB_Lid_{idx}", mp.bm_box((-3.28 - px, ly, 4.10 - pz), (1.20, 1.28, 0.18), rot_deg=(0.0, 22.0, 0.0)), oak, export_col, 0.01, bevel_segments=1))
+        parts.append(mp.create_part(f"FdyB_Link_{idx}", mp.bm_beam((-3.68 - px, ly, 4.46 - pz), (-3.55 - px, ly, 4.12 - pz), 0.10, 0.10), iron, export_col, 0.0))
+    parts.append(mp.create_part("FdyB_RockerBar", mp.bm_box((-3.68 - px, 0.0, 4.46 - pz), (0.14, 2.55, 0.14)), iron, export_col, 0.0))
+    _check_waterwheel_budget("SM_FF_BrassFoundry_Bellows", parts, 2000)
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_BrassFoundry_Bellows",
+        parts=parts,
+        ucx_boxes=[],
+        export_col=export_col,
+        mat_ucx=iron,
+        cam_loc=Vector((-4.2, -4.5, 2.5)),
+        target=Vector((-0.5, 0.0, 0.2)),
+        lights=MACHINE_LIGHTS,
+        blend_out=BLEND_DIR / "SM_FF_BrassFoundry_Bellows.blend",
+        fbx_out=EXPORT_DIR / "SM_FF_BrassFoundry_Bellows.fbx",
+        cam_lens=45.0,
+        texels_per_meter=0.50,
+        qa_out=QA_DIR / "QA_SM_FF_BrassFoundry_Bellows.png",
     )
 
 
@@ -653,6 +678,7 @@ def main() -> int:
     only_foundry = "--only-foundry" in argv
     if not only_waterwheel:
         build_brass_foundry()
+        build_brass_foundry_bellows()
     if not only_foundry:
         build_water_wheel_pump()
     return 0

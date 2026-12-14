@@ -94,29 +94,9 @@ def build_timber_auger() -> int:
             parts.append(mp.create_part(f"DerrickPier_{sx}_{sy}", mp.bm_frustum(0.0, 0.78, 0.72, 0.72, 0.54, 0.54, cx=dx, cy=dy), mat_stone, export_col, 0.025, bevel_segments=1))
             parts.append(mp.create_part(f"DerrickShoe_{sx}_{sy}", mp.bm_box((dx, dy, 0.80), (0.62, 0.62, 0.18)), mat_iron, export_col, 0.015, bevel_segments=1))
 
-    # 2. Central Helical Wrought-Iron & Copper Auger Bit + Drive Shaft (Z = -1.60 .. +16.40 m)
-    parts.append(mp.create_part("AugerShaftCore", mp.bm_cylinder((0.0, 0.0, 7.20), 0.30, 17.60, 20, "Z", radius2=0.22), mat_iron, export_col, 0.01, bevel_segments=1))
-    # Underground drill cone down to Z = -1.60m
-    parts.append(mp.create_part("AugerBitCone", mp.bm_cylinder((0.0, 0.0, -0.78), 0.08, 1.64, 20, "Z", radius2=0.72), mat_iron, export_col, 0.01, bevel_segments=1))
-    # Stacked canted spiral auger flutes from Z = -1.25m to Z = +3.60m
-    n_flutes = 14
-    for i in range(n_flutes):
-        z_f = -1.10 + i * 0.34
-        ang = i * 38.0
-        parts.append(
-            mp.create_part(
-                f"AugerFlute_{i}",
-                mp.bm_box((0.0, 0.0, z_f), (1.38 - i * 0.03, 0.36, 0.14), (12.0, 0.0, ang)),
-                mat_iron if i % 3 else mat_copper,
-                export_col,
-                0.012,
-                bevel_segments=1,
-            )
-        )
-
-    # Large smooth crown bevel-gear drum driving the drill shaft at Z = 4.50m
-    parts.append(mp.create_part("GearDrum", mp.bm_tube_ring((0.0, 0.0, 4.45), 1.48, 0.92, 0.42, segments=28, axis="Z"), mat_iron, export_col, 0.015, bevel_segments=1))
-    parts.append(mp.create_part("GearCollar", mp.bm_cylinder((0.0, 0.0, 4.45), 0.62, 0.64, 20, "Z"), mat_copper, export_col, 0.012, bevel_segments=1))
+    # 2. Central Helical Wrought-Iron & Copper Auger Bit split to SM_FF_TimberAuger_Mk1_Bit (spins & plunges!)
+    # Keep stationary upper bronze bushing collar at Z=4.45m framing the rotating drill shaft
+    parts.append(mp.create_part("GearGuideCollar", mp.bm_tube_ring((0.0, 0.0, 4.45), 1.56, 1.44, 0.24, segments=20, axis="Z"), mat_iron, export_col, 0.01, bevel_segments=1))
 
     # 3. Massive 4-Post Tapered Timber Derrick Tower over Borehole (Z = 0.58 .. 17.20 m)
     base_half = 2.05
@@ -178,16 +158,16 @@ def build_timber_auger() -> int:
     for side in (-1.0, 1.0):
         parts.append(mp.create_part(f"BunkerRoofSlope_{side}", mp.bm_box((side * 1.18, -3.55, 4.82), (2.58, 3.98, 0.22), (0.0, side * 18.0, 0.0)), mat_planks, export_col, 0.02, bevel_segments=1))
     parts.append(mp.create_part("BunkerRidge", mp.bm_box((0.0, -3.55, 5.25), (0.36, 4.08, 0.30)), mat_oak, export_col, 0.015, bevel_segments=1))
-    # Service walkway landing & sculpted ladder under Ladder_1 (Blender +2.50, -3.05, 0.50..8.50)
+    # Service walkway landing & sculpted ladder cleanly terminating at bunker roof eaves (Z = 0.50..4.95m)
     parts.append(mp.create_part("LadderWalkway", mp.bm_box((2.20, -3.05, 4.46), (0.72, 1.25, 0.18)), mat_oak, export_col, 0.015))
     lad_x, lad_y = 2.50, -3.05
-    lad_z0, lad_z1 = 0.50, 8.45
+    lad_z0, lad_z1 = 0.50, 4.95
     for sy_r in (-0.26, 0.26):
         parts.append(mp.create_part(f"Auger_LadRail_{sy_r:.2f}", mp.bm_box((lad_x, lad_y + sy_r, 0.5 * (lad_z0 + lad_z1)), (0.09, 0.09, lad_z1 - lad_z0)), mat_oak, export_col, 0.008))
-    for ri in range(19):
-        rz = lad_z0 + 0.25 + ri * 0.42
+    for ri in range(11):
+        rz = lad_z0 + 0.22 + ri * 0.42
         parts.append(mp.create_part(f"Auger_LadRung_{ri}", mp.bm_cylinder((lad_x, lad_y, rz), 0.032, 0.52, 8, "Y"), mat_iron, export_col, 0.0))
-    for bz, tx, ty in ((1.20, 2.15, -3.05), (2.80, 2.15, -3.05), (4.46, 2.15, -3.05), (6.20, 1.55, -1.55)):
+    for bz, tx, ty in ((1.20, 2.15, -3.05), (2.80, 2.15, -3.05), (4.46, 2.15, -3.05)):
         for sy_r in (-0.26, 0.26):
             parts.append(mp.create_part(f"Auger_LadStrut_{bz:.1f}_{sy_r:.2f}", mp.bm_beam((lad_x - 0.04, lad_y + sy_r, bz), (tx, ty + sy_r * 0.5, bz), 0.09, 0.09), mat_iron, export_col, 0.006))
 
@@ -239,6 +219,45 @@ def build_timber_auger() -> int:
             ("foot_04", (-2.24, -4.84, 1.00)),
             ("foot_05", (-2.23, 0.00, 1.00)),
         ],
+    )
+
+    # Export animated rotating/plunging auger bit sub-mesh (origin=(0,0,0), spins around Z & plunges along Z)
+    bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
+    col_b = toolkit._get_or_create_collection("Export_Model")
+    mb = mp.ensure_t0_materials()
+    bparts = [
+        mp.create_part("AugerBit_ShaftCore", mp.bm_cylinder((0.0, 0.0, 7.20), 0.30, 17.60, 16, "Z", radius2=0.22), mb["M_FF_WroughtIron"], col_b, 0.0),
+        mp.create_part("AugerBit_Cone", mp.bm_cylinder((0.0, 0.0, -0.78), 0.08, 1.64, 16, "Z", radius2=0.72), mb["M_FF_WroughtIron"], col_b, 0.0),
+        mp.create_part("AugerBit_GearDrum", mp.bm_tube_ring((0.0, 0.0, 4.45), 1.42, 0.90, 0.42, segments=20, axis="Z"), mb["M_FF_WroughtIron"], col_b, 0.01),
+        mp.create_part("AugerBit_GearCollar", mp.bm_cylinder((0.0, 0.0, 4.45), 0.62, 0.64, 16, "Z"), mb["M_FF_Copper"], col_b, 0.01),
+    ]
+    for i in range(14):
+        z_f = -1.10 + i * 0.34
+        ang = i * 38.0
+        bparts.append(
+            mp.create_part(
+                f"AugerBit_Flute_{i}",
+                mp.bm_box((0.0, 0.0, z_f), (1.38 - i * 0.03, 0.36, 0.14), (12.0, 0.0, ang)),
+                mb["M_FF_WroughtIron"] if i % 3 else mb["M_FF_Copper"],
+                col_b,
+                0.01,
+                bevel_segments=1,
+            )
+        )
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_TimberAuger_Mk1_Bit",
+        parts=bparts,
+        ucx_boxes=[],
+        export_col=col_b,
+        mat_ucx=mb["M_FF_WroughtIron"],
+        cam_loc=Vector((-10.0, -11.0, 8.0)),
+        target=Vector((0.0, 0.0, 5.0)),
+        lights=lights,
+        blend_out=BLEND_OUT.parent / "SM_FF_TimberAuger_Mk1_Bit.blend",
+        fbx_out=FBX_OUT.parent / "SM_FF_TimberAuger_Mk1_Bit.fbx",
+        cam_lens=44.0,
+        texels_per_meter=0.40,
+        qa_out=mp.QA_DIR / "QA_SM_FF_TimberAuger_Mk1_Bit.png",
     )
     return 0
 

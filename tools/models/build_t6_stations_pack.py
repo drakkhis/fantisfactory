@@ -595,10 +595,10 @@ def build_solid_freight_platform() -> None:
 
     # Overhead Arcane Hoist Carriage Drums, Chains & Twin Forged Grapple Claws (strictly Z >= 10.6 m above trains!)
     for hx in (-3.20, +3.20):
-        parts.append(_p(f"SFP_HoistDrum_{hx:+.1f}", mp.bm_cylinder((hx, 0.0, 17.55), 0.68, 2.15, 14, "X"), brass, col, 0.0))
+        parts.append(_p(f"SFP_HoistDrum_{hx:+.1f}", mp.bm_cylinder((hx, 0.0, 17.55), 0.72, 2.15, 14, "X"), brass, col, 0.0))
         parts.append(_p(f"SFP_HoistGear_{hx:+.1f}", mp.bm_spoked_wheel((hx - (1.25 if hx < 0 else -1.25), 0.0, 17.55), "X", 0.96, 0.22, 0.28, 6, 0.06, 12), gold, col, 0.0))
-        for hy in (-0.85, +0.85):
-            parts.append(_p(f"SFP_HoistCable_{hx:+.1f}_{hy:+.2f}", mp.bm_cylinder((hx, hy, 14.30), 0.075, 5.80, 8, "Z"), iron, col, 0.0))
+        for hy in (-0.52, +0.52):
+            parts.append(_p(f"SFP_HoistCable_{hx:+.1f}_{hy:+.2f}", mp.bm_cylinder((hx, hy, 14.45), 0.075, 6.20, 8, "Z"), iron, col, 0.0))
         parts.append(_p(f"SFP_HoistBeam_{hx:+.1f}", mp.bm_box((hx, 0.0, 11.45), (1.35, 2.45, 0.42)), mithril, col, 0.012))
         parts.append(_p(f"SFP_HoistRune_{hx:+.1f}", mp.bm_box((hx, 0.0, 11.18), (1.05, 1.95, 0.10)), cyan, col, 0.0, smooth=False))
         for gy in (-1.05, +1.05):
@@ -671,22 +671,22 @@ def build_fluid_freight_platform() -> None:
     # Twin Tall Crystal Alchemical Silos (X = +-3.70, Y = -8.65, Y_front clear from track at Y = -4.35!)
     for sx in (-3.70, +3.70):
         yc = -8.65
-        parts.append(_p(f"FFP_SiloBase_{sx:+.1f}", mp.bm_cylinder((sx, yc, 1.935), 3.24, 2.23, 16, "Z", radius2=3.02), basalt, col, 0.015))
-        parts.append(_p(f"FFP_SiloSill_{sx:+.1f}", mp.bm_tube_ring((sx, yc, 3.12), 3.30, 2.75, 0.26, 16, "Z"), brass, col, 0.0))
-        parts.append(_p(f"FFP_SiloMidBand_{sx:+.1f}", mp.bm_tube_ring((sx, yc, 6.35), 3.22, 2.86, 0.20, 16, "Z"), brass, col, 0.0))
-        parts.append(_p(f"FFP_SiloCore_{sx:+.1f}", mp.bm_cylinder((sx, yc, 6.35), 1.48, 5.90, 12, "Z"), cyan, col, 0.0, smooth=False))
-        parts.append(_p(f"FFP_SiloCoil_{sx:+.1f}", mp.bm_coil_spring((sx, yc, 3.55), 2.15, 0.13, 5.45, turns=2.5, steps_per_turn=12, wire_sides=5, axis="Z"), aurora, col, 0.0))
-        parts.append(_p(f"FFP_SiloGlass_{sx:+.1f}", mp.bm_open_cylinder((sx, yc, 6.35), 2.95, 6.20, 16, "Z"), glass, col, bevel=0.0, smooth=True, recalc_normals=False))
+        parts.append(_p(f"FFP_SiloBase_{sx:+.1f}", mp.bm_cylinder((sx, yc, 1.935), 3.24, 2.23, 12, "Z", radius2=3.02), basalt, col, 0.015))
+        parts.append(_p(f"FFP_SiloSill_{sx:+.1f}", mp.bm_tube_ring((sx, yc, 3.12), 3.30, 2.75, 0.26, 12, "Z"), brass, col, 0.0))
+        parts.append(_p(f"FFP_SiloMidBand_{sx:+.1f}", mp.bm_tube_ring((sx, yc, 6.35), 3.22, 2.86, 0.20, 12, "Z"), brass, col, 0.0))
+        parts.append(_p(f"FFP_SiloCore_{sx:+.1f}", mp.bm_cylinder((sx, yc, 6.35), 1.48, 5.90, 10, "Z"), cyan, col, 0.0, smooth=False))
+        parts.append(_p(f"FFP_SiloCoil_{sx:+.1f}", mp.bm_coil_spring((sx, yc, 3.55), 2.15, 0.13, 5.45, turns=2.5, steps_per_turn=10, wire_sides=5, axis="Z"), aurora, col, 0.0))
+        parts.append(_p(f"FFP_SiloGlass_{sx:+.1f}", mp.bm_open_cylinder((sx, yc, 6.35), 2.95, 6.20, 14, "Z"), glass, col, bevel=0.0, smooth=True, recalc_normals=False))
         for deg in (0, 60, 120, 180, 240, 300):
             th = math.radians(deg)
             rx, ry = sx + 3.08 * math.cos(th), yc + 3.08 * math.sin(th)
             parts.append(_p(f"FFP_SiloRib_{sx:+.1f}_{deg}", mp.bm_box((rx, ry, 6.35), (0.24, 0.24, 6.30)), mithril, col, 0.0))
-        parts.append(_p(f"FFP_SiloBand_{sx:+.1f}", mp.bm_tube_ring((sx, yc, 9.52), 3.25, 2.80, 0.34, 16, "Z"), gold, col, 0.0))
-        # Circular 16-sided hemispherical copper & mithril onion cupola crown
-        parts.append(_p(f"FFP_SiloDomeA_{sx:+.1f}", mp.bm_cylinder((sx, yc, 10.15), 3.05, 1.00, 16, "Z", radius2=2.45), copper, col, 0.0))
-        parts.append(_p(f"FFP_SiloCupolaRing_{sx:+.1f}", mp.bm_tube_ring((sx, yc, 10.65), 2.58, 2.24, 0.16, 16, "Z"), brass, col, 0.0))
-        parts.append(_p(f"FFP_SiloDomeB_{sx:+.1f}", mp.bm_cylinder((sx, yc, 11.10), 2.42, 0.90, 16, "Z", radius2=1.50), mithril, col, 0.0))
-        parts.append(_p(f"FFP_SiloDomeC_{sx:+.1f}", mp.bm_cylinder((sx, yc, 11.90), 1.48, 0.70, 16, "Z", radius2=0.56), copper, col, 0.0))
+        parts.append(_p(f"FFP_SiloBand_{sx:+.1f}", mp.bm_tube_ring((sx, yc, 9.52), 3.25, 2.80, 0.34, 12, "Z"), gold, col, 0.0))
+        # Circular 12-sided hemispherical copper & mithril onion cupola crown
+        parts.append(_p(f"FFP_SiloDomeA_{sx:+.1f}", mp.bm_cylinder((sx, yc, 10.15), 3.05, 1.00, 12, "Z", radius2=2.45), copper, col, 0.0))
+        parts.append(_p(f"FFP_SiloCupolaRing_{sx:+.1f}", mp.bm_tube_ring((sx, yc, 10.65), 2.58, 2.24, 0.16, 12, "Z"), brass, col, 0.0))
+        parts.append(_p(f"FFP_SiloDomeB_{sx:+.1f}", mp.bm_cylinder((sx, yc, 11.10), 2.42, 0.90, 12, "Z", radius2=1.50), mithril, col, 0.0))
+        parts.append(_p(f"FFP_SiloDomeC_{sx:+.1f}", mp.bm_cylinder((sx, yc, 11.90), 1.48, 0.70, 12, "Z", radius2=0.56), copper, col, 0.0))
         parts.append(_p(f"FFP_SiloCrown_{sx:+.1f}", mp.bm_cylinder((sx, yc, 12.48), 0.44, 0.54, 10, "Z", radius2=0.10), gold, col, 0.0))
 
         # Curved copper supply pipes bridging Silo Base into Pump Bastion + Overhead Siphon Booms!
@@ -972,6 +972,13 @@ def main() -> int:
     ICON_DIR.mkdir(parents=True, exist_ok=True)
     QA_DIR.mkdir(parents=True, exist_ok=True)
     BLEND_DIR.mkdir(parents=True, exist_ok=True)
+
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if "--only-wave1" in argv:
+        build_grand_railway_terminal()
+        build_solid_freight_platform()
+        build_fluid_freight_platform()
+        return 0
 
     build_grand_railway_terminal()
     build_solid_freight_platform()

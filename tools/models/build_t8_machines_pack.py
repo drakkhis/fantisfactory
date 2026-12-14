@@ -416,8 +416,8 @@ def build_arcane_familiar_rookery() -> None:
 
     # 4 Corner Stone-and-Iron Brazier Beacons framing the open landing courtyard
     for px_b, py_b in ((-10.6, -10.4), (10.6, -10.4), (-10.6, 2.2), (10.6, 2.2)):
-        parts.append(_p(f"AFR_BeaconPost_{px_b:.1f}_{py_b:.1f}", mp.bm_cylinder((px_b, py_b, 4.35), 0.44, 1.45, 8, "Z", radius2=0.34), stone, col, 0.015))
-        parts.append(_p(f"AFR_BeaconCage_{px_b:.1f}_{py_b:.1f}", mp.bm_tube_ring((px_b, py_b, 5.22), 0.48, 0.34, 0.14, 10, "Z"), iron, col, 0.0))
+        parts.append(_p(f"AFR_BeaconPost_{px_b:.1f}_{py_b:.1f}", mp.bm_cylinder((px_b, py_b, 4.44), 0.44, 1.62, 8, "Z", radius2=0.34), stone, col, 0.015))
+        parts.append(_p(f"AFR_BeaconCage_{px_b:.1f}_{py_b:.1f}", mp.bm_tube_ring((px_b, py_b, 5.20), 0.48, 0.34, 0.16, 10, "Z"), iron, col, 0.0))
         parts.append(_p(f"AFR_BeaconGem_{px_b:.1f}_{py_b:.1f}", mp.bm_octa_crystal((px_b, py_b, 5.65), 0.32, 0.72), cyan, col, 0.0, smooth=False))
 
     # 4. Verified Power (-8.488, +9.738, 13.782) & Indicator Arm (-8.901, +8.051, 11.594)
@@ -686,11 +686,8 @@ def build_ley_well_resonator() -> None:
     rail_ring = [(3.48 * math.cos(k * math.pi / 4.0), 3.48 * math.sin(k * math.pi / 4.0), 6.95) for k in range(8)]
     mp.add_catwalk_railing(parts, "LWR_CrownRail", rail_ring, iron, col, height=0.88, closed=True, post_w=0.10, rail_w=0.08)
 
-    # 3. Seismic Hammer Ram, 4 Vertical Piston Rails & Helical Brass Recoil Coil (Z=1.2..6.2m)
-    parts.append(_p("LWR_RamBarrel", mp.bm_cylinder((0.0, 0.0, 4.55), 1.55, 4.10, 16, "Z", radius2=1.22), copper, col, 0.0))
-    parts.append(_p("LWR_RamHead", mp.bm_cylinder((0.0, 0.0, 2.35), 1.75, 1.15, 12, "Z", radius2=1.45), basalt, col, 0.02))
-    parts.append(_p("LWR_RamSpring", mp.bm_coil_spring((0.0, 0.0, 4.55), 1.72, 0.14, 3.40, turns=4.5, steps_per_turn=14, wire_sides=6, axis="Z"), brass, col, 0.0))
-    parts.append(_p("LWR_HammerTip", mp.bm_octa_crystal((0.0, 0.0, 1.15), 1.12, 2.20), cyan, col, 0.0, smooth=False))
+    # 3. 4 Vertical Mithril Piston Guide Rails & Upper Guide Collar (moving hammer split to SM_FF_LeyWellResonator_Plunger!)
+    parts.append(_p("LWR_UpperSleeve", mp.bm_tube_ring((0.0, 0.0, 5.75), 1.92, 1.56, 0.65, 16, "Z"), brass, col, 0.0))
     for k in range(4):
         th = math.radians(k * 90.0 + 45.0)
         rx, ry = 2.25 * math.cos(th), 2.25 * math.sin(th)
@@ -738,6 +735,37 @@ def build_ley_well_resonator() -> None:
         texels_per_meter=0.32,
         sockets=sockets,
         qa_out=QA_DIR / "QA_SM_FF_LeyWellResonator.png",
+    )
+
+
+def build_ley_well_resonator_plunger() -> None:
+    """Animated Seismic Hammer Plunger for SM_FF_LeyWellResonator (origin=(0,0,0), strokes along +Z)."""
+    col, m = _setup_scene()
+    basalt, copper, brass, gold, cyan = (
+        m["M_FF_DarkBasalt"], m["M_FF_Copper"], m["M_FF_Brass"], m["M_FF_SunGold"], m["MI_FF_ArcaneCyanGlow"]
+    )
+    parts = [
+        _p("LWRP_RamBarrel", mp.bm_cylinder((0.0, 0.0, 4.55), 1.50, 4.20, 16, "Z", radius2=1.20), copper, col, 0.0),
+        _p("LWRP_RamHead", mp.bm_cylinder((0.0, 0.0, 2.35), 1.72, 1.15, 12, "Z", radius2=1.42), basalt, col, 0.02),
+        _p("LWRP_RamRing", mp.bm_tube_ring((0.0, 0.0, 2.95), 1.78, 1.46, 0.22, 14, "Z"), gold, col, 0.0),
+        _p("LWRP_RamSpring", mp.bm_coil_spring((0.0, 0.0, 4.55), 1.66, 0.13, 3.30, turns=4.5, steps_per_turn=14, wire_sides=6, axis="Z"), brass, col, 0.0),
+        _p("LWRP_HammerTip", mp.bm_octa_crystal((0.0, 0.0, 1.15), 1.10, 2.20), cyan, col, 0.0, smooth=False),
+    ]
+    _check_budget("SM_FF_LeyWellResonator_Plunger", parts, limit=3000)
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_LeyWellResonator_Plunger",
+        parts=parts,
+        ucx_boxes=[],
+        export_col=col,
+        mat_ucx=basalt,
+        cam_loc=Vector((7.5, -8.5, 5.0)),
+        target=Vector((0.0, 0.0, 3.4)),
+        lights=OWL_LIGHTS,
+        blend_out=BLEND_MACH_DIR / "SM_FF_LeyWellResonator_Plunger.blend",
+        fbx_out=EXPORT_DIR / "SM_FF_LeyWellResonator_Plunger.fbx",
+        cam_lens=44.0,
+        texels_per_meter=0.40,
+        qa_out=QA_DIR / "QA_SM_FF_LeyWellResonator_Plunger.png",
     )
 
 
@@ -1046,7 +1074,11 @@ def build_runic_resonance_monolith() -> None:
     parts.append(_p("RRM_ButtressPilasters", pil_bm, basalt, col, 0.0))
 
     # 2. Tiered Gothic Observatory Belfry Tower over (-1.30, +2.00) (outer R<=3.7m at Z=24.5m -> clears MonolithRing R=4.90m!)
-    parts.append(_p("RRM_TowerDrum", mp.bm_cylinder((-1.30, 2.00, 14.20), 4.65, 6.20, 8, "Z", radius2=3.95), stone, col, 0.025))
+    # Monumental Cathedral Crossing Plinth sunk deep through the pitched gable roof down to Z=7.60m (zero roof gap!)
+    parts.append(_p("RRM_TowerCrossingBase", mp.bm_cylinder((-1.30, 2.00, 9.65), 5.15, 4.10, 8, "Z", radius2=4.95), stone, col, 0.025))
+    parts.append(_p("RRM_TowerBaseCollar", mp.bm_cylinder((-1.30, 2.00, 11.75), 5.12, 0.62, 8, "Z", radius2=4.88), basalt, col, 0.02))
+    parts.append(_p("RRM_TowerBaseGilt", mp.bm_tube_ring((-1.30, 2.00, 12.06), 4.96, 4.48, 0.18, 16, "Z"), gold, col, 0.0))
+    parts.append(_p("RRM_TowerDrum", mp.bm_cylinder((-1.30, 2.00, 14.65), 4.65, 5.50, 8, "Z", radius2=3.95), stone, col, 0.025))
     parts.append(_p("RRM_TowerMidCollar", mp.bm_tube_ring((-1.30, 2.00, 17.45), 4.35, 3.35, 0.55, 16, "Z"), basalt, col, 0.0))
     # Illuminated Glass Lantern Observatory Chamber (Z=17.7..22.6m) housing central glowing prism
     parts.append(_p("RRM_LanternPrism", mp.bm_octa_crystal((-1.30, 2.00, 20.10), 1.45, 4.20), cyan, col, 0.0, smooth=False))
@@ -1060,7 +1092,9 @@ def build_runic_resonance_monolith() -> None:
         parts.append(_p(f"RRM_LanternMul_{k}", mp.bm_beam((cx, sy, 17.55), (cx, sy, 22.70), 0.30, 0.30), iron, col, 0.012))
     for k in range(4):
         th = math.radians(k * 90.0 + 45.0)
-        parts.append(_p(f"RRM_Rib_{k}", mp.bm_beam((-1.30 + 4.75 * math.cos(th), 2.00 + 4.75 * math.sin(th), 11.20), (-1.30 + 3.35 * math.cos(th), 2.00 + 3.35 * math.sin(th), 23.20), 0.56, 0.56), gold, col, 0.015))
+        bx, by = -1.30 + 4.88 * math.cos(th), 2.00 + 4.88 * math.sin(th)
+        parts.append(_p(f"RRM_RibButtress_{k}", mp.bm_beam((bx, by, 7.80), (bx, by, 11.95), 0.92, 0.92), basalt, col, 0.015))
+        parts.append(_p(f"RRM_Rib_{k}", mp.bm_beam((-1.30 + 4.75 * math.cos(th), 2.00 + 4.75 * math.sin(th), 11.65), (-1.30 + 3.35 * math.cos(th), 2.00 + 3.35 * math.sin(th), 23.20), 0.56, 0.56), gold, col, 0.015))
 
     # 3. All 4 Verified Basilica Logistics Bays
     t5_mach._add_belt_port_bay(parts, "RRM_BeltIn0", (-6.00, -9.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58)
@@ -1270,12 +1304,18 @@ def main() -> int:
     if "--only-monolith-vfx" in argv:
         build_monolith_lightning_arc()
         return 0
+    if "--only-wave1-2" in argv:
+        build_arcane_familiar_rookery()
+        build_ley_well_resonator()
+        build_ley_well_resonator_plunger()
+        return 0
 
     build_mana_core_reactor()
     build_mana_core_reactor_ring()
     build_arcane_familiar_rookery()
     build_clockwork_owl_familiar()
     build_ley_well_resonator()
+    build_ley_well_resonator_plunger()
     build_ley_well_tap()
     build_runed_deep_bore_mk3()
     build_runed_deep_bore_mk3_bit()

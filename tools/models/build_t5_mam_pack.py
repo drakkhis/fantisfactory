@@ -1117,8 +1117,8 @@ def build_geothermal_vent_tap() -> None:
     parts.append(_p("GVT_CondenserCoil", mp.bm_coil_spring((vx, vy, 12.90), 3.00, 0.22, 6.20, turns=3.0, steps_per_turn=12, wire_sides=6, axis="Z"), brass, col, 0.0))
     for hz in (10.4, 13.4, 16.4):
         parts.append(_p(f"GVT_TurbineHoop_{hz:.1f}", mp.bm_tube_ring((vx, vy, hz), 2.95, 2.20, 0.28, 16, "Z"), iron, col, 0.0))
-    for sy_f in (-3.25, 3.25):
-        parts.append(_p(f"GVT_Flywheel_{sy_f:.1f}", mp.bm_spoked_wheel((vx, sy_f, 11.60), "Y", 1.85, 0.36, 0.42, spoke_count=6, spoke_r=0.08, segs=16), brass, col, 0.0))
+    # Twin Flywheel Axle Collar (moving governor flywheels split to SM_FF_GeothermalVentTap_Flywheels!)
+    parts.append(_p("GVT_FlywheelBoss", mp.bm_cylinder((vx, vy, 11.60), 0.44, 6.20, 12, "Y"), iron, col, 0.0))
     mp.add_handwheel_valve(parts, "GVT_SteamValve", (vx + 2.85, vy, 9.65), "+X", 0.38, brass, iron, col)
 
     # 3. Fluted Arcane Spire, Lightning Rings & 6-Mullioned Arcane Lantern Chamber (Z=16.6..32.5m)
@@ -1192,6 +1192,33 @@ def build_geothermal_vent_tap() -> None:
     )
 
 
+def build_geothermal_vent_tap_flywheels() -> None:
+    """Animated Twin Spoked Governor Flywheels for SM_FF_GeothermalVentTap (pivot=(1.85, 0.0, 11.60), spins around Y)."""
+    col, m = _setup_scene()
+    brass, iron = m["M_FF_Brass"], m["M_FF_WroughtIron"]
+    parts = [
+        _p("GVTF_WheelS", mp.bm_spoked_wheel((0.0, -3.25, 0.0), "Y", 1.85, 0.36, 0.42, spoke_count=6, spoke_r=0.08, segs=16), brass, col, 0.0),
+        _p("GVTF_WheelN", mp.bm_spoked_wheel((0.0, +3.25, 0.0), "Y", 1.85, 0.36, 0.42, spoke_count=6, spoke_r=0.08, segs=16), brass, col, 0.0),
+        _p("GVTF_Axle", mp.bm_cylinder((0.0, 0.0, 0.0), 0.24, 6.95, 10, "Y"), iron, col, 0.0),
+    ]
+    _check_budget("SM_FF_GeothermalVentTap_Flywheels", parts, limit=2500)
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_GeothermalVentTap_Flywheels",
+        parts=parts,
+        ucx_boxes=[],
+        export_col=col,
+        mat_ucx=iron,
+        cam_loc=Vector((7.5, -7.5, 4.2)),
+        target=Vector((0.0, 0.0, 0.0)),
+        lights=MACHINE_LIGHTS,
+        blend_out=BLEND_DIR / "SM_FF_GeothermalVentTap_Flywheels.blend",
+        fbx_out=MESH_EXPORT_DIR / "SM_FF_GeothermalVentTap_Flywheels.fbx",
+        cam_lens=44.0,
+        texels_per_meter=0.40,
+        qa_out=QA_DIR / "QA_SM_FF_GeothermalVentTap_Flywheels.png",
+    )
+
+
 def main() -> int:
     import sys
 
@@ -1207,6 +1234,7 @@ def main() -> int:
         "arcane_arquebus": build_arcane_arquebus,
         "priority_cutoff_dial": build_priority_cutoff_dial,
         "geothermal_vent_tap": build_geothermal_vent_tap,
+        "geothermal_vent_tap_flywheels": build_geothermal_vent_tap_flywheels,
     }
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     only_targets: set[str] = set()

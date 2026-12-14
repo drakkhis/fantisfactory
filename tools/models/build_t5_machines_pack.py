@@ -358,7 +358,7 @@ def build_ley_line_extractor() -> None:
         parts.append(_p(f"LLE_CageRod_{k}", mp.bm_beam((rx, ry, 3.15), (rx, ry, 7.25), 0.10, 0.10), iron, col, 0.0, smooth=False))
     # Mid-deck Stuffing Box Gland at Z=8.4m + Continuous Polish Rod through Z=16.05m Horsehead!
     parts.append(_p("LLE_StuffingGland", mp.bm_cylinder((0.0, well_y, 8.55), 0.62, 0.72, 12, "Z"), brass, col, 0.0))
-    parts.append(_p("LLE_ContinuousRod", mp.bm_cylinder((0.0, well_y, 11.65), 0.22, 8.95, 10, "Z"), m["M_FF_MithrilSteel"], col, 0.0))
+    # Moving pump rod split to SM_FF_LeyLineExtractor_Rod!
 
     # 3. Braced 4-Leg Wrought-Iron & Timber Derrick Tower (Z=1.4..15.2m) with X-bracing & Mid Inspection Platform
     legs_bot = [(-2.65, -2.55, 1.40), (2.65, -2.55, 1.40), (2.65, 2.55, 1.40), (-2.65, 2.55, 1.40)]
@@ -397,22 +397,14 @@ def build_ley_line_extractor() -> None:
     )
     _add_ladder_run(parts, "LLE_TowerLadder", (2.32, -0.35, 1.45), 7.05, "+X", iron, col)
 
-    # 4. Walking Beam Assembly, Arched Horsehead Bridle at well_y=+0.55, Twin Crank Flywheels & Pitman Rod!
+    # 4. Static Crown Deck, Trunnion Pedestal & Crank Pillow Blocks (moving Beam, Rod & Flywheels split to animated sub-meshes!)
     parts.append(_p("LLE_CrownDeck", mp.bm_box((0.0, 0.55, 15.18), (2.75, 2.95, 0.40)), iron, col, 0.015))
     parts.append(_p("LLE_TrunnionPost", mp.bm_box((0.0, 1.65, 15.72), (1.35, 0.72, 0.72)), brass, col, 0.015))
-    parts.append(_p("LLE_WalkerBeam", mp.bm_box((0.0, 2.15, 16.05), (0.58, 4.65, 0.54), (0.0, 0.0, 0.0)), mahog, col, 0.015))
-    # Heavy bolted iron spine straps along walking beam + arched horsehead snout centered directly over (0, well_y, 16.05)
-    parts.append(_p("LLE_HorseheadArm", mp.bm_box((0.0, 0.25, 15.95), (0.64, 1.35, 0.78)), brass, col, 0.02))
-    parts.append(_p("LLE_HorseheadCap", mp.bm_cylinder((0.0, well_y, 16.05), 0.72, 0.68, 12, "X"), iron, col, 0.0))
-    parts.append(_p("LLE_FinialSpire", mp.bm_cylinder((0.0, 1.65, 16.75), 0.22, 1.35, 10, "Z", radius2=0.05), gold, col, 0.0))
-
-    # Twin Spoked Brass Flywheels on Pump-Engine House roof/crank axle + Angled Pitman Connecting Rod up to beam tail (Y=+4.25)
-    for sx_f in (-1.55, 1.55):
-        parts.append(_p(f"LLE_CrankWheel_{sx_f:.1f}", mp.bm_spoked_wheel((sx_f, 4.25, 5.75), "X", 1.35, 0.34, 0.32, spoke_count=6, spoke_r=0.075, segs=16), brass, col, 0.0))
-    parts.append(_p("LLE_CrankAxle", mp.bm_cylinder((0.0, 4.25, 5.75), 0.20, 3.50, 10, "X"), iron, col, 0.0))
-    parts.append(_p("LLE_PitmanCross", mp.bm_cylinder((0.0, 4.25, 16.02), 0.22, 1.45, 10, "X"), brass, col, 0.0))
+    for sx_p in (-1.15, 1.15):
+        parts.append(_p(f"LLE_CrankPillow_{sx_p:+.1f}", mp.bm_box((sx_p, 4.25, 5.20), (0.42, 0.72, 1.25)), iron, col, 0.012))
+    # Static twin guide stanchions framing the rear pitman stroke cleanly
     for sx_p in (-0.42, 0.42):
-        parts.append(_p(f"LLE_PitmanRod_{sx_p:.1f}", mp.bm_beam((sx_p, 4.25, 5.75), (sx_p, 4.25, 16.02), 0.16, 0.16), iron, col, 0.0, smooth=False))
+        parts.append(_p(f"LLE_PitmanSleeve_{sx_p:.1f}", mp.bm_cylinder((sx_p, 4.25, 6.20), 0.24, 1.10, 10, "Z"), brass, col, 0.0))
 
     # 5. Riveted Copper Surge Cistern + Curved Manifold Pipes into PipeOut (0, -6.50, 1.75) + Valve & Gauge
     parts.append(_p("LLE_SurgeDrum", mp.bm_cylinder((0.0, -4.45, 3.55), 1.25, 3.20, 14, "X"), copper, col, 0.0))
@@ -708,18 +700,13 @@ def build_alchemical_bottler() -> None:
         parts.append(_p(f"AB_SideRail_{sx:.1f}", mp.bm_box((sx + (0.28 if sx > 0 else -0.28), 0.0, 1.55), (0.08, 4.10, 0.09)), iron, col, 0.008))
     parts.append(_p("AB_MidDeck", mp.bm_box((0.0, 0.0, 4.72), (7.50, 6.50, 0.44)), mahog, col, 0.02))
 
-    # 2. Prominent Interior Brass Rotary Bottling Carousel + 6 Glass Phials + Mithril Corking Plunger
+    # 2. Static Carousel Pedestal, Central Column & Overhead Corking Nozzles (rotating turntable+phials split to SM_FF_AlchemicalBottler_Carousel!)
     parts.append(_p("AB_CarouselPedestal", mp.bm_cylinder((0.0, 0.0, 1.28), 1.55, 0.72, 16, "Z"), iron, col, 0.0))
-    parts.append(_p("AB_CarouselGear", mp.bm_spur_gear((0.0, 0.0, 1.72), 1.85, 1.55, 0.45, 0.24, 14, "Z"), gold, col, 0.0))
-    parts.append(_p("AB_CarouselTable", mp.bm_cylinder((0.0, 0.0, 2.02), 1.65, 0.24, 16, "Z"), brass, col, 0.0))
     parts.append(_p("AB_CenterColumn", mp.bm_cylinder((0.0, 0.0, 3.25), 0.36, 2.40, 12, "Z"), m["M_FF_MithrilSteel"], col, 0.0))
     parts.append(_p("AB_CorkHead", mp.bm_cylinder((0.0, 0.0, 3.95), 1.15, 0.38, 12, "Z"), brass, col, 0.0))
     for k in range(6):
         th = math.radians(k * 60.0 + 30.0)
         fx, fy = 1.22 * math.cos(th), 1.22 * math.sin(th)
-        parts.append(_p(f"AB_BottleCup_{k}", mp.bm_tube_ring((fx, fy, 2.22), 0.28, 0.20, 0.20, 10, "Z"), brass, col, 0.0))
-        parts.append(_p(f"AB_BottleGlass_{k}", mp.bm_cylinder((fx, fy, 2.52), 0.20, 0.56, 10, "Z", radius2=0.14), glass, col, 0.0))
-        parts.append(_p(f"AB_BottleFill_{k}", mp.bm_cylinder((fx, fy, 2.45), 0.14, 0.36, 8, "Z"), cyan, col, 0.0))
         parts.append(_p(f"AB_Nozzle_{k}", mp.bm_cylinder((fx, fy, 3.60), 0.09, 0.42, 8, "Z", radius2=0.05), copper, col, 0.0))
 
     # 3. Belt Bays (-Y In, +Y Out) & Curved Overhead Pipe Manifolds (Z=3.75 -> Vat Z=5.8)
@@ -913,17 +900,16 @@ def build_aether_combustion_engine() -> None:
                 steps=6,
             )
             parts.append(_p(f"ACE_ExhCurve_{tag}", mp.bm_curved_pipe(ex_pts, 0.44, segs=10, collar_indices=[0, 3, 6]), copper, col, 0.0))
-            # Outer Pressure Gauge
+            # Outer Pressure Gauge seated cleanly on embedded brass mounting boss (0 floating gap)
             g_ax = "+X" if sx > 0 else "-X"
-            g_x = sx + (1.98 if sx > 0 else -1.98)
-            mp.add_pressure_gauge(parts, f"ACE_CylGauge_{tag}", (g_x, sy, 9.05), g_ax, 0.26, brass, gold, iron, col)
+            g_sgn = 1.0 if sx > 0 else -1.0
+            parts.append(_p(f"ACE_CylGaugeBoss_{tag}", mp.bm_cylinder((sx + g_sgn * 1.80, sy, 9.05), 0.18, 0.32, 10, "X"), brass, col, 0.0))
+            mp.add_pressure_gauge(parts, f"ACE_CylGauge_{tag}", (sx + g_sgn * 1.92, sy, 9.05), g_ax, 0.26, brass, gold, iron, col)
 
-    # 4. Twin Monumental Spoked Brass Side Flywheels (+X / -X bays) on Pillow-Block Pedestals
+    # 4. Pillow-Block Pedestals for Twin Spoked Brass Side Flywheels (wheels+gears split to SM_FF_AetherCombustionEngine_Flywheels!)
     for sx in (-6.75, 6.75):
-        parts.append(_p(f"ACE_Flywheel_{sx:.1f}", mp.bm_spoked_wheel((sx, 0.0, 6.50), "X", 3.15, 0.54, 0.72, spoke_count=8, spoke_r=0.14, segs=20), brass, col, 0.0))
-        parts.append(_p(f"ACE_FlyGear_{sx:.1f}", mp.bm_spur_gear((sx * 0.90, 0.0, 6.50), 2.15, 1.85, 0.65, 0.34, 14, "X"), gold, col, 0.0))
         parts.append(_p(f"ACE_FlyPillow_{sx:.1f}", mp.bm_box((sx * 0.85, 0.0, 5.20), (1.35, 1.85, 1.95)), iron, col, 0.015))
-        parts.append(_p(f"ACE_FlyAxle_{sx:.1f}", mp.bm_cylinder((sx * 0.78, 0.0, 6.50), 0.38, 3.20, 12, "X"), iron, col, 0.0))
+        parts.append(_p(f"ACE_FlyCollar_{sx:.1f}", mp.bm_cylinder((sx * 0.85, 0.0, 6.50), 0.56, 1.45, 12, "X"), brass, col, 0.0))
 
     # 5. Pipe Intake (0.0, +8.602, 1.75) + Valve/Gauge + Power Truss (-0.001, -5.384, 9.197) + Indicator (-1.387, +5.176, 5.414)
     _add_pipe_port_collar(parts, "ACE_PipeIn", (0.0, 8.602, 1.75), +1.0, copper, brass, iron, void, col, neck_len=1.80)
@@ -1169,11 +1155,124 @@ def build_cistern_fluid_meshes() -> None:
         )
 
 
+def build_t5_animated_submeshes() -> None:
+    """Export all Tier 5 animated kinetic sub-meshes pivoted cleanly at their local rotation/stroke origins."""
+    # 1. SM_FF_LeyLineExtractor_Beam (pivot at Blender (0.0, 1.65, 16.05), rocks around X)
+    col, m = _setup_scene()
+    mahog, brass, iron, gold = m["M_FF_Mahogany"], m["M_FF_Brass"], m["M_FF_WroughtIron"], m["M_FF_SunGold"]
+    py, pz = 1.65, 16.05
+    parts = [
+        _p("LLEB_WalkerBeam", mp.bm_box((0.0, 2.15 - py, 16.05 - pz), (0.58, 4.65, 0.54)), mahog, col, 0.015),
+        _p("LLEB_HorseheadArm", mp.bm_box((0.0, 0.25 - py, 15.95 - pz), (0.64, 1.35, 0.78)), brass, col, 0.02),
+        _p("LLEB_HorseheadCap", mp.bm_cylinder((0.0, 0.55 - py, 16.05 - pz), 0.72, 0.68, 12, "X"), iron, col, 0.0),
+        _p("LLEB_PitmanCross", mp.bm_cylinder((0.0, 4.25 - py, 16.02 - pz), 0.22, 1.45, 10, "X"), brass, col, 0.0),
+        _p("LLEB_FinialSpire", mp.bm_cylinder((0.0, 0.0, 0.72), 0.20, 1.15, 10, "Z", radius2=0.05), gold, col, 0.0),
+    ]
+    _check_budget("SM_FF_LeyLineExtractor_Beam", parts, limit=2500)
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_LeyLineExtractor_Beam", parts=parts, ucx_boxes=[], export_col=col, mat_ucx=iron,
+        cam_loc=Vector((5.5, -5.0, 2.2)), target=Vector((0.0, 0.5, 0.0)), lights=MACHINE_LIGHTS,
+        blend_out=BLEND_DIR / "SM_FF_LeyLineExtractor_Beam.blend", fbx_out=EXPORT_DIR / "SM_FF_LeyLineExtractor_Beam.fbx",
+        cam_lens=45.0, texels_per_meter=0.45, qa_out=QA_T5_DIR / "QA_SM_FF_LeyLineExtractor_Beam.png",
+    )
+
+    # 2. SM_FF_LeyLineExtractor_Rod (pivot at Blender (0.0, 0.55, 11.65), strokes vertically along Z)
+    col, m = _setup_scene()
+    mithril, brass = m["M_FF_MithrilSteel"], m["M_FF_Brass"]
+    parts = [
+        _p("LLER_Rod", mp.bm_cylinder((0.0, 0.0, 0.0), 0.22, 9.20, 10, "Z"), mithril, col, 0.0),
+        _p("LLER_Collar", mp.bm_tube_ring((0.0, 0.0, 1.40), 0.36, 0.20, 0.24, 10, "Z"), brass, col, 0.0),
+    ]
+    _check_budget("SM_FF_LeyLineExtractor_Rod", parts, limit=1200)
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_LeyLineExtractor_Rod", parts=parts, ucx_boxes=[], export_col=col, mat_ucx=mithril,
+        cam_loc=Vector((6.0, -6.0, 2.0)), target=Vector((0.0, 0.0, 0.0)), lights=MACHINE_LIGHTS,
+        blend_out=BLEND_DIR / "SM_FF_LeyLineExtractor_Rod.blend", fbx_out=EXPORT_DIR / "SM_FF_LeyLineExtractor_Rod.fbx",
+        cam_lens=45.0, texels_per_meter=0.45, qa_out=QA_T5_DIR / "QA_SM_FF_LeyLineExtractor_Rod.png",
+    )
+
+    # 3. SM_FF_LeyLineExtractor_Pitman (pivot at Blender (0.0, 4.25, 10.90), strokes vertically opposite Rod)
+    col, m = _setup_scene()
+    iron = m["M_FF_WroughtIron"]
+    parts = [
+        _p("LLEP_RodL", mp.bm_beam((-0.42, 0.0, -5.15), (-0.42, 0.0, 5.15), 0.16, 0.16), iron, col, 0.0, smooth=False),
+        _p("LLEP_RodR", mp.bm_beam((+0.42, 0.0, -5.15), (+0.42, 0.0, 5.15), 0.16, 0.16), iron, col, 0.0, smooth=False),
+    ]
+    _check_budget("SM_FF_LeyLineExtractor_Pitman", parts, limit=1200)
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_LeyLineExtractor_Pitman", parts=parts, ucx_boxes=[], export_col=col, mat_ucx=iron,
+        cam_loc=Vector((6.0, -6.0, 2.0)), target=Vector((0.0, 0.0, 0.0)), lights=MACHINE_LIGHTS,
+        blend_out=BLEND_DIR / "SM_FF_LeyLineExtractor_Pitman.blend", fbx_out=EXPORT_DIR / "SM_FF_LeyLineExtractor_Pitman.fbx",
+        cam_lens=45.0, texels_per_meter=0.45, qa_out=QA_T5_DIR / "QA_SM_FF_LeyLineExtractor_Pitman.png",
+    )
+
+    # 4. SM_FF_LeyLineExtractor_Flywheels (pivot at Blender (0.0, 4.25, 5.75), spins around X)
+    col, m = _setup_scene()
+    brass, iron = m["M_FF_Brass"], m["M_FF_WroughtIron"]
+    parts = [
+        _p("LLEF_WheelL", mp.bm_spoked_wheel((-1.55, 0.0, 0.0), "X", 1.35, 0.34, 0.32, spoke_count=6, spoke_r=0.075, segs=16), brass, col, 0.0),
+        _p("LLEF_WheelR", mp.bm_spoked_wheel((+1.55, 0.0, 0.0), "X", 1.35, 0.34, 0.32, spoke_count=6, spoke_r=0.075, segs=16), brass, col, 0.0),
+        _p("LLEF_Axle", mp.bm_cylinder((0.0, 0.0, 0.0), 0.20, 3.50, 10, "X"), iron, col, 0.0),
+    ]
+    _check_budget("SM_FF_LeyLineExtractor_Flywheels", parts, limit=2500)
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_LeyLineExtractor_Flywheels", parts=parts, ucx_boxes=[], export_col=col, mat_ucx=iron,
+        cam_loc=Vector((4.8, -4.8, 2.2)), target=Vector((0.0, 0.0, 0.0)), lights=MACHINE_LIGHTS,
+        blend_out=BLEND_DIR / "SM_FF_LeyLineExtractor_Flywheels.blend", fbx_out=EXPORT_DIR / "SM_FF_LeyLineExtractor_Flywheels.fbx",
+        cam_lens=45.0, texels_per_meter=0.45, qa_out=QA_T5_DIR / "QA_SM_FF_LeyLineExtractor_Flywheels.png",
+    )
+
+    # 5. SM_FF_AlchemicalBottler_Carousel (pivot at Blender (0.0, 0.0, 0.0), rotates around Z)
+    col, m = _setup_scene()
+    gold, brass, glass, cyan = m["M_FF_SunGold"], m["M_FF_Brass"], m["M_FF_ClearCisternGlass"], m["MI_FF_ArcaneCyanGlow"]
+    parts = [
+        _p("ABC_Gear", mp.bm_spur_gear((0.0, 0.0, 1.72), 1.85, 1.55, 0.45, 0.24, 14, "Z"), gold, col, 0.0),
+        _p("ABC_Table", mp.bm_cylinder((0.0, 0.0, 2.02), 1.65, 0.24, 16, "Z"), brass, col, 0.0),
+    ]
+    for k in range(6):
+        th = math.radians(k * 60.0 + 30.0)
+        fx, fy = 1.22 * math.cos(th), 1.22 * math.sin(th)
+        parts.append(_p(f"ABC_Cup_{k}", mp.bm_tube_ring((fx, fy, 2.22), 0.28, 0.20, 0.20, 10, "Z"), brass, col, 0.0))
+        parts.append(_p(f"ABC_Glass_{k}", mp.bm_cylinder((fx, fy, 2.52), 0.20, 0.56, 10, "Z", radius2=0.14), glass, col, 0.0))
+        parts.append(_p(f"ABC_Fill_{k}", mp.bm_cylinder((fx, fy, 2.45), 0.14, 0.36, 8, "Z"), cyan, col, 0.0))
+    _check_budget("SM_FF_AlchemicalBottler_Carousel", parts, limit=3000)
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_AlchemicalBottler_Carousel", parts=parts, ucx_boxes=[], export_col=col, mat_ucx=brass,
+        cam_loc=Vector((4.2, -4.5, 4.0)), target=Vector((0.0, 0.0, 2.2)), lights=MACHINE_LIGHTS,
+        blend_out=BLEND_DIR / "SM_FF_AlchemicalBottler_Carousel.blend", fbx_out=EXPORT_DIR / "SM_FF_AlchemicalBottler_Carousel.fbx",
+        cam_lens=45.0, texels_per_meter=0.45, qa_out=QA_T5_DIR / "QA_SM_FF_AlchemicalBottler_Carousel.png",
+    )
+
+    # 6. SM_FF_AetherCombustionEngine_Flywheels (pivot at Blender (0.0, 0.0, 6.50), spins around X)
+    col, m = _setup_scene()
+    brass, gold, iron = m["M_FF_Brass"], m["M_FF_SunGold"], m["M_FF_WroughtIron"]
+    parts = []
+    for sx in (-6.75, 6.75):
+        parts.append(_p(f"ACEF_Wheel_{sx:.1f}", mp.bm_spoked_wheel((sx, 0.0, 0.0), "X", 3.15, 0.54, 0.72, spoke_count=8, spoke_r=0.14, segs=20), brass, col, 0.0))
+        parts.append(_p(f"ACEF_Gear_{sx:.1f}", mp.bm_spur_gear((sx * 0.90, 0.0, 0.0), 2.15, 1.85, 0.65, 0.34, 14, "X"), gold, col, 0.0))
+        parts.append(_p(f"ACEF_Axle_{sx:.1f}", mp.bm_cylinder((sx * 0.78, 0.0, 0.0), 0.38, 3.20, 12, "X"), iron, col, 0.0))
+    _check_budget("SM_FF_AetherCombustionEngine_Flywheels", parts, limit=4000)
+    mp.finalize_and_export_hero(
+        mesh_name="SM_FF_AetherCombustionEngine_Flywheels", parts=parts, ucx_boxes=[], export_col=col, mat_ucx=iron,
+        cam_loc=Vector((14.0, -14.0, 6.0)), target=Vector((0.0, 0.0, 0.0)), lights=MACHINE_LIGHTS,
+        blend_out=BLEND_DIR / "SM_FF_AetherCombustionEngine_Flywheels.blend", fbx_out=EXPORT_DIR / "SM_FF_AetherCombustionEngine_Flywheels.fbx",
+        cam_lens=45.0, texels_per_meter=0.35, qa_out=QA_T5_DIR / "QA_SM_FF_AetherCombustionEngine_Flywheels.png",
+    )
+
+
 def main() -> int:
     EXPORT_DIR.mkdir(parents=True, exist_ok=True)
     ICON_DIR.mkdir(parents=True, exist_ok=True)
     QA_T5_DIR.mkdir(parents=True, exist_ok=True)
     BLEND_DIR.mkdir(parents=True, exist_ok=True)
+
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if "--only-wave3" in argv:
+        build_ley_line_extractor()
+        build_alchemical_bottler()
+        build_aether_combustion_engine()
+        build_t5_animated_submeshes()
+        return 0
 
     build_hidden_vfx_proxy()
     build_aether_engine_vfx_proxy()
@@ -1181,6 +1280,7 @@ def main() -> int:
     build_distillation_alembic()
     build_alchemical_bottler()
     build_aether_combustion_engine()
+    build_t5_animated_submeshes()
     build_grand_glass_cistern()
     build_cistern_fluid_meshes()
     return 0

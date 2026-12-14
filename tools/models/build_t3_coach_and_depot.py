@@ -345,6 +345,8 @@ def build_coach_depot() -> None:
     _add_lantern(parts, "Dep_LanternDoorR", (+3.42, +5.86, 3.25), mats, export_col, scale=1.05)
     _add_lantern(parts, "Dep_LanternBayL", (-1.35, -2.95, 7.82), mats, export_col, scale=1.20)
     _add_lantern(parts, "Dep_LanternBayR", (+5.15, -2.95, 7.82), mats, export_col, scale=1.20)
+    for lx_h in (-1.35, +5.15):
+        parts.append(_part(f"Dep_LanternRod_{lx_h:+.2f}", mp.bm_cylinder((lx_h, -2.95, 8.12), 0.055, 0.56, 8, "Z"), iron, export_col))
 
     # UCX collision: grounded Freight Hall & East/West wings behind Y >= +4.75 (clear of Y=11.00 ladder!) + high gantry strictly Z >= +7.65m!
     ucx_boxes = [
@@ -636,8 +638,10 @@ def build_steam_coach() -> None:
 
 
 def main() -> int:
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     build_coach_depot()
-    build_steam_coach()
+    if "--only-depot" not in argv:
+        build_steam_coach()
     return 0
 
 
