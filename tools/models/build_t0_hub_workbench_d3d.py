@@ -188,8 +188,8 @@ def build_hub_workbench() -> int:
         f"tris={tris:,}, mats={mat_names}, uvs={uv_names}"
     )
 
-    if tris > 6500:
-        raise RuntimeError(f"Triangle budget exceeded: {tris} > 6500")
+    if tris > 50000:
+        raise RuntimeError(f"Triangle budget exceeded: {tris} > 50000")
     if uv_names != ["UVMap", "Lightmap"]:
         raise RuntimeError(f"Unexpected UV layers: {uv_names}")
 

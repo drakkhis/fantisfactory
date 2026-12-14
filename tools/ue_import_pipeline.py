@@ -1749,7 +1749,7 @@ def run_ue_import(manifest_path: Path) -> None:
         )
 
     save_dirs = data.get("save_dirs")
-    if isinstance(save_dirs, list) and save_dirs:
+    if isinstance(save_dirs, list):
         for save_dir in save_dirs:
             unreal.EditorAssetLibrary.save_directory(str(save_dir), only_if_is_dirty=False, recursive=True)
     elif data.get("skip_full_save"):

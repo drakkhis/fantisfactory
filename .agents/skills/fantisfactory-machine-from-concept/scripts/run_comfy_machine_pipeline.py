@@ -734,7 +734,7 @@ def main() -> int:
     if "textured_glb" in result:
         camel = "".join(part.capitalize() for part in args.slug.split("_"))
         print("\n=== Next Step: Phase 3 Blender Decimate + Cycles High->Low Bake ===")
-        print("# Note: use --target-faces 25000 for intricate open-frame hero machines, 12000 for simple boxy machines, 5000 for props.")
+        print("# Note: use --target-faces 50000 for High-Poly Hero vehicles/Direct3D heroes, 25000 for intricate hero machines, 12000 for simple boxy machines, 5000 for spammable props.")
         mr_flags = (
             f"--roughness {result['roughness_png']} --metallic {result['metallic_png']}"
             if "roughness_png" in result
@@ -746,7 +746,7 @@ def main() -> int:
             f"  --high {result['highpoly_glb']} \\\n"
             f"  --textured {result['textured_glb']} \\\n"
             f"  --basecolor {result['basecolor_png']} {mr_flags} \\\n"
-            "  --target-faces 25000 \\\n"
+            "  --target-faces 50000 \\\n"
             f"  --out-tex-dir assets/textures/custom/{args.slug} \\\n"
             f"  --tex-prefix T_FF_{camel} --mat-name M_FF_{camel} \\\n"
             f"  --out-blend pipeline/ai_refinement/clean_retopo/{args.slug}_baked.blend \\\n"

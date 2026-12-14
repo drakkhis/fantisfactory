@@ -125,6 +125,9 @@
 #include "FGTextRenderer.h"
 #include "Particles/ParticleSystem.h"
 #include "Particles/ParticleSystemComponent.h"
+#include "NiagaraComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Hologram/FGRailroadVehicleHologram.h"
@@ -133,6 +136,7 @@
 #include "Resources/FGItemDescriptor.h"
 #include "TimerManager.h"
 #include "WheeledVehicles/FGWheeledVehicle.h"
+#include "WheeledVehicles/FGWheeledVehicleIdentifier.h"
 #include "WheeledVehicles/FGWheeledVehicleProxyActor.h"
 #include "FantisTitleScreenDiorama.inl"
 #endif
@@ -1078,12 +1082,29 @@ TWeakObjectPtr<UStaticMesh> GCachedFreightCarriageBodyMesh;
 TWeakObjectPtr<UStaticMesh> GCachedFreightCargoCrateMesh;
 TWeakObjectPtr<UStaticMesh> GCachedFreightCargoTankMesh;
 TWeakObjectPtr<UStaticMesh> GCachedClockworkOwlMesh;
+TWeakObjectPtr<UStaticMesh> GCachedClockworkAutomatonBodyMesh;
+TWeakObjectPtr<UStaticMesh> GCachedClockworkAutomatonWheelMesh;
+TWeakObjectPtr<UStaticMesh> GCachedClockworkAutomatonKeyMesh;
+TWeakObjectPtr<UStaticMesh> GCachedClockworkAutomatonSteerYokeMesh;
+TWeakObjectPtr<UStaticMesh> GCachedClockworkAutomatonSirenMesh;
+TWeakObjectPtr<UStaticMesh> GCachedClockworkAutomatonDispenserMesh;
+TWeakObjectPtr<UStaticMesh> GCachedClockworkAutomatonProxyMesh;
+TWeakObjectPtr<UStaticMesh> GCachedGildedAutomatonProxyMesh;
+TWeakObjectPtr<UMaterialInterface> GCachedGildedAutomatonTorsoMat;
+TWeakObjectPtr<UMaterialInterface> GCachedGildedAutomatonChassisMat;
+TWeakObjectPtr<UMaterialInterface> GCachedGildedAutomatonWheelMat;
+TWeakObjectPtr<UMaterialInterface> GCachedGildedAutomatonKeyMat;
+TWeakObjectPtr<UMaterialInterface> GCachedGildedSunGoldMat;
 TWeakObjectPtr<UStaticMesh> GCachedArrivalVesselBodyMesh;
 TWeakObjectPtr<UStaticMesh> GCachedArrivalVesselDoorMesh;
 TWeakObjectPtr<UStaticMesh> GCachedArrivalVesselScreenMesh;
 TWeakObjectPtr<UStaticMesh> GCachedArrivalVesselSeatMesh;
 TWeakObjectPtr<UStaticMesh> GCachedStartingPodCrateMesh;
 TWeakObjectPtr<UStaticMesh> GCachedIndicatorLanternMesh;
+TWeakObjectPtr<UStaticMesh> GCachedTorchFlameVfxMesh;
+TWeakObjectPtr<UStaticMesh> GCachedHubLanternPostMesh;
+TWeakObjectPtr<UNiagaraSystem> GCachedVanillaBrazierFireVfx;
+TWeakObjectPtr<UNiagaraSystem> GCachedVanillaBrazierSmokeVfx;
 bool GbAppliedCustomizerArchMaterials = false;
 bool GbAppliedIndicatorLanternOverride = false;
 bool GbAppliedEquipmentCaches = false;
@@ -1150,6 +1171,7 @@ enum class EAnimatedVisualKind : uint8
 	TimberSawmillPressRam,
 	TimberAugerMk1Bit,
 	StoneBloomeryBellows,
+	AutomatonWindupKey,
 };
 
 struct FFantisAnimatedAttachment
@@ -1206,6 +1228,7 @@ enum class EBuildingVfxKind : uint8
 	BrassFoundry,
 	HearthBurner,
 	GuildTributeKiln,
+	TheKeepBrazier,
 };
 
 struct FFantisBuildingVfxState
@@ -1218,6 +1241,11 @@ struct FFantisBuildingVfxState
 	TWeakObjectPtr<UStaticMeshComponent> HaloB;
 	TWeakObjectPtr<UStaticMeshComponent> Shockwave;
 	TWeakObjectPtr<UPointLightComponent> GlowLight;
+	TWeakObjectPtr<UNiagaraComponent> NiagaraA;
+	TWeakObjectPtr<UNiagaraComponent> NiagaraB;
+	TWeakObjectPtr<UStaticMeshComponent> LampPosts[4];
+	TWeakObjectPtr<UStaticMeshComponent> LampFlames[4];
+	TWeakObjectPtr<UPointLightComponent> LampLights[4];
 	float TimeSec = 0.0f;
 	float PrevProgress = 0.0f;
 	float ClimaxTimer = 0.0f;
@@ -5084,6 +5112,46 @@ namespace
 				L->SetIntensity(0.0f);
 			}
 		}
+		auto ToggleNiagara = [bVisible](UNiagaraComponent* NC)
+		{
+			if (!IsValid(NC))
+			{
+				return;
+			}
+			NC->SetVisibility(bVisible, false);
+			if (bVisible)
+			{
+				if (!NC->IsActive())
+				{
+					NC->Activate(false);
+				}
+			}
+			else if (NC->IsActive())
+			{
+				NC->Deactivate();
+			}
+		};
+		ToggleNiagara(State.NiagaraA.Get());
+		ToggleNiagara(State.NiagaraB.Get());
+		for (int32 k = 0; k < 4; ++k)
+		{
+			if (UStaticMeshComponent* LP = State.LampPosts[k].Get(); IsValid(LP))
+			{
+				LP->SetVisibility(bVisible, false);
+			}
+			if (UStaticMeshComponent* LF = State.LampFlames[k].Get(); IsValid(LF))
+			{
+				LF->SetVisibility(bVisible, false);
+			}
+			if (UPointLightComponent* LL = State.LampLights[k].Get(); IsValid(LL))
+			{
+				LL->SetVisibility(bVisible, false);
+				if (!bVisible)
+				{
+					LL->SetIntensity(0.0f);
+				}
+			}
+		}
 	}
 }
 
@@ -5291,6 +5359,129 @@ void AttachOrSyncBuildingVfxShow(AActor* Owner, const EBuildingVfxKind Kind, con
 	case EBuildingVfxKind::GuildTributeKiln:
 		State.GlowLight = FindOrCreateVfxLight(FName(TEXT("FF_BVfx_GlowLight")), FLinearColor(1.0f, 0.46f, 0.14f), 1100.0f);
 		break;
+
+	case EBuildingVfxKind::TheKeepBrazier:
+	{
+		if (!GCachedTorchFlameVfxMesh.IsValid())
+		{
+			if (UStaticMesh* FlameAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Shop/Meshes/SM_FF_TorchFlame.SM_FF_TorchFlame")))
+			{
+				FFantisFactoryModule::KeepAssetAlive(FlameAsset);
+				GCachedTorchFlameVfxMesh = FlameAsset;
+			}
+		}
+		if (!GCachedHubLanternPostMesh.IsValid())
+		{
+			if (UStaticMesh* LampAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier00/Meshes/SM_FF_HubLanternPost.SM_FF_HubLanternPost")))
+			{
+				FFantisFactoryModule::KeepAssetAlive(LampAsset);
+				for (const FStaticMaterial& Slot : LampAsset->GetStaticMaterials())
+				{
+					FFantisFactoryModule::KeepAssetAlive(Slot.MaterialInterface);
+				}
+				GCachedHubLanternPostMesh = LampAsset;
+			}
+		}
+		if (!GCachedVanillaBrazierFireVfx.IsValid())
+		{
+			if (UNiagaraSystem* FireSys = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FactoryGame/VFX/World/DropPod/NS_FireBig.NS_FireBig")))
+			{
+				FFantisFactoryModule::KeepAssetAlive(FireSys);
+				GCachedVanillaBrazierFireVfx = FireSys;
+			}
+		}
+		if (!GCachedVanillaBrazierSmokeVfx.IsValid())
+		{
+			UNiagaraSystem* SmokeSys = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FactoryGame/VFX/World/DropPod/NS_DropPod_SmokeSmall.NS_DropPod_SmokeSmall"));
+			if (!IsValid(SmokeSys))
+			{
+				SmokeSys = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FactoryGame/VFX/Factory/Smelter/NS_SmelterSmoke.NS_SmelterSmoke"));
+			}
+			if (IsValid(SmokeSys))
+			{
+				FFantisFactoryModule::KeepAssetAlive(SmokeSys);
+				GCachedVanillaBrazierSmokeVfx = SmokeSys;
+			}
+		}
+
+		auto FindOrCreateNiagara = [Owner, RootComp](const FName CompName, UNiagaraSystem* Sys) -> UNiagaraComponent*
+		{
+			if (!IsValid(Sys))
+			{
+				return nullptr;
+			}
+			TArray<UNiagaraComponent*> ExistingComps;
+			Owner->GetComponents<UNiagaraComponent>(ExistingComps);
+			for (UNiagaraComponent* Existing : ExistingComps)
+			{
+				if (IsValid(Existing) && Existing->GetFName() == CompName)
+				{
+					if (Existing->GetAsset() != Sys)
+					{
+						Existing->SetAsset(Sys);
+					}
+					return Existing;
+				}
+			}
+			UNiagaraComponent* NC = NewObject<UNiagaraComponent>(Owner, CompName, RF_Transient);
+			if (!IsValid(NC))
+			{
+				return nullptr;
+			}
+			NC->SetAsset(Sys);
+			NC->bAutoActivate = false;
+			NC->SetVisibility(false, false);
+			NC->SetupAttachment(RootComp);
+			NC->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+			NC->SetRelativeScale3D(FVector::OneVector);
+			NC->RegisterComponent();
+			return NC;
+		};
+
+		State.HaloA = FindOrCreateVfxMesh(FName(TEXT("FF_BVfx_BrazierFlame")), GCachedTorchFlameVfxMesh.Get(), nullptr);
+		State.GlowLight = FindOrCreateVfxLight(FName(TEXT("FF_BVfx_BrazierLight")), FLinearColor(1.0f, 0.48f, 0.14f), 1900.0f);
+		State.NiagaraA = FindOrCreateNiagara(FName(TEXT("FF_BVfx_BrazierFire")), GCachedVanillaBrazierFireVfx.Get());
+		State.NiagaraB = FindOrCreateNiagara(FName(TEXT("FF_BVfx_BrazierSmoke")), GCachedVanillaBrazierSmokeVfx.Get());
+
+		// 4x High-Poly clear-glass Courtyard Lamp Posts (instanced on Stage 5+) with live flames & warm firelight
+		static const FName kLampPostNames[4] = {
+			FName(TEXT("FF_KeepLampPost_SW")), FName(TEXT("FF_KeepLampPost_SE")),
+			FName(TEXT("FF_KeepLampPost_NW")), FName(TEXT("FF_KeepLampPost_NE")),
+		};
+		static const FName kLampFlameNames[4] = {
+			FName(TEXT("FF_KeepLampFlame_SW")), FName(TEXT("FF_KeepLampFlame_SE")),
+			FName(TEXT("FF_KeepLampFlame_NW")), FName(TEXT("FF_KeepLampFlame_NE")),
+		};
+		static const FName kLampLightNames[4] = {
+			FName(TEXT("FF_KeepLampLight_SW")), FName(TEXT("FF_KeepLampLight_SE")),
+			FName(TEXT("FF_KeepLampLight_NW")), FName(TEXT("FF_KeepLampLight_NE")),
+		};
+		for (int32 k = 0; k < 4; ++k)
+		{
+			UStaticMeshComponent* LampComp = FindOrCreateVfxMesh(kLampPostNames[k], GCachedHubLanternPostMesh.Get(), nullptr);
+			if (IsValid(LampComp))
+			{
+				LampComp->SetCastShadow(true);
+				LampComp->bCastStaticShadow = false;
+			}
+			State.LampPosts[k] = LampComp;
+
+			UStaticMeshComponent* FlameComp = FindOrCreateVfxMesh(kLampFlameNames[k], GCachedTorchFlameVfxMesh.Get(), nullptr);
+			if (IsValid(FlameComp) && IsValid(LampComp))
+			{
+				FlameComp->AttachToComponent(LampComp, FAttachmentTransformRules::KeepRelativeTransform);
+			}
+			State.LampFlames[k] = FlameComp;
+
+			UPointLightComponent* LightComp = FindOrCreateVfxLight(kLampLightNames[k], FLinearColor(1.0f, 0.62f, 0.24f), 950.0f);
+			if (IsValid(LightComp) && IsValid(LampComp))
+			{
+				LightComp->AttachToComponent(LampComp, FAttachmentTransformRules::KeepRelativeTransform);
+			}
+			State.LampLights[k] = LightComp;
+		}
+		break;
+	}
 	}
 
 	GTrackedBuildingVfxShows.Add(MoveTemp(State));
@@ -5336,6 +5527,7 @@ void TickBuildingVfxShows(const float Dt)
 			MaxDistCm = 16000.0;
 			break;
 		case EBuildingVfxKind::AetherCombustionEngine:
+		case EBuildingVfxKind::TheKeepBrazier:
 			MaxDistCm = 14000.0;
 			break;
 		case EBuildingVfxKind::LeyLineExtractor:
@@ -6001,6 +6193,136 @@ void TickBuildingVfxShows(const float Dt)
 			}
 			break;
 		}
+
+		case EBuildingVfxKind::TheKeepBrazier:
+		{
+			const AFGBuildableTradingPost* TradingPost = Cast<AFGBuildableTradingPost>(Owner);
+			const int32 HubLevel = TradingPost ? TradingPost->GetTradingPostLevel() : 0;
+			const bool bHubComplete = TradingPost && TradingPost->IsTradingPostComplete();
+			const bool bLampsBuilt = bHubComplete || HubLevel >= 5;
+			const bool bBrazierBuilt = bHubComplete || HubLevel >= 6;
+			const float T = State.TimeSec + State.SeedPhase;
+
+			// 1. 4x High-Poly clear-glass Courtyard Lamp Posts + dancing flames + warm firelight (Stage 5+)
+			struct FLampCornerSpec
+			{
+				double Bx, By, Bz;
+				float Scale;
+				float UeYawDeg;
+			};
+			static const FLampCornerSpec kCorners[4] = {
+				{ -5.45, -12.20, 1.06, 0.86f,  -45.0f }, // SW
+				{ +4.85, -12.20, 1.06, 0.86f, -135.0f }, // SE
+				{ -5.45,  -3.05, 0.36, 1.00f,  +45.0f }, // NW
+				{ +4.85,  -3.05, 0.36, 1.00f, +135.0f }, // NE
+			};
+			for (int32 k = 0; k < 4; ++k)
+			{
+				UStaticMeshComponent* LampComp = State.LampPosts[k].Get();
+				UStaticMeshComponent* FlameComp = State.LampFlames[k].Get();
+				UPointLightComponent* LightComp = State.LampLights[k].Get();
+				if (bLampsBuilt)
+				{
+					const FLampCornerSpec& C = kCorners[k];
+					const float PhaseK = T + static_cast<float>(k) * 1.57f;
+					const float LampFlicker = 0.86f
+						+ 0.09f * FMath::Sin(8.3f * PhaseK)
+						+ 0.05f * FMath::Sin(19.1f * PhaseK + 0.7f);
+					if (IsValid(LampComp))
+					{
+						const FVector PostLoc = BuildingBlenderToActor(M2A, C.Bx, C.By, C.Bz);
+						const FQuat PostRot = BaseQ * FRotator(0.0f, C.UeYawDeg, 0.0f).Quaternion();
+						LampComp->SetRelativeLocationAndRotation(PostLoc, PostRot);
+						LampComp->SetRelativeScale3D(FVector(C.Scale));
+						LampComp->SetVisibility(true, false);
+					}
+					if (IsValid(FlameComp))
+					{
+						// Lantern glass wick cup sits at exact local (+66.9, -0.43, +231.0) cm
+						const float FXY = 0.54f + 0.05f * FMath::Sin(9.5f * PhaseK);
+						const float FZ = 0.68f + 0.11f * FMath::Sin(13.8f * PhaseK + 0.4f);
+						const FRotator FRot(
+							3.5f * FMath::Sin(7.2f * PhaseK),
+							FMath::Fmod(PhaseK * 32.0f, 360.0f),
+							3.0f * FMath::Cos(6.8f * PhaseK));
+						FlameComp->SetRelativeLocationAndRotation(FVector(66.9f, -0.43f, 231.0f), FRot);
+						FlameComp->SetRelativeScale3D(FVector(FXY, FXY, FZ));
+						FlameComp->SetVisibility(true, false);
+					}
+					if (IsValid(LightComp))
+					{
+						LightComp->SetRelativeLocation(FVector(66.9f, -0.43f, 243.0f));
+						LightComp->SetIntensity(7.8f * LampFlicker);
+						LightComp->SetVisibility(true, false);
+					}
+				}
+				else
+				{
+					if (IsValid(LampComp)) { LampComp->SetVisibility(false, false); }
+					if (IsValid(FlameComp)) { FlameComp->SetVisibility(false, false); }
+					if (IsValid(LightComp)) { LightComp->SetVisibility(false, false); LightComp->SetIntensity(0.0f); }
+				}
+			}
+
+			// 2. Central Courtyard Brazier roaring fire, rising smoke, & flickering firelight (Stage 6+)
+			if (!bBrazierBuilt)
+			{
+				if (UStaticMeshComponent* H = State.HaloA.Get(); IsValid(H)) { H->SetVisibility(false, false); }
+				if (UPointLightComponent* L = State.GlowLight.Get(); IsValid(L)) { L->SetVisibility(false, false); L->SetIntensity(0.0f); }
+				if (UNiagaraComponent* N = State.NiagaraA.Get(); IsValid(N)) { N->SetVisibility(false, false); if (N->IsActive()) { N->Deactivate(); } }
+				if (UNiagaraComponent* N = State.NiagaraB.Get(); IsValid(N)) { N->SetVisibility(false, false); if (N->IsActive()) { N->Deactivate(); } }
+				break;
+			}
+
+			const float Flicker = 0.80f
+				+ 0.12f * FMath::Sin(9.7f * T)
+				+ 0.08f * FMath::Sin(21.3f * T + 1.1f);
+
+			const FVector CoalPt = BuildingBlenderToActor(M2A, 0.0, -10.35, 2.02);
+			const FVector FirePt = BuildingBlenderToActor(M2A, 0.0, -10.35, 2.08);
+			const FVector SmokePt = BuildingBlenderToActor(M2A, 0.0, -10.35, 2.52);
+			const FVector LightPt = BuildingBlenderToActor(M2A, 0.0, -10.35, 2.95);
+
+			if (UStaticMeshComponent* FlameMesh = State.HaloA.Get(); IsValid(FlameMesh))
+			{
+				const float ScaleXY = 2.15f + 0.16f * FMath::Sin(8.4f * T + 0.5f);
+				const float ScaleZ = 1.75f + 0.24f * FMath::Sin(12.6f * T);
+				const FQuat SwirlQ = BaseQ * FRotator(0.0f, FMath::Fmod(T * 28.0f, 360.0f), 0.0f).Quaternion();
+				FlameMesh->SetRelativeLocationAndRotation(CoalPt, SwirlQ);
+				FlameMesh->SetRelativeScale3D(FVector(ScaleXY, ScaleXY, ScaleZ));
+				FlameMesh->SetVisibility(true, false);
+			}
+
+			if (UNiagaraComponent* FireNC = State.NiagaraA.Get(); IsValid(FireNC))
+			{
+				FireNC->SetRelativeLocationAndRotation(FirePt, BaseQ);
+				FireNC->SetRelativeScale3D(FVector(0.68f, 0.68f, 0.78f));
+				FireNC->SetVisibility(true, false);
+				if (!FireNC->IsActive())
+				{
+					FireNC->Activate(false);
+				}
+			}
+
+			if (UNiagaraComponent* SmokeNC = State.NiagaraB.Get(); IsValid(SmokeNC))
+			{
+				SmokeNC->SetRelativeLocationAndRotation(SmokePt, BaseQ);
+				SmokeNC->SetRelativeScale3D(FVector(0.85f, 0.85f, 0.95f));
+				SmokeNC->SetVisibility(true, false);
+				if (!SmokeNC->IsActive())
+				{
+					SmokeNC->Activate(false);
+				}
+			}
+
+			if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+			{
+				Light->SetRelativeLocation(LightPt);
+				Light->SetIntensity(18.5f * Flicker);
+				Light->SetVisibility(true, false);
+			}
+			break;
+		}
 		}
 	}
 }
@@ -6559,6 +6881,31 @@ bool TickVisualAnimations(float DeltaTime)
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.8f);
 			const float Pump = 0.5f - 0.5f * FMath::Cos(3.4f * Entry.PhaseSec);
 			NewRot.Pitch = 10.5f * Entry.SpeedBlend * Pump;
+			break;
+		}
+
+		case EAnimatedVisualKind::AutomatonWindupKey:
+		{
+			if (AFGWheeledVehicle* Veh = Cast<AFGWheeledVehicle>(Owner))
+			{
+				if (AFGWheeledVehicleIdentifier* Ident = Veh->GetVehicleIdentifier())
+				{
+					const FString CurIdentName = Ident->GetVehicleName().ToString();
+					if (CurIdentName.IsEmpty() || CurIdentName.Contains(TEXT("Factory Cart"), ESearchCase::IgnoreCase))
+					{
+						const bool bIsGold = Veh->GetClass()->GetName().Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
+						const FText FantasyName = FText::FromString(
+							bIsGold ? TEXT("Gilded Clockwork Automaton") : TEXT("Clockwork Automaton"));
+						Ident->SetVehicleName(FantasyName);
+						Ident->UpdateRepresentation_Local();
+					}
+				}
+			}
+			const float SpeedCms = Owner->GetVelocity().Size();
+			const float TargetDegPerSec = 36.0f + FMath::Clamp(SpeedCms / 650.0f, 0.0f, 1.0f) * 384.0f;
+			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetDegPerSec, Dt, 5.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + Entry.SpeedBlend * Dt, 360.0f);
+			NewRot.Roll = Entry.AngleDeg;
 			break;
 		}
 		}
@@ -11215,6 +11562,10 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedRubyBerryGlowMat.Reset();
 	GCachedSteamCoachBodyMesh.Reset();
 	GCachedIndicatorLanternMesh.Reset();
+	GCachedTorchFlameVfxMesh.Reset();
+	GCachedHubLanternPostMesh.Reset();
+	GCachedVanillaBrazierFireVfx.Reset();
+	GCachedVanillaBrazierSmokeVfx.Reset();
 	GCachedSteamCoachWheelMesh.Reset();
 	GCachedSteamCoachProxyMesh.Reset();
 	GCachedClockworkExplorerBodyMesh.Reset();
@@ -11231,6 +11582,19 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedFreightCargoCrateMesh.Reset();
 	GCachedFreightCargoTankMesh.Reset();
 	GCachedClockworkOwlMesh.Reset();
+	GCachedClockworkAutomatonBodyMesh.Reset();
+	GCachedClockworkAutomatonWheelMesh.Reset();
+	GCachedClockworkAutomatonKeyMesh.Reset();
+	GCachedClockworkAutomatonSteerYokeMesh.Reset();
+	GCachedClockworkAutomatonSirenMesh.Reset();
+	GCachedClockworkAutomatonDispenserMesh.Reset();
+	GCachedClockworkAutomatonProxyMesh.Reset();
+	GCachedGildedAutomatonProxyMesh.Reset();
+	GCachedGildedAutomatonTorsoMat.Reset();
+	GCachedGildedAutomatonChassisMat.Reset();
+	GCachedGildedAutomatonWheelMat.Reset();
+	GCachedGildedAutomatonKeyMat.Reset();
+	GCachedGildedSunGoldMat.Reset();
 	GCachedAetherWingHarnessMesh.Reset();
 	GCachedArcaneArquebusMesh.Reset();
 	GCachedArcaneHoverCloakMesh.Reset();
@@ -16417,6 +16781,11 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 
 		if (!Buildable->IsTemplate())
 		{
+			static const FName kTheKeepHubId(TEXT("Stage0_TheKeepHUB"));
+			if (Resolved->Id == kTheKeepHubId)
+			{
+				AttachOrSyncBuildingVfxShow(Buildable, EBuildingVfxKind::TheKeepBrazier, Resolved->ReplacementMesh.Get());
+			}
 			static const FName kGuildTributeKilnId(TEXT("Stage2_GuildTributeKiln"));
 			if (Resolved->Id == kGuildTributeKilnId)
 			{
@@ -18919,6 +19288,67 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 				}
 			}
 		}
+		return;
+	}
+
+	if (ClassName.Contains(TEXT("GolfCart"), ESearchCase::IgnoreCase))
+	{
+		if (!GCachedClockworkAutomatonDispenserMesh.IsValid() || !GCachedGildedSunGoldMat.IsValid())
+		{
+			ApplyVehicleVisualCaches();
+		}
+		UStaticMesh* DispenserMesh = GCachedClockworkAutomatonDispenserMesh.Get();
+		if (!IsValid(DispenserMesh))
+		{
+			return;
+		}
+		const bool bIsGoldDispenser = ClassName.Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
+		UMaterialInterface* SunGoldMat = GCachedGildedSunGoldMat.Get();
+		TArray<UStaticMeshComponent*> StaticComponents;
+		Equipment->GetComponents<UStaticMeshComponent>(StaticComponents);
+		for (UStaticMeshComponent* SMC : StaticComponents)
+		{
+			if (!IsValid(SMC))
+			{
+				continue;
+			}
+			const UStaticMesh* StaticAsset = SMC->GetStaticMesh();
+			const FString StaticName = StaticAsset ? StaticAsset->GetName() : FString();
+			const FString CompName = SMC->GetName();
+			if (StaticName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase)
+				|| StaticName.Contains(TEXT("ClockworkAutomaton_Dispenser"), ESearchCase::IgnoreCase)
+				|| CompName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase))
+			{
+				const FName CompFName = SMC->GetFName();
+				const FName BaseEquipName(TEXT("SM_GolfcartEquipment_01"));
+				Equipment->mComponentNameToFirstPersonMaterials.Remove(CompFName);
+				Equipment->mComponentNameToFirstPersonMaterials.Remove(BaseEquipName);
+				Equipment->mSwappedOutThirdPersonMaterials.Remove(CompFName);
+				Equipment->mSwappedOutThirdPersonMaterials.Remove(BaseEquipName);
+				if (AFGEquipment* DefaultEquip = Cast<AFGEquipment>(Equipment->GetClass()->GetDefaultObject()))
+				{
+					DefaultEquip->mComponentNameToFirstPersonMaterials.Remove(CompFName);
+					DefaultEquip->mComponentNameToFirstPersonMaterials.Remove(BaseEquipName);
+				}
+
+				if (SMC->GetStaticMesh() != DispenserMesh)
+				{
+					SMC->SetStaticMesh(DispenserMesh);
+				}
+				SMC->EmptyOverrideMaterials();
+				if (bIsGoldDispenser && IsValid(SunGoldMat))
+				{
+					const TArray<FStaticMaterial>& Slots = DispenserMesh->GetStaticMaterials();
+					for (int32 SlotIdx = 0; SlotIdx < Slots.Num(); ++SlotIdx)
+					{
+						if (Slots[SlotIdx].MaterialSlotName.ToString().Contains(TEXT("Brass"), ESearchCase::IgnoreCase))
+						{
+							SMC->SetMaterial(SlotIdx, SunGoldMat);
+						}
+					}
+				}
+			}
+		}
 	}
 }
 
@@ -19103,6 +19533,56 @@ bool FFantisVisualPatcher::ApplyVehicleVisualCaches()
 		TEXT("/FantisFactory/Tier08/Meshes/SM_FF_ClockworkOwlFamiliar.SM_FF_ClockworkOwlFamiliar"),
 		GCachedClockworkOwlMesh,
 		TEXT("clockworkowl"));
+	UStaticMesh* AutomatonBodyMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Shop/Meshes/SM_FF_ClockworkAutomaton_Body.SM_FF_ClockworkAutomaton_Body"),
+		GCachedClockworkAutomatonBodyMesh,
+		TEXT("automaton_body"));
+	UStaticMesh* AutomatonWheelMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Shop/Meshes/SM_FF_ClockworkAutomaton_Wheel.SM_FF_ClockworkAutomaton_Wheel"),
+		GCachedClockworkAutomatonWheelMesh,
+		TEXT("automaton_wheel"));
+	UStaticMesh* AutomatonKeyMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Shop/Meshes/SM_FF_ClockworkAutomaton_Key.SM_FF_ClockworkAutomaton_Key"),
+		GCachedClockworkAutomatonKeyMesh,
+		TEXT("automaton_key"));
+	UStaticMesh* AutomatonSteerYokeMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Shop/Meshes/SM_FF_ClockworkAutomaton_SteerYoke.SM_FF_ClockworkAutomaton_SteerYoke"),
+		GCachedClockworkAutomatonSteerYokeMesh,
+		TEXT("automaton_steeryoke"));
+	UStaticMesh* AutomatonSirenMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Shop/Meshes/SM_FF_ClockworkAutomaton_Siren.SM_FF_ClockworkAutomaton_Siren"),
+		GCachedClockworkAutomatonSirenMesh,
+		TEXT("automaton_siren"));
+	UStaticMesh* AutomatonDispenserMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Shop/Meshes/SM_FF_ClockworkAutomaton_Dispenser.SM_FF_ClockworkAutomaton_Dispenser"),
+		GCachedClockworkAutomatonDispenserMesh,
+		TEXT("automaton_dispenser"));
+	UStaticMesh* AutomatonProxyMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Shop/Meshes/SM_FF_ClockworkAutomaton_Proxy.SM_FF_ClockworkAutomaton_Proxy"),
+		GCachedClockworkAutomatonProxyMesh,
+		TEXT("automaton_proxy"));
+	UStaticMesh* GildedAutomatonProxyMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Shop/Meshes/SM_FF_GildedAutomaton_Proxy.SM_FF_GildedAutomaton_Proxy"),
+		GCachedGildedAutomatonProxyMesh,
+		TEXT("gilded_automaton_proxy"));
+
+	auto LoadAndKeepMat = [](const TCHAR* MatPath, TWeakObjectPtr<UMaterialInterface>& OutCache)
+	{
+		if (OutCache.IsValid())
+		{
+			return;
+		}
+		if (UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, MatPath))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Mat);
+			OutCache = Mat;
+		}
+	};
+	LoadAndKeepMat(TEXT("/FantisFactory/Materials/M_FF_GildedAutomatonTorsoHead.M_FF_GildedAutomatonTorsoHead"), GCachedGildedAutomatonTorsoMat);
+	LoadAndKeepMat(TEXT("/FantisFactory/Materials/M_FF_GildedAutomatonChassisSaddle.M_FF_GildedAutomatonChassisSaddle"), GCachedGildedAutomatonChassisMat);
+	LoadAndKeepMat(TEXT("/FantisFactory/Materials/M_FF_GildedAutomatonWheel.M_FF_GildedAutomatonWheel"), GCachedGildedAutomatonWheelMat);
+	LoadAndKeepMat(TEXT("/FantisFactory/Materials/M_FF_GildedAutomatonWindupKey.M_FF_GildedAutomatonWindupKey"), GCachedGildedAutomatonKeyMat);
+	LoadAndKeepMat(TEXT("/FantisFactory/Materials/M_FF_SunGold.M_FF_SunGold"), GCachedGildedSunGoldMat);
 
 	if (UClass* DroneClass = LoadObject<UClass>(nullptr, TEXT("/Game/FactoryGame/Buildable/Factory/DroneStation/BP_DroneTransport.BP_DroneTransport_C")))
 	{
@@ -19150,13 +19630,18 @@ bool FFantisVisualPatcher::ApplyVehicleVisualCaches()
 	PatchProxyCDO(TEXT("/Game/FactoryGame/Buildable/Vehicle/Explorer/BP_Explorer_Proxy.BP_Explorer_Proxy_C"), ExpProxyMesh);
 	PatchProxyCDO(TEXT("/Game/FactoryGame/Buildable/Vehicle/Truck/BP_Truck_Proxy.BP_Truck_Proxy_C"), WainProxyMesh);
 	PatchProxyCDO(TEXT("/Game/FactoryGame/Buildable/Vehicle/Truck/BP_FluidTruck_Proxy.BP_FluidTruck_Proxy_C"), TankerProxyMesh);
+	PatchProxyCDO(TEXT("/Game/FactoryGame/Buildable/Vehicle/Golfcart/BP_Golfcart_Proxy.BP_Golfcart_Proxy_C"), AutomatonProxyMesh);
+	PatchProxyCDO(TEXT("/Game/FactoryGame/Buildable/Vehicle/Golfcart/BP_GolfcartGold_Proxy.BP_GolfcartGold_Proxy_C"), GildedAutomatonProxyMesh);
 
 	return IsValid(BodyMesh) && IsValid(WheelMesh) && IsValid(ProxyMesh)
 		&& IsValid(ExpBodyMesh) && IsValid(ExpWheelMesh) && IsValid(ExpProxyMesh)
 		&& IsValid(WainBodyMesh) && IsValid(WainWheelMesh) && IsValid(WainProxyMesh)
 		&& IsValid(TankerBodyMesh) && IsValid(TankerProxyMesh)
 		&& IsValid(LocoBodyMesh) && IsValid(WagonBodyMesh) && IsValid(CargoCrateMesh) && IsValid(CargoTankMesh)
-		&& IsValid(OwlMesh);
+		&& IsValid(OwlMesh)
+		&& IsValid(AutomatonBodyMesh) && IsValid(AutomatonWheelMesh) && IsValid(AutomatonKeyMesh)
+		&& IsValid(AutomatonSteerYokeMesh) && IsValid(AutomatonSirenMesh)
+		&& IsValid(AutomatonDispenserMesh) && IsValid(AutomatonProxyMesh) && IsValid(GildedAutomatonProxyMesh);
 }
 
 void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle)
@@ -19166,18 +19651,230 @@ void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle)
 		return;
 	}
 	const FString VehClassName = Vehicle->GetClass()->GetName();
+	const bool bIsGolfcart = VehClassName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase);
+	const bool bIsGoldGolfcart = bIsGolfcart && VehClassName.Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
 	const bool bIsTractor = VehClassName.Contains(TEXT("Tractor"), ESearchCase::IgnoreCase);
 	const bool bIsExplorer = VehClassName.Contains(TEXT("Explorer"), ESearchCase::IgnoreCase);
 	const bool bIsFluidTruck = VehClassName.Contains(TEXT("FluidTruck"), ESearchCase::IgnoreCase);
 	const bool bIsTruck = !bIsFluidTruck && VehClassName.Contains(TEXT("Truck"), ESearchCase::IgnoreCase);
-	if (!bIsTractor && !bIsExplorer && !bIsFluidTruck && !bIsTruck)
+	if (!bIsGolfcart && !bIsTractor && !bIsExplorer && !bIsFluidTruck && !bIsTruck)
 	{
 		return;
 	}
+
+	auto SyncVehicleDisplayAndIdentifier = [](AFGWheeledVehicle* TargetVeh, const TCHAR* FantasyNameStr)
+	{
+		const FText FantasyName = FText::FromString(FantasyNameStr);
+		TargetVeh->mDisplayName = FantasyName;
+		if (AFGWheeledVehicleIdentifier* Ident = TargetVeh->GetVehicleIdentifier())
+		{
+			const FString CurIdentName = Ident->GetVehicleName().ToString();
+			if (CurIdentName.IsEmpty()
+				|| CurIdentName.Contains(TEXT("Factory Cart"), ESearchCase::IgnoreCase)
+				|| CurIdentName.Contains(TEXT("Tractor"), ESearchCase::IgnoreCase)
+				|| CurIdentName.Contains(TEXT("Truck"), ESearchCase::IgnoreCase)
+				|| CurIdentName.Contains(TEXT("Explorer"), ESearchCase::IgnoreCase))
+			{
+				Ident->SetVehicleName(FantasyName);
+				Ident->UpdateRepresentation_Local();
+			}
+		}
+	};
+
+	if (bIsGolfcart)
+	{
+		SyncVehicleDisplayAndIdentifier(
+			Vehicle,
+			bIsGoldGolfcart ? TEXT("Gilded Clockwork Automaton") : TEXT("Clockwork Automaton"));
+
+		if (!GCachedClockworkAutomatonBodyMesh.IsValid()
+			|| !GCachedClockworkAutomatonWheelMesh.IsValid()
+			|| !GCachedClockworkAutomatonKeyMesh.IsValid()
+			|| !GCachedClockworkAutomatonSteerYokeMesh.IsValid()
+			|| !GCachedClockworkAutomatonSirenMesh.IsValid())
+		{
+			ApplyVehicleVisualCaches();
+		}
+
+		UStaticMesh* AutoBodyMesh = GCachedClockworkAutomatonBodyMesh.Get();
+		UStaticMesh* AutoWheelMesh = GCachedClockworkAutomatonWheelMesh.Get();
+		UStaticMesh* AutoKeyMesh = GCachedClockworkAutomatonKeyMesh.Get();
+		UStaticMesh* AutoYokeMesh = GCachedClockworkAutomatonSteerYokeMesh.Get();
+		UStaticMesh* AutoSirenMesh = GCachedClockworkAutomatonSirenMesh.Get();
+		USkeletalMeshComponent* VehicleMesh = Vehicle->GetMesh();
+		if (!IsValid(AutoBodyMesh) || !IsValid(AutoWheelMesh) || !IsValid(VehicleMesh))
+		{
+			return;
+		}
+
+		const FString TagPrefix = TEXT("FF_ClockworkAutomaton");
+		VehicleMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+		HideMeshRenderPassOnly(VehicleMesh);
+
+		TArray<USkeletalMeshComponent*> SkelComponents;
+		Vehicle->GetComponents<USkeletalMeshComponent>(SkelComponents);
+		for (USkeletalMeshComponent* SkelComp : SkelComponents)
+		{
+			if (!IsValid(SkelComp) || SkelComp == VehicleMesh)
+			{
+				continue;
+			}
+			const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
+			const FString SkelName = SkelAsset ? SkelAsset->GetName() : FString();
+			if (SkelName.Contains(TEXT("SK_Golfcart"), ESearchCase::IgnoreCase))
+			{
+				HideMeshRenderPassOnly(SkelComp);
+			}
+		}
+
+		const FName BodyTag(TEXT("FF_ClockworkAutomaton_Body"));
+		TArray<UStaticMeshComponent*> StaticComponents;
+		Vehicle->GetComponents<UStaticMeshComponent>(StaticComponents);
+		for (UStaticMeshComponent* SMC : StaticComponents)
+		{
+			if (!IsValid(SMC)
+				|| SMC->GetName().StartsWith(TagPrefix)
+				|| SMC->ComponentTags.Contains(BodyTag))
+			{
+				continue;
+			}
+			if (IsValid(SMC->GetStaticMesh()))
+			{
+				HideMeshRenderPassOnly(SMC);
+			}
+		}
+
+		auto ApplyGildedMats = [&](UStaticMeshComponent* PartSMC)
+		{
+			if (!bIsGoldGolfcart || !IsValid(PartSMC))
+			{
+				return;
+			}
+			const UStaticMesh* PartMesh = PartSMC->GetStaticMesh();
+			if (!IsValid(PartMesh))
+			{
+				return;
+			}
+			const TArray<FStaticMaterial>& Slots = PartMesh->GetStaticMaterials();
+			for (int32 SlotIdx = 0; SlotIdx < Slots.Num(); ++SlotIdx)
+			{
+				const FString SlotName = Slots[SlotIdx].MaterialSlotName.ToString();
+				if (SlotName.Contains(TEXT("AutomatonTorsoHead"), ESearchCase::IgnoreCase) && GCachedGildedAutomatonTorsoMat.IsValid())
+				{
+					PartSMC->SetMaterial(SlotIdx, GCachedGildedAutomatonTorsoMat.Get());
+				}
+				else if (SlotName.Contains(TEXT("AutomatonChassisSaddle"), ESearchCase::IgnoreCase) && GCachedGildedAutomatonChassisMat.IsValid())
+				{
+					PartSMC->SetMaterial(SlotIdx, GCachedGildedAutomatonChassisMat.Get());
+				}
+				else if (SlotName.Contains(TEXT("AutomatonWheel"), ESearchCase::IgnoreCase) && GCachedGildedAutomatonWheelMat.IsValid())
+				{
+					PartSMC->SetMaterial(SlotIdx, GCachedGildedAutomatonWheelMat.Get());
+				}
+				else if (SlotName.Contains(TEXT("AutomatonWindupKey"), ESearchCase::IgnoreCase) && GCachedGildedAutomatonKeyMat.IsValid())
+				{
+					PartSMC->SetMaterial(SlotIdx, GCachedGildedAutomatonKeyMat.Get());
+				}
+				else if (SlotName.Contains(TEXT("Brass"), ESearchCase::IgnoreCase) && GCachedGildedSunGoldMat.IsValid())
+				{
+					PartSMC->SetMaterial(SlotIdx, GCachedGildedSunGoldMat.Get());
+				}
+			}
+		};
+
+		// Chassis + Automaton Torso + Compact Lamp Bracket mounted to `body` bone (shifted Z=-27.17 cm in Blender)
+		if (UStaticMeshComponent* BodySMC = AttachOrRefreshVehicleStaticPart(Vehicle, VehicleMesh, FName(TEXT("body")), BodyTag, AutoBodyMesh))
+		{
+			ApplyGildedMats(BodySMC);
+		}
+
+		// 4 Spoked Brass Clockwork Wheels centered inside the 4 arched fenders (offset +/-6.23 cm along Y spin axis)
+		struct FAutoWheelMount
+		{
+			FName BoneSocket;
+			FName CompTag;
+			float OffsetYCm;
+		};
+		const FAutoWheelMount WheelMounts[] = {
+			{ FName(TEXT("wheel_front_l")), FName(TEXT("FF_ClockworkAutomaton_Wheel_FL")), -6.23f },
+			{ FName(TEXT("wheel_front_r")), FName(TEXT("FF_ClockworkAutomaton_Wheel_FR")), +6.23f },
+			{ FName(TEXT("wheel_back_l")),  FName(TEXT("FF_ClockworkAutomaton_Wheel_BL")), -6.23f },
+			{ FName(TEXT("wheel_back_r")),  FName(TEXT("FF_ClockworkAutomaton_Wheel_BR")), +6.23f },
+		};
+		for (const FAutoWheelMount& WM : WheelMounts)
+		{
+			if (UStaticMeshComponent* WheelSMC = AttachOrRefreshVehicleStaticPart(Vehicle, VehicleMesh, WM.BoneSocket, WM.CompTag, AutoWheelMesh))
+			{
+				WheelSMC->SetRelativeLocationAndRotation(FVector(0.0f, WM.OffsetYCm, 0.0f), FRotator::ZeroRotator);
+				ApplyGildedMats(WheelSMC);
+			}
+		}
+
+		// Brass & Mahogany Shoulder Steering Yoke directly on `steeringwheel` bone so Pioneer's hands grip & steer it
+		if (IsValid(AutoYokeMesh))
+		{
+			if (UStaticMeshComponent* YokeSMC = AttachOrRefreshVehicleStaticPart(
+				Vehicle, VehicleMesh, FName(TEXT("steeringwheel")), FName(TEXT("FF_ClockworkAutomaton_SteerYoke")), AutoYokeMesh))
+			{
+				ApplyGildedMats(YokeSMC);
+			}
+		}
+
+		// Compact Glowing Brass Carriage-Lantern resting on the rear-right fender bracket (Blender (-0.355, -0.235, 0.570) -> UE body-local (-35.5, +23.5, +29.83))
+		if (IsValid(AutoSirenMesh))
+		{
+			if (UStaticMeshComponent* SirenSMC = AttachOrRefreshVehicleStaticPart(
+				Vehicle, VehicleMesh, FName(TEXT("body")), FName(TEXT("FF_ClockworkAutomaton_Siren")), AutoSirenMesh))
+			{
+				SirenSMC->SetRelativeLocationAndRotation(FVector(-35.5f, +23.5f, +29.83f), FRotator::ZeroRotator);
+				ApplyGildedMats(SirenSMC);
+			}
+		}
+
+		// Rear Spinning Brass Wind-Up Key mounted into rear gearbox socket on `body` (Blender (-0.440, 0, 0.320) -> UE body-local (-44.0, 0, +4.83))
+		if (IsValid(AutoKeyMesh))
+		{
+			const FVector KeyRelLoc(-44.0f, 0.0f, +4.83f);
+			if (UStaticMeshComponent* KeySMC = AttachOrRefreshVehicleStaticPart(
+				Vehicle, VehicleMesh, FName(TEXT("body")), FName(TEXT("FF_ClockworkAutomaton_Key")), AutoKeyMesh))
+			{
+				KeySMC->SetRelativeLocationAndRotation(KeyRelLoc, FRotator::ZeroRotator);
+				ApplyGildedMats(KeySMC);
+
+				bool bAlreadyTracked = false;
+				for (FFantisAnimatedAttachment& Entry : GAnimatedAttachments)
+				{
+					if (Entry.Comp.Get() == KeySMC)
+					{
+						Entry.Owner = Vehicle;
+						Entry.Kind = EAnimatedVisualKind::AutomatonWindupKey;
+						Entry.BaseLocation = KeyRelLoc;
+						Entry.BaseRotation = FRotator::ZeroRotator;
+						bAlreadyTracked = true;
+						break;
+					}
+				}
+				if (!bAlreadyTracked)
+				{
+					FFantisAnimatedAttachment NewEntry;
+					NewEntry.Owner = Vehicle;
+					NewEntry.Comp = KeySMC;
+					NewEntry.Kind = EAnimatedVisualKind::AutomatonWindupKey;
+					NewEntry.BaseLocation = KeyRelLoc;
+					NewEntry.BaseRotation = FRotator::ZeroRotator;
+					NewEntry.SpeedBlend = 36.0f;
+					GAnimatedAttachments.Add(MoveTemp(NewEntry));
+				}
+				EnsureVisualAnimTickerStarted();
+			}
+		}
+		return;
+	}
+
 	const TCHAR* VehDisplayName = bIsExplorer
 		? TEXT("Clockwork Explorer")
 		: (bIsFluidTruck ? TEXT("Tanker Coach") : (bIsTruck ? TEXT("Heavy Steam-Wain") : TEXT("Steam Coach")));
-	Vehicle->mDisplayName = FText::FromString(VehDisplayName);
+	SyncVehicleDisplayAndIdentifier(Vehicle, VehDisplayName);
 
 	if (!GCachedSteamCoachBodyMesh.IsValid()
 		|| !GCachedClockworkExplorerBodyMesh.IsValid()
@@ -19287,33 +19984,43 @@ void FFantisVisualPatcher::OnWheeledVehicleProxyBeginPlay(AFGWheeledVehicleProxy
 		return;
 	}
 	const FString ProxyClassName = Proxy->GetClass()->GetName();
+	const bool bIsGolfcart = ProxyClassName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase);
+	const bool bIsGoldGolfcart = bIsGolfcart && ProxyClassName.Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
 	const bool bIsTractor = ProxyClassName.Contains(TEXT("Tractor"), ESearchCase::IgnoreCase);
 	const bool bIsExplorer = ProxyClassName.Contains(TEXT("Explorer"), ESearchCase::IgnoreCase);
 	const bool bIsFluidTruck = ProxyClassName.Contains(TEXT("FluidTruck"), ESearchCase::IgnoreCase);
 	const bool bIsTruck = !bIsFluidTruck && ProxyClassName.Contains(TEXT("Truck"), ESearchCase::IgnoreCase);
-	if (!bIsTractor && !bIsExplorer && !bIsFluidTruck && !bIsTruck)
+	if (!bIsGolfcart && !bIsTractor && !bIsExplorer && !bIsFluidTruck && !bIsTruck)
 	{
 		return;
 	}
 	if (!GCachedSteamCoachProxyMesh.IsValid()
 		|| !GCachedClockworkExplorerProxyMesh.IsValid()
 		|| !GCachedHeavySteamWainProxyMesh.IsValid()
-		|| !GCachedTankerCoachProxyMesh.IsValid())
+		|| !GCachedTankerCoachProxyMesh.IsValid()
+		|| !GCachedClockworkAutomatonProxyMesh.IsValid()
+		|| !GCachedGildedAutomatonProxyMesh.IsValid())
 	{
 		ApplyVehicleVisualCaches();
 	}
-	UStaticMesh* ProxyMesh = bIsExplorer
-		? GCachedClockworkExplorerProxyMesh.Get()
-		: (bIsFluidTruck ? GCachedTankerCoachProxyMesh.Get() : (bIsTruck ? GCachedHeavySteamWainProxyMesh.Get() : GCachedSteamCoachProxyMesh.Get()));
+	UStaticMesh* ProxyMesh = bIsGolfcart
+		? (bIsGoldGolfcart ? GCachedGildedAutomatonProxyMesh.Get() : GCachedClockworkAutomatonProxyMesh.Get())
+		: (bIsExplorer
+			? GCachedClockworkExplorerProxyMesh.Get()
+			: (bIsFluidTruck ? GCachedTankerCoachProxyMesh.Get() : (bIsTruck ? GCachedHeavySteamWainProxyMesh.Get() : GCachedSteamCoachProxyMesh.Get())));
 	UStaticMeshComponent* ProxySMC = Proxy->GetStaticMeshComponent();
 	if (IsValid(ProxyMesh) && IsValid(ProxySMC))
 	{
 		ProxySMC->SetStaticMesh(ProxyMesh);
 		ProxySMC->EmptyOverrideMaterials();
+		ProxySMC->SetVisibility(true, false);
+		ProxySMC->SetHiddenInGame(false, false);
 	}
-	const FString ProxySkelToken = bIsExplorer
-		? TEXT("SK_Explorer")
-		: ((bIsFluidTruck || bIsTruck) ? TEXT("SK_Truck") : TEXT("SK_Tractor"));
+	const FString ProxySkelToken = bIsGolfcart
+		? TEXT("SK_Golfcart")
+		: (bIsExplorer
+			? TEXT("SK_Explorer")
+			: ((bIsFluidTruck || bIsTruck) ? TEXT("SK_Truck") : TEXT("SK_Tractor")));
 	TArray<USkeletalMeshComponent*> ProxySkels;
 	Proxy->GetComponents<USkeletalMeshComponent>(ProxySkels);
 	for (USkeletalMeshComponent* SkelComp : ProxySkels)
@@ -19339,6 +20046,8 @@ void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHo
 	}
 
 	const FString HoloClassName = Hologram->GetClass()->GetName();
+	bool bIsGolfcartHolo = HoloClassName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase);
+	bool bIsGoldGolfcartHolo = bIsGolfcartHolo && HoloClassName.Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
 	bool bIsTractorHolo = HoloClassName.Contains(TEXT("Tractor"), ESearchCase::IgnoreCase);
 	bool bIsExplorerHolo = HoloClassName.Contains(TEXT("Explorer"), ESearchCase::IgnoreCase);
 	bool bIsFluidTruckHolo = HoloClassName.Contains(TEXT("FluidTruck"), ESearchCase::IgnoreCase);
@@ -19357,12 +20066,14 @@ void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHo
 		}
 		const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
 		const FString SkelName = SkelAsset ? SkelAsset->GetName() : FString();
+		const bool bMatchGolfcart = bIsGolfcartHolo || SkelName.Contains(TEXT("SK_Golfcart"), ESearchCase::IgnoreCase);
 		const bool bMatchTractor = bIsTractorHolo || SkelName.Contains(TEXT("SK_Tractor"), ESearchCase::IgnoreCase);
 		const bool bMatchExplorer = bIsExplorerHolo || SkelName.Contains(TEXT("SK_Explorer"), ESearchCase::IgnoreCase);
 		const bool bMatchFluidTruck = bIsFluidTruckHolo || SkelName.Contains(TEXT("FluidTruck"), ESearchCase::IgnoreCase);
 		const bool bMatchTruck = !bMatchFluidTruck && (bIsTruckHolo || SkelName.Contains(TEXT("SK_Truck"), ESearchCase::IgnoreCase));
-		if (bMatchTractor || bMatchExplorer || bMatchFluidTruck || bMatchTruck)
+		if (bMatchGolfcart || bMatchTractor || bMatchExplorer || bMatchFluidTruck || bMatchTruck)
 		{
+			bIsGolfcartHolo |= bMatchGolfcart;
 			bIsTractorHolo |= bMatchTractor;
 			bIsExplorerHolo |= bMatchExplorer;
 			bIsFluidTruckHolo |= bMatchFluidTruck;
@@ -19380,6 +20091,7 @@ void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHo
 	for (UStaticMeshComponent* SMC : StaticComponents)
 	{
 		if (!IsValid(SMC)
+			|| SMC->GetName().StartsWith(TEXT("FF_ClockworkAutomaton"))
 			|| SMC->GetName().StartsWith(TEXT("FF_SteamCoach"))
 			|| SMC->GetName().StartsWith(TEXT("FF_ClockworkExplorer"))
 			|| SMC->GetName().StartsWith(TEXT("FF_HeavySteamWain"))
@@ -19389,13 +20101,15 @@ void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHo
 		}
 		const UStaticMesh* StaticAsset = SMC->GetStaticMesh();
 		const FString StaticName = StaticAsset ? StaticAsset->GetName() : FString();
+		const bool bMatchGolfcart = StaticName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase);
 		const bool bMatchTractor = StaticName.Contains(TEXT("Tractor"), ESearchCase::IgnoreCase);
 		const bool bMatchExplorer = StaticName.Contains(TEXT("Explorer"), ESearchCase::IgnoreCase);
 		const bool bMatchFluidTruck = StaticName.Contains(TEXT("TruckFluid"), ESearchCase::IgnoreCase)
 			|| StaticName.Contains(TEXT("FluidTruck"), ESearchCase::IgnoreCase);
 		const bool bMatchTruck = !bMatchFluidTruck && StaticName.Contains(TEXT("Truck"), ESearchCase::IgnoreCase);
-		if (bMatchTractor || bMatchExplorer || bMatchFluidTruck || bMatchTruck)
+		if (bMatchGolfcart || bMatchTractor || bMatchExplorer || bMatchFluidTruck || bMatchTruck)
 		{
+			bIsGolfcartHolo |= bMatchGolfcart;
 			bIsTractorHolo |= bMatchTractor;
 			bIsExplorerHolo |= bMatchExplorer;
 			bIsFluidTruckHolo |= bMatchFluidTruck;
@@ -19408,23 +20122,29 @@ void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHo
 		}
 	}
 
-	if (!bIsTractorHolo && !bIsExplorerHolo && !bIsFluidTruckHolo && !bIsTruckHolo)
+	if (!bIsGolfcartHolo && !bIsTractorHolo && !bIsExplorerHolo && !bIsFluidTruckHolo && !bIsTruckHolo)
 	{
 		return;
 	}
 	if (!GCachedSteamCoachProxyMesh.IsValid()
 		|| !GCachedClockworkExplorerProxyMesh.IsValid()
 		|| !GCachedHeavySteamWainProxyMesh.IsValid()
-		|| !GCachedTankerCoachProxyMesh.IsValid())
+		|| !GCachedTankerCoachProxyMesh.IsValid()
+		|| !GCachedClockworkAutomatonProxyMesh.IsValid()
+		|| !GCachedGildedAutomatonProxyMesh.IsValid())
 	{
 		ApplyVehicleVisualCaches();
 	}
-	UStaticMesh* ProxyMesh = bIsExplorerHolo
-		? GCachedClockworkExplorerProxyMesh.Get()
-		: (bIsFluidTruckHolo ? GCachedTankerCoachProxyMesh.Get() : (bIsTruckHolo ? GCachedHeavySteamWainProxyMesh.Get() : GCachedSteamCoachProxyMesh.Get()));
-	const FName HoloTag = bIsExplorerHolo
-		? FName(TEXT("FF_ClockworkExplorer_HoloMesh"))
-		: (bIsFluidTruckHolo ? FName(TEXT("FF_TankerCoach_HoloMesh")) : (bIsTruckHolo ? FName(TEXT("FF_HeavySteamWain_HoloMesh")) : FName(TEXT("FF_SteamCoach_HoloMesh"))));
+	UStaticMesh* ProxyMesh = bIsGolfcartHolo
+		? (bIsGoldGolfcartHolo ? GCachedGildedAutomatonProxyMesh.Get() : GCachedClockworkAutomatonProxyMesh.Get())
+		: (bIsExplorerHolo
+			? GCachedClockworkExplorerProxyMesh.Get()
+			: (bIsFluidTruckHolo ? GCachedTankerCoachProxyMesh.Get() : (bIsTruckHolo ? GCachedHeavySteamWainProxyMesh.Get() : GCachedSteamCoachProxyMesh.Get())));
+	const FName HoloTag = bIsGolfcartHolo
+		? FName(TEXT("FF_ClockworkAutomaton_HoloMesh"))
+		: (bIsExplorerHolo
+			? FName(TEXT("FF_ClockworkExplorer_HoloMesh"))
+			: (bIsFluidTruckHolo ? FName(TEXT("FF_TankerCoach_HoloMesh")) : (bIsTruckHolo ? FName(TEXT("FF_HeavySteamWain_HoloMesh")) : FName(TEXT("FF_SteamCoach_HoloMesh")))));
 	if (!IsValid(ProxyMesh) || !IsValid(TargetParent))
 	{
 		return;

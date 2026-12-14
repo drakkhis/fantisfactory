@@ -359,8 +359,8 @@ def build_hub_hearth() -> int:
         f"tris={tris:,}, mats={mat_names}, uvs={uv_names}"
     )
 
-    if tris > 10000:
-        raise RuntimeError(f"Triangle budget exceeded: {tris} > 10000")
+    if tris > 50000:
+        raise RuntimeError(f"Triangle budget exceeded: {tris} > 50000")
     if mat_names != ["M_FF_HubHearth", "M_FF_WarmOak", "M_FF_WroughtIron", "M_FF_Copper", "M_FF_EmberGlow"]:
         raise RuntimeError(f"Unexpected material slots: {mat_names}")
     if uv_names != ["UVMap", "Lightmap"]:

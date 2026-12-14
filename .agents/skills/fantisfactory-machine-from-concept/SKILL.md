@@ -93,7 +93,7 @@ Validate or run **Clay Render -> `/free` -> Coarse Mesh + Direct3D-V3 (2M) -> 50
 
 ## Phase 3 — Headless Blender Decimate + Cycles High→Low Bake
 
-In Blender `5.3.0`, Collapse-decimate a clean copy of the `2M` sculpt down to the machine's LOD0 target (**`25,000` tris** for intricate gear/cage/pipe hero machines matching vanilla Satisfactory `21.8k–44.5k` + UE5 auto-LODs; **`12,000` tris** for simple boxy buildings; **`5,000` tris** for props/logistics), bake **`NormalDX (-Y)` + `AO` from `2M`**, transfer **`BaseColor` + `Roughness` (`0.25` min floor) + `Metallic` from the pristine `50k` UltraTex mesh**, add `UV1 Lightmap` + white `Col`, and render an HDRI QA check:
+In Blender `5.3.0`, Collapse-decimate a clean copy of the `2M` sculpt down to the asset's LOD0 target (**`40,000–50,000` tris** High-Poly Hero Tier for hero vehicles, Keep/Spire landmarks, and centerpiece Direct3D-V3 sculpts with UE5 auto-LODs; **`25,000` tris** for intricate gear/cage/pipe hero machines matching vanilla Satisfactory `21.8k–44.5k`; **`12,000` tris** for simple boxy buildings; **`5,000` tris** for spammable props/logistics), bake **`NormalDX (-Y)` + `AO` from `2M`**, transfer **`BaseColor` + `Roughness` (`0.25` min floor) + `Metallic` from the pristine `50k` UltraTex mesh**, add `UV1 Lightmap` + white `Col`, and render an HDRI QA check:
 
 ```bash
 /usr/bin/blender --background --python-exit-code 1 --python \
@@ -124,7 +124,7 @@ Create and run `tools/models/build_<tier>_<machine_slug>.py` using the template 
 3. **Collisions & Sockets ("Rigging" Note):** Standard FantisFactory machines are StaticMeshes (`SM_FF_*`, no skeletal armature): attach convex **`UCX_<SM_Name>_01..N`** collision hulls, **`SOCKET_foot_01..0N`** empties (`Z = +1.00 m`) if `UFGFactoryLegsComponent` exists, and crown-only VFX/audio **`SOCKET_*`** empties. If a machine requires animated moving parts (windmill sails, waterwheels, flywheels), author those as separate sub-meshes or custom C++ components rather than skinning the AI shell.
 4. Export via `toolkit.cmd_validate_export(OUT_BLEND, OUT_FBX)` (also runs `zfighting_fix.resolve_zfighting`) and generate icons + 3-angle `QA_*.png` sheet (`mp.render_qa_sheet`). *(Export a `2 cm` buried `<SM_Name>_VfxSockets.fbx` if suppressing/relocating vanilla VAT VFX.)*
 
-**Exit Gate:** Total tris within tier/complexity target (`<= 28,000` intricate hero machines / `<= 12,000` simple machines / `<= 5,000` props), `validate-export` exits `0`, `Export_Model` contains only `SM_*`, `UCX_*`, `SOCKET_*`, `LOD_*`.
+**Exit Gate:** Total tris within tier/complexity target (`<= 50,000` High-Poly Hero vehicles/Direct3D-V3 heroes / `<= 28,000` intricate hero machines / `<= 12,000` simple machines / `<= 5,000` spammable props), `validate-export` exits `0`, `Export_Model` contains only `SM_*`, `UCX_*`, `SOCKET_*`, `LOD_*`.
 
 ---
 

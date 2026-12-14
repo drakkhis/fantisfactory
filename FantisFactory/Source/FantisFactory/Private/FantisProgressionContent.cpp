@@ -3944,13 +3944,26 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Fine crystalline Silica suspended in Pure Spring Water during pressurized alchemical quartz refinement."),
 		  nullptr, nullptr, nullptr, TEXT("Desc_DissolvedSilica") },
 		{ TEXT("/Game/FactoryGame/Resource/Equipment/GolfCart/Desc_GolfCart.Desc_GolfCart_C"),
-		  TEXT("Guild Clockwork Cart"), TEXT("Guild Cart"),
-		  TEXT("Compact brass-and-oak guild runabout engineered for swift travel across paved stone courtyards and workshop terraces."),
-		  nullptr, nullptr, nullptr, TEXT("Desc_GolfCart") },
+		  TEXT("Clockwork Automaton"), TEXT("Automaton"),
+		  TEXT("A brass-and-copper wind-up guild automaton built on four spoked clockwork wheels with a quilted leather piggyback saddle and shoulder steering handles."),
+		  TEXT("/FantisFactory/Shop/Meshes/SM_FF_ClockworkAutomaton_Proxy.SM_FF_ClockworkAutomaton_Proxy"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ClockworkAutomaton_256.T_Icon_ClockworkAutomaton_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ClockworkAutomaton_512.T_Icon_ClockworkAutomaton_512"),
+		  TEXT("Desc_GolfCart") },
 		{ TEXT("/Game/FactoryGame/Resource/Equipment/GolfCart/Desc_GolfCartGold.Desc_GolfCartGold_C"),
-		  TEXT("Gilded Clockwork Cart"), TEXT("Gilded Cart"),
-		  TEXT("Masterwork Sun-Gold-plated guild runabout awarded only to the realm's most accomplished Grand Artificers."),
-		  nullptr, nullptr, nullptr, TEXT("Desc_GolfCartGold") },
+		  TEXT("Gilded Clockwork Automaton"), TEXT("Gilded Bot"),
+		  TEXT("A masterwork Sun-Gold-plated clockwork automaton upholstered in crimson guild leather, awarded only to the realm's most accomplished Grand Artificers."),
+		  TEXT("/FantisFactory/Shop/Meshes/SM_FF_GildedAutomaton_Proxy.SM_FF_GildedAutomaton_Proxy"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_GildedAutomaton_256.T_Icon_GildedAutomaton_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_GildedAutomaton_512.T_Icon_GildedAutomaton_512"),
+		  TEXT("Desc_GolfCartGold") },
+		{ TEXT("/Game/FactoryGame/Buildable/Vehicle/Golfcart/Desc_VehiclePath_FactoryCart.Desc_VehiclePath_FactoryCart_C"),
+		  TEXT("Clockwork Automaton Path"), TEXT("Automaton Path"),
+		  TEXT("Recorded guild route marker guiding automated Clockwork Automatons through workshops and courtyards."),
+		  nullptr,
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ClockworkAutomaton_256.T_Icon_ClockworkAutomaton_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ClockworkAutomaton_512.T_Icon_ClockworkAutomaton_512"),
+		  TEXT("Desc_VehiclePath_FactoryCart") },
 		{ TEXT("/Game/FactoryGame/Buildable/Vehicle/Cyberwagon/Desc_CyberWagon.Desc_CyberWagon_C"),
 		  TEXT("Ironclad Relic Cart"), TEXT("Relic Cart"),
 		  TEXT("Suspiciously angular wrought-iron carriage forged from forgotten guild plans. Indestructible, if somewhat boxy."),
@@ -4414,6 +4427,10 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Heavy Steam-Wain Path"),
 		  TEXT("Recorded guild route marker guiding automated Heavy Steam-Wains and Tanker Coaches between depots."),
 		  TEXT("Build_VehiclePath_Truck") },
+		{ TEXT("/Game/FactoryGame/Buildable/Vehicle/Golfcart/Build_VehiclePath_FactoryCart.Build_VehiclePath_FactoryCart_C"),
+		  TEXT("Clockwork Automaton Path"),
+		  TEXT("Recorded guild route marker guiding automated Clockwork Automatons through workshops and courtyards."),
+		  TEXT("Build_VehiclePath_FactoryCart") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/PriorityPowerSwitch/Build_PriorityPowerSwitch.Build_PriorityPowerSwitch_C"),
 		  TEXT("Priority Cut-Off Lever"),
 		  TEXT("Runic priority relay pedestal with an indexed bronze selector dial that sheds lower-priority circuits automatically before overloading."),
@@ -5194,6 +5211,31 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		TEXT("Clockwork Explorer"),
 		TEXT("High-traction clockwork-and-mahogany scout buggy engineered for steep mountain trails and frontier relic surveys."),
 		TEXT("BP_Explorer"));
+	ApplyVehicleMetadata(
+		TEXT("/Game/FactoryGame/Buildable/Vehicle/Truck/BP_Truck.BP_Truck_C"),
+		TEXT("Heavy Steam-Wain"),
+		TEXT("Six-wheeled armored steam freight wain hauling heavy guild cargoes across long overland routes."),
+		TEXT("BP_Truck"));
+	ApplyVehicleMetadata(
+		TEXT("/Game/FactoryGame/Buildable/Vehicle/Truck/BP_FluidTruck.BP_FluidTruck_C"),
+		TEXT("Tanker Coach"),
+		TEXT("Pressurized copper-and-oak overland tanker hauling bulk alchemical fluids between Fluid Coach Depots."),
+		TEXT("BP_FluidTruck"));
+	ApplyVehicleMetadata(
+		TEXT("/Game/FactoryGame/Buildable/Vehicle/Golfcart/BP_Golfcart.BP_Golfcart_C"),
+		TEXT("Clockwork Automaton"),
+		TEXT("A brass-and-copper wind-up guild automaton built on four spoked clockwork wheels with a quilted leather piggyback saddle and shoulder steering handles."),
+		TEXT("BP_Golfcart"));
+	ApplyVehicleMetadata(
+		TEXT("/Game/FactoryGame/Buildable/Vehicle/Golfcart/BP_GolfcartGold.BP_GolfcartGold_C"),
+		TEXT("Gilded Clockwork Automaton"),
+		TEXT("A masterwork Sun-Gold-plated clockwork automaton upholstered in crimson guild leather, awarded only to the realm's most accomplished Grand Artificers."),
+		TEXT("BP_GolfcartGold"));
+	ApplyVehicleMetadata(
+		TEXT("/Game/FactoryGame/Buildable/Vehicle/Cyberwagon/Testa_BP_WB.Testa_BP_WB_C"),
+		TEXT("Ironclad Relic Cart"),
+		TEXT("Suspiciously angular wrought-iron carriage forged from forgotten guild plans. Indestructible, if somewhat boxy."),
+		TEXT("Testa_BP_WB"));
 
 	// 8. Timber-and-stone Tier 0-1 building & customizer recipe cost overhaul
 	auto ApplyBuildingCost = [](const TCHAR* Path, std::initializer_list<FRecipeIngredientSpec> List, const TCHAR* Label)
@@ -6546,6 +6588,9 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		TEXT("/Game/FactoryGame/Recipes/Vehicle/Recipe_FluidTruck.Recipe_FluidTruck_C"),
 		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_FluidTruckStation.Recipe_FluidTruckStation_C"),
 		TEXT("/Game/FactoryGame/Buildable/Vehicle/Truck/Recipe_VehiclePath_Truck.Recipe_VehiclePath_Truck_C"),
+		TEXT("/Game/FactoryGame/Recipes/Vehicle/Recipe_FactoryCart.Recipe_FactoryCart_C"),
+		TEXT("/Game/FactoryGame/Recipes/Vehicle/Recipe_GoldenCart.Recipe_GoldenCart_C"),
+		TEXT("/Game/FactoryGame/Buildable/Vehicle/Golfcart/Recipe_VehiclePath_FactoryCart.Recipe_VehiclePath_FactoryCart_C"),
 		TEXT("/Game/FactoryGame/Recipes/Equipment/Recipe_JetPack.Recipe_JetPack_C"),
 		TEXT("/Game/FactoryGame/Recipes/Manufacturer/Recipe_HighSpeedConnector.Recipe_HighSpeedConnector_C"),
 		TEXT("/Game/FactoryGame/Recipes/Equipment/Recipe_GunpowderMK2.Recipe_GunpowderMK2_C"),
@@ -9653,12 +9698,12 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 	};
 	static const FShopNoveltyTextSpec kShopNoveltyTexts[] = {
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_FactoryCart.ResourceSink_FactoryCart_C"),
-		  TEXT("Guild Clockwork Cart"),
-		  TEXT("Compact brass-and-oak guild runabout engineered for swift travel across paved stone courtyards and workshop terraces."),
+		  TEXT("Clockwork Automaton"),
+		  TEXT("A brass-and-copper wind-up guild automaton on four spoked clockwork wheels with a quilted leather piggyback saddle and shoulder steering handles."),
 		  TEXT("Shop_FactoryCart") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_GoldenCart.ResourceSink_GoldenCart_C"),
-		  TEXT("Gilded Clockwork Cart"),
-		  TEXT("How did you accumulate this many Guild Writs? Regardless, Grand Artificer, you have earned this gilded runabout."),
+		  TEXT("Gilded Clockwork Automaton"),
+		  TEXT("How did you accumulate this many Guild Writs? Regardless, Grand Artificer, you have earned this Sun-Gold-plated clockwork automaton."),
 		  TEXT("Shop_GoldenCart") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_CyberWagon.ResourceSink_CyberWagon_C"),
 		  TEXT("Ironclad Relic Cart"),

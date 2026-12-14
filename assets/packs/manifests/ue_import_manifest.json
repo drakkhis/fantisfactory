@@ -1228,6 +1228,222 @@
         "PaintNeutralLuma": 0.32,
         "PaintFinishInfluence": 0.85
       }
+    },
+    {
+      "name": "M_FF_AutomatonTorsoHead",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/AutomatonTorsoHead",
+      "base_color": "assets/textures/custom/automaton_torso_head/T_FF_AutomatonTorsoHead_BaseColor.png",
+      "normal_dx": "assets/textures/custom/automaton_torso_head/T_FF_AutomatonTorsoHead_NormalDX.png",
+      "orm": "assets/textures/custom/automaton_torso_head/T_FF_AutomatonTorsoHead_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.0025,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.05,
+        "RoughnessMax": 0.98,
+        "FarRoughness": 0.5,
+        "DistanceBlendStart": 50000.0,
+        "DistanceBlendRange": 50000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.35,
+        "PaintFinishInfluence": 0.0
+      }
+    },
+    {
+      "name": "M_FF_GildedAutomatonTorsoHead",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/GildedAutomatonTorsoHead",
+      "base_color": "assets/textures/custom/automaton_gilded/T_FF_GildedAutomatonTorsoHead_BaseColor.png",
+      "normal_dx": "assets/textures/custom/automaton_torso_head/T_FF_AutomatonTorsoHead_NormalDX.png",
+      "orm": "assets/textures/custom/automaton_gilded/T_FF_GildedAutomatonTorsoHead_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.0025,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.05,
+        "RoughnessMax": 0.98,
+        "FarRoughness": 0.5,
+        "DistanceBlendStart": 50000.0,
+        "DistanceBlendRange": 50000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.35,
+        "PaintFinishInfluence": 0.0
+      }
+    },
+    {
+      "name": "M_FF_AutomatonChassisSaddle",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/AutomatonChassisSaddle",
+      "base_color": "assets/textures/custom/automaton_chassis_saddle/T_FF_AutomatonChassisSaddle_BaseColor.png",
+      "normal_dx": "assets/textures/custom/automaton_chassis_saddle/T_FF_AutomatonChassisSaddle_NormalDX.png",
+      "orm": "assets/textures/custom/automaton_chassis_saddle/T_FF_AutomatonChassisSaddle_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.0025,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.05,
+        "RoughnessMax": 0.98,
+        "FarRoughness": 0.5,
+        "DistanceBlendStart": 50000.0,
+        "DistanceBlendRange": 50000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.35,
+        "PaintFinishInfluence": 0.0
+      }
+    },
+    {
+      "name": "M_FF_GildedAutomatonChassisSaddle",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/GildedAutomatonChassisSaddle",
+      "base_color": "assets/textures/custom/automaton_gilded/T_FF_GildedAutomatonChassisSaddle_BaseColor.png",
+      "normal_dx": "assets/textures/custom/automaton_chassis_saddle/T_FF_AutomatonChassisSaddle_NormalDX.png",
+      "orm": "assets/textures/custom/automaton_gilded/T_FF_GildedAutomatonChassisSaddle_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.0025,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.05,
+        "RoughnessMax": 0.98,
+        "FarRoughness": 0.5,
+        "DistanceBlendStart": 50000.0,
+        "DistanceBlendRange": 50000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.35,
+        "PaintFinishInfluence": 0.0
+      }
+    },
+    {
+      "name": "M_FF_AutomatonWheel",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/AutomatonWheel",
+      "base_color": "assets/textures/custom/automaton_wheel/T_FF_AutomatonWheel_BaseColor.png",
+      "normal_dx": "assets/textures/custom/automaton_wheel/T_FF_AutomatonWheel_NormalDX.png",
+      "orm": "assets/textures/custom/automaton_wheel/T_FF_AutomatonWheel_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.0025,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.05,
+        "RoughnessMax": 0.98,
+        "FarRoughness": 0.5,
+        "DistanceBlendStart": 50000.0,
+        "DistanceBlendRange": 50000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.35,
+        "PaintFinishInfluence": 0.0
+      }
+    },
+    {
+      "name": "M_FF_GildedAutomatonWheel",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/GildedAutomatonWheel",
+      "base_color": "assets/textures/custom/automaton_gilded/T_FF_GildedAutomatonWheel_BaseColor.png",
+      "normal_dx": "assets/textures/custom/automaton_wheel/T_FF_AutomatonWheel_NormalDX.png",
+      "orm": "assets/textures/custom/automaton_gilded/T_FF_GildedAutomatonWheel_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.0025,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.05,
+        "RoughnessMax": 0.98,
+        "FarRoughness": 0.5,
+        "DistanceBlendStart": 50000.0,
+        "DistanceBlendRange": 50000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.35,
+        "PaintFinishInfluence": 0.0
+      }
+    },
+    {
+      "name": "M_FF_AutomatonWindupKey",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/AutomatonWindupKey",
+      "base_color": "assets/textures/custom/automaton_windup_key/T_FF_AutomatonWindupKey_BaseColor.png",
+      "normal_dx": "assets/textures/custom/automaton_windup_key/T_FF_AutomatonWindupKey_NormalDX.png",
+      "orm": "assets/textures/custom/automaton_windup_key/T_FF_AutomatonWindupKey_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.0025,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.05,
+        "RoughnessMax": 0.98,
+        "FarRoughness": 0.5,
+        "DistanceBlendStart": 50000.0,
+        "DistanceBlendRange": 50000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.35,
+        "PaintFinishInfluence": 0.0
+      }
+    },
+    {
+      "name": "M_FF_GildedAutomatonWindupKey",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/GildedAutomatonWindupKey",
+      "base_color": "assets/textures/custom/automaton_gilded/T_FF_GildedAutomatonWindupKey_BaseColor.png",
+      "normal_dx": "assets/textures/custom/automaton_windup_key/T_FF_AutomatonWindupKey_NormalDX.png",
+      "orm": "assets/textures/custom/automaton_gilded/T_FF_GildedAutomatonWindupKey_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.0025,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.05,
+        "RoughnessMax": 0.98,
+        "FarRoughness": 0.5,
+        "DistanceBlendStart": 50000.0,
+        "DistanceBlendRange": 50000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.35,
+        "PaintFinishInfluence": 0.0
+      }
     }
   ],
   "derived_materials": [],
@@ -7030,6 +7246,26 @@
       "name": "T_Icon_ConservatoryRoof_OutCorner_4m_512",
       "dest_folder": "/FantisFactory/Shop/Icons",
       "file": "assets/exports/shop/icons/T_Icon_ConservatoryRoof_OutCorner_4m_512.png"
+    },
+    {
+      "name": "T_Icon_ClockworkAutomaton_256",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_ClockworkAutomaton_256.png"
+    },
+    {
+      "name": "T_Icon_ClockworkAutomaton_512",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_ClockworkAutomaton_512.png"
+    },
+    {
+      "name": "T_Icon_GildedAutomaton_256",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_GildedAutomaton_256.png"
+    },
+    {
+      "name": "T_Icon_GildedAutomaton_512",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_GildedAutomaton_512.png"
     }
   ],
   "meshes": [
@@ -17285,6 +17521,22 @@
       }
     },
     {
+      "name": "SM_FF_HubLanternPost",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_HubLanternPost.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_HubLantern": "/FantisFactory/Tier00/Materials/M_FF_HubLantern",
+        "M_FF_StoneCobble": "/FantisFactory/Materials/M_FF_StoneCobble",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass"
+      }
+    },
+    {
       "name": "SM_FF_AetherLeyCell",
       "dest_folder": "/FantisFactory/Tier07/Items",
       "fbx": "assets/exports/tier07/items/SM_FF_AetherLeyCell.fbx",
@@ -22343,6 +22595,119 @@
       "materials": {
         "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
         "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks"
+      }
+    },
+    {
+      "name": "SM_FF_ClockworkAutomaton_Body",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_ClockworkAutomaton_Body.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_AutomatonChassisSaddle": "/FantisFactory/Materials/M_FF_AutomatonChassisSaddle",
+        "M_FF_AutomatonTorsoHead": "/FantisFactory/Materials/M_FF_AutomatonTorsoHead",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_ClockworkAutomaton_Wheel",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_ClockworkAutomaton_Wheel.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_AutomatonWheel": "/FantisFactory/Materials/M_FF_AutomatonWheel"
+      }
+    },
+    {
+      "name": "SM_FF_ClockworkAutomaton_Key",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_ClockworkAutomaton_Key.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_AutomatonWindupKey": "/FantisFactory/Materials/M_FF_AutomatonWindupKey"
+      }
+    },
+    {
+      "name": "SM_FF_ClockworkAutomaton_SteerYoke",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_ClockworkAutomaton_SteerYoke.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany"
+      }
+    },
+    {
+      "name": "SM_FF_ClockworkAutomaton_Siren",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_ClockworkAutomaton_Siren.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_ClockworkAutomaton_Dispenser",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_ClockworkAutomaton_Dispenser.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather"
+      }
+    },
+    {
+      "name": "SM_FF_ClockworkAutomaton_Proxy",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_ClockworkAutomaton_Proxy.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_AutomatonChassisSaddle": "/FantisFactory/Materials/M_FF_AutomatonChassisSaddle",
+        "M_FF_AutomatonTorsoHead": "/FantisFactory/Materials/M_FF_AutomatonTorsoHead",
+        "M_FF_AutomatonWheel": "/FantisFactory/Materials/M_FF_AutomatonWheel",
+        "M_FF_AutomatonWindupKey": "/FantisFactory/Materials/M_FF_AutomatonWindupKey",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_GildedAutomaton_Proxy",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_GildedAutomaton_Proxy.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_GildedAutomatonChassisSaddle": "/FantisFactory/Materials/M_FF_GildedAutomatonChassisSaddle",
+        "M_FF_GildedAutomatonTorsoHead": "/FantisFactory/Materials/M_FF_GildedAutomatonTorsoHead",
+        "M_FF_GildedAutomatonWheel": "/FantisFactory/Materials/M_FF_GildedAutomatonWheel",
+        "M_FF_GildedAutomatonWindupKey": "/FantisFactory/Materials/M_FF_GildedAutomatonWindupKey",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
       }
     }
   ]

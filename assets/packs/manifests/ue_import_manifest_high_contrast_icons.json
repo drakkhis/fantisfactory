@@ -1840,6 +1840,24 @@
       "kind": "icon"
     },
     {
+      "name": "T_Icon_HC_ClockworkAutomaton_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ClockworkAutomaton_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_ClockworkAutomaton_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ClockworkAutomaton_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_ClockworkAutomaton_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ClockworkAutomaton_256.png",
+      "kind": "icon"
+    },
+    {
       "name": "T_Icon_HC_ClockworkCogitator_256",
       "dest_folder": "/FantisFactory/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_ClockworkCogitator_256.png",
@@ -3511,6 +3529,24 @@
       "name": "T_Icon_Mono_GeothermalVentTap_256",
       "dest_folder": "/FantisFactory/UI/IconsMono",
       "file": "assets/exports/ui_icons_mono/T_Icon_Mono_GeothermalVentTap_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_GildedAutomaton_256",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_GildedAutomaton_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_GildedAutomaton_512",
+      "dest_folder": "/FantisFactory/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_GildedAutomaton_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_GildedAutomaton_256",
+      "dest_folder": "/FantisFactory/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_GildedAutomaton_256.png",
       "kind": "icon"
     },
     {

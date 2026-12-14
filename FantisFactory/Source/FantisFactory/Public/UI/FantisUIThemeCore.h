@@ -410,9 +410,19 @@ enum class EFFUIWidgetRole : uint8_t
 	{
 		return bAllCaps ? std::string_view("HAND DREDGE RIG") : std::string_view("Hand Dredge Rig");
 	}
-	if (ContainsCaseInsensitive(T, "FACTORY CART"))
+	if (EqualsIgnoreCase(T, "GOLDEN FACTORY CART")
+		|| EqualsIgnoreCase(T, "GOLDEN FACTORY CART\xE2\x84\xA2")
+		|| EqualsIgnoreCase(T, "GOLDEN FICSIT FACTORY CART")
+		|| EqualsIgnoreCase(T, "GOLDEN FICSIT FACTORY CART\xE2\x84\xA2"))
 	{
-		return bAllCaps ? std::string_view("GUILD CLOCKWORK CART") : std::string_view("Guild Clockwork Cart");
+		return bAllCaps ? std::string_view("GILDED CLOCKWORK AUTOMATON") : std::string_view("Gilded Clockwork Automaton");
+	}
+	if (EqualsIgnoreCase(T, "FACTORY CART")
+		|| EqualsIgnoreCase(T, "FACTORY CART\xE2\x84\xA2")
+		|| EqualsIgnoreCase(T, "FICSIT FACTORY CART")
+		|| EqualsIgnoreCase(T, "FICSIT FACTORY CART\xE2\x84\xA2"))
+	{
+		return bAllCaps ? std::string_view("CLOCKWORK AUTOMATON") : std::string_view("Clockwork Automaton");
 	}
 	if (EqualsIgnoreCase(T, "PERSONNEL ELEVATOR"))
 	{
@@ -1049,6 +1059,104 @@ inline bool ReplacePhraseCaseInsensitive(
 	return bModified ? Out : std::string(Input);
 }
 
+inline bool ReplacePhrasePreservingAllCaps(
+	std::string& InOutText,
+	std::string_view Needle,
+	std::string_view MixedReplacement,
+	std::string_view UpperReplacement)
+{
+	if (Needle.empty() || InOutText.size() < Needle.size())
+	{
+		return false;
+	}
+	bool bChanged = false;
+	size_t SearchPos = 0;
+	while (SearchPos + Needle.size() <= InOutText.size())
+	{
+		bool bMatch = true;
+		bool bSawAlpha = false;
+		bool bAllUpper = true;
+		for (size_t j = 0; j < Needle.size(); ++j)
+		{
+			const unsigned char RawA = static_cast<unsigned char>(InOutText[SearchPos + j]);
+			const unsigned char RawB = static_cast<unsigned char>(Needle[j]);
+			if (RawB >= 0x80 || RawA >= 0x80)
+			{
+				if (RawA != RawB)
+				{
+					bMatch = false;
+					break;
+				}
+				continue;
+			}
+			const char A = static_cast<char>(std::tolower(RawA));
+			const char B = static_cast<char>(std::tolower(RawB));
+			if (A != B)
+			{
+				bMatch = false;
+				break;
+			}
+			if (std::isalpha(RawA) != 0)
+			{
+				bSawAlpha = true;
+				if (std::islower(RawA) != 0)
+				{
+					bAllUpper = false;
+				}
+			}
+		}
+		if (!bMatch)
+		{
+			++SearchPos;
+			continue;
+		}
+		const std::string_view Repl = (bSawAlpha && bAllUpper) ? UpperReplacement : MixedReplacement;
+		InOutText.replace(SearchPos, Needle.size(), Repl);
+		SearchPos += Repl.size();
+		bChanged = true;
+	}
+	return bChanged;
+}
+
+/**
+ * Normalizes both standalone header/title strings and inline HUD/hover prompts
+ * (preserving surrounding verbs, key hints, and `<Bold>...</>` rich-text markup).
+ * Returns an empty string when no replacement applies. Strictly idempotent.
+ */
+[[nodiscard]] inline std::string RewriteAlwaysOnFantasyUIText(std::string_view Input)
+{
+	if (Input.empty())
+	{
+		return {};
+	}
+	if (Input.find('<') == std::string_view::npos)
+	{
+		const std::string_view ExactTitle = NormalizeFantasyHeaderText(Input);
+		if (!ExactTitle.empty())
+		{
+			return std::string(ExactTitle);
+		}
+	}
+
+	std::string Out(Input);
+	bool bModified = false;
+	// Longest matches first, with and without UTF-8 trademark symbol (™ = \xE2\x84\xA2)
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Golden FICSIT Factory Cart\xE2\x84\xA2", "Gilded Clockwork Automaton", "GILDED CLOCKWORK AUTOMATON");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Golden FICSIT Factory Cart", "Gilded Clockwork Automaton", "GILDED CLOCKWORK AUTOMATON");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Golden Factory Cart\xE2\x84\xA2", "Gilded Clockwork Automaton", "GILDED CLOCKWORK AUTOMATON");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Golden Factory Cart", "Gilded Clockwork Automaton", "GILDED CLOCKWORK AUTOMATON");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "FICSIT Factory Carts\xE2\x84\xA2", "Clockwork Automatons", "CLOCKWORK AUTOMATONS");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "FICSIT Factory Carts", "Clockwork Automatons", "CLOCKWORK AUTOMATONS");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Factory Carts\xE2\x84\xA2", "Clockwork Automatons", "CLOCKWORK AUTOMATONS");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Factory Carts", "Clockwork Automatons", "CLOCKWORK AUTOMATONS");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "FICSIT Factory Cart\xE2\x84\xA2", "Clockwork Automaton", "CLOCKWORK AUTOMATON");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "FICSIT Factory Cart", "Clockwork Automaton", "CLOCKWORK AUTOMATON");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Factory Cart\xE2\x84\xA2", "Clockwork Automaton", "CLOCKWORK AUTOMATON");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Factory Cart", "Clockwork Automaton", "CLOCKWORK AUTOMATON");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Space Elevator", "Spire of Ascension", "SPIRE OF ASCENSION");
+	return bModified ? Out : std::string();
+}
+
 [[nodiscard]] inline bool ShouldThemeProjectAssemblyClass(std::string_view ClassName) noexcept
 {
 	return ContainsCaseInsensitive(ClassName, "ProjectAssemblyLaunch")
@@ -1057,8 +1165,38 @@ inline bool ReplacePhraseCaseInsensitive(
 		|| ContainsCaseInsensitive(ClassName, "Widget_Credits");
 }
 
+[[nodiscard]] inline bool ShouldAlwaysNormalizePerFrameHudClass(std::string_view ClassName) noexcept
+{
+	static constexpr std::array<std::string_view, 12> kHudPatterns = {
+		"Widget_PlayerInteraction",
+		"Widget_Vehicle",
+		"Widget_GolfCart",
+		"Widget_DismantleMode",
+		"Widget_Hint",
+		"Widget_HUDBox_Equipment",
+		"BPW_HUD_ESlot_",
+		"Widget_ActorDetails_",
+		"BPW_ActorDetails_",
+		"BPW_WorldObjectHUDIndicator",
+		"Widget_PickupIndicator",
+		"BPW_GamePhaseInfo",
+	};
+	for (const std::string_view Pattern : kHudPatterns)
+	{
+		if (ContainsCaseInsensitive(ClassName, Pattern))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 [[nodiscard]] inline bool ShouldAlwaysNormalizeFantasyTitlesClass(std::string_view ClassName) noexcept
 {
+	if (ShouldAlwaysNormalizePerFrameHudClass(ClassName))
+	{
+		return true;
+	}
 	static constexpr std::array<std::string_view, 31> kTitleWidgetPatterns = {
 		"Widget_Window_DarkMode",
 		"Widget_TabsContainer",

@@ -6,7 +6,7 @@ Recommended AAA Mode (--textured):
   Takes the 2M Direct3D-V3 sculpt (--high) AND the clean 50k UltraTex textured GLB
   (--textured + UltraTex BaseColor/Roughness/Metallic PNGs):
     1. Decimates a clean copy of the 2M HighMesh in Blender via Collapse DECIMATE
-       to --target-faces (default 25000 for intricate hero machines; 12000 simple; 5000 prop),
+       to --target-faces (default 50000 for High-Poly Hero vehicles/Direct3D heroes; 25000 intricate machines; 12000 simple; 5000 prop),
        preserving gear teeth, thin pipes, and filigree cages cleanly.
     2. Unwraps UV0 ("UVMap") cleanly on LowMesh, then bakes:
        - NormalDX (-Y) from HighMesh (2M) -> LowMesh
@@ -49,7 +49,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--textured", default=None, type=Path, help="Clean 50k UltraTex textured GLB path (recommended AAA mode).")
     p.add_argument("--low", default=None, type=Path, help="Legacy pre-decimated UV-unwrapped low-poly GLB (if --textured omitted).")
     p.add_argument("--existing-low-blend", default=None, type=Path, help="Optional existing baked .blend whose LowMesh + UVMap should be reused intact instead of re-decimating/unwrapping.")
-    p.add_argument("--target-faces", type=int, default=25000, help="Blender Collapse decimate target face count in --textured mode (default: 25000).")
+    p.add_argument("--target-faces", type=int, default=50000, help="Blender Collapse decimate target face count in --textured mode (default: 50000 High-Poly Hero Tier).")
     p.add_argument("--voxel-div", type=float, default=220.0, help="Voxel remesh resolution divisor (max_dim / voxel_div) before Collapse decimation when source mesh has non-manifold/boundary edges; 0 disables.")
     p.add_argument("--basecolor", default=None, type=Path, help="UltraTex BaseColor PNG (optional; falls back to embedded glTF basecolor).")
     p.add_argument("--roughness", default=None, type=Path, help="UltraTex Roughness PNG (optional; defaults to 180/255).")

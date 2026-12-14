@@ -35,7 +35,8 @@ public class FantisFactory : ModuleRules
 				"MediaAssets",
 				"LevelSequence",
 				"MovieScene",
-				"AkAudio"
+				"AkAudio",
+				"Niagara"
 			});
 
 			string IntroFramesDir = Path.Combine(PluginDirectory, "Movies", "IntroFrames");

@@ -61,7 +61,7 @@ Never guess class paths, mesh names, transforms, or sockets. Always inspect both
 
 1. **Shared Geometry Primitives (`tools/models/mesh_primitives.py`):**
    - Route structural meshes through `mp.create_part()` (clean edge bevels, smooth-by-angle + baked `WeightedNormal`), `mp.bm_beam()` (`FF_PRESERVE_UV` axis-aligned UVs preserved in `apply_box_uv`), `mp.add_riveted_iron_strap()`, `mp.add_mullioned_window()`, and `mp.add_gable_roof_details()` rather than raw sharp cubes or unsmoothed cylinders.
-   - Use `bevel_segments=1` (or `bevel_width=0.0` on tiny rivets/rungs) on high-count decorative trim so silhouettes stay crisp within real-time budgets: **`<= 25k` tris** (Keep/Spire landmarks), **`<= 12k` tris** (machines/chests/towers), **`<= 5k` tris** (logistics/poles/equipment).
+   - Use `bevel_segments=1` (or `bevel_width=0.0` on tiny rivets/rungs) on high-count decorative trim so silhouettes stay crisp within real-time LOD0 budgets (with UE5 auto-LODs): **`<= 50k` tris** (High-Poly Hero Tier: hero vehicles, Keep/Spire landmarks, and intricate Direct3D-V3 hero sculpts), **`<= 25k` tris** (intricate hero machines), **`<= 12k` tris** (standard procedural machines/chests/towers), **`<= 5k` tris** (spammable logistics/poles/equipment).
    - Keep studio lights, camera rigs, and `LightPath` backdrop setups strictly outside `Export_Model` (inside `Studio_Icon_Rig` / non-exported collections).
 2. **DirectX Normal Map Orientation (`NormalDX`):**
    - UE5 uses DirectX normals (`+Y` = `Green` down / embossed). Whenever rotating a procedural plank/belt normal patch **90° CCW** (`np.rot90(..., k=1)`), always transform `(nx', ny') = (ny, 1.0 - nx)` in `[0, 1]` float space (verify visually with oblique highlights).

@@ -95,8 +95,9 @@ Save output to `assets/concepts/<tier>/<machine_slug>_concept.png`, inspect via 
 ## 4. Poly Budget & Memory Discipline (RTX 5060 Ti 16 GB / 32 GB RAM)
 
 1. **Keep ComfyUI at `50,000` (`--tex-faces`), decimate final LOD0 in Blender:** Crushing `2M -> 10k` inside ComfyUI before UltraTex destroys gear teeth, pipes, and open cages before UV/texture baking. Let UltraTex paint the crisp `50,000`-face mesh once, then tune your exact LOD0 face count in Blender's `bake_direct3d_pbr_maps.py --target-faces`:
+   - **`40,000–50,000`** (High-Poly Hero Tier): hero vehicles, landmarks, and centerpiece Direct3D-V3 sculpts with UE5 auto-LODs.
    - **`25,000`** (`<= 28k` w/ ports): intricate open-frame hero machines (gears, cages, exposed piping — vanilla Satisfactory machines run `21.8k–44.5k` tris with UE5 auto-LODs).
    - **`10,000–12,000`**: standard enclosed boxy buildings / Keep / Spire tiers.
-   - **`3,500–5,000`**: small props, chests, and logistics.
+   - **`3,500–5,000`**: small spammable props, chests, and logistics.
 2. **Roughness floor (`--roughness-min 64` = `0.25`):** Dark wrought-iron/brass metallic passes from UltraTex can dip near `0.05–0.12` roughness, making un-HDRI'd areas look mirror-black; clamping to `[64, 245]` keeps rich metallic highlights readable outdoors and in UE5.
 3. **Sequential `/free` flushes:** `run_comfy_machine_pipeline.py` automatically calls `POST http://127.0.0.1:8188/free` before Clay, after Clay (~25 GB Qwen Image 2.1), and after Direct3D-V3/UltraTex so `systemd-oomd` never kills ComfyUI and RTX 5060 Ti VRAM is 100% clean before Phase 3 Cycles baking.

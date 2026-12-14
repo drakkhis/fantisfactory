@@ -234,6 +234,7 @@ TArray<TWeakObjectPtr<UWidget>> GAnimatedGearWidgets;
 TArray<TWeakObjectPtr<UWidget>> GAnimatedCompassWidgets;
 TArray<TWeakObjectPtr<UUserWidget>> GActiveSpireWidgets;
 TArray<TWeakObjectPtr<UUserWidget>> GActiveLaunchWidgets;
+TArray<TWeakObjectPtr<UUserWidget>> GActiveAlwaysOnHudWidgets;
 TMap<TWeakObjectPtr<UWidget>, uint8> GLaunchBigButtonIconRole;
 
 void ApplyAlwaysOnFantasyUIOverrides();
@@ -388,6 +389,7 @@ void OnWorldCleanup(UWorld* World, bool /*bSessionEnded*/, bool /*bCleanupResour
 	PruneWeakArray(GAnimatedCompassWidgets, World);
 	PruneWeakArray(GActiveSpireWidgets, World);
 	PruneWeakArray(GActiveLaunchWidgets, World);
+	PruneWeakArray(GActiveAlwaysOnHudWidgets, World);
 	for (auto It = GLaunchBigButtonIconRole.CreateIterator(); It; ++It)
 	{
 		UWidget* Widget = It.Key().Get();
@@ -419,6 +421,7 @@ void OnPostGarbageCollect()
 	PruneWeakArray(GAnimatedCompassWidgets);
 	PruneWeakArray(GActiveSpireWidgets);
 	PruneWeakArray(GActiveLaunchWidgets);
+	PruneWeakArray(GActiveAlwaysOnHudWidgets);
 	for (auto It = GLaunchBigButtonIconRole.CreateIterator(); It; ++It)
 	{
 		if (!It.Key().IsValid())
@@ -1016,19 +1019,12 @@ UObject* ReadLaunchObjectProp(const UObject* Obj, const TCHAR* PropName)
 bool TryNormalizeHeaderFText(const FText& CurText, FText& OutRenamedText)
 {
 	const FString CurStr = CurText.ToString();
-	if (CurStr.Contains(TEXT("<")) && CurStr.Contains(TEXT("Space Elevator"), ESearchCase::IgnoreCase))
+	if (CurStr.IsEmpty())
 	{
-		FString Rewritten = CurStr;
-		Rewritten.ReplaceInline(TEXT("SPACE ELEVATOR"), TEXT("SPIRE OF ASCENSION"), ESearchCase::CaseSensitive);
-		Rewritten.ReplaceInline(TEXT("Space Elevator"), TEXT("Spire of Ascension"), ESearchCase::IgnoreCase);
-		if (Rewritten != CurStr)
-		{
-			OutRenamedText = FText::FromString(MoveTemp(Rewritten));
-			return true;
-		}
+		return false;
 	}
 	const FTCHARToUTF8 CurUtf8(*CurStr);
-	const std::string_view Renamed = FantisFactoryUI::NormalizeFantasyHeaderText(
+	const std::string Renamed = FantisFactoryUI::RewriteAlwaysOnFantasyUIText(
 		std::string_view(CurUtf8.Get(), CurUtf8.Length()));
 	if (Renamed.empty())
 	{
@@ -2411,6 +2407,15 @@ static const TCHAR* kAlwaysOnTitleWidgetPaths[] = {
 	TEXT("/Game/FactoryGame/World/Benefit/DropPod/Widget_DropPod_Repair.Widget_DropPod_Repair_C"),
 	TEXT("/Game/FactoryGame/Resource/Equipment/PortableMiner/UI/Widget_PortableMiner.Widget_PortableMiner_C"),
 	TEXT("/Game/FactoryGame/Buildable/Vehicle/Golfcart/Widget_GolfCart.Widget_GolfCart_C"),
+	TEXT("/Game/FactoryGame/Buildable/Vehicle/-Shared/UI/Widget_Vehicle.Widget_Vehicle_C"),
+	TEXT("/Game/FactoryGame/Buildable/Vehicle/Widget_VehicleTrunk.Widget_VehicleTrunk_C"),
+	TEXT("/Game/FactoryGame/Interface/UI/InGame/Widget_PlayerInteraction.Widget_PlayerInteraction_C"),
+	TEXT("/Game/FactoryGame/Interface/UI/InGame/Widget_DismantleMode.Widget_DismantleMode_C"),
+	TEXT("/Game/FactoryGame/Interface/UI/InGame/ActorDetails/Widget_ActorDetails_WheeledVehicle.Widget_ActorDetails_WheeledVehicle_C"),
+	TEXT("/Game/FactoryGame/Interface/UI/InGame/HudBox/Widget_HUDBox_Equipment.Widget_HUDBox_Equipment_C"),
+	TEXT("/Game/FactoryGame/Interface/UI/InGame/HudBox/Widget_HUDBox_Equipment_Parent.Widget_HUDBox_Equipment_Parent_C"),
+	TEXT("/Game/FactoryGame/Interface/UI/InGame/-Shared/KeybindingHints/Widget_Hint.Widget_Hint_C"),
+	TEXT("/Game/FactoryGame/Interface/UI/InGame/-Shared/KeybindingHints/Widget_HintContainer.Widget_HintContainer_C"),
 	TEXT("/Game/FactoryGame/Buildable/Factory/Elevator/UI/BPW_ElevatorStop.BPW_ElevatorStop_C"),
 	TEXT("/Game/FactoryGame/Buildable/Factory/Elevator/UI/BPW_ElevatorFloorStop_Editor.BPW_ElevatorFloorStop_Editor_C"),
 	TEXT("/Game/FactoryGame/Buildable/Factory/Portal/UI/BPW_Portal.BPW_Portal_C"),
@@ -2486,6 +2491,10 @@ void ApplyAlwaysOnFantasyUIOverrides()
 		{
 			TSet<UWidgetTree*> VisitedTrees;
 			NormalizeFantasyTitlesInWidgetTree(Inst->WidgetTree, VisitedTrees);
+		}
+		if (FantisFactoryUI::ShouldAlwaysNormalizePerFrameHudClass(ClsView))
+		{
+			GActiveAlwaysOnHudWidgets.AddUnique(Inst);
 		}
 		++TitleLive;
 	}
@@ -2573,6 +2582,27 @@ bool OnUIAnimTick(float DeltaTime)
 		}
 	}
 
+	// Unconditional Always-On per-frame HUD/hover/vehicle text normalizer (zero flicker)
+	for (int32 i = GActiveAlwaysOnHudWidgets.Num() - 1; i >= 0; --i)
+	{
+		if (UUserWidget* HudW = GActiveAlwaysOnHudWidgets[i].Get())
+		{
+			if (IsLiveMountedWidget(HudW))
+			{
+				NormalizeWindowAndLabelProperties(HudW);
+				if (IsValid(HudW->WidgetTree))
+				{
+					TSet<UWidgetTree*> VisitedHudTrees;
+					NormalizeFantasyTitlesInWidgetTree(HudW->WidgetTree, VisitedHudTrees);
+				}
+			}
+		}
+		else
+		{
+			GActiveAlwaysOnHudWidgets.RemoveAtSwap(i);
+		}
+	}
+
 	static float LiveLaunchSweepAccum = 0.0f;
 	LiveLaunchSweepAccum += DeltaTime;
 	if (LiveLaunchSweepAccum >= 0.15f)
@@ -2609,6 +2639,10 @@ bool OnUIAnimTick(float DeltaTime)
 				{
 					TSet<UWidgetTree*> VisitedTitleTrees;
 					NormalizeFantasyTitlesInWidgetTree(Inst->WidgetTree, VisitedTitleTrees);
+				}
+				if (FantisFactoryUI::ShouldAlwaysNormalizePerFrameHudClass(ClsView))
+				{
+					GActiveAlwaysOnHudWidgets.AddUnique(Inst);
 				}
 			}
 		}
@@ -2783,6 +2817,10 @@ void FFantisUIThemePatcher::InstallRuntimeHooks()
 					TSet<UWidgetTree*> VisitedTitleTrees;
 					NormalizeFantasyTitlesInWidgetTree(Self->WidgetTree, VisitedTitleTrees);
 				}
+				if (FantisFactoryUI::ShouldAlwaysNormalizePerFrameHudClass(std::string_view(ClsUtf8.Get(), ClsUtf8.Length())))
+				{
+					GActiveAlwaysOnHudWidgets.AddUnique(Self);
+				}
 				if (GSteampunkUIEnabled)
 				{
 					const bool bIsSpire = ClassName.Contains(TEXT("SpaceElevator"))
@@ -2854,6 +2892,7 @@ void FFantisUIThemePatcher::UninstallRuntimeHooks()
 	GAnimatedCompassWidgets.Empty();
 	GActiveSpireWidgets.Empty();
 	GActiveLaunchWidgets.Empty();
+	GActiveAlwaysOnHudWidgets.Empty();
 	GLaunchBigButtonIconRole.Empty();
 	GSnapshotStore.Reset();
 	GThemeBrushes = FFFUIThemeBrushes{};

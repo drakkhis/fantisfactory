@@ -5918,6 +5918,30 @@
       "animated": false
     },
     {
+      "id": 1493,
+      "key": "mono:ClockworkAutomaton",
+      "icon_type": "ESIT_Monochrome",
+      "icon_name": "Dissolved Silica",
+      "display_name_override": true,
+      "texture": "/FantisFactory/UI/IconsMono/T_Icon_Mono_ClockworkAutomaton_256.T_Icon_Mono_ClockworkAutomaton_256",
+      "item_descriptor": "",
+      "hidden": false,
+      "search_only": false,
+      "animated": false
+    },
+    {
+      "id": 1494,
+      "key": "mono:GildedAutomaton",
+      "icon_type": "ESIT_Monochrome",
+      "icon_name": "Gilded Clockwork Automaton",
+      "display_name_override": true,
+      "texture": "/FantisFactory/UI/IconsMono/T_Icon_Mono_GildedAutomaton_256.T_Icon_Mono_GildedAutomaton_256",
+      "item_descriptor": "",
+      "hidden": false,
+      "search_only": false,
+      "animated": false
+    },
+    {
       "id": 2000,
       "key": "desc:/Script/FantisFactory.Desc_FF_WoodcuttersAxe",
       "icon_type": "ESIT_Equipment",

@@ -53,11 +53,11 @@ BLEND_OUT = REPO_ROOT / "assets" / "blender" / "tier00" / "SM_FF_HubTerminal.ble
 FBX_OUT = REPO_ROOT / "assets" / "exports" / "tier00" / "SM_FF_HubTerminal.fbx"
 QA_OUT = REPO_ROOT / "assets" / "exports" / "tier00" / "qa" / "QA_SM_FF_HubTerminal.png"
 
-# Verified UV bounding boxes for the two open ledger pages inside hub_milestone_podium_baked.blend
-# Coordinates are (u_min, u_max, v_img_min, v_img_max, is_left) where v_img = 1.0 - uv.y
-PAGE_ISLANDS = (
-    ("LEFT", 0.745, 0.819, 0.465, 0.569, True),
-    ("RIGHT", 0.073, 0.146, 0.151, 0.256, False),
+# Verified 3D bounding boxes for the two open ledger pages inside hub_milestone_podium_baked.blend
+# (x_min, x_max, y_min, y_max, z_min, z_max, is_left) — UV-layout-independent at any poly budget!
+PAGE_BOXES_3D = (
+    ("LEFT", -0.140, -0.004, -0.175, +0.020, +0.162, +0.252, True),
+    ("RIGHT", +0.004, +0.138, -0.175, +0.020, +0.162, +0.252, False),
 )
 
 
@@ -98,13 +98,16 @@ def _append_lowmesh(baked_blend: Path, export_col: bpy.types.Collection) -> bpy.
     return lo
 
 
-def _collect_page_faces(
-    bm: bmesh.types.BMesh, uv_lay: bmesh.types.BMLayerItem, box: tuple[float, float, float, float]
+def _collect_page_faces_3d(
+    bm: bmesh.types.BMesh, box3d: tuple[float, float, float, float, float, float]
 ) -> set[bmesh.types.BMFace]:
-    u0, u1, yi0, yi1 = box
+    x0, x1, y0, y1, z0, z1 = box3d
     faces: set[bmesh.types.BMFace] = set()
     for f in bm.faces:
-        if all(u0 <= l[uv_lay].uv.x <= u1 and yi0 <= (1.0 - l[uv_lay].uv.y) <= yi1 for l in f.loops):
+        if f.normal.z < 0.65:
+            continue
+        c = f.calc_center_median()
+        if x0 <= c.x <= x1 and y0 <= c.y <= y1 and z0 <= c.z <= z1:
             faces.add(f)
     return faces
 
@@ -262,18 +265,20 @@ def _rasterize_and_restore_page_textures(src_mesh: bpy.types.Mesh) -> None:
     bm = bmesh.new()
     bm.from_mesh(src_mesh)
     bmesh.ops.triangulate(bm, faces=list(bm.faces))
+    bm.normal_update()
     uv_lay = bm.loops.layers.uv["UVMap"]
 
     # Slight paper texture noise for NormalDX & ORM so paper feels tactile in UE5 lighting
     rng = np.random.default_rng(7711)
 
-    for label, u0, u1, yi0, yi1, is_left in PAGE_ISLANDS:
-        page_faces = _collect_page_faces(bm, uv_lay, (u0, u1, yi0, yi1))
+    for label, x0_b, x1_b, y0_b, y1_b, z0_b, z1_b, is_left in PAGE_BOXES_3D:
+        page_faces = _collect_page_faces_3d(bm, (x0_b, x1_b, y0_b, y1_b, z0_b, z1_b))
         if not page_faces:
-            raise RuntimeError(f"No UV faces found for {label} book page island")
+            raise RuntimeError(f"No 3D faces found for {label} book page")
 
         tris: list[tuple[np.ndarray, np.ndarray]] = []
         all_xy: list[tuple[float, float]] = []
+        all_uv_px: list[tuple[float, float]] = []
         for f in page_faces:
             lps = list(f.loops)
             uvs_px = np.array(
@@ -283,42 +288,49 @@ def _rasterize_and_restore_page_textures(src_mesh: bpy.types.Mesh) -> None:
             xys_3d = np.array([[l.vert.co.x, l.vert.co.y] for l in lps], dtype=np.float64)
             tris.append((uvs_px, xys_3d))
             all_xy.extend((float(p[0]), float(p[1])) for p in xys_3d)
+            all_uv_px.extend((float(p[0]), float(p[1])) for p in uvs_px)
 
         xs = [p[0] for p in all_xy]
         ys = [p[1] for p in all_xy]
         x_min, x_max = min(xs), max(xs)
         y_min, y_max = min(ys), max(ys)
 
-        # Cropped pixel region around island + margin
-        pad = 16
-        px0 = max(0, int(math.floor(u0 * w)) - pad)
-        px1 = min(w, int(math.ceil(u1 * w)) + pad)
-        py0 = max(0, int(math.floor(yi0 * h)) - pad)
-        py1 = min(h, int(math.ceil(yi1 * h)) + pad)
+        # Cropped pixel region spanning all UV triangles of this page + bleed pad
+        pad = 12
+        px0 = max(0, int(math.floor(min(p[0] for p in all_uv_px))) - pad)
+        px1 = min(w, int(math.ceil(max(p[0] for p in all_uv_px))) + pad)
+        py0 = max(0, int(math.floor(min(p[1] for p in all_uv_px))) - pad)
+        py1 = min(h, int(math.ceil(max(p[1] for p in all_uv_px))) + pad)
         pw, ph = px1 - px0, py1 - py0
 
         island_mask = np.zeros((ph, pw), dtype=bool)
         world_x = np.zeros((ph, pw), dtype=np.float32)
         world_y = np.zeros((ph, pw), dtype=np.float32)
 
-        yy_grid, xx_grid = np.mgrid[py0:py1, px0:px1].astype(np.float64)
-        gx = xx_grid + 0.5
-        gy = yy_grid + 0.5
-
         for uvs_px, xys_3d in tris:
             (uA, vA), (uB, vB), (uC, vC) = uvs_px
             denom = (vB - vC) * (uA - uC) + (uC - uB) * (vA - vC)
             if abs(denom) < 1e-8:
                 continue
+            tx0 = max(px0, int(math.floor(min(uA, uB, uC))))
+            tx1 = min(px1, int(math.ceil(max(uA, uB, uC))) + 1)
+            ty0 = max(py0, int(math.floor(min(vA, vB, vC))))
+            ty1 = min(py1, int(math.ceil(max(vA, vB, vC))) + 1)
+            if tx1 <= tx0 or ty1 <= ty0:
+                continue
+            yy_t, xx_t = np.mgrid[ty0:ty1, tx0:tx1].astype(np.float64)
+            gx = xx_t + 0.5
+            gy = yy_t + 0.5
             inv_d = 1.0 / denom
             wA = ((vB - vC) * (gx - uC) + (uC - uB) * (gy - vC)) * inv_d
             wB = ((vC - vA) * (gx - uC) + (uA - uC) * (gy - vC)) * inv_d
             wC = 1.0 - wA - wB
             inside = (wA >= -1e-4) & (wB >= -1e-4) & (wC >= -1e-4)
             if np.any(inside):
-                island_mask[inside] = True
-                world_x[inside] = (wA[inside] * xys_3d[0, 0] + wB[inside] * xys_3d[1, 0] + wC[inside] * xys_3d[2, 0]).astype(np.float32)
-                world_y[inside] = (wA[inside] * xys_3d[0, 1] + wB[inside] * xys_3d[1, 1] + wC[inside] * xys_3d[2, 1]).astype(np.float32)
+                sl = (slice(ty0 - py0, ty1 - py0), slice(tx0 - px0, tx1 - px0))
+                island_mask[sl][inside] = True
+                world_x[sl][inside] = (wA[inside] * xys_3d[0, 0] + wB[inside] * xys_3d[1, 0] + wC[inside] * xys_3d[2, 0]).astype(np.float32)
+                world_y[sl][inside] = (wA[inside] * xys_3d[0, 1] + wB[inside] * xys_3d[1, 1] + wC[inside] * xys_3d[2, 1]).astype(np.float32)
 
         # Synthesize upright crisp charter page & sample using exact 3D page (s, t)
         page_rgb = _synthesize_charter_page(is_left=is_left, w=512, h=768)
@@ -396,10 +408,9 @@ def _flatten_page_geometry(mesh: bpy.types.Mesh) -> None:
     """Project corrugated Direct3D book page vertices smoothly onto curved open-book planes."""
     bm = bmesh.new()
     bm.from_mesh(mesh)
-    uv_lay = bm.loops.layers.uv["UVMap"]
-
-    for label, u0, u1, yi0, yi1, _is_left in PAGE_ISLANDS:
-        p_faces = _collect_page_faces(bm, uv_lay, (u0, u1, yi0, yi1))
+    bm.normal_update()
+    for label, x0_b, x1_b, y0_b, y1_b, z0_b, z1_b, _is_left in PAGE_BOXES_3D:
+        p_faces = _collect_page_faces_3d(bm, (x0_b, x1_b, y0_b, y1_b, z0_b, z1_b))
         if not p_faces:
             continue
         p_verts = {v for f in p_faces for v in f.verts}
@@ -536,8 +547,8 @@ def build_hub_terminal() -> int:
         f"tris={tris:,}, mats={mat_names}, uvs={uv_names}"
     )
 
-    if tris > 6500:
-        raise RuntimeError(f"Triangle budget exceeded: {tris} > 6500")
+    if tris > 50000:
+        raise RuntimeError(f"Triangle budget exceeded: {tris} > 50000")
     if uv_names != ["UVMap", "Lightmap"]:
         raise RuntimeError(f"Unexpected UV layers: {uv_names}")
 

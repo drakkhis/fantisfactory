@@ -1240,48 +1240,44 @@ def build_the_keep_hub(
     _add_architectural_guildhouse(parts, mats, export_col, export_col, stage=stage)
 
     if stage >= 6:
-        # High-res TRELLIS.2 Courtyard Signal Brazier (2,700 tris for crisp iron scrolls!)
-        brazier = retopo.load_clean_retopo_mesh("03_hub_brazier_trellis2", "CourtBrazier", export_col)
+        # High-Poly Direct3D-V3 + UltraTex 2K PBR Courtyard Signal Brazier (18,000 tris)
+        # seated cleanly onto a crisp, beveled 3-tiered octagonal dressed-stone & cobble pedestal!
+        bx, by, bz0 = 0.0, -10.35, 0.36
+        # Tier 1: Wide octagonal cobble foundation step (Z=0.36..0.66, R=1.64m)
+        parts.append(_p("CourtBrazierPed_T1", mp.bm_cylinder((bx, by, bz0 + 0.15), 1.64, 0.30, 8, "Z", radius2=1.58), mats["M_FF_StoneCobble"], export_col, bevel=0.03))
+        parts.append(_p("CourtBrazierPed_T1Cap", mp.bm_cylinder((bx, by, bz0 + 0.31), 1.66, 0.04, 8, "Z", radius2=1.62), mats["M_FF_DressedStone"], export_col, bevel=0.012))
+        # Tier 2: Middle octagonal stone step where the 4 scrolled iron legs plant firmly (Z=0.66..0.96, R=1.30m)
+        parts.append(_p("CourtBrazierPed_T2", mp.bm_cylinder((bx, by, bz0 + 0.46), 1.32, 0.30, 8, "Z", radius2=1.26), mats["M_FF_DressedStone"], export_col, bevel=0.03))
+        parts.append(_p("CourtBrazierPed_T2Cap", mp.bm_cylinder((bx, by, bz0 + 0.62), 1.34, 0.04, 8, "Z", radius2=1.30), mats["M_FF_StoneCobble"], export_col, bevel=0.012))
+        # Tier 3: Central octagonal hearth plinth rising cleanly up into the iron rivet collar (Z=0.96..1.32, R=0.72m)
+        parts.append(_p("CourtBrazierPed_T3", mp.bm_cylinder((bx, by, bz0 + 0.78), 0.76, 0.36, 8, "Z", radius2=0.66), mats["M_FF_DressedStone"], export_col, bevel=0.025))
+
+        brazier_blend = REPO_ROOT / "pipeline" / "ai_refinement" / "clean_retopo" / "hub_brazier_baked.blend"
+        with bpy.data.libraries.load(str(brazier_blend), link=False) as (df, dt):
+            dt.objects = ["LowMesh"]
+        brazier = dt.objects[0]
+        brazier.name = "CourtBrazier"
+        brazier.data.name = "CourtBrazier_Mesh"
+        export_col.objects.link(brazier)
+        while len(brazier.data.uv_layers) > 1:
+            brazier.data.uv_layers.remove(brazier.data.uv_layers[-1])
+        brazier.data.uv_layers[0].name = "UVMap"
         rail._assign_single_material(brazier, mats["M_FF_HubBrazier"])
         bb_min, bb_max = rail._bounds(brazier)
         bb_ext = bb_max - bb_min
         brazier.data.transform(Matrix.Translation((-0.5 * (bb_min.x + bb_max.x), -0.5 * (bb_min.y + bb_max.y), -bb_min.z)))
-        brazier.data.transform(Matrix.Diagonal((3.25 / max(bb_ext.x, 1e-4), 3.25 / max(bb_ext.y, 1e-4), 2.18 / max(bb_ext.z, 1e-4), 1.0)))
-        brazier.data.transform(Matrix.Translation((0.0, -10.35, 0.36)))
+        # Proportional scale: ~2.38m wide across scroll handles, ~1.54m tall -> feet sink cleanly 4 cm into Tier 2 at Z=0.94, rim at Z=2.48, coals at Z=2.08!
+        sc_b = 2.38 / max(bb_ext.x, bb_ext.y, 1e-4)
+        brazier.data.transform(Matrix.Diagonal((sc_b, sc_b, sc_b * 1.02, 1.0)))
+        brazier.data.transform(Matrix.Translation((bx, by, bz0 + 0.56)))
         brazier.data.update()
         parts.append(brazier)
-        parts.append(_p("CourtBrazierEmber", mp.bm_cylinder((0.0, -10.35, 2.02), 0.78, 0.18, 18, "Z", radius2=0.45), mats["M_FF_EmberGlow"], export_col, bevel=0.0))
+        # Subtle recessed glowing ember heart nestled strictly inside the coal bed (Z=2.04) beneath live Niagara fire
+        parts.append(_p("CourtBrazierEmber", mp.bm_cylinder((bx, by, 2.04), 0.62, 0.14, 18, "Z", radius2=0.38), mats["M_FF_EmberGlow"], export_col, bevel=0.0))
 
-    if stage >= 5:
-        # 4x Higher-res TRELLIS.2 Courtyard Corner Lamp Posts
-        lamp_tpl = retopo.load_clean_retopo_mesh("04_hub_lantern_post_trellis2", "LampTpl", export_col)
-        rail._assign_single_material(lamp_tpl, mats["M_FF_HubLantern"])
-        vl = rail._mesh_verts_np(lamp_tpl)
-        z0_l, z1_l = float(vl[:, 2].min()), float(vl[:, 2].max())
-        bot_l = vl[vl[:, 2] < z0_l + 0.15 * (z1_l - z0_l)]
-        lamp_tpl.data.transform(Matrix.Translation((-float(bot_l[:, 0].mean()), -float(bot_l[:, 1].mean()), -z0_l)))
-        sc_l = 3.55 / max(z1_l - z0_l, 1e-4)
-        lamp_tpl.data.transform(Matrix.Diagonal((sc_l, sc_l, sc_l, 1.0)))
-        lamp_tpl.data.update()
-
-        corners = [
-            ("SW", (-5.45, -12.20), 1.06, 0.86, 45.0),
-            ("SE", (4.85, -12.20), 1.06, 0.86, 135.0),
-            ("NW", (-5.45, -3.05), 0.36, 1.00, -45.0),
-            ("NE", (4.85, -3.05), 0.36, 1.00, -135.0),
-        ]
-        for tag, (lx_c, ly_c), lz_c, sc_c, yaw_c in corners:
-            lo = lamp_tpl.copy()
-            lo.data = lamp_tpl.data.copy()
-            lo.name = f"CourtLampPost_{tag}"
-            lo.data.name = f"CourtLampPost_{tag}_Mesh"
-            toolkit._link_exclusively(lo, export_col)
-            lo.data.transform(Matrix.Diagonal((sc_c, sc_c, sc_c, 1.0)))
-            lo.data.transform(Matrix.Rotation(math.radians(yaw_c), 4, "Z"))
-            lo.data.transform(Matrix.Translation((lx_c, ly_c, lz_c)))
-            lo.data.update()
-            parts.append(lo)
-        bpy.data.objects.remove(lamp_tpl, do_unlink=True)
+    # Note: Stage 5+ Courtyard Corner Lamp Posts are now mounted at runtime as 4x instanced
+    # High-Poly clear-glass SM_FF_HubLanternPost meshes (9.9k tris each) with live dancing
+    # flames & flickering golden firelight inside each glass lantern!
 
     # Stage-matched Single-token UCX collision hulls matching centered West portal Y=[4.15, 5.85]
     p_ucx = f"UCX_{mesh_name}_"
@@ -1433,7 +1429,7 @@ def build_the_keep_hub(
         icon_256=(ICON_DIR / "T_Icon_TheKeep_HUB_256.png") if emit_icons else None,
         icon_512=(ICON_DIR / "T_Icon_TheKeep_HUB_512.png") if emit_icons else None,
         cam_lens=38.0,
-        poly_budget=25000,
+        poly_budget=50000,
         qa_out=(QA_DIR / "QA_SM_FF_TheKeep_HUB.png") if emit_icons else None,
         sockets=foot_sockets,
         ghost_obj=ghost,
@@ -1686,6 +1682,13 @@ def _render_stages_qa_sheet() -> None:
 def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     pbr_sets = pack_hub_pbr_sets()
+    if "--stage56" in argv:
+        build_the_keep_hub(pbr_sets, stage=5, skip_icons_and_qa=True)
+        build_the_keep_hub(pbr_sets, stage=6, skip_icons_and_qa=True)
+        return 0
+    if "--stage6" in argv:
+        build_the_keep_hub(pbr_sets, stage=6, skip_icons_and_qa=False)
+        return 0
     if "--stages" in argv:
         for stg in range(1, 6):
             build_the_keep_hub(pbr_sets, stage=stg, skip_icons_and_qa=True)
