@@ -2,6 +2,7 @@
 
 #include "Animation/AnimSequence.h"
 #include "AvailabilityDependencies/FGSchematicPurchasedDependency.h"
+#include "Buildables/FFBuildableAutomatonWaystation.h"
 #include "Buildables/FFBuildableDecor.h"
 #include "Buildables/FFBuildableSteamBoiler.h"
 #include "Buildables/FFBuildableSteamTurbine.h"
@@ -852,6 +853,24 @@ UDesc_FF_AstralSteamDynamo::UDesc_FF_AstralSteamDynamo()
 	mCachedStackSize = 100;
 	mCanBeDiscarded = true;
 	mMenuPriority = 3.8f;
+}
+
+UDesc_FF_AutomatonWaystation::UDesc_FF_AutomatonWaystation()
+{
+	mBuildableClass = AFFBuildableAutomatonWaystation::StaticClass();
+	mUseDisplayNameAndDescription = false;
+	mStackSize = EStackSize::SS_MEDIUM;
+	mCachedStackSize = 100;
+	mCanBeDiscarded = true;
+	mMenuPriority = 2.5f;
+}
+
+URecipe_FF_AutomatonWaystation::URecipe_FF_AutomatonWaystation()
+{
+	mDisplayNameOverride = false;
+	mManufactoringDuration = 1.0f;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 2.5f;
 }
 
 URecipe_FF_SteamBoiler::URecipe_FF_SteamBoiler()
@@ -1744,6 +1763,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	AFFBuildableSteamTurbine::ConfigureCDOVisuals();
 	AFFBuildableMithrilSteamTurbine::ConfigureMithrilCDOVisuals();
 	AFFBuildableAstralSteamDynamo::ConfigureAstralCDOVisuals();
+	AFFBuildableAutomatonWaystation::ConfigureCDOVisuals();
 
 	UClass* BCPowerClass = LoadAndKeepClass(
 		TEXT("/Game/FactoryGame/Interface/UI/InGame/BuildMenu/BuildCategories/BC_Power.BC_Power_C"),
@@ -1946,6 +1966,54 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 			if (BuildGunClass)
 			{
 				Spec.RecipeCDO->mProducedIn.Add(TSoftClassPtr<UObject>(BuildGunClass));
+			}
+		}
+	}
+
+	// Configure Clockwork Automaton Waystation descriptor & BuildGun recipe (Transport -> Vehicles)
+	{
+		UClass* BCVehiclesClass = LoadGenericClass(
+			TEXT("/Game/FactoryGame/Interface/UI/InGame/BuildMenu/BuildCategories/BC_Vehicles.BC_Vehicles_C"),
+			UFGCategory::StaticClass(),
+			TEXT("BC_Vehicles"));
+		UClass* SCVehiclesClass = LoadGenericClass(
+			TEXT("/Game/FactoryGame/Interface/UI/InGame/BuildMenu/BuildCategories/Sub_Transport/SC_Vehicles.SC_Vehicles_C"),
+			UFGCategory::StaticClass(),
+			TEXT("SC_Vehicles"));
+
+		if (UDesc_FF_AutomatonWaystation* WayDesc = GetMutableDefault<UDesc_FF_AutomatonWaystation>())
+		{
+			if (BCVehiclesClass && BCVehiclesClass->IsChildOf(UFGCategory::StaticClass()))
+			{
+				WayDesc->mCategory = BCVehiclesClass;
+			}
+			if (SCVehiclesClass && SCVehiclesClass->IsChildOf(UFGCategory::StaticClass()))
+			{
+				WayDesc->mSubCategories.Reset();
+				WayDesc->mSubCategories.Add(SCVehiclesClass);
+			}
+			WayDesc->mMenuPriority = 2.5f;
+			ConfigureItemCDO(
+				WayDesc,
+				nullptr,
+				nullptr,
+				TEXT("/FantisFactory/Shop/Icons/T_Icon_AutomatonWaystation_256.T_Icon_AutomatonWaystation_256"),
+				TEXT("/FantisFactory/Shop/Icons/T_Icon_AutomatonWaystation_512.T_Icon_AutomatonWaystation_512"),
+				TEXT("AutomatonWaystationIcon"));
+		}
+		if (URecipe_FF_AutomatonWaystation* WayRecipe = GetMutableDefault<URecipe_FF_AutomatonWaystation>())
+		{
+			WayRecipe->mIngredients.Reset();
+			AppendCostEntry(WayRecipe->mIngredients, kDescPlanksPath, TEXT("TimberPlanks"), 6);
+			AppendCostEntry(WayRecipe->mIngredients, kDescIronPlatePath, TEXT("Desc_IronPlate"), 8);
+			AppendCostEntry(WayRecipe->mIngredients, kDescIronRodPath, TEXT("Desc_IronRod"), 6);
+			AppendCostEntry(WayRecipe->mIngredients, kDescWirePath, TEXT("Desc_Wire"), 4);
+			WayRecipe->mProduct.Reset();
+			WayRecipe->mProduct.Emplace(UDesc_FF_AutomatonWaystation::StaticClass(), 1);
+			WayRecipe->mProducedIn.Reset();
+			if (BuildGunClass)
+			{
+				WayRecipe->mProducedIn.Add(TSoftClassPtr<UObject>(BuildGunClass));
 			}
 		}
 	}
@@ -6312,6 +6380,12 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	AppendRecipeUnlockToSchematic(
 		TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_EnrichedCoal.Schematic_Alternate_EnrichedCoal_C"),
 		UnlockRecipeBPClass, URecipe_FF_Steam_CompactedCoal::StaticClass(), TEXT("Schematic_Alternate_EnrichedCoal_UnlockSteam"));
+	AppendRecipeUnlockToSchematic(
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_FactoryCart.ResourceSink_FactoryCart_C"),
+		UnlockRecipeBPClass, URecipe_FF_AutomatonWaystation::StaticClass(), TEXT("ResourceSink_FactoryCart_UnlockWaystation"));
+	AppendRecipeUnlockToSchematic(
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_GoldenCart.ResourceSink_GoldenCart_C"),
+		UnlockRecipeBPClass, URecipe_FF_AutomatonWaystation::StaticClass(), TEXT("ResourceSink_GoldenCart_UnlockWaystation"));
 
 	// Tier 4 MAM Research Trees, 75 Tier 0-4 MAM Nodes & Recipes (Scholar's Study)
 	auto ApplyResearchTreeMetadata = [](
@@ -9925,8 +9999,8 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 	};
 	static const FShopNoveltyTextSpec kShopNoveltyTexts[] = {
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_FactoryCart.ResourceSink_FactoryCart_C"),
-		  TEXT("Clockwork Automaton"),
-		  TEXT("A brass-and-copper wind-up guild automaton on four spoked clockwork wheels with a quilted leather piggyback saddle and shoulder steering handles."),
+		  TEXT("Clockwork Automaton & Waystation"),
+		  TEXT("A brass-and-copper wind-up guild automaton on four spoked clockwork wheels with a quilted leather piggyback saddle, plus its compact 0 MW Clockwork Automaton Waystation for indoor courier logistics."),
 		  TEXT("Shop_FactoryCart") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_GoldenCart.ResourceSink_GoldenCart_C"),
 		  TEXT("Gilded Clockwork Automaton"),
@@ -10938,6 +11012,18 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_9-2.Schematic_9-2_C"),
 		Schem9_2Recipes,
 		TEXT("Schematic_9-2"));
+
+	const TSubclassOf<UFGRecipe> AutomatonWaystationRecipes[] = {
+		URecipe_FF_AutomatonWaystation::StaticClass(),
+	};
+	EnsureRecipesForPurchasedSchematic(
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_FactoryCart.ResourceSink_FactoryCart_C"),
+		AutomatonWaystationRecipes,
+		TEXT("ResourceSink_FactoryCart"));
+	EnsureRecipesForPurchasedSchematic(
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_GoldenCart.ResourceSink_GoldenCart_C"),
+		AutomatonWaystationRecipes,
+		TEXT("ResourceSink_GoldenCart"));
 
 	const TSubclassOf<UFGRecipe> CompactedCoalSteamRecipes[] = {
 		URecipe_FF_Steam_CompactedCoal::StaticClass(),

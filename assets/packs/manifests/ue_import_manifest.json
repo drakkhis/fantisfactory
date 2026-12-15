@@ -1498,6 +1498,33 @@
         "PaintNeutralLuma": 0.4,
         "PaintFinishInfluence": 0.0
       }
+    },
+    {
+      "name": "M_FF_AutomatonWaystation",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/AutomatonWaystation",
+      "base_color": "assets/textures/custom/automaton_waystation/T_FF_AutomatonWaystation_BaseColor.png",
+      "normal_dx": "assets/textures/custom/automaton_waystation/T_FF_AutomatonWaystation_NormalDX.png",
+      "orm": "assets/textures/custom/automaton_waystation/T_FF_AutomatonWaystation_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.0025,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.08,
+        "RoughnessMax": 0.98,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 50000.0,
+        "DistanceBlendRange": 50000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.45,
+        "PaintFinishInfluence": 0.0
+      }
     }
   ],
   "derived_materials": [],
@@ -7330,6 +7357,16 @@
       "name": "T_Icon_GuildTimberWagon_512",
       "dest_folder": "/FantisFactory/Shop/Icons",
       "file": "assets/exports/shop/icons/T_Icon_GuildTimberWagon_512.png"
+    },
+    {
+      "name": "T_Icon_AutomatonWaystation_256",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_AutomatonWaystation_256.png"
+    },
+    {
+      "name": "T_Icon_AutomatonWaystation_512",
+      "dest_folder": "/FantisFactory/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_AutomatonWaystation_512.png"
     }
   ],
   "meshes": [
@@ -22807,6 +22844,23 @@
       "materials": {
         "M_FF_GuildWagonBody": "/FantisFactory/Materials/M_FF_GuildWagonBody",
         "M_FF_GuildWagonWheel": "/FantisFactory/Materials/M_FF_GuildWagonWheel",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_AutomatonWaystation",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_AutomatonWaystation.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_AutomatonWaystation": "/FantisFactory/Materials/M_FF_AutomatonWaystation",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
         "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
       }
     }

@@ -250,6 +250,16 @@ public:
 	UDesc_FF_AstralSteamDynamo();
 };
 
+/** Building descriptor placing AFFBuildableAutomatonWaystation (4m x 4m Automaton-only mini courier depot). */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_AutomatonWaystation : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_AutomatonWaystation();
+};
+
 /** BuildGun recipe placing Firetube Steam Boiler. */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_SteamBoiler : public UFGRecipe
@@ -258,6 +268,16 @@ class FANTISFACTORY_API URecipe_FF_SteamBoiler : public UFGRecipe
 
 public:
 	URecipe_FF_SteamBoiler();
+};
+
+/** BuildGun recipe placing Clockwork Automaton Waystation (unlocked alongside Clockwork Automaton). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_AutomatonWaystation : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_AutomatonWaystation();
 };
 
 /** BuildGun recipe placing Brass Steam Turbine. */

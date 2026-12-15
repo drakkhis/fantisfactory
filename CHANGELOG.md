@@ -1,5 +1,17 @@
 # FantisFactory Changelog
 
+## [0.7.3] - 2026-12-15 (Beta)
+
+### Clockwork Automaton Waystation (New Buildable)
+- **Compact Splitter-Sized Mini Vehicle Station (`AFFBuildableAutomatonWaystation`):** Added a High-Poly Hero brass-and-oak courier kiosk (`SM_FF_AutomatonWaystation`, `4 m × 4 m` footprint) designed exclusively for **Clockwork Automatons** (`BP_Golfcart_C` / `BP_GolfcartGold_C`).
+- **0 MW Mechanical Operation & 5-Slot Storage:** Pure clockwork mechanism requires `0 MW` external power and no fuel port, featuring `5` cargo slots and a rapid `3.0 s` load/unload transfer cycle.
+- **Drive-Past Inline Layout & Exact Splitter/Merger Belt Snapping (`AFFAutomatonWaystationHologram`):**
+  - `1` inline Belt Input (`-X`) and `1` inline Belt Output (`+X`) at exact Splitter/Merger belt width (`1.88 m` clear opening) and foundation height (`Z = +100 cm`).
+  - Snaps directly onto existing straight level conveyor belts on the `1 m` grid and splits/reconnects the belt automatically on placement (Single Player & Dedicated Server compatible).
+  - Snaps parallel alongside Automaton vehicle paths (`3.0 m` offset, never blocking the track) with scroll-wheel side flipping.
+- **Automaton-Only Path & Docking Lock:** Only Clockwork Automaton (`FactoryCart`) paths can connect to a Waystation, and only Clockwork / Gilded Clockwork Automatons can dock.
+- **Automatic Guild Shop Unlock:** Unlocks automatically alongside the **Clockwork Automaton** in the Guild Shop (with automatic backfill on existing saves) under **Transport → Vehicles**, complete with standard, High-Contrast, Monochrome, and `FF_IconLibrary` icons.
+
 ## [0.7.2] - 2026-12-15 (Beta)
 
 ### Guild Timber Wagon (Cyber Wagon Complete Overhaul)

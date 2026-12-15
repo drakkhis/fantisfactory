@@ -1,6 +1,7 @@
 #include "FantisFactoryModule.h"
 
 #include "CoreGlobals.h"
+#include "Buildables/FFBuildableAutomatonWaystation.h"
 #include "FantisAudioPatcher.h"
 #include "FantisNarrativePatcher.h"
 #include "FantisProgressionContent.h"
@@ -54,6 +55,7 @@ void FFantisFactoryModule::StartupModule()
 	if (!bIsEditorBuild && !GIsEditor && !IsRunningCommandlet())
 	{
 		FFantisProgressionPatcher::InstallRuntimeHooks();
+		AFFBuildableAutomatonWaystation::InstallRuntimeHooks();
 		FFantisVisualPatcher::InstallRuntimeHooks();
 		FFantisAudioPatcher::InstallRuntimeHooks();
 		FFantisNarrativePatcher::InstallRuntimeHooks();
@@ -87,6 +89,7 @@ void FFantisFactoryModule::ShutdownModule()
 	FFantisNarrativePatcher::UninstallRuntimeHooks();
 	FFantisAudioPatcher::UninstallRuntimeHooks();
 	FFantisVisualPatcher::UninstallRuntimeHooks();
+	AFFBuildableAutomatonWaystation::UninstallRuntimeHooks();
 	FFantisProgressionPatcher::UninstallRuntimeHooks();
 	if (GFantisFactoryAssetRooter)
 	{
