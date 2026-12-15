@@ -1,4 +1,5 @@
 #include "FantisProgressionContent.h"
+#include "FantisAwesomeShopIcons.inl"
 
 #include "Animation/AnimSequence.h"
 #include "AvailabilityDependencies/FGSchematicPurchasedDependency.h"
@@ -629,7 +630,7 @@ UDesc_FF_WoodcuttersAxe::UDesc_FF_WoodcuttersAxe()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Desc_WoodcuttersAxe_Desc",
-		"A heavy iron-shod oak felling axe. Chops down trees and clears surrounding brush rapidly with zero fuel required.");
+		"A heavy iron-shod oak felling axe. Fells individual trees and clears brush one target at a time with zero fuel required.");
 	mAbbreviatedDisplayName = NSLOCTEXT("FantisFactory", "Desc_WoodcuttersAxe_Abbr", "Axe");
 	mStackSize = EStackSize::SS_ONE;
 	mCachedStackSize = 1;
@@ -8868,6 +8869,26 @@ bool FFantisProgressionPatcher::SyncShopSchematicFromUnlock(UFGSchematic* Schema
 					break;
 				}
 			}
+			else if (Recipes.Num() > 1 && !bSyncDisplayName)
+			{
+				for (const TSubclassOf<UFGRecipe>& Rec : Recipes)
+				{
+					if (!Rec)
+					{
+						continue;
+					}
+					const TArray<FItemAmount> Products = UFGRecipe::GetProducts(Rec);
+					if (Products.Num() >= 1 && Products[0].ItemClass)
+					{
+						TargetItemClass = Products[0].ItemClass;
+						break;
+					}
+				}
+				if (TargetItemClass)
+				{
+					break;
+				}
+			}
 		}
 	}
 
@@ -10096,6 +10117,35 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		}
 	}
 
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		int32 ShopPackIconsPatched = 0;
+		for (const FAwesomeShopIconSpec& ShopIcon : kFantisAwesomeShopIcons)
+		{
+			if (UClass* SchemClass = LoadGenericClass(ShopIcon.SchematicPath, UFGSchematic::StaticClass(), ShopIcon.Label))
+			{
+				if (UFGSchematic* SchemCDO = Cast<UFGSchematic>(SchemClass->GetDefaultObject()))
+				{
+					if (FFantisIconPatcher::RegisterAndApplySchematicIcons(
+						SchemCDO,
+						ShopIcon.BigIconPath,
+						ShopIcon.SmallIconPath,
+						FVector2f(256.0f, 256.0f),
+						ShopIcon.Label))
+					{
+						++ShopPackIconsPatched;
+					}
+				}
+			}
+		}
+		UE_LOG(LogFantisFactory, Log,
+			TEXT("FFantisProgressionPatcher: Patched %d/%d AWESOME Shop pack & Customizer schematic icons."),
+			ShopPackIconsPatched,
+			static_cast<int32>(UE_ARRAY_COUNT(kFantisAwesomeShopIcons)));
+	}
+#endif
+
 	// Populate the standalone free (0 Coupon) AWESOME Shop schematic for the Bard's Guild medieval mixtape.
 	// Note: Leave ResourceSink_Boombox_C->mUnlocks untouched so the Boombox remains repeatable in the shop.
 	if (UFGSchematic* TapeShopCDO = Cast<UFGSchematic>(USchematic_FF_Shop_MedievalMixtape::StaticClass()->GetDefaultObject()))
@@ -10829,7 +10879,7 @@ void FFantisProgressionPatcher::SyncAwesomeShopSchematicsInWorld(UWorld* World)
 		{
 			continue;
 		}
-		if (SyncShopSchematicFromUnlock(SchemCDO, true))
+		if (SyncShopSchematicFromUnlock(SchemCDO, true) || SyncShopSchematicFromUnlock(SchemCDO, false))
 		{
 			++AutoSyncedCount;
 		}

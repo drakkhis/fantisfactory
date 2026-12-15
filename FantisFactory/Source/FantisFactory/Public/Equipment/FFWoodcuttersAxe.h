@@ -34,6 +34,7 @@ public:
 	virtual void Equip(class AFGCharacterPlayer* character) override;
 	virtual void UnEquip() override;
 	virtual void DisableEquipment() override;
+	virtual void AddEquipmentActionBindings() override;
 	virtual void LoadFromItemState_Implementation(const FFGDynamicStruct& itemState) override;
 	virtual void WasEquipped_Implementation() override;
 	virtual void SetEquipmentVisibility_Implementation(bool bNewEquipmentVisible) override;
@@ -43,6 +44,10 @@ public:
 
 	/** Loads and assigns SM_FF_WoodcuttersAxe onto AxeMeshComponent on non-server targets. */
 	void EnsureAxeMeshLoaded();
+
+	/** Installs / uninstalls runtime hooks enforcing strictly single-target axe harvesting. */
+	static void InstallRuntimeHooks();
+	static void UninstallRuntimeHooks();
 
 protected:
 	virtual void HandleDefaultEquipmentActionEvent(EDefaultEquipmentAction action, EDefaultEquipmentActionEvent actionEvent) override;

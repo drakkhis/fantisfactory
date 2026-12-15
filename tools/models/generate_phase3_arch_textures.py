@@ -399,21 +399,24 @@ def _generate_cobble_foundation() -> None:
             stone_rough_accum[y0:y1, x0:x1] = np.where(w_patch, c_r, stone_rough_accum[y0:y1, x0:x1])
             stone_ao_accum[y0:y1, x0:x1] = np.where(w_patch, c_ao, stone_ao_accum[y0:y1, x0:x1])
 
-    # D4-symmetric narrow 3px outer seam match so there is ZERO visible border band between slabs!
+    # D4-symmetric narrow 3px outer seam match with IDENTICAL shaded mortar luminance & height (zero visible seam line!)
     yy_i, xx_i = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
     outer_d = np.minimum(np.minimum(xx_i, (SIZE - 1) - xx_i), np.minimum(yy_i, (SIZE - 1) - yy_i))
     border_t = _smoothstep(0.5, 4.0, outer_d)
 
     # Fresh bright-olive clover moss tufts nestled tightly into shaded stone crevices
-    crevice = (1.0 - stone_mask) * _smoothstep(1.0, 0.25, stone_height) * border_t
-    moss_mask = np.clip((moss_fbm - 0.52) * 3.4 * crevice, 0.0, 0.85)
+    crevice_raw = (1.0 - stone_mask) * _smoothstep(1.0, 0.25, stone_height)
+    moss_mask = np.clip((moss_fbm - 0.52) * 3.4 * crevice_raw * border_t, 0.0, 0.85)
     moss_col = np.array([0.23, 0.34, 0.08], dtype=np.float32)[None, None, :] * (0.76 + 0.48 * grit_fbm[:, :, None])
 
     border_mortar_col = mortar_bc.mean(axis=(0, 1))[None, None, :]
     bed_bc = border_mortar_col * (1.0 - border_t[:, :, None]) + mortar_bc * border_t[:, :, None]
     bed_bc = bed_bc * (1.0 - moss_mask[:, :, None]) + moss_col * moss_mask[:, :, None]
 
-    total_h = stone_height + grit_fbm * 0.24 * border_t * (1.0 - stone_mask) + moss_mask * 0.16
+    # Blend mortar grit height toward its mean (NOT 0.0) on the 3px border so NormalDX has ZERO ridge!
+    grit_mean = float(grit_fbm.mean())
+    grit_border_safe = grit_mean * (1.0 - border_t) + grit_fbm * border_t
+    total_h = stone_height + grit_border_safe * 0.24 * (1.0 - stone_mask) + moss_mask * 0.16
     dom_n = _height_to_normal_dx(total_h, strength=3.6)
 
     flat_n = np.array([0.5, 0.5, 1.0], dtype=np.float32)[None, None, :]
@@ -422,12 +425,15 @@ def _generate_cobble_foundation() -> None:
     ndx = _blend_normals_dx(micro_n, dom_n, weight=0.95)
 
     bc = bed_bc * (1.0 - stone_mask[:, :, None]) + stone_bc_accum * stone_mask[:, :, None]
-    crevice_shadow = np.clip(0.76 + 0.24 * np.maximum(stone_mask, 1.0 - crevice * 0.7), 0.68, 1.0)
+    # Apply crevice_shadow uniformly across the entire mortar bed including the 3px border (no bright seam line!)
+    crevice_shadow = np.clip(0.76 + 0.24 * np.maximum(stone_mask, 1.0 - crevice_raw * 0.7), 0.68, 1.0)
     bc = np.clip(bc * crevice_shadow[:, :, None], 0.06, 0.82)
 
-    bed_ao = 0.52 * (1.0 - border_t) + np.clip(0.42 + 0.22 * grit_fbm, 0.36, 0.72) * border_t
+    ao_mean = float(np.clip(0.42 + 0.22 * grit_mean, 0.36, 0.72))
+    bed_ao = ao_mean * (1.0 - border_t) + np.clip(0.42 + 0.22 * grit_fbm, 0.36, 0.72) * border_t
     ao = np.clip(bed_ao * (1.0 - stone_mask) + stone_ao_accum * stone_mask, 0.32, 1.0)
-    bed_rough = 0.90 * (1.0 - border_t) + np.clip(0.86 + 0.08 * moss_mask + (0.5 - grit_fbm) * 0.08, 0.82, 0.96) * border_t
+    rough_mean = float(np.clip(0.86 + (0.5 - grit_mean) * 0.08, 0.82, 0.96))
+    bed_rough = rough_mean * (1.0 - border_t) + np.clip(0.86 + 0.08 * moss_mask + (0.5 - grit_fbm) * 0.08, 0.82, 0.96) * border_t
     rough = np.clip(bed_rough * (1.0 - stone_mask) + stone_rough_accum * stone_mask, 0.50, 0.96)
     orm = np.stack([ao, rough, np.zeros((SIZE, SIZE), dtype=np.float32)], axis=-1)
 

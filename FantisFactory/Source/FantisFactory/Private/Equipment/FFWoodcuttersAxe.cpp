@@ -24,6 +24,7 @@
 #include "FGNoise.h"
 #include "FGUseableInterface.h"
 #include "Misc/CoreMiscDefines.h"
+#include "Patching/NativeHookManager.h"
 #include "UObject/UObjectGlobals.h"
 
 #if !UE_SERVER
@@ -54,6 +55,8 @@
 namespace
 {
 TWeakObjectPtr<UClass> GCachedAxeNoiseClass;
+bool GbAxeHooksInstalled = false;
+FDelegateHandle GRemoveCollateralFoliageHandle;
 
 constexpr float kChopSwingIntervalSeconds = 0.55f;
 constexpr float kChopImpactDelaySeconds = 0.16f;
@@ -587,8 +590,8 @@ AFFWoodcuttersAxe::AFFWoodcuttersAxe()
 	mNeedsDefaultEquipmentMappingContext = true;
 
 	mSawDownTreeTime = 1.65f;
-	mCollateralPickupRadius = 380.0f;
-	mIsAOEOn = true;
+	mCollateralPickupRadius = 0.0f;
+	mIsAOEOn = false;
 
 	EnforceFuelFreeState();
 }
@@ -598,6 +601,55 @@ void AFFWoodcuttersAxe::EnforceFuelFreeState()
 	mFuelClass = nullptr;
 	mEnergyConsumption = 0.0f;
 	mEnergyStored = 100.0f;
+	mCollateralPickupRadius = 0.0f;
+	mIsAOEOn = false;
+}
+
+void AFFWoodcuttersAxe::AddEquipmentActionBindings()
+{
+	// Skip AFGChainsaw::AddEquipmentActionBindings() so the chainsaw AoE toggle
+	// input is never bound on the single-target Woodcutter's Axe.
+	AFGEquipment::AddEquipmentActionBindings();
+}
+
+void AFFWoodcuttersAxe::InstallRuntimeHooks()
+{
+	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || GbAxeHooksInstalled)
+	{
+		return;
+	}
+	GbAxeHooksInstalled = true;
+
+	// Cancel AFGChainsaw::RemoveCollateralFoliage for AFFWoodcuttersAxe so chopping
+	// a tree or bush never clears adjacent foliage (even overlapping bounds at radius 0),
+	// reserving area-of-effect clearing exclusively for the Tier 3 Steam Timber Saw.
+	GRemoveCollateralFoliageHandle = SUBSCRIBE_METHOD(
+		AFGChainsaw::RemoveCollateralFoliage,
+		[](auto& Scope, AFGChainsaw* Self, AFGFoliageRemovalSubsystem* /*RemovalSubsystem*/, const FVector& /*Location*/)
+		{
+			if (IsValid(Self) && Self->IsA<AFFWoodcuttersAxe>())
+			{
+				Scope.Cancel();
+			}
+		});
+
+	UE_LOG(LogFantisFactory, Log, TEXT("AFFWoodcuttersAxe: Installed single-target foliage harvest hook."));
+}
+
+void AFFWoodcuttersAxe::UninstallRuntimeHooks()
+{
+	if (!GbAxeHooksInstalled)
+	{
+		return;
+	}
+	GbAxeHooksInstalled = false;
+
+	if (GRemoveCollateralFoliageHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGChainsaw::RemoveCollateralFoliage, GRemoveCollateralFoliageHandle);
+		GRemoveCollateralFoliageHandle.Reset();
+	}
 }
 
 void AFFWoodcuttersAxe::EnsureNoiseClassLoaded()
@@ -1205,13 +1257,9 @@ void AFFWoodcuttersAxe::ApplyChopImpact()
 						const FVector EffectLoc = Target.ImpactLocation.IsNearlyZero()
 							? InstanceTransform.GetLocation()
 							: Target.ImpactLocation;
-						const bool bPrevAOE = mIsAOEOn;
-						if (Target.bIsSmallPickupable && HasAuthority())
-						{
-							mIsAOEOn = false;
-						}
+						mCollateralPickupRadius = 0.0f;
+						mIsAOEOn = false;
 						RemoveFoliageInstance(StableId, EffectLoc, InstanceTransform);
-						mIsAOEOn = bPrevAOE;
 					}
 				}
 			}

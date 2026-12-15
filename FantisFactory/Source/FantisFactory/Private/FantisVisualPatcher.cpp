@@ -143,6 +143,7 @@
 #endif
 #include "FGAttachmentPoint.h"
 #include "FantisWalkwaySnapPoints.inl"
+#include "FantisArchVariantIcons.inl"
 
 struct FFantisResolvedOverride
 {
@@ -14027,30 +14028,98 @@ bool FFantisVisualPatcher::ApplySeamlessStoneFoundationMeshes()
 	UStaticMesh* Mesh8x1 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_Foundation_Seamless_8x1.SM_FF_Foundation_Seamless_8x1"));
 	UStaticMesh* Mesh8x2 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_Foundation_Seamless_8x2.SM_FF_Foundation_Seamless_8x2"));
 	UStaticMesh* Mesh8x4 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_Foundation_Seamless_8x4.SM_FF_Foundation_Seamless_8x4"));
-	if (!IsValid(Mesh8x1) && !IsValid(Mesh8x2) && !IsValid(Mesh8x4))
+
+	UStaticMesh* Half8x1 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_HalfFoundation_Seamless_8x1.SM_FF_HalfFoundation_Seamless_8x1"));
+	UStaticMesh* Half8x2 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_HalfFoundation_Seamless_8x2.SM_FF_HalfFoundation_Seamless_8x2"));
+	UStaticMesh* Half8x4 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_HalfFoundation_Seamless_8x4.SM_FF_HalfFoundation_Seamless_8x4"));
+
+	UStaticMesh* Out4x1 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_QuarterPipeOutCorner_Seamless_4x1.SM_FF_QuarterPipeOutCorner_Seamless_4x1"));
+	UStaticMesh* Out4x2 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_QuarterPipeOutCorner_Seamless_4x2.SM_FF_QuarterPipeOutCorner_Seamless_4x2"));
+	UStaticMesh* Out4x4 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_QuarterPipeOutCorner_Seamless_4x4.SM_FF_QuarterPipeOutCorner_Seamless_4x4"));
+
+	UStaticMesh* In8x1 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_QuarterPipeInCorner_Seamless_8x1.SM_FF_QuarterPipeInCorner_Seamless_8x1"));
+	UStaticMesh* In8x2 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_QuarterPipeInCorner_Seamless_8x2.SM_FF_QuarterPipeInCorner_Seamless_8x2"));
+	UStaticMesh* In8x4 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_QuarterPipeInCorner_Seamless_8x4.SM_FF_QuarterPipeInCorner_Seamless_8x4"));
+
+	UStaticMesh* AllSeamlessMeshes[] = { Mesh8x1, Mesh8x2, Mesh8x4, Half8x1, Half8x2, Half8x4, Out4x1, Out4x2, Out4x4, In8x1, In8x2, In8x4 };
+	bool bAnyLoaded = false;
+	for (UStaticMesh* M : AllSeamlessMeshes)
 	{
-		UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher[SeamlessFoundations]: Failed to load SM_FF_Foundation_Seamless_8x* meshes."));
+		if (IsValid(M))
+		{
+			FFantisFactoryModule::KeepAssetAlive(M);
+			bAnyLoaded = true;
+		}
+	}
+	if (!bAnyLoaded)
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher[SeamlessFoundations]: Failed to load SM_FF_*_Seamless meshes."));
 		return false;
 	}
-	FFantisFactoryModule::KeepAssetAlive(Mesh8x1);
-	FFantisFactoryModule::KeepAssetAlive(Mesh8x2);
-	FFantisFactoryModule::KeepAssetAlive(Mesh8x4);
 
+	enum class ESeamlessShape : uint8 { Full, Half, OutCorner, InCorner };
 	struct FSeamlessFoundationTarget
 	{
 		const TCHAR* BuildClassPath;
 		int32 HeightM;
+		ESeamlessShape Shape;
 	};
 	static const FSeamlessFoundationTarget kTargets[] = {
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Foundation_Concrete_8x1.Build_Foundation_Concrete_8x1_C"), 1 },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Foundation_Concrete_8x2.Build_Foundation_Concrete_8x2_C"), 2 },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Foundation_Concrete_8x4.Build_Foundation_Concrete_8x4_C"), 4 },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_Foundation_Asphalt_8x1.Build_Foundation_Asphalt_8x1_C"), 1 },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_Foundation_Asphalt_8x2.Build_Foundation_Asphalt_8x2_C"), 2 },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_Foundation_Asphalt_8x4.Build_Foundation_Asphalt_8x4_C"), 4 },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_Foundation_ConcretePolished_8x1.Build_Foundation_ConcretePolished_8x1_C"), 1 },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_Foundation_ConcretePolished_8x2_2.Build_Foundation_ConcretePolished_8x2_2_C"), 2 },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_Foundation_ConcretePolished_8x4.Build_Foundation_ConcretePolished_8x4_C"), 4 },
+		// Full 8x8 Foundations
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Foundation_Concrete_8x1.Build_Foundation_Concrete_8x1_C"), 1, ESeamlessShape::Full },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Foundation_Concrete_8x2.Build_Foundation_Concrete_8x2_C"), 2, ESeamlessShape::Full },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_Foundation_Concrete_8x4.Build_Foundation_Concrete_8x4_C"), 4, ESeamlessShape::Full },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_Foundation_Asphalt_8x1.Build_Foundation_Asphalt_8x1_C"), 1, ESeamlessShape::Full },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_Foundation_Asphalt_8x2.Build_Foundation_Asphalt_8x2_C"), 2, ESeamlessShape::Full },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_Foundation_Asphalt_8x4.Build_Foundation_Asphalt_8x4_C"), 4, ESeamlessShape::Full },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_Foundation_ConcretePolished_8x1.Build_Foundation_ConcretePolished_8x1_C"), 1, ESeamlessShape::Full },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_Foundation_ConcretePolished_8x2_2.Build_Foundation_ConcretePolished_8x2_2_C"), 2, ESeamlessShape::Full },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_Foundation_ConcretePolished_8x4.Build_Foundation_ConcretePolished_8x4_C"), 4, ESeamlessShape::Full },
+
+		// Half Foundations (QuarterPipeMiddle) — flush planar UV0 matching 1.0 m cobble grid!
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddle_Concrete_8x1.Build_QuarterPipeMiddle_Concrete_8x1_C"), 1, ESeamlessShape::Half },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddle_Concrete_8x2.Build_QuarterPipeMiddle_Concrete_8x2_C"), 2, ESeamlessShape::Half },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddle_Concrete_8x4.Build_QuarterPipeMiddle_Concrete_8x4_C"), 4, ESeamlessShape::Half },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_QuarterPipeMiddle_Asphalt_8x1.Build_QuarterPipeMiddle_Asphalt_8x1_C"), 1, ESeamlessShape::Half },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_QuarterPipeMiddle_Asphalt_8x2.Build_QuarterPipeMiddle_Asphalt_8x2_C"), 2, ESeamlessShape::Half },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_QuarterPipeMiddle_Asphalt_8x4.Build_QuarterPipeMiddle_Asphalt_8x4_C"), 4, ESeamlessShape::Half },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_QuarterPipeMiddle_PolishedConcrete_8x1.Build_QuarterPipeMiddle_PolishedConcrete_8x1_C"), 1, ESeamlessShape::Half },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_QuarterPipeMiddle_PolishedConcrete_8x2.Build_QuarterPipeMiddle_PolishedConcrete_8x2_C"), 2, ESeamlessShape::Half },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_QuarterPipeMiddle_PolishedConcrete_8x4.Build_QuarterPipeMiddle_PolishedConcrete_8x4_C"), 4, ESeamlessShape::Half },
+
+		// Rounded Outer Corner Extensions — replaces vanilla polar-warped UV0 with flush 1:1 planar UV0!
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddleOutCorner_Concrete_4x1.Build_QuarterPipeMiddleOutCorner_Concrete_4x1_C"), 1, ESeamlessShape::OutCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddleOutCorner_Concrete_4x2.Build_QuarterPipeMiddleOutCorner_Concrete_4x2_C"), 2, ESeamlessShape::OutCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddleOutCorner_Concrete_4x4.Build_QuarterPipeMiddleOutCorner_Concrete_4x4_C"), 4, ESeamlessShape::OutCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_QuarterPipeMiddleOutCorner_Asphalt_4x1.Build_QuarterPipeMiddleOutCorner_Asphalt_4x1_C"), 1, ESeamlessShape::OutCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_QuarterPipeMiddleOutCorner_Asphalt_4x2.Build_QuarterPipeMiddleOutCorner_Asphalt_4x2_C"), 2, ESeamlessShape::OutCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_QuarterPipeMiddleOutCorner_Asphalt_4x4.Build_QuarterPipeMiddleOutCorner_Asphalt_4x4_C"), 4, ESeamlessShape::OutCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_QuarterPipeMiddleOutCorner_PolishedConcrete_4x1.Build_QuarterPipeMiddleOutCorner_PolishedConcrete_4x1_C"), 1, ESeamlessShape::OutCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_QuarterPipeMiddleOutCorner_PolishedConcrete_4x2.Build_QuarterPipeMiddleOutCorner_PolishedConcrete_4x2_C"), 2, ESeamlessShape::OutCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_QuarterPipeMiddleOutCorner_PolishedConcrete_4x4.Build_QuarterPipeMiddleOutCorner_PolishedConcrete_4x4_C"), 4, ESeamlessShape::OutCorner },
+
+		// Concave Inner Corner Extensions — replaces vanilla polar-warped UV0 with flush 1:1 planar UV0!
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddleInCorner_Concrete_8x1.Build_QuarterPipeMiddleInCorner_Concrete_8x1_C"), 1, ESeamlessShape::InCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddleInCorner_Concrete_8x2.Build_QuarterPipeMiddleInCorner_Concrete_8x2_C"), 2, ESeamlessShape::InCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Build_QuarterPipeMiddleInCorner_Concrete_8x4.Build_QuarterPipeMiddleInCorner_Concrete_8x4_C"), 4, ESeamlessShape::InCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_QuarterPipeMiddleInCorner_Asphalt_8x1.Build_QuarterPipeMiddleInCorner_Asphalt_8x1_C"), 1, ESeamlessShape::InCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_QuarterPipeMiddleInCorner_Asphalt_8x2.Build_QuarterPipeMiddleInCorner_Asphalt_8x2_C"), 2, ESeamlessShape::InCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Build_QuarterPipeMiddleInCorner_Asphalt_8x4.Build_QuarterPipeMiddleInCorner_Asphalt_8x4_C"), 4, ESeamlessShape::InCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_QuarterPipeMiddleInCorner_PolishedConcrete_8x1.Build_QuarterPipeMiddleInCorner_PolishedConcrete_8x1_C"), 1, ESeamlessShape::InCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_QuarterPipeMiddleInCorner_PolishedConcrete_8x2.Build_QuarterPipeMiddleInCorner_PolishedConcrete_8x2_C"), 2, ESeamlessShape::InCorner },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Build_QuarterPipeMiddleInCorner_PolishedConcrete_8x4.Build_QuarterPipeMiddleInCorner_PolishedConcrete_8x4_C"), 4, ESeamlessShape::InCorner },
+	};
+
+	auto ResolveSeamlessMesh = [&](const FSeamlessFoundationTarget& T) -> UStaticMesh*
+	{
+		switch (T.Shape)
+		{
+		case ESeamlessShape::Full:      return (T.HeightM == 1) ? Mesh8x1 : ((T.HeightM == 2) ? Mesh8x2 : Mesh8x4);
+		case ESeamlessShape::Half:      return (T.HeightM == 1) ? Half8x1 : ((T.HeightM == 2) ? Half8x2 : Half8x4);
+		case ESeamlessShape::OutCorner: return (T.HeightM == 1) ? Out4x1  : ((T.HeightM == 2) ? Out4x2  : Out4x4);
+		case ESeamlessShape::InCorner:  return (T.HeightM == 1) ? In8x1   : ((T.HeightM == 2) ? In8x2   : In8x4);
+		}
+		return nullptr;
 	};
 
 	FArrayProperty* InstancesProp = FindFProperty<FArrayProperty>(UAbstractInstanceDataObject::StaticClass(), TEXT("Instances"));
@@ -14059,7 +14128,7 @@ bool FFantisVisualPatcher::ApplySeamlessStoneFoundationMeshes()
 
 	for (const FSeamlessFoundationTarget& Target : kTargets)
 	{
-		UStaticMesh* SeamlessMesh = (Target.HeightM == 1) ? Mesh8x1 : ((Target.HeightM == 2) ? Mesh8x2 : Mesh8x4);
+		UStaticMesh* SeamlessMesh = ResolveSeamlessMesh(Target);
 		if (!IsValid(SeamlessMesh))
 		{
 			continue;
@@ -14620,6 +14689,9 @@ static bool MatchesCustomizerArchMeshPredicate(ECustomizerArchMeshPredId PredId,
 	case ECustomizerArchMeshPredId::DressedStoneFoundation:
 		return !MeshName.Contains(TEXT("Glass"), ESearchCase::IgnoreCase)
 			&& (MeshName.StartsWith(TEXT("SM_FF_Foundation_Seamless"), ESearchCase::IgnoreCase)
+				|| MeshName.StartsWith(TEXT("SM_FF_HalfFoundation_Seamless"), ESearchCase::IgnoreCase)
+				|| MeshName.StartsWith(TEXT("SM_FF_QuarterPipeOutCorner_Seamless"), ESearchCase::IgnoreCase)
+				|| MeshName.StartsWith(TEXT("SM_FF_QuarterPipeInCorner_Seamless"), ESearchCase::IgnoreCase)
 				|| (!MeshName.Contains(TEXT("SM_FF_"), ESearchCase::IgnoreCase)
 					&& (MeshName.Contains(TEXT("Concrete"), ESearchCase::IgnoreCase)
 						|| MeshName.Contains(TEXT("QuarterPipe"), ESearchCase::IgnoreCase))));
@@ -14628,6 +14700,9 @@ static bool MatchesCustomizerArchMeshPredicate(ECustomizerArchMeshPredId PredId,
 	case ECustomizerArchMeshPredId::BurnishedMarbleFoundation:
 		return !MeshName.Contains(TEXT("Glass"), ESearchCase::IgnoreCase)
 			&& (MeshName.StartsWith(TEXT("SM_FF_Foundation_Seamless"), ESearchCase::IgnoreCase)
+				|| MeshName.StartsWith(TEXT("SM_FF_HalfFoundation_Seamless"), ESearchCase::IgnoreCase)
+				|| MeshName.StartsWith(TEXT("SM_FF_QuarterPipeOutCorner_Seamless"), ESearchCase::IgnoreCase)
+				|| MeshName.StartsWith(TEXT("SM_FF_QuarterPipeInCorner_Seamless"), ESearchCase::IgnoreCase)
 				|| (!MeshName.Contains(TEXT("SM_FF_"), ESearchCase::IgnoreCase)
 					&& (MeshName.Contains(TEXT("Concrete"), ESearchCase::IgnoreCase)
 						|| MeshName.Contains(TEXT("QuarterPipe"), ESearchCase::IgnoreCase)
@@ -14752,8 +14827,6 @@ bool FFantisVisualPatcher::ApplyCustomizerArchitecturalMaterialOverrides()
 
 	static const TCHAR* kIconTimberFound256 = TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberFoundation_256.T_Icon_TimberFoundation_256");
 	static const TCHAR* kIconTimberFound512 = TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberFoundation_512.T_Icon_TimberFoundation_512");
-	static const TCHAR* kIconTimberRamp256 = TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberRamp_256.T_Icon_TimberRamp_256");
-	static const TCHAR* kIconTimberRamp512 = TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberRamp_512.T_Icon_TimberRamp_512");
 	static const TCHAR* kIconTimberWall256 = TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberWall_256.T_Icon_TimberWall_256");
 	static const TCHAR* kIconTimberWall512 = TEXT("/FantisFactory/Tier00/Icons/T_Icon_TimberWall_512.T_Icon_TimberWall_512");
 	static const TCHAR* kIconStoneFound256 = TEXT("/FantisFactory/Tier02/Icons/T_Icon_DressedStoneFoundation_256.T_Icon_DressedStoneFoundation_256");
@@ -14789,35 +14862,107 @@ bool FFantisVisualPatcher::ApplyCustomizerArchitecturalMaterialOverrides()
 		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Wall_Concrete.MaterialDesc_Wall_Concrete_C"), kIconStoneWall256, kIconStoneWall512, TEXT("MaterialDesc_Wall_Concrete") },
 		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Wall_Steel.MaterialDesc_Wall_Steel_C"), kIconIronWall256, kIconIronWall512, TEXT("MaterialDesc_Wall_Steel") },
 		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Wall_Glass.MaterialDesc_Wall_Glass_C"), kIconCasement256, kIconCasement512, TEXT("MaterialDesc_Wall_Glass") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Roof_Ficsit.MaterialDesc_Roof_Ficsit_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_TimberRoof_2m_256.T_Icon_TimberRoof_2m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_TimberRoof_2m_512.T_Icon_TimberRoof_2m_512"),
+		  TEXT("MaterialDesc_Roof_Ficsit") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Roof_Tar.MaterialDesc_Roof_Tar_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ThatchRoof_2m_256.T_Icon_ThatchRoof_2m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ThatchRoof_2m_512.T_Icon_ThatchRoof_2m_512"),
+		  TEXT("MaterialDesc_Roof_Tar") },
 		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Roof_Metal.MaterialDesc_Roof_Metal_C"), kIconCopperRoof256, kIconCopperRoof512, TEXT("MaterialDesc_Roof_Metal") },
 		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Materials/MaterialDesc_Roof_Glass.MaterialDesc_Roof_Glass_C"), kIconConservatoryRoof256, kIconConservatoryRoof512, TEXT("MaterialDesc_Roof_Glass") },
 
-		// Foundation & ramp buildable descriptors
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Desc_Foundation_8x1_01.Desc_Foundation_8x1_01_C"), kIconTimberFound256, kIconTimberFound512, TEXT("TimberFoundation_8x1") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Desc_Foundation_8x2_01.Desc_Foundation_8x2_01_C"), kIconTimberFound256, kIconTimberFound512, TEXT("TimberFoundation_8x2") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Desc_Foundation_8x4_01.Desc_Foundation_8x4_01_C"), kIconTimberFound256, kIconTimberFound512, TEXT("TimberFoundation_8x4") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Desc_Ramp_8x1_01.Desc_Ramp_8x1_01_C"), kIconTimberRamp256, kIconTimberRamp512, TEXT("TimberRamp_8x1") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Desc_Ramp_8x2_01.Desc_Ramp_8x2_01_C"), kIconTimberRamp256, kIconTimberRamp512, TEXT("TimberRamp_8x2") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Desc_Ramp_8x4_01.Desc_Ramp_8x4_01_C"), kIconTimberRamp256, kIconTimberRamp512, TEXT("TimberRamp_8x4") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Desc_Foundation_Concrete_8x1.Desc_Foundation_Concrete_8x1_C"), kIconStoneFound256, kIconStoneFound512, TEXT("DressedStoneFoundation_8x1") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Desc_Foundation_Concrete_8x2.Desc_Foundation_Concrete_8x2_C"), kIconStoneFound256, kIconStoneFound512, TEXT("DressedStoneFoundation_8x2") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Desc_Foundation_Concrete_8x4.Desc_Foundation_Concrete_8x4_C"), kIconStoneFound256, kIconStoneFound512, TEXT("DressedStoneFoundation_8x4") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Desc_Foundation_Asphalt_8x1.Desc_Foundation_Asphalt_8x1_C"), kIconCobbleFound256, kIconCobbleFound512, TEXT("BasaltCobbleFoundation_8x1") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Desc_Foundation_Asphalt_8x2.Desc_Foundation_Asphalt_8x2_C"), kIconCobbleFound256, kIconCobbleFound512, TEXT("BasaltCobbleFoundation_8x2") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Desc_Foundation_Asphalt_8x4.Desc_Foundation_Asphalt_8x4_C"), kIconCobbleFound256, kIconCobbleFound512, TEXT("BasaltCobbleFoundation_8x4") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/GripMetal/Desc_Foundation_Metal_8x1.Desc_Foundation_Metal_8x1_C"), kIconIronDeck256, kIconIronDeck512, TEXT("RivetedIronFoundation_8x1") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/GripMetal/Desc_Foundation_Metal_8x2.Desc_Foundation_Metal_8x2_C"), kIconIronDeck256, kIconIronDeck512, TEXT("RivetedIronFoundation_8x2") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/GripMetal/Desc_Foundation_Metal_8x4.Desc_Foundation_Metal_8x4_C"), kIconIronDeck256, kIconIronDeck512, TEXT("RivetedIronFoundation_8x4") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Desc_Foundation_ConcretePolished_8x1.Desc_Foundation_ConcretePolished_8x1_C"), kIconMarble256, kIconMarble512, TEXT("MarbleFoundation_8x1") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Foundation_ConcretePolished_8x2.Foundation_ConcretePolished_8x2_C"), kIconMarble256, kIconMarble512, TEXT("MarbleFoundation_8x2") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Foundation_ConcretePolished_8x4.Foundation_ConcretePolished_8x4_C"), kIconMarble256, kIconMarble512, TEXT("MarbleFoundation_8x4") },
+		// Foundation & ramp buildable descriptors (distinct 1m / 2m / 4m height proportions)
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Desc_Foundation_8x1_01.Desc_Foundation_8x1_01_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Timber_Foundation_1m_256.T_Icon_Timber_Foundation_1m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Timber_Foundation_1m_512.T_Icon_Timber_Foundation_1m_512"),
+		  TEXT("TimberFoundation_8x1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Desc_Foundation_8x2_01.Desc_Foundation_8x2_01_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Timber_Foundation_2m_256.T_Icon_Timber_Foundation_2m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Timber_Foundation_2m_512.T_Icon_Timber_Foundation_2m_512"),
+		  TEXT("TimberFoundation_8x2") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Desc_Foundation_8x4_01.Desc_Foundation_8x4_01_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Timber_Foundation_4m_256.T_Icon_Timber_Foundation_4m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Timber_Foundation_4m_512.T_Icon_Timber_Foundation_4m_512"),
+		  TEXT("TimberFoundation_8x4") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Desc_Ramp_8x1_01.Desc_Ramp_8x1_01_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Timber_Ramp_1m_256.T_Icon_Timber_Ramp_1m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Timber_Ramp_1m_512.T_Icon_Timber_Ramp_1m_512"),
+		  TEXT("TimberRamp_8x1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Desc_Ramp_8x2_01.Desc_Ramp_8x2_01_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Timber_Ramp_2m_256.T_Icon_Timber_Ramp_2m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Timber_Ramp_2m_512.T_Icon_Timber_Ramp_2m_512"),
+		  TEXT("TimberRamp_8x2") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Ramp/Desc_Ramp_8x4_01.Desc_Ramp_8x4_01_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Timber_Ramp_4m_256.T_Icon_Timber_Ramp_4m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Timber_Ramp_4m_512.T_Icon_Timber_Ramp_4m_512"),
+		  TEXT("TimberRamp_8x4") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Desc_Foundation_Concrete_8x1.Desc_Foundation_Concrete_8x1_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Stone_Foundation_1m_256.T_Icon_Stone_Foundation_1m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Stone_Foundation_1m_512.T_Icon_Stone_Foundation_1m_512"),
+		  TEXT("DressedStoneFoundation_8x1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Desc_Foundation_Concrete_8x2.Desc_Foundation_Concrete_8x2_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Stone_Foundation_2m_256.T_Icon_Stone_Foundation_2m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Stone_Foundation_2m_512.T_Icon_Stone_Foundation_2m_512"),
+		  TEXT("DressedStoneFoundation_8x2") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/ConcreteSet/Desc_Foundation_Concrete_8x4.Desc_Foundation_Concrete_8x4_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Stone_Foundation_4m_256.T_Icon_Stone_Foundation_4m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Stone_Foundation_4m_512.T_Icon_Stone_Foundation_4m_512"),
+		  TEXT("DressedStoneFoundation_8x4") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Desc_Foundation_Asphalt_8x1.Desc_Foundation_Asphalt_8x1_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Cobble_Foundation_1m_256.T_Icon_Cobble_Foundation_1m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Cobble_Foundation_1m_512.T_Icon_Cobble_Foundation_1m_512"),
+		  TEXT("BasaltCobbleFoundation_8x1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Desc_Foundation_Asphalt_8x2.Desc_Foundation_Asphalt_8x2_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Cobble_Foundation_2m_256.T_Icon_Cobble_Foundation_2m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Cobble_Foundation_2m_512.T_Icon_Cobble_Foundation_2m_512"),
+		  TEXT("BasaltCobbleFoundation_8x2") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/AsphaltSet/Desc_Foundation_Asphalt_8x4.Desc_Foundation_Asphalt_8x4_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Cobble_Foundation_4m_256.T_Icon_Cobble_Foundation_4m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Cobble_Foundation_4m_512.T_Icon_Cobble_Foundation_4m_512"),
+		  TEXT("BasaltCobbleFoundation_8x4") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/GripMetal/Desc_Foundation_Metal_8x1.Desc_Foundation_Metal_8x1_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Iron_Foundation_1m_256.T_Icon_Iron_Foundation_1m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Iron_Foundation_1m_512.T_Icon_Iron_Foundation_1m_512"),
+		  TEXT("RivetedIronFoundation_8x1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/GripMetal/Desc_Foundation_Metal_8x2.Desc_Foundation_Metal_8x2_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Iron_Foundation_2m_256.T_Icon_Iron_Foundation_2m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Iron_Foundation_2m_512.T_Icon_Iron_Foundation_2m_512"),
+		  TEXT("RivetedIronFoundation_8x2") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/GripMetal/Desc_Foundation_Metal_8x4.Desc_Foundation_Metal_8x4_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Iron_Foundation_4m_256.T_Icon_Iron_Foundation_4m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Iron_Foundation_4m_512.T_Icon_Iron_Foundation_4m_512"),
+		  TEXT("RivetedIronFoundation_8x4") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Desc_Foundation_ConcretePolished_8x1.Desc_Foundation_ConcretePolished_8x1_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Marble_Foundation_1m_256.T_Icon_Marble_Foundation_1m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Marble_Foundation_1m_512.T_Icon_Marble_Foundation_1m_512"),
+		  TEXT("MarbleFoundation_8x1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Foundation_ConcretePolished_8x2.Foundation_ConcretePolished_8x2_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Marble_Foundation_2m_256.T_Icon_Marble_Foundation_2m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Marble_Foundation_2m_512.T_Icon_Marble_Foundation_2m_512"),
+		  TEXT("MarbleFoundation_8x2") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Foundation/PolishedConcreteSet/Foundation_ConcretePolished_8x4.Foundation_ConcretePolished_8x4_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Marble_Foundation_4m_256.T_Icon_Marble_Foundation_4m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Marble_Foundation_4m_512.T_Icon_Marble_Foundation_4m_512"),
+		  TEXT("MarbleFoundation_8x4") },
 
 		// Wall buildable descriptors
 		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_8x4_01.Desc_Wall_8x4_01_C"), kIconTimberWall256, kIconTimberWall512, TEXT("TimberWall_8x4") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/FicsitWallSet/Desc_Wall_Orange_8x1.Desc_Wall_Orange_8x1_C"), kIconTimberWall256, kIconTimberWall512, TEXT("TimberWall_8x1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/FicsitWallSet/Desc_Wall_Orange_8x1.Desc_Wall_Orange_8x1_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Timber_Wall_1m_256.T_Icon_Timber_Wall_1m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Timber_Wall_1m_512.T_Icon_Timber_Wall_1m_512"),
+		  TEXT("TimberWall_8x1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Desc_Wall_Concrete_8x1.Desc_Wall_Concrete_8x1_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Stone_Wall_1m_256.T_Icon_Stone_Wall_1m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Stone_Wall_1m_512.T_Icon_Stone_Wall_1m_512"),
+		  TEXT("DressedStoneWall_8x1") },
 		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/ConcreteWallSet/Desc_Wall_Concrete_8x4.Desc_Wall_Concrete_8x4_C"), kIconStoneWall256, kIconStoneWall512, TEXT("DressedStoneWall_8x4") },
 		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_8x4_02.Desc_Wall_8x4_02_C"), kIconIronWall256, kIconIronWall512, TEXT("IronBastionWall_8x4") },
-		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/SteelWallSet/Desc_SteelWall_8x1.Desc_SteelWall_8x1_C"), kIconIronWall256, kIconIronWall512, TEXT("IronBastionWall_8x1") },
+		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/SteelWallSet/Desc_SteelWall_8x1.Desc_SteelWall_8x1_C"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Iron_Wall_1m_256.T_Icon_Iron_Wall_1m_256"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Iron_Wall_1m_512.T_Icon_Iron_Wall_1m_512"),
+		  TEXT("IronBastionWall_8x1") },
 		{ TEXT("/Game/FactoryGame/Buildable/Building/Wall/Desc_Wall_Window_8x4_03_Steel.Desc_Wall_Window_8x4_03_Steel_C"),
 		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Window_Iron_02_256.T_Icon_Window_Iron_02_256"),
 		  TEXT("/FantisFactory/Shop/Icons/T_Icon_Window_Iron_02_512.T_Icon_Window_Iron_02_512"),
@@ -14844,12 +14989,20 @@ bool FFantisVisualPatcher::ApplyCustomizerArchitecturalMaterialOverrides()
 			++IconsPatched;
 		}
 	}
+	int32 VariantIconsPatched = 0;
+	for (const FArchVariantDescIconRule& Rule : kFantisArchVariantDescIcons)
+	{
+		if (ApplyDescriptorIconsByPath(Rule.DescPath, FString(Rule.SmallIconPath), FString(Rule.BigIconPath), Rule.Label))
+		{
+			++VariantIconsPatched;
+		}
+	}
 
 	UE_LOG(LogFantisFactory, Log,
-		TEXT("FFantisVisualPatcher[CustomizerArchMaterials]: PatchedStaticMeshes=%d, PatchedLWOrTemplates=%d, IconsPatched=%d."),
-		TotalPatchedStaticMeshes, TotalPatchedLightweightEntries, IconsPatched);
+		TEXT("FFantisVisualPatcher[CustomizerArchMaterials]: PatchedStaticMeshes=%d, PatchedLWOrTemplates=%d, IconsPatched=%d, ArchVariantIconsPatched=%d."),
+		TotalPatchedStaticMeshes, TotalPatchedLightweightEntries, IconsPatched, VariantIconsPatched);
 
-	return bAnyPatched || IconsPatched > 0;
+	return bAnyPatched || IconsPatched > 0 || VariantIconsPatched > 0;
 }
 
 bool FFantisVisualPatcher::ApplyRoofVanillaMeshFallbackMaterials()
