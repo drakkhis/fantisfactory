@@ -169,10 +169,10 @@ def build_brass_foundry() -> None:
         for gx in (-0.20, 0.0, +0.20):
             parts.append(mp.create_part(f"Fdy_HearthBar_{htag}_{gx:+.2f}", mp.bm_box((hcx + gx, hcy + hsgn * 0.26, 1.94), (0.07, 0.08, 0.74)), iron, export_col, 0.0))
 
-    # Unified Full-Span Upper Mezzanine Deck (X in [-3.36, +3.82]) & Unobstructed Ladder Safety Railings
+    # Unified Full-Span Upper Mezzanine Deck (X in [-3.36, +3.82]) & Gated Safety Railings (centered East catwalk gate!)
     parts.append(mp.create_part("Fdy_UpperDeck", mp.bm_box((+0.23, -0.05, 2.98), (7.18, 4.66, 0.28)), basalt, export_col, 0.015, bevel_segments=1))
-    mp.add_catwalk_railing(parts, "Fdy_RailFront", [(+0.35, -2.26, 3.12), (+3.65, -2.26, 3.12)], iron, export_col, height=0.88, closed=False)
-    mp.add_catwalk_railing(parts, "Fdy_RailRearEast", [(+0.35, +2.16, 3.12), (+3.65, +2.16, 3.12), (+3.65, -0.32, 3.12)], iron, export_col, height=0.88, closed=False)
+    mp.add_catwalk_railing(parts, "Fdy_RailFront", [(+0.35, -2.26, 3.12), (+3.65, -2.26, 3.12), (+3.65, -1.45, 3.12)], iron, export_col, height=0.88, closed=False)
+    mp.add_catwalk_railing(parts, "Fdy_RailRearEast", [(+0.35, +2.16, 3.12), (+3.65, +2.16, 3.12), (+3.65, +1.35, 3.12)], iron, export_col, height=0.88, closed=False)
 
     # 2. Three Conveyor Port Hoods: Input0 (-2.00, -2.60), Input1 (+2.00, -2.60), Output2 (+2.00, +2.40)
     _add_foundry_hood(parts, "In0", -2.00, -2.60, -1.0, mats, export_col)

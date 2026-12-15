@@ -22863,6 +22863,49 @@
         "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
         "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
       }
+    },
+    {
+      "name": "SM_FF_WaystationArm_Boom",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_WaystationArm_Boom.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper"
+      }
+    },
+    {
+      "name": "SM_FF_WaystationArm_Forearm",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_WaystationArm_Forearm.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper"
+      }
+    },
+    {
+      "name": "SM_FF_WaystationArm_Parcel",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_WaystationArm_Parcel.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather"
+      }
     }
   ]
 }

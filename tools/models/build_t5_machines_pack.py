@@ -385,16 +385,15 @@ def build_ley_line_extractor() -> None:
     bmesh.ops.recalc_face_normals(xb_bm, faces=xb_bm.faces)
     parts.append(_p("LLE_DerrickXBracing", xb_bm, iron, col, bevel=0.0, smooth=False))
 
-    # Mid-level Railed Inspection Catwalk Deck at Z=8.4m + Service Ladder from Plinth Deck
+    # Mid-level Railed Inspection Catwalk Deck at Z=8.4m + 4 corner guardrails with open center catwalk gates
     parts.append(_p("LLE_MidDeck", mp.bm_box((0.0, 0.0, 8.42), (4.45, 4.55, 0.24)), mahog, col, 0.015))
-    mp.add_catwalk_railing(
-        parts,
-        "LLE_MidRail",
-        [(-2.15, -2.18, 8.54), (2.15, -2.18, 8.54), (2.15, 2.18, 8.54), (-2.15, 2.18, 8.54)],
-        iron,
-        col,
-        height=0.95,
-    )
+    for ctag, cpts in (
+        ("SW", [(-1.25, -2.18, 8.54), (-2.15, -2.18, 8.54), (-2.15, -1.25, 8.54)]),
+        ("SE", [(+1.25, -2.18, 8.54), (+2.15, -2.18, 8.54), (+2.15, -1.25, 8.54)]),
+        ("NE", [(+1.25, +2.18, 8.54), (+2.15, +2.18, 8.54), (+2.15, +1.25, 8.54)]),
+        ("NW", [(-1.25, +2.18, 8.54), (-2.15, +2.18, 8.54), (-2.15, +1.25, 8.54)]),
+    ):
+        mp.add_catwalk_railing(parts, f"LLE_MidRail_{ctag}", cpts, iron, col, height=0.95, closed=False)
     _add_ladder_run(parts, "LLE_TowerLadder", (2.32, -0.35, 1.45), 7.05, "+X", iron, col)
 
     # 4. Static Crown Deck, Trunnion Pedestal & Crank Pillow Blocks (moving Beam, Rod & Flywheels split to animated sub-meshes!)
@@ -499,24 +498,10 @@ def build_distillation_alembic() -> None:
     parts.append(_p("DA_PlinthBase", mp.bm_frustum(0.0, 1.25, 4.75, 8.55, 4.45, 8.35), basalt, col, 0.03))
     parts.append(_p("DA_HearthHall", mp.bm_box((0.0, 0.0, 2.48), (8.40, 16.80, 2.35)), stone, col, 0.025))
     parts.append(_p("DA_LowerCatwalk", mp.bm_box((0.0, 0.0, 3.80), (9.35, 17.65, 0.30)), basalt, col, 0.02))
-    mp.add_catwalk_railing(
-        parts,
-        "DA_LowerRailW",
-        [(-4.52, -7.80, 3.95), (-4.52, 7.80, 3.95)],
-        iron,
-        col,
-        height=0.92,
-        closed=False,
-    )
-    mp.add_catwalk_railing(
-        parts,
-        "DA_LowerRailE",
-        [(4.52, -7.80, 3.95), (4.52, 7.80, 3.95)],
-        iron,
-        col,
-        height=0.92,
-        closed=False,
-    )
+    # Gated lower terrace railings leaving open 3.60m center boarding gates on East & West
+    for stag, rx in (("W", -4.52), ("E", +4.52)):
+        mp.add_catwalk_railing(parts, f"DA_LowerRail{stag}S", [(rx, -7.80, 3.95), (rx, -1.80, 3.95)], iron, col, height=0.92, closed=False)
+        mp.add_catwalk_railing(parts, f"DA_LowerRail{stag}N", [(rx, +1.80, 3.95), (rx, +7.80, 3.95)], iron, col, height=0.92, closed=False)
     for sy_b in (-6.2, -2.0, 2.0, 6.2):
         for sx in (-4.40, 4.40):
             parts.append(_p(f"DA_Pilaster_{sx:.1f}_{sy_b:.1f}", mp.bm_box((sx, sy_b, 2.05), (0.62, 0.85, 3.55)), stone, col, 0.015))
@@ -600,13 +585,24 @@ def build_distillation_alembic() -> None:
         for sx_k in (-2.40, 2.40):
             parts.append(_p(f"DA_KneePost_{sx_k:.1f}_{gy:.1f}", mp.bm_beam((sx_k, gy, 3.90), (sx_k, gy, 11.35), 0.24, 0.24), iron, col, 0.01))
             parts.append(_p(f"DA_KneeDiag_{sx_k:.1f}_{gy:.1f}", mp.bm_beam((sx_k, gy, 9.20), (sx_k * 0.65, gy, 11.35), 0.16, 0.16), iron, col, 0.008))
+    # Gated upper gallery railings leaving open 3.40m center catwalk boarding gates on East & West (Y in [-1.30, +2.10])
     mp.add_catwalk_railing(
         parts,
-        "DA_UpperRail",
-        [(-2.68, -7.15, 11.59), (2.68, -7.15, 11.59), (2.68, 7.95, 11.59), (-2.68, 7.95, 11.59)],
+        "DA_UpperRailS",
+        [(-2.68, -1.30, 11.59), (-2.68, -7.15, 11.59), (2.68, -7.15, 11.59), (2.68, -1.30, 11.59)],
         iron,
         col,
         height=0.98,
+        closed=False,
+    )
+    mp.add_catwalk_railing(
+        parts,
+        "DA_UpperRailN",
+        [(-2.68, +2.10, 11.59), (-2.68, +7.95, 11.59), (2.68, +7.95, 11.59), (2.68, +2.10, 11.59)],
+        iron,
+        col,
+        height=0.98,
+        closed=False,
     )
     _add_ladder_run(parts, "DA_UpperLadder", (2.82, -5.00, 3.92), 7.65, "+X", iron, col)
 
@@ -638,7 +634,7 @@ def build_distillation_alembic() -> None:
         ("UCX_SM_FF_DistillationAlembic_01", (0.0, 0.0, 2.00), (9.4, 18.2, 4.0)),
         ("UCX_SM_FF_DistillationAlembic_02", (0.0, 0.40, 16.00), (6.6, 15.6, 25.2)),
     ]
-    _check_budget("SM_FF_DistillationAlembic", parts)
+    _check_budget("SM_FF_DistillationAlembic", parts, limit=15000)
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_DistillationAlembic",
         parts=parts,
@@ -843,15 +839,17 @@ def build_aether_combustion_engine() -> None:
 
     # Perimeter Mahogany & Iron Maintenance Catwalk Deck (Z=4.05m) + Full Safety Railings + Access Ladder
     parts.append(_p("ACE_CatwalkDeck", mp.bm_frustum(3.92, 4.25, 7.35, 7.35, 7.35, 7.35), mahog, col, 0.02))
-    oct_pts = []
+    # Octagonal gallery handrails split at 4 cardinal 3.20m boarding gates ([-1.60, +1.60])
     ch = 7.12 * 0.24
     h = 7.12
-    for rx, ry in [
-        (-h + ch, -h), (h - ch, -h), (h, -h + ch), (h, h - ch),
-        (h - ch, h), (-h + ch, h), (-h, h - ch), (-h, -h + ch),
-    ]:
-        oct_pts.append((rx, ry, 4.25))
-    mp.add_catwalk_railing(parts, "ACE_CatwalkRail", oct_pts, iron, col, height=0.96, closed=True)
+    g = 1.60
+    for ctag, cpts in (
+        ("SW", [(-g, -h, 4.25), (-h + ch, -h, 4.25), (-h, -h + ch, 4.25), (-h, -g, 4.25)]),
+        ("SE", [(+g, -h, 4.25), (+h - ch, -h, 4.25), (+h, -h + ch, 4.25), (+h, -g, 4.25)]),
+        ("NE", [(+h, +g, 4.25), (+h, +h - ch, 4.25), (+h - ch, +h, 4.25), (+g, +h, 4.25)]),
+        ("NW", [(-g, +h, 4.25), (-h + ch, +h, 4.25), (-h, +h - ch, 4.25), (-h, +g, 4.25)]),
+    ):
+        mp.add_catwalk_railing(parts, f"ACE_CatwalkRail_{ctag}", cpts, iron, col, height=0.96, closed=False)
     _add_ladder_run(parts, "ACE_FrontLadder", (-4.55, 7.18, 0.85), 3.45, "+Y", iron, col)
 
     # Arched glowing furnace grates on the lower +/-X & -Y plinth shoulders

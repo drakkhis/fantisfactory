@@ -1089,14 +1089,14 @@ def build_geothermal_vent_tap() -> None:
     # 2. Octagonal Railed Turbine Gallery (Z=7.8m) + 4 Curved Copper Steam Risers + Twin Brass Governor Flywheels
     parts.append(_p("GVT_GalleryBase", mp.bm_frustum(7.05, 8.20, 4.85, 4.85, 5.15, 5.15, cx=vx, cy=vy), basalt, col, 0.025))
     parts.append(_p("GVT_GalleryDeck", mp.bm_frustum(8.20, 8.48, 5.25, 5.25, 5.25, 5.25, cx=vx, cy=vy), mahog, col, 0.02))
-    oct_pts = []
-    gh, gch = 5.05, 5.05 * 0.24
-    for rx, ry in [
-        (-gh + gch, -gh), (gh - gch, -gh), (gh, -gh + gch), (gh, gh - gch),
-        (gh - gch, gh), (-gh + gch, gh), (-gh, gh - gch), (-gh, -gh + gch),
-    ]:
-        oct_pts.append((vx + rx, vy + ry, 8.48))
-    mp.add_catwalk_railing(parts, "GVT_GalleryRail", oct_pts, iron, col, height=0.98, closed=True)
+    # Octagonal gallery handrails with open 2.80m catwalk boarding gates on +X, +Y, and -Y
+    gh, gch, gg = 5.05, 5.05 * 0.24, 1.40
+    for ctag, cpts in (
+        ("W", [(vx - gg, vy - gh, 8.48), (vx - gh + gch, vy - gh, 8.48), (vx - gh, vy - gh + gch, 8.48), (vx - gh, vy + gh - gch, 8.48), (vx - gh + gch, vy + gh, 8.48), (vx - gg, vy + gh, 8.48)]),
+        ("SE", [(vx + gg, vy - gh, 8.48), (vx + gh - gch, vy - gh, 8.48), (vx + gh, vy - gh + gch, 8.48), (vx + gh, vy - gg, 8.48)]),
+        ("NE", [(vx + gh, vy + gg, 8.48), (vx + gh, vy + gh - gch, 8.48), (vx + gh - gch, vy + gh, 8.48), (vx + gg, vy + gh, 8.48)]),
+    ):
+        mp.add_catwalk_railing(parts, f"GVT_GalleryRail_{ctag}", cpts, iron, col, height=0.98, closed=False)
     t5_mach._add_ladder_run(parts, "GVT_AccessLadder", (5.65, -4.40, 1.75), 6.80, "+X", iron, col)
 
     # 4 Swept Copper Steam Risers feeding Turbine Drum

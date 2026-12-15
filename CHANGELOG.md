@@ -1,5 +1,21 @@
 # FantisFactory Changelog
 
+## [0.7.4] - 2026-12-15 (Beta)
+
+### Clockwork Automaton Waystation Upgrades
+- **Articulated Clockwork Courier Arm (`SM_FF_WaystationArm_Boom`, `Forearm`, `Parcel`):** Added an animated wrought-iron and brass mechanical courier arm with twin pincer claws and a riveted oak-and-brass guild parcel crate that glides out of the recessed front dispatch window when a Clockwork Automaton docks, dips over the parked Automaton to deliver (Load mode) or pick up (Unload mode) cargo, and retracts cleanly back inside.
+- **Belt-Snap 180° Side Flip & `R` Reversed Build Mode:** Scrolling the mouse wheel (or pressing `R`) while snapped to a conveyor belt flips the Waystation 180° so the copper awning and Automaton docking lane switch to the opposite side while keeping Input/Output aligned with belt flow. Pressing `R` during free placement or path snapping toggles `Default` / `Reversed` belt flow direction (saved and replicated, with middle-click build-mode sampling).
+- **Map & Compass Icon Fix:** Fixed the Waystation's Map and Compass marker so it displays our crisp monochrome Waystation silhouette (`T_Icon_Mono_AutomatonWaystation_256`) on the matching dark charcoal Vehicle Station diamond across both Single Player and Dedicated Servers.
+
+### Building Walkway & Catwalk Snapping + Boarding Gates
+- **34 Walkway-Snappable Buildings (`FantisWalkwaySnapPoints.inl`):** Aligned walkway/catwalk snap points across all 20 vanilla walkway-snappable buildings and added new walkway/catwalk snapping to 14 additional buildings (Waterwheel Pump, Assembler, Manufacturer, Coach Depot, Smelter, Packager, Empty Rail Platform, Converter, Quantum Encoder, and all 6 Steam Boilers/Turbines).
+- **10 Gated Railed Meshes:** Added clean walkway boarding gates to `SM_FF_PowerTower_Platform`, `SM_FF_BrassFoundry`, `SM_FF_SteamBoiler`, `SM_FF_LeyLineExtractor`, `SM_FF_DistillationAlembic`, `SM_FF_AetherCombustionEngine`, `SM_FF_GeothermalVentTap`, `SM_FF_AlchemicalCalcinator`, `SM_FF_MithrilBoiler`, and `SM_FF_ArcaneBoiler`.
+
+### Waterwheel Ladder, Collision & AWESOME Shop Polish
+- **Waterwheel Pump Front Boarding Ladder:** Added a front climb-out ladder to the right of the outlet pipe on the Waterwheel Pump so Pioneers can climb straight out of the water.
+- **Server/Client UCX Roof & Platform Collision Fixes:** Patched UCX roof/platform collision gaps on 5 buildings (including the Assembler ladder landing) so Pioneers no longer fall through upper walkways on Dedicated Servers.
+- **AWESOME Shop Vehicle Icons:** Updated the AWESOME Shop schematic icons for the **Clockwork Automaton**, **Gilded Clockwork Automaton**, and **Guild Timber Wagon** (with High-Contrast icon library support).
+
 ## [0.7.3] - 2026-12-15 (Beta)
 
 ### Clockwork Automaton Waystation (New Buildable)

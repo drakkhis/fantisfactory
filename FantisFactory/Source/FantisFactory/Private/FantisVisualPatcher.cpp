@@ -141,6 +141,8 @@
 #include "WheeledVehicles/FGWheeledVehicleProxyActor.h"
 #include "FantisTitleScreenDiorama.inl"
 #endif
+#include "FGAttachmentPoint.h"
+#include "FantisWalkwaySnapPoints.inl"
 
 struct FFantisResolvedOverride
 {
@@ -417,6 +419,8 @@ void HideDropPodDecals(AActor* DropPod)
 	}
 }
 FDelegateHandle GBuildableBeginPlayHandle;
+FDelegateHandle GBuildableAfterBeginPlayHandle;
+FDelegateHandle GCreateAttachmentPointsHandle;
 FDelegateHandle GGamePhaseBeginPlayHandle;
 FDelegateHandle GGamePhaseUpdateHandle;
 FDelegateHandle GGamePhaseCompletedHandle;
@@ -10336,6 +10340,22 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 		{
 			OnBuildableBeginPlay(Self);
 		});
+	GBuildableAfterBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildable,
+		BeginPlay,
+		[](AFGBuildable* Self)
+		{
+			OnBuildableAfterBeginPlay(Self);
+		});
+	GCreateAttachmentPointsHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGBuildable::CreateAttachmentPointsFromComponents,
+		[](const AFGBuildable* Self, TArray<FFGAttachmentPoint>& OutPoints, AActor* Owner)
+		{
+			if (IsValid(Self))
+			{
+				FantisWalkwaySnap::PatchAttachmentPointsForClass(Self->GetClass(), OutPoints, Owner);
+			}
+		});
 	GGamePhaseBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 		AFGGamePhaseManager,
 		BeginPlay,
@@ -11026,6 +11046,16 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		{
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildable, BeginPlay, GBuildableBeginPlayHandle);
 			GBuildableBeginPlayHandle.Reset();
+		}
+		if (GBuildableAfterBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildable, BeginPlay, GBuildableAfterBeginPlayHandle);
+			GBuildableAfterBeginPlayHandle.Reset();
+		}
+		if (GCreateAttachmentPointsHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGBuildable::CreateAttachmentPointsFromComponents, GCreateAttachmentPointsHandle);
+			GCreateAttachmentPointsHandle.Reset();
 		}
 		if (GGamePhaseBeginPlayHandle.IsValid())
 		{
@@ -12248,6 +12278,7 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 	}
 
 	RefreshAllPoleVariationOverrides();
+	FantisWalkwaySnap::InitRegistry();
 }
 
 int32 SuppressTradingPostSciFiProps(UObject* TargetObj);
@@ -16488,6 +16519,15 @@ bool FFantisVisualPatcher::PatchFactoryLegsComponent(UFGFactoryLegsComponent* Le
 		bModified = true;
 	}
 	return bModified;
+}
+
+void FFantisVisualPatcher::OnBuildableAfterBeginPlay(AFGBuildable* Buildable)
+{
+	if (!IsValid(Buildable))
+	{
+		return;
+	}
+	FantisWalkwaySnap::PatchAttachmentPointsForClass(Buildable->GetClass(), Buildable->mAttachmentPoints, Buildable);
 }
 
 void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)

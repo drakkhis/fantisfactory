@@ -284,17 +284,10 @@ def build_mithril_boiler() -> None:
     parts.append(_p("MB_FireboxBody", mp.bm_box((0.0, 0.15, 2.04), (6.90, 8.30, 2.02)), stone, export_col, 0.025))
     parts.append(_p("MB_CatwalkDeck", mp.bm_box((0.0, 0.0, 3.16), (7.86, 9.00, 0.24)), iron, export_col, 0.02))
 
-    # Perimeter catwalk railings on left/right sides (leaving front/rear port approaches completely open)
+    # Perimeter catwalk railings on left/right sides with open 3.00m center catwalk boarding gates
     for sx in (-1.0, 1.0):
-        mp.add_catwalk_railing(
-            parts,
-            f"MB_Rail_{sx:+.0f}",
-            [(sx * 3.78, -3.55, 3.28), (sx * 3.78, 0.0, 3.28), (sx * 3.78, +3.55, 3.28)],
-            iron,
-            export_col,
-            height=0.88,
-            closed=False,
-        )
+        mp.add_catwalk_railing(parts, f"MB_RailS_{sx:+.0f}", [(sx * 3.78, -3.55, 3.28), (sx * 3.78, -1.50, 3.28)], iron, export_col, height=0.88, closed=False)
+        mp.add_catwalk_railing(parts, f"MB_RailN_{sx:+.0f}", [(sx * 3.78, +1.50, 3.28), (sx * 3.78, +3.55, 3.28)], iron, export_col, height=0.88, closed=False)
 
     # Recessed Side Hearth Fireboxes with proud iron grates & sun-gold mullions (zero Z-fighting!)
     for sx in (-1.0, 1.0):
@@ -706,17 +699,10 @@ def _build_arcane_boiler_bastions_and_hearths(
     parts.append(_p("AB_FireboxGallery", mp.bm_box((0.0, 0.0, 2.95), (12.80, 13.80, 2.55)), stone, col, 0.02))
     parts.append(_p("AB_CatwalkDeck", mp.bm_box((0.0, 0.0, 4.30), (13.80, 14.80, 0.32)), iron, col, 0.018))
 
-    # Perimeter Wrought-Iron Catwalk Handrails along East/West galleries & inner front bay (cleanly clear of ±4.00 ports!)
+    # Perimeter Wrought-Iron Catwalk Handrails along East/West galleries with open 3.60m center boarding gates
     for sx in (-1.0, 1.0):
-        mp.add_catwalk_railing(
-            parts,
-            f"AB_SideRail_{sx:+.0f}",
-            [(sx * 6.72, -5.30, 4.46), (sx * 6.72, 0.0, 4.46), (sx * 6.72, +5.30, 4.46)],
-            iron,
-            col,
-            height=0.96,
-            closed=False,
-        )
+        mp.add_catwalk_railing(parts, f"AB_SideRailS_{sx:+.0f}", [(sx * 6.72, -5.30, 4.46), (sx * 6.72, -1.80, 4.46)], iron, col, height=0.96, closed=False)
+        mp.add_catwalk_railing(parts, f"AB_SideRailN_{sx:+.0f}", [(sx * 6.72, +1.80, 4.46), (sx * 6.72, +5.30, 4.46)], iron, col, height=0.96, closed=False)
         mp.add_catwalk_railing(
             parts,
             f"AB_FrontRail_{sx:+.0f}",

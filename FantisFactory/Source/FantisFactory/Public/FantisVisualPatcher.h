@@ -207,5 +207,6 @@ private:
 	static bool PatchDescriptorIcons(const FFantisVisualOverride& Override);
 	static bool ApplyDescriptorIconsByPath(const FString& DescPath, const FString& SmallIconPath, const FString& BigIconPath, const FString& ContextLabel);
 	static void OnBuildableBeginPlay(AFGBuildable* Buildable);
+	static void OnBuildableAfterBeginPlay(AFGBuildable* Buildable);
 	static void OnFactoryProductionEffectsStarted(AFGBuildableFactory* Factory, bool bDidStartProducing);
 };

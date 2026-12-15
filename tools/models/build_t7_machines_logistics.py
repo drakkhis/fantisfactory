@@ -241,7 +241,9 @@ def build_alchemical_calcinator() -> None:
 
     mp.add_catwalk_railing(parts, "AC_RailS", [(-6.50, -3.95, 7.92), (6.50, -3.95, 7.92)], iron, col, height=0.92, closed=False)
     mp.add_catwalk_railing(parts, "AC_RailN", [(-6.50, 3.95, 7.92), (6.50, 3.95, 7.92)], iron, col, height=0.92, closed=False)
-    mp.add_catwalk_railing(parts, "AC_RailE", [(6.50, -3.95, 7.92), (6.50, 3.95, 7.92)], iron, col, height=0.92, closed=False)
+    # East upper rail split around 3.00m center catwalk boarding gate (West side already open at ladder)
+    mp.add_catwalk_railing(parts, "AC_RailES", [(6.50, -3.95, 7.92), (6.50, -1.50, 7.92)], iron, col, height=0.92, closed=False)
+    mp.add_catwalk_railing(parts, "AC_RailEN", [(6.50, +1.50, 7.92), (6.50, +3.95, 7.92)], iron, col, height=0.92, closed=False)
     t5_mach._add_ladder_run(parts, "AC_LadderW", (-8.15, 0.0, 1.65), 6.20, "-X", iron, col)
 
     parts.append(_p("AC_PowerPier", mp.bm_frustum(1.65, 5.80, 0.65, 0.65, 0.45, 0.45, cx=-7.80, cy=5.40), stone, col, 0.015))

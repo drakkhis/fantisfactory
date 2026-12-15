@@ -11,7 +11,9 @@ class AFGBuildableConveyorBelt;
 class AFGVehiclePathNode;
 class AFGVehiclePathSegmentHologram;
 class UBoxComponent;
+class UFGBuildGunModeDescriptor;
 class UFGFactoryConnectionComponent;
+class UFGHologramBuildModeDescriptor;
 class UPointLightComponent;
 class UStaticMeshComponent;
 
@@ -33,22 +35,38 @@ public:
 	virtual bool IsValidHitResult(const FHitResult& hitResult) const override;
 	virtual void PreHologramPlacement(const FHitResult& hitResult, bool callForChildren = true) override;
 	virtual bool TrySnapToActor(const FHitResult& hitResult) override;
+	virtual void PostHologramPlacement(const FHitResult& hitResult, bool callForChildren = true) override;
 	virtual void ScrollRotate(int32 delta, int32 step) override;
 	virtual bool CanNudgeHologram() const override;
 	virtual void GetIgnoredClearanceActors(TSet<AActor*>& ignoredActors) const override;
 	virtual bool ShouldActorBeConsideredForGuidelines(AActor* actor) const override;
+	virtual void GetSupportedBuildModes_Implementation(TArray<TSubclassOf<UFGBuildGunModeDescriptor>>& out_buildmodes) const override;
+	virtual void OnBuildModeChanged(TSubclassOf<UFGHologramBuildModeDescriptor> buildMode) override;
+	virtual TSubclassOf<UFGHologramBuildModeDescriptor> SampleBuildGunMode(AFGBuildable* buildable) const override;
 
 protected:
 	virtual void CheckValidFloor() override;
 	virtual void CheckValidPlacement() override;
+	virtual void ConfigureActor(AFGBuildable* inBuildable) const override;
 	virtual void ConfigureComponents(AFGBuildable* inBuildable) const override;
 	virtual void SerializeConstructMessage(FArchive& ar, FNetConstructionID id) override;
+
+	void UpdateHologramBeltFlowVisuals(bool bReversed);
 
 	UPROPERTY(Replicated)
 	TObjectPtr<AFGBuildableConveyorBelt> mSnappedConveyorBelt{nullptr};
 
 	UPROPERTY(Replicated)
 	float mSnappedBeltOffset{0.0f};
+
+	UPROPERTY(Replicated)
+	bool mBeltSnapFlipped{false};
+
+	UPROPERTY(Replicated)
+	bool mEffectiveReversedBeltFlow{false};
+
+	bool mIsReversedBuildMode{false};
+	bool mAppliedVisualReversedFlow{false};
 
 	FVector mSnappedBeltDirection{FVector::ForwardVector};
 };
@@ -69,9 +87,12 @@ class FANTISFACTORY_API AFFBuildableAutomatonWaystation : public AFGBuildableDoc
 public:
 	AFFBuildableAutomatonWaystation();
 
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void ProcessEvent(UFunction* Function, void* Parameters) override;
 	virtual void PostInitProperties() override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	/** Pure mechanical clockwork kiosk requires 0 MW external power. */
@@ -106,7 +127,17 @@ public:
 	UFGFactoryConnectionComponent* GetStorageInput() const { return mStorageInput; }
 	UFGFactoryConnectionComponent* GetStorageOutput() const { return mStorageOutput; }
 
+	bool IsBeltFlowReversed() const { return mReversedBeltFlow; }
+	void SetReversedBeltFlow(bool bReversed);
+	void ApplyBeltFlowOrientation();
+
 protected:
+	UFUNCTION()
+	void OnRep_ReversedBeltFlow();
+
+	UPROPERTY(SaveGame, ReplicatedUsing = OnRep_ReversedBeltFlow)
+	bool mReversedBeltFlow{false};
+
 	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|AutomatonWaystation")
 	TObjectPtr<UStaticMeshComponent> mBodyMesh;
 
@@ -122,10 +153,30 @@ protected:
 	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|AutomatonWaystation")
 	TObjectPtr<UPointLightComponent> mLanternLight;
 
+	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|AutomatonWaystation")
+	TObjectPtr<USceneComponent> mArmRoot;
+
+	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|AutomatonWaystation")
+	TObjectPtr<UStaticMeshComponent> mArmBoomMesh;
+
+	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|AutomatonWaystation")
+	TObjectPtr<UStaticMeshComponent> mArmForearmMesh;
+
+	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|AutomatonWaystation")
+	TObjectPtr<UStaticMeshComponent> mArmParcelMesh;
+
 private:
 	void ApplyCachedVisualMeshes();
+	void UpdateCourierArmPose(float ExtendAlpha, float DipAlpha, bool bShowArm, bool bShowParcel);
 	void ScheduleUndockIfFinishedOnWorkerThread();
 
 	std::atomic<bool> mAwaitingLoadStart{false};
 	std::atomic<bool> mPendingUndockOnMainThread{false};
+
+	bool mWasArmLoadUnloading{false};
+	float mArmCycleTime{0.0f};
+	float mArmExtendAlpha{0.0f};
+	float mArmDipAlpha{0.0f};
+	bool mArmLastVisible{false};
+	bool mArmLastParcelVisible{false};
 };

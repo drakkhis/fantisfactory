@@ -9996,24 +9996,34 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		const TCHAR* DisplayName;
 		const TCHAR* Description;
 		const TCHAR* Label;
+		const TCHAR* BigIconPath = nullptr;
+		const TCHAR* SmallIconPath = nullptr;
 	};
 	static const FShopNoveltyTextSpec kShopNoveltyTexts[] = {
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_FactoryCart.ResourceSink_FactoryCart_C"),
 		  TEXT("Clockwork Automaton & Waystation"),
 		  TEXT("A brass-and-copper wind-up guild automaton on four spoked clockwork wheels with a quilted leather piggyback saddle, plus its compact 0 MW Clockwork Automaton Waystation for indoor courier logistics."),
-		  TEXT("Shop_FactoryCart") },
+		  TEXT("Shop_FactoryCart"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ClockworkAutomaton_512.T_Icon_ClockworkAutomaton_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_ClockworkAutomaton_256.T_Icon_ClockworkAutomaton_256") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_GoldenCart.ResourceSink_GoldenCart_C"),
 		  TEXT("Gilded Clockwork Automaton"),
 		  TEXT("How did you accumulate this many Guild Writs? Regardless, Grand Artificer, you have earned this Sun-Gold-plated clockwork automaton."),
-		  TEXT("Shop_GoldenCart") },
+		  TEXT("Shop_GoldenCart"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_GildedAutomaton_512.T_Icon_GildedAutomaton_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_GildedAutomaton_256.T_Icon_GildedAutomaton_256") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_CyberWagon.ResourceSink_CyberWagon_C"),
 		  TEXT("Guild Timber Wagon"),
 		  TEXT("A sturdy oak-and-canvas guild freight wagon on four tall iron-rimmed spoked wheels, outfitted with a massive 48-slot cargo bed equal to an Industrial Storage Container."),
-		  TEXT("Shop_CyberWagon") },
+		  TEXT("Shop_CyberWagon"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_GuildTimberWagon_512.T_Icon_GuildTimberWagon_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_GuildTimberWagon_256.T_Icon_GuildTimberWagon_256") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_CyberWagon_Unlock.ResourceSink_CyberWagon_Unlock_C"),
 		  TEXT("Guild Timber Wagon available in the Guild Shop"),
 		  TEXT("Unlocks the Guild Timber Wagon schematic for purchase in the Guild Shop."),
-		  TEXT("Shop_CyberWagon_Unlock") },
+		  TEXT("Shop_CyberWagon_Unlock"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_GuildTimberWagon_512.T_Icon_GuildTimberWagon_512"),
+		  TEXT("/FantisFactory/Shop/Icons/T_Icon_GuildTimberWagon_256.T_Icon_GuildTimberWagon_256") },
 		{ TEXT("/Game/FactoryGame/Schematics/ResourceSink/Parts/Equipment/ResourceSink_CoffeeCup.ResourceSink_CoffeeCup_C"),
 		  TEXT("Guild Artificer's Tankard"),
 		  TEXT("Worried about fatigue interrupting your workshop craft? The Guild proudly supplies its artificers with a hearty pewter tankard worthy of the forge."),
@@ -10071,6 +10081,17 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 			{
 				SchemCDO->mDisplayName = FText::FromString(Nov.DisplayName);
 				SchemCDO->mDescription = FText::FromString(Nov.Description);
+#if !UE_SERVER
+				if (!IsRunningDedicatedServer() && Nov.BigIconPath && Nov.SmallIconPath)
+				{
+					FFantisIconPatcher::RegisterAndApplySchematicIcons(
+						SchemCDO,
+						Nov.BigIconPath,
+						Nov.SmallIconPath,
+						FVector2f(256.0f, 256.0f),
+						Nov.Label);
+				}
+#endif
 			}
 		}
 	}

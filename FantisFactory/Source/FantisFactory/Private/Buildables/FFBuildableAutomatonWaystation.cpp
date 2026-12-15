@@ -17,12 +17,15 @@
 #include "FGInventoryComponent.h"
 #include "FGSwatchGroup.h"
 #include "Hologram/FGDockingStationHologram.h"
+#include "Hologram/FGHologramBuildModeDescriptor.h"
 #include "Hologram/FGVehiclePathSegmentHologram.h"
+#include "Materials/MaterialInterface.h"
 #include "Misc/CoreMiscDefines.h"
 #include "Net/UnrealNetwork.h"
 #include "Patching/NativeHookManager.h"
 #include "TimerManager.h"
 #include "UObject/UObjectGlobals.h"
+#include "WheeledVehicles/FGDockingStationIdentifier.h"
 #include "WheeledVehicles/FGVehiclePathNode.h"
 #include "WheeledVehicles/FGVehiclePathPreset.h"
 #include "WheeledVehicles/FGVehiclePathSegment.h"
@@ -31,15 +34,33 @@ namespace
 {
 constexpr TCHAR kWaystationMeshPath[] =
 	TEXT("/FantisFactory/Shop/Meshes/SM_FF_AutomatonWaystation.SM_FF_AutomatonWaystation");
-constexpr TCHAR kWaystationIcon256Path[] =
-	TEXT("/FantisFactory/Shop/Icons/T_Icon_AutomatonWaystation_256.T_Icon_AutomatonWaystation_256");
+constexpr TCHAR kWaystationArmBoomMeshPath[] =
+	TEXT("/FantisFactory/Shop/Meshes/SM_FF_WaystationArm_Boom.SM_FF_WaystationArm_Boom");
+constexpr TCHAR kWaystationArmForearmMeshPath[] =
+	TEXT("/FantisFactory/Shop/Meshes/SM_FF_WaystationArm_Forearm.SM_FF_WaystationArm_Forearm");
+constexpr TCHAR kWaystationArmParcelMeshPath[] =
+	TEXT("/FantisFactory/Shop/Meshes/SM_FF_WaystationArm_Parcel.SM_FF_WaystationArm_Parcel");
+constexpr TCHAR kWaystationMapIconPath[] =
+	TEXT("/FantisFactory/UI/IconsMono/T_Icon_Mono_AutomatonWaystation_256.T_Icon_Mono_AutomatonWaystation_256");
+constexpr TCHAR kCompassIconVehicleStationMatPath[] =
+	TEXT("/Game/FactoryGame/Interface/UI/Minimap/IconMaterials/MI_CompassIcon_VehicleStation.MI_CompassIcon_VehicleStation");
+constexpr TCHAR kBuildModeDefaultPath[] =
+	TEXT("/Game/FactoryGame/Buildable/Factory/-Shared/BuildGunModes/BuildMode_Default.BuildMode_Default_C");
+constexpr TCHAR kBuildModeReversedPath[] =
+	TEXT("/Game/FactoryGame/Buildable/Factory/-Shared/BuildGunModes/BuildMode_Reversed.BuildMode_Reversed_C");
 constexpr TCHAR kDockingPathNodeClassPath[] =
 	TEXT("/Game/FactoryGame/Buildable/Vehicle/VehiclePath/Build_VehiclePathNode_DockingStation.Build_VehiclePathNode_DockingStation_C");
 constexpr TCHAR kDockingWidgetPath[] =
 	TEXT("/Game/FactoryGame/Buildable/-Shared/Widgets/Widget_DockingStation.Widget_DockingStation_C");
 
 TWeakObjectPtr<UStaticMesh> GCachedWaystationMesh;
+TWeakObjectPtr<UStaticMesh> GCachedWaystationArmBoomMesh;
+TWeakObjectPtr<UStaticMesh> GCachedWaystationArmForearmMesh;
+TWeakObjectPtr<UStaticMesh> GCachedWaystationArmParcelMesh;
 TWeakObjectPtr<UTexture2D> GCachedWaystationMapIcon;
+TWeakObjectPtr<UMaterialInterface> GCachedWaystationCompassMat;
+TWeakObjectPtr<UClass> GCachedBuildModeDefault;
+TWeakObjectPtr<UClass> GCachedBuildModeReversed;
 TWeakObjectPtr<UClass> GCachedDockingPathNodeClass;
 TSet<TWeakObjectPtr<AFFBuildableAutomatonWaystation>> GActiveAutomatonWaystations;
 
@@ -47,16 +68,16 @@ bool GbWaystationHooksInstalled = false;
 FDelegateHandle GPathCheckNodeCompatHandle;
 FDelegateHandle GPathTrySnapNodeHandle;
 
-UStaticMesh* LoadAndKeepWaystationMesh()
+UStaticMesh* LoadAndKeepStaticMeshCached(TWeakObjectPtr<UStaticMesh>& CacheSlot, const TCHAR* AssetPath)
 {
-	if (GCachedWaystationMesh.IsValid())
+	if (CacheSlot.IsValid())
 	{
-		return GCachedWaystationMesh.Get();
+		return CacheSlot.Get();
 	}
-	UStaticMesh* Loaded = LoadObject<UStaticMesh>(nullptr, kWaystationMeshPath);
+	UStaticMesh* Loaded = LoadObject<UStaticMesh>(nullptr, AssetPath);
 	if (!IsValid(Loaded))
 	{
-		UE_LOG(LogFantisFactory, Warning, TEXT("AFFBuildableAutomatonWaystation: Failed to load mesh '%s'."), kWaystationMeshPath);
+		UE_LOG(LogFantisFactory, Warning, TEXT("AFFBuildableAutomatonWaystation: Failed to load mesh '%s'."), AssetPath);
 		return nullptr;
 	}
 	FFantisFactoryModule::KeepAssetAlive(Loaded);
@@ -67,9 +88,31 @@ UStaticMesh* LoadAndKeepWaystationMesh()
 			FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
 		}
 	}
-	GCachedWaystationMesh = Loaded;
+	CacheSlot = Loaded;
 	return Loaded;
 }
+
+UStaticMesh* LoadAndKeepWaystationMesh()
+{
+	return LoadAndKeepStaticMeshCached(GCachedWaystationMesh, kWaystationMeshPath);
+}
+
+#if !UE_SERVER
+UStaticMesh* LoadAndKeepWaystationArmBoomMesh()
+{
+	return LoadAndKeepStaticMeshCached(GCachedWaystationArmBoomMesh, kWaystationArmBoomMeshPath);
+}
+
+UStaticMesh* LoadAndKeepWaystationArmForearmMesh()
+{
+	return LoadAndKeepStaticMeshCached(GCachedWaystationArmForearmMesh, kWaystationArmForearmMeshPath);
+}
+
+UStaticMesh* LoadAndKeepWaystationArmParcelMesh()
+{
+	return LoadAndKeepStaticMeshCached(GCachedWaystationArmParcelMesh, kWaystationArmParcelMeshPath);
+}
+#endif
 
 UClass* LoadAndKeepDockingPathNodeClass()
 {
@@ -89,6 +132,66 @@ UClass* LoadAndKeepDockingPathNodeClass()
 	}
 	return Loaded;
 }
+
+TSubclassOf<UFGHologramBuildModeDescriptor> LoadAndKeepDefaultBuildMode()
+{
+	if (!GCachedBuildModeDefault.IsValid())
+	{
+		if (UClass* Loaded = LoadClass<UFGHologramBuildModeDescriptor>(nullptr, kBuildModeDefaultPath))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Loaded);
+			GCachedBuildModeDefault = Loaded;
+		}
+	}
+	return GCachedBuildModeDefault.Get();
+}
+
+TSubclassOf<UFGHologramBuildModeDescriptor> LoadAndKeepReversedBuildMode()
+{
+	if (!GCachedBuildModeReversed.IsValid())
+	{
+		if (UClass* Loaded = LoadClass<UFGHologramBuildModeDescriptor>(nullptr, kBuildModeReversedPath))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Loaded);
+			GCachedBuildModeReversed = Loaded;
+		}
+	}
+	return GCachedBuildModeReversed.Get();
+}
+
+UTexture2D* LoadAndKeepWaystationMapIcon()
+{
+	if (GCachedWaystationMapIcon.IsValid())
+	{
+		return GCachedWaystationMapIcon.Get();
+	}
+	if (UTexture2D* Loaded = LoadObject<UTexture2D>(nullptr, kWaystationMapIconPath))
+	{
+		FFantisFactoryModule::KeepAssetAlive(Loaded);
+		GCachedWaystationMapIcon = Loaded;
+		return Loaded;
+	}
+	return nullptr;
+}
+
+UMaterialInterface* LoadAndKeepWaystationCompassMaterial()
+{
+	// IMPORTANT: Always return the static cooked UMaterialInstanceConstant (NEVER a transient MID).
+	// Both the Map and Compass create their own UMaterialInstanceDynamic from GetRepresentationCompassMaterial()
+	// and UFGActorRepresentation::UpdateRepresentationCompassMaterial() automatically injects
+	// mActorRepresentationTexture into the "Icon" texture parameter and GetRepresentationColor() into "PrimaryColor".
+	if (GCachedWaystationCompassMat.IsValid())
+	{
+		return GCachedWaystationCompassMat.Get();
+	}
+	if (UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, kCompassIconVehicleStationMatPath))
+	{
+		FFantisFactoryModule::KeepAssetAlive(BaseMat);
+		GCachedWaystationCompassMat = BaseMat;
+		return BaseMat;
+	}
+	return nullptr;
+}
 } // namespace
 
 // ============================================================================
@@ -105,12 +208,119 @@ void AFFAutomatonWaystationHologram::GetLifetimeReplicatedProps(TArray<FLifetime
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AFFAutomatonWaystationHologram, mSnappedConveyorBelt);
 	DOREPLIFETIME(AFFAutomatonWaystationHologram, mSnappedBeltOffset);
+	DOREPLIFETIME(AFFAutomatonWaystationHologram, mBeltSnapFlipped);
+	DOREPLIFETIME(AFFAutomatonWaystationHologram, mEffectiveReversedBeltFlow);
 }
 
 void AFFAutomatonWaystationHologram::BeginPlay()
 {
+	if (TSubclassOf<UFGHologramBuildModeDescriptor> DefaultMode = LoadAndKeepDefaultBuildMode())
+	{
+		mDefaultBuildMode = DefaultMode;
+	}
 	Super::BeginPlay();
 	AddValidHitClass(AFGBuildableConveyorBelt::StaticClass());
+	mIsReversedBuildMode = IsCurrentBuildMode(LoadAndKeepReversedBuildMode());
+	mEffectiveReversedBeltFlow = mIsReversedBuildMode;
+	UpdateHologramBeltFlowVisuals(mEffectiveReversedBeltFlow);
+}
+
+void AFFAutomatonWaystationHologram::GetSupportedBuildModes_Implementation(
+	TArray<TSubclassOf<UFGBuildGunModeDescriptor>>& out_buildmodes) const
+{
+	out_buildmodes.Reset();
+	if (TSubclassOf<UFGHologramBuildModeDescriptor> DefaultMode = LoadAndKeepDefaultBuildMode())
+	{
+		out_buildmodes.Add(DefaultMode);
+	}
+	if (TSubclassOf<UFGHologramBuildModeDescriptor> ReversedMode = LoadAndKeepReversedBuildMode())
+	{
+		out_buildmodes.Add(ReversedMode);
+	}
+}
+
+void AFFAutomatonWaystationHologram::OnBuildModeChanged(TSubclassOf<UFGHologramBuildModeDescriptor> buildMode)
+{
+	Super::OnBuildModeChanged(buildMode);
+	const bool bNowReversed = (buildMode == LoadAndKeepReversedBuildMode());
+	mIsReversedBuildMode = bNowReversed;
+	if (IsValid(mSnappedConveyorBelt))
+	{
+		mBeltSnapFlipped = bNowReversed;
+		mEffectiveReversedBeltFlow = mBeltSnapFlipped;
+	}
+	else
+	{
+		mEffectiveReversedBeltFlow = mIsReversedBuildMode;
+	}
+	UpdateHologramBeltFlowVisuals(mEffectiveReversedBeltFlow);
+}
+
+TSubclassOf<UFGHologramBuildModeDescriptor> AFFAutomatonWaystationHologram::SampleBuildGunMode(AFGBuildable* buildable) const
+{
+	if (const AFFBuildableAutomatonWaystation* Waystation = Cast<AFFBuildableAutomatonWaystation>(buildable))
+	{
+		if (Waystation->IsBeltFlowReversed())
+		{
+			return LoadAndKeepReversedBuildMode();
+		}
+		return LoadAndKeepDefaultBuildMode();
+	}
+	return Super::SampleBuildGunMode(buildable);
+}
+
+void AFFAutomatonWaystationHologram::UpdateHologramBeltFlowVisuals(bool bReversed)
+{
+	if (bReversed == mAppliedVisualReversedFlow)
+	{
+		return;
+	}
+
+	const FVector InputLoc = bReversed ? FVector(200.0f, 0.0f, 100.0f) : FVector(-200.0f, 0.0f, 100.0f);
+	const FRotator InputRot = bReversed ? FRotator(0.0f, 0.0f, 0.0f) : FRotator(0.0f, 180.0f, 0.0f);
+	const FVector OutputLoc = bReversed ? FVector(-200.0f, 0.0f, 100.0f) : FVector(200.0f, 0.0f, 100.0f);
+	const FRotator OutputRot = bReversed ? FRotator(0.0f, 180.0f, 0.0f) : FRotator(0.0f, 0.0f, 0.0f);
+
+	for (UFGFactoryConnectionComponent* Conn : mCachedFactoryConnectionComponents)
+	{
+		if (!IsValid(Conn))
+		{
+			continue;
+		}
+		if (Conn->GetDirection() == EFactoryConnectionDirection::FCD_INPUT)
+		{
+			Conn->SetRelativeLocationAndRotation(InputLoc, InputRot);
+		}
+		else if (Conn->GetDirection() == EFactoryConnectionDirection::FCD_OUTPUT)
+		{
+			Conn->SetRelativeLocationAndRotation(OutputLoc, OutputRot);
+		}
+	}
+
+	// If vanilla SetupFactoryConnectionMesh attached green/orange arrow meshes directly to RootComponent
+	// (rather than to the UFGFactoryConnectionComponent), rotate their relative XY+Yaw by 180 deg around Z.
+	TArray<UStaticMeshComponent*> StaticMeshes;
+	GetComponents<UStaticMeshComponent>(StaticMeshes);
+	for (UStaticMeshComponent* SMC : StaticMeshes)
+	{
+		if (!IsValid(SMC) || SMC->GetAttachParent() != RootComponent)
+		{
+			continue;
+		}
+		const bool bIsConnIndicator =
+			SMC->ComponentHasTag(AFGBuildableHologram::mInputConnectionMeshTag)
+			|| SMC->ComponentHasTag(AFGBuildableHologram::mOutputConnectionMeshTag);
+		if (bIsConnIndicator)
+		{
+			const FVector CurLoc = SMC->GetRelativeLocation();
+			const FRotator CurRot = SMC->GetRelativeRotation();
+			SMC->SetRelativeLocationAndRotation(
+				FVector(-CurLoc.X, -CurLoc.Y, CurLoc.Z),
+				FRotator(CurRot.Pitch, FRotator::NormalizeAxis(CurRot.Yaw + 180.0f), CurRot.Roll));
+		}
+	}
+
+	mAppliedVisualReversedFlow = bReversed;
 }
 
 bool AFFAutomatonWaystationHologram::IsValidHitResult(const FHitResult& hitResult) const
@@ -127,6 +337,7 @@ void AFFAutomatonWaystationHologram::PreHologramPlacement(const FHitResult& hitR
 	mSnappedConveyorBelt = nullptr;
 	mSnappedBeltOffset = 0.0f;
 	mSnappedBeltDirection = FVector::ForwardVector;
+	mEffectiveReversedBeltFlow = mIsReversedBuildMode;
 	Super::PreHologramPlacement(hitResult, callForChildren);
 }
 
@@ -188,10 +399,14 @@ bool AFFAutomatonWaystationHologram::TrySnapToActor(const FHitResult& hitResult)
 			mSnappedBeltDirection = BeltDir;
 			mSnappedBuilding = Belt;
 
-			// Waystation ports sit at local Z = +100 cm (exact Splitter/Merger height on a foundation),
-			// Input0 at -X and Output0 at +X, with front awning + Automaton lane at +Y parallel to the belt.
+			// Waystation ports sit at local Z = +100 cm (exact Splitter/Merger height on a foundation).
+			// Scrolling while snapped to a belt flips the entire kiosk 180 deg so the awning & Automaton
+			// lane switch to the opposite side of the belt, while swapping Input0/Output0 so belt flow stays aligned!
+			mEffectiveReversedBeltFlow = mBeltSnapFlipped;
 			const FVector TargetLoc = BeltLoc - FVector(0.0f, 0.0f, 100.0f);
-			const FRotator TargetRot(0.0f, BeltDir.Rotation().Yaw, 0.0f);
+			const float BaseYaw = BeltDir.Rotation().Yaw;
+			const float TargetYaw = mBeltSnapFlipped ? FRotator::NormalizeAxis(BaseYaw + 180.0f) : BaseYaw;
+			const FRotator TargetRot(0.0f, TargetYaw, 0.0f);
 			SetActorLocationAndRotation(TargetLoc, TargetRot);
 			return true;
 		}
@@ -207,10 +422,22 @@ bool AFFAutomatonWaystationHologram::TrySnapToActor(const FHitResult& hitResult)
 	return Super::TrySnapToActor(hitResult);
 }
 
+void AFFAutomatonWaystationHologram::PostHologramPlacement(const FHitResult& hitResult, bool callForChildren)
+{
+	Super::PostHologramPlacement(hitResult, callForChildren);
+	UpdateHologramBeltFlowVisuals(mEffectiveReversedBeltFlow);
+}
+
 void AFFAutomatonWaystationHologram::ScrollRotate(int32 delta, int32 step)
 {
 	if (IsValid(mSnappedConveyorBelt))
 	{
+		if (delta != 0)
+		{
+			mBeltSnapFlipped = !mBeltSnapFlipped;
+			mEffectiveReversedBeltFlow = mBeltSnapFlipped;
+			UpdateHologramBeltFlowVisuals(mEffectiveReversedBeltFlow);
+		}
 		return;
 	}
 	Super::ScrollRotate(delta, step);
@@ -277,17 +504,27 @@ void AFFAutomatonWaystationHologram::CheckValidPlacement()
 	}
 }
 
+void AFFAutomatonWaystationHologram::ConfigureActor(AFGBuildable* inBuildable) const
+{
+	Super::ConfigureActor(inBuildable);
+	if (AFFBuildableAutomatonWaystation* Waystation = Cast<AFFBuildableAutomatonWaystation>(inBuildable))
+	{
+		Waystation->SetReversedBeltFlow(mEffectiveReversedBeltFlow);
+	}
+}
+
 void AFFAutomatonWaystationHologram::ConfigureComponents(AFGBuildable* inBuildable) const
 {
 	Super::ConfigureComponents(inBuildable);
 
-	if (!HasAuthority() || !IsValid(mSnappedConveyorBelt) || mSnappedConveyorBelt->IsActorBeingDestroyed())
+	AFFBuildableAutomatonWaystation* Waystation = Cast<AFFBuildableAutomatonWaystation>(inBuildable);
+	if (IsValid(Waystation))
 	{
-		return;
+		Waystation->SetReversedBeltFlow(mEffectiveReversedBeltFlow);
+		Waystation->ApplyBeltFlowOrientation();
 	}
 
-	AFFBuildableAutomatonWaystation* Waystation = Cast<AFFBuildableAutomatonWaystation>(inBuildable);
-	if (!IsValid(Waystation))
+	if (!HasAuthority() || !IsValid(mSnappedConveyorBelt) || mSnappedConveyorBelt->IsActorBeingDestroyed() || !IsValid(Waystation))
 	{
 		return;
 	}
@@ -327,6 +564,8 @@ void AFFAutomatonWaystationHologram::SerializeConstructMessage(FArchive& ar, FNe
 	Super::SerializeConstructMessage(ar, id);
 	ar << mSnappedConveyorBelt;
 	ar << mSnappedBeltOffset;
+	ar << mBeltSnapFlipped;
+	ar << mEffectiveReversedBeltFlow;
 }
 
 // ============================================================================
@@ -459,6 +698,44 @@ AFFBuildableAutomatonWaystation::AFFBuildableAutomatonWaystation()
 	mLanternLight->SetCastShadows(false);
 	mLanternLight->SetMobility(EComponentMobility::Stationary);
 
+	// Articulated clockwork courier arm mounted inside the front +Y recessed dispatch hatch (Z = 166 cm).
+	// Subobjects are constructed identically on server & client for NetGUID parity; meshes & animation tick are client-only.
+	mArmRoot = CreateDefaultSubobject<USceneComponent>(TEXT("CourierArmRoot"));
+	mArmRoot->SetupAttachment(RootComponent);
+	mArmRoot->SetRelativeLocation(FVector(0.0f, 126.0f, 166.0f));
+	mArmRoot->SetRelativeRotation(FRotator(0.0f, 90.0f, 0.0f));
+	mArmRoot->SetMobility(EComponentMobility::Movable);
+
+	mArmBoomMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CourierArmBoom"));
+	mArmBoomMesh->SetupAttachment(mArmRoot);
+	mArmBoomMesh->SetRelativeLocation(FVector(-72.0f, 0.0f, 0.0f));
+	mArmBoomMesh->SetMobility(EComponentMobility::Movable);
+	mArmBoomMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	mArmBoomMesh->SetGenerateOverlapEvents(false);
+	mArmBoomMesh->SetVisibility(false, false);
+	mArmBoomMesh->SetHiddenInGame(true, false);
+
+	mArmForearmMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CourierArmForearm"));
+	mArmForearmMesh->SetupAttachment(mArmBoomMesh);
+	mArmForearmMesh->SetRelativeLocation(FVector::ZeroVector);
+	mArmForearmMesh->SetMobility(EComponentMobility::Movable);
+	mArmForearmMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	mArmForearmMesh->SetGenerateOverlapEvents(false);
+	mArmForearmMesh->SetVisibility(false, false);
+	mArmForearmMesh->SetHiddenInGame(true, false);
+
+	mArmParcelMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CourierArmParcel"));
+	mArmParcelMesh->SetupAttachment(mArmForearmMesh);
+	mArmParcelMesh->SetRelativeLocation(FVector(54.0f, 0.0f, -6.5f));
+	mArmParcelMesh->SetMobility(EComponentMobility::Movable);
+	mArmParcelMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	mArmParcelMesh->SetGenerateOverlapEvents(false);
+	mArmParcelMesh->SetVisibility(false, false);
+	mArmParcelMesh->SetHiddenInGame(true, false);
+
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
+
 	// Strict 4m x 4m splitter clearance (leaves +X Automaton driving lane completely unobstructed)
 	FFGClearanceData Clearance;
 	Clearance.Type = EClearanceType::CT_Default;
@@ -488,27 +765,90 @@ void AFFBuildableAutomatonWaystation::ConfigureCDOVisuals()
 	{
 		TargetCDO->mDockingTargetNodeClass = NodeClass;
 	}
+	if (UTexture2D* MapIcon = LoadAndKeepWaystationMapIcon())
+	{
+		TargetCDO->mActorRepresentationTexture = MapIcon;
+	}
+	LoadAndKeepWaystationCompassMaterial();
 #if !UE_SERVER
 	if (!IsRunningDedicatedServer())
 	{
-		if (!GCachedWaystationMapIcon.IsValid())
-		{
-			if (UTexture2D* MapIcon = LoadObject<UTexture2D>(nullptr, kWaystationIcon256Path))
-			{
-				FFantisFactoryModule::KeepAssetAlive(MapIcon);
-				GCachedWaystationMapIcon = MapIcon;
-			}
-		}
-		if (GCachedWaystationMapIcon.IsValid())
-		{
-			TargetCDO->mActorRepresentationTexture = GCachedWaystationMapIcon.Get();
-		}
+		LoadAndKeepWaystationArmBoomMesh();
+		LoadAndKeepWaystationArmForearmMesh();
+		LoadAndKeepWaystationArmParcelMesh();
 	}
 #endif
 	UE_LOG(LogFantisFactory, Log,
 		TEXT("AFFBuildableAutomatonWaystation: Configured CDO mesh=%s, dockingNodeClass=%s."),
 		IsValid(Mesh) ? *Mesh->GetName() : TEXT("None"),
 		IsValid(TargetCDO->mDockingTargetNodeClass) ? *TargetCDO->mDockingTargetNodeClass->GetName() : TEXT("None"));
+}
+
+void AFFBuildableAutomatonWaystation::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AFFBuildableAutomatonWaystation, mReversedBeltFlow);
+}
+
+void AFFBuildableAutomatonWaystation::ProcessEvent(UFunction* Function, void* Parameters)
+{
+	if (Function && Parameters)
+	{
+		static const FName NAME_GetDefaultCompassMaterial(TEXT("GetDefaultCompassMaterial"));
+		static const FName NAME_GetDefaultRepresentationColor(TEXT("GetDefaultRepresentationColor"));
+		const FName FuncName = Function->GetFName();
+		if (FuncName == NAME_GetDefaultCompassMaterial)
+		{
+			if (FProperty* RetProp = Function->GetReturnProperty())
+			{
+				*RetProp->ContainerPtrToValuePtr<UMaterialInterface*>(Parameters) = LoadAndKeepWaystationCompassMaterial();
+			}
+			return;
+		}
+		if (FuncName == NAME_GetDefaultRepresentationColor)
+		{
+			if (FProperty* RetProp = Function->GetReturnProperty())
+			{
+				// Match vanilla Build_TruckStation (BP_SatisfactoryColorFunctions::GetSatisfactoryDarkGray)
+				// so the white Waystation silhouette renders crisply on the dark charcoal map/compass diamond.
+				*RetProp->ContainerPtrToValuePtr<FLinearColor>(Parameters) =
+					FLinearColor(0.095307f, 0.095307f, 0.095307f, 1.0f);
+			}
+			return;
+		}
+	}
+	Super::ProcessEvent(Function, Parameters);
+}
+
+void AFFBuildableAutomatonWaystation::SetReversedBeltFlow(bool bReversed)
+{
+	if (mReversedBeltFlow != bReversed)
+	{
+		mReversedBeltFlow = bReversed;
+	}
+	ApplyBeltFlowOrientation();
+}
+
+void AFFBuildableAutomatonWaystation::OnRep_ReversedBeltFlow()
+{
+	ApplyBeltFlowOrientation();
+}
+
+void AFFBuildableAutomatonWaystation::ApplyBeltFlowOrientation()
+{
+	const FVector InputLoc = mReversedBeltFlow ? FVector(200.0f, 0.0f, 100.0f) : FVector(-200.0f, 0.0f, 100.0f);
+	const FRotator InputRot = mReversedBeltFlow ? FRotator(0.0f, 0.0f, 0.0f) : FRotator(0.0f, 180.0f, 0.0f);
+	const FVector OutputLoc = mReversedBeltFlow ? FVector(-200.0f, 0.0f, 100.0f) : FVector(200.0f, 0.0f, 100.0f);
+	const FRotator OutputRot = mReversedBeltFlow ? FRotator(0.0f, 180.0f, 0.0f) : FRotator(0.0f, 0.0f, 0.0f);
+
+	if (IsValid(mStorageInput))
+	{
+		mStorageInput->SetRelativeLocationAndRotation(InputLoc, InputRot);
+	}
+	if (IsValid(mStorageOutput))
+	{
+		mStorageOutput->SetRelativeLocationAndRotation(OutputLoc, OutputRot);
+	}
 }
 
 void AFFBuildableAutomatonWaystation::ApplyCachedVisualMeshes()
@@ -546,16 +886,108 @@ void AFFBuildableAutomatonWaystation::ApplyCachedVisualMeshes()
 			mCollisionBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		}
 	}
+	if (UTexture2D* MapIcon = LoadAndKeepWaystationMapIcon())
+	{
+		mActorRepresentationTexture = MapIcon;
+	}
+	LoadAndKeepWaystationCompassMaterial();
 #if UE_SERVER
 	if (IsValid(mLanternLight))
 	{
 		mLanternLight->SetVisibility(false);
 	}
 #else
-	if (IsRunningDedicatedServer() && IsValid(mLanternLight))
+	if (IsRunningDedicatedServer())
 	{
-		mLanternLight->SetVisibility(false);
+		if (IsValid(mLanternLight))
+		{
+			mLanternLight->SetVisibility(false);
+		}
 	}
+	else
+	{
+		if (IsValid(mArmBoomMesh))
+		{
+			if (UStaticMesh* BoomMesh = LoadAndKeepWaystationArmBoomMesh())
+			{
+				if (mArmBoomMesh->GetStaticMesh() != BoomMesh)
+				{
+					mArmBoomMesh->SetStaticMesh(BoomMesh);
+				}
+			}
+		}
+		if (IsValid(mArmForearmMesh))
+		{
+			if (UStaticMesh* ForearmMesh = LoadAndKeepWaystationArmForearmMesh())
+			{
+				if (mArmForearmMesh->GetStaticMesh() != ForearmMesh)
+				{
+					mArmForearmMesh->SetStaticMesh(ForearmMesh);
+				}
+			}
+		}
+		if (IsValid(mArmParcelMesh))
+		{
+			if (UStaticMesh* ParcelMesh = LoadAndKeepWaystationArmParcelMesh())
+			{
+				if (mArmParcelMesh->GetStaticMesh() != ParcelMesh)
+				{
+					mArmParcelMesh->SetStaticMesh(ParcelMesh);
+				}
+			}
+		}
+	}
+#endif
+}
+
+void AFFBuildableAutomatonWaystation::UpdateCourierArmPose(
+	float ExtendAlpha,
+	float DipAlpha,
+	bool bShowArm,
+	bool bShowParcel)
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	if (IsValid(mArmBoomMesh))
+	{
+		const float BoomX = FMath::Lerp(-72.0f, 128.0f, FMath::Clamp(ExtendAlpha, 0.0f, 1.0f));
+		mArmBoomMesh->SetRelativeLocation(FVector(BoomX, 0.0f, 0.0f));
+		if (mArmLastVisible != bShowArm || mArmBoomMesh->bHiddenInGame == bShowArm)
+		{
+			mArmBoomMesh->SetVisibility(bShowArm, false);
+			mArmBoomMesh->SetHiddenInGame(!bShowArm, false);
+		}
+	}
+	if (IsValid(mArmForearmMesh))
+	{
+		const float ForearmPitch = FMath::Lerp(-4.0f, -38.0f, FMath::Clamp(DipAlpha, 0.0f, 1.0f));
+		mArmForearmMesh->SetRelativeRotation(FRotator(ForearmPitch, 0.0f, 0.0f));
+		if (mArmLastVisible != bShowArm || mArmForearmMesh->bHiddenInGame == bShowArm)
+		{
+			mArmForearmMesh->SetVisibility(bShowArm, false);
+			mArmForearmMesh->SetHiddenInGame(!bShowArm, false);
+		}
+	}
+	if (IsValid(mArmParcelMesh))
+	{
+		const bool bVisibleParcel = bShowArm && bShowParcel;
+		if (mArmLastParcelVisible != bVisibleParcel || mArmLastVisible != bShowArm || mArmParcelMesh->bHiddenInGame == bVisibleParcel)
+		{
+			mArmParcelMesh->SetVisibility(bVisibleParcel, false);
+			mArmParcelMesh->SetHiddenInGame(!bVisibleParcel, false);
+			mArmLastParcelVisible = bVisibleParcel;
+		}
+	}
+	mArmLastVisible = bShowArm;
+#else
+	(void)ExtendAlpha;
+	(void)DipAlpha;
+	(void)bShowArm;
+	(void)bShowParcel;
 #endif
 }
 
@@ -571,12 +1003,14 @@ void AFFBuildableAutomatonWaystation::PostInitProperties()
 void AFFBuildableAutomatonWaystation::OnConstruction(const FTransform& Transform)
 {
 	ApplyCachedVisualMeshes();
+	ApplyBeltFlowOrientation();
 	Super::OnConstruction(Transform);
 }
 
 void AFFBuildableAutomatonWaystation::BeginPlay()
 {
 	ApplyCachedVisualMeshes();
+	ApplyBeltFlowOrientation();
 	if (!IsValid(mDockingTargetNodeClass))
 	{
 		if (UClass* NodeClass = LoadAndKeepDockingPathNodeClass())
@@ -633,10 +1067,126 @@ void AFFBuildableAutomatonWaystation::BeginPlay()
 		}
 	}
 
+	// Refresh map & compass representation on Authority (AFGDockingStationIdentifier::UpdateRepresentation
+	// requires ROLE_Authority and replicates texture + compass material + color to all clients).
+	if (HasAuthority())
+	{
+		if (IsValid(mStationIdentifier))
+		{
+			mStationIdentifier->UpdateRepresentation();
+		}
+		if (UWorld* World = GetWorld())
+		{
+			TWeakObjectPtr<AFFBuildableAutomatonWaystation> WeakSelf(this);
+			World->GetTimerManager().SetTimerForNextTick([WeakSelf]()
+			{
+				if (AFFBuildableAutomatonWaystation* Self = WeakSelf.Get())
+				{
+					if (Self->HasAuthority() && IsValid(Self->mStationIdentifier))
+					{
+						Self->mStationIdentifier->UpdateRepresentation();
+					}
+				}
+			});
+		}
+	}
+
 #if !UE_SERVER
 	if (!IsRunningDedicatedServer())
 	{
 		ApplyMeshPrimitiveData(GetCustomizationData_Native());
+		mWasArmLoadUnloading = false;
+		mArmCycleTime = 0.0f;
+		mArmExtendAlpha = 0.0f;
+		mArmDipAlpha = 0.0f;
+		mArmLastVisible = true;
+		mArmLastParcelVisible = true;
+		UpdateCourierArmPose(0.0f, 0.0f, false, false);
+		SetActorTickEnabled(true);
+	}
+#endif
+}
+
+void AFFBuildableAutomatonWaystation::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+#if !UE_SERVER
+	if (IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	const bool bActive = mIsLoadUnloading;
+	if (!bActive && mArmExtendAlpha <= 0.001f && !mArmLastVisible)
+	{
+		mWasArmLoadUnloading = false;
+		mArmCycleTime = 0.0f;
+		return;
+	}
+
+	const float CycleLen = FMath::Max(mLoadUnloadCycleLength, 0.5f);
+	if (bActive)
+	{
+		if (!mWasArmLoadUnloading)
+		{
+			// Start fresh smooth local clock (or pick up mid-cycle on late-join)
+			mArmCycleTime = FMath::Clamp(mLoadUnloadCycleProgress, 0.0f, 0.95f) * CycleLen;
+		}
+		else
+		{
+			mArmCycleTime += DeltaSeconds;
+			const float RepTime = FMath::Clamp(mLoadUnloadCycleProgress, 0.0f, 1.0f) * CycleLen;
+			if (RepTime > mArmCycleTime + 0.35f)
+			{
+				mArmCycleTime = RepTime;
+			}
+		}
+		mWasArmLoadUnloading = true;
+
+		const float t = FMath::Clamp(mArmCycleTime / CycleLen, 0.0f, 1.0f);
+		float TargetExtend = 1.0f;
+		if (t < 0.28f)
+		{
+			TargetExtend = FMath::SmoothStep(0.0f, 0.28f, t);
+		}
+		else if (t > 0.72f)
+		{
+			TargetExtend = 1.0f - FMath::SmoothStep(0.72f, 1.0f, t);
+		}
+
+		float TargetDip = 0.0f;
+		if (t >= 0.26f && t < 0.46f)
+		{
+			TargetDip = FMath::SmoothStep(0.26f, 0.46f, t);
+		}
+		else if (t >= 0.46f && t <= 0.54f)
+		{
+			TargetDip = 1.0f;
+		}
+		else if (t > 0.54f && t <= 0.74f)
+		{
+			TargetDip = 1.0f - FMath::SmoothStep(0.54f, 0.74f, t);
+		}
+
+		mArmExtendAlpha = TargetExtend;
+		mArmDipAlpha = TargetDip;
+
+		const bool bShowArm = (mArmExtendAlpha > 0.015f);
+		// Load mode: carry parcel OUT and drop off at mid-dip (t < 0.50).
+		// Unload mode: reach out empty, grab parcel at mid-dip, carry BACK inside (t >= 0.50).
+		const bool bShowParcel = mIsInLoadMode ? (t < 0.50f) : (t >= 0.50f);
+		UpdateCourierArmPose(mArmExtendAlpha, mArmDipAlpha, bShowArm, bShowParcel);
+	}
+	else
+	{
+		mWasArmLoadUnloading = false;
+		mArmDipAlpha = FMath::FInterpConstantTo(mArmDipAlpha, 0.0f, DeltaSeconds, 5.0f);
+		mArmExtendAlpha = FMath::FInterpConstantTo(mArmExtendAlpha, 0.0f, DeltaSeconds, 3.5f);
+		const bool bShowArm = (mArmExtendAlpha > 0.015f);
+		// While retracting after unload, keep parcel tucked in claw until hidden inside hatch.
+		const bool bShowParcel = bShowArm && !mIsInLoadMode;
+		UpdateCourierArmPose(mArmExtendAlpha, mArmDipAlpha, bShowArm, bShowParcel);
 	}
 #endif
 }

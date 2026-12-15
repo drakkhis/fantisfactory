@@ -316,9 +316,13 @@ def _make_power_tower_platform_parts(mats: dict[str, bpy.types.Material], col: b
             parts.append(_p(f"Plat_LadStrut_{tie_z:.1f}_{sy_t:.2f}", mp.bm_beam((lad_x + 0.06, sy_t, tie_z), (target_x, sy_t, tie_z), 0.10, 0.10), iron, col, 0.006))
 
     # 3. True Open Gothic Iron & Brass Balustrade + 4 Corner Brass Lantern Newel Posts (Z=19.85..20.95m)
+    #    Open 2.80m center catwalk boarding gates ([-1.40, +1.40]) on North (+Y), South (-Y), and East (+X)
+    #    framed by gilded gate newel posts so snapped Wooden Walkways & Iron Catwalks join seamlessly!
     post_xy = [
         (-4.04, -4.04), (+4.04, -4.04), (+4.04, +4.04), (-4.04, +4.04),
-        (0.0, -4.04), (0.0, +4.04), (+4.04, 0.0),
+        (-1.40, -4.04), (+1.40, -4.04),
+        (-1.40, +4.04), (+1.40, +4.04),
+        (+4.04, -1.40), (+4.04, +1.40),
         (-4.04, -1.10), (-4.04, +1.10), (-3.60, -1.10), (-3.60, +1.10),
     ]
     for idx, (px, py) in enumerate(post_xy):
@@ -329,11 +333,14 @@ def _make_power_tower_platform_parts(mats: dict[str, bpy.types.Material], col: b
             parts.append(_p(f"Plat_Lantern_{idx}", mp.bm_cylinder((px, py, deck_z + 1.32), 0.12, 0.24, 8, "Z"), ember, col, 0.008))
             parts.append(_p(f"Plat_LanternHat_{idx}", mp.bm_cylinder((px, py, deck_z + 1.48), 0.18, 0.12, 8, "Z", radius2=0.04), brass, col, 0.008))
 
-    # Perimeter handrails + mid-rails + vertical balusters (leaving -X Y=[-1.10,+1.10] open for 2.20m ladder notch)
+    # Perimeter handrails + mid-rails + vertical balusters (leaving -X ladder notch & N/S/E 2.80m catwalk gates open!)
     spans = [
-        ((-4.04, +4.04), (+4.04, +4.04), 13),  # North
-        ((-4.04, -4.04), (+4.04, -4.04), 13),  # South
-        ((+4.04, -4.04), (+4.04, +4.04), 13),  # East
+        ((-4.04, +4.04), (-1.40, +4.04), 4),   # North West
+        ((+1.40, +4.04), (+4.04, +4.04), 4),   # North East
+        ((-4.04, -4.04), (-1.40, -4.04), 4),   # South West
+        ((+1.40, -4.04), (+4.04, -4.04), 4),   # South East
+        ((+4.04, -4.04), (+4.04, -1.40), 4),   # East South
+        ((+4.04, +1.40), (+4.04, +4.04), 4),   # East North
         ((-4.04, +1.10), (-4.04, +4.04), 4),   # West North
         ((-4.04, -4.04), (-4.04, -1.10), 4),   # West South
         ((-4.04, +1.10), (-3.60, +1.10), 1),   # Ladder Notch Return N

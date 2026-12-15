@@ -156,12 +156,21 @@ def build_steam_boiler() -> None:
     parts.append(_part("Blr_FireboxMain", mp.bm_box((0.0, 0.20, 2.05), (6.40, 7.50, 2.00)), brick, export_col, 0.025, bevel_segments=1))
     parts.append(_part("Blr_DeckWalk", mp.bm_box((0.0, 0.0, 3.12), (7.16, 8.20, 0.22)), basalt, export_col, 0.02))
 
-    # Flanking Wrought-Iron Catwalk Handrails along East/West Deck Edges
+    # Flanking Wrought-Iron Catwalk Handrails along East/West Deck Edges (open 2.60m center catwalk boarding gates!)
     for sx in (-1.0, 1.0):
         mp.add_catwalk_railing(
             parts,
-            f"Blr_SideRail_{sx:+.0f}",
-            [(sx * 3.42, -2.90, 3.23), (sx * 3.42, 0.0, 3.23), (sx * 3.42, +2.90, 3.23)],
+            f"Blr_SideRailS_{sx:+.0f}",
+            [(sx * 3.42, -2.90, 3.23), (sx * 3.42, -1.30, 3.23)],
+            iron,
+            export_col,
+            height=0.85,
+            closed=False,
+        )
+        mp.add_catwalk_railing(
+            parts,
+            f"Blr_SideRailN_{sx:+.0f}",
+            [(sx * 3.42, +1.30, 3.23), (sx * 3.42, +2.90, 3.23)],
             iron,
             export_col,
             height=0.85,
