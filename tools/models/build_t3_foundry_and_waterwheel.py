@@ -399,9 +399,31 @@ def _make_water_wheel_pump_body_parts(mats: dict[str, bpy.types.Material], col: 
         parts.append(mp.create_part(f"Wtr_{btag}TieBeam", mp.bm_box((+3.22, by_c, 1.24), (4.10, 1.48, 0.54)), oak, col, 0.015, bevel_segments=1))
         parts.append(mp.create_part(f"Wtr_{btag}TieDeck", mp.bm_box((+3.22, by_c, 1.60), (3.84, 1.38, 0.20)), planks, col, 0.01, bevel_segments=1))
 
-    # Front Dock Timber Handrails (clear of central pipe X in [-1.25, +1.25])
-    mp.add_catwalk_railing(parts, "Wtr_PortFrontRail", [(-6.20, +3.88, 1.56), (-1.50, +3.88, 1.56)], oak, col, height=0.82, closed=False)
+    # Front Dock Timber Handrails (clear of central pipe X in [-1.25, +1.25] & front boarding ladder X in [-3.05, -1.50])
+    mp.add_catwalk_railing(parts, "Wtr_PortFrontRail", [(-6.20, +3.88, 1.56), (-3.05, +3.88, 1.56)], oak, col, height=0.82, closed=False)
     mp.add_catwalk_railing(parts, "Wtr_StbdFrontRail", [(+1.65, +3.88, 1.70), (+6.65, +3.88, 1.56)], oak, col, height=0.82, closed=False)
+
+    # 1b. Front Maritime Boarding Ladder (to the right of the delivery pipe when facing front: X = -2.40, Y = +4.26)
+    # Dips below waterline (Z = -0.95 m) up to deck-bolted wrought-iron grab rails (Z = +2.38 m) so players can climb out of water!
+    lad_x = -2.40
+    lad_y = +4.26
+    lad_half_w = 0.40
+    for s_tag, sx_off in (("L", -lad_half_w), ("R", +lad_half_w)):
+        rx = lad_x + sx_off
+        # Vertical wrought-iron side rail dipping below waterline up to boarding grab-rail height
+        parts.append(mp.create_part(f"Wtr_LadRail_{s_tag}", mp.bm_box((rx, lad_y, 0.715), (0.075, 0.075, 3.33)), iron, col, 0.0))
+        # Curved-style top grab return over deck edge & deck-bolted stanchion post
+        parts.append(mp.create_part(f"Wtr_LadTopBar_{s_tag}", mp.bm_box((rx, 4.10, 2.38), (0.075, 0.39, 0.075)), iron, col, 0.0))
+        parts.append(mp.create_part(f"Wtr_LadPost_{s_tag}", mp.bm_box((rx, 3.94, 1.97), (0.075, 0.075, 0.84)), iron, col, 0.0))
+        parts.append(mp.create_part(f"Wtr_LadFlange_{s_tag}", mp.bm_box((rx, 3.94, 1.58), (0.18, 0.18, 0.05)), brass, col, 0.0))
+        # Hull standoff brackets bolting rail securely to front oak hull (Y = +4.10 -> +4.26)
+        for bz_br in (0.05, 1.15):
+            parts.append(mp.create_part(f"Wtr_LadBrk_{s_tag}_{bz_br:.2f}", mp.bm_box((rx, 4.17, bz_br), (0.08, 0.20, 0.10)), iron, col, 0.0))
+    # 9 sturdy oak boarding rungs with brass end ferrules from Z = -0.80 m (underwater) to Z = +1.56 m (deck level)
+    for r_idx, rz in enumerate((-0.80, -0.50, -0.20, 0.10, 0.40, 0.70, 1.00, 1.30, 1.56)):
+        parts.append(mp.create_part(f"Wtr_LadRung_{r_idx}", mp.bm_box((lad_x, lad_y, rz), (lad_half_w * 2.0 - 0.04, 0.095, 0.065)), oak, col, 0.0))
+        for s_tag, sx_off in (("L", -lad_half_w + 0.055), ("R", +lad_half_w - 0.055)):
+            parts.append(mp.create_part(f"Wtr_LadFerrule_{r_idx}_{s_tag}", mp.bm_box((lad_x + sx_off, lad_y, rz), (0.045, 0.108, 0.078)), brass, col, 0.0))
 
     # 2. Twin Dressed-Stone Raceway Axle Piers & Brass Pillow-Block Bearings at Y = -1.40, Z = 2.50
     wx_m, wy_m, wz_m = WATERWHEEL_MOUNT
@@ -590,8 +612,10 @@ def build_water_wheel_pump() -> None:
     body_tris = _check_waterwheel_budget("SM_FF_WaterWheelPump", body_parts, 9500)
 
     ucx_boxes = [
-        ("UCX_SM_FF_WaterWheelPump_01", (-2.58, -1.75, 0.50), (8.20, 11.80, 4.20)),
-        ("UCX_SM_FF_WaterWheelPump_02", (+5.95, -1.75, 0.50), (2.10, 11.80, 4.20)),
+        ("UCX_SM_FF_WaterWheelPump_01", (-2.58, -1.75, -0.92), (8.20, 11.80, 4.96)),
+        ("UCX_SM_FF_WaterWheelPump_02", (+5.95, -1.75, -0.92), (2.10, 11.80, 4.96)),
+        ("UCX_SM_FF_WaterWheelPump_FrontTie", (+3.22, +3.25, 1.32), (3.84, 1.38, 0.76)),
+        ("UCX_SM_FF_WaterWheelPump_RearTie", (+3.22, -6.70, 1.32), (3.84, 1.38, 0.76)),
         ("UCX_SM_FF_WaterWheelPump_03", (-1.80, -4.00, 4.80), (6.40, 5.80, 6.80)),
         ("UCX_SM_FF_WaterWheelPump_04", (+0.00, +1.50, 2.50), (2.40, 6.20, 3.80)),
         ("UCX_SM_FF_WaterWheelPump_Turret", (-3.132, -3.339, 6.90), (2.50, 2.50, 11.00)),

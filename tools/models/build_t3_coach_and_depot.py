@@ -350,10 +350,10 @@ def build_coach_depot() -> None:
 
     # UCX collision: grounded Freight Hall & East/West wings behind Y >= +4.75 (clear of Y=11.00 ladder!) + high gantry strictly Z >= +7.65m!
     ucx_boxes = [
-        ("UCX_SM_FF_CoachDepot_01", (+2.40, +7.20, 3.725), (14.80, 4.90, 7.45)),
+        ("UCX_SM_FF_CoachDepot_01", (+2.40, +7.60, 3.725), (14.80, 5.70, 7.45)),
         ("UCX_SM_FF_CoachDepot_02", (+1.90, +5.38, 0.55), (7.60, 1.48, 1.10)),
         ("UCX_SM_FF_CoachDepot_03", (+1.90, +1.45, 8.65), (7.20, 9.30, 2.00)),
-        ("UCX_SM_FF_CoachDepot_HallRoof", (+1.90, +7.65, 8.35), (7.50, 3.40, 1.80)),
+        ("UCX_SM_FF_CoachDepot_HallRoof", (+1.90, +8.10, 8.35), (7.50, 4.30, 1.80)),
         ("UCX_SM_FF_CoachDepot_EastChimney", (+8.95, +8.20, 7.40), (1.20, 1.20, 4.00)),
     ]
 

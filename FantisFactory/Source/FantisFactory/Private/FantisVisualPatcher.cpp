@@ -174,6 +174,7 @@ struct FFantisResolvedOverride
 	TWeakObjectPtr<UStaticMesh> ReplacementFootMesh;
 	bool bVerifyLadderOverlap = false;
 	bool bOverrideLadderTransform = false;
+	bool bSpawnLadderIfMissing = false;
 	FVector LadderRelativeLocation = FVector::ZeroVector;
 	FRotator LadderRelativeRotation = FRotator::ZeroRotator;
 	FVector LadderBoxExtent = FVector::ZeroVector;
@@ -8142,6 +8143,13 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		O.HideVanillaMeshNames = { TEXT("SM_VA_WaterPump") };
 		O.bSuppressDecoratorFogPlanes = true;
 		O.bDisableVatVfx = true;
+		O.bVerifyLadderOverlap = true;
+		O.bOverrideLadderTransform = true;
+		O.bSpawnLadderIfMissing = true;
+		// Front boarding ladder to the right of the delivery pipe (Blender X=-2.40, Y=+4.45, Z=-1.22..+1.88m)
+		O.LadderRelativeLocation = FVector(-240.0, -445.0, 32.5);
+		O.LadderRelativeRotation = FRotator(0.0, 90.0, 0.0);
+		O.LadderBoxExtent = FVector(45.0, 55.0, 155.0);
 		Items.Add(MoveTemp(O));
 	}
 	{
@@ -12287,6 +12295,7 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 	Resolved.bUseActorChimneyForVatLocal = Override.bUseActorChimneyForVatLocal;
 	Resolved.bVerifyLadderOverlap = Override.bVerifyLadderOverlap;
 	Resolved.bOverrideLadderTransform = Override.bOverrideLadderTransform;
+	Resolved.bSpawnLadderIfMissing = Override.bSpawnLadderIfMissing;
 	Resolved.LadderRelativeLocation = Override.LadderRelativeLocation;
 	Resolved.LadderRelativeRotation = Override.LadderRelativeRotation;
 	Resolved.LadderBoxExtent = Override.LadderBoxExtent;
@@ -16703,6 +16712,33 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 		}
 		TArray<UFGLadderComponent*> LadderComponents;
 		Buildable->GetComponents<UFGLadderComponent>(LadderComponents);
+		if (Resolved->bSpawnLadderIfMissing && LadderComponents.IsEmpty())
+		{
+			if (USceneComponent* RootComp = Buildable->GetRootComponent())
+			{
+				UFGLadderComponent* SpawnedLadder = NewObject<UFGLadderComponent>(Buildable, TEXT("FF_BoardingLadder"));
+				if (IsValid(SpawnedLadder))
+				{
+					SpawnedLadder->SetMobility(EComponentMobility::Movable);
+					SpawnedLadder->AttachToComponent(RootComp, FAttachmentTransformRules::KeepRelativeTransform);
+					SpawnedLadder->SetRelativeLocationAndRotation(
+						Resolved->LadderRelativeLocation,
+						Resolved->LadderRelativeRotation,
+						false,
+						nullptr,
+						ETeleportType::TeleportPhysics);
+					if (!Resolved->LadderBoxExtent.IsNearlyZero())
+					{
+						SpawnedLadder->InitBoxExtent(Resolved->LadderBoxExtent);
+					}
+					SpawnedLadder->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+					SpawnedLadder->SetGenerateOverlapEvents(true);
+					Buildable->AddInstanceComponent(SpawnedLadder);
+					SpawnedLadder->RegisterComponent();
+					LadderComponents.Add(SpawnedLadder);
+				}
+			}
+		}
 		for (UFGLadderComponent* LadderComp : LadderComponents)
 		{
 			if (IsValid(LadderComp))

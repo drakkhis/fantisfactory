@@ -95,6 +95,7 @@ struct FFantisVisualOverride
 	bool bPatchRailroadTrackSplineMesh = false;
 	FString LeftHandedSignalMeshPath;
 	bool bOverrideLadderTransform = false;
+	bool bSpawnLadderIfMissing = false;
 	FVector LadderRelativeLocation = FVector::ZeroVector;
 	FRotator LadderRelativeRotation = FRotator::ZeroRotator;
 	FVector LadderBoxExtent = FVector::ZeroVector;

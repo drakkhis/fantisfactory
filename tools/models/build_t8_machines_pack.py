@@ -243,7 +243,7 @@ def build_mana_core_reactor() -> None:
 
     sockets = [(f"foot_{i:02d}", coord) for i, coord in enumerate(foot_coords, start=1)]
     ucx_boxes = [
-        ("UCX_SM_FF_ManaCoreReactor_01", (0.0, -2.5, 2.8), (28.0, 38.0, 5.6)),
+        ("UCX_SM_FF_ManaCoreReactor_01", (0.0, -0.75, 2.8), (28.0, 41.5, 5.6)),
         ("UCX_SM_FF_ManaCoreReactor_02", (0.0, 0.0, 19.5), (15.6, 15.6, 30.0)),
     ]
     _check_budget("SM_FF_ManaCoreReactor", parts, limit=12000)
@@ -1301,6 +1301,9 @@ def main() -> int:
     BLEND_MACH_DIR.mkdir(parents=True, exist_ok=True)
 
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if "--only-reactor" in argv:
+        build_mana_core_reactor()
+        return 0
     if "--only-monolith-vfx" in argv:
         build_monolith_lightning_arc()
         return 0

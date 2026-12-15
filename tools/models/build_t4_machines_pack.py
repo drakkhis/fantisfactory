@@ -562,11 +562,12 @@ def _render_composite(
 def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     only_vault = "--only-vault" in argv
+    only_asm = "--only-asm" in argv
 
     if not only_vault:
         # 1. Clockwork Grand Assembler (Body + Cams + Composite Icon/QA)
         asm_ucx = [
-            ("UCX_SM_FF_ClockworkGrandAssembler_PlinthMain", (0.0, +0.95, 0.84), (16.80, 14.60, 1.68)),
+            ("UCX_SM_FF_ClockworkGrandAssembler_PlinthMain", (0.0, +1.35, 0.84), (17.20, 15.40, 1.68)),
             ("UCX_SM_FF_ClockworkGrandAssembler_PlinthRearW", (-1.65, -7.10, 0.84), (13.50, 1.50, 1.68)),
             ("UCX_SM_FF_ClockworkGrandAssembler_Hall", (0.0, -0.20, 4.54), (15.00, 12.60, 5.72)),
             ("UCX_SM_FF_ClockworkGrandAssembler_FrontDeck", (0.0, +7.45, 2.40), (15.40, 2.70, 1.55)),
@@ -575,6 +576,8 @@ def main() -> int:
             ("UCX_SM_FF_ClockworkGrandAssembler_PowMast", (+8.40, -4.95, 5.10), (1.10, 1.10, 10.20)),
         ]
         _export_single("SM_FF_ClockworkGrandAssembler", _make_grand_asm_parts, asm_ucx, Vector((22.0, -24.0, 17.5)), Vector((0.0, 0.0, 5.2)), sockets=GRAND_ASM_SOCKETS)
+        if only_asm:
+            return 0
         _export_single("SM_FF_ClockworkGrandAssembler_Cams", _make_grand_asm_cams_parts, [], Vector((8.5, -8.5, 4.5)), Vector((0.0, 0.0, 0.0)), qa_out=QA_DIR / "QA_SM_FF_ClockworkGrandAssembler_Cams.png", texels=0.48)
         _render_composite("T_Icon_ClockworkGrandAssembler", "SM_FF_ClockworkGrandAssembler", _make_grand_asm_parts, _make_grand_asm_cams_parts, GRAND_ASM_CAMS_MOUNT, Vector((22.0, -24.0, 17.5)), Vector((0.0, 0.0, 5.2)))
 
