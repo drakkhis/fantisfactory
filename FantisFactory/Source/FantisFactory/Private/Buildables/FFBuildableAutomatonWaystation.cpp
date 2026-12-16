@@ -41,7 +41,7 @@ constexpr TCHAR kWaystationArmForearmMeshPath[] =
 constexpr TCHAR kWaystationArmParcelMeshPath[] =
 	TEXT("/FantisFactory/Shop/Meshes/SM_FF_WaystationArm_Parcel.SM_FF_WaystationArm_Parcel");
 constexpr TCHAR kWaystationMapIconPath[] =
-	TEXT("/FantisFactory/UI/IconsMono/T_Icon_Mono_AutomatonWaystation_256.T_Icon_Mono_AutomatonWaystation_256");
+	TEXT("/FantisFactoryIcons/UI/IconsMono/T_Icon_Mono_AutomatonWaystation_256.T_Icon_Mono_AutomatonWaystation_256");
 constexpr TCHAR kCompassIconVehicleStationMatPath[] =
 	TEXT("/Game/FactoryGame/Interface/UI/Minimap/IconMaterials/MI_CompassIcon_VehicleStation.MI_CompassIcon_VehicleStation");
 constexpr TCHAR kBuildModeDefaultPath[] =

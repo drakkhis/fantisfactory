@@ -18,6 +18,10 @@ echo "[1/8] Unreal Engine 5.6.1-CSS & SML 3.12.1"
 [[ -f "${UPROJECT}" ]] && pass "SML FactoryGame.uproject: ${UPROJECT}" || fail "Missing ${UPROJECT}"
 [[ -L "${SML_ROOT}/Mods/FantisFactory" ]] && [[ "$(readlink -f "${SML_ROOT}/Mods/FantisFactory")" == "${PLUGIN_DIR}" ]] \
   && pass "SML Mods/FantisFactory symlink -> ${PLUGIN_DIR}" || fail "Broken or missing SML Mods/FantisFactory symlink"
+[[ -L "${SML_ROOT}/Mods/FantisFactoryMedia" ]] && [[ "$(readlink -f "${SML_ROOT}/Mods/FantisFactoryMedia")" == "${MEDIA_PLUGIN_DIR}" ]] \
+  && pass "SML Mods/FantisFactoryMedia symlink -> ${MEDIA_PLUGIN_DIR}" || fail "Broken or missing SML Mods/FantisFactoryMedia symlink"
+[[ -L "${SML_ROOT}/Mods/FantisFactoryIcons" ]] && [[ "$(readlink -f "${SML_ROOT}/Mods/FantisFactoryIcons")" == "${ICONS_PLUGIN_DIR}" ]] \
+  && pass "SML Mods/FantisFactoryIcons symlink -> ${ICONS_PLUGIN_DIR}" || fail "Broken or missing SML Mods/FantisFactoryIcons symlink"
 [[ -d "${UE_WINE_MSVC}" ]] && pass "msvc-wine: ${UE_WINE_MSVC}" || fail "Missing msvc-wine at ${UE_WINE_MSVC}"
 
 echo "[2/8] Satisfactory Game & Modding CLIs"
@@ -79,11 +83,18 @@ else
 fi
 
 echo "[7/8] FantisFactory Plugin & Purity Checks"
-[[ -f "${PLUGIN_DIR}/FantisFactory.uplugin" ]] && pass "FantisFactory.uplugin present" || fail "Missing FantisFactory.uplugin"
-[[ -s "${PLUGIN_DIR}/Resources/Icon128.png" ]] && pass "FantisFactory/Resources/Icon128.png present" || fail "Missing Icon128.png"
-STRAY_COUNT=$(find "${PLUGIN_DIR}/Content" -type f ! \( -name '*.uasset' -o -name '*.umap' \) 2>/dev/null | wc -l)
-UASSET_COUNT=$(find "${PLUGIN_DIR}/Content" -type f \( -name '*.uasset' -o -name '*.umap' \) 2>/dev/null | wc -l)
-[[ "${STRAY_COUNT}" -eq 0 ]] && pass "FantisFactory/Content/ is pure (${UASSET_COUNT} .uasset/.umap file(s), 0 stray files)" || fail "FantisFactory/Content/ contains ${STRAY_COUNT} non-UE stray file(s)"
+for _pinfo in \
+  "FantisFactory:${PLUGIN_DIR}" \
+  "FantisFactoryMedia:${MEDIA_PLUGIN_DIR}" \
+  "FantisFactoryIcons:${ICONS_PLUGIN_DIR}"; do
+  _pname="${_pinfo%%:*}"
+  _pdir="${_pinfo#*:}"
+  [[ -f "${_pdir}/${_pname}.uplugin" ]] && pass "${_pname}.uplugin present" || fail "Missing ${_pname}.uplugin"
+  [[ -s "${_pdir}/Resources/Icon128.png" ]] && pass "${_pname}/Resources/Icon128.png present" || fail "Missing ${_pname}/Resources/Icon128.png"
+  STRAY_COUNT=$(find "${_pdir}/Content" -type f ! \( -name '*.uasset' -o -name '*.umap' \) 2>/dev/null | wc -l)
+  UASSET_COUNT=$(find "${_pdir}/Content" -type f \( -name '*.uasset' -o -name '*.umap' \) 2>/dev/null | wc -l)
+  [[ "${STRAY_COUNT}" -eq 0 ]] && pass "${_pname}/Content/ is pure (${UASSET_COUNT} .uasset/.umap file(s), 0 stray files)" || fail "${_pname}/Content/ contains ${STRAY_COUNT} non-UE stray file(s)"
+done
 if "${REPO_ROOT}/tools/run_tests.sh" >/dev/null 2>&1; then
   pass "C++20 standalone progression tests & Python tooling checks pass"
 else

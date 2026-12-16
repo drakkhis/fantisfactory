@@ -153,7 +153,7 @@ AFFBuildableSteamTurbine::AFFBuildableSteamTurbine()
 
 const TCHAR* AFFBuildableSteamTurbine::GetTurbineLoopAudioAssetPath() const
 {
-	return TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamTurbine_Active_Loop.SW_FF_SteamTurbine_Active_Loop");
+	return TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_SteamTurbine_Active_Loop.SW_FF_SteamTurbine_Active_Loop");
 }
 
 void AFFBuildableSteamTurbine::ConfigureCDOVisualsFor(AFFBuildableSteamTurbine* TargetCDO)
@@ -450,5 +450,5 @@ void AFFBuildableAstralSteamDynamo::ConfigureAstralCDOVisuals()
 
 const TCHAR* AFFBuildableAstralSteamDynamo::GetTurbineLoopAudioAssetPath() const
 {
-	return TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop");
+	return TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop");
 }

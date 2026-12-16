@@ -56,208 +56,208 @@ struct FFantisSlideSubtitleRoute
 
 namespace FantisSpireSlidesManifest
 {
-	static constexpr const TCHAR* ParchmentTexturePath = TEXT("/FantisFactory/UI/Slides/T_FF_Slide_ParchmentCanvas.T_FF_Slide_ParchmentCanvas");
-	static constexpr const TCHAR* AstrolabeOuterTexturePath = TEXT("/FantisFactory/UI/Slides/T_FF_Slide_AstrolabeOuter.T_FF_Slide_AstrolabeOuter");
-	static constexpr const TCHAR* AstrolabeInnerTexturePath = TEXT("/FantisFactory/UI/Slides/T_FF_Slide_AstrolabeInner.T_FF_Slide_AstrolabeInner");
-	static constexpr const TCHAR* GuildSealTexturePath = TEXT("/FantisFactory/UI/Slides/T_FF_Slide_GuildSeal.T_FF_Slide_GuildSeal");
-	static constexpr const TCHAR* EmberMoteTexturePath = TEXT("/FantisFactory/UI/Slides/T_FF_Slide_EmberMote.T_FF_Slide_EmberMote");
+	static constexpr const TCHAR* ParchmentTexturePath = TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_ParchmentCanvas.T_FF_Slide_ParchmentCanvas");
+	static constexpr const TCHAR* AstrolabeOuterTexturePath = TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_AstrolabeOuter.T_FF_Slide_AstrolabeOuter");
+	static constexpr const TCHAR* AstrolabeInnerTexturePath = TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_AstrolabeInner.T_FF_Slide_AstrolabeInner");
+	static constexpr const TCHAR* GuildSealTexturePath = TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_GuildSeal.T_FF_Slide_GuildSeal");
+	static constexpr const TCHAR* EmberMoteTexturePath = TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_EmberMote.T_FF_Slide_EmberMote");
 
 	static const FFantisSlideBeatSpec GSlideBeats_0[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S0_TopBanner.T_FF_Slide_P1_S0_TopBanner"), 338.0f, 21.0f, 608.0f, 71.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S0_BotBanner.T_FF_Slide_P1_S0_BotBanner"), 308.0f, 602.0f, 668.0f, 69.0f, 0.4500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S0_PhasePill.T_FF_Slide_P1_S0_PhasePill"), 432.0f, 553.0f, 419.0f, 45.0f, 0.8500f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S0_TopBanner.T_FF_Slide_P1_S0_TopBanner"), 338.0f, 21.0f, 608.0f, 71.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S0_BotBanner.T_FF_Slide_P1_S0_BotBanner"), 308.0f, 602.0f, 668.0f, 69.0f, 0.4500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S0_PhasePill.T_FF_Slide_P1_S0_PhasePill"), 432.0f, 553.0f, 419.0f, 45.0f, 0.8500f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_1[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S1_Header.T_FF_Slide_P1_S1_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S1_Item0.T_FF_Slide_P1_S1_Item0"), 164.0f, 596.0f, 412.0f, 109.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 582.0f, 612.0f, 144.0f, 72.0f, 6.2100f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S1_Blueprint.T_FF_Slide_P1_S1_Blueprint"), 736.0f, 596.0f, 510.0f, 109.0f, 6.5600f, 0.4800f, EFantisSlideAnimStyle::SlideLeft },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S1_Header.T_FF_Slide_P1_S1_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S1_Item0.T_FF_Slide_P1_S1_Item0"), 164.0f, 596.0f, 412.0f, 109.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 582.0f, 612.0f, 144.0f, 72.0f, 6.2100f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S1_Blueprint.T_FF_Slide_P1_S1_Blueprint"), 736.0f, 596.0f, 510.0f, 109.0f, 6.5600f, 0.4800f, EFantisSlideAnimStyle::SlideLeft },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_2[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S2_Header.T_FF_Slide_P1_S2_Header"), 258.0f, 6.0f, 765.0f, 66.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S2_Ribbon.T_FF_Slide_P1_S2_Ribbon"), 311.0f, 77.0f, 660.0f, 41.0f, 0.5500f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S2_Card0.T_FF_Slide_P1_S2_Card0"), 164.0f, 596.0f, 266.0f, 109.0f, 2.2000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S2_Card1.T_FF_Slide_P1_S2_Card1"), 436.0f, 596.0f, 266.0f, 109.0f, 7.7000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S2_Card2.T_FF_Slide_P1_S2_Card2"), 708.0f, 596.0f, 266.0f, 109.0f, 8.9000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S2_Card3.T_FF_Slide_P1_S2_Card3"), 980.0f, 596.0f, 266.0f, 109.0f, 10.1000f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S2_Header.T_FF_Slide_P1_S2_Header"), 258.0f, 6.0f, 765.0f, 66.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S2_Ribbon.T_FF_Slide_P1_S2_Ribbon"), 311.0f, 77.0f, 660.0f, 41.0f, 0.5500f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S2_Card0.T_FF_Slide_P1_S2_Card0"), 164.0f, 596.0f, 266.0f, 109.0f, 2.2000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S2_Card1.T_FF_Slide_P1_S2_Card1"), 436.0f, 596.0f, 266.0f, 109.0f, 7.7000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S2_Card2.T_FF_Slide_P1_S2_Card2"), 708.0f, 596.0f, 266.0f, 109.0f, 8.9000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S2_Card3.T_FF_Slide_P1_S2_Card3"), 980.0f, 596.0f, 266.0f, 109.0f, 10.1000f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_3[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S3_Header.T_FF_Slide_P1_S3_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S3_Req0.T_FF_Slide_P1_S3_Req0"), 164.0f, 530.0f, 356.0f, 65.0f, 0.4500f, 0.4200f, EFantisSlideAnimStyle::SlideRight },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S3_Req1.T_FF_Slide_P1_S3_Req1"), 527.0f, 530.0f, 356.0f, 65.0f, 8.6700f, 0.4200f, EFantisSlideAnimStyle::SlideRight },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S3_Req2.T_FF_Slide_P1_S3_Req2"), 890.0f, 530.0f, 356.0f, 65.0f, 16.1300f, 0.4200f, EFantisSlideAnimStyle::SlideRight },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 172.0f, 594.0f, 104.0f, 52.0f, 8.3200f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S3_Spire.T_FF_Slide_P1_S3_Spire"), 286.0f, 592.0f, 960.0f, 61.0f, 8.7700f, 0.4800f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S3_Plaque.T_FF_Slide_P1_S3_Plaque"), 352.0f, 652.0f, 706.0f, 59.0f, 16.7300f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S3_Header.T_FF_Slide_P1_S3_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S3_Req0.T_FF_Slide_P1_S3_Req0"), 164.0f, 530.0f, 356.0f, 65.0f, 0.4500f, 0.4200f, EFantisSlideAnimStyle::SlideRight },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S3_Req1.T_FF_Slide_P1_S3_Req1"), 527.0f, 530.0f, 356.0f, 65.0f, 8.6700f, 0.4200f, EFantisSlideAnimStyle::SlideRight },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S3_Req2.T_FF_Slide_P1_S3_Req2"), 890.0f, 530.0f, 356.0f, 65.0f, 16.1300f, 0.4200f, EFantisSlideAnimStyle::SlideRight },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 172.0f, 594.0f, 104.0f, 52.0f, 8.3200f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S3_Spire.T_FF_Slide_P1_S3_Spire"), 286.0f, 592.0f, 960.0f, 61.0f, 8.7700f, 0.4800f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S3_Plaque.T_FF_Slide_P1_S3_Plaque"), 352.0f, 652.0f, 706.0f, 59.0f, 16.7300f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_4[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S0_TopBanner.T_FF_Slide_P2_S0_TopBanner"), 338.0f, 21.0f, 608.0f, 71.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S0_BotBanner.T_FF_Slide_P2_S0_BotBanner"), 215.0f, 602.0f, 853.0f, 69.0f, 0.4000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S0_PhasePill.T_FF_Slide_P2_S0_PhasePill"), 415.0f, 553.0f, 453.0f, 45.0f, 0.7500f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S0_TopBanner.T_FF_Slide_P2_S0_TopBanner"), 338.0f, 21.0f, 608.0f, 71.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S0_BotBanner.T_FF_Slide_P2_S0_BotBanner"), 215.0f, 602.0f, 853.0f, 69.0f, 0.4000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S0_PhasePill.T_FF_Slide_P2_S0_PhasePill"), 415.0f, 553.0f, 453.0f, 45.0f, 0.7500f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_5[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S1_Header.T_FF_Slide_P2_S1_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S1_Item0.T_FF_Slide_P2_S1_Item0"), 164.0f, 588.0f, 356.0f, 65.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S1_Item1.T_FF_Slide_P2_S1_Item1"), 527.0f, 588.0f, 356.0f, 65.0f, 0.9000f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S1_Item2.T_FF_Slide_P2_S1_Item2"), 890.0f, 588.0f, 356.0f, 65.0f, 8.7300f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 172.0f, 652.0f, 108.0f, 54.0f, 8.4300f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S1_Blueprint.T_FF_Slide_P2_S1_Blueprint"), 290.0f, 650.0f, 956.0f, 63.0f, 8.8800f, 0.4800f, EFantisSlideAnimStyle::SlideLeft },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S1_Header.T_FF_Slide_P2_S1_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S1_Item0.T_FF_Slide_P2_S1_Item0"), 164.0f, 588.0f, 356.0f, 65.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S1_Item1.T_FF_Slide_P2_S1_Item1"), 527.0f, 588.0f, 356.0f, 65.0f, 0.9000f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S1_Item2.T_FF_Slide_P2_S1_Item2"), 890.0f, 588.0f, 356.0f, 65.0f, 8.7300f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 172.0f, 652.0f, 108.0f, 54.0f, 8.4300f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S1_Blueprint.T_FF_Slide_P2_S1_Blueprint"), 290.0f, 650.0f, 956.0f, 63.0f, 8.8800f, 0.4800f, EFantisSlideAnimStyle::SlideLeft },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_6[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S2_Header.T_FF_Slide_P2_S2_Header"), 258.0f, 6.0f, 765.0f, 66.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S2_Ribbon.T_FF_Slide_P2_S2_Ribbon"), 326.0f, 77.0f, 630.0f, 41.0f, 0.6500f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S2_Card0.T_FF_Slide_P2_S2_Card0"), 164.0f, 596.0f, 266.0f, 109.0f, 2.5000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S2_Card1.T_FF_Slide_P2_S2_Card1"), 436.0f, 596.0f, 266.0f, 109.0f, 7.4300f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S2_Card2.T_FF_Slide_P2_S2_Card2"), 708.0f, 596.0f, 266.0f, 109.0f, 15.0400f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S2_Card3.T_FF_Slide_P2_S2_Card3"), 980.0f, 596.0f, 266.0f, 109.0f, 16.8900f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S2_Header.T_FF_Slide_P2_S2_Header"), 258.0f, 6.0f, 765.0f, 66.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S2_Ribbon.T_FF_Slide_P2_S2_Ribbon"), 326.0f, 77.0f, 630.0f, 41.0f, 0.6500f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S2_Card0.T_FF_Slide_P2_S2_Card0"), 164.0f, 596.0f, 266.0f, 109.0f, 2.5000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S2_Card1.T_FF_Slide_P2_S2_Card1"), 436.0f, 596.0f, 266.0f, 109.0f, 7.4300f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S2_Card2.T_FF_Slide_P2_S2_Card2"), 708.0f, 596.0f, 266.0f, 109.0f, 15.0400f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S2_Card3.T_FF_Slide_P2_S2_Card3"), 980.0f, 596.0f, 266.0f, 109.0f, 16.8900f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_7[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S3_Header.T_FF_Slide_P2_S3_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S3_Req0.T_FF_Slide_P2_S3_Req0"), 164.0f, 530.0f, 356.0f, 65.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::SlideRight },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S3_Req1.T_FF_Slide_P2_S3_Req1"), 527.0f, 530.0f, 356.0f, 65.0f, 1.3500f, 0.4200f, EFantisSlideAnimStyle::SlideRight },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S3_Req2.T_FF_Slide_P2_S3_Req2"), 890.0f, 530.0f, 356.0f, 65.0f, 6.3300f, 0.4200f, EFantisSlideAnimStyle::SlideRight },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 172.0f, 594.0f, 104.0f, 52.0f, 5.9800f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S3_Spire.T_FF_Slide_P2_S3_Spire"), 286.0f, 592.0f, 960.0f, 61.0f, 6.4300f, 0.4800f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S3_Plaque.T_FF_Slide_P2_S3_Plaque"), 335.0f, 652.0f, 739.0f, 59.0f, 7.7800f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S3_Header.T_FF_Slide_P2_S3_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S3_Req0.T_FF_Slide_P2_S3_Req0"), 164.0f, 530.0f, 356.0f, 65.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::SlideRight },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S3_Req1.T_FF_Slide_P2_S3_Req1"), 527.0f, 530.0f, 356.0f, 65.0f, 1.3500f, 0.4200f, EFantisSlideAnimStyle::SlideRight },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S3_Req2.T_FF_Slide_P2_S3_Req2"), 890.0f, 530.0f, 356.0f, 65.0f, 6.3300f, 0.4200f, EFantisSlideAnimStyle::SlideRight },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 172.0f, 594.0f, 104.0f, 52.0f, 5.9800f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S3_Spire.T_FF_Slide_P2_S3_Spire"), 286.0f, 592.0f, 960.0f, 61.0f, 6.4300f, 0.4800f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S3_Plaque.T_FF_Slide_P2_S3_Plaque"), 335.0f, 652.0f, 739.0f, 59.0f, 7.7800f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_8[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S0_TopBanner.T_FF_Slide_P3_S0_TopBanner"), 338.0f, 21.0f, 608.0f, 71.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S0_BotBanner.T_FF_Slide_P3_S0_BotBanner"), 282.0f, 602.0f, 720.0f, 69.0f, 0.4500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S0_PhasePill.T_FF_Slide_P3_S0_PhasePill"), 437.0f, 553.0f, 408.0f, 45.0f, 0.8500f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S0_TopBanner.T_FF_Slide_P3_S0_TopBanner"), 338.0f, 21.0f, 608.0f, 71.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S0_BotBanner.T_FF_Slide_P3_S0_BotBanner"), 282.0f, 602.0f, 720.0f, 69.0f, 0.4500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S0_PhasePill.T_FF_Slide_P3_S0_PhasePill"), 437.0f, 553.0f, 408.0f, 45.0f, 0.8500f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_9[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S1_Header.T_FF_Slide_P3_S1_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S1_Item0.T_FF_Slide_P3_S1_Item0"), 164.0f, 588.0f, 356.0f, 65.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S1_Item1.T_FF_Slide_P3_S1_Item1"), 527.0f, 588.0f, 356.0f, 65.0f, 1.1500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S1_Item2.T_FF_Slide_P3_S1_Item2"), 890.0f, 588.0f, 356.0f, 65.0f, 7.3400f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 172.0f, 652.0f, 108.0f, 54.0f, 6.9900f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S1_Blueprint.T_FF_Slide_P3_S1_Blueprint"), 290.0f, 650.0f, 956.0f, 63.0f, 7.4400f, 0.4800f, EFantisSlideAnimStyle::SlideLeft },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S1_Header.T_FF_Slide_P3_S1_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S1_Item0.T_FF_Slide_P3_S1_Item0"), 164.0f, 588.0f, 356.0f, 65.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S1_Item1.T_FF_Slide_P3_S1_Item1"), 527.0f, 588.0f, 356.0f, 65.0f, 1.1500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S1_Item2.T_FF_Slide_P3_S1_Item2"), 890.0f, 588.0f, 356.0f, 65.0f, 7.3400f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 172.0f, 652.0f, 108.0f, 54.0f, 6.9900f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S1_Blueprint.T_FF_Slide_P3_S1_Blueprint"), 290.0f, 650.0f, 956.0f, 63.0f, 7.4400f, 0.4800f, EFantisSlideAnimStyle::SlideLeft },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_10[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S2_Header.T_FF_Slide_P3_S2_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S2_Card0.T_FF_Slide_P3_S2_Card0"), 164.0f, 562.0f, 266.0f, 77.0f, 0.5000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S2_Card1.T_FF_Slide_P3_S2_Card1"), 436.0f, 562.0f, 266.0f, 77.0f, 1.8000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S2_Card2.T_FF_Slide_P3_S2_Card2"), 708.0f, 562.0f, 266.0f, 77.0f, 7.1200f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S2_Card3.T_FF_Slide_P3_S2_Card3"), 980.0f, 562.0f, 266.0f, 77.0f, 12.0900f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S2_Stamp.T_FF_Slide_P3_S2_Stamp"), 457.0f, 633.0f, 497.0f, 73.0f, 13.5400f, 0.3600f, EFantisSlideAnimStyle::StampSlam },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S2_Header.T_FF_Slide_P3_S2_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S2_Card0.T_FF_Slide_P3_S2_Card0"), 164.0f, 562.0f, 266.0f, 77.0f, 0.5000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S2_Card1.T_FF_Slide_P3_S2_Card1"), 436.0f, 562.0f, 266.0f, 77.0f, 1.8000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S2_Card2.T_FF_Slide_P3_S2_Card2"), 708.0f, 562.0f, 266.0f, 77.0f, 7.1200f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S2_Card3.T_FF_Slide_P3_S2_Card3"), 980.0f, 562.0f, 266.0f, 77.0f, 12.0900f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S2_Stamp.T_FF_Slide_P3_S2_Stamp"), 457.0f, 633.0f, 497.0f, 73.0f, 13.5400f, 0.3600f, EFantisSlideAnimStyle::StampSlam },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_11[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S3_Header.T_FF_Slide_P3_S3_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S3_Req0.T_FF_Slide_P3_S3_Req0"), 164.0f, 530.0f, 266.0f, 65.0f, 0.3000f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S3_Req1.T_FF_Slide_P3_S3_Req1"), 436.0f, 530.0f, 266.0f, 65.0f, 1.1000f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S3_Req2.T_FF_Slide_P3_S3_Req2"), 708.0f, 530.0f, 266.0f, 65.0f, 6.7800f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S3_Req3.T_FF_Slide_P3_S3_Req3"), 980.0f, 530.0f, 266.0f, 65.0f, 7.6800f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 172.0f, 594.0f, 104.0f, 52.0f, 6.5300f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S3_Spire.T_FF_Slide_P3_S3_Spire"), 286.0f, 592.0f, 960.0f, 61.0f, 2.2000f, 0.4800f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S3_Plaque.T_FF_Slide_P3_S3_Plaque"), 338.0f, 652.0f, 733.0f, 59.0f, 8.5300f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S3_Header.T_FF_Slide_P3_S3_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S3_Req0.T_FF_Slide_P3_S3_Req0"), 164.0f, 530.0f, 266.0f, 65.0f, 0.3000f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S3_Req1.T_FF_Slide_P3_S3_Req1"), 436.0f, 530.0f, 266.0f, 65.0f, 1.1000f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S3_Req2.T_FF_Slide_P3_S3_Req2"), 708.0f, 530.0f, 266.0f, 65.0f, 6.7800f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S3_Req3.T_FF_Slide_P3_S3_Req3"), 980.0f, 530.0f, 266.0f, 65.0f, 7.6800f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 172.0f, 594.0f, 104.0f, 52.0f, 6.5300f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S3_Spire.T_FF_Slide_P3_S3_Spire"), 286.0f, 592.0f, 960.0f, 61.0f, 2.2000f, 0.4800f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S3_Plaque.T_FF_Slide_P3_S3_Plaque"), 338.0f, 652.0f, 733.0f, 59.0f, 8.5300f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_12[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S4_Header.T_FF_Slide_P3_S4_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S4_Card0.T_FF_Slide_P3_S4_Card0"), 164.0f, 588.0f, 356.0f, 67.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S4_Card1.T_FF_Slide_P3_S4_Card1"), 527.0f, 588.0f, 356.0f, 67.0f, 6.8900f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S4_Card2.T_FF_Slide_P3_S4_Card2"), 890.0f, 588.0f, 356.0f, 67.0f, 12.6800f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S4_Plaque.T_FF_Slide_P3_S4_Plaque"), 299.0f, 652.0f, 811.0f, 59.0f, 19.2600f, 0.4200f, EFantisSlideAnimStyle::FadeIn },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S4_Header.T_FF_Slide_P3_S4_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S4_Card0.T_FF_Slide_P3_S4_Card0"), 164.0f, 588.0f, 356.0f, 67.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S4_Card1.T_FF_Slide_P3_S4_Card1"), 527.0f, 588.0f, 356.0f, 67.0f, 6.8900f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S4_Card2.T_FF_Slide_P3_S4_Card2"), 890.0f, 588.0f, 356.0f, 67.0f, 12.6800f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S4_Plaque.T_FF_Slide_P3_S4_Plaque"), 299.0f, 652.0f, 811.0f, 59.0f, 19.2600f, 0.4200f, EFantisSlideAnimStyle::FadeIn },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_13[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S0_TopBanner.T_FF_Slide_P4_S0_TopBanner"), 289.0f, 11.0f, 705.0f, 63.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S0_BotBanner.T_FF_Slide_P4_S0_BotBanner"), 303.0f, 626.0f, 803.0f, 65.0f, 0.5000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S0_PhasePill.T_FF_Slide_P4_S0_PhasePill"), 426.0f, 79.0f, 430.0f, 41.0f, 0.9000f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S0_Stamp.T_FF_Slide_P4_S0_Stamp"), 813.0f, 498.0f, 441.0f, 88.0f, 5.2000f, 0.3600f, EFantisSlideAnimStyle::StampSlam },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S0_TopBanner.T_FF_Slide_P4_S0_TopBanner"), 289.0f, 11.0f, 705.0f, 63.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S0_BotBanner.T_FF_Slide_P4_S0_BotBanner"), 303.0f, 626.0f, 803.0f, 65.0f, 0.5000f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S0_PhasePill.T_FF_Slide_P4_S0_PhasePill"), 426.0f, 79.0f, 430.0f, 41.0f, 0.9000f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S0_Stamp.T_FF_Slide_P4_S0_Stamp"), 813.0f, 498.0f, 441.0f, 88.0f, 5.2000f, 0.3600f, EFantisSlideAnimStyle::StampSlam },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_14[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S1_Header.T_FF_Slide_P4_S1_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S1_Item0.T_FF_Slide_P4_S1_Item0"), 164.0f, 588.0f, 266.0f, 65.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S1_Item1.T_FF_Slide_P4_S1_Item1"), 436.0f, 588.0f, 266.0f, 65.0f, 1.3500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S1_Item2.T_FF_Slide_P4_S1_Item2"), 708.0f, 588.0f, 266.0f, 65.0f, 8.0400f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S1_Item3.T_FF_Slide_P4_S1_Item3"), 980.0f, 588.0f, 266.0f, 65.0f, 9.1400f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 172.0f, 652.0f, 108.0f, 54.0f, 7.6900f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S1_Blueprint.T_FF_Slide_P4_S1_Blueprint"), 290.0f, 650.0f, 956.0f, 63.0f, 9.8900f, 0.4800f, EFantisSlideAnimStyle::SlideLeft },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S1_Header.T_FF_Slide_P4_S1_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S1_Item0.T_FF_Slide_P4_S1_Item0"), 164.0f, 588.0f, 266.0f, 65.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S1_Item1.T_FF_Slide_P4_S1_Item1"), 436.0f, 588.0f, 266.0f, 65.0f, 1.3500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S1_Item2.T_FF_Slide_P4_S1_Item2"), 708.0f, 588.0f, 266.0f, 65.0f, 8.0400f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S1_Item3.T_FF_Slide_P4_S1_Item3"), 980.0f, 588.0f, 266.0f, 65.0f, 9.1400f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 172.0f, 652.0f, 108.0f, 54.0f, 7.6900f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S1_Blueprint.T_FF_Slide_P4_S1_Blueprint"), 290.0f, 650.0f, 956.0f, 63.0f, 9.8900f, 0.4800f, EFantisSlideAnimStyle::SlideLeft },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_15[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S2_Header.T_FF_Slide_P4_S2_Header"), 258.0f, 6.0f, 765.0f, 66.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S2_Ribbon.T_FF_Slide_P4_S2_Ribbon"), 297.0f, 77.0f, 688.0f, 41.0f, 0.5000f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S2_Card0.T_FF_Slide_P4_S2_Card0"), 164.0f, 596.0f, 266.0f, 109.0f, 1.2500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S2_Card1.T_FF_Slide_P4_S2_Card1"), 436.0f, 596.0f, 266.0f, 109.0f, 2.3500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S2_Card2.T_FF_Slide_P4_S2_Card2"), 708.0f, 596.0f, 266.0f, 109.0f, 6.6400f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S2_Card3.T_FF_Slide_P4_S2_Card3"), 980.0f, 596.0f, 266.0f, 109.0f, 8.1400f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S2_Header.T_FF_Slide_P4_S2_Header"), 258.0f, 6.0f, 765.0f, 66.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S2_Ribbon.T_FF_Slide_P4_S2_Ribbon"), 297.0f, 77.0f, 688.0f, 41.0f, 0.5000f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S2_Card0.T_FF_Slide_P4_S2_Card0"), 164.0f, 596.0f, 266.0f, 109.0f, 1.2500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S2_Card1.T_FF_Slide_P4_S2_Card1"), 436.0f, 596.0f, 266.0f, 109.0f, 2.3500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S2_Card2.T_FF_Slide_P4_S2_Card2"), 708.0f, 596.0f, 266.0f, 109.0f, 6.6400f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S2_Card3.T_FF_Slide_P4_S2_Card3"), 980.0f, 596.0f, 266.0f, 109.0f, 8.1400f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_16[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S3_Header.T_FF_Slide_P4_S3_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S3_Req0.T_FF_Slide_P4_S3_Req0"), 164.0f, 530.0f, 266.0f, 65.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S3_Req1.T_FF_Slide_P4_S3_Req1"), 436.0f, 530.0f, 266.0f, 65.0f, 1.6500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S3_Req2.T_FF_Slide_P4_S3_Req2"), 708.0f, 530.0f, 266.0f, 65.0f, 8.5000f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S3_Req3.T_FF_Slide_P4_S3_Req3"), 980.0f, 530.0f, 266.0f, 65.0f, 9.6000f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 172.0f, 594.0f, 104.0f, 52.0f, 8.2500f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S3_Blueprint.T_FF_Slide_P4_S3_Blueprint"), 286.0f, 592.0f, 960.0f, 61.0f, 8.7000f, 0.4800f, EFantisSlideAnimStyle::ScalePop },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S3_Plaque.T_FF_Slide_P4_S3_Plaque"), 342.0f, 652.0f, 726.0f, 59.0f, 10.7500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S3_Header.T_FF_Slide_P4_S3_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S3_Req0.T_FF_Slide_P4_S3_Req0"), 164.0f, 530.0f, 266.0f, 65.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S3_Req1.T_FF_Slide_P4_S3_Req1"), 436.0f, 530.0f, 266.0f, 65.0f, 1.6500f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S3_Req2.T_FF_Slide_P4_S3_Req2"), 708.0f, 530.0f, 266.0f, 65.0f, 8.5000f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S3_Req3.T_FF_Slide_P4_S3_Req3"), 980.0f, 530.0f, 266.0f, 65.0f, 9.6000f, 0.4200f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_GildedArrow.T_FF_Slide_GildedArrow"), 172.0f, 594.0f, 104.0f, 52.0f, 8.2500f, 0.3600f, EFantisSlideAnimStyle::WipeRight },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S3_Blueprint.T_FF_Slide_P4_S3_Blueprint"), 286.0f, 592.0f, 960.0f, 61.0f, 8.7000f, 0.4800f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S3_Plaque.T_FF_Slide_P4_S3_Plaque"), 342.0f, 652.0f, 726.0f, 59.0f, 10.7500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_17[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S4_Header.T_FF_Slide_P4_S4_Header"), 242.0f, 8.0f, 797.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S4_Card0.T_FF_Slide_P4_S4_Card0"), 164.0f, 596.0f, 356.0f, 109.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S4_Card1.T_FF_Slide_P4_S4_Card1"), 527.0f, 596.0f, 356.0f, 109.0f, 2.2500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S4_Card2.T_FF_Slide_P4_S4_Card2"), 890.0f, 596.0f, 356.0f, 109.0f, 7.5900f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S4_Header.T_FF_Slide_P4_S4_Header"), 242.0f, 8.0f, 797.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S4_Card0.T_FF_Slide_P4_S4_Card0"), 164.0f, 596.0f, 356.0f, 109.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S4_Card1.T_FF_Slide_P4_S4_Card1"), 527.0f, 596.0f, 356.0f, 109.0f, 2.2500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S4_Card2.T_FF_Slide_P4_S4_Card2"), 890.0f, 596.0f, 356.0f, 109.0f, 7.5900f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_18[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P5_S0_TopBanner.T_FF_Slide_P5_S0_TopBanner"), 266.0f, 11.0f, 751.0f, 63.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P5_S0_BotBanner.T_FF_Slide_P5_S0_BotBanner"), 319.0f, 635.0f, 772.0f, 65.0f, 0.4500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P5_S0_PhasePill.T_FF_Slide_P5_S0_PhasePill"), 519.0f, 593.0f, 370.0f, 41.0f, 0.8500f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P5_S0_Ribbon.T_FF_Slide_P5_S0_Ribbon"), 386.0f, 79.0f, 510.0f, 41.0f, 3.2000f, 0.4000f, EFantisSlideAnimStyle::ScalePop },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P5_S0_TopBanner.T_FF_Slide_P5_S0_TopBanner"), 266.0f, 11.0f, 751.0f, 63.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P5_S0_BotBanner.T_FF_Slide_P5_S0_BotBanner"), 319.0f, 635.0f, 772.0f, 65.0f, 0.4500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P5_S0_PhasePill.T_FF_Slide_P5_S0_PhasePill"), 519.0f, 593.0f, 370.0f, 41.0f, 0.8500f, 0.4000f, EFantisSlideAnimStyle::FadeIn },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P5_S0_Ribbon.T_FF_Slide_P5_S0_Ribbon"), 386.0f, 79.0f, 510.0f, 41.0f, 3.2000f, 0.4000f, EFantisSlideAnimStyle::ScalePop },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_19[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P5_S1_Header.T_FF_Slide_P5_S1_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P5_S1_Card0.T_FF_Slide_P5_S1_Card0"), 164.0f, 562.0f, 536.0f, 77.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P5_S1_Card1.T_FF_Slide_P5_S1_Card1"), 710.0f, 562.0f, 536.0f, 77.0f, 6.7200f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P5_S1_Stamp.T_FF_Slide_P5_S1_Stamp"), 484.0f, 635.0f, 443.0f, 70.0f, 9.5700f, 0.3600f, EFantisSlideAnimStyle::StampSlam },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P5_S1_Header.T_FF_Slide_P5_S1_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P5_S1_Card0.T_FF_Slide_P5_S1_Card0"), 164.0f, 562.0f, 536.0f, 77.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P5_S1_Card1.T_FF_Slide_P5_S1_Card1"), 710.0f, 562.0f, 536.0f, 77.0f, 6.7200f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P5_S1_Stamp.T_FF_Slide_P5_S1_Stamp"), 484.0f, 635.0f, 443.0f, 70.0f, 9.5700f, 0.3600f, EFantisSlideAnimStyle::StampSlam },
 	};
 
 	static const FFantisSlideBeatSpec GSlideBeats_20[] = {
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P5_S2_Header.T_FF_Slide_P5_S2_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P5_S2_Card0.T_FF_Slide_P5_S2_Card0"), 164.0f, 588.0f, 412.0f, 67.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P5_S2_Card1.T_FF_Slide_P5_S2_Card1"), 582.0f, 588.0f, 412.0f, 67.0f, 8.1800f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
-		{ TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P5_S2_Plaque.T_FF_Slide_P5_S2_Plaque"), 231.0f, 652.0f, 695.0f, 59.0f, 13.6500f, 0.4200f, EFantisSlideAnimStyle::FadeIn },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P5_S2_Header.T_FF_Slide_P5_S2_Header"), 258.0f, 8.0f, 765.0f, 81.0f, 0.0000f, 0.4200f, EFantisSlideAnimStyle::SlideDown },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P5_S2_Card0.T_FF_Slide_P5_S2_Card0"), 164.0f, 588.0f, 412.0f, 67.0f, 0.3500f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P5_S2_Card1.T_FF_Slide_P5_S2_Card1"), 582.0f, 588.0f, 412.0f, 67.0f, 8.1800f, 0.4200f, EFantisSlideAnimStyle::SlideUp },
+		{ TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P5_S2_Plaque.T_FF_Slide_P5_S2_Plaque"), 231.0f, 652.0f, 695.0f, 59.0f, 13.6500f, 0.4200f, EFantisSlideAnimStyle::FadeIn },
 	};
 
 	static const FFantisSpireSlideSpec GSlides[] = {
-		{ 0, TEXT("UFFSlide_Phase1_0_Splash"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_GuildCrest.T_FF_Slide_GuildCrest"), 375.0f, 98.0f, 530.0f, 530.0f, 640.0f, 360.0f, 0.680f, true, GSlideBeats_0, UE_ARRAY_COUNT(GSlideBeats_0) },
-		{ 1, TEXT("UFFSlide_Phase1_1_ShipmentReady"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S1_Backdrop.T_FF_Slide_P1_S1_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_1, UE_ARRAY_COUNT(GSlideBeats_1) },
-		{ 2, TEXT("UFFSlide_Phase1_2_Upcoming"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S2_Backdrop.T_FF_Slide_P1_S2_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_2, UE_ARRAY_COUNT(GSlideBeats_2) },
-		{ 3, TEXT("UFFSlide_Phase1_3_NextObjective"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P1_S3_Backdrop.T_FF_Slide_P1_S3_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_3, UE_ARRAY_COUNT(GSlideBeats_3) },
-		{ 4, TEXT("UFFSlide_Phase2_0_Splash"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_GuildCrest.T_FF_Slide_GuildCrest"), 375.0f, 98.0f, 530.0f, 530.0f, 640.0f, 360.0f, 0.680f, true, GSlideBeats_4, UE_ARRAY_COUNT(GSlideBeats_4) },
-		{ 5, TEXT("UFFSlide_Phase2_1_ShipmentReady"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S1_Backdrop.T_FF_Slide_P2_S1_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_5, UE_ARRAY_COUNT(GSlideBeats_5) },
-		{ 6, TEXT("UFFSlide_Phase2_2_Upcoming"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S2_Backdrop.T_FF_Slide_P2_S2_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_6, UE_ARRAY_COUNT(GSlideBeats_6) },
-		{ 7, TEXT("UFFSlide_Phase2_3_NextObjective"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P2_S3_Backdrop.T_FF_Slide_P2_S3_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_7, UE_ARRAY_COUNT(GSlideBeats_7) },
-		{ 8, TEXT("UFFSlide_Phase3_0_Splash"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_GuildCrest.T_FF_Slide_GuildCrest"), 375.0f, 98.0f, 530.0f, 530.0f, 640.0f, 360.0f, 0.680f, true, GSlideBeats_8, UE_ARRAY_COUNT(GSlideBeats_8) },
-		{ 9, TEXT("UFFSlide_Phase3_1_ShipmentReady"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S1_Backdrop.T_FF_Slide_P3_S1_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_9, UE_ARRAY_COUNT(GSlideBeats_9) },
-		{ 10, TEXT("UFFSlide_Phase3_2_Upcoming"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S2_Backdrop.T_FF_Slide_P3_S2_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_10, UE_ARRAY_COUNT(GSlideBeats_10) },
-		{ 11, TEXT("UFFSlide_Phase3_3_NextObjective"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S3_Backdrop.T_FF_Slide_P3_S3_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_11, UE_ARRAY_COUNT(GSlideBeats_11) },
-		{ 12, TEXT("UFFSlide_Phase3_4_Chronicles"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P3_S4_Backdrop.T_FF_Slide_P3_S4_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_12, UE_ARRAY_COUNT(GSlideBeats_12) },
-		{ 13, TEXT("UFFSlide_Phase4_0_Splash"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S0_Backdrop.T_FF_Slide_P4_S0_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.130f, true, GSlideBeats_13, UE_ARRAY_COUNT(GSlideBeats_13) },
-		{ 14, TEXT("UFFSlide_Phase4_1_ShipmentReady"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S1_Backdrop.T_FF_Slide_P4_S1_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_14, UE_ARRAY_COUNT(GSlideBeats_14) },
-		{ 15, TEXT("UFFSlide_Phase4_2_Upcoming"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S2_Backdrop.T_FF_Slide_P4_S2_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_15, UE_ARRAY_COUNT(GSlideBeats_15) },
-		{ 16, TEXT("UFFSlide_Phase4_3_NextObjective"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S3_Backdrop.T_FF_Slide_P4_S3_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_16, UE_ARRAY_COUNT(GSlideBeats_16) },
-		{ 17, TEXT("UFFSlide_Phase4_4_Counsel"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P4_S4_Backdrop.T_FF_Slide_P4_S4_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_17, UE_ARRAY_COUNT(GSlideBeats_17) },
-		{ 18, TEXT("UFFSlide_Phase5_0_Splash"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P5_S0_Backdrop.T_FF_Slide_P5_S0_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.130f, true, GSlideBeats_18, UE_ARRAY_COUNT(GSlideBeats_18) },
-		{ 19, TEXT("UFFSlide_Phase5_1_Marvel"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P5_S1_Backdrop.T_FF_Slide_P5_S1_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_19, UE_ARRAY_COUNT(GSlideBeats_19) },
-		{ 20, TEXT("UFFSlide_Phase5_2_Finale"), TEXT("/FantisFactory/UI/Slides/T_FF_Slide_P5_S2_Backdrop.T_FF_Slide_P5_S2_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_20, UE_ARRAY_COUNT(GSlideBeats_20) },
+		{ 0, TEXT("UFFSlide_Phase1_0_Splash"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_GuildCrest.T_FF_Slide_GuildCrest"), 375.0f, 98.0f, 530.0f, 530.0f, 640.0f, 360.0f, 0.680f, true, GSlideBeats_0, UE_ARRAY_COUNT(GSlideBeats_0) },
+		{ 1, TEXT("UFFSlide_Phase1_1_ShipmentReady"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S1_Backdrop.T_FF_Slide_P1_S1_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_1, UE_ARRAY_COUNT(GSlideBeats_1) },
+		{ 2, TEXT("UFFSlide_Phase1_2_Upcoming"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S2_Backdrop.T_FF_Slide_P1_S2_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_2, UE_ARRAY_COUNT(GSlideBeats_2) },
+		{ 3, TEXT("UFFSlide_Phase1_3_NextObjective"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P1_S3_Backdrop.T_FF_Slide_P1_S3_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_3, UE_ARRAY_COUNT(GSlideBeats_3) },
+		{ 4, TEXT("UFFSlide_Phase2_0_Splash"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_GuildCrest.T_FF_Slide_GuildCrest"), 375.0f, 98.0f, 530.0f, 530.0f, 640.0f, 360.0f, 0.680f, true, GSlideBeats_4, UE_ARRAY_COUNT(GSlideBeats_4) },
+		{ 5, TEXT("UFFSlide_Phase2_1_ShipmentReady"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S1_Backdrop.T_FF_Slide_P2_S1_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_5, UE_ARRAY_COUNT(GSlideBeats_5) },
+		{ 6, TEXT("UFFSlide_Phase2_2_Upcoming"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S2_Backdrop.T_FF_Slide_P2_S2_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_6, UE_ARRAY_COUNT(GSlideBeats_6) },
+		{ 7, TEXT("UFFSlide_Phase2_3_NextObjective"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P2_S3_Backdrop.T_FF_Slide_P2_S3_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_7, UE_ARRAY_COUNT(GSlideBeats_7) },
+		{ 8, TEXT("UFFSlide_Phase3_0_Splash"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_GuildCrest.T_FF_Slide_GuildCrest"), 375.0f, 98.0f, 530.0f, 530.0f, 640.0f, 360.0f, 0.680f, true, GSlideBeats_8, UE_ARRAY_COUNT(GSlideBeats_8) },
+		{ 9, TEXT("UFFSlide_Phase3_1_ShipmentReady"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S1_Backdrop.T_FF_Slide_P3_S1_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_9, UE_ARRAY_COUNT(GSlideBeats_9) },
+		{ 10, TEXT("UFFSlide_Phase3_2_Upcoming"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S2_Backdrop.T_FF_Slide_P3_S2_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_10, UE_ARRAY_COUNT(GSlideBeats_10) },
+		{ 11, TEXT("UFFSlide_Phase3_3_NextObjective"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S3_Backdrop.T_FF_Slide_P3_S3_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_11, UE_ARRAY_COUNT(GSlideBeats_11) },
+		{ 12, TEXT("UFFSlide_Phase3_4_Chronicles"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P3_S4_Backdrop.T_FF_Slide_P3_S4_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_12, UE_ARRAY_COUNT(GSlideBeats_12) },
+		{ 13, TEXT("UFFSlide_Phase4_0_Splash"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S0_Backdrop.T_FF_Slide_P4_S0_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.130f, true, GSlideBeats_13, UE_ARRAY_COUNT(GSlideBeats_13) },
+		{ 14, TEXT("UFFSlide_Phase4_1_ShipmentReady"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S1_Backdrop.T_FF_Slide_P4_S1_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_14, UE_ARRAY_COUNT(GSlideBeats_14) },
+		{ 15, TEXT("UFFSlide_Phase4_2_Upcoming"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S2_Backdrop.T_FF_Slide_P4_S2_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_15, UE_ARRAY_COUNT(GSlideBeats_15) },
+		{ 16, TEXT("UFFSlide_Phase4_3_NextObjective"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S3_Backdrop.T_FF_Slide_P4_S3_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_16, UE_ARRAY_COUNT(GSlideBeats_16) },
+		{ 17, TEXT("UFFSlide_Phase4_4_Counsel"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P4_S4_Backdrop.T_FF_Slide_P4_S4_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_17, UE_ARRAY_COUNT(GSlideBeats_17) },
+		{ 18, TEXT("UFFSlide_Phase5_0_Splash"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P5_S0_Backdrop.T_FF_Slide_P5_S0_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.130f, true, GSlideBeats_18, UE_ARRAY_COUNT(GSlideBeats_18) },
+		{ 19, TEXT("UFFSlide_Phase5_1_Marvel"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P5_S1_Backdrop.T_FF_Slide_P5_S1_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_19, UE_ARRAY_COUNT(GSlideBeats_19) },
+		{ 20, TEXT("UFFSlide_Phase5_2_Finale"), TEXT("/FantisFactoryIcons/UI/Slides/T_FF_Slide_P5_S2_Backdrop.T_FF_Slide_P5_S2_Backdrop"), 0.0f, 0.0f, 1280.0f, 720.0f, 640.0f, 360.0f, 0.110f, true, GSlideBeats_20, UE_ARRAY_COUNT(GSlideBeats_20) },
 	};
 
 	static const FFantisSlideSubtitleRoute GSubtitleRoutes[] = {

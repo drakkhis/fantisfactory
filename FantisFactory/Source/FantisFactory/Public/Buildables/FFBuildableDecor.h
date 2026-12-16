@@ -61,9 +61,9 @@ public:
 
 	/** Loads and roots static meshes on all concrete torch/brazier CDOs on both Server and Client. */
 	static void ConfigureCDOVisuals();
+	static void ConfigureCDOVisualsFor(AFFBuildableTorchBase* TargetCDO);
 
 protected:
-	static void ConfigureCDOVisualsFor(AFFBuildableTorchBase* TargetCDO);
 	void ApplyCachedVisualMeshes();
 	void ApplyLitState();
 
@@ -142,10 +142,11 @@ public:
 
 	/** Loads and roots static meshes on all concrete decor prop CDOs on both Server and Client. */
 	static void ConfigureCDOVisuals();
+	static void ConfigureCDOVisualsFor(AFFBuildableDecorProp* TargetCDO);
 
 protected:
-	static void ConfigureCDOVisualsFor(AFFBuildableDecorProp* TargetCDO);
 	void ApplyCachedVisualMeshes();
+	void SetDecorUseable(bool bUseable);
 
 	const TCHAR* mPropMeshAssetPath = TEXT("/FantisFactory/Shop/Meshes/SM_FF_Prop_HayBale.SM_FF_Prop_HayBale");
 	FVector mFallbackBoxCenterCm = FVector(0.0f, 0.0f, 64.0f);

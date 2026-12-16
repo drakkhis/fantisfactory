@@ -476,6 +476,12 @@ void AFFBuildableDecorProp::ConfigureCDOVisuals()
 	ConfigureCDOVisualsFor(GetMutableDefault<AFFBuildablePropCrateStack>());
 }
 
+void AFFBuildableDecorProp::SetDecorUseable(bool bUseable)
+{
+	mIsUseable = bUseable;
+	mInteractWidgetSoftClass = nullptr;
+}
+
 void AFFBuildableDecorProp::ApplyCachedVisualMeshes()
 {
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);

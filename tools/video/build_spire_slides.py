@@ -128,7 +128,7 @@ class FontKit:
 
 
 def _ue_tex_path(tex_name: str) -> str:
-    return f"/FantisFactory/UI/Slides/{tex_name}.{tex_name}"
+    return f"/FantisFactoryIcons/UI/Slides/{tex_name}.{tex_name}"
 
 
 def _find_mode_a_plate(phase: int, slide_idx: int) -> Path | None:
@@ -1577,7 +1577,7 @@ def _write_ue_manifest(shared: dict[str, str], slides: list[SlideSpec]) -> None:
         icons.append(
             {
                 "name": name,
-                "dest_folder": "/FantisFactory/UI/Slides",
+                "dest_folder": "/FantisFactoryIcons/UI/Slides",
                 "kind": "ui_clamp",
                 "file": f"assets/video/spire_slides/ue_layers/{name}.png",
             }
@@ -1585,7 +1585,7 @@ def _write_ue_manifest(shared: dict[str, str], slides: list[SlideSpec]) -> None:
 
     manifest = {
         "icons": icons,
-        "save_dirs": ["/FantisFactory/UI/Slides"],
+        "save_dirs": ["/FantisFactoryIcons/UI/Slides"],
     }
     UE_MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
     UE_MANIFEST_PATH.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

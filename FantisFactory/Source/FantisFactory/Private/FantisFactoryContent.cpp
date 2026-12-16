@@ -29,6 +29,12 @@ UFantisFactoryGameWorldModule::UFantisFactoryGameWorldModule()
 	mSchematics.AddUnique(USchematic_FF_Shop_MedievalMixtape::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Shop_TorchlightPack::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Shop_GuildDecorPack::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_TownCommonsPack::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_QuarrySmithyPack::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_GarrisonTrainingPack::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_DragonTrophyPack::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_DragonHeadReward::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_AlchemistSanctumPack::StaticClass());
 }
 
 void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase)

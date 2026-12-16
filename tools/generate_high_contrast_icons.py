@@ -40,133 +40,133 @@ NATIVE_DESCRIPTORS: list[tuple[str, str, str, str]] = [
         "/Script/FantisFactory.Desc_FF_WoodcuttersAxe",
         "ESIT_Equipment",
         "Woodcutter's Axe",
-        "/FantisFactory/Tier00/Icons/T_Icon_WoodcuttersAxe_512.T_Icon_WoodcuttersAxe_512",
+        "/FantisFactoryIcons/Tier00/Icons/T_Icon_WoodcuttersAxe_512.T_Icon_WoodcuttersAxe_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_TimberPlanks",
         "ESIT_Part",
         "Timber Planks",
-        "/FantisFactory/Tier00/Icons/T_Icon_TimberPlanks_512.T_Icon_TimberPlanks_512",
+        "/FantisFactoryIcons/Tier00/Icons/T_Icon_TimberPlanks_512.T_Icon_TimberPlanks_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_Steam",
         "ESIT_Part",
         "High-Pressure Steam",
-        "/FantisFactory/Tier03/Icons/T_Icon_HighPressureSteam_512.T_Icon_HighPressureSteam_512",
+        "/FantisFactoryIcons/Tier03/Icons/T_Icon_HighPressureSteam_512.T_Icon_HighPressureSteam_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_SuperheatedSteam",
         "ESIT_Part",
         "Superheated Steam",
-        "/FantisFactory/Tier06/Icons/T_Icon_SuperheatedSteam_512.T_Icon_SuperheatedSteam_512",
+        "/FantisFactoryIcons/Tier06/Icons/T_Icon_SuperheatedSteam_512.T_Icon_SuperheatedSteam_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_BrassIngot",
         "ESIT_Part",
         "Brass Ingot",
-        "/FantisFactory/Tier03/Icons/T_Icon_BrassIngot_512.T_Icon_BrassIngot_512",
+        "/FantisFactoryIcons/Tier03/Icons/T_Icon_BrassIngot_512.T_Icon_BrassIngot_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_BoilerPlate",
         "ESIT_Part",
         "Boiler Plate",
-        "/FantisFactory/Tier03/Icons/T_Icon_BoilerPlate_512.T_Icon_BoilerPlate_512",
+        "/FantisFactoryIcons/Tier03/Icons/T_Icon_BoilerPlate_512.T_Icon_BoilerPlate_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_TimberWindmill",
         "ESIT_Building",
         "Timber Windmill",
-        "/FantisFactory/Tier01/Icons/T_Icon_TimberWindmill_512.T_Icon_TimberWindmill_512",
+        "/FantisFactoryIcons/Tier01/Icons/T_Icon_TimberWindmill_512.T_Icon_TimberWindmill_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_SteamBoiler",
         "ESIT_Building",
         "Firetube Steam Boiler",
-        "/FantisFactory/Tier03/Icons/T_Icon_SteamBoiler_512.T_Icon_SteamBoiler_512",
+        "/FantisFactoryIcons/Tier03/Icons/T_Icon_SteamBoiler_512.T_Icon_SteamBoiler_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_SteamTurbine",
         "ESIT_Building",
         "Brass Steam Turbine",
-        "/FantisFactory/Tier03/Icons/T_Icon_SteamTurbine_512.T_Icon_SteamTurbine_512",
+        "/FantisFactoryIcons/Tier03/Icons/T_Icon_SteamTurbine_512.T_Icon_SteamTurbine_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_MasonryWindmill",
         "ESIT_Building",
         "Masonry Windmill",
-        "/FantisFactory/Tier03/Icons/T_Icon_MasonryWindmill_512.T_Icon_MasonryWindmill_512",
+        "/FantisFactoryIcons/Tier03/Icons/T_Icon_MasonryWindmill_512.T_Icon_MasonryWindmill_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_AetherWindSpire",
         "ESIT_Building",
         "Aether Wind Spire",
-        "/FantisFactory/Tier06/Icons/T_Icon_AetherWindSpire_512.T_Icon_AetherWindSpire_512",
+        "/FantisFactoryIcons/Tier06/Icons/T_Icon_AetherWindSpire_512.T_Icon_AetherWindSpire_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_MithrilBoiler",
         "ESIT_Building",
         "Mithril Steam Boiler",
-        "/FantisFactory/Tier06/Icons/T_Icon_MithrilBoiler_512.T_Icon_MithrilBoiler_512",
+        "/FantisFactoryIcons/Tier06/Icons/T_Icon_MithrilBoiler_512.T_Icon_MithrilBoiler_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_MithrilSteamTurbine",
         "ESIT_Building",
         "Mithril Compound Turbine",
-        "/FantisFactory/Tier06/Icons/T_Icon_MithrilSteamTurbine_512.T_Icon_MithrilSteamTurbine_512",
+        "/FantisFactoryIcons/Tier06/Icons/T_Icon_MithrilSteamTurbine_512.T_Icon_MithrilSteamTurbine_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_ArcaneBoiler",
         "ESIT_Building",
         "Arcane Aether-Core Boiler",
-        "/FantisFactory/Tier07/Icons/T_Icon_ArcaneBoiler_512.T_Icon_ArcaneBoiler_512",
+        "/FantisFactoryIcons/Tier07/Icons/T_Icon_ArcaneBoiler_512.T_Icon_ArcaneBoiler_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_AstralSteamDynamo",
         "ESIT_Building",
         "Astral Steam Dynamo",
-        "/FantisFactory/Tier07/Icons/T_Icon_AstralSteamDynamo_512.T_Icon_AstralSteamDynamo_512",
+        "/FantisFactoryIcons/Tier07/Icons/T_Icon_AstralSteamDynamo_512.T_Icon_AstralSteamDynamo_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_WallTorch",
         "ESIT_Building",
         "Wrought-Iron Wall Torch",
-        "/FantisFactory/Shop/Icons/T_Icon_WallTorch_512.T_Icon_WallTorch_512",
+        "/FantisFactoryIcons/Shop/Icons/T_Icon_WallTorch_512.T_Icon_WallTorch_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_StandingBrazier",
         "ESIT_Building",
         "Standing Iron Brazier",
-        "/FantisFactory/Shop/Icons/T_Icon_StandingBrazier_512.T_Icon_StandingBrazier_512",
+        "/FantisFactoryIcons/Shop/Icons/T_Icon_StandingBrazier_512.T_Icon_StandingBrazier_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_ArrivalVesselDecor",
         "ESIT_Building",
         "Arrival Vessel Monument",
-        "/FantisFactory/Shop/Icons/T_Icon_ArrivalVesselMonument_512.T_Icon_ArrivalVesselMonument_512",
+        "/FantisFactoryIcons/Shop/Icons/T_Icon_ArrivalVesselMonument_512.T_Icon_ArrivalVesselMonument_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_Prop_HayBale",
         "ESIT_Building",
         "Thatched Straw Bale Stack",
-        "/FantisFactory/Shop/Icons/T_Icon_Prop_HayBale_512.T_Icon_Prop_HayBale_512",
+        "/FantisFactoryIcons/Shop/Icons/T_Icon_Prop_HayBale_512.T_Icon_Prop_HayBale_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_Prop_OakKegs",
         "ESIT_Building",
         "Guild Stillage & Oak Kegs",
-        "/FantisFactory/Shop/Icons/T_Icon_Prop_OakKegs_512.T_Icon_Prop_OakKegs_512",
+        "/FantisFactoryIcons/Shop/Icons/T_Icon_Prop_OakKegs_512.T_Icon_Prop_OakKegs_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_Prop_GuildBanner",
         "ESIT_Building",
         "Guild Heraldic Banner",
-        "/FantisFactory/Shop/Icons/T_Icon_Prop_GuildBanner_512.T_Icon_Prop_GuildBanner_512",
+        "/FantisFactoryIcons/Shop/Icons/T_Icon_Prop_GuildBanner_512.T_Icon_Prop_GuildBanner_512",
     ),
     (
         "/Script/FantisFactory.Desc_FF_Prop_CrateStack",
         "ESIT_Building",
         "Supply Crates & Grain Sacks",
-        "/FantisFactory/Shop/Icons/T_Icon_Prop_CrateStack_512.T_Icon_Prop_CrateStack_512",
+        "/FantisFactoryIcons/Shop/Icons/T_Icon_Prop_CrateStack_512.T_Icon_Prop_CrateStack_512",
     ),
 ]
 
@@ -603,7 +603,7 @@ def _extract_stem_display_names() -> dict[str, str]:
 
     # 1. kItemOverrides entries: { Desc, TEXT("Name"), TEXT("Abbr"), TEXT("Desc"), Mesh, SmallIcon, BigIcon, Label }
     for m in re.finditer(
-        r'\{\s*[^,\n]+,\s*TEXT\("([^"]+)"\)\s*,\s*TEXT\("[^"]*"\)\s*,\s*TEXT\("[^"]*"\)\s*,[^;]+?(/FantisFactory/[^"]+?T_Icon_[^"]+)',
+        r'\{\s*[^,\n]+,\s*TEXT\("([^"]+)"\)\s*,\s*TEXT\("[^"]*"\)\s*,\s*TEXT\("[^"]*"\)\s*,[^;]+?(/FantisFactory(?:Icons|Media)?/[^"]+?T_Icon_[^"]+)',
         prog_cpp,
         re.S,
     ):
@@ -742,7 +742,7 @@ def _write_manifests(square_sources: list[tuple[str, Path, Path | None]], banner
         ue_icons.append(
             {
                 "name": hc_256_name,
-                "dest_folder": "/FantisFactory/UI/IconsHC",
+                "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
                 "file": str((HC_EXPORT_DIR / f"{hc_256_name}.png").relative_to(REPO_ROOT)),
                 "kind": "icon",
             }
@@ -750,7 +750,7 @@ def _write_manifests(square_sources: list[tuple[str, Path, Path | None]], banner
         ue_icons.append(
             {
                 "name": hc_512_name,
-                "dest_folder": "/FantisFactory/UI/IconsHC",
+                "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
                 "file": str((HC_EXPORT_DIR / f"{hc_512_name}.png").relative_to(REPO_ROOT)),
                 "kind": "icon_compressed",
             }
@@ -758,7 +758,7 @@ def _write_manifests(square_sources: list[tuple[str, Path, Path | None]], banner
         ue_icons.append(
             {
                 "name": mono_256_name,
-                "dest_folder": "/FantisFactory/UI/IconsMono",
+                "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
                 "file": str((MONO_EXPORT_DIR / f"{mono_256_name}.png").relative_to(REPO_ROOT)),
                 "kind": "icon",
             }
@@ -774,7 +774,7 @@ def _write_manifests(square_sources: list[tuple[str, Path, Path | None]], banner
                 "icon_type": "ESIT_Monochrome",
                 "icon_name": display_name,
                 "display_name_override": True,
-                "texture": f"/FantisFactory/UI/IconsMono/{mono_256_name}.{mono_256_name}",
+                "texture": f"/FantisFactoryIcons/UI/IconsMono/{mono_256_name}.{mono_256_name}",
                 "item_descriptor": "",
                 "hidden": False,
                 "search_only": False,
@@ -787,7 +787,7 @@ def _write_manifests(square_sources: list[tuple[str, Path, Path | None]], banner
     ue_icons.append(
         {
             "name": hc_banner_name,
-            "dest_folder": "/FantisFactory/UI/IconsHC",
+            "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
             "file": str((HC_EXPORT_DIR / f"{hc_banner_name}.png").relative_to(REPO_ROOT)),
             "kind": "icon",
         }
@@ -830,8 +830,8 @@ def _write_manifests(square_sources: list[tuple[str, Path, Path | None]], banner
             "manifest": str(ICON_LIB_MANIFEST_PATH.relative_to(REPO_ROOT)),
         },
         "save_dirs": [
-            "/FantisFactory/UI/IconsHC",
-            "/FantisFactory/UI/IconsMono",
+            "/FantisFactoryIcons/UI/IconsHC",
+            "/FantisFactoryIcons/UI/IconsMono",
             "/FantisFactory/UI/IconLibrary",
         ],
     }

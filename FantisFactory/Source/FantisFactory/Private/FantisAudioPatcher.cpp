@@ -17,13 +17,13 @@ struct FMixtapeTrackEntry
 };
 
 constexpr FMixtapeTrackEntry kMedievalTapeTracks[] = {
-	{ TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_01.SW_FF_Tape_Medieval_01"), 98.487f },
-	{ TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_02.SW_FF_Tape_Medieval_02"), 136.774f },
-	{ TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_03.SW_FF_Tape_Medieval_03"), 152.246f },
-	{ TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_04.SW_FF_Tape_Medieval_04"), 137.628f },
-	{ TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_05.SW_FF_Tape_Medieval_05"), 184.715f },
-	{ TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_06.SW_FF_Tape_Medieval_06"), 305.994f },
-	{ TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_07.SW_FF_Tape_Medieval_07"), 155.455f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_Medieval_01.SW_FF_Tape_Medieval_01"), 98.487f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_Medieval_02.SW_FF_Tape_Medieval_02"), 136.774f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_Medieval_03.SW_FF_Tape_Medieval_03"), 152.246f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_Medieval_04.SW_FF_Tape_Medieval_04"), 137.628f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_Medieval_05.SW_FF_Tape_Medieval_05"), 184.715f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_Medieval_06.SW_FF_Tape_Medieval_06"), 305.994f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_Medieval_07.SW_FF_Tape_Medieval_07"), 155.455f },
 };
 } // namespace
 
@@ -128,7 +128,7 @@ struct FFactoryAudioProfile
 const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	{
 		TEXT("Build_GeneratorBiomass"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Hearth_Burn_Loop.SW_FF_Hearth_Burn_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Hearth_Burn_Loop.SW_FF_Hearth_Burn_Loop"),
 		nullptr,
 		EFantisAudioBus::GeneratorBiomass,
 		EFantisAttenuationPreset::MachineSmall,
@@ -137,7 +137,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_GeneratorIntegratedBiomass"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Hearth_Burn_Loop.SW_FF_Hearth_Burn_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Hearth_Burn_Loop.SW_FF_Hearth_Burn_Loop"),
 		nullptr,
 		EFantisAudioBus::GeneratorBiomass,
 		EFantisAttenuationPreset::MachineSmall,
@@ -146,8 +146,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_SmelterMk1"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Bloomery_Active_Loop.SW_FF_Bloomery_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Bloomery_Idle_Loop.SW_FF_Bloomery_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Bloomery_Active_Loop.SW_FF_Bloomery_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Bloomery_Idle_Loop.SW_FF_Bloomery_Idle_Loop"),
 		EFantisAudioBus::Smelter,
 		EFantisAttenuationPreset::MachineMedium,
 		0.85f,
@@ -155,7 +155,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_ConstructorMk1"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Sawmill_Active_Loop.SW_FF_Sawmill_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Sawmill_Active_Loop.SW_FF_Sawmill_Active_Loop"),
 		nullptr,
 		EFantisAudioBus::Constructor,
 		EFantisAttenuationPreset::MachineMedium,
@@ -164,7 +164,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_MinerMk1"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_TimberAuger_Active_Loop.SW_FF_TimberAuger_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_TimberAuger_Active_Loop.SW_FF_TimberAuger_Active_Loop"),
 		nullptr,
 		EFantisAudioBus::Miner,
 		EFantisAttenuationPreset::MachineMedium,
@@ -173,7 +173,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_MinerMk2"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_DeepDrill_Active_Loop.SW_FF_DeepDrill_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_DeepDrill_Active_Loop.SW_FF_DeepDrill_Active_Loop"),
 		nullptr,
 		EFantisAudioBus::Miner,
 		EFantisAttenuationPreset::MachineLarge,
@@ -182,8 +182,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_Mam"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Study_Idle_Loop.SW_FF_Study_Idle_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Study_Idle_Loop.SW_FF_Study_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Study_Idle_Loop.SW_FF_Study_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Study_Idle_Loop.SW_FF_Study_Idle_Loop"),
 		EFantisAudioBus::Mam,
 		EFantisAttenuationPreset::MachineSmall,
 		0.65f,
@@ -191,7 +191,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_AssemblerMk1"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Mason_Active_Loop.SW_FF_Mason_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Mason_Active_Loop.SW_FF_Mason_Active_Loop"),
 		nullptr,
 		EFantisAudioBus::Assembler,
 		EFantisAttenuationPreset::MachineMedium,
@@ -200,8 +200,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_ResourceSink"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_GuildKiln_Active_Loop.SW_FF_GuildKiln_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_GuildKiln_Idle_Loop.SW_FF_GuildKiln_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_GuildKiln_Active_Loop.SW_FF_GuildKiln_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_GuildKiln_Idle_Loop.SW_FF_GuildKiln_Idle_Loop"),
 		EFantisAudioBus::AwesomeSink,
 		EFantisAttenuationPreset::MachineMedium,
 		0.88f,
@@ -209,8 +209,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_FoundryMk1"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Foundry_Active_Loop.SW_FF_Foundry_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Bloomery_Idle_Loop.SW_FF_Bloomery_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Foundry_Active_Loop.SW_FF_Foundry_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Bloomery_Idle_Loop.SW_FF_Bloomery_Idle_Loop"),
 		EFantisAudioBus::Foundry,
 		EFantisAttenuationPreset::MachineLarge,
 		0.92f,
@@ -218,7 +218,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_WaterPump"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_WaterWheel_Active_Loop.SW_FF_WaterWheel_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_WaterWheel_Active_Loop.SW_FF_WaterWheel_Active_Loop"),
 		nullptr,
 		EFantisAudioBus::WaterExtractor,
 		EFantisAttenuationPreset::MachineMedium,
@@ -227,7 +227,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_PipelinePumpMk2"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_ClockworkPump_Active_Loop.SW_FF_ClockworkPump_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_ClockworkPump_Active_Loop.SW_FF_ClockworkPump_Active_Loop"),
 		nullptr,
 		EFantisAudioBus::PipelinePump,
 		EFantisAttenuationPreset::MachineSmall,
@@ -236,7 +236,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_PipelinePump"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_ClockworkPump_Active_Loop.SW_FF_ClockworkPump_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_ClockworkPump_Active_Loop.SW_FF_ClockworkPump_Active_Loop"),
 		nullptr,
 		EFantisAudioBus::PipelinePump,
 		EFantisAttenuationPreset::MachineSmall,
@@ -245,7 +245,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_ManufacturerMk1"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_ClockworkAssembler_Active_Loop.SW_FF_ClockworkAssembler_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_ClockworkAssembler_Active_Loop.SW_FF_ClockworkAssembler_Active_Loop"),
 		nullptr,
 		EFantisAudioBus::Manufacturer,
 		EFantisAttenuationPreset::MachineLarge,
@@ -254,8 +254,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_PowerStorageMk1"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop"),
 		EFantisAudioBus::PowerStorage,
 		EFantisAttenuationPreset::MachineSmall,
 		0.55f,
@@ -263,8 +263,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("FFBuildableSteamBoiler"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamBoiler_Active_Loop.SW_FF_SteamBoiler_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamBoiler_Idle_Loop.SW_FF_SteamBoiler_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_SteamBoiler_Active_Loop.SW_FF_SteamBoiler_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_SteamBoiler_Idle_Loop.SW_FF_SteamBoiler_Idle_Loop"),
 		EFantisAudioBus::GeneratorCoal,
 		EFantisAttenuationPreset::MachineLarge,
 		0.92f,
@@ -272,8 +272,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("FFBuildableMithrilBoiler"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamBoiler_Active_Loop.SW_FF_SteamBoiler_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamBoiler_Idle_Loop.SW_FF_SteamBoiler_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_SteamBoiler_Active_Loop.SW_FF_SteamBoiler_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_SteamBoiler_Idle_Loop.SW_FF_SteamBoiler_Idle_Loop"),
 		EFantisAudioBus::GeneratorCoal,
 		EFantisAttenuationPreset::MachineLarge,
 		0.94f,
@@ -281,8 +281,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("FFBuildableArcaneBoiler"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamBoiler_Active_Loop.SW_FF_SteamBoiler_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_SteamBoiler_Active_Loop.SW_FF_SteamBoiler_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop"),
 		EFantisAudioBus::GeneratorCoal,
 		EFantisAttenuationPreset::MachineLarge,
 		0.92f,
@@ -290,7 +290,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_OilPump"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_LeyExtractor_Active_Loop.SW_FF_LeyExtractor_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_LeyExtractor_Active_Loop.SW_FF_LeyExtractor_Active_Loop"),
 		nullptr,
 		EFantisAudioBus::Miner,
 		EFantisAttenuationPreset::MachineLarge,
@@ -299,8 +299,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_OilRefinery"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Alembic_Active_Loop.SW_FF_Alembic_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Alembic_Idle_Loop.SW_FF_Alembic_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Alembic_Active_Loop.SW_FF_Alembic_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Alembic_Idle_Loop.SW_FF_Alembic_Idle_Loop"),
 		EFantisAudioBus::Manufacturer,
 		EFantisAttenuationPreset::MachineLarge,
 		0.88f,
@@ -308,7 +308,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_Packager"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Bottler_Active_Loop.SW_FF_Bottler_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Bottler_Active_Loop.SW_FF_Bottler_Active_Loop"),
 		nullptr,
 		EFantisAudioBus::Assembler,
 		EFantisAttenuationPreset::MachineMedium,
@@ -317,7 +317,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_GeneratorFuel"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AetherEngine_Active_Loop.SW_FF_AetherEngine_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_AetherEngine_Active_Loop.SW_FF_AetherEngine_Active_Loop"),
 		nullptr,
 		EFantisAudioBus::GeneratorCoal,
 		EFantisAttenuationPreset::MachineLarge,
@@ -326,8 +326,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_GeneratorGeoThermal"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_GeothermalTap_Active_Loop.SW_FF_GeothermalTap_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_GeothermalTap_Active_Loop.SW_FF_GeothermalTap_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_GeothermalTap_Active_Loop.SW_FF_GeothermalTap_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_GeothermalTap_Active_Loop.SW_FF_GeothermalTap_Active_Loop"),
 		EFantisAudioBus::GeneratorCoal,
 		EFantisAttenuationPreset::MachineLarge,
 		0.88f,
@@ -335,8 +335,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_AlienPowerBuilding"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_PowerAugmenter_Active_Loop.SW_FF_PowerAugmenter_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_PowerAugmenter_Active_Loop.SW_FF_PowerAugmenter_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_PowerAugmenter_Active_Loop.SW_FF_PowerAugmenter_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_PowerAugmenter_Active_Loop.SW_FF_PowerAugmenter_Active_Loop"),
 		EFantisAudioBus::PowerStorage,
 		EFantisAttenuationPreset::MachineLarge,
 		0.84f,
@@ -344,8 +344,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_RadarTower"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_ScryingSpire_Active_Loop.SW_FF_ScryingSpire_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_ScryingSpire_Active_Loop.SW_FF_ScryingSpire_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_ScryingSpire_Active_Loop.SW_FF_ScryingSpire_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_ScryingSpire_Active_Loop.SW_FF_ScryingSpire_Active_Loop"),
 		EFantisAudioBus::Mam,
 		EFantisAttenuationPreset::MachineLarge,
 		0.72f,
@@ -353,8 +353,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_Blender"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Calcinator_Active_Loop.SW_FF_Calcinator_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Calcinator_Idle_Loop.SW_FF_Calcinator_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Calcinator_Active_Loop.SW_FF_Calcinator_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Calcinator_Idle_Loop.SW_FF_Calcinator_Idle_Loop"),
 		EFantisAudioBus::Manufacturer,
 		EFantisAttenuationPreset::MachineLarge,
 		0.86f,
@@ -362,8 +362,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_GeneratorNuclear"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_ManaReactor_Active_Loop.SW_FF_ManaReactor_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_ManaReactor_Idle_Loop.SW_FF_ManaReactor_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_ManaReactor_Active_Loop.SW_FF_ManaReactor_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_ManaReactor_Idle_Loop.SW_FF_ManaReactor_Idle_Loop"),
 		EFantisAudioBus::GeneratorCoal,
 		EFantisAttenuationPreset::MachineLarge,
 		0.88f,
@@ -371,8 +371,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_DroneStation"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Rookery_Active_Loop.SW_FF_Rookery_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Rookery_Idle_Loop.SW_FF_Rookery_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Rookery_Active_Loop.SW_FF_Rookery_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Rookery_Idle_Loop.SW_FF_Rookery_Idle_Loop"),
 		EFantisAudioBus::FactoryGeneric,
 		EFantisAttenuationPreset::MachineLarge,
 		0.78f,
@@ -380,8 +380,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_FrackingSmasher"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_LeyResonator_Active_Loop.SW_FF_LeyResonator_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SteamBoiler_Idle_Loop.SW_FF_SteamBoiler_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_LeyResonator_Active_Loop.SW_FF_LeyResonator_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_SteamBoiler_Idle_Loop.SW_FF_SteamBoiler_Idle_Loop"),
 		EFantisAudioBus::Miner,
 		EFantisAttenuationPreset::MachineLarge,
 		0.90f,
@@ -389,8 +389,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_FrackingExtractor"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_LeyWellTap_Active_Loop.SW_FF_LeyWellTap_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_WaterWheel_Active_Loop.SW_FF_WaterWheel_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_LeyWellTap_Active_Loop.SW_FF_LeyWellTap_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_WaterWheel_Active_Loop.SW_FF_WaterWheel_Active_Loop"),
 		EFantisAudioBus::WaterExtractor,
 		EFantisAttenuationPreset::MachineMedium,
 		0.80f,
@@ -398,8 +398,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_MinerMk3"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_DeepBoreMk3_Active_Loop.SW_FF_DeepBoreMk3_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Bloomery_Idle_Loop.SW_FF_Bloomery_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_DeepBoreMk3_Active_Loop.SW_FF_DeepBoreMk3_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Bloomery_Idle_Loop.SW_FF_Bloomery_Idle_Loop"),
 		EFantisAudioBus::Miner,
 		EFantisAttenuationPreset::MachineLarge,
 		0.90f,
@@ -407,8 +407,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_HadronCollider"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Monolith_Active_Loop.SW_FF_Monolith_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Monolith_Idle_Loop.SW_FF_Monolith_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Monolith_Active_Loop.SW_FF_Monolith_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Monolith_Idle_Loop.SW_FF_Monolith_Idle_Loop"),
 		EFantisAudioBus::FactoryGeneric,
 		EFantisAttenuationPreset::MachineLarge,
 		0.92f,
@@ -416,8 +416,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_Converter"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_CelestialAltar_Active_Loop.SW_FF_CelestialAltar_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_CelestialAltar_Idle_Loop.SW_FF_CelestialAltar_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_CelestialAltar_Active_Loop.SW_FF_CelestialAltar_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_CelestialAltar_Idle_Loop.SW_FF_CelestialAltar_Idle_Loop"),
 		EFantisAudioBus::Manufacturer,
 		EFantisAttenuationPreset::MachineLarge,
 		0.88f,
@@ -425,8 +425,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_QuantumEncoder"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SingularityForge_Active_Loop.SW_FF_SingularityForge_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_SingularityForge_Idle_Loop.SW_FF_SingularityForge_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_SingularityForge_Active_Loop.SW_FF_SingularityForge_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_SingularityForge_Idle_Loop.SW_FF_SingularityForge_Idle_Loop"),
 		EFantisAudioBus::Manufacturer,
 		EFantisAttenuationPreset::MachineLarge,
 		0.92f,
@@ -434,8 +434,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_PortalSatellite"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AstralGate_Active_Loop.SW_FF_AstralGate_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AstralGate_Idle_Loop.SW_FF_AstralGate_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_AstralGate_Active_Loop.SW_FF_AstralGate_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_AstralGate_Idle_Loop.SW_FF_AstralGate_Idle_Loop"),
 		EFantisAudioBus::FactoryGeneric,
 		EFantisAttenuationPreset::MachineLarge,
 		0.82f,
@@ -443,8 +443,8 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 	},
 	{
 		TEXT("Build_Portal"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AstralGate_Active_Loop.SW_FF_AstralGate_Active_Loop"),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_AstralGate_Idle_Loop.SW_FF_AstralGate_Idle_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_AstralGate_Active_Loop.SW_FF_AstralGate_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_AstralGate_Idle_Loop.SW_FF_AstralGate_Idle_Loop"),
 		EFantisAudioBus::FactoryGeneric,
 		EFantisAttenuationPreset::MachineLarge,
 		0.84f,
@@ -967,14 +967,14 @@ void TryPlayFantasyLaunchConsoleSFX(UWorld* World, const FString& EventName)
 		|| EventName.Contains(TEXT("Lever"), ESearchCase::IgnoreCase))
 	{
 		CatIdx = 3;
-		AssetPath = TEXT("/FantisFactory/Audio/SFX/UI/SW_FF_LaunchUI_LeverThrow.SW_FF_LaunchUI_LeverThrow");
+		AssetPath = TEXT("/FantisFactoryMedia/Audio/SFX/UI/SW_FF_LaunchUI_LeverThrow.SW_FF_LaunchUI_LeverThrow");
 		Gain = 1.0f;
 	}
 	else if (EventName.Contains(TEXT("InstructionsMet"), ESearchCase::IgnoreCase)
 		|| EventName.Contains(TEXT("Thruster_Lock"), ESearchCase::IgnoreCase))
 	{
 		CatIdx = 2;
-		AssetPath = TEXT("/FantisFactory/Audio/SFX/UI/SW_FF_LaunchUI_Chime.SW_FF_LaunchUI_Chime");
+		AssetPath = TEXT("/FantisFactoryMedia/Audio/SFX/UI/SW_FF_LaunchUI_Chime.SW_FF_LaunchUI_Chime");
 		Gain = 0.85f;
 	}
 	else if (EventName.Contains(TEXT("FinalizingPreparations"), ESearchCase::IgnoreCase)
@@ -982,7 +982,7 @@ void TryPlayFantasyLaunchConsoleSFX(UWorld* World, const FString& EventName)
 		|| EventName.Contains(TEXT("AmbienceLoop_Step"), ESearchCase::IgnoreCase))
 	{
 		CatIdx = 1;
-		AssetPath = TEXT("/FantisFactory/Audio/SFX/UI/SW_FF_LaunchUI_HarmonicPulse.SW_FF_LaunchUI_HarmonicPulse");
+		AssetPath = TEXT("/FantisFactoryMedia/Audio/SFX/UI/SW_FF_LaunchUI_HarmonicPulse.SW_FF_LaunchUI_HarmonicPulse");
 		Gain = 0.65f;
 		int32 StepNum = 1;
 		for (int32 S = 1; S <= 7; ++S)
@@ -1001,7 +1001,7 @@ void TryPlayFantasyLaunchConsoleSFX(UWorld* World, const FString& EventName)
 		|| EventName.Contains(TEXT("Thruster_Click"), ESearchCase::IgnoreCase))
 	{
 		CatIdx = 0;
-		AssetPath = TEXT("/FantisFactory/Audio/SFX/UI/SW_FF_LaunchUI_Click.SW_FF_LaunchUI_Click");
+		AssetPath = TEXT("/FantisFactoryMedia/Audio/SFX/UI/SW_FF_LaunchUI_Click.SW_FF_LaunchUI_Click");
 		Gain = 0.75f;
 	}
 	else
@@ -1027,7 +1027,7 @@ void TriggerDistantGuildBell(UWorld* World, const FVector& SourceLoc)
 	}
 	GLastGuildBellWallSec = NowSec;
 
-	const TCHAR* BellPath = TEXT("/FantisFactory/Audio/SFX/Keep/SW_FF_Keep_GuildBell.SW_FF_Keep_GuildBell");
+	const TCHAR* BellPath = TEXT("/FantisFactoryMedia/Audio/SFX/Keep/SW_FF_Keep_GuildBell.SW_FF_Keep_GuildBell");
 	if (!SourceLoc.IsNearlyZero())
 	{
 		FFantisAudioPatcher::PlayOneShotAtLocation(
@@ -1061,7 +1061,7 @@ void StartPortableMinerLoopIfNeeded(AFGPortableMiner* Miner)
 	UAudioComponent* Comp = FFantisAudioPatcher::CreateTrackedLoop(
 		Miner,
 		Miner->GetRootComponent(),
-		TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_HandDredge_Active_Loop.SW_FF_HandDredge_Active_Loop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_HandDredge_Active_Loop.SW_FF_HandDredge_Active_Loop"),
 		EFantisAudioBus::PortableMiner,
 		EFantisAttenuationPreset::MachineSmall,
 		0.80f,
@@ -1097,17 +1097,17 @@ FString BuildBeltWavePath(const AFGBuildableConveyorBelt* Belt)
 	const FString Cls = IsValid(Belt) ? Belt->GetClass()->GetName() : FString();
 	if (Cls.Contains(TEXT("Mk6")))
 	{
-		return TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_Belt_Arcane_Loop.SW_FF_Belt_Arcane_Loop");
+		return TEXT("/FantisFactoryMedia/Audio/SFX/Logistics/SW_FF_Belt_Arcane_Loop.SW_FF_Belt_Arcane_Loop");
 	}
 	if (Cls.Contains(TEXT("Mk3")) || Cls.Contains(TEXT("Mk4")) || Cls.Contains(TEXT("Mk5")))
 	{
-		return TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_Belt_Clockwork_Loop.SW_FF_Belt_Clockwork_Loop");
+		return TEXT("/FantisFactoryMedia/Audio/SFX/Logistics/SW_FF_Belt_Clockwork_Loop.SW_FF_Belt_Clockwork_Loop");
 	}
 	if (Cls.Contains(TEXT("Mk2")))
 	{
-		return TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_Belt_IronRiveted_Loop.SW_FF_Belt_IronRiveted_Loop");
+		return TEXT("/FantisFactoryMedia/Audio/SFX/Logistics/SW_FF_Belt_IronRiveted_Loop.SW_FF_Belt_IronRiveted_Loop");
 	}
-	return TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_Belt_WoodRollers_Loop.SW_FF_Belt_WoodRollers_Loop");
+	return TEXT("/FantisFactoryMedia/Audio/SFX/Logistics/SW_FF_Belt_WoodRollers_Loop.SW_FF_Belt_WoodRollers_Loop");
 }
 
 void StopHandheldLoop(AActor* OwnerActor, const float FadeOutSec = 0.18f)
@@ -1203,7 +1203,7 @@ void StartGuildWagonRollLoop(AActor* OwnerActor)
 	UAudioComponent* Comp = FFantisAudioPatcher::CreateTrackedLoop(
 		OwnerActor,
 		OwnerActor->GetRootComponent(),
-		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_GuildWagon_RollLoop.SW_FF_GuildWagon_RollLoop"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_GuildWagon_RollLoop.SW_FF_GuildWagon_RollLoop"),
 		EFantisAudioBus::Equipment,
 		EFantisAttenuationPreset::MachineLarge,
 		0.85f,
@@ -1358,16 +1358,16 @@ const TCHAR* GetSpellCastWavePath(const EFantisSpellElement Element)
 	switch (Element)
 	{
 	case EFantisSpellElement::Venom:
-		return TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Venom_Cast.SW_FF_Spell_Venom_Cast");
+		return TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Spell_Venom_Cast.SW_FF_Spell_Venom_Cast");
 	case EFantisSpellElement::Tempest:
-		return TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Tempest_Cast.SW_FF_Spell_Tempest_Cast");
+		return TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Spell_Tempest_Cast.SW_FF_Spell_Tempest_Cast");
 	case EFantisSpellElement::Cluster:
-		return TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Cluster_Cast.SW_FF_Spell_Cluster_Cast");
+		return TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Spell_Cluster_Cast.SW_FF_Spell_Cluster_Cast");
 	case EFantisSpellElement::Nova:
-		return TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Nova_Cast.SW_FF_Spell_Nova_Cast");
+		return TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Spell_Nova_Cast.SW_FF_Spell_Nova_Cast");
 	case EFantisSpellElement::Fireball:
 	default:
-		return TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Fireball_Cast.SW_FF_Spell_Fireball_Cast");
+		return TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Spell_Fireball_Cast.SW_FF_Spell_Fireball_Cast");
 	}
 }
 
@@ -1460,7 +1460,7 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 				GLastGuildWagonHornSec = NowSec;
 				FFantisAudioPatcher::PlayOneShotAtLocation(
 					ResolvedWorld,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_GuildWagon_Horn.SW_FF_GuildWagon_Horn"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_GuildWagon_Horn.SW_FF_GuildWagon_Horn"),
 					ResolvedLoc,
 					EFantisAudioBus::Equipment,
 					EFantisAttenuationPreset::MachineLarge,
@@ -1504,7 +1504,7 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 				GLastPneumaticIntakeWallSec = NowSec;
 				FFantisAudioPatcher::PlayOneShotAtLocation(
 					ResolvedWorld,
-					TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_PneumaticIntake_Whoosh.SW_FF_PneumaticIntake_Whoosh"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Logistics/SW_FF_PneumaticIntake_Whoosh.SW_FF_PneumaticIntake_Whoosh"),
 					ResolvedLoc,
 					EFantisAudioBus::HyperTube,
 					EFantisAttenuationPreset::MachineMedium,
@@ -1537,7 +1537,7 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 				PlaySpellCue2DOr3D(
 					ResolvedWorld,
 					ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Grimoire_Equip.SW_FF_Grimoire_Equip"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Grimoire_Equip.SW_FF_Grimoire_Equip"),
 					bLocal2D,
 					EFantisAttenuationPreset::MachineSmall,
 					0.85f,
@@ -1598,13 +1598,13 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 			if (EventName.Contains(TEXT("Equip"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_WardingRod_Equip.SW_FF_WardingRod_Equip"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_WardingRod_Equip.SW_FF_WardingRod_Equip"),
 					EFantisAudioBus::Equipment, bLocal2D, 0.82f, FMath::FRandRange(0.97f, 1.03f), 0, 0.18);
 			}
 			else
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_WardingRod_Strike.SW_FF_WardingRod_Strike"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_WardingRod_Strike.SW_FF_WardingRod_Strike"),
 					EFantisAudioBus::Equipment, bLocal2D, 0.88f, FMath::FRandRange(0.94f, 1.06f), 1, 0.12);
 			}
 			return true;
@@ -1616,13 +1616,13 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 			if (EventName.Contains(TEXT("Equip"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_ThunderMaul_Equip.SW_FF_ThunderMaul_Equip"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_ThunderMaul_Equip.SW_FF_ThunderMaul_Equip"),
 					EFantisAudioBus::Equipment, bLocal2D, 0.85f, FMath::FRandRange(0.97f, 1.03f), 0, 0.18);
 			}
 			else
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_ThunderMaul_Strike.SW_FF_ThunderMaul_Strike"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_ThunderMaul_Strike.SW_FF_ThunderMaul_Strike"),
 					EFantisAudioBus::Equipment, bLocal2D, 0.92f, FMath::FRandRange(0.94f, 1.06f), 1, 0.14);
 			}
 			return true;
@@ -1640,22 +1640,22 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 				|| EventName.Contains(TEXT("Engage"), ESearchCase::IgnoreCase))
 			{
 				StartOrSwitchHandheldLoop(OwnerActor,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_SteamSaw_Cut_Loop.SW_FF_SteamSaw_Cut_Loop"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_SteamSaw_Cut_Loop.SW_FF_SteamSaw_Cut_Loop"),
 					EFantisAudioBus::Chainsaw, bLocal2D, 0.84f);
 			}
 			else if (EventName.Contains(TEXT("Equip"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_SteamSaw_Equip.SW_FF_SteamSaw_Equip"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_SteamSaw_Equip.SW_FF_SteamSaw_Equip"),
 					EFantisAudioBus::Chainsaw, bLocal2D, 0.82f, 1.0f, 2, 0.25);
 				StartOrSwitchHandheldLoop(OwnerActor,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_SteamSaw_Idle_Loop.SW_FF_SteamSaw_Idle_Loop"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_SteamSaw_Idle_Loop.SW_FF_SteamSaw_Idle_Loop"),
 					EFantisAudioBus::Chainsaw, bLocal2D, 0.72f);
 			}
 			else if (EventName.Contains(TEXT("Idle"), ESearchCase::IgnoreCase))
 			{
 				StartOrSwitchHandheldLoop(OwnerActor,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_SteamSaw_Idle_Loop.SW_FF_SteamSaw_Idle_Loop"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_SteamSaw_Idle_Loop.SW_FF_SteamSaw_Idle_Loop"),
 					EFantisAudioBus::Chainsaw, bLocal2D, 0.72f);
 			}
 			return true;
@@ -1669,32 +1669,32 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 			if (EventName.Contains(TEXT("Reload"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Arquebus_Reload.SW_FF_Arquebus_Reload"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Arquebus_Reload.SW_FF_Arquebus_Reload"),
 					EFantisAudioBus::Equipment, bLocal2D, 0.85f, FMath::FRandRange(0.97f, 1.03f), 3, 0.25);
 			}
 			else if (EventName.Contains(TEXT("Equip"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Arquebus_Equip.SW_FF_Arquebus_Equip"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Arquebus_Equip.SW_FF_Arquebus_Equip"),
 					EFantisAudioBus::Equipment, bLocal2D, 0.82f, FMath::FRandRange(0.97f, 1.03f), 0, 0.18);
 			}
 			else if (EventName.Contains(TEXT("Homing"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Arquebus_Homing.SW_FF_Arquebus_Homing"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Arquebus_Homing.SW_FF_Arquebus_Homing"),
 					EFantisAudioBus::Equipment, bLocal2D, 0.88f, FMath::FRandRange(0.95f, 1.05f), 5, 0.045);
 			}
 			else if (EventName.Contains(TEXT("Chaos"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Arquebus_Turbo.SW_FF_Arquebus_Turbo"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Arquebus_Turbo.SW_FF_Arquebus_Turbo"),
 					EFantisAudioBus::Equipment, bLocal2D, 0.86f, FMath::FRandRange(0.94f, 1.06f), 5, 0.04);
 			}
 			else if (EventName.Contains(TEXT("GunShot"), ESearchCase::IgnoreCase)
 				|| EventName.Contains(TEXT("Fire"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Arquebus_Fire.SW_FF_Arquebus_Fire"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Arquebus_Fire.SW_FF_Arquebus_Fire"),
 					EFantisAudioBus::Equipment, bLocal2D, 0.90f, FMath::FRandRange(0.95f, 1.05f), 5, 0.045);
 			}
 			return true;
@@ -1710,13 +1710,13 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 			if (EventName.Contains(TEXT("RotateTarget"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Compass_Switch.SW_FF_Compass_Switch"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Compass_Switch.SW_FF_Compass_Switch"),
 					EFantisAudioBus::Equipment, bLocal2D, 0.80f, FMath::FRandRange(0.96f, 1.04f), 6, 0.12);
 			}
 			else
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Compass_Ping.SW_FF_Compass_Ping"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Compass_Ping.SW_FF_Compass_Ping"),
 					EFantisAudioBus::Equipment, bLocal2D, 0.78f, FMath::FRandRange(0.98f, 1.02f), 7, 0.08);
 			}
 			return true;
@@ -1728,13 +1728,13 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 			if (EventName.Contains(TEXT("Equip"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Elixir_Equip.SW_FF_Elixir_Equip"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Elixir_Equip.SW_FF_Elixir_Equip"),
 					EFantisAudioBus::Equipment, bLocal2D, 0.82f, FMath::FRandRange(0.97f, 1.03f), 8, 0.20);
 			}
 			else if (EventName.Contains(TEXT("Use"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Elixir_Drink.SW_FF_Elixir_Drink"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Elixir_Drink.SW_FF_Elixir_Drink"),
 					EFantisAudioBus::Equipment, bLocal2D, 0.88f, FMath::FRandRange(0.97f, 1.03f), 8, 0.35);
 			}
 			return true;
@@ -1752,14 +1752,14 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 			else if (EventName.Contains(TEXT("Travelling"), ESearchCase::IgnoreCase))
 			{
 				StartOrSwitchHandheldLoop(OwnerActor,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Zipline_Ride_Loop.SW_FF_Zipline_Ride_Loop"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Zipline_Ride_Loop.SW_FF_Zipline_Ride_Loop"),
 					EFantisAudioBus::Equipment, bLocal2D, 0.78f);
 			}
 			else if (EventName.Contains(TEXT("Equip"), ESearchCase::IgnoreCase)
 				|| EventName.Contains(TEXT("Activate"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Zipline_Equip.SW_FF_Zipline_Equip"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Zipline_Equip.SW_FF_Zipline_Equip"),
 					EFantisAudioBus::Equipment, bLocal2D, 0.80f, FMath::FRandRange(0.96f, 1.04f), 9, 0.18);
 			}
 			return true;
@@ -1769,7 +1769,7 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 		if (EventName.Contains(TEXT("Parachute_Open"), ESearchCase::IgnoreCase))
 		{
 			PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-				TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Glider_Open.SW_FF_Glider_Open"),
+				TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Glider_Open.SW_FF_Glider_Open"),
 				EFantisAudioBus::Equipment, bLocal2D, 0.86f, FMath::FRandRange(0.96f, 1.04f), 9, 0.25);
 			return true;
 		}
@@ -1808,7 +1808,7 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 		{
 			FFantisAudioPatcher::PlayOneShotAtLocation(
 				ResolvedWorld,
-				TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_Catapult_Launch.SW_FF_Catapult_Launch"),
+				TEXT("/FantisFactoryMedia/Audio/SFX/Logistics/SW_FF_Catapult_Launch.SW_FF_Catapult_Launch"),
 				ResolvedLoc,
 				EFantisAudioBus::JumpPad,
 				EFantisAttenuationPreset::MachineMedium,
@@ -1825,7 +1825,7 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 		{
 			FFantisAudioPatcher::PlayOneShotAtLocation(
 				ResolvedWorld,
-				TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_Haystack_Land.SW_FF_Haystack_Land"),
+				TEXT("/FantisFactoryMedia/Audio/SFX/Logistics/SW_FF_Haystack_Land.SW_FF_Haystack_Land"),
 				ResolvedLoc,
 				EFantisAudioBus::JumpPad,
 				EFantisAttenuationPreset::MachineMedium,
@@ -1841,7 +1841,7 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 		{
 			FFantisAudioPatcher::PlayOneShotAtLocation(
 				ResolvedWorld,
-				TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Study_Complete.SW_FF_Study_Complete"),
+				TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Study_Complete.SW_FF_Study_Complete"),
 				ResolvedLoc,
 				EFantisAudioBus::Mam,
 				EFantisAttenuationPreset::MachineSmall,
@@ -1881,7 +1881,7 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 				GLastPneumaticIntakeWallSec = NowSec;
 				FFantisAudioPatcher::PlayOneShotAtLocation(
 					ResolvedWorld,
-					TEXT("/FantisFactory/Audio/SFX/Logistics/SW_FF_PneumaticIntake_Whoosh.SW_FF_PneumaticIntake_Whoosh"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Logistics/SW_FF_PneumaticIntake_Whoosh.SW_FF_PneumaticIntake_Whoosh"),
 					ResolvedLoc,
 					EFantisAudioBus::HyperTube,
 					EFantisAttenuationPreset::MachineMedium,
@@ -2149,7 +2149,7 @@ void FFantisAudioPatcher::PlaySpellStickSFX(
 	}
 	PlayOneShotAtLocation(
 		World,
-		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Orb_Stick.SW_FF_Spell_Orb_Stick"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Spell_Orb_Stick.SW_FF_Spell_Orb_Stick"),
 		Location,
 		EFantisAudioBus::Spell,
 		EFantisAttenuationPreset::MachineSmall,
@@ -2171,7 +2171,7 @@ void FFantisAudioPatcher::PlaySpellDetonateSFX(
 	{
 		PlayOneShotAtLocation(
 			World,
-			TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Detonate_Nova.SW_FF_Spell_Detonate_Nova"),
+			TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Spell_Detonate_Nova.SW_FF_Spell_Detonate_Nova"),
 			Location,
 			EFantisAudioBus::Spell,
 			EFantisAttenuationPreset::DistantBell,
@@ -2199,7 +2199,7 @@ void FFantisAudioPatcher::PlaySpellDetonateSFX(
 	}
 	PlayOneShotAtLocation(
 		World,
-		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Spell_Detonate_Elemental.SW_FF_Spell_Detonate_Elemental"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Spell_Detonate_Elemental.SW_FF_Spell_Detonate_Elemental"),
 		Location,
 		EFantisAudioBus::Spell,
 		EFantisAttenuationPreset::MachineLarge,
@@ -2225,7 +2225,7 @@ void FFantisAudioPatcher::PlayGrimoireDetonateTriggerSFX(
 	PlaySpellCue2DOr3D(
 		World,
 		Location,
-		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Grimoire_Detonate.SW_FF_Grimoire_Detonate"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Grimoire_Detonate.SW_FF_Grimoire_Detonate"),
 		bIs2D,
 		EFantisAttenuationPreset::MachineSmall,
 		0.90f,

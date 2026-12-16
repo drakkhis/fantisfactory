@@ -25,5 +25,7 @@ export UE_EDITOR_CMD="${UE_EDITOR_CMD:-${UE_ROOT}/Engine/Binaries/Linux/UnrealEd
 export UE_BUILD_SH="${UE_BUILD_SH:-${UE_ROOT}/Engine/Build/BatchFiles/Linux/Build.sh}"
 export UE_RUN_UAT="${UE_RUN_UAT:-${UE_ROOT}/Engine/Build/BatchFiles/RunUAT.sh}"
 export PLUGIN_DIR="${REPO_ROOT}/FantisFactory"
+export MEDIA_PLUGIN_DIR="${REPO_ROOT}/FantisFactoryMedia"
+export ICONS_PLUGIN_DIR="${REPO_ROOT}/FantisFactoryIcons"
 export DIST_DIR="${REPO_ROOT}/dist"
 export BUILD_DIR="${REPO_ROOT}/build"

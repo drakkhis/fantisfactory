@@ -198,7 +198,9 @@ def run_ue_import(manifest_path: Path) -> None:
         f"[FantisFactory] Using manifest: {manifest_path} "
         f"(icons={len(data.get('icons', []))}, icon_library={bool(data.get('icon_library'))})"
     )
-    unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(["/FantisFactory"], True)
+    unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(
+        ["/FantisFactory", "/FantisFactoryIcons", "/FantisFactoryMedia"], True
+    )
 
     def import_texture(src_file: Path, dest_folder: str, asset_name: str, kind: str) -> Any:
         task = unreal.AssetImportTask()
@@ -1758,6 +1760,8 @@ def run_ue_import(manifest_path: Path) -> None:
         unreal.EditorAssetLibrary.save_directory("/FantisFactory/Creatures", only_if_is_dirty=False, recursive=True)
     else:
         unreal.EditorAssetLibrary.save_directory("/FantisFactory", only_if_is_dirty=False, recursive=True)
+        unreal.EditorAssetLibrary.save_directory("/FantisFactoryIcons", only_if_is_dirty=False, recursive=True)
+        unreal.EditorAssetLibrary.save_directory("/FantisFactoryMedia", only_if_is_dirty=False, recursive=True)
 
 
 def main() -> int:

@@ -7,14 +7,18 @@ namespace FantisFactoryIcons
 {
 
 inline constexpr std::string_view kFantisAssetPrefix = "/FantisFactory/";
-inline constexpr std::string_view kHighContrastFolder = "/FantisFactory/UI/IconsHC";
-inline constexpr std::string_view kMonochromeFolder = "/FantisFactory/UI/IconsMono";
+inline constexpr std::string_view kFantisIconsAssetPrefix = "/FantisFactoryIcons/";
+inline constexpr std::string_view kFantisMediaAssetPrefix = "/FantisFactoryMedia/";
+inline constexpr std::string_view kHighContrastFolder = "/FantisFactoryIcons/UI/IconsHC";
+inline constexpr std::string_view kMonochromeFolder = "/FantisFactoryIcons/UI/IconsMono";
 inline constexpr std::string_view kIconLibraryDirectory = "/FantisFactory/UI/IconLibrary";
 inline constexpr std::string_view kIconLibraryAssetPath = "/FantisFactory/UI/IconLibrary/FF_IconLibrary.FF_IconLibrary";
 
 [[nodiscard]] inline bool IsFantisFactoryAssetPath(const std::string_view AssetPath) noexcept
 {
-	return AssetPath.starts_with(kFantisAssetPrefix);
+	return AssetPath.starts_with(kFantisIconsAssetPrefix)
+		|| AssetPath.starts_with(kFantisMediaAssetPrefix)
+		|| AssetPath.starts_with(kFantisAssetPrefix);
 }
 
 [[nodiscard]] inline std::string ExtractIconAssetName(std::string_view AssetPath)
@@ -79,7 +83,7 @@ inline constexpr std::string_view kIconLibraryAssetPath = "/FantisFactory/UI/Ico
 
 /**
  * Converts a standard FantisFactory icon object/package path to its High-Contrast
- * equivalent under /FantisFactory/UI/IconsHC/.
+ * equivalent under /FantisFactoryIcons/UI/IconsHC/.
  * Returns an empty string for non-FantisFactory or unrecognized paths.
  */
 [[nodiscard]] inline std::string ToHighContrastIconPath(
@@ -133,7 +137,7 @@ inline constexpr std::string_view kIconLibraryAssetPath = "/FantisFactory/UI/Ico
 
 /**
  * Converts a FantisFactory icon path (standard or HC) to its 256px Monochrome
- * Sign/Blueprint icon under /FantisFactory/UI/IconsMono/.
+ * Sign/Blueprint icon under /FantisFactoryIcons/UI/IconsMono/.
  * Returns empty for wide banners or non-FantisFactory paths.
  */
 [[nodiscard]] inline std::string ToMonochromeIconPath(const std::string_view IconAssetPath)

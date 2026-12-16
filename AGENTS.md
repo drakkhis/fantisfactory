@@ -11,19 +11,22 @@ Authoritative design & workflow files synced from Google Drive (`18P1IftwCWoui_z
 ## 1. Verified Local Environment & Paths
 
 - **Workspace Root:** `/mnt/Workspace/Antigravity/fantisfactory`
-- **Plugin Root:** `/mnt/Workspace/Antigravity/fantisfactory/FantisFactory`
+- **Plugin Roots (3-Plugin Split — Hidden SMR Dependencies):**
+  - Core mod (`C++20`, meshes, materials, `FF_IconLibrary`, logo MIs): `/mnt/Workspace/Antigravity/fantisfactory/FantisFactory` (`/FantisFactory/...`)
+  - Hidden media pack (`Content/Audio/*`, `Movies/IntroFrames/*.jpg`, 0 shaders): `/mnt/Workspace/Antigravity/fantisfactory/FantisFactoryMedia` (`/FantisFactoryMedia/...`)
+  - Hidden icons & UI pack (`{Tier00..09,Shop,MAM}/Icons`, `Tier00/UI`, `UI/{IconsHC,IconsMono,Slides,Theme}`, 0 shaders): `/mnt/Workspace/Antigravity/fantisfactory/FantisFactoryIcons` (`/FantisFactoryIcons/...`)
 - **Unreal Engine `5.6.1-CSS`:** `/mnt/Workspace/UnrealEngineCSS` (`Build.sh`, `RunUAT.sh`, `UnrealEditor-Cmd`)
 - **Shared SML Starter Project (`SML 3.12.1`, `CL520140`):**
   - `/mnt/Workspace/Antigravity/SatisfactorySpaceElevatorMOD/tools/SatisfactoryModLoader` (symlinked at `tools/reference/sml`)
-  - Plugin symlinked at `tools/reference/sml/Mods/FantisFactory` -> `/mnt/Workspace/Antigravity/fantisfactory/FantisFactory`
+  - Plugins symlinked at `tools/reference/sml/Mods/{FantisFactory,FantisFactoryMedia,FantisFactoryIcons}` -> workspace plugin directories
   - **Rule:** Never alter sibling mod symlinks or SML core files inside the shared Starter Project.
 - **Windows Cross-Compilation (`msvc-wine`):** `/home/drakkhis/.local/share/msvc-wine` (`UE_WINE_MSVC`, Wine `s:` drive mapped to `SML_ROOT`)
 - **Satisfactory Game & Community Resources:** `/mnt/Games/SteamLibrary/steamapps/common/Satisfactory`
   - Vanilla JSON catalog: `CommunityResources/Docs/en-US.json` (UTF-16LE with BOM)
   - Inspection CLI: `.venv/bin/python tools/inspect_vanilla.py tier0-audit`
-- **Local Playtest Mod Install Targets (always run `./tools/deploy_local.sh` after every mod change):**
-  - Primary SatisSwap testing profile: `/home/drakkhis/.local/share/SatisSwap/profiles/FanyisFactory Testing/FantisFactory`
-  - Live game `Mods/` folder (when present): `/mnt/Games/SteamLibrary/steamapps/common/Satisfactory/FactoryGame/Mods/FantisFactory`
+- **Local Playtest Mod Install Targets (always run `./tools/deploy_local.sh` after every mod change — deploys `FantisFactory`, `FantisFactoryMedia`, `FantisFactoryIcons`, and `HudItemTooltips`):**
+  - Primary SatisSwap testing profile: `/home/drakkhis/.local/share/SatisSwap/profiles/FanyisFactory Testing/`
+  - Live game `Mods/` folder (when present): `/mnt/Games/SteamLibrary/steamapps/common/Satisfactory/FactoryGame/Mods/`
 - **Modding CLI Tools (`tools/bin/`):** `ficsit`, `retoc` (+ `liboo2corelinux64.so.9`), `wwise-cli`, plus `/usr/bin/SatisfactoryModManager`
 - **3D Modeling & Textures:** Blender `5.3.0` (`/usr/bin/blender`, `tools/blender_ue_toolkit.py`), CC0 PBR & prop packs (`assets/textures/ue_ready/`, `assets/packs/polyhaven_models/`), and ComfyUI (`/mnt/Workspace/Comfy-Desktop`).
 
@@ -46,8 +49,13 @@ Authoritative design & workflow files synced from Google Drive (`18P1IftwCWoui_z
 
 1. **Always Inspect Local Headers First:**
    - Read actual Satisfactory and SML headers under `tools/reference/sml/Source/FactoryGame/Public/` and `tools/reference/sml/Mods/SML/Source/SML/Public/` before writing `#include`s or hooking APIs. Never guess class names or asset paths.
-2. **Keep `FantisFactory/Content/` Strictly Pure:**
-   - Only valid Unreal `.uasset` / `.umap` files cooked/imported by Unreal Editor may reside under `FantisFactory/Content/`. Never put `.gitkeep`, `.md`, `.png`, or `.fbx` inside `Content/`.
+2. **Keep the 3-Plugin Asset Split & `Content/` Purity Strict (Under 1 GB SMR Cap):**
+   - **Never** import new icons, UI slides/themes, audio, or intro movies into `FantisFactory/Content/`. Route assets strictly by plugin ownership:
+     - **`FantisFactory`** (`/FantisFactory/...`): C++ runtime, Static/Skeletal Meshes, Materials & PBR Textures (`5` `ShaderMapHash`es), `UI/IconLibrary/FF_IconLibrary.uasset` (stays in main mod to avoid circular `/Script/FantisFactory` dependencies), and `UI/MI_FF_UI_*Logo` + `UI/Textures/`.
+     - **`FantisFactoryMedia`** (`/FantisFactoryMedia/...`, content-only hidden SMR dependency, `0` shaders): `Content/Audio/{VO,Boombox,SFX}` and `Movies/IntroFrames/*.jpg`.
+     - **`FantisFactoryIcons`** (`/FantisFactoryIcons/...`, content-only hidden SMR dependency, `0` shaders): `Content/{Tier00..09,Shop,MAM}/Icons`, `Content/Tier00/UI`, and `Content/UI/{IconsHC,IconsMono,Slides,Theme}`.
+   - Whenever adding/modifying assets in `FantisFactoryMedia` or `FantisFactoryIcons`, run `./tools/package_asset_packs.sh [--media|--icons|--all]` before `./tools/deploy_local.sh` (only bump & re-upload a companion `.smod` on `ficsit.app` when that pack's assets actually changed; keep companion packs `0` shaders and `RequiredOnRemote: false`).
+   - Only valid Unreal `.uasset` / `.umap` files cooked/imported by Unreal Editor may reside under `Content/` of **all 3 plugins** (`FantisFactory/Content/`, `FantisFactoryMedia/Content/`, `FantisFactoryIcons/Content/`). Never put `.gitkeep`, `.md`, `.png`, or `.fbx` inside any `Content/` directory.
 3. **SML Hooking & `AccessTransformers.ini` Rules:**
    - Guard all runtime hooks with `if (!WITH_EDITOR && !GIsEditor && !IsRunningCommandlet())`.
    - Terminate `SUBSCRIBE_UOBJECT_METHOD(...);` and `UNSUBSCRIBE_UOBJECT_METHOD(...);` with a trailing semicolon.
@@ -75,5 +83,5 @@ Authoritative design & workflow files synced from Google Drive (`18P1IftwCWoui_z
    4. **Clear Glass, Unobstructed Lanterns & Save-Load-Safe Fluid Visuals:** Use single-walled `M_FF_ClearCisternGlass` (`mp.bm_open_cylinder(..., recalc_normals=False)`) instead of `MI_FF_PneumaticTube_Glass` on static machine glass; split solid stack/pipe segments around any illuminated lantern bay; for fluid reservoirs and indicators, reuse `M_FF_ClearCisternGlass`/`Liquid`/`Gas` (`TLM_VOLUMETRIC_*`) and defer initial fluid reads past `Super::BeginPlay()` (`bNeedsInitialSync` + `HasActorBegunPlay()` + guarded `mPipeConnections` access).
    5. **Complete Chimney VFX Suppression & Crown-Only Sockets:** Relocate all secondary vent sockets (`BigVent_*`, `SideVent_*`, `BurnerVent_*`) onto the fantasy chimney crowns, configure `SuppressVfxPropertyNames` + Actor-space `ChimneyVfxActorLocation`, and rely on `FantisVisualPatcher`'s 3 safe `TryStart*/TryStop*` factory VFX hooks (`TryStartProductionLoopEffects`, `TryStartIdlingLoopEffects`, `TryStopProductionLoopEffects`) plus `AFGBuildable::BeginPlay` (`ThisAdjustment == 0`).
    6. **Vanilla-Parity Icon Sizing Audit:** Ensure every new square icon passes `.venv/bin/python tools/normalize_icons.py --audit` (`0.89–0.95` fill, `cy = 0.46`, `0` edge clipping; run headless `--batch-blender --normalize-remaining --audit` if needed) and inspect `/tmp/qa_icons_grid.png` via `read_file`.
-   7. **UE5 Clean Import & Content Purity:** Validate manifests (`--validate-only`), import via `UnrealEditor-Cmd` with `-DisablePlugins=LaserPointer` and `FANTIS_UE_MANIFEST=...`, and confirm `FantisFactory/Content/` remains strictly `.uasset`/`.umap` only.
-   8. **Full Verification & Local Deploy Gate:** Run `./tools/run_tests.sh`, `./tools/build_editor.sh`, and `./tools/package_release.sh`, verify strictly `5` `ShaderMapHash`es across all 4 cooked Windows shader formats (`PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, `SF_VULKAN_SM6`) with `0` shader compile errors, then run `./tools/deploy_local.sh` and `./tools/check_env.sh` (`ALL CHECKS PASSED.`).
+   7. **UE5 Clean Import & Content Purity:** Validate manifests (`--validate-only`), route icons/UI to `/FantisFactoryIcons/...` and audio to `/FantisFactoryMedia/...`, import via `UnrealEditor-Cmd` with `-DisablePlugins=LaserPointer` and `FANTIS_UE_MANIFEST=...`, and confirm `Content/` across all 3 plugins remains strictly `.uasset`/`.umap` only.
+   8. **Full Verification & Local Deploy Gate:** Run `./tools/run_tests.sh`, `./tools/build_editor.sh`, `./tools/package_asset_packs.sh` (when Media or Icons changed), and `./tools/package_release.sh`, verify strictly `5` `ShaderMapHash`es across all 4 cooked Windows shader formats (`PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, `SF_VULKAN_SM6`) on `FantisFactory` (`0` shaders on companion packs) with `0` shader compile errors, then run `./tools/deploy_local.sh` and `./tools/check_env.sh` (`ALL CHECKS PASSED.`).

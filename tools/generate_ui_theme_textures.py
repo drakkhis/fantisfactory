@@ -983,12 +983,12 @@ def generate_all(write_qa: bool = True) -> list[Path]:
         written.append(out_path)
         manifest_icons.append({
             "name": name,
-            "dest_folder": "/FantisFactory/UI/Theme",
+            "dest_folder": "/FantisFactoryIcons/UI/Theme",
             "file": str(out_path.relative_to(REPO_ROOT)),
             "kind": "ui_clamp",
         })
 
-    MANIFEST_PATH.write_text(json.dumps({"save_dirs": ["/FantisFactory/UI/Theme"], "icons": manifest_icons}, indent=2) + "\n", encoding="utf-8")
+    MANIFEST_PATH.write_text(json.dumps({"save_dirs": ["/FantisFactoryIcons/UI/Theme"], "icons": manifest_icons}, indent=2) + "\n", encoding="utf-8")
 
     if write_qa:
         cols = 5

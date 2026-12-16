@@ -39,17 +39,6 @@ public class FantisFactory : ModuleRules
 				"AkAudio",
 				"Niagara"
 			});
-
-			string IntroFramesDir = Path.Combine(PluginDirectory, "Movies", "IntroFrames");
-			if (Directory.Exists(IntroFramesDir))
-			{
-				string[] FrameFiles = Directory.GetFiles(IntroFramesDir, "*.jpg");
-				System.Array.Sort(FrameFiles);
-				foreach (string FrameFile in FrameFiles)
-				{
-					RuntimeDependencies.Add(FrameFile, StagedFileType.NonUFS);
-				}
-			}
 		}
 
 		if (Target.Type == TargetRules.TargetType.Editor)

@@ -27,9 +27,11 @@ COOKED_SHADER_INFOS = (
 
 
 def _ue_dest_to_content_dir(repo_root: Path, dest_folder: str) -> Path:
-    prefix = "/FantisFactory/"
-    rel = dest_folder[len(prefix) :] if dest_folder.startswith(prefix) else dest_folder.lstrip("/")
-    return repo_root / "FantisFactory" / "Content" / rel
+    for plugin in ("FantisFactoryIcons", "FantisFactoryMedia", "FantisFactory"):
+        prefix = f"/{plugin}/"
+        if dest_folder.startswith(prefix):
+            return repo_root / plugin / "Content" / dest_folder[len(prefix) :]
+    return repo_root / "FantisFactory" / "Content" / dest_folder.lstrip("/")
 
 
 def main() -> int:
@@ -159,20 +161,21 @@ def main() -> int:
                 else:
                     report("FAIL", f"Missing imported UE5 icon .uasset: {iuasset.relative_to(repo_root)}")
 
-    # 5. FantisFactory/Content purity check
-    content_dir = repo_root / "FantisFactory" / "Content"
-    if not content_dir.exists():
-        report("FAIL", f"Missing Content directory: {content_dir}")
-    else:
-        bad_files = [
-            str(p.relative_to(repo_root))
-            for p in content_dir.rglob("*")
-            if p.is_file() and p.suffix.lower() not in {".uasset", ".umap"}
-        ]
-        if bad_files:
-            report("FAIL", f"FantisFactory/Content/ purity violation ({len(bad_files)} non-uasset files): {bad_files[:5]}")
+    # 5. Content purity check across all 3 plugins
+    for plugin in ("FantisFactory", "FantisFactoryMedia", "FantisFactoryIcons"):
+        content_dir = repo_root / plugin / "Content"
+        if not content_dir.exists():
+            report("FAIL", f"Missing Content directory: {content_dir}")
         else:
-            report("PASS", "FantisFactory/Content/ is strictly pure (.uasset/.umap only)")
+            bad_files = [
+                str(p.relative_to(repo_root))
+                for p in content_dir.rglob("*")
+                if p.is_file() and p.suffix.lower() not in {".uasset", ".umap"}
+            ]
+            if bad_files:
+                report("FAIL", f"{plugin}/Content/ purity violation ({len(bad_files)} non-uasset files): {bad_files[:5]}")
+            else:
+                report("PASS", f"{plugin}/Content/ is strictly pure (.uasset/.umap only)")
 
     # 6. Optional cooked ShaderMapHash check
     if args.check_cooked:

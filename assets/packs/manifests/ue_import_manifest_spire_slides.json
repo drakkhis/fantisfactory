@@ -2,774 +2,774 @@
   "icons": [
     {
       "name": "T_FF_Slide_AstrolabeInner",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_AstrolabeInner.png"
     },
     {
       "name": "T_FF_Slide_AstrolabeOuter",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_AstrolabeOuter.png"
     },
     {
       "name": "T_FF_Slide_EmberMote",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_EmberMote.png"
     },
     {
       "name": "T_FF_Slide_GildedArrow",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_GildedArrow.png"
     },
     {
       "name": "T_FF_Slide_GuildCrest",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_GuildCrest.png"
     },
     {
       "name": "T_FF_Slide_GuildSeal",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_GuildSeal.png"
     },
     {
       "name": "T_FF_Slide_P1_S0_BotBanner",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S0_BotBanner.png"
     },
     {
       "name": "T_FF_Slide_P1_S0_PhasePill",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S0_PhasePill.png"
     },
     {
       "name": "T_FF_Slide_P1_S0_TopBanner",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S0_TopBanner.png"
     },
     {
       "name": "T_FF_Slide_P1_S1_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S1_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P1_S1_Blueprint",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S1_Blueprint.png"
     },
     {
       "name": "T_FF_Slide_P1_S1_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S1_Header.png"
     },
     {
       "name": "T_FF_Slide_P1_S1_Item0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S1_Item0.png"
     },
     {
       "name": "T_FF_Slide_P1_S2_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S2_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P1_S2_Card0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S2_Card0.png"
     },
     {
       "name": "T_FF_Slide_P1_S2_Card1",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S2_Card1.png"
     },
     {
       "name": "T_FF_Slide_P1_S2_Card2",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S2_Card2.png"
     },
     {
       "name": "T_FF_Slide_P1_S2_Card3",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S2_Card3.png"
     },
     {
       "name": "T_FF_Slide_P1_S2_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S2_Header.png"
     },
     {
       "name": "T_FF_Slide_P1_S2_Ribbon",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S2_Ribbon.png"
     },
     {
       "name": "T_FF_Slide_P1_S3_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S3_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P1_S3_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S3_Header.png"
     },
     {
       "name": "T_FF_Slide_P1_S3_Plaque",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S3_Plaque.png"
     },
     {
       "name": "T_FF_Slide_P1_S3_Req0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S3_Req0.png"
     },
     {
       "name": "T_FF_Slide_P1_S3_Req1",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S3_Req1.png"
     },
     {
       "name": "T_FF_Slide_P1_S3_Req2",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S3_Req2.png"
     },
     {
       "name": "T_FF_Slide_P1_S3_Spire",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P1_S3_Spire.png"
     },
     {
       "name": "T_FF_Slide_P2_S0_BotBanner",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S0_BotBanner.png"
     },
     {
       "name": "T_FF_Slide_P2_S0_PhasePill",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S0_PhasePill.png"
     },
     {
       "name": "T_FF_Slide_P2_S0_TopBanner",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S0_TopBanner.png"
     },
     {
       "name": "T_FF_Slide_P2_S1_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S1_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P2_S1_Blueprint",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S1_Blueprint.png"
     },
     {
       "name": "T_FF_Slide_P2_S1_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S1_Header.png"
     },
     {
       "name": "T_FF_Slide_P2_S1_Item0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S1_Item0.png"
     },
     {
       "name": "T_FF_Slide_P2_S1_Item1",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S1_Item1.png"
     },
     {
       "name": "T_FF_Slide_P2_S1_Item2",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S1_Item2.png"
     },
     {
       "name": "T_FF_Slide_P2_S2_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S2_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P2_S2_Card0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S2_Card0.png"
     },
     {
       "name": "T_FF_Slide_P2_S2_Card1",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S2_Card1.png"
     },
     {
       "name": "T_FF_Slide_P2_S2_Card2",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S2_Card2.png"
     },
     {
       "name": "T_FF_Slide_P2_S2_Card3",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S2_Card3.png"
     },
     {
       "name": "T_FF_Slide_P2_S2_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S2_Header.png"
     },
     {
       "name": "T_FF_Slide_P2_S2_Ribbon",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S2_Ribbon.png"
     },
     {
       "name": "T_FF_Slide_P2_S3_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S3_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P2_S3_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S3_Header.png"
     },
     {
       "name": "T_FF_Slide_P2_S3_Plaque",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S3_Plaque.png"
     },
     {
       "name": "T_FF_Slide_P2_S3_Req0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S3_Req0.png"
     },
     {
       "name": "T_FF_Slide_P2_S3_Req1",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S3_Req1.png"
     },
     {
       "name": "T_FF_Slide_P2_S3_Req2",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S3_Req2.png"
     },
     {
       "name": "T_FF_Slide_P2_S3_Spire",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P2_S3_Spire.png"
     },
     {
       "name": "T_FF_Slide_P3_S0_BotBanner",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S0_BotBanner.png"
     },
     {
       "name": "T_FF_Slide_P3_S0_PhasePill",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S0_PhasePill.png"
     },
     {
       "name": "T_FF_Slide_P3_S0_TopBanner",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S0_TopBanner.png"
     },
     {
       "name": "T_FF_Slide_P3_S1_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S1_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P3_S1_Blueprint",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S1_Blueprint.png"
     },
     {
       "name": "T_FF_Slide_P3_S1_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S1_Header.png"
     },
     {
       "name": "T_FF_Slide_P3_S1_Item0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S1_Item0.png"
     },
     {
       "name": "T_FF_Slide_P3_S1_Item1",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S1_Item1.png"
     },
     {
       "name": "T_FF_Slide_P3_S1_Item2",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S1_Item2.png"
     },
     {
       "name": "T_FF_Slide_P3_S2_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S2_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P3_S2_Card0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S2_Card0.png"
     },
     {
       "name": "T_FF_Slide_P3_S2_Card1",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S2_Card1.png"
     },
     {
       "name": "T_FF_Slide_P3_S2_Card2",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S2_Card2.png"
     },
     {
       "name": "T_FF_Slide_P3_S2_Card3",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S2_Card3.png"
     },
     {
       "name": "T_FF_Slide_P3_S2_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S2_Header.png"
     },
     {
       "name": "T_FF_Slide_P3_S2_Stamp",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S2_Stamp.png"
     },
     {
       "name": "T_FF_Slide_P3_S3_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S3_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P3_S3_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S3_Header.png"
     },
     {
       "name": "T_FF_Slide_P3_S3_Plaque",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S3_Plaque.png"
     },
     {
       "name": "T_FF_Slide_P3_S3_Req0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S3_Req0.png"
     },
     {
       "name": "T_FF_Slide_P3_S3_Req1",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S3_Req1.png"
     },
     {
       "name": "T_FF_Slide_P3_S3_Req2",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S3_Req2.png"
     },
     {
       "name": "T_FF_Slide_P3_S3_Req3",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S3_Req3.png"
     },
     {
       "name": "T_FF_Slide_P3_S3_Spire",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S3_Spire.png"
     },
     {
       "name": "T_FF_Slide_P3_S4_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S4_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P3_S4_Card0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S4_Card0.png"
     },
     {
       "name": "T_FF_Slide_P3_S4_Card1",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S4_Card1.png"
     },
     {
       "name": "T_FF_Slide_P3_S4_Card2",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S4_Card2.png"
     },
     {
       "name": "T_FF_Slide_P3_S4_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S4_Header.png"
     },
     {
       "name": "T_FF_Slide_P3_S4_Plaque",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P3_S4_Plaque.png"
     },
     {
       "name": "T_FF_Slide_P4_S0_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S0_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P4_S0_BotBanner",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S0_BotBanner.png"
     },
     {
       "name": "T_FF_Slide_P4_S0_PhasePill",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S0_PhasePill.png"
     },
     {
       "name": "T_FF_Slide_P4_S0_Stamp",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S0_Stamp.png"
     },
     {
       "name": "T_FF_Slide_P4_S0_TopBanner",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S0_TopBanner.png"
     },
     {
       "name": "T_FF_Slide_P4_S1_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S1_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P4_S1_Blueprint",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S1_Blueprint.png"
     },
     {
       "name": "T_FF_Slide_P4_S1_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S1_Header.png"
     },
     {
       "name": "T_FF_Slide_P4_S1_Item0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S1_Item0.png"
     },
     {
       "name": "T_FF_Slide_P4_S1_Item1",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S1_Item1.png"
     },
     {
       "name": "T_FF_Slide_P4_S1_Item2",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S1_Item2.png"
     },
     {
       "name": "T_FF_Slide_P4_S1_Item3",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S1_Item3.png"
     },
     {
       "name": "T_FF_Slide_P4_S2_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S2_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P4_S2_Card0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S2_Card0.png"
     },
     {
       "name": "T_FF_Slide_P4_S2_Card1",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S2_Card1.png"
     },
     {
       "name": "T_FF_Slide_P4_S2_Card2",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S2_Card2.png"
     },
     {
       "name": "T_FF_Slide_P4_S2_Card3",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S2_Card3.png"
     },
     {
       "name": "T_FF_Slide_P4_S2_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S2_Header.png"
     },
     {
       "name": "T_FF_Slide_P4_S2_Ribbon",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S2_Ribbon.png"
     },
     {
       "name": "T_FF_Slide_P4_S3_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S3_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P4_S3_Blueprint",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S3_Blueprint.png"
     },
     {
       "name": "T_FF_Slide_P4_S3_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S3_Header.png"
     },
     {
       "name": "T_FF_Slide_P4_S3_Plaque",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S3_Plaque.png"
     },
     {
       "name": "T_FF_Slide_P4_S3_Req0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S3_Req0.png"
     },
     {
       "name": "T_FF_Slide_P4_S3_Req1",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S3_Req1.png"
     },
     {
       "name": "T_FF_Slide_P4_S3_Req2",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S3_Req2.png"
     },
     {
       "name": "T_FF_Slide_P4_S3_Req3",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S3_Req3.png"
     },
     {
       "name": "T_FF_Slide_P4_S4_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S4_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P4_S4_Card0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S4_Card0.png"
     },
     {
       "name": "T_FF_Slide_P4_S4_Card1",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S4_Card1.png"
     },
     {
       "name": "T_FF_Slide_P4_S4_Card2",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S4_Card2.png"
     },
     {
       "name": "T_FF_Slide_P4_S4_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P4_S4_Header.png"
     },
     {
       "name": "T_FF_Slide_P5_S0_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S0_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P5_S0_BotBanner",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S0_BotBanner.png"
     },
     {
       "name": "T_FF_Slide_P5_S0_PhasePill",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S0_PhasePill.png"
     },
     {
       "name": "T_FF_Slide_P5_S0_Ribbon",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S0_Ribbon.png"
     },
     {
       "name": "T_FF_Slide_P5_S0_TopBanner",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S0_TopBanner.png"
     },
     {
       "name": "T_FF_Slide_P5_S1_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S1_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P5_S1_Card0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S1_Card0.png"
     },
     {
       "name": "T_FF_Slide_P5_S1_Card1",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S1_Card1.png"
     },
     {
       "name": "T_FF_Slide_P5_S1_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S1_Header.png"
     },
     {
       "name": "T_FF_Slide_P5_S1_Stamp",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S1_Stamp.png"
     },
     {
       "name": "T_FF_Slide_P5_S2_Backdrop",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S2_Backdrop.png"
     },
     {
       "name": "T_FF_Slide_P5_S2_Card0",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S2_Card0.png"
     },
     {
       "name": "T_FF_Slide_P5_S2_Card1",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S2_Card1.png"
     },
     {
       "name": "T_FF_Slide_P5_S2_Header",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S2_Header.png"
     },
     {
       "name": "T_FF_Slide_P5_S2_Plaque",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_P5_S2_Plaque.png"
     },
     {
       "name": "T_FF_Slide_ParchmentCanvas",
-      "dest_folder": "/FantisFactory/UI/Slides",
+      "dest_folder": "/FantisFactoryIcons/UI/Slides",
       "kind": "ui_clamp",
       "file": "assets/video/spire_slides/ue_layers/T_FF_Slide_ParchmentCanvas.png"
     }
   ],
   "save_dirs": [
-    "/FantisFactory/UI/Slides"
+    "/FantisFactoryIcons/UI/Slides"
   ]
 }

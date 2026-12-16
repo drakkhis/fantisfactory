@@ -508,7 +508,7 @@ void AFFBuildableWindmill::Tick(float DeltaSeconds)
 			bPrevWindmillPausedForAudio = bNowPaused;
 			FFantisAudioPatcher::PlayOneShotAtLocation(
 				GetWorld(),
-				TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Windmill_Brake.SW_FF_Windmill_Brake"),
+				TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Windmill_Brake.SW_FF_Windmill_Brake"),
 				GetActorLocation(),
 				EFantisAudioBus::GeneratorBiomass,
 				EFantisAttenuationPreset::MachineSmall,
@@ -642,7 +642,7 @@ AFFBuildableMasonryWindmill::AFFBuildableMasonryWindmill()
 
 const TCHAR* AFFBuildableWindmill::GetWindmillLoopAudioAssetPath() const
 {
-	return TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Windmill_Timber_Loop.SW_FF_Windmill_Timber_Loop");
+	return TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Windmill_Timber_Loop.SW_FF_Windmill_Timber_Loop");
 }
 
 void AFFBuildableMasonryWindmill::ConfigureMasonryCDOVisuals()
@@ -652,7 +652,7 @@ void AFFBuildableMasonryWindmill::ConfigureMasonryCDOVisuals()
 
 const TCHAR* AFFBuildableMasonryWindmill::GetWindmillLoopAudioAssetPath() const
 {
-	return TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Windmill_Masonry_Loop.SW_FF_Windmill_Masonry_Loop");
+	return TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Windmill_Masonry_Loop.SW_FF_Windmill_Masonry_Loop");
 }
 
 AFFBuildableAetherWindSpire::AFFBuildableAetherWindSpire()
@@ -700,5 +700,5 @@ void AFFBuildableAetherWindSpire::ConfigureAetherSpireCDOVisuals()
 
 const TCHAR* AFFBuildableAetherWindSpire::GetWindmillLoopAudioAssetPath() const
 {
-	return TEXT("/FantisFactory/Audio/SFX/Machines/SW_FF_Windmill_Masonry_Loop.SW_FF_Windmill_Masonry_Loop");
+	return TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Windmill_Masonry_Loop.SW_FF_Windmill_Masonry_Loop");
 }

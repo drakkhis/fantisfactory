@@ -264,12 +264,12 @@ Save as `build/manifest_<machine_slug>.json` to test-import ONE machine cleanly 
   "icons": [
     {
       "name": "T_Icon_ExampleMachine_256",
-      "dest_folder": "/FantisFactory/TierXX/Icons",
+      "dest_folder": "/FantisFactoryIcons/TierXX/Icons",
       "file": "assets/exports/tierXX/icons/T_Icon_ExampleMachine_256.png"
     },
     {
       "name": "T_Icon_ExampleMachine_512",
-      "dest_folder": "/FantisFactory/TierXX/Icons",
+      "dest_folder": "/FantisFactoryIcons/TierXX/Icons",
       "file": "assets/exports/tierXX/icons/T_Icon_ExampleMachine_512.png"
     }
   ],
@@ -312,8 +312,8 @@ Add an `FFantisVisualOverride` entry to `FFantisVisualPatcher::GetOverrides()` i
     O.PrimaryVanillaMeshName = TEXT("ExampleMk1_static");
     O.HideVanillaMeshNames = { TEXT("SM_VAT_Example_01") };
     O.ReplacementStaticMeshPath = TEXT("/FantisFactory/TierXX/Meshes/SM_FF_ExampleMachine.SM_FF_ExampleMachine");
-    O.ReplacementSmallIconPath = TEXT("/FantisFactory/TierXX/Icons/T_Icon_ExampleMachine_256.T_Icon_ExampleMachine_256");
-    O.ReplacementBigIconPath = TEXT("/FantisFactory/TierXX/Icons/T_Icon_ExampleMachine_512.T_Icon_ExampleMachine_512");
+    O.ReplacementSmallIconPath = TEXT("/FantisFactoryIcons/TierXX/Icons/T_Icon_ExampleMachine_256.T_Icon_ExampleMachine_256");
+    O.ReplacementBigIconPath = TEXT("/FantisFactoryIcons/TierXX/Icons/T_Icon_ExampleMachine_512.T_Icon_ExampleMachine_512");
     O.bBlockVanillaColoring = true;
     O.HiddenVfxProxyMeshPath = TEXT("/FantisFactory/TierXX/Meshes/SM_FF_ExampleMachine_VfxSockets.SM_FF_ExampleMachine_VfxSockets");
     O.bSuppressDecoratorFogPlanes = true;

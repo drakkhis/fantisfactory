@@ -38,6 +38,16 @@
 			"Name": "HudItemTooltips",
 			"Enabled": true,
 			"SemVersion": "^1.0.0"
+		},
+		{
+			"Name": "FantisFactoryMedia",
+			"Enabled": true,
+			"SemVersion": "^1.0.0"
+		},
+		{
+			"Name": "FantisFactoryIcons",
+			"Enabled": true,
+			"SemVersion": "^1.0.0"
 		}
 	]
 }

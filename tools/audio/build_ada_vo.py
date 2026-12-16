@@ -611,7 +611,7 @@ def main() -> int:
                     mix_bed_fn=mix_bed_fn,
                 )
                 all_warnings.extend(tl_warns)
-                ue_sw_path = f"/FantisFactory/Audio/VO/{final_wav_name}.{final_wav_name}"
+                ue_sw_path = f"/FantisFactoryMedia/Audio/VO/{final_wav_name}.{final_wav_name}"
 
                 master_entries.append({
                     "wave": wave,
@@ -628,7 +628,7 @@ def main() -> int:
                 })
                 sw_entry = {
                     "name": final_wav_name,
-                    "dest_folder": "/FantisFactory/Audio/VO",
+                    "dest_folder": "/FantisFactoryMedia/Audio/VO",
                     "wav": str(final_wav_path.relative_to(REPO_ROOT)),
                     "compression_quality": 50,
                 }
@@ -712,7 +712,7 @@ def main() -> int:
                             "durationSec": round(p_dur, 4),
                         })
 
-                ue_sw_path = f"/FantisFactory/Audio/VO/{final_wav_name}.{final_wav_name}"
+                ue_sw_path = f"/FantisFactoryMedia/Audio/VO/{final_wav_name}.{final_wav_name}"
                 master_entries.append({
                     "wave": wave,
                     "assetName": asset_name,
@@ -728,7 +728,7 @@ def main() -> int:
                 })
                 sw_entry = {
                     "name": final_wav_name,
-                    "dest_folder": "/FantisFactory/Audio/VO",
+                    "dest_folder": "/FantisFactoryMedia/Audio/VO",
                     "wav": str(final_wav_path.relative_to(REPO_ROOT)),
                     "compression_quality": 50,
                 }
@@ -777,7 +777,7 @@ def main() -> int:
                     entry_sub["segmentFile"] = str(seg_wavs_by_idx[seg_idx].relative_to(REPO_ROOT))
                 subs_out.append(entry_sub)
 
-            ue_sw_path = f"/FantisFactory/Audio/VO/{final_wav_name}.{final_wav_name}"
+            ue_sw_path = f"/FantisFactoryMedia/Audio/VO/{final_wav_name}.{final_wav_name}"
             master_entries.append({
                 "wave": wave,
                 "assetName": asset_name,
@@ -793,7 +793,7 @@ def main() -> int:
             })
             sw_entry = {
                 "name": final_wav_name,
-                "dest_folder": "/FantisFactory/Audio/VO",
+                "dest_folder": "/FantisFactoryMedia/Audio/VO",
                 "wav": str(final_wav_path.relative_to(REPO_ROOT)),
                 "compression_quality": 50,
             }
@@ -829,14 +829,14 @@ def main() -> int:
     )
 
     UE_IMPORT_MANIFEST_PATH.write_text(
-        json.dumps({"save_dirs": ["/FantisFactory/Audio/VO"], "sound_waves": ue_sound_waves}, indent=2, ensure_ascii=False)
+        json.dumps({"save_dirs": ["/FantisFactoryMedia/Audio/VO"], "sound_waves": ue_sound_waves}, indent=2, ensure_ascii=False)
         + "\n",
         encoding="utf-8",
     )
     if emit_for_set:
         UE_IMPORT_NEW_WAVES_MANIFEST_PATH.write_text(
             json.dumps(
-                {"save_dirs": ["/FantisFactory/Audio/VO"], "sound_waves": ue_new_waves_sound_waves},
+                {"save_dirs": ["/FantisFactoryMedia/Audio/VO"], "sound_waves": ue_new_waves_sound_waves},
                 indent=2,
                 ensure_ascii=False,
             )

@@ -2,6 +2,7 @@
 
 #include "CoreGlobals.h"
 #include "Buildables/FFBuildableAutomatonWaystation.h"
+#include "Buildables/FFBuildableShopPacks.h"
 #include "Equipment/FFWoodcuttersAxe.h"
 #include "FantisAudioPatcher.h"
 #include "FantisNarrativePatcher.h"
@@ -57,6 +58,7 @@ void FFantisFactoryModule::StartupModule()
 	{
 		FFantisProgressionPatcher::InstallRuntimeHooks();
 		AFFBuildableAutomatonWaystation::InstallRuntimeHooks();
+		FFantisShopPacksRuntime::InstallRuntimeHooks();
 		AFFWoodcuttersAxe::InstallRuntimeHooks();
 		FFantisVisualPatcher::InstallRuntimeHooks();
 		FFantisAudioPatcher::InstallRuntimeHooks();
@@ -92,6 +94,7 @@ void FFantisFactoryModule::ShutdownModule()
 	FFantisAudioPatcher::UninstallRuntimeHooks();
 	FFantisVisualPatcher::UninstallRuntimeHooks();
 	AFFWoodcuttersAxe::UninstallRuntimeHooks();
+	FFantisShopPacksRuntime::UninstallRuntimeHooks();
 	AFFBuildableAutomatonWaystation::UninstallRuntimeHooks();
 	FFantisProgressionPatcher::UninstallRuntimeHooks();
 	if (GFantisFactoryAssetRooter)

@@ -5,14 +5,21 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=tools/env.sh
 source "${SCRIPT_DIR}/env.sh"
 
-ZIP_CANDIDATE=""
+find_plugin_zip() {
+  local name="$1"
+  shift
+  for candidate in "$@"; do
+    if [[ -f "${candidate}" ]]; then
+      echo "${candidate}"
+      return 0
+    fi
+  done
+  return 1
+}
 
-for candidate in "${DIST_DIR}/FantisFactory-Windows.zip" "${DIST_DIR}/FantisFactory.zip"; do
-  if [[ -f "${candidate}" ]]; then
-    ZIP_CANDIDATE="${candidate}"
-    break
-  fi
-done
+ZIP_CANDIDATE="$(find_plugin_zip FantisFactory \
+  "${DIST_DIR}/FantisFactory-Windows.zip" \
+  "${DIST_DIR}/FantisFactory.zip" || true)"
 
 if [[ -z "${ZIP_CANDIDATE}" ]]; then
   echo "ERROR: No packaged FantisFactory zip found in ${DIST_DIR}." >&2
@@ -30,29 +37,38 @@ deploy_zip() {
   ls -la "${dest_dir}"
 }
 
-deploy_zip "${ZIP_CANDIDATE}" "${SATISSWAP_PROFILE_DIR}/FantisFactory"
+deploy_plugin() {
+  local name="$1"
+  local zip_path="$2"
+  deploy_zip "${zip_path}" "${SATISSWAP_PROFILE_DIR}/${name}"
+  if [[ -d "${GAME_ROOT}/FactoryGame/Mods" ]]; then
+    deploy_zip "${zip_path}" "${GAME_ROOT}/FactoryGame/Mods/${name}"
+  fi
+}
 
-if [[ -d "${GAME_ROOT}/FactoryGame/Mods" ]]; then
-  deploy_zip "${ZIP_CANDIDATE}" "${GAME_ROOT}/FactoryGame/Mods/FantisFactory"
-fi
+deploy_plugin "FantisFactory" "${ZIP_CANDIDATE}"
+
+for pack in FantisFactoryMedia FantisFactoryIcons; do
+  PACK_ZIP="$(find_plugin_zip "${pack}" \
+    "${DIST_DIR}/${pack}-Windows.zip" || true)"
+  if [[ -n "${PACK_ZIP}" && -f "${PACK_ZIP}" ]]; then
+    deploy_plugin "${pack}" "${PACK_ZIP}"
+  else
+    echo "ERROR: No packaged ${pack}-Windows.zip found in ${DIST_DIR}." >&2
+    echo "Run ./tools/package_asset_packs.sh first." >&2
+    exit 1
+  fi
+done
 
 HUD_TOOLTIPS_ZIP="${HUD_TOOLTIPS_ZIP:-}"
 if [[ -z "${HUD_TOOLTIPS_ZIP}" ]]; then
-  for candidate in \
+  HUD_TOOLTIPS_ZIP="$(find_plugin_zip HudItemTooltips \
     "${REPO_ROOT}/../HudItemTooltips/dist/HudItemTooltips-Windows.zip" \
-    "${REPO_ROOT}/../HudItemTooltips/dist/HudItemTooltips.zip"; do
-    if [[ -f "${candidate}" ]]; then
-      HUD_TOOLTIPS_ZIP="${candidate}"
-      break
-    fi
-  done
+    "${REPO_ROOT}/../HudItemTooltips/dist/HudItemTooltips.zip" || true)"
 fi
 
 if [[ -n "${HUD_TOOLTIPS_ZIP}" && -f "${HUD_TOOLTIPS_ZIP}" ]]; then
-  deploy_zip "${HUD_TOOLTIPS_ZIP}" "${SATISSWAP_PROFILE_DIR}/HudItemTooltips"
-  if [[ -d "${GAME_ROOT}/FactoryGame/Mods" ]]; then
-    deploy_zip "${HUD_TOOLTIPS_ZIP}" "${GAME_ROOT}/FactoryGame/Mods/HudItemTooltips"
-  fi
+  deploy_plugin "HudItemTooltips" "${HUD_TOOLTIPS_ZIP}"
 fi
 
-echo "Deployed FantisFactory cleanly for local playtesting."
+echo "Deployed FantisFactory + companion asset packs cleanly for local playtesting."

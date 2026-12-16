@@ -81,6 +81,13 @@ TMap<TWeakObjectPtr<UImage>, FWidgetImageIconEntry> GWidgetImageEntries;
 TMap<FString, FString> GHighContrastToStandardPath;
 TMap<FString, UTexture2D*> GLoadedTextures;
 
+bool IsFantisIconTexturePath(const FString& Path)
+{
+	return Path.StartsWith(TEXT("/FantisFactoryIcons/"))
+		|| Path.StartsWith(TEXT("/FantisFactoryMedia/"))
+		|| Path.StartsWith(TEXT("/FantisFactory/"));
+}
+
 FString ToStdFString(const std::string& S)
 {
 	return FString(UTF8_TO_TCHAR(S.c_str()));
@@ -421,11 +428,11 @@ void FFantisIconPatcher::RefreshIconDatabaseSubsystemInstance(AFGIconDatabaseSub
 		UTexture2D* ActiveBig = UFGItemDescriptor::GetBigIcon(DescSub);
 		UTexture2D* ActiveSmall = UFGItemDescriptor::GetSmallIcon(DescSub);
 		UTexture2D* TargetTex = nullptr;
-		if (IsValid(ActiveBig) && ActiveBig->GetPathName().StartsWith(TEXT("/FantisFactory/")))
+		if (IsValid(ActiveBig) && IsFantisIconTexturePath(ActiveBig->GetPathName()))
 		{
 			TargetTex = ActiveBig;
 		}
-		else if (IsValid(ActiveSmall) && ActiveSmall->GetPathName().StartsWith(TEXT("/FantisFactory/")))
+		else if (IsValid(ActiveSmall) && IsFantisIconTexturePath(ActiveSmall->GetPathName()))
 		{
 			TargetTex = ActiveSmall;
 		}
@@ -896,7 +903,7 @@ bool FFantisIconPatcher::RegisterAndApplySchematicFromDescriptor(
 	if (StdBigPath.IsEmpty())
 	{
 		if (const UTexture2D* BigTex = UFGItemDescriptor::GetBigIcon(TargetItemClass);
-			IsValid(BigTex) && BigTex->GetPathName().StartsWith(TEXT("/FantisFactory/")))
+			IsValid(BigTex) && IsFantisIconTexturePath(BigTex->GetPathName()))
 		{
 			StdBigPath = ResolveStandardPath(BigTex->GetPathName());
 		}
@@ -904,7 +911,7 @@ bool FFantisIconPatcher::RegisterAndApplySchematicFromDescriptor(
 	if (StdSmallPath.IsEmpty())
 	{
 		if (const UTexture2D* SmallTex = UFGItemDescriptor::GetSmallIcon(TargetItemClass);
-			IsValid(SmallTex) && SmallTex->GetPathName().StartsWith(TEXT("/FantisFactory/")))
+			IsValid(SmallTex) && IsFantisIconTexturePath(SmallTex->GetPathName()))
 		{
 			StdSmallPath = ResolveStandardPath(SmallTex->GetPathName());
 		}

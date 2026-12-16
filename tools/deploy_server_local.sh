@@ -37,6 +37,24 @@ deploy_zip() {
 mkdir -p "${SERVER_ROOT}/FactoryGame/Mods"
 deploy_zip "${ZIP_CANDIDATE}" "${SERVER_ROOT}/FactoryGame/Mods/FantisFactory"
 
+for pack in FantisFactoryMedia FantisFactoryIcons; do
+  PACK_ZIP=""
+  for candidate in \
+    "${DIST_DIR}/${pack}-LinuxServer.zip" \
+    "${SML_ROOT}/Saved/ArchivedPlugins/${pack}/${pack}-LinuxServer.zip"; do
+    if [[ -f "${candidate}" ]]; then
+      PACK_ZIP="${candidate}"
+      break
+    fi
+  done
+  if [[ -n "${PACK_ZIP}" && -f "${PACK_ZIP}" ]]; then
+    deploy_zip "${PACK_ZIP}" "${SERVER_ROOT}/FactoryGame/Mods/${pack}"
+  else
+    echo "ERROR: ${pack}-LinuxServer.zip not found; run ./tools/package_asset_packs.sh first." >&2
+    exit 1
+  fi
+done
+
 HUD_TOOLTIPS_ZIP="${HUD_TOOLTIPS_ZIP:-}"
 if [[ -z "${HUD_TOOLTIPS_ZIP}" ]]; then
   for candidate in \
@@ -55,4 +73,4 @@ else
   echo "WARN: HudItemTooltips-LinuxServer.zip not found; ensure HudItemTooltips is installed in ${SERVER_ROOT}/FactoryGame/Mods/." >&2
 fi
 
-echo "Deployed FantisFactory LinuxServer cleanly to ${SERVER_ROOT}."
+echo "Deployed FantisFactory + companion packs LinuxServer cleanly to ${SERVER_ROOT}."

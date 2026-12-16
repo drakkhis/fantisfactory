@@ -16,6 +16,12 @@ pipeline/ai_refinement/temp/
 FantisFactory/Binaries/
 FantisFactory/Intermediate/
 FantisFactory/Saved/
+FantisFactoryMedia/Binaries/
+FantisFactoryMedia/Intermediate/
+FantisFactoryMedia/Saved/
+FantisFactoryIcons/Binaries/
+FantisFactoryIcons/Intermediate/
+FantisFactoryIcons/Saved/
 
 # Downloaded CC0 Asset Packs & Generated UE-Ready Textures (reproducible via tools/)
 assets/textures/pbr_packs/

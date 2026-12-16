@@ -257,16 +257,16 @@ const TCHAR* ResolvePresentationMusicPath(const TCHAR* AssetName)
 	if (FCString::Stricmp(AssetName, TEXT("MSG_PA_Phase1_Loading")) == 0
 		|| FCString::Stricmp(AssetName, TEXT("MSG_PA_Phase2_Loading")) == 0)
 	{
-		return TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_05.SW_FF_Tape_Medieval_05");
+		return TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_Medieval_05.SW_FF_Tape_Medieval_05");
 	}
 	if (FCString::Stricmp(AssetName, TEXT("MSG_PA_Phase3_Loading")) == 0
 		|| FCString::Stricmp(AssetName, TEXT("MSG_PA_Phase4_Loading")) == 0)
 	{
-		return TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_03.SW_FF_Tape_Medieval_03");
+		return TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_Medieval_03.SW_FF_Tape_Medieval_03");
 	}
 	if (FCString::Stricmp(AssetName, TEXT("MSG_PA_Phase5_Loading")) == 0)
 	{
-		return TEXT("/FantisFactory/Audio/Boombox/SW_FF_Tape_Medieval_07.SW_FF_Tape_Medieval_07");
+		return TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_Medieval_07.SW_FF_Tape_Medieval_07");
 	}
 	return nullptr;
 }
@@ -846,10 +846,17 @@ void StopActiveIntroVoiceIfMatching(AFGStartingPod* Pod, bool bStopAudio = true)
 
 FString ResolveIntroFramesDir()
 {
-	if (const TSharedPtr<IPlugin> Plugin = IPluginManager::Get().FindPlugin(TEXT("FantisFactory")))
+	for (const TCHAR* PluginName : { TEXT("FantisFactoryMedia"), TEXT("FantisFactory") })
 	{
-		return FPaths::ConvertRelativePathToFull(
-			FPaths::Combine(Plugin->GetBaseDir(), TEXT("Movies/IntroFrames")));
+		if (const TSharedPtr<IPlugin> Plugin = IPluginManager::Get().FindPlugin(PluginName))
+		{
+			const FString Candidate = FPaths::ConvertRelativePathToFull(
+				FPaths::Combine(Plugin->GetBaseDir(), TEXT("Movies/IntroFrames")));
+			if (FPaths::DirectoryExists(Candidate))
+			{
+				return Candidate;
+			}
+		}
 	}
 	return FString();
 }

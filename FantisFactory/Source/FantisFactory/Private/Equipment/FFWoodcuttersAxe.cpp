@@ -732,7 +732,7 @@ void AFFWoodcuttersAxe::UnEquip()
 	if (bPlayUnequipSfxOnce)
 	{
 		bPlayUnequipSfxOnce = false;
-		PlayAxeOneShot(TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_Unequip_01.SW_FF_Axe_Unequip_01"), 0.85f, FMath::FRandRange(0.96f, 1.04f));
+		PlayAxeOneShot(TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Axe_Unequip_01.SW_FF_Axe_Unequip_01"), 0.85f, FMath::FRandRange(0.96f, 1.04f));
 	}
 #endif
 	ResetTransientChopState();
@@ -773,8 +773,8 @@ void AFFWoodcuttersAxe::WasEquipped_Implementation()
 	bPlayUnequipSfxOnce = true;
 
 	static const TCHAR* kEquipSounds[] = {
-		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_Equip_01.SW_FF_Axe_Equip_01"),
-		TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_Equip_02.SW_FF_Axe_Equip_02"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Axe_Equip_01.SW_FF_Axe_Equip_01"),
+		TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Axe_Equip_02.SW_FF_Axe_Equip_02"),
 	};
 	PlayAxeOneShot(kEquipSounds[FMath::RandRange(0, 1)], 0.90f, FMath::FRandRange(0.96f, 1.04f));
 
@@ -1136,7 +1136,7 @@ void AFFWoodcuttersAxe::ApplyChopImpact()
 					{
 						FFantisAudioPatcher::PlayOneShotAtLocation(
 							World,
-							TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_HitStone_01.SW_FF_Axe_HitStone_01"),
+							TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Axe_HitStone_01.SW_FF_Axe_HitStone_01"),
 							MissHit.ImpactPoint,
 							EFantisAudioBus::Chainsaw,
 							EFantisAttenuationPreset::MachineSmall,
@@ -1171,8 +1171,8 @@ void AFFWoodcuttersAxe::ApplyChopImpact()
 		if (Target.bIsSmallPickupable)
 		{
 			static const TCHAR* kBrushSounds[] = {
-				TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_BrushClear_01.SW_FF_Axe_BrushClear_01"),
-				TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_BrushClear_02.SW_FF_Axe_BrushClear_02"),
+				TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Axe_BrushClear_01.SW_FF_Axe_BrushClear_01"),
+				TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Axe_BrushClear_02.SW_FF_Axe_BrushClear_02"),
 			};
 			FFantisAudioPatcher::PlayOneShotAtLocation(
 				GetWorld(),
@@ -1186,10 +1186,10 @@ void AFFWoodcuttersAxe::ApplyChopImpact()
 		else
 		{
 			static const TCHAR* kChopSounds[] = {
-				TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_ChopWood_01.SW_FF_Axe_ChopWood_01"),
-				TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_ChopWood_02.SW_FF_Axe_ChopWood_02"),
-				TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_ChopWood_03.SW_FF_Axe_ChopWood_03"),
-				TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_ChopWood_04.SW_FF_Axe_ChopWood_04"),
+				TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Axe_ChopWood_01.SW_FF_Axe_ChopWood_01"),
+				TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Axe_ChopWood_02.SW_FF_Axe_ChopWood_02"),
+				TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Axe_ChopWood_03.SW_FF_Axe_ChopWood_03"),
+				TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Axe_ChopWood_04.SW_FF_Axe_ChopWood_04"),
 			};
 			const float ChopPitch = FantisAudioCore::ComputeAxeChopPitch(
 				TrackedChopHits,
@@ -1207,8 +1207,8 @@ void AFFWoodcuttersAxe::ApplyChopImpact()
 			if (TrackedChopHits >= RequiredChops)
 			{
 				static const TCHAR* kFellSounds[] = {
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_TreeFell_01.SW_FF_Axe_TreeFell_01"),
-					TEXT("/FantisFactory/Audio/SFX/Equipment/SW_FF_Axe_TreeFell_02.SW_FF_Axe_TreeFell_02"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Axe_TreeFell_01.SW_FF_Axe_TreeFell_01"),
+					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Axe_TreeFell_02.SW_FF_Axe_TreeFell_02"),
 				};
 				FFantisAudioPatcher::PlayOneShotAtLocation(
 					GetWorld(),

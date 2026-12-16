@@ -32,7 +32,11 @@ WINE_MSVC_SHORT_DRIVE="s" \
 
 echo "=== [3/3] Staging release archives to ${DIST_DIR} ==="
 mkdir -p "${DIST_DIR}"
-rm -f "${DIST_DIR}"/FantisFactory*.zip
+rm -f \
+  "${DIST_DIR}/FantisFactory.zip" \
+  "${DIST_DIR}/FantisFactory-Windows.zip" \
+  "${DIST_DIR}/FantisFactory-WindowsServer.zip" \
+  "${DIST_DIR}/FantisFactory-LinuxServer.zip"
 cp -v "${ARCHIVE_SRC}"/FantisFactory*.zip "${DIST_DIR}/"
 
 # Strip optional .pdb/.debug/.sym debug symbols from the merged release archive so multi-target

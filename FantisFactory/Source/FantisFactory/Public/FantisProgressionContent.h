@@ -938,6 +938,72 @@ public:
 	USchematic_FF_Shop_GuildDecorPack();
 };
 
+// --- Pack 1: Guild Square & Town Commons Pack ---
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_StoneWell : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_StoneWell(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_StoneWell : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_StoneWell(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_GuildNoticeBoard : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_GuildNoticeBoard(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_GuildNoticeBoard : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_GuildNoticeBoard(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_MarketStall : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_MarketStall(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_MarketStall : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_MarketStall(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_CourtyardBench : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_CourtyardBench(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_CourtyardBench : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_CourtyardBench(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_GuildSignpost : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_GuildSignpost(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_GuildSignpost : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_GuildSignpost(); };
+UCLASS() class FANTISFACTORY_API USchematic_FF_Shop_TownCommonsPack : public UFGSchematic { GENERATED_BODY() public: USchematic_FF_Shop_TownCommonsPack(); };
+
+// --- Pack 2: Quarry, Mine & Smithy Yard Pack ---
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_OreStoneCart : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_OreStoneCart(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_OreStoneCart : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_OreStoneCart(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_AnvilQuench : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_AnvilQuench(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_AnvilQuench : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_AnvilQuench(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_FirewoodRack : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_FirewoodRack(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_FirewoodRack : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_FirewoodRack(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_QuarryWinch : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_QuarryWinch(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_QuarryWinch : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_QuarryWinch(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_CoalBunker : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_CoalBunker(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_CoalBunker : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_CoalBunker(); };
+UCLASS() class FANTISFACTORY_API USchematic_FF_Shop_QuarrySmithyPack : public UFGSchematic { GENERATED_BODY() public: USchematic_FF_Shop_QuarrySmithyPack(); };
+
+// --- Pack 3: Guild Garrison & Training Yard Pack ---
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_TrainingDummy : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_TrainingDummy(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_TrainingDummy : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_TrainingDummy(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_ArcheryTarget : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_ArcheryTarget(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_ArcheryTarget : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_ArcheryTarget(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_WeaponRack : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_WeaponRack(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_WeaponRack : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_WeaponRack(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_SentryBell : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_SentryBell(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_SentryBell : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_SentryBell(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_WallShield : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_WallShield(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_WallShield : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_WallShield(); };
+UCLASS() class FANTISFACTORY_API USchematic_FF_Shop_GarrisonTrainingPack : public UFGSchematic { GENERATED_BODY() public: USchematic_FF_Shop_GarrisonTrainingPack(); };
+
+// --- Pack 4: Dragon Trophies & Sky-Hunter Relics Pack + Free Dragon Pet Bonus ---
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_DragonHeadTrophy : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_DragonHeadTrophy(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_DragonHeadTrophy : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_DragonHeadTrophy(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_DragonSkullPedestal : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_DragonSkullPedestal(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_DragonSkullPedestal : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_DragonSkullPedestal(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_DragonClawUrn : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_DragonClawUrn(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_DragonClawUrn : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_DragonClawUrn(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_SkySpyglass : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_SkySpyglass(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_SkySpyglass : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_SkySpyglass(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_DragonTapestry : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_DragonTapestry(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_DragonTapestry : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_DragonTapestry(); };
+UCLASS() class FANTISFACTORY_API USchematic_FF_Shop_DragonTrophyPack : public UFGSchematic { GENERATED_BODY() public: USchematic_FF_Shop_DragonTrophyPack(); };
+UCLASS() class FANTISFACTORY_API USchematic_FF_Shop_DragonHeadReward : public UFGSchematic { GENERATED_BODY() public: USchematic_FF_Shop_DragonHeadReward(); };
+
+// --- Pack 5: Alchemist's Sanctum & Arcane Study Pack ---
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_PotionCabinet : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_PotionCabinet(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_PotionCabinet : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_PotionCabinet(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_GrimoireLectern : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_GrimoireLectern(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_GrimoireLectern : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_GrimoireLectern(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_CelestialOrrery : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_CelestialOrrery(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_CelestialOrrery : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_CelestialOrrery(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_ArcaneCrystalPlinth : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_ArcaneCrystalPlinth(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_ArcaneCrystalPlinth : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_ArcaneCrystalPlinth(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_AlchemicalCauldron : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_Prop_AlchemicalCauldron(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_AlchemicalCauldron : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_AlchemicalCauldron(); };
+UCLASS() class FANTISFACTORY_API USchematic_FF_Shop_AlchemistSanctumPack : public UFGSchematic { GENERATED_BODY() public: USchematic_FF_Shop_AlchemistSanctumPack(); };
+
 /**
  * Populates FantisFactory equipment/recipe/schematic CDOs, configures Tier 0-1
  * item/buildable identities and build costs, moves Recipe_Chainsaw from Tier 2
