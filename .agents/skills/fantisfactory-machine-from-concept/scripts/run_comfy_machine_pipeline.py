@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import mimetypes
+import shutil
 import sys
 import time
 import urllib.error
@@ -140,7 +141,12 @@ def queue_and_wait(base_url: str, prompt_dict: dict[str, Any], poll_sec: float, 
     print(f"  [QUEUE] prompt_id={prompt_id} queued ({len(prompt_dict)} nodes)...", flush=True)
     deadline = time.monotonic() + timeout_sec
     while time.monotonic() < deadline:
-        hist = _http_json(f"{base_url}/history/{prompt_id}", timeout=30.0)
+        try:
+            hist = _http_json(f"{base_url}/history/{prompt_id}", timeout=60.0)
+        except (TimeoutError, OSError, urllib.error.URLError) as exc:
+            print(f"  [POLL-WARN] transient poll hiccup ({exc}); retrying...", flush=True)
+            time.sleep(max(poll_sec, 3.0))
+            continue
         if prompt_id in hist:
             rec = hist[prompt_id]
             status = rec.get("status", {})
@@ -722,6 +728,17 @@ def main() -> int:
 
         print("[FREE] Unloading Direct3D-V3 & UltraTex models cleanly...")
         free_memory(base_url)
+        utx_cache = out_dir / ".ultratex_cache"
+        if utx_cache.is_dir():
+            for child in utx_cache.iterdir():
+                try:
+                    if child.is_dir():
+                        shutil.rmtree(child, ignore_errors=True)
+                    else:
+                        child.unlink(missing_ok=True)
+                except OSError:
+                    pass
+            print(f"[FREE] Cleared UltraTex spill cache ({utx_cache}).")
 
     manifest_path = args.out_manifest or (
         DEFAULT_REPO_ROOT / "pipeline" / "ai_refinement" / "temp" / f"{args.slug}_comfy_outputs.json"

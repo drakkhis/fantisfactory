@@ -1005,7 +1005,11 @@ AFFBuildablePropWallShield::AFFBuildablePropWallShield()
 		"Wall-mounted riveted iron and brass Artificer's Guild heater shield crossed over twin steel halberds.");
 	mHologramClass = AFFWallTorchHologram::StaticClass();
 	mPropMeshAssetPath = TEXT("/FantisFactory/Shop/Meshes/SM_FF_Prop_WallShield.SM_FF_Prop_WallShield");
-	ConfigureWallPropBounds(mCollisionBox, mClearanceData, mFallbackBoxCenterCm, mFallbackBoxExtentCm, 38.0f, 68.0f, 83.0f);
+	if (IsValid(mPropMesh))
+	{
+		mPropMesh->SetRelativeLocation(FVector(22.0f, 0.0f, 0.0f));
+	}
+	ConfigureWallPropBounds(mCollisionBox, mClearanceData, mFallbackBoxCenterCm, mFallbackBoxExtentCm, 60.0f, 68.0f, 83.0f);
 }
 
 // ===========================================================================
@@ -1021,7 +1025,11 @@ AFFBuildablePropDragonHeadTrophy::AFFBuildablePropDragonHeadTrophy()
 		"Sculpted bronze-and-obsidian Sky Dragon head mounted upon a riveted dark-oak heraldic plaque. Earned by petting the Sky Dragon or via the Dragon Trophies Guild Pack.");
 	mHologramClass = AFFWallTorchHologram::StaticClass();
 	mPropMeshAssetPath = TEXT("/FantisFactory/Shop/Meshes/SM_FF_Prop_DragonHeadTrophy.SM_FF_Prop_DragonHeadTrophy");
-	ConfigureWallPropBounds(mCollisionBox, mClearanceData, mFallbackBoxCenterCm, mFallbackBoxExtentCm, 135.0f, 78.0f, 98.0f);
+	if (IsValid(mPropMesh))
+	{
+		mPropMesh->SetRelativeLocation(FVector(16.0f, 0.0f, 0.0f));
+	}
+	ConfigureWallPropBounds(mCollisionBox, mClearanceData, mFallbackBoxCenterCm, mFallbackBoxExtentCm, 152.0f, 78.0f, 98.0f);
 }
 
 AFFBuildablePropDragonSkullPedestal::AFFBuildablePropDragonSkullPedestal()
@@ -1080,7 +1088,11 @@ AFFBuildablePropDragonTapestry::AFFBuildablePropDragonTapestry()
 		"Tall crimson-and-gold embroidered Sky Dragon standard suspended from a wrought-iron wall crossbar.");
 	mHologramClass = AFFWallTorchHologram::StaticClass();
 	mPropMeshAssetPath = TEXT("/FantisFactory/Shop/Meshes/SM_FF_Prop_DragonTapestry.SM_FF_Prop_DragonTapestry");
-	ConfigureWallPropBounds(mCollisionBox, mClearanceData, mFallbackBoxCenterCm, mFallbackBoxExtentCm, 26.0f, 88.0f, 155.0f);
+	if (IsValid(mPropMesh))
+	{
+		mPropMesh->SetRelativeLocation(FVector(22.0f, 0.0f, 0.0f));
+	}
+	ConfigureWallPropBounds(mCollisionBox, mClearanceData, mFallbackBoxCenterCm, mFallbackBoxExtentCm, 48.0f, 88.0f, 155.0f);
 }
 
 // ===========================================================================

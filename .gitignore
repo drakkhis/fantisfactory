@@ -8,6 +8,7 @@ __pycache__/
 build/
 dist/
 pipeline/ai_refinement/temp/
+pipeline/ai_refinement/clean_retopo/
 
 # Local Environment Overrides
 .env

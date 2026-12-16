@@ -809,10 +809,10 @@ def build_prop_crate_stack() -> None:
         parts.append(_part(f"CS_ChestBand_{sy}", mp.bm_box((tc[0], tc[1] + sy * 0.55, tc[2] + 0.01), (0.66, 0.045, 0.36)), iron, col, 0.003, rot_deg=(0, 0, -18.0), pivot=tc))
     parts.append(_part("CS_ChestClasp", mp.bm_box((tc[0] + 0.02, tc[1] - 0.225, tc[2] + 0.03), (0.09, 0.03, 0.12)), brass, col, 0.003, rot_deg=(0, 0, -18.0), pivot=tc))
 
-    # 2 plump tied grain sacks leaning front-right
+    # 2 plump tied grain sacks leaning front-right (kept >= Z=0.0 so both shipping crates ground flush at Z=0.0!)
     for idx, (sc_pos, srot) in enumerate((
-        ((0.46, -0.34, 0.24), (-16.0, 10.0, 22.0)),
-        ((0.82, -0.26, 0.16), (48.0, 14.0, -35.0)),
+        ((0.46, -0.34, 0.28), (-14.0, 8.0, 22.0)),
+        ((0.82, -0.26, 0.28), (42.0, 12.0, -35.0)),
     )):
         parts.append(_part(f"CS_SackBody_{idx}", mp.bm_cylinder(sc_pos, 0.22, 0.48, 10, "Z", radius2=0.14), canvas, col, 0.024, rot_deg=srot, pivot=sc_pos))
         parts.append(_part(f"CS_SackTie_{idx}", mp.bm_tube_ring((sc_pos[0], sc_pos[1], sc_pos[2] + 0.16), 0.12, 0.09, 0.035, 10, "Z"), leather, col, 0.003, rot_deg=srot, pivot=sc_pos))

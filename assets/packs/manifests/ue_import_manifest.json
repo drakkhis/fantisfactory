@@ -1525,6 +1525,489 @@
         "PaintNeutralLuma": 0.45,
         "PaintFinishInfluence": 0.0
       }
+    },
+    {
+      "name": "M_FF_Prop_StoneWell",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_StoneWell_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_StoneWell_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_StoneWell_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_GuildNoticeBoard",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_GuildNoticeBoard_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_GuildNoticeBoard_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_GuildNoticeBoard_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_MarketStall",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_MarketStall_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_MarketStall_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_MarketStall_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_CourtyardBench",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_CourtyardBench_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_CourtyardBench_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_CourtyardBench_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_GuildSignpost",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_GuildSignpost_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_GuildSignpost_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_GuildSignpost_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_OreStoneCart",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_OreStoneCart_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_OreStoneCart_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_OreStoneCart_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_AnvilQuench",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_AnvilQuench_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_AnvilQuench_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_AnvilQuench_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_FirewoodRack",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_FirewoodRack_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_FirewoodRack_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_FirewoodRack_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_QuarryWinch",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_QuarryWinch_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_QuarryWinch_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_QuarryWinch_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_TrainingDummy",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_TrainingDummy_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_TrainingDummy_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_TrainingDummy_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_ArcheryTarget",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_ArcheryTarget_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_ArcheryTarget_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_ArcheryTarget_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_WeaponRack",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_WeaponRack_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_WeaponRack_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_WeaponRack_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_SentryBell",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_SentryBell_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_SentryBell_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_SentryBell_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_WallShield",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_WallShield_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_WallShield_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_WallShield_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_DragonHeadTrophy",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_DragonHeadTrophy_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_DragonHeadTrophy_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_DragonHeadTrophy_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_DragonSkullPedestal",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_DragonSkullPedestal_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_DragonSkullPedestal_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_DragonSkullPedestal_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_SkySpyglass",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_SkySpyglass_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_SkySpyglass_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_SkySpyglass_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_DragonTapestry",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_DragonTapestry_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_DragonTapestry_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_DragonTapestry_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_PotionCabinet",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_PotionCabinet_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_PotionCabinet_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_PotionCabinet_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_GrimoireLectern",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_GrimoireLectern_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_GrimoireLectern_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_GrimoireLectern_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_CelestialOrrery",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_CelestialOrrery_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_CelestialOrrery_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_CelestialOrrery_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_ArcaneCrystalPlinth",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_ArcaneCrystalPlinth_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_ArcaneCrystalPlinth_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_ArcaneCrystalPlinth_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Prop_AlchemicalCauldron",
+      "dest_folder": "/FantisFactory/Shop/Materials",
+      "texture_folder": "/FantisFactory/Shop/Materials/Textures",
+      "base_color": "assets/textures/custom/shop_packs/T_FF_Prop_AlchemicalCauldron_BaseColor.png",
+      "normal_dx": "assets/textures/custom/shop_packs/T_FF_Prop_AlchemicalCauldron_NormalDX.png",
+      "orm": "assets/textures/custom/shop_packs/T_FF_Prop_AlchemicalCauldron_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.25,
+        "RoughnessMax": 0.95,
+        "FarRoughness": 0.55,
+        "DistanceBlendStart": 5000.0,
+        "DistanceBlendRange": 8000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
     }
   ],
   "derived_materials": [],
@@ -10057,6 +10540,256 @@
       "name": "T_Icon_Iron_Wall_1m_512",
       "dest_folder": "/FantisFactoryIcons/Shop/Icons",
       "file": "assets/exports/shop/icons/T_Icon_Iron_Wall_1m_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_StoneWell_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_StoneWell_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_StoneWell_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_StoneWell_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_GuildNoticeBoard_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_GuildNoticeBoard_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_GuildNoticeBoard_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_GuildNoticeBoard_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_MarketStall_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_MarketStall_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_MarketStall_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_MarketStall_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_CourtyardBench_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_CourtyardBench_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_CourtyardBench_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_CourtyardBench_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_GuildSignpost_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_GuildSignpost_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_GuildSignpost_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_GuildSignpost_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_OreStoneCart_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_OreStoneCart_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_OreStoneCart_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_OreStoneCart_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_AnvilQuench_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_AnvilQuench_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_AnvilQuench_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_AnvilQuench_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_FirewoodRack_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_FirewoodRack_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_FirewoodRack_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_FirewoodRack_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_QuarryWinch_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_QuarryWinch_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_QuarryWinch_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_QuarryWinch_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_CoalBunker_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_CoalBunker_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_CoalBunker_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_CoalBunker_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_TrainingDummy_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_TrainingDummy_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_TrainingDummy_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_TrainingDummy_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_ArcheryTarget_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_ArcheryTarget_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_ArcheryTarget_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_ArcheryTarget_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_WeaponRack_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_WeaponRack_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_WeaponRack_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_WeaponRack_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_SentryBell_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_SentryBell_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_SentryBell_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_SentryBell_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_WallShield_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_WallShield_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_WallShield_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_WallShield_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_DragonHeadTrophy_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_DragonHeadTrophy_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_DragonHeadTrophy_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_DragonHeadTrophy_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_DragonSkullPedestal_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_DragonSkullPedestal_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_DragonSkullPedestal_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_DragonSkullPedestal_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_DragonClawUrn_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_DragonClawUrn_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_DragonClawUrn_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_DragonClawUrn_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_SkySpyglass_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_SkySpyglass_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_SkySpyglass_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_SkySpyglass_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_DragonTapestry_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_DragonTapestry_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_DragonTapestry_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_DragonTapestry_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_PotionCabinet_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_PotionCabinet_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_PotionCabinet_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_PotionCabinet_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_GrimoireLectern_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_GrimoireLectern_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_GrimoireLectern_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_GrimoireLectern_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_CelestialOrrery_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_CelestialOrrery_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_CelestialOrrery_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_CelestialOrrery_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_ArcaneCrystalPlinth_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_ArcaneCrystalPlinth_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_ArcaneCrystalPlinth_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_ArcaneCrystalPlinth_512.png"
+    },
+    {
+      "name": "T_Icon_Prop_AlchemicalCauldron_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_AlchemicalCauldron_256.png"
+    },
+    {
+      "name": "T_Icon_Prop_AlchemicalCauldron_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_Prop_AlchemicalCauldron_512.png"
     }
   ],
   "meshes": [
@@ -25694,6 +26427,312 @@
       "lightmap_res": 128,
       "materials": {
         "M_FF_CobbleFoundation": "/FantisFactory/Materials/M_FF_CobbleFoundation"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_StoneWell",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_StoneWell.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_CastleBrick": "/FantisFactory/Materials/M_FF_CastleBrick",
+        "M_FF_RoughStone": "/FantisFactory/Materials/M_FF_RoughStone",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_CisternLiquid": "/FantisFactory/Materials/M_FF_CisternLiquid",
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_GuildNoticeBoard",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_GuildNoticeBoard.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_GuildNoticeBoard": "/FantisFactory/Shop/Materials/M_FF_Prop_GuildNoticeBoard"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_MarketStall",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_MarketStall.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_MarketStall": "/FantisFactory/Shop/Materials/M_FF_Prop_MarketStall",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_CourtyardBench",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_CourtyardBench.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_CourtyardBench": "/FantisFactory/Shop/Materials/M_FF_Prop_CourtyardBench"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_GuildSignpost",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_GuildSignpost.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_GuildSignpost": "/FantisFactory/Shop/Materials/M_FF_Prop_GuildSignpost"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_OreStoneCart",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_OreStoneCart.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_OreStoneCart": "/FantisFactory/Shop/Materials/M_FF_Prop_OreStoneCart"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_AnvilQuench",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_AnvilQuench.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_AnvilQuench": "/FantisFactory/Shop/Materials/M_FF_Prop_AnvilQuench"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_FirewoodRack",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_FirewoodRack.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_FirewoodRack": "/FantisFactory/Shop/Materials/M_FF_Prop_FirewoodRack"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_QuarryWinch",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_QuarryWinch.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_QuarryWinch": "/FantisFactory/Shop/Materials/M_FF_Prop_QuarryWinch"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_CoalBunker",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_CoalBunker.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_RoughStone": "/FantisFactory/Materials/M_FF_RoughStone",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_TrainingDummy",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_TrainingDummy.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_TrainingDummy": "/FantisFactory/Shop/Materials/M_FF_Prop_TrainingDummy"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_ArcheryTarget",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_ArcheryTarget.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_RoughStone": "/FantisFactory/Materials/M_FF_RoughStone",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_WeaponRack",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_WeaponRack.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_WeaponRack": "/FantisFactory/Shop/Materials/M_FF_Prop_WeaponRack",
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_SentryBell",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_SentryBell.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_SentryBell": "/FantisFactory/Shop/Materials/M_FF_Prop_SentryBell",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_WallShield",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_WallShield.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_WallShield": "/FantisFactory/Shop/Materials/M_FF_Prop_WallShield"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_DragonHeadTrophy",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_DragonHeadTrophy.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_DragonHeadTrophy": "/FantisFactory/Shop/Materials/M_FF_Prop_DragonHeadTrophy"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_DragonSkullPedestal",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_DragonSkullPedestal.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_DragonSkullPedestal": "/FantisFactory/Shop/Materials/M_FF_Prop_DragonSkullPedestal"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_DragonClawUrn",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_DragonClawUrn.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_RoughStone": "/FantisFactory/Materials/M_FF_RoughStone",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_SkySpyglass",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_SkySpyglass.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_SkySpyglass": "/FantisFactory/Shop/Materials/M_FF_Prop_SkySpyglass"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_DragonTapestry",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_DragonTapestry.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_DragonTapestry": "/FantisFactory/Shop/Materials/M_FF_Prop_DragonTapestry"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_PotionCabinet",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_PotionCabinet.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_PotionCabinet": "/FantisFactory/Shop/Materials/M_FF_Prop_PotionCabinet"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_GrimoireLectern",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_GrimoireLectern.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_GrimoireLectern": "/FantisFactory/Shop/Materials/M_FF_Prop_GrimoireLectern",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_CelestialOrrery",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_CelestialOrrery.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_CelestialOrrery": "/FantisFactory/Shop/Materials/M_FF_Prop_CelestialOrrery"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_ArcaneCrystalPlinth",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_ArcaneCrystalPlinth.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_ArcaneCrystalPlinth": "/FantisFactory/Shop/Materials/M_FF_Prop_ArcaneCrystalPlinth"
+      }
+    },
+    {
+      "name": "SM_FF_Prop_AlchemicalCauldron",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/SM_FF_Prop_AlchemicalCauldron.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Prop_AlchemicalCauldron": "/FantisFactory/Shop/Materials/M_FF_Prop_AlchemicalCauldron",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
       }
     }
   ]
