@@ -12,6 +12,36 @@
       "name": "T_FF_Tape_Medieval_Albedo",
       "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
       "file": "assets/textures/ui/T_FF_Tape_Medieval_Albedo.png"
+    },
+    {
+      "name": "T_FF_Tape_HearthTavern_Icon",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "file": "assets/icons/T_FF_Tape_HearthTavern_Icon.png"
+    },
+    {
+      "name": "T_FF_Tape_HearthTavern_Albedo",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "file": "assets/textures/ui/T_FF_Tape_HearthTavern_Albedo.png"
+    },
+    {
+      "name": "T_FF_Tape_ClockworkBrass_Icon",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "file": "assets/icons/T_FF_Tape_ClockworkBrass_Icon.png"
+    },
+    {
+      "name": "T_FF_Tape_ClockworkBrass_Albedo",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "file": "assets/textures/ui/T_FF_Tape_ClockworkBrass_Albedo.png"
+    },
+    {
+      "name": "T_FF_Tape_ArcaneSanctum_Icon",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "file": "assets/icons/T_FF_Tape_ArcaneSanctum_Icon.png"
+    },
+    {
+      "name": "T_FF_Tape_ArcaneSanctum_Albedo",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "file": "assets/textures/ui/T_FF_Tape_ArcaneSanctum_Albedo.png"
     }
   ],
   "sound_waves": [
@@ -1078,6 +1108,182 @@
       "looping": false,
       "compression_quality": 60,
       "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_Tape_HearthTavern",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_tape_hearth_tavern.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_Tape_ClockworkBrass",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_tape_clockwork_brass.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_Tape_ArcaneSanctum",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_tape_arcane_sanctum.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "SW_FF_Tape_HearthTavern_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_HearthTavern_01.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_HearthTavern_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_HearthTavern_02.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_HearthTavern_03",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_HearthTavern_03.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_HearthTavern_04",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_HearthTavern_04.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_HearthTavern_05",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_HearthTavern_05.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_HearthTavern_06",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_HearthTavern_06.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_HearthTavern_07",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_HearthTavern_07.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ClockworkBrass_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ClockworkBrass_01.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ClockworkBrass_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ClockworkBrass_02.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ClockworkBrass_03",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ClockworkBrass_03.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ClockworkBrass_04",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ClockworkBrass_04.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ClockworkBrass_05",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ClockworkBrass_05.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ClockworkBrass_06",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ClockworkBrass_06.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ArcaneSanctum_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ArcaneSanctum_01.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ArcaneSanctum_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ArcaneSanctum_02.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ArcaneSanctum_03",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ArcaneSanctum_03.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ArcaneSanctum_04",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ArcaneSanctum_04.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ArcaneSanctum_05",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ArcaneSanctum_05.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ArcaneSanctum_06",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ArcaneSanctum_06.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
     }
   ]
 }

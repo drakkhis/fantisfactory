@@ -1117,17 +1117,30 @@ void FFantisProgressionPatcher::InitCustomAlternateSchematicCDO(UFGSchematic* Sc
 
 void FFantisProgressionPatcher::InitShopTapeSchematicCDO(UFGSchematic* SchemCDO)
 {
+	InitCustomShopTapeSchematicCDO(
+		SchemCDO,
+		NSLOCTEXT(
+			"FantisFactory",
+			"Shop_MedievalMixtape_Name",
+			"Bard's Guild Mixtape: Songs of the Realm"),
+		NSLOCTEXT(
+			"FantisFactory",
+			"Shop_MedievalMixtape_Desc",
+			"Free guild-commissioned Bardic Soundbox scroll featuring seven royalty-free tavern airs, bardic lute ballads, and minstrel dances."),
+		999.0f);
+}
+
+void FFantisProgressionPatcher::InitCustomShopTapeSchematicCDO(
+	UFGSchematic* SchemCDO,
+	const FText& DisplayName,
+	const FText& Description,
+	const float MenuPriority)
+{
 	SchemCDO->mType = ESchematicType::EST_ResourceSink;
-	SchemCDO->mDisplayName = NSLOCTEXT(
-		"FantisFactory",
-		"Shop_MedievalMixtape_Name",
-		"Bard's Guild Mixtape: Songs of the Realm");
-	SchemCDO->mDescription = NSLOCTEXT(
-		"FantisFactory",
-		"Shop_MedievalMixtape_Desc",
-		"Free guild-commissioned Bardic Soundbox scroll featuring seven royalty-free tavern airs, bardic lute ballads, and minstrel dances.");
+	SchemCDO->mDisplayName = DisplayName;
+	SchemCDO->mDescription = Description;
 	SchemCDO->mTechTier = 0;
-	SchemCDO->mMenuPriority = 999.0f;
+	SchemCDO->mMenuPriority = MenuPriority;
 	SchemCDO->mTimeToComplete = 0.0f;
 	SchemCDO->mCost.Empty();
 }
@@ -1377,6 +1390,175 @@ USchematic_FF_Shop_MedievalMixtape::USchematic_FF_Shop_MedievalMixtape()
 	FFantisProgressionPatcher::InitShopTapeSchematicCDO(this);
 }
 
+UTape_FF_HearthTavern::UTape_FF_HearthTavern()
+{
+	mTitle = NSLOCTEXT("FantisFactory", "Tape_HearthTavern_Title", "Bard's Guild: Hearth & Tavern Ballads");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Tape_HearthTavern_Desc",
+		"Seven lively medieval tavern jigs, feast hall ballads, and Celtic folk airs for bustling workshops. Music by Kevin MacLeod / incompetech.com (CC BY 4.0) and RandomMind (CC0 1.0).");
+
+	mSmallIcon = TSoftObjectPtr<UTexture2D>(FSoftObjectPath(
+		TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_HearthTavern_Icon.T_FF_Tape_HearthTavern_Icon")));
+	mBigIcon = TSoftObjectPtr<UTexture2D>(FSoftObjectPath(
+		TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_HearthTavern_Icon.T_FF_Tape_HearthTavern_Icon")));
+	mTapeTexture = TSoftObjectPtr<UTexture2D>(FSoftObjectPath(
+		TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_HearthTavern_Albedo.T_FF_Tape_HearthTavern_Albedo")));
+
+	struct FMixtapeMetadata
+	{
+		const TCHAR* SongName;
+		const TCHAR* ArtistName;
+	};
+	static const FMixtapeMetadata kTrackMeta[] = {
+		{ TEXT("Master of the Feast"), TEXT("Kevin MacLeod (CC BY 4.0)") },
+		{ TEXT("Village Consort"), TEXT("Kevin MacLeod (CC BY 4.0)") },
+		{ TEXT("Folk Round"), TEXT("Kevin MacLeod (CC BY 4.0)") },
+		{ TEXT("King's Feast"), TEXT("RandomMind (CC0)") },
+		{ TEXT("Harvest Season"), TEXT("RandomMind (CC0)") },
+		{ TEXT("Pippin the Hunchback"), TEXT("Kevin MacLeod (CC BY 4.0)") },
+		{ TEXT("Celtic Impulse"), TEXT("Kevin MacLeod (CC BY 4.0)") },
+	};
+
+	const int32 TrackCount = FMath::Min(
+		static_cast<int32>(UE_ARRAY_COUNT(kTrackMeta)),
+		FFantisAudioPatcher::GetCustomTapeTrackCount(EFantisMixtapeId::HearthTavern));
+	mPlaylist.Reserve(TrackCount);
+	for (int32 i = 0; i < TrackCount; ++i)
+	{
+		FSongData Entry;
+		Entry.Song = nullptr;
+		Entry.SongName = FName(kTrackMeta[i].SongName);
+		Entry.ArtistName = FName(kTrackMeta[i].ArtistName);
+		Entry.CachedMaximumSongDuration = FFantisAudioPatcher::GetCustomTapeTrackDuration(EFantisMixtapeId::HearthTavern, i);
+		mPlaylist.Add(MoveTemp(Entry));
+	}
+}
+
+USchematic_FF_Shop_HearthTavernTape::USchematic_FF_Shop_HearthTavernTape()
+{
+	FFantisProgressionPatcher::InitCustomShopTapeSchematicCDO(
+		this,
+		NSLOCTEXT("FantisFactory", "Shop_HearthTavernTape_Name", "Bard's Guild Mixtape: Hearth & Tavern Ballads"),
+		NSLOCTEXT(
+			"FantisFactory",
+			"Shop_HearthTavernTape_Desc",
+			"Unlock the Hearth & Tavern Ballads soundbox scroll — seven lively medieval tavern jigs, feast hall ballads, and Celtic folk airs (22 minutes)."),
+		998.0f);
+}
+
+UTape_FF_ClockworkBrass::UTape_FF_ClockworkBrass()
+{
+	mTitle = NSLOCTEXT("FantisFactory", "Tape_ClockworkBrass_Title", "Artificer's Guild: Clockwork & Brassworks");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Tape_ClockworkBrass_Desc",
+		"Six rhythmic steampunk marches, whimsical clockwork suites, and kinetic brassworks anthems for busy foundries. Music by Kevin MacLeod / incompetech.com (CC BY 4.0) and Scott Buckley / scottbuckley.com.au (CC BY 4.0).");
+
+	mSmallIcon = TSoftObjectPtr<UTexture2D>(FSoftObjectPath(
+		TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_ClockworkBrass_Icon.T_FF_Tape_ClockworkBrass_Icon")));
+	mBigIcon = TSoftObjectPtr<UTexture2D>(FSoftObjectPath(
+		TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_ClockworkBrass_Icon.T_FF_Tape_ClockworkBrass_Icon")));
+	mTapeTexture = TSoftObjectPtr<UTexture2D>(FSoftObjectPath(
+		TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_ClockworkBrass_Albedo.T_FF_Tape_ClockworkBrass_Albedo")));
+
+	struct FMixtapeMetadata
+	{
+		const TCHAR* SongName;
+		const TCHAR* ArtistName;
+	};
+	static const FMixtapeMetadata kTrackMeta[] = {
+		{ TEXT("Industrial Revolution"), TEXT("Kevin MacLeod (CC BY 4.0)") },
+		{ TEXT("Gaslamp Funworks"), TEXT("Kevin MacLeod (CC BY 4.0)") },
+		{ TEXT("Professor Umlaut"), TEXT("Kevin MacLeod (CC BY 4.0)") },
+		{ TEXT("Theory of Machines"), TEXT("Scott Buckley (CC BY 4.0)") },
+		{ TEXT("Juggernaut"), TEXT("Scott Buckley (CC BY 4.0)") },
+		{ TEXT("Three Sheets to the Wind"), TEXT("Scott Buckley (CC BY 4.0)") },
+	};
+
+	const int32 TrackCount = FMath::Min(
+		static_cast<int32>(UE_ARRAY_COUNT(kTrackMeta)),
+		FFantisAudioPatcher::GetCustomTapeTrackCount(EFantisMixtapeId::ClockworkBrass));
+	mPlaylist.Reserve(TrackCount);
+	for (int32 i = 0; i < TrackCount; ++i)
+	{
+		FSongData Entry;
+		Entry.Song = nullptr;
+		Entry.SongName = FName(kTrackMeta[i].SongName);
+		Entry.ArtistName = FName(kTrackMeta[i].ArtistName);
+		Entry.CachedMaximumSongDuration = FFantisAudioPatcher::GetCustomTapeTrackDuration(EFantisMixtapeId::ClockworkBrass, i);
+		mPlaylist.Add(MoveTemp(Entry));
+	}
+}
+
+USchematic_FF_Shop_ClockworkBrassTape::USchematic_FF_Shop_ClockworkBrassTape()
+{
+	FFantisProgressionPatcher::InitCustomShopTapeSchematicCDO(
+		this,
+		NSLOCTEXT("FantisFactory", "Shop_ClockworkBrassTape_Name", "Artificer's Guild Mixtape: Clockwork & Brassworks"),
+		NSLOCTEXT(
+			"FantisFactory",
+			"Shop_ClockworkBrassTape_Desc",
+			"Unlock the Clockwork & Brassworks soundbox scroll — six steampunk marches, kinetic brassworks anthems, and Victorian artificer suites (19 minutes)."),
+		997.0f);
+}
+
+UTape_FF_ArcaneSanctum::UTape_FF_ArcaneSanctum()
+{
+	mTitle = NSLOCTEXT("FantisFactory", "Tape_ArcaneSanctum_Title", "Collegium Arcana: Sanctum & Starfire");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Tape_ArcaneSanctum_Desc",
+		"Six sweeping medieval chamber pieces, mystical forest nocturnes, and starlit arcane themes for late-tier spires. Music by Kevin MacLeod / incompetech.com (CC BY 4.0) and RandomMind (CC0 1.0).");
+
+	mSmallIcon = TSoftObjectPtr<UTexture2D>(FSoftObjectPath(
+		TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_ArcaneSanctum_Icon.T_FF_Tape_ArcaneSanctum_Icon")));
+	mBigIcon = TSoftObjectPtr<UTexture2D>(FSoftObjectPath(
+		TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_ArcaneSanctum_Icon.T_FF_Tape_ArcaneSanctum_Icon")));
+	mTapeTexture = TSoftObjectPtr<UTexture2D>(FSoftObjectPath(
+		TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_ArcaneSanctum_Albedo.T_FF_Tape_ArcaneSanctum_Albedo")));
+
+	struct FMixtapeMetadata
+	{
+		const TCHAR* SongName;
+		const TCHAR* ArtistName;
+	};
+	static const FMixtapeMetadata kTrackMeta[] = {
+		{ TEXT("Angevin"), TEXT("Kevin MacLeod (CC BY 4.0)") },
+		{ TEXT("Lord of the Land"), TEXT("Kevin MacLeod (CC BY 4.0)") },
+		{ TEXT("Magic Forest"), TEXT("Kevin MacLeod (CC BY 4.0)") },
+		{ TEXT("Enchanted Valley"), TEXT("Kevin MacLeod (CC BY 4.0)") },
+		{ TEXT("Teller of the Tales"), TEXT("Kevin MacLeod (CC BY 4.0)") },
+		{ TEXT("Rising Moon"), TEXT("RandomMind (CC0)") },
+	};
+
+	const int32 TrackCount = FMath::Min(
+		static_cast<int32>(UE_ARRAY_COUNT(kTrackMeta)),
+		FFantisAudioPatcher::GetCustomTapeTrackCount(EFantisMixtapeId::ArcaneSanctum));
+	mPlaylist.Reserve(TrackCount);
+	for (int32 i = 0; i < TrackCount; ++i)
+	{
+		FSongData Entry;
+		Entry.Song = nullptr;
+		Entry.SongName = FName(kTrackMeta[i].SongName);
+		Entry.ArtistName = FName(kTrackMeta[i].ArtistName);
+		Entry.CachedMaximumSongDuration = FFantisAudioPatcher::GetCustomTapeTrackDuration(EFantisMixtapeId::ArcaneSanctum, i);
+		mPlaylist.Add(MoveTemp(Entry));
+	}
+}
+
+USchematic_FF_Shop_ArcaneSanctumTape::USchematic_FF_Shop_ArcaneSanctumTape()
+{
+	FFantisProgressionPatcher::InitCustomShopTapeSchematicCDO(
+		this,
+		NSLOCTEXT("FantisFactory", "Shop_ArcaneSanctumTape_Name", "Collegium Arcana Mixtape: Sanctum & Starfire"),
+		NSLOCTEXT(
+			"FantisFactory",
+			"Shop_ArcaneSanctumTape_Desc",
+			"Unlock the Sanctum & Starfire soundbox scroll — six atmospheric arcane nocturnes, medieval strings, and starlit sanctum themes (22 minutes)."),
+		996.0f);
+}
+
 #define DEFINE_FF_DECOR_DESC_RECIPE(ClassSuffix, BuildableCls, PriorityVal) \
 	UDesc_FF_##ClassSuffix::UDesc_FF_##ClassSuffix() \
 	{ \
@@ -1582,6 +1764,30 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 				TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_Medieval_Icon.T_FF_Tape_Medieval_Icon"),
 				TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_Medieval_Icon.T_FF_Tape_Medieval_Icon"),
 				TEXT("Tape_FF_MedievalMixtape"));
+		}
+		if (UTape_FF_HearthTavern* TapeCDO = GetMutableDefault<UTape_FF_HearthTavern>())
+		{
+			FFantisIconPatcher::RegisterAndApplyTapeIcons(
+				TapeCDO,
+				TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_HearthTavern_Icon.T_FF_Tape_HearthTavern_Icon"),
+				TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_HearthTavern_Icon.T_FF_Tape_HearthTavern_Icon"),
+				TEXT("Tape_FF_HearthTavern"));
+		}
+		if (UTape_FF_ClockworkBrass* TapeCDO = GetMutableDefault<UTape_FF_ClockworkBrass>())
+		{
+			FFantisIconPatcher::RegisterAndApplyTapeIcons(
+				TapeCDO,
+				TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_ClockworkBrass_Icon.T_FF_Tape_ClockworkBrass_Icon"),
+				TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_ClockworkBrass_Icon.T_FF_Tape_ClockworkBrass_Icon"),
+				TEXT("Tape_FF_ClockworkBrass"));
+		}
+		if (UTape_FF_ArcaneSanctum* TapeCDO = GetMutableDefault<UTape_FF_ArcaneSanctum>())
+		{
+			FFantisIconPatcher::RegisterAndApplyTapeIcons(
+				TapeCDO,
+				TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_ArcaneSanctum_Icon.T_FF_Tape_ArcaneSanctum_Icon"),
+				TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_ArcaneSanctum_Icon.T_FF_Tape_ArcaneSanctum_Icon"),
+				TEXT("Tape_FF_ArcaneSanctum"));
 		}
 	}
 #endif
@@ -10524,94 +10730,144 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 	}
 #endif
 
-	// Populate the standalone free (0 Coupon) AWESOME Shop schematic for the Bard's Guild medieval mixtape.
+	// Populate all 4 Quartermaster Stall mixtape schematics (Tape 1 free; Tapes 2-4 cost 2 Guild Coupons each).
 	// Note: Leave ResourceSink_Boombox_C->mUnlocks untouched so the Boombox remains repeatable in the shop.
-	if (UFGSchematic* TapeShopCDO = Cast<UFGSchematic>(USchematic_FF_Shop_MedievalMixtape::StaticClass()->GetDefaultObject()))
 	{
-		TapeShopCDO->mType = ESchematicType::EST_ResourceSink;
-		TapeShopCDO->mCost.Empty();
 		static const TCHAR* kDescCouponPath = TEXT("/Game/FactoryGame/Resource/Parts/ResourceSinkCoupon/Desc_ResourceSinkCoupon.Desc_ResourceSinkCoupon_C");
-		if (TSubclassOf<UFGItemDescriptor> CouponClass = LoadItemDescriptor(kDescCouponPath, TEXT("Shop_MedievalMixtape_Coupon")))
-		{
-			TapeShopCDO->mCost = { FItemAmount(CouponClass, 0) };
-		}
-		TapeShopCDO->mTechTier = 0;
-
+		const TSubclassOf<UFGItemDescriptor> CouponClass = LoadItemDescriptor(kDescCouponPath, TEXT("Shop_Mixtapes_Coupon"));
 		UClass* BoomboxSchemClass = LoadGenericClass(
 			TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_Boombox.ResourceSink_Boombox_C"),
 			UFGSchematic::StaticClass(),
 			TEXT("Shop_Boombox_CategoryRef"));
-		if (const UFGSchematic* BoomboxCDO = BoomboxSchemClass ? Cast<UFGSchematic>(BoomboxSchemClass->GetDefaultObject()) : nullptr)
-		{
-			TapeShopCDO->mSchematicCategory = BoomboxCDO->mSchematicCategory;
-			TapeShopCDO->mSubCategories = BoomboxCDO->mSubCategories;
-		}
-		if (UClass* BoomboxCat = LoadGenericClass(
+		const UFGSchematic* BoomboxCatRefCDO = BoomboxSchemClass ? Cast<UFGSchematic>(BoomboxSchemClass->GetDefaultObject()) : nullptr;
+		UClass* BoomboxCat = LoadGenericClass(
 			TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Boombox.SC_RSS_Boombox_C"),
 			UFGSchematicCategory::StaticClass(),
-			TEXT("Shop_MedievalMixtape_BoomboxCat")))
+			TEXT("Shop_Mixtapes_BoomboxCat"));
+		UClass* EquipCat = LoadGenericClass(
+			TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Equipment.SC_RSS_Equipment_C"),
+			UFGSchematicCategory::StaticClass(),
+			TEXT("Shop_Mixtapes_EquipCat"));
+		UClass* EquipSub = LoadGenericClass(
+			TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Equipment2.SC_RSS_Equipment2_C"),
+			UFGSchematicCategory::StaticClass(),
+			TEXT("Shop_Mixtapes_EquipSub"));
+
+		struct FShopMixtapeConfig
 		{
-			TapeShopCDO->mSubCategories.AddUnique(BoomboxCat);
-		}
-		if (TapeShopCDO->mSubCategories.Num() == 0)
-		{
-			if (!TapeShopCDO->mSchematicCategory)
+			UClass* SchematicClass;
+			UClass* TapeClass;
+			int32 CouponCost;
+			const TCHAR* IconPath;
+			const TCHAR* Label;
+		};
+		const FShopMixtapeConfig kShopMixtapes[] = {
 			{
-				if (UClass* EquipCat = LoadGenericClass(
-					TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Equipment.SC_RSS_Equipment_C"),
-					UFGSchematicCategory::StaticClass(),
-					TEXT("Shop_MedievalMixtape_Cat")))
+				USchematic_FF_Shop_MedievalMixtape::StaticClass(),
+				UTape_FF_MedievalMixtape::StaticClass(),
+				0,
+				TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_Medieval_Icon.T_FF_Tape_Medieval_Icon"),
+				TEXT("Shop_MedievalMixtape")
+			},
+			{
+				USchematic_FF_Shop_HearthTavernTape::StaticClass(),
+				UTape_FF_HearthTavern::StaticClass(),
+				2,
+				TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_HearthTavern_Icon.T_FF_Tape_HearthTavern_Icon"),
+				TEXT("Shop_HearthTavernTape")
+			},
+			{
+				USchematic_FF_Shop_ClockworkBrassTape::StaticClass(),
+				UTape_FF_ClockworkBrass::StaticClass(),
+				2,
+				TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_ClockworkBrass_Icon.T_FF_Tape_ClockworkBrass_Icon"),
+				TEXT("Shop_ClockworkBrassTape")
+			},
+			{
+				USchematic_FF_Shop_ArcaneSanctumTape::StaticClass(),
+				UTape_FF_ArcaneSanctum::StaticClass(),
+				2,
+				TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_ArcaneSanctum_Icon.T_FF_Tape_ArcaneSanctum_Icon"),
+				TEXT("Shop_ArcaneSanctumTape")
+			},
+		};
+
+		for (const FShopMixtapeConfig& Cfg : kShopMixtapes)
+		{
+			UFGSchematic* TapeShopCDO = Cfg.SchematicClass ? Cast<UFGSchematic>(Cfg.SchematicClass->GetDefaultObject()) : nullptr;
+			if (!TapeShopCDO || !Cfg.TapeClass)
+			{
+				continue;
+			}
+			TapeShopCDO->mType = ESchematicType::EST_ResourceSink;
+			TapeShopCDO->mCost.Empty();
+			if (CouponClass)
+			{
+				TapeShopCDO->mCost = { FItemAmount(CouponClass, Cfg.CouponCost) };
+			}
+			TapeShopCDO->mTechTier = 0;
+
+			if (BoomboxCatRefCDO)
+			{
+				TapeShopCDO->mSchematicCategory = BoomboxCatRefCDO->mSchematicCategory;
+				TapeShopCDO->mSubCategories = BoomboxCatRefCDO->mSubCategories;
+			}
+			if (BoomboxCat)
+			{
+				TapeShopCDO->mSubCategories.AddUnique(BoomboxCat);
+			}
+			if (TapeShopCDO->mSubCategories.Num() == 0)
+			{
+				if (!TapeShopCDO->mSchematicCategory && EquipCat)
 				{
 					TapeShopCDO->mSchematicCategory = EquipCat;
 				}
-			}
-			if (UClass* EquipSub = LoadGenericClass(
-				TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Equipment2.SC_RSS_Equipment2_C"),
-				UFGSchematicCategory::StaticClass(),
-				TEXT("Shop_MedievalMixtape_SubCat")))
-			{
-				TapeShopCDO->mSubCategories.AddUnique(EquipSub);
-			}
-		}
-
-		bool bHasTapeUnlock = false;
-		for (const TObjectPtr<UFGUnlock>& Unlock : TapeShopCDO->mUnlocks)
-		{
-			if (const UFGUnlockTape* TapeUnlock = Cast<UFGUnlockTape>(Unlock.Get()))
-			{
-				if (TapeUnlock->mTapeUnlocks.Contains(UTape_FF_MedievalMixtape::StaticClass()))
+				if (EquipSub)
 				{
-					bHasTapeUnlock = true;
-					break;
+					TapeShopCDO->mSubCategories.AddUnique(EquipSub);
 				}
 			}
-		}
-		if (!bHasTapeUnlock)
-		{
-			UFGUnlockTape* TapeUnlock = NewObject<UFGUnlockTape>(TapeShopCDO);
-			if (IsValid(TapeUnlock))
+
+			bool bHasTapeUnlock = false;
+			for (const TObjectPtr<UFGUnlock>& Unlock : TapeShopCDO->mUnlocks)
 			{
-				TapeUnlock->mTapeUnlocks.AddUnique(UTape_FF_MedievalMixtape::StaticClass());
-				FFantisFactoryModule::KeepAssetAlive(TapeUnlock);
-				TapeShopCDO->mUnlocks.Add(TapeUnlock);
+				if (const UFGUnlockTape* TapeUnlock = Cast<UFGUnlockTape>(Unlock.Get()))
+				{
+					if (TapeUnlock->mTapeUnlocks.Contains(Cfg.TapeClass))
+					{
+						bHasTapeUnlock = true;
+						break;
+					}
+				}
 			}
-		}
+			if (!bHasTapeUnlock)
+			{
+				UFGUnlockTape* TapeUnlock = NewObject<UFGUnlockTape>(TapeShopCDO);
+				if (IsValid(TapeUnlock))
+				{
+					TapeUnlock->mTapeUnlocks.AddUnique(Cfg.TapeClass);
+					FFantisFactoryModule::KeepAssetAlive(TapeUnlock);
+					TapeShopCDO->mUnlocks.Add(TapeUnlock);
+				}
+			}
 
 #if !UE_SERVER
-		if (!IsRunningDedicatedServer())
-		{
-			ApplySchematicIcons(
-				TapeShopCDO,
-				TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_Medieval_Icon.T_FF_Tape_Medieval_Icon"),
-				TEXT("/FantisFactoryMedia/Audio/Boombox/T_FF_Tape_Medieval_Icon.T_FF_Tape_Medieval_Icon"),
-				FVector2f(256.0f, 256.0f),
-				TEXT("Shop_MedievalMixtape"));
-		}
+			if (!IsRunningDedicatedServer())
+			{
+				ApplySchematicIcons(
+					TapeShopCDO,
+					Cfg.IconPath,
+					Cfg.IconPath,
+					FVector2f(256.0f, 256.0f),
+					Cfg.Label);
+			}
 #endif
 
-		FFantisFactoryModule::KeepAssetAlive(TapeShopCDO);
+			FFantisFactoryModule::KeepAssetAlive(TapeShopCDO);
+		}
+
 		UE_LOG(LogFantisFactory, Log,
-			TEXT("FFantisProgressionPatcher: Configured free AWESOME Shop schematic for Bard's Guild medieval mixtape."));
+			TEXT("FFantisProgressionPatcher: Configured 4 Quartermaster Stall Soundbox mixtape schematics (1 free + 3 Guild Coupon packs)."));
 	}
 
 	// Update repeatable ResourceSink_Boombox_C metadata & icon to Bardic Soundbox (leaving mUnlocks intact).
@@ -11793,8 +12049,8 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 		}
 	}
 
-	// Unconditionally unlock the free Bard's Guild medieval mixtape on loaded saves so
-	// saves that already bought the repeatable Boombox always have access to the tape.
+	// Unconditionally unlock the free Bard's Guild medieval mixtape on loaded saves,
+	// and ensure any purchased paid Soundbox mixtape schematics grant their tapes cleanly.
 	if (AFGUnlockSubsystem* UnlockSub = AFGUnlockSubsystem::Get(World))
 	{
 		TArray<TSubclassOf<UFGTapeData>> UnlockedTapes;
@@ -11804,6 +12060,25 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 			UnlockSub->UnlockTape(UTape_FF_MedievalMixtape::StaticClass());
 			UE_LOG(LogFantisFactory, Log,
 				TEXT("FFantisProgressionPatcher: Unlocked free Bard's Guild medieval mixtape on loaded save."));
+		}
+
+		struct FPurchasedTapePair
+		{
+			UClass* SchematicClass;
+			UClass* TapeClass;
+		};
+		const FPurchasedTapePair kPaidTapes[] = {
+			{ USchematic_FF_Shop_HearthTavernTape::StaticClass(), UTape_FF_HearthTavern::StaticClass() },
+			{ USchematic_FF_Shop_ClockworkBrassTape::StaticClass(), UTape_FF_ClockworkBrass::StaticClass() },
+			{ USchematic_FF_Shop_ArcaneSanctumTape::StaticClass(), UTape_FF_ArcaneSanctum::StaticClass() },
+		};
+		for (const FPurchasedTapePair& Pair : kPaidTapes)
+		{
+			if (SchematicManager->IsSchematicPurchased(Pair.SchematicClass)
+				&& !UnlockedTapes.Contains(Pair.TapeClass))
+			{
+				UnlockSub->UnlockTape(Pair.TapeClass);
+			}
 		}
 	}
 }

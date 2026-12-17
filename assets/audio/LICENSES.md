@@ -13,10 +13,30 @@ All sound effects and Boombox music shipped with FantisFactory are sourced exclu
 | 05 | Minstrel Guild | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100840](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100840) |
 | 06 | The Britons | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100841](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100841) |
 | 07 | Midnight Tale | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400023](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400023) |
+| 08 | Master of the Feast | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400019](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400019) |
+| 09 | Village Consort | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100843](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100843) |
+| 10 | Folk Round | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100357](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100357) |
+| 11 | King's Feast | RandomMind | CC0 1.0 | [https://opengameart.org/content/medieval-kings-feast](https://opengameart.org/content/medieval-kings-feast) |
+| 12 | Harvest Season | RandomMind | CC0 1.0 | [https://opengameart.org/content/medieval-harvest-season](https://opengameart.org/content/medieval-harvest-season) |
+| 13 | Pippin the Hunchback | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400005](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400005) |
+| 14 | Celtic Impulse | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100297](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100297) |
+| 15 | Industrial Revolution | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100811](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100811) |
+| 16 | Gaslamp Funworks | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100826](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100826) |
+| 17 | Professor Umlaut | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500037](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500037) |
+| 18 | Theory of Machines | Scott Buckley | CC BY 4.0 | [https://www.scottbuckley.com.au/library/theory-of-machines/](https://www.scottbuckley.com.au/library/theory-of-machines/) |
+| 19 | Juggernaut | Scott Buckley | CC BY 4.0 | [https://www.scottbuckley.com.au/library/juggernaut/](https://www.scottbuckley.com.au/library/juggernaut/) |
+| 20 | Three Sheets to the Wind | Scott Buckley | CC BY 4.0 | [https://www.scottbuckley.com.au/library/three-sheets-to-the-wind/](https://www.scottbuckley.com.au/library/three-sheets-to-the-wind/) |
+| 21 | Angevin | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200110](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200110) |
+| 22 | Lord of the Land | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400022](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400022) |
+| 23 | Magic Forest | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100637](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100637) |
+| 24 | Enchanted Valley | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200093](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200093) |
+| 25 | Teller of the Tales | Kevin MacLeod | CC BY 4.0 | [https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600049](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600049) |
+| 26 | Rising Moon | RandomMind | CC0 1.0 | [https://opengameart.org/content/fantasy-rising-moon](https://opengameart.org/content/fantasy-rising-moon) |
 
 ### Required CC-BY 4.0 Music Attribution Notices
-- *"Minstrel Guild"*, *"The Britons"*, and *"Midnight Tale"* by **Kevin MacLeod** ([incompetech.com](https://incompetech.com)) — Licensed under **Creative Commons: By Attribution 4.0** ([creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)).
-- *"The Old Tower Inn"*, *"Market Day"*, *"The Bard's Tale"*, and *"Minstrel Dance"* by **RandomMind** — Dedicated to the public domain under **CC0 1.0 Universal**.
+- Kevin MacLeod tracks (*"Minstrel Guild"*, *"The Britons"*, *"Midnight Tale"*, *"Master of the Feast"*, *"Village Consort"*, *"Folk Round"*, *"Pippin the Hunchback"*, *"Celtic Impulse"*, *"Industrial Revolution"*, *"Gaslamp Funworks"*, *"Professor Umlaut"*, *"Angevin"*, *"Lord of the Land"*, *"Magic Forest"*, *"Enchanted Valley"*, *"Teller of the Tales"*) by **Kevin MacLeod** ([incompetech.com](https://incompetech.com)) — Licensed under **Creative Commons: By Attribution 4.0** ([creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)).
+- *"Theory of Machines"*, *"Juggernaut"*, and *"Three Sheets to the Wind"* by **Scott Buckley** ([scottbuckley.com.au](https://www.scottbuckley.com.au)) — Released under **Creative Commons: By Attribution 4.0** ([creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)).
+- *"The Old Tower Inn"*, *"Market Day"*, *"The Bard's Tale"*, *"Minstrel Dance"*, *"King's Feast"*, *"Harvest Season"*, and *"Rising Moon"* by **RandomMind** — Dedicated to the public domain under **CC0 1.0 Universal**.
 
 ## Acoustic Foley & Historic Machine Recordings (`sfx_raw`)
 

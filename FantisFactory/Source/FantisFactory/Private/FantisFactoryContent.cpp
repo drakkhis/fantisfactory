@@ -27,6 +27,9 @@ UFantisFactoryGameWorldModule::UFantisFactoryGameWorldModule()
 	mSchematics.AddUnique(USchematic_FF_Alternate_SteamChronoShard::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Alternate_SteamSingularityVessel::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Shop_MedievalMixtape::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_HearthTavernTape::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_ClockworkBrassTape::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_ArcaneSanctumTape::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Shop_TorchlightPack::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Shop_GuildDecorPack::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Shop_TownCommonsPack::StaticClass());

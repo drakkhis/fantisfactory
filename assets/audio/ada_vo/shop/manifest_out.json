@@ -1,10 +1,10 @@
 {
   "lines": [
     {
-      "id": "vo_ff_aldric_shop_guild_decor",
-      "text": "Splendid choice, apprentice! A proper Guild hall demands oak kegs, stout crates, and a banner hung straight \u2014 do try not to stack the hay bales next to the bloomery.",
-      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/shop/vo_ff_aldric_shop_guild_decor.wav",
-      "duration_sec": 13.2931,
+      "id": "vo_ff_aldric_shop_tape_hearth_tavern",
+      "text": "Ah, Hearth and Tavern Ballads! Nothing lifts a weary artificer's spirits quite like fiddle and lute \u2014 just keep the ale mugs off the conveyor rollers.",
+      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/shop/vo_ff_aldric_shop_tape_hearth_tavern.wav",
+      "duration_sec": 10.8106,
       "sample_rate": 48000,
       "channels": 1,
       "engine": "chatterbox-turbo",
@@ -13,10 +13,10 @@
       "skipped": false
     },
     {
-      "id": "vo_ff_aldric_shop_town_commons",
-      "text": "Ah, civic pride at last! A stone well, a market stall, and a bench for your weary feet \u2014 though the Guild Council does remind you that sitting is strictly unpaid.",
-      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/shop/vo_ff_aldric_shop_town_commons.wav",
-      "duration_sec": 11.8854,
+      "id": "vo_ff_aldric_shop_tape_clockwork_brass",
+      "text": "Clockwork and Brassworks \u2014 now that is music with proper gears behind it! Marching brass and thunderous pistons to keep your foundry humming on beat.",
+      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/shop/vo_ff_aldric_shop_tape_clockwork_brass.wav",
+      "duration_sec": 10.2366,
       "sample_rate": 48000,
       "channels": 1,
       "engine": "chatterbox-turbo",
@@ -25,58 +25,10 @@
       "skipped": false
     },
     {
-      "id": "vo_ff_aldric_shop_quarry_smithy",
-      "text": "Now that is the smell of honest industry! Anvils, ore carts, and a proper coal bunker \u2014 finally a workshop worthy of a master artificer.",
-      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/shop/vo_ff_aldric_shop_quarry_smithy.wav",
-      "duration_sec": 9.3698,
-      "sample_rate": 48000,
-      "channels": 1,
-      "engine": "chatterbox-turbo",
-      "voice": "aldric_rsc_baritone",
-      "fx": "clean",
-      "skipped": false
-    },
-    {
-      "id": "vo_ff_aldric_shop_garrison",
-      "text": "Fortifying the perimeter, are we? Hang the sentry bell high, sharpen the halberds, and do let me know if that straw dummy starts outproducing your smelters.",
-      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/shop/vo_ff_aldric_shop_garrison.wav",
-      "duration_sec": 9.1642,
-      "sample_rate": 48000,
-      "channels": 1,
-      "engine": "chatterbox-turbo",
-      "voice": "aldric_rsc_baritone",
-      "fx": "clean",
-      "skipped": false
-    },
-    {
-      "id": "vo_ff_aldric_shop_dragon_trophy",
-      "text": "Good heavens, dragon heraldry and a sky spyglass! Bold decor indeed \u2014 just pray the great beast overhead appreciates the flattery rather than taking offense.",
-      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/shop/vo_ff_aldric_shop_dragon_trophy.wav",
-      "duration_sec": 9.941,
-      "sample_rate": 48000,
-      "channels": 1,
-      "engine": "chatterbox-turbo",
-      "voice": "aldric_rsc_baritone",
-      "fx": "clean",
-      "skipped": false
-    },
-    {
-      "id": "vo_ff_aldric_shop_alchemist",
-      "text": "Ah, a proper alchemist's sanctum! Grimoires, bubbling cauldrons, and a celestial orrery \u2014 do keep the volatile tinctures well away from your lunch.",
-      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/shop/vo_ff_aldric_shop_alchemist.wav",
-      "duration_sec": 11.3607,
-      "sample_rate": 48000,
-      "channels": 1,
-      "engine": "chatterbox-turbo",
-      "voice": "aldric_rsc_baritone",
-      "fx": "clean",
-      "skipped": false
-    },
-    {
-      "id": "vo_ff_aldric_dragon_pet_reward",
-      "text": "Wait \u2014 did you actually climb up and pat a fire-breathing sky dragon?! [chuckle] You mad, magnificent apprentice! The Guild has awarded you the Dragon Head Trophy in sheer disbelief.",
-      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/shop/vo_ff_aldric_dragon_pet_reward.wav",
-      "duration_sec": 12.0195,
+      "id": "vo_ff_aldric_shop_tape_arcane_sanctum",
+      "text": "Collegium Arcana: Sanctum and Starfire. Refined, scholarly, and positively brimming with celestial poise \u2014 finally something civilized to listen to while charting the ley-lines.",
+      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/shop/vo_ff_aldric_shop_tape_arcane_sanctum.wav",
+      "duration_sec": 12.4914,
       "sample_rate": 48000,
       "channels": 1,
       "engine": "chatterbox-turbo",

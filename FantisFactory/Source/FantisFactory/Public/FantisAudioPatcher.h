@@ -69,6 +69,18 @@ enum class EFantisSpellElement : uint8
 };
 
 /**
+ * Custom FantisFactory Bardic Soundbox (Boombox) mixtape identifiers.
+ */
+enum class EFantisMixtapeId : uint8
+{
+	None = 0,
+	Medieval,
+	HearthTavern,
+	ClockworkBrass,
+	ArcaneSanctum
+};
+
+/**
  * Shipping-safe native audio overhaul, Wwise sci-fi/rocket suppression, acoustic machine/tool
  * playback manager, and custom medieval Boombox mixtape bridge.
  */
@@ -121,6 +133,11 @@ public:
 	static void StopTrackedLoop(
 		UAudioComponent* Comp,
 		float FadeOutSec = 0.25f);
+
+	static EFantisMixtapeId ResolveCustomMixtapeId(const UClass* TapeClass);
+	static int32 GetCustomTapeTrackCount(EFantisMixtapeId TapeId);
+	static const TCHAR* GetCustomTapeTrackPath(EFantisMixtapeId TapeId, int32 SongIndex);
+	static float GetCustomTapeTrackDuration(EFantisMixtapeId TapeId, int32 SongIndex);
 
 	static int32 GetMedievalTapeTrackCount();
 	static const TCHAR* GetMedievalTapeTrackPath(int32 SongIndex);

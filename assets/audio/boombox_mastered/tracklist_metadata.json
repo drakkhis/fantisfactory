@@ -78,5 +78,313 @@
       "sample_rate": 48000,
       "channels": 2
     }
-  ]
+  ],
+  "tapes": {
+    "Medieval": {
+      "tape_title": "Bard's Guild: Songs of the Realm",
+      "tracks": [
+        {
+          "index": 1,
+          "asset_name": "SW_FF_Tape_Medieval_01",
+          "title": "The Old Tower Inn",
+          "artist": "RandomMind",
+          "license": "CC0 1.0",
+          "duration_sec": 98.487,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 2,
+          "asset_name": "SW_FF_Tape_Medieval_02",
+          "title": "Market Day",
+          "artist": "RandomMind",
+          "license": "CC0 1.0",
+          "duration_sec": 136.774,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 3,
+          "asset_name": "SW_FF_Tape_Medieval_03",
+          "title": "The Bard's Tale",
+          "artist": "RandomMind",
+          "license": "CC0 1.0",
+          "duration_sec": 152.246,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 4,
+          "asset_name": "SW_FF_Tape_Medieval_04",
+          "title": "Minstrel Dance",
+          "artist": "RandomMind",
+          "license": "CC0 1.0",
+          "duration_sec": 137.628,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 5,
+          "asset_name": "SW_FF_Tape_Medieval_05",
+          "title": "Minstrel Guild",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 184.715,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 6,
+          "asset_name": "SW_FF_Tape_Medieval_06",
+          "title": "The Britons",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 305.994,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 7,
+          "asset_name": "SW_FF_Tape_Medieval_07",
+          "title": "Midnight Tale",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 155.455,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        }
+      ]
+    },
+    "HearthTavern": {
+      "tape_title": "Bard's Guild: Hearth & Tavern Ballads",
+      "tracks": [
+        {
+          "index": 1,
+          "asset_name": "SW_FF_Tape_HearthTavern_01",
+          "title": "Master of the Feast",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 224.561,
+          "lufs": -15.8,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 2,
+          "asset_name": "SW_FF_Tape_HearthTavern_02",
+          "title": "Village Consort",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 214.737,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 3,
+          "asset_name": "SW_FF_Tape_HearthTavern_03",
+          "title": "Folk Round",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 182.897,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 4,
+          "asset_name": "SW_FF_Tape_HearthTavern_04",
+          "title": "King's Feast",
+          "artist": "RandomMind",
+          "license": "CC0 1.0",
+          "duration_sec": 129.089,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 5,
+          "asset_name": "SW_FF_Tape_HearthTavern_05",
+          "title": "Harvest Season",
+          "artist": "RandomMind",
+          "license": "CC0 1.0",
+          "duration_sec": 212.673,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 6,
+          "asset_name": "SW_FF_Tape_HearthTavern_06",
+          "title": "Pippin the Hunchback",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 192.4,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 7,
+          "asset_name": "SW_FF_Tape_HearthTavern_07",
+          "title": "Celtic Impulse",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 156.525,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        }
+      ]
+    },
+    "ClockworkBrass": {
+      "tape_title": "Artificer's Guild: Clockwork & Brassworks",
+      "tracks": [
+        {
+          "index": 1,
+          "asset_name": "SW_FF_Tape_ClockworkBrass_01",
+          "title": "Industrial Revolution",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 143.83,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 2,
+          "asset_name": "SW_FF_Tape_ClockworkBrass_02",
+          "title": "Gaslamp Funworks",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 148.454,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 3,
+          "asset_name": "SW_FF_Tape_ClockworkBrass_03",
+          "title": "Professor Umlaut",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 209.029,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 4,
+          "asset_name": "SW_FF_Tape_ClockworkBrass_04",
+          "title": "Theory of Machines",
+          "artist": "Scott Buckley (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 198.227,
+          "lufs": -16.2,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 5,
+          "asset_name": "SW_FF_Tape_ClockworkBrass_05",
+          "title": "Juggernaut",
+          "artist": "Scott Buckley (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 220.677,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 6,
+          "asset_name": "SW_FF_Tape_ClockworkBrass_06",
+          "title": "Three Sheets to the Wind",
+          "artist": "Scott Buckley (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 199.477,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        }
+      ]
+    },
+    "ArcaneSanctum": {
+      "tape_title": "Collegium Arcana: Sanctum & Starfire",
+      "tracks": [
+        {
+          "index": 1,
+          "asset_name": "SW_FF_Tape_ArcaneSanctum_01",
+          "title": "Angevin",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 278.19,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 2,
+          "asset_name": "SW_FF_Tape_ArcaneSanctum_02",
+          "title": "Lord of the Land",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 185.43,
+          "lufs": -16.1,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 3,
+          "asset_name": "SW_FF_Tape_ArcaneSanctum_03",
+          "title": "Magic Forest",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 260.0,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 4,
+          "asset_name": "SW_FF_Tape_ArcaneSanctum_04",
+          "title": "Enchanted Valley",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 188.375,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 5,
+          "asset_name": "SW_FF_Tape_ArcaneSanctum_05",
+          "title": "Teller of the Tales",
+          "artist": "Kevin MacLeod (CC BY 4.0)",
+          "license": "CC BY 4.0",
+          "duration_sec": 207.469,
+          "lufs": -16.1,
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        {
+          "index": 6,
+          "asset_name": "SW_FF_Tape_ArcaneSanctum_06",
+          "title": "Rising Moon",
+          "artist": "RandomMind",
+          "license": "CC0 1.0",
+          "duration_sec": 222.072,
+          "lufs": -16.0,
+          "sample_rate": 48000,
+          "channels": 2
+        }
+      ]
+    }
+  }
 }

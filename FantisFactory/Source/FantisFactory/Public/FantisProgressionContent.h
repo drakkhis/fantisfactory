@@ -790,6 +790,66 @@ public:
 	USchematic_FF_Shop_MedievalMixtape();
 };
 
+/** Bard's Guild: Hearth & Tavern Ballads Boombox mixtape (7 lively medieval tavern & Celtic tracks). */
+UCLASS()
+class FANTISFACTORY_API UTape_FF_HearthTavern : public UFGTapeData
+{
+	GENERATED_BODY()
+
+public:
+	UTape_FF_HearthTavern();
+};
+
+/** Quartermaster Stall schematic unlocking UTape_FF_HearthTavern for 2 Guild Coupons. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Shop_HearthTavernTape : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_Shop_HearthTavernTape();
+};
+
+/** Artificer's Guild: Clockwork & Brassworks Boombox mixtape (6 steampunk brass & kinetic machine tracks). */
+UCLASS()
+class FANTISFACTORY_API UTape_FF_ClockworkBrass : public UFGTapeData
+{
+	GENERATED_BODY()
+
+public:
+	UTape_FF_ClockworkBrass();
+};
+
+/** Quartermaster Stall schematic unlocking UTape_FF_ClockworkBrass for 2 Guild Coupons. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Shop_ClockworkBrassTape : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_Shop_ClockworkBrassTape();
+};
+
+/** Collegium Arcana: Sanctum & Starfire Boombox mixtape (6 atmospheric arcane & medieval fantasy tracks). */
+UCLASS()
+class FANTISFACTORY_API UTape_FF_ArcaneSanctum : public UFGTapeData
+{
+	GENERATED_BODY()
+
+public:
+	UTape_FF_ArcaneSanctum();
+};
+
+/** Quartermaster Stall schematic unlocking UTape_FF_ArcaneSanctum for 2 Guild Coupons. */
+UCLASS()
+class FANTISFACTORY_API USchematic_FF_Shop_ArcaneSanctumTape : public UFGSchematic
+{
+	GENERATED_BODY()
+
+public:
+	USchematic_FF_Shop_ArcaneSanctumTape();
+};
+
 // ---------------------------------------------------------------------------
 // Phase 3 Buildables, Recipes & Quartermaster Stall Shop Packs
 // ---------------------------------------------------------------------------
@@ -1028,6 +1088,11 @@ public:
 	static void InitCustomSteamRecipeCDO(UFGRecipe* RecipeCDO, const FText& DisplayName, float DurationSec, float Priority);
 	static void InitCustomAlternateSchematicCDO(UFGSchematic* SchemCDO, const FText& DisplayName, const FText& Desc, int32 TechTier);
 	static void InitShopTapeSchematicCDO(UFGSchematic* SchemCDO);
+	static void InitCustomShopTapeSchematicCDO(
+		UFGSchematic* SchemCDO,
+		const FText& DisplayName,
+		const FText& Description,
+		float MenuPriority);
 
 	struct FRecipeIngredientSpec
 	{

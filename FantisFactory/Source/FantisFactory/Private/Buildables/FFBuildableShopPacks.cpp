@@ -94,6 +94,21 @@ bool TryPlayAldricShopPackUnlockVO(UWorld* World, const TSubclassOf<UFGSchematic
 		AssetPath = TEXT("/FantisFactoryMedia/Audio/VO/Shop/VO_FF_Aldric_Shop_Alchemist.VO_FF_Aldric_Shop_Alchemist");
 		Subtitle = TEXT("Ah, a proper alchemist's sanctum! Grimoires, bubbling cauldrons, and a celestial orrery — do keep the volatile tinctures well away from your lunch.");
 	}
+	else if (SchematicClass == USchematic_FF_Shop_HearthTavernTape::StaticClass())
+	{
+		AssetPath = TEXT("/FantisFactoryMedia/Audio/VO/Shop/VO_FF_Aldric_Shop_Tape_HearthTavern.VO_FF_Aldric_Shop_Tape_HearthTavern");
+		Subtitle = TEXT("Ah, Hearth and Tavern Ballads! Nothing lifts a weary artificer's spirits quite like fiddle and lute — just keep the ale mugs off the conveyor rollers.");
+	}
+	else if (SchematicClass == USchematic_FF_Shop_ClockworkBrassTape::StaticClass())
+	{
+		AssetPath = TEXT("/FantisFactoryMedia/Audio/VO/Shop/VO_FF_Aldric_Shop_Tape_ClockworkBrass.VO_FF_Aldric_Shop_Tape_ClockworkBrass");
+		Subtitle = TEXT("Clockwork and Brassworks — now that is music with proper gears behind it! Marching brass and thunderous pistons to keep your foundry humming on beat.");
+	}
+	else if (SchematicClass == USchematic_FF_Shop_ArcaneSanctumTape::StaticClass())
+	{
+		AssetPath = TEXT("/FantisFactoryMedia/Audio/VO/Shop/VO_FF_Aldric_Shop_Tape_ArcaneSanctum.VO_FF_Aldric_Shop_Tape_ArcaneSanctum");
+		Subtitle = TEXT("Collegium Arcana: Sanctum and Starfire. Refined, scholarly, and positively brimming with celestial poise — finally something civilized to listen to while charting the ley-lines.");
+	}
 
 	if (!AssetPath || !Subtitle)
 	{

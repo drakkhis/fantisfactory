@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import os
 import shutil
+import socket
 import subprocess
 import time
 import zipfile
@@ -17,6 +18,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import requests
+import urllib3.util.connection as urllib3_cn
+
+# Force IPv4 so hosts with flaky IPv6 TLS (e.g. incompetech.com) connect reliably.
+urllib3_cn.allowed_gai_family = lambda: socket.AF_INET
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 AUDIO_ROOT = REPO_ROOT / "assets" / "audio"
@@ -573,6 +578,199 @@ BOOMBOX_SOURCES: tuple[AudioSourceSpec, ...] = (
         download_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Midnight%20Tale.mp3",
         notes="Warm acoustic lute & guitar fireside ballad (ISRC USUAN1400023)",
     ),
+    # --- Tape 2: Bard's Guild — Hearth & Tavern Ballads (7 tracks) ---
+    AudioSourceSpec(
+        filename="t2_01_Master_of_the_Feast.mp3",
+        category="boombox",
+        title="Master of the Feast",
+        artist="Kevin MacLeod",
+        license_name="CC BY 4.0",
+        source_page="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400019",
+        download_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Master%20of%20the%20Feast.mp3",
+        notes="Lively tavern feasting — crumhorns, lute, zither & drums",
+    ),
+    AudioSourceSpec(
+        filename="t2_02_Village_Consort.mp3",
+        category="boombox",
+        title="Village Consort",
+        artist="Kevin MacLeod",
+        license_name="CC BY 4.0",
+        source_page="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100843",
+        download_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Village%20Consort.mp3",
+        notes="Relaxed medieval village guitar, recorders & gemshorn",
+    ),
+    AudioSourceSpec(
+        filename="t2_03_Folk_Round.mp3",
+        category="boombox",
+        title="Folk Round",
+        artist="Kevin MacLeod",
+        license_name="CC BY 4.0",
+        source_page="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100357",
+        download_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Folk%20Round.mp3",
+        notes="Medieval campfire round — violin, recorder, guitar & accordion",
+    ),
+    AudioSourceSpec(
+        filename="t2_04_Kings_Feast.mp3",
+        category="boombox",
+        title="King's Feast",
+        artist="RandomMind",
+        license_name="CC0 1.0",
+        source_page="https://opengameart.org/content/medieval-kings-feast",
+        download_url="https://opengameart.org/sites/default/files/Kings_Feast.mp3",
+        notes="Grand celebratory royal banquet brass & strings",
+    ),
+    AudioSourceSpec(
+        filename="t2_05_Harvest_Season.mp3",
+        category="boombox",
+        title="Harvest Season",
+        artist="RandomMind",
+        license_name="CC0 1.0",
+        source_page="https://opengameart.org/content/medieval-harvest-season",
+        download_url="https://opengameart.org/sites/default/files/harvestseason_1.mp3",
+        notes="Warm rustic medieval countryside melody",
+    ),
+    AudioSourceSpec(
+        filename="t2_06_Pippin_the_Hunchback.mp3",
+        category="boombox",
+        title="Pippin the Hunchback",
+        artist="Kevin MacLeod",
+        license_name="CC BY 4.0",
+        source_page="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400005",
+        download_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Pippin%20the%20Hunchback.mp3",
+        notes="Lively medieval lute, flute, guitar & roving bard tavern drums",
+    ),
+    AudioSourceSpec(
+        filename="t2_07_Celtic_Impulse.mp3",
+        category="boombox",
+        title="Celtic Impulse",
+        artist="Kevin MacLeod",
+        license_name="CC BY 4.0",
+        source_page="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100297",
+        download_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Celtic%20Impulse.mp3",
+        notes="Hammered dulcimer, harp, bouzouki & tin whistle",
+    ),
+    # --- Tape 3: Artificer's Guild — Clockwork & Brassworks (6 tracks) ---
+    AudioSourceSpec(
+        filename="t3_01_Industrial_Revolution.mp3",
+        category="boombox",
+        title="Industrial Revolution",
+        artist="Kevin MacLeod",
+        license_name="CC BY 4.0",
+        source_page="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100811",
+        download_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Industrial%20Revolution.mp3",
+        notes="Steampunk orchestral — pipe organ, cello, trombones, tubas & percussion",
+    ),
+    AudioSourceSpec(
+        filename="t3_02_Gaslamp_Funworks.mp3",
+        category="boombox",
+        title="Gaslamp Funworks",
+        artist="Kevin MacLeod",
+        license_name="CC BY 4.0",
+        source_page="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100826",
+        download_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gaslamp%20Funworks.mp3",
+        notes="Whimsical Victorian steampunk workshop — brass, organ & glockenspiel",
+    ),
+    AudioSourceSpec(
+        filename="t3_03_Professor_Umlaut.mp3",
+        category="boombox",
+        title="Professor Umlaut",
+        artist="Kevin MacLeod",
+        license_name="CC BY 4.0",
+        source_page="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500037",
+        download_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Professor%20Umlaut.mp3",
+        notes="Fast mad-artificer clockwork strings & xylophone",
+    ),
+    AudioSourceSpec(
+        filename="t3_04_Theory_of_Machines.mp3",
+        category="boombox",
+        title="Theory of Machines",
+        artist="Scott Buckley",
+        license_name="CC BY 4.0",
+        source_page="https://www.scottbuckley.com.au/library/theory-of-machines/",
+        download_url="https://www.scottbuckley.com.au/library/wp-content/uploads/2017/02/sb_theoryofmachines.mp3",
+        notes="Driving mechanical/industrial orchestral clockwork groove",
+    ),
+    AudioSourceSpec(
+        filename="t3_05_Juggernaut.mp3",
+        category="boombox",
+        title="Juggernaut",
+        artist="Scott Buckley",
+        license_name="CC BY 4.0",
+        source_page="https://www.scottbuckley.com.au/library/juggernaut/",
+        download_url="https://www.scottbuckley.com.au/library/wp-content/uploads/2022/07/Juggernaut.mp3",
+        notes="Heavy chugging strings & booming brass — steam locomotive / forge energy",
+    ),
+    AudioSourceSpec(
+        filename="t3_06_Three_Sheets_to_the_Wind.mp3",
+        category="boombox",
+        title="Three Sheets to the Wind",
+        artist="Scott Buckley",
+        license_name="CC BY 4.0",
+        source_page="https://www.scottbuckley.com.au/library/three-sheets-to-the-wind/",
+        download_url="https://www.scottbuckley.com.au/library/wp-content/uploads/2023/03/ThreeSheetsToTheWind.mp3",
+        notes="Jaunty airship-crew / dockyard brass & strings",
+    ),
+    # --- Tape 4: Collegium Arcana — Sanctum & Starfire (6 tracks) ---
+    AudioSourceSpec(
+        filename="t4_01_Angevin.mp3",
+        category="boombox",
+        title="Angevin",
+        artist="Kevin MacLeod",
+        license_name="CC BY 4.0",
+        source_page="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200110",
+        download_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Angevin.mp3",
+        notes="Graceful Renaissance flute, lute & ethereal choir",
+    ),
+    AudioSourceSpec(
+        filename="t4_02_Lord_of_the_Land.mp3",
+        category="boombox",
+        title="Lord of the Land",
+        artist="Kevin MacLeod",
+        license_name="CC BY 4.0",
+        source_page="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400022",
+        download_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lord%20of%20the%20Land.mp3",
+        notes="Mysterious medieval exploration — lute, flute & drums",
+    ),
+    AudioSourceSpec(
+        filename="t4_03_Magic_Forest.mp3",
+        category="boombox",
+        title="Magic Forest",
+        artist="Kevin MacLeod",
+        license_name="CC BY 4.0",
+        source_page="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100637",
+        download_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Magic%20Forest.mp3",
+        notes="Enchanted cello, violin & arcane shimmer",
+    ),
+    AudioSourceSpec(
+        filename="t4_04_Enchanted_Valley.mp3",
+        category="boombox",
+        title="Enchanted Valley",
+        artist="Kevin MacLeod",
+        license_name="CC BY 4.0",
+        source_page="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200093",
+        download_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Enchanted%20Valley.mp3",
+        notes="Celesta, flutes, clarinets & soaring magical strings",
+    ),
+    AudioSourceSpec(
+        filename="t4_05_Teller_of_the_Tales.mp3",
+        category="boombox",
+        title="Teller of the Tales",
+        artist="Kevin MacLeod",
+        license_name="CC BY 4.0",
+        source_page="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600049",
+        download_url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Teller%20of%20the%20Tales.mp3",
+        notes="Intimate ancient plucked lute/guitar duet",
+    ),
+    AudioSourceSpec(
+        filename="t4_06_Rising_Moon.mp3",
+        category="boombox",
+        title="Rising Moon",
+        artist="RandomMind",
+        license_name="CC0 1.0",
+        source_page="https://opengameart.org/content/fantasy-rising-moon",
+        download_url="https://opengameart.org/sites/default/files/Rising_Moon.mp3",
+        notes="Serene nocturnal fantasy ambience",
+    ),
 )
 
 
@@ -637,8 +835,9 @@ def write_licenses_md(all_specs: list[AudioSourceSpec]) -> None:
     lines.extend([
         "",
         "### Required CC-BY 4.0 Music Attribution Notices",
-        "- *\"Minstrel Guild\"*, *\"The Britons\"*, and *\"Midnight Tale\"* by **Kevin MacLeod** ([incompetech.com](https://incompetech.com)) — Licensed under **Creative Commons: By Attribution 4.0** ([creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)).",
-        "- *\"The Old Tower Inn\"*, *\"Market Day\"*, *\"The Bard's Tale\"*, and *\"Minstrel Dance\"* by **RandomMind** — Dedicated to the public domain under **CC0 1.0 Universal**.",
+        "- Kevin MacLeod tracks (*\"Minstrel Guild\"*, *\"The Britons\"*, *\"Midnight Tale\"*, *\"Master of the Feast\"*, *\"Village Consort\"*, *\"Folk Round\"*, *\"Pippin the Hunchback\"*, *\"Celtic Impulse\"*, *\"Industrial Revolution\"*, *\"Gaslamp Funworks\"*, *\"Professor Umlaut\"*, *\"Angevin\"*, *\"Lord of the Land\"*, *\"Magic Forest\"*, *\"Enchanted Valley\"*, *\"Teller of the Tales\"*) by **Kevin MacLeod** ([incompetech.com](https://incompetech.com)) — Licensed under **Creative Commons: By Attribution 4.0** ([creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)).",
+        "- *\"Theory of Machines\"*, *\"Juggernaut\"*, and *\"Three Sheets to the Wind\"* by **Scott Buckley** ([scottbuckley.com.au](https://www.scottbuckley.com.au)) — Released under **Creative Commons: By Attribution 4.0** ([creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)).",
+        "- *\"The Old Tower Inn\"*, *\"Market Day\"*, *\"The Bard's Tale\"*, *\"Minstrel Dance\"*, *\"King's Feast\"*, *\"Harvest Season\"*, and *\"Rising Moon\"* by **RandomMind** — Dedicated to the public domain under **CC0 1.0 Universal**.",
         "",
         "## Acoustic Foley & Historic Machine Recordings (`sfx_raw`)",
         "",

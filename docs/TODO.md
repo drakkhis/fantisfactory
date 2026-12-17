@@ -6,8 +6,6 @@ Active backlog and community suggestions for upcoming **FantisFactory** releases
 
 ## 1. Active Community Suggestions & Feature Backlog
 
-- [ ] **Additional Medieval Boombox Mixtapes / Longer Tracks** *(`2026-12-08` by `babyjeus` in `#suggestion-box` → `Medeival music tape`, Thread `1577350611408658464`, Msg `1579878544127959051`)*
-  - Add more royalty-free medieval/fantasy mixtapes or longer tracks for the **Bardic Soundbox**.
 - [ ] **Pioneer Apprentice Skin / Outfits & PSW Mod Review** *(`2026-12-01` & `2026-12-12` by `babyjeus` in `#suggestion-box` → `Pioneer skin` `1577357796549206209` & `Partner Mod ideas` `1581105383689297970`)*
   - Full 3P Pioneer medieval apprentice outfit (planned for late-Beta / `1.0`), plus review the **PSW** mod for outfit/compatibility ideas.
 - [ ] **Optional Visual Polish:**
@@ -16,8 +14,9 @@ Active backlog and community suggestions for upcoming **FantisFactory** releases
 
 ---
 
-## 2. Recently Completed (Shipped in `v0.6.7`–`v0.8.1`)
+## 2. Recently Completed (Shipped in `v0.6.7`–`v0.8.2` + Queued for Next Build)
 
+- [x] **3 New Royalty-Free Bardic Soundbox (Boombox) Mixtapes (19 Full-Length Tracks, Custom Cassette Art & 3 Master Aldric Unlock VOs):** *Bard's Guild: Hearth & Tavern Ballads*, *Artificer's Guild: Clockwork & Brassworks*, and *Collegium Arcana: Sanctum & Starfire* (`2` Guild Coupons each in the Quartermaster Stall) *(Thread `1577350611408658464`, Built & committed for next release)*
 - [x] **Manta Dragon Volumetric Fire Breath, Dragon Roar SFX, Vanilla Manta Whale Sound Suppression, Inventory Icon Readability Overhaul (48 Hero Re-Renders + 788 Global Contrast/Rim Pass + Vanilla Somersloop/Mercer Sphere Icons Restored) & Master Aldric Guild Shop Pack Unlock VO** *(Thread `1579681211083915424`, Shipped `v0.8.1` + `FantisFactoryMedia v1.1.0` + `FantisFactoryIcons v1.1.0`)*
 - [x] **5 New Guild Shop Architecture & Decor Packs (25 High-Poly Props) + "Pet the Sky Dragon" Free Trophy Unlock + 3-Plugin Asset Split (`FantisFactory`, `FantisFactoryMedia`, `FantisFactoryIcons`)** *(Thread `1580819243535171624`, Shipped `v0.8.0`)*
 

@@ -25,29 +25,116 @@ constexpr FMixtapeTrackEntry kMedievalTapeTracks[] = {
 	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_Medieval_06.SW_FF_Tape_Medieval_06"), 305.994f },
 	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_Medieval_07.SW_FF_Tape_Medieval_07"), 155.455f },
 };
+
+constexpr FMixtapeTrackEntry kHearthTavernTapeTracks[] = {
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_HearthTavern_01.SW_FF_Tape_HearthTavern_01"), 224.561f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_HearthTavern_02.SW_FF_Tape_HearthTavern_02"), 214.737f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_HearthTavern_03.SW_FF_Tape_HearthTavern_03"), 182.897f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_HearthTavern_04.SW_FF_Tape_HearthTavern_04"), 129.089f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_HearthTavern_05.SW_FF_Tape_HearthTavern_05"), 212.673f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_HearthTavern_06.SW_FF_Tape_HearthTavern_06"), 192.400f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_HearthTavern_07.SW_FF_Tape_HearthTavern_07"), 156.525f },
+};
+
+constexpr FMixtapeTrackEntry kClockworkBrassTapeTracks[] = {
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_ClockworkBrass_01.SW_FF_Tape_ClockworkBrass_01"), 143.830f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_ClockworkBrass_02.SW_FF_Tape_ClockworkBrass_02"), 148.454f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_ClockworkBrass_03.SW_FF_Tape_ClockworkBrass_03"), 209.029f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_ClockworkBrass_04.SW_FF_Tape_ClockworkBrass_04"), 198.227f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_ClockworkBrass_05.SW_FF_Tape_ClockworkBrass_05"), 220.677f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_ClockworkBrass_06.SW_FF_Tape_ClockworkBrass_06"), 199.477f },
+};
+
+constexpr FMixtapeTrackEntry kArcaneSanctumTapeTracks[] = {
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_ArcaneSanctum_01.SW_FF_Tape_ArcaneSanctum_01"), 278.190f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_ArcaneSanctum_02.SW_FF_Tape_ArcaneSanctum_02"), 185.430f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_ArcaneSanctum_03.SW_FF_Tape_ArcaneSanctum_03"), 260.000f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_ArcaneSanctum_04.SW_FF_Tape_ArcaneSanctum_04"), 188.375f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_ArcaneSanctum_05.SW_FF_Tape_ArcaneSanctum_05"), 207.469f },
+	{ TEXT("/FantisFactoryMedia/Audio/Boombox/SW_FF_Tape_ArcaneSanctum_06.SW_FF_Tape_ArcaneSanctum_06"), 222.072f },
+};
+
+TArrayView<const FMixtapeTrackEntry> GetMixtapeTrackView(const EFantisMixtapeId TapeId)
+{
+	switch (TapeId)
+	{
+	case EFantisMixtapeId::Medieval:
+		return MakeArrayView(kMedievalTapeTracks, UE_ARRAY_COUNT(kMedievalTapeTracks));
+	case EFantisMixtapeId::HearthTavern:
+		return MakeArrayView(kHearthTavernTapeTracks, UE_ARRAY_COUNT(kHearthTavernTapeTracks));
+	case EFantisMixtapeId::ClockworkBrass:
+		return MakeArrayView(kClockworkBrassTapeTracks, UE_ARRAY_COUNT(kClockworkBrassTapeTracks));
+	case EFantisMixtapeId::ArcaneSanctum:
+		return MakeArrayView(kArcaneSanctumTapeTracks, UE_ARRAY_COUNT(kArcaneSanctumTapeTracks));
+	default:
+		return {};
+	}
+}
 } // namespace
+
+EFantisMixtapeId FFantisAudioPatcher::ResolveCustomMixtapeId(const UClass* TapeClass)
+{
+	if (!TapeClass)
+	{
+		return EFantisMixtapeId::None;
+	}
+	if (TapeClass == UTape_FF_MedievalMixtape::StaticClass())
+	{
+		return EFantisMixtapeId::Medieval;
+	}
+	if (TapeClass == UTape_FF_HearthTavern::StaticClass())
+	{
+		return EFantisMixtapeId::HearthTavern;
+	}
+	if (TapeClass == UTape_FF_ClockworkBrass::StaticClass())
+	{
+		return EFantisMixtapeId::ClockworkBrass;
+	}
+	if (TapeClass == UTape_FF_ArcaneSanctum::StaticClass())
+	{
+		return EFantisMixtapeId::ArcaneSanctum;
+	}
+	return EFantisMixtapeId::None;
+}
+
+int32 FFantisAudioPatcher::GetCustomTapeTrackCount(const EFantisMixtapeId TapeId)
+{
+	return GetMixtapeTrackView(TapeId).Num();
+}
+
+const TCHAR* FFantisAudioPatcher::GetCustomTapeTrackPath(const EFantisMixtapeId TapeId, const int32 SongIndex)
+{
+	const TArrayView<const FMixtapeTrackEntry> Tracks = GetMixtapeTrackView(TapeId);
+	if (SongIndex < 0 || SongIndex >= Tracks.Num())
+	{
+		return nullptr;
+	}
+	return Tracks[SongIndex].AssetPath;
+}
+
+float FFantisAudioPatcher::GetCustomTapeTrackDuration(const EFantisMixtapeId TapeId, const int32 SongIndex)
+{
+	const TArrayView<const FMixtapeTrackEntry> Tracks = GetMixtapeTrackView(TapeId);
+	if (SongIndex < 0 || SongIndex >= Tracks.Num())
+	{
+		return 0.0f;
+	}
+	return Tracks[SongIndex].DurationSeconds;
+}
 
 int32 FFantisAudioPatcher::GetMedievalTapeTrackCount()
 {
-	return static_cast<int32>(UE_ARRAY_COUNT(kMedievalTapeTracks));
+	return GetCustomTapeTrackCount(EFantisMixtapeId::Medieval);
 }
 
 const TCHAR* FFantisAudioPatcher::GetMedievalTapeTrackPath(const int32 SongIndex)
 {
-	if (SongIndex < 0 || SongIndex >= GetMedievalTapeTrackCount())
-	{
-		return nullptr;
-	}
-	return kMedievalTapeTracks[SongIndex].AssetPath;
+	return GetCustomTapeTrackPath(EFantisMixtapeId::Medieval, SongIndex);
 }
 
 float FFantisAudioPatcher::GetMedievalTapeTrackDuration(const int32 SongIndex)
 {
-	if (SongIndex < 0 || SongIndex >= GetMedievalTapeTrackCount())
-	{
-		return 0.0f;
-	}
-	return kMedievalTapeTracks[SongIndex].DurationSeconds;
+	return GetCustomTapeTrackDuration(EFantisMixtapeId::Medieval, SongIndex);
 }
 
 #if !UE_SERVER
@@ -2570,8 +2657,13 @@ void FFantisAudioPatcher::HandleBoomboxStart(AFGBoomBoxPlayer* Player, const int
 		return;
 	}
 
-	const TCHAR* TrackPath = GetMedievalTapeTrackPath(SongIndex);
-	const float TrackDur = GetMedievalTapeTrackDuration(SongIndex);
+	const EFantisMixtapeId TapeId = ResolveCustomMixtapeId(Player->mState.mCurrentTape);
+	if (TapeId == EFantisMixtapeId::None)
+	{
+		return;
+	}
+	const TCHAR* TrackPath = GetCustomTapeTrackPath(TapeId, SongIndex);
+	const float TrackDur = GetCustomTapeTrackDuration(TapeId, SongIndex);
 	USoundWave* Wave = LoadSoundWaveCached(TrackPath);
 	if (!IsValid(Wave) || TrackDur <= 0.1f)
 	{
@@ -3258,7 +3350,7 @@ void FFantisAudioPatcher::InstallRuntimeHooks()
 		AFGBoomBoxPlayer::StartPlayingNoNotify,
 		[](auto& Scope, AFGBoomBoxPlayer* Self, const int32 song, const int32 offsetMs)
 		{
-			if (IsValid(Self) && Self->mState.mCurrentTape == UTape_FF_MedievalMixtape::StaticClass())
+			if (IsValid(Self) && ResolveCustomMixtapeId(Self->mState.mCurrentTape) != EFantisMixtapeId::None)
 			{
 				HandleBoomboxStart(Self, song, offsetMs);
 				Scope.Cancel();
@@ -3270,7 +3362,7 @@ void FFantisAudioPatcher::InstallRuntimeHooks()
 		[](auto& Scope, AFGBoomBoxPlayer* Self)
 		{
 			if (IsValid(Self)
-				&& (Self->mState.mCurrentTape == UTape_FF_MedievalMixtape::StaticClass()
+				&& (ResolveCustomMixtapeId(Self->mState.mCurrentTape) != EFantisMixtapeId::None
 					|| GBoomboxPlaybacks.Contains(Self)))
 			{
 				HandleBoomboxStop(Self);
