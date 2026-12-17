@@ -686,7 +686,7 @@ void GetBusOptionKeys(
 		break;
 	case EFantisAudioBus::Dialogue:
 		OutUsesSfxMaster = false;
-		OutCategoryKey = TEXT("RTPC.VO_Bus_Volume");
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Dialogue");
 		break;
 	case EFantisAudioBus::Music:
 		OutUsesSfxMaster = false;
@@ -694,7 +694,7 @@ void GetBusOptionKeys(
 		break;
 	case EFantisAudioBus::UI:
 		OutUsesSfxMaster = false;
-		OutCategoryKey = TEXT("RTPC.UI_Bus_Volume");
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_UI");
 		break;
 	case EFantisAudioBus::Creatures:
 		OutCategoryKey = TEXT("RTPC.Menu_Volume_Creatures");
@@ -754,7 +754,7 @@ void GetBusOptionKeys(
 		break;
 	case EFantisAudioBus::Constructor:
 		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
-		OutItemKey = TEXT("RTPC.Doors_Bus_Volume"); // Vanilla US_ConstructorVolume StrId in Satisfactory 1.2
+		OutItemKey = TEXT("RTPC.Constructor_Bus_Volume");
 		break;
 	case EFantisAudioBus::Assembler:
 		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
@@ -885,14 +885,14 @@ float ComputeEffectiveVolumeForBus(const EFantisAudioBus Bus, const float ExtraG
 		return 0.0f;
 	}
 
-	const float Master = ReadFloatAudioOption(Settings, TEXT("RTPC.Master_Bus_Volume"));
+	const float Master = ReadFloatAudioOption(Settings, TEXT("RTPC.Menu_Volume_Master"));
 
 	bool bUsesSfxMaster = true;
 	const TCHAR* CatKey = nullptr;
 	const TCHAR* ItemKey = nullptr;
 	GetBusOptionKeys(Bus, bUsesSfxMaster, CatKey, ItemKey);
 
-	const float Sfx = bUsesSfxMaster ? ReadFloatAudioOption(Settings, TEXT("RTPC.SFX_Bus_Volume")) : 1.0f;
+	const float Sfx = bUsesSfxMaster ? ReadFloatAudioOption(Settings, TEXT("RTPC.Menu_Volume_SoundEffects")) : 1.0f;
 	const float CategoryVol = CatKey ? ReadFloatAudioOption(Settings, CatKey) : 1.0f;
 	const float ItemVol = ItemKey ? ReadFloatAudioOption(Settings, ItemKey) : 1.0f;
 	return FantisAudioCore::ComputeEffectiveVolume(Master, Sfx, CategoryVol, ItemVol, ExtraGain);
