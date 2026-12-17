@@ -55,6 +55,7 @@
 #include "Resources/FGItemDescriptor.h"
 #include "Unlocks/FGUnlock.h"
 #include "Unlocks/FGUnlockGiveItem.h"
+#include "Unlocks/FGUnlockInfoOnly.h"
 #include "Unlocks/FGUnlockRecipe.h"
 #include "Unlocks/FGUnlockSchematic.h"
 #include "UObject/Package.h"
@@ -3831,6 +3832,13 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactoryIcons/Tier05/Icons/T_Icon_CrudeAether_256.T_Icon_CrudeAether_256"),
 		  TEXT("/FantisFactoryIcons/Tier05/Icons/T_Icon_CrudeAether_512.T_Icon_CrudeAether_512"),
 		  TEXT("Desc_LiquidOil") },
+		{ TEXT("/Game/FactoryGame/Resource/RawResources/Geyser/Desc_Geyser.Desc_Geyser_C"),
+		  TEXT("Geothermal Ley-Vent"), TEXT("Ley-Vent"),
+		  TEXT("Pressurized volcanic steam fissure tapped by Geothermal Vent Taps for perpetual fuel-free power."),
+		  nullptr,
+		  TEXT("/FantisFactoryIcons/Tier05/Icons/T_Icon_GeothermalVentTap_256.T_Icon_GeothermalVentTap_256"),
+		  TEXT("/FantisFactoryIcons/Tier05/Icons/T_Icon_GeothermalVentTap_512.T_Icon_GeothermalVentTap_512"),
+		  TEXT("Desc_Geyser") },
 		{ TEXT("/Game/FactoryGame/Resource/Parts/HeavyOilResidue/Desc_HeavyOilResidue.Desc_HeavyOilResidue_C"),
 		  TEXT("Philosophical Mercury"), TEXT("Mercury"),
 		  TEXT("Lustrous violet-silver alchemical residue separated during primary distillation. Refined into volatile spirits or kiln-fired cinder."),
@@ -6731,6 +6739,81 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		TEXT("Alchemical Distillation"),
 		TEXT("Attunes your Dowsing Compass to underground Crude Aether wells and unlocks the Ley-Line Extractor, Distillation Alembic, Tempered Alchemical Glass, Elastic Resin, Distilled Aether Spirits, Philosophical Mercury, Alchemical Cinder steam firing, and Steam-Forged Boiler Plates."),
 		{}, -1.0f, TEXT("Schematic_5-1"));
+
+	// Patch UFGUnlockInfoOnly cards on milestones & research schematics so Heavy Oil Residue,
+	// Polymer Resin, New Shop Products, and Build Gun upgrade cards display fantasy icons & text.
+	{
+		auto PatchSchematicInfoOnlyUnlocks = [](const TCHAR* SchemPath, const TCHAR* Label)
+		{
+			UClass* SchemCls = LoadGenericClass(SchemPath, UFGSchematic::StaticClass(), Label);
+			UFGSchematic* SchemCDO = SchemCls ? Cast<UFGSchematic>(SchemCls->GetDefaultObject()) : nullptr;
+			if (!SchemCDO)
+			{
+				return;
+			}
+			for (const TObjectPtr<UFGUnlock>& Unlock : SchemCDO->mUnlocks)
+			{
+				UFGUnlockInfoOnly* Info = Cast<UFGUnlockInfoOnly>(Unlock.Get());
+				if (!IsValid(Info))
+				{
+					continue;
+				}
+				const FString OrigName = Info->mUnlockName.ToString();
+				if (OrigName.Contains(TEXT("Heavy Oil Residue"), ESearchCase::IgnoreCase))
+				{
+					Info->mUnlockName = FText::FromString(TEXT("Philosophical Mercury"));
+					Info->mUnlockDescription = FText::FromString(TEXT(
+						"Lustrous violet-silver alchemical byproduct of Tempered Alchemical Glass and Elastic Resin distillation. Refined into Distilled Aether Spirits or kiln-fired Alchemical Cinder."));
+#if !UE_SERVER
+					FFantisIconPatcher::RegisterAndApplyUnlockInfoIcons(
+						Info,
+						TEXT("/FantisFactoryIcons/Tier05/Icons/T_Icon_PhilosophicalMercury_512.T_Icon_PhilosophicalMercury_512"),
+						TEXT("/FantisFactoryIcons/Tier05/Icons/T_Icon_PhilosophicalMercury_256.T_Icon_PhilosophicalMercury_256"),
+						TEXT("UnlockInfo_PhilosophicalMercury"));
+#endif
+				}
+				else if (OrigName.Contains(TEXT("Polymer Resin"), ESearchCase::IgnoreCase))
+				{
+					Info->mUnlockName = FText::FromString(TEXT("Alchemical Amber Resin"));
+					Info->mUnlockDescription = FText::FromString(TEXT(
+						"Solidified amber distillation sediment produced alongside Distilled Aether Spirits. Washed with Pure Spring Water to synthesize residual Tempered Alchemical Glass and Elastic Resin."));
+#if !UE_SERVER
+					FFantisIconPatcher::RegisterAndApplyUnlockInfoIcons(
+						Info,
+						TEXT("/FantisFactoryIcons/Tier05/Icons/T_Icon_AlchemicalAmberResin_512.T_Icon_AlchemicalAmberResin_512"),
+						TEXT("/FantisFactoryIcons/Tier05/Icons/T_Icon_AlchemicalAmberResin_256.T_Icon_AlchemicalAmberResin_256"),
+						TEXT("UnlockInfo_AlchemicalAmberResin"));
+#endif
+				}
+				else if (OrigName.Contains(TEXT("New Shop Products"), ESearchCase::IgnoreCase))
+				{
+					Info->mUnlockName = FText::FromString(TEXT("New Quartermaster Wares!"));
+					Info->mUnlockDescription = FText::FromString(TEXT(
+						"New guild blueprints, materials, and supplies are now available in the Quartermaster Stall upon completing this milestone."));
+				}
+				else if (OrigName.Contains(TEXT("Customizer"), ESearchCase::IgnoreCase))
+				{
+					Info->mUnlockName = FText::FromString(TEXT("Artificer's Wand Upgrade: Guild Customizer"));
+					Info->mUnlockDescription = FText::FromString(TEXT(
+						"Adds the Guild Customizer tab to your Build Menu, granting access to timber, masonry, iron, marble, and heraldic finishes acquired from the Quartermaster Stall."));
+				}
+				else if (OrigName.Contains(TEXT("Blueprints"), ESearchCase::IgnoreCase))
+				{
+					Info->mUnlockName = FText::FromString(TEXT("Artificer's Wand Upgrade: Guild Blueprints"));
+					Info->mUnlockDescription = FText::FromString(TEXT(
+						"Adds the Blueprints tab to your Build Menu so apprentices can organize and stamp workshop layouts drafted in the Drafting Pavilion."));
+				}
+			}
+		};
+
+		PatchSchematicInfoOnlyUnlocks(kSchematic5_1Path, TEXT("InfoOnly_5-1"));
+		PatchSchematicInfoOnlyUnlocks(kSchematic3_4Path, TEXT("InfoOnly_3-4"));
+		PatchSchematicInfoOnlyUnlocks(TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_2-5.Schematic_2-5_C"), TEXT("InfoOnly_2-5"));
+		PatchSchematicInfoOnlyUnlocks(kSchematic4_5Path, TEXT("InfoOnly_4-5"));
+		PatchSchematicInfoOnlyUnlocks(TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_2.Research_Caterium_2_C"), TEXT("InfoOnly_Cat2"));
+		PatchSchematicInfoOnlyUnlocks(TEXT("/Game/FactoryGame/Schematics/Research/Quartz_RS/Research_Quartz_1_1.Research_Quartz_1_1_C"), TEXT("InfoOnly_Qtz11"));
+		PatchSchematicInfoOnlyUnlocks(TEXT("/Game/FactoryGame/Schematics/Research/Quartz_RS/Research_Quartz_1_2.Research_Quartz_1_2_C"), TEXT("InfoOnly_Qtz12"));
+	}
 	AppendRecipeUnlockToSchematic(
 		kSchematic5_1Path,
 		UnlockRecipeBPClass,

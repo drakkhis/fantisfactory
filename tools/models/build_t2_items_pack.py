@@ -445,53 +445,88 @@ def build_riveted_iron_plate() -> None:
     iron, steel, brass = mats["M_FF_WroughtIron"], mats["M_FF_MithrilSteel"], mats["M_FF_Brass"]
     parts: list[bpy.types.Object] = []
 
-    # Heavy hammered wrought-iron base plate + stepped crucible-steel inner armor deck (zero wood)
-    parts.append(mp.create_part("RivPlate_Base", mp.bm_box((0.0, 0.0, 0.024), (0.58, 0.44, 0.044)), iron, col, 0.006, bevel_segments=1))
-    parts.append(mp.create_part("RivPlate_Deck", mp.bm_box((0.0, 0.0, 0.052), (0.48, 0.34, 0.022)), steel, col, 0.005, bevel_segments=1))
+    # Thick, heavy bolted armor plate with bold raised perimeter frame, diagonal X-straps,
+    # and 12 large domed warm-brass rivets + chunky central brass hex bolt (unmistakably
+    # reinforced & riveted vs plain Wrought Iron Plate even at 48px inventory slot size).
+    parts.append(mp.create_part("RivPlate_Base", mp.bm_box((0.0, 0.0, 0.030), (0.64, 0.52, 0.058)), iron, col, 0.008, bevel_segments=1))
+    parts.append(mp.create_part("RivPlate_Deck", mp.bm_box((0.0, 0.0, 0.064), (0.48, 0.36, 0.018)), steel, col, 0.004, bevel_segments=1))
 
-    # Stepped bevelled steel cross-reinforcement ribs + central bolted diamond/octagon plate
-    parts.append(mp.create_part("RivPlate_RibX", mp.bm_box((0.0, 0.0, 0.072), (0.52, 0.088, 0.024)), steel, col, 0.005, bevel_segments=1))
-    parts.append(mp.create_part("RivPlate_RibY", mp.bm_box((0.0, 0.0, 0.072), (0.088, 0.38, 0.024)), steel, col, 0.005, bevel_segments=1))
-    parts.append(mp.create_part("RivPlate_CenterBoss", mp.bm_cylinder((0.0, 0.0, 0.088), 0.068, 0.022, 8, "Z", radius2=0.056), iron, col, 0.004, bevel_segments=1))
-    parts.append(mp.create_part("RivPlate_CenterStud", mp.bm_cylinder((0.0, 0.0, 0.102), 0.024, 0.016, 6, "Z"), brass, col, 0.002, bevel_segments=1))
+    # Raised heavy perimeter armor frame bars
+    for sy in (-0.222, 0.222):
+        parts.append(mp.create_part(f"RivPlate_FrameY_{sy:.3f}", mp.bm_box((0.0, sy, 0.072), (0.62, 0.076, 0.030)), iron, col, 0.006, bevel_segments=1))
+    for sx in (-0.282, 0.282):
+        parts.append(mp.create_part(f"RivPlate_FrameX_{sx:.3f}", mp.bm_box((sx, 0.0, 0.072), (0.076, 0.38, 0.030)), iron, col, 0.006, bevel_segments=1))
 
-    # 4 corner wrought-iron flange gussets + 8 domed forged steel rivets
+    # Bold diagonal X-reinforcement iron straps with clean 2 mm Z offset (zero coplanar overlap)
+    for idx, (ang, z_off) in enumerate(((38.0, 0.079), (-38.0, 0.081))):
+        parts.append(
+            mp.create_part(
+                f"RivPlate_DiagStrap_{idx}",
+                mp.bm_box((0.0, 0.0, z_off), (0.58, 0.074, 0.020), rot_deg=(0.0, 0.0, ang)),
+                steel,
+                col,
+                0.005,
+                bevel_segments=1,
+            )
+        )
+
+    # Heavy central octagonal collar + large prominent warm-brass hex lock bolt
+    parts.append(mp.create_part("RivPlate_CenterCollar", mp.bm_cylinder((0.0, 0.0, 0.104), 0.095, 0.026, 8, "Z", radius2=0.082), iron, col, 0.005, bevel_segments=1))
+    parts.append(mp.create_part("RivPlate_CenterBrassWasher", mp.bm_cylinder((0.0, 0.0, 0.120), 0.068, 0.014, 12, "Z", radius2=0.064), brass, col, 0.003, bevel_segments=1))
+    parts.append(mp.create_part("RivPlate_CenterBolt", mp.bm_cylinder((0.0, 0.0, 0.136), 0.044, 0.026, 6, "Z"), brass, col, 0.004, bevel_segments=1))
+
+    # 4 beefy corner armor gusset blocks + large domed brass rivets
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             parts.append(
                 mp.create_part(
                     f"RivPlate_Corner_{sx}_{sy}",
-                    mp.bm_box((sx * 0.250, sy * 0.180, 0.036), (0.110, 0.110, 0.064)),
+                    mp.bm_box((sx * 0.268, sy * 0.208, 0.056), (0.128, 0.128, 0.082)),
                     iron,
                     col,
-                    0.006,
+                    0.007,
                     bevel_segments=1,
                 )
             )
             parts.append(
                 mp.create_part(
                     f"RivPlate_CornerRivet_{sx}_{sy}",
-                    mp.bm_cylinder((sx * 0.248, sy * 0.178, 0.074), 0.018, 0.016, 8, "Z", radius2=0.010),
-                    steel,
+                    mp.bm_cylinder((sx * 0.266, sy * 0.206, 0.106), 0.032, 0.026, 10, "Z", radius2=0.020),
+                    brass,
                     col,
-                    0.003,
+                    0.005,
                     bevel_segments=1,
                 )
             )
 
-    for rx, ry in ((-0.19, 0.0), (0.19, 0.0), (0.0, -0.135), (0.0, 0.135)):
+    # 4 prominent perimeter mid-edge brass rivets
+    for rx, ry in ((0.0, -0.222), (0.0, 0.222), (-0.282, 0.0), (0.282, 0.0)):
         parts.append(
             mp.create_part(
-                f"RivPlate_RibRivet_{rx:.2f}_{ry:.2f}",
-                mp.bm_cylinder((rx, ry, 0.089), 0.016, 0.016, 8, "Z", radius2=0.009),
-                steel,
+                f"RivPlate_EdgeRivet_{rx:.3f}_{ry:.3f}",
+                mp.bm_cylinder((rx, ry, 0.098), 0.028, 0.024, 10, "Z", radius2=0.017),
+                brass,
                 col,
-                0.003,
+                0.004,
                 bevel_segments=1,
             )
         )
 
-    _finalize_item("SM_FF_RivetedIronPlate", parts, col, iron, "T_Icon_RivetedIronPlate", (1.06, -1.06, 0.86), 0.05)
+    # 4 inner diagonal-strap brass rivets
+    for sx in (-1.0, 1.0):
+        for sy in (-1.0, 1.0):
+            parts.append(
+                mp.create_part(
+                    f"RivPlate_DiagRivet_{sx}_{sy}",
+                    mp.bm_cylinder((sx * 0.155, sy * 0.120, 0.104), 0.024, 0.020, 10, "Z", radius2=0.015),
+                    brass,
+                    col,
+                    0.004,
+                    bevel_segments=1,
+                )
+            )
+
+    _finalize_item("SM_FF_RivetedIronPlate", parts, col, iron, "T_Icon_RivetedIronPlate", (0.86, -0.94, 1.08), 0.06)
 
 
 def _bm_sack_torso() -> bmesh.types.BMesh:

@@ -12103,6 +12103,7 @@ struct FTrackedSkyDragonFireState
 
 TArray<FTrackedSkyDragonFireState> GTrackedSkyDragonFireShows;
 double GNextAldricDragonQuipAllowedTime = -1.0;
+TWeakObjectPtr<UWorld> GAldricDragonQuipPlayedWorld;
 int32 GLastAldricDragonQuipIdx = -1;
 
 TWeakObjectPtr<UStaticMesh> GCachedDragonFireGasDiscMesh;
@@ -12573,27 +12574,29 @@ void ScheduleRareAldricDragonQuipIfEligible(FTrackedSkyDragonFireState& State, c
 	{
 		return;
 	}
+	UWorld* World = State.Manta.IsValid() ? State.Manta->GetWorld() : nullptr;
+	if (!bForce && (!IsValid(World) || GAldricDragonQuipPlayedWorld.Get() == World))
+	{
+		return;
+	}
 	const double Now = FPlatformTime::Seconds();
 	if (GNextAldricDragonQuipAllowedTime < 0.0)
 	{
 		// Initial 90-second grace window after world load so Aldric never interrupts intro/load messages.
 		GNextAldricDragonQuipAllowedTime = Now + 90.0;
 	}
-	if (!bForce)
+	if (!bForce && Now < GNextAldricDragonQuipAllowedTime)
 	{
-		if (Now < GNextAldricDragonQuipAllowedTime)
-		{
-			return;
-		}
-		if (FMath::FRand() > 0.30f)
-		{
-			return;
-		}
+		return;
 	}
 	State.bPendingAldricQuip = true;
 	State.AldricQuipDelay = 2.6f;
 	State.bForceNextAldricQuip = bForce;
-	GNextAldricDragonQuipAllowedTime = Now + FMath::FRandRange(720.0f, 960.0f);
+	if (!bForce && IsValid(World))
+	{
+		// Strictly once per loaded world/session so Aldric does not repeat on every dragon flyover.
+		GAldricDragonQuipPlayedWorld = World;
+	}
 }
 
 void StartSkyDragonFireBreath(FTrackedSkyDragonFireState& State, const float DistToPlayerCm, const bool bForceAldricQuip)
@@ -13066,8 +13069,9 @@ void ClearSkyDragonFireShows(UWorld* CleanupWorld)
 			GTrackedSkyDragonFireShows.RemoveAtSwap(i);
 		}
 	}
-	if (CleanupWorld == nullptr)
+	if (CleanupWorld == nullptr || GAldricDragonQuipPlayedWorld.Get() == CleanupWorld)
 	{
+		GAldricDragonQuipPlayedWorld.Reset();
 		GNextAldricDragonQuipAllowedTime = -1.0;
 	}
 }

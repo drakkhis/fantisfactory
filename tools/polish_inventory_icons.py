@@ -429,11 +429,10 @@ HERO_ICON_SPECS: dict[str, dict[str, Any]] = {
     "T_Icon_WroughtIronPlate_512": {
         "blend": "assets/blender/tier00/SM_FF_WroughtIronPlate.blend",
         "mats": {
-            "M_FF_WroughtIron": IRON_DARK,
-            "M_FF_MithrilSteel": IRON_STEEL,
-            "M_FF_Brass": IRON_BRIGHT,
-            "M_FF_Copper": IRON_DARK,
+            "M_FF_WroughtIron": IRON_STEEL,
+            "M_FF_MithrilSteel": IRON_BRIGHT,
         },
+        "cam_dir": (0.95, -1.05, 0.68),
     },
     "T_Icon_IronFittings_512": {
         "blend": "assets/blender/tier00/SM_FF_IronFittings.blend",
@@ -447,10 +446,11 @@ HERO_ICON_SPECS: dict[str, dict[str, Any]] = {
     "T_Icon_RivetedIronPlate_512": {
         "blend": "assets/blender/tier02/items/SM_FF_RivetedIronPlate.blend",
         "mats": {
-            "M_FF_WroughtIron": IRON_DARK,
-            "M_FF_MithrilSteel": IRON_STEEL,
-            "M_FF_Brass": BRONZE_ACCENT,
+            "M_FF_WroughtIron": _mat((0.11, 0.15, 0.22), metallic=0.88, roughness=0.34),
+            "M_FF_MithrilSteel": _mat((0.30, 0.38, 0.49), metallic=0.92, roughness=0.26),
+            "M_FF_Brass": BRASS_RICH,
         },
+        "cam_dir": (0.62, -0.82, 1.15),
     },
     "T_Icon_CrucibleSteelIngot_512": {
         "blend": "assets/blender/tier03/items/SM_FF_CrucibleSteelIngot.blend",

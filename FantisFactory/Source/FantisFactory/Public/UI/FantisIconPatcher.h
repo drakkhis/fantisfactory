@@ -8,6 +8,7 @@ class UFGCategory;
 class UFGItemDescriptor;
 class UFGSchematic;
 class UFGTapeData;
+class UFGUnlockInfoOnly;
 class UGameInstance;
 class UImage;
 class UTexture2D;
@@ -76,6 +77,13 @@ public:
 		const FString& StandardBigIconPath,
 		const FString& ContextLabel);
 
+	/** Registers and applies milestone UFGUnlockInfoOnly big/small icon textures. */
+	static bool RegisterAndApplyUnlockInfoIcons(
+		UFGUnlockInfoOnly* UnlockInfo,
+		const FString& StandardBigIconPath,
+		const FString& StandardSmallIconPath,
+		const FString& ContextLabel);
+
 	/** Registers and applies an icon texture on a UImage widget (e.g. Shop widget archetypes). */
 	static bool RegisterAndApplyWidgetImageIcon(
 		UImage* ImageWidget,
@@ -114,6 +122,11 @@ private:
 		const FString& TargetBigPath,
 		UTexture2D* SwapSmallTex,
 		UTexture2D* SwapBigTex,
+		TMap<UTexture2D*, UTexture2D*>* OutSwaps);
+	static bool ApplyUnlockInfoTextures(
+		UFGUnlockInfoOnly* UnlockInfo,
+		UTexture2D* BigTex,
+		UTexture2D* SmallTex,
 		TMap<UTexture2D*, UTexture2D*>* OutSwaps);
 #endif
 };

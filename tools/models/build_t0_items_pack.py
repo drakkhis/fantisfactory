@@ -341,46 +341,50 @@ def build_wrought_iron_plate() -> int:
     export_col, mats = _setup_item_scene()
     mat_iron = mats["M_FF_WroughtIron"]
     mat_steel = mats["M_FF_MithrilSteel"]
-    mat_copper = mats["M_FF_Copper"]
-    mat_brass = mats["M_FF_Brass"]
 
     parts: list[bpy.types.Object] = []
-    # Lower forged octagonal boiler plate
-    parts.append(mp.create_part("PlateBottom", _bm_chamfered_plate((0.0, 0.0, 0.024), 0.78, 0.68, 0.046, 0.085, 0.0), mat_iron, export_col, 0.006, bevel_segments=1))
-    # Forged perimeter rim strapping on lower plate
-    for sy in (-1.0, 1.0):
-        parts.append(mp.create_part(f"BotRimY_{sy}", mp.bm_box((0.0, sy * 0.295, 0.048), (0.58, 0.055, 0.012)), mat_steel, export_col, 0.003, bevel_segments=1))
-    for sx in (-1.0, 1.0):
-        parts.append(mp.create_part(f"BotRimX_{sx}", mp.bm_box((sx * 0.345, 0.0, 0.048), (0.055, 0.48, 0.012)), mat_steel, export_col, 0.003, bevel_segments=1))
-        for sy in (-1.0, 1.0):
-            parts.append(mp.create_part(f"BotRivet_{sx}_{sy}", mp.bm_cylinder((sx * 0.32, sy * 0.27, 0.056), 0.018, 0.012, 8, "Z"), mat_copper, export_col, 0.0, smooth=True))
+    # Clean, unmistakable fanned stack of 3 plain hammered wrought-iron sheets
+    # (intentionally NO cross-ribs, NO rivets, NO center boss so it reads instantly
+    # distinct from Riveted Iron Plate even at 48px inventory slot scale).
+    sheet_specs = [
+        ("PlateBottom", (-0.03, 0.02, 0.022), 0.78, 0.56, 0.042, 0.055, -8.0, mat_iron),
+        ("PlateMiddle", (0.00, 0.00, 0.068), 0.76, 0.54, 0.042, 0.055, 6.0, mat_steel),
+        ("PlateTop", (0.03, -0.02, 0.114), 0.74, 0.52, 0.042, 0.055, 20.0, mat_steel),
+    ]
+    for name, loc, sx, sy, sz, ch, yaw, mat in sheet_specs:
+        parts.append(
+            mp.create_part(
+                name,
+                _bm_chamfered_plate(loc, sx, sy, sz, ch, yaw),
+                mat,
+                export_col,
+                0.007,
+                bevel_segments=1,
+            )
+        )
 
-    # Upper stacked wrought plate fanned +13 deg yaw for instant layered readability
-    yaw_top = 13.0
-    parts.append(mp.create_part("PlateTop", _bm_chamfered_plate((0.01, -0.01, 0.072), 0.70, 0.60, 0.044, 0.080, yaw_top), mat_iron, export_col, 0.006, bevel_segments=1))
-    # Crossed blacksmith stiffener ribs + corner brass rivets + central anvil boss
-    for ang in (yaw_top, yaw_top + 90.0):
-        parts.append(mp.create_part(f"TopRib_{int(ang)}", mp.bm_box((0.01, -0.01, 0.098), (0.068, 0.48, 0.016), rot_deg=(0.0, 0.0, ang)), mat_steel, export_col, 0.004, bevel_segments=1))
-    parts.append(mp.create_part("PlateCenterBoss", mp.bm_box((0.01, -0.01, 0.106), (0.14, 0.14, 0.014), rot_deg=(0.0, 0.0, yaw_top + 45.0)), mat_brass, export_col, 0.004, bevel_segments=1))
-    parts.append(mp.create_part("PlateCenterStud", mp.bm_cylinder((0.01, -0.01, 0.116), 0.024, 0.014, 10, "Z"), mat_copper, export_col, 0.0, smooth=True))
-
-    ang_r = math.radians(yaw_top)
-    ca, sa = math.cos(ang_r), math.sin(ang_r)
-    for lx, ly in ((-0.26, -0.21), (0.26, -0.21), (0.26, 0.21), (-0.26, 0.21)):
-        wx = 0.01 + lx * ca - ly * sa
-        wy = -0.01 + lx * sa + ly * ca
-        parts.append(mp.create_part(f"TopRivet_{lx:.2f}_{ly:.2f}", mp.bm_cylinder((wx, wy, 0.098), 0.018, 0.014, 8, "Z"), mat_brass, export_col, 0.0, smooth=True))
+    # Subtle forged inner recessed flat panel & crisp beveled top chamfer on top sheet
+    parts.append(
+        mp.create_part(
+            "PlateTopInnerSheen",
+            _bm_chamfered_plate((0.03, -0.02, 0.137), 0.58, 0.36, 0.006, 0.035, 20.0),
+            mat_iron,
+            export_col,
+            0.002,
+            bevel_segments=1,
+        )
+    )
 
     _ground_parts_to_z0(parts)
 
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_WroughtIronPlate",
         parts=parts,
-        ucx_boxes=[("UCX_SM_FF_WroughtIronPlate_01", (0.0, 0.0, 0.065), (0.82, 0.78, 0.13))],
+        ucx_boxes=[("UCX_SM_FF_WroughtIronPlate_01", (0.0, 0.0, 0.075), (0.86, 0.76, 0.15))],
         export_col=export_col,
         mat_ucx=mat_iron,
-        cam_loc=Vector((0.92, -0.98, 0.96)),
-        target=Vector((0.0, 0.0, 0.055)),
+        cam_loc=Vector((0.94, -1.02, 0.88)),
+        target=Vector((0.0, 0.0, 0.07)),
         lights=ITEM_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_WroughtIronPlate.blend",
         fbx_out=EXPORT_DIR / "SM_FF_WroughtIronPlate.fbx",

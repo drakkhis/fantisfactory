@@ -18,7 +18,9 @@
 #include "Misc/CoreMiscDefines.h"
 #include "Patching/NativeHookManager.h"
 #include "Resources/FGItemDescriptor.h"
+#include "Resources/FGResourceDescriptor.h"
 #include "Resources/FGTapeData.h"
+#include "Unlocks/FGUnlockInfoOnly.h"
 #include "UI/FantisIconCore.h"
 #include "UObject/UObjectIterator.h"
 
@@ -72,11 +74,19 @@ struct FWidgetImageIconEntry
 	FString Label;
 };
 
+struct FUnlockInfoIconEntry
+{
+	FString StandardBigPath;
+	FString StandardSmallPath;
+	FString Label;
+};
+
 TMap<TWeakObjectPtr<UFGItemDescriptor>, FDescriptorIconEntry> GDescriptorEntries;
 TMap<TWeakObjectPtr<UFGSchematic>, FSchematicIconEntry> GSchematicEntries;
 TMap<TWeakObjectPtr<UFGCategory>, FCategoryIconEntry> GCategoryEntries;
 TMap<TWeakObjectPtr<UFGTapeData>, FTapeIconEntry> GTapeEntries;
 TMap<TWeakObjectPtr<UImage>, FWidgetImageIconEntry> GWidgetImageEntries;
+TMap<TWeakObjectPtr<UFGUnlockInfoOnly>, FUnlockInfoIconEntry> GUnlockInfoEntries;
 
 TMap<FString, FString> GHighContrastToStandardPath;
 TMap<FString, TWeakObjectPtr<UTexture2D>> GLoadedTextures;
@@ -303,6 +313,19 @@ bool FFantisIconPatcher::ApplyDescriptorTextures(
 			bModified = true;
 		}
 	}
+	if (UFGResourceDescriptor* ResDesc = Cast<UFGResourceDescriptor>(DescCDO))
+	{
+		UTexture2D* CompassTex = IsValid(SmallTex) ? SmallTex : BigTex;
+		if (IsValid(CompassTex))
+		{
+			if (OutSwaps)
+			{
+				RecordTexSwap(*OutSwaps, ResDesc->mCompassTexture.Get(), CompassTex);
+			}
+			ResDesc->mCompassTexture = CompassTex;
+			bModified = true;
+		}
+	}
 	return bModified;
 }
 
@@ -390,6 +413,38 @@ bool FFantisIconPatcher::ApplyTapeTextures(
 			RecordTexSwap(*OutSwaps, TapeCDO->mBigIcon.Get(), SwapBigTex);
 		}
 		TapeCDO->mBigIcon = TSoftObjectPtr<UTexture2D>(FSoftObjectPath(TargetBigPath));
+		bModified = true;
+	}
+	return bModified;
+}
+
+bool FFantisIconPatcher::ApplyUnlockInfoTextures(
+	UFGUnlockInfoOnly* UnlockInfo,
+	UTexture2D* BigTex,
+	UTexture2D* SmallTex,
+	TMap<UTexture2D*, UTexture2D*>* OutSwaps)
+{
+	if (!IsValid(UnlockInfo) || IsRunningDedicatedServer())
+	{
+		return false;
+	}
+	bool bModified = false;
+	if (IsValid(BigTex))
+	{
+		if (OutSwaps)
+		{
+			RecordTexSwap(*OutSwaps, UnlockInfo->mUnlockIconBig.Get(), BigTex);
+		}
+		UnlockInfo->mUnlockIconBig = BigTex;
+		bModified = true;
+	}
+	if (IsValid(SmallTex))
+	{
+		if (OutSwaps)
+		{
+			RecordTexSwap(*OutSwaps, UnlockInfo->mUnlockIconSmall.Get(), SmallTex);
+		}
+		UnlockInfo->mUnlockIconSmall = SmallTex;
 		bModified = true;
 	}
 	return bModified;
@@ -569,6 +624,7 @@ void FFantisIconPatcher::UninstallRuntimeHooks()
 	GCategoryEntries.Empty();
 	GTapeEntries.Empty();
 	GWidgetImageEntries.Empty();
+	GUnlockInfoEntries.Empty();
 	GHighContrastToStandardPath.Empty();
 	GLoadedTextures.Empty();
 #endif
@@ -713,6 +769,24 @@ void FFantisIconPatcher::SetHighContrastIconsEnabled(const bool bEnable)
 			RecordTexSwap(SwapMap, Cast<UTexture2D>(ImgWidget->GetBrush().GetResourceObject()), IconTex);
 			ImgWidget->SetBrushResourceObject(IconTex);
 		}
+	}
+
+	for (auto It = GUnlockInfoEntries.CreateIterator(); It; ++It)
+	{
+		UFGUnlockInfoOnly* UnlockInfo = It.Key().Get();
+		if (!IsValid(UnlockInfo))
+		{
+			It.RemoveCurrent();
+			continue;
+		}
+		const FUnlockInfoIconEntry& Entry = It.Value();
+		UTexture2D* BigTex = !Entry.StandardBigPath.IsEmpty()
+			? LoadActiveIconWithFallback(Entry.StandardBigPath, false, Entry.Label)
+			: nullptr;
+		UTexture2D* SmallTex = !Entry.StandardSmallPath.IsEmpty()
+			? LoadActiveIconWithFallback(Entry.StandardSmallPath, true, Entry.Label)
+			: nullptr;
+		ApplyUnlockInfoTextures(UnlockInfo, BigTex, SmallTex, &SwapMap);
 	}
 
 	RefreshLiveWidgetImages(SwapMap);
@@ -1013,6 +1087,54 @@ bool FFantisIconPatcher::RegisterAndApplyTapeIcons(
 	(void)TapeCDO;
 	(void)StandardSmallIconPath;
 	(void)StandardBigIconPath;
+	(void)ContextLabel;
+	return false;
+#endif
+}
+
+bool FFantisIconPatcher::RegisterAndApplyUnlockInfoIcons(
+	UFGUnlockInfoOnly* UnlockInfo,
+	const FString& StandardBigIconPath,
+	const FString& StandardSmallIconPath,
+	const FString& ContextLabel)
+{
+#if !UE_SERVER
+	if (!IsValid(UnlockInfo) || IsRunningDedicatedServer())
+	{
+		return false;
+	}
+
+	FUnlockInfoIconEntry Entry = GUnlockInfoEntries.FindRef(UnlockInfo);
+	Entry.Label = ContextLabel;
+	if (!StandardBigIconPath.IsEmpty())
+	{
+		Entry.StandardBigPath = ResolveStandardPath(StandardBigIconPath);
+		RecordReverseMapping(Entry.StandardBigPath, false);
+	}
+	if (!StandardSmallIconPath.IsEmpty())
+	{
+		Entry.StandardSmallPath = ResolveStandardPath(StandardSmallIconPath);
+		RecordReverseMapping(Entry.StandardSmallPath, true);
+	}
+	if (Entry.StandardBigPath.IsEmpty() && Entry.StandardSmallPath.IsEmpty())
+	{
+		return false;
+	}
+
+	FFantisFactoryModule::KeepAssetAlive(UnlockInfo);
+	GUnlockInfoEntries.Add(UnlockInfo, Entry);
+
+	UTexture2D* BigTex = !Entry.StandardBigPath.IsEmpty()
+		? LoadActiveIconWithFallback(Entry.StandardBigPath, false, Entry.Label)
+		: nullptr;
+	UTexture2D* SmallTex = !Entry.StandardSmallPath.IsEmpty()
+		? LoadActiveIconWithFallback(Entry.StandardSmallPath, true, Entry.Label)
+		: nullptr;
+	return ApplyUnlockInfoTextures(UnlockInfo, BigTex, SmallTex, nullptr);
+#else
+	(void)UnlockInfo;
+	(void)StandardBigIconPath;
+	(void)StandardSmallIconPath;
 	(void)ContextLabel;
 	return false;
 #endif

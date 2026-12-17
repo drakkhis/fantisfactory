@@ -156,10 +156,12 @@ float FFantisAudioPatcher::GetMedievalTapeTrackDuration(const int32 SongIndex)
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Equipment/FFWoodcuttersAxe.h"
 #include "Equipment/FGAmmoType.h"
 #include "Equipment/FGWeapon.h"
 #include "FantisVisualPatcher.h"
 #include "FGBoomBoxPlayer.h"
+#include "FGCharacterPlayer.h"
 #include "FGGameUserSettings.h"
 #include "FGPortableMiner.h"
 #include "GameFramework/Pawn.h"
@@ -1527,8 +1529,7 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 	// Stop tracked native handheld & vehicle loops cleanly before vanilla Stop_* events fall through.
 	if (EventName.StartsWith(TEXT("Stop_")))
 	{
-		if (EventName.Contains(TEXT("Chainsaw"), ESearchCase::IgnoreCase)
-			|| EventName.Contains(TEXT("Zipline"), ESearchCase::IgnoreCase))
+		if (EventName.Contains(TEXT("Zipline"), ESearchCase::IgnoreCase))
 		{
 			StopHandheldLoop(OwnerActor, 0.16f);
 		}
@@ -1712,9 +1713,9 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 		return false;
 	}
 
-	// 2c. Bespoke Handheld Equipment & Weapons (Warding Rod, Thunder Maul, Steam Timber-Saw,
-	//     Arcane Arquebus, Divining Compass, Herbal Elixir, Brass Pulley Zipline,
-	//     Silk Glider). Jetpack, Hoverpack & Iron Bolt-Launcher (RebarGun) keep vanilla audio.
+	// 2c. Bespoke Handheld Equipment & Weapons (Warding Rod, Arcane Arquebus, Divining Compass,
+	//     Herbal Elixir, Brass Pulley Zipline, Silk Glider). Thunder-Maul (Mace / ShockBaton),
+	//     Steam Timber-Saw (Chainsaw), Jetpack, Hoverpack & Iron Bolt-Launcher keep vanilla audio.
 	{
 		const bool bLocal2D = IsLocalPlayerActor(ResolvedWorld, OwnerActor);
 
@@ -1736,55 +1737,27 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 			return true;
 		}
 
-		// Thunder Maul (Equip_StunSpear / ShockBaton)
+		// Thunder-Maul (Mace / ShockBaton) keeps vanilla Xeno-Basher SFX, but suppress ShockBaton
+		// AnimNotifies emitted by StunSpear montages when the player is wielding AFFWoodcuttersAxe.
 		if (EventName.Contains(TEXT("ShockBaton"), ESearchCase::IgnoreCase))
 		{
-			if (EventName.Contains(TEXT("Equip"), ESearchCase::IgnoreCase))
+			bool bIsWoodcuttersAxe = IsValid(OwnerActor) && OwnerActor->IsA<AFFWoodcuttersAxe>();
+			if (!bIsWoodcuttersAxe)
 			{
-				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_ThunderMaul_Equip.SW_FF_ThunderMaul_Equip"),
-					EFantisAudioBus::Equipment, bLocal2D, 0.85f, FMath::FRandRange(0.97f, 1.03f), 0, 0.18);
+				const AFGCharacterPlayer* OwnerChar = Cast<AFGCharacterPlayer>(OwnerActor);
+				if (!IsValid(OwnerChar) && IsValid(OwnerActor))
+				{
+					OwnerChar = Cast<AFGCharacterPlayer>(OwnerActor->GetOwner());
+				}
+				if (IsValid(OwnerChar))
+				{
+					if (AFGEquipment* ArmsEquip = OwnerChar->GetEquipmentInSlot(EEquipmentSlot::ES_ARMS))
+					{
+						bIsWoodcuttersAxe = ArmsEquip->IsA<AFFWoodcuttersAxe>();
+					}
+				}
 			}
-			else
-			{
-				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_ThunderMaul_Strike.SW_FF_ThunderMaul_Strike"),
-					EFantisAudioBus::Equipment, bLocal2D, 0.92f, FMath::FRandRange(0.94f, 1.06f), 1, 0.14);
-			}
-			return true;
-		}
-
-		// Steam Timber-Saw (Equip_Chainsaw)
-		if (EventName.Contains(TEXT("Chainsaw"), ESearchCase::IgnoreCase))
-		{
-			if (EventName.Contains(TEXT("UnEquip"), ESearchCase::IgnoreCase)
-				|| EventName.Contains(TEXT("NoFuel"), ESearchCase::IgnoreCase))
-			{
-				StopHandheldLoop(OwnerActor, 0.18f);
-			}
-			else if (EventName.Contains(TEXT("Sawing"), ESearchCase::IgnoreCase)
-				|| EventName.Contains(TEXT("Engage"), ESearchCase::IgnoreCase))
-			{
-				StartOrSwitchHandheldLoop(OwnerActor,
-					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_SteamSaw_Cut_Loop.SW_FF_SteamSaw_Cut_Loop"),
-					EFantisAudioBus::Chainsaw, bLocal2D, 0.84f);
-			}
-			else if (EventName.Contains(TEXT("Equip"), ESearchCase::IgnoreCase))
-			{
-				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
-					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_SteamSaw_Equip.SW_FF_SteamSaw_Equip"),
-					EFantisAudioBus::Chainsaw, bLocal2D, 0.82f, 1.0f, 2, 0.25);
-				StartOrSwitchHandheldLoop(OwnerActor,
-					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_SteamSaw_Idle_Loop.SW_FF_SteamSaw_Idle_Loop"),
-					EFantisAudioBus::Chainsaw, bLocal2D, 0.72f);
-			}
-			else if (EventName.Contains(TEXT("Idle"), ESearchCase::IgnoreCase))
-			{
-				StartOrSwitchHandheldLoop(OwnerActor,
-					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_SteamSaw_Idle_Loop.SW_FF_SteamSaw_Idle_Loop"),
-					EFantisAudioBus::Chainsaw, bLocal2D, 0.72f);
-			}
-			return true;
+			return bIsWoodcuttersAxe;
 		}
 
 		// Arcane Arquebus (Equip_Rifle)

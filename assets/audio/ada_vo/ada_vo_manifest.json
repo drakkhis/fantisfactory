@@ -2324,7 +2324,7 @@
       "message": "Foul, tar-black Crude Aether bubbling up from Elderglen's crust: hideous to look at, indispensable to Alchemical Distillation. Pump that dark sludge into Distillation Alembics to refine Distilled Aether Spirits alongside Tempered Alchemical Glass and Elastic Resin. The fumes smell worse than Vaelen's winter slippers, so keep those alembics well downwind of my Keep. Watch your Philosophical Mercury byproducts closely; one backed-up tank stalls the entire distillation chain in seconds. Master this black alchemy, and every fine seal, tube, and Aether Combustion Engine in the valley becomes ours.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Tier5_Schematic_5-1.wav",
       "ueSoundWavePath": "/FantisFactoryMedia/Audio/VO/VO_MSG_Tier5_Schematic_5-1.VO_MSG_Tier5_Schematic_5-1",
-      "totalDurationSec": 44.3655,
+      "totalDurationSec": 42.6411,
       "subtitles": [
         {
           "index": 0,
@@ -2350,15 +2350,15 @@
           "text": "The fumes smell worse than Vaelen's winter slippers, so keep those alembics well downwind of my Keep.",
           "timeStamp": 19.7089,
           "audioOffsetSec": 19.7089,
-          "durationSec": 8.7243,
+          "durationSec": 6.9999,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier5_Schematic_5-1__seg02.wav"
         },
         {
           "index": 3,
           "sender": "master",
           "text": "Watch your Philosophical Mercury byproducts closely; one backed-up tank stalls the entire distillation chain in seconds.",
-          "timeStamp": 28.6833,
-          "audioOffsetSec": 28.6833,
+          "timeStamp": 26.9588,
+          "audioOffsetSec": 26.9588,
           "durationSec": 7.1618,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier5_Schematic_5-1__seg03.wav"
         },
@@ -2366,8 +2366,8 @@
           "index": 4,
           "sender": "master",
           "text": "Master this black alchemy, and every fine seal, tube, and Aether Combustion Engine in the valley becomes ours.",
-          "timeStamp": 36.0951,
-          "audioOffsetSec": 36.0951,
+          "timeStamp": 34.3707,
+          "audioOffsetSec": 34.3707,
           "durationSec": 8.0204,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier5_Schematic_5-1__seg04.wav"
         }

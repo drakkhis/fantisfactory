@@ -2081,7 +2081,7 @@
       "id": 1173,
       "key": "mono:GeothermalVentTap",
       "icon_type": "ESIT_Monochrome",
-      "icon_name": "Geothermal Vent Tap",
+      "icon_name": "Geothermal Ley-Vent",
       "display_name_override": true,
       "texture": "/FantisFactoryIcons/UI/IconsMono/T_Icon_Mono_GeothermalVentTap_256.T_Icon_Mono_GeothermalVentTap_256",
       "item_descriptor": "",
