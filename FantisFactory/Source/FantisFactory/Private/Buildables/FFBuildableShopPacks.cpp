@@ -2,7 +2,11 @@
 
 #include "FantisAudioPatcher.h"
 #include "FantisFactoryModule.h"
+#if !UE_SERVER
+#include "FantisNarrativePatcher.h"
+#endif
 #include "FantisProgressionContent.h"
+#include "FantisVisualPatcher.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/PointLightComponent.h"
@@ -30,9 +34,78 @@ constexpr double kDragonPromptCooldownSec = 60.0;
 
 FDelegateHandle GPlayerOnUseHandle;
 FDelegateHandle GPlayerServerOnUseHandle;
+#if !UE_SERVER
+FDelegateHandle GGiveSchematicHandle;
+FDelegateHandle GGiveSchematicsHandle;
+double GLastShopPackVoSec = -10.0;
+#endif
 FTSTicker::FDelegateHandle GDragonProximityTickerHandle;
 TMap<TWeakObjectPtr<AFGCharacterPlayer>, double> GLastDragonPetByPlayer;
 double GLastDragonPromptTime = -100.0;
+
+#if !UE_SERVER
+bool TryPlayAldricShopPackUnlockVO(UWorld* World, const TSubclassOf<UFGSchematic>& SchematicClass)
+{
+	if (!IsValid(World) || !IsValid(SchematicClass) || IsRunningDedicatedServer())
+	{
+		return false;
+	}
+	const double Now = FPlatformTime::Seconds();
+	if ((Now - GLastShopPackVoSec) < 0.35)
+	{
+		return false;
+	}
+
+	const TCHAR* AssetPath = nullptr;
+	const TCHAR* Subtitle = nullptr;
+	if (SchematicClass == USchematic_FF_Shop_DragonHeadReward::StaticClass())
+	{
+		AssetPath = TEXT("/FantisFactoryMedia/Audio/VO/Shop/VO_FF_Aldric_DragonPetReward.VO_FF_Aldric_DragonPetReward");
+		Subtitle = TEXT("Wait — did you actually climb up and pat a fire-breathing sky dragon?! You mad, magnificent apprentice! The Guild has awarded you the Dragon Head Trophy in sheer disbelief.");
+	}
+	else if (SchematicClass == USchematic_FF_Shop_GuildDecorPack::StaticClass())
+	{
+		AssetPath = TEXT("/FantisFactoryMedia/Audio/VO/Shop/VO_FF_Aldric_Shop_GuildDecor.VO_FF_Aldric_Shop_GuildDecor");
+		Subtitle = TEXT("Splendid choice, apprentice! A proper Guild hall demands oak kegs, stout crates, and a banner hung straight — do try not to stack the hay bales next to the bloomery.");
+	}
+	else if (SchematicClass == USchematic_FF_Shop_TownCommonsPack::StaticClass())
+	{
+		AssetPath = TEXT("/FantisFactoryMedia/Audio/VO/Shop/VO_FF_Aldric_Shop_TownCommons.VO_FF_Aldric_Shop_TownCommons");
+		Subtitle = TEXT("Ah, civic pride at last! A stone well, a market stall, and a bench for your weary feet — though the Guild Council does remind you that sitting is strictly unpaid.");
+	}
+	else if (SchematicClass == USchematic_FF_Shop_QuarrySmithyPack::StaticClass())
+	{
+		AssetPath = TEXT("/FantisFactoryMedia/Audio/VO/Shop/VO_FF_Aldric_Shop_QuarrySmithy.VO_FF_Aldric_Shop_QuarrySmithy");
+		Subtitle = TEXT("Now that is the smell of honest industry! Anvils, ore carts, and a proper coal bunker — finally a workshop worthy of a master artificer.");
+	}
+	else if (SchematicClass == USchematic_FF_Shop_GarrisonTrainingPack::StaticClass())
+	{
+		AssetPath = TEXT("/FantisFactoryMedia/Audio/VO/Shop/VO_FF_Aldric_Shop_Garrison.VO_FF_Aldric_Shop_Garrison");
+		Subtitle = TEXT("Fortifying the perimeter, are we? Hang the sentry bell high, sharpen the halberds, and do let me know if that straw dummy starts outproducing your smelters.");
+	}
+	else if (SchematicClass == USchematic_FF_Shop_DragonTrophyPack::StaticClass())
+	{
+		AssetPath = TEXT("/FantisFactoryMedia/Audio/VO/Shop/VO_FF_Aldric_Shop_DragonTrophy.VO_FF_Aldric_Shop_DragonTrophy");
+		Subtitle = TEXT("Good heavens, dragon heraldry and a sky spyglass! Bold decor indeed — just pray the great beast overhead appreciates the flattery rather than taking offense.");
+	}
+	else if (SchematicClass == USchematic_FF_Shop_AlchemistSanctumPack::StaticClass())
+	{
+		AssetPath = TEXT("/FantisFactoryMedia/Audio/VO/Shop/VO_FF_Aldric_Shop_Alchemist.VO_FF_Aldric_Shop_Alchemist");
+		Subtitle = TEXT("Ah, a proper alchemist's sanctum! Grimoires, bubbling cauldrons, and a celestial orrery — do keep the volatile tinctures well away from your lunch.");
+	}
+
+	if (!AssetPath || !Subtitle)
+	{
+		return false;
+	}
+	if (FFantisNarrativePatcher::PlayAmbientAldricQuip(World, AssetPath, Subtitle))
+	{
+		GLastShopPackVoSec = Now;
+		return true;
+	}
+	return false;
+}
+#endif
 
 void AddShopClearanceBox(TArray<FFGClearanceData>& ClearanceList, const FVector& MinCm, const FVector& MaxCm)
 {
@@ -233,6 +306,7 @@ void HandleDragonPetOnAuthority(AFGCharacterPlayer* Player)
 				EFantisAudioBus::MasterOnly,
 				0.95f,
 				1.0f);
+			FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(World, false);
 		}
 #endif
 		UE_LOG(LogFantisFactory, Log, TEXT("FantisShopPacks: Player '%s' petted the Sky Dragon -> granted USchematic_FF_Shop_DragonHeadReward."), *PlayerName);
@@ -424,6 +498,38 @@ void FFantisShopPacksRuntime::InstallRuntimeHooks()
 	}
 
 #if !UE_SERVER
+	if (!IsRunningDedicatedServer() && !GGiveSchematicHandle.IsValid())
+	{
+		GGiveSchematicHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGSchematicManager::GiveAccessToSchematic,
+			[](AFGSchematicManager* Self, TSubclassOf<UFGSchematic> SchematicClass, AFGCharacterPlayer* /*AccessInstigator*/, ESchematicUnlockFlags UnlockFlags)
+			{
+				if (IsValid(Self) && !EnumHasAnyFlags(UnlockFlags, ESchematicUnlockFlags::SuppressNarrativeMessages))
+				{
+					TryPlayAldricShopPackUnlockVO(Self->GetWorld(), SchematicClass);
+				}
+			});
+	}
+	if (!IsRunningDedicatedServer() && !GGiveSchematicsHandle.IsValid())
+	{
+		GGiveSchematicsHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGSchematicManager::GiveAccessToSchematics,
+			[](AFGSchematicManager* Self, const TArray<TSubclassOf<UFGSchematic>>& SchematicClasses, AFGCharacterPlayer* /*AccessInstigator*/, ESchematicUnlockFlags UnlockFlags)
+			{
+				if (!IsValid(Self) || EnumHasAnyFlags(UnlockFlags, ESchematicUnlockFlags::SuppressNarrativeMessages))
+				{
+					return;
+				}
+				UWorld* World = Self->GetWorld();
+				for (const TSubclassOf<UFGSchematic>& Schem : SchematicClasses)
+				{
+					if (TryPlayAldricShopPackUnlockVO(World, Schem))
+					{
+						break;
+					}
+				}
+			});
+	}
 	if (!IsRunningDedicatedServer() && !GDragonProximityTickerHandle.IsValid())
 	{
 		GDragonProximityTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
@@ -435,6 +541,18 @@ void FFantisShopPacksRuntime::InstallRuntimeHooks()
 
 void FFantisShopPacksRuntime::UninstallRuntimeHooks()
 {
+#if !UE_SERVER
+	if (GGiveSchematicHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGSchematicManager::GiveAccessToSchematic, GGiveSchematicHandle);
+		GGiveSchematicHandle.Reset();
+	}
+	if (GGiveSchematicsHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGSchematicManager::GiveAccessToSchematics, GGiveSchematicsHandle);
+		GGiveSchematicsHandle.Reset();
+	}
+#endif
 	if (GPlayerOnUseHandle.IsValid())
 	{
 		UNSUBSCRIBE_METHOD(AFGCharacterPlayer::OnUse, GPlayerOnUseHandle);

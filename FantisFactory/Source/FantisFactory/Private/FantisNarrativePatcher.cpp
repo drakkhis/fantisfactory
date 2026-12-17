@@ -13,6 +13,7 @@
 #include "CoreGlobals.h"
 #include "Engine/Engine.h"
 #include "FGCharacterPlayer.h"
+#include "FGChatManager.h"
 #include "FGGameUserSettings.h"
 #include "FGHUD.h"
 #include "FGPlayerController.h"
@@ -84,6 +85,7 @@ FFantisIntroVoiceState GActiveIntroVoice;
 FFantisOutroVoiceState GActiveOutroVoice;
 TWeakObjectPtr<UAudioComponent> GReviewPreviewAudioComp;
 FString GReviewPreviewAssetName;
+TWeakObjectPtr<UAudioComponent> GAmbientAldricAudioComp;
 
 float GIntroVoiceLeadInSec = 0.0f;
 
@@ -1945,4 +1947,101 @@ FString FFantisNarrativePatcher::GetActiveNarrativeClipAssetName(UWorld* World)
 	}
 #endif
 	return FString();
+}
+
+bool FFantisNarrativePatcher::IsAnyNarrativeVoicePlaying()
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer())
+	{
+		return false;
+	}
+	if (GActiveIntroVoice.bAudioStarted && GActiveIntroVoice.AudioComponent.IsValid() && GActiveIntroVoice.AudioComponent->IsPlaying())
+	{
+		return true;
+	}
+	if (GActiveOutroVoice.AudioComponent.IsValid() && GActiveOutroVoice.AudioComponent->IsPlaying())
+	{
+		return true;
+	}
+	if (GReviewPreviewAudioComp.IsValid() && GReviewPreviewAudioComp->IsPlaying())
+	{
+		return true;
+	}
+	if (GAmbientAldricAudioComp.IsValid() && GAmbientAldricAudioComp->IsPlaying())
+	{
+		return true;
+	}
+	for (const TPair<TWeakObjectPtr<UFGAudioMessage>, FFantisActiveVoicePlayback>& Pair : GActivePlaybacks)
+	{
+		if (Pair.Key.IsValid())
+		{
+			return true;
+		}
+	}
+#endif
+	return false;
+}
+
+bool FFantisNarrativePatcher::PlayAmbientAldricQuip(UWorld* World, const TCHAR* SoundWaveAssetPath, const TCHAR* SubtitleText)
+{
+#if !UE_SERVER
+	if (!IsValid(World) || IsRunningDedicatedServer() || !SoundWaveAssetPath || SoundWaveAssetPath[0] == TEXT('\0'))
+	{
+		return false;
+	}
+	if (IsAnyNarrativeVoicePlaying())
+	{
+		return false;
+	}
+
+	USoundWave* Wave = LoadAndKeepSoundWave(SoundWaveAssetPath);
+	if (!IsValid(Wave))
+	{
+		return false;
+	}
+
+	const float Volume = GetCurrentMasterDialogueVolume();
+	if (Volume <= 0.001f)
+	{
+		return false;
+	}
+
+	UAudioComponent* Comp = UGameplayStatics::SpawnSound2D(
+		World,
+		Wave,
+		Volume,
+		1.0f,
+		0.0f,
+		nullptr,
+		false,
+		true);
+	if (!IsValid(Comp))
+	{
+		return false;
+	}
+	Comp->bIsUISound = true;
+	GAmbientAldricAudioComp = Comp;
+
+	if (SubtitleText && SubtitleText[0] != TEXT('\0'))
+	{
+		if (AFGChatManager* Chat = AFGChatManager::Get(World))
+		{
+			FChatMessageStruct Msg;
+			Msg.MessageType = EFGChatMessageType::CMT_CustomMessage;
+			Msg.MessageSender = FText::FromString(TEXT("Master Aldric"));
+			Msg.MessageSenderColor = FLinearColor(0.96f, 0.78f, 0.34f, 1.0f);
+			Msg.MessageText = FText::FromString(SubtitleText);
+			Msg.ServerTimeStamp = World->GetTimeSeconds();
+			Msg.bIsLocalPlayerMessage = true;
+			Chat->AddChatMessageToReceived(Msg);
+		}
+	}
+	return true;
+#else
+	(void)World;
+	(void)SoundWaveAssetPath;
+	(void)SubtitleText;
+	return false;
+#endif
 }

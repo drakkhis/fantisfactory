@@ -69,6 +69,7 @@
 
 #if !UE_SERVER
 #include "AkAudioEvent.h"
+#include "AkComponent.h"
 #include "FantisAudioPatcher.h"
 #include "FantisNarrativeCore.h"
 #include "FantisNarrativePatcher.h"
@@ -1729,6 +1730,11 @@ void DestroyAnimatedComponentsByPrefix(AActor* Owner, const TCHAR* Prefix)
 }
 
 void EnsureVisualAnimTickerStarted();
+void RegisterSkyDragonFireShowInternalImpl(AFGManta* Manta, USkeletalMeshComponent* AdultSkel);
+void TickSkyDragonFireShows(const float Dt);
+void ClearSkyDragonFireShows(UWorld* CleanupWorld);
+void HandleDragonFireBreathCommand(const TArray<FString>& Args, UWorld* World);
+static IConsoleObject* GTestDragonFireCmd = nullptr;
 
 FTransform GetMainMeshLocalToActorTransform(AActor* Owner, const UStaticMesh* ExpectedMainMesh)
 {
@@ -7033,6 +7039,7 @@ bool TickVisualAnimations(float DeltaTime)
 	TickBifrostSequences(Dt);
 	TickMonolithElectricShows(Dt);
 	TickBuildingVfxShows(Dt);
+	TickSkyDragonFireShows(Dt);
 	TickFluidVisuals(DeltaTime);
 	return true;
 }
@@ -10951,9 +10958,15 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			TEXT("Trigger the Phase 5 Grand Finale (0..125s + Golden-Prismatic Astral Portal). Optional arg: seconds (0..124.5), 'portal', or 'stop'."),
 			FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&HandleTestFinaleCommand),
 			ECVF_Default);
+		GTestDragonFireCmd = IConsoleManager::Get().RegisterConsoleCommand(
+			TEXT("ff.DragonFireBreath"),
+			TEXT("Trigger the nearest Sky Dragon to roar and unleash fire breath. Pass 'aldric' to also trigger a Master Aldric reaction."),
+			FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&HandleDragonFireBreathCommand),
+			ECVF_Default);
 		GVisualWorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddLambda(
 			[](UWorld* CleanupWorld, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
 			{
+				ClearSkyDragonFireShows(CleanupWorld);
 				if (GActiveFinale.World.Get() == CleanupWorld || CleanupWorld == nullptr)
 				{
 					FFantisVisualPatcher::StopPhase5GrandFinale();
@@ -11439,6 +11452,12 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		IConsoleManager::Get().UnregisterConsoleObject(GTestFinaleCmd);
 		GTestFinaleCmd = nullptr;
 	}
+	if (GTestDragonFireCmd)
+	{
+		IConsoleManager::Get().UnregisterConsoleObject(GTestDragonFireCmd);
+		GTestDragonFireCmd = nullptr;
+	}
+	ClearSkyDragonFireShows(nullptr);
 	FFantisVisualPatcher::StopPhase5GrandFinale();
 	for (FFantisBifrostSequence& Seq : GBifrostSequences)
 	{
@@ -11814,12 +11833,37 @@ void ConfigureDragonHatchlingComponent(UStaticMeshComponent* Baby, UStaticMesh* 
 	Baby->SetRelativeScale3D(FVector(kHatchlingBaseScale * Slot.Scale));
 }
 
+void SilenceVanillaMantaAkComponents(AFGManta* Manta)
+{
+	if (!IsValid(Manta))
+	{
+		return;
+	}
+	TArray<UAkComponent*> AkComponents;
+	Manta->GetComponents<UAkComponent>(AkComponents);
+	for (UAkComponent* Ak : AkComponents)
+	{
+		if (!IsValid(Ak))
+		{
+			continue;
+		}
+		Ak->Stop();
+		Ak->AkAudioEvent = nullptr;
+		Ak->SetOutputBusVolume(0.0f);
+		if (Ak->IsActive())
+		{
+			Ak->Deactivate();
+		}
+	}
+}
+
 void OnMantaBeginPlayInternal(AFGManta* Manta)
 {
 	if (!IsValid(Manta) || IsRunningDedicatedServer())
 	{
 		return;
 	}
+	SilenceVanillaMantaAkComponents(Manta);
 	USkeletalMesh* DragonMesh = nullptr;
 	UAnimSequence* GlideAnim = nullptr;
 	UStaticMesh* HatchMesh = nullptr;
@@ -11918,6 +11962,12 @@ void OnMantaBeginPlayInternal(AFGManta* Manta)
 	}
 	UE_LOG(LogFantisFactory, Log, TEXT("MantaDragon: OnMantaBeginPlay patched '%s' (adult skeletal=%d, hatchlings=%d, skelHatch=%d)."),
 		*Manta->GetName(), SkeletalPatched, BabiesPatched, bUseSkeletalHatchlings ? 1 : 0);
+
+	// Register this Sky Dragon for occasional fire-breath VFX, distant roars, and rare Master Aldric reactions.
+	if (IsValid(AdultSkel))
+	{
+		RegisterSkyDragonFireShowInternalImpl(Manta, AdultSkel);
+	}
 }
 
 bool ApplyMantaDragonOverride()
@@ -11963,6 +12013,14 @@ bool ApplyMantaDragonOverride()
 			Node->CookedComponentInstancingData.bHasValidCookedData = false;
 			++BabiesPatched;
 		}
+		else if (UAkComponent* AkTemplate = Cast<UAkComponent>(Template))
+		{
+			// Strip vanilla Manta whale call AkAudioEvent from BP_Manta template.
+			AkTemplate->AkAudioEvent = nullptr;
+			AkTemplate->SetOutputBusVolume(0.0f);
+			AkTemplate->bAutoActivate = false;
+			Node->CookedComponentInstancingData.bHasValidCookedData = false;
+		}
 	}
 	for (auto& Pair : MantaBPGC->CookedComponentInstancingData)
 	{
@@ -11976,6 +12034,1127 @@ bool ApplyMantaDragonOverride()
 void FFantisVisualPatcher::OnMantaBeginPlay(AFGManta* Manta)
 {
 	OnMantaBeginPlayInternal(Manta);
+}
+
+// ============================================================================
+// Sky Dragon Fire Breath VFX, Distant Roars & Rare Comedic Master Aldric VO
+// ============================================================================
+namespace
+{
+constexpr int32 kDragonFirePuffPoolSize = 44;
+constexpr int32 kDragonFireSparkPoolSize = 24;
+
+struct FDragonFirePuff
+{
+	TWeakObjectPtr<UStaticMeshComponent> Comp;
+	TWeakObjectPtr<UMaterialInstanceDynamic> MID;
+	bool bActive = false;
+	FVector WorldPos = FVector::ZeroVector;
+	FVector WorldVel = FVector::ZeroVector;
+	float Age = 0.0f;
+	float Lifetime = 1.15f;
+	float StartScale = 0.85f;
+	float EndScale = 4.6f;
+	float RollDeg = 0.0f;
+	float RollRate = 0.0f;
+	float AspectX = 1.10f;
+	float AspectY = 0.92f;
+};
+
+struct FDragonFireSpark
+{
+	TWeakObjectPtr<UStaticMeshComponent> Comp;
+	bool bActive = false;
+	FVector WorldPos = FVector::ZeroVector;
+	FVector WorldVel = FVector::ZeroVector;
+	float Age = 0.0f;
+	float Lifetime = 0.85f;
+	float BaseScale = 1.8f;
+};
+
+struct FTrackedSkyDragonFireState
+{
+	TWeakObjectPtr<AFGManta> Manta;
+	TWeakObjectPtr<USkeletalMeshComponent> AdultSkel;
+	TWeakObjectPtr<UStaticMeshComponent> MouthCore;
+	TWeakObjectPtr<UMaterialInstanceDynamic> MouthCoreMID;
+	TWeakObjectPtr<UStaticMeshComponent> FlameLances[2];
+	TWeakObjectPtr<UMaterialInstanceDynamic> FlameLanceMIDs[2];
+	TWeakObjectPtr<UMaterialInstanceDynamic> SharedSparkMID;
+	TWeakObjectPtr<UPointLightComponent> ThroatLight;
+	TWeakObjectPtr<UPointLightComponent> PlumeLight;
+	TArray<FDragonFirePuff> Puffs;
+	TArray<FDragonFireSpark> Sparks;
+	FVector PrevMantaPos = FVector::ZeroVector;
+	FVector SmoothedMantaVel = FVector::ZeroVector;
+	bool bHasPrevMantaPos = false;
+	float AkSilenceCheckCountdown = 1.0f;
+	float NextBreathCountdown = 45.0f;
+	float NextSoloRoarCountdown = 140.0f;
+	bool bBreathing = false;
+	bool bIgnitedFire = false;
+	float BreathElapsed = 0.0f;
+	float PuffSpawnAccum = 0.0f;
+	float SparkSpawnAccum = 0.0f;
+	bool bPendingAldricQuip = false;
+	float AldricQuipDelay = 0.0f;
+	bool bForceNextAldricQuip = false;
+};
+
+TArray<FTrackedSkyDragonFireState> GTrackedSkyDragonFireShows;
+double GNextAldricDragonQuipAllowedTime = -1.0;
+int32 GLastAldricDragonQuipIdx = -1;
+
+TWeakObjectPtr<UStaticMesh> GCachedDragonFireGasDiscMesh;
+TWeakObjectPtr<UMaterialInterface> GCachedDragonFireGasMat;
+TWeakObjectPtr<UStaticMesh> GCachedDragonFireCometMesh;
+TWeakObjectPtr<UStaticMesh> GCachedDragonFireSparkMesh;
+TWeakObjectPtr<UMaterialInterface> GCachedDragonFireEmberMat;
+
+struct FAldricDragonQuipSpec
+{
+	const TCHAR* AssetPath;
+	const TCHAR* Subtitle;
+};
+
+constexpr FAldricDragonQuipSpec kAldricDragonQuips[] = {
+	{
+		TEXT("/FantisFactoryMedia/Audio/VO/Creatures/VO_FF_Aldric_DragonRoar_01.VO_FF_Aldric_DragonRoar_01"),
+		TEXT("Ah, do ignore the winged lizard overhead, apprentice. The Guild's fire insurance explicitly excludes acts of sky-bound reptiles.")
+	},
+	{
+		TEXT("/FantisFactoryMedia/Audio/VO/Creatures/VO_FF_Aldric_DragonRoar_02.VO_FF_Aldric_DragonRoar_02"),
+		TEXT("Lovely. Simply lovely. Try not to build your timber storehouses directly beneath its flight path. I refuse to draft another singed-lumber requisition.")
+	},
+	{
+		TEXT("/FantisFactoryMedia/Audio/VO/Creatures/VO_FF_Aldric_DragonRoar_03.VO_FF_Aldric_DragonRoar_03"),
+		TEXT("Hear that? Magnificent beast, dreadful table manners. Keep your cloak tucked in and your roof tiles well mortared.")
+	},
+	{
+		TEXT("/FantisFactoryMedia/Audio/VO/Creatures/VO_FF_Aldric_DragonRoar_04.VO_FF_Aldric_DragonRoar_04"),
+		TEXT("Marvelous acoustics from up there! Though if it torches the conveyor rollers again, I am deducting the planks from your stipend.")
+	},
+};
+
+constexpr const TCHAR* kDragonRoarSfxPaths[2] = {
+	TEXT("/FantisFactoryMedia/Audio/SFX/Creatures/SW_FF_Dragon_Roar_01.SW_FF_Dragon_Roar_01"),
+	TEXT("/FantisFactoryMedia/Audio/SFX/Creatures/SW_FF_Dragon_Roar_02.SW_FF_Dragon_Roar_02"),
+};
+
+constexpr const TCHAR* kDragonFireSfxPaths[2] = {
+	TEXT("/FantisFactoryMedia/Audio/SFX/Creatures/SW_FF_Dragon_FireBreath_01.SW_FF_Dragon_FireBreath_01"),
+	TEXT("/FantisFactoryMedia/Audio/SFX/Creatures/SW_FF_Dragon_FireBreath_02.SW_FF_Dragon_FireBreath_02"),
+};
+
+void EnsureSkyDragonFireVfxAssetsLoaded()
+{
+	if (!GCachedTorchFlameVfxMesh.IsValid())
+	{
+		if (UStaticMesh* FlameAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Shop/Meshes/SM_FF_TorchFlame.SM_FF_TorchFlame")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(FlameAsset);
+			GCachedTorchFlameVfxMesh = FlameAsset;
+		}
+	}
+	if (!GCachedDragonFireGasDiscMesh.IsValid())
+	{
+		if (UStaticMesh* DiscAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier05/Meshes/SM_FF_CisternGasLayer.SM_FF_CisternGasLayer")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(DiscAsset);
+			GCachedDragonFireGasDiscMesh = DiscAsset;
+		}
+	}
+	if (!GCachedDragonFireGasMat.IsValid())
+	{
+		if (UMaterialInterface* GasMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/FantisFactory/Materials/M_FF_CisternGas.M_FF_CisternGas")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(GasMat);
+			GCachedDragonFireGasMat = GasMat;
+		}
+	}
+	if (!GCachedDragonFireCometMesh.IsValid())
+	{
+		if (UStaticMesh* CometAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_CometTrail.SM_FF_Spell_CometTrail")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(CometAsset);
+			GCachedDragonFireCometMesh = CometAsset;
+		}
+	}
+	if (!GCachedDragonFireSparkMesh.IsValid())
+	{
+		if (UStaticMesh* SparkAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_SparkMote.SM_FF_Spell_SparkMote")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(SparkAsset);
+			GCachedDragonFireSparkMesh = SparkAsset;
+		}
+	}
+	if (!GCachedDragonFireEmberMat.IsValid())
+	{
+		if (UMaterialInterface* EmberMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/FantisFactory/Materials/M_FF_EmberGlow.M_FF_EmberGlow")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(EmberMat);
+			GCachedDragonFireEmberMat = EmberMat;
+		}
+	}
+}
+
+void ComputeSkyDragonMouthPose(
+	const AFGManta* Manta,
+	const USkeletalMeshComponent* AdultSkel,
+	FVector& OutMouthPos,
+	FVector& OutAimDir)
+{
+	const FVector Forward = Manta->GetActorForwardVector().GetSafeNormal();
+	const FVector Up = Manta->GetActorUpVector().GetSafeNormal();
+	static const FName kHeadBoneName(TEXT("MountainDragon_ Head"));
+
+	if (IsValid(AdultSkel) && AdultSkel->DoesSocketExist(kHeadBoneName))
+	{
+		const FVector HeadLoc = AdultSkel->GetSocketLocation(kHeadBoneName);
+		// Pulled slightly inside the open jaws so the torrent erupts cleanly from the throat.
+		OutMouthPos = HeadLoc + Forward * 165.0f - Up * 30.0f;
+	}
+	else if (IsValid(AdultSkel))
+	{
+		OutMouthPos = AdultSkel->GetComponentLocation() + Forward * 820.0f + Up * 480.0f;
+	}
+	else
+	{
+		OutMouthPos = Manta->GetActorLocation() + Forward * 820.0f + Up * 480.0f;
+	}
+	OutAimDir = (Forward - Up * 0.24f).GetSafeNormal();
+}
+
+void HideAllDragonBreathVisuals(FTrackedSkyDragonFireState& State)
+{
+	if (UStaticMeshComponent* Core = State.MouthCore.Get(); IsValid(Core))
+	{
+		Core->SetVisibility(false, false);
+	}
+	for (int32 k = 0; k < 2; ++k)
+	{
+		if (UStaticMeshComponent* Lance = State.FlameLances[k].Get(); IsValid(Lance))
+		{
+			Lance->SetVisibility(false, false);
+		}
+	}
+	for (FDragonFirePuff& Puff : State.Puffs)
+	{
+		Puff.bActive = false;
+		if (UStaticMeshComponent* Comp = Puff.Comp.Get(); IsValid(Comp))
+		{
+			Comp->SetVisibility(false, false);
+		}
+	}
+	for (FDragonFireSpark& Spark : State.Sparks)
+	{
+		Spark.bActive = false;
+		if (UStaticMeshComponent* Comp = Spark.Comp.Get(); IsValid(Comp))
+		{
+			Comp->SetVisibility(false, false);
+		}
+	}
+	if (UPointLightComponent* Light = State.ThroatLight.Get(); IsValid(Light))
+	{
+		Light->SetIntensity(0.0f);
+		Light->SetVisibility(false, false);
+	}
+	if (UPointLightComponent* Light = State.PlumeLight.Get(); IsValid(Light))
+	{
+		Light->SetIntensity(0.0f);
+		Light->SetVisibility(false, false);
+	}
+}
+
+void EnsureSkyDragonBreathComponents(FTrackedSkyDragonFireState& State)
+{
+	AFGManta* Manta = State.Manta.Get();
+	USkeletalMeshComponent* AdultSkel = State.AdultSkel.Get();
+	if (!IsValid(Manta) || !IsValid(AdultSkel))
+	{
+		return;
+	}
+
+	EnsureSkyDragonFireVfxAssetsLoaded();
+	USceneComponent* RootComp = Manta->GetRootComponent();
+	if (!IsValid(RootComp))
+	{
+		RootComp = AdultSkel;
+	}
+
+	// 1A. Incandescent throat flare inside the open jaws
+	if (!State.MouthCore.IsValid() && GCachedTorchFlameVfxMesh.IsValid())
+	{
+		if (UStaticMeshComponent* Core = NewObject<UStaticMeshComponent>(Manta, FName(TEXT("FF_DragonMouthFlameCore")), RF_Transient))
+		{
+			Core->SetStaticMesh(GCachedTorchFlameVfxMesh.Get());
+			Core->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Core->SetGenerateOverlapEvents(false);
+			Core->SetCastShadow(false);
+			Core->bReceivesDecals = false;
+			Core->SetUsingAbsoluteLocation(true);
+			Core->SetUsingAbsoluteRotation(true);
+			Core->SetUsingAbsoluteScale(true);
+			Core->SetVisibility(false, false);
+			if (GCachedDragonFireEmberMat.IsValid())
+			{
+				if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(GCachedDragonFireEmberMat.Get(), Core))
+				{
+					MID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), FLinearColor(1.0f, 0.88f, 0.42f, 1.0f));
+					MID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), 34.0f);
+					Core->SetMaterial(0, MID);
+					State.MouthCoreMID = MID;
+				}
+			}
+			Core->SetupAttachment(RootComp);
+			Core->RegisterComponent();
+			State.MouthCore = Core;
+		}
+	}
+
+	// 1B. Twin counter-rotating helical molten flame lances (white-gold inner + fiery-orange outer)
+	static const FName kLanceNames[2] = {
+		FName(TEXT("FF_DragonFireLance_Inner")),
+		FName(TEXT("FF_DragonFireLance_Outer")),
+	};
+	for (int32 k = 0; k < 2; ++k)
+	{
+		if (!State.FlameLances[k].IsValid() && GCachedDragonFireCometMesh.IsValid() && GCachedDragonFireEmberMat.IsValid())
+		{
+			if (UStaticMeshComponent* Lance = NewObject<UStaticMeshComponent>(Manta, kLanceNames[k], RF_Transient))
+			{
+				Lance->SetStaticMesh(GCachedDragonFireCometMesh.Get());
+				Lance->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Lance->SetGenerateOverlapEvents(false);
+				Lance->SetCastShadow(false);
+				Lance->bReceivesDecals = false;
+				Lance->SetUsingAbsoluteLocation(true);
+				Lance->SetUsingAbsoluteRotation(true);
+				Lance->SetUsingAbsoluteScale(true);
+				Lance->SetVisibility(false, false);
+				if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(GCachedDragonFireEmberMat.Get(), Lance))
+				{
+					const FLinearColor Col = (k == 0)
+						? FLinearColor(1.0f, 0.84f, 0.36f, 1.0f)
+						: FLinearColor(1.0f, 0.36f, 0.03f, 1.0f);
+					MID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), Col);
+					MID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), (k == 0) ? 28.0f : 18.5f);
+					Lance->SetMaterial(0, MID);
+					State.FlameLanceMIDs[k] = MID;
+				}
+				Lance->SetupAttachment(RootComp);
+				Lance->RegisterComponent();
+				State.FlameLances[k] = Lance;
+			}
+		}
+	}
+
+	// 2. Pooled volumetric camera-facing fire puffs using M_FF_CisternGas on SM_FF_CisternGasLayer
+	//    (soft radial (1 - 4*r^2)^2 edge falloff + 2-octave scrolling turbulence = zero hard edges, zero black smoke!)
+	if (State.Puffs.Num() < kDragonFirePuffPoolSize
+		&& GCachedDragonFireGasDiscMesh.IsValid()
+		&& GCachedDragonFireGasMat.IsValid())
+	{
+		State.Puffs.Reserve(kDragonFirePuffPoolSize);
+		while (State.Puffs.Num() < kDragonFirePuffPoolSize)
+		{
+			const int32 Idx = State.Puffs.Num();
+			FDragonFirePuff Puff;
+			const FName PuffName(*FString::Printf(TEXT("FF_DragonFirePuff_%02d"), Idx));
+			if (UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(Manta, PuffName, RF_Transient))
+			{
+				Comp->SetStaticMesh(GCachedDragonFireGasDiscMesh.Get());
+				Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Comp->SetGenerateOverlapEvents(false);
+				Comp->SetCastShadow(false);
+				Comp->bReceivesDecals = false;
+				Comp->SetUsingAbsoluteLocation(true);
+				Comp->SetUsingAbsoluteRotation(true);
+				Comp->SetUsingAbsoluteScale(true);
+				Comp->SetVisibility(false, false);
+				if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(GCachedDragonFireGasMat.Get(), Comp))
+				{
+					MID->SetScalarParameterValue(FName(TEXT("LayerOffset")), FMath::FRandRange(0.0f, 14.0f));
+					MID->SetScalarParameterValue(FName(TEXT("GasSpeed")), FMath::FRandRange(2.3f, 3.4f));
+					MID->SetScalarParameterValue(FName(TEXT("GasDensity")), 0.0f);
+					MID->SetScalarParameterValue(FName(TEXT("GasEmissive")), 0.0f);
+					Comp->SetMaterial(0, MID);
+					Puff.MID = MID;
+				}
+				Comp->SetupAttachment(RootComp);
+				Comp->RegisterComponent();
+				Puff.Comp = Comp;
+			}
+			State.Puffs.Add(MoveTemp(Puff));
+		}
+	}
+
+	// 3. Pooled streaking glowing ember shards (SM_FF_Spell_SparkMote)
+	if (!State.SharedSparkMID.IsValid() && GCachedDragonFireEmberMat.IsValid())
+	{
+		if (UMaterialInstanceDynamic* SparkMID = UMaterialInstanceDynamic::Create(GCachedDragonFireEmberMat.Get(), Manta))
+		{
+			SparkMID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), FLinearColor(1.0f, 0.65f, 0.14f, 1.0f));
+			SparkMID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), 30.0f);
+			State.SharedSparkMID = SparkMID;
+		}
+	}
+	if (State.Sparks.Num() < kDragonFireSparkPoolSize && GCachedDragonFireSparkMesh.IsValid())
+	{
+		State.Sparks.Reserve(kDragonFireSparkPoolSize);
+		while (State.Sparks.Num() < kDragonFireSparkPoolSize)
+		{
+			const int32 Idx = State.Sparks.Num();
+			FDragonFireSpark Spark;
+			const FName SparkName(*FString::Printf(TEXT("FF_DragonFireSpark_%02d"), Idx));
+			if (UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(Manta, SparkName, RF_Transient))
+			{
+				Comp->SetStaticMesh(GCachedDragonFireSparkMesh.Get());
+				Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Comp->SetGenerateOverlapEvents(false);
+				Comp->SetCastShadow(false);
+				Comp->bReceivesDecals = false;
+				Comp->SetUsingAbsoluteLocation(true);
+				Comp->SetUsingAbsoluteRotation(true);
+				Comp->SetUsingAbsoluteScale(true);
+				Comp->SetVisibility(false, false);
+				if (State.SharedSparkMID.IsValid())
+				{
+					Comp->SetMaterial(0, State.SharedSparkMID.Get());
+				}
+				Comp->SetupAttachment(RootComp);
+				Comp->RegisterComponent();
+				Spark.Comp = Comp;
+			}
+			State.Sparks.Add(MoveTemp(Spark));
+		}
+	}
+
+	// 4. Dual dynamic sky firelights (throat light + mid-plume inferno bounce light)
+	if (!State.ThroatLight.IsValid())
+	{
+		if (UPointLightComponent* Light = NewObject<UPointLightComponent>(Manta, FName(TEXT("FF_DragonThroatFireLight")), RF_Transient))
+		{
+			Light->SetLightColor(FLinearColor(1.0f, 0.56f, 0.16f), true);
+			Light->SetAttenuationRadius(9500.0f);
+			Light->SetIntensity(0.0f);
+			Light->SetCastShadows(false);
+			Light->SetUsingAbsoluteLocation(true);
+			Light->SetVisibility(false, false);
+			Light->SetupAttachment(RootComp);
+			Light->RegisterComponent();
+			State.ThroatLight = Light;
+		}
+	}
+	if (!State.PlumeLight.IsValid())
+	{
+		if (UPointLightComponent* Light = NewObject<UPointLightComponent>(Manta, FName(TEXT("FF_DragonPlumeFireLight")), RF_Transient))
+		{
+			Light->SetLightColor(FLinearColor(1.0f, 0.36f, 0.06f), true);
+			Light->SetAttenuationRadius(16500.0f);
+			Light->SetIntensity(0.0f);
+			Light->SetCastShadows(false);
+			Light->SetUsingAbsoluteLocation(true);
+			Light->SetVisibility(false, false);
+			Light->SetupAttachment(RootComp);
+			Light->RegisterComponent();
+			State.PlumeLight = Light;
+		}
+	}
+}
+
+void SpawnDragonFirePuff(
+	FTrackedSkyDragonFireState& State,
+	const FVector& MouthPos,
+	const FVector& AimDir,
+	const FVector& MantaVel)
+{
+	if (State.Puffs.Num() == 0)
+	{
+		return;
+	}
+	int32 PickIdx = INDEX_NONE;
+	float OldestAge = -1.0f;
+	for (int32 i = 0; i < State.Puffs.Num(); ++i)
+	{
+		if (!State.Puffs[i].bActive)
+		{
+			PickIdx = i;
+			break;
+		}
+		if (State.Puffs[i].Age > OldestAge)
+		{
+			OldestAge = State.Puffs[i].Age;
+			PickIdx = i;
+		}
+	}
+	if (PickIdx == INDEX_NONE)
+	{
+		return;
+	}
+
+	FDragonFirePuff& Puff = State.Puffs[PickIdx];
+	Puff.bActive = true;
+	Puff.Age = 0.0f;
+	Puff.Lifetime = FMath::FRandRange(1.05f, 1.32f);
+	Puff.StartScale = FMath::FRandRange(0.75f, 1.05f);
+	Puff.EndScale = FMath::FRandRange(4.0f, 5.2f);
+	Puff.RollDeg = FMath::FRandRange(0.0f, 360.0f);
+	Puff.RollRate = FMath::FRandRange(-95.0f, 95.0f);
+	Puff.AspectX = FMath::FRandRange(1.04f, 1.20f);
+	Puff.AspectY = FMath::FRandRange(0.84f, 0.98f);
+
+	const FVector ConeDir = FMath::VRandCone(AimDir, FMath::DegreesToRadians(6.5f));
+	const FVector Jitter(
+		FMath::FRandRange(-26.0f, 26.0f),
+		FMath::FRandRange(-26.0f, 26.0f),
+		FMath::FRandRange(-20.0f, 20.0f));
+	Puff.WorldPos = MouthPos + AimDir * 42.0f + Jitter;
+	Puff.WorldVel = MantaVel * 0.90f + ConeDir * FMath::FRandRange(2850.0f, 3600.0f);
+
+	if (UMaterialInstanceDynamic* MID = Puff.MID.Get(); IsValid(MID))
+	{
+		MID->SetScalarParameterValue(FName(TEXT("LayerOffset")), FMath::FRandRange(0.0f, 16.0f));
+		MID->SetScalarParameterValue(FName(TEXT("GasSpeed")), FMath::FRandRange(2.4f, 3.6f));
+	}
+	if (UStaticMeshComponent* Comp = Puff.Comp.Get(); IsValid(Comp))
+	{
+		Comp->SetVisibility(true, false);
+	}
+}
+
+void SpawnDragonFireSpark(
+	FTrackedSkyDragonFireState& State,
+	const FVector& MouthPos,
+	const FVector& AimDir,
+	const FVector& MantaVel)
+{
+	if (State.Sparks.Num() == 0)
+	{
+		return;
+	}
+	int32 PickIdx = INDEX_NONE;
+	float OldestAge = -1.0f;
+	for (int32 i = 0; i < State.Sparks.Num(); ++i)
+	{
+		if (!State.Sparks[i].bActive)
+		{
+			PickIdx = i;
+			break;
+		}
+		if (State.Sparks[i].Age > OldestAge)
+		{
+			OldestAge = State.Sparks[i].Age;
+			PickIdx = i;
+		}
+	}
+	if (PickIdx == INDEX_NONE)
+	{
+		return;
+	}
+
+	FDragonFireSpark& Spark = State.Sparks[PickIdx];
+	Spark.bActive = true;
+	Spark.Age = 0.0f;
+	Spark.Lifetime = FMath::FRandRange(0.65f, 1.05f);
+	Spark.BaseScale = FMath::FRandRange(1.5f, 2.5f);
+	const FVector ConeDir = FMath::VRandCone(AimDir, FMath::DegreesToRadians(17.0f));
+	Spark.WorldPos = MouthPos + AimDir * 60.0f + FMath::VRand() * 35.0f;
+	Spark.WorldVel = MantaVel * 0.90f + ConeDir * FMath::FRandRange(3700.0f, 5400.0f);
+	if (UStaticMeshComponent* Comp = Spark.Comp.Get(); IsValid(Comp))
+	{
+		Comp->SetVisibility(true, false);
+	}
+}
+
+void ScheduleRareAldricDragonQuipIfEligible(FTrackedSkyDragonFireState& State, const float DistToPlayerCm, const bool bForce)
+{
+	if (!bForce && DistToPlayerCm > 28000.0f)
+	{
+		return;
+	}
+	const double Now = FPlatformTime::Seconds();
+	if (GNextAldricDragonQuipAllowedTime < 0.0)
+	{
+		// Initial 90-second grace window after world load so Aldric never interrupts intro/load messages.
+		GNextAldricDragonQuipAllowedTime = Now + 90.0;
+	}
+	if (!bForce)
+	{
+		if (Now < GNextAldricDragonQuipAllowedTime)
+		{
+			return;
+		}
+		if (FMath::FRand() > 0.30f)
+		{
+			return;
+		}
+	}
+	State.bPendingAldricQuip = true;
+	State.AldricQuipDelay = 2.6f;
+	State.bForceNextAldricQuip = bForce;
+	GNextAldricDragonQuipAllowedTime = Now + FMath::FRandRange(720.0f, 960.0f);
+}
+
+void StartSkyDragonFireBreath(FTrackedSkyDragonFireState& State, const float DistToPlayerCm, const bool bForceAldricQuip)
+{
+	AFGManta* Manta = State.Manta.Get();
+	USkeletalMeshComponent* AdultSkel = State.AdultSkel.Get();
+	if (!IsValid(Manta) || !IsValid(AdultSkel))
+	{
+		return;
+	}
+
+	EnsureSkyDragonBreathComponents(State);
+	HideAllDragonBreathVisuals(State);
+	State.bBreathing = true;
+	State.bIgnitedFire = false;
+	State.BreathElapsed = 0.0f;
+	State.PuffSpawnAccum = 0.0f;
+	State.SparkSpawnAccum = 0.0f;
+
+	const TCHAR* RoarPath = kDragonRoarSfxPaths[FMath::RandRange(0, 1)];
+	FFantisAudioPatcher::PlayOneShotAttached(
+		AdultSkel,
+		RoarPath,
+		EFantisAudioBus::MasterOnly,
+		EFantisAttenuationPreset::SkyDragon,
+		1.15f,
+		FMath::FRandRange(0.93f, 1.07f));
+
+	ScheduleRareAldricDragonQuipIfEligible(State, DistToPlayerCm, bForceAldricQuip);
+	UE_LOG(LogFantisFactory, Log, TEXT("MantaDragon: '%s' unleashed Sky Dragon Fire Breath (dist=%.0fm)."),
+		*Manta->GetName(), DistToPlayerCm / 100.0f);
+}
+
+void RegisterSkyDragonFireShowInternalImpl(AFGManta* Manta, USkeletalMeshComponent* AdultSkel)
+{
+	if (!IsValid(Manta) || !IsValid(AdultSkel) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	SilenceVanillaMantaAkComponents(Manta);
+	for (FTrackedSkyDragonFireState& Existing : GTrackedSkyDragonFireShows)
+	{
+		if (Existing.Manta.Get() == Manta)
+		{
+			Existing.AdultSkel = AdultSkel;
+			EnsureVisualAnimTickerStarted();
+			return;
+		}
+	}
+
+	FTrackedSkyDragonFireState State;
+	State.Manta = Manta;
+	State.AdultSkel = AdultSkel;
+	State.PrevMantaPos = Manta->GetActorLocation();
+	State.bHasPrevMantaPos = true;
+	State.NextBreathCountdown = FMath::FRandRange(28.0f, 65.0f);
+	State.NextSoloRoarCountdown = FMath::FRandRange(95.0f, 185.0f);
+	GTrackedSkyDragonFireShows.Add(MoveTemp(State));
+	EnsureVisualAnimTickerStarted();
+}
+
+void TickSkyDragonFireShows(const float Dt)
+{
+	if (GTrackedSkyDragonFireShows.Num() == 0 || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	for (int32 i = GTrackedSkyDragonFireShows.Num() - 1; i >= 0; --i)
+	{
+		FTrackedSkyDragonFireState& State = GTrackedSkyDragonFireShows[i];
+		AFGManta* Manta = State.Manta.Get();
+		USkeletalMeshComponent* AdultSkel = State.AdultSkel.Get();
+		if (!IsValid(Manta) || !IsValid(AdultSkel) || Manta->IsActorBeingDestroyed())
+		{
+			GTrackedSkyDragonFireShows.RemoveAtSwap(i);
+			continue;
+		}
+		UWorld* World = Manta->GetWorld();
+		if (!IsValid(World))
+		{
+			GTrackedSkyDragonFireShows.RemoveAtSwap(i);
+			continue;
+		}
+
+		// Periodically ensure any Blueprint-spawned Manta whale UAkComponent stays muted (e.g. after GainedSignificance).
+		State.AkSilenceCheckCountdown -= Dt;
+		if (State.AkSilenceCheckCountdown <= 0.0f)
+		{
+			SilenceVanillaMantaAkComponents(Manta);
+			State.AkSilenceCheckCountdown = 1.5f;
+		}
+
+		// Track smooth dragon flight velocity so fire plumes inherit the dragon's forward momentum.
+		const FVector CurMantaPos = Manta->GetActorLocation();
+		if (State.bHasPrevMantaPos && Dt > KINDA_SMALL_NUMBER)
+		{
+			FVector RawVel = (CurMantaPos - State.PrevMantaPos) / Dt;
+			if (RawVel.SizeSquared() > 4500.0f * 4500.0f)
+			{
+				RawVel = RawVel.GetClampedToMaxSize(4500.0f);
+			}
+			State.SmoothedMantaVel = FMath::VInterpTo(State.SmoothedMantaVel, RawVel, Dt, 8.0f);
+		}
+		State.PrevMantaPos = CurMantaPos;
+		State.bHasPrevMantaPos = true;
+
+		// Handle delayed comedic Master Aldric VO reaction
+		if (State.bPendingAldricQuip)
+		{
+			State.AldricQuipDelay -= Dt;
+			if (State.AldricQuipDelay <= 0.0f)
+			{
+				State.bPendingAldricQuip = false;
+				const int32 NumQuips = static_cast<int32>(UE_ARRAY_COUNT(kAldricDragonQuips));
+				int32 Idx = FMath::RandRange(0, NumQuips - 1);
+				if (NumQuips > 1 && Idx == GLastAldricDragonQuipIdx)
+				{
+					Idx = (Idx + 1) % NumQuips;
+				}
+				GLastAldricDragonQuipIdx = Idx;
+				FFantisNarrativePatcher::PlayAmbientAldricQuip(
+					World,
+					kAldricDragonQuips[Idx].AssetPath,
+					kAldricDragonQuips[Idx].Subtitle);
+			}
+		}
+
+		FVector PlayerLoc = FVector::ZeroVector;
+		FVector CamLoc = FVector::ZeroVector;
+		bool bHasPlayer = false;
+		if (APlayerController* PC = World->GetFirstPlayerController())
+		{
+			FRotator CamRot = FRotator::ZeroRotator;
+			PC->GetPlayerViewPoint(CamLoc, CamRot);
+			if (APawn* Pawn = PC->GetPawn())
+			{
+				PlayerLoc = Pawn->GetActorLocation();
+				bHasPlayer = true;
+			}
+			else if (!CamLoc.IsNearlyZero())
+			{
+				PlayerLoc = CamLoc;
+				bHasPlayer = true;
+			}
+		}
+		if (CamLoc.IsNearlyZero())
+		{
+			CamLoc = PlayerLoc;
+		}
+		const float DistCm = bHasPlayer ? FVector::Dist(CurMantaPos, PlayerLoc) : 1000000.0f;
+
+		if (!State.bBreathing)
+		{
+			State.NextBreathCountdown -= Dt;
+			State.NextSoloRoarCountdown -= Dt;
+
+			if (State.NextBreathCountdown <= 0.0f)
+			{
+				if (bHasPlayer && DistCm <= 58000.0f)
+				{
+					StartSkyDragonFireBreath(State, DistCm, false);
+					State.NextBreathCountdown = FMath::FRandRange(65.0f, 125.0f);
+				}
+				else
+				{
+					State.NextBreathCountdown = FMath::FRandRange(12.0f, 22.0f);
+				}
+			}
+			else if (State.NextSoloRoarCountdown <= 0.0f)
+			{
+				if (bHasPlayer && DistCm <= 42000.0f)
+				{
+					const TCHAR* RoarPath = kDragonRoarSfxPaths[FMath::RandRange(0, 1)];
+					FFantisAudioPatcher::PlayOneShotAttached(
+						AdultSkel,
+						RoarPath,
+						EFantisAudioBus::MasterOnly,
+						EFantisAttenuationPreset::SkyDragon,
+						0.95f,
+						FMath::FRandRange(0.90f, 1.08f));
+					ScheduleRareAldricDragonQuipIfEligible(State, DistCm, false);
+					State.NextSoloRoarCountdown = FMath::FRandRange(160.0f, 310.0f);
+				}
+				else
+				{
+					State.NextSoloRoarCountdown = FMath::FRandRange(20.0f, 35.0f);
+				}
+			}
+			continue;
+		}
+
+		// Active volumetric dragonfire breath sequence (0.0 -> ~4.9 s until all billowing clouds dissipate)
+		State.BreathElapsed += Dt;
+		const float T = State.BreathElapsed;
+
+		FVector MouthPos = FVector::ZeroVector;
+		FVector AimDir = FVector::ForwardVector;
+		ComputeSkyDragonMouthPose(Manta, AdultSkel, MouthPos, AimDir);
+		const FRotator CoreRot = FRotationMatrix::MakeFromZ(AimDir).Rotator();
+
+		// Stage 2: Ignite full roaring fire-breath torrent at 0.25 s
+		if (!State.bIgnitedFire && T >= 0.25f)
+		{
+			State.bIgnitedFire = true;
+			const TCHAR* FirePath = kDragonFireSfxPaths[FMath::RandRange(0, 1)];
+			FFantisAudioPatcher::PlayOneShotAttached(
+				AdultSkel,
+				FirePath,
+				EFantisAudioBus::MasterOnly,
+				EFantisAttenuationPreset::SkyDragon,
+				1.15f,
+				FMath::FRandRange(0.95f, 1.05f));
+			// Burst 3 immediate puffs at ignition so the flame stream erupts instantaneously with zero lag.
+			for (int32 b = 0; b < 3; ++b)
+			{
+				SpawnDragonFirePuff(State, MouthPos, AimDir, State.SmoothedMantaVel);
+			}
+		}
+
+		// Continuous emission window (0.25 s -> 3.55 s)
+		if (T >= 0.25f && T <= 3.55f)
+		{
+			State.PuffSpawnAccum += Dt;
+			constexpr float kPuffInterval = 0.036f;
+			int32 SpawnBudget = 3;
+			while (State.PuffSpawnAccum >= kPuffInterval && SpawnBudget-- > 0)
+			{
+				State.PuffSpawnAccum -= kPuffInterval;
+				SpawnDragonFirePuff(State, MouthPos, AimDir, State.SmoothedMantaVel);
+			}
+
+			State.SparkSpawnAccum += Dt;
+			constexpr float kSparkInterval = 0.052f;
+			int32 SparkBudget = 2;
+			while (State.SparkSpawnAccum >= kSparkInterval && SparkBudget-- > 0)
+			{
+				State.SparkSpawnAccum -= kSparkInterval;
+				SpawnDragonFireSpark(State, MouthPos, AimDir, State.SmoothedMantaVel);
+			}
+		}
+
+		// Envelopes for throat glow, twin helical inner flame lances, and dynamic sky firelights
+		float ThroatEnv = 0.0f;
+		if (T < 0.25f)
+		{
+			ThroatEnv = FMath::Clamp(T / 0.25f, 0.0f, 1.0f) * 0.55f;
+		}
+		else if (T < 3.55f)
+		{
+			const float Ramp = FMath::Clamp((T - 0.25f) / 0.20f, 0.0f, 1.0f);
+			ThroatEnv = FMath::Lerp(0.55f, 1.0f, Ramp);
+		}
+		else
+		{
+			ThroatEnv = FMath::Clamp(1.0f - (T - 3.55f) / 0.70f, 0.0f, 1.0f);
+		}
+
+		float LanceEnv = 0.0f;
+		if (T >= 0.25f && T < 3.55f)
+		{
+			LanceEnv = FMath::Clamp((T - 0.25f) / 0.35f, 0.0f, 1.0f);
+		}
+		else if (T >= 3.55f)
+		{
+			LanceEnv = FMath::Clamp(1.0f - (T - 3.55f) / 0.55f, 0.0f, 1.0f);
+		}
+
+		const float Flicker = 0.88f + 0.12f * FMath::Sin(T * 37.0f) * FMath::Cos(T * 23.0f);
+
+		// Layer 1A: Blazing throat core inside the open jaws
+		if (UStaticMeshComponent* Core = State.MouthCore.Get(); IsValid(Core))
+		{
+			const bool bShowCore = ThroatEnv > 0.03f;
+			Core->SetVisibility(bShowCore, false);
+			if (bShowCore)
+			{
+				const float XY = FMath::Lerp(0.8f, 2.0f, ThroatEnv) * Flicker;
+				const float ZLen = FMath::Lerp(1.6f, 5.4f, ThroatEnv) * Flicker;
+				Core->SetWorldLocationAndRotation(MouthPos + AimDir * (25.0f + 35.0f * ThroatEnv), CoreRot);
+				Core->SetWorldScale3D(FVector(XY, XY, ZLen));
+				if (UMaterialInstanceDynamic* MID = State.MouthCoreMID.Get(); IsValid(MID))
+				{
+					MID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), 34.0f * ThroatEnv * Flicker);
+				}
+			}
+		}
+
+		// Layer 1B: Twin counter-rotating helical molten flame lances shooting out along AimDir
+		// SM_FF_Spell_CometTrail extends 1.61 m along local -X, so orient with (-AimDir) so -X points forward along +AimDir!
+		const FQuat LanceBaseQuat = (-AimDir).ToOrientationQuat();
+		static const float kLanceSpinRate[2] = { 520.0f, -360.0f };
+		static const float kLanceBaseLen[2] = { 8.5f, 12.2f };
+		static const float kLanceBaseRad[2] = { 5.4f, 8.8f };
+		static const float kLanceBaseEmissive[2] = { 28.0f, 19.0f };
+		for (int32 k = 0; k < 2; ++k)
+		{
+			if (UStaticMeshComponent* Lance = State.FlameLances[k].Get(); IsValid(Lance))
+			{
+				const bool bShowLance = LanceEnv > 0.02f;
+				Lance->SetVisibility(bShowLance, false);
+				if (bShowLance)
+				{
+					const float SpinRad = FMath::DegreesToRadians(T * kLanceSpinRate[k] + k * 90.0f);
+					const FQuat SpinQuat = LanceBaseQuat * FQuat(FVector::ForwardVector, SpinRad);
+					const float LenScale = kLanceBaseLen[k] * FMath::Lerp(0.18f, 1.0f, LanceEnv) * (0.94f + 0.06f * Flicker);
+					const float RadScale = kLanceBaseRad[k] * FMath::Lerp(0.45f, 1.0f, LanceEnv) * Flicker;
+					Lance->SetWorldLocationAndRotation(MouthPos + AimDir * 25.0f, SpinQuat);
+					Lance->SetWorldScale3D(FVector(LenScale, RadScale, RadScale));
+					if (UMaterialInstanceDynamic* MID = State.FlameLanceMIDs[k].Get(); IsValid(MID))
+					{
+						MID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), kLanceBaseEmissive[k] * LanceEnv * Flicker);
+					}
+				}
+			}
+		}
+
+		// Layer 2: Update all active volumetric billowing fire puffs (camera-facing M_FF_CisternGas discs)
+		int32 ActivePuffs = 0;
+		for (FDragonFirePuff& Puff : State.Puffs)
+		{
+			if (!Puff.bActive)
+			{
+				continue;
+			}
+			Puff.Age += Dt;
+			if (Puff.Age >= Puff.Lifetime)
+			{
+				Puff.bActive = false;
+				if (UStaticMeshComponent* Comp = Puff.Comp.Get(); IsValid(Comp))
+				{
+					Comp->SetVisibility(false, false);
+				}
+				continue;
+			}
+
+			++ActivePuffs;
+			// Smooth aerodynamic drag + upward thermal buoyancy curl at the scorching tail
+			const FVector TargetDrift = State.SmoothedMantaVel * 0.35f + FVector(0.0f, 0.0f, 260.0f);
+			Puff.WorldVel = FMath::VInterpTo(Puff.WorldVel, TargetDrift, Dt, 0.88f);
+			Puff.WorldPos += Puff.WorldVel * Dt;
+			Puff.RollDeg += Puff.RollRate * Dt;
+
+			const float u = FMath::Clamp(Puff.Age / Puff.Lifetime, 0.0f, 1.0f);
+			const float CurScale = FMath::Lerp(Puff.StartScale, Puff.EndScale, FMath::Pow(u, 0.72f));
+
+			// Thermal color & opacity curve: blinding white-gold -> solar gold -> blazing dragon orange -> deep crimson ember -> clean fade
+			FLinearColor FireCol;
+			float FireEmissive = 0.0f;
+			float FireDensity = 0.0f;
+			if (u < 0.16f)
+			{
+				const float a = u / 0.16f;
+				FireCol = FMath::Lerp(FLinearColor(1.00f, 0.92f, 0.56f, 1.0f), FLinearColor(1.00f, 0.62f, 0.14f, 1.0f), a);
+				FireEmissive = FMath::Lerp(32.0f, 26.0f, a);
+				FireDensity = FMath::Lerp(1.25f, 1.75f, a);
+			}
+			else if (u < 0.48f)
+			{
+				const float a = (u - 0.16f) / 0.32f;
+				FireCol = FMath::Lerp(FLinearColor(1.00f, 0.62f, 0.14f, 1.0f), FLinearColor(1.00f, 0.28f, 0.025f, 1.0f), a);
+				FireEmissive = FMath::Lerp(26.0f, 19.0f, a);
+				FireDensity = FMath::Lerp(1.75f, 1.55f, a);
+			}
+			else if (u < 0.78f)
+			{
+				const float a = (u - 0.48f) / 0.30f;
+				FireCol = FMath::Lerp(FLinearColor(1.00f, 0.28f, 0.025f, 1.0f), FLinearColor(0.88f, 0.10f, 0.01f, 1.0f), a);
+				FireEmissive = FMath::Lerp(19.0f, 10.5f, a);
+				FireDensity = FMath::Lerp(1.55f, 1.12f, a);
+			}
+			else
+			{
+				const float a = (u - 0.78f) / 0.22f;
+				FireCol = FMath::Lerp(FLinearColor(0.88f, 0.10f, 0.01f, 1.0f), FLinearColor(0.52f, 0.05f, 0.008f, 1.0f), a);
+				FireEmissive = FMath::Lerp(10.5f, 0.0f, a);
+				FireDensity = FMath::Lerp(1.12f, 0.0f, a * a);
+			}
+
+			if (UStaticMeshComponent* Comp = Puff.Comp.Get(); IsValid(Comp))
+			{
+				FVector ToCam = (CamLoc - Puff.WorldPos).GetSafeNormal();
+				if (ToCam.IsNearlyZero())
+				{
+					ToCam = -AimDir;
+				}
+				const FQuat BillQuat = FRotationMatrix::MakeFromZ(ToCam).ToQuat()
+					* FQuat(FVector::UpVector, FMath::DegreesToRadians(Puff.RollDeg));
+				Comp->SetWorldLocationAndRotation(Puff.WorldPos, BillQuat);
+				Comp->SetWorldScale3D(FVector(CurScale * Puff.AspectX, CurScale * Puff.AspectY, 1.0f));
+			}
+			if (UMaterialInstanceDynamic* MID = Puff.MID.Get(); IsValid(MID))
+			{
+				MID->SetVectorParameterValue(FName(TEXT("GasColor")), FireCol);
+				MID->SetScalarParameterValue(FName(TEXT("GasEmissive")), FireEmissive);
+				MID->SetScalarParameterValue(FName(TEXT("GasDensity")), FireDensity);
+			}
+		}
+
+		// Layer 3: Update all active streaking ember shards
+		int32 ActiveSparks = 0;
+		for (FDragonFireSpark& Spark : State.Sparks)
+		{
+			if (!Spark.bActive)
+			{
+				continue;
+			}
+			Spark.Age += Dt;
+			if (Spark.Age >= Spark.Lifetime)
+			{
+				Spark.bActive = false;
+				if (UStaticMeshComponent* Comp = Spark.Comp.Get(); IsValid(Comp))
+				{
+					Comp->SetVisibility(false, false);
+				}
+				continue;
+			}
+
+			++ActiveSparks;
+			Spark.WorldVel.Z -= 320.0f * Dt;
+			Spark.WorldPos += Spark.WorldVel * Dt;
+			const float u = FMath::Clamp(Spark.Age / Spark.Lifetime, 0.0f, 1.0f);
+			const float Fade = 1.0f - u;
+			if (UStaticMeshComponent* Comp = Spark.Comp.Get(); IsValid(Comp))
+			{
+				const FVector StreakDir = Spark.WorldVel.GetSafeNormal();
+				const FRotator StreakRot = FRotationMatrix::MakeFromZ(StreakDir.IsNearlyZero() ? AimDir : StreakDir).Rotator();
+				Comp->SetWorldLocationAndRotation(Spark.WorldPos, StreakRot);
+				Comp->SetWorldScale3D(FVector(Spark.BaseScale * Fade, Spark.BaseScale * Fade, Spark.BaseScale * 3.8f * Fade));
+			}
+		}
+
+		// Layer 4: Dual dynamic sky firelights
+		if (UPointLightComponent* Light = State.ThroatLight.Get(); IsValid(Light))
+		{
+			const bool bShowLight = ThroatEnv > 0.02f;
+			Light->SetVisibility(bShowLight, false);
+			if (bShowLight)
+			{
+				Light->SetWorldLocation(MouthPos + AimDir * 240.0f);
+				Light->SetIntensity(3200.0f * ThroatEnv * Flicker);
+			}
+		}
+		if (UPointLightComponent* Light = State.PlumeLight.Get(); IsValid(Light))
+		{
+			const bool bShowLight = LanceEnv > 0.02f;
+			Light->SetVisibility(bShowLight, false);
+			if (bShowLight)
+			{
+				Light->SetWorldLocation(MouthPos + AimDir * 1250.0f);
+				Light->SetIntensity(6500.0f * LanceEnv * Flicker);
+			}
+		}
+
+		if (T >= 5.35f || (T >= 3.65f && ActivePuffs == 0 && ActiveSparks == 0))
+		{
+			State.bBreathing = false;
+			HideAllDragonBreathVisuals(State);
+		}
+	}
+}
+
+void ClearSkyDragonFireShows(UWorld* CleanupWorld)
+{
+	for (int32 i = GTrackedSkyDragonFireShows.Num() - 1; i >= 0; --i)
+	{
+		AFGManta* Manta = GTrackedSkyDragonFireShows[i].Manta.Get();
+		if (CleanupWorld == nullptr || !IsValid(Manta) || Manta->GetWorld() == CleanupWorld)
+		{
+			GTrackedSkyDragonFireShows.RemoveAtSwap(i);
+		}
+	}
+	if (CleanupWorld == nullptr)
+	{
+		GNextAldricDragonQuipAllowedTime = -1.0;
+	}
+}
+
+void HandleDragonFireBreathCommand(const TArray<FString>& Args, UWorld* World)
+{
+	bool bForceAldric = false;
+	for (const FString& Arg : Args)
+	{
+		if (Arg.Contains(TEXT("aldric"), ESearchCase::IgnoreCase))
+		{
+			bForceAldric = true;
+		}
+	}
+	FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(World, bForceAldric);
+}
+} // namespace
+
+bool FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(UWorld* World, const bool bForceAldricQuip)
+{
+	if (!IsValid(World) || IsRunningDedicatedServer())
+	{
+		return false;
+	}
+	// Ensure all live AFGMantas in this world are registered even if hooked late
+	for (TActorIterator<AFGManta> It(World); It; ++It)
+	{
+		AFGManta* Manta = *It;
+		if (!IsValid(Manta))
+		{
+			continue;
+		}
+		bool bFound = false;
+		for (const FTrackedSkyDragonFireState& S : GTrackedSkyDragonFireShows)
+		{
+			if (S.Manta.Get() == Manta)
+			{
+				bFound = true;
+				break;
+			}
+		}
+		if (!bFound)
+		{
+			TArray<USkeletalMeshComponent*> Skels;
+			Manta->GetComponents<USkeletalMeshComponent>(Skels);
+			const FName HatchTag(TEXT("FF_DragonHatchlingSkel"));
+			for (USkeletalMeshComponent* Skel : Skels)
+			{
+				if (IsValid(Skel) && !Skel->ComponentTags.Contains(HatchTag))
+				{
+					RegisterSkyDragonFireShowInternalImpl(Manta, Skel);
+					break;
+				}
+			}
+		}
+	}
+
+	FVector PlayerLoc = FVector::ZeroVector;
+	if (APlayerController* PC = World->GetFirstPlayerController())
+	{
+		if (APawn* Pawn = PC->GetPawn())
+		{
+			PlayerLoc = Pawn->GetActorLocation();
+		}
+	}
+
+	int32 BestIdx = INDEX_NONE;
+	float BestDistSq = FLT_MAX;
+	for (int32 i = 0; i < GTrackedSkyDragonFireShows.Num(); ++i)
+	{
+		AFGManta* Manta = GTrackedSkyDragonFireShows[i].Manta.Get();
+		if (IsValid(Manta) && Manta->GetWorld() == World)
+		{
+			const float D2 = FVector::DistSquared(Manta->GetActorLocation(), PlayerLoc);
+			if (D2 < BestDistSq)
+			{
+				BestDistSq = D2;
+				BestIdx = i;
+			}
+		}
+	}
+	if (BestIdx == INDEX_NONE)
+	{
+		return false;
+	}
+	StartSkyDragonFireBreath(GTrackedSkyDragonFireShows[BestIdx], FMath::Sqrt(BestDistSq), bForceAldricQuip);
+	return true;
 }
 
 namespace
@@ -22638,4 +23817,5 @@ void FFantisVisualPatcher::PatchStartingPodVisuals(AFGStartingPod*, int32) {}
 void FFantisVisualPatcher::PatchStartingPodCrates(AFGStartingPod*) {}
 void FFantisVisualPatcher::PatchStartingPodBuildGun(AFGStartingPod*) {}
 void FFantisVisualPatcher::OnMantaBeginPlay(AFGManta*) {}
+bool FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(UWorld*, bool) { return false; }
 #endif

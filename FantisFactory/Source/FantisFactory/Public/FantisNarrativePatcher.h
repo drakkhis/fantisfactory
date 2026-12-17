@@ -46,4 +46,7 @@ public:
 	static bool PlayNarrativeClipByAssetName(class UWorld* World, const FString& AssetName);
 	static void StopActiveNarrativeClip(class UWorld* World);
 	static FString GetActiveNarrativeClipAssetName(class UWorld* World);
+
+	static bool IsAnyNarrativeVoicePlaying();
+	static bool PlayAmbientAldricQuip(class UWorld* World, const TCHAR* SoundWaveAssetPath, const TCHAR* SubtitleText);
 };

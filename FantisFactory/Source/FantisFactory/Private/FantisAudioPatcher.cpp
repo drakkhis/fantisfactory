@@ -759,6 +759,14 @@ USoundAttenuation* GetAttenuationPreset(const EFantisAttenuationPreset Preset)
 		S.LPFRadiusMax = 4200.0f;
 		S.LPFFrequencyAtMax = 2400.0f;
 		break;
+	case EFantisAttenuationPreset::SkyDragon:
+		S.AttenuationShapeExtents = FVector(3500.0f, 0.0f, 0.0f);
+		S.FalloffDistance = 45000.0f;
+		S.dBAttenuationAtMax = -42.0f;
+		S.LPFRadiusMin = 8000.0f;
+		S.LPFRadiusMax = 45000.0f;
+		S.LPFFrequencyAtMax = 950.0f;
+		break;
 	default:
 		break;
 	}
@@ -910,6 +918,26 @@ bool ShouldAlwaysAllowAkEvent(const FString& EventName)
 bool IsSpaceShipEventName(const FString& EventName)
 {
 	return EventName.Contains(TEXT("Play_Vehicle_SpaceShip"));
+}
+
+bool IsVanillaMantaAudioEvent(const FString& EventName, const AActor* OwnerActor)
+{
+	if (EventName.Contains(TEXT("Manta"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("SkyWhale"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Whale"), ESearchCase::IgnoreCase))
+	{
+		return true;
+	}
+	if (IsValid(OwnerActor))
+	{
+		const FString ClassName = OwnerActor->GetClass() ? OwnerActor->GetClass()->GetName() : FString();
+		if (ClassName.Contains(TEXT("Manta"), ESearchCase::IgnoreCase)
+			|| OwnerActor->GetName().Contains(TEXT("Manta"), ESearchCase::IgnoreCase))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 bool IsVanillaOutroAdaVoEventName(const FString& EventName)
@@ -1430,6 +1458,12 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 	const FVector ResolvedLoc = (!Location.IsNearlyZero())
 		? Location
 		: (IsValid(OwnerActor) ? OwnerActor->GetActorLocation() : FVector::ZeroVector);
+
+	// 0. Silence all vanilla Manta whale calls and ambient flight loops (replaced by Sky Dragon roars & fire breath).
+	if (IsVanillaMantaAudioEvent(EventName, OwnerActor))
+	{
+		return true;
+	}
 
 	// 1. Silence all TradingPost / Keep milestone rocket events and trigger distant Guild Bell on Launch.
 	if (IsSpaceShipEventName(EventName))
@@ -2970,6 +3004,10 @@ void FFantisAudioPatcher::InstallRuntimeHooks()
 					UWorld* World = GEngine ? GEngine->GetCurrentPlayWorld() : nullptr;
 					TriggerDistantGuildBell(World, FVector::ZeroVector);
 				}
+				Scope.Override(AK_INVALID_PLAYING_ID);
+			}
+			else if (IsVanillaMantaAudioEvent(EventName, nullptr))
+			{
 				Scope.Override(AK_INVALID_PLAYING_ID);
 			}
 			else if (IsProjectAssemblySciFiEventName(EventName))

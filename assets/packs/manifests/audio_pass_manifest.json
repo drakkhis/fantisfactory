@@ -958,6 +958,126 @@
       "looping": true,
       "compression_quality": 60,
       "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Dragon_Roar_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_Roar_01.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Dragon_Roar_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_Roar_02.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Dragon_FireBreath_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_FireBreath_01.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Dragon_FireBreath_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_FireBreath_02.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "VO_FF_Aldric_DragonRoar_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Creatures",
+      "wav": "assets/audio/ada_vo/creatures/vo_ff_aldric_dragonroar_01.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_DragonRoar_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Creatures",
+      "wav": "assets/audio/ada_vo/creatures/vo_ff_aldric_dragonroar_02.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_DragonRoar_03",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Creatures",
+      "wav": "assets/audio/ada_vo/creatures/vo_ff_aldric_dragonroar_03.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_DragonRoar_04",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Creatures",
+      "wav": "assets/audio/ada_vo/creatures/vo_ff_aldric_dragonroar_04.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_GuildDecor",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_guild_decor.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_TownCommons",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_town_commons.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_QuarrySmithy",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_quarry_smithy.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_Garrison",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_garrison.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_DragonTrophy",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_dragon_trophy.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_Alchemist",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_alchemist.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_DragonPetReward",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_dragon_pet_reward.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
     }
   ]
 }

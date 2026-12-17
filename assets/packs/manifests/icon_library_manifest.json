@@ -2357,7 +2357,7 @@
       "id": 1196,
       "key": "mono:IronBoltLauncher",
       "icon_type": "ESIT_Monochrome",
-      "icon_name": "Iron-Bolt Launcher",
+      "icon_name": "Somersloop",
       "display_name_override": true,
       "texture": "/FantisFactoryIcons/UI/IconsMono/T_Icon_Mono_IronBoltLauncher_256.T_Icon_Mono_IronBoltLauncher_256",
       "item_descriptor": "",

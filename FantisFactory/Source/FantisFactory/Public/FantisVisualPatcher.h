@@ -127,6 +127,7 @@ public:
 	static void NotifyGrimoireDetonateFlash(class AActor* InstigatorOrWeapon);
 	static void OnNobeliskProjectileExploded(AFGProjectile* Projectile);
 	static void SweepWorldCrashSitesAndPickups(UWorld* World);
+	static bool TriggerNearestSkyDragonFireBreath(UWorld* World, bool bForceAldricQuip = false);
 
 private:
 	static bool ApplySingleOverride(const FFantisVisualOverride& Override);
