@@ -18,11 +18,20 @@ UClass* ResolveConfigPropertyClass(const TCHAR* BlueprintClassPath, UClass* Nati
 	{
 		if (UClass* LoadedClass = LoadClass<UConfigProperty>(nullptr, BlueprintClassPath))
 		{
-			return LoadedClass;
+			if (!NativeFallback || LoadedClass->IsChildOf(NativeFallback))
+			{
+				return LoadedClass;
+			}
+			UE_LOG(LogFantisFactory, Warning,
+				TEXT("Loaded SML config property class '%s' is not a child of '%s'; falling back."),
+				*GetNameSafe(LoadedClass), *GetNameSafe(NativeFallback));
 		}
-		UE_LOG(LogFantisFactory, Warning,
-			TEXT("Failed to load SML config property widget class '%s'; falling back to '%s'."),
-			BlueprintClassPath, *GetNameSafe(NativeFallback));
+		else
+		{
+			UE_LOG(LogFantisFactory, Warning,
+				TEXT("Failed to load SML config property widget class '%s'; falling back to '%s'."),
+				BlueprintClassPath, *GetNameSafe(NativeFallback));
+		}
 	}
 #endif
 	return NativeFallback;
@@ -38,6 +47,10 @@ UConfigPropertyBool* MakeBoolProperty(
 {
 	const FName ObjectName(*FString::Printf(TEXT("Prop_%s"), *Key));
 	UConfigPropertyBool* Prop = NewObject<UConfigPropertyBool>(RootSection, BoolClass, ObjectName, RF_Public | RF_ArchetypeObject);
+	if (!IsValid(Prop))
+	{
+		return nullptr;
+	}
 	Prop->DisplayName = DisplayName;
 	Prop->Tooltip = Tooltip;
 	Prop->DefaultValue = bDefaultVal;

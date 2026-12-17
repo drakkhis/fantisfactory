@@ -21,6 +21,7 @@
 #include "Hologram/FGVehiclePathSegmentHologram.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/CoreMiscDefines.h"
+#include "Misc/PackageName.h"
 #include "Net/UnrealNetwork.h"
 #include "Patching/NativeHookManager.h"
 #include "TimerManager.h"
@@ -40,6 +41,8 @@ constexpr TCHAR kWaystationArmForearmMeshPath[] =
 	TEXT("/FantisFactory/Shop/Meshes/SM_FF_WaystationArm_Forearm.SM_FF_WaystationArm_Forearm");
 constexpr TCHAR kWaystationArmParcelMeshPath[] =
 	TEXT("/FantisFactory/Shop/Meshes/SM_FF_WaystationArm_Parcel.SM_FF_WaystationArm_Parcel");
+constexpr TCHAR kWaystationMapIconPackagePath[] =
+	TEXT("/FantisFactoryIcons/UI/IconsMono/T_Icon_Mono_AutomatonWaystation_256");
 constexpr TCHAR kWaystationMapIconPath[] =
 	TEXT("/FantisFactoryIcons/UI/IconsMono/T_Icon_Mono_AutomatonWaystation_256.T_Icon_Mono_AutomatonWaystation_256");
 constexpr TCHAR kCompassIconVehicleStationMatPath[] =
@@ -65,6 +68,7 @@ TWeakObjectPtr<UClass> GCachedDockingPathNodeClass;
 TSet<TWeakObjectPtr<AFFBuildableAutomatonWaystation>> GActiveAutomatonWaystations;
 
 bool GbWaystationHooksInstalled = false;
+bool GbAttemptedWaystationMapIconLoad = false;
 FDelegateHandle GPathCheckNodeCompatHandle;
 FDelegateHandle GPathTrySnapNodeHandle;
 
@@ -164,6 +168,15 @@ UTexture2D* LoadAndKeepWaystationMapIcon()
 	if (GCachedWaystationMapIcon.IsValid())
 	{
 		return GCachedWaystationMapIcon.Get();
+	}
+	if (GbAttemptedWaystationMapIconLoad)
+	{
+		return nullptr;
+	}
+	GbAttemptedWaystationMapIconLoad = true;
+	if (!FPackageName::DoesPackageExist(kWaystationMapIconPackagePath))
+	{
+		return nullptr;
 	}
 	if (UTexture2D* Loaded = LoadObject<UTexture2D>(nullptr, kWaystationMapIconPath))
 	{
@@ -854,7 +867,7 @@ void AFFBuildableAutomatonWaystation::ApplyBeltFlowOrientation()
 void AFFBuildableAutomatonWaystation::ApplyCachedVisualMeshes()
 {
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet())
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || !IsInGameThread())
 	{
 		return;
 	}
@@ -1352,6 +1365,7 @@ void AFFBuildableAutomatonWaystation::InstallRuntimeHooks()
 
 void AFFBuildableAutomatonWaystation::UninstallRuntimeHooks()
 {
+	GbAttemptedWaystationMapIconLoad = false;
 	if (!GbWaystationHooksInstalled)
 	{
 		return;

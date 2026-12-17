@@ -1,5 +1,55 @@
 # FantisFactory Changelog
 
+## [0.8.2] - 2026-12-17 (Beta)
+
+### Runtime Concurrency, Multiplayer & UI Audit Hardening
+- **Windmill Worker-Thread & Teardown Safety (`AFFBuildableWindmill`):** Isolated Factory-Tick worker threads strictly to `std::atomic` stores + `UFGPowerInfoComponent::SetBaseProduction`, moved `mPowerProduction` UI capacity and replication sync exclusively to Game-Thread `Tick()` with immediate standby transition flushes, distance-filtered neighbor efficiency recalculation (`O(N)`), and skipped redundant neighbor sweeps during world teardown.
+- **Multiplayer Interaction, Client VO & Waystation Server Hygiene:**
+  - Replicated Master Aldric's `7` Guild Shop Pack / Sky Dragon Trophy unlock VO lines and celebratory `TriggerNearestSkyDragonFireBreath` to Dedicated-Server clients and Listen-Server guests via `AFGSchematicManager::ReceivePurchasedSchematics`.
+  - Prevented accidental Sky Dragon petting / duplicate `Server_OnUse` RPCs while targeting usable machines (`GetBestUsableActor()`), restricted Guild Notice Board cycling and repeat Dragon-pet chimes to the locally controlled player, and pruned stale weak player cooldown entries.
+  - Added a one-shot `FPackageName::DoesPackageExist` negative cache on Waystation map icons (`0` `LogLinker` warnings on minimal Dedicated Servers while preserving server-to-client `UFGActorRepresentation` replication).
+- **Slate, GC, Audio & Save-Reload Hardening:**
+  - Wrapped Spire presentation slides (`UFFPresentationSlideWidget`) in a brush-owning root `SCompoundWidget` with safe `ReleaseSlateResources` ordering and positive Euclidean modulo on ember motes.
+  - Converted `FFantisIconPatcher` and `FFantisUIThemePatcher` texture caches to `TWeakObjectPtr<UTexture2D>`, restricted `FFantisIconPatcher::KeepAssetAlive` on widgets to templates/archetypes, added `uint16` icon ID bounds validation, and hardened `UFFModConfiguration` class/property checks.
+  - Merged `OnUIAnimTick`'s `TObjectIterator<UUserWidget>` sweeps into a single class-cached `0.25s` pass while keeping HUD hover normalization at `30 Hz` (zero flicker), preserved full `FWidgetTransform` and `URichTextBlock` styles on UI theme restore, and preserved semantic emerald/cyan/crimson text indicators on mahogany panels while mapping white/grey/FICSIT-orange text to Ivory Gold.
+  - Bound `FWorldDelegates::OnWorldCleanup` handlers across Narrative and Audio patchers, switched `StopTrackedLoop` to smooth `FadeOut` during gameplay with immediate `Stop()`/`DestroyComponent()` on `EndPlay` or `bIsTearingDown`, guarded `ApplyCachedVisualMeshes()` and `ApplyAllProgressionOverrides()` for Game-Thread/Editor safety, moved client-only `.inl` icon tables under `#if !UE_SERVER`, and fixed `8` vanilla train `MamInheritRecipe` cooked asset paths.
+
+## [0.8.1] - 2026-12-17 (Beta)
+
+### Sky Dragon Fire Breath, Roars & Manta Whale Silence
+- **Volumetric HDR Sky Dragon Fire Breath (`ff.DragonFireBreath`):** Added a multi-layer fire breath torrent on gliding Sky Dragons (`AFGManta`) featuring `44` camera-billboarded `M_FF_CisternGas` flame clouds, twin counter-rotating helical inner flame lances, streaking embers, and dual sky firelights (`0` new shaders, strictly `5` `ShaderMapHash`es, zero black smoke).
+- **Sky Dragon Roars & Master Aldric Overhead Reactions (`FantisFactoryMedia v1.1.0`):** Added rare Sky Dragon roar and fire-breath soundscapes plus `4` comedic Master Aldric overhead voiceover quips when a Sky Dragon passes near the Pioneer.
+- **Complete Vanilla Manta Whale Silencing:** Eliminated remaining sci-fi Manta whale calls via Wwise event interception combined with runtime and SCS `UAkComponent` silencing.
+
+### Master Aldric Guild Shop VO & Inventory Icon Readability Overhaul
+- **7 Voiced Guild Shop & Sky Dragon Reactions:** Added `7` custom voiced Master Aldric reactions across all Guild Shop decoration pack unlocks and the "Pet the Sky Dragon" bonus trophy unlock.
+- **Inventory Icon Readability Overhaul (`FantisFactoryIcons v1.1.0`):** Re-rendered `48` core inventory icons without oversized tan platters/crates using color-coded PBR materials, silhouette-graded all `788` Standard / High-Contrast / Monochrome icon pairs for crisp dark-background contrast, and restored vanilla **Mercer Sphere** and **Somersloop** icons.
+
+## [0.8.0] - 2026-12-16 (Beta)
+
+### 3-Plugin SMR Architecture Split & UI Texture Optimization
+- **3-Plugin Split Under the 1 GB SMR Cap (`FantisFactory` + `FantisFactoryMedia` + `FantisFactoryIcons`):**
+  - **`FantisFactory`** (`482 MiB` `.smod`, strictly `5` `ShaderMapHash`es): Core `C++20` runtime, Static/Skeletal Meshes, PBR Materials & Textures, `FF_IconLibrary.uasset`, and UI logo material instances.
+  - **`FantisFactoryMedia`** (`214 MiB` `.smod`, `0` shaders, hidden SMR dependency): `748` voiced Master Aldric VO, *Bard's Guild* Boombox, and acoustic SFX `.uasset`s plus `1,582` `Movies/IntroFrames/*.jpg` frames.
+  - **`FantisFactoryIcons`** (`126 MiB` `.smod`, `0` shaders, hidden SMR dependency): `4,020` Standard, High-Contrast, and Monochrome icons, Spire slide artwork, and Magical Steampunk UI theme textures.
+- **BC3/DXT5 UI Texture Compression:** Switched `3,064` UI `UTexture2D` assets from uncompressed `TC_EDITOR_ICON` to `BC3/DXT5` (`TC_DEFAULT`), reducing total packaged UI size by `163 MB`.
+
+### 5 Guild Shop Decoration Packs (25 High-Poly Props) & Sky Dragon Pet Reward
+- **Pack 1 — Guild Square & Town Commons:** Interactive **Stone Wishing Well** (`[E]` draws water with splash SFX), interactive **Guild Notice Board** (`[E]` cycles Guild bulletins), **Market Provision Stall**, **Courtyard Plaza Bench**, and **Guild Directional Signpost**.
+- **Pack 2 — Quarry, Mine & Smithy Yard:** **Ore & Fieldstone Handcart**, **Forged Horn Anvil & Quench Barrel**, **Timber Firewood Rack**, **Quarry Derrick Winch**, and **Forge Coal Bunker**.
+- **Pack 3 — Guild Garrison & Training Yard:** Interactive **Combat Training Dummy** & **Crossbow Archery Target** (spring-damped hit recoil + strike damage feedback), **Garrison Weapon Rack**, interactive **Guardhouse Sentry Bell** (`[E]` tolls across the yard), and wall-mounted **Guild Heater Shield**.
+- **Pack 4 — Dragon Trophies & Sky-Hunter Relics:** Wall-mounted **Sky Dragon Head Trophy**, **Ancient Dragon Skull Pedestal**, toggleable **Dragon-Talon Brazier Urn**, **Sky-Hunter's Brass Spyglass**, and wall-mounted **Heraldic Dragon Tapestry**.
+- **Pack 5 — Alchemist's Sanctum & Arcane Study:** **Apothecary Potion Cabinet**, candlelight **Grimoire Scholar's Lectern**, glowing **Clockwork Celestial Orrery**, **Arcane Crystal Plinth**, and hearth-lit **Alchemical Cauldron**.
+- **"Pet the Sky Dragon" Bonus Unlock:** Pressing `[E]` near (or while riding) a gliding **Sky Dragon** (`AFGManta`) pets the Dragon and unlocks the bonus **Sky Dragon Head Trophy** schematic (`USchematic_FF_Shop_DragonHeadReward`).
+
+## [0.7.5] - 2026-12-16 (Beta)
+
+### 4-Sided Walkway Snapping, Architecture Icons & Single-Target Axe
+- **4-Sided Walkway & Catwalk Snapping (`FantisWalkwaySnapPoints.inl`):** Expanded walkway and catwalk attachment points across multi-story and platform buildings for clean 4-sided alignment.
+- **356 Height & Material-Specific Build Menu / AWESOME Shop Icons:** Generated and wired `269` height- and material-accurate 3D Cycles PBR icons across Build Menu Foundations, Ramps, Quarter-Pipes, Stairs, Walls, Doors, and Signs (`FantisArchVariantIcons.inl`) plus `87` AWESOME Shop pack and Customizer schematic icons (`FantisAwesomeShopIcons.inl`) with High-Contrast parity.
+- **Seamless Cobble & Quarter-Pipe Foundation Extensions:** Added seamless Basalt Cobblestone and quarter-pipe foundation extensions (`build_seamless_quarter_extensions.py`) matching local `UV0` rotational tiling.
+- **Single-Target Woodcutter's Axe (`AFFWoodcuttersAxe`):** Focused Woodcutter's Axe harvesting onto the single targeted tree or shrub (`FGChainsaw` area-clear suppression) so early-game timber cutting feels deliberate without stripping surrounding forest props.
+
 ## [0.7.4] - 2026-12-15 (Beta)
 
 ### Clockwork Automaton Waystation Upgrades

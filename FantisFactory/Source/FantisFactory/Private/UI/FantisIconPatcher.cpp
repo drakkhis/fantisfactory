@@ -79,7 +79,7 @@ TMap<TWeakObjectPtr<UFGTapeData>, FTapeIconEntry> GTapeEntries;
 TMap<TWeakObjectPtr<UImage>, FWidgetImageIconEntry> GWidgetImageEntries;
 
 TMap<FString, FString> GHighContrastToStandardPath;
-TMap<FString, UTexture2D*> GLoadedTextures;
+TMap<FString, TWeakObjectPtr<UTexture2D>> GLoadedTextures;
 
 bool IsFantisIconTexturePath(const FString& Path)
 {
@@ -174,11 +174,11 @@ UTexture2D* LoadAndCacheIconTexture(const FString& AssetPath, const FString& Con
 	{
 		return nullptr;
 	}
-	if (UTexture2D** Cached = GLoadedTextures.Find(AssetPath))
+	if (const TWeakObjectPtr<UTexture2D>* Cached = GLoadedTextures.Find(AssetPath))
 	{
-		if (IsValid(*Cached))
+		if (Cached->IsValid())
 		{
-			return *Cached;
+			return Cached->Get();
 		}
 	}
 	UTexture2D* Loaded = LoadObject<UTexture2D>(nullptr, *AssetPath);
@@ -562,6 +562,7 @@ void FFantisIconPatcher::UninstallRuntimeHooks()
 		GRebuildIconDataAfterHook.Reset();
 	}
 	GPrimaryIconLibraryRegistered = false;
+	GHighContrastIconsEnabled = false;
 #if !UE_SERVER
 	GDescriptorEntries.Empty();
 	GSchematicEntries.Empty();
@@ -615,17 +616,16 @@ bool FFantisIconPatcher::IsHighContrastIconsEnabled()
 
 void FFantisIconPatcher::SetHighContrastIconsEnabled(const bool bEnable)
 {
-	if (GHighContrastIconsEnabled == bEnable)
-	{
-		return;
-	}
-	GHighContrastIconsEnabled = bEnable;
-
 #if !UE_SERVER
 	if (WITH_EDITOR || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer() || !IsInGameThread())
 	{
 		return;
 	}
+	if (GHighContrastIconsEnabled == bEnable)
+	{
+		return;
+	}
+	GHighContrastIconsEnabled = bEnable;
 
 	TMap<UTexture2D*, UTexture2D*> SwapMap;
 
@@ -735,6 +735,8 @@ void FFantisIconPatcher::SetHighContrastIconsEnabled(const bool bEnable)
 		GTapeEntries.Num(),
 		GWidgetImageEntries.Num(),
 		SwapMap.Num());
+#else
+	(void)bEnable;
 #endif
 }
 
@@ -1033,7 +1035,10 @@ bool FFantisIconPatcher::RegisterAndApplyWidgetImageIcon(
 	const bool bSmallHint = Entry.StandardIconPath.Contains(TEXT("_256"));
 	RecordReverseMapping(Entry.StandardIconPath, bSmallHint);
 
-	FFantisFactoryModule::KeepAssetAlive(ImageWidget);
+	if (ImageWidget->IsTemplate() || ImageWidget->HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject))
+	{
+		FFantisFactoryModule::KeepAssetAlive(ImageWidget);
+	}
 	GWidgetImageEntries.Add(ImageWidget, Entry);
 
 	if (UTexture2D* IconTex = LoadActiveIconWithFallback(Entry.StandardIconPath, bSmallHint, Entry.Label))

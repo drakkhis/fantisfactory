@@ -1,5 +1,7 @@
 #include "FantisProgressionContent.h"
+#if !UE_SERVER
 #include "FantisAwesomeShopIcons.inl"
+#endif
 
 #include "Animation/AnimSequence.h"
 #include "AvailabilityDependencies/FGSchematicPurchasedDependency.h"
@@ -1539,7 +1541,8 @@ USchematic_FF_Shop_AlchemistSanctumPack::USchematic_FF_Shop_AlchemistSanctumPack
 
 void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 {
-	if (IsRunningCommandlet())
+	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || !IsInGameThread())
 	{
 		return;
 	}
@@ -7283,14 +7286,14 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_PipelinePumpMK2.Recipe_PipelinePumpMK2_C"),
 		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_BlueprintDesigner_Mk2.Recipe_BlueprintDesigner_Mk2_C"),
 		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_RailroadTrack.Recipe_RailroadTrack_C"),
-		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_TrainStation.Recipe_TrainStation_C"),
-		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_TrainDockingStation.Recipe_TrainDockingStation_C"),
-		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_TrainDockingStationLiquid.Recipe_TrainDockingStationLiquid_C"),
-		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_TrainPlatformEmpty.Recipe_TrainPlatformEmpty_C"),
-		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_TrainPlatformEmpty_02.Recipe_TrainPlatformEmpty_02_C"),
-		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_RailroadBlockSignal.Recipe_RailroadBlockSignal_C"),
-		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_RailroadPathSignal.Recipe_RailroadPathSignal_C"),
-		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_RailroadEndStop.Recipe_RailroadEndStop_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Recipe_TrainStation.Recipe_TrainStation_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Recipe_TrainDockingStation.Recipe_TrainDockingStation_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Recipe_TrainDockingStationLiquid.Recipe_TrainDockingStationLiquid_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Recipe_TrainPlatformEmpty.Recipe_TrainPlatformEmpty_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Recipe_TrainPlatformEmpty_02.Recipe_TrainPlatformEmpty_02_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/Train/Signal/Recipe_RailroadBlockSignal.Recipe_RailroadBlockSignal_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/Train/Signal/Recipe_RailroadPathSignal.Recipe_RailroadPathSignal_C"),
+		TEXT("/Game/FactoryGame/Buildable/Factory/Train/EndStop/Recipe_RailroadEndStop.Recipe_RailroadEndStop_C"),
 		TEXT("/Game/FactoryGame/Recipes/Vehicle/Train/Recipe_Locomotive.Recipe_Locomotive_C"),
 		TEXT("/Game/FactoryGame/Recipes/Vehicle/Train/Recipe_FreightWagon.Recipe_FreightWagon_C"),
 		TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorAttachmentSplitterProgrammable.Recipe_ConveyorAttachmentSplitterProgrammable_C"),

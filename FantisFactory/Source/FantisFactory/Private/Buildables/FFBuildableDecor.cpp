@@ -189,7 +189,7 @@ void AFFBuildableTorchBase::ConfigureCDOVisuals()
 void AFFBuildableTorchBase::ApplyCachedVisualMeshes()
 {
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet())
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || !IsInGameThread())
 	{
 		return;
 	}
@@ -327,7 +327,7 @@ void AFFBuildableTorchBase::Tick(float DeltaSeconds)
 	{
 		mTorchLight->SetIntensity(mBaseLightIntensity * Mult);
 	}
-	if (IsValid(mFlameMesh))
+	if (mFlameScale > KINDA_SMALL_NUMBER && IsValid(mFlameMesh))
 	{
 		const float ZScale = mFlameScale * (0.94f + 0.14f * ((Mult - 0.86f) / 0.28f));
 		const float XYScale = mFlameScale * (0.97f + 0.06f * (1.0f - (Mult - 0.86f) / 0.28f));
@@ -485,7 +485,7 @@ void AFFBuildableDecorProp::SetDecorUseable(bool bUseable)
 void AFFBuildableDecorProp::ApplyCachedVisualMeshes()
 {
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet())
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || !IsInGameThread())
 	{
 		return;
 	}

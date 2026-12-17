@@ -14,6 +14,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SConstraintCanvas.h"
 #include "Widgets/Layout/SScaleBox.h"
+#include "Widgets/SCompoundWidget.h"
 #include "Widgets/SNullWidget.h"
 #if WITH_EDITOR
 #include "Engine/TextureRenderTarget2D.h"
@@ -123,6 +124,32 @@ struct FFantisSpireSlideSlateState
 	TArray<FFantisMoteParticle> EmberMotes;
 	TArray<FFantisAnimatedBeatWidget> BeatWidgets;
 };
+
+namespace
+{
+class SFFSpireSlideRootWidget final : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SFFSpireSlideRootWidget)
+		: _RetainedState(nullptr)
+	{}
+		SLATE_ARGUMENT(TSharedPtr<FFantisSpireSlideSlateState>, RetainedState)
+		SLATE_DEFAULT_SLOT(FArguments, Content)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& InArgs)
+	{
+		RetainedState = InArgs._RetainedState;
+		ChildSlot
+		[
+			InArgs._Content.Widget
+		];
+	}
+
+private:
+	TSharedPtr<FFantisSpireSlideSlateState> RetainedState;
+};
+} // namespace
 #endif // !UE_SERVER
 
 UFFPresentationSlideWidget::UFFPresentationSlideWidget(const FObjectInitializer& ObjectInitializer)
@@ -261,17 +288,21 @@ TSharedRef<SWidget> UFFPresentationSlideWidget::RebuildWidget()
 
 	TSharedPtr<SConstraintCanvas> Canvas;
 	TSharedRef<SWidget> RootWidget =
-		SNew(SScaleBox)
-		.Stretch(EStretch::ScaleToFit)
-		.HAlign(HAlign_Fill)
-		.VAlign(VAlign_Fill)
+		SNew(SFFSpireSlideRootWidget)
+		.RetainedState(SlateState)
 		[
-			SNew(SBox)
-			.WidthOverride(kSlideVirtualWidth)
-			.HeightOverride(kSlideVirtualHeight)
-			.Clipping(EWidgetClipping::ClipToBounds)
+			SNew(SScaleBox)
+			.Stretch(EStretch::ScaleToFit)
+			.HAlign(HAlign_Fill)
+			.VAlign(VAlign_Fill)
 			[
-				SAssignNew(Canvas, SConstraintCanvas)
+				SNew(SBox)
+				.WidthOverride(kSlideVirtualWidth)
+				.HeightOverride(kSlideVirtualHeight)
+				.Clipping(EWidgetClipping::ClipToBounds)
+				[
+					SAssignNew(Canvas, SConstraintCanvas)
+				]
 			]
 		];
 
@@ -491,6 +522,7 @@ void UFFPresentationSlideWidget::NativeTick(const FGeometry& MyGeometry, float I
 
 void UFFPresentationSlideWidget::ReleaseSlateResources(bool bReleaseChildren)
 {
+	Super::ReleaseSlateResources(bReleaseChildren);
 #if !UE_SERVER
 	if (GActiveSpireSlideWidget.Get() == this)
 	{
@@ -498,7 +530,6 @@ void UFFPresentationSlideWidget::ReleaseSlateResources(bool bReleaseChildren)
 	}
 	SlateState.Reset();
 #endif
-	Super::ReleaseSlateResources(bReleaseChildren);
 }
 
 #if !UE_SERVER
@@ -538,7 +569,11 @@ void UFFPresentationSlideWidget::ApplyVisualStateForElapsed()
 			continue;
 		}
 		constexpr float LoopSpan = 608.0f;
-		const float WrappedRelY = FMath::Fmod((Mote.BaseY - 56.0f) - ElapsedSec * Mote.SpeedY + LoopSpan * 32.0f, LoopSpan);
+		float WrappedRelY = FMath::Fmod((Mote.BaseY - 56.0f) - ElapsedSec * Mote.SpeedY, LoopSpan);
+		if (WrappedRelY < 0.0f)
+		{
+			WrappedRelY += LoopSpan;
+		}
 		const float TargetY = 56.0f + WrappedRelY;
 		const float OffsetX = 18.0f * FMath::Sin(ElapsedSec * 0.90f + Mote.Phase);
 		const float OffsetY = TargetY - Mote.BaseY;

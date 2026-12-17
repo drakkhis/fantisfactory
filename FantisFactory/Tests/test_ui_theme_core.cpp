@@ -82,6 +82,20 @@ void TestContrastAndHeaders()
 	const FLinearRGBA Lifted = EnforceLegibleTextColorOnWood(0.15f, 0.15f, 0.15f, 0.45f, true);
 	assert(Lifted.A >= 0.85f && Lifted.R > 0.45f);
 
+	// Active text on wood: white, dark grey, and FICSIT orange convert to Ivory Gold; chromatic semantic colors stay preserved
+	const FLinearRGBA Ivory = HexToLinearRGBA(Palette::kIvoryGoldHex, 1.0f);
+	const FLinearRGBA FromWhite = EnforceLegibleTextColorOnWood(1.0f, 1.0f, 1.0f, 1.0f, false);
+	const FLinearRGBA FromOrange = EnforceLegibleTextColorOnWood(0.95f, 0.30f, 0.06f, 1.0f, false);
+	const FLinearRGBA FromDarkBlue = EnforceLegibleTextColorOnWood(0.05f, 0.10f, 0.30f, 1.0f, false);
+	assert(std::fabs(FromWhite.R - Ivory.R) < 1e-4f && std::fabs(FromWhite.G - Ivory.G) < 1e-4f);
+	assert(std::fabs(FromOrange.R - Ivory.R) < 1e-4f && std::fabs(FromOrange.B - Ivory.B) < 1e-4f);
+	assert(std::fabs(FromDarkBlue.R - Ivory.R) < 1e-4f);
+	const FLinearRGBA FromEmerald = EnforceLegibleTextColorOnWood(0.15f, 0.85f, 0.25f, 0.80f, false);
+	assert(std::fabs(FromEmerald.R - 0.15f) < 1e-4f && std::fabs(FromEmerald.G - 0.85f) < 1e-4f && FromEmerald.A >= 0.90f);
+	const FLinearRGBA Aether = HexToLinearRGBA(Palette::kAetherCyanHex);
+	const FLinearRGBA FromAether = EnforceLegibleTextColorOnWood(Aether.R, Aether.G, Aether.B, 1.0f, false);
+	assert(std::fabs(FromAether.B - Aether.B) < 1e-4f && FromAether.R < 0.1f);
+
 	// Header normalization prevents truncation and removes FICSIT labels
 	assert(NormalizeFantasyHeaderText("PROJECT ASSEMBLY") == "THE GREAT WORK");
 	assert(NormalizeFantasyHeaderText("Project Assembly") == "The Great Work");

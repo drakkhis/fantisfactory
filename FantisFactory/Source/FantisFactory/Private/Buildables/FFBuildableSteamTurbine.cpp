@@ -194,7 +194,7 @@ void AFFBuildableSteamTurbine::ConfigureCDOVisuals()
 void AFFBuildableSteamTurbine::ApplyCachedVisualMeshes()
 {
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet())
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || !IsInGameThread())
 	{
 		return;
 	}

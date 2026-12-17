@@ -24,6 +24,10 @@ Progression spans **Tiers 0–9 (50 sequential steps)**:
 # Build FactoryEditor Linux Development with FantisFactory plugin
 ./tools/build_editor.sh
 
+# Package companion asset packs (only when Media or Icons assets changed) & main release
+./tools/package_asset_packs.sh --all
+./tools/package_release.sh && ./tools/deploy_local.sh
+
 # Audit vanilla Satisfactory Tier 0-1 classes
 .venv/bin/python tools/inspect_vanilla.py tier0-audit
 ```
@@ -44,13 +48,20 @@ fantisfactory/
 │   ├── ASSET_PACKS_INVENTORY.md     # Curated CC0 textures, 3D models & HDRI
 │   ├── ENVIRONMENT_SETUP.md         # Full modding, Blender & UE5 pipeline guide
 │   └── gdrive_manifest.json         # Drive folder & document ID mapping
-├── FantisFactory/                   # SML ^3.12.1 C++20 Unreal Engine 5.6.1-CSS plugin
-│   ├── FantisFactory.uplugin
+├── FantisFactory/                   # Core SML ^3.12.1 C++20 UE 5.6.1-CSS plugin (strictly 5 ShaderMapHashes)
+│   ├── FantisFactory.uplugin        # Depends on hidden SMR packs FantisFactoryMedia & FantisFactoryIcons
 │   ├── Config/                      # AccessTransformers.ini, Alpakit.ini, PluginSettings.ini
-│   ├── Content/                     # Cooked .uasset/.umap assets only (kept clean)
+│   ├── Content/                     # Cooked .uasset meshes, materials, PBR textures & FF_IconLibrary
 │   ├── Resources/                   # Icon128.png
-│   ├── Source/FantisFactory/        # C++20 module, progression core & SML root modules
-│   └── Tests/                       # Pure C++20 unit tests
+│   ├── Source/FantisFactory/        # C++20 runtime module, custom buildables, progression & UI/audio patchers
+│   └── Tests/                       # Pure-C++20 standalone unit tests
+├── FantisFactoryMedia/              # Hidden content-only SMR companion pack (0 shaders: VO, Boombox, SFX & IntroFrames)
+│   ├── FantisFactoryMedia.uplugin
+│   ├── Content/Audio/               # Master Aldric VO, Bard's Guild Boombox tracks & acoustic SFX .uassets
+│   └── Movies/IntroFrames/          # Custom ImgMedia arrival cutscene JPEG sequence
+├── FantisFactoryIcons/              # Hidden content-only SMR companion pack (0 shaders: icons, slides & UI theme)
+│   ├── FantisFactoryIcons.uplugin
+│   └── Content/                     # Tier00..09/Shop/MAM icons, HC/Mono variants, Spire slides & Steampunk UI theme
 ├── assets/
 │   ├── blender/templates/           # FantisFactory_UE5_Starter.blend
 │   ├── blender/tier00..tier09/      # Tier-organized .blend & FBX assets
@@ -68,8 +79,9 @@ fantisfactory/
 │   ├── ue_import_pipeline.py        # Headless UnrealEditor-Cmd batch importer
 │   ├── run_tests.sh                 # C++20 tests & Python checks
 │   ├── build_editor.sh              # Build FactoryEditor Linux Development
+│   ├── package_asset_packs.sh       # Package FantisFactoryMedia & FantisFactoryIcons companion .smods
 │   ├── package_release.sh           # Multi-target RunUAT Shipping package -> dist/
-│   ├── deploy_local.sh              # Install packaged mod locally
+│   ├── deploy_local.sh              # Install all 3 FantisFactory plugins locally
 │   └── check_env.sh                 # Full environment verification
 ├── build/                           # Local compiled test binaries & logs
 └── dist/                            # Staged Shipping release archives
@@ -79,7 +91,7 @@ fantisfactory/
 
 ## Current Release Status & Next Milestones
 
-- **Completed (v0.6.0 Beta — Complete Tiers 0–9 & Phase 5 Grand Finale, Satisfactory `1.2+`):**
+- **Completed (v0.8.2 Beta — Complete Tiers 0–9, 3-Plugin SMR Split, Guild Shop Packs & Sky Dragon Overhaul, Satisfactory `1.2+`):**
   1. **Tiers 0–1 (Vertical Slice):** Frontier Timber & Wrought Iron — fuel-free **Woodcutter's Axe**, **Timber Planks**, **Architect's Staff**, **Warding Rod**, **Arrival Vessel**, **The Keep** (6-stage progressive courtyard & Arcane Crystal terminal), **Hearth Burner**, **Mk.1 Wooden Rollers**, **Guild Shaping Mill** (`Build_ConstructorMk1_C`), **Stone Bloomery**, **Timber Sawmill / Workshop**, **Timber Windmill**, and **The Spire of Ascension (Phase 1)**.
   2. **Tier 2:** Stone Masonry, Iron Gears, Charcoal Kilns, **Mk.2 Brass-Strapped Rollers & Lifts**, and Masonry upgrades.
   3. **Tier 3:** Brass Alloys, **Steam Boilers & Turbines**, **Masonry Windmills**, **Water Wheel Pump**, **Stone Cistern** (with live volumetric fluid visuals), **Copper Fluid Pipes** & **Pipe Flow Sight Rings**, and **The Spire of Ascension (Phase 2)**.
@@ -89,7 +101,7 @@ fantisfactory/
   7. **Tier 7 (Sky-Silver Metallurgy, High Alchemy, Mk.3 Steam Power & Levitation):** **Sky-Silver** metallurgical chain, **Alchemical Calcinator**, monumental **Runic Aether-Core Boiler Mk.3** & **Astral Steam Dynamo** (`1,250 MW`), **Mk.5 Levitation Conveyors & Lifts** (`780`/min), **Arcane Hover Cloak**, **Arcane Warding Vestments**, and **Archmage's Grimoire**.
   8. **Tier 8 (Mana Core Reactors, Familiar Couriers, Runic Monoliths & Spire Phase 4):** **Mana Core Reactor** (`2,500 MW`), **Runic Resonance Monolith**, **Arcane Familiar Rookery** & **Clockwork Owl Familiar**, **Runed Deep-Bore Mk.3**, **Ley-Well Resonator & Tap**, Sulfur/Aether endgame chains, and **The Spire of Ascension (Phase 4)** with Constellation Halo & Floating Islands.
   9. **Tier 9 (Celestial Convergence & Phase 5 Grand Finale):** **Arcane Singularity Forge**, **Celestial Altar**, **Main & Satellite Astral Gates**, **Mk.6 Astral Conduit Belts & Astral Light Lifts**, **Philosopher's Stone** & **Chrono-Arcane** chains, **The Spire of Ascension (Phase 5)** with **Aurora Ribbons** & **Celestial Crown**, **Arcane Spire Ascension Console**, **125-second Phase 5 Grand Finale** synced to **Master Aldric** (`VO_MSG_OutroSequence`) and a permanent overhead **Golden-Prismatic Astral Portal**, plus fantasy-themed End Credits.
-  - Also includes **Master Aldric Animated Parchment Proclamations** (Phases 1–5 replacing Space Elevator ADA slideshows), full Tier 0–9 **Scholar's Study (MAM)** research trees & **Runic Cipher-Slate** Alternates, **Quartermaster Stall (AWESOME Shop)** overhauls, **Clockwork Personnel Elevator**, global **Arcane Indicator Lanterns**, Doors/Windows/Glass Floor architecture overhaul, opt-in **Magical Steampunk UI** theme, real-world acoustic SFX & the *Bard's Guild* Boombox mixtape, and vanilla-parity build/inventory icons.
+  - Also includes the **3-Plugin SMR Architecture** (`FantisFactory` + hidden dependencies `FantisFactoryMedia` and `FantisFactoryIcons`, strictly `5` cooked `ShaderMapHash`es), **All-Building Kinetic Sub-Mesh Animations & Arcane VFX** (including the **Runic Resonance Monolith** 6-layer electric storm and walkable **Main & Satellite Astral Gates**), **109+ Custom Fantasy SFX** & the *Bard's Guild* Boombox mixtape, **Guild Timber Wagon** (`48`-slot drivable covered freight wagon), **Clockwork Automaton** & inline belt-snapping **Clockwork Automaton Waystation**, **5 Guild Shop Decoration Packs** (`25` High-Poly interactive & static props), **Sky Dragon Volumetric HDR Fire Breath**, roars & **"Pet the Sky Dragon"** trophy reward, **628 Voiced Master Aldric Messages** & **Illuminated Spire Parchment Proclamations** (Phases 1–5), **4-Way Seamless Stone/Cobble/Marble Foundations** & **Leaded Conservatory Roofs**, opt-in **Magical Steampunk UI** theme, and `788` silhouette-graded Standard / High-Contrast / Monochrome icons.
 - **Next Milestones:** **Beta Community Feedback, Balance & 1.0 Release Preparation.**
 
 ---

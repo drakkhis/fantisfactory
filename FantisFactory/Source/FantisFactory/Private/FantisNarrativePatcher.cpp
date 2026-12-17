@@ -12,6 +12,7 @@
 #include "Components/AudioComponent.h"
 #include "CoreGlobals.h"
 #include "Engine/Engine.h"
+#include "Engine/World.h"
 #include "FGCharacterPlayer.h"
 #include "FGChatManager.h"
 #include "FGGameUserSettings.h"
@@ -103,6 +104,7 @@ FDelegateHandle GStartingPodStopBeforeHandle;
 FDelegateHandle GStartingPodEndBeforeHandle;
 FDelegateHandle GStartingPodEndPlayBeforeHandle;
 FDelegateHandle GPostAkEventBeforeHandle;
+FDelegateHandle GNarrativeWorldCleanupHandle;
 IConsoleObject* GPlaySpireSlideCmd = nullptr;
 
 bool GbNarrativeHooksInstalled = false;
@@ -179,6 +181,75 @@ void StopActiveAlienAudio(FFantisActiveVoicePlayback& Playback)
 			AkDevice->StopPlayingID(static_cast<AkPlayingID>(Playback.ActiveAlienPlayingID));
 		}
 		Playback.ActiveAlienPlayingID = 0;
+	}
+}
+
+void StopAllActivePlaybacksForWorld(const UWorld* CleanupWorld = nullptr)
+{
+	TArray<TWeakObjectPtr<UFGAudioMessage>> KeysToRemove;
+	for (auto& Pair : GActivePlaybacks)
+	{
+		UFGAudioMessage* Msg = Pair.Key.Get();
+		const bool bMatchesWorld = !IsValid(Msg) || CleanupWorld == nullptr || Msg->GetWorld() == CleanupWorld;
+		if (!bMatchesWorld)
+		{
+			continue;
+		}
+		if (Pair.Value.AudioComponent.IsValid())
+		{
+			Pair.Value.AudioComponent->Stop();
+		}
+		if (Pair.Value.PresentationMusicComponent.IsValid())
+		{
+			Pair.Value.PresentationMusicComponent->Stop();
+		}
+		StopActiveAlienAudio(Pair.Value);
+		if (IsValid(Msg))
+		{
+			if (UWorld* MsgWorld = Msg->GetWorld())
+			{
+				MsgWorld->GetTimerManager().ClearTimer(Msg->mSubtitleTimerHandle);
+			}
+		}
+		KeysToRemove.Add(Pair.Key);
+	}
+	for (const TWeakObjectPtr<UFGAudioMessage>& Key : KeysToRemove)
+	{
+		GActivePlaybacks.Remove(Key);
+	}
+}
+
+void StopActiveIntroVoice(UWorld* WorldHint = nullptr, bool bStopAudio = true);
+
+void OnNarrativeWorldCleanup(UWorld* World, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
+{
+	if (!IsInGameThread() || !IsValid(World) || !World->IsGameWorld())
+	{
+		return;
+	}
+	StopAllActivePlaybacksForWorld(World);
+	if (GActiveIntroVoice.StartingPod.IsValid() && GActiveIntroVoice.StartingPod->GetWorld() == World)
+	{
+		StopActiveIntroVoice(World, true);
+	}
+	else if (GActiveIntroVoice.AudioComponent.IsValid() && GActiveIntroVoice.AudioComponent->GetWorld() == World)
+	{
+		StopActiveIntroVoice(World, true);
+	}
+	if (GActiveOutroVoice.AudioComponent.IsValid() && GActiveOutroVoice.AudioComponent->GetWorld() == World)
+	{
+		FFantisNarrativePatcher::StopOutroVoice();
+	}
+	if (GReviewPreviewAudioComp.IsValid() && GReviewPreviewAudioComp->GetWorld() == World)
+	{
+		GReviewPreviewAudioComp->Stop();
+		GReviewPreviewAudioComp.Reset();
+		GReviewPreviewAssetName.Reset();
+	}
+	if (GAmbientAldricAudioComp.IsValid() && GAmbientAldricAudioComp->GetWorld() == World)
+	{
+		GAmbientAldricAudioComp->Stop();
+		GAmbientAldricAudioComp.Reset();
 	}
 }
 
@@ -769,8 +840,9 @@ void HandleAudioMessagePlayNextAfter(UFGAudioMessage* Self, bool bSkipToNextTime
 		}
 
 		Playback->bLastTurnWasAlien = true;
-		const bool bHasNext = (CurIdx + 1 < Playback->Spec->NumSubtitles);
-		const float NextTs = bHasNext ? Playback->Spec->Subtitles[CurIdx + 1].TimeStamp : 0.0f;
+		const FFantisSubtitleOverrideSpec* NextSub = (CurIdx >= 0) ? FindSubtitleSpec(Playback->Spec, CurIdx + 1) : nullptr;
+		const bool bHasNext = (NextSub != nullptr);
+		const float NextTs = bHasNext ? NextSub->TimeStamp : 0.0f;
 		const float MaxDur = Playback->OriginalAkEvent.IsValid() ? Playback->OriginalAkEvent->MaximumDuration : 0.0f;
 		const float SegDur = FantisNarrativeCore::ComputeMixedAlienSegmentDuration(
 			SubSpec->TimeStamp,
@@ -791,7 +863,7 @@ void HandleAudioMessagePlayNextAfter(UFGAudioMessage* Self, bool bSkipToNextTime
 	ScheduleSubtitleAdvanceTimer(Self, FMath::Max(0.20f, SubSpec->DurationSec));
 }
 
-void StopActiveIntroVoice(UWorld* WorldHint = nullptr, bool bStopAudio = true)
+void StopActiveIntroVoice(UWorld* WorldHint, bool bStopAudio)
 {
 	UWorld* TimerWorld = WorldHint;
 	if (!TimerWorld && GActiveIntroVoice.StartingPod.IsValid())
@@ -934,8 +1006,14 @@ void PatchIntroVideoAndSequence()
 		float EndSec = 0.0f;
 		if (AkSection->GetTypedOuter<UMovieScene>() != nullptr)
 		{
-			StartSec = AkSection->GetStartTime();
-			EndSec = AkSection->GetEndTime();
+			if (AkSection->HasStartFrame())
+			{
+				StartSec = AkSection->GetStartTime();
+			}
+			if (AkSection->HasEndFrame())
+			{
+				EndSec = AkSection->GetEndTime();
+			}
 		}
 
 		UE_LOG(
@@ -1430,6 +1508,11 @@ void FFantisNarrativePatcher::InstallRuntimeHooks()
 			}
 		});
 
+	if (!GNarrativeWorldCleanupHandle.IsValid())
+	{
+		GNarrativeWorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddStatic(&OnNarrativeWorldCleanup);
+	}
+
 	GPlaySpireSlideCmd = IConsoleManager::Get().RegisterConsoleCommand(
 		TEXT("ff.PlaySpireSlide"),
 		TEXT("Trigger Master Aldric's Spire of Ascension Phase 1-5 slideshow proclamation on demand: ff.PlaySpireSlide <1-5|stop>"),
@@ -1450,16 +1533,29 @@ void FFantisNarrativePatcher::UninstallRuntimeHooks()
 	GbNarrativeHooksInstalled = false;
 	GbSendersPatched = false;
 
+	if (GNarrativeWorldCleanupHandle.IsValid())
+	{
+		FWorldDelegates::OnWorldCleanup.Remove(GNarrativeWorldCleanupHandle);
+		GNarrativeWorldCleanupHandle.Reset();
+	}
+
 	StopActiveIntroVoice();
 	StopOutroVoice();
+	GActiveOutroVoice = FFantisOutroVoiceState{};
 	if (GReviewPreviewAudioComp.IsValid())
 	{
 		GReviewPreviewAudioComp->Stop();
 	}
 	GReviewPreviewAudioComp.Reset();
 	GReviewPreviewAssetName.Reset();
-	PruneAndStopActivePlayback(nullptr);
+	if (GAmbientAldricAudioComp.IsValid())
+	{
+		GAmbientAldricAudioComp->Stop();
+	}
+	GAmbientAldricAudioComp.Reset();
+	StopAllActivePlaybacksForWorld(nullptr);
 	GActivePlaybacks.Reset();
+	GCachedSoundWaves.Empty();
 
 	if (GStoryBeginPlayHandle.IsValid())
 	{
@@ -1817,12 +1913,21 @@ void FFantisNarrativePatcher::GetAllNarrativeClips(TArray<FFantisNarrativeClipIn
 void FFantisNarrativePatcher::StopActiveNarrativeClip(UWorld* World)
 {
 #if !UE_SERVER
+	if (!IsInGameThread() || !IsRuntimeGameContext())
+	{
+		return;
+	}
 	if (GReviewPreviewAudioComp.IsValid())
 	{
 		GReviewPreviewAudioComp->Stop();
 	}
 	GReviewPreviewAudioComp.Reset();
 	GReviewPreviewAssetName.Reset();
+	if (GAmbientAldricAudioComp.IsValid())
+	{
+		GAmbientAldricAudioComp->Stop();
+	}
+	GAmbientAldricAudioComp.Reset();
 
 	if (IsValid(World))
 	{
@@ -1851,7 +1956,7 @@ void FFantisNarrativePatcher::StopActiveNarrativeClip(UWorld* World)
 bool FFantisNarrativePatcher::PlayNarrativeClipByAssetName(UWorld* World, const FString& AssetName)
 {
 #if !UE_SERVER
-	if (!IsValid(World) || AssetName.IsEmpty())
+	if (!IsInGameThread() || !IsRuntimeGameContext() || !IsValid(World) || AssetName.IsEmpty())
 	{
 		return false;
 	}
@@ -1986,7 +2091,7 @@ bool FFantisNarrativePatcher::IsAnyNarrativeVoicePlaying()
 bool FFantisNarrativePatcher::PlayAmbientAldricQuip(UWorld* World, const TCHAR* SoundWaveAssetPath, const TCHAR* SubtitleText)
 {
 #if !UE_SERVER
-	if (!IsValid(World) || IsRunningDedicatedServer() || !SoundWaveAssetPath || SoundWaveAssetPath[0] == TEXT('\0'))
+	if (!IsInGameThread() || !IsRuntimeGameContext() || !IsValid(World) || !SoundWaveAssetPath || SoundWaveAssetPath[0] == TEXT('\0'))
 	{
 		return false;
 	}

@@ -257,12 +257,13 @@ enum class EFFUIWidgetRole : uint8_t
 		}
 		return FLinearRGBA{R, G, B, (A < 0.85f) ? 0.90f : A};
 	}
-	// Active/standard text on dark wood: lift dark greys/charcoal to Ivory Gold
-	if (Luma < 0.35f || (A < 0.75f && A > 0.05f))
+	// Active/standard text on dark wood: lift dark text, low-opacity text, neutral greys/whites,
+	// and harsh FICSIT orange (#FA9549) to Ivory Gold; preserve chromatic high-luma semantic colors.
+	if (Luma < 0.35f || (A < 0.75f && A > 0.05f) || IsNeutralGreyOrHarshOrangeOrWhite(R, G, B, A))
 	{
 		return HexToLinearRGBA(Palette::kIvoryGoldHex, 1.0f);
 	}
-	return HexToLinearRGBA(Palette::kIvoryGoldHex, 1.0f);
+	return FLinearRGBA{R, G, B, (A > 0.05f && A < 0.90f) ? 0.90f : A};
 }
 
 [[nodiscard]] inline std::string_view TrimAsciiWhitespace(std::string_view Input) noexcept

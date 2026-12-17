@@ -141,10 +141,10 @@
 #include "WheeledVehicles/FGWheeledVehicleIdentifier.h"
 #include "WheeledVehicles/FGWheeledVehicleProxyActor.h"
 #include "FantisTitleScreenDiorama.inl"
+#include "FantisArchVariantIcons.inl"
 #endif
 #include "FGAttachmentPoint.h"
 #include "FantisWalkwaySnapPoints.inl"
-#include "FantisArchVariantIcons.inl"
 
 struct FFantisResolvedOverride
 {
@@ -16169,6 +16169,7 @@ bool FFantisVisualPatcher::ApplyCustomizerArchitecturalMaterialOverrides()
 		}
 	}
 	int32 VariantIconsPatched = 0;
+#if !UE_SERVER
 	for (const FArchVariantDescIconRule& Rule : kFantisArchVariantDescIcons)
 	{
 		if (ApplyDescriptorIconsByPath(Rule.DescPath, FString(Rule.SmallIconPath), FString(Rule.BigIconPath), Rule.Label))
@@ -16176,6 +16177,7 @@ bool FFantisVisualPatcher::ApplyCustomizerArchitecturalMaterialOverrides()
 			++VariantIconsPatched;
 		}
 	}
+#endif
 
 	UE_LOG(LogFantisFactory, Log,
 		TEXT("FFantisVisualPatcher[CustomizerArchMaterials]: PatchedStaticMeshes=%d, PatchedLWOrTemplates=%d, IconsPatched=%d, ArchVariantIconsPatched=%d."),

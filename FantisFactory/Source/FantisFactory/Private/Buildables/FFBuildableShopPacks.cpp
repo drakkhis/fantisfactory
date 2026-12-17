@@ -37,6 +37,7 @@ FDelegateHandle GPlayerServerOnUseHandle;
 #if !UE_SERVER
 FDelegateHandle GGiveSchematicHandle;
 FDelegateHandle GGiveSchematicsHandle;
+FDelegateHandle GReceivePurchasedSchematicsHandle;
 double GLastShopPackVoSec = -10.0;
 #endif
 FTSTicker::FDelegateHandle GDragonProximityTickerHandle;
@@ -252,6 +253,31 @@ AFGManta* FindNearbySkyDragon(AFGCharacterPlayer* Player)
 	return BestManta;
 }
 
+bool TryClaimDragonPetCooldown(AFGCharacterPlayer* Player)
+{
+	if (!IsValid(Player))
+	{
+		return false;
+	}
+	const double Now = FPlatformTime::Seconds();
+	for (auto It = GLastDragonPetByPlayer.CreateIterator(); It; ++It)
+	{
+		if (!It.Key().IsValid() || (Now - It.Value()) >= (kDragonPetCooldownSec * 4.0))
+		{
+			It.RemoveCurrent();
+		}
+	}
+	if (const double* LastPet = GLastDragonPetByPlayer.Find(Player))
+	{
+		if ((Now - *LastPet) < kDragonPetCooldownSec)
+		{
+			return false;
+		}
+	}
+	GLastDragonPetByPlayer.Add(Player, Now);
+	return true;
+}
+
 void HandleDragonPetOnAuthority(AFGCharacterPlayer* Player)
 {
 	if (!IsValid(Player) || !Player->HasAuthority())
@@ -259,20 +285,10 @@ void HandleDragonPetOnAuthority(AFGCharacterPlayer* Player)
 		return;
 	}
 	UWorld* World = Player->GetWorld();
-	if (!IsValid(World))
+	if (!IsValid(World) || !TryClaimDragonPetCooldown(Player))
 	{
 		return;
 	}
-
-	const double Now = FPlatformTime::Seconds();
-	if (const double* LastPet = GLastDragonPetByPlayer.Find(Player))
-	{
-		if ((Now - *LastPet) < kDragonPetCooldownSec)
-		{
-			return;
-		}
-	}
-	GLastDragonPetByPlayer.Add(Player, Now);
 
 	AFGSchematicManager* SchematicManager = AFGSchematicManager::Get(World);
 	if (!IsValid(SchematicManager))
@@ -313,14 +329,14 @@ void HandleDragonPetOnAuthority(AFGCharacterPlayer* Player)
 	}
 	else
 	{
-		SendLocalChatToast(
-			World,
-			TEXT("Sky Dragon"),
-			TEXT("The great Sky Dragon rumbles contentedly beneath your hand."),
-			FLinearColor(0.35f, 0.88f, 1.0f, 1.0f));
 #if !UE_SERVER
-		if (!IsRunningDedicatedServer())
+		if (!IsRunningDedicatedServer() && Player->IsLocallyControlled())
 		{
+			SendLocalChatToast(
+				World,
+				TEXT("Sky Dragon"),
+				TEXT("The great Sky Dragon rumbles contentedly beneath your hand."),
+				FLinearColor(0.35f, 0.88f, 1.0f, 1.0f));
 			FFantisAudioPatcher::PlayOneShot2D(
 				World,
 				TEXT("/FantisFactoryMedia/Audio/SFX/UI/SW_FF_LaunchUI_Chime.SW_FF_LaunchUI_Chime"),
@@ -451,7 +467,7 @@ void FFantisShopPacksRuntime::InstallRuntimeHooks()
 	{
 		auto OnPlayerUseAfter = [](AFGCharacterPlayer* Self)
 		{
-			if (!IsValid(Self))
+			if (!IsValid(Self) || IsValid(Self->GetBestUsableActor()))
 			{
 				return;
 			}
@@ -465,19 +481,49 @@ void FFantisShopPacksRuntime::InstallRuntimeHooks()
 			}
 			else
 			{
-				// Forward to Server even when mBestUsableActor is null so Dedicated Server unlocks cleanly
-				Self->Server_OnUse();
-#if !UE_SERVER
-				if (!IsRunningDedicatedServer())
+				if (!TryClaimDragonPetCooldown(Self))
 				{
-					FFantisAudioPatcher::PlayOneShot2D(
-						Self->GetWorld(),
-						TEXT("/FantisFactoryMedia/Audio/SFX/UI/SW_FF_LaunchUI_Chime.SW_FF_LaunchUI_Chime"),
-						EFantisAudioBus::MasterOnly,
-						0.75f,
-						0.96f);
+					return;
 				}
+
+				UWorld* World = Self->GetWorld();
+				AFGSchematicManager* SM = IsValid(World) ? AFGSchematicManager::Get(World) : nullptr;
+				const bool bAlreadyUnlocked = IsValid(SM) && SM->IsSchematicPurchased(USchematic_FF_Shop_DragonHeadReward::StaticClass());
+				if (bAlreadyUnlocked)
+				{
+#if !UE_SERVER
+					if (!IsRunningDedicatedServer() && Self->IsLocallyControlled())
+					{
+						SendLocalChatToast(
+							World,
+							TEXT("Sky Dragon"),
+							TEXT("The great Sky Dragon rumbles contentedly beneath your hand."),
+							FLinearColor(0.35f, 0.88f, 1.0f, 1.0f));
+						FFantisAudioPatcher::PlayOneShot2D(
+							World,
+							TEXT("/FantisFactoryMedia/Audio/SFX/UI/SW_FF_LaunchUI_Chime.SW_FF_LaunchUI_Chime"),
+							EFantisAudioBus::MasterOnly,
+							0.72f,
+							0.92f);
+					}
 #endif
+				}
+				else
+				{
+					// Forward to Server even when mBestUsableActor is null so Dedicated Server unlocks cleanly
+					Self->Server_OnUse();
+#if !UE_SERVER
+					if (!IsRunningDedicatedServer() && Self->IsLocallyControlled())
+					{
+						FFantisAudioPatcher::PlayOneShot2D(
+							World,
+							TEXT("/FantisFactoryMedia/Audio/SFX/UI/SW_FF_LaunchUI_Chime.SW_FF_LaunchUI_Chime"),
+							EFantisAudioBus::MasterOnly,
+							0.75f,
+							0.96f);
+					}
+#endif
+				}
 			}
 		};
 		GPlayerOnUseHandle = SUBSCRIBE_METHOD_AFTER(AFGCharacterPlayer::OnUse, OnPlayerUseAfter);
@@ -490,7 +536,7 @@ void FFantisShopPacksRuntime::InstallRuntimeHooks()
 			Server_OnUse_Implementation,
 			[](AFGCharacterPlayer* Self)
 			{
-				if (IsValid(Self) && Self->HasAuthority() && IsValid(FindNearbySkyDragon(Self)))
+				if (IsValid(Self) && Self->HasAuthority() && !IsValid(Self->GetBestUsableActor()) && IsValid(FindNearbySkyDragon(Self)))
 				{
 					HandleDragonPetOnAuthority(Self);
 				}
@@ -530,6 +576,40 @@ void FFantisShopPacksRuntime::InstallRuntimeHooks()
 				}
 			});
 	}
+	if (!IsRunningDedicatedServer() && !GReceivePurchasedSchematicsHandle.IsValid())
+	{
+		GReceivePurchasedSchematicsHandle = SUBSCRIBE_METHOD_AFTER(
+			AFGSchematicManager::ReceivePurchasedSchematics,
+			[](AFGSchematicManager* Self, const TArray<TSubclassOf<UFGSchematic>>& PurchasedSchematics, AFGCharacterPlayer* /*AccessInstigator*/, ESchematicUnlockFlags UnlockFlags)
+			{
+				if (!IsValid(Self) || Self->HasAuthority() || EnumHasAnyFlags(UnlockFlags, ESchematicUnlockFlags::SuppressNarrativeMessages))
+				{
+					return;
+				}
+				UWorld* World = Self->GetWorld();
+				if (!IsValid(World))
+				{
+					return;
+				}
+				if (PurchasedSchematics.Contains(TSubclassOf<UFGSchematic>(USchematic_FF_Shop_DragonHeadReward::StaticClass())))
+				{
+					FFantisAudioPatcher::PlayOneShot2D(
+						World,
+						TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Study_Complete.SW_FF_Study_Complete"),
+						EFantisAudioBus::MasterOnly,
+						0.95f,
+						1.0f);
+					FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(World, false);
+				}
+				for (const TSubclassOf<UFGSchematic>& Schem : PurchasedSchematics)
+				{
+					if (TryPlayAldricShopPackUnlockVO(World, Schem))
+					{
+						break;
+					}
+				}
+			});
+	}
 	if (!IsRunningDedicatedServer() && !GDragonProximityTickerHandle.IsValid())
 	{
 		GDragonProximityTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
@@ -542,6 +622,11 @@ void FFantisShopPacksRuntime::InstallRuntimeHooks()
 void FFantisShopPacksRuntime::UninstallRuntimeHooks()
 {
 #if !UE_SERVER
+	if (GReceivePurchasedSchematicsHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(AFGSchematicManager::ReceivePurchasedSchematics, GReceivePurchasedSchematicsHandle);
+		GReceivePurchasedSchematicsHandle.Reset();
+	}
 	if (GGiveSchematicHandle.IsValid())
 	{
 		UNSUBSCRIBE_METHOD(AFGSchematicManager::GiveAccessToSchematic, GGiveSchematicHandle);
@@ -848,10 +933,9 @@ AFFBuildablePropGuildNoticeBoard::AFFBuildablePropGuildNoticeBoard()
 
 void AFFBuildablePropGuildNoticeBoard::OnUse_Implementation(AFGCharacterPlayer* byCharacter, const FUseState& state)
 {
-	(void)byCharacter;
 	(void)state;
 #if !UE_SERVER
-	if (!IsRunningDedicatedServer())
+	if (!IsRunningDedicatedServer() && IsValid(byCharacter) && byCharacter->IsLocallyControlled())
 	{
 		const int32 Count = static_cast<int32>(UE_ARRAY_COUNT(kGuildBulletins));
 		const TCHAR* Text = kGuildBulletins[mBulletinIndex % Count];

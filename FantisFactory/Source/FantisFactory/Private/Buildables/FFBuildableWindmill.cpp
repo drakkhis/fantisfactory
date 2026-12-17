@@ -188,7 +188,7 @@ void AFFBuildableWindmill::ConfigureCDOVisuals()
 void AFFBuildableWindmill::ApplyCachedVisualMeshes()
 {
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet())
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || !IsInGameThread())
 	{
 		return;
 	}
@@ -303,7 +303,10 @@ void AFFBuildableWindmill::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		mWindmillAudioComp = nullptr;
 	}
 #endif
-	NotifyNearbyWindmillsOfRemoval();
+	if (EndPlayReason == EEndPlayReason::Destroyed && IsValid(GetWorld()) && !GetWorld()->bIsTearingDown)
+	{
+		NotifyNearbyWindmillsOfRemoval();
+	}
 	AFGBuildableGenerator::EndPlay(EndPlayReason);
 }
 
@@ -380,10 +383,15 @@ void AFFBuildableWindmill::RecalculateSiteEfficiencyAndNotifyNeighbors()
 	{
 		return;
 	}
+	const FVector MyLoc = GetActorLocation();
 	for (TActorIterator<AFFBuildableWindmill> It(World); It; ++It)
 	{
 		AFFBuildableWindmill* Other = *It;
-		if (IsValid(Other) && Other != this && !Other->IsActorBeingDestroyed())
+		if (!IsValid(Other) || Other == this || Other->IsActorBeingDestroyed())
+		{
+			continue;
+		}
+		if (FVector::Dist2D(MyLoc, Other->GetActorLocation()) < FMath::Max(mWindmillSpacingRadiusCm, Other->mWindmillSpacingRadiusCm))
 		{
 			Other->RecomputeLocalSiteEfficiency();
 		}
@@ -432,7 +440,6 @@ void AFFBuildableWindmill::Factory_StartPowerProduction_Implementation()
 
 	if (HasAuthority())
 	{
-		mPowerProduction = OutputMW;
 		if (UFGPowerInfoComponent* PowerInfo = GetPowerInfo())
 		{
 			PowerInfo->SetDynamicProductionCapacity(0.0f);
@@ -458,7 +465,6 @@ void AFFBuildableWindmill::Factory_TickPowerProduction_Implementation(float dt)
 
 	if (HasAuthority())
 	{
-		mPowerProduction = OutputMW;
 		if (UFGPowerInfoComponent* PowerInfo = GetPowerInfo())
 		{
 			PowerInfo->SetDynamicProductionCapacity(0.0f);
@@ -472,8 +478,6 @@ void AFFBuildableWindmill::Factory_StopPowerProduction_Implementation()
 	mAtomicCurrentOutputMW.store(0.0f, std::memory_order_relaxed);
 	if (HasAuthority())
 	{
-		mPowerProduction = 0.0f;
-		mReplicatedOutputMW = 0.0f;
 		if (UFGPowerInfoComponent* PowerInfo = GetPowerInfo())
 		{
 			PowerInfo->SetDynamicProductionCapacity(0.0f);
@@ -488,15 +492,22 @@ void AFFBuildableWindmill::Tick(float DeltaSeconds)
 
 	if (HasAuthority())
 	{
+		const float LatestMW = mAtomicCurrentOutputMW.load(std::memory_order_relaxed);
+		mPowerProduction = LatestMW;
 		mReplicationSyncTimer += DeltaSeconds;
-		if (mReplicationSyncTimer >= 0.5f)
+		const bool bStandbyEdge = ((LatestMW == 0.0f) != (mReplicatedOutputMW == 0.0f));
+		if (bStandbyEdge || mReplicationSyncTimer >= 0.45f)
 		{
 			mReplicationSyncTimer = 0.0f;
-			mReplicatedOutputMW = mAtomicCurrentOutputMW.load(std::memory_order_relaxed);
+			mReplicatedOutputMW = LatestMW;
 			mReplicatedAltitudeMult = mAtomicAltitudeMult.load(std::memory_order_relaxed);
 			mReplicatedSpacingMult = mAtomicSpacingMult.load(std::memory_order_relaxed);
 			mReplicatedBreezeMult = mAtomicBreezeMult.load(std::memory_order_relaxed);
 		}
+	}
+	else
+	{
+		mPowerProduction = mReplicatedOutputMW;
 	}
 
 #if !UE_SERVER

@@ -486,6 +486,7 @@ double GLastSpellClusterSubCastSec = -10.0;
 double GLastSpellStickSec = -10.0;
 
 FTSTicker::FDelegateHandle GRefreshTickerHandle;
+FDelegateHandle GAudioWorldCleanupHandle;
 FDelegateHandle GAkPostGameObjectHandle;
 FDelegateHandle GAkPostAtLocationHandle;
 FDelegateHandle GAkPostGameObjectIdHandle;
@@ -1102,6 +1103,10 @@ void StartPortableMinerLoopIfNeeded(AFGPortableMiner* Miner)
 
 void StopPortableMinerLoop(AFGPortableMiner* Miner)
 {
+	if (!IsInGameThread() || !IsValid(Miner))
+	{
+		return;
+	}
 	if (TWeakObjectPtr<UAudioComponent>* Found = GPortableMinerComps.Find(Miner))
 	{
 		FFantisAudioPatcher::StopTrackedLoop(Found->Get(), 0.2f);
@@ -2000,7 +2005,8 @@ void FFantisAudioPatcher::ScrubTradingPostRocketNotifies()
 
 void FFantisAudioPatcher::ApplyAllAudioOverrides()
 {
-	if (IsRunningDedicatedServer() || IsRunningCommandlet())
+	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
+	if (bIsEditorBuild || GIsEditor || IsRunningDedicatedServer() || IsRunningCommandlet())
 	{
 		return;
 	}
@@ -2357,11 +2363,27 @@ void FFantisAudioPatcher::StopTrackedLoop(UAudioComponent* Comp, const float Fad
 	{
 		return;
 	}
+	AActor* TrackedOwner = Comp->GetOwner();
+	if (!TrackedOwner)
+	{
+		if (const FTrackedLoopMeta* Meta = GTrackedLoops.Find(Comp))
+		{
+			TrackedOwner = Meta->Owner.Get();
+		}
+	}
 	GTrackedLoops.Remove(Comp);
-	if (Comp->IsPlaying() && FadeOutSec > 0.01f)
+
+	const UWorld* World = Comp->GetWorld();
+	const bool bOwnerTearingDown = TrackedOwner != nullptr
+		&& (TrackedOwner->IsActorBeingDestroyed() || TrackedOwner->HasAnyFlags(RF_BeginDestroyed | RF_FinishDestroyed));
+	const bool bImmediateTeardown = IsEngineExitRequested()
+		|| (World != nullptr && World->bIsTearingDown)
+		|| bOwnerTearingDown;
+
+	if (!bImmediateTeardown && Comp->IsPlaying() && FadeOutSec > 0.01f)
 	{
 		Comp->bAutoDestroy = true;
-		Comp->StopDelayed(FadeOutSec);
+		Comp->FadeOut(FadeOutSec, 0.0f);
 	}
 	else
 	{
@@ -2712,9 +2734,99 @@ bool FFantisAudioPatcher::HandleBoomboxFetchOffsetMs(AFGBoomBoxPlayer* Player)
 	return true;
 }
 
+void OnAudioWorldCleanup(UWorld* World, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
+{
+	if (!IsInGameThread() || !IsValid(World) || !World->IsGameWorld())
+	{
+		return;
+	}
+
+	TArray<TWeakObjectPtr<UAudioComponent>> CompsToStop;
+	for (auto& Pair : GTrackedLoops)
+	{
+		UAudioComponent* Comp = Pair.Key.Get();
+		AActor* Owner = Pair.Value.Owner.Get();
+		if (!IsValid(Comp)
+			|| Comp->GetWorld() == World
+			|| !IsValid(Owner)
+			|| Owner->GetWorld() == World)
+		{
+			if (IsValid(Comp))
+			{
+				Comp->Stop();
+			}
+			CompsToStop.Add(Pair.Key);
+		}
+	}
+	for (const TWeakObjectPtr<UAudioComponent>& Key : CompsToStop)
+	{
+		GTrackedLoops.Remove(Key);
+	}
+
+	auto PruneActorCompMap = [World](TMap<TWeakObjectPtr<AActor>, TWeakObjectPtr<UAudioComponent>>& Map)
+	{
+		for (auto It = Map.CreateIterator(); It; ++It)
+		{
+			AActor* Act = It.Key().Get();
+			UAudioComponent* Comp = It.Value().Get();
+			if (!IsValid(Act) || Act->GetWorld() == World)
+			{
+				if (IsValid(Comp))
+				{
+					Comp->Stop();
+				}
+				It.RemoveCurrent();
+			}
+		}
+	};
+
+	PruneActorCompMap(GFactoryLoopComps);
+	PruneActorCompMap(GBeltLoopComps);
+	PruneActorCompMap(GPortableMinerComps);
+	PruneActorCompMap(GHandheldLoopComps);
+	PruneActorCompMap(GGuildWagonRollLoops);
+
+	for (auto It = GFactoryLoopIsActiveState.CreateIterator(); It; ++It)
+	{
+		AActor* Act = It.Key().Get();
+		if (!IsValid(Act) || Act->GetWorld() == World)
+		{
+			It.RemoveCurrent();
+		}
+	}
+	for (auto It = GHandheldLoopWavePaths.CreateIterator(); It; ++It)
+	{
+		AActor* Act = It.Key().Get();
+		if (!IsValid(Act) || Act->GetWorld() == World)
+		{
+			It.RemoveCurrent();
+		}
+	}
+	for (auto It = GKnownAudioBelts.CreateIterator(); It; ++It)
+	{
+		AFGBuildableConveyorBelt* Belt = It->Get();
+		if (!IsValid(Belt) || Belt->GetWorld() == World)
+		{
+			It.RemoveCurrent();
+		}
+	}
+	for (auto It = GBoomboxPlaybacks.CreateIterator(); It; ++It)
+	{
+		AFGBoomBoxPlayer* Player = It.Key().Get();
+		if (!IsValid(Player) || Player->GetWorld() == World)
+		{
+			if (It.Value().AudioComp.IsValid())
+			{
+				It.Value().AudioComp->Stop();
+			}
+			It.RemoveCurrent();
+		}
+	}
+}
+
 bool FFantisAudioPatcher::OnAudioRefreshTick(const float /*DeltaTime*/)
 {
-	if (!IsInGameThread() || IsRunningDedicatedServer() || IsRunningCommandlet())
+	if (!IsInGameThread() || IsEngineExitRequested() || IsRunningDedicatedServer() || IsRunningCommandlet())
 	{
 		return true;
 	}
@@ -2728,6 +2840,10 @@ bool FFantisAudioPatcher::OnAudioRefreshTick(const float /*DeltaTime*/)
 		AActor* Owner = Pair.Value.Owner.Get();
 		if (!IsValid(Comp) || !IsValid(Owner) || Owner->IsActorBeingDestroyed())
 		{
+			if (IsValid(Comp))
+			{
+				Comp->Stop();
+			}
 			StaleComps.Add(Pair.Key);
 			continue;
 		}
@@ -2754,6 +2870,26 @@ bool FFantisAudioPatcher::OnAudioRefreshTick(const float /*DeltaTime*/)
 	for (AFGBuildableFactory* Factory : FactoriesLostSignificance)
 	{
 		HandleFactoryStop(Factory);
+	}
+	for (auto It = GFactoryLoopComps.CreateIterator(); It; ++It)
+	{
+		AActor* Fac = It.Key().Get();
+		if (!IsValid(Fac) || Fac->IsActorBeingDestroyed())
+		{
+			if (UAudioComponent* Comp = It.Value().Get(); IsValid(Comp))
+			{
+				StopTrackedLoop(Comp, 0.0f);
+			}
+			It.RemoveCurrent();
+		}
+	}
+	for (auto It = GFactoryLoopIsActiveState.CreateIterator(); It; ++It)
+	{
+		AActor* Fac = It.Key().Get();
+		if (!IsValid(Fac) || Fac->IsActorBeingDestroyed())
+		{
+			It.RemoveCurrent();
+		}
 	}
 
 	// 2. Clean up stopped Portable Miners
@@ -2923,7 +3059,8 @@ bool FFantisAudioPatcher::OnAudioRefreshTick(const float /*DeltaTime*/)
 
 void FFantisAudioPatcher::InstallRuntimeHooks()
 {
-	if (IsRunningDedicatedServer() || IsRunningCommandlet() || GbAudioHooksInstalled)
+	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
+	if (bIsEditorBuild || GIsEditor || IsRunningDedicatedServer() || IsRunningCommandlet() || GbAudioHooksInstalled)
 	{
 		return;
 	}
@@ -3184,6 +3321,11 @@ void FFantisAudioPatcher::InstallRuntimeHooks()
 			HandleBoomboxStop(Self);
 		});
 
+	if (!GAudioWorldCleanupHandle.IsValid())
+	{
+		GAudioWorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddStatic(&OnAudioWorldCleanup);
+	}
+
 	GRefreshTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
 		FTickerDelegate::CreateStatic(&FFantisAudioPatcher::OnAudioRefreshTick),
 		0.25f);
@@ -3199,6 +3341,12 @@ void FFantisAudioPatcher::UninstallRuntimeHooks()
 	}
 	GbAudioHooksInstalled = false;
 	GbRocketAnimScrubbed = false;
+
+	if (GAudioWorldCleanupHandle.IsValid())
+	{
+		FWorldDelegates::OnWorldCleanup.Remove(GAudioWorldCleanupHandle);
+		GAudioWorldCleanupHandle.Reset();
+	}
 
 	if (GRefreshTickerHandle.IsValid())
 	{

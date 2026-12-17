@@ -128,10 +128,10 @@ bool UFantisIconLibraryEditorHelper::BuildOrUpdateIconLibraryFromJson(
 		const TSharedPtr<FJsonObject>& Obj = *EntryObjPtr;
 
 		int32 EntryId = INDEX_NONE;
-		if (!Obj->TryGetNumberField(TEXT("id"), EntryId) || EntryId < 0 || SeenIds.Contains(EntryId))
+		if (!Obj->TryGetNumberField(TEXT("id"), EntryId) || EntryId < 0 || EntryId > MAX_uint16 || SeenIds.Contains(EntryId))
 		{
 			UE_LOG(LogFantisFactory, Error,
-				TEXT("BuildOrUpdateIconLibraryFromJson: Invalid or duplicate entry ID %d."), EntryId);
+				TEXT("BuildOrUpdateIconLibraryFromJson: Invalid, out-of-uint16-range, or duplicate entry ID %d."), EntryId);
 			return false;
 		}
 		SeenIds.Add(EntryId);
