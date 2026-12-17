@@ -1,4 +1,5 @@
 #include "FantisProgressionContent.h"
+#include "FantisVisualPatcher.h"
 #if !UE_SERVER
 #include "FantisAwesomeShopIcons.inl"
 #endif
@@ -12304,6 +12305,15 @@ void FFantisProgressionPatcher::SyncTooltipConfigFromManager(const UConfigManage
 		}
 	}
 	SetShowVanillaNamesInTooltips(bShowVanillaNames);
+	bool bTemporalLeechField = true;
+	if (const TObjectPtr<UConfigProperty>* FoundTemporal = RootSection->SectionProperties.Find(UFFModConfiguration::kEnableTemporalLeechFieldKey))
+	{
+		if (const UConfigPropertyBool* BoolProp = Cast<UConfigPropertyBool>(FoundTemporal->Get()))
+		{
+			bTemporalLeechField = BoolProp->Value;
+		}
+	}
+	FFantisVisualPatcher::SetTemporalLeechFieldEnabled(bTemporalLeechField);
 	FFantisIconPatcher::SyncConfigFromManager(ConfigManager);
 	FFantisUIThemePatcher::SyncConfigFromManager(ConfigManager);
 }

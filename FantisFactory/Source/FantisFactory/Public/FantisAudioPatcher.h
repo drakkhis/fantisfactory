@@ -18,10 +18,23 @@ class UWorld;
 enum class EFantisAudioBus : uint8
 {
 	MasterOnly = 0,
+	Dialogue,
+	Music,
+	UI,
+	Creatures,
+	Ambience,
+	Foley,
 	Equipment,
 	Spell,
+	WeaponZapper,
+	WeaponRifle,
 	Chainsaw,
 	Boombox,
+	ObjectScanner,
+	MedicinalInhaler,
+	Zipline,
+	Parachute,
+	VehicleTractor,
 	Smelter,
 	Constructor,
 	Assembler,
@@ -31,13 +44,26 @@ enum class EFantisAudioBus : uint8
 	PortableMiner,
 	GeneratorBiomass,
 	GeneratorCoal,
+	GeneratorFuel,
+	GeneratorGeoThermal,
+	GeneratorNuclear,
 	WaterExtractor,
+	OilExtractor,
+	Refinery,
+	Packager,
+	Blender,
+	ParticleAccelerator,
+	Converter,
+	QuantumEncoder,
+	AlienPowerBooster,
+	ResourceWell,
 	PipelinePump,
 	PowerStorage,
 	AwesomeSink,
 	Mam,
 	JumpPad,
 	HyperTube,
+	DronePort,
 	FactoryGeneric
 };
 
@@ -91,6 +117,9 @@ public:
 	static void InstallRuntimeHooks();
 	static void UninstallRuntimeHooks();
 	static void NotifyBifrostAscensionPlayed();
+
+	static float ComputeEffectiveVolumeForBus(EFantisAudioBus Bus, float ExtraGain = 1.0f);
+	static void RegisterManagedAudioComponent(UAudioComponent* Comp, EFantisAudioBus Bus, float BaseGain = 1.0f);
 
 	static void PlayOneShot2D(
 		UWorld* World,

@@ -128,6 +128,8 @@ public:
 	static void OnNobeliskProjectileExploded(AFGProjectile* Projectile);
 	static void SweepWorldCrashSitesAndPickups(UWorld* World);
 	static bool TriggerNearestSkyDragonFireBreath(UWorld* World, bool bForceAldricQuip = false);
+	static void SetTemporalLeechFieldEnabled(bool bEnable);
+	static bool IsTemporalLeechFieldEnabled();
 
 private:
 	static bool ApplySingleOverride(const FFantisVisualOverride& Override);

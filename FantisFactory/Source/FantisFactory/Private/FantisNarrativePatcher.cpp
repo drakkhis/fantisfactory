@@ -1,5 +1,6 @@
 #include "FantisNarrativePatcher.h"
 
+#include "FantisAudioPatcher.h"
 #include "FantisFactoryModule.h"
 #include "FantisNarrativeCore.h"
 
@@ -21,6 +22,7 @@
 #include "FGStartingPod.h"
 #include "FGStorySubsystem.h"
 #include "FileMediaSource.h"
+#include "GameFramework/GameStateBase.h"
 #include "HAL/IConsoleManager.h"
 #include "Interfaces/IPluginManager.h"
 #include "Kismet/GameplayStatics.h"
@@ -285,40 +287,14 @@ void PruneAndStopActivePlayback(UFGAudioMessage* AudioMsg)
 	}
 }
 
-float ReadSafeAudioOption(const UFGGameUserSettings* Settings, const TCHAR* OptionId)
-{
-	if (!Settings || !Settings->HasInitialized())
-	{
-		return 1.0f;
-	}
-	const FVariant Raw = Settings->GetOptionValue(OptionId, FVariant(1.0f));
-	switch (Raw.GetType())
-	{
-	case EVariantTypes::Float:
-		return Raw.GetValue<float>();
-	case EVariantTypes::Double:
-		return static_cast<float>(Raw.GetValue<double>());
-	case EVariantTypes::Int32:
-		return static_cast<float>(Raw.GetValue<int32>());
-	default:
-		return 1.0f;
-	}
-}
-
 float GetCurrentMasterDialogueVolume()
 {
-	const UFGGameUserSettings* Settings = UFGGameUserSettings::GetFGGameUserSettings();
-	const float RawMaster = ReadSafeAudioOption(Settings, TEXT("RTPC.Menu_Volume_Master"));
-	const float RawDialogue = ReadSafeAudioOption(Settings, TEXT("RTPC.Menu_Volume_Dialogue"));
-	return FantisNarrativeCore::ComputeEffectiveVoiceVolume(RawMaster, RawDialogue);
+	return FFantisAudioPatcher::ComputeEffectiveVolumeForBus(EFantisAudioBus::Dialogue, 1.0f);
 }
 
 float GetCurrentPresentationMusicVolume()
 {
-	const UFGGameUserSettings* Settings = UFGGameUserSettings::GetFGGameUserSettings();
-	const float RawMaster = ReadSafeAudioOption(Settings, TEXT("RTPC.Menu_Volume_Master"));
-	const float RawMusic = ReadSafeAudioOption(Settings, TEXT("RTPC.Music_Bus_Volume"));
-	return FantisNarrativeCore::ComputePresentationMusicVolume(RawMaster, RawMusic);
+	return FFantisAudioPatcher::ComputeEffectiveVolumeForBus(EFantisAudioBus::Music, 0.18f);
 }
 
 const TCHAR* ResolvePresentationMusicPath(const TCHAR* AssetName)
@@ -609,6 +585,7 @@ void PlayOrSeekMasterVoice(
 				AudioComp->bIsUISound = true;
 				Playback.AudioComponent = AudioComp;
 				Playback.bAudioStarted = true;
+				FFantisAudioPatcher::RegisterManagedAudioComponent(AudioComp, EFantisAudioBus::Dialogue, 1.0f);
 				UE_LOG(
 					LogFantisFactory,
 					Log,
@@ -703,6 +680,7 @@ void HandleAudioMessagePlayNextAfter(UFGAudioMessage* Self, bool bSkipToNextTime
 						{
 							MusicComp->bIsUISound = true;
 							Playback->PresentationMusicComponent = MusicComp;
+							FFantisAudioPatcher::RegisterManagedAudioComponent(MusicComp, EFantisAudioBus::Music, 0.18f);
 							UE_LOG(
 								LogFantisFactory,
 								Log,
@@ -1154,6 +1132,7 @@ void StartSyncedIntroVoiceForPod(AFGStartingPod* Pod)
 						AudioComp->bIsUISound = true;
 						GActiveIntroVoice.AudioComponent = AudioComp;
 						GActiveIntroVoice.bAudioStarted = true;
+						FFantisAudioPatcher::RegisterManagedAudioComponent(AudioComp, EFantisAudioBus::Dialogue, 1.0f);
 						UE_LOG(
 							LogFantisFactory,
 							Log,
@@ -1816,6 +1795,7 @@ bool FFantisNarrativePatcher::StartOutroVoice(UWorld* World, float StartOffsetSe
 
 	AudioComp->bIsUISound = true;
 	GActiveOutroVoice.AudioComponent = AudioComp;
+	FFantisAudioPatcher::RegisterManagedAudioComponent(AudioComp, EFantisAudioBus::Dialogue, 1.0f);
 	UE_LOG(
 		LogFantisFactory,
 		Log,
@@ -2001,6 +1981,7 @@ bool FFantisNarrativePatcher::PlayNarrativeClipByAssetName(UWorld* World, const 
 		Comp->bIsUISound = true;
 		GReviewPreviewAudioComp = Comp;
 		GReviewPreviewAssetName = AssetName;
+		FFantisAudioPatcher::RegisterManagedAudioComponent(Comp, EFantisAudioBus::Dialogue, 1.0f);
 		UE_LOG(LogFantisFactory, Log, TEXT("[AudioReview] Playing FixedTimeline preview '%s'."), *AssetName);
 		return true;
 	}
@@ -2127,6 +2108,7 @@ bool FFantisNarrativePatcher::PlayAmbientAldricQuip(UWorld* World, const TCHAR* 
 	}
 	Comp->bIsUISound = true;
 	GAmbientAldricAudioComp = Comp;
+	FFantisAudioPatcher::RegisterManagedAudioComponent(Comp, EFantisAudioBus::Dialogue, 1.0f);
 
 	if (SubtitleText && SubtitleText[0] != TEXT('\0'))
 	{
@@ -2137,7 +2119,8 @@ bool FFantisNarrativePatcher::PlayAmbientAldricQuip(UWorld* World, const TCHAR* 
 			Msg.MessageSender = FText::FromString(TEXT("Master Aldric"));
 			Msg.MessageSenderColor = FLinearColor(0.96f, 0.78f, 0.34f, 1.0f);
 			Msg.MessageText = FText::FromString(SubtitleText);
-			Msg.ServerTimeStamp = World->GetTimeSeconds();
+			const AGameStateBase* GS = World->GetGameState();
+			Msg.ServerTimeStamp = GS ? GS->GetServerWorldTimeSeconds() : World->GetTimeSeconds();
 			Msg.bIsLocalPlayerMessage = true;
 			Chat->AddChatMessageToReceived(Msg);
 		}

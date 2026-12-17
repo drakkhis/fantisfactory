@@ -381,7 +381,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		TEXT("Build_OilPump"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_LeyExtractor_Active_Loop.SW_FF_LeyExtractor_Active_Loop"),
 		nullptr,
-		EFantisAudioBus::Miner,
+		EFantisAudioBus::OilExtractor,
 		EFantisAttenuationPreset::MachineLarge,
 		0.88f,
 		0.0f,
@@ -390,7 +390,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		TEXT("Build_OilRefinery"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Alembic_Active_Loop.SW_FF_Alembic_Active_Loop"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Alembic_Idle_Loop.SW_FF_Alembic_Idle_Loop"),
-		EFantisAudioBus::Manufacturer,
+		EFantisAudioBus::Refinery,
 		EFantisAttenuationPreset::MachineLarge,
 		0.88f,
 		0.44f,
@@ -399,7 +399,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		TEXT("Build_Packager"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Bottler_Active_Loop.SW_FF_Bottler_Active_Loop"),
 		nullptr,
-		EFantisAudioBus::Assembler,
+		EFantisAudioBus::Packager,
 		EFantisAttenuationPreset::MachineMedium,
 		0.85f,
 		0.0f,
@@ -408,7 +408,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		TEXT("Build_GeneratorFuel"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_AetherEngine_Active_Loop.SW_FF_AetherEngine_Active_Loop"),
 		nullptr,
-		EFantisAudioBus::GeneratorCoal,
+		EFantisAudioBus::GeneratorFuel,
 		EFantisAttenuationPreset::MachineLarge,
 		0.90f,
 		0.0f,
@@ -417,7 +417,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		TEXT("Build_GeneratorGeoThermal"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_GeothermalTap_Active_Loop.SW_FF_GeothermalTap_Active_Loop"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_GeothermalTap_Active_Loop.SW_FF_GeothermalTap_Active_Loop"),
-		EFantisAudioBus::GeneratorCoal,
+		EFantisAudioBus::GeneratorGeoThermal,
 		EFantisAttenuationPreset::MachineLarge,
 		0.88f,
 		0.80f,
@@ -426,7 +426,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		TEXT("Build_AlienPowerBuilding"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_PowerAugmenter_Active_Loop.SW_FF_PowerAugmenter_Active_Loop"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_PowerAugmenter_Active_Loop.SW_FF_PowerAugmenter_Active_Loop"),
-		EFantisAudioBus::PowerStorage,
+		EFantisAudioBus::AlienPowerBooster,
 		EFantisAttenuationPreset::MachineLarge,
 		0.84f,
 		0.56f,
@@ -444,7 +444,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		TEXT("Build_Blender"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Calcinator_Active_Loop.SW_FF_Calcinator_Active_Loop"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Calcinator_Idle_Loop.SW_FF_Calcinator_Idle_Loop"),
-		EFantisAudioBus::Manufacturer,
+		EFantisAudioBus::Blender,
 		EFantisAttenuationPreset::MachineLarge,
 		0.86f,
 		0.44f,
@@ -453,7 +453,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		TEXT("Build_GeneratorNuclear"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_ManaReactor_Active_Loop.SW_FF_ManaReactor_Active_Loop"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_ManaReactor_Idle_Loop.SW_FF_ManaReactor_Idle_Loop"),
-		EFantisAudioBus::GeneratorCoal,
+		EFantisAudioBus::GeneratorNuclear,
 		EFantisAttenuationPreset::MachineLarge,
 		0.88f,
 		0.48f,
@@ -462,7 +462,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		TEXT("Build_DroneStation"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Rookery_Active_Loop.SW_FF_Rookery_Active_Loop"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Rookery_Idle_Loop.SW_FF_Rookery_Idle_Loop"),
-		EFantisAudioBus::FactoryGeneric,
+		EFantisAudioBus::DronePort,
 		EFantisAttenuationPreset::MachineLarge,
 		0.78f,
 		0.44f,
@@ -471,7 +471,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		TEXT("Build_FrackingSmasher"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_LeyResonator_Active_Loop.SW_FF_LeyResonator_Active_Loop"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_SteamBoiler_Idle_Loop.SW_FF_SteamBoiler_Idle_Loop"),
-		EFantisAudioBus::Miner,
+		EFantisAudioBus::ResourceWell,
 		EFantisAttenuationPreset::MachineLarge,
 		0.90f,
 		0.44f,
@@ -480,7 +480,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		TEXT("Build_FrackingExtractor"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_LeyWellTap_Active_Loop.SW_FF_LeyWellTap_Active_Loop"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_WaterWheel_Active_Loop.SW_FF_WaterWheel_Active_Loop"),
-		EFantisAudioBus::WaterExtractor,
+		EFantisAudioBus::ResourceWell,
 		EFantisAttenuationPreset::MachineMedium,
 		0.80f,
 		0.40f,
@@ -498,7 +498,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		TEXT("Build_HadronCollider"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Monolith_Active_Loop.SW_FF_Monolith_Active_Loop"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Monolith_Idle_Loop.SW_FF_Monolith_Idle_Loop"),
-		EFantisAudioBus::FactoryGeneric,
+		EFantisAudioBus::ParticleAccelerator,
 		EFantisAttenuationPreset::MachineLarge,
 		0.92f,
 		0.50f,
@@ -507,7 +507,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		TEXT("Build_Converter"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_CelestialAltar_Active_Loop.SW_FF_CelestialAltar_Active_Loop"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_CelestialAltar_Idle_Loop.SW_FF_CelestialAltar_Idle_Loop"),
-		EFantisAudioBus::Manufacturer,
+		EFantisAudioBus::Converter,
 		EFantisAttenuationPreset::MachineLarge,
 		0.88f,
 		0.48f,
@@ -516,7 +516,7 @@ const FFactoryAudioProfile kFactoryAudioProfiles[] = {
 		TEXT("Build_QuantumEncoder"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_SingularityForge_Active_Loop.SW_FF_SingularityForge_Active_Loop"),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_SingularityForge_Idle_Loop.SW_FF_SingularityForge_Idle_Loop"),
-		EFantisAudioBus::Manufacturer,
+		EFantisAudioBus::QuantumEncoder,
 		EFantisAttenuationPreset::MachineLarge,
 		0.92f,
 		0.50f,
@@ -551,7 +551,14 @@ TWeakObjectPtr<USoundConcurrency> GConcurrencyBelts;
 TWeakObjectPtr<USoundConcurrency> GConcurrencyAxe;
 TWeakObjectPtr<USoundConcurrency> GConcurrencySpell;
 
+struct FManagedAudioMeta
+{
+	EFantisAudioBus Bus = EFantisAudioBus::FactoryGeneric;
+	float BaseGain = 1.0f;
+};
+
 TMap<TWeakObjectPtr<UAudioComponent>, FTrackedLoopMeta> GTrackedLoops;
+TMap<TWeakObjectPtr<UAudioComponent>, FManagedAudioMeta> GManagedAudioComps;
 TMap<TWeakObjectPtr<AActor>, TWeakObjectPtr<UAudioComponent>> GFactoryLoopComps;
 TMap<TWeakObjectPtr<AActor>, bool> GFactoryLoopIsActiveState;
 TMap<TWeakObjectPtr<AActor>, TWeakObjectPtr<UAudioComponent>> GBeltLoopComps;
@@ -631,27 +638,74 @@ float ReadFloatAudioOption(const UFGGameUserSettings* Settings, const TCHAR* Opt
 	}
 }
 
+bool ReadBoolAudioOption(const UFGGameUserSettings* Settings, const TCHAR* OptionId, const bool bDefaultValue)
+{
+	if (!Settings || !Settings->HasInitialized())
+	{
+		return bDefaultValue;
+	}
+	const FVariant Raw = Settings->GetOptionValue(OptionId, FVariant(bDefaultValue));
+	switch (Raw.GetType())
+	{
+	case EVariantTypes::Bool:
+		return Raw.GetValue<bool>();
+	case EVariantTypes::Int32:
+		return Raw.GetValue<int32>() != 0;
+	case EVariantTypes::Float:
+		return Raw.GetValue<float>() > 0.5f;
+	case EVariantTypes::Double:
+		return Raw.GetValue<double>() > 0.5;
+	default:
+		return bDefaultValue;
+	}
+}
+
 bool ShouldMuteWhenUnfocused(const UFGGameUserSettings* Settings)
 {
 	if (!Settings || !Settings->HasInitialized())
 	{
 		return false;
 	}
-	const FVariant Raw = Settings->GetOptionValue(TEXT("FG.MuteWhenMinimized"), FVariant(true));
-	const bool bMuteSetting = (Raw.GetType() == EVariantTypes::Bool) ? Raw.GetValue<bool>() : true;
+	const bool bMuteSetting = ReadBoolAudioOption(Settings, TEXT("FG.MuteWhenMinimized"), true);
 	return bMuteSetting && !FApp::HasFocus();
 }
 
-void GetBusOptionKeys(const EFantisAudioBus Bus, const TCHAR*& OutCategoryKey, const TCHAR*& OutItemKey)
+void GetBusOptionKeys(
+	const EFantisAudioBus Bus,
+	bool& OutUsesSfxMaster,
+	const TCHAR*& OutCategoryKey,
+	const TCHAR*& OutItemKey)
 {
+	OutUsesSfxMaster = true;
+	OutCategoryKey = nullptr;
 	OutItemKey = nullptr;
 	switch (Bus)
 	{
 	case EFantisAudioBus::MasterOnly:
-		OutCategoryKey = nullptr;
+		OutUsesSfxMaster = false;
+		break;
+	case EFantisAudioBus::Dialogue:
+		OutUsesSfxMaster = false;
+		OutCategoryKey = TEXT("RTPC.VO_Bus_Volume");
+		break;
+	case EFantisAudioBus::Music:
+		OutUsesSfxMaster = false;
+		OutCategoryKey = TEXT("RTPC.Music_Bus_Volume");
+		break;
+	case EFantisAudioBus::UI:
+		OutUsesSfxMaster = false;
+		OutCategoryKey = TEXT("RTPC.UI_Bus_Volume");
+		break;
+	case EFantisAudioBus::Creatures:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Creatures");
+		break;
+	case EFantisAudioBus::Ambience:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Ambience");
+		break;
+	case EFantisAudioBus::Foley:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Foley");
 		break;
 	case EFantisAudioBus::Equipment:
-	case EFantisAudioBus::Spell:
 		OutCategoryKey = TEXT("RTPC.Menu_Volume_Equipment");
 		break;
 	case EFantisAudioBus::Chainsaw:
@@ -662,13 +716,45 @@ void GetBusOptionKeys(const EFantisAudioBus Bus, const TCHAR*& OutCategoryKey, c
 		OutCategoryKey = TEXT("RTPC.Menu_Volume_Equipment");
 		OutItemKey = TEXT("RTPC.Boombox_Bus_Volume");
 		break;
+	case EFantisAudioBus::ObjectScanner:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Equipment");
+		OutItemKey = TEXT("RTPC.Object_Scanner_Bus_Volume");
+		break;
+	case EFantisAudioBus::MedicinalInhaler:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Equipment");
+		OutItemKey = TEXT("RTPC.Medicinal_Inhaler_Bus_Volume");
+		break;
+	case EFantisAudioBus::Zipline:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Equipment");
+		OutItemKey = TEXT("RTPC.Zipline_Bus_Volume");
+		break;
+	case EFantisAudioBus::Parachute:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Equipment");
+		OutItemKey = TEXT("RTPC.Parachute_Bus_Volume");
+		break;
+	case EFantisAudioBus::Spell:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Weapons");
+		OutItemKey = TEXT("RTPC.Nobelisk_Bus_Volume");
+		break;
+	case EFantisAudioBus::WeaponZapper:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Weapons");
+		OutItemKey = TEXT("RTPC.Xeno_Zapper_Bus_Volume");
+		break;
+	case EFantisAudioBus::WeaponRifle:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Weapons");
+		OutItemKey = TEXT("RTPC.Rifle_Bus_Volume");
+		break;
+	case EFantisAudioBus::VehicleTractor:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Vehicules");
+		OutItemKey = TEXT("RTPC.Tractor_Bus_Volume");
+		break;
 	case EFantisAudioBus::Smelter:
 		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
 		OutItemKey = TEXT("RTPC.Smelter_Bus_Volume");
 		break;
 	case EFantisAudioBus::Constructor:
 		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
-		OutItemKey = TEXT("RTPC.Constructor_Bus_Volume");
+		OutItemKey = TEXT("RTPC.Doors_Bus_Volume"); // Vanilla US_ConstructorVolume StrId in Satisfactory 1.2
 		break;
 	case EFantisAudioBus::Assembler:
 		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
@@ -698,9 +784,57 @@ void GetBusOptionKeys(const EFantisAudioBus Bus, const TCHAR*& OutCategoryKey, c
 		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
 		OutItemKey = TEXT("RTPC.Generator_Coal_Bus_Volume");
 		break;
+	case EFantisAudioBus::GeneratorFuel:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Generator_Fuel_Bus_Volume");
+		break;
+	case EFantisAudioBus::GeneratorGeoThermal:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Generator_Geo_Thermal_Bus_Volume");
+		break;
+	case EFantisAudioBus::GeneratorNuclear:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Generator_Nuclear_Bus_Volume");
+		break;
 	case EFantisAudioBus::WaterExtractor:
 		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
 		OutItemKey = TEXT("RTPC.Water_Extractor_Bus_Volume");
+		break;
+	case EFantisAudioBus::OilExtractor:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Oil_Pump_Bus_Volume");
+		break;
+	case EFantisAudioBus::Refinery:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Refinery_Bus_Volume");
+		break;
+	case EFantisAudioBus::Packager:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Packager_Bus_Volume");
+		break;
+	case EFantisAudioBus::Blender:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Blender_Bus_Volume");
+		break;
+	case EFantisAudioBus::ParticleAccelerator:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Particle_Accelerator_Bus_Volume");
+		break;
+	case EFantisAudioBus::Converter:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Converter_Bus_Volume");
+		break;
+	case EFantisAudioBus::QuantumEncoder:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.QuantumEncoder_Bus_Volume");
+		break;
+	case EFantisAudioBus::AlienPowerBooster:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.AlienPowerBooster_Bus_Volume");
+		break;
+	case EFantisAudioBus::ResourceWell:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Resource_Well_Bus_Volume");
 		break;
 	case EFantisAudioBus::PipelinePump:
 		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
@@ -726,6 +860,10 @@ void GetBusOptionKeys(const EFantisAudioBus Bus, const TCHAR*& OutCategoryKey, c
 		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
 		OutItemKey = TEXT("RTPC.Hyper_Tube_Bus_Volume");
 		break;
+	case EFantisAudioBus::DronePort:
+		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
+		OutItemKey = TEXT("RTPC.Drone_Port_Bus_Volume");
+		break;
 	case EFantisAudioBus::FactoryGeneric:
 	default:
 		OutCategoryKey = TEXT("RTPC.Menu_Volume_Factory");
@@ -741,13 +879,20 @@ float ComputeEffectiveVolumeForBus(const EFantisAudioBus Bus, const float ExtraG
 		return 0.0f;
 	}
 
-	const float Master = ReadFloatAudioOption(Settings, TEXT("RTPC.Menu_Volume_Master"));
-	const float Sfx = ReadFloatAudioOption(Settings, TEXT("RTPC.Menu_Volume_SoundEffects"));
+	if (Bus == EFantisAudioBus::Music
+		&& ReadBoolAudioOption(Settings, TEXT("RTPC.AudioSetting_MuteMusic"), false))
+	{
+		return 0.0f;
+	}
 
+	const float Master = ReadFloatAudioOption(Settings, TEXT("RTPC.Master_Bus_Volume"));
+
+	bool bUsesSfxMaster = true;
 	const TCHAR* CatKey = nullptr;
 	const TCHAR* ItemKey = nullptr;
-	GetBusOptionKeys(Bus, CatKey, ItemKey);
+	GetBusOptionKeys(Bus, bUsesSfxMaster, CatKey, ItemKey);
 
+	const float Sfx = bUsesSfxMaster ? ReadFloatAudioOption(Settings, TEXT("RTPC.SFX_Bus_Volume")) : 1.0f;
 	const float CategoryVol = CatKey ? ReadFloatAudioOption(Settings, CatKey) : 1.0f;
 	const float ItemVol = ItemKey ? ReadFloatAudioOption(Settings, ItemKey) : 1.0f;
 	return FantisAudioCore::ComputeEffectiveVolume(Master, Sfx, CategoryVol, ItemVol, ExtraGain);
@@ -909,7 +1054,14 @@ USoundConcurrency* ResolveOneShotConcurrency(const EFantisAudioBus Bus)
 	{
 		return GetSpellOneShotConcurrency();
 	}
-	if (Bus == EFantisAudioBus::Equipment || Bus == EFantisAudioBus::Chainsaw)
+	if (Bus == EFantisAudioBus::Equipment
+		|| Bus == EFantisAudioBus::Chainsaw
+		|| Bus == EFantisAudioBus::WeaponZapper
+		|| Bus == EFantisAudioBus::WeaponRifle
+		|| Bus == EFantisAudioBus::ObjectScanner
+		|| Bus == EFantisAudioBus::MedicinalInhaler
+		|| Bus == EFantisAudioBus::Zipline
+		|| Bus == EFantisAudioBus::Parachute)
 	{
 		return GetAxeOneShotConcurrency();
 	}
@@ -1133,7 +1285,7 @@ void TryPlayFantasyLaunchConsoleSFX(UWorld* World, const FString& EventName)
 	}
 	GLastLaunchUiCueSec[CatIdx] = NowSec;
 
-	FFantisAudioPatcher::PlayOneShot2D(PlayWorld, AssetPath, EFantisAudioBus::MasterOnly, Gain, Pitch);
+	FFantisAudioPatcher::PlayOneShot2D(PlayWorld, AssetPath, EFantisAudioBus::UI, Gain, Pitch);
 }
 
 void TriggerDistantGuildBell(UWorld* World, const FVector& SourceLoc)
@@ -1152,14 +1304,14 @@ void TriggerDistantGuildBell(UWorld* World, const FVector& SourceLoc)
 			World,
 			BellPath,
 			SourceLoc,
-			EFantisAudioBus::MasterOnly,
+			EFantisAudioBus::FactoryGeneric,
 			EFantisAttenuationPreset::DistantBell,
 			1.10f,
 			1.0f);
 	}
 	else if (IsValid(World))
 	{
-		FFantisAudioPatcher::PlayOneShot2D(World, BellPath, EFantisAudioBus::MasterOnly, 0.70f, 1.0f);
+		FFantisAudioPatcher::PlayOneShot2D(World, BellPath, EFantisAudioBus::FactoryGeneric, 0.70f, 1.0f);
 	}
 }
 
@@ -1326,7 +1478,7 @@ void StartGuildWagonRollLoop(AActor* OwnerActor)
 		OwnerActor,
 		OwnerActor->GetRootComponent(),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_GuildWagon_RollLoop.SW_FF_GuildWagon_RollLoop"),
-		EFantisAudioBus::Equipment,
+		EFantisAudioBus::VehicleTractor,
 		EFantisAttenuationPreset::MachineLarge,
 		0.85f,
 		false);
@@ -1589,7 +1741,7 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 					ResolvedWorld,
 					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_GuildWagon_Horn.SW_FF_GuildWagon_Horn"),
 					ResolvedLoc,
-					EFantisAudioBus::Equipment,
+					EFantisAudioBus::VehicleTractor,
 					EFantisAttenuationPreset::MachineLarge,
 					1.0f,
 					FMath::FRandRange(0.96f, 1.04f));
@@ -1726,13 +1878,13 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
 					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_WardingRod_Equip.SW_FF_WardingRod_Equip"),
-					EFantisAudioBus::Equipment, bLocal2D, 0.82f, FMath::FRandRange(0.97f, 1.03f), 0, 0.18);
+					EFantisAudioBus::WeaponZapper, bLocal2D, 0.82f, FMath::FRandRange(0.97f, 1.03f), 0, 0.18);
 			}
 			else
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
 					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_WardingRod_Strike.SW_FF_WardingRod_Strike"),
-					EFantisAudioBus::Equipment, bLocal2D, 0.88f, FMath::FRandRange(0.94f, 1.06f), 1, 0.12);
+					EFantisAudioBus::WeaponZapper, bLocal2D, 0.88f, FMath::FRandRange(0.94f, 1.06f), 1, 0.12);
 			}
 			return true;
 		}
@@ -1769,32 +1921,32 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
 					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Arquebus_Reload.SW_FF_Arquebus_Reload"),
-					EFantisAudioBus::Equipment, bLocal2D, 0.85f, FMath::FRandRange(0.97f, 1.03f), 3, 0.25);
+					EFantisAudioBus::WeaponRifle, bLocal2D, 0.85f, FMath::FRandRange(0.97f, 1.03f), 3, 0.25);
 			}
 			else if (EventName.Contains(TEXT("Equip"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
 					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Arquebus_Equip.SW_FF_Arquebus_Equip"),
-					EFantisAudioBus::Equipment, bLocal2D, 0.82f, FMath::FRandRange(0.97f, 1.03f), 0, 0.18);
+					EFantisAudioBus::WeaponRifle, bLocal2D, 0.82f, FMath::FRandRange(0.97f, 1.03f), 0, 0.18);
 			}
 			else if (EventName.Contains(TEXT("Homing"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
 					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Arquebus_Homing.SW_FF_Arquebus_Homing"),
-					EFantisAudioBus::Equipment, bLocal2D, 0.88f, FMath::FRandRange(0.95f, 1.05f), 5, 0.045);
+					EFantisAudioBus::WeaponRifle, bLocal2D, 0.88f, FMath::FRandRange(0.95f, 1.05f), 5, 0.045);
 			}
 			else if (EventName.Contains(TEXT("Chaos"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
 					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Arquebus_Turbo.SW_FF_Arquebus_Turbo"),
-					EFantisAudioBus::Equipment, bLocal2D, 0.86f, FMath::FRandRange(0.94f, 1.06f), 5, 0.04);
+					EFantisAudioBus::WeaponRifle, bLocal2D, 0.86f, FMath::FRandRange(0.94f, 1.06f), 5, 0.04);
 			}
 			else if (EventName.Contains(TEXT("GunShot"), ESearchCase::IgnoreCase)
 				|| EventName.Contains(TEXT("Fire"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
 					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Arquebus_Fire.SW_FF_Arquebus_Fire"),
-					EFantisAudioBus::Equipment, bLocal2D, 0.90f, FMath::FRandRange(0.95f, 1.05f), 5, 0.045);
+					EFantisAudioBus::WeaponRifle, bLocal2D, 0.90f, FMath::FRandRange(0.95f, 1.05f), 5, 0.045);
 			}
 			return true;
 		}
@@ -1810,13 +1962,13 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
 					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Compass_Switch.SW_FF_Compass_Switch"),
-					EFantisAudioBus::Equipment, bLocal2D, 0.80f, FMath::FRandRange(0.96f, 1.04f), 6, 0.12);
+					EFantisAudioBus::ObjectScanner, bLocal2D, 0.80f, FMath::FRandRange(0.96f, 1.04f), 6, 0.12);
 			}
 			else
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
 					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Compass_Ping.SW_FF_Compass_Ping"),
-					EFantisAudioBus::Equipment, bLocal2D, 0.78f, FMath::FRandRange(0.98f, 1.02f), 7, 0.08);
+					EFantisAudioBus::ObjectScanner, bLocal2D, 0.78f, FMath::FRandRange(0.98f, 1.02f), 7, 0.08);
 			}
 			return true;
 		}
@@ -1828,13 +1980,13 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
 					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Elixir_Equip.SW_FF_Elixir_Equip"),
-					EFantisAudioBus::Equipment, bLocal2D, 0.82f, FMath::FRandRange(0.97f, 1.03f), 8, 0.20);
+					EFantisAudioBus::MedicinalInhaler, bLocal2D, 0.82f, FMath::FRandRange(0.97f, 1.03f), 8, 0.20);
 			}
 			else if (EventName.Contains(TEXT("Use"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
 					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Elixir_Drink.SW_FF_Elixir_Drink"),
-					EFantisAudioBus::Equipment, bLocal2D, 0.88f, FMath::FRandRange(0.97f, 1.03f), 8, 0.35);
+					EFantisAudioBus::MedicinalInhaler, bLocal2D, 0.88f, FMath::FRandRange(0.97f, 1.03f), 8, 0.35);
 			}
 			return true;
 		}
@@ -1852,14 +2004,14 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 			{
 				StartOrSwitchHandheldLoop(OwnerActor,
 					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Zipline_Ride_Loop.SW_FF_Zipline_Ride_Loop"),
-					EFantisAudioBus::Equipment, bLocal2D, 0.78f);
+					EFantisAudioBus::Zipline, bLocal2D, 0.78f);
 			}
 			else if (EventName.Contains(TEXT("Equip"), ESearchCase::IgnoreCase)
 				|| EventName.Contains(TEXT("Activate"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
 					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Zipline_Equip.SW_FF_Zipline_Equip"),
-					EFantisAudioBus::Equipment, bLocal2D, 0.80f, FMath::FRandRange(0.96f, 1.04f), 9, 0.18);
+					EFantisAudioBus::Zipline, bLocal2D, 0.80f, FMath::FRandRange(0.96f, 1.04f), 9, 0.18);
 			}
 			return true;
 		}
@@ -1869,7 +2021,7 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 		{
 			PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
 				TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_Glider_Open.SW_FF_Glider_Open"),
-				EFantisAudioBus::Equipment, bLocal2D, 0.86f, FMath::FRandRange(0.96f, 1.04f), 9, 0.25);
+				EFantisAudioBus::Parachute, bLocal2D, 0.86f, FMath::FRandRange(0.96f, 1.04f), 9, 0.25);
 			return true;
 		}
 	}
@@ -2073,6 +2225,26 @@ void FFantisAudioPatcher::ApplyAllAudioOverrides()
 	ScrubTradingPostRocketNotifies();
 }
 
+float FFantisAudioPatcher::ComputeEffectiveVolumeForBus(const EFantisAudioBus Bus, const float ExtraGain)
+{
+	return ::ComputeEffectiveVolumeForBus(Bus, ExtraGain);
+}
+
+void FFantisAudioPatcher::RegisterManagedAudioComponent(
+	UAudioComponent* Comp,
+	const EFantisAudioBus Bus,
+	const float BaseGain)
+{
+	if (!IsInGameThread() || IsRunningDedicatedServer() || IsRunningCommandlet() || !IsValid(Comp))
+	{
+		return;
+	}
+	FManagedAudioMeta Meta;
+	Meta.Bus = Bus;
+	Meta.BaseGain = BaseGain;
+	GManagedAudioComps.Add(Comp, Meta);
+}
+
 void FFantisAudioPatcher::PlayOneShot2D(
 	UWorld* World,
 	const TCHAR* AssetPath,
@@ -2089,13 +2261,16 @@ void FFantisAudioPatcher::PlayOneShot2D(
 	{
 		return;
 	}
-	const float Volume = ComputeEffectiveVolumeForBus(Bus, BaseGain);
+	const float Volume = ::ComputeEffectiveVolumeForBus(Bus, BaseGain);
 	if (Volume <= 0.001f)
 	{
 		return;
 	}
 	USoundConcurrency* Conc = ResolveOneShotConcurrency(Bus);
-	UGameplayStatics::SpawnSound2D(World, Wave, Volume, Pitch, 0.0f, Conc, false, true);
+	if (UAudioComponent* Comp = UGameplayStatics::SpawnSound2D(World, Wave, Volume, Pitch, 0.0f, Conc, false, true))
+	{
+		RegisterManagedAudioComponent(Comp, Bus, BaseGain);
+	}
 }
 
 void FFantisAudioPatcher::PlayOneShotAtLocation(
@@ -2116,14 +2291,17 @@ void FFantisAudioPatcher::PlayOneShotAtLocation(
 	{
 		return;
 	}
-	const float Volume = ComputeEffectiveVolumeForBus(Bus, BaseGain);
+	const float Volume = ::ComputeEffectiveVolumeForBus(Bus, BaseGain);
 	if (Volume <= 0.001f)
 	{
 		return;
 	}
 	USoundAttenuation* Att = GetAttenuationPreset(Preset);
 	USoundConcurrency* Conc = ResolveOneShotConcurrency(Bus);
-	UGameplayStatics::SpawnSoundAtLocation(World, Wave, Location, FRotator::ZeroRotator, Volume, Pitch, 0.0f, Att, Conc, true);
+	if (UAudioComponent* Comp = UGameplayStatics::SpawnSoundAtLocation(World, Wave, Location, FRotator::ZeroRotator, Volume, Pitch, 0.0f, Att, Conc, true))
+	{
+		RegisterManagedAudioComponent(Comp, Bus, BaseGain);
+	}
 }
 
 void FFantisAudioPatcher::PlayOneShotAttached(
@@ -2143,14 +2321,14 @@ void FFantisAudioPatcher::PlayOneShotAttached(
 	{
 		return;
 	}
-	const float Volume = ComputeEffectiveVolumeForBus(Bus, BaseGain);
+	const float Volume = ::ComputeEffectiveVolumeForBus(Bus, BaseGain);
 	if (Volume <= 0.001f)
 	{
 		return;
 	}
 	USoundAttenuation* Att = GetAttenuationPreset(Preset);
 	USoundConcurrency* Conc = ResolveOneShotConcurrency(Bus);
-	UGameplayStatics::SpawnSoundAttached(
+	if (UAudioComponent* Comp = UGameplayStatics::SpawnSoundAttached(
 		Wave,
 		AttachTo,
 		NAME_None,
@@ -2163,7 +2341,10 @@ void FFantisAudioPatcher::PlayOneShotAttached(
 		0.0f,
 		Att,
 		Conc,
-		true);
+		true))
+	{
+		RegisterManagedAudioComponent(Comp, Bus, BaseGain);
+	}
 }
 
 void FFantisAudioPatcher::PlaySpellCastSFX(
@@ -2827,6 +3008,18 @@ void OnAudioWorldCleanup(UWorld* World, bool /*bSessionEnded*/, bool /*bCleanupR
 	{
 		GTrackedLoops.Remove(Key);
 	}
+	for (auto It = GManagedAudioComps.CreateIterator(); It; ++It)
+	{
+		UAudioComponent* Comp = It.Key().Get();
+		if (!IsValid(Comp) || Comp->GetWorld() == World)
+		{
+			if (IsValid(Comp))
+			{
+				Comp->Stop();
+			}
+			It.RemoveCurrent();
+		}
+	}
 
 	auto PruneActorCompMap = [World](TMap<TWeakObjectPtr<AActor>, TWeakObjectPtr<UAudioComponent>>& Map)
 	{
@@ -2931,6 +3124,18 @@ bool FFantisAudioPatcher::OnAudioRefreshTick(const float /*DeltaTime*/)
 	for (const TWeakObjectPtr<UAudioComponent>& Stale : StaleComps)
 	{
 		GTrackedLoops.Remove(Stale);
+	}
+	// Refresh live slider volume on all managed one-shots, Aldric VO, presentation music & finale audio
+	for (auto It = GManagedAudioComps.CreateIterator(); It; ++It)
+	{
+		UAudioComponent* Comp = It.Key().Get();
+		if (!IsValid(Comp) || !Comp->IsPlaying())
+		{
+			It.RemoveCurrent();
+			continue;
+		}
+		const float Vol = ::ComputeEffectiveVolumeForBus(It.Value().Bus, It.Value().BaseGain);
+		Comp->SetVolumeMultiplier(Vol);
 	}
 	for (AFGBuildableFactory* Factory : FactoriesLostSignificance)
 	{
@@ -3426,6 +3631,14 @@ void FFantisAudioPatcher::UninstallRuntimeHooks()
 		StopTrackedLoop(CompPtr.Get(), 0.0f);
 	}
 	GTrackedLoops.Reset();
+	for (auto& Pair : GManagedAudioComps)
+	{
+		if (UAudioComponent* Comp = Pair.Key.Get(); IsValid(Comp))
+		{
+			Comp->Stop();
+		}
+	}
+	GManagedAudioComps.Reset();
 	GFactoryLoopComps.Reset();
 	GFactoryLoopIsActiveState.Reset();
 	GBeltLoopComps.Reset();
@@ -3574,6 +3787,8 @@ void FFantisAudioPatcher::ApplyAllAudioOverrides() {}
 void FFantisAudioPatcher::InstallRuntimeHooks() {}
 void FFantisAudioPatcher::UninstallRuntimeHooks() {}
 void FFantisAudioPatcher::NotifyBifrostAscensionPlayed() {}
+float FFantisAudioPatcher::ComputeEffectiveVolumeForBus(EFantisAudioBus, float) { return 0.0f; }
+void FFantisAudioPatcher::RegisterManagedAudioComponent(UAudioComponent*, EFantisAudioBus, float) {}
 void FFantisAudioPatcher::PlayOneShot2D(UWorld*, const TCHAR*, EFantisAudioBus, float, float) {}
 void FFantisAudioPatcher::PlayOneShotAtLocation(UWorld*, const TCHAR*, const FVector&, EFantisAudioBus, EFantisAttenuationPreset, float, float) {}
 void FFantisAudioPatcher::PlayOneShotAttached(USceneComponent*, const TCHAR*, EFantisAudioBus, EFantisAttenuationPreset, float, float) {}

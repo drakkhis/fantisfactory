@@ -19,6 +19,7 @@ public:
 	static constexpr const TCHAR* kShowVanillaNamesKey = TEXT("ShowVanillaNamesInTooltips");
 	static constexpr const TCHAR* kEnableSteampunkUIKey = TEXT("EnableMagicalSteampunkUI");
 	static constexpr const TCHAR* kEnableHighContrastIconsKey = TEXT("EnableHighContrastIcons");
+	static constexpr const TCHAR* kEnableTemporalLeechFieldKey = TEXT("EnableTemporalLeechField");
 
 	/** Ensures the CDO RootSection and all configuration properties are constructed idempotently. */
 	static void EnsureInitialized();

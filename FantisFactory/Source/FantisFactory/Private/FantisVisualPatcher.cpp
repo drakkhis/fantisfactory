@@ -115,7 +115,12 @@
 #include "FGBuildableSubsystem.h"
 #include "FGBuildablePowerBooster.h"
 #include "FGCustomizationRecipe.h"
+#include "Buildables/FFBuildableWindmill.h"
+#include "Components/PostProcessComponent.h"
+#include "FGItemPickup.h"
 #include "FGItemPickup_Spawnable.h"
+#include "Hologram/FGHologram.h"
+#include "InputCoreTypes.h"
 #include "FGManta.h"
 #include "FGPipeConnectionComponent.h"
 #include "FGPortableMiner.h"
@@ -847,6 +852,7 @@ FDelegateHandle GStartIdlingEffectsHandle;
 FDelegateHandle GStopProductionEffectsHandle;
 FDelegateHandle GBuildGunBeginPlayHandle;
 FDelegateHandle GItemPickupSpawnableBeginPlayHandle;
+FDelegateHandle GItemPickupBeginPlayHandle;
 FDelegateHandle GBuildGunEquipHandle;
 FDelegateHandle GBuildGunUnEquipHandle;
 FDelegateHandle GBuildGunGotoDismantleHandle;
@@ -1733,6 +1739,11 @@ void EnsureVisualAnimTickerStarted();
 void RegisterSkyDragonFireShowInternalImpl(AFGManta* Manta, USkeletalMeshComponent* AdultSkel);
 void TickSkyDragonFireShows(const float Dt);
 void ClearSkyDragonFireShows(UWorld* CleanupWorld);
+void RegisterWildTemporalLeechIfApplicable(AFGItemPickup* Pickup);
+void TickTemporalLeechField();
+void ClearTemporalLeechField(UWorld* CleanupWorld);
+void TickWindmillRangeSpheres();
+void ClearWindmillRangeSpheres(UWorld* CleanupWorld);
 void HandleDragonFireBreathCommand(const TArray<FString>& Args, UWorld* World);
 static IConsoleObject* GTestDragonFireCmd = nullptr;
 
@@ -7040,6 +7051,8 @@ bool TickVisualAnimations(float DeltaTime)
 	TickMonolithElectricShows(Dt);
 	TickBuildingVfxShows(Dt);
 	TickSkyDragonFireShows(Dt);
+	TickTemporalLeechField();
+	TickWindmillRangeSpheres();
 	TickFluidVisuals(DeltaTime);
 	return true;
 }
@@ -10720,6 +10733,13 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			{
 				OnItemPickupSpawnableBeginPlay(Self);
 			});
+		GItemPickupBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGItemPickup,
+			BeginPlay,
+			[](AFGItemPickup* Self)
+			{
+				RegisterWildTemporalLeechIfApplicable(Self);
+			});
 		GPlayerBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGCharacterPlayer,
 			BeginPlay,
@@ -10967,6 +10987,8 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			[](UWorld* CleanupWorld, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
 			{
 				ClearSkyDragonFireShows(CleanupWorld);
+				ClearTemporalLeechField(CleanupWorld);
+				ClearWindmillRangeSpheres(CleanupWorld);
 				if (GActiveFinale.World.Get() == CleanupWorld || CleanupWorld == nullptr)
 				{
 					FFantisVisualPatcher::StopPhase5GrandFinale();
@@ -11288,6 +11310,11 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGItemPickup_Spawnable, BeginPlay, GItemPickupSpawnableBeginPlayHandle);
 			GItemPickupSpawnableBeginPlayHandle.Reset();
 		}
+		if (GItemPickupBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGItemPickup, BeginPlay, GItemPickupBeginPlayHandle);
+			GItemPickupBeginPlayHandle.Reset();
+		}
 		if (GPlayerBeginPlayHandle.IsValid())
 		{
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGCharacterPlayer, BeginPlay, GPlayerBeginPlayHandle);
@@ -11458,6 +11485,8 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		GTestDragonFireCmd = nullptr;
 	}
 	ClearSkyDragonFireShows(nullptr);
+	ClearTemporalLeechField(nullptr);
+	ClearWindmillRangeSpheres(nullptr);
 	FFantisVisualPatcher::StopPhase5GrandFinale();
 	for (FFantisBifrostSequence& Seq : GBifrostSequences)
 	{
@@ -12620,7 +12649,7 @@ void StartSkyDragonFireBreath(FTrackedSkyDragonFireState& State, const float Dis
 	FFantisAudioPatcher::PlayOneShotAttached(
 		AdultSkel,
 		RoarPath,
-		EFantisAudioBus::MasterOnly,
+		EFantisAudioBus::Creatures,
 		EFantisAttenuationPreset::SkyDragon,
 		1.15f,
 		FMath::FRandRange(0.93f, 1.07f));
@@ -12774,7 +12803,7 @@ void TickSkyDragonFireShows(const float Dt)
 					FFantisAudioPatcher::PlayOneShotAttached(
 						AdultSkel,
 						RoarPath,
-						EFantisAudioBus::MasterOnly,
+						EFantisAudioBus::Creatures,
 						EFantisAttenuationPreset::SkyDragon,
 						0.95f,
 						FMath::FRandRange(0.90f, 1.08f));
@@ -12806,7 +12835,7 @@ void TickSkyDragonFireShows(const float Dt)
 			FFantisAudioPatcher::PlayOneShotAttached(
 				AdultSkel,
 				FirePath,
-				EFantisAudioBus::MasterOnly,
+				EFantisAudioBus::Creatures,
 				EFantisAttenuationPreset::SkyDragon,
 				1.15f,
 				FMath::FRandRange(0.95f, 1.05f));
@@ -13076,6 +13105,636 @@ void ClearSkyDragonFireShows(UWorld* CleanupWorld)
 	}
 }
 
+struct FTrackedTemporalLeech
+{
+	TWeakObjectPtr<AFGItemPickup> Pickup;
+	uint8 Tier = 1; // 1 = Blue, 2 = Yellow, 3 = Purple
+};
+
+struct FTemporalLeechFieldRuntimeState
+{
+	bool bEnabled = true;
+	TWeakObjectPtr<UWorld> ActiveWorld;
+	TWeakObjectPtr<UPostProcessComponent> PostProcessComp;
+	TArray<FTrackedTemporalLeech> TrackedLeeches;
+	double LastWallSec = 0.0;
+	double LastSweepWallSec = -100.0;
+	float CurrentAlpha = 0.0f;
+	float CurrentTimeDilation = 1.0f;
+	float CurrentSaturation = 1.0f;
+	float CurrentVignette = 0.40f;
+	float CurrentFringe = 0.0f;
+	FVector CurrentGainTint = FVector(1.0f, 1.0f, 1.0f);
+	bool bAppliedGlobalTimeDilation = false;
+};
+
+FTemporalLeechFieldRuntimeState GTemporalLeechField;
+
+uint8 ClassifyWildTemporalLeechTier(const AFGItemPickup* Pickup)
+{
+	if (!IsValid(Pickup) || Pickup->IsActorBeingDestroyed() || Pickup->IsTemplate())
+	{
+		return 0;
+	}
+	const FString ClassName = Pickup->GetClass() ? Pickup->GetClass()->GetName() : FString();
+	if (!ClassName.StartsWith(TEXT("BP_Crystal"), ESearchCase::IgnoreCase))
+	{
+		return 0;
+	}
+	if (ClassName.Contains(TEXT("mk3"), ESearchCase::IgnoreCase))
+	{
+		return 3; // Purple Temporal Leech
+	}
+	if (ClassName.Contains(TEXT("mk2"), ESearchCase::IgnoreCase))
+	{
+		return 2; // Yellow Temporal Leech
+	}
+	return 1; // Blue Temporal Leech
+}
+
+void RegisterWildTemporalLeechIfApplicable(AFGItemPickup* Pickup)
+{
+	if (IsRunningDedicatedServer() || !IsValid(Pickup) || Pickup->IsActorBeingDestroyed())
+	{
+		return;
+	}
+	const uint8 Tier = ClassifyWildTemporalLeechTier(Pickup);
+	if (Tier == 0 || Pickup->IsPickedUp())
+	{
+		return;
+	}
+	for (const FTrackedTemporalLeech& Existing : GTemporalLeechField.TrackedLeeches)
+	{
+		if (Existing.Pickup.Get() == Pickup)
+		{
+			return;
+		}
+	}
+	FTrackedTemporalLeech Entry;
+	Entry.Pickup = Pickup;
+	Entry.Tier = Tier;
+	GTemporalLeechField.TrackedLeeches.Add(Entry);
+}
+
+void ResetTemporalLeechEffects(UWorld* TargetWorld)
+{
+	if (GTemporalLeechField.bAppliedGlobalTimeDilation)
+	{
+		UWorld* W = IsValid(TargetWorld) ? TargetWorld : GTemporalLeechField.ActiveWorld.Get();
+		if (IsValid(W))
+		{
+			UGameplayStatics::SetGlobalTimeDilation(W, 1.0f);
+		}
+		GTemporalLeechField.bAppliedGlobalTimeDilation = false;
+	}
+	if (UPostProcessComponent* PP = GTemporalLeechField.PostProcessComp.Get())
+	{
+		if (IsValid(PP))
+		{
+			PP->bEnabled = false;
+			PP->BlendWeight = 0.0f;
+		}
+	}
+	GTemporalLeechField.CurrentAlpha = 0.0f;
+	GTemporalLeechField.CurrentTimeDilation = 1.0f;
+	GTemporalLeechField.CurrentSaturation = 1.0f;
+	GTemporalLeechField.CurrentVignette = 0.40f;
+	GTemporalLeechField.CurrentFringe = 0.0f;
+	GTemporalLeechField.CurrentGainTint = FVector(1.0f, 1.0f, 1.0f);
+}
+
+void ClearTemporalLeechField(UWorld* CleanupWorld)
+{
+	if (CleanupWorld == nullptr || GTemporalLeechField.ActiveWorld.Get() == CleanupWorld)
+	{
+		ResetTemporalLeechEffects(CleanupWorld);
+		if (UPostProcessComponent* PP = GTemporalLeechField.PostProcessComp.Get())
+		{
+			if (IsValid(PP))
+			{
+				PP->DestroyComponent();
+			}
+		}
+		GTemporalLeechField.PostProcessComp.Reset();
+		GTemporalLeechField.ActiveWorld.Reset();
+		GTemporalLeechField.LastSweepWallSec = -100.0;
+	}
+	for (int32 i = GTemporalLeechField.TrackedLeeches.Num() - 1; i >= 0; --i)
+	{
+		AFGItemPickup* P = GTemporalLeechField.TrackedLeeches[i].Pickup.Get();
+		if (CleanupWorld == nullptr || !IsValid(P) || P->GetWorld() == CleanupWorld)
+		{
+			GTemporalLeechField.TrackedLeeches.RemoveAtSwap(i);
+		}
+	}
+}
+
+void SweepWorldTemporalLeeches(UWorld* World)
+{
+	if (!IsValid(World))
+	{
+		return;
+	}
+	for (TActorIterator<AFGItemPickup> It(World); It; ++It)
+	{
+		RegisterWildTemporalLeechIfApplicable(*It);
+	}
+}
+
+UPostProcessComponent* EnsureTemporalPostProcessComp(UWorld* World)
+{
+	if (!IsValid(World))
+	{
+		return nullptr;
+	}
+	if (UPostProcessComponent* Existing = GTemporalLeechField.PostProcessComp.Get())
+	{
+		if (IsValid(Existing) && Existing->GetWorld() == World)
+		{
+			return Existing;
+		}
+		if (IsValid(Existing))
+		{
+			Existing->DestroyComponent();
+		}
+		GTemporalLeechField.PostProcessComp.Reset();
+	}
+	AActor* Host = World->GetWorldSettings();
+	if (!IsValid(Host))
+	{
+		return nullptr;
+	}
+	UPostProcessComponent* PP = NewObject<UPostProcessComponent>(Host, NAME_None, RF_Transient);
+	if (!IsValid(PP))
+	{
+		return nullptr;
+	}
+	PP->bUnbound = true;
+	PP->Priority = 250.0f;
+	PP->BlendRadius = 0.0f;
+	PP->BlendWeight = 0.0f;
+	PP->bEnabled = false;
+	PP->RegisterComponent();
+	GTemporalLeechField.PostProcessComp = PP;
+	return PP;
+}
+
+void TickTemporalLeechField()
+{
+	if (IsRunningDedicatedServer() || !IsInGameThread() || IsEngineExitRequested())
+	{
+		return;
+	}
+
+	const double NowWall = FPlatformTime::Seconds();
+	const float RealDt = (GTemporalLeechField.LastWallSec > 0.0)
+		? FMath::Clamp(static_cast<float>(NowWall - GTemporalLeechField.LastWallSec), 0.001f, 0.10f)
+		: 0.016f;
+	GTemporalLeechField.LastWallSec = NowWall;
+
+	UWorld* GameWorld = nullptr;
+	APlayerController* LocalPC = nullptr;
+	if (GEngine)
+	{
+		for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+		{
+			UWorld* W = Ctx.World();
+			if (IsValid(W) && W->IsGameWorld() && !W->bIsTearingDown)
+			{
+				if (APlayerController* PC = W->GetFirstPlayerController(); IsValid(PC) && PC->IsLocalController())
+				{
+					GameWorld = W;
+					LocalPC = PC;
+					break;
+				}
+			}
+		}
+	}
+
+	if (!IsValid(GameWorld) || !IsValid(LocalPC))
+	{
+		if (GTemporalLeechField.CurrentAlpha > 0.0f || GTemporalLeechField.bAppliedGlobalTimeDilation)
+		{
+			ResetTemporalLeechEffects(nullptr);
+		}
+		return;
+	}
+
+	if (GTemporalLeechField.ActiveWorld.Get() != GameWorld)
+	{
+		if (GTemporalLeechField.ActiveWorld.IsValid())
+		{
+			ResetTemporalLeechEffects(GTemporalLeechField.ActiveWorld.Get());
+		}
+		GTemporalLeechField.ActiveWorld = GameWorld;
+		GTemporalLeechField.LastSweepWallSec = -100.0;
+	}
+
+	if (!GTemporalLeechField.bEnabled)
+	{
+		if (GTemporalLeechField.CurrentAlpha > 0.0f || GTemporalLeechField.bAppliedGlobalTimeDilation)
+		{
+			ResetTemporalLeechEffects(GameWorld);
+		}
+		return;
+	}
+
+	if ((NowWall - GTemporalLeechField.LastSweepWallSec) >= 2.5)
+	{
+		GTemporalLeechField.LastSweepWallSec = NowWall;
+		SweepWorldTemporalLeeches(GameWorld);
+	}
+
+	FVector PlayerLoc = FVector::ZeroVector;
+	if (const APawn* Pawn = LocalPC->GetPawn(); IsValid(Pawn))
+	{
+		PlayerLoc = Pawn->GetActorLocation();
+	}
+	else
+	{
+		FRotator UnusedRot;
+		LocalPC->GetPlayerViewPoint(PlayerLoc, UnusedRot);
+	}
+
+	// Evaluate strongest uncollected wild Temporal Leech field around the player
+	float BestAlpha = 0.0f;
+	float BestTargetDilation = 1.0f;
+	float BestTargetSat = 1.0f;
+	float BestTargetVignette = 0.40f;
+	float BestTargetFringe = 0.0f;
+	FVector BestTargetTint(1.0f, 1.0f, 1.0f);
+
+	for (int32 i = GTemporalLeechField.TrackedLeeches.Num() - 1; i >= 0; --i)
+	{
+		AFGItemPickup* Pickup = GTemporalLeechField.TrackedLeeches[i].Pickup.Get();
+		if (!IsValid(Pickup) || Pickup->IsActorBeingDestroyed() || Pickup->IsPickedUp() || Pickup->GetWorld() != GameWorld)
+		{
+			GTemporalLeechField.TrackedLeeches.RemoveAtSwap(i);
+			continue;
+		}
+		if (Pickup->IsHidden())
+		{
+			continue;
+		}
+
+		const uint8 Tier = GTemporalLeechField.TrackedLeeches[i].Tier;
+		const float OuterR = (Tier == 3) ? 2400.0f : ((Tier == 2) ? 1800.0f : 1300.0f);
+		const float InnerR = (Tier == 3) ? 220.0f : ((Tier == 2) ? 200.0f : 180.0f);
+		const float DistSq = FVector::DistSquared(PlayerLoc, Pickup->GetActorLocation());
+		if (DistSq >= OuterR * OuterR)
+		{
+			continue;
+		}
+
+		const float Dist = FMath::Sqrt(DistSq);
+		const float RawT = FMath::Clamp((OuterR - Dist) / FMath::Max(1.0f, OuterR - InnerR), 0.0f, 1.0f);
+		const float SmoothAlpha = RawT * RawT * (3.0f - 2.0f * RawT);
+		const float TierMinDilation = (Tier == 3) ? 0.38f : ((Tier == 2) ? 0.52f : 0.68f);
+		const float TierMinSat = (Tier == 3) ? 0.04f : ((Tier == 2) ? 0.16f : 0.34f);
+		const float TierMaxVig = (Tier == 3) ? 0.88f : ((Tier == 2) ? 0.76f : 0.62f);
+		const float TierMaxFringe = (Tier == 3) ? 2.4f : ((Tier == 2) ? 1.6f : 1.0f);
+		const FVector TierTint = (Tier == 3)
+			? FVector(0.95f, 0.92f, 1.05f)
+			: ((Tier == 2) ? FVector(1.03f, 0.99f, 0.92f) : FVector(0.93f, 0.97f, 1.04f));
+
+		const float CandDilation = FMath::Lerp(1.0f, TierMinDilation, SmoothAlpha);
+		const float CandSat = FMath::Lerp(1.0f, TierMinSat, SmoothAlpha);
+		const float CandVig = FMath::Lerp(0.40f, TierMaxVig, SmoothAlpha);
+		const float CandFringe = TierMaxFringe * SmoothAlpha;
+		const FVector CandTint = FMath::Lerp(FVector(1.0f, 1.0f, 1.0f), TierTint, SmoothAlpha);
+
+		if (SmoothAlpha > BestAlpha || (SmoothAlpha > 0.0f && CandDilation < BestTargetDilation))
+		{
+			BestAlpha = SmoothAlpha;
+			BestTargetDilation = CandDilation;
+			BestTargetSat = CandSat;
+			BestTargetVignette = CandVig;
+			BestTargetFringe = CandFringe;
+			BestTargetTint = CandTint;
+		}
+	}
+
+	// Smoothly pull into the chrono-well; snap back briskly when collected or exited
+	const float InterpRate = (BestAlpha > GTemporalLeechField.CurrentAlpha) ? 2.4f : 4.2f;
+	GTemporalLeechField.CurrentAlpha = FMath::FInterpTo(GTemporalLeechField.CurrentAlpha, BestAlpha, RealDt, InterpRate);
+	GTemporalLeechField.CurrentTimeDilation = FMath::FInterpTo(GTemporalLeechField.CurrentTimeDilation, BestTargetDilation, RealDt, InterpRate);
+	GTemporalLeechField.CurrentSaturation = FMath::FInterpTo(GTemporalLeechField.CurrentSaturation, BestTargetSat, RealDt, InterpRate);
+	GTemporalLeechField.CurrentVignette = FMath::FInterpTo(GTemporalLeechField.CurrentVignette, BestTargetVignette, RealDt, InterpRate);
+	GTemporalLeechField.CurrentFringe = FMath::FInterpTo(GTemporalLeechField.CurrentFringe, BestTargetFringe, RealDt, InterpRate);
+	GTemporalLeechField.CurrentGainTint = FMath::VInterpTo(GTemporalLeechField.CurrentGainTint, BestTargetTint, RealDt, InterpRate);
+
+	if (BestAlpha <= 0.0001f && GTemporalLeechField.CurrentAlpha < 0.002f)
+	{
+		if (GTemporalLeechField.bAppliedGlobalTimeDilation || GTemporalLeechField.CurrentAlpha > 0.0f)
+		{
+			ResetTemporalLeechEffects(GameWorld);
+		}
+		return;
+	}
+
+	// 1. Apply global time slowdown ONLY in single-player sessions (Standalone or 1-player ListenServer)
+	const ENetMode NetMode = GameWorld->GetNetMode();
+	const bool bSinglePlayerHost =
+		(NetMode == NM_Standalone)
+		|| (NetMode == NM_ListenServer && GameWorld->GetNumPlayerControllers() <= 1);
+
+	if (bSinglePlayerHost && !GameWorld->IsPaused())
+	{
+		const float SafeDilation = FMath::Clamp(GTemporalLeechField.CurrentTimeDilation, 0.35f, 1.0f);
+		UGameplayStatics::SetGlobalTimeDilation(GameWorld, SafeDilation);
+		GTemporalLeechField.bAppliedGlobalTimeDilation = true;
+	}
+	else if (GTemporalLeechField.bAppliedGlobalTimeDilation)
+	{
+		UGameplayStatics::SetGlobalTimeDilation(GameWorld, 1.0f);
+		GTemporalLeechField.bAppliedGlobalTimeDilation = false;
+	}
+
+	// 2. Apply zero-shader built-in UE5 post-process color drain, contrast, vignette & chromatic warp
+	if (UPostProcessComponent* PP = EnsureTemporalPostProcessComp(GameWorld))
+	{
+		FPostProcessSettings& S = PP->Settings;
+		S.bOverride_ColorSaturation = true;
+		S.ColorSaturation = FVector4(
+			GTemporalLeechField.CurrentSaturation,
+			GTemporalLeechField.CurrentSaturation,
+			GTemporalLeechField.CurrentSaturation,
+			1.0f);
+		S.bOverride_ColorContrast = true;
+		const float Contrast = 1.0f + 0.14f * GTemporalLeechField.CurrentAlpha;
+		S.ColorContrast = FVector4(Contrast, Contrast, Contrast, 1.0f);
+		S.bOverride_ColorGain = true;
+		S.ColorGain = FVector4(
+			GTemporalLeechField.CurrentGainTint.X,
+			GTemporalLeechField.CurrentGainTint.Y,
+			GTemporalLeechField.CurrentGainTint.Z,
+			1.0f);
+		S.bOverride_VignetteIntensity = true;
+		S.VignetteIntensity = GTemporalLeechField.CurrentVignette;
+		S.bOverride_SceneFringeIntensity = true;
+		S.SceneFringeIntensity = GTemporalLeechField.CurrentFringe;
+		PP->BlendWeight = 1.0f;
+		PP->bEnabled = true;
+	}
+}
+
+struct FWindmillRangeOverlayState
+{
+	TWeakObjectPtr<UWorld> ActiveWorld;
+	TWeakObjectPtr<UStaticMesh> SphereMesh;
+	TWeakObjectPtr<UMaterialInstanceDynamic> SphereMID;
+	TArray<TWeakObjectPtr<UStaticMeshComponent>> SpherePool;
+	bool bAnyVisible = false;
+};
+
+FWindmillRangeOverlayState GWindmillRangeOverlay;
+
+void HideAllWindmillRangeSpheres()
+{
+	if (!GWindmillRangeOverlay.bAnyVisible)
+	{
+		return;
+	}
+	for (const TWeakObjectPtr<UStaticMeshComponent>& CompPtr : GWindmillRangeOverlay.SpherePool)
+	{
+		if (UStaticMeshComponent* Comp = CompPtr.Get(); IsValid(Comp))
+		{
+			Comp->SetVisibility(false, false);
+		}
+	}
+	GWindmillRangeOverlay.bAnyVisible = false;
+}
+
+void ClearWindmillRangeSpheres(UWorld* CleanupWorld)
+{
+	if (CleanupWorld != nullptr && GWindmillRangeOverlay.ActiveWorld.Get() != CleanupWorld)
+	{
+		return;
+	}
+	for (const TWeakObjectPtr<UStaticMeshComponent>& CompPtr : GWindmillRangeOverlay.SpherePool)
+	{
+		if (UStaticMeshComponent* Comp = CompPtr.Get(); IsValid(Comp))
+		{
+			Comp->DestroyComponent();
+		}
+	}
+	GWindmillRangeOverlay.SpherePool.Reset();
+	GWindmillRangeOverlay.SphereMID.Reset();
+	GWindmillRangeOverlay.ActiveWorld.Reset();
+	GWindmillRangeOverlay.bAnyVisible = false;
+}
+
+bool EnsureWindmillRangeAssets(UWorld* World)
+{
+	if (!IsValid(World))
+	{
+		return false;
+	}
+	if (!GWindmillRangeOverlay.SphereMesh.IsValid())
+	{
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+		if (!IsValid(Mesh))
+		{
+			return false;
+		}
+		FFantisFactoryModule::KeepAssetAlive(Mesh);
+		GWindmillRangeOverlay.SphereMesh = Mesh;
+	}
+	if (!GWindmillRangeOverlay.SphereMID.IsValid())
+	{
+		UMaterialInterface* BaseMat = GCachedCisternLiquidMat.Get();
+		if (!IsValid(BaseMat))
+		{
+			BaseMat = LoadObject<UMaterialInterface>(
+				nullptr,
+				TEXT("/FantisFactory/Materials/M_FF_CisternLiquid.M_FF_CisternLiquid"));
+			if (IsValid(BaseMat))
+			{
+				FFantisFactoryModule::KeepAssetAlive(BaseMat);
+				GCachedCisternLiquidMat = BaseMat;
+			}
+		}
+		if (!IsValid(BaseMat))
+		{
+			return false;
+		}
+		UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(BaseMat, World->GetWorldSettings());
+		if (!IsValid(MID))
+		{
+			return false;
+		}
+		MID->SetVectorParameterValue(FName(TEXT("FluidColor")), FLinearColor(0.06f, 0.52f, 1.0f, 1.0f));
+		MID->SetScalarParameterValue(FName(TEXT("FluidOpacity")), 0.11f);
+		MID->SetScalarParameterValue(FName(TEXT("EmissiveBoost")), 0.85f);
+		MID->SetScalarParameterValue(FName(TEXT("WaveSpeed")), 0.10f);
+		MID->SetScalarParameterValue(FName(TEXT("RippleScale")), 0.0006f);
+		MID->SetScalarParameterValue(FName(TEXT("NormalStrength")), 0.04f);
+		MID->SetScalarParameterValue(FName(TEXT("WaveAmplitude")), 0.0f);
+		MID->SetScalarParameterValue(FName(TEXT("Roughness")), 0.15f);
+		MID->SetScalarParameterValue(FName(TEXT("Metallic")), 0.0f);
+		GWindmillRangeOverlay.SphereMID = MID;
+	}
+	return GWindmillRangeOverlay.SphereMesh.IsValid() && GWindmillRangeOverlay.SphereMID.IsValid();
+}
+
+void TickWindmillRangeSpheres()
+{
+	if (IsRunningDedicatedServer() || !IsInGameThread() || IsEngineExitRequested())
+	{
+		return;
+	}
+
+	UWorld* GameWorld = nullptr;
+	APlayerController* LocalPC = nullptr;
+	if (GEngine)
+	{
+		for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+		{
+			UWorld* W = Ctx.World();
+			if (IsValid(W) && W->IsGameWorld() && !W->bIsTearingDown)
+			{
+				if (APlayerController* PC = W->GetFirstPlayerController(); IsValid(PC) && PC->IsLocalController())
+				{
+					GameWorld = W;
+					LocalPC = PC;
+					break;
+				}
+			}
+		}
+	}
+
+	if (!IsValid(GameWorld) || !IsValid(LocalPC))
+	{
+		HideAllWindmillRangeSpheres();
+		return;
+	}
+
+	if (GWindmillRangeOverlay.ActiveWorld.Get() != GameWorld)
+	{
+		ClearWindmillRangeSpheres(GWindmillRangeOverlay.ActiveWorld.Get());
+		GWindmillRangeOverlay.ActiveWorld = GameWorld;
+	}
+
+	const bool bHoldingR = !LocalPC->bShowMouseCursor && LocalPC->IsInputKeyDown(EKeys::R);
+	if (!bHoldingR)
+	{
+		HideAllWindmillRangeSpheres();
+		return;
+	}
+
+	if (!EnsureWindmillRangeAssets(GameWorld))
+	{
+		return;
+	}
+
+	FVector PlayerLoc = FVector::ZeroVector;
+	if (const APawn* Pawn = LocalPC->GetPawn(); IsValid(Pawn))
+	{
+		PlayerLoc = Pawn->GetActorLocation();
+	}
+	else
+	{
+		FRotator UnusedRot;
+		LocalPC->GetPlayerViewPoint(PlayerLoc, UnusedRot);
+	}
+
+	constexpr float kMaxShowDistSq = 26000.0f * 26000.0f; // 260 m around local player
+	TArray<TPair<FVector, float>> Targets;
+	Targets.Reserve(16);
+
+	for (TActorIterator<AFFBuildableWindmill> It(GameWorld); It; ++It)
+	{
+		const AFFBuildableWindmill* Mill = *It;
+		if (!IsValid(Mill) || Mill->IsActorBeingDestroyed() || Mill->IsHidden())
+		{
+			continue;
+		}
+		const FVector Loc = Mill->GetActorLocation();
+		if (FVector::DistSquared(PlayerLoc, Loc) <= kMaxShowDistSq)
+		{
+			Targets.Emplace(Loc, Mill->GetWindmillSpacingRadiusCm());
+		}
+	}
+
+	// Also show the translucent blue interference sphere on any active Windmill hologram being placed
+	for (TActorIterator<AFGHologram> It(GameWorld); It; ++It)
+	{
+		const AFGHologram* Holo = *It;
+		if (!IsValid(Holo) || Holo->IsActorBeingDestroyed() || Holo->IsHidden())
+		{
+			continue;
+		}
+		const UClass* BuildCls = Holo->GetBuildClass();
+		if (BuildCls && BuildCls->IsChildOf(AFFBuildableWindmill::StaticClass()))
+		{
+			const AFFBuildableWindmill* MillCDO = Cast<AFFBuildableWindmill>(BuildCls->GetDefaultObject());
+			const float RadiusCm = MillCDO ? MillCDO->GetWindmillSpacingRadiusCm() : 2800.0f;
+			Targets.Emplace(Holo->GetActorLocation(), RadiusCm);
+		}
+	}
+
+	AActor* Host = GameWorld->GetWorldSettings();
+	UStaticMesh* SphereMesh = GWindmillRangeOverlay.SphereMesh.Get();
+	UMaterialInstanceDynamic* SphereMID = GWindmillRangeOverlay.SphereMID.Get();
+	if (!IsValid(Host) || !IsValid(SphereMesh) || !IsValid(SphereMID))
+	{
+		return;
+	}
+
+	// Prune any invalid pool entries first
+	for (int32 i = GWindmillRangeOverlay.SpherePool.Num() - 1; i >= 0; --i)
+	{
+		UStaticMeshComponent* Comp = GWindmillRangeOverlay.SpherePool[i].Get();
+		if (!IsValid(Comp) || Comp->GetWorld() != GameWorld)
+		{
+			GWindmillRangeOverlay.SpherePool.RemoveAtSwap(i);
+		}
+	}
+
+	while (GWindmillRangeOverlay.SpherePool.Num() < Targets.Num())
+	{
+		UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(Host, NAME_None, RF_Transient);
+		if (!IsValid(Comp))
+		{
+			break;
+		}
+		Comp->SetStaticMesh(SphereMesh);
+		Comp->SetMaterial(0, SphereMID);
+		Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Comp->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+		Comp->SetGenerateOverlapEvents(false);
+		Comp->SetCastShadow(false);
+		Comp->bCastStaticShadow = false;
+		Comp->bAffectDistanceFieldLighting = false;
+		Comp->bAffectDynamicIndirectLighting = false;
+		Comp->SetTranslucentSortPriority(5);
+		Comp->SetVisibility(false, false);
+		Comp->RegisterComponent();
+		GWindmillRangeOverlay.SpherePool.Add(Comp);
+	}
+
+	const int32 ActiveCount = FMath::Min(Targets.Num(), GWindmillRangeOverlay.SpherePool.Num());
+	for (int32 i = 0; i < ActiveCount; ++i)
+	{
+		if (UStaticMeshComponent* Comp = GWindmillRangeOverlay.SpherePool[i].Get(); IsValid(Comp))
+		{
+			const float RadiusCm = FMath::Max(100.0f, Targets[i].Value);
+			const float UniformScale = RadiusCm / 50.0f; // BasicShapes/Sphere radius = 50 cm
+			Comp->SetWorldLocationAndRotation(Targets[i].Key, FRotator::ZeroRotator);
+			Comp->SetWorldScale3D(FVector(UniformScale));
+			Comp->SetVisibility(true, false);
+		}
+	}
+	for (int32 i = ActiveCount; i < GWindmillRangeOverlay.SpherePool.Num(); ++i)
+	{
+		if (UStaticMeshComponent* Comp = GWindmillRangeOverlay.SpherePool[i].Get(); IsValid(Comp))
+		{
+			Comp->SetVisibility(false, false);
+		}
+	}
+	GWindmillRangeOverlay.bAnyVisible = (ActiveCount > 0);
+}
+
 void HandleDragonFireBreathCommand(const TArray<FString>& Args, UWorld* World)
 {
 	bool bForceAldric = false;
@@ -13089,6 +13748,20 @@ void HandleDragonFireBreathCommand(const TArray<FString>& Args, UWorld* World)
 	FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(World, bForceAldric);
 }
 } // namespace
+
+void FFantisVisualPatcher::SetTemporalLeechFieldEnabled(const bool bEnable)
+{
+	GTemporalLeechField.bEnabled = bEnable;
+	if (!bEnable)
+	{
+		ResetTemporalLeechEffects(nullptr);
+	}
+}
+
+bool FFantisVisualPatcher::IsTemporalLeechFieldEnabled()
+{
+	return GTemporalLeechField.bEnabled;
+}
 
 bool FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(UWorld* World, const bool bForceAldricQuip)
 {
@@ -17519,10 +18192,13 @@ void FFantisVisualPatcher::StartPhase5GrandFinale(UWorld* World, float StartAtSe
 			TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Bifrost_Finale.SW_FF_Bifrost_Finale")))
 		{
 			FFantisFactoryModule::KeepAssetAlive(FinaleWave);
+			const float FinaleVol = FFantisAudioPatcher::ComputeEffectiveVolumeForBus(
+				EFantisAudioBus::FactoryGeneric,
+				0.80f);
 			if (UAudioComponent* AudioComp = UGameplayStatics::SpawnSound2D(
 				World,
 				FinaleWave,
-				0.80f,
+				FinaleVol,
 				1.0f,
 				GActiveFinale.ElapsedSec))
 			{
@@ -17530,6 +18206,10 @@ void FFantisVisualPatcher::StartPhase5GrandFinale(UWorld* World, float StartAtSe
 				{
 					AudioComp->bIsUISound = true;
 					GActiveFinale.FinaleAudioComp = AudioComp;
+					FFantisAudioPatcher::RegisterManagedAudioComponent(
+						AudioComp,
+						EFantisAudioBus::FactoryGeneric,
+						0.80f);
 				}
 			}
 		}
@@ -23824,4 +24504,6 @@ void FFantisVisualPatcher::PatchStartingPodCrates(AFGStartingPod*) {}
 void FFantisVisualPatcher::PatchStartingPodBuildGun(AFGStartingPod*) {}
 void FFantisVisualPatcher::OnMantaBeginPlay(AFGManta*) {}
 bool FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(UWorld*, bool) { return false; }
+void FFantisVisualPatcher::SetTemporalLeechFieldEnabled(bool) {}
+bool FFantisVisualPatcher::IsTemporalLeechFieldEnabled() { return false; }
 #endif

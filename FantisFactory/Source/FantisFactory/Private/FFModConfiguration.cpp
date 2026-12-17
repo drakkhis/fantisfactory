@@ -9,7 +9,7 @@
 
 namespace
 {
-constexpr int32 FFExpectedConfigPropertyCount = 3;
+constexpr int32 FFExpectedConfigPropertyCount = 4;
 
 UClass* ResolveConfigPropertyClass(const TCHAR* BlueprintClassPath, UClass* NativeFallback)
 {
@@ -136,4 +136,15 @@ void UFFModConfiguration::EnsureInitialized()
 			"FantisFactory",
 			"Tip_EnableHighContrastIcons",
 			"Opt-in accessibility & readability option: swaps FantisFactory item, equipment, machine, build-menu, schematic, and Guild Shop icons to high-contrast shadow-lifted variants with crisp dual-tone contours so dark iron, coal, and stone icons remain clear against dark inventory slots and Steampunk Wood panels. Off by default; can be toggled on or off live."));
+
+	MakeBoolProperty(
+		CDO->RootSection,
+		BoolClass,
+		kEnableTemporalLeechFieldKey,
+		true,
+		NSLOCTEXT("FantisFactory", "Prop_EnableTemporalLeechField", "Temporal Leech Time & Color Drain Aura"),
+		NSLOCTEXT(
+			"FantisFactory",
+			"Tip_EnableTemporalLeechField",
+			"When enabled (default), approaching wild Blue, Yellow, or Purple Temporal Leeches progressively saps color from the world and bends time into slow motion (single-player only for global time dilation; color drain works in multiplayer too) until the leech is collected. Can be toggled on or off live."));
 }

@@ -173,8 +173,12 @@ def build_timber_workshop() -> int:
     ucx_boxes = [
         ("UCX_SM_FF_TimberWorkshop_Plinth", (0.0, 0.20, 0.20), (9.40, 4.90, 0.40)),
         ("UCX_SM_FF_TimberWorkshop_Back", (0.0, 2.35, 1.90), (8.90, 0.48, 3.05)),
+        ("UCX_SM_FF_TimberWorkshop_SideL", (-4.38, 0.22, 1.92), (0.42, 4.74, 3.08)),
+        ("UCX_SM_FF_TimberWorkshop_SideR", (4.38, 0.22, 1.92), (0.42, 4.74, 3.08)),
         ("UCX_SM_FF_TimberWorkshop_Forge", (2.95, 1.08, 2.65), (2.35, 2.00, 4.65)),
         ("UCX_SM_FF_TimberWorkshop_Counter", (-2.25, 1.34, 0.78), (3.65, 1.32, 0.84)),
+        ("UCX_SM_FF_TimberWorkshop_Anvil", (0.55, -0.55, 0.85), (0.86, 0.86, 0.90)),
+        ("UCX_SM_FF_TimberWorkshop_Barrel", (1.55, -0.85, 0.78), (0.86, 0.86, 0.82)),
         ("UCX_SM_FF_TimberWorkshop_Roof", (0.0, 0.22, 4.30), (9.50, 4.90, 1.85)),
     ]
 

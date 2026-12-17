@@ -50,6 +50,9 @@ public:
 	/** Loads and roots Timber Windmill tower & sail meshes on the native CDO on non-server clients. */
 	static void ConfigureCDOVisuals();
 
+	/** Returns this windmill's horizontal wind interference radius in cm (28 m / 36 m / 45 m). */
+	FORCEINLINE float GetWindmillSpacingRadiusCm() const { return mWindmillSpacingRadiusCm; }
+
 protected:
 	static void ConfigureCDOVisualsFor(AFFBuildableWindmill* TargetCDO);
 	virtual void Factory_Tick(float dt) override;

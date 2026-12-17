@@ -23,6 +23,7 @@
 #include "FGPlayerController.h"
 #include "FGSchematicManager.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerState.h"
 #include "Patching/NativeHookManager.h"
 
@@ -192,7 +193,8 @@ void SendLocalChatToast(UWorld* World, const FString& Sender, const FString& Mes
 		Msg.MessageSender = FText::FromString(Sender);
 		Msg.MessageSenderColor = Color;
 		Msg.MessageText = FText::FromString(Message);
-		Msg.ServerTimeStamp = World->GetTimeSeconds();
+		const AGameStateBase* GS = World->GetGameState();
+		Msg.ServerTimeStamp = GS ? GS->GetServerWorldTimeSeconds() : World->GetTimeSeconds();
 		Msg.bIsLocalPlayerMessage = true;
 		Chat->AddChatMessageToReceived(Msg);
 	}
@@ -217,7 +219,8 @@ void BroadcastGuildChatToast(UWorld* World, const FString& Message, APlayerContr
 		Msg.MessageSender = FText::FromString(TEXT("Artificer's Guild"));
 		Msg.MessageSenderColor = FLinearColor(0.95f, 0.76f, 0.30f, 1.0f);
 		Msg.MessageText = FText::FromString(Message);
-		Msg.ServerTimeStamp = World->GetTimeSeconds();
+		const AGameStateBase* GS = World->GetGameState();
+		Msg.ServerTimeStamp = GS ? GS->GetServerWorldTimeSeconds() : World->GetTimeSeconds();
 		Chat->BroadcastChatMessage(Msg, InstigatorPC);
 	}
 }
@@ -334,7 +337,7 @@ void HandleDragonPetOnAuthority(AFGCharacterPlayer* Player)
 			FFantisAudioPatcher::PlayOneShot2D(
 				World,
 				TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Study_Complete.SW_FF_Study_Complete"),
-				EFantisAudioBus::MasterOnly,
+				EFantisAudioBus::UI,
 				0.95f,
 				1.0f);
 			FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(World, false);
@@ -355,7 +358,7 @@ void HandleDragonPetOnAuthority(AFGCharacterPlayer* Player)
 			FFantisAudioPatcher::PlayOneShot2D(
 				World,
 				TEXT("/FantisFactoryMedia/Audio/SFX/UI/SW_FF_LaunchUI_Chime.SW_FF_LaunchUI_Chime"),
-				EFantisAudioBus::MasterOnly,
+				EFantisAudioBus::UI,
 				0.72f,
 				0.92f);
 		}
@@ -517,7 +520,7 @@ void FFantisShopPacksRuntime::InstallRuntimeHooks()
 						FFantisAudioPatcher::PlayOneShot2D(
 							World,
 							TEXT("/FantisFactoryMedia/Audio/SFX/UI/SW_FF_LaunchUI_Chime.SW_FF_LaunchUI_Chime"),
-							EFantisAudioBus::MasterOnly,
+							EFantisAudioBus::UI,
 							0.72f,
 							0.92f);
 					}
@@ -533,7 +536,7 @@ void FFantisShopPacksRuntime::InstallRuntimeHooks()
 						FFantisAudioPatcher::PlayOneShot2D(
 							World,
 							TEXT("/FantisFactoryMedia/Audio/SFX/UI/SW_FF_LaunchUI_Chime.SW_FF_LaunchUI_Chime"),
-							EFantisAudioBus::MasterOnly,
+							EFantisAudioBus::UI,
 							0.75f,
 							0.96f);
 					}
@@ -611,7 +614,7 @@ void FFantisShopPacksRuntime::InstallRuntimeHooks()
 					FFantisAudioPatcher::PlayOneShot2D(
 						World,
 						TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_Study_Complete.SW_FF_Study_Complete"),
-						EFantisAudioBus::MasterOnly,
+						EFantisAudioBus::UI,
 						0.95f,
 						1.0f);
 					FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(World, false);
@@ -959,7 +962,7 @@ void AFFBuildablePropGuildNoticeBoard::OnUse_Implementation(AFGCharacterPlayer* 
 			GetWorld(),
 			TEXT("/FantisFactoryMedia/Audio/SFX/UI/SW_FF_LaunchUI_Click.SW_FF_LaunchUI_Click"),
 			GetActorLocation() + FVector(0.0f, 0.0f, 145.0f),
-			EFantisAudioBus::MasterOnly,
+			EFantisAudioBus::UI,
 			EFantisAttenuationPreset::MachineSmall,
 			0.70f,
 			1.0f);
@@ -1206,7 +1209,7 @@ void AFFBuildablePropSentryBell::NetMulticast_OnBellRung_Implementation()
 		GetWorld(),
 		TEXT("/FantisFactoryMedia/Audio/SFX/Keep/SW_FF_Keep_GuildBell.SW_FF_Keep_GuildBell"),
 		GetActorLocation() + FVector(0.0f, 0.0f, 210.0f),
-		EFantisAudioBus::MasterOnly,
+		EFantisAudioBus::FactoryGeneric,
 		EFantisAttenuationPreset::DistantBell,
 		0.95f,
 		FMath::FRandRange(0.97f, 1.03f));
