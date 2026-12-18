@@ -1064,6 +1064,14 @@ UCLASS() class FANTISFACTORY_API UDesc_FF_Prop_AlchemicalCauldron : public UFGBu
 UCLASS() class FANTISFACTORY_API URecipe_FF_Prop_AlchemicalCauldron : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_Prop_AlchemicalCauldron(); };
 UCLASS() class FANTISFACTORY_API USchematic_FF_Shop_AlchemistSanctumPack : public UFGSchematic { GENERATED_BODY() public: USchematic_FF_Shop_AlchemistSanctumPack(); };
 
+// --- Ironclad Knight Automaton (Separate Medieval Factory Cart Variant) ---
+/** Equipment descriptor dispensing BP_FF_MedievalAutomaton via Equip_FF_MedievalAutomatonDispenser. */
+UCLASS() class FANTISFACTORY_API UDesc_FF_MedievalAutomaton : public UFGEquipmentDescriptor { GENERATED_BODY() public: UDesc_FF_MedievalAutomaton(); };
+/** Equipment Workshop recipe crafting the Ironclad Knight Automaton. */
+UCLASS() class FANTISFACTORY_API URecipe_FF_MedievalAutomaton : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_MedievalAutomaton(); };
+/** Guild Shop schematic unlocking the Ironclad Knight Automaton + Automaton Waystation. */
+UCLASS() class FANTISFACTORY_API USchematic_FF_Shop_MedievalAutomaton : public UFGSchematic { GENERATED_BODY() public: USchematic_FF_Shop_MedievalAutomaton(); };
+
 /**
  * Populates FantisFactory equipment/recipe/schematic CDOs, configures Tier 0-1
  * item/buildable identities and build costs, moves Recipe_Chainsaw from Tier 2

@@ -9494,6 +9494,18 @@
       "animated": false
     },
     {
+      "id": 1791,
+      "key": "mono:MedievalAutomaton",
+      "icon_type": "ESIT_Monochrome",
+      "icon_name": "Ironclad Knight Automaton",
+      "display_name_override": true,
+      "texture": "/FantisFactoryIcons/UI/IconsMono/T_Icon_Mono_MedievalAutomaton_256.T_Icon_Mono_MedievalAutomaton_256",
+      "item_descriptor": "",
+      "hidden": false,
+      "search_only": false,
+      "animated": false
+    },
+    {
       "id": 2000,
       "key": "desc:/Script/FantisFactory.Desc_FF_WoodcuttersAxe",
       "icon_type": "ESIT_Equipment",
@@ -9753,6 +9765,18 @@
       "display_name_override": false,
       "texture": "/FantisFactoryIcons/Shop/Icons/T_Icon_Prop_CrateStack_512.T_Icon_Prop_CrateStack_512",
       "item_descriptor": "/Script/FantisFactory.Desc_FF_Prop_CrateStack",
+      "hidden": false,
+      "search_only": false,
+      "animated": false
+    },
+    {
+      "id": 2022,
+      "key": "desc:/Script/FantisFactory.Desc_FF_MedievalAutomaton",
+      "icon_type": "ESIT_Equipment",
+      "icon_name": "Ironclad Knight Automaton",
+      "display_name_override": false,
+      "texture": "/FantisFactoryIcons/Shop/Icons/T_Icon_MedievalAutomaton_512.T_Icon_MedievalAutomaton_512",
+      "item_descriptor": "/Script/FantisFactory.Desc_FF_MedievalAutomaton",
       "hidden": false,
       "search_only": false,
       "animated": false

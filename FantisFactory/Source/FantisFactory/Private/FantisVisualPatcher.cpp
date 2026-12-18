@@ -2,6 +2,7 @@
 
 #include "FantisFactoryModule.h"
 #include "FantisFactoryProgressionCore.h"
+#include "FantisProgressionContent.h"
 #include "UI/FantisIconPatcher.h"
 
 #include "Buildables/FGBuildable.h"
@@ -1104,6 +1105,13 @@ TWeakObjectPtr<UStaticMesh> GCachedClockworkAutomatonSirenMesh;
 TWeakObjectPtr<UStaticMesh> GCachedClockworkAutomatonDispenserMesh;
 TWeakObjectPtr<UStaticMesh> GCachedClockworkAutomatonProxyMesh;
 TWeakObjectPtr<UStaticMesh> GCachedGildedAutomatonProxyMesh;
+TWeakObjectPtr<UStaticMesh> GCachedMedievalAutomatonBodyMesh;
+TWeakObjectPtr<UStaticMesh> GCachedMedievalAutomatonWheelMesh;
+TWeakObjectPtr<UStaticMesh> GCachedMedievalAutomatonKeyMesh;
+TWeakObjectPtr<UStaticMesh> GCachedMedievalAutomatonSteerYokeMesh;
+TWeakObjectPtr<UStaticMesh> GCachedMedievalAutomatonSirenMesh;
+TWeakObjectPtr<UStaticMesh> GCachedMedievalAutomatonDispenserMesh;
+TWeakObjectPtr<UStaticMesh> GCachedMedievalAutomatonProxyMesh;
 TWeakObjectPtr<UStaticMesh> GCachedGuildTimberWagonBodyMesh;
 TWeakObjectPtr<UStaticMesh> GCachedGuildTimberWagonWheelMesh;
 TWeakObjectPtr<UStaticMesh> GCachedGuildTimberWagonProxyMesh;
@@ -6920,9 +6928,13 @@ bool TickVisualAnimations(float DeltaTime)
 					const FString CurIdentName = Ident->GetVehicleName().ToString();
 					if (CurIdentName.IsEmpty() || CurIdentName.Contains(TEXT("Factory Cart"), ESearchCase::IgnoreCase))
 					{
-						const bool bIsGold = Veh->GetClass()->GetName().Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
+						const FString VehCls = Veh->GetClass()->GetName();
+						const bool bIsMedieval = VehCls.Contains(TEXT("MedievalAutomaton"), ESearchCase::IgnoreCase);
+						const bool bIsGold = !bIsMedieval && VehCls.Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
 						const FText FantasyName = FText::FromString(
-							bIsGold ? TEXT("Gilded Clockwork Automaton") : TEXT("Clockwork Automaton"));
+							bIsMedieval
+								? TEXT("Ironclad Knight Automaton")
+								: (bIsGold ? TEXT("Gilded Clockwork Automaton") : TEXT("Clockwork Automaton")));
 						Ident->SetVehicleName(FantasyName);
 						Ident->UpdateRepresentation_Local();
 					}
@@ -11681,6 +11693,13 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedClockworkAutomatonDispenserMesh.Reset();
 	GCachedClockworkAutomatonProxyMesh.Reset();
 	GCachedGildedAutomatonProxyMesh.Reset();
+	GCachedMedievalAutomatonBodyMesh.Reset();
+	GCachedMedievalAutomatonWheelMesh.Reset();
+	GCachedMedievalAutomatonKeyMesh.Reset();
+	GCachedMedievalAutomatonSteerYokeMesh.Reset();
+	GCachedMedievalAutomatonSirenMesh.Reset();
+	GCachedMedievalAutomatonDispenserMesh.Reset();
+	GCachedMedievalAutomatonProxyMesh.Reset();
 	GCachedGuildTimberWagonBodyMesh.Reset();
 	GCachedGuildTimberWagonWheelMesh.Reset();
 	GCachedGuildTimberWagonProxyMesh.Reset();
@@ -15975,6 +15994,8 @@ int32 FFantisVisualPatcher::PatchTradingPostStages(UObject* TargetObj, UStaticMe
 	return PatchedCount;
 }
 
+#include "FantisCustomizerMaterialsGenerated.inl"
+
 bool FFantisVisualPatcher::ApplySeamlessStoneFoundationMeshes()
 {
 	UStaticMesh* Mesh8x1 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_Foundation_Seamless_8x1.SM_FF_Foundation_Seamless_8x1"));
@@ -15993,7 +16014,27 @@ bool FFantisVisualPatcher::ApplySeamlessStoneFoundationMeshes()
 	UStaticMesh* In8x2 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_QuarterPipeInCorner_Seamless_8x2.SM_FF_QuarterPipeInCorner_Seamless_8x2"));
 	UStaticMesh* In8x4 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_QuarterPipeInCorner_Seamless_8x4.SM_FF_QuarterPipeInCorner_Seamless_8x4"));
 
-	UStaticMesh* AllSeamlessMeshes[] = { Mesh8x1, Mesh8x2, Mesh8x4, Half8x1, Half8x2, Half8x4, Out4x1, Out4x2, Out4x4, In8x1, In8x2, In8x4 };
+	UStaticMesh* Ramp8x1 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_Ramp_Seamless_8x1.SM_FF_Ramp_Seamless_8x1"));
+	UStaticMesh* Ramp8x2 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_Ramp_Seamless_8x2.SM_FF_Ramp_Seamless_8x2"));
+	UStaticMesh* Ramp8x4 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_Ramp_Seamless_8x4.SM_FF_Ramp_Seamless_8x4"));
+
+	UStaticMesh* RampDown8x1 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_RampDownCorner_Seamless_8x1.SM_FF_RampDownCorner_Seamless_8x1"));
+	UStaticMesh* RampDown8x2 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_RampDownCorner_Seamless_8x2.SM_FF_RampDownCorner_Seamless_8x2"));
+	UStaticMesh* RampDown8x4 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_RampDownCorner_Seamless_8x4.SM_FF_RampDownCorner_Seamless_8x4"));
+
+	UStaticMesh* RampUp8x1 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_RampUpCorner_Seamless_8x1.SM_FF_RampUpCorner_Seamless_8x1"));
+	UStaticMesh* RampUp8x2 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_RampUpCorner_Seamless_8x2.SM_FF_RampUpCorner_Seamless_8x2"));
+	UStaticMesh* RampUp8x4 = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Tier02/Meshes/SM_FF_RampUpCorner_Seamless_8x4.SM_FF_RampUpCorner_Seamless_8x4"));
+
+	UStaticMesh* AllSeamlessMeshes[] = {
+		Mesh8x1, Mesh8x2, Mesh8x4,
+		Half8x1, Half8x2, Half8x4,
+		Out4x1, Out4x2, Out4x4,
+		In8x1, In8x2, In8x4,
+		Ramp8x1, Ramp8x2, Ramp8x4,
+		RampDown8x1, RampDown8x2, RampDown8x4,
+		RampUp8x1, RampUp8x2, RampUp8x4,
+	};
 	bool bAnyLoaded = false;
 	for (UStaticMesh* M : AllSeamlessMeshes)
 	{
@@ -16187,10 +16228,181 @@ bool FFantisVisualPatcher::ApplySeamlessStoneFoundationMeshes()
 		}
 	}
 
+	// Seamless world-metric (1.0 UV = 8.0 m) ramp & ramp-corner swap across ALL 5 Customizer foundation sets
+	// (Dressed Stone, Basalt Cobble, Burnished Marble, Timber, Riveted Iron) — matches by exact vanilla mesh name
+	// so Straight, Double, Inverted, Up-Corner, Down-Corner, Inverted Corners, Diagonal, and 8x8x8 ramps all get
+	// exact 1:1 texture scale & grout/plank continuity with flat foundations on both Client and Dedicated Server.
+	auto ResolveSeamlessRampMesh = [&](const FString& MeshName) -> UStaticMesh*
+	{
+		if (MeshName.Equals(TEXT("SM_ConcreteRamp_8x1_01"), ESearchCase::IgnoreCase)
+			|| MeshName.Equals(TEXT("SM_Foundation_FicsitSet_Ramp_8x1_01"), ESearchCase::IgnoreCase))
+		{
+			return Ramp8x1;
+		}
+		if (MeshName.Equals(TEXT("SM_ConcreteRamp_8x2_01"), ESearchCase::IgnoreCase)
+			|| MeshName.Equals(TEXT("SM_Foundation_FicsitSet_Ramp_8x2_01"), ESearchCase::IgnoreCase))
+		{
+			return Ramp8x2;
+		}
+		if (MeshName.Equals(TEXT("SM_ConcreteRamp_8x4_01"), ESearchCase::IgnoreCase)
+			|| MeshName.Equals(TEXT("SM_Foundation_FicsitSet_Ramp_8x4_01"), ESearchCase::IgnoreCase))
+		{
+			return Ramp8x4;
+		}
+		if (MeshName.Equals(TEXT("SM_ConcreteRamp_Corner_8x1_01"), ESearchCase::IgnoreCase)
+			|| MeshName.Equals(TEXT("SM_Foundation_FicsitSet_RampCorner_8x1_01"), ESearchCase::IgnoreCase))
+		{
+			return RampDown8x1;
+		}
+		if (MeshName.Equals(TEXT("SM_ConcreteRamp_Corner_8x2_01"), ESearchCase::IgnoreCase)
+			|| MeshName.Equals(TEXT("SM_Foundation_FicsitSet_RampCorner_8x2_01"), ESearchCase::IgnoreCase))
+		{
+			return RampDown8x2;
+		}
+		if (MeshName.Equals(TEXT("SM_ConcreteRamp_Corner_8x4_01"), ESearchCase::IgnoreCase)
+			|| MeshName.Equals(TEXT("SM_Foundation_FicsitSet_RampCorner_8x4_01"), ESearchCase::IgnoreCase))
+		{
+			return RampDown8x4;
+		}
+		if (MeshName.Equals(TEXT("SM_ConcreteFoundation_Corner_8x1_01"), ESearchCase::IgnoreCase)
+			|| MeshName.Equals(TEXT("SM_Foundation_FicsitSet_Corner_8x1_01"), ESearchCase::IgnoreCase))
+		{
+			return RampUp8x1;
+		}
+		if (MeshName.Equals(TEXT("SM_ConcreteFoundation_Corner_8x2_01"), ESearchCase::IgnoreCase)
+			|| MeshName.Equals(TEXT("SM_Foundation_FicsitSet_Corner_8x2_01"), ESearchCase::IgnoreCase))
+		{
+			return RampUp8x2;
+		}
+		if (MeshName.Equals(TEXT("SM_ConcreteFoundation_Corner_8x4_01"), ESearchCase::IgnoreCase)
+			|| MeshName.Equals(TEXT("SM_Foundation_FicsitSet_Corner_8x4_01"), ESearchCase::IgnoreCase))
+		{
+			return RampUp8x4;
+		}
+		return nullptr;
+	};
+
+	int32 PatchedRampLW = 0;
+	int32 PatchedRampComps = 0;
+	for (const FCustomizerArchMaterialSetSpec& Spec : kCustomizerArchMaterialSets)
+	{
+		if (Spec.PredId != ECustomizerArchMeshPredId::TimberFoundation
+			&& Spec.PredId != ECustomizerArchMeshPredId::DressedStoneFoundation
+			&& Spec.PredId != ECustomizerArchMeshPredId::BasaltCobbleFoundation
+			&& Spec.PredId != ECustomizerArchMeshPredId::RivetedIronFoundation
+			&& Spec.PredId != ECustomizerArchMeshPredId::BurnishedMarbleFoundation)
+		{
+			continue;
+		}
+		for (int32 Idx = 0; Idx < Spec.BuildClassCount; ++Idx)
+		{
+			const TCHAR* BuildClassPath = Spec.BuildClassPaths[Idx];
+			if (!BuildClassPath)
+			{
+				continue;
+			}
+			const FString PathStr(BuildClassPath);
+			if (!PathStr.Contains(TEXT("Ramp"), ESearchCase::IgnoreCase))
+			{
+				continue;
+			}
+			UClass* BuildClass = LoadClass<UObject>(nullptr, BuildClassPath);
+			AFGBuildable* BuildCDO = BuildClass ? Cast<AFGBuildable>(BuildClass->GetDefaultObject()) : nullptr;
+			if (!IsValid(BuildCDO))
+			{
+				continue;
+			}
+			FFantisFactoryModule::KeepAssetAlive(BuildClass);
+			FFantisFactoryModule::KeepAssetAlive(BuildCDO);
+
+			if (UAbstractInstanceDataObject* DataObj = BuildCDO->GetLightweightInstanceData(); IsValid(DataObj) && InstancesProp)
+			{
+				FFantisFactoryModule::KeepAssetAlive(DataObj);
+				if (TArray<FInstanceData>* InstancesPtr = InstancesProp->ContainerPtrToValuePtr<TArray<FInstanceData>>(DataObj))
+				{
+					for (FInstanceData& Entry : *InstancesPtr)
+					{
+						if (!Entry.StaticMesh)
+						{
+							continue;
+						}
+						if (UStaticMesh* Replacement = ResolveSeamlessRampMesh(Entry.StaticMesh->GetName()); IsValid(Replacement))
+						{
+							Entry.StaticMesh = Replacement;
+							Entry.NumCustomDataFloats = FMath::Max(Entry.NumCustomDataFloats, static_cast<int32>(BuildableColorConstants::EColorDataIndices::CDI_LastPlusOne));
+							++PatchedRampLW;
+						}
+					}
+				}
+			}
+
+			auto PatchRampTemplate = [&](UObject* CompObj) -> bool
+			{
+				UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(CompObj);
+				if (!IsValid(SMC) || !IsValid(SMC->GetStaticMesh()))
+				{
+					return false;
+				}
+				if (UStaticMesh* Replacement = ResolveSeamlessRampMesh(SMC->GetStaticMesh()->GetName()); IsValid(Replacement) && SMC->GetStaticMesh() != Replacement)
+				{
+					SMC->SetStaticMesh(Replacement);
+					return true;
+				}
+				return false;
+			};
+
+			bool bTouchedRamp = false;
+			TArray<UObject*> Subobjects;
+			GetObjectsWithOuter(BuildCDO, Subobjects, true);
+			for (UObject* Sub : Subobjects)
+			{
+				if (PatchRampTemplate(Sub))
+				{
+					++PatchedRampComps;
+					bTouchedRamp = true;
+				}
+			}
+			if (UBlueprintGeneratedClass* BPGC = Cast<UBlueprintGeneratedClass>(BuildClass))
+			{
+				if (BPGC->SimpleConstructionScript)
+				{
+					for (USCS_Node* Node : BPGC->SimpleConstructionScript->GetAllNodes())
+					{
+						if (IsValid(Node) && PatchRampTemplate(Node->ComponentTemplate))
+						{
+							Node->CookedComponentInstancingData.bHasValidCookedData = false;
+							++PatchedRampComps;
+							bTouchedRamp = true;
+						}
+					}
+				}
+				if (UInheritableComponentHandler* ICH = BPGC->GetInheritableComponentHandler(false))
+				{
+					for (auto It = ICH->CreateRecordIterator(); It; ++It)
+					{
+						if (PatchRampTemplate(It->ComponentTemplate))
+						{
+							It->CookedComponentInstancingData.bHasValidCookedData = false;
+							++PatchedRampComps;
+							bTouchedRamp = true;
+						}
+					}
+				}
+				if (bTouchedRamp)
+				{
+					for (auto& Pair : BPGC->CookedComponentInstancingData)
+					{
+						Pair.Value.bHasValidCookedData = false;
+					}
+				}
+			}
+		}
+	}
+
 	UE_LOG(LogFantisFactory, Log,
-		TEXT("FFantisVisualPatcher[SeamlessFoundations]: PatchedLightweightEntries=%d, PatchedTemplates=%d."),
-		PatchedLW, PatchedComps);
-	return PatchedLW > 0 || PatchedComps > 0;
+		TEXT("FFantisVisualPatcher[SeamlessFoundations]: PatchedLightweightEntries=%d, PatchedTemplates=%d, PatchedRampLW=%d, PatchedRampTemplates=%d."),
+		PatchedLW, PatchedComps, PatchedRampLW, PatchedRampComps);
+	return PatchedLW > 0 || PatchedComps > 0 || PatchedRampLW > 0 || PatchedRampComps > 0;
 }
 
 #if !UE_SERVER
@@ -16618,29 +16830,33 @@ static int32 ApplyRampWallMaterialOverrides(
 	return PatchedEntries;
 }
 
-#include "FantisCustomizerMaterialsGenerated.inl"
-
 static bool MatchesCustomizerArchMeshPredicate(ECustomizerArchMeshPredId PredId, const FString& MeshName)
 {
 	const bool bIsCustomOrInset =
 		MeshName.Contains(TEXT("SM_FF_"), ESearchCase::IgnoreCase)
 		|| MeshName.Contains(TEXT("Inset"), ESearchCase::IgnoreCase)
 		|| MeshName.Contains(TEXT("ConveyorHole"), ESearchCase::IgnoreCase);
+	const bool bIsSeamlessRamp =
+		MeshName.StartsWith(TEXT("SM_FF_Ramp_Seamless"), ESearchCase::IgnoreCase)
+		|| MeshName.StartsWith(TEXT("SM_FF_RampDownCorner_Seamless"), ESearchCase::IgnoreCase)
+		|| MeshName.StartsWith(TEXT("SM_FF_RampUpCorner_Seamless"), ESearchCase::IgnoreCase);
 
 	switch (PredId)
 	{
 	case ECustomizerArchMeshPredId::TimberFoundation:
-		return !MeshName.Contains(TEXT("SM_FF_"), ESearchCase::IgnoreCase)
-			&& !MeshName.Contains(TEXT("Glass"), ESearchCase::IgnoreCase)
-			&& (MeshName.Contains(TEXT("SM_Foundation"), ESearchCase::IgnoreCase)
-				|| MeshName.Contains(TEXT("SM_Ramp"), ESearchCase::IgnoreCase)
-				|| MeshName.Contains(TEXT("SM_Corner"), ESearchCase::IgnoreCase)
-				|| MeshName.Contains(TEXT("SM_QuarterPipe"), ESearchCase::IgnoreCase)
-				|| MeshName.Contains(TEXT("SM_Stair"), ESearchCase::IgnoreCase));
+		return !MeshName.Contains(TEXT("Glass"), ESearchCase::IgnoreCase)
+			&& (bIsSeamlessRamp
+				|| (!MeshName.Contains(TEXT("SM_FF_"), ESearchCase::IgnoreCase)
+					&& (MeshName.Contains(TEXT("SM_Foundation"), ESearchCase::IgnoreCase)
+						|| MeshName.Contains(TEXT("SM_Ramp"), ESearchCase::IgnoreCase)
+						|| MeshName.Contains(TEXT("SM_Corner"), ESearchCase::IgnoreCase)
+						|| MeshName.Contains(TEXT("SM_QuarterPipe"), ESearchCase::IgnoreCase)
+						|| MeshName.Contains(TEXT("SM_Stair"), ESearchCase::IgnoreCase))));
 
 	case ECustomizerArchMeshPredId::DressedStoneFoundation:
 		return !MeshName.Contains(TEXT("Glass"), ESearchCase::IgnoreCase)
-			&& (MeshName.StartsWith(TEXT("SM_FF_Foundation_Seamless"), ESearchCase::IgnoreCase)
+			&& (bIsSeamlessRamp
+				|| MeshName.StartsWith(TEXT("SM_FF_Foundation_Seamless"), ESearchCase::IgnoreCase)
 				|| MeshName.StartsWith(TEXT("SM_FF_HalfFoundation_Seamless"), ESearchCase::IgnoreCase)
 				|| MeshName.StartsWith(TEXT("SM_FF_QuarterPipeOutCorner_Seamless"), ESearchCase::IgnoreCase)
 				|| MeshName.StartsWith(TEXT("SM_FF_QuarterPipeInCorner_Seamless"), ESearchCase::IgnoreCase)
@@ -16651,7 +16867,8 @@ static bool MatchesCustomizerArchMeshPredicate(ECustomizerArchMeshPredId PredId,
 	case ECustomizerArchMeshPredId::BasaltCobbleFoundation:
 	case ECustomizerArchMeshPredId::BurnishedMarbleFoundation:
 		return !MeshName.Contains(TEXT("Glass"), ESearchCase::IgnoreCase)
-			&& (MeshName.StartsWith(TEXT("SM_FF_Foundation_Seamless"), ESearchCase::IgnoreCase)
+			&& (bIsSeamlessRamp
+				|| MeshName.StartsWith(TEXT("SM_FF_Foundation_Seamless"), ESearchCase::IgnoreCase)
 				|| MeshName.StartsWith(TEXT("SM_FF_HalfFoundation_Seamless"), ESearchCase::IgnoreCase)
 				|| MeshName.StartsWith(TEXT("SM_FF_QuarterPipeOutCorner_Seamless"), ESearchCase::IgnoreCase)
 				|| MeshName.StartsWith(TEXT("SM_FF_QuarterPipeInCorner_Seamless"), ESearchCase::IgnoreCase)
@@ -16663,14 +16880,15 @@ static bool MatchesCustomizerArchMeshPredicate(ECustomizerArchMeshPredId PredId,
 						|| MeshName.Contains(TEXT("Stair"), ESearchCase::IgnoreCase))));
 
 	case ECustomizerArchMeshPredId::RivetedIronFoundation:
-		return !MeshName.Contains(TEXT("SM_FF_"), ESearchCase::IgnoreCase)
-			&& !MeshName.Contains(TEXT("Glass"), ESearchCase::IgnoreCase)
-			&& (MeshName.Contains(TEXT("Ficsit"), ESearchCase::IgnoreCase)
-				|| MeshName.Contains(TEXT("Grip"), ESearchCase::IgnoreCase)
-				|| MeshName.Contains(TEXT("QuarterPipe"), ESearchCase::IgnoreCase)
-				|| MeshName.Contains(TEXT("Foundation"), ESearchCase::IgnoreCase)
-				|| MeshName.Contains(TEXT("Ramp"), ESearchCase::IgnoreCase)
-				|| MeshName.Contains(TEXT("Stair"), ESearchCase::IgnoreCase));
+		return !MeshName.Contains(TEXT("Glass"), ESearchCase::IgnoreCase)
+			&& (bIsSeamlessRamp
+				|| (!MeshName.Contains(TEXT("SM_FF_"), ESearchCase::IgnoreCase)
+					&& (MeshName.Contains(TEXT("Ficsit"), ESearchCase::IgnoreCase)
+						|| MeshName.Contains(TEXT("Grip"), ESearchCase::IgnoreCase)
+						|| MeshName.Contains(TEXT("QuarterPipe"), ESearchCase::IgnoreCase)
+						|| MeshName.Contains(TEXT("Foundation"), ESearchCase::IgnoreCase)
+						|| MeshName.Contains(TEXT("Ramp"), ESearchCase::IgnoreCase)
+						|| MeshName.Contains(TEXT("Stair"), ESearchCase::IgnoreCase))));
 
 	case ECustomizerArchMeshPredId::TimberWall:
 		return !bIsCustomOrInset
@@ -21488,18 +21706,23 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 		return;
 	}
 
-	if (ClassName.Contains(TEXT("GolfCart"), ESearchCase::IgnoreCase))
+	const bool bIsMedievalDispenser = ClassName.Contains(TEXT("MedievalAutomaton"), ESearchCase::IgnoreCase);
+	if (ClassName.Contains(TEXT("GolfCart"), ESearchCase::IgnoreCase) || bIsMedievalDispenser)
 	{
-		if (!GCachedClockworkAutomatonDispenserMesh.IsValid() || !GCachedGildedSunGoldMat.IsValid())
+		if (!GCachedClockworkAutomatonDispenserMesh.IsValid()
+			|| !GCachedMedievalAutomatonDispenserMesh.IsValid()
+			|| !GCachedGildedSunGoldMat.IsValid())
 		{
 			ApplyVehicleVisualCaches();
 		}
-		UStaticMesh* DispenserMesh = GCachedClockworkAutomatonDispenserMesh.Get();
+		UStaticMesh* DispenserMesh = bIsMedievalDispenser
+			? GCachedMedievalAutomatonDispenserMesh.Get()
+			: GCachedClockworkAutomatonDispenserMesh.Get();
 		if (!IsValid(DispenserMesh))
 		{
 			return;
 		}
-		const bool bIsGoldDispenser = ClassName.Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
+		const bool bIsGoldDispenser = !bIsMedievalDispenser && ClassName.Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
 		UMaterialInterface* SunGoldMat = GCachedGildedSunGoldMat.Get();
 		TArray<UStaticMeshComponent*> StaticComponents;
 		Equipment->GetComponents<UStaticMeshComponent>(StaticComponents);
@@ -21514,6 +21737,7 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment* Equipment, boo
 			const FString CompName = SMC->GetName();
 			if (StaticName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase)
 				|| StaticName.Contains(TEXT("ClockworkAutomaton_Dispenser"), ESearchCase::IgnoreCase)
+				|| StaticName.Contains(TEXT("MedievalAutomaton_Dispenser"), ESearchCase::IgnoreCase)
 				|| CompName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase))
 			{
 				const FName CompFName = SMC->GetFName();
@@ -21762,6 +21986,34 @@ bool FFantisVisualPatcher::ApplyVehicleVisualCaches()
 		TEXT("/FantisFactory/Shop/Meshes/SM_FF_GildedAutomaton_Proxy.SM_FF_GildedAutomaton_Proxy"),
 		GCachedGildedAutomatonProxyMesh,
 		TEXT("gilded_automaton_proxy"));
+	UStaticMesh* MedievalAutomatonBodyMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Shop/Meshes/SM_FF_MedievalAutomaton_Body.SM_FF_MedievalAutomaton_Body"),
+		GCachedMedievalAutomatonBodyMesh,
+		TEXT("medieval_automaton_body"));
+	UStaticMesh* MedievalAutomatonWheelMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Shop/Meshes/SM_FF_MedievalAutomaton_Wheel.SM_FF_MedievalAutomaton_Wheel"),
+		GCachedMedievalAutomatonWheelMesh,
+		TEXT("medieval_automaton_wheel"));
+	UStaticMesh* MedievalAutomatonKeyMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Shop/Meshes/SM_FF_MedievalAutomaton_Key.SM_FF_MedievalAutomaton_Key"),
+		GCachedMedievalAutomatonKeyMesh,
+		TEXT("medieval_automaton_key"));
+	UStaticMesh* MedievalAutomatonSteerYokeMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Shop/Meshes/SM_FF_MedievalAutomaton_SteerYoke.SM_FF_MedievalAutomaton_SteerYoke"),
+		GCachedMedievalAutomatonSteerYokeMesh,
+		TEXT("medieval_automaton_steeryoke"));
+	UStaticMesh* MedievalAutomatonSirenMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Shop/Meshes/SM_FF_MedievalAutomaton_Siren.SM_FF_MedievalAutomaton_Siren"),
+		GCachedMedievalAutomatonSirenMesh,
+		TEXT("medieval_automaton_siren"));
+	UStaticMesh* MedievalAutomatonDispenserMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Shop/Meshes/SM_FF_MedievalAutomaton_Dispenser.SM_FF_MedievalAutomaton_Dispenser"),
+		GCachedMedievalAutomatonDispenserMesh,
+		TEXT("medieval_automaton_dispenser"));
+	UStaticMesh* MedievalAutomatonProxyMesh = LoadAndKeepStaticMeshAsset(
+		TEXT("/FantisFactory/Shop/Meshes/SM_FF_MedievalAutomaton_Proxy.SM_FF_MedievalAutomaton_Proxy"),
+		GCachedMedievalAutomatonProxyMesh,
+		TEXT("medieval_automaton_proxy"));
 	UStaticMesh* GuildWagonBodyMesh = LoadAndKeepStaticMeshAsset(
 		TEXT("/FantisFactory/Shop/Meshes/SM_FF_GuildTimberWagon_Body.SM_FF_GuildTimberWagon_Body"),
 		GCachedGuildTimberWagonBodyMesh,
@@ -21841,9 +22093,55 @@ bool FFantisVisualPatcher::ApplyVehicleVisualCaches()
 	PatchProxyCDO(TEXT("/Game/FactoryGame/Buildable/Vehicle/Truck/BP_FluidTruck_Proxy.BP_FluidTruck_Proxy_C"), TankerProxyMesh);
 	PatchProxyCDO(TEXT("/Game/FactoryGame/Buildable/Vehicle/Golfcart/BP_Golfcart_Proxy.BP_Golfcart_Proxy_C"), AutomatonProxyMesh);
 	PatchProxyCDO(TEXT("/Game/FactoryGame/Buildable/Vehicle/Golfcart/BP_GolfcartGold_Proxy.BP_GolfcartGold_Proxy_C"), GildedAutomatonProxyMesh);
+	PatchProxyCDO(TEXT("/FantisFactory/Shop/Vehicles/BP_FF_MedievalAutomaton_Proxy.BP_FF_MedievalAutomaton_Proxy_C"), MedievalAutomatonProxyMesh);
 	PatchProxyCDO(TEXT("/Game/FactoryGame/Buildable/Vehicle/Cyberwagon/BP_Cyberwagon_Proxy.BP_Cyberwagon_Proxy_C"), GuildWagonProxyMesh);
+
+	// Wire BP_FF_MedievalAutomaton CDO so pickup [E] & dismantle [F] return UDesc_FF_MedievalAutomaton
+	if (UClass* MedievalVehClass = LoadObject<UClass>(nullptr, TEXT("/FantisFactory/Shop/Vehicles/BP_FF_MedievalAutomaton.BP_FF_MedievalAutomaton_C")))
+	{
+		FFantisFactoryModule::KeepAssetAlive(MedievalVehClass);
+		if (AFGWheeledVehicle* MedievalCDO = Cast<AFGWheeledVehicle>(MedievalVehClass->GetDefaultObject()))
+		{
+			FFantisFactoryModule::KeepAssetAlive(MedievalCDO);
+			MedievalCDO->mDisplayName = FText::FromString(TEXT("Ironclad Knight Automaton"));
+			if (FClassProperty* ItemClsProp = CastField<FClassProperty>(MedievalVehClass->FindPropertyByName(TEXT("mGolfCardItemClass"))))
+			{
+				ItemClsProp->SetPropertyValue_InContainer(MedievalCDO, UDesc_FF_MedievalAutomaton::StaticClass());
+			}
+			if (FClassProperty* RecipeClsProp = CastField<FClassProperty>(MedievalVehClass->FindPropertyByName(TEXT("mBuiltWithRecipe"))))
+			{
+				RecipeClsProp->SetPropertyValue_InContainer(MedievalCDO, URecipe_FF_MedievalAutomaton::StaticClass());
+			}
+			if (UClass* MedievalProxyClass = LoadObject<UClass>(nullptr, TEXT("/FantisFactory/Shop/Vehicles/BP_FF_MedievalAutomaton_Proxy.BP_FF_MedievalAutomaton_Proxy_C")))
+			{
+				FFantisFactoryModule::KeepAssetAlive(MedievalProxyClass);
+				if (FClassProperty* ProxyClsProp = CastField<FClassProperty>(MedievalVehClass->FindPropertyByName(TEXT("mProxyActorClass"))))
+				{
+					ProxyClsProp->SetPropertyValue_InContainer(MedievalCDO, MedievalProxyClass);
+				}
+			}
+		}
+		if (UClass* MedievalDispClass = LoadObject<UClass>(nullptr, TEXT("/FantisFactory/Shop/Vehicles/Equip_FF_MedievalAutomatonDispenser.Equip_FF_MedievalAutomatonDispenser_C")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(MedievalDispClass);
+			if (UObject* DispCDO = MedievalDispClass->GetDefaultObject())
+			{
+				FFantisFactoryModule::KeepAssetAlive(DispCDO);
+				if (FClassProperty* CartClsProp = CastField<FClassProperty>(MedievalDispClass->FindPropertyByName(TEXT("mGolfCartClass"))))
+				{
+					CartClsProp->SetPropertyValue_InContainer(DispCDO, MedievalVehClass);
+				}
+			}
+		}
+	}
 	(void)GuildWagonBodyMesh;
 	(void)GuildWagonWheelMesh;
+	(void)MedievalAutomatonBodyMesh;
+	(void)MedievalAutomatonWheelMesh;
+	(void)MedievalAutomatonKeyMesh;
+	(void)MedievalAutomatonSteerYokeMesh;
+	(void)MedievalAutomatonSirenMesh;
+	(void)MedievalAutomatonDispenserMesh;
 
 	return IsValid(BodyMesh) && IsValid(WheelMesh) && IsValid(ProxyMesh)
 		&& IsValid(ExpBodyMesh) && IsValid(ExpWheelMesh) && IsValid(ExpProxyMesh)
@@ -21865,6 +22163,21 @@ void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle)
 	const FString VehClassName = Vehicle->GetClass()->GetName();
 	const bool bIsCyberWagon = VehClassName.Contains(TEXT("Testa"), ESearchCase::IgnoreCase)
 		|| VehClassName.Contains(TEXT("Cyberwagon"), ESearchCase::IgnoreCase);
+	const bool bIsMedievalAutomaton = VehClassName.Contains(TEXT("MedievalAutomaton"), ESearchCase::IgnoreCase);
+
+	// Ironclad Knight Automaton pickup/dismantle item parity (runs on both Authority/Dedicated Server & Client)
+	if (bIsMedievalAutomaton)
+	{
+		Vehicle->mDisplayName = FText::FromString(TEXT("Ironclad Knight Automaton"));
+		if (FClassProperty* ItemClsProp = CastField<FClassProperty>(Vehicle->GetClass()->FindPropertyByName(TEXT("mGolfCardItemClass"))))
+		{
+			ItemClsProp->SetPropertyValue_InContainer(Vehicle, UDesc_FF_MedievalAutomaton::StaticClass());
+		}
+		if (FClassProperty* RecipeClsProp = CastField<FClassProperty>(Vehicle->GetClass()->FindPropertyByName(TEXT("mBuiltWithRecipe"))))
+		{
+			RecipeClsProp->SetPropertyValue_InContainer(Vehicle, URecipe_FF_MedievalAutomaton::StaticClass());
+		}
+	}
 
 	// Guild Timber Wagon (Cyber Wagon) live-instance parity (runs on both Server & Client, including pre-existing saves)
 	if (bIsCyberWagon)
@@ -21906,8 +22219,8 @@ void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle)
 	{
 		return;
 	}
-	const bool bIsGolfcart = VehClassName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase);
-	const bool bIsGoldGolfcart = bIsGolfcart && VehClassName.Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
+	const bool bIsGolfcart = VehClassName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase) || bIsMedievalAutomaton;
+	const bool bIsGoldGolfcart = bIsGolfcart && !bIsMedievalAutomaton && VehClassName.Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
 	const bool bIsTractor = VehClassName.Contains(TEXT("Tractor"), ESearchCase::IgnoreCase);
 	const bool bIsExplorer = VehClassName.Contains(TEXT("Explorer"), ESearchCase::IgnoreCase);
 	const bool bIsFluidTruck = VehClassName.Contains(TEXT("FluidTruck"), ESearchCase::IgnoreCase);
@@ -22061,29 +22374,37 @@ void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle)
 	{
 		SyncVehicleDisplayAndIdentifier(
 			Vehicle,
-			bIsGoldGolfcart ? TEXT("Gilded Clockwork Automaton") : TEXT("Clockwork Automaton"));
+			bIsMedievalAutomaton
+				? TEXT("Ironclad Knight Automaton")
+				: (bIsGoldGolfcart ? TEXT("Gilded Clockwork Automaton") : TEXT("Clockwork Automaton")));
 
 		if (!GCachedClockworkAutomatonBodyMesh.IsValid()
 			|| !GCachedClockworkAutomatonWheelMesh.IsValid()
 			|| !GCachedClockworkAutomatonKeyMesh.IsValid()
 			|| !GCachedClockworkAutomatonSteerYokeMesh.IsValid()
-			|| !GCachedClockworkAutomatonSirenMesh.IsValid())
+			|| !GCachedClockworkAutomatonSirenMesh.IsValid()
+			|| (bIsMedievalAutomaton
+				&& (!GCachedMedievalAutomatonBodyMesh.IsValid()
+					|| !GCachedMedievalAutomatonWheelMesh.IsValid()
+					|| !GCachedMedievalAutomatonKeyMesh.IsValid()
+					|| !GCachedMedievalAutomatonSteerYokeMesh.IsValid()
+					|| !GCachedMedievalAutomatonSirenMesh.IsValid())))
 		{
 			ApplyVehicleVisualCaches();
 		}
 
-		UStaticMesh* AutoBodyMesh = GCachedClockworkAutomatonBodyMesh.Get();
-		UStaticMesh* AutoWheelMesh = GCachedClockworkAutomatonWheelMesh.Get();
-		UStaticMesh* AutoKeyMesh = GCachedClockworkAutomatonKeyMesh.Get();
-		UStaticMesh* AutoYokeMesh = GCachedClockworkAutomatonSteerYokeMesh.Get();
-		UStaticMesh* AutoSirenMesh = GCachedClockworkAutomatonSirenMesh.Get();
+		UStaticMesh* AutoBodyMesh = bIsMedievalAutomaton ? GCachedMedievalAutomatonBodyMesh.Get() : GCachedClockworkAutomatonBodyMesh.Get();
+		UStaticMesh* AutoWheelMesh = bIsMedievalAutomaton ? GCachedMedievalAutomatonWheelMesh.Get() : GCachedClockworkAutomatonWheelMesh.Get();
+		UStaticMesh* AutoKeyMesh = bIsMedievalAutomaton ? GCachedMedievalAutomatonKeyMesh.Get() : GCachedClockworkAutomatonKeyMesh.Get();
+		UStaticMesh* AutoYokeMesh = bIsMedievalAutomaton ? GCachedMedievalAutomatonSteerYokeMesh.Get() : GCachedClockworkAutomatonSteerYokeMesh.Get();
+		UStaticMesh* AutoSirenMesh = bIsMedievalAutomaton ? GCachedMedievalAutomatonSirenMesh.Get() : GCachedClockworkAutomatonSirenMesh.Get();
 		USkeletalMeshComponent* VehicleMesh = Vehicle->GetMesh();
 		if (!IsValid(AutoBodyMesh) || !IsValid(AutoWheelMesh) || !IsValid(VehicleMesh))
 		{
 			return;
 		}
 
-		const FString TagPrefix = TEXT("FF_ClockworkAutomaton");
+		const FString TagPrefix = bIsMedievalAutomaton ? TEXT("FF_MedievalAutomaton") : TEXT("FF_ClockworkAutomaton");
 		VehicleMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 		HideMeshRenderPassOnly(VehicleMesh);
 
@@ -22103,7 +22424,7 @@ void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle)
 			}
 		}
 
-		const FName BodyTag(TEXT("FF_ClockworkAutomaton_Body"));
+		const FName BodyTag(bIsMedievalAutomaton ? TEXT("FF_MedievalAutomaton_Body") : TEXT("FF_ClockworkAutomaton_Body"));
 		TArray<UStaticMeshComponent*> StaticComponents;
 		Vehicle->GetComponents<UStaticMeshComponent>(StaticComponents);
 		for (UStaticMeshComponent* SMC : StaticComponents)
@@ -22164,7 +22485,7 @@ void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle)
 			ApplyGildedMats(BodySMC);
 		}
 
-		// 4 Spoked Brass Clockwork Wheels centered inside the 4 arched fenders (offset +/-6.23 cm along Y spin axis)
+		// 4 Spoked Wheels centered inside the 4 arched fenders (offset +/-6.23 cm along Y spin axis)
 		struct FAutoWheelMount
 		{
 			FName BoneSocket;
@@ -22172,10 +22493,10 @@ void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle)
 			float OffsetYCm;
 		};
 		const FAutoWheelMount WheelMounts[] = {
-			{ FName(TEXT("wheel_front_l")), FName(TEXT("FF_ClockworkAutomaton_Wheel_FL")), -6.23f },
-			{ FName(TEXT("wheel_front_r")), FName(TEXT("FF_ClockworkAutomaton_Wheel_FR")), +6.23f },
-			{ FName(TEXT("wheel_back_l")),  FName(TEXT("FF_ClockworkAutomaton_Wheel_BL")), -6.23f },
-			{ FName(TEXT("wheel_back_r")),  FName(TEXT("FF_ClockworkAutomaton_Wheel_BR")), +6.23f },
+			{ FName(TEXT("wheel_front_l")), FName(bIsMedievalAutomaton ? TEXT("FF_MedievalAutomaton_Wheel_FL") : TEXT("FF_ClockworkAutomaton_Wheel_FL")), -6.23f },
+			{ FName(TEXT("wheel_front_r")), FName(bIsMedievalAutomaton ? TEXT("FF_MedievalAutomaton_Wheel_FR") : TEXT("FF_ClockworkAutomaton_Wheel_FR")), +6.23f },
+			{ FName(TEXT("wheel_back_l")),  FName(bIsMedievalAutomaton ? TEXT("FF_MedievalAutomaton_Wheel_BL") : TEXT("FF_ClockworkAutomaton_Wheel_BL")), -6.23f },
+			{ FName(TEXT("wheel_back_r")),  FName(bIsMedievalAutomaton ? TEXT("FF_MedievalAutomaton_Wheel_BR") : TEXT("FF_ClockworkAutomaton_Wheel_BR")), +6.23f },
 		};
 		for (const FAutoWheelMount& WM : WheelMounts)
 		{
@@ -22186,33 +22507,45 @@ void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle)
 			}
 		}
 
-		// Brass & Mahogany Shoulder Steering Yoke directly on `steeringwheel` bone so Pioneer's hands grip & steer it
+		// Shoulder Steering Yoke directly on `steeringwheel` bone so Pioneer's hands grip & steer it
 		if (IsValid(AutoYokeMesh))
 		{
+			const FName YokeTag(bIsMedievalAutomaton ? TEXT("FF_MedievalAutomaton_SteerYoke") : TEXT("FF_ClockworkAutomaton_SteerYoke"));
 			if (UStaticMeshComponent* YokeSMC = AttachOrRefreshVehicleStaticPart(
-				Vehicle, VehicleMesh, FName(TEXT("steeringwheel")), FName(TEXT("FF_ClockworkAutomaton_SteerYoke")), AutoYokeMesh))
+				Vehicle, VehicleMesh, FName(TEXT("steeringwheel")), YokeTag, AutoYokeMesh))
 			{
 				ApplyGildedMats(YokeSMC);
 			}
 		}
 
-		// Compact Glowing Brass Carriage-Lantern resting on the rear-right fender bracket (Blender (-0.355, -0.235, 0.570) -> UE body-local (-35.5, +23.5, +29.83))
+		// Compact Glowing Carriage-Lantern resting on the rear-right fender bracket
+		// Clockwork: Blender (-0.355, -0.235, 0.570) -> UE body-local (-35.5, +23.5, +29.83)
+		// Medieval:  Blender (-0.565, -0.235, 0.525) -> UE body-local (-56.5, +23.5, +25.33)
 		if (IsValid(AutoSirenMesh))
 		{
+			const FName SirenTag(bIsMedievalAutomaton ? TEXT("FF_MedievalAutomaton_Siren") : TEXT("FF_ClockworkAutomaton_Siren"));
+			const FVector SirenRelLoc = bIsMedievalAutomaton
+				? FVector(-56.5f, +23.5f, +25.33f)
+				: FVector(-35.5f, +23.5f, +29.83f);
 			if (UStaticMeshComponent* SirenSMC = AttachOrRefreshVehicleStaticPart(
-				Vehicle, VehicleMesh, FName(TEXT("body")), FName(TEXT("FF_ClockworkAutomaton_Siren")), AutoSirenMesh))
+				Vehicle, VehicleMesh, FName(TEXT("body")), SirenTag, AutoSirenMesh))
 			{
-				SirenSMC->SetRelativeLocationAndRotation(FVector(-35.5f, +23.5f, +29.83f), FRotator::ZeroRotator);
+				SirenSMC->SetRelativeLocationAndRotation(SirenRelLoc, FRotator::ZeroRotator);
 				ApplyGildedMats(SirenSMC);
 			}
 		}
 
-		// Rear Spinning Brass Wind-Up Key mounted into rear gearbox socket on `body` (Blender (-0.440, 0, 0.320) -> UE body-local (-44.0, 0, +4.83))
+		// Rear Spinning Wind-Up Key mounted into rear gearbox socket on `body`
+		// Clockwork: Blender (-0.440, 0, 0.320) -> UE body-local (-44.0, 0, +4.83)
+		// Medieval:  Blender (-0.680, 0, 0.280) -> UE body-local (-68.0, 0, +0.83)
 		if (IsValid(AutoKeyMesh))
 		{
-			const FVector KeyRelLoc(-44.0f, 0.0f, +4.83f);
+			const FName KeyTag(bIsMedievalAutomaton ? TEXT("FF_MedievalAutomaton_Key") : TEXT("FF_ClockworkAutomaton_Key"));
+			const FVector KeyRelLoc = bIsMedievalAutomaton
+				? FVector(-68.0f, 0.0f, +0.83f)
+				: FVector(-44.0f, 0.0f, +4.83f);
 			if (UStaticMeshComponent* KeySMC = AttachOrRefreshVehicleStaticPart(
-				Vehicle, VehicleMesh, FName(TEXT("body")), FName(TEXT("FF_ClockworkAutomaton_Key")), AutoKeyMesh))
+				Vehicle, VehicleMesh, FName(TEXT("body")), KeyTag, AutoKeyMesh))
 			{
 				KeySMC->SetRelativeLocationAndRotation(KeyRelLoc, FRotator::ZeroRotator);
 				ApplyGildedMats(KeySMC);
@@ -22362,8 +22695,9 @@ void FFantisVisualPatcher::OnWheeledVehicleProxyBeginPlay(AFGWheeledVehicleProxy
 	const FString ProxyClassName = Proxy->GetClass()->GetName();
 	const bool bIsCyberWagon = ProxyClassName.Contains(TEXT("Cyberwagon"), ESearchCase::IgnoreCase)
 		|| ProxyClassName.Contains(TEXT("Testa"), ESearchCase::IgnoreCase);
-	const bool bIsGolfcart = ProxyClassName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase);
-	const bool bIsGoldGolfcart = bIsGolfcart && ProxyClassName.Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
+	const bool bIsMedievalAutomaton = ProxyClassName.Contains(TEXT("MedievalAutomaton"), ESearchCase::IgnoreCase);
+	const bool bIsGolfcart = ProxyClassName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase) || bIsMedievalAutomaton;
+	const bool bIsGoldGolfcart = bIsGolfcart && !bIsMedievalAutomaton && ProxyClassName.Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
 	const bool bIsTractor = ProxyClassName.Contains(TEXT("Tractor"), ESearchCase::IgnoreCase);
 	const bool bIsExplorer = ProxyClassName.Contains(TEXT("Explorer"), ESearchCase::IgnoreCase);
 	const bool bIsFluidTruck = ProxyClassName.Contains(TEXT("FluidTruck"), ESearchCase::IgnoreCase);
@@ -22378,6 +22712,7 @@ void FFantisVisualPatcher::OnWheeledVehicleProxyBeginPlay(AFGWheeledVehicleProxy
 		|| !GCachedTankerCoachProxyMesh.IsValid()
 		|| !GCachedClockworkAutomatonProxyMesh.IsValid()
 		|| !GCachedGildedAutomatonProxyMesh.IsValid()
+		|| !GCachedMedievalAutomatonProxyMesh.IsValid()
 		|| !GCachedGuildTimberWagonProxyMesh.IsValid())
 	{
 		ApplyVehicleVisualCaches();
@@ -22385,7 +22720,9 @@ void FFantisVisualPatcher::OnWheeledVehicleProxyBeginPlay(AFGWheeledVehicleProxy
 	UStaticMesh* ProxyMesh = bIsCyberWagon
 		? GCachedGuildTimberWagonProxyMesh.Get()
 		: (bIsGolfcart
-			? (bIsGoldGolfcart ? GCachedGildedAutomatonProxyMesh.Get() : GCachedClockworkAutomatonProxyMesh.Get())
+			? (bIsMedievalAutomaton
+				? GCachedMedievalAutomatonProxyMesh.Get()
+				: (bIsGoldGolfcart ? GCachedGildedAutomatonProxyMesh.Get() : GCachedClockworkAutomatonProxyMesh.Get()))
 			: (bIsExplorer
 				? GCachedClockworkExplorerProxyMesh.Get()
 				: (bIsFluidTruck ? GCachedTankerCoachProxyMesh.Get() : (bIsTruck ? GCachedHeavySteamWainProxyMesh.Get() : GCachedSteamCoachProxyMesh.Get()))));
@@ -22429,10 +22766,14 @@ void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHo
 	}
 
 	const FString HoloClassName = Hologram->GetClass()->GetName();
+	const TSubclassOf<AActor> HoloBuildCls = Hologram->GetBuildClass();
+	const FString HoloBuildClsName = HoloBuildCls ? HoloBuildCls->GetName() : FString();
 	bool bIsCyberWagonHolo = HoloClassName.Contains(TEXT("Cyberwagon"), ESearchCase::IgnoreCase)
 		|| HoloClassName.Contains(TEXT("Testa"), ESearchCase::IgnoreCase);
-	bool bIsGolfcartHolo = HoloClassName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase);
-	bool bIsGoldGolfcartHolo = bIsGolfcartHolo && HoloClassName.Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
+	bool bIsMedievalAutomatonHolo = HoloClassName.Contains(TEXT("MedievalAutomaton"), ESearchCase::IgnoreCase)
+		|| HoloBuildClsName.Contains(TEXT("MedievalAutomaton"), ESearchCase::IgnoreCase);
+	bool bIsGolfcartHolo = HoloClassName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase) || bIsMedievalAutomatonHolo;
+	bool bIsGoldGolfcartHolo = bIsGolfcartHolo && !bIsMedievalAutomatonHolo && HoloClassName.Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
 	bool bIsTractorHolo = HoloClassName.Contains(TEXT("Tractor"), ESearchCase::IgnoreCase);
 	bool bIsExplorerHolo = HoloClassName.Contains(TEXT("Explorer"), ESearchCase::IgnoreCase);
 	bool bIsFluidTruckHolo = HoloClassName.Contains(TEXT("FluidTruck"), ESearchCase::IgnoreCase);
@@ -22480,6 +22821,7 @@ void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHo
 		if (!IsValid(SMC)
 			|| SMC->GetName().StartsWith(TEXT("FF_GuildTimberWagon"))
 			|| SMC->GetName().StartsWith(TEXT("FF_ClockworkAutomaton"))
+			|| SMC->GetName().StartsWith(TEXT("FF_MedievalAutomaton"))
 			|| SMC->GetName().StartsWith(TEXT("FF_SteamCoach"))
 			|| SMC->GetName().StartsWith(TEXT("FF_ClockworkExplorer"))
 			|| SMC->GetName().StartsWith(TEXT("FF_HeavySteamWain"))
@@ -22522,6 +22864,7 @@ void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHo
 		|| !GCachedTankerCoachProxyMesh.IsValid()
 		|| !GCachedClockworkAutomatonProxyMesh.IsValid()
 		|| !GCachedGildedAutomatonProxyMesh.IsValid()
+		|| !GCachedMedievalAutomatonProxyMesh.IsValid()
 		|| !GCachedGuildTimberWagonProxyMesh.IsValid())
 	{
 		ApplyVehicleVisualCaches();
@@ -22529,14 +22872,16 @@ void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHo
 	UStaticMesh* ProxyMesh = bIsCyberWagonHolo
 		? GCachedGuildTimberWagonProxyMesh.Get()
 		: (bIsGolfcartHolo
-			? (bIsGoldGolfcartHolo ? GCachedGildedAutomatonProxyMesh.Get() : GCachedClockworkAutomatonProxyMesh.Get())
+			? (bIsMedievalAutomatonHolo
+				? GCachedMedievalAutomatonProxyMesh.Get()
+				: (bIsGoldGolfcartHolo ? GCachedGildedAutomatonProxyMesh.Get() : GCachedClockworkAutomatonProxyMesh.Get()))
 			: (bIsExplorerHolo
 				? GCachedClockworkExplorerProxyMesh.Get()
 				: (bIsFluidTruckHolo ? GCachedTankerCoachProxyMesh.Get() : (bIsTruckHolo ? GCachedHeavySteamWainProxyMesh.Get() : GCachedSteamCoachProxyMesh.Get()))));
 	const FName HoloTag = bIsCyberWagonHolo
 		? FName(TEXT("FF_GuildTimberWagon_HoloMesh"))
 		: (bIsGolfcartHolo
-			? FName(TEXT("FF_ClockworkAutomaton_HoloMesh"))
+			? FName(bIsMedievalAutomatonHolo ? TEXT("FF_MedievalAutomaton_HoloMesh") : TEXT("FF_ClockworkAutomaton_HoloMesh"))
 			: (bIsExplorerHolo
 				? FName(TEXT("FF_ClockworkExplorer_HoloMesh"))
 				: (bIsFluidTruckHolo ? FName(TEXT("FF_TankerCoach_HoloMesh")) : (bIsTruckHolo ? FName(TEXT("FF_HeavySteamWain_HoloMesh")) : FName(TEXT("FF_SteamCoach_HoloMesh"))))));

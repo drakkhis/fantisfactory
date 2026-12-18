@@ -273,11 +273,19 @@ def run_ue_import(manifest_path: Path) -> None:
     stencil_atlas_tex = None
     if needs_stencil_atlas:
         stencil_atlas_tex = unreal.EditorAssetLibrary.load_asset(
-            "/Game/FactoryGame/Buildable/Building/Foundation/Stencils/TX_Stencils_8192x8192"
+            "/FantisFactory/Materials/Textures/TX_FF_Stencils_4096x4096"
         )
         if stencil_atlas_tex is None:
+            stencil_atlas_tex = unreal.EditorAssetLibrary.load_asset(
+                "/Game/FactoryGame/Buildable/Building/Foundation/Stencils/TX_Stencils_8192x8192"
+            )
+            if stencil_atlas_tex is not None:
+                unreal.log_warning(
+                    "TX_FF_Stencils_4096x4096 not found; falling back to vanilla TX_Stencils_8192x8192"
+                )
+        if stencil_atlas_tex is None:
             raise RuntimeError(
-                "Failed to load vanilla stencil atlas /Game/FactoryGame/Buildable/Building/Foundation/Stencils/TX_Stencils_8192x8192"
+                "Failed to load stencil atlas TX_FF_Stencils_4096x4096 or vanilla fallback TX_Stencils_8192x8192"
             )
 
     for mat_spec in data.get("materials", []):

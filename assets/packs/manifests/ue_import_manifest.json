@@ -2008,6 +2008,114 @@
         "DistanceRoughnessBlend": 0.0,
         "DistanceNormalFade": 0.0
       }
+    },
+    {
+      "name": "M_FF_MedievalAutomatonTorsoHead",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/MedievalAutomatonTorsoHead",
+      "base_color": "assets/textures/custom/medieval_automaton_torso_head/T_FF_MedievalAutomatonTorsoHead_BaseColor.png",
+      "normal_dx": "assets/textures/custom/medieval_automaton_torso_head/T_FF_MedievalAutomatonTorsoHead_NormalDX.png",
+      "orm": "assets/textures/custom/medieval_automaton_torso_head/T_FF_MedievalAutomatonTorsoHead_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.0025,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.05,
+        "RoughnessMax": 0.98,
+        "FarRoughness": 0.5,
+        "DistanceBlendStart": 50000.0,
+        "DistanceBlendRange": 50000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.35,
+        "PaintFinishInfluence": 0.0
+      }
+    },
+    {
+      "name": "M_FF_MedievalAutomatonChassisSaddle",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/MedievalAutomatonChassisSaddle",
+      "base_color": "assets/textures/custom/medieval_automaton_chassis_saddle/T_FF_MedievalAutomatonChassisSaddle_BaseColor.png",
+      "normal_dx": "assets/textures/custom/medieval_automaton_chassis_saddle/T_FF_MedievalAutomatonChassisSaddle_NormalDX.png",
+      "orm": "assets/textures/custom/medieval_automaton_chassis_saddle/T_FF_MedievalAutomatonChassisSaddle_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.0025,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.05,
+        "RoughnessMax": 0.98,
+        "FarRoughness": 0.5,
+        "DistanceBlendStart": 50000.0,
+        "DistanceBlendRange": 50000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.35,
+        "PaintFinishInfluence": 0.0
+      }
+    },
+    {
+      "name": "M_FF_MedievalAutomatonWheel",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/MedievalAutomatonWheel",
+      "base_color": "assets/textures/custom/medieval_automaton_wheel/T_FF_MedievalAutomatonWheel_BaseColor.png",
+      "normal_dx": "assets/textures/custom/medieval_automaton_wheel/T_FF_MedievalAutomatonWheel_NormalDX.png",
+      "orm": "assets/textures/custom/medieval_automaton_wheel/T_FF_MedievalAutomatonWheel_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.0025,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.05,
+        "RoughnessMax": 0.98,
+        "FarRoughness": 0.5,
+        "DistanceBlendStart": 50000.0,
+        "DistanceBlendRange": 50000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.35,
+        "PaintFinishInfluence": 0.0
+      }
+    },
+    {
+      "name": "M_FF_MedievalAutomatonWindupKey",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/MedievalAutomatonWindupKey",
+      "base_color": "assets/textures/custom/medieval_automaton_windup_key/T_FF_MedievalAutomatonWindupKey_BaseColor.png",
+      "normal_dx": "assets/textures/custom/medieval_automaton_windup_key/T_FF_MedievalAutomatonWindupKey_NormalDX.png",
+      "orm": "assets/textures/custom/medieval_automaton_windup_key/T_FF_MedievalAutomatonWindupKey_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.0025,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.05,
+        "RoughnessMax": 0.98,
+        "FarRoughness": 0.5,
+        "DistanceBlendStart": 50000.0,
+        "DistanceBlendRange": 50000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.35,
+        "PaintFinishInfluence": 0.0
+      }
     }
   ],
   "derived_materials": [],
@@ -10790,6 +10898,16 @@
       "name": "T_Icon_Prop_AlchemicalCauldron_512",
       "dest_folder": "/FantisFactoryIcons/Shop/Icons",
       "file": "assets/exports/shop/icons/T_Icon_Prop_AlchemicalCauldron_512.png"
+    },
+    {
+      "name": "T_Icon_MedievalAutomaton_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_MedievalAutomaton_256.png"
+    },
+    {
+      "name": "T_Icon_MedievalAutomaton_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_MedievalAutomaton_512.png"
     }
   ],
   "meshes": [
@@ -26733,6 +26851,198 @@
       "materials": {
         "M_FF_Prop_AlchemicalCauldron": "/FantisFactory/Shop/Materials/M_FF_Prop_AlchemicalCauldron",
         "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_MedievalAutomaton_Body",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_MedievalAutomaton_Body.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_MedievalAutomatonChassisSaddle": "/FantisFactory/Materials/M_FF_MedievalAutomatonChassisSaddle",
+        "M_FF_MedievalAutomatonTorsoHead": "/FantisFactory/Materials/M_FF_MedievalAutomatonTorsoHead",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak"
+      }
+    },
+    {
+      "name": "SM_FF_MedievalAutomaton_Wheel",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_MedievalAutomaton_Wheel.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_MedievalAutomatonWheel": "/FantisFactory/Materials/M_FF_MedievalAutomatonWheel"
+      }
+    },
+    {
+      "name": "SM_FF_MedievalAutomaton_Key",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_MedievalAutomaton_Key.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_MedievalAutomatonWindupKey": "/FantisFactory/Materials/M_FF_MedievalAutomatonWindupKey"
+      }
+    },
+    {
+      "name": "SM_FF_MedievalAutomaton_SteerYoke",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_MedievalAutomaton_SteerYoke.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather"
+      }
+    },
+    {
+      "name": "SM_FF_MedievalAutomaton_Siren",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_MedievalAutomaton_Siren.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_MedievalAutomaton_Dispenser",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_MedievalAutomaton_Dispenser.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather"
+      }
+    },
+    {
+      "name": "SM_FF_MedievalAutomaton_Proxy",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_MedievalAutomaton_Proxy.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_MedievalAutomatonChassisSaddle": "/FantisFactory/Materials/M_FF_MedievalAutomatonChassisSaddle",
+        "M_FF_MedievalAutomatonTorsoHead": "/FantisFactory/Materials/M_FF_MedievalAutomatonTorsoHead",
+        "M_FF_MedievalAutomatonWheel": "/FantisFactory/Materials/M_FF_MedievalAutomatonWheel",
+        "M_FF_MedievalAutomatonWindupKey": "/FantisFactory/Materials/M_FF_MedievalAutomatonWindupKey",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Ramp_Seamless_8x1",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_Ramp_Seamless_8x1.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DressedStoneFoundation": "/FantisFactory/Materials/M_FF_DressedStoneFoundation"
+      }
+    },
+    {
+      "name": "SM_FF_RampDownCorner_Seamless_8x1",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_RampDownCorner_Seamless_8x1.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DressedStoneFoundation": "/FantisFactory/Materials/M_FF_DressedStoneFoundation"
+      }
+    },
+    {
+      "name": "SM_FF_RampUpCorner_Seamless_8x1",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_RampUpCorner_Seamless_8x1.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DressedStoneFoundation": "/FantisFactory/Materials/M_FF_DressedStoneFoundation"
+      }
+    },
+    {
+      "name": "SM_FF_Ramp_Seamless_8x2",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_Ramp_Seamless_8x2.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DressedStoneFoundation": "/FantisFactory/Materials/M_FF_DressedStoneFoundation"
+      }
+    },
+    {
+      "name": "SM_FF_RampDownCorner_Seamless_8x2",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_RampDownCorner_Seamless_8x2.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DressedStoneFoundation": "/FantisFactory/Materials/M_FF_DressedStoneFoundation"
+      }
+    },
+    {
+      "name": "SM_FF_RampUpCorner_Seamless_8x2",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_RampUpCorner_Seamless_8x2.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DressedStoneFoundation": "/FantisFactory/Materials/M_FF_DressedStoneFoundation"
+      }
+    },
+    {
+      "name": "SM_FF_Ramp_Seamless_8x4",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_Ramp_Seamless_8x4.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DressedStoneFoundation": "/FantisFactory/Materials/M_FF_DressedStoneFoundation"
+      }
+    },
+    {
+      "name": "SM_FF_RampDownCorner_Seamless_8x4",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_RampDownCorner_Seamless_8x4.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DressedStoneFoundation": "/FantisFactory/Materials/M_FF_DressedStoneFoundation"
+      }
+    },
+    {
+      "name": "SM_FF_RampUpCorner_Seamless_8x4",
+      "dest_folder": "/FantisFactory/Tier02/Meshes",
+      "fbx": "assets/exports/tier02/SM_FF_RampUpCorner_Seamless_8x4.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_DressedStoneFoundation": "/FantisFactory/Materials/M_FF_DressedStoneFoundation"
       }
     }
   ]

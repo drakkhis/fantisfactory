@@ -28,6 +28,7 @@
 #include "FGBuildableSubsystem.h"
 #include "FGCategory.h"
 #include "FGConveyorChainSubsystem.h"
+#include "FGFactoryColoringTypes.h"
 #include "FGItemCategory.h"
 #include "FGOnboardingStep.h"
 #include "FGRecipeManager.h"
@@ -1723,6 +1724,42 @@ USchematic_FF_Shop_AlchemistSanctumPack::USchematic_FF_Shop_AlchemistSanctumPack
 	mTimeToComplete = 0.0f;
 }
 
+UDesc_FF_MedievalAutomaton::UDesc_FF_MedievalAutomaton()
+{
+	mUseDisplayNameAndDescription = true;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Desc_MedievalAutomaton_Name", "Ironclad Knight Automaton");
+	mAbbreviatedDisplayName = NSLOCTEXT("FantisFactory", "Desc_MedievalAutomaton_Abbr", "Knight Bot");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Desc_MedievalAutomaton_Desc",
+		"A medieval wrought-iron and weathered oak knight automaton on four iron-cleated cart wheels, featuring a blackened sallet helm with glowing ember visor, warhorse leather saddle, and forged iron wind-up key. Fully compatible with Automaton Paths and Automaton Waystations.");
+	mStackSize = EStackSize::SS_ONE;
+	mForm = EResourceForm::RF_SOLID;
+	mRememberPickUp = true;
+	mCanBeDiscarded = true;
+}
+
+URecipe_FF_MedievalAutomaton::URecipe_FF_MedievalAutomaton()
+{
+	mDisplayName = NSLOCTEXT("FantisFactory", "Recipe_MedievalAutomaton_Name", "Ironclad Knight Automaton");
+	mDisplayNameOverride = true;
+	mManufactoringDuration = 20.0f;
+	mManualManufacturingMultiplier = 1.0f;
+}
+
+USchematic_FF_Shop_MedievalAutomaton::USchematic_FF_Shop_MedievalAutomaton()
+{
+	mType = ESchematicType::EST_ResourceSink;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Shop_MedievalAutomaton_Name", "Ironclad Knight Automaton & Waystation");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Shop_MedievalAutomaton_Desc",
+		"A blackened wrought-iron and oak medieval knight variant of the Automaton with warhorse leather saddle, glowing ember-slit sallet helm, and forged iron wind-up key — plus the 0 MW Automaton Waystation for indoor courier logistics.");
+	mTechTier = 0;
+	mMenuPriority = 2.0f;
+	mTimeToComplete = 0.0f;
+}
+
 void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 {
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
@@ -1842,6 +1879,66 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{
 			RecipeCDO->mProducedIn.Add(TSoftClassPtr<UObject>(WorkshopClass));
 		}
+	}
+
+	// 3b. Configure UDesc_FF_MedievalAutomaton & URecipe_FF_MedievalAutomaton (Separate Medieval Factory Cart variant)
+	if (UDesc_FF_MedievalAutomaton* KnightDescCDO = GetMutableDefault<UDesc_FF_MedievalAutomaton>())
+	{
+		KnightDescCDO->mStackSize = EStackSize::SS_ONE;
+		KnightDescCDO->UpdateCachedStackSize();
+		if (KnightDescCDO->mCachedStackSize <= 0)
+		{
+			KnightDescCDO->mCachedStackSize = 1;
+		}
+		if (UClass* DispClass = LoadAndKeepClass(
+			TEXT("/FantisFactory/Shop/Vehicles/Equip_FF_MedievalAutomatonDispenser.Equip_FF_MedievalAutomatonDispenser_C"),
+			TEXT("Equip_FF_MedievalAutomatonDispenser")))
+		{
+			KnightDescCDO->mEquipmentClass = DispClass;
+		}
+		if (HandsCatClass && HandsCatClass->IsChildOf(UFGCategory::StaticClass()))
+		{
+			KnightDescCDO->mCategory = HandsCatClass;
+		}
+#if !UE_SERVER
+		if (!IsRunningDedicatedServer())
+		{
+			FFantisIconPatcher::RegisterAndApplyDescriptorIcons(
+				KnightDescCDO,
+				TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_MedievalAutomaton_256.T_Icon_MedievalAutomaton_256"),
+				TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_MedievalAutomaton_512.T_Icon_MedievalAutomaton_512"),
+				TEXT("Desc_FF_MedievalAutomaton"));
+			if (UStaticMesh* KnightProxyMesh = LoadAndKeepAsset<UStaticMesh>(
+				TEXT("/FantisFactory/Shop/Meshes/SM_FF_MedievalAutomaton_Proxy.SM_FF_MedievalAutomaton_Proxy"),
+				TEXT("SM_FF_MedievalAutomaton_Proxy")))
+			{
+				KnightDescCDO->mConveyorMesh = KnightProxyMesh;
+			}
+		}
+#endif
+		FFantisFactoryModule::KeepAssetAlive(KnightDescCDO);
+	}
+	if (URecipe_FF_MedievalAutomaton* KnightRecipeCDO = GetMutableDefault<URecipe_FF_MedievalAutomaton>())
+	{
+		KnightRecipeCDO->mIngredients.Reset();
+		AppendCostEntry(
+			KnightRecipeCDO->mIngredients,
+			TEXT("/Game/FactoryGame/Resource/Parts/IronPlateReinforced/Desc_IronPlateReinforced.Desc_IronPlateReinforced_C"),
+			TEXT("Desc_IronPlateReinforced"),
+			4);
+		AppendCostEntry(KnightRecipeCDO->mIngredients, kDescIronRodPath, TEXT("Desc_IronRod"), 4);
+		AppendCostEntry(KnightRecipeCDO->mIngredients, kDescRotorPath, TEXT("Desc_Rotor"), 2);
+		KnightRecipeCDO->mIngredients.Emplace(TSubclassOf<UFGItemDescriptor>(UDesc_FF_TimberPlanks::StaticClass()), 8);
+
+		KnightRecipeCDO->mProduct.Reset();
+		KnightRecipeCDO->mProduct.Emplace(TSubclassOf<UFGItemDescriptor>(UDesc_FF_MedievalAutomaton::StaticClass()), 1);
+
+		KnightRecipeCDO->mProducedIn.Reset();
+		if (UClass* WorkshopClass = LoadAndKeepClass(kWorkshopCompPath, TEXT("BP_WorkshopComponent")))
+		{
+			KnightRecipeCDO->mProducedIn.Add(TSoftClassPtr<UObject>(WorkshopClass));
+		}
+		FFantisFactoryModule::KeepAssetAlive(KnightRecipeCDO);
 	}
 
 	// 4. Configure Tier 0 Milestone: USchematic_FF_WoodcuttersAxe
@@ -5900,6 +5997,11 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		TEXT("Gilded Clockwork Automaton"),
 		TEXT("A masterwork Sun-Gold-plated clockwork automaton upholstered in crimson guild leather, awarded only to the realm's most accomplished Grand Artificers."),
 		TEXT("BP_GolfcartGold"));
+	ApplyVehicleMetadata(
+		TEXT("/FantisFactory/Shop/Vehicles/BP_FF_MedievalAutomaton.BP_FF_MedievalAutomaton_C"),
+		TEXT("Ironclad Knight Automaton"),
+		TEXT("A medieval blackened wrought-iron and weathered oak knight automaton on four iron-cleated cart wheels with a leather warhorse saddle, glowing ember-slit sallet helm, and forged wind-up key."),
+		TEXT("BP_FF_MedievalAutomaton"));
 	ApplyVehicleMetadata(
 		TEXT("/Game/FactoryGame/Buildable/Vehicle/Cyberwagon/Testa_BP_WB.Testa_BP_WB_C"),
 		TEXT("Guild Timber Wagon"),
@@ -11223,6 +11325,20 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		},
 		TEXT("Shop_AlchemistSanctumPack"));
 
+	ConfigureShopRecipePack(
+		GetMutableDefault<USchematic_FF_Shop_MedievalAutomaton>(),
+		10,
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_FactoryCart.ResourceSink_FactoryCart_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Special.SC_RSS_Special_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Vehicles.SC_RSS_Vehicles_C"),
+		TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_MedievalAutomaton_512.T_Icon_MedievalAutomaton_512"),
+		TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_MedievalAutomaton_256.T_Icon_MedievalAutomaton_256"),
+		{
+			URecipe_FF_MedievalAutomaton::StaticClass(),
+			URecipe_FF_AutomatonWaystation::StaticClass(),
+		},
+		TEXT("Shop_MedievalAutomaton"));
+
 #if !UE_SERVER
 	PatchAwesomeShopWidgetChrome();
 #endif
@@ -11462,104 +11578,132 @@ void FFantisProgressionPatcher::ApplyCustomizerPhase4Overrides()
 	};
 	for (const FPatternSchematicSpec& Schem : kPatternSchematics)
 	{
-		PatchShopSchematicMetadata(Schem.Path, Schem.DisplayName, Schem.Description, nullptr, nullptr, Schem.Label);
+		const bool bIsRemover = (FCString::Strcmp(Schem.Label, TEXT("CBG_PatternRemoval")) == 0);
+		const TCHAR* BigIco = bIsRemover
+			? TEXT("/FantisFactoryIcons/Shop/Icons/Patterns/T_Icon_Pat_Remover_512.T_Icon_Pat_Remover_512")
+			: nullptr;
+		const TCHAR* SmallIco = bIsRemover
+			? TEXT("/FantisFactoryIcons/Shop/Icons/Patterns/T_Icon_Pat_Remover_256.T_Icon_Pat_Remover_256")
+			: nullptr;
+		PatchShopSchematicMetadata(Schem.Path, Schem.DisplayName, Schem.Description, BigIco, SmallIco, Schem.Label);
 	}
 
-	// D. All 65 Pattern Descriptors (58 active + 7 removers, preserve native stencil preview icons)
+	// D. All 65 Pattern Descriptors (58 active + 7 removers, wired to medieval stencil preview icons)
 	struct FPatternDescSpec
 	{
 		const TCHAR* Path;
 		const TCHAR* DisplayName;
 		const TCHAR* Description;
 		const TCHAR* Label;
+		const TCHAR* IconStem;
 	};
 	static const TCHAR* kPatternDescBody = TEXT("Applied to foundation stonework with the Architect's Staff to chalk Guild survey lanes and heraldic bay markings.");
 	static const TCHAR* kPatternRemoverBody = TEXT("Scrubs chalked Guild Mason's Stencils cleanly from foundation stonework.");
 	static const FPatternDescSpec kPatternDescs[] = {
 		// Removers (7)
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/PatternDesc_Remover.PatternDesc_Remover_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_Remover_Arrows.PatternDesc_Remover_Arrows_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Arrows") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Remover_Icons.PatternDesc_Remover_Icons_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Icons") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_Remover_Lines.PatternDesc_Remover_Lines_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Lines") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Remover_Numbers.PatternDesc_Remover_Numbers_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Numbers") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_Remover_Paths.PatternDesc_Remover_Paths_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Paths") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Zones/PatternDesc_Remover_Zones.PatternDesc_Remover_Zones_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Zones") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/PatternDesc_Remover.PatternDesc_Remover_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover"), TEXT("Remover") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_Remover_Arrows.PatternDesc_Remover_Arrows_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Arrows"), TEXT("Remover") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Remover_Icons.PatternDesc_Remover_Icons_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Icons"), TEXT("Remover") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_Remover_Lines.PatternDesc_Remover_Lines_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Lines"), TEXT("Remover") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Remover_Numbers.PatternDesc_Remover_Numbers_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Numbers"), TEXT("Remover") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_Remover_Paths.PatternDesc_Remover_Paths_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Paths"), TEXT("Remover") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Zones/PatternDesc_Remover_Zones.PatternDesc_Remover_Zones_C"), TEXT("Clear Stencil"), kPatternRemoverBody, TEXT("PatternDesc_Remover_Zones"), TEXT("Remover") },
 
 		// Wayfinder Arrows (7)
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_ArrowStraight.PatternDesc_ArrowStraight_C"), TEXT("Straight Wayfinder"), kPatternDescBody, TEXT("PatternDesc_ArrowStraight") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_ArrowLeft.PatternDesc_ArrowLeft_C"), TEXT("Left Wayfinder"), kPatternDescBody, TEXT("PatternDesc_ArrowLeft") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_ArrowRight.PatternDesc_ArrowRight_C"), TEXT("Right Wayfinder"), kPatternDescBody, TEXT("PatternDesc_ArrowRight") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_ArrowBack.PatternDesc_ArrowBack_C"), TEXT("Turnabout Wayfinder"), kPatternDescBody, TEXT("PatternDesc_ArrowBack") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_NO_ArrowStraight.PatternDesc_NO_ArrowStraight_C"), TEXT("No Straight Passage"), kPatternDescBody, TEXT("PatternDesc_NO_ArrowStraight") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_NO_ArrowLeft.PatternDesc_NO_ArrowLeft_C"), TEXT("No Left Passage"), kPatternDescBody, TEXT("PatternDesc_NO_ArrowLeft") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_NO_ArrowRight.PatternDesc_NO_ArrowRight_C"), TEXT("No Right Passage"), kPatternDescBody, TEXT("PatternDesc_NO_ArrowRight") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_ArrowStraight.PatternDesc_ArrowStraight_C"), TEXT("Straight Wayfinder"), kPatternDescBody, TEXT("PatternDesc_ArrowStraight"), TEXT("ArrowStraight") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_ArrowLeft.PatternDesc_ArrowLeft_C"), TEXT("Left Wayfinder"), kPatternDescBody, TEXT("PatternDesc_ArrowLeft"), TEXT("ArrowLeft") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_ArrowRight.PatternDesc_ArrowRight_C"), TEXT("Right Wayfinder"), kPatternDescBody, TEXT("PatternDesc_ArrowRight"), TEXT("ArrowRight") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_ArrowBack.PatternDesc_ArrowBack_C"), TEXT("Turnabout Wayfinder"), kPatternDescBody, TEXT("PatternDesc_ArrowBack"), TEXT("ArrowBack") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_NO_ArrowStraight.PatternDesc_NO_ArrowStraight_C"), TEXT("No Straight Passage"), kPatternDescBody, TEXT("PatternDesc_NO_ArrowStraight"), TEXT("NO_ArrowStraight") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_NO_ArrowLeft.PatternDesc_NO_ArrowLeft_C"), TEXT("No Left Passage"), kPatternDescBody, TEXT("PatternDesc_NO_ArrowLeft"), TEXT("NO_ArrowLeft") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Arrows/PatternDesc_NO_ArrowRight.PatternDesc_NO_ArrowRight_C"), TEXT("No Right Passage"), kPatternDescBody, TEXT("PatternDesc_NO_ArrowRight"), TEXT("NO_ArrowRight") },
 
 		// Surveyor Solid Lines (7)
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineCentre.PatternDesc_LineCentre_C"), TEXT("Center Survey Line"), kPatternDescBody, TEXT("PatternDesc_LineCentre") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineSide.PatternDesc_LineSide_C"), TEXT("Edge Survey Line"), kPatternDescBody, TEXT("PatternDesc_LineSide") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineDouble.PatternDesc_LineDouble_C"), TEXT("Double Survey Line"), kPatternDescBody, TEXT("PatternDesc_LineDouble") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineCross.PatternDesc_LineCross_C"), TEXT("Cross Survey Line"), kPatternDescBody, TEXT("PatternDesc_LineCross") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineSplit.PatternDesc_LineSplit_C"), TEXT("Forked Survey Line"), kPatternDescBody, TEXT("PatternDesc_LineSplit") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineCentreCorner.PatternDesc_LineCentreCorner_C"), TEXT("Center Corner Line"), kPatternDescBody, TEXT("PatternDesc_LineCentreCorner") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineSideCorner.PatternDesc_LineSideCorner_C"), TEXT("Edge Corner Line"), kPatternDescBody, TEXT("PatternDesc_LineSideCorner") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineCentre.PatternDesc_LineCentre_C"), TEXT("Center Survey Line"), kPatternDescBody, TEXT("PatternDesc_LineCentre"), TEXT("LineCentre") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineSide.PatternDesc_LineSide_C"), TEXT("Edge Survey Line"), kPatternDescBody, TEXT("PatternDesc_LineSide"), TEXT("LineSide") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineDouble.PatternDesc_LineDouble_C"), TEXT("Double Survey Line"), kPatternDescBody, TEXT("PatternDesc_LineDouble"), TEXT("LineDouble") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineCross.PatternDesc_LineCross_C"), TEXT("Cross Survey Line"), kPatternDescBody, TEXT("PatternDesc_LineCross"), TEXT("LineCross") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineSplit.PatternDesc_LineSplit_C"), TEXT("Forked Survey Line"), kPatternDescBody, TEXT("PatternDesc_LineSplit"), TEXT("LineSplit") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineCentreCorner.PatternDesc_LineCentreCorner_C"), TEXT("Center Corner Line"), kPatternDescBody, TEXT("PatternDesc_LineCentreCorner"), TEXT("LineCentreCorner") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_LineSideCorner.PatternDesc_LineSideCorner_C"), TEXT("Edge Corner Line"), kPatternDescBody, TEXT("PatternDesc_LineSideCorner"), TEXT("LineSideCorner") },
 
 		// Surveyor Dashed Lines (7)
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedCentre.PatternDesc_DottedCentre_C"), TEXT("Center Dashed Line"), kPatternDescBody, TEXT("PatternDesc_DottedCentre") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedSide.PatternDesc_DottedSide_C"), TEXT("Edge Dashed Line"), kPatternDescBody, TEXT("PatternDesc_DottedSide") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedDouble.PatternDesc_DottedDouble_C"), TEXT("Double Dashed Line"), kPatternDescBody, TEXT("PatternDesc_DottedDouble") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedCross.PatternDesc_DottedCross_C"), TEXT("Cross Dashed Line"), kPatternDescBody, TEXT("PatternDesc_DottedCross") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedSplit.PatternDesc_DottedSplit_C"), TEXT("Forked Dashed Line"), kPatternDescBody, TEXT("PatternDesc_DottedSplit") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedCentreCorner.PatternDesc_DottedCentreCorner_C"), TEXT("Center Corner Dashed"), kPatternDescBody, TEXT("PatternDesc_DottedCentreCorner") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedSideCorner.PatternDesc_DottedSideCorner_C"), TEXT("Edge Corner Dashed"), kPatternDescBody, TEXT("PatternDesc_DottedSideCorner") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedCentre.PatternDesc_DottedCentre_C"), TEXT("Center Dashed Line"), kPatternDescBody, TEXT("PatternDesc_DottedCentre"), TEXT("DottedCentre") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedSide.PatternDesc_DottedSide_C"), TEXT("Edge Dashed Line"), kPatternDescBody, TEXT("PatternDesc_DottedSide"), TEXT("DottedSide") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedDouble.PatternDesc_DottedDouble_C"), TEXT("Double Dashed Line"), kPatternDescBody, TEXT("PatternDesc_DottedDouble"), TEXT("DottedDouble") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedCross.PatternDesc_DottedCross_C"), TEXT("Cross Dashed Line"), kPatternDescBody, TEXT("PatternDesc_DottedCross"), TEXT("DottedCross") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedSplit.PatternDesc_DottedSplit_C"), TEXT("Forked Dashed Line"), kPatternDescBody, TEXT("PatternDesc_DottedSplit"), TEXT("DottedSplit") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedCentreCorner.PatternDesc_DottedCentreCorner_C"), TEXT("Center Corner Dashed"), kPatternDescBody, TEXT("PatternDesc_DottedCentreCorner"), TEXT("DottedCentreCorner") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Lines/PatternDesc_DottedSideCorner.PatternDesc_DottedSideCorner_C"), TEXT("Edge Corner Dashed"), kPatternDescBody, TEXT("PatternDesc_DottedSideCorner"), TEXT("DottedSideCorner") },
 
 		// Courtyard Pathways (8)
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathStraight.PatternDesc_PathStraight_C"), TEXT("Straight Pathway"), kPatternDescBody, TEXT("PatternDesc_PathStraight") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathCorner.PatternDesc_PathCorner_C"), TEXT("Corner Pathway"), kPatternDescBody, TEXT("PatternDesc_PathCorner") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathCross.PatternDesc_PathCross_C"), TEXT("Crossroads Pathway"), kPatternDescBody, TEXT("PatternDesc_PathCross") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathSplit.PatternDesc_PathSplit_C"), TEXT("Branching Pathway"), kPatternDescBody, TEXT("PatternDesc_PathSplit") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathCart.PatternDesc_PathCart_C"), TEXT("Handcart Lane"), kPatternDescBody, TEXT("PatternDesc_PathCart") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathPioneer.PatternDesc_PathPioneer_C"), TEXT("Artificer's Footpath"), kPatternDescBody, TEXT("PatternDesc_PathPioneer") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathZebra.PatternDesc_PathZebra_C"), TEXT("Narrow Crossing"), kPatternDescBody, TEXT("PatternDesc_PathZebra") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_FullZebra.PatternDesc_FullZebra_C"), TEXT("Broad Crossing"), kPatternDescBody, TEXT("PatternDesc_FullZebra") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathStraight.PatternDesc_PathStraight_C"), TEXT("Straight Pathway"), kPatternDescBody, TEXT("PatternDesc_PathStraight"), TEXT("PathStraight") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathCorner.PatternDesc_PathCorner_C"), TEXT("Corner Pathway"), kPatternDescBody, TEXT("PatternDesc_PathCorner"), TEXT("PathCorner") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathCross.PatternDesc_PathCross_C"), TEXT("Crossroads Pathway"), kPatternDescBody, TEXT("PatternDesc_PathCross"), TEXT("PathCross") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathSplit.PatternDesc_PathSplit_C"), TEXT("Branching Pathway"), kPatternDescBody, TEXT("PatternDesc_PathSplit"), TEXT("PathSplit") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathCart.PatternDesc_PathCart_C"), TEXT("Handcart Lane"), kPatternDescBody, TEXT("PatternDesc_PathCart"), TEXT("PathCart") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathPioneer.PatternDesc_PathPioneer_C"), TEXT("Artificer's Footpath"), kPatternDescBody, TEXT("PatternDesc_PathPioneer"), TEXT("PathPioneer") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_PathZebra.PatternDesc_PathZebra_C"), TEXT("Narrow Crossing"), kPatternDescBody, TEXT("PatternDesc_PathZebra"), TEXT("PathZebra") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Pathways/PatternDesc_FullZebra.PatternDesc_FullZebra_C"), TEXT("Broad Crossing"), kPatternDescBody, TEXT("PatternDesc_FullZebra"), TEXT("FullZebra") },
 
 		// Yard Wards (4)
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Zones/PatternDesc_ZoneFull.PatternDesc_ZoneFull_C"), TEXT("Full Yard Ward"), kPatternDescBody, TEXT("PatternDesc_ZoneFull") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Zones/PatternDesc_ZoneHalf.PatternDesc_ZoneHalf_C"), TEXT("Half Yard Ward"), kPatternDescBody, TEXT("PatternDesc_ZoneHalf") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Zones/PatternDesc_ZoneQuarter.PatternDesc_ZoneQuarter_C"), TEXT("Quarter Yard Ward"), kPatternDescBody, TEXT("PatternDesc_ZoneQuarter") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Zones/PatternDesc_ZoneLine.PatternDesc_ZoneLine_C"), TEXT("Yard Ward Border"), kPatternDescBody, TEXT("PatternDesc_ZoneLine") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Zones/PatternDesc_ZoneFull.PatternDesc_ZoneFull_C"), TEXT("Full Yard Ward"), kPatternDescBody, TEXT("PatternDesc_ZoneFull"), TEXT("ZoneFull") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Zones/PatternDesc_ZoneHalf.PatternDesc_ZoneHalf_C"), TEXT("Half Yard Ward"), kPatternDescBody, TEXT("PatternDesc_ZoneHalf"), TEXT("ZoneHalf") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Zones/PatternDesc_ZoneQuarter.PatternDesc_ZoneQuarter_C"), TEXT("Quarter Yard Ward"), kPatternDescBody, TEXT("PatternDesc_ZoneQuarter"), TEXT("ZoneQuarter") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Zones/PatternDesc_ZoneLine.PatternDesc_ZoneLine_C"), TEXT("Yard Ward Border"), kPatternDescBody, TEXT("PatternDesc_ZoneLine"), TEXT("ZoneLine") },
 
 		// Guild Marks & Transport Emblems (15)
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Nuclear.PatternDesc_Icon_Nuclear_C"), TEXT("Arcane Hazard Sigil"), kPatternDescBody, TEXT("PatternDesc_Icon_Nuclear") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Cart.PatternDesc_Icon_Cart_C"), TEXT("Handcart Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Cart") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_NO_Cart.PatternDesc_NO_Cart_C"), TEXT("No Handcarts Emblem"), kPatternDescBody, TEXT("PatternDesc_NO_Cart") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Pioneer.PatternDesc_Icon_Pioneer_C"), TEXT("Artificer Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Pioneer") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_NO_Pioneer.PatternDesc_NO_Pioneer_C"), TEXT("No Foot Traffic Emblem"), kPatternDescBody, TEXT("PatternDesc_NO_Pioneer") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Factory.PatternDesc_Icon_Factory_C"), TEXT("Guild Workshop Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Factory") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Tractor.PatternDesc_Icon_Tractor_C"), TEXT("Steam Coach Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Tractor") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Truck.PatternDesc_Icon_Truck_C"), TEXT("Cargo Wain Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Truck") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Explorer.PatternDesc_Icon_Explorer_C"), TEXT("Scout Carriage Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Explorer") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Parking.PatternDesc_Icon_Parking_C"), TEXT("Coach Bay Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Parking") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_NO_Parking.PatternDesc_NO_Parking_C"), TEXT("No Coach Halting Emblem"), kPatternDescBody, TEXT("PatternDesc_NO_Parking") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Power.PatternDesc_Icon_Power_C"), TEXT("Aether Power Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Power") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Liquid.PatternDesc_Icon_Liquid_C"), TEXT("Cistern & Fluid Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Liquid") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Storage.PatternDesc_Icon_Storage_C"), TEXT("Vault & Chest Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Storage") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_StopCross.PatternDesc_Icon_StopCross_C"), TEXT("Halt Cross Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_StopCross") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Nuclear.PatternDesc_Icon_Nuclear_C"), TEXT("Arcane Hazard Sigil"), kPatternDescBody, TEXT("PatternDesc_Icon_Nuclear"), TEXT("Icon_Nuclear") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Cart.PatternDesc_Icon_Cart_C"), TEXT("Handcart Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Cart"), TEXT("Icon_Cart") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_NO_Cart.PatternDesc_NO_Cart_C"), TEXT("No Handcarts Emblem"), kPatternDescBody, TEXT("PatternDesc_NO_Cart"), TEXT("NO_Cart") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Pioneer.PatternDesc_Icon_Pioneer_C"), TEXT("Artificer Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Pioneer"), TEXT("Icon_Pioneer") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_NO_Pioneer.PatternDesc_NO_Pioneer_C"), TEXT("No Foot Traffic Emblem"), kPatternDescBody, TEXT("PatternDesc_NO_Pioneer"), TEXT("NO_Pioneer") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Factory.PatternDesc_Icon_Factory_C"), TEXT("Guild Workshop Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Factory"), TEXT("Icon_Factory") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Tractor.PatternDesc_Icon_Tractor_C"), TEXT("Steam Coach Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Tractor"), TEXT("Icon_Tractor") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Truck.PatternDesc_Icon_Truck_C"), TEXT("Cargo Wain Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Truck"), TEXT("Icon_Truck") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Explorer.PatternDesc_Icon_Explorer_C"), TEXT("Scout Carriage Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Explorer"), TEXT("Icon_Explorer") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Parking.PatternDesc_Icon_Parking_C"), TEXT("Coach Bay Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Parking"), TEXT("Icon_Parking") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_NO_Parking.PatternDesc_NO_Parking_C"), TEXT("No Coach Halting Emblem"), kPatternDescBody, TEXT("PatternDesc_NO_Parking"), TEXT("NO_Parking") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Power.PatternDesc_Icon_Power_C"), TEXT("Aether Power Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Power"), TEXT("Icon_Power") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Liquid.PatternDesc_Icon_Liquid_C"), TEXT("Cistern & Fluid Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Liquid"), TEXT("Icon_Liquid") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_Storage.PatternDesc_Icon_Storage_C"), TEXT("Vault & Chest Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_Storage"), TEXT("Icon_Storage") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Icons/PatternDesc_Icon_StopCross.PatternDesc_Icon_StopCross_C"), TEXT("Halt Cross Emblem"), kPatternDescBody, TEXT("PatternDesc_Icon_StopCross"), TEXT("Icon_StopCross") },
 
 		// Guild Numerals (10)
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number0.PatternDesc_Number0_C"), TEXT("Guild Numeral 0"), kPatternDescBody, TEXT("PatternDesc_Number0") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number1.PatternDesc_Number1_C"), TEXT("Guild Numeral 1"), kPatternDescBody, TEXT("PatternDesc_Number1") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number2.PatternDesc_Number2_C"), TEXT("Guild Numeral 2"), kPatternDescBody, TEXT("PatternDesc_Number2") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number3.PatternDesc_Number3_C"), TEXT("Guild Numeral 3"), kPatternDescBody, TEXT("PatternDesc_Number3") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number4.PatternDesc_Number4_C"), TEXT("Guild Numeral 4"), kPatternDescBody, TEXT("PatternDesc_Number4") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number5.PatternDesc_Number5_C"), TEXT("Guild Numeral 5"), kPatternDescBody, TEXT("PatternDesc_Number5") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number6.PatternDesc_Number6_C"), TEXT("Guild Numeral 6"), kPatternDescBody, TEXT("PatternDesc_Number6") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number7.PatternDesc_Number7_C"), TEXT("Guild Numeral 7"), kPatternDescBody, TEXT("PatternDesc_Number7") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number8.PatternDesc_Number8_C"), TEXT("Guild Numeral 8"), kPatternDescBody, TEXT("PatternDesc_Number8") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number9.PatternDesc_Number9_C"), TEXT("Guild Numeral 9"), kPatternDescBody, TEXT("PatternDesc_Number9") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number0.PatternDesc_Number0_C"), TEXT("Guild Numeral 0"), kPatternDescBody, TEXT("PatternDesc_Number0"), TEXT("Number0") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number1.PatternDesc_Number1_C"), TEXT("Guild Numeral 1"), kPatternDescBody, TEXT("PatternDesc_Number1"), TEXT("Number1") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number2.PatternDesc_Number2_C"), TEXT("Guild Numeral 2"), kPatternDescBody, TEXT("PatternDesc_Number2"), TEXT("Number2") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number3.PatternDesc_Number3_C"), TEXT("Guild Numeral 3"), kPatternDescBody, TEXT("PatternDesc_Number3"), TEXT("Number3") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number4.PatternDesc_Number4_C"), TEXT("Guild Numeral 4"), kPatternDescBody, TEXT("PatternDesc_Number4"), TEXT("Number4") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number5.PatternDesc_Number5_C"), TEXT("Guild Numeral 5"), kPatternDescBody, TEXT("PatternDesc_Number5"), TEXT("Number5") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number6.PatternDesc_Number6_C"), TEXT("Guild Numeral 6"), kPatternDescBody, TEXT("PatternDesc_Number6"), TEXT("Number6") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number7.PatternDesc_Number7_C"), TEXT("Guild Numeral 7"), kPatternDescBody, TEXT("PatternDesc_Number7"), TEXT("Number7") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number8.PatternDesc_Number8_C"), TEXT("Guild Numeral 8"), kPatternDescBody, TEXT("PatternDesc_Number8"), TEXT("Number8") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Patterns/Numbers/PatternDesc_Number9.PatternDesc_Number9_C"), TEXT("Guild Numeral 9"), kPatternDescBody, TEXT("PatternDesc_Number9"), TEXT("Number9") },
 	};
 	for (const FPatternDescSpec& Pat : kPatternDescs)
 	{
-		ApplyItemDescriptorMetadata(Pat.Path, Pat.DisplayName, TEXT(""), Pat.Description, nullptr, nullptr, nullptr, Pat.Label);
+		const FString SmallPath = FString::Printf(
+			TEXT("/FantisFactoryIcons/Shop/Icons/Patterns/T_Icon_Pat_%s_256.T_Icon_Pat_%s_256"), Pat.IconStem, Pat.IconStem);
+		const FString BigPath = FString::Printf(
+			TEXT("/FantisFactoryIcons/Shop/Icons/Patterns/T_Icon_Pat_%s_512.T_Icon_Pat_%s_512"), Pat.IconStem, Pat.IconStem);
+		ApplyItemDescriptorMetadata(Pat.Path, Pat.DisplayName, TEXT(""), Pat.Description, nullptr, *SmallPath, *BigPath, Pat.Label);
+#if !UE_SERVER
+		if (!IsRunningDedicatedServer())
+		{
+			if (TSubclassOf<UFGItemDescriptor> DescClass = LoadItemDescriptor(Pat.Path, Pat.Label))
+			{
+				if (UFGFactoryCustomizationDescriptor* CustomCDO = Cast<UFGFactoryCustomizationDescriptor>(DescClass->GetDefaultObject()))
+				{
+					if (UTexture2D* IconTex = LoadAndKeepAsset<UTexture2D>(*BigPath, Pat.Label))
+					{
+						CustomCDO->mIcon = IconTex;
+						FFantisFactoryModule::KeepAssetAlive(CustomCDO);
+					}
+				}
+			}
+		}
+#endif
 	}
 
 	// E. All 25 Swatch Descriptors (preserve 01_White UI color swatch tile by passing nullptr icons)
@@ -11771,6 +11915,7 @@ void FFantisProgressionPatcher::RegisterResourceSinkPoints(UWorld* World, const 
 		{ FName(TEXT("FF_BrassIngot")), UDesc_FF_BrassIngot::StaticClass(), 10 },
 		{ FName(TEXT("FF_BoilerPlate")), UDesc_FF_BoilerPlate::StaticClass(), 32 },
 		{ FName(TEXT("FF_WoodcuttersAxe")), UDesc_FF_WoodcuttersAxe::StaticClass(), 120 },
+		{ FName(TEXT("FF_MedievalAutomaton")), UDesc_FF_MedievalAutomaton::StaticClass(), 1500 },
 	};
 	for (const FSinkPointEntry& Entry : kRows)
 	{
@@ -12064,6 +12209,15 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 		USchematic_FF_Shop_AlchemistSanctumPack::StaticClass(),
 		AlchemistSanctumRecipes,
 		TEXT("USchematic_FF_Shop_AlchemistSanctumPack"));
+
+	const TSubclassOf<UFGRecipe> MedievalAutomatonShopRecipes[] = {
+		URecipe_FF_MedievalAutomaton::StaticClass(),
+		URecipe_FF_AutomatonWaystation::StaticClass(),
+	};
+	EnsureNativeSchematicRecipes(
+		USchematic_FF_Shop_MedievalAutomaton::StaticClass(),
+		MedievalAutomatonShopRecipes,
+		TEXT("USchematic_FF_Shop_MedievalAutomaton"));
 
 	// Ensure legacy Coal-Powered Generator is revoked on loaded saves
 	if (TSubclassOf<UFGRecipe> CoalGenRecipeSub = LoadRecipeClass(

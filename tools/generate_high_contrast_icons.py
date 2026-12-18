@@ -168,6 +168,12 @@ NATIVE_DESCRIPTORS: list[tuple[str, str, str, str]] = [
         "Supply Crates & Grain Sacks",
         "/FantisFactoryIcons/Shop/Icons/T_Icon_Prop_CrateStack_512.T_Icon_Prop_CrateStack_512",
     ),
+    (
+        "/Script/FantisFactory.Desc_FF_MedievalAutomaton",
+        "ESIT_Equipment",
+        "Ironclad Knight Automaton",
+        "/FantisFactoryIcons/Shop/Icons/T_Icon_MedievalAutomaton_512.T_Icon_MedievalAutomaton_512",
+    ),
 ]
 
 

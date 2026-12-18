@@ -269,14 +269,14 @@ def generate_shop_icons_inl() -> int:
         ("Patterns/ResourceSink_UnPainted_PaintFinish", "/FantisFactoryIcons/Shop/Icons/T_Icon_Finish_RawForged", "Shop_Finish_Unpainted"),
 
         # Customizer Foundation Patterns (8)
-        ("Patterns/ResourceSink_Arrows_FoundationPatterns", "/FantisFactoryIcons/Tier02/Icons/T_Icon_DressedStoneFoundation", "Shop_Pat_Arrows"),
-        ("Patterns/ResourceSink_DotLines_FoundationPatterns", "/FantisFactoryIcons/Shop/Icons/T_Icon_CobbleFoundation", "Shop_Pat_DotLines"),
-        ("Patterns/ResourceSink_FullLines_FoundationPatterns", "/FantisFactoryIcons/Tier02/Icons/T_Icon_DressedStoneFoundation", "Shop_Pat_FullLines"),
-        ("Patterns/ResourceSink_IconsFactory_FoundationPatterns", "/FantisFactoryIcons/Shop/Icons/T_Icon_IronDeckFoundation", "Shop_Pat_IconsFactory"),
-        ("Patterns/ResourceSink_IconsTransport_FoundationPatterns", "/FantisFactoryIcons/Shop/Icons/T_Icon_CobbleFoundation", "Shop_Pat_IconsTransport"),
-        ("Patterns/ResourceSink_Number_FoundationPatterns", "/FantisFactoryIcons/Shop/Icons/T_Icon_MarbleFoundation", "Shop_Pat_Number"),
-        ("Patterns/ResourceSink_Pathways_FoundationPatterns", "/FantisFactoryIcons/Shop/Icons/T_Icon_CobbleFoundation", "Shop_Pat_Pathways"),
-        ("Patterns/ResourceSink_Zones_FoundationPatterns", "/FantisFactoryIcons/Shop/Icons/T_Icon_MarbleFoundation", "Shop_Pat_Zones"),
+        ("Patterns/ResourceSink_Arrows_FoundationPatterns", "/FantisFactoryIcons/Shop/Icons/T_Icon_Shop_Pat_Arrows", "Shop_Pat_Arrows"),
+        ("Patterns/ResourceSink_DotLines_FoundationPatterns", "/FantisFactoryIcons/Shop/Icons/T_Icon_Shop_Pat_DotLines", "Shop_Pat_DotLines"),
+        ("Patterns/ResourceSink_FullLines_FoundationPatterns", "/FantisFactoryIcons/Shop/Icons/T_Icon_Shop_Pat_FullLines", "Shop_Pat_FullLines"),
+        ("Patterns/ResourceSink_IconsFactory_FoundationPatterns", "/FantisFactoryIcons/Shop/Icons/T_Icon_Shop_Pat_IconsFactory", "Shop_Pat_IconsFactory"),
+        ("Patterns/ResourceSink_IconsTransport_FoundationPatterns", "/FantisFactoryIcons/Shop/Icons/T_Icon_Shop_Pat_IconsTransport", "Shop_Pat_IconsTransport"),
+        ("Patterns/ResourceSink_Number_FoundationPatterns", "/FantisFactoryIcons/Shop/Icons/T_Icon_Shop_Pat_Number", "Shop_Pat_Number"),
+        ("Patterns/ResourceSink_Pathways_FoundationPatterns", "/FantisFactoryIcons/Shop/Icons/T_Icon_Shop_Pat_Pathways", "Shop_Pat_Pathways"),
+        ("Patterns/ResourceSink_Zones_FoundationPatterns", "/FantisFactoryIcons/Shop/Icons/T_Icon_Shop_Pat_Zones", "Shop_Pat_Zones"),
 
         # Foundation & Ramp Packs (9)
         ("ResourceSink_FoundationExpansionPack", "/FantisFactoryIcons/Shop/Icons/T_Icon_Timber_DoubleRamp", "Shop_FoundExpansion"),

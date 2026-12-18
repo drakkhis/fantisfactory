@@ -1277,7 +1277,8 @@ bool AFFBuildableAutomatonWaystation::IsAutomatonVehicleActor(const AActor* Acto
 	}
 	const FString ClsName = Actor->GetClass()->GetName();
 	return ClsName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase)
-		|| ClsName.Contains(TEXT("FactoryCart"), ESearchCase::IgnoreCase);
+		|| ClsName.Contains(TEXT("FactoryCart"), ESearchCase::IgnoreCase)
+		|| ClsName.Contains(TEXT("MedievalAutomaton"), ESearchCase::IgnoreCase);
 }
 
 bool AFFBuildableAutomatonWaystation::IsAutomatonWaystationPathNode(const AFGVehiclePathNode* PathNode)
