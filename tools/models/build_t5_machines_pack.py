@@ -630,15 +630,29 @@ def build_distillation_alembic() -> None:
         ("SideVent_L_VFX_Socket", (0.0, -6.20, 23.55)),
         ("SideVent_R_VFX_Socket", (0.0, 7.20, 28.55)),
     ]
+    # Tight per-structure convex hulls keeping BOTH the lower terrace (Z=3.95m)
+    # and the upper gallery walkway (Z=11.59m) + adjacent top walkways completely walkable!
     ucx_boxes = [
-        ("UCX_SM_FF_DistillationAlembic_01", (0.0, 0.0, 2.00), (9.4, 18.2, 4.0)),
-        ("UCX_SM_FF_DistillationAlembic_02", (0.0, 0.40, 16.00), (6.6, 15.6, 25.2)),
+        ("UCX_SM_FF_DistillationAlembic_Base", (0.0, 0.0, 1.975), (9.35, 17.65, 3.95)),
+        ("UCX_SM_FF_DistillationAlembic_Deck", (0.0, 0.40, 11.45), (5.60, 15.40, 0.28)),
+        ("UCX_SM_FF_DistillationAlembic_MainStackLow", (0.0, -6.20, 6.575), (2.90, 2.90, 5.25)),
+        ("UCX_SM_FF_DistillationAlembic_SecStackLow", (0.0, 7.20, 6.375), (2.50, 2.50, 4.85)),
+    ]
+    ucx_bmeshes = [
+        ("UCX_SM_FF_DistillationAlembic_RetortFrontLow", mp.bm_cylinder((0.0, -2.65, 7.63), 3.15, 7.36, 8, "Z", radius2=2.00)),
+        ("UCX_SM_FF_DistillationAlembic_RetortRearLow", mp.bm_cylinder((0.0, 2.65, 7.63), 3.15, 7.36, 8, "Z", radius2=2.00)),
+        ("UCX_SM_FF_DistillationAlembic_RetortFrontTop", mp.bm_cylinder((0.0, -2.65, 12.395), 1.65, 1.61, 8, "Z", radius2=0.80)),
+        ("UCX_SM_FF_DistillationAlembic_RetortRearTop", mp.bm_cylinder((0.0, 2.65, 12.395), 1.65, 1.61, 8, "Z", radius2=0.80)),
+        ("UCX_SM_FF_DistillationAlembic_MainStackHigh", mp.bm_cylinder((0.0, -6.20, 16.35), 1.18, 14.30, 8, "Z", radius2=1.02)),
+        ("UCX_SM_FF_DistillationAlembic_SecStackHigh", mp.bm_cylinder((0.0, 7.20, 18.65), 1.02, 19.70, 8, "Z", radius2=0.82)),
     ]
     _check_budget("SM_FF_DistillationAlembic", parts, limit=15000)
+    skip_icons = "--skip-icons" in sys.argv
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_DistillationAlembic",
         parts=parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=ucx_bmeshes,
         export_col=col,
         mat_ucx=iron,
         cam_loc=Vector((33.5, -38.0, 25.5)),
@@ -646,8 +660,8 @@ def build_distillation_alembic() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_DistillationAlembic.blend",
         fbx_out=EXPORT_DIR / "SM_FF_DistillationAlembic.fbx",
-        icon_256=ICON_DIR / "T_Icon_DistillationAlembic_256.png",
-        icon_512=ICON_DIR / "T_Icon_DistillationAlembic_512.png",
+        icon_256=None if skip_icons else ICON_DIR / "T_Icon_DistillationAlembic_256.png",
+        icon_512=None if skip_icons else ICON_DIR / "T_Icon_DistillationAlembic_512.png",
         cam_lens=44.0,
         texels_per_meter=0.30,
         sockets=sockets,
@@ -1265,6 +1279,9 @@ def main() -> int:
     BLEND_DIR.mkdir(parents=True, exist_ok=True)
 
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if "--only-alembic" in argv:
+        build_distillation_alembic()
+        return 0
     if "--only-wave3" in argv:
         build_ley_line_extractor()
         build_alchemical_bottler()

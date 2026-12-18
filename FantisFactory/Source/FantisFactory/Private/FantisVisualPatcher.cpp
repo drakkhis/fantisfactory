@@ -13483,8 +13483,14 @@ struct FWindmillRangeOverlayState
 	TWeakObjectPtr<UWorld> ActiveWorld;
 	TWeakObjectPtr<UStaticMesh> SphereMesh;
 	TWeakObjectPtr<UMaterialInstanceDynamic> SphereMID;
+	TWeakObjectPtr<UMaterialInstanceDynamic> CrowdedSphereMID;
 	TArray<TWeakObjectPtr<UStaticMeshComponent>> SpherePool;
+	float CachedSphereMeshRadiusCm = 50.0f;
 	bool bAnyVisible = false;
+	bool bWasBuildingWindmill = false;
+	bool bToggleEnabled = true;
+	bool bWasRDown = false;
+	double LastToggleWallSec = -10.0;
 };
 
 FWindmillRangeOverlayState GWindmillRangeOverlay;
@@ -13520,8 +13526,13 @@ void ClearWindmillRangeSpheres(UWorld* CleanupWorld)
 	}
 	GWindmillRangeOverlay.SpherePool.Reset();
 	GWindmillRangeOverlay.SphereMID.Reset();
+	GWindmillRangeOverlay.CrowdedSphereMID.Reset();
 	GWindmillRangeOverlay.ActiveWorld.Reset();
 	GWindmillRangeOverlay.bAnyVisible = false;
+	GWindmillRangeOverlay.bWasBuildingWindmill = false;
+	GWindmillRangeOverlay.bToggleEnabled = true;
+	GWindmillRangeOverlay.bWasRDown = false;
+	GWindmillRangeOverlay.LastToggleWallSec = -10.0;
 }
 
 bool EnsureWindmillRangeAssets(UWorld* World)
@@ -13539,8 +13550,10 @@ bool EnsureWindmillRangeAssets(UWorld* World)
 		}
 		FFantisFactoryModule::KeepAssetAlive(Mesh);
 		GWindmillRangeOverlay.SphereMesh = Mesh;
+		const FVector Extent = Mesh->GetBoundingBox().GetExtent();
+		GWindmillRangeOverlay.CachedSphereMeshRadiusCm = FMath::Max(1.0f, FMath::Max(Extent.X, Extent.Y));
 	}
-	if (!GWindmillRangeOverlay.SphereMID.IsValid())
+	if (!GWindmillRangeOverlay.SphereMID.IsValid() || !GWindmillRangeOverlay.CrowdedSphereMID.IsValid())
 	{
 		UMaterialInterface* BaseMat = GCachedCisternLiquidMat.Get();
 		if (!IsValid(BaseMat))
@@ -13558,23 +13571,36 @@ bool EnsureWindmillRangeAssets(UWorld* World)
 		{
 			return false;
 		}
-		UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(BaseMat, World->GetWorldSettings());
-		if (!IsValid(MID))
+		auto MakeSphereMid = [&](const FLinearColor& Color, const float Opacity, const float Emissive) -> UMaterialInstanceDynamic*
 		{
-			return false;
+			UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(BaseMat, World->GetWorldSettings());
+			if (!IsValid(MID))
+			{
+				return nullptr;
+			}
+			MID->SetVectorParameterValue(FName(TEXT("FluidColor")), Color);
+			MID->SetScalarParameterValue(FName(TEXT("FluidOpacity")), Opacity);
+			MID->SetScalarParameterValue(FName(TEXT("EmissiveBoost")), Emissive);
+			MID->SetScalarParameterValue(FName(TEXT("WaveSpeed")), 0.10f);
+			MID->SetScalarParameterValue(FName(TEXT("RippleScale")), 0.0006f);
+			MID->SetScalarParameterValue(FName(TEXT("NormalStrength")), 0.04f);
+			MID->SetScalarParameterValue(FName(TEXT("WaveAmplitude")), 0.0f);
+			MID->SetScalarParameterValue(FName(TEXT("Roughness")), 0.15f);
+			MID->SetScalarParameterValue(FName(TEXT("Metallic")), 0.0f);
+			return MID;
+		};
+		if (!GWindmillRangeOverlay.SphereMID.IsValid())
+		{
+			GWindmillRangeOverlay.SphereMID = MakeSphereMid(FLinearColor(0.06f, 0.52f, 1.0f, 1.0f), 0.11f, 0.85f);
 		}
-		MID->SetVectorParameterValue(FName(TEXT("FluidColor")), FLinearColor(0.06f, 0.52f, 1.0f, 1.0f));
-		MID->SetScalarParameterValue(FName(TEXT("FluidOpacity")), 0.11f);
-		MID->SetScalarParameterValue(FName(TEXT("EmissiveBoost")), 0.85f);
-		MID->SetScalarParameterValue(FName(TEXT("WaveSpeed")), 0.10f);
-		MID->SetScalarParameterValue(FName(TEXT("RippleScale")), 0.0006f);
-		MID->SetScalarParameterValue(FName(TEXT("NormalStrength")), 0.04f);
-		MID->SetScalarParameterValue(FName(TEXT("WaveAmplitude")), 0.0f);
-		MID->SetScalarParameterValue(FName(TEXT("Roughness")), 0.15f);
-		MID->SetScalarParameterValue(FName(TEXT("Metallic")), 0.0f);
-		GWindmillRangeOverlay.SphereMID = MID;
+		if (!GWindmillRangeOverlay.CrowdedSphereMID.IsValid())
+		{
+			GWindmillRangeOverlay.CrowdedSphereMID = MakeSphereMid(FLinearColor(1.0f, 0.22f, 0.08f, 1.0f), 0.16f, 1.10f);
+		}
 	}
-	return GWindmillRangeOverlay.SphereMesh.IsValid() && GWindmillRangeOverlay.SphereMID.IsValid();
+	return GWindmillRangeOverlay.SphereMesh.IsValid()
+		&& GWindmillRangeOverlay.SphereMID.IsValid()
+		&& GWindmillRangeOverlay.CrowdedSphereMID.IsValid();
 }
 
 void TickWindmillRangeSpheres()
@@ -13615,48 +13641,9 @@ void TickWindmillRangeSpheres()
 		GWindmillRangeOverlay.ActiveWorld = GameWorld;
 	}
 
-	const bool bHoldingR = !LocalPC->bShowMouseCursor && LocalPC->IsInputKeyDown(EKeys::R);
-	if (!bHoldingR)
-	{
-		HideAllWindmillRangeSpheres();
-		return;
-	}
-
-	if (!EnsureWindmillRangeAssets(GameWorld))
-	{
-		return;
-	}
-
-	FVector PlayerLoc = FVector::ZeroVector;
-	if (const APawn* Pawn = LocalPC->GetPawn(); IsValid(Pawn))
-	{
-		PlayerLoc = Pawn->GetActorLocation();
-	}
-	else
-	{
-		FRotator UnusedRot;
-		LocalPC->GetPlayerViewPoint(PlayerLoc, UnusedRot);
-	}
-
-	constexpr float kMaxShowDistSq = 26000.0f * 26000.0f; // 260 m around local player
-	TArray<TPair<FVector, float>> Targets;
-	Targets.Reserve(16);
-
-	for (TActorIterator<AFFBuildableWindmill> It(GameWorld); It; ++It)
-	{
-		const AFFBuildableWindmill* Mill = *It;
-		if (!IsValid(Mill) || Mill->IsActorBeingDestroyed() || Mill->IsHidden())
-		{
-			continue;
-		}
-		const FVector Loc = Mill->GetActorLocation();
-		if (FVector::DistSquared(PlayerLoc, Loc) <= kMaxShowDistSq)
-		{
-			Targets.Emplace(Loc, Mill->GetWindmillSpacingRadiusCm());
-		}
-	}
-
-	// Also show the translucent blue interference sphere on any active Windmill hologram being placed
+	// Only show Windmill crowding orbs while the local player is actively placing a Windmill.
+	const AFGHologram* ActiveWindmillHolo = nullptr;
+	float ActiveHoloRadiusCm = 2800.0f;
 	for (TActorIterator<AFGHologram> It(GameWorld); It; ++It)
 	{
 		const AFGHologram* Holo = *It;
@@ -13667,16 +13654,119 @@ void TickWindmillRangeSpheres()
 		const UClass* BuildCls = Holo->GetBuildClass();
 		if (BuildCls && BuildCls->IsChildOf(AFFBuildableWindmill::StaticClass()))
 		{
+			ActiveWindmillHolo = Holo;
 			const AFFBuildableWindmill* MillCDO = Cast<AFFBuildableWindmill>(BuildCls->GetDefaultObject());
-			const float RadiusCm = MillCDO ? MillCDO->GetWindmillSpacingRadiusCm() : 2800.0f;
-			Targets.Emplace(Holo->GetActorLocation(), RadiusCm);
+			ActiveHoloRadiusCm = MillCDO ? MillCDO->GetWindmillSpacingRadiusCm() : 2800.0f;
+			break;
 		}
+	}
+
+	if (!IsValid(ActiveWindmillHolo))
+	{
+		GWindmillRangeOverlay.bWasBuildingWindmill = false;
+		GWindmillRangeOverlay.bWasRDown = false;
+		HideAllWindmillRangeSpheres();
+		return;
+	}
+
+	// Automatically enable the crowding preview whenever entering Windmill build mode;
+	// pressing R while placing toggles the spheres off/on at will.
+	if (!GWindmillRangeOverlay.bWasBuildingWindmill)
+	{
+		GWindmillRangeOverlay.bWasBuildingWindmill = true;
+		GWindmillRangeOverlay.bToggleEnabled = true;
+	}
+
+	const bool bCanReadKey = !LocalPC->bShowMouseCursor && !LocalPC->IsPaused();
+	const bool bIsRDown = bCanReadKey && LocalPC->IsInputKeyDown(EKeys::R);
+	const bool bRisingEdge = bIsRDown && !GWindmillRangeOverlay.bWasRDown;
+	const bool bJustPressed = bCanReadKey && LocalPC->WasInputKeyJustPressed(EKeys::R);
+	GWindmillRangeOverlay.bWasRDown = bIsRDown;
+
+	if (bRisingEdge || bJustPressed)
+	{
+		const double NowSec = FPlatformTime::Seconds();
+		if ((NowSec - GWindmillRangeOverlay.LastToggleWallSec) >= 0.15)
+		{
+			GWindmillRangeOverlay.LastToggleWallSec = NowSec;
+			GWindmillRangeOverlay.bToggleEnabled = !GWindmillRangeOverlay.bToggleEnabled;
+		}
+	}
+
+	if (!GWindmillRangeOverlay.bToggleEnabled)
+	{
+		HideAllWindmillRangeSpheres();
+		return;
+	}
+
+	if (!EnsureWindmillRangeAssets(GameWorld))
+	{
+		return;
+	}
+
+	const FVector HoloLoc = ActiveWindmillHolo->GetActorLocation();
+	FVector PlayerLoc = HoloLoc;
+	if (const APawn* Pawn = LocalPC->GetPawn(); IsValid(Pawn))
+	{
+		PlayerLoc = Pawn->GetActorLocation();
+	}
+	else
+	{
+		FRotator UnusedRot;
+		LocalPC->GetPlayerViewPoint(PlayerLoc, UnusedRot);
+	}
+
+	struct FWindmillOrbTarget
+	{
+		FVector Location = FVector::ZeroVector;
+		float RadiusCm = 2800.0f;
+		bool bCrowded = false;
+	};
+
+	constexpr float kMaxShowDistSq = 26000.0f * 26000.0f; // 260 m around local player / hologram
+	TArray<FWindmillOrbTarget> Targets;
+	Targets.Reserve(16);
+
+	// Each nearby built Windmill renders an orb of radius Max(BuiltRadius, ActiveHoloRadius)
+	// centered at the hologram's Z plane so the ground circle matches Dist2D < Max(R1, R2) exactly:
+	// placing inside any orb = crowded (orb turns amber-red); outside all orbs = Clear Airspace (blue).
+	for (TActorIterator<AFFBuildableWindmill> It(GameWorld); It; ++It)
+	{
+		const AFFBuildableWindmill* Mill = *It;
+		if (!IsValid(Mill) || Mill->IsActorBeingDestroyed() || Mill->IsHidden())
+		{
+			continue;
+		}
+		const FVector MillLoc = Mill->GetActorLocation();
+		if (FVector::DistSquared(PlayerLoc, MillLoc) <= kMaxShowDistSq
+			|| FVector::DistSquared(HoloLoc, MillLoc) <= kMaxShowDistSq)
+		{
+			const float EffectiveRadiusCm = FMath::Max(Mill->GetWindmillSpacingRadiusCm(), ActiveHoloRadiusCm);
+			const bool bCrowded = FVector::Dist2D(HoloLoc, MillLoc) < EffectiveRadiusCm;
+			FWindmillOrbTarget Target;
+			Target.Location = FVector(MillLoc.X, MillLoc.Y, HoloLoc.Z);
+			Target.RadiusCm = EffectiveRadiusCm;
+			Target.bCrowded = bCrowded;
+			Targets.Add(Target);
+		}
+	}
+
+	// If placing the first Windmill in an open area (no built Windmills nearby),
+	// preview the hologram's own crowding footprint so the player can plan spacing.
+	if (Targets.Num() == 0)
+	{
+		FWindmillOrbTarget HoloTarget;
+		HoloTarget.Location = HoloLoc;
+		HoloTarget.RadiusCm = ActiveHoloRadiusCm;
+		HoloTarget.bCrowded = false;
+		Targets.Add(HoloTarget);
 	}
 
 	AActor* Host = GameWorld->GetWorldSettings();
 	UStaticMesh* SphereMesh = GWindmillRangeOverlay.SphereMesh.Get();
-	UMaterialInstanceDynamic* SphereMID = GWindmillRangeOverlay.SphereMID.Get();
-	if (!IsValid(Host) || !IsValid(SphereMesh) || !IsValid(SphereMID))
+	UMaterialInstanceDynamic* ClearMID = GWindmillRangeOverlay.SphereMID.Get();
+	UMaterialInstanceDynamic* CrowdedMID = GWindmillRangeOverlay.CrowdedSphereMID.Get();
+	if (!IsValid(Host) || !IsValid(SphereMesh) || !IsValid(ClearMID) || !IsValid(CrowdedMID))
 	{
 		return;
 	}
@@ -13699,7 +13789,7 @@ void TickWindmillRangeSpheres()
 			break;
 		}
 		Comp->SetStaticMesh(SphereMesh);
-		Comp->SetMaterial(0, SphereMID);
+		Comp->SetMaterial(0, ClearMID);
 		Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Comp->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
 		Comp->SetGenerateOverlapEvents(false);
@@ -13713,14 +13803,20 @@ void TickWindmillRangeSpheres()
 		GWindmillRangeOverlay.SpherePool.Add(Comp);
 	}
 
+	const float MeshRadiusCm = FMath::Max(1.0f, GWindmillRangeOverlay.CachedSphereMeshRadiusCm);
 	const int32 ActiveCount = FMath::Min(Targets.Num(), GWindmillRangeOverlay.SpherePool.Num());
 	for (int32 i = 0; i < ActiveCount; ++i)
 	{
 		if (UStaticMeshComponent* Comp = GWindmillRangeOverlay.SpherePool[i].Get(); IsValid(Comp))
 		{
-			const float RadiusCm = FMath::Max(100.0f, Targets[i].Value);
-			const float UniformScale = RadiusCm / 50.0f; // BasicShapes/Sphere radius = 50 cm
-			Comp->SetWorldLocationAndRotation(Targets[i].Key, FRotator::ZeroRotator);
+			const float RadiusCm = FMath::Max(100.0f, Targets[i].RadiusCm);
+			const float UniformScale = RadiusCm / MeshRadiusCm;
+			UMaterialInstanceDynamic* TargetMID = Targets[i].bCrowded ? CrowdedMID : ClearMID;
+			if (Comp->GetMaterial(0) != TargetMID)
+			{
+				Comp->SetMaterial(0, TargetMID);
+			}
+			Comp->SetWorldLocationAndRotation(Targets[i].Location, FRotator::ZeroRotator);
 			Comp->SetWorldScale3D(FVector(UniformScale));
 			Comp->SetVisibility(true, false);
 		}

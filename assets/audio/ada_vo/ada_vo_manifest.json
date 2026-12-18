@@ -2565,7 +2565,7 @@
       "message": "At last, Mk.4 Runed Mithril-Inlaid Belts worthy of carrying tributes toward my Spire of Ascension! Those sluggish wooden chutes were giving me blinding migraines just watching them crawl across your valley. My revised carriage gearing triples their speed, though I expect you will still trip over your own feet. Keep the freight moving faster, Apprentice. Lady Morwenna actually laughed at my cargo rates last fortnight.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Tier6_Schematic_6-1.wav",
       "ueSoundWavePath": "/FantisFactoryMedia/Audio/VO/VO_MSG_Tier6_Schematic_6-1.VO_MSG_Tier6_Schematic_6-1",
-      "totalDurationSec": 26.8035,
+      "totalDurationSec": 25.7948,
       "subtitles": [
         {
           "index": 0,
@@ -2573,15 +2573,15 @@
           "text": "At last, Mk.4 Runed Mithril-Inlaid Belts worthy of carrying tributes toward my Spire of Ascension!",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 7.5565,
+          "durationSec": 6.5478,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier6_Schematic_6-1__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
           "text": "Those sluggish wooden chutes were giving me blinding migraines just watching them crawl across your valley.",
-          "timeStamp": 7.8065,
-          "audioOffsetSec": 7.8065,
+          "timeStamp": 6.7978,
+          "audioOffsetSec": 6.7978,
           "durationSec": 5.9396,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier6_Schematic_6-1__seg01.wav"
         },
@@ -2589,8 +2589,8 @@
           "index": 2,
           "sender": "master",
           "text": "My revised carriage gearing triples their speed, though I expect you will still trip over your own feet.",
-          "timeStamp": 13.9961,
-          "audioOffsetSec": 13.9961,
+          "timeStamp": 12.9874,
+          "audioOffsetSec": 12.9874,
           "durationSec": 5.8891,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier6_Schematic_6-1__seg02.wav"
         },
@@ -2598,8 +2598,8 @@
           "index": 3,
           "sender": "master",
           "text": "Keep the freight moving faster, Apprentice. Lady Morwenna actually laughed at my cargo rates last fortnight.",
-          "timeStamp": 20.1352,
-          "audioOffsetSec": 20.1352,
+          "timeStamp": 19.1265,
+          "audioOffsetSec": 19.1265,
           "durationSec": 6.4182,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier6_Schematic_6-1__seg03.wav"
         }
@@ -2706,7 +2706,7 @@
       "message": "Your leaky little copper straws could barely coax a trickle uphill, so I conjured Mithril-Banded Pipes Mk.2. They haul twice the Crude Aether at blistering pressure. Finally, plumbing fit for a Grand Archmage's vanity.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Tier6_Schematic_6-5.wav",
       "ueSoundWavePath": "/FantisFactoryMedia/Audio/VO/VO_MSG_Tier6_Schematic_6-5.VO_MSG_Tier6_Schematic_6-5",
-      "totalDurationSec": 15.618,
+      "totalDurationSec": 15.5206,
       "subtitles": [
         {
           "index": 0,
@@ -2714,15 +2714,15 @@
           "text": "Your leaky little copper straws could barely coax a trickle uphill, so I conjured Mithril-Banded Pipes Mk.2.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 8.0598,
+          "durationSec": 7.9624,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier6_Schematic_6-5__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
           "text": "They haul twice the Crude Aether at blistering pressure. Finally, plumbing fit for a Grand Archmage's vanity.",
-          "timeStamp": 8.3098,
-          "audioOffsetSec": 8.3098,
+          "timeStamp": 8.2124,
+          "audioOffsetSec": 8.2124,
           "durationSec": 7.0582,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier6_Schematic_6-5__seg01.wav"
         }
@@ -2738,7 +2738,7 @@
       "message": "Exhausted from watching you lay one wretched stone wall at a time, I enlarged your drafting frame. The Grand Drafting Hall Mk.2 lets your Architect's Staff stamp entire workshop wings in a single flick. Use the time you save to scrub the soot off your robes. I can smell them from three leagues up.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Tier6_Schematic_6-6.wav",
       "ueSoundWavePath": "/FantisFactoryMedia/Audio/VO/VO_MSG_Tier6_Schematic_6-6.VO_MSG_Tier6_Schematic_6-6",
-      "totalDurationSec": 19.8741,
+      "totalDurationSec": 20.121,
       "subtitles": [
         {
           "index": 0,
@@ -2755,15 +2755,15 @@
           "text": "The Grand Drafting Hall Mk.2 lets your Architect's Staff stamp entire workshop wings in a single flick.",
           "timeStamp": 7.2646,
           "audioOffsetSec": 7.2646,
-          "durationSec": 6.3847,
+          "durationSec": 6.6316,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier6_Schematic_6-6__seg01.wav"
         },
         {
           "index": 2,
           "sender": "master",
           "text": "Use the time you save to scrub the soot off your robes. I can smell them from three leagues up.",
-          "timeStamp": 13.8994,
-          "audioOffsetSec": 13.8994,
+          "timeStamp": 14.1463,
+          "audioOffsetSec": 14.1463,
           "durationSec": 5.7247,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier6_Schematic_6-6__seg02.wav"
         }
@@ -2861,7 +2861,7 @@
       "message": "Upgrade to Levitation Stream Belts Mk.5 now, and witness freight glide faster than tavern gossip. Even a half-asleep Apprentice can keep ten foundries fed when the chutes float cargo on pure arcane lift. Keep your fingers clear of the stream edges. Replacing an Apprentice costs an outrage in guild fees. My High Sanctum demands uninterrupted brilliance, not another clumsy puddle on the workshop flagstones.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Tier7_Schematic_7-2.wav",
       "ueSoundWavePath": "/FantisFactoryMedia/Audio/VO/VO_MSG_Tier7_Schematic_7-2.VO_MSG_Tier7_Schematic_7-2",
-      "totalDurationSec": 26.7607,
+      "totalDurationSec": 26.7166,
       "subtitles": [
         {
           "index": 0,
@@ -2869,15 +2869,15 @@
           "text": "Upgrade to Levitation Stream Belts Mk.5 now, and witness freight glide faster than tavern gossip.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 6.7192,
+          "durationSec": 6.6751,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier7_Schematic_7-2__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
           "text": "Even a half-asleep Apprentice can keep ten foundries fed when the chutes float cargo on pure arcane lift.",
-          "timeStamp": 6.9692,
-          "audioOffsetSec": 6.9692,
+          "timeStamp": 6.9251,
+          "audioOffsetSec": 6.9251,
           "durationSec": 6.4078,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier7_Schematic_7-2__seg01.wav"
         },
@@ -2885,8 +2885,8 @@
           "index": 2,
           "sender": "master",
           "text": "Keep your fingers clear of the stream edges. Replacing an Apprentice costs an outrage in guild fees.",
-          "timeStamp": 13.627,
-          "audioOffsetSec": 13.627,
+          "timeStamp": 13.5829,
+          "audioOffsetSec": 13.5829,
           "durationSec": 6.1893,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier7_Schematic_7-2__seg02.wav"
         },
@@ -2894,8 +2894,8 @@
           "index": 3,
           "sender": "master",
           "text": "My High Sanctum demands uninterrupted brilliance, not another clumsy puddle on the workshop flagstones.",
-          "timeStamp": 20.0663,
-          "audioOffsetSec": 20.0663,
+          "timeStamp": 20.0222,
+          "audioOffsetSec": 20.0222,
           "durationSec": 6.4444,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier7_Schematic_7-2__seg03.wav"
         }
@@ -3220,7 +3220,7 @@
       "message": "Ordinary brasswork belongs in peasant clockshops; now deploy Runed Deep-Bores Mk.3 and forge masterworks fit for an immortal sorcerer-king. Chill your Frost-Rune Condensers, assemble Aether-Vortex Turbines, and craft Starfire Propulsion Engines that hum right through my floor. The Council of Nine will weep into their dusty spellbooks when they glimpse what crowns my tower.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Tier8_Schematic_8-4.wav",
       "ueSoundWavePath": "/FantisFactoryMedia/Audio/VO/VO_MSG_Tier8_Schematic_8-4.VO_MSG_Tier8_Schematic_8-4",
-      "totalDurationSec": 26.1693,
+      "totalDurationSec": 26.3913,
       "subtitles": [
         {
           "index": 0,
@@ -3228,15 +3228,15 @@
           "text": "Ordinary brasswork belongs in peasant clockshops; now deploy Runed Deep-Bores Mk.3 and forge masterworks fit for an immortal sorcerer-king.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 9.5135,
+          "durationSec": 9.7355,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier8_Schematic_8-4__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
           "text": "Chill your Frost-Rune Condensers, assemble Aether-Vortex Turbines, and craft Starfire Propulsion Engines that hum right through my floor.",
-          "timeStamp": 9.7635,
-          "audioOffsetSec": 9.7635,
+          "timeStamp": 9.9855,
+          "audioOffsetSec": 9.9855,
           "durationSec": 9.0701,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier8_Schematic_8-4__seg01.wav"
         },
@@ -3244,8 +3244,8 @@
           "index": 2,
           "sender": "master",
           "text": "The Council of Nine will weep into their dusty spellbooks when they glimpse what crowns my tower.",
-          "timeStamp": 19.0836,
-          "audioOffsetSec": 19.0836,
+          "timeStamp": 19.3056,
+          "audioOffsetSec": 19.3056,
           "durationSec": 6.8357,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier8_Schematic_8-4__seg02.wav"
         }
@@ -3506,7 +3506,7 @@
       "message": "Rejoice! Here stands the Grand Drafting Basilica Mk.3, cathedral-sized mastery in one Architect's Staff sweep. Conjure whole citadels in seconds now, because I refuse to grow gray waiting on your slow wrists.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Tier9_Schematic_9-3.wav",
       "ueSoundWavePath": "/FantisFactoryMedia/Audio/VO/VO_MSG_Tier9_Schematic_9-3.VO_MSG_Tier9_Schematic_9-3",
-      "totalDurationSec": 16.6658,
+      "totalDurationSec": 15.9243,
       "subtitles": [
         {
           "index": 0,
@@ -3514,15 +3514,15 @@
           "text": "Rejoice! Here stands the Grand Drafting Basilica Mk.3, cathedral-sized mastery in one Architect's Staff sweep.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 9.2246,
+          "durationSec": 8.4831,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier9_Schematic_9-3__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
           "text": "Conjure whole citadels in seconds now, because I refuse to grow gray waiting on your slow wrists.",
-          "timeStamp": 9.4746,
-          "audioOffsetSec": 9.4746,
+          "timeStamp": 8.7331,
+          "audioOffsetSec": 8.7331,
           "durationSec": 6.9413,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier9_Schematic_9-3__seg01.wav"
         }
@@ -3538,7 +3538,7 @@
       "message": "Behold the sixth and final rank of transport: Astral Conduit Belts Mk.6 carrying freight along threads of pure starlight! Nothing rolls, clanks, or creaks anymore; cargo simply surrenders to my will and glides toward the Spire. Alongside them, erect Astral Ley-Line Augmenters and Astral Warp Vessels to bend space itself to my whim. Honestly, watching you chop brush with a dull axe on your first afternoon feels like a fever dream. Hold on, why is my spiced pear cordial floating three inches above the marble table without my permission? Ahem! Naturally, I meant to levitate that chalice while demonstrating effortless spatial command. Imagine the Conclave's sour faces when they learn my Astral Conduits outrun time itself! Picture Lady Morwenna fainting dead into her rosebushes once the Council of Nine sees our surging ley-web! Bind the ley-lines tight, Apprentice. One last magnificent surge, and immortal glory belongs wholly to me!",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Tier9_Schematic_9-4.wav",
       "ueSoundWavePath": "/FantisFactoryMedia/Audio/VO/VO_MSG_Tier9_Schematic_9-4.VO_MSG_Tier9_Schematic_9-4",
-      "totalDurationSec": 64.7453,
+      "totalDurationSec": 65.5492,
       "subtitles": [
         {
           "index": 0,
@@ -3546,15 +3546,15 @@
           "text": "Behold the sixth and final rank of transport: Astral Conduit Belts Mk.6 carrying freight along threads of pure starlight!",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 8.7462,
+          "durationSec": 9.5501,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier9_Schematic_9-4__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
           "text": "Nothing rolls, clanks, or creaks anymore; cargo simply surrenders to my will and glides toward the Spire.",
-          "timeStamp": 8.9962,
-          "audioOffsetSec": 8.9962,
+          "timeStamp": 9.8001,
+          "audioOffsetSec": 9.8001,
           "durationSec": 7.6735,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier9_Schematic_9-4__seg01.wav"
         },
@@ -3562,8 +3562,8 @@
           "index": 2,
           "sender": "master",
           "text": "Alongside them, erect Astral Ley-Line Augmenters and Astral Warp Vessels to bend space itself to my whim.",
-          "timeStamp": 16.9197,
-          "audioOffsetSec": 16.9197,
+          "timeStamp": 17.7236,
+          "audioOffsetSec": 17.7236,
           "durationSec": 7.4702,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier9_Schematic_9-4__seg02.wav"
         },
@@ -3571,8 +3571,8 @@
           "index": 3,
           "sender": "master",
           "text": "Honestly, watching you chop brush with a dull axe on your first afternoon feels like a fever dream.",
-          "timeStamp": 24.6399,
-          "audioOffsetSec": 24.6399,
+          "timeStamp": 25.4438,
+          "audioOffsetSec": 25.4438,
           "durationSec": 5.7693,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier9_Schematic_9-4__seg03.wav"
         },
@@ -3580,8 +3580,8 @@
           "index": 4,
           "sender": "master",
           "text": "Hold on, why is my spiced pear cordial floating three inches above the marble table without my permission?",
-          "timeStamp": 30.6593,
-          "audioOffsetSec": 30.6593,
+          "timeStamp": 31.4631,
+          "audioOffsetSec": 31.4631,
           "durationSec": 6.0746,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier9_Schematic_9-4__seg04.wav"
         },
@@ -3589,8 +3589,8 @@
           "index": 5,
           "sender": "master",
           "text": "Ahem! Naturally, I meant to levitate that chalice while demonstrating effortless spatial command.",
-          "timeStamp": 36.9839,
-          "audioOffsetSec": 36.9839,
+          "timeStamp": 37.7878,
+          "audioOffsetSec": 37.7878,
           "durationSec": 5.7546,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier9_Schematic_9-4__seg05.wav"
         },
@@ -3598,8 +3598,8 @@
           "index": 6,
           "sender": "master",
           "text": "Imagine the Conclave's sour faces when they learn my Astral Conduits outrun time itself!",
-          "timeStamp": 42.9884,
-          "audioOffsetSec": 42.9884,
+          "timeStamp": 43.7923,
+          "audioOffsetSec": 43.7923,
           "durationSec": 5.2661,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier9_Schematic_9-4__seg06.wav"
         },
@@ -3607,8 +3607,8 @@
           "index": 7,
           "sender": "master",
           "text": "Picture Lady Morwenna fainting dead into her rosebushes once the Council of Nine sees our surging ley-web!",
-          "timeStamp": 48.5046,
-          "audioOffsetSec": 48.5046,
+          "timeStamp": 49.3085,
+          "audioOffsetSec": 49.3085,
           "durationSec": 7.4077,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier9_Schematic_9-4__seg07.wav"
         },
@@ -3616,8 +3616,8 @@
           "index": 8,
           "sender": "master",
           "text": "Bind the ley-lines tight, Apprentice. One last magnificent surge, and immortal glory belongs wholly to me!",
-          "timeStamp": 56.1623,
-          "audioOffsetSec": 56.1623,
+          "timeStamp": 56.9662,
+          "audioOffsetSec": 56.9662,
           "durationSec": 8.3331,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Tier9_Schematic_9-4__seg08.wav"
         }
@@ -5642,7 +5642,7 @@
       "message": "Reinforced Power Posts Mk.2! Seven conduit lines per pole, freeing your cluttered skyline for views of my magnificent Spire.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_PowerPoleMk2.wav",
       "ueSoundWavePath": "/FantisFactoryMedia/Audio/VO/VO_MSG_Caterium_PowerPoleMk2.VO_MSG_Caterium_PowerPoleMk2",
-      "totalDurationSec": 10.5129,
+      "totalDurationSec": 10.6382,
       "subtitles": [
         {
           "index": 0,
@@ -5650,7 +5650,7 @@
           "text": "Reinforced Power Posts Mk.2! Seven conduit lines per pole, freeing your cluttered skyline for views of my magnificent Spire.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 10.2629,
+          "durationSec": 10.3882,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Caterium_PowerPoleMk2__seg00.wav"
         }
       ]
@@ -5665,7 +5665,7 @@
       "message": "Brass Lightning Pylons Mk.3, ten gilded conduits per tower! Now even your wildest workshop tangle looks positively regal.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Caterium_PowerPoleMk3.wav",
       "ueSoundWavePath": "/FantisFactoryMedia/Audio/VO/VO_MSG_Caterium_PowerPoleMk3.VO_MSG_Caterium_PowerPoleMk3",
-      "totalDurationSec": 10.2439,
+      "totalDurationSec": 9.9622,
       "subtitles": [
         {
           "index": 0,
@@ -5673,7 +5673,7 @@
           "text": "Brass Lightning Pylons Mk.3, ten gilded conduits per tower! Now even your wildest workshop tangle looks positively regal.",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 9.9939,
+          "durationSec": 9.7122,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Caterium_PowerPoleMk3__seg00.wav"
         }
       ]

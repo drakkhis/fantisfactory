@@ -162,7 +162,14 @@ def build_scholars_study() -> int:
     ucx_boxes = [
         ("UCX_SM_FF_ScholarsStudy_Dais", (0.0, -0.06, 0.16), (7.70, 3.65, 0.32)),
         ("UCX_SM_FF_ScholarsStudy_Desk", (0.0, -0.68, 0.80), (7.48, 1.70, 1.00)),
-        ("UCX_SM_FF_ScholarsStudy_Alcove", (0.0, 1.08, 2.40), (7.50, 1.50, 4.20)),
+        ("UCX_SM_FF_ScholarsStudy_BackWall", (0.0, 1.54, 1.73), (7.38, 0.56, 2.86)),
+        ("UCX_SM_FF_ScholarsStudy_PostL", (-3.55, 0.42, 1.73), (0.32, 0.32, 2.86)),
+        ("UCX_SM_FF_ScholarsStudy_PostR", (3.55, 0.42, 1.73), (0.32, 0.32, 2.86)),
+    ]
+    # Exact sloped roof convex hulls covering BOTH front and rear pitched roof halves (Y in [-0.39, +2.49])
+    ucx_bmeshes = [
+        ("UCX_SM_FF_ScholarsStudy_RoofFront", mp.bm_box((0.0, 0.36, 3.74), (7.92, 1.82, 0.24), (34.0, 0.0, 0.0))),
+        ("UCX_SM_FF_ScholarsStudy_RoofRear", mp.bm_box((0.0, 1.74, 3.74), (7.92, 1.82, 0.24), (-34.0, 0.0, 0.0))),
     ]
 
     lights = [
@@ -174,6 +181,7 @@ def build_scholars_study() -> int:
         mesh_name="SM_FF_ScholarsStudy",
         parts=parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=ucx_bmeshes,
         export_col=export_col,
         mat_ucx=mat_iron,
         cam_loc=Vector((-9.2, -10.8, 6.8)),
@@ -181,8 +189,9 @@ def build_scholars_study() -> int:
         lights=lights,
         blend_out=BLEND_OUT,
         fbx_out=FBX_OUT,
-        icon_256=ICON_256,
-        icon_512=ICON_512,
+        icon_256=None if "--skip-icons" in sys.argv else ICON_256,
+        icon_512=None if "--skip-icons" in sys.argv else ICON_512,
+        qa_out=EXPORT_DIR / "qa" / "QA_SM_FF_ScholarsStudy.png",
         cam_lens=38.0,
         texels_per_meter=0.42,
         sockets=[

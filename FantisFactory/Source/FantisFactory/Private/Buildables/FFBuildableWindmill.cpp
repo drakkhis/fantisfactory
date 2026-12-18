@@ -67,7 +67,7 @@ AFFBuildableWindmill::AFFBuildableWindmill()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Build_TimberWindmill_Desc",
-		"Fuel-free medieval timber windmill harnessing hillside winds. Generates 14-28 MW scaled by altitude, hilltop spacing (28 m clear radius), and gentle gusts. Press [E] to inspect wind output or engage the brake. Hold [R] to preview wind interference range.");
+		"Fuel-free medieval timber windmill harnessing hillside winds. Generates 14-28 MW scaled by altitude, hilltop spacing (28 m clear radius), and gentle gusts. Press [E] to inspect wind output or engage the brake. Press [R] while placing to toggle wind interference spheres.");
 
 	mWindmillBaseMW = FantisFactoryCore::kTier1WindmillBaseMW;
 	mWindmillSpacingRadiusCm = FantisFactoryCore::kWindmillSpacingRadiusCm;
@@ -619,7 +619,7 @@ AFFBuildableMasonryWindmill::AFFBuildableMasonryWindmill()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Build_MasonryWindmill_Desc",
-		"Tall dressed-stone smock windmill with brass fantail vane. Fuel-free generation of 44-88 MW scaled by altitude, hilltop spacing (36 m clear radius), and gentle gusts. Press [E] to inspect wind output or engage the brake. Hold [R] to preview wind interference range.");
+		"Tall dressed-stone smock windmill with brass fantail vane. Fuel-free generation of 44-88 MW scaled by altitude, hilltop spacing (36 m clear radius), and gentle gusts. Press [E] to inspect wind output or engage the brake. Press [R] while placing to toggle wind interference spheres.");
 
 	mWindmillBaseMW = FantisFactoryCore::kTier3MasonryWindmillBaseMW;
 	mWindmillSpacingRadiusCm = FantisFactoryCore::kTier3MasonryWindmillSpacingRadiusCm;
@@ -672,7 +672,7 @@ AFFBuildableAetherWindSpire::AFFBuildableAetherWindSpire()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Build_AetherWindSpire_Desc",
-		"Monumental mithril-trussed arcane spire with glowing aether-vein sails. Fuel-free generation of 140-252 MW scaled by elevation, clear tower spacing (45 m radius), and mountain gusts. Press [E] to inspect wind output or engage the brake. Hold [R] to preview wind interference range.");
+		"Monumental mithril-trussed arcane spire with glowing aether-vein sails. Fuel-free generation of 140-252 MW scaled by elevation, clear tower spacing (45 m radius), and mountain gusts. Press [E] to inspect wind output or engage the brake. Press [R] while placing to toggle wind interference spheres.");
 
 	mWindmillBaseMW = FantisFactoryCore::kTier6AetherWindSpireBaseMW;
 	mWindmillSpacingRadiusCm = FantisFactoryCore::kTier6AetherWindSpireSpacingRadiusCm;
