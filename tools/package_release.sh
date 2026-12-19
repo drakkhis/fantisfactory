@@ -43,7 +43,23 @@ cp -v "${ARCHIVE_SRC}"/FantisFactory*.zip "${DIST_DIR}/"
 # .smod uploads stay safely under ficsit.app's 1 GB / 100-chunk ceiling with zero runtime impact.
 if [[ -f "${DIST_DIR}/FantisFactory.zip" ]]; then
   echo "=== Stripping optional debug symbols (.pdb/.debug/.sym) from merged release archive ==="
-  zip -d "${DIST_DIR}/FantisFactory.zip" "*.pdb" "*.debug" "*.sym" || true
+  python3 - "${DIST_DIR}/FantisFactory.zip" <<'PY'
+import os, sys, zipfile
+src_path = sys.argv[1]
+tmp_path = src_path + ".stripped.tmp"
+removed = 0
+saved = 0
+with zipfile.ZipFile(src_path, "r") as zin, zipfile.ZipFile(tmp_path, "w", allowZip64=True) as zout:
+    for info in zin.infolist():
+        if info.filename.endswith((".pdb", ".debug", ".sym")):
+            removed += 1
+            saved += info.compress_size
+            continue
+        data = zin.read(info.filename)
+        zout.writestr(info, data)
+os.replace(tmp_path, src_path)
+print(f"Stripped {removed} debug symbol file(s) ({saved / 1048576:.2f} MiB compressed).")
+PY
   SEMVER="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["SemVersion"])' "${REPO_ROOT}/FantisFactory/FantisFactory.uplugin")"
   cp -v "${DIST_DIR}/FantisFactory.zip" "${DIST_DIR}/FantisFactory-${SEMVER}.smod"
 fi
