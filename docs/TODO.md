@@ -9,7 +9,6 @@ Active backlog and community suggestions for upcoming **FantisFactory** releases
 - [ ] **Pioneer Apprentice Skin / Outfits & PSW Mod Review** *(`2026-12-01` & `2026-12-12` by `babyjeus` in `#suggestion-box` → `Pioneer skin` `1577357796549206209` & `Partner Mod ideas` `1581105383689297970`)*
   - Full 3P Pioneer medieval apprentice outfit (planned for late-Beta / `1.0`), plus review the **PSW** mod for outfit/compatibility ideas.
 - [ ] **Optional Visual Polish:**
-  - Refresh `SM_FF_PowerShard` / `SM_FF_PowerSlug_*` meshes & icons to match the **Temporal Fragment** & **Temporal Leech** rebrand.
   - Low-priority / deferred machine silhouette polish (`#suggestion-box` → `Polished buildings`, Thread `1577361767053660260`).
 
 ---
