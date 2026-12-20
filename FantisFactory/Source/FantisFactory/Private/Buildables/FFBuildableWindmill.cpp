@@ -121,6 +121,7 @@ AFFBuildableWindmill::AFFBuildableWindmill()
 	mPowerConnection = CreateDefaultSubobject<UFGPowerConnectionComponent>(TEXT("PowerConnection"));
 	mPowerConnection->SetupAttachment(RootComponent);
 	mPowerConnection->SetRelativeLocation(FVector(0.0f, 245.0f, 335.0f));
+	mPowerConnection->mAllowDaisyChaining = true;
 
 	mFactoryLegs = CreateDefaultSubobject<UFGFactoryLegsComponent>(TEXT("FactoryLegs"));
 	mFactoryLegs->SetupAttachment(mTowerMesh);
@@ -252,6 +253,7 @@ void AFFBuildableWindmill::BeginPlay()
 
 	if (IsValid(mPowerConnection))
 	{
+		mPowerConnection->mAllowDaisyChaining = true;
 		mPowerConnection->SetPowerInfo(GetPowerInfo());
 	}
 

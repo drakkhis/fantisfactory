@@ -1,6 +1,6 @@
 # FantisFactory Backlog & TODO
 
-Active backlog and community suggestions for upcoming **FantisFactory** releases (`v0.7.1+`).
+Active backlog and community suggestions for upcoming **FantisFactory** releases (`v0.9.2+`).
 
 ---
 
@@ -14,9 +14,19 @@ Active backlog and community suggestions for upcoming **FantisFactory** releases
 
 ---
 
-## 2. Recently Completed (Shipped in `v0.6.7`–`v0.8.2` + Queued for Next Build)
+## 2. Recently Completed (Shipped in `v0.6.7`–`v0.9.2`)
 
-- [x] **3 New Royalty-Free Bardic Soundbox (Boombox) Mixtapes (19 Full-Length Tracks, Custom Cassette Art & 3 Master Aldric Unlock VOs):** *Bard's Guild: Hearth & Tavern Ballads*, *Artificer's Guild: Clockwork & Brassworks*, and *Collegium Arcana: Sanctum & Starfire* (`2` Guild Coupons each in the Quartermaster Stall) *(Thread `1577350611408658464`, Built & committed for next release)*
+- [x] **Custom Machine Daisy-Chaining (`v0.9.2`):** Enabled `mAllowDaisyChaining` on all 6 native C++ powered machines (Timber Windmill, Masonry Windmill, Aether Wind Spire, Brass Steam Turbine, Mithril Steam Turbine, and Astral Steam Dynamo) so newly built and existing save instances support 2 power connections once Daisy-Chain Conduit is unlocked.
+- [x] **Caterium Scholar's Study (MAM) Swap Hotfix (`v0.9.1`):** Fixed swapped names, descriptions, and icons on `Research_Caterium_5_2` (**Daisy-Chain Conduit**) and `Research_Caterium_7_1` (**Arcane Programmable Splitter**).
+- [x] **Ironclad Knight Automaton, Seamless World-Metric Ramps & Medieval Guild Mason's Stencils Overhaul (`v0.9.0` + `FantisFactoryIcons v1.2.0`):**
+  - Separate drivable medieval **Ironclad Knight Automaton** vehicle variant in the Guild Shop with custom Blueprints, dispenser, high-poly watertight mesh, and Standard/HC/Mono icons.
+  - 9 seamless world-metric ramp & corner-ramp meshes wired across all 105 ramp buildables (5 foundation sets) eliminating UV stretching.
+  - Full **Medieval Guild Mason's Stencils** overhaul: 4K `TX_FF_Stencils_4096x4096` atlas across all 81 opaque materials, 8 distinct isometric 3D foundation-slab Guild Shop pack icons, and 65 Customizer pattern preview icons + mason's scrub brush eraser.
+- [x] **Collision, Windmill Crowding Orbs & Mark Two–Six VO Polish (`v0.8.6` + `FantisFactoryMedia v1.2.2`):** Fixed Scholar's Study roof collision & Distillation Alembic top walkway collision; tuned Windmill crowding range orbs to match crowding radius and display only while building Windmills (`R` toggle); regenerated 9 VOs so `Mk.2`–`Mk.6` read naturally as "Mark Two"–"Mark Six".
+- [x] **Audio Controls, Temporal Leech Aura & Gameplay Fixes (`v0.8.3`–`v0.8.5` + `FantisFactoryMedia v1.2.0–1.2.1` + `FantisFactoryIcons v1.1.1`):**
+  - Bound all custom SFX/VO/UI/ambient audio to live Satisfactory 1.2 Master/SFX/VO/UI/Constructor volume sliders & tuned gain/EQ.
+  - Added proximity time-dilation + world desaturation aura around **Temporal Leeches**, fixed Workshop side wall collision, suppressed spurious single-player "Player joined" toast, fixed one-shot Dragon flyover Aldric VO, restored old Mace/Chainsaw SFX, regenerated 7 VOs without uppercase pauses, restored Crude Oil icons, and redesigned Iron Plate vs. Riveted Plate icons.
+- [x] **3 New Royalty-Free Bardic Soundbox (Boombox) Mixtapes (19 Full-Length Tracks, Custom Cassette Art & 3 Master Aldric Unlock VOs):** *Bard's Guild: Hearth & Tavern Ballads*, *Artificer's Guild: Clockwork & Brassworks*, and *Collegium Arcana: Sanctum & Starfire* (`2` Guild Coupons each in the Quartermaster Stall) *(Thread `1577350611408658464`, Shipped `v0.8.3` + `FantisFactoryMedia v1.2.0`)*
 - [x] **Manta Dragon Volumetric Fire Breath, Dragon Roar SFX, Vanilla Manta Whale Sound Suppression, Inventory Icon Readability Overhaul (48 Hero Re-Renders + 788 Global Contrast/Rim Pass + Vanilla Somersloop/Mercer Sphere Icons Restored) & Master Aldric Guild Shop Pack Unlock VO** *(Thread `1579681211083915424`, Shipped `v0.8.1` + `FantisFactoryMedia v1.1.0` + `FantisFactoryIcons v1.1.0`)*
 - [x] **5 New Guild Shop Architecture & Decor Packs (25 High-Poly Props) + "Pet the Sky Dragon" Free Trophy Unlock + 3-Plugin Asset Split (`FantisFactory`, `FantisFactoryMedia`, `FantisFactoryIcons`)** *(Thread `1580819243535171624`, Shipped `v0.8.0`)*
 

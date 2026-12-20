@@ -143,6 +143,7 @@ AFFBuildableSteamTurbine::AFFBuildableSteamTurbine()
 	mPowerConnection = CreateDefaultSubobject<UFGPowerConnectionComponent>(TEXT("PowerConnection"));
 	mPowerConnection->SetupAttachment(RootComponent);
 	mPowerConnection->SetRelativeLocation(FVector(280.0f, -360.0f, 540.0f));
+	mPowerConnection->mAllowDaisyChaining = true;
 
 	FFGClearanceData Clearance;
 	Clearance.Type = EClearanceType::CT_Default;
@@ -258,6 +259,7 @@ void AFFBuildableSteamTurbine::BeginPlay()
 
 	if (IsValid(mPowerConnection))
 	{
+		mPowerConnection->mAllowDaisyChaining = true;
 		mPowerConnection->SetPowerInfo(GetPowerInfo());
 	}
 
