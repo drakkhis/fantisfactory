@@ -1,0 +1,101 @@
+{
+  "material_instances": [
+    {
+      "name": "MI_FF_Cyclops",
+      "dest_folder": "/FantisFactory/Creatures/Cyclops",
+      "texture_folder": "/FantisFactory/Creatures/Cyclops/Textures",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {
+          "file": "build/unity_cyclops/out/T_FF_Cyclops_BaseColor.png",
+          "kind": "srgb"
+        },
+        "TX_Normal": {
+          "file": "build/unity_cyclops/out/T_FF_Cyclops_NormalDX.png",
+          "kind": "normal"
+        },
+        "TX_AOMasks": {
+          "file": "build/unity_cyclops/out/T_FF_Cyclops_AOMasks.png",
+          "kind": "orm"
+        },
+        "TX_Relf": {
+          "file": "build/unity_cyclops/out/T_FF_Cyclops_Refl.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {}
+    }
+  ],
+  "meshes": [],
+  "skeletal_meshes": [
+    {
+      "name": "SK_FF_Cyclops",
+      "dest_folder": "/FantisFactory/Creatures/Cyclops",
+      "fbx": "build/unity_cyclops/out/SK_FF_Cyclops.fbx",
+      "import_animations": false,
+      "create_physics_asset": true,
+      "scale": 1.0,
+      "import_rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "materials": {
+        "MI_FF_Cyclops": "MI_FF_Cyclops"
+      }
+    }
+  ],
+  "anim_sequences": [
+    {
+      "name": "A_FF_Cyclops_Idle",
+      "dest_folder": "/FantisFactory/Creatures/Cyclops/Animations",
+      "fbx": "build/unity_cyclops/out/A_FF_Cyclops_Idle.fbx",
+      "skeleton": "/FantisFactory/Creatures/Cyclops/SK_FF_Cyclops_Skeleton"
+    },
+    {
+      "name": "A_FF_Cyclops_Walk",
+      "dest_folder": "/FantisFactory/Creatures/Cyclops/Animations",
+      "fbx": "build/unity_cyclops/out/A_FF_Cyclops_Walk.fbx",
+      "skeleton": "/FantisFactory/Creatures/Cyclops/SK_FF_Cyclops_Skeleton"
+    },
+    {
+      "name": "A_FF_Cyclops_Run",
+      "dest_folder": "/FantisFactory/Creatures/Cyclops/Animations",
+      "fbx": "build/unity_cyclops/out/A_FF_Cyclops_Run.fbx",
+      "skeleton": "/FantisFactory/Creatures/Cyclops/SK_FF_Cyclops_Skeleton"
+    },
+    {
+      "name": "A_FF_Cyclops_TurnLeft",
+      "dest_folder": "/FantisFactory/Creatures/Cyclops/Animations",
+      "fbx": "build/unity_cyclops/out/A_FF_Cyclops_TurnLeft.fbx",
+      "skeleton": "/FantisFactory/Creatures/Cyclops/SK_FF_Cyclops_Skeleton"
+    },
+    {
+      "name": "A_FF_Cyclops_TurnRight",
+      "dest_folder": "/FantisFactory/Creatures/Cyclops/Animations",
+      "fbx": "build/unity_cyclops/out/A_FF_Cyclops_TurnRight.fbx",
+      "skeleton": "/FantisFactory/Creatures/Cyclops/SK_FF_Cyclops_Skeleton"
+    },
+    {
+      "name": "A_FF_Cyclops_Roar",
+      "dest_folder": "/FantisFactory/Creatures/Cyclops/Animations",
+      "fbx": "build/unity_cyclops/out/A_FF_Cyclops_Roar.fbx",
+      "skeleton": "/FantisFactory/Creatures/Cyclops/SK_FF_Cyclops_Skeleton"
+    },
+    {
+      "name": "A_FF_Cyclops_GetHit",
+      "dest_folder": "/FantisFactory/Creatures/Cyclops/Animations",
+      "fbx": "build/unity_cyclops/out/A_FF_Cyclops_GetHit.fbx",
+      "skeleton": "/FantisFactory/Creatures/Cyclops/SK_FF_Cyclops_Skeleton"
+    },
+    {
+      "name": "A_FF_Cyclops_Death",
+      "dest_folder": "/FantisFactory/Creatures/Cyclops/Animations",
+      "fbx": "build/unity_cyclops/out/A_FF_Cyclops_Death.fbx",
+      "skeleton": "/FantisFactory/Creatures/Cyclops/SK_FF_Cyclops_Skeleton"
+    }
+  ],
+  "save_dirs": [
+    "/FantisFactory/Creatures/Cyclops"
+  ]
+}

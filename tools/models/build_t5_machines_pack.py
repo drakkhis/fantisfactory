@@ -586,10 +586,20 @@ def build_distillation_alembic() -> None:
             parts.append(_p(f"DA_KneePost_{sx_k:.1f}_{gy:.1f}", mp.bm_beam((sx_k, gy, 3.90), (sx_k, gy, 11.35), 0.24, 0.24), iron, col, 0.01))
             parts.append(_p(f"DA_KneeDiag_{sx_k:.1f}_{gy:.1f}", mp.bm_beam((sx_k, gy, 9.20), (sx_k * 0.65, gy, 11.35), 0.16, 0.16), iron, col, 0.008))
     # Gated upper gallery railings leaving open 3.40m center catwalk boarding gates on East & West (Y in [-1.30, +2.10])
+    # AND a clean 1.20m boarding gate on the East (+X) side at Y in [-5.60, -4.40] for DA_UpperLadder!
     mp.add_catwalk_railing(
         parts,
-        "DA_UpperRailS",
-        [(-2.68, -1.30, 11.59), (-2.68, -7.15, 11.59), (2.68, -7.15, 11.59), (2.68, -1.30, 11.59)],
+        "DA_UpperRailSW",
+        [(-2.68, -1.30, 11.59), (-2.68, -7.15, 11.59), (2.68, -7.15, 11.59), (2.68, -5.60, 11.59)],
+        iron,
+        col,
+        height=0.98,
+        closed=False,
+    )
+    mp.add_catwalk_railing(
+        parts,
+        "DA_UpperRailSE",
+        [(2.68, -4.40, 11.59), (2.68, -1.30, 11.59)],
         iron,
         col,
         height=0.98,
@@ -604,6 +614,8 @@ def build_distillation_alembic() -> None:
         height=0.98,
         closed=False,
     )
+    # Matching ground-to-lower-terrace (+X East boarding gate, Z=0..3.95m) & terrace-to-upper-gallery (Z=3.92..11.57m) ladders!
+    _add_ladder_run(parts, "DA_LowerLadder", (4.72, -1.35, 0.0), 3.95, "+X", iron, col)
     _add_ladder_run(parts, "DA_UpperLadder", (2.82, -5.00, 3.92), 7.65, "+X", iron, col)
 
     # 7. Braced Power Truss (0.0, -9.690, 18.725) & Braced Indicator Arm (-0.739, -9.067, 19.456)
@@ -637,6 +649,7 @@ def build_distillation_alembic() -> None:
         ("UCX_SM_FF_DistillationAlembic_Deck", (0.0, 0.40, 11.45), (5.60, 15.40, 0.28)),
         ("UCX_SM_FF_DistillationAlembic_MainStackLow", (0.0, -6.20, 6.575), (2.90, 2.90, 5.25)),
         ("UCX_SM_FF_DistillationAlembic_SecStackLow", (0.0, 7.20, 6.375), (2.50, 2.50, 4.85)),
+        ("UCX_SM_FF_DistillationAlembic_UpperLadder", (2.74, -5.00, 7.745), (0.14, 0.72, 7.65)),
     ]
     ucx_bmeshes = [
         ("UCX_SM_FF_DistillationAlembic_RetortFrontLow", mp.bm_cylinder((0.0, -2.65, 7.63), 3.15, 7.36, 8, "Z", radius2=2.00)),

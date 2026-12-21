@@ -1,6 +1,6 @@
 # FantisFactory Backlog & TODO
 
-Active backlog and community suggestions for upcoming **FantisFactory** releases (`v0.9.3+`).
+Active backlog and community suggestions for upcoming **FantisFactory** releases (`v0.9.5+`).
 
 ---
 
@@ -11,7 +11,15 @@ Active backlog and community suggestions for upcoming **FantisFactory** releases
 
 ---
 
-## 2. Recently Completed (Shipped in `v0.6.7`–`v0.9.3`)
+## 2. Recently Completed (Shipped in `v0.6.7`–`v0.9.5`)
+
+- [x] **Valley Cyclops Overhaul, Refinery Ladders, 48-Mesh LOD Fix & Zero-Flicker HUD (`v0.9.5` + `FantisFactoryMedia v1.2.3`):**
+  - Replaced the valley Space Giraffe (Bean) with a rigged high-poly **Cyclops** (`SK_FF_Cyclops`) driven by a native C++ cross-fading `UFFCyclopsAnimInstance`, custom 3D-attenuated Cyclops Roar/Stomp/Hurt/Death SFX, vanilla Bean audio suppression (preserving shoulder bounce), updated Sky Dragon meshes/audio, and regenerated Master Aldric Cyclops/shop/narrative VO lines.
+  - Added solid upper ladder backing collision + East lower ladder + boarding gate on `SM_FF_DistillationAlembic` and fixed mesh-local `BP_LadderComponent` alignment (`FGColoredInstanceMeshProxy` parent, `Yaw = 180°`) so both Refinery ladders climb cleanly.
+  - Clean-reimported 48 static meshes with stale UE5 `OriginalSectionInfoMap` entries (fixing distant LOD roof texture swaps on `SM_FF_TimberSawmill` and 47 other meshes) and hardened `tools/ue_import_pipeline.py`.
+  - Added synchronous `UTextBlock::SetText` / `URichTextBlock::SetText` pre-hooks in `FantisUIThemePatcher.cpp`, eliminating the 5 Hz `"Objective: Build the Space Elevator"` / `"Build the Spire of Ascension"` HUD flicker on dedicated servers and new saves.
+- [x] **1st-Person Fantasy Outfits, Matte Pioneer Cloth, Tatami PBR Overhaul & Trackside Semaphores (`v0.9.4`):**
+  - Built 4 dedicated 72-bone 1st-person fantasy outfit meshes (`SK_FF_Outfit_*_1P`) with outfit-matched matte 1P gloves, eliminated sunlight metallic glare on Pioneer outfits/helmets, regenerated core Tatami PBR materials & seamless 4-way stone/cobble/iron foundations, upgraded Mk.2 Mithril pipes, cleared Personnel Elevator glass glare, and fixed Block/Path Semaphore train clearance.
 
 - [x] **In-House Pioneer Avatar Appearance & Accessories Overhaul (`v0.9.3` + `FantisFactoryIcons v1.2.1`):**
   - 4 full-body 3D fantasy outfits rigged to the vanilla Pioneer skeleton with live Keep Wardrobe cloth tinting (`MM_Cloth_Master`, `0` extra shaders): **High Arcane Archmage** (new default), **Guild Apprentice**, **Steampunk Artificer**, and **Ironclad Guild Knight**, plus clean **Classic Pioneer Suit** fallback — live-switchable in Mod Config without returning to the Main Menu.

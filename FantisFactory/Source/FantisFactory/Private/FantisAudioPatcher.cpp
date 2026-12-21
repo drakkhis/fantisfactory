@@ -1002,6 +1002,14 @@ USoundAttenuation* GetAttenuationPreset(const EFantisAttenuationPreset Preset)
 		S.LPFRadiusMax = 45000.0f;
 		S.LPFFrequencyAtMax = 950.0f;
 		break;
+	case EFantisAttenuationPreset::CyclopsGiant:
+		S.AttenuationShapeExtents = FVector(700.0f, 0.0f, 0.0f);
+		S.FalloffDistance = 9500.0f;
+		S.dBAttenuationAtMax = -40.0f;
+		S.LPFRadiusMin = 1600.0f;
+		S.LPFRadiusMax = 9500.0f;
+		S.LPFFrequencyAtMax = 1400.0f;
+		break;
 	default:
 		break;
 	}
@@ -1180,6 +1188,14 @@ bool IsVanillaMantaAudioEvent(const FString& EventName, const AActor* OwnerActor
 		}
 	}
 	return false;
+}
+
+bool IsVanillaSpaceGiraffeReplacedAudioEvent(const FString& EventName)
+{
+	// Silence vanilla Bean whale-mumble VO, idle sounds, and quadruped footsteps (replaced by Cyclops Roar/Hurt/Death/Stomp),
+	// while preserving Play_SpaceGiraffe_Bounce when jumping on the Cyclops's shoulders.
+	return EventName.Contains(TEXT("SpaceGiraffe"), ESearchCase::IgnoreCase)
+		&& !EventName.Contains(TEXT("Bounce"), ESearchCase::IgnoreCase);
 }
 
 bool IsVanillaOutroAdaVoEventName(const FString& EventName)
@@ -1706,6 +1722,12 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 
 	// 0. Silence all vanilla Manta whale calls and ambient flight loops (replaced by Sky Dragon roars & fire breath).
 	if (IsVanillaMantaAudioEvent(EventName, OwnerActor))
+	{
+		return true;
+	}
+
+	// 0b. Silence vanilla Bean (SpaceGiraffe) VO and quadruped footsteps (replaced by Cyclops SFX; Bounce is preserved).
+	if (IsVanillaSpaceGiraffeReplacedAudioEvent(EventName))
 	{
 		return true;
 	}
@@ -3413,7 +3435,8 @@ void FFantisAudioPatcher::InstallRuntimeHooks()
 				}
 				Scope.Override(AK_INVALID_PLAYING_ID);
 			}
-			else if (IsVanillaMantaAudioEvent(EventName, nullptr))
+			else if (IsVanillaMantaAudioEvent(EventName, nullptr)
+				|| IsVanillaSpaceGiraffeReplacedAudioEvent(EventName))
 			{
 				Scope.Override(AK_INVALID_PLAYING_ID);
 			}

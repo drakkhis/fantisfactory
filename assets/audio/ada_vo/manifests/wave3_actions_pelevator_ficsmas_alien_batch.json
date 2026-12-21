@@ -1712,7 +1712,7 @@
     },
     {
       "id": "MSG_PlayerAction_Kill_Bean_01__seg00",
-      "text": "Must you topple a Tall Timber-Back right outside my window? That thud nearly sloshed spiced pear cordial across my finest brocade sleeve.",
+      "text": "Must you topple a wandering Cyclops right outside my window? That thud nearly sloshed spiced pear cordial across my finest brocade sleeve.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1721,7 +1721,7 @@
     },
     {
       "id": "MSG_PlayerAction_Kill_Bean_02__seg00",
-      "text": "How heroic, hacking down a defenseless Bean-Strider. Next you will duel a mossy boulder and demand a laurel crown from me.",
+      "text": "How heroic, hacking down a harmless one-eyed Cyclops. Next you will duel a mossy boulder and demand a laurel crown from me.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1739,7 +1739,7 @@
     },
     {
       "id": "MSG_PlayerAction_Kill_Bean_04__seg00",
-      "text": "A stilt-legged colossus falls, and dust clouds my balcony view. Wipe the air clear before I miss something actually useful!",
+      "text": "A towering Cyclops falls, and dust clouds my balcony view. Wipe the air clear before I miss something actually useful!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1748,7 +1748,7 @@
     },
     {
       "id": "MSG_PlayerAction_Kill_Bean_05__seg00",
-      "text": "Do Tall Timber-Backs drop Bog Iron or Cut Stone? No? Then stop batting at oversized meadow gourds and haul ore!",
+      "text": "Do valley Cyclopes drop Bog Iron or Cut Stone? No? Then stop pestering simple-minded one-eyed giants and haul ore!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1766,7 +1766,7 @@
     },
     {
       "id": "MSG_PlayerAction_Kill_Bean_07__seg00",
-      "text": "I blessed your Warding Rod for vicious valley threats, not so you could poke a sleepy Timber-Back until it flops over.",
+      "text": "I blessed your Warding Rod for vicious valley threats, not so you could poke a sleepy Cyclops until it keels over.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1784,7 +1784,7 @@
     },
     {
       "id": "MSG_PlayerAction_Kill_Bean_09__seg00",
-      "text": "Should the Council of Nine inquire, that Bean-Strider tripped over its own clumsy hooves. I refuse to claim your senseless savagery.",
+      "text": "Should the Council of Nine inquire, that Cyclops tripped over its own clumsy feet. I refuse to claim your senseless savagery.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1793,7 +1793,7 @@
     },
     {
       "id": "MSG_PlayerAction_Kill_Bean_10__seg00",
-      "text": "Granted, watching a bloated strider tumble like a punctured bladder was mildly amusing, though it adds zero inches to my Spire.",
+      "text": "Granted, watching a lumbering Cyclops tumble down the hillside was mildly amusing, though it adds zero inches to my Spire.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",

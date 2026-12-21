@@ -127,6 +127,10 @@
 #include "Hologram/FGHologram.h"
 #include "InputCoreTypes.h"
 #include "FGManta.h"
+#include "Creature/FGCreature.h"
+#include "Creatures/FFCyclopsAnimInstance.h"
+#include "Components/CapsuleComponent.h"
+#include "PhysicsEngine/PhysicsAsset.h"
 #include "FGPipeConnectionComponent.h"
 #include "FGPortableMiner.h"
 #include "Equipment/FGPortableMinerDispenser.h"
@@ -903,6 +907,7 @@ FDelegateHandle GStartingPodBeginPlayHandle;
 FDelegateHandle GVisualStartingPodSetupAfterHandle;
 FDelegateHandle GStartingPodEndAfterHandle;
 FDelegateHandle GMantaBeginPlayHandle;
+FDelegateHandle GCreatureBeginPlayHandle;
 FDelegateHandle GProjectAssemblyBeginPlayHandle;
 FDelegateHandle GProjectAssemblyEndPlayHandle;
 FDelegateHandle GProjectAssemblyPhaseChangedHandle;
@@ -1079,6 +1084,8 @@ TWeakObjectPtr<UAnimSequence> GCachedDragonGlideAnim;
 TWeakObjectPtr<UStaticMesh> GCachedDragonHatchMesh;
 TWeakObjectPtr<USkeletalMesh> GCachedDragonHatchSkelMesh;
 TWeakObjectPtr<UAnimSequence> GCachedDragonHatchAnim;
+TWeakObjectPtr<USkeletalMesh> GCachedCyclopsMesh;
+TWeakObjectPtr<UClass> GCachedSpaceGiraffeClass;
 TWeakObjectPtr<UStaticMesh> GCachedSpireP2AstrolabeMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpireP3ButtressesMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpireP3AstrolabeOuterMesh;
@@ -1202,6 +1209,7 @@ bool GbAppliedIndicatorLanternOverride = false;
 bool GbAppliedEquipmentCaches = false;
 bool GbAppliedVehicleCaches = false;
 bool GbAppliedMantaDragon = false;
+bool GbAppliedSpaceGiraffeCyclops = false;
 bool GbAppliedShopTierSkins = false;
 bool GbAppliedThatchRoofMatIcon = false;
 bool GbAppliedSlateRoofMatIcon = false;
@@ -9620,6 +9628,12 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		};
 		O.bSuppressDecoratorFogPlanes = true;
 		O.bVerifyLadderOverlap = true;
+		O.bOverrideLadderTransform = true;
+		// BP_LadderComponent* on Build_OilRefinery are parented to FGColoredInstanceMeshProxy (mesh-local space:
+		// UE = (+bx*100, -by*100, +bz*100), Yaw=180 on +X flank so local +X / mWallDirection points inward!).
+		O.LadderRelativeLocation = FVector(302.0, 500.0, 775.0);
+		O.LadderRelativeRotation = FRotator(0.0, 180.0, 0.0);
+		O.LadderBoxExtent = FVector(45.0, 42.0, 385.0);
 		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
 		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
 		Items.Add(MoveTemp(O));
@@ -11957,6 +11971,13 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			{
 				OnMantaBeginPlay(Self);
 			});
+		GCreatureBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGCreature,
+			BeginPlay,
+			[](AFGCreature* Self)
+			{
+				OnCreatureBeginPlay(Self);
+			});
 		GProjectAssemblyBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGProjectAssembly,
 			BeginPlay,
@@ -12504,6 +12525,11 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGManta, BeginPlay, GMantaBeginPlayHandle);
 			GMantaBeginPlayHandle.Reset();
 		}
+		if (GCreatureBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGCreature, BeginPlay, GCreatureBeginPlayHandle);
+			GCreatureBeginPlayHandle.Reset();
+		}
 		if (GProjectAssemblyBeginPlayHandle.IsValid())
 		{
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGProjectAssembly, BeginPlay, GProjectAssemblyBeginPlayHandle);
@@ -12701,6 +12727,9 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedDragonHatchMesh.Reset();
 	GCachedDragonHatchSkelMesh.Reset();
 	GCachedDragonHatchAnim.Reset();
+	GCachedCyclopsMesh.Reset();
+	GCachedSpaceGiraffeClass.Reset();
+	GbAppliedSpaceGiraffeCyclops = false;
 	GCachedSpireP2AstrolabeMesh.Reset();
 	GCachedSpireP3ButtressesMesh.Reset();
 	GCachedSpireP3AstrolabeOuterMesh.Reset();
@@ -13187,6 +13216,252 @@ bool ApplyMantaDragonOverride()
 void FFantisVisualPatcher::OnMantaBeginPlay(AFGManta* Manta)
 {
 	OnMantaBeginPlayInternal(Manta);
+}
+
+// ============================================================================
+// Bean (Char_SpaceGiraffe) -> Cyclops Replacement
+// ============================================================================
+namespace
+{
+// Retargeted hunched Idle standing height is 4.185 m (upright Roar/Walk ~4.5 m) vs vanilla Bean ~12.58 m -> 2.85x matches Bean skyline height.
+constexpr float kCyclopsScale = 2.85f;
+// SK_FF_Cyclops faces UE +Y (same as vanilla CharacterMesh0), so Yaw=-90 aligns face to Actor +X forward.
+constexpr float kCyclopsYawFixDeg = -90.0f;
+// Matches vanilla CharacterMesh0 Z offset so feet sit flush with bottom of CollisionCylinder (HalfHeight=140 cm).
+constexpr float kCyclopsMeshOffsetZ = -142.0f;
+// Bounce Capsule in CharacterMesh0 local space (inherits kCyclopsScale=2.85x):
+// Z=340 cm local -> world Z = -142 + 340*2.85 = +827 cm; HalfHeight=120 (~342 cm world), Radius=115 (~328 cm world)
+// spanning upper torso/shoulders/head (~4.8 m..11.7 m above ground, wider than shoulder physics bodies) so jumping on him bounces cleanly.
+const FVector kCyclopsBounceCapsuleLocalLoc(0.0f, 0.0f, 340.0f);
+constexpr float kCyclopsBounceCapsuleLocalRadius = 115.0f;
+constexpr float kCyclopsBounceCapsuleLocalHalfHeight = 120.0f;
+
+bool EnsureCyclopsAssetsLoaded(USkeletalMesh*& OutCyclopsMesh)
+{
+	if (!GCachedCyclopsMesh.IsValid())
+	{
+		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactory/Creatures/Cyclops/SK_FF_Cyclops.SK_FF_Cyclops")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Loaded);
+			for (const FSkeletalMaterial& Slot : Loaded->GetMaterials())
+			{
+				FFantisFactoryModule::KeepAssetAlive(Slot.MaterialInterface);
+			}
+			GCachedCyclopsMesh = Loaded;
+		}
+	}
+	TArray<UAnimSequence*> Anims;
+	const bool bAnimsReady = UFFCyclopsAnimInstance::LoadAllCyclopsAnims(Anims);
+	OutCyclopsMesh = GCachedCyclopsMesh.Get();
+	return IsValid(OutCyclopsMesh) && bAnimsReady;
+}
+
+UClass* GetSpaceGiraffeClass()
+{
+	if (!GCachedSpaceGiraffeClass.IsValid())
+	{
+		if (UClass* Loaded = LoadObject<UClass>(nullptr, TEXT("/Game/FactoryGame/Character/Creature/Wildlife/SpaceGiraffe/Char_SpaceGiraffe.Char_SpaceGiraffe_C")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Loaded);
+			GCachedSpaceGiraffeClass = Loaded;
+		}
+	}
+	return GCachedSpaceGiraffeClass.Get();
+}
+
+void PatchCyclopsCharacterProperties(UObject* TargetObj)
+{
+	if (!IsValid(TargetObj))
+	{
+		return;
+	}
+	UClass* ObjClass = TargetObj->GetClass();
+	if (FArrayProperty* FeetProp = FindFProperty<FArrayProperty>(ObjClass, TEXT("mFeetNames")))
+	{
+		if (CastField<FNameProperty>(FeetProp->Inner))
+		{
+			if (TArray<FName>* FeetArr = FeetProp->ContainerPtrToValuePtr<TArray<FName>>(TargetObj))
+			{
+				FeetArr->Reset();
+				FeetArr->Add(FName(TEXT("CYCLOPS_-L-Foot")));
+				FeetArr->Add(FName(TEXT("CYCLOPS_-R-Foot")));
+			}
+		}
+	}
+	if (FNameProperty* RagdollBoneProp = FindFProperty<FNameProperty>(ObjClass, TEXT("mRagdollMeshPhysicsBoneName")))
+	{
+		RagdollBoneProp->SetPropertyValue_InContainer(TargetObj, FName(TEXT("CYCLOPS_-Pelvis")));
+	}
+}
+
+void ConfigureCyclopsSkeletalComponent(USkeletalMeshComponent* Skel, USkeletalMesh* CyclopsMesh, const bool bLiveInstance)
+{
+	if (!IsValid(Skel) || !IsValid(CyclopsMesh))
+	{
+		return;
+	}
+	Skel->SetSkeletalMesh(CyclopsMesh, true);
+	Skel->EmptyOverrideMaterials();
+	if (UPhysicsAsset* PhysAsset = CyclopsMesh->GetPhysicsAsset())
+	{
+		FFantisFactoryModule::KeepAssetAlive(PhysAsset);
+		Skel->SetPhysicsAsset(PhysAsset, bLiveInstance);
+	}
+	// Ensure animated PhysicsAsset bodies act as a full weapon/melee/projectile/pawn hitbox.
+	// Vanilla Char_SpaceGiraffe's Ragdoll profile ignores ECC_Visibility (Woodcutter's Axe) and ECC_Pawn.
+	Skel->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	Skel->SetCollisionObjectType(ECC_PhysicsBody);
+	Skel->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);        // Melee sweeps & line traces
+	Skel->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);              // Solid body collision against Pioneer
+	Skel->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block); // Projectile (Rebar / Bolts / Nobelisk)
+	Skel->SetCollisionResponseToChannel(ECC_GameTraceChannel6, ECR_Block); // WeaponInstantHit (Zapper / Basher / Rifle)
+	Skel->SetRelativeLocation(FVector(0.0f, 0.0f, kCyclopsMeshOffsetZ));
+	Skel->SetRelativeRotation(FRotator(0.0f, kCyclopsYawFixDeg, 0.0f));
+	Skel->SetRelativeScale3D(FVector(kCyclopsScale));
+	if (bLiveInstance)
+	{
+		Skel->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+		Skel->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+		Skel->SetAnimInstanceClass(UFFCyclopsAnimInstance::StaticClass());
+		Skel->InitAnim(true);
+		Skel->RecreatePhysicsState();
+	}
+	else
+	{
+		Skel->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+		Skel->AnimClass = UFFCyclopsAnimInstance::StaticClass();
+	}
+}
+
+void ConfigureCyclopsBounceCapsule(UCapsuleComponent* Cap, USkeletalMeshComponent* MeshComp, const bool bLiveInstance)
+{
+	if (!IsValid(Cap))
+	{
+		return;
+	}
+	if (bLiveInstance && IsValid(MeshComp))
+	{
+		if (Cap->GetAttachParent() != MeshComp || Cap->GetAttachSocketName() != NAME_None)
+		{
+			Cap->AttachToComponent(MeshComp, FAttachmentTransformRules::KeepRelativeTransform, NAME_None);
+		}
+	}
+	Cap->SetCapsuleSize(kCyclopsBounceCapsuleLocalRadius, kCyclopsBounceCapsuleLocalHalfHeight, bLiveInstance);
+	Cap->SetRelativeLocation(kCyclopsBounceCapsuleLocalLoc);
+	Cap->SetRelativeRotation(FRotator::ZeroRotator);
+}
+
+bool ApplySpaceGiraffeCyclopsOverride()
+{
+	USkeletalMesh* CyclopsMesh = nullptr;
+	UClass* GiraffeClass = GetSpaceGiraffeClass();
+	UBlueprintGeneratedClass* GiraffeBPGC = Cast<UBlueprintGeneratedClass>(GiraffeClass);
+	if (!EnsureCyclopsAssetsLoaded(CyclopsMesh) || !IsValid(GiraffeClass))
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("BeanCyclops: assets/class not ready (mesh=%d giraffe=%d); will retry."),
+			IsValid(CyclopsMesh), IsValid(GiraffeClass));
+		return false;
+	}
+
+	bool bPatchedMesh = false;
+	if (ACharacter* GiraffeCDO = Cast<ACharacter>(GiraffeClass->GetDefaultObject()))
+	{
+		PatchCyclopsCharacterProperties(GiraffeCDO);
+		if (USkeletalMeshComponent* MeshCDO = GiraffeCDO->GetMesh())
+		{
+			ConfigureCyclopsSkeletalComponent(MeshCDO, CyclopsMesh, false);
+			bPatchedMesh = true;
+		}
+	}
+
+	int32 CapsulesPatched = 0;
+	if (IsValid(GiraffeBPGC) && GiraffeBPGC->SimpleConstructionScript)
+	{
+		for (USCS_Node* Node : GiraffeBPGC->SimpleConstructionScript->GetAllNodes())
+		{
+			if (!IsValid(Node))
+			{
+				continue;
+			}
+			UActorComponent* Template = Node->GetActualComponentTemplate(GiraffeBPGC);
+			if (!Template)
+			{
+				Template = Node->ComponentTemplate;
+			}
+			if (UCapsuleComponent* Cap = Cast<UCapsuleComponent>(Template))
+			{
+				if (Node->GetVariableName() == FName(TEXT("Capsule")) || Node->AttachToName == FName(TEXT("spine_02")))
+				{
+					Node->AttachToName = NAME_None;
+					ConfigureCyclopsBounceCapsule(Cap, nullptr, false);
+					Node->CookedComponentInstancingData.bHasValidCookedData = false;
+					++CapsulesPatched;
+				}
+			}
+		}
+		for (auto& Pair : GiraffeBPGC->CookedComponentInstancingData)
+		{
+			Pair.Value.bHasValidCookedData = false;
+		}
+	}
+
+	UE_LOG(LogFantisFactory, Log, TEXT("BeanCyclops: patched Char_SpaceGiraffe CDO/SCS (mesh=%d, bounceCapsules=%d, scale=%.2f)."),
+		bPatchedMesh ? 1 : 0, CapsulesPatched, kCyclopsScale);
+	return bPatchedMesh;
+}
+
+void OnCreatureBeginPlayInternal(AFGCreature* Creature)
+{
+	if (!IsValid(Creature) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	UClass* GiraffeClass = GetSpaceGiraffeClass();
+	if (!IsValid(GiraffeClass) || !Creature->IsA(GiraffeClass))
+	{
+		return;
+	}
+
+	USkeletalMesh* CyclopsMesh = nullptr;
+	if (!EnsureCyclopsAssetsLoaded(CyclopsMesh))
+	{
+		return;
+	}
+
+	PatchCyclopsCharacterProperties(Creature);
+	USkeletalMeshComponent* MeshComp = Creature->GetMesh();
+	if (IsValid(MeshComp))
+	{
+		ConfigureCyclopsSkeletalComponent(MeshComp, CyclopsMesh, true);
+	}
+
+	int32 BounceCapsulesPatched = 0;
+	TArray<UCapsuleComponent*> Capsules;
+	Creature->GetComponents<UCapsuleComponent>(Capsules);
+	for (UCapsuleComponent* Cap : Capsules)
+	{
+		if (!IsValid(Cap) || Cap == Creature->GetCapsuleComponent())
+		{
+			continue;
+		}
+		if (Cap->GetName().Contains(TEXT("Capsule")) || Cap->GetAttachSocketName() == FName(TEXT("spine_02")))
+		{
+			ConfigureCyclopsBounceCapsule(Cap, MeshComp, true);
+			++BounceCapsulesPatched;
+		}
+	}
+
+	UE_LOG(LogFantisFactory, Log, TEXT("BeanCyclops: OnCreatureBeginPlay patched '%s' (mesh=%d, physBodies=%d, bounceCapsules=%d)."),
+		*Creature->GetName(),
+		IsValid(MeshComp) ? 1 : 0,
+		IsValid(MeshComp) ? MeshComp->Bodies.Num() : 0,
+		BounceCapsulesPatched);
+}
+} // namespace
+
+void FFantisVisualPatcher::OnCreatureBeginPlay(AFGCreature* Creature)
+{
+	OnCreatureBeginPlayInternal(Creature);
 }
 
 // ============================================================================
@@ -15326,6 +15601,10 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 		{
 			GbAppliedMantaDragon = true;
 		}
+		if (!GbAppliedSpaceGiraffeCyclops && ApplySpaceGiraffeCyclopsOverride())
+		{
+			GbAppliedSpaceGiraffeCyclops = true;
+		}
 	}
 #endif
 	if (!GbAppliedElevatorVisuals && ApplyElevatorVisualOverrides())
@@ -15948,6 +16227,40 @@ bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent* SMC, c
 	return false;
 }
 
+void ResolveLadderTransformForComponent(
+	const UFGLadderComponent* LadderComp,
+	const FFantisResolvedOverride& Resolved,
+	FVector& OutLoc,
+	FRotator& OutRot,
+	FVector& OutExtent,
+	bool& bOutDisable)
+{
+	OutLoc = Resolved.LadderRelativeLocation;
+	OutRot = Resolved.LadderRelativeRotation;
+	OutExtent = Resolved.LadderBoxExtent;
+	bOutDisable = false;
+
+	static const FName kDistillationAlembicId(TEXT("Stage5_DistillationAlembic"));
+	if (Resolved.Id == kDistillationAlembicId && IsValid(LadderComp))
+	{
+		// Build_OilRefinery has 3 BP_LadderComponents parented to FGColoredInstanceMeshProxy (mesh-local space!):
+		//   BP_LadderComponent  -> DA_UpperLadder (Blender (+2.82, -5.00, Z=3.92..11.57) -> MeshLocal (+302, +500, 775), Yaw=180)
+		//   BP_LadderComponent1 -> DA_LowerLadder (Blender (+4.72, -1.35, Z=0.00..3.95)  -> MeshLocal (+492, +135, 198), Yaw=180)
+		//   BP_LadderComponent2 -> disable unused vanilla upper roof hop
+		const FString CompName = LadderComp->GetName();
+		if (CompName.Contains(TEXT("LadderComponent2"), ESearchCase::IgnoreCase))
+		{
+			bOutDisable = true;
+		}
+		else if (CompName.Contains(TEXT("LadderComponent1"), ESearchCase::IgnoreCase))
+		{
+			OutLoc = FVector(492.0, 135.0, 198.0);
+			OutRot = FRotator(0.0, 180.0, 0.0);
+			OutExtent = FVector(45.0, 42.0, 200.0);
+		}
+	}
+}
+
 bool PatchHubCollisionBoxComponent(UBoxComponent* BoxComp, const FFantisResolvedOverride& Resolved)
 {
 	if (!IsValid(BoxComp))
@@ -15976,10 +16289,33 @@ bool PatchHubCollisionBoxComponent(UBoxComponent* BoxComp, const FFantisResolved
 	{
 		if (UFGLadderComponent* LadderComp = Cast<UFGLadderComponent>(BoxComp))
 		{
-			const bool bNeedsLoc = !LadderComp->GetRelativeLocation().Equals(Resolved.LadderRelativeLocation, 0.5f);
-			const bool bNeedsRot = !LadderComp->GetRelativeRotation().Equals(Resolved.LadderRelativeRotation, 0.5f);
-			const bool bNeedsExtent = !Resolved.LadderBoxExtent.IsNearlyZero()
-				&& !LadderComp->GetUnscaledBoxExtent().Equals(Resolved.LadderBoxExtent, 0.5f);
+			FVector TargetLoc;
+			FRotator TargetRot;
+			FVector TargetExtent;
+			bool bDisableLadder = false;
+			ResolveLadderTransformForComponent(LadderComp, Resolved, TargetLoc, TargetRot, TargetExtent, bDisableLadder);
+			if (bDisableLadder)
+			{
+				const bool bChanged = LadderComp->GetCollisionEnabled() != ECollisionEnabled::NoCollision
+					|| LadderComp->GetGenerateOverlapEvents()
+					|| !LadderComp->GetUnscaledBoxExtent().IsNearlyZero(0.1f);
+				LadderComp->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+				LadderComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				LadderComp->SetGenerateOverlapEvents(false);
+				if (LadderComp->IsRegistered())
+				{
+					LadderComp->SetBoxExtent(FVector::ZeroVector, false);
+				}
+				else
+				{
+					LadderComp->InitBoxExtent(FVector::ZeroVector);
+				}
+				return bChanged;
+			}
+			const bool bNeedsLoc = !LadderComp->GetRelativeLocation().Equals(TargetLoc, 0.5f);
+			const bool bNeedsRot = !LadderComp->GetRelativeRotation().Equals(TargetRot, 0.5f);
+			const bool bNeedsExtent = !TargetExtent.IsNearlyZero()
+				&& !LadderComp->GetUnscaledBoxExtent().Equals(TargetExtent, 0.5f);
 			if (bNeedsLoc || bNeedsRot || bNeedsExtent)
 			{
 				if (LadderComp->IsRegistered() && LadderComp->Mobility != EComponentMobility::Movable)
@@ -15989,8 +16325,8 @@ bool PatchHubCollisionBoxComponent(UBoxComponent* BoxComp, const FFantisResolved
 				if (bNeedsLoc || bNeedsRot)
 				{
 					LadderComp->SetRelativeLocationAndRotation(
-						Resolved.LadderRelativeLocation,
-						Resolved.LadderRelativeRotation,
+						TargetLoc,
+						TargetRot,
 						false,
 						nullptr,
 						ETeleportType::TeleportPhysics);
@@ -15999,11 +16335,11 @@ bool PatchHubCollisionBoxComponent(UBoxComponent* BoxComp, const FFantisResolved
 				{
 					if (LadderComp->IsRegistered())
 					{
-						LadderComp->SetBoxExtent(Resolved.LadderBoxExtent, true);
+						LadderComp->SetBoxExtent(TargetExtent, true);
 					}
 					else
 					{
-						LadderComp->InitBoxExtent(Resolved.LadderBoxExtent);
+						LadderComp->InitBoxExtent(TargetExtent);
 					}
 				}
 				if (LadderComp->IsRegistered())
@@ -20229,19 +20565,32 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 			{
 				if (Resolved->bOverrideLadderTransform)
 				{
+					FVector TargetLoc;
+					FRotator TargetRot;
+					FVector TargetExtent;
+					bool bDisableLadder = false;
+					ResolveLadderTransformForComponent(LadderComp, *Resolved, TargetLoc, TargetRot, TargetExtent, bDisableLadder);
+					if (bDisableLadder)
+					{
+						LadderComp->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+						LadderComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+						LadderComp->SetGenerateOverlapEvents(false);
+						LadderComp->SetBoxExtent(FVector::ZeroVector, false);
+						continue;
+					}
 					if (LadderComp->Mobility != EComponentMobility::Movable)
 					{
 						LadderComp->SetMobility(EComponentMobility::Movable);
 					}
 					LadderComp->SetRelativeLocationAndRotation(
-						Resolved->LadderRelativeLocation,
-						Resolved->LadderRelativeRotation,
+						TargetLoc,
+						TargetRot,
 						false,
 						nullptr,
 						ETeleportType::TeleportPhysics);
-					if (!Resolved->LadderBoxExtent.IsNearlyZero())
+					if (!TargetExtent.IsNearlyZero())
 					{
-						LadderComp->SetBoxExtent(Resolved->LadderBoxExtent, true);
+						LadderComp->SetBoxExtent(TargetExtent, true);
 					}
 					LadderComp->UpdateComponentToWorld();
 					const FTransform WorldXf = LadderComp->GetComponentTransform();
@@ -26447,6 +26796,7 @@ void FFantisVisualPatcher::PatchStartingPodVisuals(AFGStartingPod*, int32) {}
 void FFantisVisualPatcher::PatchStartingPodCrates(AFGStartingPod*) {}
 void FFantisVisualPatcher::PatchStartingPodBuildGun(AFGStartingPod*) {}
 void FFantisVisualPatcher::OnMantaBeginPlay(AFGManta*) {}
+void FFantisVisualPatcher::OnCreatureBeginPlay(AFGCreature*) {}
 bool FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(UWorld*, bool) { return false; }
 void FFantisVisualPatcher::SetTemporalLeechFieldEnabled(bool) {}
 bool FFantisVisualPatcher::IsTemporalLeechFieldEnabled() { return false; }

@@ -2857,13 +2857,13 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/Creatures/MSG_PlayerAction_Kill_Bean_01.MSG_PlayerAction_Kill_Bean_01",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Apprentice Has Slain a Bean",
-      "message": "Must you topple a Tall Timber-Back right outside my window? That thud nearly sloshed spiced pear cordial across my finest brocade sleeve.",
+      "title": "Apprentice Has Slain a Cyclops",
+      "message": "Must you topple a wandering Cyclops right outside my window? That thud nearly sloshed spiced pear cordial across my finest brocade sleeve.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Must you topple a Tall Timber-Back right outside my window? That thud nearly sloshed spiced pear cordial across my finest brocade sleeve."
+          "text": "Must you topple a wandering Cyclops right outside my window? That thud nearly sloshed spiced pear cordial across my finest brocade sleeve."
         }
       ]
     },
@@ -2872,13 +2872,13 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/Creatures/MSG_PlayerAction_Kill_Bean_02.MSG_PlayerAction_Kill_Bean_02",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Apprentice Has Slain a Bean",
-      "message": "How heroic, hacking down a defenseless Bean-Strider. Next you will duel a mossy boulder and demand a laurel crown from me.",
+      "title": "Apprentice Has Slain a Cyclops",
+      "message": "How heroic, hacking down a harmless one-eyed Cyclops. Next you will duel a mossy boulder and demand a laurel crown from me.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "How heroic, hacking down a defenseless Bean-Strider. Next you will duel a mossy boulder and demand a laurel crown from me."
+          "text": "How heroic, hacking down a harmless one-eyed Cyclops. Next you will duel a mossy boulder and demand a laurel crown from me."
         }
       ]
     },
@@ -2887,7 +2887,7 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/Creatures/MSG_PlayerAction_Kill_Bean_03.MSG_PlayerAction_Kill_Bean_03",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Apprentice Has Slain a Bean",
+      "title": "Apprentice Has Slain a Cyclops",
       "message": "Wonderful. If Archmage Vaelen hears my underling bullies peaceful valley beasts, I shall never hear the end of it at supper.",
       "subtitles": [
         {
@@ -2902,13 +2902,13 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/Creatures/MSG_PlayerAction_Kill_Bean_04.MSG_PlayerAction_Kill_Bean_04",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Apprentice Has Slain a Bean",
-      "message": "A stilt-legged colossus falls, and dust clouds my balcony view. Wipe the air clear before I miss something actually useful!",
+      "title": "Apprentice Has Slain a Cyclops",
+      "message": "A towering Cyclops falls, and dust clouds my balcony view. Wipe the air clear before I miss something actually useful!",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "A stilt-legged colossus falls, and dust clouds my balcony view. Wipe the air clear before I miss something actually useful!"
+          "text": "A towering Cyclops falls, and dust clouds my balcony view. Wipe the air clear before I miss something actually useful!"
         }
       ]
     },
@@ -2917,13 +2917,13 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/Creatures/MSG_PlayerAction_Kill_Bean_05.MSG_PlayerAction_Kill_Bean_05",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Apprentice Has Slain a Bean",
-      "message": "Do Tall Timber-Backs drop Bog Iron or Cut Stone? No? Then stop batting at oversized meadow gourds and haul ore!",
+      "title": "Apprentice Has Slain a Cyclops",
+      "message": "Do valley Cyclopes drop Bog Iron or Cut Stone? No? Then stop pestering simple-minded one-eyed giants and haul ore!",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Do Tall Timber-Backs drop Bog Iron or Cut Stone? No? Then stop batting at oversized meadow gourds and haul ore!"
+          "text": "Do valley Cyclopes drop Bog Iron or Cut Stone? No? Then stop pestering simple-minded one-eyed giants and haul ore!"
         }
       ]
     },
@@ -2932,7 +2932,7 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/Creatures/MSG_PlayerAction_Kill_Bean_06.MSG_PlayerAction_Kill_Bean_06",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Apprentice Has Slain a Bean",
+      "title": "Apprentice Has Slain a Cyclops",
       "message": "Lady Morwenna keeps taxidermied beasts in her parlor, yet even she would find your slaughter of that harmless giant downright tacky.",
       "subtitles": [
         {
@@ -2947,13 +2947,13 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/Creatures/MSG_PlayerAction_Kill_Bean_07.MSG_PlayerAction_Kill_Bean_07",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Apprentice Has Slain a Bean",
-      "message": "I blessed your Warding Rod for vicious valley threats, not so you could poke a sleepy Timber-Back until it flops over.",
+      "title": "Apprentice Has Slain a Cyclops",
+      "message": "I blessed your Warding Rod for vicious valley threats, not so you could poke a sleepy Cyclops until it keels over.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "I blessed your Warding Rod for vicious valley threats, not so you could poke a sleepy Timber-Back until it flops over."
+          "text": "I blessed your Warding Rod for vicious valley threats, not so you could poke a sleepy Cyclops until it keels over."
         }
       ]
     },
@@ -2962,7 +2962,7 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/Creatures/MSG_PlayerAction_Kill_Bean_08.MSG_PlayerAction_Kill_Bean_08",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Apprentice Has Slain a Bean",
+      "title": "Apprentice Has Slain a Cyclops",
       "message": "Did you hear that mournful bellow? It rattled three silver teacups right off my High Sanctum sideboard during my midday rest.",
       "subtitles": [
         {
@@ -2977,13 +2977,13 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/Creatures/MSG_PlayerAction_Kill_Bean_09.MSG_PlayerAction_Kill_Bean_09",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Apprentice Has Slain a Bean",
-      "message": "Should the Council of Nine inquire, that Bean-Strider tripped over its own clumsy hooves. I refuse to claim your senseless savagery.",
+      "title": "Apprentice Has Slain a Cyclops",
+      "message": "Should the Council of Nine inquire, that Cyclops tripped over its own clumsy feet. I refuse to claim your senseless savagery.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Should the Council of Nine inquire, that Bean-Strider tripped over its own clumsy hooves. I refuse to claim your senseless savagery."
+          "text": "Should the Council of Nine inquire, that Cyclops tripped over its own clumsy feet. I refuse to claim your senseless savagery."
         }
       ]
     },
@@ -2992,13 +2992,13 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/Creatures/MSG_PlayerAction_Kill_Bean_10.MSG_PlayerAction_Kill_Bean_10",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Apprentice Has Slain a Bean",
-      "message": "Granted, watching a bloated strider tumble like a punctured bladder was mildly amusing, though it adds zero inches to my Spire.",
+      "title": "Apprentice Has Slain a Cyclops",
+      "message": "Granted, watching a lumbering Cyclops tumble down the hillside was mildly amusing, though it adds zero inches to my Spire.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Granted, watching a bloated strider tumble like a punctured bladder was mildly amusing, though it adds zero inches to my Spire."
+          "text": "Granted, watching a lumbering Cyclops tumble down the hillside was mildly amusing, though it adds zero inches to my Spire."
         }
       ]
     },
@@ -3007,7 +3007,7 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/PlayerActions/Creatures/MSG_PlayerAction_Kill_Bean_11.MSG_PlayerAction_Kill_Bean_11",
       "category": "PlayerActions",
       "audioMode": "custom_full",
-      "title": "Apprentice Has Slain a Bean",
+      "title": "Apprentice Has Slain a Cyclops",
       "message": "Leave that carcass miles from the Keep, Apprentice. One whiff of damp beast-hide on your boots and I revoke hearth privileges.",
       "subtitles": [
         {

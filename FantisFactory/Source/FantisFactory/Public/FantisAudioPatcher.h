@@ -79,7 +79,8 @@ enum class EFantisAttenuationPreset : uint8
 	Belt,
 	DistantBell,
 	Boombox3D,
-	SkyDragon
+	SkyDragon,
+	CyclopsGiant
 };
 
 /**

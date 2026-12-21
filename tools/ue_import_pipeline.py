@@ -123,6 +123,13 @@ def validate_manifest(manifest_path: Path) -> int:
         if "fbx" in sk and not (REPO_ROOT / sk["fbx"]).exists():
             errors.append(f"Missing skeletal FBX file: {REPO_ROOT / sk['fbx']}")
 
+    for anim in data.get("anim_sequences", []):
+        for key in ("name", "dest_folder", "fbx", "skeleton"):
+            if key not in anim:
+                errors.append(f"AnimSequence entry missing '{key}': {anim}")
+        if "fbx" in anim and not (REPO_ROOT / anim["fbx"]).exists():
+            errors.append(f"Missing animation FBX file: {REPO_ROOT / anim['fbx']}")
+
     for sw in data.get("sound_waves", []):
         for key in ("name", "dest_folder", "wav"):
             if key not in sw:
@@ -184,6 +191,7 @@ def validate_manifest(manifest_path: Path) -> int:
         f"{len(data.get('icons', []))} icons, "
         f"{len(data.get('meshes', []))} meshes, "
         f"{len(data.get('skeletal_meshes', []))} skeletal meshes, "
+        f"{len(data.get('anim_sequences', []))} anim sequences, "
         f"{len(data.get('sound_waves', []))} sound_waves."
     )
     return 0
@@ -1509,16 +1517,24 @@ def run_ue_import(manifest_path: Path) -> None:
         slot_map = mesh_spec.get("materials", {})
 
         clean_reimport = import_lods
-        if not clean_reimport and slot_map and unreal.EditorAssetLibrary.does_asset_exist(target_asset_path):
+        if not clean_reimport and unreal.EditorAssetLibrary.does_asset_exist(target_asset_path):
             existing_mesh = unreal.EditorAssetLibrary.load_asset(target_asset_path)
             if isinstance(existing_mesh, unreal.StaticMesh):
-                existing_slots = {str(s.material_slot_name) for s in existing_mesh.get_editor_property("static_materials")}
-                if any(s not in slot_map for s in existing_slots):
-                    unreal.log(
-                        f"[FantisFactory] Clean-reimporting {mesh_spec['name']}: slot list changed "
-                        f"({sorted(existing_slots)} -> {sorted(slot_map.keys())})"
-                    )
+                # Check if any /FantisFactory Blueprint hard-references this mesh; if not (all C++-loaded meshes),
+                # always clean-reimport so UE5 never preserves a stale OriginalSectionInfoMap on LOD1..N!
+                ar = unreal.AssetRegistryHelpers.get_asset_registry()
+                refs = ar.get_referencers(target_asset_path, unreal.AssetRegistryDependencyOptions()) or []
+                bp_refs = [str(r) for r in refs if str(r).startswith("/FantisFactory")]
+                if not bp_refs:
                     clean_reimport = True
+                elif slot_map:
+                    existing_slots = {str(s.material_slot_name) for s in existing_mesh.get_editor_property("static_materials")}
+                    if any(s not in slot_map for s in existing_slots):
+                        unreal.log(
+                            f"[FantisFactory] Clean-reimporting {mesh_spec['name']}: slot list changed "
+                            f"({sorted(existing_slots)} -> {sorted(slot_map.keys())})"
+                        )
+                        clean_reimport = True
 
         # Clean-reimport custom FBX LodGroup or changed-slot meshes so stale UE slots/LODs never persist
         if clean_reimport and unreal.EditorAssetLibrary.does_asset_exist(target_asset_path):
@@ -1587,6 +1603,23 @@ def run_ue_import(manifest_path: Path) -> None:
 
         mesh.set_editor_property("light_map_coordinate_index", 1)
         mesh.set_editor_property("light_map_resolution", int(mesh_spec.get("lightmap_res", 128)))
+
+        # Always rebuild auto-generated LOD1..N fresh from LOD0 on re-import so UE5 never preserves
+        # stale LOD1..N SectionInfoMap material slot indices when Blender slot order changes!
+        if not import_lods:
+            sm_sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+            target_lod_group = str(mesh_spec.get("lod_group", "LargeProp"))
+            if target_lod_group != "None":
+                sm_sub.set_lod_group(mesh, "None", rebuild_immediately=False)
+                sm_sub.remove_lods(mesh)
+                sm_sub.set_lod_group(mesh, target_lod_group, rebuild_immediately=True)
+            else:
+                s0_slots = [sm_sub.get_lod_material_slot(mesh, 0, s) for s in range(mesh.get_num_sections(0))]
+                for lod_i in range(1, mesh.get_num_lods()):
+                    if mesh.get_num_sections(lod_i) == len(s0_slots):
+                        for sec_i, slot_i in enumerate(s0_slots):
+                            if sm_sub.get_lod_material_slot(mesh, lod_i, sec_i) != slot_i:
+                                sm_sub.set_lod_material_slot(mesh, slot_i, lod_i, sec_i)
 
         for existing_sock in mesh.get_sockets_by_tag(""):
             existing_sock.set_editor_property("relative_scale", unreal.Vector(1.0, 1.0, 1.0))
@@ -1728,6 +1761,65 @@ def run_ue_import(manifest_path: Path) -> None:
         unreal.log(
             f"[FantisFactory] Imported SkeletalMesh {sk_spec['name']}: BoxExtent=({ext.x:.1f}, {ext.y:.1f}, {ext.z:.1f}) cm, "
             f"Skeleton={sk_asset.get_path_name() if sk_asset else None}, Bones={len(bone_names)} {bone_names[:12]}, AnimSequences={anims}"
+        )
+
+    for anim_spec in data.get("anim_sequences", []):
+        target_asset_path = f"{anim_spec['dest_folder']}/{anim_spec['name']}"
+        if unreal.EditorAssetLibrary.does_asset_exist(target_asset_path):
+            unreal.EditorAssetLibrary.delete_asset(target_asset_path)
+        skel_path = anim_spec["skeleton"]
+        skel_asset = unreal.EditorAssetLibrary.load_asset(skel_path)
+        if skel_asset is None:
+            raise RuntimeError(f"Failed to load target skeleton '{skel_path}' for AnimSequence {anim_spec['name']}")
+
+        options = unreal.FbxImportUI()
+        options.set_editor_property("import_mesh", False)
+        options.set_editor_property("import_as_skeletal", False)
+        options.set_editor_property("import_animations", True)
+        options.set_editor_property("create_physics_asset", False)
+        options.set_editor_property("import_materials", False)
+        options.set_editor_property("import_textures", False)
+        options.set_editor_property("automated_import_should_detect_type", False)
+        options.set_editor_property("mesh_type_to_import", unreal.FBXImportType.FBXIT_ANIMATION)
+        options.set_editor_property("skeleton", skel_asset)
+        anim_data = options.get_editor_property("anim_sequence_import_data")
+        anim_data.set_editor_property("import_bone_tracks", True)
+        anim_data.set_editor_property("convert_scene_unit", False)
+        anim_data.set_editor_property("import_uniform_scale", float(anim_spec.get("scale", 1.0)))
+        rot = anim_spec.get("import_rotation", [0.0, 0.0, 0.0])
+        anim_data.set_editor_property(
+            "import_rotation",
+            unreal.Rotator(pitch=float(rot[0]), yaw=float(rot[1]), roll=float(rot[2])),
+        )
+        anim_data.set_editor_property(
+            "animation_length",
+            unreal.FBXAnimationLengthImportType.FBXALIT_EXPORTED_TIME,
+        )
+
+        task = unreal.AssetImportTask()
+        task.filename = str(REPO_ROOT / anim_spec["fbx"])
+        task.destination_path = anim_spec["dest_folder"]
+        task.destination_name = anim_spec["name"]
+        task.replace_existing = True
+        task.replace_existing_settings = True
+        task.automated = True
+        task.save = False
+        task.options = options
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+
+        imported = task.get_objects()
+        anim = imported[0] if imported else unreal.EditorAssetLibrary.load_asset(target_asset_path)
+        if not isinstance(anim, unreal.AnimSequence):
+            raise RuntimeError(f"Failed to import AnimSequence {anim_spec['name']} from {anim_spec['fbx']}")
+        if anim.get_name() != anim_spec["name"]:
+            old_path = anim.get_path_name().rsplit(".", 1)[0]
+            unreal.EditorAssetLibrary.rename_asset(old_path, target_asset_path)
+            anim = unreal.EditorAssetLibrary.load_asset(target_asset_path)
+        unreal.EditorAssetLibrary.save_loaded_asset(anim)
+        play_len = float(anim.get_play_length())
+        unreal.log(
+            f"[FantisFactory] Imported AnimSequence {anim_spec['name']}: "
+            f"PlayLength={play_len:.3f}s, Skeleton={skel_path}"
         )
 
     for sw_spec in data.get("sound_waves", []):

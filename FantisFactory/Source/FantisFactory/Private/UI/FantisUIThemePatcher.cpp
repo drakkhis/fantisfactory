@@ -27,6 +27,7 @@
 #include "Components/EditableText.h"
 #include "Components/EditableTextBox.h"
 #include "Components/Image.h"
+#include "Components/PanelWidget.h"
 #include "Components/ProgressBar.h"
 #include "Components/RetainerBox.h"
 #include "Components/RichTextBlock.h"
@@ -70,6 +71,8 @@ bool GSteampunkUIEnabled = false;
 #if !UE_SERVER
 FDelegateHandle GGameUIConstructHook;
 FDelegateHandle GInteractWidgetInitHook;
+FDelegateHandle GTextBlockSetTextHook;
+FDelegateHandle GRichTextBlockSetTextHook;
 FDelegateHandle GWorldCleanupHandle;
 FDelegateHandle GPostGCHandle;
 FTSTicker::FDelegateHandle GUIAnimTickerHandle;
@@ -1184,6 +1187,76 @@ bool TryNormalizeHeaderFText(const FText& CurText, FText& OutRenamedText)
 	}
 	OutRenamedText = FText::FromString(RenamedFStr);
 	return true;
+}
+
+uint8 ResolveAncestorWidgetFlags(const UWidget* Widget)
+{
+	uint8 Combined = kUIClass_None;
+	if (!IsValid(Widget))
+	{
+		return Combined;
+	}
+	const UUserWidget* UserW = Cast<UUserWidget>(Widget);
+	if (!UserW)
+	{
+		UserW = Widget->GetTypedOuter<UUserWidget>();
+	}
+	for (int32 Depth = 0; Depth < 8 && IsValid(UserW); ++Depth)
+	{
+		Combined |= GetCachedWidgetClassFlags(UserW->GetClass());
+		if ((Combined & kUIClass_PresentationSlideSkip) != 0)
+		{
+			return Combined;
+		}
+		const UUserWidget* NextUserW = nullptr;
+		if (const UPanelWidget* ParentPanel = UserW->GetParent())
+		{
+			NextUserW = ParentPanel->GetTypedOuter<UUserWidget>();
+		}
+		if (!NextUserW)
+		{
+			NextUserW = UserW->GetTypedOuter<UUserWidget>();
+		}
+		if (NextUserW == UserW)
+		{
+			break;
+		}
+		UserW = NextUserW;
+	}
+	return Combined;
+}
+
+bool TryRewriteLiveSetText(const UWidget* Widget, const FText& InText, FText& OutRewritten)
+{
+	if (!IsInGameThread() || !IsValid(Widget) || InText.IsEmpty() || IsArchetypeOrTemplateWidget(Widget))
+	{
+		return false;
+	}
+	const uint8 Flags = ResolveAncestorWidgetFlags(Widget);
+	if ((Flags & kUIClass_PresentationSlideSkip) != 0)
+	{
+		return false;
+	}
+	if ((Flags & kUIClass_ProjectAssembly) != 0)
+	{
+		const FString CurStr = InText.ToString();
+		const FTCHARToUTF8 CurUtf8(*CurStr);
+		const std::string Rewritten = FantisFactoryUI::RewriteProjectAssemblyLaunchText(
+			std::string_view(CurUtf8.Get(), CurUtf8.Length()));
+		const FUTF8ToTCHAR Conv(Rewritten.data(), static_cast<int32>(Rewritten.size()));
+		const FString RewrittenFStr = FString::ConstructFromPtrSize(Conv.Get(), Conv.Length());
+		if (RewrittenFStr != CurStr)
+		{
+			OutRewritten = FText::FromString(RewrittenFStr);
+			return true;
+		}
+		return false;
+	}
+	if ((Flags & kUIClass_AlwaysNormalizeTitles) != 0)
+	{
+		return TryNormalizeHeaderFText(InText, OutRewritten);
+	}
+	return false;
 }
 
 void NormalizeHeaderFTextProperty(UObject* Obj, const TCHAR* PropName)
@@ -2965,6 +3038,36 @@ void FFantisUIThemePatcher::InstallRuntimeHooks()
 			});
 	}
 
+	if (!GTextBlockSetTextHook.IsValid())
+	{
+		GTextBlockSetTextHook = SUBSCRIBE_UOBJECT_METHOD(
+			UTextBlock,
+			SetText,
+			[](TCallScope<void(*)(UTextBlock*, FText)>& Scope, UTextBlock* Self, FText InText)
+			{
+				FText Rewritten;
+				if (TryRewriteLiveSetText(Self, InText, Rewritten))
+				{
+					Scope(Self, Rewritten);
+				}
+			});
+	}
+
+	if (!GRichTextBlockSetTextHook.IsValid())
+	{
+		GRichTextBlockSetTextHook = SUBSCRIBE_UOBJECT_METHOD(
+			URichTextBlock,
+			SetText,
+			[](TCallScope<void(*)(URichTextBlock*, const FText&)>& Scope, URichTextBlock* Self, const FText& InText)
+			{
+				FText Rewritten;
+				if (TryRewriteLiveSetText(Self, InText, Rewritten))
+				{
+					Scope(Self, Rewritten);
+				}
+			});
+	}
+
 	if (!GWorldCleanupHandle.IsValid())
 	{
 		GWorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddStatic(&OnWorldCleanup);
@@ -2996,6 +3099,16 @@ void FFantisUIThemePatcher::UninstallRuntimeHooks()
 	{
 		UNSUBSCRIBE_UOBJECT_METHOD(UFGInteractWidget, Native_Init, GInteractWidgetInitHook);
 		GInteractWidgetInitHook.Reset();
+	}
+	if (GTextBlockSetTextHook.IsValid())
+	{
+		UNSUBSCRIBE_UOBJECT_METHOD(UTextBlock, SetText, GTextBlockSetTextHook);
+		GTextBlockSetTextHook.Reset();
+	}
+	if (GRichTextBlockSetTextHook.IsValid())
+	{
+		UNSUBSCRIBE_UOBJECT_METHOD(URichTextBlock, SetText, GRichTextBlockSetTextHook);
+		GRichTextBlockSetTextHook.Reset();
 	}
 	CancelDeferredThemeSync();
 	if (GUIAnimTickerHandle.IsValid())

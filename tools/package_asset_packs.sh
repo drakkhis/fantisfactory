@@ -66,17 +66,29 @@ package_content_pack() {
   # so FantisFactoryMedia stays 100% C++-free (zero DLLs/SOs).
   if [[ -d "${plugin_dir}/Movies/IntroFrames" ]]; then
     echo "=== Staging Movies/IntroFrames into ${dlc_name} Windows archives ==="
-    if [[ -f "${DIST_DIR}/${dlc_name}-Windows.zip" ]]; then
-      (cd "${plugin_dir}" && zip -q -r -0 "${DIST_DIR}/${dlc_name}-Windows.zip" Movies/IntroFrames)
-    fi
-    if [[ -f "${DIST_DIR}/${dlc_name}.zip" ]]; then
-      local tmp_stage
-      tmp_stage="$(mktemp -d)"
-      mkdir -p "${tmp_stage}/Windows/Movies"
-      cp -a "${plugin_dir}/Movies/IntroFrames" "${tmp_stage}/Windows/Movies/"
-      (cd "${tmp_stage}" && zip -q -r -0 "${DIST_DIR}/${dlc_name}.zip" Windows/Movies/IntroFrames)
-      rm -rf "${tmp_stage}"
-    fi
+    python3 - "${plugin_dir}" "${DIST_DIR}/${dlc_name}-Windows.zip" "${DIST_DIR}/${dlc_name}.zip" <<'PY'
+import pathlib, sys, zipfile
+
+plugin_dir = pathlib.Path(sys.argv[1])
+win_zip = pathlib.Path(sys.argv[2])
+merged_zip = pathlib.Path(sys.argv[3])
+frames_dir = plugin_dir / "Movies" / "IntroFrames"
+files = sorted(p for p in frames_dir.rglob("*") if p.is_file())
+
+def add_files(zip_path: pathlib.Path, prefix: str) -> None:
+    if not zip_path.is_file():
+        return
+    with zipfile.ZipFile(zip_path, "a", compression=zipfile.ZIP_STORED) as zf:
+        existing = set(zf.namelist())
+        for f in files:
+            arcname = f"{prefix}{f.relative_to(plugin_dir).as_posix()}"
+            if arcname not in existing:
+                zf.write(f, arcname)
+
+add_files(win_zip, "")
+add_files(merged_zip, "Windows/")
+print(f"Staged {len(files)} IntroFrames file(s) via Python zipfile.")
+PY
   fi
 
   if [[ -f "${DIST_DIR}/${dlc_name}.zip" ]]; then

@@ -14,6 +14,7 @@ class AFGBuildableRailroadSignal;
 class AFGBuildableSpaceElevator;
 class AFGCrashSiteDebris;
 class AFGCrashSiteDebrisActor;
+class AFGCreature;
 class AFGDropPod;
 class AFGDroneVehicle;
 class AFGBuildableDroneHologram;
@@ -200,6 +201,7 @@ private:
 	static void OnItemPickupSpawnableBeginPlay(AFGItemPickup_Spawnable* Pickup);
 	static void SweepLevelCrashSitesAndPickups(ULevel* Level, UWorld* World);
 	static void OnMantaBeginPlay(AFGManta* Manta);
+	static void OnCreatureBeginPlay(AFGCreature* Creature);
 	static bool PatchFactoryLegsComponent(UFGFactoryLegsComponent* LegsComp, const FFantisResolvedOverride& Resolved);
 	static bool PatchStaticMeshComponent(UStaticMeshComponent* SMC, const FFantisResolvedOverride& Resolved);
 	static bool PatchSkeletalMeshComponent(USkeletalMeshComponent* SkelComp, const FFantisResolvedOverride& Resolved);
