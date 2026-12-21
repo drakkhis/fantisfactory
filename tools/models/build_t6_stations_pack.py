@@ -886,10 +886,10 @@ def build_iron_buffer_stop() -> None:
 
 def _build_semaphore(mesh_name: str, is_path: bool, sign_x: float, icon_stem: str | None) -> None:
     """
-    Exact bounds matching vanilla SM_TrainSignalType01/02:
-      Right-handed (sign_x = +1): X[-0.45, +3.60]
-      Left-handed  (sign_x = -1): X[-3.60, +0.45]
-      Y[-1.10, +1.10], Z[-0.55, +11.05].
+    Exact trackside-clear bounds matching vanilla SM_TrainSignalType01/02:
+      Right-handed (sign_x = +1): trackside post at X = -0.13m, ground rail tie -> +2.90m (Z <= +0.08m),
+        upper lantern head cantilevered inward to X = +1.10m strictly at Z = 8.80..11.35m (above 7.25m trains!).
+      Left-handed  (sign_x = -1): exact mirror across X = 0 (post at X = +0.13m, head at X = -1.10m).
     IMPORTANT: Single M_FF_EmberGlow slot on Sig_AspectCrystal so PatchRailroadSignalVisuals drives Red/Yellow/Green!
     """
     col, m = _setup_scene()
@@ -898,64 +898,77 @@ def _build_semaphore(mesh_name: str, is_path: bool, sign_x: float, icon_stem: st
         m["M_FF_Brass"], m["M_FF_MithrilSteel"], m["M_FF_SunGold"],
         m["M_FF_ClearCisternGlass"], m["M_FF_EmberGlow"], m["MI_FF_ArcaneCyanGlow"],
     )
-    xp = sign_x * 2.95
+    # Match vanilla SM_TrainSignalType01/02 EXACTLY:
+    #   Post stands OUTSIDE the track at xp = -sign_x * 0.13m (X=-0.13 on _R, X=+0.13 on _L)
+    #   Lantern head cantilevers INWARD toward the track at xh = +sign_x * 1.10m strictly ABOVE trains (Z >= 8.80m)!
+    xp = -sign_x * 0.13
+    xh = +sign_x * 1.10
     mast_mat = mithril if is_path else iron
 
     arm_pts = mp.sample_cubic_bezier(
         (xp, 0.0, 8.65),
-        (xp, 0.0, 9.72),
-        (xp * 0.48, 0.0, 10.05),
-        (sign_x * 0.28, 0.0, 9.82),
+        (xp, 0.0, 9.85),
+        (xp + sign_x * 0.55, 0.0, 10.12),
+        (xh - sign_x * 0.20, 0.0, 9.82),
         steps=8,
     )
     brace_target = arm_pts[3]
 
+    # Low ground-level basalt sleeper tie + wrought-iron rail anchor strictly below Z=+0.08m (passes cleanly under rails/trains!)
+    tie_mid_x = 0.5 * (xp + sign_x * 2.85)
+    tie_len_x = abs(sign_x * 2.85 - xp)
+
     parts: list[bpy.types.Object] = [
-        _p("Sig_FootSub", mp.bm_box((xp, 0.0, 0.22), (1.16, 1.16, 1.50)), basalt, col, 0.02),
-        _p("Sig_Plinth", mp.bm_frustum(0.95, 2.55, 0.68, 0.68, 0.44, 0.44, cx=xp, cy=0.0), stone, col, 0.02),
-        _p("Sig_PlinthCap", mp.bm_box((xp, 0.0, 2.62), (0.98, 0.98, 0.20)), brass, col, 0.012),
-        _p("Sig_PlinthRune", mp.bm_box((xp - sign_x * 0.56, 0.0, 1.75), (0.08, 0.28, 0.92)), cyan, col, 0.0, smooth=False),
-        _p("Sig_PlinthRuneFore", mp.bm_box((xp, -0.56, 1.75), (0.28, 0.08, 0.92)), cyan, col, 0.0, smooth=False),
-        _p("Sig_Mast", mp.bm_cylinder((xp, 0.0, 5.75), 0.25, 6.20, 10, "Z", radius2=0.18), mast_mat, col, 0.0),
-        _p("Sig_MastCollarLo", mp.bm_tube_ring((xp, 0.0, 4.45), 0.32, 0.21, 0.22, 10, "Z"), brass, col, 0.0),
-        _p("Sig_MastCollarHi", mp.bm_tube_ring((xp, 0.0, 7.15), 0.29, 0.19, 0.22, 10, "Z"), gold if is_path else brass, col, 0.0),
-        # Smooth cubic-bezier gooseneck cantilever arm with exact-meeting diagonal brace + brass junction collar!
+        _p("Sig_TrackTie", mp.bm_box((tie_mid_x, 0.0, -0.22), (tie_len_x, 0.62, 0.36)), basalt, col, 0.015),
+        _p("Sig_TrackClamp", mp.bm_box((sign_x * 2.65, 0.0, -0.04), (0.64, 0.92, 0.18)), iron, col, 0.012),
+        _p("Sig_FootSub", mp.bm_box((xp, 0.0, 0.18), (0.96, 0.96, 1.38)), basalt, col, 0.02),
+        _p("Sig_Plinth", mp.bm_frustum(0.85, 2.50, 0.46, 0.46, 0.34, 0.34, cx=xp, cy=0.0), stone, col, 0.02),
+        _p("Sig_PlinthCap", mp.bm_box((xp, 0.0, 2.58), (0.78, 0.78, 0.18)), brass, col, 0.012),
+        _p("Sig_PlinthRune", mp.bm_box((xp + sign_x * 0.42, 0.0, 1.68), (0.07, 0.24, 0.88)), cyan, col, 0.0, smooth=False),
+        _p("Sig_PlinthRuneFore", mp.bm_box((xp, -0.42, 1.68), (0.24, 0.07, 0.88)), cyan, col, 0.0, smooth=False),
+        _p("Sig_Mast", mp.bm_cylinder((xp, 0.0, 5.72), 0.22, 6.25, 10, "Z", radius2=0.16), mast_mat, col, 0.0),
+        _p("Sig_MastCollarLo", mp.bm_tube_ring((xp, 0.0, 4.45), 0.28, 0.19, 0.20, 10, "Z"), brass, col, 0.0),
+        _p("Sig_MastCollarHi", mp.bm_tube_ring((xp, 0.0, 7.55), 0.26, 0.17, 0.20, 10, "Z"), gold if is_path else brass, col, 0.0),
+        # Smooth cubic-bezier gooseneck cantilever arm curving inward ABOVE train clearance (Z >= 7.55m)
         _p(
             "Sig_CantileverArm",
-            t9._bm_loft_rect_path(arm_pts, 0.26, 0.26, side_vec=(0.0, 1.0, 0.0)),
+            t9._bm_loft_rect_path(arm_pts, 0.24, 0.24, side_vec=(0.0, 1.0, 0.0)),
             mast_mat,
             col,
             0.0,
         ),
-        _p("Sig_ArmBrace", mp.bm_beam((xp, 0.0, 7.18), brace_target, 0.17, 0.17), brass, col, 0.0),
-        _p("Sig_ArmJoint", mp.bm_box(brace_target, (0.34, 0.32, 0.32)), brass, col, 0.01),
-        # Ornate Hexagonal Gothic Lantern Head centered cleanly at (0.0, 0.0, 9.75)
-        _p("Sig_CageBase", mp.bm_cylinder((0.0, 0.0, 8.95), 0.22, 0.34, 8, "Z", radius2=0.46), brass, col, 0.0),
-        _p("Sig_CageRoof", mp.bm_frustum(10.35, 10.92, 0.50, 0.50, 0.12, 0.12, cx=0.0, cy=0.0), gold if is_path else iron, col, 0.012),
-        _p("Sig_CageNeedle", mp.bm_cylinder((0.0, 0.0, 11.20), 0.09, 0.60, 8, "Z", radius2=0.02), gold, col, 0.0),
-        _p("Sig_CageGlass", mp.bm_open_cylinder((0.0, 0.0, 9.68), 0.42, 1.22, 6, "Z"), glass, col, bevel=0.0, smooth=False, recalc_normals=False),
+        _p("Sig_ArmBrace", mp.bm_beam((xp, 0.0, 7.60), brace_target, 0.15, 0.15), brass, col, 0.0),
+        _p("Sig_ArmJoint", mp.bm_box(brace_target, (0.30, 0.28, 0.28)), brass, col, 0.01),
+        # Ornate Hexagonal Gothic Lantern Head centered cleanly at (xh, 0.0, 9.68) above passing trains
+        _p("Sig_CageBase", mp.bm_cylinder((xh, 0.0, 8.95), 0.22, 0.34, 8, "Z", radius2=0.46), brass, col, 0.0),
+        _p("Sig_CageRoof", mp.bm_frustum(10.35, 10.92, 0.50, 0.50, 0.12, 0.12, cx=xh, cy=0.0), gold if is_path else iron, col, 0.012),
+        _p("Sig_CageNeedle", mp.bm_cylinder((xh, 0.0, 11.20), 0.09, 0.60, 8, "Z", radius2=0.02), gold, col, 0.0),
+        _p("Sig_CageGlass", mp.bm_open_cylinder((xh, 0.0, 9.68), 0.42, 1.22, 6, "Z"), glass, col, bevel=0.0, smooth=False, recalc_normals=False),
         # Sole M_FF_EmberGlow crystal slot inside clear lantern glass
-        _p("Sig_AspectCrystal", mp.bm_octa_crystal((0.0, 0.0, 9.68), 0.34 if not is_path else 0.38, 0.98), ember, col, 0.0, smooth=False),
+        _p("Sig_AspectCrystal", mp.bm_octa_crystal((xh, 0.0, 9.68), 0.34 if not is_path else 0.38, 0.98), ember, col, 0.0, smooth=False),
     ]
     for k in range(6):
         th = math.radians(k * 60.0)
-        mx, my = 0.46 * math.cos(th), 0.46 * math.sin(th)
+        mx, my = xh + 0.46 * math.cos(th), 0.46 * math.sin(th)
         parts.append(_p(f"Sig_CageBar_{k}", mp.bm_beam((mx, my, 9.05), (mx, my, 10.35), 0.055, 0.055), iron, col, 0.0))
 
     if is_path:
-        parts.append(_p("Sig_PathHalo", mp.bm_tube_ring((0.0, 0.0, 9.72), 0.78, 0.62, 0.16, 18, "Y"), gold, col, 0.0))
+        parts.append(_p("Sig_PathHalo", mp.bm_tube_ring((xh, 0.0, 9.72), 0.78, 0.62, 0.16, 18, "Y"), gold, col, 0.0))
         for sy_h in (-0.64, +0.64):
-            parts.append(_p(f"Sig_PathHorn_{sy_h:+.2f}", mp.bm_beam((0.0, sy_h * 0.55, 10.45), (0.0, sy_h, 11.04), 0.12, 0.12), gold, col, 0.008))
+            parts.append(_p(f"Sig_PathHorn_{sy_h:+.2f}", mp.bm_beam((xh, sy_h * 0.55, 10.45), (xh, sy_h, 11.04), 0.12, 0.12), gold, col, 0.008))
 
     _check_budget(mesh_name, parts, 4500)
     mp.finalize_and_export_hero(
         mesh_name=mesh_name,
         parts=parts,
-        ucx_boxes=[(f"UCX_{mesh_name}_01", (xp * 0.5, 0.0, 5.20), (3.80, 1.40, 11.20))],
+        ucx_boxes=[
+            (f"UCX_{mesh_name}_Post", (xp, 0.0, 4.90), (1.02, 1.02, 10.60)),
+            (f"UCX_{mesh_name}_Head", (xh, 0.0, 9.80), (1.50, 1.25, 2.50)),
+        ],
         export_col=col,
         mat_ucx=iron,
-        cam_loc=Vector((xp + 7.5, -10.8, 8.2)),
-        target=Vector((xp * 0.5, 0.0, 5.6)),
+        cam_loc=Vector((xh + sign_x * 6.5, -10.8, 8.2)),
+        target=Vector((0.5 * (xp + xh), 0.0, 5.6)),
         lights=STD_LIGHTS,
         blend_out=BLEND_DIR / f"{mesh_name}.blend",
         fbx_out=EXPORT_DIR / f"{mesh_name}.fbx",
@@ -978,6 +991,12 @@ def main() -> int:
         build_grand_railway_terminal()
         build_solid_freight_platform()
         build_fluid_freight_platform()
+        return 0
+    if "--only-semaphores" in argv:
+        _build_semaphore("SM_FF_ArcaneBlockSemaphore_R", False, +1.0, None)
+        _build_semaphore("SM_FF_ArcaneBlockSemaphore_L", False, -1.0, None)
+        _build_semaphore("SM_FF_ArcanePathSemaphore_R", True, +1.0, None)
+        _build_semaphore("SM_FF_ArcanePathSemaphore_L", True, -1.0, None)
         return 0
 
     build_grand_railway_terminal()

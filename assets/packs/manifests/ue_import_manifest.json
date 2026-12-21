@@ -612,9 +612,9 @@
       "name": "M_FF_PatinaCopper",
       "dest_folder": "/FantisFactory/Materials",
       "texture_folder": "/FantisFactory/Materials/Textures/PatinaCopper",
-      "base_color": "assets/textures/ue_ready/Metal035/T_Metal035_BaseColor.png",
-      "normal_dx": "assets/textures/ue_ready/Metal035/T_Metal035_NormalDX.png",
-      "orm": "assets/textures/ue_ready/Metal035/T_Metal035_ORM.png",
+      "base_color": "assets/textures/custom/patina_copper/T_FF_PatinaCopper_BaseColor.png",
+      "normal_dx": "assets/textures/custom/patina_copper/T_FF_PatinaCopper_NormalDX.png",
+      "orm": "assets/textures/custom/patina_copper/T_FF_PatinaCopper_ORM.png",
       "anti_tiling": {
         "MacroScaleA": 0.0014,
         "MacroScaleB": 0.0037,
@@ -17287,7 +17287,7 @@
         "M_FF_WroughtIron": "M_FF_WroughtIron",
         "M_FF_Mahogany": "M_FF_Mahogany",
         "M_FF_Brass": "M_FF_Brass",
-        "MI_FF_PneumaticTube_Glass": "MI_FF_PneumaticTube_Glass"
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Materials/M_FF_ClearCisternGlass"
       }
     },
     {
@@ -17301,7 +17301,7 @@
         "M_FF_WroughtIron": "M_FF_WroughtIron",
         "M_FF_Mahogany": "M_FF_Mahogany",
         "M_FF_Brass": "M_FF_Brass",
-        "MI_FF_PneumaticTube_Glass": "MI_FF_PneumaticTube_Glass"
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Materials/M_FF_ClearCisternGlass"
       }
     },
     {
@@ -17315,7 +17315,7 @@
         "M_FF_WroughtIron": "M_FF_WroughtIron",
         "M_FF_DressedStoneWall": "M_FF_DressedStoneWall",
         "M_FF_Brass": "M_FF_Brass",
-        "MI_FF_PneumaticTube_Glass": "MI_FF_PneumaticTube_Glass",
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
         "M_FF_EmberGlow": "M_FF_EmberGlow"
       }
     },
@@ -17330,7 +17330,7 @@
         "M_FF_WroughtIron": "M_FF_WroughtIron",
         "M_FF_DressedStoneWall": "M_FF_DressedStoneWall",
         "M_FF_Brass": "M_FF_Brass",
-        "MI_FF_PneumaticTube_Glass": "MI_FF_PneumaticTube_Glass"
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Materials/M_FF_ClearCisternGlass"
       }
     },
     {
@@ -17344,7 +17344,7 @@
         "M_FF_WroughtIron": "M_FF_WroughtIron",
         "M_FF_DressedStoneWall": "M_FF_DressedStoneWall",
         "M_FF_Brass": "M_FF_Brass",
-        "MI_FF_PneumaticTube_Glass": "MI_FF_PneumaticTube_Glass"
+        "MI_FF_PneumaticTube_Glass": "/FantisFactory/Materials/M_FF_ClearCisternGlass"
       }
     },
     {

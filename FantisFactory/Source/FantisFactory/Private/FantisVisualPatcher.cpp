@@ -1015,12 +1015,14 @@ bool GPioneerHelmetsPatched = false;
 struct FPioneerOutfitMeshSet
 {
 	TWeakObjectPtr<USkeletalMesh> Body;
+	TWeakObjectPtr<USkeletalMesh> Body1P;
 	TWeakObjectPtr<USkeletalMesh> Cloak;
 	TWeakObjectPtr<USkeletalMesh> Greaves;
 
 	void Reset()
 	{
 		Body.Reset();
+		Body1P.Reset();
 		Cloak.Reset();
 		Greaves.Reset();
 	}
@@ -2171,6 +2173,7 @@ void EnsurePioneerOutfitMeshesLoaded()
 	{
 		const TCHAR* S = StyleNames[i];
 		LoadKeepSkel(*FString::Printf(TEXT("/FantisFactory/Character/Outfits/SK_FF_Outfit_%s_Body.SK_FF_Outfit_%s_Body"), S, S), GPioneerOutfitSets[i].Body);
+		LoadKeepSkel(*FString::Printf(TEXT("/FantisFactory/Character/Outfits/SK_FF_Outfit_%s_1P.SK_FF_Outfit_%s_1P"), S, S), GPioneerOutfitSets[i].Body1P);
 		LoadKeepSkel(*FString::Printf(TEXT("/FantisFactory/Character/Outfits/SK_FF_Outfit_%s_Cloak.SK_FF_Outfit_%s_Cloak"), S, S), GPioneerOutfitSets[i].Cloak);
 		if (i == 1 || i == 2) // Artificer & Knight have shin greaves
 		{
@@ -2264,6 +2267,77 @@ void SyncPioneerCustomPrimitiveData(
 	}
 }
 
+void ApplyLeaderSyncedRefPoseOverride(
+	USkeletalMeshComponent* FollowerComp,
+	USkeletalMesh* FollowerMesh,
+	USkeletalMeshComponent* LeaderComp)
+{
+	if (!IsValid(FollowerComp) || !IsValid(FollowerMesh) || !IsValid(LeaderComp))
+	{
+		return;
+	}
+	USkeletalMesh* LeaderMesh = LeaderComp->GetSkeletalMeshAsset();
+	if (!IsValid(LeaderMesh))
+	{
+		return;
+	}
+
+	// Sync Follower's RefBasesInvMatrix 1:1 with live SK_Pioneer_01 / SK_Pioneer_1P_01's exact Component-Space
+	// RefBonePose! Our outfits are authored in vanilla's exact Component-Space Rest Pose, so replacing Blender's
+	// glTF-imported bone local axes with UE5's exact RefSkeleton bone axes eliminates all 90-deg bone-roll
+	// twisting across all 72/73 bones: ReferenceToLocal[b] = Inv(LeaderRefCS[b]) * LeaderLiveCS[b] == Identity.
+	const FReferenceSkeleton& LeaderRefSkel = LeaderMesh->GetRefSkeleton();
+	const FReferenceSkeleton& FollowerRefSkel = FollowerMesh->GetRefSkeleton();
+	const int32 LeaderNum = LeaderRefSkel.GetRawBoneNum();
+	const int32 FollowerNum = FollowerRefSkel.GetRawBoneNum();
+	if (LeaderNum <= 0 || FollowerNum <= 0)
+	{
+		return;
+	}
+
+	TArray<FTransform> LeaderCS;
+	LeaderCS.SetNum(LeaderNum);
+	const TArray<FTransform>& LeaderLocal = LeaderRefSkel.GetRefBonePose();
+	for (int32 i = 0; i < LeaderNum; ++i)
+	{
+		FTransform T = LeaderLocal[i];
+		T.NormalizeRotation();
+		const int32 ParentIdx = LeaderRefSkel.GetRawParentIndex(i);
+		LeaderCS[i] = (ParentIdx != INDEX_NONE && ParentIdx < i) ? (T * LeaderCS[ParentIdx]) : T;
+	}
+
+	TArray<FTransform> FollowerTargetCS;
+	FollowerTargetCS.SetNum(FollowerNum);
+	TArray<FTransform> SyncedLocalRefPose;
+	SyncedLocalRefPose.SetNum(FollowerNum);
+	const TArray<FTransform>& FollowerLocal = FollowerRefSkel.GetRefBonePose();
+	for (int32 i = 0; i < FollowerNum; ++i)
+	{
+		const int32 ParentIdx = FollowerRefSkel.GetRawParentIndex(i);
+		const FName BoneName = FollowerRefSkel.GetBoneName(i);
+		const int32 LeaderIdx = LeaderRefSkel.FindBoneIndex(BoneName);
+		if (LeaderIdx != INDEX_NONE && LeaderIdx < LeaderNum)
+		{
+			FollowerTargetCS[i] = LeaderCS[LeaderIdx];
+		}
+		else
+		{
+			FTransform Fallback = FollowerLocal[i];
+			Fallback.NormalizeRotation();
+			FollowerTargetCS[i] = (ParentIdx != INDEX_NONE && ParentIdx < i)
+				? (Fallback * FollowerTargetCS[ParentIdx])
+				: Fallback;
+		}
+		FTransform LocalRel = (ParentIdx != INDEX_NONE && ParentIdx < i)
+			? FollowerTargetCS[i].GetRelativeTransform(FollowerTargetCS[ParentIdx])
+			: FollowerTargetCS[i];
+		LocalRel.NormalizeRotation();
+		SyncedLocalRefPose[i] = LocalRel;
+	}
+
+	FollowerComp->SetRefPoseOverride(SyncedLocalRefPose);
+}
+
 void SyncPioneerOutfitOnSkelComp(
 	AActor* OwnerActor,
 	USkeletalMeshComponent* Mesh3P,
@@ -2323,75 +2397,6 @@ void SyncPioneerOutfitOnSkelComp(
 			Mesh3P->SetCastShadow(true);
 		}
 	}
-
-	auto ApplyLeaderSyncedRefPoseOverride = [](USkeletalMeshComponent* FollowerComp, USkeletalMesh* FollowerMesh, USkeletalMeshComponent* LeaderComp)
-	{
-		if (!IsValid(FollowerComp) || !IsValid(FollowerMesh) || !IsValid(LeaderComp))
-		{
-			return;
-		}
-		USkeletalMesh* LeaderMesh = LeaderComp->GetSkeletalMeshAsset();
-		if (!IsValid(LeaderMesh))
-		{
-			return;
-		}
-
-		// Sync Follower's RefBasesInvMatrix 1:1 with live SK_Pioneer_01's exact Component-Space
-		// RefBonePose! Our outfits are authored in SK_Pioneer_01's exact Component-Space Rest Pose,
-		// so replacing Blender's glTF-imported bone local axes with SK_Pioneer_01's exact UE5
-		// RefSkeleton bone axes eliminates all 90-deg glTF bone-roll twisting across all 73 bones:
-		// ReferenceToLocal[b] = Inv(LeaderRefCS[b]) * LeaderLiveCS[b] == Identity at rest pose!
-		const FReferenceSkeleton& LeaderRefSkel = LeaderMesh->GetRefSkeleton();
-		const FReferenceSkeleton& FollowerRefSkel = FollowerMesh->GetRefSkeleton();
-		const int32 LeaderNum = LeaderRefSkel.GetRawBoneNum();
-		const int32 FollowerNum = FollowerRefSkel.GetRawBoneNum();
-		if (LeaderNum <= 0 || FollowerNum <= 0)
-		{
-			return;
-		}
-
-		TArray<FTransform> LeaderCS;
-		LeaderCS.SetNum(LeaderNum);
-		const TArray<FTransform>& LeaderLocal = LeaderRefSkel.GetRefBonePose();
-		for (int32 i = 0; i < LeaderNum; ++i)
-		{
-			FTransform T = LeaderLocal[i];
-			T.NormalizeRotation();
-			const int32 ParentIdx = LeaderRefSkel.GetRawParentIndex(i);
-			LeaderCS[i] = (ParentIdx != INDEX_NONE && ParentIdx < i) ? (T * LeaderCS[ParentIdx]) : T;
-		}
-
-		TArray<FTransform> FollowerTargetCS;
-		FollowerTargetCS.SetNum(FollowerNum);
-		TArray<FTransform> SyncedLocalRefPose;
-		SyncedLocalRefPose.SetNum(FollowerNum);
-		const TArray<FTransform>& FollowerLocal = FollowerRefSkel.GetRefBonePose();
-		for (int32 i = 0; i < FollowerNum; ++i)
-		{
-			const int32 ParentIdx = FollowerRefSkel.GetRawParentIndex(i);
-			const FName BoneName = FollowerRefSkel.GetBoneName(i);
-			const int32 LeaderIdx = LeaderRefSkel.FindBoneIndex(BoneName);
-			if (LeaderIdx != INDEX_NONE && LeaderIdx < LeaderNum)
-			{
-				FollowerTargetCS[i] = LeaderCS[LeaderIdx];
-			}
-			else
-			{
-				FTransform Fallback = FollowerLocal[i];
-				Fallback.NormalizeRotation();
-				FollowerTargetCS[i] = (ParentIdx != INDEX_NONE && ParentIdx < i)
-					? (Fallback * FollowerTargetCS[ParentIdx])
-					: Fallback;
-			}
-			FTransform LocalRel = (ParentIdx != INDEX_NONE && ParentIdx < i)
-				? FollowerTargetCS[i].GetRelativeTransform(FollowerTargetCS[ParentIdx])
-				: FollowerTargetCS[i];
-			LocalRel.NormalizeRotation();
-			SyncedLocalRefPose[i] = LocalRel;
-		}
-
-		FollowerComp->SetRefPoseOverride(SyncedLocalRefPose);
-	};
 
 	auto SyncSlot = [&](const FName CompTag, USkeletalMesh* DesiredMesh)
 	{
@@ -2507,6 +2512,159 @@ void SyncPioneerOutfitOnSkelComp(
 	SyncSlot(FName(TEXT("FF_Outfit_Greaves")), DesiredGreaves);
 }
 
+void SyncPioneer1POutfitOnSkelComp(
+	AFGCharacterPlayer* Player,
+	USkeletalMeshComponent* Mesh1P,
+	USkeletalMeshComponent* Mesh3P,
+	const bool bAllowBody)
+{
+	if (!IsValid(Player) || !IsValid(Mesh1P) || !IsValid(Mesh1P->GetSkeletalMeshAsset()) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	EnsurePioneerOutfitMeshesLoaded();
+
+	const int32 StyleIdx = FMath::Clamp(GPioneerOutfitStyleIndex, 0, kFFOutfitStyleCount);
+	const bool bSleekOnly = (StyleIdx >= kFFOutfitStyleCount);
+	USkeletalMesh* Desired1P = (!bSleekOnly && bAllowBody) ? GPioneerOutfitSets[StyleIdx].Body1P.Get() : nullptr;
+
+	if (IsValid(Desired1P))
+	{
+		Mesh1P->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+		if (Mesh1P->bRenderInMainPass)
+		{
+			Mesh1P->SetRenderInMainPass(false);
+		}
+		if (Mesh1P->bRenderInDepthPass)
+		{
+			Mesh1P->SetRenderInDepthPass(false);
+		}
+		if (Mesh1P->bRenderCustomDepth)
+		{
+			Mesh1P->SetRenderCustomDepth(false);
+		}
+		if (Mesh1P->CastShadow)
+		{
+			Mesh1P->SetCastShadow(false);
+		}
+	}
+	else
+	{
+		if (!Mesh1P->bRenderInMainPass)
+		{
+			Mesh1P->SetRenderInMainPass(true);
+		}
+		if (!Mesh1P->bRenderInDepthPass)
+		{
+			Mesh1P->SetRenderInDepthPass(true);
+		}
+		if (!Mesh1P->CastShadow)
+		{
+			Mesh1P->SetCastShadow(true);
+		}
+	}
+
+	const FName CompTag(TEXT("FF_Outfit_1P_Body"));
+	USkeletalMeshComponent* FoundComp = nullptr;
+	TArray<USkeletalMeshComponent*> Skels;
+	Player->GetComponents<USkeletalMeshComponent>(Skels);
+	for (USkeletalMeshComponent* SC : Skels)
+	{
+		if (IsValid(SC) && SC->ComponentHasTag(CompTag))
+		{
+			FoundComp = SC;
+			break;
+		}
+	}
+
+	if (!IsValid(Desired1P))
+	{
+		if (IsValid(FoundComp))
+		{
+			FoundComp->SetHiddenInGame(true, false);
+			FoundComp->SetVisibility(false, false);
+		}
+		return;
+	}
+
+	if (!IsValid(FoundComp))
+	{
+		FoundComp = NewObject<USkeletalMeshComponent>(Player, NAME_None, RF_Transient);
+		if (!IsValid(FoundComp))
+		{
+			return;
+		}
+		FoundComp->ComponentTags.Add(CompTag);
+		FoundComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		FoundComp->SetGenerateOverlapEvents(false);
+		FoundComp->SetOnlyOwnerSee(true);
+		FoundComp->SetOwnerNoSee(false);
+		FoundComp->SetCastShadow(false);
+		FoundComp->bCastDynamicShadow = false;
+		FoundComp->bReceivesDecals = false;
+		FoundComp->SetBoundsScale(2.5f);
+		FoundComp->LightingChannels = Mesh1P->LightingChannels;
+		FoundComp->SetSkeletalMesh(Desired1P);
+		FoundComp->EmptyOverrideMaterials();
+		FoundComp->AttachToComponent(Mesh1P, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+		FoundComp->SetRelativeTransform(FTransform::Identity);
+		FoundComp->RegisterComponent();
+		FoundComp->SetLeaderPoseComponent(Mesh1P, true);
+		ApplyLeaderSyncedRefPoseOverride(FoundComp, Desired1P, Mesh1P);
+		UE_LOG(LogFantisFactory, Log,
+			TEXT("FFantisVisualPatcher[PioneerOutfit1P]: Attached '%s' (LeaderBones=%d) -> Mesh1P on '%s'."),
+			*Desired1P->GetName(),
+			FoundComp->GetLeaderBoneMap().Num(),
+			*Player->GetName());
+	}
+	else
+	{
+		if (FoundComp->GetSkeletalMeshAsset() != Desired1P)
+		{
+			FoundComp->SetSkeletalMesh(Desired1P);
+			FoundComp->EmptyOverrideMaterials();
+			FoundComp->SetLeaderPoseComponent(Mesh1P, true);
+			ApplyLeaderSyncedRefPoseOverride(FoundComp, Desired1P, Mesh1P);
+		}
+		else
+		{
+			if (FoundComp->LeaderPoseComponent.Get() != Mesh1P)
+			{
+				FoundComp->SetLeaderPoseComponent(Mesh1P, true);
+			}
+			if (!FoundComp->GetRefPoseOverride().IsValid())
+			{
+				ApplyLeaderSyncedRefPoseOverride(FoundComp, Desired1P, Mesh1P);
+			}
+		}
+	}
+
+	const bool bOnlyOwner = Mesh1P->bOnlyOwnerSee;
+	if (FoundComp->bOnlyOwnerSee != bOnlyOwner)
+	{
+		FoundComp->SetOnlyOwnerSee(bOnlyOwner);
+	}
+	const bool bOwnerNoSee = Mesh1P->bOwnerNoSee;
+	if (FoundComp->bOwnerNoSee != bOwnerNoSee)
+	{
+		FoundComp->SetOwnerNoSee(bOwnerNoSee);
+	}
+	const bool bShouldShow = Mesh1P->IsVisible() && !Mesh1P->bHiddenInGame;
+	if (FoundComp->bHiddenInGame == bShouldShow)
+	{
+		FoundComp->SetHiddenInGame(!bShouldShow, false);
+	}
+	if (FoundComp->IsVisible() != bShouldShow)
+	{
+		FoundComp->SetVisibility(bShouldShow, false);
+	}
+
+	if (bShouldShow && FoundComp->GetNumMaterials() > 0)
+	{
+		SyncPioneerCustomPrimitiveData(FoundComp, IsValid(Mesh3P) ? Mesh3P : Mesh1P, Player, StyleIdx);
+	}
+}
+
 void SyncSinglePlayerOutfit(AFGCharacterPlayer* Player)
 {
 	if (!IsValid(Player) || IsRunningDedicatedServer())
@@ -2517,6 +2675,7 @@ void SyncSinglePlayerOutfit(AFGCharacterPlayer* Player)
 	const bool bHasBackEquip = IsValid(Player->GetEquipmentInSlot(EEquipmentSlot::ES_BACK));
 	const bool bHasLegsEquip = IsValid(Player->GetEquipmentInSlot(EEquipmentSlot::ES_LEGS));
 	SyncPioneerOutfitOnSkelComp(Player, Player->Get3PMesh(), !bHasBodyEquip, !bHasBackEquip, !bHasLegsEquip);
+	SyncPioneer1POutfitOnSkelComp(Player, Player->GetMesh1P(), Player->Get3PMesh(), !bHasBodyEquip);
 }
 
 void SyncSinglePlayerHands(AFGCharacterPlayer* Player);

@@ -173,23 +173,25 @@ def _build_ashlar_grid(
     shift_y = sy_table[row_idx, col_idx]
     shift_x = sx_table[row_idx, col_idx]
 
-    wobble = 2.0 * np.sin(2.0 * np.pi * xx / 256.0 + yy / 64.0) + 1.2 * np.cos(2.0 * np.pi * yy / 128.0 - xx / 96.0)
+    # Strictly periodic wobble modulo SIZE, attenuated smoothly to 0 right at outer tile borders (x=0/SIZE, y=0/SIZE)
+    # so stacked walls (1m/2m/4m/8m) and side-by-side or 180-deg flipped walls have 0.0000 seam discontinuity.
+    outer_y = np.minimum(yy, (SIZE - 1) - yy)
+    outer_x = np.minimum(xx, (SIZE - 1) - xx)
+    guard_t = np.clip((np.minimum(outer_x, outer_y) - 4.0) / 22.0, 0.0, 1.0)
+    guard = guard_t * guard_t * (3.0 - 2.0 * guard_t)
+    px = 2.0 * np.pi * xx / float(SIZE)
+    py = 2.0 * np.pi * yy / float(SIZE)
+    wobble = (2.0 * np.sin(8.0 * px + 6.0 * py) + 1.2 * np.cos(16.0 * py - 4.0 * px)) * guard
     dist_y = np.maximum(0.0, dy_edge + wobble * 0.45)
     dist_x = np.maximum(0.0, dx_edge + wobble * 0.45)
     edge_dist = np.minimum(dist_x, dist_y)
 
-    mortar = np.clip(1.0 - edge_dist / mortar_hw, 0.0, 1.0)
-    mortar_smooth = 0.5 - 0.5 * np.cos(np.pi * mortar)
+    t_m = np.clip((edge_dist - mortar_hw * 0.52) / bevel_w, 0.0, 1.0)
+    height = t_m * t_m * (3.0 - 2.0 * t_m)
+    bevel_n = _height_to_normal_dx(height, strength=13.0)
 
-    in_bev = np.clip((bevel_w - np.maximum(0.0, edge_dist - mortar_hw * 0.6)) / bevel_w, 0.0, 1.0)
-    use_y = dist_y <= dist_x
-    nx_b = np.where(~use_y, np.where(x_in_col < 0.0, -0.72, 0.72) * np.sin(0.5 * np.pi * in_bev), 0.0)
-    ny_b = np.where(use_y, np.where(y_in_row < 0.0, -0.72, 0.72) * np.sin(0.5 * np.pi * in_bev), 0.0)
-    nz_b = np.sqrt(np.maximum(0.25, 1.0 - nx_b * nx_b - ny_b * ny_b))
-    bevel_n = np.stack(
-        [np.clip(nx_b * 0.5 + 0.5, 0.0, 1.0), np.clip(ny_b * 0.5 + 0.5, 0.0, 1.0), np.clip(nz_b * 0.5 + 0.5, 0.0, 1.0)],
-        axis=-1,
-    )
+    mortar = 1.0 - np.clip((edge_dist - mortar_hw * 0.40) / (mortar_hw * 0.55), 0.0, 1.0)
+    mortar_smooth = 0.5 - 0.5 * np.cos(np.pi * mortar)
     return block_tone, shift_y, shift_x, mortar_smooth, bevel_n
 
 
@@ -344,34 +346,39 @@ def generate_dressed_stone_foundation() -> None:
 def generate_dressed_stone_wall() -> None:
     out_dir = OUT_BASE / "dressed_stone_wall"
     base_bc, base_n, base_orm = _sample_clean_stone_for_ashlar(seed=520)
-    iron_bc = _load_rgb(IRON_DIR / "T_FF_WroughtIron_BaseColor.png")
-    iron_n = _load_rgb(IRON_DIR / "T_FF_WroughtIron_NormalDX.png")
-    iron_orm = _load_rgb(IRON_DIR / "T_FF_WroughtIron_ORM.png")
 
+    # Exact 8 horizontal courses x 4 columns running-bond dressed limestone ashlar:
+    # - Horizontal mortar joints align strictly on y = 0 / SIZE (0.0000 stacking seam across 1m/2m/4m/8m walls)
+    # - Even rows have mortar joints at x = 0 / SIZE; odd rows straddle x = 0 symmetrically so side-by-side
+    #   and 180-deg flipped walls align cleanly with zero cut stones.
     block_tone, sy, sx, mortar, bevel_n = _build_ashlar_grid(
-        n_rows=8, n_cols=4, stagger_frac=0.5, mortar_hw=9.0, bevel_w=14.0, seed=618
+        n_rows=8, n_cols=4, stagger_frac=0.5, mortar_hw=7.8, bevel_w=14.0, seed=618, tone_range=(0.89, 1.09)
     )
     yy, xx = np.mgrid[0:SIZE, 0:SIZE]
     iy = (yy + sy) % SIZE
     ix = (xx + sx) % SIZE
 
-    stone_bc = np.clip(base_bc[iy, ix] * block_tone * 0.86, 0.09, 0.62)
+    stone_bc = np.clip(base_bc[iy, ix] * block_tone * 0.94, 0.11, 0.68)
     # Subtle periodic rain-wash darkening along the top edge of horizontal stone courses
     course_y = (yy.astype(np.float32) % (SIZE / 8.0)) / (SIZE / 8.0)
-    runoff = (0.65 + 0.35 * np.sin(2.0 * np.pi * xx.astype(np.float32) / 256.0 + 0.7)) * np.clip(1.0 - course_y / 0.24, 0.0, 1.0)
-    stone_bc *= (1.0 - 0.14 * runoff)[:, :, None]
+    runoff = (0.65 + 0.35 * np.sin(2.0 * np.pi * xx.astype(np.float32) / 256.0 + 0.7)) * np.clip(1.0 - course_y / 0.22, 0.0, 1.0)
+    stone_bc *= (1.0 - 0.11 * runoff)[:, :, None]
 
-    mortar_col = np.array([0.22, 0.205, 0.185], dtype=np.float32)
+    mortar_col = np.array([0.155, 0.148, 0.135], dtype=np.float32)
     bc_out = stone_bc * (1.0 - mortar[:, :, None]) + mortar_col[None, None, :] * mortar[:, :, None]
 
-    n_out = _blend_normals_dx(base_n[iy, ix], bevel_n, 0.88)
-    orm_blk = base_orm[iy, ix]
-    ao = np.clip(orm_blk[..., 0] * (1.0 - 0.56 * mortar), 0.22, 1.0)
-    rough = np.clip(orm_blk[..., 1] + 0.12 * mortar, 0.54, 0.96)
-    orm_out = np.stack([ao, rough, np.zeros((SIZE, SIZE), dtype=np.float32)], axis=-1)
+    # Attenuate micro-grain normal inside deep mortar seam so stacked/adjacent edges match cleanly
+    micro_w = np.clip(1.0 - mortar * 1.15, 0.0, 1.0)[:, :, None]
+    flat_n = np.array([0.5, 0.5, 1.0], dtype=np.float32)[None, None, :]
+    grain_n = flat_n * (1.0 - micro_w) + base_n[iy, ix] * micro_w
+    n_out = _blend_normals_dx(grain_n, bevel_n, 0.90)
 
-    for cx, cy in ((512.0, 512.0), (1536.0, 512.0), (0.0, 1536.0), (1024.0, 1536.0)):
-        _stamp_rivet(bc_out, n_out, orm_out, iron_bc, iron_n, iron_orm, cx, cy, radius=16.0)
+    orm_blk = base_orm[iy, ix]
+    ao_face = np.clip(orm_blk[..., 0] * (1.0 - 0.52 * mortar), 0.24, 1.0)
+    ao = ao_face * (1.0 - mortar) + 0.26 * mortar
+    rough_face = np.clip(orm_blk[..., 1], 0.52, 0.92)
+    rough = np.clip(rough_face * (1.0 - mortar) + 0.90 * mortar, 0.52, 0.96)
+    orm_out = np.stack([ao, rough, np.zeros((SIZE, SIZE), dtype=np.float32)], axis=-1)
 
     _save_rgb(bc_out, out_dir / "T_FF_DressedStoneWall_BaseColor.png")
     _save_rgb(n_out, out_dir / "T_FF_DressedStoneWall_NormalDX.png")

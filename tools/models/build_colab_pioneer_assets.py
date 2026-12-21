@@ -222,13 +222,14 @@ def _build_tintable_outfit_maps(
     cloth_rgh = np.clip((rough * (1.0 - m_tot) + np.maximum(rough, 0.72) * m_tot) * 255.0 + 0.5, 0, 255).astype(np.uint8)
 
     zero = np.zeros_like(ao_u8)
-    full = np.full_like(ao_u8, 255)
     mrea = np.dstack([cloth_met, cloth_rgh, zero, ao_u8])
+    # CRITICAL: MM_Cloth_Master uses IDMask.Alpha (A) as the high-vis retro-reflective safety tape mask!
+    # Keep A = 0 everywhere so cloth/robes never flash grey/metallic in direct sunlight.
     idmask = np.dstack([
         np.clip(m_pri * 255.0 + 0.5, 0, 255).astype(np.uint8),
         np.clip(m_sec * 255.0 + 0.5, 0, 255).astype(np.uint8),
         zero,
-        full,
+        zero,
     ])
     print(f"  [tint] {tex_prefix}: PrimaryCloth={100*m_pri.mean():.1f}% SecondaryCloth={100*m_sec.mean():.1f}%")
     return out_bc, mrea, idmask
@@ -398,13 +399,13 @@ def _build_tintable_helmet_maps(
         out_bc[eye_mask] = np.maximum(out_bc[eye_mask], 235)
 
     zero = np.zeros_like(ao_u8)
-    full = np.full_like(ao_u8, 255)
     mrea = np.dstack([out_met, out_rgh, em_u8, out_ao])
+    # CRITICAL: IDMask.Alpha (A) is MM_Cloth_Master's high-vis retro-reflector strip mask — strictly 0!
     idmask = np.dstack([
         np.clip(m_pri * 255.0 + 0.5, 0, 255).astype(np.uint8),
         np.clip(m_sec * 255.0 + 0.5, 0, 255).astype(np.uint8),
         zero,
-        full,
+        zero,
     ])
 
     # Stamp tiny reserved top-left corner UV swatches (16x16px each) for TRUE pitch jet-black shadow face
@@ -414,7 +415,7 @@ def _build_tintable_helmet_maps(
         # Image row 0..16 corresponds to Blender UV v in [0.984..1.0]
         out_bc[0:16, 0:16] = (0, 0, 0)
         mrea[0:16, 0:16] = (0, 255, 0, 0)
-        idmask[0:16, 0:16] = (0, 0, 0, 255)
+        idmask[0:16, 0:16] = (0, 0, 0, 0)
 
         out_bc[0:16, 18:34] = (255, 224, 120)
         mrea[0:16, 18:34] = (0, 30, 255, 255)

@@ -1,0 +1,708 @@
+{
+  "material_instances": [
+    {
+      "name": "MI_FF_Outfit_Apprentice_1P_Body",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Apprentice",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Boots_1P",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Apprentice_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Apprentice_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Apprentice_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Apprentice_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 0.0,
+        "Fuzz Strenght": 0.0,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Metallic": 0.0
+      },
+      "vectors": {
+        "Primary": [
+          0.16,
+          0.18,
+          0.21,
+          1.0
+        ],
+        "Secondary": [
+          0.46,
+          0.06,
+          0.07,
+          1.0
+        ],
+        "Tertiary": [
+          0.6,
+          0.48,
+          0.25,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Outfit_Apprentice_1P_Arms",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Apprentice",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Gloves_1P",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Apprentice_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Apprentice_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Apprentice_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Apprentice_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 0.0,
+        "Fuzz Strenght": 0.0,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Metallic": 0.0
+      },
+      "vectors": {
+        "Primary": [
+          0.16,
+          0.18,
+          0.21,
+          1.0
+        ],
+        "Secondary": [
+          0.46,
+          0.06,
+          0.07,
+          1.0
+        ],
+        "Tertiary": [
+          0.6,
+          0.48,
+          0.25,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Glove_Apprentice_1P",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Apprentice_Glove1P",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Gloves_1P",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Apprentice_1P_BC.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Apprentice_1P_N.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Apprentice_1P_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Apprentice_1P_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 0.0,
+        "Fuzz Strenght": 0.0,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Metallic": 0.0
+      },
+      "vectors": {
+        "Primary": [
+          0.16,
+          0.18,
+          0.21,
+          1.0
+        ],
+        "Secondary": [
+          0.46,
+          0.06,
+          0.07,
+          1.0
+        ],
+        "Tertiary": [
+          0.6,
+          0.48,
+          0.25,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Outfit_Artificer_1P_Body",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Artificer",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Boots_1P",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Artificer_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Artificer_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Artificer_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Artificer_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 0.0,
+        "Fuzz Strenght": 0.0,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Metallic": 0.15
+      },
+      "vectors": {
+        "Primary": [
+          0.1,
+          0.24,
+          0.14,
+          1.0
+        ],
+        "Secondary": [
+          0.12,
+          0.13,
+          0.15,
+          1.0
+        ],
+        "Tertiary": [
+          0.65,
+          0.48,
+          0.2,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Outfit_Artificer_1P_Arms",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Artificer",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Gloves_1P",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Artificer_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Artificer_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Artificer_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Artificer_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 0.0,
+        "Fuzz Strenght": 0.0,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Metallic": 0.15
+      },
+      "vectors": {
+        "Primary": [
+          0.1,
+          0.24,
+          0.14,
+          1.0
+        ],
+        "Secondary": [
+          0.12,
+          0.13,
+          0.15,
+          1.0
+        ],
+        "Tertiary": [
+          0.65,
+          0.48,
+          0.2,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Glove_Artificer_1P",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Artificer_Glove1P",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Gloves_1P",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Artificer_1P_BC.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Artificer_1P_N.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Artificer_1P_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Artificer_1P_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 1.6,
+        "Fuzz Strenght": 0.0,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Metallic": 0.15
+      },
+      "vectors": {
+        "Primary": [
+          0.1,
+          0.24,
+          0.14,
+          1.0
+        ],
+        "Secondary": [
+          0.12,
+          0.13,
+          0.15,
+          1.0
+        ],
+        "Tertiary": [
+          0.65,
+          0.48,
+          0.2,
+          1.0
+        ],
+        "EmissiveColor": [
+          0.15,
+          0.85,
+          1.15,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Outfit_Knight_1P_Body",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Knight",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Boots_1P",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Knight_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Knight_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Knight_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Knight_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 0.0,
+        "Fuzz Strenght": 0.0,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Metallic": 0.45
+      },
+      "vectors": {
+        "Primary": [
+          0.46,
+          0.05,
+          0.06,
+          1.0
+        ],
+        "Secondary": [
+          0.12,
+          0.13,
+          0.15,
+          1.0
+        ],
+        "Tertiary": [
+          0.72,
+          0.56,
+          0.22,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Outfit_Knight_1P_Arms",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Knight",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Gloves_1P",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Knight_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Knight_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Knight_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Knight_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 0.0,
+        "Fuzz Strenght": 0.0,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Metallic": 0.45
+      },
+      "vectors": {
+        "Primary": [
+          0.46,
+          0.05,
+          0.06,
+          1.0
+        ],
+        "Secondary": [
+          0.12,
+          0.13,
+          0.15,
+          1.0
+        ],
+        "Tertiary": [
+          0.72,
+          0.56,
+          0.22,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Glove_Knight_1P",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Knight_Glove1P",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Gloves_1P",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Knight_1P_BC.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Knight_1P_N.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Knight_1P_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Knight_1P_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 0.0,
+        "Fuzz Strenght": 0.0,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Metallic": 0.45
+      },
+      "vectors": {
+        "Primary": [
+          0.46,
+          0.05,
+          0.06,
+          1.0
+        ],
+        "Secondary": [
+          0.12,
+          0.13,
+          0.15,
+          1.0
+        ],
+        "Tertiary": [
+          0.72,
+          0.56,
+          0.22,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Outfit_Archmage_1P_Body",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Archmage",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Boots_1P",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Archmage_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Archmage_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Archmage_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Archmage_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 0.0,
+        "Fuzz Strenght": 0.0,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Metallic": 0.0
+      },
+      "vectors": {
+        "Primary": [
+          0.16,
+          0.07,
+          0.38,
+          1.0
+        ],
+        "Secondary": [
+          0.48,
+          0.05,
+          0.08,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Outfit_Archmage_1P_Arms",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Archmage",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Gloves_1P",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Archmage_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Archmage_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Archmage_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Archmage_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 0.0,
+        "Fuzz Strenght": 0.0,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Metallic": 0.0
+      },
+      "vectors": {
+        "Primary": [
+          0.16,
+          0.07,
+          0.38,
+          1.0
+        ],
+        "Secondary": [
+          0.48,
+          0.05,
+          0.08,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Glove_Archmage_1P",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Archmage_Glove1P",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Gloves_1P",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Archmage_1P_BC.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Archmage_1P_N.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Archmage_1P_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/ue_ready/pioneer/gloves_1p/T_FF_Glove_Archmage_1P_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 1.6,
+        "Fuzz Strenght": 0.0,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Metallic": 0.25
+      },
+      "vectors": {
+        "Primary": [
+          0.16,
+          0.07,
+          0.38,
+          1.0
+        ],
+        "Secondary": [
+          0.48,
+          0.05,
+          0.08,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ],
+        "EmissiveColor": [
+          0.15,
+          0.85,
+          1.15,
+          1.0
+        ]
+      }
+    }
+  ],
+  "meshes": [],
+  "skeletal_meshes": [
+    {
+      "name": "SK_FF_Outfit_Apprentice_1P",
+      "dest_folder": "/FantisFactory/Character/Outfits",
+      "fbx": "assets/exports/pioneer/outfits_colab/SK_FF_Outfit_Apprentice_1P.fbx",
+      "scale": 1.0,
+      "import_animations": false,
+      "create_physics_asset": false,
+      "materials": {
+        "M_FF_Outfit_Apprentice_1P_Body": "/FantisFactory/Character/Outfits/Materials/MI_FF_Outfit_Apprentice_1P_Body",
+        "M_FF_Outfit_Apprentice_1P_Arms": "/FantisFactory/Character/Outfits/Materials/MI_FF_Outfit_Apprentice_1P_Arms",
+        "M_FF_Glove_Apprentice_1P": "/FantisFactory/Character/Outfits/Materials/MI_FF_Glove_Apprentice_1P"
+      }
+    },
+    {
+      "name": "SK_FF_Outfit_Artificer_1P",
+      "dest_folder": "/FantisFactory/Character/Outfits",
+      "fbx": "assets/exports/pioneer/outfits_colab/SK_FF_Outfit_Artificer_1P.fbx",
+      "scale": 1.0,
+      "import_animations": false,
+      "create_physics_asset": false,
+      "materials": {
+        "M_FF_Outfit_Artificer_1P_Body": "/FantisFactory/Character/Outfits/Materials/MI_FF_Outfit_Artificer_1P_Body",
+        "M_FF_Outfit_Artificer_1P_Arms": "/FantisFactory/Character/Outfits/Materials/MI_FF_Outfit_Artificer_1P_Arms",
+        "M_FF_Glove_Artificer_1P": "/FantisFactory/Character/Outfits/Materials/MI_FF_Glove_Artificer_1P"
+      }
+    },
+    {
+      "name": "SK_FF_Outfit_Knight_1P",
+      "dest_folder": "/FantisFactory/Character/Outfits",
+      "fbx": "assets/exports/pioneer/outfits_colab/SK_FF_Outfit_Knight_1P.fbx",
+      "scale": 1.0,
+      "import_animations": false,
+      "create_physics_asset": false,
+      "materials": {
+        "M_FF_Outfit_Knight_1P_Body": "/FantisFactory/Character/Outfits/Materials/MI_FF_Outfit_Knight_1P_Body",
+        "M_FF_Outfit_Knight_1P_Arms": "/FantisFactory/Character/Outfits/Materials/MI_FF_Outfit_Knight_1P_Arms",
+        "M_FF_Glove_Knight_1P": "/FantisFactory/Character/Outfits/Materials/MI_FF_Glove_Knight_1P"
+      }
+    },
+    {
+      "name": "SK_FF_Outfit_Archmage_1P",
+      "dest_folder": "/FantisFactory/Character/Outfits",
+      "fbx": "assets/exports/pioneer/outfits_colab/SK_FF_Outfit_Archmage_1P.fbx",
+      "scale": 1.0,
+      "import_animations": false,
+      "create_physics_asset": false,
+      "materials": {
+        "M_FF_Outfit_Archmage_1P_Body": "/FantisFactory/Character/Outfits/Materials/MI_FF_Outfit_Archmage_1P_Body",
+        "M_FF_Outfit_Archmage_1P_Arms": "/FantisFactory/Character/Outfits/Materials/MI_FF_Outfit_Archmage_1P_Arms",
+        "M_FF_Glove_Archmage_1P": "/FantisFactory/Character/Outfits/Materials/MI_FF_Glove_Archmage_1P"
+      }
+    }
+  ],
+  "skip_full_save": true
+}

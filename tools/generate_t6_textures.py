@@ -136,126 +136,151 @@ def _save_atlas(
     )
 
 
+def _load_cropped_seamless(path: Path, size: int, margin: int = 112) -> np.ndarray:
+    """Load an image, crop inner region away from outer frame, and wrap-blend periodically."""
+    with Image.open(path) as im:
+        arr = np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
+    h, w = arr.shape[:2]
+    m = min(margin, h // 6, w // 6)
+    inner = arr[m : h - m, m : w - m]
+    # Resize cropped interior to target size
+    inner_u8 = np.clip(inner * 255.0, 0.0, 255.0).round().astype(np.uint8)
+    rs = np.asarray(Image.fromarray(inner_u8, "RGB").resize((size, size), Image.Resampling.LANCZOS), dtype=np.float32) / 255.0
+    # Smooth 96px periodic wrap cross-blend along V and U so zero seam exists on pipe wrap
+    b = max(32, size // 16)
+    t = (np.arange(b, dtype=np.float32) + 0.5) / float(b)
+    w_pad = 0.5 * (0.5 * (1.0 + np.cos(np.pi * t)))
+    # Periodic blend along V (axis 0)
+    top_copy = rs[:b].copy()
+    bot_copy = rs[-b:].copy()
+    rs[:b] = rs[:b] * (1.0 - w_pad[:, None, None]) + bot_copy[::-1] * w_pad[:, None, None]
+    rs[-b:] = rs[-b:] * (1.0 - w_pad[::-1, None, None]) + top_copy[::-1] * w_pad[::-1, None, None]
+    return rs
+
+
 def generate_mithril_pipe_mk2() -> None:
-    """1024x1024 UV-aligned atlas for SM_FF_MithrilPipe_Mk2 (MI_FF_MithrilPipe_Mk2)."""
-    mi_bc = _load_rgb(TEX_UE / "Metal055A" / "T_Metal055A_BaseColor.png")
-    mi_n = _load_rgb(TEX_UE / "Metal055A" / "T_Metal055A_NormalDX.png")
-    mi_orm = _load_rgb(TEX_UE / "Metal055A" / "T_Metal055A_ORM.png")
+    """2048x2048 UV-aligned forged silver-azure Mithril atlas for SM_FF_MithrilPipe_Mk2 (MI_FF_MithrilPipe_Mk2)."""
+    psize = 2048
+    mithril_staging = REPO_ROOT / "assets" / "textures" / "tatami_staging" / "mithrilbase" / "calibrated"
+    if (mithril_staging / "T_FF_MithrilBase_BaseColor.png").is_file():
+        mi_bc = _load_cropped_seamless(mithril_staging / "T_FF_MithrilBase_BaseColor.png", psize)
+        mi_n = _load_cropped_seamless(mithril_staging / "T_FF_MithrilBase_NormalDX.png", psize)
+        mi_orm = _load_cropped_seamless(mithril_staging / "T_FF_MithrilBase_ORM.png", psize)
+    else:
+        mi_bc = _load_rgb(TEX_UE / "Metal055A" / "T_Metal055A_BaseColor.png", psize)
+        mi_n = _load_rgb(TEX_UE / "Metal055A" / "T_Metal055A_NormalDX.png", psize)
+        mi_orm = _load_rgb(TEX_UE / "Metal055A" / "T_Metal055A_ORM.png", psize)
 
-    br_bc = _load_rgb(TEX_CUSTOM / "brass" / "T_FF_Brass_BaseColor.png")
-    br_n = _load_rgb(TEX_CUSTOM / "brass" / "T_FF_Brass_NormalDX.png")
-    br_orm = _load_rgb(TEX_CUSTOM / "brass" / "T_FF_Brass_ORM.png")
+    ir_bc = _load_rgb(TEX_CUSTOM / "wrought_iron" / "T_FF_WroughtIron_BaseColor.png", psize)
+    ir_n = _load_rgb(TEX_CUSTOM / "wrought_iron" / "T_FF_WroughtIron_NormalDX.png", psize)
+    ir_orm = _load_rgb(TEX_CUSTOM / "wrought_iron" / "T_FF_WroughtIron_ORM.png", psize)
 
-    ir_bc = _load_rgb(TEX_CUSTOM / "wrought_iron" / "T_FF_WroughtIron_BaseColor.png")
-    ir_n = _load_rgb(TEX_CUSTOM / "wrought_iron" / "T_FF_WroughtIron_NormalDX.png")
-    ir_orm = _load_rgb(TEX_CUSTOM / "wrought_iron" / "T_FF_WroughtIron_ORM.png")
+    xx = np.arange(psize, dtype=np.float32)[None, :]
+    yy = np.arange(psize, dtype=np.float32)[:, None]
+    u = xx / float(psize)
+    v = yy / float(psize)
 
-    xx = np.arange(SIZE, dtype=np.float32)[None, :]
-    yy = np.arange(SIZE, dtype=np.float32)[:, None]
-    u = xx / float(SIZE)
-    v = yy / float(SIZE)
-
-    # 1. Forged silver-mithril fluted barrel with subtle cool steel-azure tint
-    cool_tint = np.array([0.82, 0.91, 1.04], dtype=np.float32)[None, None, :]
-    bc_rgb = np.clip(mi_bc * cool_tint, 0.16, 0.90)
+    # 1. Gleaming forged silver-azure Mithril barrel (cool platinum-steel with unmistakable metallic sheen)
+    cool_tint = np.array([0.92, 1.00, 1.12], dtype=np.float32)[None, None, :]
+    bc_rgb = np.clip(mi_bc * cool_tint, 0.24, 0.90)
     ndx = mi_n.copy()
-    ao = np.clip(mi_orm[..., 0], 0.58, 1.0)
-    rough = np.clip(0.24 + (mi_orm[..., 1] - 0.45) * 0.20, 0.16, 0.42)
-    metal = np.full((SIZE, SIZE), 0.92, dtype=np.float32)
-    emissive = np.zeros((SIZE, SIZE), dtype=np.float32)
+    ao = np.clip(mi_orm[..., 0], 0.68, 1.0)
+    rough = np.clip(0.22 + (mi_orm[..., 1] - 0.35) * 0.28, 0.16, 0.34)
+    metal = np.full((psize, psize), 0.95, dtype=np.float32)
+    emissive = np.zeros((psize, psize), dtype=np.float32)
 
-    # Subtle 12-flute brushed relief running longitudinally along V
-    flute_wave = 0.5 + 0.5 * np.cos(2.0 * np.pi * v * 12.0)
-    flute_dy = np.gradient(flute_wave, axis=0) * 1.4
+    # Crisp 16-flute machined Mithril bevel ridges running longitudinally along V
+    flute_wave = 0.5 + 0.5 * np.cos(2.0 * np.pi * v * 16.0)
+    flute_dy = np.gradient(flute_wave, axis=0) * 2.2
     flute_n = np.broadcast_to(
-        np.stack([np.full_like(flute_dy, 0.5), np.clip(0.5 + flute_dy, 0.0, 1.0), np.full_like(flute_dy, 0.96)], axis=-1),
-        (SIZE, SIZE, 3),
+        np.stack([np.full_like(flute_dy, 0.5), np.clip(0.5 + flute_dy, 0.0, 1.0), np.full_like(flute_dy, 0.92)], axis=-1),
+        (psize, psize, 3),
     ).copy()
-    ndx = _blend_normals_dx(ndx, flute_n, 0.35)
-    bc_rgb *= (0.94 + 0.08 * flute_wave)[:, :, None]
+    ndx = _blend_normals_dx(ndx, flute_n, 0.55)
+    bc_rgb *= (0.86 + 0.18 * flute_wave)[:, :, None]
+    rough = np.clip(rough + 0.06 * (1.0 - flute_wave), 0.16, 0.38)
 
-    # 2. Central reinforced mithril & blue-silver rune collar band around U in [0.43, 0.57]
+    # 2. Central reinforced dark gunmetal-mithril & glowing sapphire-cyan arcane rune collar [0.43, 0.57]
     center_band = (u >= 0.43) & (u <= 0.57)
     rune_inlay = (u >= 0.465) & (u <= 0.535)
-    chevron = np.sin(2.0 * np.pi * (v * 8.0 + np.abs(u - 0.50) * 18.0)) > 0.35
+    chevron = np.sin(2.0 * np.pi * (v * 8.0 + np.abs(u - 0.50) * 18.0)) > 0.32
     rune_glyph = rune_inlay & chevron
-    bc_rgb = np.where(center_band[:, :, None], np.clip(ir_bc * np.array([0.74, 0.80, 0.92]), 0.12, 0.58), bc_rgb)
-    bc_rgb = np.where(rune_glyph[:, :, None], np.array([0.18, 0.72, 0.98], dtype=np.float32), bc_rgb)
-    rough = np.where(center_band, 0.34, rough)
-    rough = np.where(rune_glyph, 0.22, rough)
-    metal = np.where(rune_glyph, 0.45, metal)
+    collar_bc = np.clip(ir_bc * np.array([0.85, 0.95, 1.15], dtype=np.float32)[None, None, :] + 0.05, 0.10, 0.36)
+    bc_rgb = np.where(center_band[:, :, None], collar_bc, bc_rgb)
+    ndx = np.where(center_band[:, :, None], ir_n, ndx)
+    bc_rgb = np.where(rune_glyph[:, :, None], np.array([0.16, 0.78, 1.00], dtype=np.float32), bc_rgb)
+    rough = np.where(center_band, 0.36, rough)
+    rough = np.where(rune_glyph, 0.18, rough)
+    metal = np.where(center_band, 0.90, metal)
+    metal = np.where(rune_glyph, 0.25, metal)
+    emissive = np.where(rune_glyph, 0.78, emissive)
 
     for edge_u in (0.43, 0.57):
-        dabs = np.abs(u - edge_u) * float(SIZE)
-        gs = np.clip(1.0 - dabs / 8.0, 0.0, 1.0)
-        ao *= 1.0 - 0.42 * gs
-        bc_rgb *= (1.0 - 0.32 * gs)[:, :, None]
+        dabs = np.abs(u - edge_u) * float(psize)
+        gs = np.clip(1.0 - dabs / 14.0, 0.0, 1.0)
+        ao *= 1.0 - 0.45 * gs
+        bc_rgb *= (1.0 - 0.38 * gs)[:, :, None]
 
-    # 3. Longitudinal dark wrought-iron lock seam at V=0 / V=1 (wrapping cleanly)
-    v_dist_px = np.minimum(yy, float(SIZE) - yy)
-    weld_w = np.clip(1.0 - v_dist_px / 16.0, 0.0, 1.0)
+    # 3. Longitudinal forged dark steel lock seam at V=0 / V=1 (wrapping cleanly)
+    v_dist_px = np.minimum(yy, float(psize) - yy)
+    weld_w = np.clip(1.0 - v_dist_px / 28.0, 0.0, 1.0)
     weld_s = 0.5 - 0.5 * np.cos(np.pi * weld_w)
-    bc_rgb = bc_rgb * (1.0 - weld_s[:, :, None]) + (ir_bc * 0.72) * weld_s[:, :, None]
-    rough = rough * (1.0 - weld_s) + np.clip(ir_orm[..., 1] * 0.92, 0.38, 0.58) * weld_s
+    bc_rgb = bc_rgb * (1.0 - weld_s[:, :, None]) + (collar_bc * 0.85) * weld_s[:, :, None]
+    rough = rough * (1.0 - weld_s) + np.clip(ir_orm[..., 1] * 0.88, 0.36, 0.54) * weld_s
 
-    # 4. Riveted gilded-brass end collars in U in [0.015, 0.115] and [0.885, 0.985]
+    # 4. Heavy forged dark steel & silver-burnished riveted end collars in U in [0.015, 0.115] and [0.885, 0.985]
     flange_mask = ((u > 0.015) & (u <= 0.115)) | ((u >= 0.885) & (u < 0.985))
-    flange_bc = np.clip(br_bc * np.array([1.06, 0.98, 0.78], dtype=np.float32)[None, None, :], 0.16, 0.92)
+    flange_bc = np.clip(ir_bc * np.array([0.95, 1.05, 1.22], dtype=np.float32)[None, None, :] + 0.07, 0.14, 0.42)
     bc_rgb = np.where(flange_mask[:, :, None], flange_bc, bc_rgb)
-    ndx = np.where(flange_mask[:, :, None], br_n, ndx)
-    ao = np.where(flange_mask, np.clip(br_orm[..., 0], 0.65, 1.0), ao)
-    rough = np.where(flange_mask, np.clip(0.24 + (br_orm[..., 1] - 0.4) * 0.16, 0.16, 0.36), rough)
-    metal = np.where(flange_mask, 0.93, metal)
+    ndx = np.where(flange_mask[:, :, None], ir_n, ndx)
+    ao = np.where(flange_mask, np.clip(ir_orm[..., 0], 0.65, 1.0), ao)
+    rough = np.where(flange_mask, np.clip(0.28 + (ir_orm[..., 1] - 0.45) * 0.18, 0.22, 0.42), rough)
+    metal = np.where(flange_mask, 0.92, metal)
 
-    # Wrought-iron gasket lips just inside the bore edge
+    # Dark wrought-iron gasket lips just inside the bore edge
     gasket_mask = ((u > 0.015) & (u <= 0.030)) | ((u >= 0.970) & (u < 0.985))
-    bc_rgb = np.where(gasket_mask[:, :, None], np.clip(ir_bc * 0.68, 0.04, 0.28), bc_rgb)
+    bc_rgb = np.where(gasket_mask[:, :, None], np.clip(ir_bc * 0.62, 0.04, 0.22), bc_rgb)
     ndx = np.where(gasket_mask[:, :, None], ir_n, ndx)
     rough = np.where(gasket_mask, 0.48, rough)
 
     # Matte-black interior bore bands at U <= 0.015 and U >= 0.985
     void_mask = (u <= 0.015) | (u >= 0.985)
-    bc_rgb = np.where(void_mask[:, :, None], np.array([0.023, 0.023, 0.031], dtype=np.float32), bc_rgb)
+    bc_rgb = np.where(void_mask[:, :, None], np.array([0.020, 0.020, 0.028], dtype=np.float32), bc_rgb)
     ndx = np.where(void_mask[:, :, None], np.array([0.5, 0.5, 1.0], dtype=np.float32), ndx)
     rough = np.where(void_mask, 0.96, rough)
     metal = np.where(void_mask, 0.0, metal)
     ao = np.where(void_mask, 0.0, ao)
 
     # Collar step grooves
-    for sx, dir_sign in ((0.115 * SIZE, 1.0), (0.885 * SIZE, -1.0)):
+    for sx, _dir_sign in ((0.115 * psize, 1.0), (0.885 * psize, -1.0)):
         dx = xx - sx
         dabs = np.abs(dx)
-        gf = np.clip(1.0 - dabs / 8.0, 0.0, 1.0)
+        gf = np.clip(1.0 - dabs / 16.0, 0.0, 1.0)
         gs = 0.5 - 0.5 * np.cos(np.pi * gf)
-        bc_rgb *= (1.0 - 0.44 * gs)[:, :, None]
-        ao *= 1.0 - 0.50 * gs
-        step_nx = np.where((dabs > 0.5) & (dabs < 8.0), 0.62 * np.sign(dx) * np.sin(np.pi * gf), 0.0)
+        bc_rgb *= (1.0 - 0.48 * gs)[:, :, None]
+        ao *= 1.0 - 0.54 * gs
+        step_nx = np.where((dabs > 0.5) & (dabs < 16.0), 0.65 * np.sign(dx) * np.sin(np.pi * gf), 0.0)
         step_n = np.broadcast_to(
-            np.stack([np.clip(0.5 + step_nx, 0.0, 1.0), np.full_like(step_nx, 0.5), np.full_like(step_nx, 0.88)], axis=-1),
-            (SIZE, SIZE, 3),
+            np.stack([np.clip(0.5 + step_nx, 0.0, 1.0), np.full_like(step_nx, 0.5), np.full_like(step_nx, 0.86)], axis=-1),
+            (psize, psize, 3),
         ).copy()
-        ndx = _blend_normals_dx(ndx, step_n, 0.82)
+        ndx = _blend_normals_dx(ndx, step_n, 0.85)
 
-    # Brass flange rivets
+    # Polished silver-mithril dome rivets on the dark steel end flanges
     flange_rivets = []
     for k in range(12):
-        ry = (k + 0.5) * (SIZE / 12.0)
-        flange_rivets.append((0.068 * SIZE, ry))
-        flange_rivets.append((0.932 * SIZE, ry))
+        ry = (k + 0.5) * (psize / 12.0)
+        flange_rivets.append((0.068 * psize, ry))
+        flange_rivets.append((0.932 * psize, ry))
     _stamp_rivets(
         bc_rgb, ndx, ao, rough, metal,
-        flange_rivets, radius=11.0,
-        rivet_rgb=(0.24, 0.22, 0.20), rivet_metal=0.88, rivet_rough=0.42,
+        flange_rivets, radius=22.0,
+        rivet_rgb=(0.74, 0.82, 0.94), rivet_metal=0.95, rivet_rough=0.22,
     )
 
-    bc_alpha = np.where(
-        void_mask | rune_glyph | (emissive > 0.05),
-        1.0,
-        np.where(flange_mask, 0.0, 96.0 / 255.0),
-    ).astype(np.float32)
-    bc_alpha = np.broadcast_to(bc_alpha, (SIZE, SIZE)).copy()
-    _save_atlas(PIPE_OUT, "T_FF_MithrilPipeMk2", bc_rgb, ndx, metal, rough, emissive, ao, bc_alpha=bc_alpha)
-    print(f"[OK] Generated 1024x1024 Mithril Pipe Mk.2 PBR atlas -> {PIPE_OUT}")
+    # CRITICAL: Lock Alpha=255 everywhere so FICSIT/Copper Pipework orange-tan swatch NEVER tints Mithril into balsa wood!
+    _save_atlas(PIPE_OUT, "T_FF_MithrilPipeMk2", bc_rgb, ndx, metal, rough, emissive, ao, bc_alpha=None)
+    print(f"[OK] Generated {psize}x{psize} Forged Mithril Pipe Mk.2 PBR atlas (Alpha=255 locked) -> {PIPE_OUT}")
 
 
 def generate_runed_rail_track() -> None:

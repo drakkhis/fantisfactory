@@ -26,7 +26,11 @@
       "scalars": {
         "EmissiveStrength": 5.0,
         "Fuzz Strenght": 0.0,
-        "Cloth Roughness Multiplier": 1.0
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Metallic": 0.0
       },
       "vectors": {
         "Primary": [
@@ -80,8 +84,12 @@
       },
       "scalars": {
         "EmissiveStrength": 0.0,
-        "Fuzz Strenght": 0.35,
-        "Cloth Roughness Multiplier": 1.0
+        "Fuzz Strenght": 0.0,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Metallic": 0.0
       },
       "vectors": {
         "Primary": [
@@ -129,8 +137,12 @@
       },
       "scalars": {
         "EmissiveStrength": 4.5,
-        "Fuzz Strenght": 0.1,
-        "Cloth Roughness Multiplier": 1.0
+        "Fuzz Strenght": 0.0,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Metallic": 0.45
       },
       "vectors": {
         "Primary": [
@@ -184,8 +196,12 @@
       },
       "scalars": {
         "EmissiveStrength": 0.0,
-        "Fuzz Strenght": 0.25,
-        "Cloth Roughness Multiplier": 1.0
+        "Fuzz Strenght": 0.0,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Metallic": 0.45
       },
       "vectors": {
         "Primary": [
@@ -233,8 +249,12 @@
       },
       "scalars": {
         "EmissiveStrength": 0.0,
-        "Fuzz Strenght": 0.2,
-        "Cloth Roughness Multiplier": 1.0
+        "Fuzz Strenght": 0.0,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Metallic": 0.45
       },
       "vectors": {
         "Primary": [
@@ -282,8 +302,12 @@
       },
       "scalars": {
         "EmissiveStrength": 4.5,
-        "Fuzz Strenght": 0.45,
-        "Cloth Roughness Multiplier": 1.0
+        "Fuzz Strenght": 0.0,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Metallic": 0.0
       },
       "vectors": {
         "Primary": [
@@ -337,8 +361,12 @@
       },
       "scalars": {
         "EmissiveStrength": 4.5,
-        "Fuzz Strenght": 0.1,
-        "Cloth Roughness Multiplier": 1.0
+        "Fuzz Strenght": 0.0,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Metallic": 0.45
       },
       "vectors": {
         "Primary": [
@@ -392,8 +420,12 @@
       },
       "scalars": {
         "EmissiveStrength": 4.5,
-        "Fuzz Strenght": 0.15,
-        "Cloth Roughness Multiplier": 1.0
+        "Fuzz Strenght": 0.0,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Metallic": 0.0
       },
       "vectors": {
         "Primary": [
@@ -448,7 +480,11 @@
       "scalars": {
         "EmissiveStrength": 5.0,
         "Fuzz Strenght": 0.0,
-        "Cloth Roughness Multiplier": 1.0
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Metallic": 0.0
       },
       "vectors": {
         "Primary": [
@@ -502,8 +538,12 @@
       },
       "scalars": {
         "EmissiveStrength": 4.5,
-        "Fuzz Strenght": 0.45,
-        "Cloth Roughness Multiplier": 1.0
+        "Fuzz Strenght": 0.0,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Metallic": 0.0
       },
       "vectors": {
         "Primary": [
@@ -558,7 +598,11 @@
       "scalars": {
         "EmissiveStrength": 5.0,
         "Fuzz Strenght": 0.0,
-        "Cloth Roughness Multiplier": 1.0
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Metallic": 0.0
       },
       "vectors": {
         "Primary": [
@@ -613,7 +657,11 @@
       "scalars": {
         "EmissiveStrength": 5.0,
         "Fuzz Strenght": 0.0,
-        "Cloth Roughness Multiplier": 1.0
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Metallic": 0.0
       },
       "vectors": {
         "Primary": [
@@ -667,8 +715,12 @@
       },
       "scalars": {
         "EmissiveStrength": 4.5,
-        "Fuzz Strenght": 0.1,
-        "Cloth Roughness Multiplier": 1.0
+        "Fuzz Strenght": 0.0,
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Metallic": 0.45
       },
       "vectors": {
         "Primary": [
@@ -723,7 +775,11 @@
       "scalars": {
         "EmissiveStrength": 5.0,
         "Fuzz Strenght": 0.0,
-        "Cloth Roughness Multiplier": 1.0
+        "Cloth Roughness Multiplier": 1.25,
+        "RougnessMultiply": 1.25,
+        "Fresnel Exponent": 10.0,
+        "Reflector Roughness": 0.96,
+        "Metallic": 0.0
       },
       "vectors": {
         "Primary": [
