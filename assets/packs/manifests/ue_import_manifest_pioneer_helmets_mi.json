@@ -1,0 +1,913 @@
+{
+  "material_instances": [
+    {
+      "name": "MI_FF_Helmet_ApprenticeHood",
+      "dest_folder": "/FantisFactory/Character/Helmets/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/ApprenticeHood",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_02",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_ApprenticeHood_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_ApprenticeHood_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_ApprenticeHood_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_ApprenticeHood_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 5.0,
+        "Fuzz Strenght": 0.0,
+        "Cloth Roughness Multiplier": 1.0
+      },
+      "vectors": {
+        "Primary": [
+          0.24,
+          0.25,
+          0.27,
+          1.0
+        ],
+        "Secondary": [
+          0.46,
+          0.06,
+          0.07,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ],
+        "EmissiveColor": [
+          1.0,
+          0.72,
+          0.24,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Helmet_WayfarerGoggles",
+      "dest_folder": "/FantisFactory/Character/Helmets/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/WayfarerGoggles",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_02",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_WayfarerGoggles_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_WayfarerGoggles_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_WayfarerGoggles_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_WayfarerGoggles_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 0.0,
+        "Fuzz Strenght": 0.35,
+        "Cloth Roughness Multiplier": 1.0
+      },
+      "vectors": {
+        "Primary": [
+          0.1,
+          0.26,
+          0.14,
+          1.0
+        ],
+        "Secondary": [
+          0.3,
+          0.19,
+          0.12,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Helmet_FoundryVisor",
+      "dest_folder": "/FantisFactory/Character/Helmets/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/FoundryVisor",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_02",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_FoundryVisor_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_FoundryVisor_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_FoundryVisor_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_FoundryVisor_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 4.5,
+        "Fuzz Strenght": 0.1,
+        "Cloth Roughness Multiplier": 1.0
+      },
+      "vectors": {
+        "Primary": [
+          0.18,
+          0.19,
+          0.22,
+          1.0
+        ],
+        "Secondary": [
+          0.46,
+          0.08,
+          0.06,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ],
+        "EmissiveColor": [
+          1.0,
+          0.72,
+          0.24,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Helmet_GuildmasterCrown",
+      "dest_folder": "/FantisFactory/Character/Helmets/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/GuildmasterCrown",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_02",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_GuildmasterCrown_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_GuildmasterCrown_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_GuildmasterCrown_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_GuildmasterCrown_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 0.0,
+        "Fuzz Strenght": 0.25,
+        "Cloth Roughness Multiplier": 1.0
+      },
+      "vectors": {
+        "Primary": [
+          0.48,
+          0.05,
+          0.07,
+          1.0
+        ],
+        "Secondary": [
+          0.22,
+          0.24,
+          0.27,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Helmet_KnightGreathelm",
+      "dest_folder": "/FantisFactory/Character/Helmets/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/KnightGreathelm",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_02",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_KnightGreathelm_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_KnightGreathelm_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_KnightGreathelm_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_KnightGreathelm_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 0.0,
+        "Fuzz Strenght": 0.2,
+        "Cloth Roughness Multiplier": 1.0
+      },
+      "vectors": {
+        "Primary": [
+          0.52,
+          0.05,
+          0.06,
+          1.0
+        ],
+        "Secondary": [
+          0.16,
+          0.17,
+          0.19,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Helmet_ArchmageHat",
+      "dest_folder": "/FantisFactory/Character/Helmets/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/ArchmageHat",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_02",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_ArchmageHat_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_ArchmageHat_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_ArchmageHat_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_ArchmageHat_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 4.5,
+        "Fuzz Strenght": 0.45,
+        "Cloth Roughness Multiplier": 1.0
+      },
+      "vectors": {
+        "Primary": [
+          0.16,
+          0.07,
+          0.38,
+          1.0
+        ],
+        "Secondary": [
+          0.48,
+          0.05,
+          0.08,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ],
+        "EmissiveColor": [
+          0.32,
+          0.9,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Helmet_DragonHornHelm",
+      "dest_folder": "/FantisFactory/Character/Helmets/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/DragonHornHelm",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_02",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_DragonHornHelm_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_DragonHornHelm_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_DragonHornHelm_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_DragonHornHelm_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 4.5,
+        "Fuzz Strenght": 0.1,
+        "Cloth Roughness Multiplier": 1.0
+      },
+      "vectors": {
+        "Primary": [
+          0.2,
+          0.21,
+          0.24,
+          1.0
+        ],
+        "Secondary": [
+          0.46,
+          0.06,
+          0.07,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ],
+        "EmissiveColor": [
+          1.0,
+          0.72,
+          0.24,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Helmet_TankardCap",
+      "dest_folder": "/FantisFactory/Character/Helmets/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/TankardCap",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_02",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_TankardCap_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_TankardCap_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_TankardCap_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_TankardCap_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 4.5,
+        "Fuzz Strenght": 0.15,
+        "Cloth Roughness Multiplier": 1.0
+      },
+      "vectors": {
+        "Primary": [
+          0.48,
+          0.18,
+          0.09,
+          1.0
+        ],
+        "Secondary": [
+          0.35,
+          0.24,
+          0.12,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ],
+        "EmissiveColor": [
+          1.0,
+          0.72,
+          0.24,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Helmet_HoundHood",
+      "dest_folder": "/FantisFactory/Character/Helmets/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/HoundHood",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_02",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_HoundHood_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_HoundHood_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_HoundHood_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_HoundHood_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 5.0,
+        "Fuzz Strenght": 0.0,
+        "Cloth Roughness Multiplier": 1.0
+      },
+      "vectors": {
+        "Primary": [
+          0.48,
+          0.22,
+          0.14,
+          1.0
+        ],
+        "Secondary": [
+          0.24,
+          0.18,
+          0.15,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ],
+        "EmissiveColor": [
+          1.0,
+          0.72,
+          0.24,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Helmet_FamiliarCatHood",
+      "dest_folder": "/FantisFactory/Character/Helmets/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/FamiliarCatHood",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_02",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_FamiliarCatHood_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_FamiliarCatHood_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_FamiliarCatHood_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_FamiliarCatHood_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 4.5,
+        "Fuzz Strenght": 0.45,
+        "Cloth Roughness Multiplier": 1.0
+      },
+      "vectors": {
+        "Primary": [
+          0.16,
+          0.12,
+          0.38,
+          1.0
+        ],
+        "Secondary": [
+          0.46,
+          0.08,
+          0.12,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ],
+        "EmissiveColor": [
+          1.0,
+          0.72,
+          0.24,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Helmet_SolsticeHood",
+      "dest_folder": "/FantisFactory/Character/Helmets/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/SolsticeHood",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_02",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_SolsticeHood_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_SolsticeHood_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_SolsticeHood_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_SolsticeHood_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 5.0,
+        "Fuzz Strenght": 0.0,
+        "Cloth Roughness Multiplier": 1.0
+      },
+      "vectors": {
+        "Primary": [
+          0.55,
+          0.04,
+          0.06,
+          1.0
+        ],
+        "Secondary": [
+          0.1,
+          0.34,
+          0.12,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ],
+        "EmissiveColor": [
+          1.0,
+          0.72,
+          0.24,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Helmet_EnvoyScarf",
+      "dest_folder": "/FantisFactory/Character/Helmets/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/EnvoyScarf",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_02",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_EnvoyScarf_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_EnvoyScarf_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_EnvoyScarf_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_EnvoyScarf_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 5.0,
+        "Fuzz Strenght": 0.0,
+        "Cloth Roughness Multiplier": 1.0
+      },
+      "vectors": {
+        "Primary": [
+          0.5,
+          0.07,
+          0.1,
+          1.0
+        ],
+        "Secondary": [
+          0.22,
+          0.16,
+          0.14,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ],
+        "EmissiveColor": [
+          1.0,
+          0.72,
+          0.24,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Helmet_FounderCrest",
+      "dest_folder": "/FantisFactory/Character/Helmets/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/FounderCrest",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_02",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_FounderCrest_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_FounderCrest_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_FounderCrest_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_FounderCrest_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 4.5,
+        "Fuzz Strenght": 0.1,
+        "Cloth Roughness Multiplier": 1.0
+      },
+      "vectors": {
+        "Primary": [
+          0.24,
+          0.26,
+          0.3,
+          1.0
+        ],
+        "Secondary": [
+          0.46,
+          0.08,
+          0.08,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ],
+        "EmissiveColor": [
+          0.32,
+          0.9,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "MI_FF_Helmet_ScholarCirclet",
+      "dest_folder": "/FantisFactory/Character/Helmets/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/ScholarCirclet",
+      "parent": "/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_02",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_ScholarCirclet_BaseColor.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_ScholarCirclet_NormalDX.png",
+          "kind": "normal"
+        },
+        "ReflectionMap": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_ScholarCirclet_MREA.png",
+          "kind": "orm"
+        },
+        "ID Mask": {
+          "file": "assets/textures/pioneer_colab/T_FF_Helmet_ScholarCirclet_IDMask.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveStrength": 5.0,
+        "Fuzz Strenght": 0.0,
+        "Cloth Roughness Multiplier": 1.0
+      },
+      "vectors": {
+        "Primary": [
+          0.5,
+          0.06,
+          0.09,
+          1.0
+        ],
+        "Secondary": [
+          0.18,
+          0.19,
+          0.22,
+          1.0
+        ],
+        "Tertiary": [
+          0.75,
+          0.58,
+          0.22,
+          1.0
+        ],
+        "EmissiveColor": [
+          1.0,
+          0.72,
+          0.24,
+          1.0
+        ]
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "SM_FF_Helmet_ApprenticeHood",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_ApprenticeHood.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_ApprenticeHood": "/FantisFactory/Character/Helmets/Materials/MI_FF_Helmet_ApprenticeHood"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_WayfarerGoggles",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_WayfarerGoggles.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_WayfarerGoggles": "/FantisFactory/Character/Helmets/Materials/MI_FF_Helmet_WayfarerGoggles"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_FoundryVisor",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_FoundryVisor.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_FoundryVisor": "/FantisFactory/Character/Helmets/Materials/MI_FF_Helmet_FoundryVisor"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_GuildmasterCrown",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_GuildmasterCrown.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_GuildmasterCrown": "/FantisFactory/Character/Helmets/Materials/MI_FF_Helmet_GuildmasterCrown"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_KnightGreathelm",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_KnightGreathelm.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_KnightGreathelm": "/FantisFactory/Character/Helmets/Materials/MI_FF_Helmet_KnightGreathelm"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_ArchmageHat",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_ArchmageHat.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_ArchmageHat": "/FantisFactory/Character/Helmets/Materials/MI_FF_Helmet_ArchmageHat"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_DragonHornHelm",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_DragonHornHelm.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_DragonHornHelm": "/FantisFactory/Character/Helmets/Materials/MI_FF_Helmet_DragonHornHelm"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_TankardCap",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_TankardCap.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_TankardCap": "/FantisFactory/Character/Helmets/Materials/MI_FF_Helmet_TankardCap"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_HoundHood",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_HoundHood.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_HoundHood": "/FantisFactory/Character/Helmets/Materials/MI_FF_Helmet_HoundHood"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_FamiliarCatHood",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_FamiliarCatHood.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_FamiliarCatHood": "/FantisFactory/Character/Helmets/Materials/MI_FF_Helmet_FamiliarCatHood"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_SolsticeHood",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_SolsticeHood.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_SolsticeHood": "/FantisFactory/Character/Helmets/Materials/MI_FF_Helmet_SolsticeHood"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_EnvoyScarf",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_EnvoyScarf.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_EnvoyScarf": "/FantisFactory/Character/Helmets/Materials/MI_FF_Helmet_EnvoyScarf"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_FounderCrest",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_FounderCrest.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_FounderCrest": "/FantisFactory/Character/Helmets/Materials/MI_FF_Helmet_FounderCrest"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_ScholarCirclet",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_ScholarCirclet.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_ScholarCirclet": "/FantisFactory/Character/Helmets/Materials/MI_FF_Helmet_ScholarCirclet"
+      }
+    }
+  ],
+  "skip_full_save": true
+}

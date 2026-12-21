@@ -1,15 +1,17 @@
 #include "FFModConfiguration.h"
 
 #include "Configuration/Properties/ConfigPropertyBool.h"
+#include "Configuration/Properties/ConfigPropertyInteger.h"
 #include "Configuration/Properties/ConfigPropertySection.h"
 #include "Configuration/Properties/WidgetExtension/CP_Bool.h"
+#include "Configuration/Properties/WidgetExtension/CP_Integer.h"
 #include "Configuration/Properties/WidgetExtension/CP_Section.h"
 #include "FantisFactoryModule.h"
 #include "Misc/App.h"
 
 namespace
 {
-constexpr int32 FFExpectedConfigPropertyCount = 4;
+constexpr int32 FFExpectedConfigPropertyCount = 6;
 
 UClass* ResolveConfigPropertyClass(const TCHAR* BlueprintClassPath, UClass* NativeFallback)
 {
@@ -53,6 +55,7 @@ UConfigPropertyBool* MakeBoolProperty(
 	}
 	Prop->DisplayName = DisplayName;
 	Prop->Tooltip = Tooltip;
+	Prop->bRequiresWorldReload = false;
 	Prop->DefaultValue = bDefaultVal;
 	Prop->Value = bDefaultVal;
 	FFantisFactoryModule::KeepAssetAlive(Prop);
@@ -92,6 +95,9 @@ void UFFModConfiguration::EnsureInitialized()
 	UClass* BoolClass = ResolveConfigPropertyClass(
 		TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/BP_ConfigPropertyBool.BP_ConfigPropertyBool_C"),
 		UConfigPropertyBool::StaticClass());
+	UClass* IntClass = ResolveConfigPropertyClass(
+		TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/BP_ConfigPropertyInteger.BP_ConfigPropertyInteger_C"),
+		UConfigPropertyInteger::StaticClass());
 
 	CDO->RootSection = NewObject<UConfigPropertySection>(CDO, SectionClass, TEXT("RootSection"), RF_Public | RF_ArchetypeObject);
 	CDO->RootSection->DisplayName = NSLOCTEXT("FantisFactory", "RootSectionName", "FantisFactory Settings");
@@ -147,4 +153,39 @@ void UFFModConfiguration::EnsureInitialized()
 			"FantisFactory",
 			"Tip_EnableTemporalLeechField",
 			"When enabled (default), approaching wild Blue, Yellow, or Purple Temporal Leeches progressively saps color from the world and bends time into slow motion (single-player only for global time dilation; color drain works in multiplayer too) until the leech is collected. Can be toggled on or off live."));
+
+	{
+		const FName ObjName(*FString::Printf(TEXT("Prop_%s"), kPioneerOutfitStyleKey));
+		if (UConfigPropertyInteger* OutfitProp = NewObject<UConfigPropertyInteger>(CDO->RootSection, IntClass, ObjName, RF_Public | RF_ArchetypeObject))
+		{
+			OutfitProp->DisplayName = NSLOCTEXT("FantisFactory", "Prop_PioneerOutfitStyle", "Pioneer 3D Fantasy Outfit");
+			OutfitProp->Tooltip = NSLOCTEXT(
+				"FantisFactory",
+				"Tip_PioneerOutfitStyle",
+				"Choose your Pioneer's full-body 3D fantasy armor & attire (High Arcane Archmage default, Guild Apprentice, Steampunk Artificer, Ironclad Guild Knight, or Classic Pioneer Suit). Cloth regions dynamically tint live from your Keep Wardrobe Primary & Secondary colors while preserving metallic gold, steel, and leather; updates live from the Pause Menu and automatically yields when Hazmat Suit is equipped.");
+			OutfitProp->bRequiresWorldReload = false;
+			OutfitProp->DefaultValue = static_cast<int32>(EFFPioneerOutfitStyle::ArcaneArchmage);
+			OutfitProp->Value = OutfitProp->DefaultValue;
+			if (UCP_Integer* CPInt = Cast<UCP_Integer>(OutfitProp))
+			{
+				CPInt->WidgetType = ECP_IntegerWidgetType::CPI_Enum;
+				CPInt->MinValue = 0;
+				CPInt->MaxValue = static_cast<int32>(EFFPioneerOutfitStyle::SleekTunicOnly);
+				CPInt->EnumClass = StaticEnum<EFFPioneerOutfitStyle>();
+			}
+			FFantisFactoryModule::KeepAssetAlive(OutfitProp);
+			CDO->RootSection->SectionProperties.Add(kPioneerOutfitStyleKey, OutfitProp);
+		}
+	}
+
+	MakeBoolProperty(
+		CDO->RootSection,
+		BoolClass,
+		kShowOutfitCloakKey,
+		true,
+		NSLOCTEXT("FantisFactory", "Prop_ShowOutfitCloak", "Show Fantasy Outfit Cloak / Cape"),
+		NSLOCTEXT(
+			"FantisFactory",
+			"Tip_ShowOutfitCloak",
+			"When enabled (default), displays your selected 3D outfit's flowing cape or cloak whenever no back-slot equipment (Parachute, Aether-Wing Harness, or Arcane Hover Cloak) is equipped. Can be toggled live."));
 }

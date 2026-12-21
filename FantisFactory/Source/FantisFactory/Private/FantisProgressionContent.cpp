@@ -16,6 +16,7 @@
 #include "Buildables/FGBuildableGeneratorFuel.h"
 #include "Configuration/ConfigManager.h"
 #include "Configuration/Properties/ConfigPropertyBool.h"
+#include "Configuration/Properties/ConfigPropertyInteger.h"
 #include "Configuration/Properties/ConfigPropertySection.h"
 #include "CoreGlobals.h"
 #include "Engine/DataTable.h"
@@ -12468,6 +12469,23 @@ void FFantisProgressionPatcher::SyncTooltipConfigFromManager(const UConfigManage
 		}
 	}
 	FFantisVisualPatcher::SetTemporalLeechFieldEnabled(bTemporalLeechField);
+	int32 OutfitStyleIndex = static_cast<int32>(EFFPioneerOutfitStyle::ArcaneArchmage);
+	if (const TObjectPtr<UConfigProperty>* FoundOutfit = RootSection->SectionProperties.Find(UFFModConfiguration::kPioneerOutfitStyleKey))
+	{
+		if (const UConfigPropertyInteger* IntProp = Cast<UConfigPropertyInteger>(FoundOutfit->Get()))
+		{
+			OutfitStyleIndex = IntProp->Value;
+		}
+	}
+	bool bShowOutfitCloak = true;
+	if (const TObjectPtr<UConfigProperty>* FoundCloak = RootSection->SectionProperties.Find(UFFModConfiguration::kShowOutfitCloakKey))
+	{
+		if (const UConfigPropertyBool* BoolProp = Cast<UConfigPropertyBool>(FoundCloak->Get()))
+		{
+			bShowOutfitCloak = BoolProp->Value;
+		}
+	}
+	FFantisVisualPatcher::SetPioneerOutfitConfig(OutfitStyleIndex, bShowOutfitCloak);
 	FFantisIconPatcher::SyncConfigFromManager(ConfigManager);
 	FFantisUIThemePatcher::SyncConfigFromManager(ConfigManager);
 }

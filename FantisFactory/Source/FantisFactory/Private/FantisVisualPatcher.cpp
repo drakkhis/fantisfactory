@@ -58,6 +58,8 @@
 #include "FGGamePhase.h"
 #include "FGGamePhaseManager.h"
 #include "FGLadderComponent.h"
+#include "FGPlayerCustomizationDesc.h"
+#include "FGPlayerState.h"
 #include "FGProductionIndicatorInstanceComponent.h"
 #include "FGVertexAnimatedMeshComponent.h"
 #include "InstanceData.h"
@@ -74,6 +76,7 @@
 #include "FantisAudioPatcher.h"
 #include "FantisNarrativeCore.h"
 #include "FantisNarrativePatcher.h"
+#include "FGCustomizationLocker.h"
 #include "FGProjectAssembly.h"
 #include "LevelSequence.h"
 #include "LevelSequenceActor.h"
@@ -101,6 +104,7 @@
 #include "Equipment/FGBuildGun.h"
 #include "Equipment/FGChargedWeapon.h"
 #include "Equipment/FGEquipmentStunSpear.h"
+#include "Equipment/FGParachute.h"
 #include "Equipment/FGHoverPack.h"
 #include "Equipment/FGObjectScanner.h"
 #include "Equipment/FGResourceScanner.h"
@@ -969,6 +973,67 @@ TWeakObjectPtr<UTexture2D> GCachedPioneerGloveMREA;
 TWeakObjectPtr<UTexture2D> GCachedPioneerGloveIDMask;
 TWeakObjectPtr<UMaterialInstanceDynamic> GCachedPioneerGloveReskinMID_3P;
 TWeakObjectPtr<UMaterialInstanceDynamic> GCachedPioneerGloveReskinMID_1P;
+
+struct FPioneerBodyTextureSet
+{
+	TWeakObjectPtr<UTexture2D> BC;
+	TWeakObjectPtr<UTexture2D> N;
+	TWeakObjectPtr<UTexture2D> MREA;
+	TWeakObjectPtr<UTexture2D> IDMask;
+	FLinearColor EmissiveColor = FLinearColor::Black;
+	float EmissiveStrength = 0.0f;
+	bool bHasEmissive = false;
+	TWeakObjectPtr<UMaterialInstanceDynamic> CdoMID_3P;
+	TWeakObjectPtr<UMaterialInstanceDynamic> CdoMID_1P;
+
+	bool IsTexturesValid() const
+	{
+		return BC.IsValid() && N.IsValid() && MREA.IsValid() && IDMask.IsValid();
+	}
+
+	void Reset()
+	{
+		BC.Reset();
+		N.Reset();
+		MREA.Reset();
+		IDMask.Reset();
+		CdoMID_3P.Reset();
+		CdoMID_1P.Reset();
+	}
+};
+
+FPioneerBodyTextureSet GPioneerTorsoTex;
+FPioneerBodyTextureSet GPioneerLegsTex;
+FPioneerBodyTextureSet GPioneerBootsTex;
+FPioneerBodyTextureSet GPioneerBackpackTex;
+FPioneerBodyTextureSet GPioneerHazmatTorsoTex;
+FPioneerBodyTextureSet GPioneerHazmatLegsTex;
+bool GPioneerBodyReskinLoaded = false;
+TWeakObjectPtr<UStaticMesh> GCachedDefaultHelmetMesh;
+bool GPioneerHelmetsPatched = false;
+
+struct FPioneerOutfitMeshSet
+{
+	TWeakObjectPtr<USkeletalMesh> Body;
+	TWeakObjectPtr<USkeletalMesh> Cloak;
+	TWeakObjectPtr<USkeletalMesh> Greaves;
+
+	void Reset()
+	{
+		Body.Reset();
+		Cloak.Reset();
+		Greaves.Reset();
+	}
+};
+
+constexpr int32 kFFOutfitStyleCount = 4; // 0=Apprentice, 1=Artificer, 2=Knight, 3=Archmage, 4=Sleek
+FPioneerOutfitMeshSet GPioneerOutfitSets[kFFOutfitStyleCount];
+bool GPioneerOutfitsLoaded = false;
+int32 GPioneerOutfitStyleIndex = 3; // Default: High Arcane Archmage
+bool GPioneerOutfitShowCloak = true;
+bool GPioneerTrinketsAndSkinsPatched = false;
+TWeakObjectPtr<UStaticMesh> GCachedSilkParachuteMesh;
+TMap<FString, TArray<TWeakObjectPtr<UMaterialInterface>>> GStaffSkinPalettesByClass;
 TWeakObjectPtr<UStaticMesh> GCachedAlchemicalDetonatorMesh;
 TWeakObjectPtr<UStaticMesh> GCachedBrassPulleyZiplineMesh;
 TWeakObjectPtr<UStaticMesh> GCachedHerbalElixirFlaskMesh;
@@ -1288,6 +1353,7 @@ TArray<TWeakObjectPtr<AActor>> GTrackedRailroadStations;
 TArray<TWeakObjectPtr<AFGObjectScanner>> GTrackedObjectScanners;
 TArray<TWeakObjectPtr<AFGResourceScanner>> GTrackedResourceScanners;
 TArray<TWeakObjectPtr<AFGCharacterPlayer>> GTrackedPlayerCharacters;
+TArray<TWeakObjectPtr<AFGCustomizationLocker>> GTrackedCustomizationLockers;
 TArray<TWeakObjectPtr<AFGHoverPack>> GTrackedHoverPacks;
 TArray<TWeakObjectPtr<AFGBoomBoxPlayer>> GTrackedBoomBoxPlayers;
 TArray<TWeakObjectPtr<AFGWeapon>> GTrackedNobeliskWeapons;
@@ -1912,7 +1978,550 @@ void HideMeshRenderPassOnly(UMeshComponent* MeshComp);
 void SuppressBlenderLiquidAndVfx(AActor* Owner);
 void SuppressWaterPumpFloatingVfx(AActor* Owner);
 void SuppressResourceSinkDebrisVfx(AActor* Owner);
+void ApplyStaffSkinPaletteToActor(AActor* OwnerActor, const FString& SkinKey)
+{
+	if (!IsValid(OwnerActor) || GStaffSkinPalettesByClass.Num() == 0)
+	{
+		return;
+	}
+	const TArray<TWeakObjectPtr<UMaterialInterface>>* Palette = GStaffSkinPalettesByClass.Find(SkinKey);
+	if (!Palette)
+	{
+		Palette = GStaffSkinPalettesByClass.Find(TEXT("Default"));
+	}
+	if (!Palette || Palette->Num() == 0)
+	{
+		return;
+	}
+
+	const FName StaffTag(TEXT("FF_ArchitectsStaffMesh"));
+	TArray<UStaticMeshComponent*> StaticComponents;
+	OwnerActor->GetComponents<UStaticMeshComponent>(StaticComponents);
+	for (UStaticMeshComponent* SMC : StaticComponents)
+	{
+		if (!IsValid(SMC) || !SMC->ComponentTags.Contains(StaffTag))
+		{
+			continue;
+		}
+		const int32 NumSlots = FMath::Min(SMC->GetNumMaterials(), Palette->Num());
+		for (int32 i = 0; i < NumSlots; ++i)
+		{
+			if (UMaterialInterface* Mat = (*Palette)[i].Get(); IsValid(Mat) && SMC->GetMaterial(i) != Mat)
+			{
+				SMC->SetMaterial(i, Mat);
+			}
+		}
+	}
+}
+
+void ApplyStaffSkinToBuildGun(AFGBuildGun* BuildGun)
+{
+	if (!IsValid(BuildGun) || GStaffSkinPalettesByClass.Num() == 0)
+	{
+		return;
+	}
+	const AFGCharacterPlayer* OwnerChar = BuildGun->GetInstigatorCharacter();
+	FString SkinKey(TEXT("Default"));
+	if (IsValid(OwnerChar))
+	{
+		if (const AFGPlayerState* FGPS = OwnerChar->GetPlayerState<AFGPlayerState>())
+		{
+			for (const TSubclassOf<UFGPlayerEquipmentSkinCustomizationDesc>& SkinClass : FGPS->GetPlayerCustomizationData().EquipmentCustomizationDesc)
+			{
+				if (!IsValid(SkinClass))
+				{
+					continue;
+				}
+				const FString CName = SkinClass->GetName();
+				if (CName.Contains(TEXT("Buildgun"), ESearchCase::IgnoreCase))
+				{
+					for (const auto& Pair : GStaffSkinPalettesByClass)
+					{
+						if (CName.Contains(Pair.Key, ESearchCase::IgnoreCase))
+						{
+							SkinKey = Pair.Key;
+							break;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	ApplyStaffSkinPaletteToActor(BuildGun, SkinKey);
+}
+
+void SyncSinglePlayerParachute(AFGCharacterPlayer* Player)
+{
+	if (!IsValid(Player) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	AFGParachute* Para = Cast<AFGParachute>(Player->GetEquipmentInSlot(EEquipmentSlot::ES_BACK));
+	if (!IsValid(Para))
+	{
+		return;
+	}
+	UStaticMesh* CanopyMesh = GCachedSilkParachuteMesh.Get();
+	if (!IsValid(CanopyMesh))
+	{
+		return;
+	}
+
+	// Hide vanilla sci-fi parachute skeletal mesh(es) while preserving animation/visibility state
+	TArray<USkeletalMeshComponent*> Skels;
+	Para->GetComponents<USkeletalMeshComponent>(Skels);
+	USceneComponent* AnchorParent = Para->GetRootComponent();
+	for (USkeletalMeshComponent* SC : Skels)
+	{
+		if (!IsValid(SC))
+		{
+			continue;
+		}
+		const USkeletalMesh* SkelAsset = SC->GetSkeletalMeshAsset();
+		const FString SName = IsValid(SkelAsset) ? SkelAsset->GetName() : SC->GetName();
+		if (SName.Contains(TEXT("Parachute"), ESearchCase::IgnoreCase))
+		{
+			HideMeshRenderPassKeepVisibility(SC);
+			if (!IsValid(AnchorParent))
+			{
+				AnchorParent = SC;
+			}
+		}
+	}
+
+	const FName CanopyTag(TEXT("FF_SilkParachuteCanopyMesh"));
+	UStaticMeshComponent* CanopySMC = nullptr;
+	TArray<UStaticMeshComponent*> Statics;
+	Para->GetComponents<UStaticMeshComponent>(Statics);
+	for (UStaticMeshComponent* SMC : Statics)
+	{
+		if (IsValid(SMC) && SMC->ComponentTags.Contains(CanopyTag))
+		{
+			CanopySMC = SMC;
+			break;
+		}
+	}
+
+	const bool bDeployed = Para->IsDeployed() && !Para->IsHidden();
+	if (!IsValid(CanopySMC))
+	{
+		if (!bDeployed || !IsValid(AnchorParent))
+		{
+			return;
+		}
+		CanopySMC = NewObject<UStaticMeshComponent>(Para, NAME_None, RF_Transient);
+		if (!IsValid(CanopySMC))
+		{
+			return;
+		}
+		CanopySMC->ComponentTags.Add(CanopyTag);
+		CanopySMC->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		CanopySMC->SetGenerateOverlapEvents(false);
+		CanopySMC->SetStaticMesh(CanopyMesh);
+		CanopySMC->AttachToComponent(AnchorParent, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+		CanopySMC->SetRelativeTransform(FTransform::Identity);
+		CanopySMC->RegisterComponent();
+	}
+
+	if (CanopySMC->IsVisible() != bDeployed)
+	{
+		CanopySMC->SetVisibility(bDeployed, false);
+	}
+	if (CanopySMC->bHiddenInGame == bDeployed)
+	{
+		CanopySMC->SetHiddenInGame(!bDeployed, false);
+	}
+}
+
+void EnsurePioneerOutfitMeshesLoaded()
+{
+	if (GPioneerOutfitsLoaded)
+	{
+		return;
+	}
+	auto LoadKeepSkel = [](const TCHAR* AssetPath, TWeakObjectPtr<USkeletalMesh>& OutCache)
+	{
+		if (OutCache.IsValid())
+		{
+			return;
+		}
+		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, AssetPath))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Loaded);
+			if (USkeleton* Skel = Loaded->GetSkeleton())
+			{
+				FFantisFactoryModule::KeepAssetAlive(Skel);
+			}
+			for (const FSkeletalMaterial& Slot : Loaded->GetMaterials())
+			{
+				FFantisFactoryModule::KeepAssetAlive(Slot.MaterialInterface);
+			}
+			OutCache = Loaded;
+		}
+	};
+
+	static const TCHAR* StyleNames[kFFOutfitStyleCount] = {
+		TEXT("Apprentice"),
+		TEXT("Artificer"),
+		TEXT("Knight"),
+		TEXT("Archmage"),
+	};
+	for (int32 i = 0; i < kFFOutfitStyleCount; ++i)
+	{
+		const TCHAR* S = StyleNames[i];
+		LoadKeepSkel(*FString::Printf(TEXT("/FantisFactory/Character/Outfits/SK_FF_Outfit_%s_Body.SK_FF_Outfit_%s_Body"), S, S), GPioneerOutfitSets[i].Body);
+		LoadKeepSkel(*FString::Printf(TEXT("/FantisFactory/Character/Outfits/SK_FF_Outfit_%s_Cloak.SK_FF_Outfit_%s_Cloak"), S, S), GPioneerOutfitSets[i].Cloak);
+		if (i == 1 || i == 2) // Artificer & Knight have shin greaves
+		{
+			LoadKeepSkel(*FString::Printf(TEXT("/FantisFactory/Character/Outfits/SK_FF_Outfit_%s_Greaves.SK_FF_Outfit_%s_Greaves"), S, S), GPioneerOutfitSets[i].Greaves);
+		}
+	}
+	GPioneerOutfitsLoaded = GPioneerOutfitSets[0].Body.IsValid();
+}
+
+void SyncPioneerCustomPrimitiveData(
+	UPrimitiveComponent* TargetComp,
+	USkeletalMeshComponent* LeaderSkel,
+	AActor* OwnerActor,
+	const int32 StyleIdx)
+{
+	if (!IsValid(TargetComp) || !IsValid(LeaderSkel))
+	{
+		return;
+	}
+	auto HasAnyNonZero = [](const TArray<float>& Arr) -> bool
+	{
+		for (const float V : Arr)
+		{
+			if (FMath::Abs(V) > 1e-4f)
+			{
+				return true;
+			}
+		}
+		return false;
+	};
+
+	const TArray<float>& RuntimeCPD = LeaderSkel->GetCustomPrimitiveData().Data;
+	const TArray<float>& DefaultCPD = LeaderSkel->GetDefaultCustomPrimitiveData().Data;
+	bool bCopiedLeaderCPD = false;
+
+	if (RuntimeCPD.Num() > 0 && HasAnyNonZero(RuntimeCPD))
+	{
+		if (TargetComp->GetCustomPrimitiveData().Data != RuntimeCPD)
+		{
+			TargetComp->SetCustomPrimitiveDataFloatArray(0, RuntimeCPD);
+		}
+		bCopiedLeaderCPD = true;
+	}
+	else if (DefaultCPD.Num() > 0 && HasAnyNonZero(DefaultCPD))
+	{
+		if (TargetComp->GetCustomPrimitiveData().Data != DefaultCPD)
+		{
+			TargetComp->SetCustomPrimitiveDataFloatArray(0, DefaultCPD);
+		}
+		bCopiedLeaderCPD = true;
+	}
+
+	if (!bCopiedLeaderCPD)
+	{
+		static const FLinearColor kSigPrimary[kFFOutfitStyleCount] = {
+			FLinearColor(0.16f, 0.18f, 0.21f, 1.0f),
+			FLinearColor(0.10f, 0.24f, 0.14f, 1.0f),
+			FLinearColor(0.46f, 0.05f, 0.06f, 1.0f),
+			FLinearColor(0.16f, 0.07f, 0.38f, 1.0f),
+		};
+		static const FLinearColor kSigSecondary[kFFOutfitStyleCount] = {
+			FLinearColor(0.46f, 0.06f, 0.07f, 1.0f),
+			FLinearColor(0.12f, 0.13f, 0.15f, 1.0f),
+			FLinearColor(0.12f, 0.13f, 0.15f, 1.0f),
+			FLinearColor(0.48f, 0.05f, 0.08f, 1.0f),
+		};
+		const int32 SafeIdx = FMath::Clamp(StyleIdx >= 0 ? StyleIdx : 3, 0, kFFOutfitStyleCount - 1);
+		FLinearColor LivePrimary = kSigPrimary[SafeIdx];
+		FLinearColor LiveSecondary = kSigSecondary[SafeIdx];
+		FLinearColor LiveTertiary(0.75f, 0.58f, 0.22f, 1.0f);
+
+		if (const AFGCharacterPlayer* OwnerPlayer = Cast<AFGCharacterPlayer>(OwnerActor))
+		{
+			if (const AFGPlayerState* FGPS = OwnerPlayer->GetPlayerState<AFGPlayerState>())
+			{
+				const FPlayerCustomizationData& Cust = FGPS->GetPlayerCustomizationData();
+				const bool bNonZeroP = (Cust.PrimaryColor.R + Cust.PrimaryColor.G + Cust.PrimaryColor.B) > 0.002f;
+				const bool bNonZeroS = (Cust.SecondaryColor.R + Cust.SecondaryColor.G + Cust.SecondaryColor.B) > 0.002f;
+				if (bNonZeroP || bNonZeroS)
+				{
+					LivePrimary = Cust.PrimaryColor;
+					LiveSecondary = Cust.SecondaryColor;
+					LiveTertiary = Cust.DetailColor;
+				}
+			}
+		}
+
+		TargetComp->SetVectorParameterForCustomPrimitiveData(FName(TEXT("Primary")), FVector4(LivePrimary.R, LivePrimary.G, LivePrimary.B, LivePrimary.A));
+		TargetComp->SetVectorParameterForCustomPrimitiveData(FName(TEXT("Secondary")), FVector4(LiveSecondary.R, LiveSecondary.G, LiveSecondary.B, LiveSecondary.A));
+		TargetComp->SetVectorParameterForCustomPrimitiveData(FName(TEXT("Tertiary")), FVector4(LiveTertiary.R, LiveTertiary.G, LiveTertiary.B, LiveTertiary.A));
+	}
+}
+
+void SyncPioneerOutfitOnSkelComp(
+	AActor* OwnerActor,
+	USkeletalMeshComponent* Mesh3P,
+	const bool bAllowBody,
+	const bool /*bAllowCloak*/,
+	const bool /*bAllowGreaves*/)
+{
+	if (!IsValid(OwnerActor) || !IsValid(Mesh3P) || !IsValid(Mesh3P->GetSkeletalMeshAsset()) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	EnsurePioneerOutfitMeshesLoaded();
+
+	const int32 StyleIdx = FMath::Clamp(GPioneerOutfitStyleIndex, 0, kFFOutfitStyleCount);
+	const bool bSleekOnly = (StyleIdx >= kFFOutfitStyleCount);
+
+	// Full-body Colab sculpted fantasy character replacement (in-house, zero external deps):
+	// Hide vanilla SK_Pioneer_01's render pass while keeping its 73-bone animation, sockets,
+	// equipment attachments, and LeaderPose driving 100% intact! Automatically restores vanilla
+	// mesh when SleekTunicOnly is selected or Hazmat Suit (ES_BODY) is equipped.
+	USkeletalMesh* DesiredBody = (!bSleekOnly && bAllowBody) ? GPioneerOutfitSets[StyleIdx].Body.Get() : nullptr;
+	USkeletalMesh* DesiredCloak = nullptr;
+	USkeletalMesh* DesiredGreaves = nullptr;
+
+	if (IsValid(DesiredBody))
+	{
+		Mesh3P->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+		if (Mesh3P->bRenderInMainPass)
+		{
+			Mesh3P->SetRenderInMainPass(false);
+		}
+		if (Mesh3P->bRenderInDepthPass)
+		{
+			Mesh3P->SetRenderInDepthPass(false);
+		}
+		if (Mesh3P->bRenderCustomDepth)
+		{
+			Mesh3P->SetRenderCustomDepth(false);
+		}
+		if (Mesh3P->CastShadow)
+		{
+			Mesh3P->SetCastShadow(false);
+		}
+	}
+	else
+	{
+		if (!Mesh3P->bRenderInMainPass)
+		{
+			Mesh3P->SetRenderInMainPass(true);
+		}
+		if (!Mesh3P->bRenderInDepthPass)
+		{
+			Mesh3P->SetRenderInDepthPass(true);
+		}
+		if (!Mesh3P->CastShadow)
+		{
+			Mesh3P->SetCastShadow(true);
+		}
+	}
+
+	auto ApplyLeaderSyncedRefPoseOverride = [](USkeletalMeshComponent* FollowerComp, USkeletalMesh* FollowerMesh, USkeletalMeshComponent* LeaderComp)
+	{
+		if (!IsValid(FollowerComp) || !IsValid(FollowerMesh) || !IsValid(LeaderComp))
+		{
+			return;
+		}
+		USkeletalMesh* LeaderMesh = LeaderComp->GetSkeletalMeshAsset();
+		if (!IsValid(LeaderMesh))
+		{
+			return;
+		}
+
+		// Sync Follower's RefBasesInvMatrix 1:1 with live SK_Pioneer_01's exact Component-Space
+		// RefBonePose! Our outfits are authored in SK_Pioneer_01's exact Component-Space Rest Pose,
+		// so replacing Blender's glTF-imported bone local axes with SK_Pioneer_01's exact UE5
+		// RefSkeleton bone axes eliminates all 90-deg glTF bone-roll twisting across all 73 bones:
+		// ReferenceToLocal[b] = Inv(LeaderRefCS[b]) * LeaderLiveCS[b] == Identity at rest pose!
+		const FReferenceSkeleton& LeaderRefSkel = LeaderMesh->GetRefSkeleton();
+		const FReferenceSkeleton& FollowerRefSkel = FollowerMesh->GetRefSkeleton();
+		const int32 LeaderNum = LeaderRefSkel.GetRawBoneNum();
+		const int32 FollowerNum = FollowerRefSkel.GetRawBoneNum();
+		if (LeaderNum <= 0 || FollowerNum <= 0)
+		{
+			return;
+		}
+
+		TArray<FTransform> LeaderCS;
+		LeaderCS.SetNum(LeaderNum);
+		const TArray<FTransform>& LeaderLocal = LeaderRefSkel.GetRefBonePose();
+		for (int32 i = 0; i < LeaderNum; ++i)
+		{
+			FTransform T = LeaderLocal[i];
+			T.NormalizeRotation();
+			const int32 ParentIdx = LeaderRefSkel.GetRawParentIndex(i);
+			LeaderCS[i] = (ParentIdx != INDEX_NONE && ParentIdx < i) ? (T * LeaderCS[ParentIdx]) : T;
+		}
+
+		TArray<FTransform> FollowerTargetCS;
+		FollowerTargetCS.SetNum(FollowerNum);
+		TArray<FTransform> SyncedLocalRefPose;
+		SyncedLocalRefPose.SetNum(FollowerNum);
+		const TArray<FTransform>& FollowerLocal = FollowerRefSkel.GetRefBonePose();
+		for (int32 i = 0; i < FollowerNum; ++i)
+		{
+			const int32 ParentIdx = FollowerRefSkel.GetRawParentIndex(i);
+			const FName BoneName = FollowerRefSkel.GetBoneName(i);
+			const int32 LeaderIdx = LeaderRefSkel.FindBoneIndex(BoneName);
+			if (LeaderIdx != INDEX_NONE && LeaderIdx < LeaderNum)
+			{
+				FollowerTargetCS[i] = LeaderCS[LeaderIdx];
+			}
+			else
+			{
+				FTransform Fallback = FollowerLocal[i];
+				Fallback.NormalizeRotation();
+				FollowerTargetCS[i] = (ParentIdx != INDEX_NONE && ParentIdx < i)
+					? (Fallback * FollowerTargetCS[ParentIdx])
+					: Fallback;
+			}
+			FTransform LocalRel = (ParentIdx != INDEX_NONE && ParentIdx < i)
+				? FollowerTargetCS[i].GetRelativeTransform(FollowerTargetCS[ParentIdx])
+				: FollowerTargetCS[i];
+			LocalRel.NormalizeRotation();
+			SyncedLocalRefPose[i] = LocalRel;
+		}
+
+		FollowerComp->SetRefPoseOverride(SyncedLocalRefPose);
+	};
+
+	auto SyncSlot = [&](const FName CompTag, USkeletalMesh* DesiredMesh)
+	{
+		USkeletalMeshComponent* FoundComp = nullptr;
+		TArray<USkeletalMeshComponent*> Skels;
+		OwnerActor->GetComponents<USkeletalMeshComponent>(Skels);
+		for (USkeletalMeshComponent* SC : Skels)
+		{
+			if (IsValid(SC) && SC->ComponentHasTag(CompTag))
+			{
+				FoundComp = SC;
+				break;
+			}
+		}
+
+		if (!IsValid(DesiredMesh))
+		{
+			if (IsValid(FoundComp))
+			{
+				FoundComp->SetHiddenInGame(true, false);
+				FoundComp->SetVisibility(false, false);
+			}
+			return;
+		}
+
+		if (!IsValid(FoundComp))
+		{
+			FoundComp = NewObject<USkeletalMeshComponent>(OwnerActor, NAME_None, RF_Transient);
+			if (!IsValid(FoundComp))
+			{
+				return;
+			}
+			FoundComp->ComponentTags.Add(CompTag);
+			FoundComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			FoundComp->SetGenerateOverlapEvents(false);
+			FoundComp->bCastDynamicShadow = true;
+			FoundComp->bReceivesDecals = false;
+			FoundComp->LightingChannels = Mesh3P->LightingChannels;
+			FoundComp->SetSkeletalMesh(DesiredMesh);
+			FoundComp->EmptyOverrideMaterials();
+			FoundComp->AttachToComponent(Mesh3P, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+			FoundComp->SetRelativeTransform(FTransform::Identity);
+			FoundComp->RegisterComponent();
+			FoundComp->SetLeaderPoseComponent(Mesh3P, true);
+			ApplyLeaderSyncedRefPoseOverride(FoundComp, DesiredMesh, Mesh3P);
+			static TSet<FString> GLoggedOutfitAttachKeys;
+			const FString LogKey = FString::Printf(TEXT("%s:%s"), *OwnerActor->GetClass()->GetName(), *DesiredMesh->GetName());
+			if (!GLoggedOutfitAttachKeys.Contains(LogKey))
+			{
+				GLoggedOutfitAttachKeys.Add(LogKey);
+				const FVector OutfitRootScale = DesiredMesh->GetRefSkeleton().GetNum() > 0
+					? DesiredMesh->GetRefSkeleton().GetRefBonePose()[0].GetScale3D()
+					: FVector::ZeroVector;
+				const FVector LeaderRootScale = (Mesh3P->GetSkeletalMeshAsset() && Mesh3P->GetSkeletalMeshAsset()->GetRefSkeleton().GetNum() > 0)
+					? Mesh3P->GetSkeletalMeshAsset()->GetRefSkeleton().GetRefBonePose()[0].GetScale3D()
+					: FVector::ZeroVector;
+				UE_LOG(LogFantisFactory, Log,
+					TEXT("FFantisVisualPatcher[PioneerOutfit]: Attached '%s' (Skel='%s', Mat0='%s', RootScale=(%.2f,%.2f,%.2f), RefPoseSynced=1) -> '%s' (LeaderRootScale=(%.2f,%.2f,%.2f), LeaderBones=%d)."),
+					*DesiredMesh->GetName(),
+					*GetNameSafe(DesiredMesh->GetSkeleton()),
+					*GetNameSafe(FoundComp->GetMaterial(0)),
+					OutfitRootScale.X, OutfitRootScale.Y, OutfitRootScale.Z,
+					*OwnerActor->GetName(),
+					LeaderRootScale.X, LeaderRootScale.Y, LeaderRootScale.Z,
+					FoundComp->GetLeaderBoneMap().Num());
+			}
+		}
+		else
+		{
+			if (FoundComp->GetSkeletalMeshAsset() != DesiredMesh)
+			{
+				FoundComp->SetSkeletalMesh(DesiredMesh);
+				FoundComp->EmptyOverrideMaterials();
+				FoundComp->SetLeaderPoseComponent(Mesh3P, true);
+				ApplyLeaderSyncedRefPoseOverride(FoundComp, DesiredMesh, Mesh3P);
+			}
+			else
+			{
+				if (FoundComp->LeaderPoseComponent.Get() != Mesh3P)
+				{
+					FoundComp->SetLeaderPoseComponent(Mesh3P, true);
+				}
+				if (!FoundComp->GetRefPoseOverride().IsValid())
+				{
+					ApplyLeaderSyncedRefPoseOverride(FoundComp, DesiredMesh, Mesh3P);
+				}
+			}
+		}
+
+		const bool bOwnerNoSee = Mesh3P->bOwnerNoSee;
+		if (FoundComp->bOwnerNoSee != bOwnerNoSee)
+		{
+			FoundComp->SetOwnerNoSee(bOwnerNoSee);
+		}
+		const bool bShouldShow = Mesh3P->IsVisible() && !Mesh3P->bHiddenInGame;
+		if (FoundComp->bHiddenInGame == bShouldShow)
+		{
+			FoundComp->SetHiddenInGame(!bShouldShow, false);
+		}
+		if (FoundComp->IsVisible() != bShouldShow)
+		{
+			FoundComp->SetVisibility(bShouldShow, false);
+		}
+
+		if (bShouldShow && FoundComp->GetNumMaterials() > 0)
+		{
+			SyncPioneerCustomPrimitiveData(FoundComp, Mesh3P, OwnerActor, StyleIdx);
+		}
+	};
+
+	SyncSlot(FName(TEXT("FF_Outfit_Body")), DesiredBody);
+	SyncSlot(FName(TEXT("FF_Outfit_Cloak")), DesiredCloak);
+	SyncSlot(FName(TEXT("FF_Outfit_Greaves")), DesiredGreaves);
+}
+
+void SyncSinglePlayerOutfit(AFGCharacterPlayer* Player)
+{
+	if (!IsValid(Player) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	const bool bHasBodyEquip = IsValid(Player->GetEquipmentInSlot(EEquipmentSlot::ES_BODY));
+	const bool bHasBackEquip = IsValid(Player->GetEquipmentInSlot(EEquipmentSlot::ES_BACK));
+	const bool bHasLegsEquip = IsValid(Player->GetEquipmentInSlot(EEquipmentSlot::ES_LEGS));
+	SyncPioneerOutfitOnSkelComp(Player, Player->Get3PMesh(), !bHasBodyEquip, !bHasBackEquip, !bHasLegsEquip);
+}
+
 void SyncSinglePlayerHands(AFGCharacterPlayer* Player);
+void SyncSingleCustomizationLocker(AFGCustomizationLocker* Locker);
+void TrackCustomizationLocker(AFGCustomizationLocker* Locker);
 void SyncSingleHoverPack1P(AFGHoverPack* HoverPack);
 
 void SyncGrandTerminalSignRenderers(AActor* Station)
@@ -3508,6 +4117,134 @@ void SyncSingleResourceScanner(AFGResourceScanner* ResourceScanner)
 	}
 }
 
+void ApplyPioneerTextureSetToMID(UMaterialInstanceDynamic* MID, const FPioneerBodyTextureSet& TexSet)
+{
+	if (!IsValid(MID) || !TexSet.IsTexturesValid())
+	{
+		return;
+	}
+	MID->SetTextureParameterValue(FName(TEXT("Albedo")), TexSet.BC.Get());
+	MID->SetTextureParameterValue(FName(TEXT("Normal")), TexSet.N.Get());
+	MID->SetTextureParameterValue(FName(TEXT("ReflectionMap")), TexSet.MREA.Get());
+	MID->SetTextureParameterValue(FName(TEXT("ID Mask")), TexSet.IDMask.Get());
+	if (TexSet.bHasEmissive)
+	{
+		MID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), TexSet.EmissiveColor);
+		MID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), TexSet.EmissiveStrength);
+	}
+}
+
+bool IsSharedCdoPioneerMID(const UMaterialInterface* Mat)
+{
+	return Mat != nullptr && (
+		Mat == GCachedPioneerGloveReskinMID_1P.Get() || Mat == GCachedPioneerGloveReskinMID_3P.Get()
+		|| Mat == GPioneerTorsoTex.CdoMID_1P.Get() || Mat == GPioneerTorsoTex.CdoMID_3P.Get()
+		|| Mat == GPioneerLegsTex.CdoMID_1P.Get() || Mat == GPioneerLegsTex.CdoMID_3P.Get()
+		|| Mat == GPioneerBootsTex.CdoMID_1P.Get() || Mat == GPioneerBootsTex.CdoMID_3P.Get()
+		|| Mat == GPioneerBackpackTex.CdoMID_3P.Get()
+		|| Mat == GPioneerHazmatTorsoTex.CdoMID_1P.Get() || Mat == GPioneerHazmatTorsoTex.CdoMID_3P.Get()
+		|| Mat == GPioneerHazmatLegsTex.CdoMID_1P.Get() || Mat == GPioneerHazmatLegsTex.CdoMID_3P.Get());
+}
+
+void SyncPioneerBodyMaterialsOnSkelComp(USkeletalMeshComponent* SkelComp, const bool bIs1P)
+{
+	if (!IsValid(SkelComp) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	auto ResolveBaseMaterialName = [](UMaterialInterface* Mat) -> FString
+	{
+		UMaterialInterface* Cur = Mat;
+		int32 Guard = 0;
+		while (IsValid(Cur) && Guard++ < 8)
+		{
+			const FString Name = Cur->GetName();
+			if (Name.Contains(TEXT("MI_Pioneer_"), ESearchCase::IgnoreCase))
+			{
+				return Name;
+			}
+			UMaterialInstance* MI = Cast<UMaterialInstance>(Cur);
+			if (!MI || !IsValid(MI->Parent) || MI->Parent == Cur)
+			{
+				break;
+			}
+			Cur = MI->Parent;
+		}
+		return IsValid(Mat) ? Mat->GetName() : FString();
+	};
+
+	const int32 NumMats = SkelComp->GetNumMaterials();
+	const TArray<FName> SlotNames = SkelComp->GetMaterialSlotNames();
+	for (int32 SlotIdx = 0; SlotIdx < NumMats; ++SlotIdx)
+	{
+		UMaterialInterface* CurMat = SkelComp->GetMaterial(SlotIdx);
+		if (!IsValid(CurMat))
+		{
+			continue;
+		}
+		const FString BaseName = ResolveBaseMaterialName(CurMat);
+		const FString SlotName = SlotNames.IsValidIndex(SlotIdx) ? SlotNames[SlotIdx].ToString() : FString();
+
+		// 1. Gloves (existing Artificer Gloves)
+		if (BaseName.Contains(TEXT("Glove"), ESearchCase::IgnoreCase)
+			|| SlotName.Contains(TEXT("Glove"), ESearchCase::IgnoreCase))
+		{
+			UMaterialInstanceDynamic* GloveMID = bIs1P ? GCachedPioneerGloveReskinMID_1P.Get() : GCachedPioneerGloveReskinMID_3P.Get();
+			if (IsValid(GloveMID) && CurMat != GloveMID)
+			{
+				SkelComp->SetMaterial(SlotIdx, GloveMID);
+			}
+			continue;
+		}
+
+		// 2. Hazmat (Arcane Warding Vestments) ONLY — keep vanilla SK_Pioneer_01's crisp native 4K
+		//    suit materials untouched for Classic Pioneer Suit / SleekTunicOnly mode instead of
+		//    overwriting them with low-res procedural plaid textures!
+		const FPioneerBodyTextureSet* DesiredSet = nullptr;
+		if (BaseName.Contains(TEXT("Hazmat"), ESearchCase::IgnoreCase))
+		{
+			if (BaseName.Contains(TEXT("Torso"), ESearchCase::IgnoreCase) || SlotName.Contains(TEXT("Torso"), ESearchCase::IgnoreCase))
+			{
+				DesiredSet = &GPioneerHazmatTorsoTex;
+			}
+			else if (BaseName.Contains(TEXT("Legs"), ESearchCase::IgnoreCase) || SlotName.Contains(TEXT("Legs"), ESearchCase::IgnoreCase))
+			{
+				DesiredSet = &GPioneerHazmatLegsTex;
+			}
+		}
+
+		if (!DesiredSet || !DesiredSet->IsTexturesValid())
+		{
+			continue;
+		}
+
+		// Always use a per-component MID (never share CDO MID across multiplayer players)
+		// while preserving Char_Player / Locker BP's own Wardrobe color MID if it created one!
+		UMaterialInstanceDynamic* MID = Cast<UMaterialInstanceDynamic>(CurMat);
+		if (!IsValid(MID) || IsSharedCdoPioneerMID(MID))
+		{
+			UMaterialInterface* SourceParent = CurMat;
+			if (IsSharedCdoPioneerMID(CurMat))
+			{
+				if (UMaterialInstance* SharedMI = Cast<UMaterialInstance>(CurMat); SharedMI && IsValid(SharedMI->Parent))
+				{
+					SourceParent = SharedMI->Parent;
+				}
+			}
+			MID = SkelComp->CreateDynamicMaterialInstance(SlotIdx, SourceParent);
+			if (IsValid(MID))
+			{
+				ApplyPioneerTextureSetToMID(MID, *DesiredSet);
+			}
+		}
+		else if (MID->K2_GetTextureParameterValue(FName(TEXT("Albedo"))) != DesiredSet->BC.Get())
+		{
+			ApplyPioneerTextureSetToMID(MID, *DesiredSet);
+		}
+	}
+}
+
 void SyncSinglePlayerHands(AFGCharacterPlayer* Player)
 {
 	if (!IsValid(Player) || IsRunningDedicatedServer())
@@ -3515,31 +4252,62 @@ void SyncSinglePlayerHands(AFGCharacterPlayer* Player)
 		return;
 	}
 
-	auto ApplyGloveMat = [](USkeletalMeshComponent* SkelComp, UMaterialInstanceDynamic* TargetMID)
+	SyncPioneerBodyMaterialsOnSkelComp(Player->GetMesh1P(), true);
+	SyncPioneerBodyMaterialsOnSkelComp(Player->Get3PMesh(), false);
+
+	// Phase 3: Modular 3D fantasy outfit overlay (leader-pose skinned to Character_Skeleton)
+	SyncSinglePlayerOutfit(Player);
+
+	// Phase 4: Keep Architect's Staff Wardrobe finish synced live
+	if (AFGBuildGun* BuildGun = Player->GetBuildGun(); IsValid(BuildGun))
 	{
-		if (!IsValid(SkelComp) || !IsValid(TargetMID))
+		ApplyStaffSkinToBuildGun(BuildGun);
+	}
+
+	// Phase 5: Silk Parachute canopy overlay synced to live deployment state
+	SyncSinglePlayerParachute(Player);
+
+	// Phase 2: Ensure live player helmet mesh is never stuck on vanilla Helmet_01 / SM_*Helmet*
+	if (UStaticMeshComponent* HelmetSMC = FFantisVisualPatcher::GetPlayerHelmetComponent(Player); IsValid(HelmetSMC))
+	{
+		const UStaticMesh* CurHelmet = HelmetSMC->GetStaticMesh();
+		const FString CurName = IsValid(CurHelmet) ? CurHelmet->GetName() : FString();
+		const bool bIsVanillaHelmet = !IsValid(CurHelmet)
+			|| (!CurName.StartsWith(TEXT("SM_FF_Helmet_"), ESearchCase::IgnoreCase)
+				&& (CurName.Contains(TEXT("Helmet"), ESearchCase::IgnoreCase) || CurName.Contains(TEXT("Scarf"), ESearchCase::IgnoreCase)));
+		if (bIsVanillaHelmet)
 		{
-			return;
-		}
-		int32 GloveSlot = SkelComp->GetMaterialIndex(FName(TEXT("PioneerGlove_01")));
-		if (GloveSlot == INDEX_NONE && SkelComp->GetNumMaterials() > 1)
-		{
-			if (const UMaterialInterface* Slot1Mat = SkelComp->GetMaterial(1))
+			UStaticMesh* DesiredHelmet = nullptr;
+			if (const AFGPlayerState* FGPS = Player->GetPlayerState<AFGPlayerState>())
 			{
-				if (Slot1Mat->GetName().Contains(TEXT("Glove"), ESearchCase::IgnoreCase))
+				const TSubclassOf<UFGPlayerHelmetCustomizationDesc> HelmDesc = FGPS->GetPlayerCustomizationData().HelmetCustomizationDesc;
+				if (IsValid(HelmDesc))
 				{
-					GloveSlot = 1;
+					DesiredHelmet = UFGPlayerHelmetCustomizationDesc::GetHelmetMesh(HelmDesc);
 				}
 			}
+			if (!IsValid(DesiredHelmet))
+			{
+				DesiredHelmet = GCachedDefaultHelmetMesh.Get();
+			}
+			if (IsValid(DesiredHelmet) && HelmetSMC->GetStaticMesh() != DesiredHelmet)
+			{
+				HelmetSMC->EmptyOverrideMaterials();
+				HelmetSMC->SetStaticMesh(DesiredHelmet);
+			}
 		}
-		if (GloveSlot != INDEX_NONE && SkelComp->GetMaterial(GloveSlot) != TargetMID)
+		// Mirror live Keep Wardrobe CustomPrimitiveData (Primary/Secondary/Tertiary) onto HelmetMesh
+		// so all 14 MM_Cloth_Master-backed fantasy helmets dye live alongside the 3D outfit!
+		if (HelmetSMC->GetNumOverrideMaterials() > 0)
 		{
-			SkelComp->SetMaterial(GloveSlot, TargetMID);
+			if (const UMaterialInterface* OvMat = HelmetSMC->GetMaterial(0);
+				IsValid(OvMat) && !OvMat->GetName().StartsWith(TEXT("MI_FF_Helmet_"), ESearchCase::IgnoreCase))
+			{
+				HelmetSMC->EmptyOverrideMaterials();
+			}
 		}
-	};
-
-	ApplyGloveMat(Player->GetMesh1P(), GCachedPioneerGloveReskinMID_1P.Get());
-	ApplyGloveMat(Player->Get3PMesh(), GCachedPioneerGloveReskinMID_3P.Get());
+		SyncPioneerCustomPrimitiveData(HelmetSMC, Player->Get3PMesh(), Player, GPioneerOutfitStyleIndex);
+	}
 }
 
 void ConfigureHoverGrip1PComponent(UStaticMeshComponent* GripSMC)
@@ -7013,6 +7781,17 @@ bool TickVisualAnimations(float DeltaTime)
 		SyncSinglePlayerHands(Player);
 	}
 
+	for (int32 i = GTrackedCustomizationLockers.Num() - 1; i >= 0; --i)
+	{
+		AFGCustomizationLocker* Locker = GTrackedCustomizationLockers[i].Get();
+		if (!IsValid(Locker) || !IsValid(Locker->GetWorld()) || Locker->IsActorBeingDestroyed())
+		{
+			GTrackedCustomizationLockers.RemoveAtSwap(i);
+			continue;
+		}
+		SyncSingleCustomizationLocker(Locker);
+	}
+
 	for (int32 i = GTrackedHoverPacks.Num() - 1; i >= 0; --i)
 	{
 		AFGHoverPack* HoverPack = GTrackedHoverPacks[i].Get();
@@ -7415,6 +8194,147 @@ UStaticMeshComponent* ReplaceWeaponSkelWithStaticMesh(
 		PartSMC->SetHiddenInGame(!bEnsureReplacementVisible, false);
 	}
 	return PartSMC;
+}
+
+void SyncSingleCustomizationLocker(AFGCustomizationLocker* Locker)
+{
+	if (!IsValid(Locker) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	USkeletalMeshComponent* PioneerPreviewSkel = nullptr;
+	TArray<USkeletalMeshComponent*> Skels;
+	Locker->GetComponents<USkeletalMeshComponent>(Skels);
+	for (USkeletalMeshComponent* SkelComp : Skels)
+	{
+		if (!IsValid(SkelComp))
+		{
+			continue;
+		}
+		if (SkelComp->ComponentHasTag(FName(TEXT("FF_Outfit_Body")))
+			|| SkelComp->ComponentHasTag(FName(TEXT("FF_Outfit_Cloak")))
+			|| SkelComp->ComponentHasTag(FName(TEXT("FF_Outfit_Greaves"))))
+		{
+			continue;
+		}
+
+		const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
+		const FString SkelName = IsValid(SkelAsset) ? SkelAsset->GetName() : FString();
+		const FString CompName = SkelComp->GetName();
+
+		// 1. Keep Wardrobe Pioneer Preview Mesh (SK_Pioneer_01)
+		if (SkelName.Contains(TEXT("Pioneer"), ESearchCase::IgnoreCase)
+			|| CompName.Contains(TEXT("PlayerMesh"), ESearchCase::IgnoreCase))
+		{
+			PioneerPreviewSkel = SkelComp;
+			SyncPioneerBodyMaterialsOnSkelComp(SkelComp, false);
+			SyncPioneerOutfitOnSkelComp(Locker, SkelComp, true, GPioneerOutfitShowCloak, true);
+			continue;
+		}
+
+		// 2. Keep Wardrobe Build Gun Preview -> Architect's Staff (keep TrinketChain & TrinketMesh untouched!)
+		if ((SkelName.Contains(TEXT("BuildGun"), ESearchCase::IgnoreCase)
+			 || CompName.Contains(TEXT("BuildGun"), ESearchCase::IgnoreCase))
+			&& !SkelName.Contains(TEXT("Chain"), ESearchCase::IgnoreCase)
+			&& !CompName.Contains(TEXT("Chain"), ESearchCase::IgnoreCase))
+		{
+			UStaticMesh* StaffMesh = GCachedArchitectsStaffMesh.Get();
+			if (IsValid(StaffMesh))
+			{
+				const bool bShowStaff = SkelComp->IsVisible() && !SkelComp->bHiddenInGame;
+				ReplaceWeaponSkelWithStaticMesh(
+					Locker,
+					SkelComp,
+					FName(TEXT("handle")),
+					FName(TEXT("FF_ArchitectsStaffMesh")),
+					StaffMesh,
+					bShowStaff);
+
+				// Detect live hovered/selected BuildGun skin right from the Locker's BuildGun material name!
+				FString SkinKey(TEXT("Default"));
+				if (const UMaterialInterface* BGMat = SkelComp->GetMaterial(0); IsValid(BGMat))
+				{
+					const FString MatName = BGMat->GetName();
+					if (MatName.Contains(TEXT("Gold"), ESearchCase::IgnoreCase))
+					{
+						SkinKey = TEXT("Golden");
+					}
+					else if (MatName.Contains(TEXT("Neon"), ESearchCase::IgnoreCase))
+					{
+						SkinKey = TEXT("Neon");
+					}
+					else if (MatName.Contains(TEXT("Cam"), ESearchCase::IgnoreCase))
+					{
+						SkinKey = TEXT("Cammo");
+					}
+					else if (MatName.Contains(TEXT("Worn"), ESearchCase::IgnoreCase))
+					{
+						SkinKey = TEXT("Worn");
+					}
+					else if (MatName.Contains(TEXT("Strip"), ESearchCase::IgnoreCase))
+					{
+						SkinKey = TEXT("Striped");
+					}
+					else if (MatName.Contains(TEXT("Colored"), ESearchCase::IgnoreCase) || MatName.Contains(TEXT("Sides"), ESearchCase::IgnoreCase))
+					{
+						SkinKey = TEXT("ColoredSides");
+					}
+					else if (MatName.Contains(TEXT("Half"), ESearchCase::IgnoreCase))
+					{
+						SkinKey = TEXT("HalfNHalf");
+					}
+				}
+				ApplyStaffSkinPaletteToActor(Locker, SkinKey);
+			}
+		}
+	}
+
+	// 3. Ensure frame-0 Locker Helmet preview never stays on vanilla Helmet_01 AND mirror live CPD tint colors!
+	{
+		UStaticMesh* DefaultHelm = GCachedDefaultHelmetMesh.Get();
+		TArray<UStaticMeshComponent*> Statics;
+		Locker->GetComponents<UStaticMeshComponent>(Statics);
+		for (UStaticMeshComponent* SMC : Statics)
+		{
+			if (!IsValid(SMC) || !SMC->GetName().Contains(TEXT("Helmet"), ESearchCase::IgnoreCase))
+			{
+				continue;
+			}
+			const UStaticMesh* CurMesh = SMC->GetStaticMesh();
+			const FString MeshName = IsValid(CurMesh) ? CurMesh->GetName() : FString();
+			if (IsValid(DefaultHelm)
+				&& !MeshName.StartsWith(TEXT("SM_FF_Helmet_"), ESearchCase::IgnoreCase)
+				&& (MeshName.Contains(TEXT("Helmet"), ESearchCase::IgnoreCase) || MeshName.Contains(TEXT("Scarf"), ESearchCase::IgnoreCase)))
+			{
+				SMC->EmptyOverrideMaterials();
+				SMC->SetStaticMesh(DefaultHelm);
+			}
+			if (SMC->GetNumOverrideMaterials() > 0)
+			{
+				if (const UMaterialInterface* OvMat = SMC->GetMaterial(0);
+					IsValid(OvMat) && !OvMat->GetName().StartsWith(TEXT("MI_FF_Helmet_"), ESearchCase::IgnoreCase))
+				{
+					SMC->EmptyOverrideMaterials();
+				}
+			}
+			if (IsValid(PioneerPreviewSkel))
+			{
+				SyncPioneerCustomPrimitiveData(SMC, PioneerPreviewSkel, Locker, GPioneerOutfitStyleIndex);
+			}
+		}
+	}
+}
+
+void TrackCustomizationLocker(AFGCustomizationLocker* Locker)
+{
+	if (!IsValid(Locker) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	GTrackedCustomizationLockers.AddUnique(Locker);
+	EnsureVisualAnimTickerStarted();
+	SyncSingleCustomizationLocker(Locker);
 }
 #endif
 } // namespace
@@ -11013,6 +11933,14 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 						GTrackedPlayerCharacters.RemoveAtSwap(i);
 					}
 				}
+				for (int32 i = GTrackedCustomizationLockers.Num() - 1; i >= 0; --i)
+				{
+					AFGCustomizationLocker* Locker = GTrackedCustomizationLockers[i].Get();
+					if (!IsValid(Locker) || CleanupWorld == nullptr || Locker->GetWorld() == CleanupWorld)
+					{
+						GTrackedCustomizationLockers.RemoveAtSwap(i);
+					}
+				}
 				for (int32 i = GTrackedHoverPacks.Num() - 1; i >= 0; --i)
 				{
 					AFGHoverPack* HoverPack = GTrackedHoverPacks[i].Get();
@@ -11520,6 +12448,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GTrackedObjectScanners.Reset();
 	GTrackedResourceScanners.Reset();
 	GTrackedPlayerCharacters.Reset();
+	GTrackedCustomizationLockers.Reset();
 	GTrackedHoverPacks.Reset();
 	GTrackedBoomBoxPlayers.Reset();
 	GTrackedNobeliskWeapons.Reset();
@@ -11550,6 +12479,23 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedPioneerGloveIDMask.Reset();
 	GCachedPioneerGloveReskinMID_3P.Reset();
 	GCachedPioneerGloveReskinMID_1P.Reset();
+	GPioneerTorsoTex.Reset();
+	GPioneerLegsTex.Reset();
+	GPioneerBootsTex.Reset();
+	GPioneerBackpackTex.Reset();
+	GPioneerHazmatTorsoTex.Reset();
+	GPioneerHazmatLegsTex.Reset();
+	GPioneerBodyReskinLoaded = false;
+	GCachedDefaultHelmetMesh.Reset();
+	GPioneerHelmetsPatched = false;
+	for (int32 i = 0; i < kFFOutfitStyleCount; ++i)
+	{
+		GPioneerOutfitSets[i].Reset();
+	}
+	GPioneerOutfitsLoaded = false;
+	GPioneerTrinketsAndSkinsPatched = false;
+	GCachedSilkParachuteMesh.Reset();
+	GStaffSkinPalettesByClass.Reset();
 	GCachedHoverGripLeftMesh.Reset();
 	GCachedHoverGripRightMesh.Reset();
 	GCachedHoverGripBC.Reset();
@@ -18860,6 +19806,13 @@ void FFantisVisualPatcher::OnBuildableAfterBeginPlay(AFGBuildable* Buildable)
 		return;
 	}
 	FantisWalkwaySnap::PatchAttachmentPointsForClass(Buildable->GetClass(), Buildable->mAttachmentPoints, Buildable);
+#if !UE_SERVER
+	if (AFGCustomizationLocker* Locker = Cast<AFGCustomizationLocker>(Buildable))
+	{
+		EnsurePioneerGloveReskinMaterials();
+		TrackCustomizationLocker(Locker);
+	}
+#endif
 }
 
 void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
@@ -19893,6 +20846,68 @@ bool FFantisVisualPatcher::EnsurePioneerGloveReskinMaterials()
 		}
 	}
 
+	// Phase 1: Also load & wire Pioneer 1P/3P Torso, Legs, Boots, Backpack & Arcane Warding Vestments (Hazmat)
+	if (!GPioneerBodyReskinLoaded)
+	{
+		auto LoadSet = [&](const TCHAR* Prefix, FPioneerBodyTextureSet& OutSet, bool bHasEmissive, FLinearColor EmColor, float EmStrength) -> bool
+		{
+			const FString BasePath = FString::Printf(TEXT("/FantisFactory/Character/Pioneer/Textures/%s"), Prefix);
+			LoadKeepTexture(*FString::Printf(TEXT("%s_BC.%s_BC"), *BasePath, Prefix), OutSet.BC);
+			LoadKeepTexture(*FString::Printf(TEXT("%s_N.%s_N"), *BasePath, Prefix), OutSet.N);
+			LoadKeepTexture(*FString::Printf(TEXT("%s_MREA.%s_MREA"), *BasePath, Prefix), OutSet.MREA);
+			LoadKeepTexture(*FString::Printf(TEXT("%s_IDMask.%s_IDMask"), *BasePath, Prefix), OutSet.IDMask);
+			OutSet.bHasEmissive = bHasEmissive;
+			OutSet.EmissiveColor = EmColor;
+			OutSet.EmissiveStrength = EmStrength;
+			return OutSet.IsTexturesValid();
+		};
+
+		const bool bTorsoOk = LoadSet(TEXT("T_FF_PioneerTorso"), GPioneerTorsoTex, false, FLinearColor::Black, 0.0f);
+		const bool bLegsOk = LoadSet(TEXT("T_FF_PioneerLegs"), GPioneerLegsTex, false, FLinearColor::Black, 0.0f);
+		const bool bBootsOk = LoadSet(TEXT("T_FF_PioneerBoots"), GPioneerBootsTex, false, FLinearColor::Black, 0.0f);
+		const bool bPackOk = LoadSet(TEXT("T_FF_PioneerBackpack"), GPioneerBackpackTex, true, FLinearColor(1.0f, 0.72f, 0.25f, 1.0f), 2.6f);
+		const bool bHazTorsoOk = LoadSet(TEXT("T_FF_PioneerHazmatTorso"), GPioneerHazmatTorsoTex, true, FLinearColor(0.35f, 0.92f, 1.0f, 1.0f), 2.8f);
+		const bool bHazLegsOk = LoadSet(TEXT("T_FF_PioneerHazmatLegs"), GPioneerHazmatLegsTex, true, FLinearColor(0.35f, 0.92f, 1.0f, 1.0f), 2.8f);
+		GPioneerBodyReskinLoaded = bTorsoOk && bLegsOk && bBootsOk && bPackOk && bHazTorsoOk && bHazLegsOk;
+
+		auto CreateBodyCdoMID = [](const TCHAR* BaseMatPath, const FPioneerBodyTextureSet& TexSet, TWeakObjectPtr<UMaterialInstanceDynamic>& OutMID) -> UMaterialInstanceDynamic*
+		{
+			if (!TexSet.IsTexturesValid())
+			{
+				return nullptr;
+			}
+			if (OutMID.IsValid())
+			{
+				return OutMID.Get();
+			}
+			UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, BaseMatPath);
+			if (!IsValid(BaseMat))
+			{
+				return nullptr;
+			}
+			FFantisFactoryModule::KeepAssetAlive(BaseMat);
+			UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(BaseMat, GetTransientPackage());
+			if (!IsValid(MID))
+			{
+				return nullptr;
+			}
+			FFantisFactoryModule::KeepAssetAlive(MID);
+			ApplyPioneerTextureSetToMID(MID, TexSet);
+			OutMID = MID;
+			return MID;
+		};
+
+		// Only build Hazmat Arcane Warding Vestment CDO MIDs; leave vanilla SK_Pioneer_01's crisp
+		// native 4K Torso/Legs/Boots/Backpack materials untouched for Classic Pioneer Suit mode!
+		CreateBodyCdoMID(TEXT("/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_Hazmat.MI_Pioneer_Torso_Hazmat"), GPioneerHazmatTorsoTex, GPioneerHazmatTorsoTex.CdoMID_3P);
+		CreateBodyCdoMID(TEXT("/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Torso_Hazmat_1P.MI_Pioneer_Torso_Hazmat_1P"), GPioneerHazmatTorsoTex, GPioneerHazmatTorsoTex.CdoMID_1P);
+		CreateBodyCdoMID(TEXT("/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Legs_Hazmat.MI_Pioneer_Legs_Hazmat"), GPioneerHazmatLegsTex, GPioneerHazmatLegsTex.CdoMID_3P);
+		CreateBodyCdoMID(TEXT("/Game/FactoryGame/Character/Player/Material/Pioneer_material/MI_Pioneer_Legs_Hazmat_1P.MI_Pioneer_Legs_Hazmat_1P"), GPioneerHazmatLegsTex, GPioneerHazmatLegsTex.CdoMID_1P);
+
+		UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Pioneer Hazmat reskin loaded=%d (HazT=%d HazL=%d); Classic Pioneer Suit keeps crisp native 4K materials."),
+			GPioneerBodyReskinLoaded ? 1 : 0, bHazTorsoOk ? 1 : 0, bHazLegsOk ? 1 : 0);
+	}
+
 	return true;
 }
 
@@ -19956,6 +20971,322 @@ UMaterialInstanceDynamic* CreateEquipmentPaniniMID(
 	return MID;
 }
 } // namespace
+
+UStaticMeshComponent* FFantisVisualPatcher::GetPlayerHelmetComponent(AFGCharacterPlayer* Player)
+{
+	return IsValid(Player) ? Player->mHelmetMesh.Get() : nullptr;
+}
+
+void FFantisVisualPatcher::SetPioneerOutfitConfig(int32 OutfitStyleIndex, bool bShowCloak)
+{
+	GPioneerOutfitStyleIndex = FMath::Clamp(OutfitStyleIndex, 0, kFFOutfitStyleCount);
+	GPioneerOutfitShowCloak = bShowCloak;
+	for (const TWeakObjectPtr<AFGCharacterPlayer>& WeakPlayer : GTrackedPlayerCharacters)
+	{
+		if (AFGCharacterPlayer* Player = WeakPlayer.Get(); IsValid(Player))
+		{
+			SyncSinglePlayerOutfit(Player);
+		}
+	}
+	for (const TWeakObjectPtr<AFGCustomizationLocker>& WeakLocker : GTrackedCustomizationLockers)
+	{
+		if (AFGCustomizationLocker* Locker = WeakLocker.Get(); IsValid(Locker))
+		{
+			SyncSingleCustomizationLocker(Locker);
+		}
+	}
+}
+
+bool FFantisVisualPatcher::ApplyPioneerHelmetOverrides()
+{
+	if (GPioneerHelmetsPatched)
+	{
+		return true;
+	}
+
+	struct FHelmetOverrideSpec
+	{
+		const TCHAR* DescPath;
+		const TCHAR* MeshKey;
+		const TCHAR* DisplayName;
+		const TCHAR* Description;
+	};
+
+	static const FHelmetOverrideSpec Specs[] = {
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/Helmets/Desc_Helmet_Default.Desc_Helmet_Default_C"),
+		 TEXT("ApprenticeHood"), TEXT("Guild Apprentice Hood"),
+		 TEXT("Stitched charcoal wool hood and oiled leather face-guard worn by journeyman Guild artificers.")},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/Helmets/Desc_Helmet_Scout.Desc_Helmet_Scout_C"),
+		 TEXT("WayfarerGoggles"), TEXT("Wayfarer Ranger Hood & Goggles"),
+		 TEXT("Forest wool ranger cowl fitted with riveted twin-lens brass clockwork goggles and crimson plume.")},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/Helmets/Desc_Helmet_Welder.Desc_Helmet_Welder_C"),
+		 TEXT("FoundryVisor"), TEXT("Foundry Smith Hinged Visor"),
+		 TEXT("Heavy wrought-iron forge helm with copper ember-slit visor, breather louvers, and leather neck apron.")},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/Helmets/Desc_Helmet_Golden.Desc_Helmet_Golden_C"),
+		 TEXT("GuildmasterCrown"), TEXT("Gilded Guildmaster Crown-Helm"),
+		 TEXT("Hammered Sun-Gold coronet helm set over crimson velvet with ruby crest and curved cheek-guards.")},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/Helmets/Desc_MechaHelmet.Desc_MechaHelmet_C"),
+		 TEXT("KnightGreathelm"), TEXT("Ironclad Knight Greathelm"),
+		 TEXT("Forged Crusader greathelm reinforced with gilded brass cross-visor and sweeping crimson horsehair plume.")},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/Helmets/Desc_Helmet_Neon.Desc_Helmet_Neon_C"),
+		 TEXT("ArchmageHat"), TEXT("Archmage Runed Pointed Hat"),
+		 TEXT("Wide-brimmed sapphire-indigo wizard hat banded in Sun-Gold with glowing cyan arcane brim runes.")},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/Helmets/Desc_Helmet_Coffee.Desc_Helmet_Coffee_C"),
+		 TEXT("TankardCap"), TEXT("Tavernkeeper Tankard Cap"),
+		 TEXT("Riveted leather guild tavern skullcap fitted with twin frothy oak ale tankards and copper siphons.")},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/Helmets/Desc_Helmet_Dogo.Desc_Helmet_Dogo_C"),
+		 TEXT("HoundHood"), TEXT("Lizard-Hound Leather Hood"),
+		 TEXT("Oiled leather hunter's hood with folded hound ears and crimson dorsal crest spines.")},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/Helmets/Desc_Helmet_Neko.Desc_Helmet_Neko_C"),
+		 TEXT("FamiliarCatHood"), TEXT("Arcane Familiar Cat-Hood"),
+		 TEXT("Sapphire velvet mage hood with gilded upright cat ears and glowing amethyst brow gem.")},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/Helmets/Desc_Helmet_Ficsmas.Desc_Helmet_Ficsmas_C"),
+		 TEXT("SolsticeHood"), TEXT("Frosttide Solstice Hood"),
+		 TEXT("Festive crimson velvet winter hood trimmed with cream sheepskin fur, golden sleigh bell, and holly pin.")},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/Helmets/Desc_Helmet_Scarf.Desc_Helmet_Scarf_C"),
+		 TEXT("EnvoyScarf"), TEXT("Guild Envoy Silk Scarf & Circlet"),
+		 TEXT("Draped crimson-and-cream silk headwrap and trailing neck sash pinned by a hammered Sun-Gold circlet.")},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/Helmets/Desc_Helmet_Bobble.Desc_Helmet_Bobble_C"),
+		 TEXT("DragonHornHelm"), TEXT("Dragon-Horned Trophy Helm"),
+		 TEXT("Dark forged-iron war helm crowned with sweeping ribbed ivory dragon horns and glowing ember brow rune.")},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/Helmets/Desc_Helmet_Alpha.Desc_Helmet_Alpha_C"),
+		 TEXT("FounderCrest"), TEXT("First Founder Mithril Crest"),
+		 TEXT("Ceremonial Mithril-steel winged sallet helm crowned with Sun-Gold Valkyrie wings and starlight crystal.")},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/Helmets/Desc_Helmet_Beta.Desc_Helmet_Beta_C"),
+		 TEXT("ScholarCirclet"), TEXT("Collegium Scholar Circlet & Hood"),
+		 TEXT("Burgundy academic velvet beret encircled by an engraved brass astrolabe circlet and crystal monocle.")},
+	};
+
+	// Capture vanilla Desc_Helmet_Default's exact attachment offset & socket BEFORE modifying it,
+	// so all 14 fantasy helmets inherit Helmet_01's exact upright orientation in Char_Player & Build_Locker_MK1!
+	FTransform DefaultVanillaOffset = FTransform::Identity;
+	FName DefaultVanillaSocket = NAME_None;
+	if (UClass* DefaultHelmClass = LoadClass<UFGPlayerHelmetCustomizationDesc>(nullptr, Specs[0].DescPath))
+	{
+		if (const UFGPlayerHelmetCustomizationDesc* DefaultCDO = Cast<UFGPlayerHelmetCustomizationDesc>(DefaultHelmClass->GetDefaultObject()))
+		{
+			DefaultVanillaOffset = DefaultCDO->mOffset;
+			DefaultVanillaSocket = DefaultCDO->SocketName;
+			const FRotator R = DefaultVanillaOffset.Rotator();
+			const FVector T = DefaultVanillaOffset.GetLocation();
+			UE_LOG(LogFantisFactory, Log,
+				TEXT("FFantisVisualPatcher: Captured vanilla Desc_Helmet_Default transform Socket='%s' Loc=(%.2f,%.2f,%.2f) Rot=(P=%.1f,Y=%.1f,R=%.1f)."),
+				*DefaultVanillaSocket.ToString(), T.X, T.Y, T.Z, R.Pitch, R.Yaw, R.Roll);
+		}
+	}
+
+	int32 PatchedCount = 0;
+	for (const FHelmetOverrideSpec& Spec : Specs)
+	{
+		const FString MeshPath = FString::Printf(
+			TEXT("/FantisFactory/Character/Helmets/SM_FF_Helmet_%s.SM_FF_Helmet_%s"),
+			Spec.MeshKey, Spec.MeshKey);
+		UStaticMesh* HelmMesh = LoadObject<UStaticMesh>(nullptr, *MeshPath);
+		if (!IsValid(HelmMesh))
+		{
+			UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher: Missing helmet mesh '%s'."), *MeshPath);
+			continue;
+		}
+		FFantisFactoryModule::KeepAssetAlive(HelmMesh);
+		if (FCString::Strcmp(Spec.MeshKey, TEXT("ApprenticeHood")) == 0)
+		{
+			GCachedDefaultHelmetMesh = HelmMesh;
+		}
+
+		UClass* DescClass = LoadClass<UFGPlayerHelmetCustomizationDesc>(nullptr, Spec.DescPath);
+		UFGPlayerHelmetCustomizationDesc* DescCDO = DescClass
+			? Cast<UFGPlayerHelmetCustomizationDesc>(DescClass->GetDefaultObject())
+			: nullptr;
+		if (!IsValid(DescCDO))
+		{
+			UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher: Missing helmet descriptor '%s'."), Spec.DescPath);
+			continue;
+		}
+		FFantisFactoryModule::KeepAssetAlive(DescClass);
+		FFantisFactoryModule::KeepAssetAlive(DescCDO);
+
+		DescCDO->mMesh = HelmMesh;
+		DescCDO->mOffset = DefaultVanillaOffset;
+		DescCDO->mMaterialOverrides.Empty();
+		DescCDO->SocketName = DefaultVanillaSocket;
+		DescCDO->mDisplayName = FText::FromString(Spec.DisplayName);
+		DescCDO->mDescription = FText::FromString(Spec.Description);
+
+		const FString SmallIcon = FString::Printf(
+			TEXT("/FantisFactoryIcons/Shop/Icons/Helmets/T_Icon_Helmet_%s_256.T_Icon_Helmet_%s_256"),
+			Spec.MeshKey, Spec.MeshKey);
+		const FString BigIcon = FString::Printf(
+			TEXT("/FantisFactoryIcons/Shop/Icons/Helmets/T_Icon_Helmet_%s_512.T_Icon_Helmet_%s_512"),
+			Spec.MeshKey, Spec.MeshKey);
+		FFantisIconPatcher::RegisterAndApplyDescriptorIcons(
+			DescCDO, SmallIcon, BigIcon, FString::Printf(TEXT("Helmet_%s"), Spec.MeshKey));
+		++PatchedCount;
+	}
+
+	// Patch Char_Player CDO default helmet mesh so frame-0 & Wardrobe preview show Guild Apprentice Hood immediately
+	if (UStaticMesh* DefaultHelm = GCachedDefaultHelmetMesh.Get(); IsValid(DefaultHelm))
+	{
+		if (UClass* PlayerBPClass = LoadClass<AFGCharacterPlayer>(nullptr, TEXT("/Game/FactoryGame/Character/Player/Char_Player.Char_Player_C")))
+		{
+			if (AFGCharacterPlayer* PlayerCDO = Cast<AFGCharacterPlayer>(PlayerBPClass->GetDefaultObject()))
+			{
+				if (UStaticMeshComponent* HelmSMC = PlayerCDO->mHelmetMesh.Get(); IsValid(HelmSMC))
+				{
+					HelmSMC->EmptyOverrideMaterials();
+					HelmSMC->SetStaticMesh(DefaultHelm);
+				}
+			}
+		}
+	}
+
+	GPioneerHelmetsPatched = (PatchedCount == UE_ARRAY_COUNT(Specs));
+	UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Patched %d/%d Wardrobe helmets."),
+		PatchedCount, static_cast<int32>(UE_ARRAY_COUNT(Specs)));
+	return GPioneerHelmetsPatched;
+}
+
+bool FFantisVisualPatcher::ApplyPioneerTrinketAndSkinOverrides()
+{
+	if (GPioneerTrinketsAndSkinsPatched)
+	{
+		return true;
+	}
+
+	// --- Phase 4A: All 10 Architect's Staff Trinkets ---
+	struct FTrinketOverrideSpec
+	{
+		const TCHAR* DescPath;
+		const TCHAR* MeshKey;
+		const TCHAR* DisplayName;
+		const TCHAR* Description;
+	};
+	static const FTrinketOverrideSpec TrinketSpecs[] = {
+		{TEXT("/Game/FactoryGame/Equipment/Trinkets/Desc_Trinket_Default.Desc_Trinket_Default_C"),
+		 TEXT("GuildSeal"), TEXT("Guild Seal Medallion"), TEXT("Embossed crimson wax and hammered Sun-Gold Guild artificer medallion.")},
+		{TEXT("/Game/FactoryGame/Equipment/Trinkets/Desc_Trinket_FicsitCoupon.Desc_Trinket_FicsitCoupon_C"),
+		 TEXT("GuildScrip"), TEXT("Guild Scrip Token"), TEXT("Gilded brass and parchment Guild Shop scrip charm inset with a ruby sigil.")},
+		{TEXT("/Game/FactoryGame/Equipment/Trinkets/Desc_Trinket_Checkit.Desc_Trinket_Checkit_C"),
+		 TEXT("BrassCaliper"), TEXT("Artificer's Brass Caliper"), TEXT("Miniature forged-iron and brass master craftsman's drafting caliper charm.")},
+		{TEXT("/Game/FactoryGame/Equipment/Trinkets/Desc_Trinket_Nut.Desc_Trinket_Nut_C"),
+		 TEXT("GoldenAcorn"), TEXT("Golden Beryl Acorn"), TEXT("Carved oak-capped enchanted Sun-Gold forest acorn talisman.")},
+		{TEXT("/Game/FactoryGame/Equipment/Trinkets/Desc_Trinket_Alpaca.Desc_Trinket_Alpaca_C"),
+		 TEXT("ClockworkHound"), TEXT("Clockwork Hound Charm"), TEXT("Miniature brass-and-copper mechanical Guild hound figurine.")},
+		{TEXT("/Game/FactoryGame/Equipment/Trinkets/Desc_Trinket_AirFrechener.Desc_Trinket_AirFrechener_C"),
+		 TEXT("PineSprig"), TEXT("Enchanted Pine Sprig"), TEXT("Evergreen woodland talisman sprig crowned with an emerald dewdrop.")},
+		{TEXT("/Game/FactoryGame/Equipment/Trinkets/Desc_Trinket_FicsmasBall.Desc_Trinket_FicsmasBall_C"),
+		 TEXT("SolsticeBauble"), TEXT("Solstice Ember Bauble"), TEXT("Crimson velvet Frosttide ornament belted in gleaming Sun-Gold filigree.")},
+		{TEXT("/Game/FactoryGame/Equipment/Trinkets/Desc_Trinket_FicsmasStar.Desc_Trinket_FicsmasStar_C"),
+		 TEXT("StarlightCharm"), TEXT("Celestial Starlight Charm"), TEXT("Eight-pointed Sun-Gold compass star pulsing with celestial starlight.")},
+		{TEXT("/Game/FactoryGame/Equipment/Trinkets/Desc_Trinket_NuclearWaste.Desc_Trinket_NuclearWaste_C"),
+		 TEXT("AlchemicalVial"), TEXT("Alchemical Vial Charm"), TEXT("Copper-stoppered glass phial brimming with luminescent emerald elixir.")},
+		{TEXT("/Game/FactoryGame/Equipment/Trinkets/Desc_Trinket_Somersloop.Desc_Trinket_Somersloop_C"),
+		 TEXT("ArcaneRelic"), TEXT("Arcane Sloop Relic"), TEXT("Twisted Sun-Gold and Mithril arcane relic cradling an amethyst shard.")},
+	};
+
+	int32 PatchedTrinkets = 0;
+	for (const FTrinketOverrideSpec& Spec : TrinketSpecs)
+	{
+		const FString MeshPath = FString::Printf(TEXT("/FantisFactory/Character/Trinkets/SM_FF_Trinket_%s.SM_FF_Trinket_%s"), Spec.MeshKey, Spec.MeshKey);
+		UStaticMesh* TMesh = LoadObject<UStaticMesh>(nullptr, *MeshPath);
+		if (!IsValid(TMesh))
+		{
+			continue;
+		}
+		FFantisFactoryModule::KeepAssetAlive(TMesh);
+
+		UClass* DescClass = LoadClass<UFGPlayerTrinketCustomizationDesc>(nullptr, Spec.DescPath);
+		UFGPlayerTrinketCustomizationDesc* DescCDO = DescClass ? Cast<UFGPlayerTrinketCustomizationDesc>(DescClass->GetDefaultObject()) : nullptr;
+		if (!IsValid(DescCDO))
+		{
+			continue;
+		}
+		FFantisFactoryModule::KeepAssetAlive(DescClass);
+		FFantisFactoryModule::KeepAssetAlive(DescCDO);
+
+		DescCDO->mTrinketMesh = TMesh;
+		DescCDO->mDisplayName = FText::FromString(Spec.DisplayName);
+		DescCDO->mDescription = FText::FromString(Spec.Description);
+		const FString SmallIcon = FString::Printf(TEXT("/FantisFactoryIcons/Shop/Icons/Trinkets/T_Icon_Trinket_%s_256.T_Icon_Trinket_%s_256"), Spec.MeshKey, Spec.MeshKey);
+		const FString BigIcon = FString::Printf(TEXT("/FantisFactoryIcons/Shop/Icons/Trinkets/T_Icon_Trinket_%s_512.T_Icon_Trinket_%s_512"), Spec.MeshKey, Spec.MeshKey);
+		FFantisIconPatcher::RegisterAndApplyDescriptorIcons(DescCDO, SmallIcon, BigIcon, FString::Printf(TEXT("Trinket_%s"), Spec.MeshKey));
+		++PatchedTrinkets;
+	}
+
+	// --- Phase 4B: All 8 Wardrobe Architect's Staff Finishes ---
+	struct FStaffSkinSpec
+	{
+		const TCHAR* DescPath;
+		const TCHAR* SkinKey;
+		const TCHAR* DisplayName;
+		const TCHAR* Description;
+		const TCHAR* SlotMats[6];
+	};
+	static const FStaffSkinSpec SkinSpecs[] = {
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/EquipmentSkins/Desc_Skin_Buildgun_Default.Desc_Skin_Buildgun_Default_C"),
+		 TEXT("Default"), TEXT("Guild Master Oak & Ember"), TEXT("Classic carved Warm Oak Architect's Staff fitted with brass cage and glowing ember core."),
+		 {TEXT("M_FF_WarmOak"), TEXT("M_FF_Leather"), TEXT("M_FF_Brass"), TEXT("M_FF_WroughtIron"), TEXT("M_FF_MithrilSteel"), TEXT("M_FF_EmberGlow")}},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/EquipmentSkins/Desc_Skin_Buildgun_Golden.Desc_Skin_Buildgun_Golden_C"),
+		 TEXT("Golden"), TEXT("Sovereign Sun-Gold Staff"), TEXT("Polished mahogany and hammered Sun-Gold guildmaster finish with radiant solar core."),
+		 {TEXT("M_FF_Mahogany"), TEXT("M_FF_Cloth_CrimsonVelvet"), TEXT("M_FF_SunGold"), TEXT("M_FF_SunGold"), TEXT("M_FF_SunGold"), TEXT("MI_FF_SunGoldGlow")}},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/EquipmentSkins/Desc_Skin_Buildgun_Neon.Desc_Skin_Buildgun_Neon_C"),
+		 TEXT("Neon"), TEXT("Astral Archmage Staff"), TEXT("Sapphire-indigo and forged Mithril arcane finish channeling brilliant cyan aether."),
+		 {TEXT("M_FF_Cloth_ArcaneIndigo"), TEXT("M_FF_Cloth_CharcoalWool"), TEXT("M_FF_MithrilSteel"), TEXT("M_FF_WroughtIron"), TEXT("M_FF_SunGold"), TEXT("MI_FF_ArcaneCyanGlow")}},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/EquipmentSkins/Desc_Skin_Buildgun_Cammo.Desc_Skin_Buildgun_Cammo_C"),
+		 TEXT("Cammo"), TEXT("Wayfarer Ranger Staff"), TEXT("Woodland forest wrap and verdigris patina copper lantern glowing with emerald runes."),
+		 {TEXT("M_FF_Cloth_ForestWool"), TEXT("M_FF_Leather"), TEXT("M_FF_PatinaCopper"), TEXT("M_FF_WarmOak"), TEXT("M_FF_Brass"), TEXT("MI_FF_EmeraldRuneGlow")}},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/EquipmentSkins/Desc_Skin_Buildgun_Worn.Desc_Skin_Buildgun_Worn_C"),
+		 TEXT("Worn"), TEXT("Foundry Forged-Iron Staff"), TEXT("Weathered dark basalt shaft and blackened wrought-iron forge cage over molten embers."),
+		 {TEXT("M_FF_DarkBasalt"), TEXT("M_FF_Leather"), TEXT("M_FF_WroughtIron"), TEXT("M_FF_WroughtIron"), TEXT("M_FF_Copper"), TEXT("M_FF_EmberGlow")}},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/EquipmentSkins/Desc_Skin_Buildgun_Striped.Desc_Skin_Buildgun_Striped_C"),
+		 TEXT("Striped"), TEXT("Royal Heraldic Staff"), TEXT("Crimson velvet shaft and gilded Sun-Gold crown housing a glowing ruby crystal."),
+		 {TEXT("M_FF_Cloth_CrimsonVelvet"), TEXT("M_FF_Leather"), TEXT("M_FF_SunGold"), TEXT("M_FF_WroughtIron"), TEXT("M_FF_Brass"), TEXT("MI_FF_RubyBerryGlow")}},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/EquipmentSkins/Desc_Skin_Buildgun_ColoredSides.Desc_Skin_Buildgun_ColoredSides_C"),
+		 TEXT("ColoredSides"), TEXT("Celestial Mithril Staff"), TEXT("Polished white marble shaft and radiant Mithril cage crowned with celestial starlight."),
+		 {TEXT("M_FF_PolishedMarble"), TEXT("M_FF_Cloth_ArcaneIndigo"), TEXT("M_FF_MithrilSteel"), TEXT("M_FF_MithrilSteel"), TEXT("M_FF_SunGold"), TEXT("MI_FF_CelestialStarlightGlow")}},
+		{TEXT("/Game/FactoryGame/Buildable/Factory/Locker/EquipmentSkins/Desc_Skin_Buildgun_HalfNHalf.Desc_Skin_Buildgun_HalfNHalf_C"),
+		 TEXT("HalfNHalf"), TEXT("Clockwork Artificer Staff"), TEXT("Split mahogany, hammered copper, and brassworks finish with aurora teal aether core."),
+		 {TEXT("M_FF_Mahogany"), TEXT("M_FF_Leather"), TEXT("M_FF_Copper"), TEXT("M_FF_Brass"), TEXT("M_FF_MithrilSteel"), TEXT("MI_FF_AuroraTealGlow")}},
+	};
+
+	int32 PatchedSkins = 0;
+	for (const FStaffSkinSpec& Spec : SkinSpecs)
+	{
+		TArray<TWeakObjectPtr<UMaterialInterface>> Palette;
+		for (int32 i = 0; i < 6; ++i)
+		{
+			const FString MatPath = FString::Printf(TEXT("/FantisFactory/Materials/%s.%s"), Spec.SlotMats[i], Spec.SlotMats[i]);
+			UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, *MatPath);
+			if (IsValid(Mat))
+			{
+				FFantisFactoryModule::KeepAssetAlive(Mat);
+			}
+			Palette.Add(Mat);
+		}
+		GStaffSkinPalettesByClass.Add(Spec.SkinKey, MoveTemp(Palette));
+
+		UClass* DescClass = LoadClass<UFGPlayerEquipmentSkinCustomizationDesc>(nullptr, Spec.DescPath);
+		UFGPlayerEquipmentSkinCustomizationDesc* DescCDO = DescClass ? Cast<UFGPlayerEquipmentSkinCustomizationDesc>(DescClass->GetDefaultObject()) : nullptr;
+		if (!IsValid(DescCDO))
+		{
+			continue;
+		}
+		FFantisFactoryModule::KeepAssetAlive(DescClass);
+		FFantisFactoryModule::KeepAssetAlive(DescCDO);
+
+		DescCDO->mDisplayName = FText::FromString(Spec.DisplayName);
+		DescCDO->mDescription = FText::FromString(Spec.Description);
+		const FString SmallIcon = FString::Printf(TEXT("/FantisFactoryIcons/Shop/Icons/StaffSkins/T_Icon_StaffSkin_%s_256.T_Icon_StaffSkin_%s_256"), Spec.SkinKey, Spec.SkinKey);
+		const FString BigIcon = FString::Printf(TEXT("/FantisFactoryIcons/Shop/Icons/StaffSkins/T_Icon_StaffSkin_%s_512.T_Icon_StaffSkin_%s_512"), Spec.SkinKey, Spec.SkinKey);
+		FFantisIconPatcher::RegisterAndApplyDescriptorIcons(DescCDO, SmallIcon, BigIcon, FString::Printf(TEXT("StaffSkin_%s"), Spec.SkinKey));
+		++PatchedSkins;
+	}
+
+	GPioneerTrinketsAndSkinsPatched = (PatchedTrinkets > 0 || PatchedSkins > 0);
+	UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Patched %d/%d Wardrobe trinkets and %d/%d Build-Staff finishes."),
+		PatchedTrinkets, static_cast<int32>(UE_ARRAY_COUNT(TrinketSpecs)),
+		PatchedSkins, static_cast<int32>(UE_ARRAY_COUNT(SkinSpecs)));
+	return GPioneerTrinketsAndSkinsPatched;
+}
 
 bool FFantisVisualPatcher::EnsureHoverGrip1PMaterial()
 {
@@ -20142,6 +21473,9 @@ bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
 	UStaticMesh* BardicBoombox = LoadKeepEquipmentMesh(
 		TEXT("/FantisFactory/Shop/Equipment/SM_FF_BardicBoombox.SM_FF_BardicBoombox"),
 		GCachedBardicBoomboxMesh);
+	LoadKeepEquipmentMesh(
+		TEXT("/FantisFactory/Character/Parachute/SM_FF_SilkParachute_Canopy.SM_FF_SilkParachute_Canopy"),
+		GCachedSilkParachuteMesh);
 	UStaticMesh* OrbFireball = LoadKeepEquipmentMesh(
 		TEXT("/FantisFactory/MAM/Equipment/SM_FF_Orb_Fireball.SM_FF_Orb_Fireball"),
 		GCachedOrbFireballMesh);
@@ -20189,6 +21523,8 @@ bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
 		GCachedMatStarlightGlow);
 
 	ApplyNobeliskProjectileOverrides();
+	ApplyPioneerHelmetOverrides();
+	ApplyPioneerTrinketAndSkinOverrides();
 
 	if (GEngine != nullptr)
 	{
@@ -20199,6 +21535,10 @@ bool FFantisVisualPatcher::ApplyEquipmentVisualCaches()
 				for (TActorIterator<AFGCharacterPlayer> It(World); It; ++It)
 				{
 					PatchPioneerHandsVisuals(*It);
+				}
+				for (TActorIterator<AFGCustomizationLocker> It(World); It; ++It)
+				{
+					TrackCustomizationLocker(*It);
 				}
 				for (TActorIterator<AFGHoverPack> It(World); It; ++It)
 				{
@@ -20275,7 +21615,7 @@ void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun* BuildGun, bool bEns
 			|| SkelName.Contains(TEXT("TrinketChain"), ESearchCase::IgnoreCase)
 			|| CompName.Contains(TEXT("TrinketChain"), ESearchCase::IgnoreCase))
 		{
-			HideMeshRenderPassOnly(SkelComp);
+			// Phase 4: Keep fantasy Architect's Staff trinket chain visible (do NOT hide it!)
 			continue;
 		}
 
@@ -20292,7 +21632,7 @@ void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun* BuildGun, bool bEns
 		}
 	}
 
-	// Hide vanilla BuildGun floating hologram screen meshes (HoloFP / Holo3P) and trinkets across Build & Dismantle states
+	// Hide vanilla BuildGun floating hologram screen meshes (HoloFP / Holo3P) only; keep Phase 4 fantasy Trinkets visible!
 	TArray<UStaticMeshComponent*> StaticComponents;
 	BuildGun->GetComponents<UStaticMeshComponent>(StaticComponents);
 	for (UStaticMeshComponent* SMC : StaticComponents)
@@ -20305,13 +21645,14 @@ void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun* BuildGun, bool bEns
 		const FString CompName = SMC->GetName();
 		const FString StaticName = StaticAsset ? StaticAsset->GetName() : FString();
 		if (CompName.Contains(TEXT("Holo"), ESearchCase::IgnoreCase)
-			|| StaticName.Contains(TEXT("BuildgunHolo"), ESearchCase::IgnoreCase)
-			|| CompName.Contains(TEXT("Trinket"), ESearchCase::IgnoreCase)
-			|| StaticName.Contains(TEXT("Trinket"), ESearchCase::IgnoreCase))
+			|| StaticName.Contains(TEXT("BuildgunHolo"), ESearchCase::IgnoreCase))
 		{
 			HideMeshRenderPassOnly(SMC);
 		}
 	}
+
+	// Phase 4: Apply player's selected Keep Wardrobe Architect's Staff finish
+	ApplyStaffSkinToBuildGun(BuildGun);
 }
 
 void FFantisVisualPatcher::PatchWardingRodVisuals(AFGEquipmentStunSpear* StunSpear, bool bEnsureReplacementVisible)
@@ -24896,9 +26237,12 @@ void FFantisVisualPatcher::OnFactoryProductionEffectsStarted(AFGBuildableFactory
 bool FFantisVisualPatcher::ApplyEquipmentVisualCaches() { return false; }
 bool FFantisVisualPatcher::EnsureObjectScannerReskinMaterials() { return false; }
 bool FFantisVisualPatcher::EnsurePioneerGloveReskinMaterials() { return false; }
+bool FFantisVisualPatcher::ApplyPioneerHelmetOverrides() { return false; }
+bool FFantisVisualPatcher::ApplyPioneerTrinketAndSkinOverrides() { return false; }
 bool FFantisVisualPatcher::EnsureHoverGrip1PMaterial() { return false; }
 bool FFantisVisualPatcher::EnsureArcaneArquebusMaterials() { return false; }
 void FFantisVisualPatcher::PatchPioneerHandsVisuals(AFGCharacterPlayer*) {}
+UStaticMeshComponent* FFantisVisualPatcher::GetPlayerHelmetComponent(AFGCharacterPlayer*) { return nullptr; }
 void FFantisVisualPatcher::PatchHoverPack1PVisuals(AFGHoverPack*) {}
 void FFantisVisualPatcher::PatchBoomBoxPlayerVisuals(AFGBoomBoxPlayer*) {}
 void FFantisVisualPatcher::SyncSingleBoomBoxPlayer(AFGBoomBoxPlayer*) {}
@@ -24947,4 +26291,5 @@ void FFantisVisualPatcher::OnMantaBeginPlay(AFGManta*) {}
 bool FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(UWorld*, bool) { return false; }
 void FFantisVisualPatcher::SetTemporalLeechFieldEnabled(bool) {}
 bool FFantisVisualPatcher::IsTemporalLeechFieldEnabled() { return false; }
+void FFantisVisualPatcher::SetPioneerOutfitConfig(int32, bool) {}
 #endif

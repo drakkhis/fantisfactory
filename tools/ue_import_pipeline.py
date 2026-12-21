@@ -305,6 +305,7 @@ def run_ue_import(manifest_path: Path) -> None:
         mel.delete_all_material_expressions(mat)
         mat.set_editor_property("used_with_instanced_static_meshes", True)
         mat.set_editor_property("used_with_spline_meshes", True)
+        mat.set_editor_property("used_with_skeletal_mesh", True)
 
         def _connect_expr(src: Any, src_pin: str, dst: Any, dst_pin: str) -> None:
             if not mel.connect_material_expressions(src, src_pin, dst, dst_pin):
@@ -1388,6 +1389,7 @@ def run_ue_import(manifest_path: Path) -> None:
         mat.set_editor_property("opacity_mask_clip_value", float(dm_spec.get("opacity_mask_clip_value", 0.3333)))
         mat.set_editor_property("used_with_instanced_static_meshes", True)
         mat.set_editor_property("used_with_spline_meshes", True)
+        mat.set_editor_property("used_with_skeletal_mesh", True)
 
         make_ma = unreal.find_object(mat, "MaterialExpressionMakeMaterialAttributes_0")
         bc_node = unreal.find_object(mat, "MaterialExpressionTextureSampleParameter2D_0")
@@ -1446,10 +1448,11 @@ def run_ue_import(manifest_path: Path) -> None:
 
         for param_name, tex_spec in mi_spec.get("textures", {}).items():
             tex_kind = tex_spec.get("kind", "srgb")
+            safe_param = param_name.replace(" ", "_")
             tex_obj = import_texture(
                 REPO_ROOT / tex_spec["file"],
                 tex_folder,
-                f"T_{mi_name}_{param_name}",
+                f"T_{mi_name}_{safe_param}",
                 tex_kind,
             )
             mel.set_material_instance_texture_parameter_value(mic, param_name, tex_obj)
@@ -1649,7 +1652,14 @@ def run_ue_import(manifest_path: Path) -> None:
         options = unreal.FbxImportUI()
         options.set_editor_property("import_mesh", True)
         options.set_editor_property("import_as_skeletal", True)
-        options.set_editor_property("import_animations", True)
+        options.set_editor_property("import_animations", bool(sk_spec.get("import_animations", True)))
+        options.set_editor_property("create_physics_asset", bool(sk_spec.get("create_physics_asset", True)))
+        skel_path = sk_spec.get("skeleton")
+        if skel_path:
+            skel_asset = unreal.EditorAssetLibrary.load_asset(skel_path)
+            if skel_asset is None:
+                raise RuntimeError(f"Failed to load target skeleton '{skel_path}' for {sk_spec['name']}")
+            options.set_editor_property("skeleton", skel_asset)
         options.set_editor_property("import_materials", False)
         options.set_editor_property("import_textures", False)
         options.set_editor_property("automated_import_should_detect_type", False)
@@ -1708,10 +1718,16 @@ def run_ue_import(manifest_path: Path) -> None:
             for a in unreal.AssetRegistryHelpers.get_asset_registry().get_assets_by_path(sk_spec["dest_folder"], recursive=False)
             if str(a.asset_class_path.asset_name) == "AnimSequence"
         ]
+        sk_asset = skm.get_editor_property("skeleton")
+        if sk_asset is not None:
+            unreal.EditorAssetLibrary.save_loaded_asset(sk_asset)
+        phys_asset = skm.get_editor_property("physics_asset")
+        if phys_asset is not None:
+            unreal.EditorAssetLibrary.save_loaded_asset(phys_asset)
         unreal.EditorAssetLibrary.save_loaded_asset(skm)
         unreal.log(
             f"[FantisFactory] Imported SkeletalMesh {sk_spec['name']}: BoxExtent=({ext.x:.1f}, {ext.y:.1f}, {ext.z:.1f}) cm, "
-            f"Bones={len(bone_names)} {bone_names[:12]}, AnimSequences={anims}"
+            f"Skeleton={sk_asset.get_path_name() if sk_asset else None}, Bones={len(bone_names)} {bone_names[:12]}, AnimSequences={anims}"
         )
 
     for sw_spec in data.get("sound_waves", []):

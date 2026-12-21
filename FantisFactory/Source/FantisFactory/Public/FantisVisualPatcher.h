@@ -130,6 +130,8 @@ public:
 	static bool TriggerNearestSkyDragonFireBreath(UWorld* World, bool bForceAldricQuip = false);
 	static void SetTemporalLeechFieldEnabled(bool bEnable);
 	static bool IsTemporalLeechFieldEnabled();
+	static void SetPioneerOutfitConfig(int32 OutfitStyleIndex, bool bShowCloak);
+	static class UStaticMeshComponent* GetPlayerHelmetComponent(class AFGCharacterPlayer* Player);
 
 private:
 	static bool ApplySingleOverride(const FFantisVisualOverride& Override);
@@ -150,6 +152,8 @@ private:
 	static bool ApplyEquipmentVisualCaches();
 	static bool EnsureObjectScannerReskinMaterials();
 	static bool EnsurePioneerGloveReskinMaterials();
+	static bool ApplyPioneerHelmetOverrides();
+	static bool ApplyPioneerTrinketAndSkinOverrides();
 	static bool EnsureHoverGrip1PMaterial();
 	static bool EnsureArcaneArquebusMaterials();
 	static bool ApplySpirePhaseVisualCaches();

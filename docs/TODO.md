@@ -1,19 +1,21 @@
 # FantisFactory Backlog & TODO
 
-Active backlog and community suggestions for upcoming **FantisFactory** releases (`v0.9.2+`).
+Active backlog and community suggestions for upcoming **FantisFactory** releases (`v0.9.3+`).
 
 ---
 
 ## 1. Active Community Suggestions & Feature Backlog
 
-- [ ] **Pioneer Apprentice Skin / Outfits & PSW Mod Review** *(`2026-12-01` & `2026-12-12` by `babyjeus` in `#suggestion-box` → `Pioneer skin` `1577357796549206209` & `Partner Mod ideas` `1581105383689297970`)*
-  - Full 3P Pioneer medieval apprentice outfit (planned for late-Beta / `1.0`), plus review the **PSW** mod for outfit/compatibility ideas.
 - [ ] **Optional Visual Polish:**
   - Low-priority / deferred machine silhouette polish (`#suggestion-box` → `Polished buildings`, Thread `1577361767053660260`).
 
 ---
 
-## 2. Recently Completed (Shipped in `v0.6.7`–`v0.9.2`)
+## 2. Recently Completed (Shipped in `v0.6.7`–`v0.9.3`)
+
+- [x] **In-House Pioneer Avatar Appearance & Accessories Overhaul (`v0.9.3` + `FantisFactoryIcons v1.2.1`):**
+  - 4 full-body 3D fantasy outfits rigged to the vanilla Pioneer skeleton with live Keep Wardrobe cloth tinting (`MM_Cloth_Master`, `0` extra shaders): **High Arcane Archmage** (new default), **Guild Apprentice**, **Steampunk Artificer**, and **Ironclad Guild Knight**, plus clean **Classic Pioneer Suit** fallback — live-switchable in Mod Config without returning to the Main Menu.
+  - 14 custom hero helmets with live Keep Wardrobe tinting, pure pitch jet-black shadow faces with glowing eyes, and flush armor collar alignment, plus 7 Build Staff skins, 8 fantasy Trinkets, and Winged Cloak Parachute — 100% in-house (`0` external mod dependencies) with 64 new Keep Wardrobe icons.
 
 - [x] **Custom Machine Daisy-Chaining (`v0.9.2`):** Enabled `mAllowDaisyChaining` on all 6 native C++ powered machines (Timber Windmill, Masonry Windmill, Aether Wind Spire, Brass Steam Turbine, Mithril Steam Turbine, and Astral Steam Dynamo) so newly built and existing save instances support 2 power connections once Daisy-Chain Conduit is unlocked.
 - [x] **Caterium Scholar's Study (MAM) Swap Hotfix (`v0.9.1`):** Fixed swapped names, descriptions, and icons on `Research_Caterium_5_2` (**Daisy-Chain Conduit**) and `Research_Caterium_7_1` (**Arcane Programmable Splitter**).

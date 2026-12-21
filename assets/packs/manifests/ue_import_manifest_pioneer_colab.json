@@ -1,0 +1,789 @@
+{
+  "shared_macro_texture": "assets/textures/custom/shared/T_FF_MacroVariation_Linear.png",
+  "materials": [
+    {
+      "name": "M_FF_Helmet_ApprenticeHood",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/ApprenticeHood",
+      "base_color": "assets/textures/pioneer_colab/T_FF_Helmet_ApprenticeHood_BaseColor.png",
+      "normal_dx": "assets/textures/pioneer_colab/T_FF_Helmet_ApprenticeHood_NormalDX.png",
+      "orm": "assets/textures/pioneer_colab/T_FF_Helmet_ApprenticeHood_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.04,
+        "RoughnessMax": 1.0,
+        "FarRoughness": 0.65,
+        "DistanceBlendStart": 25000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Helmet_WayfarerGoggles",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/WayfarerGoggles",
+      "base_color": "assets/textures/pioneer_colab/T_FF_Helmet_WayfarerGoggles_BaseColor.png",
+      "normal_dx": "assets/textures/pioneer_colab/T_FF_Helmet_WayfarerGoggles_NormalDX.png",
+      "orm": "assets/textures/pioneer_colab/T_FF_Helmet_WayfarerGoggles_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.04,
+        "RoughnessMax": 1.0,
+        "FarRoughness": 0.65,
+        "DistanceBlendStart": 25000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Helmet_FoundryVisor",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/FoundryVisor",
+      "base_color": "assets/textures/pioneer_colab/T_FF_Helmet_FoundryVisor_BaseColor.png",
+      "normal_dx": "assets/textures/pioneer_colab/T_FF_Helmet_FoundryVisor_NormalDX.png",
+      "orm": "assets/textures/pioneer_colab/T_FF_Helmet_FoundryVisor_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.04,
+        "RoughnessMax": 1.0,
+        "FarRoughness": 0.65,
+        "DistanceBlendStart": 25000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Helmet_GuildmasterCrown",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/GuildmasterCrown",
+      "base_color": "assets/textures/pioneer_colab/T_FF_Helmet_GuildmasterCrown_BaseColor.png",
+      "normal_dx": "assets/textures/pioneer_colab/T_FF_Helmet_GuildmasterCrown_NormalDX.png",
+      "orm": "assets/textures/pioneer_colab/T_FF_Helmet_GuildmasterCrown_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.04,
+        "RoughnessMax": 1.0,
+        "FarRoughness": 0.65,
+        "DistanceBlendStart": 25000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Helmet_KnightGreathelm",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/KnightGreathelm",
+      "base_color": "assets/textures/pioneer_colab/T_FF_Helmet_KnightGreathelm_BaseColor.png",
+      "normal_dx": "assets/textures/pioneer_colab/T_FF_Helmet_KnightGreathelm_NormalDX.png",
+      "orm": "assets/textures/pioneer_colab/T_FF_Helmet_KnightGreathelm_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.04,
+        "RoughnessMax": 1.0,
+        "FarRoughness": 0.65,
+        "DistanceBlendStart": 25000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Helmet_ArchmageHat",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/ArchmageHat",
+      "base_color": "assets/textures/pioneer_colab/T_FF_Helmet_ArchmageHat_BaseColor.png",
+      "normal_dx": "assets/textures/pioneer_colab/T_FF_Helmet_ArchmageHat_NormalDX.png",
+      "orm": "assets/textures/pioneer_colab/T_FF_Helmet_ArchmageHat_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.04,
+        "RoughnessMax": 1.0,
+        "FarRoughness": 0.65,
+        "DistanceBlendStart": 25000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Helmet_DragonHornHelm",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/DragonHornHelm",
+      "base_color": "assets/textures/pioneer_colab/T_FF_Helmet_DragonHornHelm_BaseColor.png",
+      "normal_dx": "assets/textures/pioneer_colab/T_FF_Helmet_DragonHornHelm_NormalDX.png",
+      "orm": "assets/textures/pioneer_colab/T_FF_Helmet_DragonHornHelm_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.04,
+        "RoughnessMax": 1.0,
+        "FarRoughness": 0.65,
+        "DistanceBlendStart": 25000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Helmet_TankardCap",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/TankardCap",
+      "base_color": "assets/textures/pioneer_colab/T_FF_Helmet_TankardCap_BaseColor.png",
+      "normal_dx": "assets/textures/pioneer_colab/T_FF_Helmet_TankardCap_NormalDX.png",
+      "orm": "assets/textures/pioneer_colab/T_FF_Helmet_TankardCap_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.04,
+        "RoughnessMax": 1.0,
+        "FarRoughness": 0.65,
+        "DistanceBlendStart": 25000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Helmet_HoundHood",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/HoundHood",
+      "base_color": "assets/textures/pioneer_colab/T_FF_Helmet_HoundHood_BaseColor.png",
+      "normal_dx": "assets/textures/pioneer_colab/T_FF_Helmet_HoundHood_NormalDX.png",
+      "orm": "assets/textures/pioneer_colab/T_FF_Helmet_HoundHood_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.04,
+        "RoughnessMax": 1.0,
+        "FarRoughness": 0.65,
+        "DistanceBlendStart": 25000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Helmet_FamiliarCatHood",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/FamiliarCatHood",
+      "base_color": "assets/textures/pioneer_colab/T_FF_Helmet_FamiliarCatHood_BaseColor.png",
+      "normal_dx": "assets/textures/pioneer_colab/T_FF_Helmet_FamiliarCatHood_NormalDX.png",
+      "orm": "assets/textures/pioneer_colab/T_FF_Helmet_FamiliarCatHood_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.04,
+        "RoughnessMax": 1.0,
+        "FarRoughness": 0.65,
+        "DistanceBlendStart": 25000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Helmet_SolsticeHood",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/SolsticeHood",
+      "base_color": "assets/textures/pioneer_colab/T_FF_Helmet_SolsticeHood_BaseColor.png",
+      "normal_dx": "assets/textures/pioneer_colab/T_FF_Helmet_SolsticeHood_NormalDX.png",
+      "orm": "assets/textures/pioneer_colab/T_FF_Helmet_SolsticeHood_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.04,
+        "RoughnessMax": 1.0,
+        "FarRoughness": 0.65,
+        "DistanceBlendStart": 25000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Helmet_EnvoyScarf",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/EnvoyScarf",
+      "base_color": "assets/textures/pioneer_colab/T_FF_Helmet_EnvoyScarf_BaseColor.png",
+      "normal_dx": "assets/textures/pioneer_colab/T_FF_Helmet_EnvoyScarf_NormalDX.png",
+      "orm": "assets/textures/pioneer_colab/T_FF_Helmet_EnvoyScarf_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.04,
+        "RoughnessMax": 1.0,
+        "FarRoughness": 0.65,
+        "DistanceBlendStart": 25000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Helmet_FounderCrest",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/FounderCrest",
+      "base_color": "assets/textures/pioneer_colab/T_FF_Helmet_FounderCrest_BaseColor.png",
+      "normal_dx": "assets/textures/pioneer_colab/T_FF_Helmet_FounderCrest_NormalDX.png",
+      "orm": "assets/textures/pioneer_colab/T_FF_Helmet_FounderCrest_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.04,
+        "RoughnessMax": 1.0,
+        "FarRoughness": 0.65,
+        "DistanceBlendStart": 25000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    },
+    {
+      "name": "M_FF_Helmet_ScholarCirclet",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Character/Helmets/Textures/ScholarCirclet",
+      "base_color": "assets/textures/pioneer_colab/T_FF_Helmet_ScholarCirclet_BaseColor.png",
+      "normal_dx": "assets/textures/pioneer_colab/T_FF_Helmet_ScholarCirclet_NormalDX.png",
+      "orm": "assets/textures/pioneer_colab/T_FF_Helmet_ScholarCirclet_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.04,
+        "RoughnessMax": 1.0,
+        "FarRoughness": 0.65,
+        "DistanceBlendStart": 25000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      }
+    }
+  ],
+  "material_instances": [
+    {
+      "name": "MI_FF_Outfit_Apprentice",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Apprentice",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Apprentice_BaseColor.png",
+          "kind": "srgb"
+        },
+        "TX_Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Apprentice_NormalDX.png",
+          "kind": "normal"
+        },
+        "TX_AOMasks": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Apprentice_AOMasks.png",
+          "kind": "orm"
+        },
+        "TX_Relf": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Apprentice_Refl.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveIntensity": 0.0,
+        "GlowIntensity": 0.0,
+        "PassiveGlowAmount": 0.0
+      }
+    },
+    {
+      "name": "MI_FF_Outfit_Artificer",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Artificer",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Artificer_BaseColor.png",
+          "kind": "srgb"
+        },
+        "TX_Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Artificer_NormalDX.png",
+          "kind": "normal"
+        },
+        "TX_AOMasks": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Artificer_AOMasks.png",
+          "kind": "orm"
+        },
+        "TX_Relf": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Artificer_Refl.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveIntensity": 0.0,
+        "GlowIntensity": 0.0,
+        "PassiveGlowAmount": 0.0
+      }
+    },
+    {
+      "name": "MI_FF_Outfit_Knight",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Knight",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Knight_BaseColor.png",
+          "kind": "srgb"
+        },
+        "TX_Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Knight_NormalDX.png",
+          "kind": "normal"
+        },
+        "TX_AOMasks": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Knight_AOMasks.png",
+          "kind": "orm"
+        },
+        "TX_Relf": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Knight_Refl.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveIntensity": 0.0,
+        "GlowIntensity": 0.0,
+        "PassiveGlowAmount": 0.0
+      }
+    },
+    {
+      "name": "MI_FF_Outfit_Archmage",
+      "dest_folder": "/FantisFactory/Character/Outfits/Materials",
+      "texture_folder": "/FantisFactory/Character/Outfits/Textures/Archmage",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Archmage_BaseColor.png",
+          "kind": "srgb"
+        },
+        "TX_Normal": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Archmage_NormalDX.png",
+          "kind": "normal"
+        },
+        "TX_AOMasks": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Archmage_AOMasks.png",
+          "kind": "orm"
+        },
+        "TX_Relf": {
+          "file": "assets/textures/pioneer_colab/T_FF_Outfit_Archmage_Refl.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveIntensity": 0.0,
+        "GlowIntensity": 0.0,
+        "PassiveGlowAmount": 0.0
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "SM_FF_Helmet_ApprenticeHood",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_ApprenticeHood.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_ApprenticeHood": "/FantisFactory/Materials/M_FF_Helmet_ApprenticeHood"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_WayfarerGoggles",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_WayfarerGoggles.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_WayfarerGoggles": "/FantisFactory/Materials/M_FF_Helmet_WayfarerGoggles"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_FoundryVisor",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_FoundryVisor.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_FoundryVisor": "/FantisFactory/Materials/M_FF_Helmet_FoundryVisor"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_GuildmasterCrown",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_GuildmasterCrown.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_GuildmasterCrown": "/FantisFactory/Materials/M_FF_Helmet_GuildmasterCrown"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_KnightGreathelm",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_KnightGreathelm.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_KnightGreathelm": "/FantisFactory/Materials/M_FF_Helmet_KnightGreathelm"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_ArchmageHat",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_ArchmageHat.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_ArchmageHat": "/FantisFactory/Materials/M_FF_Helmet_ArchmageHat"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_DragonHornHelm",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_DragonHornHelm.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_DragonHornHelm": "/FantisFactory/Materials/M_FF_Helmet_DragonHornHelm"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_TankardCap",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_TankardCap.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_TankardCap": "/FantisFactory/Materials/M_FF_Helmet_TankardCap"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_HoundHood",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_HoundHood.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_HoundHood": "/FantisFactory/Materials/M_FF_Helmet_HoundHood"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_FamiliarCatHood",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_FamiliarCatHood.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_FamiliarCatHood": "/FantisFactory/Materials/M_FF_Helmet_FamiliarCatHood"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_SolsticeHood",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_SolsticeHood.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_SolsticeHood": "/FantisFactory/Materials/M_FF_Helmet_SolsticeHood"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_EnvoyScarf",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_EnvoyScarf.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_EnvoyScarf": "/FantisFactory/Materials/M_FF_Helmet_EnvoyScarf"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_FounderCrest",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_FounderCrest.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_FounderCrest": "/FantisFactory/Materials/M_FF_Helmet_FounderCrest"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_ScholarCirclet",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_ScholarCirclet.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Helmet_ScholarCirclet": "/FantisFactory/Materials/M_FF_Helmet_ScholarCirclet"
+      }
+    }
+  ],
+  "skeletal_meshes": [
+    {
+      "name": "SK_FF_Outfit_Apprentice_Body",
+      "dest_folder": "/FantisFactory/Character/Outfits",
+      "fbx": "assets/exports/pioneer/outfits_colab/SK_FF_Outfit_Apprentice_Body.fbx",
+      "scale": 1.0,
+      "import_animations": false,
+      "create_physics_asset": false,
+      "materials": {
+        "M_FF_Outfit_Apprentice": "/FantisFactory/Character/Outfits/Materials/MI_FF_Outfit_Apprentice"
+      }
+    },
+    {
+      "name": "SK_FF_Outfit_Artificer_Body",
+      "dest_folder": "/FantisFactory/Character/Outfits",
+      "fbx": "assets/exports/pioneer/outfits_colab/SK_FF_Outfit_Artificer_Body.fbx",
+      "scale": 1.0,
+      "import_animations": false,
+      "create_physics_asset": false,
+      "materials": {
+        "M_FF_Outfit_Artificer": "/FantisFactory/Character/Outfits/Materials/MI_FF_Outfit_Artificer"
+      }
+    },
+    {
+      "name": "SK_FF_Outfit_Knight_Body",
+      "dest_folder": "/FantisFactory/Character/Outfits",
+      "fbx": "assets/exports/pioneer/outfits_colab/SK_FF_Outfit_Knight_Body.fbx",
+      "scale": 1.0,
+      "import_animations": false,
+      "create_physics_asset": false,
+      "materials": {
+        "M_FF_Outfit_Knight": "/FantisFactory/Character/Outfits/Materials/MI_FF_Outfit_Knight"
+      }
+    },
+    {
+      "name": "SK_FF_Outfit_Archmage_Body",
+      "dest_folder": "/FantisFactory/Character/Outfits",
+      "fbx": "assets/exports/pioneer/outfits_colab/SK_FF_Outfit_Archmage_Body.fbx",
+      "scale": 1.0,
+      "import_animations": false,
+      "create_physics_asset": false,
+      "materials": {
+        "M_FF_Outfit_Archmage": "/FantisFactory/Character/Outfits/Materials/MI_FF_Outfit_Archmage"
+      }
+    }
+  ],
+  "icons": [
+    {
+      "name": "T_Icon_Helmet_ApprenticeHood_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_ApprenticeHood_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_ApprenticeHood_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_ApprenticeHood_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_WayfarerGoggles_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_WayfarerGoggles_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_WayfarerGoggles_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_WayfarerGoggles_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_FoundryVisor_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_FoundryVisor_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_FoundryVisor_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_FoundryVisor_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_GuildmasterCrown_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_GuildmasterCrown_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_GuildmasterCrown_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_GuildmasterCrown_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_KnightGreathelm_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_KnightGreathelm_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_KnightGreathelm_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_KnightGreathelm_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_ArchmageHat_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_ArchmageHat_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_ArchmageHat_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_ArchmageHat_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_DragonHornHelm_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_DragonHornHelm_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_DragonHornHelm_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_DragonHornHelm_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_TankardCap_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_TankardCap_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_TankardCap_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_TankardCap_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_HoundHood_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_HoundHood_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_HoundHood_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_HoundHood_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_FamiliarCatHood_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_FamiliarCatHood_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_FamiliarCatHood_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_FamiliarCatHood_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_SolsticeHood_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_SolsticeHood_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_SolsticeHood_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_SolsticeHood_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_EnvoyScarf_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_EnvoyScarf_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_EnvoyScarf_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_EnvoyScarf_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_FounderCrest_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_FounderCrest_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_FounderCrest_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_FounderCrest_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_ScholarCirclet_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_ScholarCirclet_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_ScholarCirclet_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_ScholarCirclet_512.png",
+      "kind": "icon"
+    }
+  ]
+}
