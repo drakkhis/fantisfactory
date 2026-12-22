@@ -61,6 +61,7 @@
 #include "FGPlayerCustomizationDesc.h"
 #include "FGPlayerState.h"
 #include "FGProductionIndicatorInstanceComponent.h"
+#include "FGSchematicManager.h"
 #include "FGVertexAnimatedMeshComponent.h"
 #include "InstanceData.h"
 #include "Misc/CoreMiscDefines.h"
@@ -128,8 +129,13 @@
 #include "InputCoreTypes.h"
 #include "FGManta.h"
 #include "Creature/FGCreature.h"
+#include "Creature/Actions/FGCreatureActionAnimated.h"
 #include "Creatures/FFCyclopsAnimInstance.h"
+#include "Creatures/FFDrakeAnimInstance.h"
 #include "Components/CapsuleComponent.h"
+#include "Animation/AnimMontage.h"
+#include "Engine/SkeletalMeshSocket.h"
+#include "FGAnimNotify_Attack.h"
 #include "PhysicsEngine/PhysicsAsset.h"
 #include "FGPipeConnectionComponent.h"
 #include "FGPortableMiner.h"
@@ -1086,6 +1092,17 @@ TWeakObjectPtr<USkeletalMesh> GCachedDragonHatchSkelMesh;
 TWeakObjectPtr<UAnimSequence> GCachedDragonHatchAnim;
 TWeakObjectPtr<USkeletalMesh> GCachedCyclopsMesh;
 TWeakObjectPtr<UClass> GCachedSpaceGiraffeClass;
+TWeakObjectPtr<USkeletalMesh> GCachedDrakeMesh;
+TWeakObjectPtr<USkeletalMesh> GCachedHydraMesh;
+TWeakObjectPtr<UMaterialInterface> GCachedDrakeBiomeMats[4];
+TWeakObjectPtr<UMaterialInterface> GCachedHydraBiomeMats[4];
+TWeakObjectPtr<UAnimMontage> GCachedDrakeSpitMontage;
+TWeakObjectPtr<UAnimMontage> GCachedDrakeRapidMontage;
+TWeakObjectPtr<UAnimMontage> GCachedDrakeMeleeMontage;
+TWeakObjectPtr<UAnimMontage> GCachedHydraSpitComboMontage;
+TWeakObjectPtr<UAnimMontage> GCachedHydraBreathMontage;
+TWeakObjectPtr<UAnimMontage> GCachedHydraMeleeMontage;
+TWeakObjectPtr<UClass> GCachedSpitterClasses[8];
 TWeakObjectPtr<UStaticMesh> GCachedSpireP2AstrolabeMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpireP3ButtressesMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpireP3AstrolabeOuterMesh;
@@ -1202,6 +1219,11 @@ TWeakObjectPtr<UStaticMesh> GCachedStartingPodCrateMesh;
 TWeakObjectPtr<UStaticMesh> GCachedIndicatorLanternMesh;
 TWeakObjectPtr<UStaticMesh> GCachedTorchFlameVfxMesh;
 TWeakObjectPtr<UStaticMesh> GCachedHubLanternPostMesh;
+TWeakObjectPtr<UStaticMesh> GCachedKeepDirigibleHullMesh;
+TWeakObjectPtr<UStaticMesh> GCachedKeepDirigibleGondolaMesh;
+TWeakObjectPtr<UStaticMesh> GCachedKeepDirigiblePropMesh;
+TWeakObjectPtr<UStaticMesh> GCachedKeepDirigibleCargoMesh;
+TWeakObjectPtr<UStaticMesh> GCachedKeepDirigibleRopeMesh;
 TWeakObjectPtr<UNiagaraSystem> GCachedVanillaBrazierFireVfx;
 TWeakObjectPtr<UNiagaraSystem> GCachedVanillaBrazierSmokeVfx;
 bool GbAppliedCustomizerArchMaterials = false;
@@ -1210,6 +1232,7 @@ bool GbAppliedEquipmentCaches = false;
 bool GbAppliedVehicleCaches = false;
 bool GbAppliedMantaDragon = false;
 bool GbAppliedSpaceGiraffeCyclops = false;
+bool GbAppliedSpitterDrakes = false;
 bool GbAppliedShopTierSkins = false;
 bool GbAppliedThatchRoofMatIcon = false;
 bool GbAppliedSlateRoofMatIcon = false;
@@ -7297,6 +7320,779 @@ void TickBuildingVfxShows(const float Dt)
 	}
 }
 
+enum class EKeepDirigiblePhase : uint8
+{
+	Locked = 0,
+	Moored,
+	Departing,
+	Away,
+	Arriving,
+};
+
+struct FFantisKeepDirigibleState
+{
+	TWeakObjectPtr<AFGBuildableTradingPost> Owner;
+	FTransform MeshToActor = FTransform::Identity;
+	TWeakObjectPtr<UStaticMeshComponent> HullComp;
+	TWeakObjectPtr<UStaticMeshComponent> GondolaComp;
+	TWeakObjectPtr<UStaticMeshComponent> PropPortComp;
+	TWeakObjectPtr<UStaticMeshComponent> PropStbdComp;
+	TWeakObjectPtr<UStaticMeshComponent> CargoComp;
+	TWeakObjectPtr<UStaticMeshComponent> WinchRopeComp;
+	TWeakObjectPtr<UStaticMeshComponent> MooringRopes[2];
+	TWeakObjectPtr<UStaticMeshComponent> BurnerFlameComp;
+	TWeakObjectPtr<UPointLightComponent> BurnerLightComp;
+	TWeakObjectPtr<UNiagaraComponent> BurnerSmokeComp;
+	TWeakObjectPtr<UAudioComponent> FlightLoopAudio;
+
+	EKeepDirigiblePhase Phase = EKeepDirigiblePhase::Locked;
+	bool bInitialized = false;
+	bool bPrevUnlocked = false;
+	bool bPrevShipAtPost = true;
+	bool bMaidenArrival = false;
+	bool bPlayedArriveCue = false;
+	float PhaseElapsedSec = 0.0f;
+	float MaidenDurationSec = 22.0f;
+	float LastKnownTripDurationSec = 180.0f;
+	float PropAngleDeg = 0.0f;
+	float TimeSec = 0.0f;
+};
+
+TArray<FFantisKeepDirigibleState> GTrackedKeepDirigibles;
+
+void SetKeepDirigibleVisible(FFantisKeepDirigibleState& State, const bool bVisible)
+{
+	auto SetVis = [bVisible](USceneComponent* Comp)
+	{
+		if (IsValid(Comp))
+		{
+			Comp->SetVisibility(bVisible, false);
+		}
+	};
+	SetVis(State.HullComp.Get());
+	SetVis(State.GondolaComp.Get());
+	SetVis(State.PropPortComp.Get());
+	SetVis(State.PropStbdComp.Get());
+	SetVis(State.CargoComp.Get());
+	SetVis(State.WinchRopeComp.Get());
+	SetVis(State.MooringRopes[0].Get());
+	SetVis(State.MooringRopes[1].Get());
+	SetVis(State.BurnerFlameComp.Get());
+	if (UPointLightComponent* Light = State.BurnerLightComp.Get(); IsValid(Light))
+	{
+		Light->SetVisibility(bVisible, false);
+		if (!bVisible)
+		{
+			Light->SetIntensity(0.0f);
+		}
+	}
+	if (UNiagaraComponent* Smoke = State.BurnerSmokeComp.Get(); IsValid(Smoke))
+	{
+		Smoke->SetVisibility(bVisible, false);
+		if (!bVisible && Smoke->IsActive())
+		{
+			Smoke->Deactivate();
+		}
+	}
+	if (!bVisible)
+	{
+		if (UAudioComponent* Audio = State.FlightLoopAudio.Get(); IsValid(Audio) && Audio->IsPlaying())
+		{
+			FFantisAudioPatcher::StopTrackedLoop(Audio, 0.35f);
+			State.FlightLoopAudio.Reset();
+		}
+	}
+}
+
+void EnsureKeepDirigibleAssetsLoaded()
+{
+	auto LoadKeepMesh = [](const TCHAR* Path, TWeakObjectPtr<UStaticMesh>& Slot)
+	{
+		if (Slot.IsValid())
+		{
+			return;
+		}
+		if (UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, Path))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Mesh);
+			for (const FStaticMaterial& MatSlot : Mesh->GetStaticMaterials())
+			{
+				FFantisFactoryModule::KeepAssetAlive(MatSlot.MaterialInterface);
+			}
+			Slot = Mesh;
+		}
+	};
+
+	LoadKeepMesh(TEXT("/FantisFactory/Tier00/Meshes/SM_FF_KeepDirigible.SM_FF_KeepDirigible"), GCachedKeepDirigibleHullMesh);
+	LoadKeepMesh(TEXT("/FantisFactory/Tier00/Meshes/SM_FF_KeepDirigible_Gondola.SM_FF_KeepDirigible_Gondola"), GCachedKeepDirigibleGondolaMesh);
+	LoadKeepMesh(TEXT("/FantisFactory/Tier00/Meshes/SM_FF_KeepDirigible_Propeller.SM_FF_KeepDirigible_Propeller"), GCachedKeepDirigiblePropMesh);
+	LoadKeepMesh(TEXT("/FantisFactory/Tier00/Meshes/SM_FF_KeepDirigible_CargoSling.SM_FF_KeepDirigible_CargoSling"), GCachedKeepDirigibleCargoMesh);
+	LoadKeepMesh(TEXT("/FantisFactory/Tier00/Meshes/SM_FF_KeepDirigible_Rope.SM_FF_KeepDirigible_Rope"), GCachedKeepDirigibleRopeMesh);
+
+	if (!GCachedTorchFlameVfxMesh.IsValid())
+	{
+		if (UStaticMesh* FlameAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Shop/Meshes/SM_FF_TorchFlame.SM_FF_TorchFlame")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(FlameAsset);
+			GCachedTorchFlameVfxMesh = FlameAsset;
+		}
+	}
+	if (!GCachedVanillaBrazierSmokeVfx.IsValid())
+	{
+		UNiagaraSystem* SmokeSys = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FactoryGame/VFX/World/DropPod/NS_DropPod_SmokeSmall.NS_DropPod_SmokeSmall"));
+		if (!IsValid(SmokeSys))
+		{
+			SmokeSys = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FactoryGame/VFX/Factory/Smelter/NS_SmelterSmoke.NS_SmelterSmoke"));
+		}
+		if (IsValid(SmokeSys))
+		{
+			FFantisFactoryModule::KeepAssetAlive(SmokeSys);
+			GCachedVanillaBrazierSmokeVfx = SmokeSys;
+		}
+	}
+}
+
+void AttachOrSyncKeepDirigible(AFGBuildableTradingPost* TradingPost, UStaticMesh* ReplacementMesh)
+{
+	if (IsRunningDedicatedServer() || !IsValid(TradingPost) || TradingPost->IsTemplate() || !IsValid(TradingPost->GetWorld()))
+	{
+		return;
+	}
+	USceneComponent* RootComp = TradingPost->GetRootComponent();
+	if (!IsValid(RootComp))
+	{
+		return;
+	}
+
+	EnsureKeepDirigibleAssetsLoaded();
+	if (!GCachedKeepDirigibleHullMesh.IsValid())
+	{
+		return;
+	}
+
+	for (FFantisKeepDirigibleState& Existing : GTrackedKeepDirigibles)
+	{
+		if (Existing.Owner.Get() == TradingPost)
+		{
+			EnsureVisualAnimTickerStarted();
+			return;
+		}
+	}
+
+	FFantisKeepDirigibleState State;
+	State.Owner = TradingPost;
+	State.MeshToActor = GetMainMeshLocalToActorTransform(TradingPost, ReplacementMesh);
+
+	auto FindOrCreateDirigibleMesh = [TradingPost](USceneComponent* ParentComp, const FName CompName, UStaticMesh* Mesh, const bool bCastShadow, const float BoundsScale) -> UStaticMeshComponent*
+	{
+		if (!IsValid(ParentComp) || !IsValid(Mesh))
+		{
+			return nullptr;
+		}
+		TArray<UStaticMeshComponent*> ExistingComps;
+		TradingPost->GetComponents<UStaticMeshComponent>(ExistingComps);
+		for (UStaticMeshComponent* Existing : ExistingComps)
+		{
+			if (IsValid(Existing) && Existing->GetFName() == CompName)
+			{
+				if (Existing->GetStaticMesh() != Mesh)
+				{
+					Existing->SetStaticMesh(Mesh);
+					Existing->EmptyOverrideMaterials();
+				}
+				return Existing;
+			}
+		}
+		UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(TradingPost, CompName, RF_Transient);
+		if (!IsValid(Comp))
+		{
+			return nullptr;
+		}
+		Comp->SetMobility(EComponentMobility::Movable);
+		Comp->SetStaticMesh(Mesh);
+		Comp->EmptyOverrideMaterials();
+		Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Comp->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+		Comp->SetGenerateOverlapEvents(false);
+		Comp->SetCastShadow(bCastShadow);
+		Comp->bCastStaticShadow = false;
+		Comp->SetBoundsScale(BoundsScale);
+		Comp->SetVisibility(false, false);
+		Comp->SetupAttachment(ParentComp);
+		Comp->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+		Comp->SetRelativeScale3D(FVector::OneVector);
+		Comp->RegisterComponent();
+		return Comp;
+	};
+
+	UStaticMeshComponent* HullComp = FindOrCreateDirigibleMesh(
+		RootComp, FName(TEXT("FF_KeepDirigible_Hull")), GCachedKeepDirigibleHullMesh.Get(), true, 48.0f);
+	if (!IsValid(HullComp))
+	{
+		return;
+	}
+	State.HullComp = HullComp;
+
+	// Modular AAA Clinker Boat Gondola, Helm, Railings, Clear-Glass Lanterns & Machined Brass Thruster Nacelles
+	State.GondolaComp = FindOrCreateDirigibleMesh(
+		HullComp, FName(TEXT("FF_KeepDirigible_Gondola")), GCachedKeepDirigibleGondolaMesh.Get(), true, 12.0f);
+
+	// Twin counter-rotating rear propellers mounted on exact nacelle hubs:
+	// Blender (-3.00, +-2.20, +1.44) -> UE (-300, -+220, +144) cm
+	State.PropPortComp = FindOrCreateDirigibleMesh(
+		HullComp, FName(TEXT("FF_KeepDirigible_PropPort")), GCachedKeepDirigiblePropMesh.Get(), true, 4.0f);
+	if (UStaticMeshComponent* PP = State.PropPortComp.Get(); IsValid(PP))
+	{
+		PP->SetRelativeLocation(FVector(-300.0f, -220.0f, 144.0f));
+	}
+	State.PropStbdComp = FindOrCreateDirigibleMesh(
+		HullComp, FName(TEXT("FF_KeepDirigible_PropStbd")), GCachedKeepDirigiblePropMesh.Get(), true, 4.0f);
+	if (UStaticMeshComponent* PS = State.PropStbdComp.Get(); IsValid(PS))
+	{
+		PS->SetRelativeLocation(FVector(-300.0f, +220.0f, 144.0f));
+	}
+
+	// Milestone Cargo Crate Sling + vertical Winch Hoist Cable beneath gondola keel
+	State.CargoComp = FindOrCreateDirigibleMesh(
+		HullComp, FName(TEXT("FF_KeepDirigible_CargoSling")), GCachedKeepDirigibleCargoMesh.Get(), true, 6.0f);
+	State.WinchRopeComp = FindOrCreateDirigibleMesh(
+		HullComp, FName(TEXT("FF_KeepDirigible_WinchRope")), GCachedKeepDirigibleRopeMesh.Get(), false, 8.0f);
+
+	// Two courtyard mooring ropes (attached to Keep RootComp so endpoints track piers & moving hull cleats)
+	State.MooringRopes[0] = FindOrCreateDirigibleMesh(
+		RootComp, FName(TEXT("FF_KeepDirigible_MooringRope_SW")), GCachedKeepDirigibleRopeMesh.Get(), false, 16.0f);
+	State.MooringRopes[1] = FindOrCreateDirigibleMesh(
+		RootComp, FName(TEXT("FF_KeepDirigible_MooringRope_SE")), GCachedKeepDirigibleRopeMesh.Get(), false, 16.0f);
+
+	// Coal-burner flame mesh & warm amber point light strictly centered inside 12-bar iron cage (Blender 0.0, 0.0, 2.94)
+	State.BurnerFlameComp = FindOrCreateDirigibleMesh(
+		HullComp, FName(TEXT("FF_KeepDirigible_BurnerFlame")), GCachedTorchFlameVfxMesh.Get(), false, 4.0f);
+	if (UStaticMeshComponent* BF = State.BurnerFlameComp.Get(); IsValid(BF))
+	{
+		BF->SetRelativeLocation(FVector(0.0f, 0.0f, 294.0f));
+	}
+
+	UPointLightComponent* BurnerLight = NewObject<UPointLightComponent>(TradingPost, FName(TEXT("FF_KeepDirigible_BurnerLight")), RF_Transient);
+	if (IsValid(BurnerLight))
+	{
+		BurnerLight->SetMobility(EComponentMobility::Movable);
+		BurnerLight->SetLightColor(FLinearColor(1.0f, 0.56f, 0.18f));
+		BurnerLight->SetAttenuationRadius(2000.0f);
+		BurnerLight->SetIntensityUnits(ELightUnits::Candelas);
+		BurnerLight->SetIntensity(0.0f);
+		BurnerLight->SetCastShadows(false);
+		BurnerLight->bUseInverseSquaredFalloff = false;
+		BurnerLight->LightFalloffExponent = 2.0f;
+		BurnerLight->SetVisibility(false, false);
+		BurnerLight->SetupAttachment(HullComp);
+		BurnerLight->SetRelativeLocation(FVector(0.0f, 0.0f, 308.0f));
+		BurnerLight->RegisterComponent();
+		State.BurnerLightComp = BurnerLight;
+	}
+
+	if (GCachedVanillaBrazierSmokeVfx.IsValid())
+	{
+		UNiagaraComponent* SmokeNC = NewObject<UNiagaraComponent>(TradingPost, FName(TEXT("FF_KeepDirigible_BurnerSmoke")), RF_Transient);
+		if (IsValid(SmokeNC))
+		{
+			SmokeNC->SetAsset(GCachedVanillaBrazierSmokeVfx.Get());
+			SmokeNC->bAutoActivate = false;
+			SmokeNC->SetVisibility(false, false);
+			SmokeNC->SetupAttachment(HullComp);
+			SmokeNC->SetRelativeLocationAndRotation(FVector(-12.0f, 0.0f, 345.0f), FRotator::ZeroRotator);
+			SmokeNC->SetRelativeScale3D(FVector(0.70f, 0.70f, 0.85f));
+			SmokeNC->RegisterComponent();
+			State.BurnerSmokeComp = SmokeNC;
+		}
+	}
+
+	GTrackedKeepDirigibles.Add(MoveTemp(State));
+	EnsureVisualAnimTickerStarted();
+}
+
+void TickKeepDirigibles(const float Dt)
+{
+	if (GTrackedKeepDirigibles.Num() == 0)
+	{
+		return;
+	}
+
+	static constexpr float kDepartHoistSec = 5.2f;
+	static constexpr float kDepartTotalSec = 28.0f;
+	static constexpr float kArriveLeadSec = 24.0f;
+	// UE +Y is Keep Courtyard/South (Blender -Y); +55 deg aims nose outward over open valley in 3/4 view from Keep Porch
+	static constexpr float kMooredYawDeg = +55.0f;
+
+	for (int32 i = GTrackedKeepDirigibles.Num() - 1; i >= 0; --i)
+	{
+		FFantisKeepDirigibleState& State = GTrackedKeepDirigibles[i];
+		AFGBuildableTradingPost* TradingPost = State.Owner.Get();
+		UStaticMeshComponent* HullComp = State.HullComp.Get();
+		if (!IsValid(TradingPost) || TradingPost->IsActorBeingDestroyed() || !IsValid(TradingPost->GetWorld()) || !IsValid(HullComp))
+		{
+			if (UAudioComponent* Audio = State.FlightLoopAudio.Get(); IsValid(Audio))
+			{
+				FFantisAudioPatcher::StopTrackedLoop(Audio, 0.15f);
+			}
+			GTrackedKeepDirigibles.RemoveAtSwap(i);
+			continue;
+		}
+
+		UWorld* World = TradingPost->GetWorld();
+		const int32 HubLevel = TradingPost->GetTradingPostLevel();
+		const bool bHubComplete = TradingPost->IsTradingPostComplete();
+		const bool bUnlocked = bHubComplete || HubLevel >= 6;
+
+		AFGSchematicManager* SM = AFGSchematicManager::Get(World);
+		const bool bShipAtPost = IsValid(SM) ? SM->IsShipAtTradingPost() : true;
+		const float TimeUntilReturn = IsValid(SM) ? FMath::Max(0.0f, SM->GetTimeUntilShipReturn()) : 0.0f;
+
+		State.TimeSec += Dt;
+
+		// Initial state resolution on first tick (handles loading saves cleanly at any phase)
+		if (!State.bInitialized)
+		{
+			State.bInitialized = true;
+			State.bPrevUnlocked = bUnlocked;
+			State.bPrevShipAtPost = bShipAtPost;
+			if (!bUnlocked)
+			{
+				State.Phase = EKeepDirigiblePhase::Locked;
+			}
+			else if (bShipAtPost)
+			{
+				State.Phase = EKeepDirigiblePhase::Moored;
+			}
+			else if (TimeUntilReturn > kArriveLeadSec)
+			{
+				State.Phase = EKeepDirigiblePhase::Away;
+				State.LastKnownTripDurationSec = FMath::Max(TimeUntilReturn, 45.0f);
+			}
+			else
+			{
+				State.Phase = EKeepDirigiblePhase::Arriving;
+				State.bMaidenArrival = false;
+				State.bPlayedArriveCue = false;
+			}
+		}
+
+		// Transition 1: HUB Upgrade 6 unlocked live -> Maiden arrival out of the sky!
+		if (!bUnlocked)
+		{
+			if (State.Phase != EKeepDirigiblePhase::Locked)
+			{
+				State.Phase = EKeepDirigiblePhase::Locked;
+				SetKeepDirigibleVisible(State, false);
+			}
+			State.bPrevUnlocked = false;
+			State.bPrevShipAtPost = bShipAtPost;
+			continue;
+		}
+		if (bUnlocked && !State.bPrevUnlocked)
+		{
+			State.Phase = EKeepDirigiblePhase::Arriving;
+			State.bMaidenArrival = true;
+			State.bPlayedArriveCue = false;
+			State.PhaseElapsedSec = 0.0f;
+		}
+
+		// Transition 2: Player launched Milestone -> Depart!
+		if (State.bPrevShipAtPost && !bShipAtPost)
+		{
+			State.Phase = EKeepDirigiblePhase::Departing;
+			State.bMaidenArrival = false;
+			State.bPlayedArriveCue = false;
+			State.PhaseElapsedSec = 0.0f;
+			State.LastKnownTripDurationSec = FMath::Max(TimeUntilReturn, 30.0f);
+
+			FFantisAudioPatcher::PlayOneShotAttached(
+				HullComp,
+				TEXT("/FantisFactoryMedia/Audio/SFX/Keep/SW_FF_Dirigible_Depart.SW_FF_Dirigible_Depart"),
+				EFantisAudioBus::FactoryGeneric,
+				EFantisAttenuationPreset::SkyDragon,
+				1.0f,
+				1.0f);
+		}
+
+		// Transition 3: Timer reached zero -> ensure Moored & chime arrival if needed
+		if (!State.bPrevShipAtPost && bShipAtPost && State.Phase != EKeepDirigiblePhase::Moored)
+		{
+			if (!State.bPlayedArriveCue)
+			{
+				State.bPlayedArriveCue = true;
+				FFantisAudioPatcher::PlayOneShotAttached(
+					HullComp,
+					TEXT("/FantisFactoryMedia/Audio/SFX/Keep/SW_FF_Dirigible_Arrive.SW_FF_Dirigible_Arrive"),
+					EFantisAudioBus::FactoryGeneric,
+					EFantisAttenuationPreset::SkyDragon,
+					0.95f,
+					1.0f);
+			}
+			State.Phase = EKeepDirigiblePhase::Moored;
+			State.bMaidenArrival = false;
+			State.PhaseElapsedSec = 0.0f;
+		}
+
+		State.bPrevUnlocked = bUnlocked;
+		State.bPrevShipAtPost = bShipAtPost;
+		State.PhaseElapsedSec += Dt;
+
+		// Dynamic arrival window for short milestones (never overlaps climb)
+		const float EffectiveArriveLead = FMath::Clamp(State.LastKnownTripDurationSec * 0.42f, 8.0f, kArriveLeadSec);
+		const float EffectiveDepartTotal = FMath::Clamp(State.LastKnownTripDurationSec * 0.52f, 12.0f, kDepartTotalSec);
+
+		// Sub-phase progression while away
+		if (State.Phase == EKeepDirigiblePhase::Departing)
+		{
+			if (!bShipAtPost && TimeUntilReturn > 0.0f && TimeUntilReturn <= EffectiveArriveLead && State.PhaseElapsedSec >= kDepartHoistSec + 3.0f)
+			{
+				State.Phase = EKeepDirigiblePhase::Arriving;
+				State.bMaidenArrival = false;
+				State.bPlayedArriveCue = false;
+				State.PhaseElapsedSec = 0.0f;
+			}
+			else if (State.PhaseElapsedSec >= EffectiveDepartTotal)
+			{
+				State.Phase = bShipAtPost ? EKeepDirigiblePhase::Moored : EKeepDirigiblePhase::Away;
+				State.PhaseElapsedSec = 0.0f;
+			}
+		}
+		else if (State.Phase == EKeepDirigiblePhase::Away)
+		{
+			if (bShipAtPost)
+			{
+				State.Phase = EKeepDirigiblePhase::Moored;
+				State.PhaseElapsedSec = 0.0f;
+			}
+			else if (TimeUntilReturn <= EffectiveArriveLead)
+			{
+				State.Phase = EKeepDirigiblePhase::Arriving;
+				State.bMaidenArrival = false;
+				State.bPlayedArriveCue = false;
+				State.PhaseElapsedSec = 0.0f;
+			}
+		}
+		else if (State.Phase == EKeepDirigiblePhase::Arriving && State.bMaidenArrival)
+		{
+			if (State.PhaseElapsedSec >= State.MaidenDurationSec)
+			{
+				if (!State.bPlayedArriveCue)
+				{
+					State.bPlayedArriveCue = true;
+					FFantisAudioPatcher::PlayOneShotAttached(
+						HullComp,
+						TEXT("/FantisFactoryMedia/Audio/SFX/Keep/SW_FF_Dirigible_Arrive.SW_FF_Dirigible_Arrive"),
+						EFantisAudioBus::FactoryGeneric,
+						EFantisAttenuationPreset::SkyDragon,
+						0.95f,
+						1.0f);
+				}
+				State.Phase = EKeepDirigiblePhase::Moored;
+				State.bMaidenArrival = false;
+				State.PhaseElapsedSec = 0.0f;
+			}
+		}
+
+		// Distance culling only at huge valley sky range (1.2 km) so flying airship stays visible afar
+		bool bTooFar = false;
+		if (APlayerController* PC = World->GetFirstPlayerController())
+		{
+			if (PC->PlayerCameraManager)
+			{
+				const FVector CamLoc = PC->PlayerCameraManager->GetCameraLocation();
+				bTooFar = FVector::DistSquared(CamLoc, TradingPost->GetActorLocation()) > (120000.0 * 120000.0);
+			}
+		}
+
+		if (State.Phase == EKeepDirigiblePhase::Locked || State.Phase == EKeepDirigiblePhase::Away || bTooFar)
+		{
+			SetKeepDirigibleVisible(State, false);
+			continue;
+		}
+
+		// Compute live pose in Keep Actor space
+		const FTransform& M2A = State.MeshToActor;
+		const FQuat BaseQ = M2A.GetRotation();
+		const FVector MooredPos = BuildingBlenderToActor(M2A, -0.30, -7.85, 10.60);
+		const FRotator MooredRot(0.0f, kMooredYawDeg, 0.0f);
+		const FVector FwdDir = BaseQ.RotateVector(MooredRot.Vector()).GetSafeNormal();
+		const FVector RightDir = BaseQ.RotateVector(FRotationMatrix(MooredRot).GetUnitAxis(EAxis::Y)).GetSafeNormal();
+		const FVector UpDir = BaseQ.RotateVector(FVector::UpVector).GetSafeNormal();
+
+		const float T = State.TimeSec;
+		const float BobCm = 26.0f * FMath::Sin(T * 1.15f) + 10.0f * FMath::Sin(T * 2.10f + 0.8f);
+		const float IdlePitchDeg = 1.25f * FMath::Sin(T * 0.92f + 0.4f);
+		const float IdleRollDeg = 1.55f * FMath::Sin(T * 0.78f + 1.3f);
+
+		FVector TargetLoc = MooredPos + UpDir * BobCm;
+		FRotator TargetLocalRot(IdlePitchDeg, kMooredYawDeg, IdleRollDeg);
+
+		float PropSpeedDegSec = 58.0f;
+		float BurnerFlare = 0.35f;
+		float CargoZCm = -235.0f;
+		float CargoSwayScale = 1.0f;
+		bool bShowCargo = true;
+		float MooringDeployAlpha = 1.0f;
+		bool bEnableSmoke = false;
+		float AudioGainScale = 0.16f;
+		float AudioPitch = 0.82f;
+
+		if (State.Phase == EKeepDirigiblePhase::Departing)
+		{
+			const float Et = State.PhaseElapsedSec;
+			bEnableSmoke = true;
+			if (Et < kDepartHoistSec)
+			{
+				// Phase A: Scoop milestone tribute & hoist cargo crate snug beneath keel, cast off ropes
+				const float SpoolAlpha = FMath::Clamp(Et / 2.2f, 0.0f, 1.0f);
+				PropSpeedDegSec = FMath::Lerp(58.0f, 840.0f, SpoolAlpha * SpoolAlpha);
+				BurnerFlare = FMath::Lerp(0.35f, 1.0f, FMath::Clamp(Et / 1.5f, 0.0f, 1.0f));
+				AudioGainScale = FMath::Lerp(0.20f, 0.92f, SpoolAlpha);
+				AudioPitch = FMath::Lerp(0.84f, 1.15f, SpoolAlpha);
+
+				if (Et < 1.35f)
+				{
+					// Brief downward winch dip to hook tribute from courtyard
+					const float DipU = FMath::SmoothStep(0.0f, 1.35f, Et);
+					CargoZCm = FMath::Lerp(-235.0f, -430.0f, DipU);
+					CargoSwayScale = 1.25f;
+				}
+				else
+				{
+					// Brisk winch haul all the way up into the gondola cargo cradle
+					const float HoistU = FMath::SmoothStep(1.35f, kDepartHoistSec - 0.25f, Et);
+					CargoZCm = FMath::Lerp(-430.0f, -14.0f, HoistU);
+					CargoSwayScale = FMath::Lerp(1.15f, 0.05f, HoistU);
+				}
+
+				// Cast off & reel mooring ropes up into hull cleats over t = 3.0..4.8s
+				MooringDeployAlpha = 1.0f - FMath::SmoothStep(3.0f, 4.8f, Et);
+				// Subtle buoyant lift heave as ropes release
+				const float PreLift = FMath::SmoothStep(3.6f, kDepartHoistSec, Et);
+				TargetLoc = MooredPos + UpDir * (BobCm * (1.0f - PreLift) + PreLift * 140.0f);
+				TargetLocalRot = FRotator(
+					IdlePitchDeg + PreLift * 5.0f,
+					kMooredYawDeg,
+					IdleRollDeg * (1.0f - PreLift));
+			}
+			else
+			{
+				// Phase B: Pitch nose-up, bank gracefully away from The Keep, and climb into the sky
+				const float ClimbDur = FMath::Max(4.0f, EffectiveDepartTotal - kDepartHoistSec);
+				const float U = FMath::Clamp((Et - kDepartHoistSec) / ClimbDur, 0.0f, 1.0f);
+				const float Ease = U * U * (3.0f - 2.0f * U);
+				const float Accel = FMath::Pow(U, 1.85f);
+
+				const float TurnRad = FMath::DegreesToRadians(48.0f * Ease);
+				const float ForwardDistCm = 42000.0f * Accel;
+				const float LateralDistCm = 14500.0f * FMath::Pow(U, 2.15f);
+				const float ClimbAltCm = 140.0f + 46500.0f * FMath::Pow(U, 1.75f);
+
+				TargetLoc = MooredPos
+					+ FwdDir * ForwardDistCm
+					+ RightDir * LateralDistCm
+					+ UpDir * ClimbAltCm;
+
+				const float PitchDeg = 5.0f + 12.5f * FMath::Sin(FMath::Clamp(U * 1.4f, 0.0f, 1.0f) * PI * 0.5f);
+				const float BankRollDeg = 9.5f * FMath::Sin(U * PI);
+				TargetLocalRot = FRotator(
+					PitchDeg,
+					kMooredYawDeg + FMath::RadiansToDegrees(TurnRad),
+					BankRollDeg);
+
+				PropSpeedDegSec = 920.0f;
+				BurnerFlare = 1.0f;
+				CargoZCm = -14.0f;
+				CargoSwayScale = 0.0f;
+				MooringDeployAlpha = 0.0f;
+				AudioGainScale = FMath::Lerp(0.95f, 0.55f, U);
+				AudioPitch = 1.18f;
+			}
+		}
+		else if (State.Phase == EKeepDirigiblePhase::Arriving)
+		{
+			bEnableSmoke = true;
+			const float RawAlpha = State.bMaidenArrival
+				? FMath::Clamp(State.PhaseElapsedSec / FMath::Max(1.0f, State.MaidenDurationSec), 0.0f, 1.0f)
+				: (1.0f - FMath::Clamp(TimeUntilReturn / FMath::Max(1.0f, EffectiveArriveLead), 0.0f, 1.0f));
+			const float Rem = 1.0f - RawAlpha;
+			// Smooth ease-out braking into the courtyard mooring pad
+			const float SmoothRem = Rem * Rem * (3.0f - 2.0f * Rem);
+			const float CurveRem = FMath::Pow(Rem, 1.75f);
+
+			const float BackDistCm = -28000.0f * CurveRem;
+			const float SideDistCm = -13500.0f * FMath::Pow(Rem, 2.05f);
+			const float AltCm = 35000.0f * CurveRem;
+
+			TargetLoc = MooredPos
+				+ FwdDir * BackDistCm
+				+ RightDir * SideDistCm
+				+ UpDir * (AltCm + BobCm * FMath::SmoothStep(0.82f, 1.0f, RawAlpha));
+
+			const float YawOffsetDeg = -52.0f * SmoothRem;
+			const float DescentPitchDeg = -8.5f * FMath::Sin(Rem * PI) + 3.5f * FMath::Sin(FMath::Clamp((RawAlpha - 0.72f) / 0.28f, 0.0f, 1.0f) * PI);
+			const float BankRollDeg = -8.0f * FMath::Sin(Rem * PI);
+			TargetLocalRot = FRotator(
+				DescentPitchDeg + IdlePitchDeg * FMath::SmoothStep(0.85f, 1.0f, RawAlpha),
+				kMooredYawDeg + YawOffsetDeg,
+				BankRollDeg + IdleRollDeg * FMath::SmoothStep(0.85f, 1.0f, RawAlpha));
+
+			PropSpeedDegSec = FMath::Lerp(780.0f, 58.0f, FMath::SmoothStep(0.75f, 1.0f, RawAlpha));
+			BurnerFlare = FMath::Lerp(0.75f, 0.35f, FMath::SmoothStep(0.75f, 1.0f, RawAlpha));
+
+			// Empty cargo sling stays tucked until hovering over courtyard, then lowers gently on arrival
+			const float LowerU = FMath::SmoothStep(0.84f, 0.99f, RawAlpha);
+			CargoZCm = FMath::Lerp(-14.0f, -235.0f, LowerU);
+			CargoSwayScale = LowerU * 0.9f;
+			// Drop mooring ropes onto courtyard piers during final hover settle
+			MooringDeployAlpha = FMath::SmoothStep(0.86f, 0.99f, RawAlpha);
+
+			AudioGainScale = FMath::Lerp(0.85f, 0.22f, FMath::SmoothStep(0.70f, 1.0f, RawAlpha));
+			AudioPitch = FMath::Lerp(1.08f, 0.84f, FMath::SmoothStep(0.70f, 1.0f, RawAlpha));
+
+			if (RawAlpha >= 0.92f && !State.bPlayedArriveCue)
+			{
+				State.bPlayedArriveCue = true;
+				FFantisAudioPatcher::PlayOneShotAttached(
+					HullComp,
+					TEXT("/FantisFactoryMedia/Audio/SFX/Keep/SW_FF_Dirigible_Arrive.SW_FF_Dirigible_Arrive"),
+					EFantisAudioBus::FactoryGeneric,
+					EFantisAttenuationPreset::SkyDragon,
+					0.95f,
+					1.0f);
+			}
+		}
+
+		// Apply Hull + Modular Gondola transform
+		const FQuat HullLocalQ = BaseQ * TargetLocalRot.Quaternion();
+		HullComp->SetRelativeLocationAndRotation(TargetLoc, HullLocalQ);
+		HullComp->SetVisibility(true, false);
+		if (UStaticMeshComponent* GC = State.GondolaComp.Get(); IsValid(GC))
+		{
+			GC->SetVisibility(true, false);
+		}
+
+		// Spin twin rear propellers counter-rotating around local +X drive shaft (Roll)
+		State.PropAngleDeg = FMath::Fmod(State.PropAngleDeg + PropSpeedDegSec * Dt, 360.0f);
+		if (UStaticMeshComponent* PP = State.PropPortComp.Get(); IsValid(PP))
+		{
+			PP->SetRelativeRotation(FRotator(0.0f, 0.0f, +State.PropAngleDeg));
+			PP->SetVisibility(true, false);
+		}
+		if (UStaticMeshComponent* PS = State.PropStbdComp.Get(); IsValid(PS))
+		{
+			PS->SetRelativeRotation(FRotator(0.0f, 0.0f, -State.PropAngleDeg));
+			PS->SetVisibility(true, false);
+		}
+
+		// Cargo Crate Sling + vertical Winch Hoist Cable
+		if (UStaticMeshComponent* Cargo = State.CargoComp.Get(); IsValid(Cargo))
+		{
+			const float SwayP = 3.2f * CargoSwayScale * FMath::Sin(T * 1.65f);
+			const float SwayR = 4.0f * CargoSwayScale * FMath::Cos(T * 1.35f + 0.5f);
+			Cargo->SetRelativeLocationAndRotation(FVector(0.0f, 0.0f, CargoZCm), FRotator(SwayP, 0.0f, SwayR));
+			Cargo->SetVisibility(bShowCargo, false);
+		}
+		if (UStaticMeshComponent* Winch = State.WinchRopeComp.Get(); IsValid(Winch))
+		{
+			const float WinchLenCm = FMath::Max(1.0f, 25.0f - CargoZCm);
+			const bool bShowWinch = bShowCargo && WinchLenCm > 18.0f;
+			Winch->SetRelativeLocationAndRotation(FVector(0.0f, 0.0f, CargoZCm), FRotator::ZeroRotator);
+			Winch->SetRelativeScale3D(FVector(0.85f, 0.85f, WinchLenCm / 100.0f));
+			Winch->SetVisibility(bShowWinch, false);
+		}
+
+		// Dynamic Courtyard Mooring Ropes (bow -> SE stone pier, stern -> NW courtyard pier, zero crossing!)
+		const FVector PierAnchors[2] = {
+			BuildingBlenderToActor(M2A, +4.85, -12.20, 1.35),
+			BuildingBlenderToActor(M2A, -5.45,  -3.05, 1.35),
+		};
+		const FVector HullCleatLocal[2] = {
+			FVector(+240.0f, 0.0f, 55.0f),
+			FVector(-240.0f, 0.0f, 55.0f),
+		};
+		for (int32 r = 0; r < 2; ++r)
+		{
+			UStaticMeshComponent* RopeComp = State.MooringRopes[r].Get();
+			if (!IsValid(RopeComp))
+			{
+				continue;
+			}
+			if (MooringDeployAlpha > 0.02f)
+			{
+				const FVector CleatActorPos = TargetLoc + HullLocalQ.RotateVector(HullCleatLocal[r]);
+				const FVector StartPos = FMath::Lerp(CleatActorPos, PierAnchors[r], MooringDeployAlpha);
+				const FVector Delta = CleatActorPos - StartPos;
+				const float LenCm = Delta.Size();
+				if (LenCm > 5.0f)
+				{
+					const FQuat RopeQ = FRotationMatrix::MakeFromZ(Delta / LenCm).ToQuat();
+					RopeComp->SetRelativeLocationAndRotation(StartPos, RopeQ);
+					RopeComp->SetRelativeScale3D(FVector(0.95f, 0.95f, LenCm / 100.0f));
+					RopeComp->SetVisibility(true, false);
+				}
+				else
+				{
+					RopeComp->SetVisibility(false, false);
+				}
+			}
+			else
+			{
+				RopeComp->SetVisibility(false, false);
+			}
+		}
+
+		// Coal-Burner Flame, Warm Firelight, & Ascent Smoke Plume (strictly inside 0.42m iron cage bars!)
+		const float Flicker = 0.84f + 0.10f * FMath::Sin(11.3f * T) + 0.06f * FMath::Sin(23.7f * T + 0.9f);
+		if (UStaticMeshComponent* Flame = State.BurnerFlameComp.Get(); IsValid(Flame))
+		{
+			const float FScaleXY = FMath::Lerp(0.56f, 0.96f, BurnerFlare) * (0.94f + 0.06f * FMath::Sin(9.5f * T));
+			const float FScaleZ = FMath::Lerp(0.54f, 1.10f, BurnerFlare) * (0.90f + 0.10f * FMath::Sin(14.2f * T));
+			Flame->SetRelativeLocationAndRotation(
+				FVector(0.0f, 0.0f, 292.0f),
+				FRotator(0.0f, FMath::Fmod(T * 42.0f, 360.0f), 0.0f));
+			Flame->SetRelativeScale3D(FVector(FScaleXY, FScaleXY, FScaleZ));
+			Flame->SetVisibility(true, false);
+		}
+		if (UPointLightComponent* Light = State.BurnerLightComp.Get(); IsValid(Light))
+		{
+			Light->SetIntensity(FMath::Lerp(5.5f, 22.0f, BurnerFlare) * Flicker);
+			Light->SetVisibility(true, false);
+		}
+		if (UNiagaraComponent* Smoke = State.BurnerSmokeComp.Get(); IsValid(Smoke))
+		{
+			Smoke->SetVisibility(bEnableSmoke, false);
+			if (bEnableSmoke && !Smoke->IsActive())
+			{
+				Smoke->Activate(false);
+			}
+			else if (!bEnableSmoke && Smoke->IsActive())
+			{
+				Smoke->Deactivate();
+			}
+		}
+
+		// Tracked 3D Flight & Propeller Audio Loop attached to moving Dirigible Hull
+		UAudioComponent* LoopComp = State.FlightLoopAudio.Get();
+		if (!IsValid(LoopComp) || !LoopComp->IsPlaying())
+		{
+			LoopComp = FFantisAudioPatcher::CreateTrackedLoop(
+				TradingPost,
+				HullComp,
+				TEXT("/FantisFactoryMedia/Audio/SFX/Keep/SW_FF_Dirigible_FlightLoop.SW_FF_Dirigible_FlightLoop"),
+				EFantisAudioBus::FactoryGeneric,
+				EFantisAttenuationPreset::SkyDragon,
+				0.65f,
+				false);
+			State.FlightLoopAudio = LoopComp;
+		}
+		if (IsValid(LoopComp))
+		{
+			FFantisAudioPatcher::UpdateTrackedLoop(LoopComp, AudioGainScale, AudioPitch);
+		}
+	}
+}
+
 bool TickVisualAnimations(float DeltaTime)
 {
 	if (!IsInGameThread() || IsRunningDedicatedServer())
@@ -8008,6 +8804,7 @@ bool TickVisualAnimations(float DeltaTime)
 	TickBifrostSequences(Dt);
 	TickMonolithElectricShows(Dt);
 	TickBuildingVfxShows(Dt);
+	TickKeepDirigibles(Dt);
 	TickSkyDragonFireShows(Dt);
 	TickTemporalLeechField();
 	TickWindmillRangeSpheres();
@@ -12628,6 +13425,14 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GAnimatedAttachments.Reset();
 	GTrackedMonolithElectricShows.Reset();
 	GTrackedBuildingVfxShows.Reset();
+	for (FFantisKeepDirigibleState& DirState : GTrackedKeepDirigibles)
+	{
+		if (UAudioComponent* Audio = DirState.FlightLoopAudio.Get(); IsValid(Audio))
+		{
+			FFantisAudioPatcher::StopTrackedLoop(Audio, 0.1f);
+		}
+	}
+	GTrackedKeepDirigibles.Reset();
 	GActiveResourceSinks.Reset();
 	GTrackedRailroadStations.Reset();
 	GTrackedObjectScanners.Reset();
@@ -12730,6 +13535,24 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedCyclopsMesh.Reset();
 	GCachedSpaceGiraffeClass.Reset();
 	GbAppliedSpaceGiraffeCyclops = false;
+	GCachedDrakeMesh.Reset();
+	GCachedHydraMesh.Reset();
+	for (int32 i = 0; i < 4; ++i)
+	{
+		GCachedDrakeBiomeMats[i].Reset();
+		GCachedHydraBiomeMats[i].Reset();
+	}
+	GCachedDrakeSpitMontage.Reset();
+	GCachedDrakeRapidMontage.Reset();
+	GCachedDrakeMeleeMontage.Reset();
+	GCachedHydraSpitComboMontage.Reset();
+	GCachedHydraBreathMontage.Reset();
+	GCachedHydraMeleeMontage.Reset();
+	for (int32 i = 0; i < 8; ++i)
+	{
+		GCachedSpitterClasses[i].Reset();
+	}
+	GbAppliedSpitterDrakes = false;
 	GCachedSpireP2AstrolabeMesh.Reset();
 	GCachedSpireP3ButtressesMesh.Reset();
 	GCachedSpireP3AstrolabeOuterMesh.Reset();
@@ -13457,10 +14280,484 @@ void OnCreatureBeginPlayInternal(AFGCreature* Creature)
 		IsValid(MeshComp) ? MeshComp->Bodies.Num() : 0,
 		BounceCapsulesPatched);
 }
+
+// ============================================================================
+// Spitters (8 Variants) -> Combo A: Wingless Ground Drakes (Small) & 3-Headed Hydras (Alpha)
+// ============================================================================
+struct FSpitterVariantSpec
+{
+	const TCHAR* ClassPath;
+	int32 BiomeIdx; // 0=Forest, 1=RedForest, 2=Desert, 3=Aquatic
+	bool bIsAlpha;  // false -> Wingless Ground Drake, true -> 3-Headed Hydra
+};
+
+constexpr FSpitterVariantSpec kSpitterVariants[8] = {
+	{ TEXT("/Game/FactoryGame/Character/Creature/Enemy/Spitter/SpitterForest/Char_SpitterForestSmall.Char_SpitterForestSmall_C"),       0, false },
+	{ TEXT("/Game/FactoryGame/Character/Creature/Enemy/Spitter/SpitterForestRed/Char_SpitterForestRedSmall.Char_SpitterForestRedSmall_C"), 1, false },
+	{ TEXT("/Game/FactoryGame/Character/Creature/Enemy/Spitter/SpitterDesert/Char_SpitterDesertSmall.Char_SpitterDesertSmall_C"),       2, false },
+	{ TEXT("/Game/FactoryGame/Character/Creature/Enemy/Spitter/SpitterAquatic/Char_SpitterAquaticSmall.Char_SpitterAquaticSmall_C"),    3, false },
+	{ TEXT("/Game/FactoryGame/Character/Creature/Enemy/Spitter/SpitterForest/Char_SpitterForestAlpha.Char_SpitterForestAlpha_C"),       0, true  },
+	{ TEXT("/Game/FactoryGame/Character/Creature/Enemy/Spitter/SpitterForestRed/Char_SpitterForestRedAlpha.Char_SpitterForestRedAlpha_C"), 1, true  },
+	{ TEXT("/Game/FactoryGame/Character/Creature/Enemy/Spitter/SpitterDesert/Char_SpitterDesertAlpha.Char_SpitterDesertAlpha_C"),       2, true  },
+	{ TEXT("/Game/FactoryGame/Character/Creature/Enemy/Spitter/SpitterAquatic/Char_SpitterAquaticAlpha.Char_SpitterAquaticAlpha_C"),    3, true  },
+};
+
+const TCHAR* const kDrakeBiomeMatPaths[4] = {
+	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Drake_Forest.MI_FF_Drake_Forest"),
+	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Drake_RedForest.MI_FF_Drake_RedForest"),
+	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Drake_Desert.MI_FF_Drake_Desert"),
+	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Drake_Aquatic.MI_FF_Drake_Aquatic"),
+};
+
+const TCHAR* const kHydraBiomeMatPaths[4] = {
+	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Hydra_Forest.MI_FF_Hydra_Forest"),
+	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Hydra_RedForest.MI_FF_Hydra_RedForest"),
+	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Hydra_Desert.MI_FF_Hydra_Desert"),
+	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Hydra_Aquatic.MI_FF_Hydra_Aquatic"),
+};
+
+// IdleBreathe standing heights: Wingless Drake = 3.44 m -> 0.46x (~1.58 m, matching 1.66 m Small Spitter)
+// 3-Headed Hydra = 5.22 m -> 0.62x (~3.24 m, matching 3.32 m Alpha Spitter)
+constexpr float kSmallDrakeScale = 0.46f;
+constexpr float kSmallDrakeOffsetZ = -65.0f;
+constexpr float kAlphaHydraScale = 0.62f;
+constexpr float kAlphaHydraOffsetZ = -108.0f;
+constexpr float kDrakeHydraYawFixDeg = -90.0f;
+
+UAnimMontage* BuildAttackMontageWithNotifies(
+	const TCHAR* SeqPath,
+	const float PlayRate,
+	const int32 LoopCount,
+	std::initializer_list<float> TriggerTimesSec)
+{
+	UAnimSequence* Seq = LoadObject<UAnimSequence>(nullptr, SeqPath);
+	if (!IsValid(Seq))
+	{
+		return nullptr;
+	}
+	FFantisFactoryModule::KeepAssetAlive(Seq);
+	UAnimMontage* Montage = UAnimMontage::CreateSlotAnimationAsDynamicMontage(
+		Seq,
+		FName(TEXT("AttackSlot")),
+		0.14f,
+		0.18f,
+		PlayRate,
+		LoopCount);
+	if (!IsValid(Montage))
+	{
+		return nullptr;
+	}
+	for (const float T : TriggerTimesSec)
+	{
+		UFGAnimNotify_Attack* AttackNotify = NewObject<UFGAnimNotify_Attack>(Montage);
+		FFantisFactoryModule::KeepAssetAlive(AttackNotify);
+
+		FAnimNotifyEvent NewEvent;
+		NewEvent.Link(Montage, FMath::Clamp(T, 0.02f, FMath::Max(Montage->GetPlayLength() - 0.02f, 0.05f)));
+		NewEvent.TriggerTimeOffset = 0.0f;
+		NewEvent.TriggerWeightThreshold = 0.0001f;
+		NewEvent.NotifyName = FName(TEXT("FGAnimNotify_Attack"));
+		NewEvent.Notify = AttackNotify;
+		NewEvent.MontageTickType = EMontageNotifyTickType::Queued;
+		Montage->Notifies.Add(NewEvent);
+	}
+	Montage->RefreshCacheData();
+	FFantisFactoryModule::KeepAssetAlive(Montage);
+	return Montage;
+}
+
+bool EnsureDrakeAndHydraAssetsLoaded()
+{
+	if (!GCachedDrakeMesh.IsValid())
+	{
+		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactory/Creatures/Drakes/SK_FF_Drake.SK_FF_Drake")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Loaded);
+			if (UPhysicsAsset* PA = Loaded->GetPhysicsAsset()) { FFantisFactoryModule::KeepAssetAlive(PA); }
+			if (Loaded->FindSocket(FName(TEXT("fireSocket"))) == nullptr && Loaded->GetRefSkeleton().FindBoneIndex(FName(TEXT("fireSocket"))) == INDEX_NONE)
+			{
+				UE_LOG(LogFantisFactory, Warning, TEXT("FantisVisualPatcher: SK_FF_Drake is missing baked fireSocket!"));
+			}
+			GCachedDrakeMesh = Loaded;
+		}
+	}
+	if (!GCachedHydraMesh.IsValid())
+	{
+		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactory/Creatures/Drakes/SK_FF_Hydra.SK_FF_Hydra")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Loaded);
+			if (UPhysicsAsset* PA = Loaded->GetPhysicsAsset()) { FFantisFactoryModule::KeepAssetAlive(PA); }
+			if (Loaded->FindSocket(FName(TEXT("fireSocket"))) == nullptr && Loaded->GetRefSkeleton().FindBoneIndex(FName(TEXT("fireSocket"))) == INDEX_NONE)
+			{
+				UE_LOG(LogFantisFactory, Warning, TEXT("FantisVisualPatcher: SK_FF_Hydra is missing baked fireSocket!"));
+			}
+			GCachedHydraMesh = Loaded;
+		}
+	}
+	for (int32 i = 0; i < 4; ++i)
+	{
+		if (!GCachedDrakeBiomeMats[i].IsValid())
+		{
+			if (UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, kDrakeBiomeMatPaths[i]))
+			{
+				FFantisFactoryModule::KeepAssetAlive(Mat);
+				GCachedDrakeBiomeMats[i] = Mat;
+			}
+		}
+		if (!GCachedHydraBiomeMats[i].IsValid())
+		{
+			if (UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, kHydraBiomeMatPaths[i]))
+			{
+				FFantisFactoryModule::KeepAssetAlive(Mat);
+				GCachedHydraBiomeMats[i] = Mat;
+			}
+		}
+	}
+
+	TArray<UAnimSequence*> DummyAnims;
+	const bool bDrakeAnims = UFFDrakeAnimInstance::LoadLocomotionClips(EFFDrakeRigKind::WinglessDrake, DummyAnims);
+	const bool bHydraAnims = UFFDrakeAnimInstance::LoadLocomotionClips(EFFDrakeRigKind::Hydra, DummyAnims);
+
+	if (!GCachedDrakeSpitMontage.IsValid())
+	{
+		GCachedDrakeSpitMontage = BuildAttackMontageWithNotifies(
+			TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_Spit.A_FF_Drake_Spit"),
+			1.0f, 1, { 0.42f });
+	}
+	if (!GCachedDrakeRapidMontage.IsValid())
+	{
+		GCachedDrakeRapidMontage = BuildAttackMontageWithNotifies(
+			TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_Spit.A_FF_Drake_Spit"),
+			1.55f, 3, { 0.27f, 0.91f, 1.56f });
+	}
+	if (!GCachedDrakeMeleeMontage.IsValid())
+	{
+		GCachedDrakeMeleeMontage = BuildAttackMontageWithNotifies(
+			TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_Melee.A_FF_Drake_Melee"),
+			1.15f, 1, { 0.45f });
+	}
+	if (!GCachedHydraSpitComboMontage.IsValid())
+	{
+		GCachedHydraSpitComboMontage = BuildAttackMontageWithNotifies(
+			TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_SpitCombo.A_FF_Hydra_SpitCombo"),
+			1.0f, 1, { 0.32f, 0.68f, 1.04f });
+	}
+	if (!GCachedHydraBreathMontage.IsValid())
+	{
+		GCachedHydraBreathMontage = BuildAttackMontageWithNotifies(
+			TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_SpreadBreath.A_FF_Hydra_SpreadBreath"),
+			1.65f, 1, { 0.78f });
+	}
+	if (!GCachedHydraMeleeMontage.IsValid())
+	{
+		GCachedHydraMeleeMontage = BuildAttackMontageWithNotifies(
+			TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_Melee.A_FF_Hydra_Melee"),
+			1.15f, 1, { 0.42f });
+	}
+
+	return GCachedDrakeMesh.IsValid() && GCachedHydraMesh.IsValid() && bDrakeAnims && bHydraAnims;
+}
+
+UClass* GetSpitterVariantClass(const int32 VariantIdx)
+{
+	if (VariantIdx < 0 || VariantIdx >= 8)
+	{
+		return nullptr;
+	}
+	if (!GCachedSpitterClasses[VariantIdx].IsValid())
+	{
+		if (UClass* Loaded = LoadObject<UClass>(nullptr, kSpitterVariants[VariantIdx].ClassPath))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Loaded);
+			GCachedSpitterClasses[VariantIdx] = Loaded;
+		}
+	}
+	return GCachedSpitterClasses[VariantIdx].Get();
+}
+
+int32 FindSpitterVariantIndex(const AFGCreature* Creature)
+{
+	if (!IsValid(Creature))
+	{
+		return INDEX_NONE;
+	}
+	for (int32 i = 0; i < 8; ++i)
+	{
+		UClass* Cls = GetSpitterVariantClass(i);
+		if (IsValid(Cls) && Creature->IsA(Cls))
+		{
+			return i;
+		}
+	}
+	return INDEX_NONE;
+}
+
+void PatchSpitterActionMontage(UFGAction* ActionObj, const FString& ActionNameHint, const bool bIsAlpha)
+{
+	if (!IsValid(ActionObj))
+	{
+		return;
+	}
+	FObjectProperty* MontageProp = FindFProperty<FObjectProperty>(ActionObj->GetClass(), TEXT("mActionMontage"));
+	if (!MontageProp)
+	{
+		return;
+	}
+	UAnimMontage* Existing = Cast<UAnimMontage>(MontageProp->GetObjectPropertyValue_InContainer(ActionObj));
+	const FString Combined = ActionNameHint + TEXT(" ") + ActionObj->GetName() + TEXT(" ") + (IsValid(Existing) ? Existing->GetName() : FString());
+
+	UAnimMontage* Desired = nullptr;
+	if (Combined.Contains(TEXT("Melee"), ESearchCase::IgnoreCase))
+	{
+		Desired = bIsAlpha ? GCachedHydraMeleeMontage.Get() : GCachedDrakeMeleeMontage.Get();
+	}
+	else if (Combined.Contains(TEXT("Rapid"), ESearchCase::IgnoreCase))
+	{
+		Desired = bIsAlpha ? GCachedHydraSpitComboMontage.Get() : GCachedDrakeRapidMontage.Get();
+	}
+	else if (Combined.Contains(TEXT("Bomb"), ESearchCase::IgnoreCase) || Combined.Contains(TEXT("Spread"), ESearchCase::IgnoreCase))
+	{
+		Desired = bIsAlpha ? GCachedHydraBreathMontage.Get() : GCachedDrakeSpitMontage.Get();
+	}
+	else if (Combined.Contains(TEXT("Spit"), ESearchCase::IgnoreCase) || Combined.Contains(TEXT("Attack"), ESearchCase::IgnoreCase) || Combined.Contains(TEXT("Projectile"), ESearchCase::IgnoreCase))
+	{
+		Desired = bIsAlpha ? GCachedHydraSpitComboMontage.Get() : GCachedDrakeSpitMontage.Get();
+	}
+
+	if (IsValid(Desired))
+	{
+		MontageProp->SetObjectPropertyValue_InContainer(ActionObj, Desired);
+	}
+}
+
+void PatchSpitterCharacterActionsAndBones(UObject* TargetObj, const bool bIsAlpha)
+{
+	if (!IsValid(TargetObj))
+	{
+		return;
+	}
+	UClass* ObjClass = TargetObj->GetClass();
+
+	// Update foot bone names & ragdoll pelvis bone name for clean footsteps & ragdoll sync
+	if (FArrayProperty* FeetProp = FindFProperty<FArrayProperty>(ObjClass, TEXT("mFeetNames")))
+	{
+		if (CastField<FNameProperty>(FeetProp->Inner))
+		{
+			if (TArray<FName>* FeetArr = FeetProp->ContainerPtrToValuePtr<TArray<FName>>(TargetObj))
+			{
+				FeetArr->Reset();
+				if (bIsAlpha)
+				{
+					FeetArr->Add(FName(TEXT("HYDRA_-L-Foot")));
+					FeetArr->Add(FName(TEXT("HYDRA_-R-Foot")));
+				}
+				else
+				{
+					FeetArr->Add(FName(TEXT("MountainDragon_-L-Foot")));
+					FeetArr->Add(FName(TEXT("MountainDragon_-R-Foot")));
+				}
+			}
+		}
+	}
+	if (FNameProperty* RagdollProp = FindFProperty<FNameProperty>(ObjClass, TEXT("mRagdollMeshPhysicsBoneName")))
+	{
+		RagdollProp->SetPropertyValue_InContainer(
+			TargetObj,
+			bIsAlpha ? FName(TEXT("HYDRA_-Pelvis")) : FName(TEXT("MountainDragon_-Pelvis")));
+	}
+
+	// Patch mCreatureActionsSetup & mCreatureActionInterrupts attack montages
+	if (FArrayProperty* ActionsProp = FindFProperty<FArrayProperty>(ObjClass, TEXT("mCreatureActionsSetup")))
+	{
+		if (TArray<FCreatureAction>* Actions = ActionsProp->ContainerPtrToValuePtr<TArray<FCreatureAction>>(TargetObj))
+		{
+			for (FCreatureAction& Entry : *Actions)
+			{
+				PatchSpitterActionMontage(Entry.Action.Get(), Entry.ActionName, bIsAlpha);
+			}
+		}
+	}
+	if (FArrayProperty* InterruptsProp = FindFProperty<FArrayProperty>(ObjClass, TEXT("mCreatureActionInterrupts")))
+	{
+		if (TArray<FCreatureActionInterrupt>* Interrupts = InterruptsProp->ContainerPtrToValuePtr<TArray<FCreatureActionInterrupt>>(TargetObj))
+		{
+			for (FCreatureActionInterrupt& Entry : *Interrupts)
+			{
+				PatchSpitterActionMontage(Entry.Action.Get(), Entry.ActionName, bIsAlpha);
+			}
+		}
+	}
+}
+
+void ConfigureDrakeSkeletalComponent(
+	USkeletalMeshComponent* Skel,
+	const FSpitterVariantSpec& Spec,
+	const bool bLiveInstance)
+{
+	USkeletalMesh* TargetMesh = Spec.bIsAlpha ? GCachedHydraMesh.Get() : GCachedDrakeMesh.Get();
+	UMaterialInterface* BiomeMat = Spec.bIsAlpha
+		? GCachedHydraBiomeMats[Spec.BiomeIdx].Get()
+		: GCachedDrakeBiomeMats[Spec.BiomeIdx].Get();
+	if (!IsValid(Skel) || !IsValid(TargetMesh))
+	{
+		return;
+	}
+
+	Skel->SetSkeletalMesh(TargetMesh, true);
+	Skel->EmptyOverrideMaterials();
+	if (IsValid(BiomeMat))
+	{
+		Skel->SetMaterial(0, BiomeMat);
+	}
+	if (UPhysicsAsset* PhysAsset = TargetMesh->GetPhysicsAsset())
+	{
+		FFantisFactoryModule::KeepAssetAlive(PhysAsset);
+		Skel->SetPhysicsAsset(PhysAsset, bLiveInstance);
+	}
+
+	Skel->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	Skel->SetCollisionObjectType(ECC_PhysicsBody);
+	Skel->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	Skel->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+	Skel->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block); // Projectile
+	Skel->SetCollisionResponseToChannel(ECC_GameTraceChannel6, ECR_Block); // WeaponInstantHit
+
+	const float Scale = Spec.bIsAlpha ? kAlphaHydraScale : kSmallDrakeScale;
+	const float OffsetZ = Spec.bIsAlpha ? kAlphaHydraOffsetZ : kSmallDrakeOffsetZ;
+	Skel->SetRelativeLocation(FVector(0.0f, 0.0f, OffsetZ));
+	Skel->SetRelativeRotation(FRotator(0.0f, kDrakeHydraYawFixDeg, 0.0f));
+	Skel->SetRelativeScale3D(FVector(Scale));
+
+	if (bLiveInstance)
+	{
+		Skel->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+		Skel->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+		Skel->SetAnimInstanceClass(UFFDrakeAnimInstance::StaticClass());
+		Skel->InitAnim(true);
+		Skel->RecreatePhysicsState();
+	}
+	else
+	{
+		Skel->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+		Skel->AnimClass = UFFDrakeAnimInstance::StaticClass();
+	}
+}
+
+bool ApplySpitterDrakeOverrides()
+{
+	if (!EnsureDrakeAndHydraAssetsLoaded())
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("SpitterDrakes: assets not ready yet; will retry."));
+		return false;
+	}
+
+	int32 PatchedCount = 0;
+	for (int32 i = 0; i < 8; ++i)
+	{
+		UClass* SpitterClass = GetSpitterVariantClass(i);
+		if (!IsValid(SpitterClass))
+		{
+			continue;
+		}
+		const FSpitterVariantSpec& Spec = kSpitterVariants[i];
+		if (ACharacter* CDO = Cast<ACharacter>(SpitterClass->GetDefaultObject()))
+		{
+			PatchSpitterCharacterActionsAndBones(CDO, Spec.bIsAlpha);
+			if (USkeletalMeshComponent* MeshCDO = CDO->GetMesh())
+			{
+				ConfigureDrakeSkeletalComponent(MeshCDO, Spec, false);
+			}
+			++PatchedCount;
+		}
+		if (UBlueprintGeneratedClass* BPGC = Cast<UBlueprintGeneratedClass>(SpitterClass))
+		{
+			if (BPGC->SimpleConstructionScript)
+			{
+				for (USCS_Node* Node : BPGC->SimpleConstructionScript->GetAllNodes())
+				{
+					if (!IsValid(Node))
+					{
+						continue;
+					}
+					UActorComponent* Template = Node->GetActualComponentTemplate(BPGC);
+					if (!Template)
+					{
+						Template = Node->ComponentTemplate;
+					}
+					if (USkeletalMeshComponent* ExtraSkel = Cast<USkeletalMeshComponent>(Template))
+					{
+						// Hide vanilla Spitter horn attachment meshes (Horns_GEN_VARIABLE / SM_DesertSpitterAlpha_Horn_GEN_VARIABLE)
+						ExtraSkel->SetSkeletalMesh(nullptr);
+						ExtraSkel->SetVisibility(false, true);
+						ExtraSkel->SetHiddenInGame(true, true);
+						ExtraSkel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+						Node->CookedComponentInstancingData.bHasValidCookedData = false;
+					}
+				}
+				for (auto& Pair : BPGC->CookedComponentInstancingData)
+				{
+					Pair.Value.bHasValidCookedData = false;
+				}
+			}
+		}
+	}
+
+	UE_LOG(LogFantisFactory, Log, TEXT("SpitterDrakes: patched %d/8 Char_Spitter variants (Small=WinglessDrake, Alpha=3HeadedHydra)."), PatchedCount);
+	return PatchedCount > 0;
+}
+
+void OnSpitterBeginPlayInternal(AFGCreature* Creature, const int32 VariantIdx)
+{
+	if (!EnsureDrakeAndHydraAssetsLoaded())
+	{
+		return;
+	}
+	const FSpitterVariantSpec& Spec = kSpitterVariants[VariantIdx];
+	PatchSpitterCharacterActionsAndBones(Creature, Spec.bIsAlpha);
+
+	USkeletalMeshComponent* MainMesh = Creature->GetMesh();
+	if (IsValid(MainMesh))
+	{
+		ConfigureDrakeSkeletalComponent(MainMesh, Spec, true);
+	}
+
+	int32 HiddenHorns = 0;
+	TArray<USkeletalMeshComponent*> AllSkels;
+	Creature->GetComponents<USkeletalMeshComponent>(AllSkels);
+	for (USkeletalMeshComponent* Skel : AllSkels)
+	{
+		if (!IsValid(Skel) || Skel == MainMesh)
+		{
+			continue;
+		}
+		Skel->SetSkeletalMesh(nullptr);
+		Skel->SetVisibility(false, true);
+		Skel->SetHiddenInGame(true, true);
+		Skel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		++HiddenHorns;
+	}
+
+	UE_LOG(LogFantisFactory, Log, TEXT("SpitterDrakes: OnCreatureBeginPlay patched '%s' (%s, biome=%d, physBodies=%d, hiddenHorns=%d)."),
+		*Creature->GetName(),
+		Spec.bIsAlpha ? TEXT("Hydra") : TEXT("Drake"),
+		Spec.BiomeIdx,
+		IsValid(MainMesh) ? MainMesh->Bodies.Num() : 0,
+		HiddenHorns);
+}
 } // namespace
 
 void FFantisVisualPatcher::OnCreatureBeginPlay(AFGCreature* Creature)
 {
+	if (!IsValid(Creature) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	const int32 SpitterIdx = FindSpitterVariantIndex(Creature);
+	if (SpitterIdx != INDEX_NONE)
+	{
+		OnSpitterBeginPlayInternal(Creature, SpitterIdx);
+		return;
+	}
 	OnCreatureBeginPlayInternal(Creature);
 }
 
@@ -15604,6 +16901,10 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 		if (!GbAppliedSpaceGiraffeCyclops && ApplySpaceGiraffeCyclopsOverride())
 		{
 			GbAppliedSpaceGiraffeCyclops = true;
+		}
+		if (!GbAppliedSpitterDrakes && ApplySpitterDrakeOverrides())
+		{
+			GbAppliedSpitterDrakes = true;
 		}
 	}
 #endif
@@ -20661,6 +21962,7 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 			if (Resolved->Id == kTheKeepHubId)
 			{
 				AttachOrSyncBuildingVfxShow(Buildable, EBuildingVfxKind::TheKeepBrazier, Resolved->ReplacementMesh.Get());
+				AttachOrSyncKeepDirigible(Cast<AFGBuildableTradingPost>(Buildable), Resolved->ReplacementMesh.Get());
 			}
 			static const FName kGuildTributeKilnId(TEXT("Stage2_GuildTributeKiln"));
 			if (Resolved->Id == kGuildTributeKilnId)

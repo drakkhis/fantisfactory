@@ -191,6 +191,7 @@ void FFFCyclopsAnimInstanceProxy::Initialize(UAnimInstance* InAnimInstance)
 	OneShotRemaining = 0.0f;
 	bInitializedTracking = false;
 	bPlayedDeathSfx = false;
+	bPlayedRoarSfx = false;
 	PrevLocoNormPhase = 0.0f;
 	PrevHealth = -1.0f;
 	SmoothedSpeed2D = 0.0f;
@@ -281,7 +282,7 @@ void FFFCyclopsAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const
 			if (!bPlayedDeathSfx)
 			{
 				bPlayedDeathSfx = true;
-				PlayCyclopsSfx(Owner, kCyclopsSfxDeath, 450.0f, EFantisAttenuationPreset::CyclopsGiant, 1.15f, 0.94f, 1.05f);
+				PlayCyclopsSfx(Owner, kCyclopsSfxDeath, 420.0f, EFantisAttenuationPreset::CyclopsGiant, 1.18f, 0.94f, 1.05f);
 			}
 		}
 	}
@@ -294,7 +295,7 @@ void FFFCyclopsAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const
 			OneShotRemaining = FMath::Max(HitLen * 0.85f, 0.45f);
 			CurrentPlayRate = 1.15f;
 			TransitionTo(EFFCyclopsAnimState::GetHit, 0.10f, true);
-			PlayCyclopsSfx(Owner, kCyclopsSfxHurt, 780.0f, EFantisAttenuationPreset::CyclopsGiant, 1.05f, 0.93f, 1.07f);
+			PlayCyclopsSfx(Owner, kCyclopsSfxHurt, 520.0f, EFantisAttenuationPreset::CyclopsGiant, 1.12f, 0.93f, 1.07f);
 		}
 
 		// Cancel Roar immediately if creature starts moving quickly (startled flee)
@@ -346,14 +347,15 @@ void FFFCyclopsAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const
 				RoarCooldown -= Dt;
 				if (RoarCooldown <= 0.0f && IsValid(Clips[static_cast<int32>(EFFCyclopsAnimState::Roar)]))
 				{
+					constexpr float kRoarPlayRate = 0.78f;
 					const float RoarLen = Clips[static_cast<int32>(EFFCyclopsAnimState::Roar)]->GetPlayLength();
-					OneShotRemaining = FMath::Max(RoarLen * 0.94f, 1.2f);
+					OneShotRemaining = FMath::Max((RoarLen / kRoarPlayRate) * 0.96f, 2.35f);
 					RoarCooldown = FMath::FRandRange(22.0f, 40.0f);
-					CurrentPlayRate = 1.0f;
+					CurrentPlayRate = kRoarPlayRate;
+					bPlayedRoarSfx = false;
 					TransitionTo(EFFCyclopsAnimState::Roar, 0.22f, true);
-					PlayCyclopsSfx(Owner, kCyclopsSfxRoar, 950.0f, EFantisAttenuationPreset::CyclopsGiant, 1.12f, 0.93f, 1.06f);
 					Desired = EFFCyclopsAnimState::Roar;
-					DesiredRate = 1.0f;
+					DesiredRate = kRoarPlayRate;
 				}
 				else
 				{
@@ -381,6 +383,20 @@ void FFFCyclopsAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const
 		CurrentPlayRate,
 		IsLoopingState(CurrentState));
 
+	// Trigger Roar audio right when the Cyclops finishes crouching and throws his head back (norm >= 0.21)
+	if (CurrentState == EFFCyclopsAnimState::Roar && !bPlayedRoarSfx)
+	{
+		if (UAnimSequence* RoarSeq = Clips[static_cast<int32>(EFFCyclopsAnimState::Roar)])
+		{
+			const float RoarNorm = CurrentTime / FMath::Max(RoarSeq->GetPlayLength(), 0.1f);
+			if (RoarNorm >= 0.21f)
+			{
+				bPlayedRoarSfx = true;
+				PlayCyclopsSfx(Owner, kCyclopsSfxRoar, 540.0f, EFantisAttenuationPreset::CyclopsGiant, 1.15f, 0.95f, 1.04f);
+			}
+		}
+	}
+
 	// Trigger synced heavy footstep stomps at left/right foot-plant phases of Walk & Run
 	if (CurrentState == EFFCyclopsAnimState::Walk || CurrentState == EFFCyclopsAnimState::Run)
 	{
@@ -395,8 +411,8 @@ void FFFCyclopsAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const
 			};
 			if (Crossed(P0, P1, 0.22f) || Crossed(P0, P1, 0.72f))
 			{
-				const float Gain = (CurrentState == EFFCyclopsAnimState::Run) ? 1.05f : 0.85f;
-				PlayCyclopsSfx(Owner, kCyclopsSfxStomp, -120.0f, EFantisAttenuationPreset::MachineLarge, Gain, 0.88f, 1.08f);
+				const float Gain = (CurrentState == EFFCyclopsAnimState::Run) ? 0.52f : 0.36f;
+				PlayCyclopsSfx(Owner, kCyclopsSfxStomp, 0.0f, EFantisAttenuationPreset::CreatureCombat, Gain, 0.88f, 1.08f);
 			}
 			PrevLocoNormPhase = P1;
 		}

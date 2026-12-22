@@ -1003,12 +1003,20 @@ USoundAttenuation* GetAttenuationPreset(const EFantisAttenuationPreset Preset)
 		S.LPFFrequencyAtMax = 950.0f;
 		break;
 	case EFantisAttenuationPreset::CyclopsGiant:
-		S.AttenuationShapeExtents = FVector(700.0f, 0.0f, 0.0f);
-		S.FalloffDistance = 9500.0f;
-		S.dBAttenuationAtMax = -40.0f;
-		S.LPFRadiusMin = 1600.0f;
-		S.LPFRadiusMax = 9500.0f;
-		S.LPFFrequencyAtMax = 1400.0f;
+		S.AttenuationShapeExtents = FVector(1600.0f, 0.0f, 0.0f);
+		S.FalloffDistance = 12000.0f;
+		S.dBAttenuationAtMax = -36.0f;
+		S.LPFRadiusMin = 3000.0f;
+		S.LPFRadiusMax = 12000.0f;
+		S.LPFFrequencyAtMax = 1800.0f;
+		break;
+	case EFantisAttenuationPreset::CreatureCombat:
+		S.AttenuationShapeExtents = FVector(1000.0f, 0.0f, 0.0f);
+		S.FalloffDistance = 8500.0f;
+		S.dBAttenuationAtMax = -38.0f;
+		S.LPFRadiusMin = 2200.0f;
+		S.LPFRadiusMax = 8500.0f;
+		S.LPFFrequencyAtMax = 1900.0f;
 		break;
 	default:
 		break;
@@ -1198,6 +1206,26 @@ bool IsVanillaSpaceGiraffeReplacedAudioEvent(const FString& EventName)
 		&& !EventName.Contains(TEXT("Bounce"), ESearchCase::IgnoreCase);
 }
 
+bool IsVanillaSpitterReplacedAudioEvent(const FString& EventName)
+{
+	// Silence vanilla Spitter vocalizations, aggro growls, and spit launches (replaced by Drake & 3-Headed Hydra SFX),
+	// while keeping projectile flight/impact explosions, footsteps, and MAM narrative VO events intact.
+	if (!EventName.Contains(TEXT("Spitter"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Play_VO_"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Projectile"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("BompShot"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Impact"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Footstep"), ESearchCase::IgnoreCase))
+	{
+		return false;
+	}
+	return EventName.Contains(TEXT("_VO_"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Aggro"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Attack_Intro"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("_Shoot"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("SnipeShot"), ESearchCase::IgnoreCase);
+}
+
 bool IsVanillaOutroAdaVoEventName(const FString& EventName)
 {
 	const FTCHARToUTF8 Utf8(*EventName);
@@ -1322,12 +1350,12 @@ void TriggerDistantGuildBell(UWorld* World, const FVector& SourceLoc)
 			SourceLoc,
 			EFantisAudioBus::FactoryGeneric,
 			EFantisAttenuationPreset::DistantBell,
-			1.10f,
+			0.48f,
 			1.0f);
 	}
 	else if (IsValid(World))
 	{
-		FFantisAudioPatcher::PlayOneShot2D(World, BellPath, EFantisAudioBus::FactoryGeneric, 0.70f, 1.0f);
+		FFantisAudioPatcher::PlayOneShot2D(World, BellPath, EFantisAudioBus::FactoryGeneric, 0.36f, 1.0f);
 	}
 }
 
@@ -1726,8 +1754,9 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 		return true;
 	}
 
-	// 0b. Silence vanilla Bean (SpaceGiraffe) VO and quadruped footsteps (replaced by Cyclops SFX; Bounce is preserved).
-	if (IsVanillaSpaceGiraffeReplacedAudioEvent(EventName))
+	// 0b. Silence vanilla Bean (SpaceGiraffe) VO/footsteps and Spitter vocal/spit-launch events (replaced by Cyclops / Drake / Hydra SFX).
+	if (IsVanillaSpaceGiraffeReplacedAudioEvent(EventName)
+		|| IsVanillaSpitterReplacedAudioEvent(EventName))
 	{
 		return true;
 	}
@@ -3436,7 +3465,8 @@ void FFantisAudioPatcher::InstallRuntimeHooks()
 				Scope.Override(AK_INVALID_PLAYING_ID);
 			}
 			else if (IsVanillaMantaAudioEvent(EventName, nullptr)
-				|| IsVanillaSpaceGiraffeReplacedAudioEvent(EventName))
+				|| IsVanillaSpaceGiraffeReplacedAudioEvent(EventName)
+				|| IsVanillaSpitterReplacedAudioEvent(EventName))
 			{
 				Scope.Override(AK_INVALID_PLAYING_ID);
 			}

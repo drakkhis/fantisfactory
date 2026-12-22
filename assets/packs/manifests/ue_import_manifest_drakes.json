@@ -1,0 +1,191 @@
+{
+  "material_instances": [
+    {
+      "name": "MI_FF_Drake_Forest",
+      "dest_folder": "/FantisFactory/Creatures/Drakes",
+      "texture_folder": "/FantisFactory/Creatures/Drakes/Textures",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {"file": "build/unity_drakes/out/T_FF_Drake_Forest_BaseColor.png", "kind": "srgb"},
+        "TX_Normal":     {"file": "build/unity_drakes/out/T_FF_Drake_NormalDX.png", "kind": "normal"},
+        "TX_AOMasks":    {"file": "build/unity_drakes/out/T_FF_Drake_AOMasks.png", "kind": "orm"},
+        "TX_Relf":       {"file": "build/unity_drakes/out/T_FF_Drake_Refl.png", "kind": "orm"}
+      },
+      "scalars": {}
+    },
+    {
+      "name": "MI_FF_Drake_RedForest",
+      "dest_folder": "/FantisFactory/Creatures/Drakes",
+      "texture_folder": "/FantisFactory/Creatures/Drakes/Textures",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {"file": "build/unity_drakes/out/T_FF_Drake_RedForest_BaseColor.png", "kind": "srgb"},
+        "TX_Normal":     {"file": "build/unity_drakes/out/T_FF_Drake_NormalDX.png", "kind": "normal"},
+        "TX_AOMasks":    {"file": "build/unity_drakes/out/T_FF_Drake_AOMasks.png", "kind": "orm"},
+        "TX_Relf":       {"file": "build/unity_drakes/out/T_FF_Drake_Refl.png", "kind": "orm"}
+      },
+      "scalars": {}
+    },
+    {
+      "name": "MI_FF_Drake_Desert",
+      "dest_folder": "/FantisFactory/Creatures/Drakes",
+      "texture_folder": "/FantisFactory/Creatures/Drakes/Textures",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {"file": "build/unity_drakes/out/T_FF_Drake_Desert_BaseColor.png", "kind": "srgb"},
+        "TX_Normal":     {"file": "build/unity_drakes/out/T_FF_Drake_NormalDX.png", "kind": "normal"},
+        "TX_AOMasks":    {"file": "build/unity_drakes/out/T_FF_Drake_AOMasks.png", "kind": "orm"},
+        "TX_Relf":       {"file": "build/unity_drakes/out/T_FF_Drake_Refl.png", "kind": "orm"}
+      },
+      "scalars": {}
+    },
+    {
+      "name": "MI_FF_Drake_Aquatic",
+      "dest_folder": "/FantisFactory/Creatures/Drakes",
+      "texture_folder": "/FantisFactory/Creatures/Drakes/Textures",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {"file": "build/unity_drakes/out/T_FF_Drake_Aquatic_BaseColor.png", "kind": "srgb"},
+        "TX_Normal":     {"file": "build/unity_drakes/out/T_FF_Drake_NormalDX.png", "kind": "normal"},
+        "TX_AOMasks":    {"file": "build/unity_drakes/out/T_FF_Drake_AOMasks.png", "kind": "orm"},
+        "TX_Relf":       {"file": "build/unity_drakes/out/T_FF_Drake_Refl.png", "kind": "orm"}
+      },
+      "scalars": {}
+    },
+    {
+      "name": "MI_FF_Hydra_Forest",
+      "dest_folder": "/FantisFactory/Creatures/Drakes",
+      "texture_folder": "/FantisFactory/Creatures/Drakes/Textures",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {"file": "build/unity_drakes/out/T_FF_Hydra_Forest_BaseColor.png", "kind": "srgb"},
+        "TX_Normal":     {"file": "build/unity_drakes/out/T_FF_Hydra_NormalDX.png", "kind": "normal"},
+        "TX_AOMasks":    {"file": "build/unity_drakes/out/T_FF_Hydra_AOMasks.png", "kind": "orm"},
+        "TX_Relf":       {"file": "build/unity_drakes/out/T_FF_Hydra_Refl.png", "kind": "orm"}
+      },
+      "scalars": {}
+    },
+    {
+      "name": "MI_FF_Hydra_RedForest",
+      "dest_folder": "/FantisFactory/Creatures/Drakes",
+      "texture_folder": "/FantisFactory/Creatures/Drakes/Textures",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {"file": "build/unity_drakes/out/T_FF_Hydra_RedForest_BaseColor.png", "kind": "srgb"},
+        "TX_Normal":     {"file": "build/unity_drakes/out/T_FF_Hydra_NormalDX.png", "kind": "normal"},
+        "TX_AOMasks":    {"file": "build/unity_drakes/out/T_FF_Hydra_AOMasks.png", "kind": "orm"},
+        "TX_Relf":       {"file": "build/unity_drakes/out/T_FF_Hydra_Refl.png", "kind": "orm"}
+      },
+      "scalars": {}
+    },
+    {
+      "name": "MI_FF_Hydra_Desert",
+      "dest_folder": "/FantisFactory/Creatures/Drakes",
+      "texture_folder": "/FantisFactory/Creatures/Drakes/Textures",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {"file": "build/unity_drakes/out/T_FF_Hydra_Desert_BaseColor.png", "kind": "srgb"},
+        "TX_Normal":     {"file": "build/unity_drakes/out/T_FF_Hydra_NormalDX.png", "kind": "normal"},
+        "TX_AOMasks":    {"file": "build/unity_drakes/out/T_FF_Hydra_AOMasks.png", "kind": "orm"},
+        "TX_Relf":       {"file": "build/unity_drakes/out/T_FF_Hydra_Refl.png", "kind": "orm"}
+      },
+      "scalars": {}
+    },
+    {
+      "name": "MI_FF_Hydra_Aquatic",
+      "dest_folder": "/FantisFactory/Creatures/Drakes",
+      "texture_folder": "/FantisFactory/Creatures/Drakes/Textures",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {"file": "build/unity_drakes/out/T_FF_Hydra_Aquatic_BaseColor.png", "kind": "srgb"},
+        "TX_Normal":     {"file": "build/unity_drakes/out/T_FF_Hydra_NormalDX.png", "kind": "normal"},
+        "TX_AOMasks":    {"file": "build/unity_drakes/out/T_FF_Hydra_AOMasks.png", "kind": "orm"},
+        "TX_Relf":       {"file": "build/unity_drakes/out/T_FF_Hydra_Refl.png", "kind": "orm"}
+      },
+      "scalars": {}
+    }
+  ],
+  "meshes": [],
+  "skeletal_meshes": [
+    {
+      "name": "SK_FF_Drake",
+      "dest_folder": "/FantisFactory/Creatures/Drakes",
+      "fbx": "build/unity_drakes/out/SK_FF_Drake.fbx",
+      "import_animations": false,
+      "create_physics_asset": true,
+      "scale": 1.0,
+      "import_rotation": [0.0, 0.0, 0.0],
+      "materials": {
+        "MI_FF_Drake_Forest": "MI_FF_Drake_Forest"
+      },
+      "sockets": [
+        {
+          "name": "fireSocket",
+          "bone": "MountainDragon_-Head",
+          "mesh_location": [0.0, 539.0, 324.0],
+          "mesh_rotation": [0.0, 90.0, 0.0]
+        },
+        {
+          "name": "muzzleSocket",
+          "bone": "MountainDragon_-Head",
+          "mesh_location": [0.0, 520.0, 324.0],
+          "mesh_rotation": [0.0, 90.0, 0.0]
+        }
+      ]
+    },
+    {
+      "name": "SK_FF_Hydra",
+      "dest_folder": "/FantisFactory/Creatures/Drakes",
+      "fbx": "build/unity_drakes/out/SK_FF_Hydra.fbx",
+      "import_animations": false,
+      "create_physics_asset": true,
+      "scale": 1.0,
+      "import_rotation": [0.0, 0.0, 0.0],
+      "materials": {
+        "MI_FF_Hydra_Forest": "MI_FF_Hydra_Forest"
+      },
+      "sockets": [
+        {
+          "name": "fireSocket",
+          "bone": "HYDRA_-Head",
+          "mesh_location": [0.0, 623.0, 227.0],
+          "mesh_rotation": [0.0, 90.0, 0.0]
+        },
+        {
+          "name": "muzzleSocket",
+          "bone": "HYDRA_-Head",
+          "mesh_location": [0.0, 600.0, 227.0],
+          "mesh_rotation": [0.0, 90.0, 0.0]
+        }
+      ]
+    }
+  ],
+  "anim_sequences": [
+    {"name": "A_FF_Drake_Idle",        "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Drake_Idle.fbx",        "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Drake_Skeleton"},
+    {"name": "A_FF_Drake_Walk",        "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Drake_Walk.fbx",        "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Drake_Skeleton"},
+    {"name": "A_FF_Drake_WalkBack",    "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Drake_WalkBack.fbx",    "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Drake_Skeleton"},
+    {"name": "A_FF_Drake_Run",         "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Drake_Run.fbx",         "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Drake_Skeleton"},
+    {"name": "A_FF_Drake_StrafeLeft",  "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Drake_StrafeLeft.fbx",  "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Drake_Skeleton"},
+    {"name": "A_FF_Drake_StrafeRight", "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Drake_StrafeRight.fbx", "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Drake_Skeleton"},
+    {"name": "A_FF_Drake_TurnLeft",    "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Drake_TurnLeft.fbx",    "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Drake_Skeleton"},
+    {"name": "A_FF_Drake_TurnRight",   "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Drake_TurnRight.fbx",   "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Drake_Skeleton"},
+    {"name": "A_FF_Drake_Spit",        "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Drake_Spit.fbx",        "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Drake_Skeleton"},
+    {"name": "A_FF_Drake_SpreadFire",  "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Drake_SpreadFire.fbx",  "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Drake_Skeleton"},
+    {"name": "A_FF_Drake_Melee",       "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Drake_Melee.fbx",       "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Drake_Skeleton"},
+    {"name": "A_FF_Drake_GetHit",      "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Drake_GetHit.fbx",      "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Drake_Skeleton"},
+    {"name": "A_FF_Drake_Death",       "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Drake_Death.fbx",       "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Drake_Skeleton"},
+    {"name": "A_FF_Hydra_Idle",         "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Hydra_Idle.fbx",         "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Hydra_Skeleton"},
+    {"name": "A_FF_Hydra_Walk",         "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Hydra_Walk.fbx",         "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Hydra_Skeleton"},
+    {"name": "A_FF_Hydra_Run",          "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Hydra_Run.fbx",          "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Hydra_Skeleton"},
+    {"name": "A_FF_Hydra_TurnLeft",     "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Hydra_TurnLeft.fbx",     "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Hydra_Skeleton"},
+    {"name": "A_FF_Hydra_TurnRight",    "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Hydra_TurnRight.fbx",    "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Hydra_Skeleton"},
+    {"name": "A_FF_Hydra_SpitCombo",    "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Hydra_SpitCombo.fbx",    "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Hydra_Skeleton"},
+    {"name": "A_FF_Hydra_SpreadBreath", "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Hydra_SpreadBreath.fbx", "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Hydra_Skeleton"},
+    {"name": "A_FF_Hydra_Melee",        "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Hydra_Melee.fbx",        "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Hydra_Skeleton"},
+    {"name": "A_FF_Hydra_GetHit",       "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Hydra_GetHit.fbx",       "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Hydra_Skeleton"},
+    {"name": "A_FF_Hydra_Death",        "dest_folder": "/FantisFactory/Creatures/Drakes/Animations", "fbx": "build/unity_drakes/out/A_FF_Hydra_Death.fbx",        "skeleton": "/FantisFactory/Creatures/Drakes/SK_FF_Hydra_Skeleton"}
+  ],
+  "save_dirs": [
+    "/FantisFactory/Creatures/Drakes"
+  ]
+}

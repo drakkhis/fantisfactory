@@ -64,6 +64,7 @@ private:
 	float PrevLocoNormPhase = 0.0f;
 	bool bInitializedTracking = false;
 	bool bPlayedDeathSfx = false;
+	bool bPlayedRoarSfx = false;
 
 	static bool IsLoopingState(EFFCyclopsAnimState State);
 	static float AdvanceClipTime(UAnimSequence* Seq, float Time, float DeltaSeconds, float PlayRate, bool bLoop);

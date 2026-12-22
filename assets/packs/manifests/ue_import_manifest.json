@@ -2116,6 +2116,33 @@
         "PaintNeutralLuma": 0.35,
         "PaintFinishInfluence": 0.0
       }
+    },
+    {
+      "name": "M_FF_Dirigible_Envelope",
+      "dest_folder": "/FantisFactory/Tier00/Materials",
+      "texture_folder": "/FantisFactory/Tier00/Materials/Textures",
+      "base_color": "assets/textures/custom/keep_dirigible/T_FF_Dirigible_Envelope_BaseColor.png",
+      "normal_dx": "assets/textures/custom/keep_dirigible/T_FF_Dirigible_Envelope_NormalDX.png",
+      "orm": "assets/textures/custom/keep_dirigible/T_FF_Dirigible_Envelope_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.001,
+        "MacroScaleB": 0.003,
+        "MacroColorStrength": 0.0,
+        "MacroRoughnessStrength": 0.0,
+        "RoughnessMin": 0.28,
+        "RoughnessMax": 0.96,
+        "FarRoughness": 0.8,
+        "DistanceBlendStart": 14000.0,
+        "DistanceBlendRange": 18000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.0
+      },
+      "customization": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintNeutralLuma": 0.5,
+        "PaintFinishInfluence": 0.0
+      }
     }
   ],
   "derived_materials": [],
@@ -27043,6 +27070,77 @@
       "lightmap_res": 64,
       "materials": {
         "M_FF_DressedStoneFoundation": "/FantisFactory/Materials/M_FF_DressedStoneFoundation"
+      }
+    },
+    {
+      "name": "SM_FF_KeepDirigible",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_KeepDirigible.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_Dirigible_Envelope": "/FantisFactory/Tier00/Materials/M_FF_Dirigible_Envelope",
+        "M_FF_LimePlaster": "/FantisFactory/Materials/M_FF_LimePlaster",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_KeepDirigible_Propeller",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_KeepDirigible_Propeller.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    },
+    {
+      "name": "SM_FF_KeepDirigible_CargoSling",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_KeepDirigible_CargoSling.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper"
+      }
+    },
+    {
+      "name": "SM_FF_KeepDirigible_Rope",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_KeepDirigible_Rope.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 32,
+      "materials": {
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak"
+      }
+    },
+    {
+      "name": "SM_FF_KeepDirigible_Gondola",
+      "dest_folder": "/FantisFactory/Tier00/Meshes",
+      "fbx": "assets/exports/tier00/SM_FF_KeepDirigible_Gondola.fbx",
+      "scale": 1.0,
+      "lod_group": "LargeProp",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
       }
     }
   ]

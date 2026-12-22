@@ -1742,23 +1742,23 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Organisms/MSG_Organism_Spitter.MSG_Organism_Spitter",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Scholar's Study - Spitter Bestiary",
-      "message": "Venom-Spitters! Charming creatures that hawk blazing caustic bile from across the meadow, utterly devoid of manners. Their swollen glands brew potent incendiary salts... almost as caustic as Lady Morwenna's letters to the Conclave. Dodge their spit, harvest the remains for Beast Protein, and please do not bring that foul stench near the Keep.",
+      "title": "Scholar's Study - Drake & Hydra Bestiary",
+      "message": "Wingless Drakes and three-headed Hydras! Charming reptiles that hawk blazing fireballs across the meadow, utterly devoid of manners. Their swollen cinder-glands brew potent incendiary salts... almost as fiery as Lady Morwenna's letters to the Conclave. Dodge their flame, harvest the Drake Remains for Beast Protein, and please do not bring that charred stench near the Keep.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Venom-Spitters! Charming creatures that hawk blazing caustic bile from across the meadow, utterly devoid of manners."
+          "text": "Wingless Drakes and three-headed Hydras! Charming reptiles that hawk blazing fireballs across the meadow, utterly devoid of manners."
         },
         {
           "index": 1,
           "sender": "master",
-          "text": "Their swollen glands brew potent incendiary salts... almost as caustic as Lady Morwenna's letters to the Conclave."
+          "text": "Their swollen cinder-glands brew potent incendiary salts... almost as fiery as Lady Morwenna's letters to the Conclave."
         },
         {
           "index": 2,
           "sender": "master",
-          "text": "Dodge their spit, harvest the remains for Beast Protein, and please do not bring that foul stench near the Keep."
+          "text": "Dodge their flame, harvest the Drake Remains for Beast Protein, and please do not bring that charred stench near the Keep."
         }
       ]
     },
@@ -1768,17 +1768,17 @@
       "category": "MAM",
       "audioMode": "custom_full",
       "title": "Beast Trophy Collected",
-      "message": "Goodness, must you carry glowing Spitter offal right where I can see it? Nearly made me drop my silver-leaf tea! I just paid six silver for fresh brocade sleeves, and even looking at that gland makes me queasy. Drop it on the Scholar's Study bench immediately so we can turn that filth into proper alchemy.",
+      "message": "Goodness, must you carry glowing Drake Remains right where I can see them? Nearly made me drop my silver-leaf tea! I just paid six silver for fresh brocade sleeves, and even looking at that cinder-gland makes me queasy. Drop it on the Scholar's Study bench immediately so we can turn that filth into proper alchemy.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Goodness, must you carry glowing Spitter offal right where I can see it? Nearly made me drop my silver-leaf tea!"
+          "text": "Goodness, must you carry glowing Drake Remains right where I can see them? Nearly made me drop my silver-leaf tea!"
         },
         {
           "index": 1,
           "sender": "master",
-          "text": "I just paid six silver for fresh brocade sleeves, and even looking at that gland makes me queasy."
+          "text": "I just paid six silver for fresh brocade sleeves, and even looking at that cinder-gland makes me queasy."
         },
         {
           "index": 2,
@@ -1793,12 +1793,12 @@
       "category": "MAM",
       "audioMode": "custom_full",
       "title": "Beast Trophy Collected",
-      "message": "Oh, marvelous... a steaming Spitter organ dripping acid onto your boots. Do tell me you wore thick leather gloves, or is this how you plan to test my patience today? Lock that sizzling lump away until your Scholar's Study stands ready; wasted reagents make me deeply irritable.",
+      "message": "Oh, marvelous... a steaming Drake cinder-gland dripping embers onto your boots. Do tell me you wore thick leather gloves, or is this how you plan to test my patience today? Lock those sizzling Drake Remains away until your Scholar's Study stands ready; wasted reagents make me deeply irritable.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Oh, marvelous... a steaming Spitter organ dripping acid onto your boots."
+          "text": "Oh, marvelous... a steaming Drake cinder-gland dripping embers onto your boots."
         },
         {
           "index": 1,
@@ -1808,7 +1808,7 @@
         {
           "index": 2,
           "sender": "master",
-          "text": "Lock that sizzling lump away until your Scholar's Study stands ready; wasted reagents make me deeply irritable."
+          "text": "Lock those sizzling Drake Remains away until your Scholar's Study stands ready; wasted reagents make me deeply irritable."
         }
       ]
     },

@@ -39,7 +39,7 @@ constexpr float ComputeEffectiveVolume(
 		return 0.0f;
 	}
 	const float Scaled = Base * ExtraGain;
-	return (Scaled > 2.0f) ? 2.0f : Scaled;
+	return (Scaled > 3.0f) ? 3.0f : Scaled;
 }
 
 /**

@@ -122,6 +122,14 @@ def validate_manifest(manifest_path: Path) -> int:
                 errors.append(f"Skeletal mesh entry missing '{key}': {sk}")
         if "fbx" in sk and not (REPO_ROOT / sk["fbx"]).exists():
             errors.append(f"Missing skeletal FBX file: {REPO_ROOT / sk['fbx']}")
+        for sock in sk.get("sockets", []):
+            for k in ("name", "bone"):
+                if k not in sock:
+                    errors.append(f"SkeletalMesh '{sk.get('name')}' socket missing '{k}': {sock}")
+            if "location" not in sock and "mesh_location" not in sock:
+                errors.append(
+                    f"SkeletalMesh '{sk.get('name')}' socket '{sock.get('name')}' must specify 'location' or 'mesh_location'"
+                )
 
     for anim in data.get("anim_sequences", []):
         for key in ("name", "dest_folder", "fbx", "skeleton"):
@@ -1609,17 +1617,23 @@ def run_ue_import(manifest_path: Path) -> None:
         if not import_lods:
             sm_sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
             target_lod_group = str(mesh_spec.get("lod_group", "LargeProp"))
-            if target_lod_group != "None":
-                sm_sub.set_lod_group(mesh, "None", rebuild_immediately=False)
-                sm_sub.remove_lods(mesh)
-                sm_sub.set_lod_group(mesh, target_lod_group, rebuild_immediately=True)
-            else:
-                s0_slots = [sm_sub.get_lod_material_slot(mesh, 0, s) for s in range(mesh.get_num_sections(0))]
-                for lod_i in range(1, mesh.get_num_lods()):
-                    if mesh.get_num_sections(lod_i) == len(s0_slots):
-                        for sec_i, slot_i in enumerate(s0_slots):
-                            if sm_sub.get_lod_material_slot(mesh, lod_i, sec_i) != slot_i:
-                                sm_sub.set_lod_material_slot(mesh, slot_i, lod_i, sec_i)
+            if sm_sub is not None:
+                if target_lod_group != "None":
+                    sm_sub.set_lod_group(mesh, "None", rebuild_immediately=False)
+                    sm_sub.remove_lods(mesh)
+                    sm_sub.set_lod_group(mesh, target_lod_group, rebuild_immediately=True)
+                else:
+                    s0_slots = [sm_sub.get_lod_material_slot(mesh, 0, s) for s in range(mesh.get_num_sections(0))]
+                    for lod_i in range(1, mesh.get_num_lods()):
+                        if mesh.get_num_sections(lod_i) == len(s0_slots):
+                            for sec_i, slot_i in enumerate(s0_slots):
+                                if sm_sub.get_lod_material_slot(mesh, lod_i, sec_i) != slot_i:
+                                    sm_sub.set_lod_material_slot(mesh, slot_i, lod_i, sec_i)
+            elif target_lod_group != "None":
+                try:
+                    mesh.set_editor_property("lod_group", target_lod_group)
+                except Exception:
+                    pass
 
         for existing_sock in mesh.get_sockets_by_tag(""):
             existing_sock.set_editor_property("relative_scale", unreal.Vector(1.0, 1.0, 1.0))
@@ -1740,12 +1754,57 @@ def run_ue_import(manifest_path: Path) -> None:
         bbox = skm.get_bounds()
         ext = bbox.box_extent
         bone_names: list[str] = []
+        modifier = None
         try:
             modifier = unreal.SkeletonModifier()
             modifier.set_skeletal_mesh(skm)
             bone_names = [str(b) for b in modifier.get_all_bone_names()]
         except Exception as exc:  # noqa: BLE001 - diagnostic only
             unreal.log_warning(f"[FantisFactory] Could not list bones on {sk_spec['name']}: {exc}")
+
+        added_sockets: list[str] = []
+        for sock_spec in sk_spec.get("sockets", []):
+            sock_name = str(sock_spec["name"])
+            bone_name = str(sock_spec["bone"])
+            if bone_names and bone_name not in bone_names:
+                raise RuntimeError(
+                    f"Socket '{sock_name}' on {sk_spec['name']} references missing bone '{bone_name}'"
+                )
+            if "mesh_location" in sock_spec:
+                if modifier is None:
+                    raise RuntimeError(
+                        f"Cannot resolve mesh_location for socket '{sock_name}' on {sk_spec['name']}: SkeletonModifier unavailable"
+                    )
+                bone_tf = modifier.get_bone_transform(bone_name, True)
+                inv_tf = bone_tf.inverse()
+                ml = sock_spec["mesh_location"]
+                rel_loc = inv_tf.transform_location(unreal.Vector(float(ml[0]), float(ml[1]), float(ml[2])))
+                mr = sock_spec.get("mesh_rotation", [0.0, 0.0, 0.0])
+                mesh_rot = unreal.Rotator(pitch=float(mr[0]), yaw=float(mr[1]), roll=float(mr[2]))
+                rel_rot = inv_tf.transform_rotation(mesh_rot)
+            else:
+                loc = sock_spec["location"]
+                rot = sock_spec.get("rotation", [0.0, 0.0, 0.0])
+                rel_loc = unreal.Vector(float(loc[0]), float(loc[1]), float(loc[2]))
+                rel_rot = unreal.Rotator(pitch=float(rot[0]), yaw=float(rot[1]), roll=float(rot[2]))
+            scl = sock_spec.get("scale", [1.0, 1.0, 1.0])
+            rel_tf = unreal.Transform(
+                location=rel_loc,
+                rotation=rel_rot,
+                scale=unreal.Vector(float(scl[0]), float(scl[1]), float(scl[2])),
+            )
+            if modifier is None:
+                raise RuntimeError(f"SkeletonModifier unavailable while adding socket bone '{sock_name}' on {sk_spec['name']}")
+            if not modifier.add_bone(sock_name, bone_name, rel_tf):
+                raise RuntimeError(f"SkeletonModifier.add_bone failed for '{sock_name}' under '{bone_name}' on {sk_spec['name']}")
+            added_sockets.append(
+                f"{sock_name}@{bone_name}=({rel_loc.x:.1f},{rel_loc.y:.1f},{rel_loc.z:.1f})"
+            )
+        if added_sockets and modifier is not None:
+            if not modifier.commit_skeleton_to_skeletal_mesh():
+                raise RuntimeError(f"SkeletonModifier.commit_skeleton_to_skeletal_mesh failed on {sk_spec['name']}")
+            bone_names = [str(b) for b in modifier.get_all_bone_names()]
+            unreal.log(f"[FantisFactory] Added SkeletalMesh socket bones on {sk_spec['name']}: {', '.join(added_sockets)}")
         anims = [
             str(a.asset_name)
             for a in unreal.AssetRegistryHelpers.get_asset_registry().get_assets_by_path(sk_spec["dest_folder"], recursive=False)

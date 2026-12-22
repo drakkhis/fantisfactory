@@ -27,7 +27,7 @@ int main()
 	static_assert(NearEq(ComputeEffectiveVolume(100.0f, 80.0f, 50.0f, 1.0f, 1.0f), 0.40f));
 	static_assert(NearEq(ComputeEffectiveVolume(1.0f, 0.0f, 1.0f, 1.0f, 1.0f), 0.0f));
 	static_assert(NearEq(ComputeEffectiveVolume(1.0f, 1.0f, 1.0f, 1.0f, 0.65f), 0.65f));
-	static_assert(NearEq(ComputeEffectiveVolume(1.0f, 1.0f, 1.0f, 1.0f, 5.0f), 2.0f));
+	static_assert(NearEq(ComputeEffectiveVolume(1.0f, 1.0f, 1.0f, 1.0f, 5.0f), 3.0f));
 
 	// Overclock pitch mapping (pleasing acoustic bounds)
 	static_assert(NearEq(ComputeOverclockPitch(1.0f), 1.0f));

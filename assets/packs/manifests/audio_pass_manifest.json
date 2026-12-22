@@ -1284,6 +1284,30 @@
       "looping": false,
       "compression_quality": 60,
       "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Dirigible_Depart",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Keep",
+      "wav": "assets/audio/sfx_mastered/Keep/SW_FF_Dirigible_Depart.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Dirigible_FlightLoop",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Keep",
+      "wav": "assets/audio/sfx_mastered/Keep/SW_FF_Dirigible_FlightLoop.wav",
+      "looping": true,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Dirigible_Arrive",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Keep",
+      "wav": "assets/audio/sfx_mastered/Keep/SW_FF_Dirigible_Arrive.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
     }
   ]
 }

@@ -1595,7 +1595,7 @@
     },
     {
       "id": "MSG_Organism_Spitter__seg00",
-      "text": "Venom-Spitters! Charming creatures that hawk blazing caustic bile from across the meadow, utterly devoid of manners.",
+      "text": "Wingless Drakes and three-headed Hydras! Charming reptiles that hawk blazing fireballs across the meadow, utterly devoid of manners.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1604,7 +1604,7 @@
     },
     {
       "id": "MSG_Organism_Spitter__seg01",
-      "text": "Their swollen glands brew potent incendiary salts... almost as caustic as Lady Morwenna's letters to the Conclave.",
+      "text": "Their swollen cinder-glands brew potent incendiary salts... almost as fiery as Lady Morwenna's letters to the Conclave.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1613,7 +1613,7 @@
     },
     {
       "id": "MSG_Organism_Spitter__seg02",
-      "text": "Dodge their spit, harvest the remains for Beast Protein, and please do not bring that foul stench near the Keep.",
+      "text": "Dodge their flame, harvest the Drake Remains for Beast Protein, and please do not bring that charred stench near the Keep.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1622,7 +1622,7 @@
     },
     {
       "id": "MSG_Organism_Spitter_Pickup_PostMAM__seg00",
-      "text": "Goodness, must you carry glowing Spitter offal right where I can see it? Nearly made me drop my silver-leaf tea!",
+      "text": "Goodness, must you carry glowing Drake Remains right where I can see them? Nearly made me drop my silver-leaf tea!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1631,7 +1631,7 @@
     },
     {
       "id": "MSG_Organism_Spitter_Pickup_PostMAM__seg01",
-      "text": "I just paid six silver for fresh brocade sleeves, and even looking at that gland makes me queasy.",
+      "text": "I just paid six silver for fresh brocade sleeves, and even looking at that cinder-gland makes me queasy.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1649,7 +1649,7 @@
     },
     {
       "id": "MSG_Organism_Spitter_Pickup_PreMAM__seg00",
-      "text": "Oh, marvelous... a steaming Spitter organ dripping acid onto your boots.",
+      "text": "Oh, marvelous... a steaming Drake cinder-gland dripping embers onto your boots.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1667,7 +1667,7 @@
     },
     {
       "id": "MSG_Organism_Spitter_Pickup_PreMAM__seg02",
-      "text": "Lock that sizzling lump away until your Scholar's Study stands ready; wasted reagents make me deeply irritable.",
+      "text": "Lock those sizzling Drake Remains away until your Scholar's Study stands ready; wasted reagents make me deeply irritable.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
