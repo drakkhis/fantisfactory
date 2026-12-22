@@ -1,6 +1,6 @@
 # FantisFactory Backlog & TODO
 
-Active backlog and community suggestions for upcoming **FantisFactory** releases (`v0.9.5+`).
+Active backlog and community suggestions for upcoming **FantisFactory** releases (`v0.9.6+`).
 
 ---
 
@@ -11,7 +11,13 @@ Active backlog and community suggestions for upcoming **FantisFactory** releases
 
 ---
 
-## 2. Recently Completed (Shipped in `v0.6.7`–`v0.9.5`)
+## 2. Recently Completed (Shipped in `v0.6.7`–`v0.9.6`)
+
+- [x] **Wingless Drakes & 3-Headed Hydras, Keep Milestone Dirigible Airship, Local SFX Studio v2 Creature Audio & Machine Foley (`v0.9.6` + `FantisFactoryMedia v1.2.4`):**
+  - Replaced all 8 vanilla Spitter variants with rigged **Wingless Drakes** (`SK_FF_Drake`, Small variants) and **Alpha 3-Headed Hydras** (`SK_FF_Hydra`, Alpha variants) with 4 biome material sets each (Forest, Desert, Aquatic, Red Forest), baked snout `fireSocket`/`muzzleSocket` bones, native C++ `UFFDrakeAnimInstance` (with skeleton-mismatch guard, pose sanitization, and fixed bounds), renamed `Drake Remains` / `Drake & Hydra Bestiary` / `Beast Protein (Drake)`, and re-voiced Master Aldric's 3 Spitter Bestiary lines.
+  - Added the **Keep Milestone Dirigible Airship** (`SM_FF_KeepDirigible_*`) replacing the HUB milestone freighter with a fantasy dirigible, gondola, cargo sling, rope, and spinning propellers.
+  - Overhauled creature SFX with Local SFX Studio v2 multi-layer game-audio masters (`-12.5` / `-13.5 LUFS`, `-1.2 dBFS` clip-free peak) across **Cyclops** (animation-synced roar timing + balanced walk/run stomp loudness), **Drakes** (deep gravelly growl replacing high-pitched screech + crisp fireball spit), **Hydras** (roar + fire breath), **Sky Dragons**, and **Woodcutter's Axe**.
+  - Reset machine audio to the clean vanilla Wwise baseline and added animation-synced foley for the **Guild Shaping Mill** (flywheel bed, cam lift, hammer impacts) and **Grand Assembler** (gear bed, brass press, escapement, start/stop).
 
 - [x] **Valley Cyclops Overhaul, Refinery Ladders, 48-Mesh LOD Fix & Zero-Flicker HUD (`v0.9.5` + `FantisFactoryMedia v1.2.3`):**
   - Replaced the valley Space Giraffe (Bean) with a rigged high-poly **Cyclops** (`SK_FF_Cyclops`) driven by a native C++ cross-fading `UFFCyclopsAnimInstance`, custom 3D-attenuated Cyclops Roar/Stomp/Hurt/Death SFX, vanilla Bean audio suppression (preserving shoulder bounce), updated Sky Dragon meshes/audio, and regenerated Master Aldric Cyclops/shop/narrative VO lines.

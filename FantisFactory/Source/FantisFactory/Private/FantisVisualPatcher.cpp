@@ -14521,16 +14521,16 @@ int32 FindSpitterVariantIndex(const AFGCreature* Creature)
 	return INDEX_NONE;
 }
 
-void PatchSpitterActionMontage(UFGAction* ActionObj, const FString& ActionNameHint, const bool bIsAlpha)
+bool PatchSpitterActionMontage(UFGAction* ActionObj, const FString& ActionNameHint, const bool bIsAlpha)
 {
 	if (!IsValid(ActionObj))
 	{
-		return;
+		return false;
 	}
 	FObjectProperty* MontageProp = FindFProperty<FObjectProperty>(ActionObj->GetClass(), TEXT("mActionMontage"));
 	if (!MontageProp)
 	{
-		return;
+		return false;
 	}
 	UAnimMontage* Existing = Cast<UAnimMontage>(MontageProp->GetObjectPropertyValue_InContainer(ActionObj));
 	const FString Combined = ActionNameHint + TEXT(" ") + ActionObj->GetName() + TEXT(" ") + (IsValid(Existing) ? Existing->GetName() : FString());
@@ -14548,24 +14548,37 @@ void PatchSpitterActionMontage(UFGAction* ActionObj, const FString& ActionNameHi
 	{
 		Desired = bIsAlpha ? GCachedHydraBreathMontage.Get() : GCachedDrakeSpitMontage.Get();
 	}
-	else if (Combined.Contains(TEXT("Spit"), ESearchCase::IgnoreCase) || Combined.Contains(TEXT("Attack"), ESearchCase::IgnoreCase) || Combined.Contains(TEXT("Projectile"), ESearchCase::IgnoreCase))
+	else if (Combined.Contains(TEXT("Spit"), ESearchCase::IgnoreCase)
+		|| Combined.Contains(TEXT("Snipe"), ESearchCase::IgnoreCase)
+		|| Combined.Contains(TEXT("Mortar"), ESearchCase::IgnoreCase)
+		|| Combined.Contains(TEXT("Shot"), ESearchCase::IgnoreCase)
+		|| Combined.Contains(TEXT("Attack"), ESearchCase::IgnoreCase)
+		|| Combined.Contains(TEXT("Projectile"), ESearchCase::IgnoreCase))
 	{
 		Desired = bIsAlpha ? GCachedHydraSpitComboMontage.Get() : GCachedDrakeSpitMontage.Get();
 	}
+	else if (IsValid(Existing))
+	{
+		// Catch-all: never leave any vanilla Spitter montage (mismatched skeleton) on a patched Drake/Hydra action
+		Desired = bIsAlpha ? GCachedHydraSpitComboMontage.Get() : GCachedDrakeSpitMontage.Get();
+	}
 
-	if (IsValid(Desired))
+	if (IsValid(Desired) && Existing != Desired)
 	{
 		MontageProp->SetObjectPropertyValue_InContainer(ActionObj, Desired);
+		return true;
 	}
+	return false;
 }
 
-void PatchSpitterCharacterActionsAndBones(UObject* TargetObj, const bool bIsAlpha)
+int32 PatchSpitterCharacterActionsAndBones(UObject* TargetObj, const bool bIsAlpha)
 {
 	if (!IsValid(TargetObj))
 	{
-		return;
+		return 0;
 	}
 	UClass* ObjClass = TargetObj->GetClass();
+	int32 PatchedMontages = 0;
 
 	// Update foot bone names & ragdoll pelvis bone name for clean footsteps & ragdoll sync
 	if (FArrayProperty* FeetProp = FindFProperty<FArrayProperty>(ObjClass, TEXT("mFeetNames")))
@@ -14602,7 +14615,10 @@ void PatchSpitterCharacterActionsAndBones(UObject* TargetObj, const bool bIsAlph
 		{
 			for (FCreatureAction& Entry : *Actions)
 			{
-				PatchSpitterActionMontage(Entry.Action.Get(), Entry.ActionName, bIsAlpha);
+				if (PatchSpitterActionMontage(Entry.Action.Get(), Entry.ActionName, bIsAlpha))
+				{
+					++PatchedMontages;
+				}
 			}
 		}
 	}
@@ -14612,10 +14628,51 @@ void PatchSpitterCharacterActionsAndBones(UObject* TargetObj, const bool bIsAlph
 		{
 			for (FCreatureActionInterrupt& Entry : *Interrupts)
 			{
-				PatchSpitterActionMontage(Entry.Action.Get(), Entry.ActionName, bIsAlpha);
+				if (PatchSpitterActionMontage(Entry.Action.Get(), Entry.ActionName, bIsAlpha))
+				{
+					++PatchedMontages;
+				}
 			}
 		}
 	}
+
+	// Also sweep any subobject UFGAction owned by TargetObj or its Controller (catches save-loaded / cloned actions)
+	ForEachObjectWithOuter(TargetObj, [&](UObject* SubObj)
+	{
+		if (UFGAction* Act = Cast<UFGAction>(SubObj))
+		{
+			if (PatchSpitterActionMontage(Act, Act->GetName(), bIsAlpha))
+			{
+				++PatchedMontages;
+			}
+		}
+	}, true);
+
+	if (AFGCreature* Creature = Cast<AFGCreature>(TargetObj))
+	{
+		for (UFGAction* Act : Creature->GetAllCreatureActions())
+		{
+			if (PatchSpitterActionMontage(Act, IsValid(Act) ? Act->GetName() : FString(), bIsAlpha))
+			{
+				++PatchedMontages;
+			}
+		}
+		if (AController* Ctrl = Creature->GetController())
+		{
+			ForEachObjectWithOuter(Ctrl, [&](UObject* SubObj)
+			{
+				if (UFGAction* Act = Cast<UFGAction>(SubObj))
+				{
+					if (PatchSpitterActionMontage(Act, Act->GetName(), bIsAlpha))
+					{
+						++PatchedMontages;
+					}
+				}
+			}, true);
+		}
+	}
+
+	return PatchedMontages;
 }
 
 void ConfigureDrakeSkeletalComponent(
@@ -14656,6 +14713,9 @@ void ConfigureDrakeSkeletalComponent(
 	Skel->SetRelativeLocation(FVector(0.0f, 0.0f, OffsetZ));
 	Skel->SetRelativeRotation(FRotator(0.0f, kDrakeHydraYawFixDeg, 0.0f));
 	Skel->SetRelativeScale3D(FVector(Scale));
+	// Prevent frustum/occlusion culling during dynamic attack/recoil poses
+	Skel->bComponentUseFixedSkelBounds = true;
+	Skel->SetBoundsScale(2.5f);
 
 	if (bLiveInstance)
 	{
@@ -14742,7 +14802,7 @@ void OnSpitterBeginPlayInternal(AFGCreature* Creature, const int32 VariantIdx)
 		return;
 	}
 	const FSpitterVariantSpec& Spec = kSpitterVariants[VariantIdx];
-	PatchSpitterCharacterActionsAndBones(Creature, Spec.bIsAlpha);
+	const int32 PatchedActions = PatchSpitterCharacterActionsAndBones(Creature, Spec.bIsAlpha);
 
 	USkeletalMeshComponent* MainMesh = Creature->GetMesh();
 	if (IsValid(MainMesh))
@@ -14766,12 +14826,13 @@ void OnSpitterBeginPlayInternal(AFGCreature* Creature, const int32 VariantIdx)
 		++HiddenHorns;
 	}
 
-	UE_LOG(LogFantisFactory, Log, TEXT("SpitterDrakes: OnCreatureBeginPlay patched '%s' (%s, biome=%d, physBodies=%d, hiddenHorns=%d)."),
+	UE_LOG(LogFantisFactory, Log, TEXT("SpitterDrakes: OnCreatureBeginPlay patched '%s' (%s, biome=%d, physBodies=%d, hiddenHorns=%d, patchedActions=%d)."),
 		*Creature->GetName(),
 		Spec.bIsAlpha ? TEXT("Hydra") : TEXT("Drake"),
 		Spec.BiomeIdx,
 		IsValid(MainMesh) ? MainMesh->Bodies.Num() : 0,
-		HiddenHorns);
+		HiddenHorns,
+		PatchedActions);
 }
 } // namespace
 

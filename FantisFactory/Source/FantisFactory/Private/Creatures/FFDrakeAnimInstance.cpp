@@ -79,6 +79,38 @@ const TCHAR* const kHydraPaths[kDrakeClipCount] = {
 };
 
 TWeakObjectPtr<UAnimSequence> GGlobalDrakeClips[2][kDrakeClipCount];
+TWeakObjectPtr<UAnimSequence> GGlobalDrakeAttackClips[2][3]; // 0=Spit, 1=Breath/Spread, 2=Melee
+
+const TCHAR* const kAttackClipPaths[2][3] = {
+	{
+		TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_Spit.A_FF_Drake_Spit"),
+		TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_SpreadFire.A_FF_Drake_SpreadFire"),
+		TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_Melee.A_FF_Drake_Melee"),
+	},
+	{
+		TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_SpitCombo.A_FF_Hydra_SpitCombo"),
+		TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_SpreadBreath.A_FF_Hydra_SpreadBreath"),
+		TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_Melee.A_FF_Hydra_Melee"),
+	},
+};
+
+UAnimSequence* GetCachedAttackClip(const EFFDrakeRigKind Kind, const int32 AttackIdx)
+{
+	const int32 RigIdx = (Kind == EFFDrakeRigKind::Hydra) ? 1 : 0;
+	if (AttackIdx < 0 || AttackIdx >= 3)
+	{
+		return nullptr;
+	}
+	if (!GGlobalDrakeAttackClips[RigIdx][AttackIdx].IsValid())
+	{
+		if (UAnimSequence* Loaded = LoadObject<UAnimSequence>(nullptr, kAttackClipPaths[RigIdx][AttackIdx]))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Loaded);
+			GGlobalDrakeAttackClips[RigIdx][AttackIdx] = Loaded;
+		}
+	}
+	return GGlobalDrakeAttackClips[RigIdx][AttackIdx].Get();
+}
 } // namespace
 
 UFFDrakeAnimInstance::UFFDrakeAnimInstance()
@@ -186,6 +218,9 @@ void FFFDrakeAnimInstanceProxy::RefreshClipTable(UAnimInstance* InAnimInstance)
 		{
 			Clips[i] = Loaded.IsValidIndex(i) ? Loaded[i] : nullptr;
 		}
+		AttackSpitClip = GetCachedAttackClip(RigKind, 0);
+		AttackBreathClip = GetCachedAttackClip(RigKind, 1);
+		AttackMeleeClip = GetCachedAttackClip(RigKind, 2);
 	}
 }
 
@@ -258,12 +293,20 @@ void FFFDrakeAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const f
 	}
 
 	// Capture active AttackSlot UAnimMontage snapshot (UE5's UpdateMontage ticks notifies natively!)
+	// CRITICAL: Verify skeleton compatibility before evaluating! UAnimInstance::Montage_PlayInternal accepts
+	// montages from mismatched skeletons (e.g., vanilla Spitter_Skeleton), which would collapse SK_FF_Drake
+	// bones to garbage/invisible during evaluation. Automatically remap any mismatched montage to our rig clip.
+	USkeleton* ExpectedSkeleton = IsValid(Clips[static_cast<int32>(EFFDrakeAnimState::Idle)])
+		? Clips[static_cast<int32>(EFFDrakeAnimState::Idle)]->GetSkeleton()
+		: nullptr;
 	if (const FAnimMontageInstance* ActiveMI = InAnimInstance->GetActiveMontageInstance())
 	{
 		if (ActiveMI->IsActive() && IsValid(ActiveMI->Montage) && ActiveMI->Montage->SlotAnimTracks.Num() > 0)
 		{
-			const float MontagePos = ActiveMI->GetPosition();
-			const float MontageWeight = FMath::Clamp(ActiveMI->GetWeight(), 0.0f, 1.0f);
+			const float MontagePos = FMath::Max(0.0f, ActiveMI->GetPosition());
+			const float MontageWeight = FMath::IsFinite(ActiveMI->GetWeight())
+				? FMath::Clamp(ActiveMI->GetWeight(), 0.0f, 1.0f)
+				: 0.0f;
 			const TArray<FAnimSegment>& Segments = ActiveMI->Montage->SlotAnimTracks[0].AnimTrack.AnimSegments;
 			for (const FAnimSegment& Seg : Segments)
 			{
@@ -272,6 +315,29 @@ void FFFDrakeAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const f
 				{
 					if (UAnimSequence* Seq = Cast<UAnimSequence>(Seg.GetAnimReference()))
 					{
+						if (ExpectedSkeleton != nullptr && Seq->GetSkeleton() != ExpectedSkeleton)
+						{
+							const FString MontageName = ActiveMI->Montage->GetName();
+							UAnimSequence* Mapped = AttackSpitClip;
+							if (MontageName.Contains(TEXT("Melee"), ESearchCase::IgnoreCase) && IsValid(AttackMeleeClip))
+							{
+								Mapped = AttackMeleeClip;
+							}
+							else if ((MontageName.Contains(TEXT("Bomb"), ESearchCase::IgnoreCase) || MontageName.Contains(TEXT("Spread"), ESearchCase::IgnoreCase))
+								&& IsValid(AttackBreathClip))
+							{
+								Mapped = AttackBreathClip;
+							}
+							if (IsValid(Mapped) && Mapped->GetSkeleton() == ExpectedSkeleton)
+							{
+								const float MapLen = FMath::Max(Mapped->GetPlayLength(), 0.05f);
+								ActiveMontageSeq = Mapped;
+								ActiveMontageTime = FMath::Fmod(MontagePos, MapLen);
+								ActiveMontageWeight = MontageWeight;
+							}
+							break;
+						}
+
 						const float RawPlayLen = FMath::Max(Seg.AnimEndTime - Seg.AnimStartTime, 0.033f);
 						const float ElapsedInSeg = FMath::Max(0.0f, MontagePos - Seg.StartPos) * FMath::Abs(Seg.AnimPlayRate);
 						float SampleTime = Seg.AnimStartTime + FMath::Fmod(ElapsedInSeg, RawPlayLen);
@@ -330,7 +396,7 @@ void FFFDrakeAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const f
 			}
 			else
 			{
-				PlayDrakeHydraSfx(Owner, kDrakeSfxRoar, MouthZ, 1.02f, 1.02f, 1.16f);
+				PlayDrakeHydraSfx(Owner, kDrakeSfxRoar, MouthZ, 1.00f, 0.90f, 1.03f);
 			}
 		}
 	}
@@ -409,8 +475,8 @@ void FFFDrakeAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const f
 					bIsHydra ? kHydraSfxRoar : kDrakeSfxRoar,
 					MouthZ,
 					bIsHydra ? 1.02f : 0.92f,
-					bIsHydra ? 1.02f : 1.08f,
-					bIsHydra ? 1.14f : 1.24f);
+					bIsHydra ? 0.96f : 0.90f,
+					bIsHydra ? 1.08f : 1.04f);
 			}
 			if (ActiveMontageWeight < 0.25f && IsValid(Clips[static_cast<int32>(EFFDrakeAnimState::GetHit)]))
 			{
@@ -524,11 +590,31 @@ void FFFDrakeAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const f
 
 bool FFFDrakeAnimInstanceProxy::Evaluate(FPoseContext& Output)
 {
+	auto SanitizeOutputPose = [&Output]()
+	{
+		const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+		for (FCompactPoseBoneIndex Idx : Output.Pose.ForEachBoneIndex())
+		{
+			FTransform& Tf = Output.Pose[Idx];
+			const FVector Sc = Tf.GetScale3D();
+			if (!Tf.IsValid() || !FMath::IsFinite(Tf.GetTranslation().X) || !FMath::IsFinite(Sc.X) || Sc.GetAbsMin() < 0.05)
+			{
+				Tf = Bones.GetRefPoseTransform(Idx);
+			}
+		}
+		Output.Pose.NormalizeRotations();
+	};
+
+	const USkeleton* TargetSkeleton = Output.Pose.GetBoneContainer().GetSkeletonAsset();
+	const bool bMontageCompatible = IsValid(ActiveMontageSeq)
+		&& (TargetSkeleton == nullptr || ActiveMontageSeq->GetSkeleton() == TargetSkeleton);
+
 	// Fast path: full-weight active AttackSlot montage
-	if (IsValid(ActiveMontageSeq) && ActiveMontageWeight >= 0.999f)
+	if (bMontageCompatible && ActiveMontageWeight >= 0.999f)
 	{
 		FAnimationPoseData OutPoseData(Output);
 		ActiveMontageSeq->GetAnimationPose(OutPoseData, FAnimExtractContext(static_cast<double>(ActiveMontageTime), false));
+		SanitizeOutputPose();
 		return true;
 	}
 
@@ -579,7 +665,7 @@ bool FFFDrakeAnimInstanceProxy::Evaluate(FPoseContext& Output)
 	}
 
 	// 2. Blend partial-weight AttackSlot montage cleanly over locomotion during blend-in / blend-out
-	if (IsValid(ActiveMontageSeq) && ActiveMontageWeight > 0.001f)
+	if (bMontageCompatible && ActiveMontageWeight > 0.001f)
 	{
 		FCompactPose LocoPose;
 		LocoPose.CopyBonesFrom(Output.Pose);
@@ -600,5 +686,6 @@ bool FFFDrakeAnimInstanceProxy::Evaluate(FPoseContext& Output)
 		FAnimationRuntime::BlendTwoPosesTogether(MontagePoseData, LocoPoseData, ActiveMontageWeight, OutPoseData);
 	}
 
+	SanitizeOutputPose();
 	return true;
 }

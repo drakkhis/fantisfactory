@@ -53,6 +53,9 @@ private:
 
 	EFFDrakeRigKind RigKind = EFFDrakeRigKind::WinglessDrake;
 	UAnimSequence* Clips[kNumStates] = {};
+	UAnimSequence* AttackSpitClip = nullptr;
+	UAnimSequence* AttackBreathClip = nullptr;
+	UAnimSequence* AttackMeleeClip = nullptr;
 
 	EFFDrakeAnimState CurrentState = EFFDrakeAnimState::Idle;
 	EFFDrakeAnimState PrevState = EFFDrakeAnimState::Idle;
