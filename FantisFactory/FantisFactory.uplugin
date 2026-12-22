@@ -48,6 +48,11 @@
 			"Name": "FantisFactoryIcons",
 			"Enabled": true,
 			"SemVersion": "^1.2.1"
+		},
+		{
+			"Name": "FantisFactoryFauna",
+			"Enabled": true,
+			"SemVersion": "^1.0.0"
 		}
 	]
 }

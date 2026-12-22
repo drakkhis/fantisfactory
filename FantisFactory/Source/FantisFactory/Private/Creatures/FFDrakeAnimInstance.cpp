@@ -53,29 +53,29 @@ void PlayDrakeHydraSfx(
 }
 
 const TCHAR* const kWinglessDrakePaths[kDrakeClipCount] = {
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_Idle.A_FF_Drake_Idle"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_Walk.A_FF_Drake_Walk"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_WalkBack.A_FF_Drake_WalkBack"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_Run.A_FF_Drake_Run"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_StrafeLeft.A_FF_Drake_StrafeLeft"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_StrafeRight.A_FF_Drake_StrafeRight"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_TurnLeft.A_FF_Drake_TurnLeft"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_TurnRight.A_FF_Drake_TurnRight"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_GetHit.A_FF_Drake_GetHit"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_Death.A_FF_Drake_Death"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_Idle.A_FF_Drake_Idle"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_Walk.A_FF_Drake_Walk"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_WalkBack.A_FF_Drake_WalkBack"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_Run.A_FF_Drake_Run"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_StrafeLeft.A_FF_Drake_StrafeLeft"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_StrafeRight.A_FF_Drake_StrafeRight"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_TurnLeft.A_FF_Drake_TurnLeft"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_TurnRight.A_FF_Drake_TurnRight"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_GetHit.A_FF_Drake_GetHit"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_Death.A_FF_Drake_Death"),
 };
 
 const TCHAR* const kHydraPaths[kDrakeClipCount] = {
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_Idle.A_FF_Hydra_Idle"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_Walk.A_FF_Hydra_Walk"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_Walk.A_FF_Hydra_Walk"), // reversed playrate for backpedal
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_Run.A_FF_Hydra_Run"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_Walk.A_FF_Hydra_Walk"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_Walk.A_FF_Hydra_Walk"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_TurnLeft.A_FF_Hydra_TurnLeft"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_TurnRight.A_FF_Hydra_TurnRight"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_GetHit.A_FF_Hydra_GetHit"),
-	TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_Death.A_FF_Hydra_Death"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_Idle.A_FF_Hydra_Idle"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_Walk.A_FF_Hydra_Walk"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_Walk.A_FF_Hydra_Walk"), // reversed playrate for backpedal
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_Run.A_FF_Hydra_Run"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_Walk.A_FF_Hydra_Walk"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_Walk.A_FF_Hydra_Walk"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_TurnLeft.A_FF_Hydra_TurnLeft"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_TurnRight.A_FF_Hydra_TurnRight"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_GetHit.A_FF_Hydra_GetHit"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_Death.A_FF_Hydra_Death"),
 };
 
 TWeakObjectPtr<UAnimSequence> GGlobalDrakeClips[2][kDrakeClipCount];
@@ -83,14 +83,14 @@ TWeakObjectPtr<UAnimSequence> GGlobalDrakeAttackClips[2][3]; // 0=Spit, 1=Breath
 
 const TCHAR* const kAttackClipPaths[2][3] = {
 	{
-		TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_Spit.A_FF_Drake_Spit"),
-		TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_SpreadFire.A_FF_Drake_SpreadFire"),
-		TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_Melee.A_FF_Drake_Melee"),
+		TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_Spit.A_FF_Drake_Spit"),
+		TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_SpreadFire.A_FF_Drake_SpreadFire"),
+		TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_Melee.A_FF_Drake_Melee"),
 	},
 	{
-		TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_SpitCombo.A_FF_Hydra_SpitCombo"),
-		TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_SpreadBreath.A_FF_Hydra_SpreadBreath"),
-		TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_Melee.A_FF_Hydra_Melee"),
+		TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_SpitCombo.A_FF_Hydra_SpitCombo"),
+		TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_SpreadBreath.A_FF_Hydra_SpreadBreath"),
+		TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_Melee.A_FF_Hydra_Melee"),
 	},
 };
 

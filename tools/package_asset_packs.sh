@@ -7,21 +7,25 @@ source "${SCRIPT_DIR}/env.sh"
 
 PACK_MEDIA=0
 PACK_ICONS=0
+PACK_FAUNA=0
 
 if [[ $# -eq 0 ]]; then
   PACK_MEDIA=1
   PACK_ICONS=1
+  PACK_FAUNA=1
 else
   for arg in "$@"; do
     case "${arg}" in
       --media) PACK_MEDIA=1 ;;
       --icons) PACK_ICONS=1 ;;
+      --fauna) PACK_FAUNA=1 ;;
       --all)
         PACK_MEDIA=1
         PACK_ICONS=1
+        PACK_FAUNA=1
         ;;
       -h|--help)
-        echo "Usage: $0 [--media] [--icons] [--all]"
+        echo "Usage: $0 [--media] [--icons] [--fauna] [--all]"
         exit 0
         ;;
       *)
@@ -112,6 +116,10 @@ fi
 
 if [[ "${PACK_ICONS}" -eq 1 ]]; then
   package_content_pack "FantisFactoryIcons" "${ICONS_PLUGIN_DIR}"
+fi
+
+if [[ "${PACK_FAUNA}" -eq 1 ]]; then
+  package_content_pack "FantisFactoryFauna" "${FAUNA_PLUGIN_DIR}"
 fi
 
 echo "Done packaging requested FantisFactory companion asset pack(s)."

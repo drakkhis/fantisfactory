@@ -23,6 +23,9 @@ FantisFactoryMedia/Saved/
 FantisFactoryIcons/Binaries/
 FantisFactoryIcons/Intermediate/
 FantisFactoryIcons/Saved/
+FantisFactoryFauna/Binaries/
+FantisFactoryFauna/Intermediate/
+FantisFactoryFauna/Saved/
 
 # Downloaded CC0 Asset Packs & Generated UE-Ready Textures (reproducible via tools/)
 assets/textures/pbr_packs/

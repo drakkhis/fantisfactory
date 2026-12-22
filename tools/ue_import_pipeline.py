@@ -1932,11 +1932,12 @@ def run_ue_import(manifest_path: Path) -> None:
             unreal.EditorAssetLibrary.save_directory(str(save_dir), only_if_is_dirty=False, recursive=True)
     elif data.get("skip_full_save"):
         # Partial manifest (e.g. dragon): assets were saved individually; don't re-save every existing mod asset.
-        unreal.EditorAssetLibrary.save_directory("/FantisFactory/Creatures", only_if_is_dirty=False, recursive=True)
+        unreal.EditorAssetLibrary.save_directory("/FantisFactoryFauna/Creatures", only_if_is_dirty=False, recursive=True)
     else:
         unreal.EditorAssetLibrary.save_directory("/FantisFactory", only_if_is_dirty=False, recursive=True)
         unreal.EditorAssetLibrary.save_directory("/FantisFactoryIcons", only_if_is_dirty=False, recursive=True)
         unreal.EditorAssetLibrary.save_directory("/FantisFactoryMedia", only_if_is_dirty=False, recursive=True)
+        unreal.EditorAssetLibrary.save_directory("/FantisFactoryFauna", only_if_is_dirty=False, recursive=True)
 
 
 def main() -> int:

@@ -2,8 +2,8 @@
   "material_instances": [
     {
       "name": "MI_FF_BlackDragon",
-      "dest_folder": "/FantisFactory/Creatures/Dragon",
-      "texture_folder": "/FantisFactory/Creatures/Dragon/Textures",
+      "dest_folder": "/FantisFactoryFauna/Creatures/Dragon",
+      "texture_folder": "/FantisFactoryFauna/Creatures/Dragon/Textures",
       "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
       "textures": {
         "TX_BaseColour": {
@@ -30,7 +30,7 @@
   "skeletal_meshes": [
     {
       "name": "SK_FF_Dragon",
-      "dest_folder": "/FantisFactory/Creatures/Dragon",
+      "dest_folder": "/FantisFactoryFauna/Creatures/Dragon",
       "fbx": "build/unity_dragons/out/SK_FF_Dragon.fbx",
       "scale": 1.0,
       "import_rotation": [
@@ -44,7 +44,7 @@
     },
     {
       "name": "SK_FF_DragonHatchling",
-      "dest_folder": "/FantisFactory/Creatures/Dragon",
+      "dest_folder": "/FantisFactoryFauna/Creatures/Dragon",
       "fbx": "build/unity_dragons/out/SK_FF_DragonHatchling.fbx",
       "scale": 1.0,
       "import_rotation": [

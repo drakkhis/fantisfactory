@@ -1,0 +1,28 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0.0",
+	"SemVersion": "1.0.0",
+	"GameVersion": ">=520140",
+	"FriendlyName": "FantisFactory — Fantasy Fauna Pack",
+	"Description": "Companion creature skeletal meshes, animations, physics hitboxes, and biome materials (Sky Dragons, Valley Cyclops, Wingless Drakes, 3-Headed Hydras, and future fantasy fauna) automatically required by FantisFactory.",
+	"Category": "Modding",
+	"CreatedBy": "Drakkhis",
+	"CreatedByURL": "https://github.com/drakkhis",
+	"DocsURL": "https://github.com/drakkhis/FantisFactory#readme",
+	"MarketplaceURL": "",
+	"SupportURL": "https://github.com/drakkhis/FantisFactory/issues",
+	"CanContainContent": true,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"RequiredOnRemote": true,
+	"RemoteVersionRange": "^1.0.0",
+	"Plugins": [
+		{
+			"Name": "SML",
+			"Enabled": true,
+			"SemVersion": "^3.12.1"
+		}
+	]
+}

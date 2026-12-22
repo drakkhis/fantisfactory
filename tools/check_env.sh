@@ -22,6 +22,8 @@ echo "[1/8] Unreal Engine 5.6.1-CSS & SML 3.12.1"
   && pass "SML Mods/FantisFactoryMedia symlink -> ${MEDIA_PLUGIN_DIR}" || fail "Broken or missing SML Mods/FantisFactoryMedia symlink"
 [[ -L "${SML_ROOT}/Mods/FantisFactoryIcons" ]] && [[ "$(readlink -f "${SML_ROOT}/Mods/FantisFactoryIcons")" == "${ICONS_PLUGIN_DIR}" ]] \
   && pass "SML Mods/FantisFactoryIcons symlink -> ${ICONS_PLUGIN_DIR}" || fail "Broken or missing SML Mods/FantisFactoryIcons symlink"
+[[ -L "${SML_ROOT}/Mods/FantisFactoryFauna" ]] && [[ "$(readlink -f "${SML_ROOT}/Mods/FantisFactoryFauna")" == "${FAUNA_PLUGIN_DIR}" ]] \
+  && pass "SML Mods/FantisFactoryFauna symlink -> ${FAUNA_PLUGIN_DIR}" || fail "Broken or missing SML Mods/FantisFactoryFauna symlink"
 [[ -d "${UE_WINE_MSVC}" ]] && pass "msvc-wine: ${UE_WINE_MSVC}" || fail "Missing msvc-wine at ${UE_WINE_MSVC}"
 
 echo "[2/8] Satisfactory Game & Modding CLIs"
@@ -86,7 +88,8 @@ echo "[7/8] FantisFactory Plugin & Purity Checks"
 for _pinfo in \
   "FantisFactory:${PLUGIN_DIR}" \
   "FantisFactoryMedia:${MEDIA_PLUGIN_DIR}" \
-  "FantisFactoryIcons:${ICONS_PLUGIN_DIR}"; do
+  "FantisFactoryIcons:${ICONS_PLUGIN_DIR}" \
+  "FantisFactoryFauna:${FAUNA_PLUGIN_DIR}"; do
   _pname="${_pinfo%%:*}"
   _pdir="${_pinfo#*:}"
   [[ -f "${_pdir}/${_pname}.uplugin" ]] && pass "${_pname}.uplugin present" || fail "Missing ${_pname}.uplugin"

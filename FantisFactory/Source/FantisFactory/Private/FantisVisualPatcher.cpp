@@ -13767,7 +13767,7 @@ bool EnsureDragonAssetsLoaded(
 {
 	if (!GCachedDragonMesh.IsValid())
 	{
-		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactory/Creatures/Dragon/SK_FF_Dragon.SK_FF_Dragon")))
+		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactoryFauna/Creatures/Dragon/SK_FF_Dragon.SK_FF_Dragon")))
 		{
 			FFantisFactoryModule::KeepAssetAlive(Loaded);
 			for (const FSkeletalMaterial& Slot : Loaded->GetMaterials())
@@ -13779,7 +13779,7 @@ bool EnsureDragonAssetsLoaded(
 	}
 	if (!GCachedDragonGlideAnim.IsValid())
 	{
-		if (UAnimSequence* Loaded = LoadObject<UAnimSequence>(nullptr, TEXT("/FantisFactory/Creatures/Dragon/SK_FF_Dragon_Anim.SK_FF_Dragon_Anim")))
+		if (UAnimSequence* Loaded = LoadObject<UAnimSequence>(nullptr, TEXT("/FantisFactoryFauna/Creatures/Dragon/SK_FF_Dragon_Anim.SK_FF_Dragon_Anim")))
 		{
 			FFantisFactoryModule::KeepAssetAlive(Loaded);
 			GCachedDragonGlideAnim = Loaded;
@@ -13787,7 +13787,7 @@ bool EnsureDragonAssetsLoaded(
 	}
 	if (!GCachedDragonHatchMesh.IsValid())
 	{
-		if (UStaticMesh* Loaded = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Creatures/Dragon/SM_FF_DragonHatchling.SM_FF_DragonHatchling")))
+		if (UStaticMesh* Loaded = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactoryFauna/Creatures/Dragon/SM_FF_DragonHatchling.SM_FF_DragonHatchling")))
 		{
 			FFantisFactoryModule::KeepAssetAlive(Loaded);
 			for (const FStaticMaterial& Slot : Loaded->GetStaticMaterials())
@@ -13799,7 +13799,7 @@ bool EnsureDragonAssetsLoaded(
 	}
 	if (!GCachedDragonHatchSkelMesh.IsValid())
 	{
-		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactory/Creatures/Dragon/SK_FF_DragonHatchling.SK_FF_DragonHatchling")))
+		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactoryFauna/Creatures/Dragon/SK_FF_DragonHatchling.SK_FF_DragonHatchling")))
 		{
 			FFantisFactoryModule::KeepAssetAlive(Loaded);
 			for (const FSkeletalMaterial& Slot : Loaded->GetMaterials())
@@ -13811,7 +13811,7 @@ bool EnsureDragonAssetsLoaded(
 	}
 	if (!GCachedDragonHatchAnim.IsValid())
 	{
-		if (UAnimSequence* Loaded = LoadObject<UAnimSequence>(nullptr, TEXT("/FantisFactory/Creatures/Dragon/SK_FF_DragonHatchling_Anim.SK_FF_DragonHatchling_Anim")))
+		if (UAnimSequence* Loaded = LoadObject<UAnimSequence>(nullptr, TEXT("/FantisFactoryFauna/Creatures/Dragon/SK_FF_DragonHatchling_Anim.SK_FF_DragonHatchling_Anim")))
 		{
 			FFantisFactoryModule::KeepAssetAlive(Loaded);
 			GCachedDragonHatchAnim = Loaded;
@@ -14092,7 +14092,7 @@ bool EnsureCyclopsAssetsLoaded(USkeletalMesh*& OutCyclopsMesh)
 {
 	if (!GCachedCyclopsMesh.IsValid())
 	{
-		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactory/Creatures/Cyclops/SK_FF_Cyclops.SK_FF_Cyclops")))
+		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactoryFauna/Creatures/Cyclops/SK_FF_Cyclops.SK_FF_Cyclops")))
 		{
 			FFantisFactoryModule::KeepAssetAlive(Loaded);
 			for (const FSkeletalMaterial& Slot : Loaded->GetMaterials())
@@ -14332,17 +14332,17 @@ constexpr FSpitterVariantSpec kSpitterVariants[8] = {
 };
 
 const TCHAR* const kDrakeBiomeMatPaths[4] = {
-	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Drake_Forest.MI_FF_Drake_Forest"),
-	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Drake_RedForest.MI_FF_Drake_RedForest"),
-	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Drake_Desert.MI_FF_Drake_Desert"),
-	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Drake_Aquatic.MI_FF_Drake_Aquatic"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/MI_FF_Drake_Forest.MI_FF_Drake_Forest"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/MI_FF_Drake_RedForest.MI_FF_Drake_RedForest"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/MI_FF_Drake_Desert.MI_FF_Drake_Desert"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/MI_FF_Drake_Aquatic.MI_FF_Drake_Aquatic"),
 };
 
 const TCHAR* const kHydraBiomeMatPaths[4] = {
-	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Hydra_Forest.MI_FF_Hydra_Forest"),
-	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Hydra_RedForest.MI_FF_Hydra_RedForest"),
-	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Hydra_Desert.MI_FF_Hydra_Desert"),
-	TEXT("/FantisFactory/Creatures/Drakes/MI_FF_Hydra_Aquatic.MI_FF_Hydra_Aquatic"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/MI_FF_Hydra_Forest.MI_FF_Hydra_Forest"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/MI_FF_Hydra_RedForest.MI_FF_Hydra_RedForest"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/MI_FF_Hydra_Desert.MI_FF_Hydra_Desert"),
+	TEXT("/FantisFactoryFauna/Creatures/Drakes/MI_FF_Hydra_Aquatic.MI_FF_Hydra_Aquatic"),
 };
 
 // IdleBreathe standing heights: Wingless Drake = 3.44 m -> 0.46x (~1.58 m, matching 1.66 m Small Spitter)
@@ -14399,7 +14399,7 @@ bool EnsureDrakeAndHydraAssetsLoaded()
 {
 	if (!GCachedDrakeMesh.IsValid())
 	{
-		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactory/Creatures/Drakes/SK_FF_Drake.SK_FF_Drake")))
+		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactoryFauna/Creatures/Drakes/SK_FF_Drake.SK_FF_Drake")))
 		{
 			FFantisFactoryModule::KeepAssetAlive(Loaded);
 			if (UPhysicsAsset* PA = Loaded->GetPhysicsAsset()) { FFantisFactoryModule::KeepAssetAlive(PA); }
@@ -14412,7 +14412,7 @@ bool EnsureDrakeAndHydraAssetsLoaded()
 	}
 	if (!GCachedHydraMesh.IsValid())
 	{
-		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactory/Creatures/Drakes/SK_FF_Hydra.SK_FF_Hydra")))
+		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactoryFauna/Creatures/Drakes/SK_FF_Hydra.SK_FF_Hydra")))
 		{
 			FFantisFactoryModule::KeepAssetAlive(Loaded);
 			if (UPhysicsAsset* PA = Loaded->GetPhysicsAsset()) { FFantisFactoryModule::KeepAssetAlive(PA); }
@@ -14450,37 +14450,37 @@ bool EnsureDrakeAndHydraAssetsLoaded()
 	if (!GCachedDrakeSpitMontage.IsValid())
 	{
 		GCachedDrakeSpitMontage = BuildAttackMontageWithNotifies(
-			TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_Spit.A_FF_Drake_Spit"),
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_Spit.A_FF_Drake_Spit"),
 			1.0f, 1, { 0.42f });
 	}
 	if (!GCachedDrakeRapidMontage.IsValid())
 	{
 		GCachedDrakeRapidMontage = BuildAttackMontageWithNotifies(
-			TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_Spit.A_FF_Drake_Spit"),
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_Spit.A_FF_Drake_Spit"),
 			1.55f, 3, { 0.27f, 0.91f, 1.56f });
 	}
 	if (!GCachedDrakeMeleeMontage.IsValid())
 	{
 		GCachedDrakeMeleeMontage = BuildAttackMontageWithNotifies(
-			TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Drake_Melee.A_FF_Drake_Melee"),
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_Melee.A_FF_Drake_Melee"),
 			1.15f, 1, { 0.45f });
 	}
 	if (!GCachedHydraSpitComboMontage.IsValid())
 	{
 		GCachedHydraSpitComboMontage = BuildAttackMontageWithNotifies(
-			TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_SpitCombo.A_FF_Hydra_SpitCombo"),
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_SpitCombo.A_FF_Hydra_SpitCombo"),
 			1.0f, 1, { 0.32f, 0.68f, 1.04f });
 	}
 	if (!GCachedHydraBreathMontage.IsValid())
 	{
 		GCachedHydraBreathMontage = BuildAttackMontageWithNotifies(
-			TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_SpreadBreath.A_FF_Hydra_SpreadBreath"),
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_SpreadBreath.A_FF_Hydra_SpreadBreath"),
 			1.65f, 1, { 0.78f });
 	}
 	if (!GCachedHydraMeleeMontage.IsValid())
 	{
 		GCachedHydraMeleeMontage = BuildAttackMontageWithNotifies(
-			TEXT("/FantisFactory/Creatures/Drakes/Animations/A_FF_Hydra_Melee.A_FF_Hydra_Melee"),
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_Melee.A_FF_Hydra_Melee"),
 			1.15f, 1, { 0.42f });
 	}
 

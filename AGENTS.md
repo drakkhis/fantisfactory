@@ -11,20 +11,21 @@ Authoritative design & workflow files synced from Google Drive (`18P1IftwCWoui_z
 ## 1. Verified Local Environment & Paths
 
 - **Workspace Root:** `/mnt/Workspace/Antigravity/fantisfactory`
-- **Plugin Roots (3-Plugin Split — Hidden SMR Dependencies):**
-  - Core mod (`C++20`, meshes, materials, `FF_IconLibrary`, logo MIs): `/mnt/Workspace/Antigravity/fantisfactory/FantisFactory` (`/FantisFactory/...`)
-  - Hidden media pack (`Content/Audio/*`, `Movies/IntroFrames/*.jpg`, 0 shaders): `/mnt/Workspace/Antigravity/fantisfactory/FantisFactoryMedia` (`/FantisFactoryMedia/...`)
-  - Hidden icons & UI pack (`{Tier00..09,Shop,MAM}/Icons`, `Tier00/UI`, `UI/{IconsHC,IconsMono,Slides,Theme}`, 0 shaders): `/mnt/Workspace/Antigravity/fantisfactory/FantisFactoryIcons` (`/FantisFactoryIcons/...`)
+- **Plugin Roots (4-Plugin Split — Hidden SMR Dependencies):**
+  - Core mod (`C++20`, buildings/items/character meshes, materials, `FF_IconLibrary`, logo MIs): `/mnt/Workspace/Antigravity/fantisfactory/FantisFactory` (`/FantisFactory/...`)
+  - Hidden media pack (`Content/Audio/*`, `Movies/IntroFrames/*.jpg`, 0 shaders, `RequiredOnRemote: false`): `/mnt/Workspace/Antigravity/fantisfactory/FantisFactoryMedia` (`/FantisFactoryMedia/...`)
+  - Hidden icons & UI pack (`{Tier00..09,Shop,MAM}/Icons`, `Tier00/UI`, `UI/{IconsHC,IconsMono,Slides,Theme}`, 0 shaders, `RequiredOnRemote: false`): `/mnt/Workspace/Antigravity/fantisfactory/FantisFactoryIcons` (`/FantisFactoryIcons/...`)
+  - Hidden fauna pack (`Content/Creatures/*` skeletal meshes, animations, physics hitboxes, biome MIs on vanilla `MM_Creature`, 0 shaders, `RequiredOnRemote: true`): `/mnt/Workspace/Antigravity/fantisfactory/FantisFactoryFauna` (`/FantisFactoryFauna/...`)
 - **Unreal Engine `5.6.1-CSS`:** `/mnt/Workspace/UnrealEngineCSS` (`Build.sh`, `RunUAT.sh`, `UnrealEditor-Cmd`)
 - **Shared SML Starter Project (`SML 3.12.1`, `CL520140`):**
   - `/mnt/Workspace/Antigravity/SatisfactorySpaceElevatorMOD/tools/SatisfactoryModLoader` (symlinked at `tools/reference/sml`)
-  - Plugins symlinked at `tools/reference/sml/Mods/{FantisFactory,FantisFactoryMedia,FantisFactoryIcons}` -> workspace plugin directories
+  - Plugins symlinked at `tools/reference/sml/Mods/{FantisFactory,FantisFactoryMedia,FantisFactoryIcons,FantisFactoryFauna}` -> workspace plugin directories
   - **Rule:** Never alter sibling mod symlinks or SML core files inside the shared Starter Project.
 - **Windows Cross-Compilation (`msvc-wine`):** `/home/drakkhis/.local/share/msvc-wine` (`UE_WINE_MSVC`, Wine `s:` drive mapped to `SML_ROOT`)
 - **Satisfactory Game & Community Resources:** `/mnt/Games/SteamLibrary/steamapps/common/Satisfactory`
   - Vanilla JSON catalog: `CommunityResources/Docs/en-US.json` (UTF-16LE with BOM)
   - Inspection CLI: `.venv/bin/python tools/inspect_vanilla.py tier0-audit`
-- **Local Playtest Mod Install Targets (always run `./tools/deploy_local.sh` after every mod change — deploys `FantisFactory`, `FantisFactoryMedia`, `FantisFactoryIcons`, and `HudItemTooltips`):**
+- **Local Playtest Mod Install Targets (always run `./tools/deploy_local.sh` after every mod change — deploys `FantisFactory`, `FantisFactoryMedia`, `FantisFactoryIcons`, `FantisFactoryFauna`, and `HudItemTooltips`):**
   - Primary SatisSwap testing profile: `/home/drakkhis/.local/share/SatisSwap/profiles/FanyisFactory Testing/`
   - Live game `Mods/` folder (when present): `/mnt/Games/SteamLibrary/steamapps/common/Satisfactory/FactoryGame/Mods/`
 - **Modding CLI Tools (`tools/bin/`):** `ficsit`, `retoc` (+ `liboo2corelinux64.so.9`), `wwise-cli`, plus `/usr/bin/SatisfactoryModManager`
@@ -49,13 +50,14 @@ Authoritative design & workflow files synced from Google Drive (`18P1IftwCWoui_z
 
 1. **Always Inspect Local Headers First:**
    - Read actual Satisfactory and SML headers under `tools/reference/sml/Source/FactoryGame/Public/` and `tools/reference/sml/Mods/SML/Source/SML/Public/` before writing `#include`s or hooking APIs. Never guess class names or asset paths.
-2. **Keep the 3-Plugin Asset Split & `Content/` Purity Strict (Under 1 GB SMR Cap):**
-   - **Never** import new icons, UI slides/themes, audio, or intro movies into `FantisFactory/Content/`. Route assets strictly by plugin ownership:
-     - **`FantisFactory`** (`/FantisFactory/...`): C++ runtime, Static/Skeletal Meshes, Materials & PBR Textures (`5` `ShaderMapHash`es), `UI/IconLibrary/FF_IconLibrary.uasset` (stays in main mod to avoid circular `/Script/FantisFactory` dependencies), and `UI/MI_FF_UI_*Logo` + `UI/Textures/`.
-     - **`FantisFactoryMedia`** (`/FantisFactoryMedia/...`, content-only hidden SMR dependency, `0` shaders): `Content/Audio/{VO,Boombox,SFX}` and `Movies/IntroFrames/*.jpg`.
-     - **`FantisFactoryIcons`** (`/FantisFactoryIcons/...`, content-only hidden SMR dependency, `0` shaders): `Content/{Tier00..09,Shop,MAM}/Icons`, `Content/Tier00/UI`, and `Content/UI/{IconsHC,IconsMono,Slides,Theme}`.
-   - Whenever adding/modifying assets in `FantisFactoryMedia` or `FantisFactoryIcons`, run `./tools/package_asset_packs.sh [--media|--icons|--all]` before `./tools/deploy_local.sh` (only bump & re-upload a companion `.smod` on `ficsit.app` when that pack's assets actually changed; keep companion packs `0` shaders and `RequiredOnRemote: false`).
-   - Only valid Unreal `.uasset` / `.umap` files cooked/imported by Unreal Editor may reside under `Content/` of **all 3 plugins** (`FantisFactory/Content/`, `FantisFactoryMedia/Content/`, `FantisFactoryIcons/Content/`). Never put `.gitkeep`, `.md`, `.png`, or `.fbx` inside any `Content/` directory.
+2. **Keep the 4-Plugin Asset Split & `Content/` Purity Strict (Under 1 GB SMR Cap):**
+   - **Never** import new icons, UI slides/themes, audio, intro movies, or creature meshes/animations into `FantisFactory/Content/`. Route assets strictly by plugin ownership:
+     - **`FantisFactory`** (`/FantisFactory/...`): C++ runtime, building/item/character Static & Skeletal Meshes, Materials & PBR Textures (`5` `ShaderMapHash`es), `UI/IconLibrary/FF_IconLibrary.uasset` (stays in main mod to avoid circular `/Script/FantisFactory` dependencies), and `UI/MI_FF_UI_*Logo` + `UI/Textures/`.
+     - **`FantisFactoryMedia`** (`/FantisFactoryMedia/...`, content-only hidden SMR dependency, `0` shaders, `RequiredOnRemote: false`): `Content/Audio/{VO,Boombox,SFX}` and `Movies/IntroFrames/*.jpg`.
+     - **`FantisFactoryIcons`** (`/FantisFactoryIcons/...`, content-only hidden SMR dependency, `0` shaders, `RequiredOnRemote: false`): `Content/{Tier00..09,Shop,MAM}/Icons`, `Content/Tier00/UI`, and `Content/UI/{IconsHC,IconsMono,Slides,Theme}`.
+     - **`FantisFactoryFauna`** (`/FantisFactoryFauna/...`, content-only hidden SMR dependency, `0` shaders, `RequiredOnRemote: true`): `Content/Creatures/*` (Sky Dragons, Cyclops, Drakes, Hydras, and future fantasy fauna meshes, skeletons, physics assets, animations, and `MM_Creature` biome MIs).
+   - Whenever adding/modifying assets in `FantisFactoryMedia`, `FantisFactoryIcons`, or `FantisFactoryFauna`, run `./tools/package_asset_packs.sh [--media|--icons|--fauna|--all]` before `./tools/deploy_local.sh` (only bump & re-upload a companion `.smod` on `ficsit.app` when that pack's assets actually changed; keep all companion packs `0` shaders).
+   - Only valid Unreal `.uasset` / `.umap` files cooked/imported by Unreal Editor may reside under `Content/` of **all 4 plugins** (`FantisFactory/Content/`, `FantisFactoryMedia/Content/`, `FantisFactoryIcons/Content/`, `FantisFactoryFauna/Content/`). Never put `.gitkeep`, `.md`, `.png`, or `.fbx` inside any `Content/` directory.
 3. **SML Hooking & `AccessTransformers.ini` Rules:**
    - Guard all runtime hooks with `if (!WITH_EDITOR && !GIsEditor && !IsRunningCommandlet())`.
    - Terminate `SUBSCRIBE_UOBJECT_METHOD(...);` and `UNSUBSCRIBE_UOBJECT_METHOD(...);` with a trailing semicolon.

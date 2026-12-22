@@ -14,14 +14,14 @@ namespace
 constexpr int32 kCyclopsClipCount = static_cast<int32>(EFFCyclopsAnimState::Count);
 
 const TCHAR* const kCyclopsAnimPaths[kCyclopsClipCount] = {
-	TEXT("/FantisFactory/Creatures/Cyclops/Animations/A_FF_Cyclops_Idle.A_FF_Cyclops_Idle"),
-	TEXT("/FantisFactory/Creatures/Cyclops/Animations/A_FF_Cyclops_Walk.A_FF_Cyclops_Walk"),
-	TEXT("/FantisFactory/Creatures/Cyclops/Animations/A_FF_Cyclops_Run.A_FF_Cyclops_Run"),
-	TEXT("/FantisFactory/Creatures/Cyclops/Animations/A_FF_Cyclops_TurnLeft.A_FF_Cyclops_TurnLeft"),
-	TEXT("/FantisFactory/Creatures/Cyclops/Animations/A_FF_Cyclops_TurnRight.A_FF_Cyclops_TurnRight"),
-	TEXT("/FantisFactory/Creatures/Cyclops/Animations/A_FF_Cyclops_Roar.A_FF_Cyclops_Roar"),
-	TEXT("/FantisFactory/Creatures/Cyclops/Animations/A_FF_Cyclops_GetHit.A_FF_Cyclops_GetHit"),
-	TEXT("/FantisFactory/Creatures/Cyclops/Animations/A_FF_Cyclops_Death.A_FF_Cyclops_Death"),
+	TEXT("/FantisFactoryFauna/Creatures/Cyclops/Animations/A_FF_Cyclops_Idle.A_FF_Cyclops_Idle"),
+	TEXT("/FantisFactoryFauna/Creatures/Cyclops/Animations/A_FF_Cyclops_Walk.A_FF_Cyclops_Walk"),
+	TEXT("/FantisFactoryFauna/Creatures/Cyclops/Animations/A_FF_Cyclops_Run.A_FF_Cyclops_Run"),
+	TEXT("/FantisFactoryFauna/Creatures/Cyclops/Animations/A_FF_Cyclops_TurnLeft.A_FF_Cyclops_TurnLeft"),
+	TEXT("/FantisFactoryFauna/Creatures/Cyclops/Animations/A_FF_Cyclops_TurnRight.A_FF_Cyclops_TurnRight"),
+	TEXT("/FantisFactoryFauna/Creatures/Cyclops/Animations/A_FF_Cyclops_Roar.A_FF_Cyclops_Roar"),
+	TEXT("/FantisFactoryFauna/Creatures/Cyclops/Animations/A_FF_Cyclops_GetHit.A_FF_Cyclops_GetHit"),
+	TEXT("/FantisFactoryFauna/Creatures/Cyclops/Animations/A_FF_Cyclops_Death.A_FF_Cyclops_Death"),
 };
 
 TWeakObjectPtr<UAnimSequence> GGlobalCyclopsClips[kCyclopsClipCount];

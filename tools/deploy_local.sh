@@ -48,7 +48,7 @@ deploy_plugin() {
 
 deploy_plugin "FantisFactory" "${ZIP_CANDIDATE}"
 
-for pack in FantisFactoryMedia FantisFactoryIcons; do
+for pack in FantisFactoryMedia FantisFactoryIcons FantisFactoryFauna; do
   PACK_ZIP="$(find_plugin_zip "${pack}" \
     "${DIST_DIR}/${pack}-Windows.zip" || true)"
   if [[ -n "${PACK_ZIP}" && -f "${PACK_ZIP}" ]]; then
