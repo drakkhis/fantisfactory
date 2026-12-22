@@ -152,9 +152,14 @@ AFFBuildableSteamTurbine::AFFBuildableSteamTurbine()
 	mClearanceData.Add(MoveTemp(Clearance));
 }
 
-const TCHAR* AFFBuildableSteamTurbine::GetTurbineLoopAudioAssetPath() const
+const TCHAR* AFFBuildableSteamTurbine::GetTurbinePlayEventPath() const
 {
-	return TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_SteamTurbine_Active_Loop.SW_FF_SteamTurbine_Active_Loop");
+	return TEXT("/Game/WwiseAudio/Events/Buildable/Factory/Generator/Generator_Coal/MixDown/Play_B_Generator_Coal_MixDown_TurbineLoop.Play_B_Generator_Coal_MixDown_TurbineLoop");
+}
+
+const TCHAR* AFFBuildableSteamTurbine::GetTurbineStopEventPath() const
+{
+	return TEXT("/Game/WwiseAudio/Events/Buildable/Factory/Generator/Generator_Coal/MixDown/Stop_B_Generator_Coal_MixDown_TurbineLoop.Stop_B_Generator_Coal_MixDown_TurbineLoop");
 }
 
 void AFFBuildableSteamTurbine::ConfigureCDOVisualsFor(AFFBuildableSteamTurbine* TargetCDO)
@@ -287,11 +292,7 @@ void AFFBuildableSteamTurbine::BeginPlay()
 void AFFBuildableSteamTurbine::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 #if !UE_SERVER
-	if (IsValid(mTurbineAudioComp))
-	{
-		FFantisAudioPatcher::StopTrackedLoop(mTurbineAudioComp.Get(), 0.1f);
-		mTurbineAudioComp = nullptr;
-	}
+	FFantisAudioPatcher::StopNativeWwiseLoop(this, GetTurbineStopEventPath());
 #endif
 	Super::EndPlay(EndPlayReason);
 }
@@ -316,32 +317,14 @@ void AFFBuildableSteamTurbine::Tick(float DeltaSeconds)
 					: FRotator(0.0f, 0.0f, mFlywheelAngleDeg));
 		}
 
-		float VolScale = 0.0f;
-		float PitchScale = 1.0f;
-		FantisAudioCore::ComputeTurbineAudioParams(mCurrentFlywheelDegPerSec, MaxDegPerSec, VolScale, PitchScale);
-		if (VolScale > 0.01f)
-		{
-			if (!IsValid(mTurbineAudioComp))
-			{
-				mTurbineAudioComp = FFantisAudioPatcher::CreateTrackedLoop(
-					this,
-					mBodyMesh.Get(),
-					GetTurbineLoopAudioAssetPath(),
-					EFantisAudioBus::GeneratorCoal,
-					EFantisAttenuationPreset::MachineLarge,
-					0.90f,
-					false);
-			}
-			if (IsValid(mTurbineAudioComp))
-			{
-				FFantisAudioPatcher::UpdateTrackedLoop(mTurbineAudioComp.Get(), VolScale, PitchScale);
-			}
-		}
-		else if (IsValid(mTurbineAudioComp))
-		{
-			FFantisAudioPatcher::StopTrackedLoop(mTurbineAudioComp.Get(), 0.40f);
-			mTurbineAudioComp = nullptr;
-		}
+		// Active-only native vanilla Wwise turbine loop (100% silent when stopped/idle or out of significance).
+		const bool bShouldPlayAudio = GetIsSignificant() && (mCurrentFlywheelDegPerSec > 2.0f);
+		FFantisAudioPatcher::UpdateNativeWwiseLoop(
+			this,
+			mBodyMesh.Get(),
+			GetTurbinePlayEventPath(),
+			GetTurbineStopEventPath(),
+			bShouldPlayAudio);
 	}
 #endif
 }
@@ -450,7 +433,12 @@ void AFFBuildableAstralSteamDynamo::ConfigureAstralCDOVisuals()
 	ConfigureCDOVisualsFor(GetMutableDefault<AFFBuildableAstralSteamDynamo>());
 }
 
-const TCHAR* AFFBuildableAstralSteamDynamo::GetTurbineLoopAudioAssetPath() const
+const TCHAR* AFFBuildableAstralSteamDynamo::GetTurbinePlayEventPath() const
 {
-	return TEXT("/FantisFactoryMedia/Audio/SFX/Machines/SW_FF_AetherCapacitor_Idle_Loop.SW_FF_AetherCapacitor_Idle_Loop");
+	return TEXT("/Game/WwiseAudio/Events/Buildable/Factory/Generator/Generator_GeoThermal/Play_GeoThermal_Turbine_Loop.Play_GeoThermal_Turbine_Loop");
+}
+
+const TCHAR* AFFBuildableAstralSteamDynamo::GetTurbineStopEventPath() const
+{
+	return TEXT("/Game/WwiseAudio/Events/Buildable/Factory/Generator/Generator_GeoThermal/Stop_GeoThermal_Turbine_Loop.Stop_GeoThermal_Turbine_Loop");
 }

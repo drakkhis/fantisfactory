@@ -35,7 +35,8 @@ public:
 
 protected:
 	static void ConfigureCDOVisualsFor(AFFBuildableSteamTurbine* TargetCDO);
-	virtual const TCHAR* GetTurbineLoopAudioAssetPath() const;
+	virtual const TCHAR* GetTurbinePlayEventPath() const;
+	virtual const TCHAR* GetTurbineStopEventPath() const;
 
 	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|SteamPower")
 	TObjectPtr<UStaticMeshComponent> mBodyMesh;
@@ -65,9 +66,6 @@ private:
 
 	float mCurrentFlywheelDegPerSec = 0.0f;
 	float mFlywheelAngleDeg = 0.0f;
-
-	UPROPERTY(Transient)
-	TObjectPtr<UAudioComponent> mTurbineAudioComp;
 };
 
 /**
@@ -103,5 +101,6 @@ public:
 	static void ConfigureAstralCDOVisuals();
 
 protected:
-	virtual const TCHAR* GetTurbineLoopAudioAssetPath() const override;
+	virtual const TCHAR* GetTurbinePlayEventPath() const override;
+	virtual const TCHAR* GetTurbineStopEventPath() const override;
 };

@@ -1307,6 +1307,8 @@ struct FFantisAnimatedAttachment
 	float PhaseSec = 0.0f;
 	float AngleDeg = 0.0f;
 	float SpeedBlend = 0.0f;
+	float PrevAudioPhase = 0.0f;
+	bool bAudioPhaseInitialized = false;
 };
 
 TArray<FFantisAnimatedAttachment> GAnimatedAttachments;
@@ -8155,11 +8157,33 @@ bool TickVisualAnimations(float DeltaTime)
 
 		case EAnimatedVisualKind::GrandAssemblerCams:
 		{
-			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
-			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const bool bProducing = (Factory && Factory->IsProducing());
+			const float TargetBlend = bProducing ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.5f);
+			const float PrevAngle = Entry.AngleDeg;
 			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 110.0f * Entry.SpeedBlend * Dt, 360.0f);
 			NewRot.Roll = Entry.AngleDeg;
+			if (bProducing && Entry.SpeedBlend > 0.35f)
+			{
+				if (Entry.bAudioPhaseInitialized)
+				{
+					if (Entry.AngleDeg < PrevAngle || (PrevAngle < 180.0f && Entry.AngleDeg >= 180.0f))
+					{
+						FFantisAudioPatcher::PlayGrandAssemblerCamCue(Factory, 0);
+					}
+					if (PrevAngle < 90.0f && Entry.AngleDeg >= 90.0f)
+					{
+						FFantisAudioPatcher::PlayGrandAssemblerCamCue(Factory, 1);
+					}
+				}
+				Entry.PrevAudioPhase = Entry.AngleDeg;
+				Entry.bAudioPhaseInitialized = true;
+			}
+			else
+			{
+				Entry.bAudioPhaseInitialized = false;
+			}
 			break;
 		}
 
@@ -8617,11 +8641,36 @@ bool TickVisualAnimations(float DeltaTime)
 		{
 			bComposeInBaseSpace = true;
 			NewLoc = FVector::ZeroVector;
-			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
-			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
+			AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
+			const bool bProducing = (Factory && Factory->IsProducing());
+			const float TargetBlend = bProducing ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 3.2f);
-			const float Wave = FMath::Sin(3.4f * Entry.PhaseSec);
+			const float CurPhase = FMath::Fmod(3.4f * Entry.PhaseSec, TWO_PI);
+			const float Wave = FMath::Sin(CurPhase);
 			NewLoc.Z = Entry.SpeedBlend * (-4.0f + 26.0f * Wave);
+			if (bProducing && Entry.SpeedBlend > 0.35f)
+			{
+				if (Entry.bAudioPhaseInitialized)
+				{
+					const float PrevPhase = Entry.PrevAudioPhase;
+					constexpr float kImpactRad = 1.5f * PI;
+					constexpr float kLiftRad = 0.35f * PI;
+					if (PrevPhase < kImpactRad && CurPhase >= kImpactRad)
+					{
+						FFantisAudioPatcher::PlayShapingMillStroke(Factory, true);
+					}
+					if (PrevPhase < kLiftRad && CurPhase >= kLiftRad)
+					{
+						FFantisAudioPatcher::PlayShapingMillStroke(Factory, false);
+					}
+				}
+				Entry.PrevAudioPhase = CurPhase;
+				Entry.bAudioPhaseInitialized = true;
+			}
+			else
+			{
+				Entry.bAudioPhaseInitialized = false;
+			}
 			break;
 		}
 
@@ -9374,6 +9423,7 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 			O.bOverrideProductionIndicatorTransform = true;
 			O.ProductionIndicatorRelativeLocation = FVector(-225.0, -365.0, 455.0);
 			O.bDisableVatVfx = true;
+			O.bDisableVatSfx = true;
 			O.bVerifyLadderOverlap = true;
 			O.bOverrideLadderTransform = true;
 			O.LadderRelativeLocation = FVector(265.0, 195.0, 310.0);
@@ -10207,6 +10257,7 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		O.HideVanillaMeshNames = { TEXT("SM_VAT_Manufacturer") };
 		O.bSuppressDecoratorFogPlanes = true;
 		O.bDisableVatVfx = true;
+		O.bDisableVatSfx = true;
 		O.bVerifyLadderOverlap = true;
 		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
 		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
@@ -11830,7 +11881,6 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		O.HideVanillaMeshNames = { TEXT("SM_Blender_VAT"), TEXT("SM_Blender_Mixer_01") };
 		O.SuppressVfxPropertyNames = { TEXT("mFluidParticles_01"), TEXT("mSplash_VFX"), TEXT("mLiquidMesh") };
 		O.bDisableVatVfx = true;
-		O.bDisableVatSfx = true;
 		O.bSuppressDecoratorFogPlanes = true;
 		O.bVerifyLadderOverlap = true;
 		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
@@ -11984,7 +12034,6 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		O.HiddenVfxProxyMeshPath = TEXT("/FantisFactory/Tier09/Meshes/SM_FF_CelestialAltar_VfxProxy.SM_FF_CelestialAltar_VfxProxy");
 		O.HideVanillaMeshNames = { TEXT("SM_VAT_Converter") };
 		O.bDisableVatVfx = true;
-		O.bDisableVatSfx = true;
 		O.bSuppressDecoratorFogPlanes = true;
 		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
 		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
@@ -12061,28 +12110,8 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		Items.Add(MoveTemp(O));
 	}
 
-	static const FName kVatSfxDisabledIds[] = {
-		FName(TEXT("Stage0_StoneBloomery")),
-		FName(TEXT("Stage0_TimberSawmill")),
-		FName(TEXT("Stage0_HearthBurner")),
-		FName(TEXT("Stage0_HubHearthBurner")),
-		FName(TEXT("Stage2_CobbleGearMason")),
-		FName(TEXT("Stage3_BrassFoundry")),
-		FName(TEXT("Stage3_WaterWheelPump")),
-		FName(TEXT("Stage4_ClockworkGrandAssembler")),
-	};
-	for (FFantisVisualOverride& Item : Items)
-	{
-		for (const FName DisableId : kVatSfxDisabledIds)
-		{
-			if (Item.Id == DisableId)
-			{
-				Item.bDisableVatSfx = true;
-				break;
-			}
-		}
-	}
-
+	// Vanilla VAT SFX stays enabled across reskinned machines so Coffee Stain's dynamic mechanical
+	// audio (startup, production cycle strokes, shutdown, silent idle) plays natively.
 	return Items;
 	}();
 	return Overrides;
@@ -18308,24 +18337,22 @@ bool FFantisVisualPatcher::PatchSkeletalMeshComponent(USkeletalMeshComponent* Sk
 		return false;
 	}
 
-	const bool bNeedsHide = SkelComp->IsVisible()
-		|| !SkelComp->bHiddenInGame
-		|| SkelComp->bRenderInMainPass
+	const bool bNeedsHide = SkelComp->bRenderInMainPass
 		|| SkelComp->CastShadow
 		|| SkelComp->GetCollisionEnabled() != ECollisionEnabled::NoCollision
 		|| SkelComp->GetGenerateOverlapEvents()
-		|| !SkelComp->GetRelativeScale3D().IsNearlyZero(0.001f);
+		|| !SkelComp->GetRelativeScale3D().IsNearlyZero(0.001f)
+		|| SkelComp->VisibilityBasedAnimTickOption != EVisibilityBasedAnimTickOption::AlwaysTickPose;
 
-	SkelComp->SetVisibility(false, true);
-	SkelComp->SetHiddenInGame(true, true);
-	SkelComp->SetCastShadow(false);
-	SkelComp->bCastDynamicShadow = false;
-	SkelComp->bCastStaticShadow = false;
+	// Strip all render passes, shadows, collision, and zero scale so 0 triangles draw,
+	// while keeping visibility & AlwaysTickPose intact so vanilla Wwise AnimNotify SFX
+	// continues firing cleanly (AFGBuildableFactory toggles component ticking by significance).
+	HideMeshRenderPassKeepVisibility(SkelComp);
 	SkelComp->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
 	SkelComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	SkelComp->SetGenerateOverlapEvents(false);
 	SkelComp->SetRelativeScale3D(FVector::ZeroVector);
-	HideMeshRenderPassOnly(SkelComp);
+	SkelComp->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPose;
 	return bNeedsHide;
 }
 

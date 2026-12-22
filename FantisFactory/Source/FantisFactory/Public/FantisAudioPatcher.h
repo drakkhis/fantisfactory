@@ -165,6 +165,19 @@ public:
 		UAudioComponent* Comp,
 		float FadeOutSec = 0.25f);
 
+	/** Plays or stops a native vanilla Wwise looping UAkAudioEvent on a custom C++ actor (active-only). */
+	static void UpdateNativeWwiseLoop(
+		AActor* Owner,
+		USceneComponent* AttachTo,
+		const TCHAR* PlayEventPath,
+		const TCHAR* StopEventPath,
+		bool bShouldPlay);
+
+	/** Stops and cleans up any active native Wwise loop tracked for Owner. */
+	static void StopNativeWwiseLoop(
+		AActor* Owner,
+		const TCHAR* StopEventPath = nullptr);
+
 	static EFantisMixtapeId ResolveCustomMixtapeId(const UClass* TapeClass);
 	static int32 GetCustomTapeTrackCount(EFantisMixtapeId TapeId);
 	static const TCHAR* GetCustomTapeTrackPath(EFantisMixtapeId TapeId, int32 SongIndex);
@@ -179,6 +192,13 @@ public:
 	static void PlaySpellDetonateSFX(UWorld* World, const FVector& Location, EFantisSpellElement Element, bool bIsClusterSub = false);
 	static void PlayGrimoireDetonateTriggerSFX(UWorld* World, const FVector& Location, bool bIs2D = false);
 
+	/** Animation-synced acoustic foley for Guild Shaping Mill (Build_ConstructorMk1). */
+	static void PlayShapingMillStroke(AFGBuildableFactory* Factory, bool bIsImpact);
+
+	/** Animation-synced horological foley for Clockwork Grand Assembler (Build_ManufacturerMk1).
+	 *  CueKind: 0 = Brass escapement tick (0/180 deg), 1 = Heavy brass cam-press lock (90 deg). */
+	static void PlayGrandAssemblerCamCue(AFGBuildableFactory* Factory, int32 CueKind);
+
 private:
 #if !UE_SERVER
 	static void ScrubTradingPostRocketNotifies();
@@ -188,10 +208,8 @@ private:
 		const FVector& Location,
 		UWorld* World);
 	static bool OnAudioRefreshTick(float DeltaTime);
-	static void HandleFactoryStateRefresh(AFGBuildableFactory* Factory, bool bShouldBeActive);
+	static void HandleFactoryStateRefresh(AFGBuildableFactory* Factory, bool bShouldBeActive, bool bPlayLifecycleOneShot = true);
 	static void HandleFactoryStop(AFGBuildableFactory* Factory);
-	static void HandleBeltStart(AFGBuildableConveyorBelt* Belt);
-	static void HandleBeltRefresh(AFGBuildableConveyorBelt* Belt, const FVector& ListenerLoc);
 	static void HandleBoomboxStart(AFGBoomBoxPlayer* Player, int32 SongIndex, int32 OffsetMs);
 	static void HandleBoomboxStop(AFGBoomBoxPlayer* Player);
 	static void HandleBoomboxModeChanged(AFGBoomBoxPlayer* Player);

@@ -545,7 +545,7 @@ void AFFBuildableWindmill::Tick(float DeltaSeconds)
 		float VolScale = 0.0f;
 		float PitchScale = 1.0f;
 		FantisAudioCore::ComputeWindmillAudioParams(mCurrentSpinDegPerSec, 85.0f, VolScale, PitchScale);
-		if (VolScale > 0.01f)
+		if (GetIsSignificant() && VolScale > 0.01f)
 		{
 			if (!IsValid(mWindmillAudioComp))
 			{
@@ -555,7 +555,7 @@ void AFFBuildableWindmill::Tick(float DeltaSeconds)
 					GetWindmillLoopAudioAssetPath(),
 					EFantisAudioBus::GeneratorBiomass,
 					EFantisAttenuationPreset::MachineMedium,
-					0.80f,
+					0.72f,
 					false);
 			}
 			if (IsValid(mWindmillAudioComp))
