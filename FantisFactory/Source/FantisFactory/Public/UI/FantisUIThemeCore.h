@@ -51,7 +51,90 @@ namespace Palette
 	inline constexpr uint32_t kSepiaInkHex       = 0x23170Eu; // Text (On Parchment)
 	inline constexpr uint32_t kCrimsonElixirHex  = 0xD92B3Au; // Health Elixir Tube
 	inline constexpr uint32_t kDarkShadowHex     = 0x0F0A08u; // Recessed Cavity / Tube Interior
+	inline constexpr uint32_t kConsoleBrightHex  = 0xFFF7E6u; // Launch Console Active Instruction
+	inline constexpr uint32_t kConsoleReadoutHex = 0xF2DC9Eu; // Launch Console Log / Value Readout
+	inline constexpr uint32_t kSwitchBronzeHex   = 0x947047u; // Launch Console Brass Switch Plate
+	inline constexpr uint32_t kLaunchGlowHex     = 0xFFC740u; // Launch Console Warm Amber Glow
 } // namespace Palette
+
+// Shared Theme Tokens (Borders, Surfaces, 9-Slice Margins, Accents, Typography Hierarchy)
+namespace Tokens
+{
+	struct FMargin4
+	{
+		float Left = 0.0f;
+		float Top = 0.0f;
+		float Right = 0.0f;
+		float Bottom = 0.0f;
+	};
+
+	struct FShadowSpec
+	{
+		float OffsetX = 0.0f;
+		float OffsetY = 0.0f;
+		FLinearRGBA Color{0.0f, 0.0f, 0.0f, 0.0f};
+	};
+
+	// Standardized 9-slice border margins across core screens
+	inline constexpr FMargin4 kMarginPanel{0.08f, 0.08f, 0.08f, 0.08f};
+	inline constexpr FMargin4 kMarginInset{0.10f, 0.10f, 0.10f, 0.10f};
+	inline constexpr FMargin4 kMarginBar{0.08f, 0.22f, 0.08f, 0.22f};
+	inline constexpr FMargin4 kMarginHeader{0.12f, 0.25f, 0.12f, 0.25f};
+	inline constexpr FMargin4 kMarginControl{0.10f, 0.22f, 0.10f, 0.22f};
+	inline constexpr FMargin4 kMarginSlot{0.18f, 0.18f, 0.18f, 0.18f};
+	inline constexpr FMargin4 kMarginTube{0.10f, 0.22f, 0.10f, 0.22f};
+	inline constexpr FMargin4 kMarginTubeFill{0.08f, 0.20f, 0.08f, 0.20f};
+	inline constexpr FMargin4 kMarginSlider{0.10f, 0.25f, 0.10f, 0.25f};
+	inline constexpr FMargin4 kMarginHotbar{0.10f, 0.20f, 0.10f, 0.20f};
+	inline constexpr FMargin4 kMarginCatalog{0.12f, 0.12f, 0.12f, 0.12f};
+	inline constexpr FMargin4 kMarginBanner{0.14f, 0.22f, 0.14f, 0.22f};
+	inline constexpr FMargin4 kMarginHatch{0.12f, 0.28f, 0.12f, 0.28f};
+	inline constexpr FMargin4 kMarginNotice{0.10f, 0.16f, 0.10f, 0.16f};
+	inline constexpr FMargin4 kMarginSpireCard{0.08f, 0.14f, 0.08f, 0.14f};
+	inline constexpr FMargin4 kEquipmentFramePadding{16.0f, 14.0f, 16.0f, 14.0f};
+
+	// Standardized opacity thresholds & state alphas
+	inline constexpr float kZeroOpacityThreshold = 0.05f;
+	inline constexpr float kDimmedTextLiftOpacity = 0.92f;
+	inline constexpr float kOverlayHoverAlpha = 0.24f;
+	inline constexpr float kDividerAlpha = 0.85f;
+	inline constexpr float kBezelTintAlpha = 0.90f;
+	inline constexpr float kLedTintAlpha = 0.45f;
+	inline constexpr float kLightBarTintAlpha = 0.16f;
+	inline constexpr float kGlowingButtonGlowAlpha = 0.16f;
+	inline constexpr float kShadeTintAlpha = 0.16f;
+	inline constexpr float kSilhouetteTintAlpha = 0.55f;
+	inline constexpr float kContentBackingAlpha = 0.95f;
+	inline constexpr float kAltContentBackingAlpha = 0.92f;
+
+	// Typography hierarchy (Linear RGBA)
+	[[nodiscard]] inline FLinearRGBA TextTitleGold(const float Alpha = 1.0f) noexcept       { return HexToLinearRGBA(Palette::kBurnishedGoldHex, Alpha); }
+	[[nodiscard]] inline FLinearRGBA TextSubHeaderGold(const float Alpha = 0.96f) noexcept  { return HexToLinearRGBA(Palette::kBurnishedGoldHex, Alpha); }
+	[[nodiscard]] inline FLinearRGBA TextBodyOnWood(const float Alpha = 1.0f) noexcept      { return HexToLinearRGBA(Palette::kIvoryGoldHex, Alpha); }
+	[[nodiscard]] inline FLinearRGBA TextMutedOnWood(const float Alpha = kDimmedTextLiftOpacity) noexcept { return HexToLinearRGBA(Palette::kMutedParchmentHex, Alpha); }
+	[[nodiscard]] inline FLinearRGBA TextBodyOnParchment(const float Alpha = 1.0f) noexcept { return HexToLinearRGBA(Palette::kSepiaInkHex, Alpha); }
+	[[nodiscard]] inline FLinearRGBA TextConsoleBright(const float Alpha = 1.0f) noexcept   { return HexToLinearRGBA(Palette::kConsoleBrightHex, Alpha); }
+	[[nodiscard]] inline FLinearRGBA TextConsoleReadout(const float Alpha = 1.0f) noexcept  { return HexToLinearRGBA(Palette::kConsoleReadoutHex, Alpha); }
+
+	// Accent & chrome tints (Linear RGBA)
+	[[nodiscard]] inline FLinearRGBA AccentBrass(const float Alpha = 1.0f) noexcept         { return HexToLinearRGBA(Palette::kAntiqueBrassHex, Alpha); }
+	[[nodiscard]] inline FLinearRGBA AccentGold(const float Alpha = 1.0f) noexcept          { return HexToLinearRGBA(Palette::kBurnishedGoldHex, Alpha); }
+	[[nodiscard]] inline FLinearRGBA AccentBronzeBadge(const float Alpha = 1.0f) noexcept   { return HexToLinearRGBA(Palette::kWarmBronzeSelHex, Alpha); }
+	[[nodiscard]] inline FLinearRGBA AccentAether(const float Alpha = 1.0f) noexcept        { return HexToLinearRGBA(Palette::kAetherCyanHex, Alpha); }
+	[[nodiscard]] inline FLinearRGBA AccentEmber(const float Alpha = 1.0f) noexcept         { return HexToLinearRGBA(Palette::kEmberAmberHex, Alpha); }
+	[[nodiscard]] inline FLinearRGBA ChromeShadeTint() noexcept                             { return HexToLinearRGBA(Palette::kAgedOakHex, kShadeTintAlpha); }
+	[[nodiscard]] inline FLinearRGBA SwitchPanelBronze() noexcept                           { return HexToLinearRGBA(Palette::kSwitchBronzeHex, 1.0f); }
+	[[nodiscard]] inline FLinearRGBA LaunchLeverLit() noexcept                              { return FLinearRGBA{1.08f, 0.98f, 0.82f, 1.0f}; }
+	[[nodiscard]] inline FLinearRGBA LaunchLeverDim() noexcept                              { return FLinearRGBA{0.75f, 0.65f, 0.52f, 1.0f}; }
+	[[nodiscard]] inline FLinearRGBA LaunchAmberGlow(const float Alpha) noexcept            { return HexToLinearRGBA(Palette::kLaunchGlowHex, Alpha); }
+	[[nodiscard]] inline FLinearRGBA SlimPromptBacking(const float Alpha = 0.84f) noexcept  { return HexToLinearRGBA(Palette::kSmokedWalnutHex, Alpha); }
+	[[nodiscard]] inline FLinearRGBA SlimKeycapBrass(const float Alpha = 0.96f) noexcept    { return HexToLinearRGBA(Palette::kWarmBronzeSelHex, Alpha); }
+
+	// Text shadow hierarchy
+	inline constexpr FShadowSpec kShadowSubtle{1.0f, 1.0f, {0.0f, 0.0f, 0.0f, 0.88f}};
+	inline constexpr FShadowSpec kShadowHeading{1.5f, 1.5f, {0.0f, 0.0f, 0.0f, 0.92f}};
+	inline constexpr FShadowSpec kShadowHero{2.0f, 2.0f, {0.0f, 0.0f, 0.0f, 0.95f}};
+} // namespace Tokens
 
 enum class EFFUIWidgetRole : uint8_t
 {
@@ -119,6 +202,273 @@ enum class EFFUIWidgetRole : uint8_t
 	return false;
 }
 
+[[nodiscard]] inline bool StartsWithCaseSensitive(std::string_view Haystack, std::string_view Prefix) noexcept
+{
+	return Haystack.size() >= Prefix.size() && Haystack.substr(0, Prefix.size()) == Prefix;
+}
+
+[[nodiscard]] inline bool EqualsIgnoreCase(std::string_view A, std::string_view B) noexcept
+{
+	if (A.size() != B.size())
+	{
+		return false;
+	}
+	for (size_t i = 0; i < A.size(); ++i)
+	{
+		if (std::tolower(static_cast<unsigned char>(A[i])) != std::tolower(static_cast<unsigned char>(B[i])))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
+ * Returns true ONLY for vanilla Satisfactory FactoryGame asset packages.
+ * Explicitly rejects /SML/, /HudItemTooltips/, /FantisFactory*, /Engine/, /Script/,
+ * and every third-party mod mount point.
+ */
+[[nodiscard]] inline bool IsVanillaFactoryGamePackage(std::string_view PackagePath) noexcept
+{
+	return StartsWithCaseSensitive(PackagePath, "/Game/FactoryGame/");
+}
+
+/**
+ * Returns true for compact HUD keybind/shortcut tiles, bottom inventory/build
+ * interaction-hint cards, HUD ammo/equipment/box blocks, hotbar indicators,
+ * pickup/build-mode bars, and compact notifications that MUST stay compact
+ * vanilla (never receiving ornate brass-framed multi-slot card/panel brushes).
+ */
+[[nodiscard]] inline bool IsCompactHudOrHintWidgetClass(std::string_view ClassName) noexcept
+{
+	return ContainsCaseInsensitive(ClassName, "Widget_KeyShortcuts")
+		|| ContainsCaseInsensitive(ClassName, "Widget_KeyhintTooltip")
+		|| ContainsCaseInsensitive(ClassName, "Widget_HintContainer")
+		|| ContainsCaseInsensitive(ClassName, "Widget_Hint")
+		|| ContainsCaseInsensitive(ClassName, "Widget_ButtonHint")
+		|| ContainsCaseInsensitive(ClassName, "Widget_BottomBarButtonHint")
+		|| ContainsCaseInsensitive(ClassName, "Widget_AutoButtonHint")
+		|| ContainsCaseInsensitive(ClassName, "Widget_ComboButtonHintBar")
+		|| ContainsCaseInsensitive(ClassName, "Widget_WideButtonHint")
+		|| ContainsCaseInsensitive(ClassName, "BPW_OnboardingHint")
+		|| ContainsCaseInsensitive(ClassName, "BPW_PlayerList_ButtonHint")
+		|| ContainsCaseInsensitive(ClassName, "BPW_HUD_ESlot_")
+		|| ContainsCaseInsensitive(ClassName, "Widget_HUDBox")
+		|| ContainsCaseInsensitive(ClassName, "BPW_HUDBox_")
+		|| ContainsCaseInsensitive(ClassName, "BPW_HandEquipmentSwap")
+		|| ContainsCaseInsensitive(ClassName, "BPW_EquipmentSwap_Icon")
+		|| ContainsCaseInsensitive(ClassName, "Widget_PickupIndicator")
+		|| ContainsCaseInsensitive(ClassName, "BPW_PickupBar")
+		|| ContainsCaseInsensitive(ClassName, "Widget_HotbarIndicator")
+		|| ContainsCaseInsensitive(ClassName, "Widget_HotbarNotification")
+		|| ContainsCaseInsensitive(ClassName, "Widget_BuildMode")
+		|| ContainsCaseInsensitive(ClassName, "BPW_BuildMode_")
+		|| ContainsCaseInsensitive(ClassName, "Widget_DismantleMode")
+		|| ContainsCaseInsensitive(ClassName, "BPW_CustomiserHUD")
+		|| ContainsCaseInsensitive(ClassName, "BPW_WeaponAimCircle")
+		|| ContainsCaseInsensitive(ClassName, "BPW_Crosshair")
+		|| ContainsCaseInsensitive(ClassName, "BPW_HUDNotifiaction")
+		|| ContainsCaseInsensitive(ClassName, "BPW_HUDNotification_")
+		|| ContainsCaseInsensitive(ClassName, "BPW_AutosaveNotification")
+		|| ContainsCaseInsensitive(ClassName, "BPW_CopyNotification")
+		|| ContainsCaseInsensitive(ClassName, "Widget_InventoryAddNotification")
+		|| ContainsCaseInsensitive(ClassName, "Widget_ItemNotification");
+}
+
+/**
+ * Returns true if a widget class belongs to Main/Pause/Options Menus, SML, Mod Options,
+ * HudItemTooltips, FantisFactory custom widgets, compact HUD/keybind/hint tiles, or any
+ * third-party mod and MUST NEVER receive opt-in Steampunk card/panel visual restyling.
+ */
+[[nodiscard]] inline bool IsExcludedFromSteampunkTheme(
+	std::string_view PackagePath,
+	std::string_view ClassName) noexcept
+{
+	if (!IsVanillaFactoryGamePackage(PackagePath))
+	{
+		return true;
+	}
+	if (StartsWithCaseSensitive(PackagePath, "/Game/FactoryGame/Interface/UI/Menu/"))
+	{
+		return true;
+	}
+	if (IsCompactHudOrHintWidgetClass(ClassName))
+	{
+		return true;
+	}
+	if (ContainsCaseInsensitive(ClassName, "FFPresentationSlideWidget")
+		|| ContainsCaseInsensitive(ClassName, "Widget_Mod")
+		|| ContainsCaseInsensitive(ClassName, "Widget_CP_")
+		|| ContainsCaseInsensitive(ClassName, "BP_ConfigProperty")
+		|| ContainsCaseInsensitive(ClassName, "BP_PauseWidget")
+		|| ContainsCaseInsensitive(ClassName, "BP_MainMenuWidget")
+		|| ContainsCaseInsensitive(ClassName, "BP_MenuBase")
+		|| ContainsCaseInsensitive(ClassName, "Widget_FrontEnd_")
+		|| ContainsCaseInsensitive(ClassName, "Widget_SubMenuBackground")
+		|| ContainsCaseInsensitive(ClassName, "Widget_SessionSettings")
+		|| ContainsCaseInsensitive(ClassName, "BPW_Options")
+		|| ContainsCaseInsensitive(ClassName, "Widget_Options")
+		|| ContainsCaseInsensitive(ClassName, "HudItemTooltip")
+		|| ContainsCaseInsensitive(ClassName, "ProjectAssemblyLaunch")
+		|| ContainsCaseInsensitive(ClassName, "PA_Launch_")
+		|| ContainsCaseInsensitive(ClassName, "GameEndCredits")
+		|| ContainsCaseInsensitive(ClassName, "Widget_Credits"))
+	{
+		return true;
+	}
+	return false;
+}
+
+/**
+ * Returns true ONLY for BPW_OptionsCheckbox_C reused inside in-game FactoryGame screens
+ * (e.g. "Only Show Affordable Recipes" in Crafting Bench or Dimensional Depot filters).
+ * Callers MUST still verify that every enclosing ancestor widget (Depth >= 1) is an eligible
+ * in-game FactoryGame widget so Options/Pause/Main/SML menus remain 100% untouched.
+ */
+[[nodiscard]] inline bool IsInGameEmbeddedOptionsCheckbox(
+	std::string_view PackagePath,
+	std::string_view ClassName) noexcept
+{
+	return IsVanillaFactoryGamePackage(PackagePath)
+		&& ContainsCaseInsensitive(ClassName, "BPW_OptionsCheckbox");
+}
+
+/**
+ * Returns true ONLY for verified static panel/chassis UI materials that carry no animation
+ * or gameplay readout and can be safely replaced with 9-slice Steampunk wood brushes
+ * (while snapshotting the original UMaterialInterface* for lossless OFF restore).
+ * All dynamic/functional shaders (MM_UI_InventorySlot, Radial_Circle_Material,
+ * MM_UI_CompassLine, Material_UI_MapFog, MM_UI_OverclockingSlider, MM_UI_FilledGraph,
+ * MM_UI_FluidOrb, MM_UI_AOClock_*, MM_UI_MAMResearching, etc.) return false.
+ */
+[[nodiscard]] inline bool IsReplaceableStaticChassisMaterial(std::string_view ResourceName) noexcept
+{
+	if (ResourceName.empty())
+	{
+		return false;
+	}
+	static constexpr std::array<std::string_view, 16> kStaticChassisMaterials = {
+		"MM_UI_CraftBench_CraftPanel",
+		"MM_UI_PlayerStorageBG",
+		"MI_UI_ManufacturerBG",
+		"MI_UI_GeneratorBG",
+		"MI_UI_HUBBG",
+		"MI_UI_SinkBG",
+		"MI_UI_BGDronePort",
+		"MI_UI_TruckStFluidBG",
+		"MI_UI_BGFreightCarFluid",
+		"MI_UI_BGPipeInspector",
+		"MI_UI_PowerGraphBG",
+		"MI_UI_PwrSwitchBG",
+		"MI_UI_SpaceElevatorBG",
+		"MI_UI_ExtractorBG",
+		"MM_UI_BGGrayscale",
+		"Material_MenuBackground",
+	};
+	for (const std::string_view Allowed : kStaticChassisMaterials)
+	{
+		if (ContainsCaseInsensitive(ResourceName, Allowed))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Returns true for interact-screen chassis UImages whose Blueprint dynamically swaps
+ * Tiling=Both TXUI_* textures during Init or tab/recipe changes (e.g. VehicleTrunk::bg,
+ * ManualManufacturing::bg, Manufacturing::mManufacturingBG).
+ */
+[[nodiscard]] inline bool IsDynamicChassisSwapImage(
+	std::string_view WidgetName,
+	std::string_view OuterClassName,
+	std::string_view ResourceName) noexcept
+{
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_VehicleTrunk")
+		&& ContainsCaseInsensitive(WidgetName, "bg"))
+	{
+		return true;
+	}
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_ManualManufacturing")
+		&& (ContainsCaseInsensitive(WidgetName, "bg")
+			|| ContainsCaseInsensitive(WidgetName, "mCraftButtonBG")))
+	{
+		return true;
+	}
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_Manufacturing")
+		&& (ContainsCaseInsensitive(WidgetName, "mManufacturingBG")
+			|| ContainsCaseInsensitive(WidgetName, "mStandardBG")))
+	{
+		return true;
+	}
+	if (ContainsCaseInsensitive(ResourceName, "TXUI_VehicleStorageBG")
+		|| ContainsCaseInsensitive(ResourceName, "TXUI_VehicleFluidStorageBG")
+		|| ContainsCaseInsensitive(ResourceName, "TXUI_ManualManufacturing_WorkshopBG")
+		|| ContainsCaseInsensitive(ResourceName, "TXUI_ManualManufacturing_CraftbenchBG")
+		|| ContainsCaseInsensitive(ResourceName, "TXUI_Manufacturer_BG_"))
+	{
+		return true;
+	}
+	return false;
+}
+
+/**
+ * Returns true when a widget class represents an in-world customizable Sign/Billboard
+ * display surface whose player-configured background must NEVER be replaced with wood.
+ */
+[[nodiscard]] inline bool IsWorldSignSurfaceWidgetClass(std::string_view ClassName) noexcept
+{
+	return ContainsCaseInsensitive(ClassName, "BPW_Sign1x1")
+		|| ContainsCaseInsensitive(ClassName, "BPW_Sign2x1")
+		|| ContainsCaseInsensitive(ClassName, "BPW_Sign2x3")
+		|| ContainsCaseInsensitive(ClassName, "BPW_Sign4x1")
+		|| ContainsCaseInsensitive(ClassName, "BPW_Sign4x2")
+		|| ContainsCaseInsensitive(ClassName, "BPW_SignSquare")
+		|| ContainsCaseInsensitive(ClassName, "BPW_Billboard")
+		|| ContainsCaseInsensitive(ClassName, "BPW_SignDisplay");
+}
+
+/**
+ * Returns true when a Slate widget type name identifies a HudItemTooltips viewport overlay
+ * (or SML Mod Options host) whose hosted vanilla widgets must be strictly excluded.
+ */
+[[nodiscard]] inline bool IsExcludedSlateHostTypeName(std::string_view SlateTypeName) noexcept
+{
+	return ContainsCaseInsensitive(SlateTypeName, "SHudItemTooltipOverlay")
+		|| ContainsCaseInsensitive(SlateTypeName, "SHudItemContextMenuOverlay")
+		|| ContainsCaseInsensitive(SlateTypeName, "HudItemTooltip");
+}
+
+/**
+ * Returns true for widgets whose text content is player-authored or tooltip/chat prose
+ * that must NEVER be rewritten by Always-On title normalization.
+ */
+[[nodiscard]] inline bool IsProtectedUserTextWidgetClass(std::string_view ClassName) noexcept
+{
+	return ContainsCaseInsensitive(ClassName, "ChatWindow")
+		|| ContainsCaseInsensitive(ClassName, "ChatMessage")
+		|| ContainsCaseInsensitive(ClassName, "Widget_Sign")
+		|| ContainsCaseInsensitive(ClassName, "BPW_Sign")
+		|| ContainsCaseInsensitive(ClassName, "ShoppingList")
+		|| ContainsCaseInsensitive(ClassName, "ToDoList")
+		|| ContainsCaseInsensitive(ClassName, "Widget_Tooltip")
+		|| ContainsCaseInsensitive(ClassName, "Blueprint_Save")
+		|| ContainsCaseInsensitive(ClassName, "BPW_Blueprint")
+		|| ContainsCaseInsensitive(ClassName, "QuickSearch")
+		|| ContainsCaseInsensitive(ClassName, "ComboboxSearch");
+}
+
+/**
+ * Returns true for shared window-frame wrappers whose OWN header/tab chrome should be
+ * title-normalized, but whose slotted body child UUserWidgets must NOT inherit title
+ * rewriting via ancestor lookup.
+ */
+[[nodiscard]] inline bool IsWindowChromeOnlyTitleClass(std::string_view ClassName) noexcept
+{
+	return ContainsCaseInsensitive(ClassName, "Widget_Window_DarkMode");
+}
+
 /**
  * Returns true when an image asset or widget name represents gameplay iconography,
  * minimap/world render targets, or existing custom FantisFactory UI art that must
@@ -162,7 +512,7 @@ enum class EFFUIWidgetRole : uint8_t
 		return true;
 	}
 
-	// Preserve map, compass markers, foreground overlays/bezels, and video/media textures
+	// Preserve map, compass markers, vehicle HUD instruments, sign surfaces, foreground overlays/bezels, and video/media textures
 	if (ContainsCaseInsensitive(WidgetName, "Minimap")
 		|| ContainsCaseInsensitive(WidgetName, "MapImage")
 		|| ContainsCaseInsensitive(WidgetName, "PlayerIcon")
@@ -180,11 +530,132 @@ enum class EFFUIWidgetRole : uint8_t
 		|| ContainsCaseInsensitive(WidgetName, "Vignette")
 		|| ContainsCaseInsensitive(WidgetName, "Mask")
 		|| ContainsCaseInsensitive(WidgetName, "BigSlot")
+		|| ContainsCaseInsensitive(WidgetName, "TilingStripes")
+		|| ContainsCaseInsensitive(WidgetName, "TopVisor")
+		|| ContainsCaseInsensitive(WidgetName, "VisorBackground")
+		|| ContainsCaseInsensitive(WidgetName, "mCollectBarContainer")
+		|| ContainsCaseInsensitive(WidgetName, "mNumberTextBG")
+		|| ContainsCaseInsensitive(WidgetName, "mKeyBackground")
+		|| ContainsCaseInsensitive(ResourceName, "Circle_Background")
+		|| ContainsCaseInsensitive(ResourceName, "Vehicle_Speedometer")
+		|| ContainsCaseInsensitive(ResourceName, "Vehicle_Visor")
+		|| ContainsCaseInsensitive(ResourceName, "visor_top_corner")
+		|| ContainsCaseInsensitive(ResourceName, "visor_bottom")
+		|| ContainsCaseInsensitive(ResourceName, "TilingStripes")
+		|| ContainsCaseInsensitive(ResourceName, "TXUI_MIcon_BG_")
+		|| IsWorldSignSurfaceWidgetClass(OuterClassName)
+		|| IsCompactHudOrHintWidgetClass(OuterClassName)
+		|| ContainsCaseInsensitive(OuterClassName, "Widget_PlayerInteraction")
+		|| (ContainsCaseInsensitive(OuterClassName, "Widget_PlayerHealthBar")
+			&& !ContainsCaseInsensitive(WidgetName, "Progress")
+			&& !ContainsCaseInsensitive(WidgetName, "HealthBar"))
 		|| ContainsCaseInsensitive(OuterClassName, "FFPresentationSlideWidget"))
 	{
 		return true;
 	}
 
+	return false;
+}
+
+/**
+ * Returns true for multi-slot / ornate framed card or panel roles that MUST NOT be
+ * applied to small HUD tiles, inline badges, prompt pills, or compact keycaps.
+ */
+[[nodiscard]] inline bool IsLargeCardPanelRole(EFFUIWidgetRole Role) noexcept
+{
+	switch (Role)
+	{
+	case EFFUIWidgetRole::PanelMahogany:
+	case EFFUIWidgetRole::PanelSidebarWalnut:
+	case EFFUIWidgetRole::PanelAgedOak:
+	case EFFUIWidgetRole::ParchmentInset:
+	case EFFUIWidgetRole::GrimoireCatalog:
+	case EFFUIWidgetRole::CoverBrassHatch:
+	case EFFUIWidgetRole::GridAetherNotice:
+	case EFFUIWidgetRole::HotbarContainer:
+	case EFFUIWidgetRole::KeepCourierCrest:
+		return true;
+	default:
+		return false;
+	}
+}
+
+/**
+ * Returns true for explicit full-container backing widgets whose vanilla brush
+ * ImageSize is intentionally (0,0) or default (32,32) because they stretch to
+ * fill a parent Overlay or CanvasPanel rather than dictating a minimum size.
+ */
+[[nodiscard]] inline bool IsFullContainerBackingWidget(
+	std::string_view WidgetName,
+	std::string_view OuterClassName) noexcept
+{
+	if (EqualsIgnoreCase(WidgetName, "Image_0")
+		&& (ContainsCaseInsensitive(OuterClassName, "ContentBackground")
+			|| ContainsCaseInsensitive(OuterClassName, "AlternateContentBackground")))
+	{
+		return true;
+	}
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_Window_DarkMode")
+		&& (ContainsCaseInsensitive(WidgetName, "Background")
+			|| ContainsCaseInsensitive(WidgetName, "BG")))
+	{
+		return true;
+	}
+	if ((ContainsCaseInsensitive(OuterClassName, "Widget_Manufacturing")
+			&& EqualsIgnoreCase(WidgetName, "mFrameBG"))
+		|| (ContainsCaseInsensitive(OuterClassName, "Widget_Map")
+			&& EqualsIgnoreCase(WidgetName, "Background")))
+	{
+		return true;
+	}
+	return false;
+}
+
+/**
+ * Universal size/role guard: blocks large brass-framed card/panel brushes on small
+ * prompt/hint/keybind/badge/HUD widgets while allowing full menu window frames,
+ * verified static chassis materials, and full-container backings.
+ */
+[[nodiscard]] inline bool ShouldBlockLargeCardBrushForLayout(
+	EFFUIWidgetRole Role,
+	double EffectiveW,
+	double EffectiveH,
+	bool bFillsFixedParentContainer,
+	bool bIsReplaceableStaticChassis,
+	std::string_view WidgetName,
+	std::string_view OuterClassName) noexcept
+{
+	if (!IsLargeCardPanelRole(Role))
+	{
+		return false;
+	}
+	if (IsCompactHudOrHintWidgetClass(OuterClassName)
+		|| ContainsCaseInsensitive(OuterClassName, "Widget_PlayerInteraction")
+		|| ContainsCaseInsensitive(OuterClassName, "Widget_PlayerHealthBar")
+		|| ContainsCaseInsensitive(OuterClassName, "Widget_Hotbar"))
+	{
+		return true;
+	}
+	if (bIsReplaceableStaticChassis || bFillsFixedParentContainer)
+	{
+		return false;
+	}
+	if (IsFullContainerBackingWidget(WidgetName, OuterClassName))
+	{
+		if (EffectiveW > 1.0 && EffectiveH > 1.0 && EffectiveW < 110.0 && EffectiveH < 56.0)
+		{
+			return true;
+		}
+		return false;
+	}
+	if (EffectiveW <= 1.0 || EffectiveH <= 1.0)
+	{
+		return true;
+	}
+	if (EffectiveW <= 112.0 || EffectiveH <= 56.0)
+	{
+		return true;
+	}
 	return false;
 }
 
@@ -248,22 +719,28 @@ enum class EFFUIWidgetRole : uint8_t
 [[nodiscard]] inline FLinearRGBA EnforceLegibleTextColorOnWood(
 	const float R, const float G, const float B, const float A, const bool bIsLockedHint) noexcept
 {
+	// Strict zero-opacity guard: NEVER reveal intentionally hidden/faded-out text.
+	if (A <= Tokens::kZeroOpacityThreshold)
+	{
+		return FLinearRGBA{R, G, B, A};
+	}
+
 	const float Luma = 0.2126f * R + 0.7152f * G + 0.0722f * B;
 	if (bIsLockedHint)
 	{
 		if (Luma < 0.42f || A < 0.80f)
 		{
-			return HexToLinearRGBA(Palette::kMutedParchmentHex, 0.92f);
+			return Tokens::TextMutedOnWood();
 		}
 		return FLinearRGBA{R, G, B, (A < 0.85f) ? 0.90f : A};
 	}
 	// Active/standard text on dark wood: lift dark text, low-opacity text, neutral greys/whites,
 	// and harsh FICSIT orange (#FA9549) to Ivory Gold; preserve chromatic high-luma semantic colors.
-	if (Luma < 0.35f || (A < 0.75f && A > 0.05f) || IsNeutralGreyOrHarshOrangeOrWhite(R, G, B, A))
+	if (Luma < 0.35f || (A < 0.75f && A > Tokens::kZeroOpacityThreshold) || IsNeutralGreyOrHarshOrangeOrWhite(R, G, B, A))
 	{
-		return HexToLinearRGBA(Palette::kIvoryGoldHex, 1.0f);
+		return Tokens::TextBodyOnWood();
 	}
-	return FLinearRGBA{R, G, B, (A > 0.05f && A < 0.90f) ? 0.90f : A};
+	return FLinearRGBA{R, G, B, (A > Tokens::kZeroOpacityThreshold && A < 0.90f) ? 0.90f : A};
 }
 
 [[nodiscard]] inline std::string_view TrimAsciiWhitespace(std::string_view Input) noexcept
@@ -279,22 +756,6 @@ enum class EFFUIWidgetRole : uint8_t
 		--End;
 	}
 	return Input.substr(Start, End - Start);
-}
-
-[[nodiscard]] inline bool EqualsIgnoreCase(std::string_view A, std::string_view B) noexcept
-{
-	if (A.size() != B.size())
-	{
-		return false;
-	}
-	for (size_t i = 0; i < A.size(); ++i)
-	{
-		if (std::tolower(static_cast<unsigned char>(A[i])) != std::tolower(static_cast<unsigned char>(B[i])))
-		{
-			return false;
-		}
-	}
-	return true;
 }
 
 [[nodiscard]] inline bool IsAllCapsAscii(std::string_view Input) noexcept
@@ -550,7 +1011,10 @@ enum class EFFUIWidgetRole : uint8_t
 	return ContainsCaseInsensitive(WidgetName, "Divider")
 		|| ContainsCaseInsensitive(WidgetName, "Separator")
 		|| ContainsCaseInsensitive(WidgetName, "SplitLine")
-		|| ContainsCaseInsensitive(WidgetName, "HorizontalLine");
+		|| ContainsCaseInsensitive(WidgetName, "HorizontalLine")
+		|| EqualsIgnoreCase(WidgetName, "div")
+		|| (WidgetName.size() > 4 && EqualsIgnoreCase(WidgetName.substr(0, 4), "div_"))
+		|| ContainsCaseInsensitive(WidgetName, "mNameDiv");
 }
 
 /**
@@ -596,6 +1060,20 @@ enum class EFFUIWidgetRole : uint8_t
 		return EFFUIWidgetRole::DividerBrass;
 	}
 
+	// Shared dark-mode content backing containers (40+ menus) wrap an unnamed Image_0
+	// whose near-black fill creates black voids if left un-themed.
+	if (EqualsIgnoreCase(WidgetName, "Image_0"))
+	{
+		if (ContainsCaseInsensitive(OuterClassName, "AlternateContentBackground"))
+		{
+			return EFFUIWidgetRole::PanelAgedOak;
+		}
+		if (ContainsCaseInsensitive(OuterClassName, "ContentBackground"))
+		{
+			return EFFUIWidgetRole::PanelSidebarWalnut;
+		}
+	}
+
 	if (!IsExplicitChromeImage(WidgetName, ResourceName))
 	{
 		return EFFUIWidgetRole::Preserve;
@@ -604,11 +1082,10 @@ enum class EFFUIWidgetRole : uint8_t
 	if (ContainsCaseInsensitive(OuterClassName, "Widget_Hotbar")
 		|| ContainsCaseInsensitive(WidgetName, "Hotbar"))
 	{
-		if (ContainsCaseInsensitive(WidgetName, "Slot") || ContainsCaseInsensitive(OuterClassName, "HotbarEntry"))
-		{
-			return EFFUIWidgetRole::HotbarSlot;
-		}
-		return EFFUIWidgetRole::HotbarContainer;
+		// Hotbar container hosts the 40x40 circular page badge (Image_40) + dynamic indicator
+		// materials, and HotbarEntry uses dynamic MM_UI_HotbarEntryBackground + 16x16 mNumberTextBG.
+		// Never replace these compact HUD elements with 512x80 beams or 128x128 slot cards.
+		return EFFUIWidgetRole::Preserve;
 	}
 
 	if (ContainsCaseInsensitive(OuterClassName, "Widget_Compass"))
@@ -652,6 +1129,7 @@ enum class EFFUIWidgetRole : uint8_t
 
 	if (ContainsCaseInsensitive(WidgetName, "Hazard")
 		|| ContainsCaseInsensitive(WidgetName, "Stripe")
+		|| ContainsCaseInsensitive(WidgetName, "Warning")
 		|| ContainsCaseInsensitive(ResourceName, "Hazard")
 		|| ContainsCaseInsensitive(ResourceName, "Stripe")
 		|| ContainsCaseInsensitive(OuterClassName, "Warning"))
@@ -726,6 +1204,24 @@ enum class EFFUIWidgetRole : uint8_t
 		return EFFUIWidgetRole::PanelAgedOak;
 	}
 
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_ManualManufacturing")
+		&& ContainsCaseInsensitive(WidgetName, "mCraftButtonBG"))
+	{
+		return EFFUIWidgetRole::PanelAgedOak;
+	}
+
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_Map")
+		&& EqualsIgnoreCase(WidgetName, "Background"))
+	{
+		return EFFUIWidgetRole::PanelSidebarWalnut;
+	}
+
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_Manufacturing")
+		&& EqualsIgnoreCase(WidgetName, "mFrameBG"))
+	{
+		return EFFUIWidgetRole::PanelSidebarWalnut;
+	}
+
 	return EFFUIWidgetRole::PanelMahogany;
 }
 
@@ -752,11 +1248,7 @@ enum class EFFUIWidgetRole : uint8_t
 	if (ContainsCaseInsensitive(OuterClassName, "Widget_Hotbar")
 		|| ContainsCaseInsensitive(WidgetName, "Hotbar"))
 	{
-		if (ContainsCaseInsensitive(WidgetName, "Slot") || ContainsCaseInsensitive(OuterClassName, "HotbarEntry"))
-		{
-			return EFFUIWidgetRole::HotbarSlot;
-		}
-		return EFFUIWidgetRole::HotbarContainer;
+		return EFFUIWidgetRole::Preserve;
 	}
 
 	if (ContainsCaseInsensitive(OuterClassName, "Widget_Compass"))
@@ -900,6 +1392,24 @@ enum class EFFUIWidgetRole : uint8_t
 		|| ContainsCaseInsensitive(WidgetName, "Button"))
 	{
 		return EFFUIWidgetRole::ButtonWoodBrass;
+	}
+
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_ManualManufacturing")
+		&& ContainsCaseInsensitive(WidgetName, "mCraftButtonBG"))
+	{
+		return EFFUIWidgetRole::PanelAgedOak;
+	}
+
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_Map")
+		&& EqualsIgnoreCase(WidgetName, "Background"))
+	{
+		return EFFUIWidgetRole::PanelSidebarWalnut;
+	}
+
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_Manufacturing")
+		&& EqualsIgnoreCase(WidgetName, "mFrameBG"))
+	{
+		return EFFUIWidgetRole::PanelSidebarWalnut;
 	}
 
 	return EFFUIWidgetRole::PanelMahogany;
@@ -1100,6 +1610,38 @@ inline bool ReplacePhraseCaseInsensitive(
 	return bModified ? Out : std::string(Input);
 }
 
+inline bool IsInsideVanillaTooltipAnnotation(std::string_view Text, const size_t Pos) noexcept
+{
+	// Protect "(Vanilla: ...)" / "Vanilla: ..." reference annotations emitted by ShowVanillaNamesInTooltips.
+	static constexpr std::string_view kVanillaMarker = "(vanilla:";
+	size_t Search = 0;
+	while (Search + kVanillaMarker.size() <= Text.size())
+	{
+		bool bMatch = true;
+		for (size_t j = 0; j < kVanillaMarker.size(); ++j)
+		{
+			if (std::tolower(static_cast<unsigned char>(Text[Search + j])) != kVanillaMarker[j])
+			{
+				bMatch = false;
+				break;
+			}
+		}
+		if (!bMatch)
+		{
+			++Search;
+			continue;
+		}
+		const size_t CloseParen = Text.find(')', Search + kVanillaMarker.size());
+		const size_t SpanEnd = (CloseParen == std::string_view::npos) ? Text.size() : (CloseParen + 1);
+		if (Pos >= Search && Pos < SpanEnd)
+		{
+			return true;
+		}
+		Search = SpanEnd;
+	}
+	return false;
+}
+
 inline bool ReplacePhrasePreservingAllCaps(
 	std::string& InOutText,
 	std::string_view Needle,
@@ -1110,6 +1652,9 @@ inline bool ReplacePhrasePreservingAllCaps(
 	{
 		return false;
 	}
+	const bool bCheckLeftBoundary = IsWordCharAscii(Needle.front());
+	const bool bCheckRightBoundary = IsWordCharAscii(Needle.back());
+
 	bool bChanged = false;
 	size_t SearchPos = 0;
 	while (SearchPos + Needle.size() <= InOutText.size())
@@ -1151,6 +1696,22 @@ inline bool ReplacePhrasePreservingAllCaps(
 			++SearchPos;
 			continue;
 		}
+		if (bCheckLeftBoundary && SearchPos > 0 && IsWordCharAscii(InOutText[SearchPos - 1]))
+		{
+			++SearchPos;
+			continue;
+		}
+		const size_t AfterIdx = SearchPos + Needle.size();
+		if (bCheckRightBoundary && AfterIdx < InOutText.size() && IsWordCharAscii(InOutText[AfterIdx]))
+		{
+			++SearchPos;
+			continue;
+		}
+		if (IsInsideVanillaTooltipAnnotation(InOutText, SearchPos))
+		{
+			++SearchPos;
+			continue;
+		}
 		const std::string_view Repl = (bSawAlpha && bAllUpper) ? UpperReplacement : MixedReplacement;
 		InOutText.replace(SearchPos, Needle.size(), Repl);
 		SearchPos += Repl.size();
@@ -1161,7 +1722,8 @@ inline bool ReplacePhrasePreservingAllCaps(
 
 /**
  * Normalizes both standalone header/title strings and inline HUD/hover prompts
- * (preserving surrounding verbs, key hints, and `<Bold>...</>` rich-text markup).
+ * (preserving surrounding verbs, key hints, `(Vanilla: ...)` reference annotations,
+ * and `<Bold>...</>` rich-text markup).
  * Returns an empty string when no replacement applies. Strictly idempotent.
  */
 [[nodiscard]] inline std::string RewriteAlwaysOnFantasyUIText(std::string_view Input)
@@ -1170,7 +1732,7 @@ inline bool ReplacePhrasePreservingAllCaps(
 	{
 		return {};
 	}
-	if (Input.find('<') == std::string_view::npos)
+	if (Input.find('<') == std::string_view::npos && !ContainsCaseInsensitive(Input, "(vanilla:"))
 	{
 		const std::string_view ExactTitle = NormalizeFantasyHeaderText(Input);
 		if (!ExactTitle.empty())

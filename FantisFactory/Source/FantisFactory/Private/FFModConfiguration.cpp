@@ -152,11 +152,11 @@ void UFFModConfiguration::EnsureInitialized()
 		BoolClass,
 		kEnableSteampunkUIKey,
 		false,
-		NSLOCTEXT("FantisFactory", "Prop_EnableMagicalSteampunkUI", "Steampunk HUD & Menu Overhaul (Experimental)"),
+		NSLOCTEXT("FantisFactory", "Prop_EnableMagicalSteampunkUI", "Steampunk HUD & Menu Overhaul"),
 		NSLOCTEXT(
 			"FantisFactory",
 			"Tip_EnableMagicalSteampunkUI",
-			"Opt-in / Experimental: Replaces standard sci-fi HUDs, windows, buttons, slots, progress bars, radial wheels, Spire/Keep consoles, and machine interfaces with FantisFactory's handcrafted mahogany, brass, parchment, and aether-tube UI theme. Off by default; can be toggled on or off live."));
+			"Opt-in UI theme: Replaces standard sci-fi menus, windows, buttons, slots, progress bars, radial wheels, Spire/Keep consoles, and machine interfaces with FantisFactory's handcrafted mahogany, brass, parchment, and aether-tube UI theme while keeping compact HUD keybinds, hints, SML/Mod Options, and third-party overlays untouched. Off by default; can be toggled on or off live."));
 
 	MakeBoolProperty(
 		CDO->RootSection,

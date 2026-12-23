@@ -180,6 +180,25 @@ FString ResolveTargetIconPath(const FString& StandardPath, const bool bSmallHint
 	return StandardPath;
 }
 
+bool DoesPackageExistSafely(const FString& PkgName)
+{
+	if (PkgName.IsEmpty() || PkgName[0] != TEXT('/'))
+	{
+		return false;
+	}
+	const int32 SecondSlash = PkgName.Find(TEXT("/"), ESearchCase::CaseSensitive, ESearchDir::FromStart, 1);
+	if (SecondSlash <= 1)
+	{
+		return false;
+	}
+	const FString MountPoint = PkgName.Left(SecondSlash + 1);
+	if (!FPackageName::MountPointExists(MountPoint))
+	{
+		return false;
+	}
+	return FPackageName::DoesPackageExist(PkgName);
+}
+
 FString ResolveExistingTargetIconPath(const FString& StandardPath, const bool bSmallHint)
 {
 	if (StandardPath.IsEmpty())
@@ -203,7 +222,7 @@ FString ResolveExistingTargetIconPath(const FString& StandardPath, const bool bS
 		return StandardPath;
 	}
 	const FString PkgName = FPackageName::ObjectPathToPackageName(TargetPath);
-	if (PkgName.IsEmpty() || !FPackageName::DoesPackageExist(PkgName))
+	if (!DoesPackageExistSafely(PkgName))
 	{
 		GMissingTextures.Add(TargetPath);
 		return StandardPath;
@@ -229,7 +248,7 @@ UTexture2D* LoadAndCacheIconTexture(const FString& AssetPath, const FString& Con
 		return nullptr;
 	}
 	const FString PkgName = FPackageName::ObjectPathToPackageName(AssetPath);
-	if (PkgName.IsEmpty() || !FPackageName::DoesPackageExist(PkgName))
+	if (!DoesPackageExistSafely(PkgName))
 	{
 		GMissingTextures.Add(AssetPath);
 		if (!bSilentOnMissing)
@@ -681,6 +700,7 @@ void FFantisIconPatcher::UninstallRuntimeHooks()
 	GUnlockInfoEntries.Empty();
 	GHighContrastToStandardPath.Empty();
 	GLoadedTextures.Empty();
+	GMissingTextures.Empty();
 #endif
 }
 

@@ -1,5 +1,20 @@
 # FantisFactory Changelog
 
+## [0.9.10] - 2026-12-23 (Beta)
+
+### Opt-In Steampunk HUD & Menu Overhaul Hardening (Graduated from Experimental)
+- **Promoted from Experimental (Still Off by Default):** Removed the `(Experimental)` label from the Mod Options `Steampunk HUD & Menu Overhaul` toggle (`EnableMagicalSteampunkUI` remains `false` by default and live-toggleable `ON <-> OFF` with full lossless snapshot/restore).
+- **Strict Mod Isolation, Zero Archetype Mutation & Live Toggle Hygiene:**
+  - Removed all destructive `WidgetBlueprintGeneratedClass` archetype mutation from `FFantisUIThemePatcher`; all opt-in theming now operates exclusively on live in-game `/Game/FactoryGame/` widget instances with `FGCObject`-backed `GSnapshotStore` restoration (`RemainingSnapshots=0` on `ON -> OFF`, inspectable via `ff.UIThemeAudit`).
+  - Added strict package, class, and Slate-host exclusion boundaries for SML, Mod Options, Main/Pause/Options Menus (`/Game/FactoryGame/Interface/UI/Menu/`), `HudItemTooltips` (`SHudItemTooltipOverlay` / `SHudItemContextMenuOverlay`), and third-party mods, plus zero-opacity hidden-text guards (`A <= 0.05f`), protected user-text classes, and `(Vanilla: ...)` reference protection.
+  - Bound `UFGBaseWidget::NativeConstruct`, `UUserWidget::SynchronizeProperties`, `UFGInteractWidget::Native_Init`, `UFGGameUI::RequestWidget`, and `UConfigManager::ReloadModConfigurations` (`ThisAdjustment == 0x0`) for instant, O(1)-idempotent live theming and High-Contrast icon toggling (`FFantisIconPatcher`).
+- **Menu-Wide Backing, Glare, Contrast & Chrome Cohesion (12 Menu Families):**
+  - Fixed `NamedSlot` owner misattribution (`GetTypedOuter<UUserWidget>()`), `Tiling=Both` chassis shrink races (`Widget_VehicleTrunk::bg`, `Widget_ManualManufacturing::bg`, `Widget_Manufacturing::mManufacturingBG`), near-black `Widget_Window_ContentBackground_DarkMode` / `AlternateContentBackground` voids, and allowlisted `16` verified static chassis materials while strictly preserving all animated/functional shaders (`MM_UI_InventorySlot`, `Radial_Circle_Material`, `MM_UI_CompassLine`, `Material_UI_MapFog`, `MM_UI_OverclockingSlider`, `MM_UI_FilledGraph`, `MM_UI_FluidOrb`, `MM_UI_AOClock_*`, `MM_UI_MAMResearching`, `MM_UI_BlueprintGrid`, vehicle gauges, and world signs).
+  - Softened blown-out light bars/glare (`mLights`, `mShine`, `mScreenShade`), fixed `"Can't afford Recipe"` parchment warning contrast and progress-bar overlap on `Widget_SmallManufacturingScreen`, unified `Widget_SlidingTabs_Button`, `Widget_Label`, `Widget_GlowingFactoryButton`, `Widget_InputBox`, `Widget_CraftBench_Category`, divider hairlines, bronze inventory stack badges, and strictly in-game-nested `BPW_OptionsCheckbox`.
+- **Compact HUD Size/Role Guard & Unified Interaction Prompt:**
+  - Preserved vanilla `FSlateBrush::ImageSize` on replaced brushes (eliminating `256×256` layout inflation on `Auto`-sized slots and Inventory's `Sort` footer), excluded compact HUD shortcut tiles (`Widget_KeyShortcuts`), bottom interaction-hint cards (`Widget_Hint*`, `Widget_ButtonHint*`), ammo/equipment HUD slots (`BPW_HUD_ESlot_*`, `Widget_HUDBox*`), hotbar badges (`Widget_Hotbar*`), and `Widget_PlayerHealthBar::BG` from large brass card brushes, added a universal size/role guard (`ShouldBlockLargeCardBrushForLayout`), and gave `Widget_PlayerInteraction` (`Press [E] to ...`) a single compact smoked-walnut strip with a slim `16×16` brass keycap.
+  - Expanded pure-C++20 unit coverage in `test_ui_theme_core.cpp`.
+
 ## [0.9.9] - 2026-12-23 (Beta)
 
 ### Automated Fortress Drawbridges & Synchronized 32m Twin-Leaf Crossings

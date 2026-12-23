@@ -161,6 +161,7 @@ UClass* LoadGenericClass(const TCHAR* AssetPath, UClass* BaseClass, const TCHAR*
 
 FDelegateHandle GConveyorItemDescriptorsHandle;
 FDelegateHandle GConfigDirtyHookHandle;
+FDelegateHandle GConfigReloadHookHandle;
 bool GShowVanillaNamesInTooltips = false;
 
 enum class EFFTooltipTargetKind : uint8
@@ -12925,6 +12926,21 @@ void FFantisProgressionPatcher::InstallRuntimeHooks()
 				Log,
 				TEXT("FFantisProgressionPatcher: Bound UConfigManager::MarkConfigurationDirty for live tooltip config updates."));
 		}
+
+		if (!GConfigReloadHookHandle.IsValid())
+		{
+			GConfigReloadHookHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+				UConfigManager,
+				ReloadModConfigurations,
+				[](UConfigManager* Self)
+				{
+					FFantisProgressionPatcher::SyncTooltipConfigFromManager(Self);
+				});
+			UE_LOG(
+				LogFantisFactory,
+				Log,
+				TEXT("FFantisProgressionPatcher: Bound UConfigManager::ReloadModConfigurations for live config reload sync."));
+		}
 	}
 }
 
@@ -12939,5 +12955,10 @@ void FFantisProgressionPatcher::UninstallRuntimeHooks()
 	{
 		UNSUBSCRIBE_UOBJECT_METHOD(UConfigManager, MarkConfigurationDirty, GConfigDirtyHookHandle);
 		GConfigDirtyHookHandle.Reset();
+	}
+	if (GConfigReloadHookHandle.IsValid())
+	{
+		UNSUBSCRIBE_UOBJECT_METHOD(UConfigManager, ReloadModConfigurations, GConfigReloadHookHandle);
+		GConfigReloadHookHandle.Reset();
 	}
 }

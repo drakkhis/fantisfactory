@@ -50,10 +50,13 @@ void TestImagePreservation()
 void TestRoleClassification()
 {
 	assert(ClassifyWidgetRole("HealthBar", "Widget_PlayerHealthBar_C", "T_White") == EFFUIWidgetRole::ProgressHealthElixir);
+	assert(ClassifyWidgetRole("ProgressBarHealth", "Widget_PlayerHealthBar_C", "T_White") == EFFUIWidgetRole::ProgressHealthElixir);
+	assert(ClassifyImageRole("BG", "Widget_PlayerHealthBar_C", "") == EFFUIWidgetRole::Preserve);
 	assert(ClassifyWidgetRole("mProgressBar", "Widget_Smelter_C", "T_Progress") == EFFUIWidgetRole::ProgressEmber);
 	assert(ClassifyWidgetRole("mProgressBar", "Widget_Constructor_C", "T_Progress") == EFFUIWidgetRole::ProgressAether);
-	assert(ClassifyWidgetRole("HotbarBg", "Widget_HotbarContainer_C", "T_BG") == EFFUIWidgetRole::HotbarContainer);
-	assert(ClassifyWidgetRole("HotbarSlot", "Widget_HotbarEntry_C", "T_Slot") == EFFUIWidgetRole::HotbarSlot);
+	assert(ClassifyWidgetRole("HotbarBg", "Widget_HotbarContainer_C", "T_BG") == EFFUIWidgetRole::Preserve);
+	assert(ClassifyImageRole("Image_40", "Widget_HotbarContainer_C", "Circle_Background") == EFFUIWidgetRole::Preserve);
+	assert(ClassifyImageRole("mNumberTextBG", "Widget_HotbarEntry_C", "") == EFFUIWidgetRole::Preserve);
 	assert(ClassifyWidgetRole("CompassRing", "Widget_Compass_new_C", "T_Compass") == EFFUIWidgetRole::CompassAstrolabe);
 	assert(ClassifyWidgetRole("mCompassLine", "Widget_Compass_new_C", "MM_UI_CompassLine") == EFFUIWidgetRole::Preserve);
 	assert(ClassifyWidgetRole("mVisorBackground", "Widget_Compass_new_C", "visor_top_background") == EFFUIWidgetRole::Preserve);
@@ -322,6 +325,222 @@ void TestProjectAssemblyLaunchRewrite()
 	assert(NormalizeFantasyHeaderText("OBJECTIVE: BUILD THE SPACE ELEVATOR") == "OBJECTIVE: BUILD THE SPIRE OF ASCENSION");
 	assert(NormalizeFantasyHeaderText("Space Elevator") == "Spire of Ascension");
 }
+
+void TestExclusionsAndGuards()
+{
+	// Package allowlist: ONLY /Game/FactoryGame/ is vanilla FactoryGame UI
+	assert(IsVanillaFactoryGamePackage("/Game/FactoryGame/Interface/UI/InGame/Inventory/Widget_Inventory"));
+	assert(!IsVanillaFactoryGamePackage("/SML/UI/ModList/Widget_Mod"));
+	assert(!IsVanillaFactoryGamePackage("/HudItemTooltips/UI/Tooltip"));
+	assert(!IsVanillaFactoryGamePackage("/FantisFactory/UI/Presentation/FFPresentationSlideWidget"));
+	assert(!IsVanillaFactoryGamePackage("/FantisFactoryIcons/UI/Theme/T_UI_FF_Panel_Mahogany"));
+	assert(!IsVanillaFactoryGamePackage("/Script/FactoryGame"));
+	assert(!IsVanillaFactoryGamePackage("/Engine/Transient"));
+	assert(!IsVanillaFactoryGamePackage("/SomeThirdPartyMod/UI/Widget_Custom"));
+
+	// Strict exclusions from opt-in Steampunk theme
+	assert(!IsExcludedFromSteampunkTheme(
+		"/Game/FactoryGame/Interface/UI/InGame/Inventory/Widget_Inventory",
+		"Widget_Inventory_C"));
+	assert(!IsExcludedFromSteampunkTheme(
+		"/Game/FactoryGame/Interface/UI/InGame/-Shared/Widget_StandardButton",
+		"Widget_StandardButton_C"));
+	assert(!IsExcludedFromSteampunkTheme(
+		"/Game/FactoryGame/Interface/UI/InGame/Codex/Widget_Codex_Container",
+		"Widget_Codex_Container_C"));
+
+	// SML, Mod Options, Main/Pause Menus, HudItemTooltips, FantisFactory, Launch/Credits, Third-party mods
+	assert(IsExcludedFromSteampunkTheme("/SML/UI/ModList/Widget_Mod", "Widget_Mod_C"));
+	assert(IsExcludedFromSteampunkTheme("/SML/UI/Configuration/Widget_CP_Bool", "Widget_CP_Bool_C"));
+	assert(IsExcludedFromSteampunkTheme(
+		"/Game/FactoryGame/Interface/UI/Menu/PauseMenu/BP_PauseWidget",
+		"BP_PauseWidget_C"));
+	assert(IsExcludedFromSteampunkTheme(
+		"/Game/FactoryGame/Interface/UI/Menu/MainMenu/BP_MainMenuWidget",
+		"BP_MainMenuWidget_C"));
+	assert(IsExcludedFromSteampunkTheme(
+		"/Game/FactoryGame/Interface/UI/Menu/Options/BPW_Options",
+		"BPW_Options_C"));
+	assert(IsExcludedFromSteampunkTheme(
+		"/Game/FactoryGame/Interface/UI/InGame/-Shared/Widget_StandardButton",
+		"Widget_Mod_CustomButton_C"));
+	assert(IsExcludedFromSteampunkTheme(
+		"/Game/FactoryGame/Buildable/Factory/SpaceElevator/UI/PA_Launch/BPW_ProjectAssemblyLaunch",
+		"BPW_ProjectAssemblyLaunch_C"));
+	assert(IsExcludedFromSteampunkTheme(
+		"/Game/FactoryGame/Interface/UI/Menu/PauseMenu/BPW_GameEndCredits",
+		"BPW_GameEndCredits_C"));
+	assert(IsExcludedFromSteampunkTheme(
+		"/FantisFactory/UI/FFPresentationSlideWidget",
+		"FFPresentationSlideWidget"));
+	assert(IsExcludedFromSteampunkTheme("/ThirdPartyMod/UI/Widget_Overlay", "Widget_Overlay_C"));
+
+	// Slate host exclusion for HudItemTooltips overlays
+	assert(IsExcludedSlateHostTypeName("SHudItemTooltipOverlay"));
+	assert(IsExcludedSlateHostTypeName("SHudItemContextMenuOverlay"));
+	assert(!IsExcludedSlateHostTypeName("SObjectWidget"));
+	assert(!IsExcludedSlateHostTypeName("SConstraintCanvas"));
+	assert(!IsExcludedSlateHostTypeName("SToolTip"));
+
+	// Protected user-text classes & window-chrome-only title scope
+	assert(IsProtectedUserTextWidgetClass("Widget_ChatWindow_C"));
+	assert(IsProtectedUserTextWidgetClass("BPW_SignEditor_C"));
+	assert(IsProtectedUserTextWidgetClass("Widget_Tooltip_C"));
+	assert(IsProtectedUserTextWidgetClass("Widget_ShoppingList_C"));
+	assert(IsProtectedUserTextWidgetClass("BPW_ToDoList_C"));
+	assert(IsProtectedUserTextWidgetClass("BPW_QuickSearch_C"));
+	assert(IsProtectedUserTextWidgetClass("BPW_BlueprintMenu_C"));
+	assert(!IsProtectedUserTextWidgetClass("Widget_BlueprintDesigner_C"));
+	assert(!IsProtectedUserTextWidgetClass("BPW_MAM_C"));
+	assert(IsWindowChromeOnlyTitleClass("Widget_Window_DarkMode_C"));
+	assert(!IsWindowChromeOnlyTitleClass("Widget_Codex_Mail_C"));
+
+	// Strict zero-opacity text guard: NEVER reveal hidden/faded text in active or locked modes
+	const FLinearRGBA HiddenActive = EnforceLegibleTextColorOnWood(0.10f, 0.10f, 0.10f, 0.0f, false);
+	assert(HiddenActive.A == 0.0f && std::fabs(HiddenActive.R - 0.10f) < 1e-6f);
+	const FLinearRGBA HiddenLocked = EnforceLegibleTextColorOnWood(0.10f, 0.10f, 0.10f, 0.04f, true);
+	assert(std::fabs(HiddenLocked.A - 0.04f) < 1e-6f && std::fabs(HiddenLocked.R - 0.10f) < 1e-6f);
+	const FLinearRGBA FadedActive = EnforceLegibleTextColorOnWood(0.95f, 0.30f, 0.06f, 0.05f, false);
+	assert(std::fabs(FadedActive.A - 0.05f) < 1e-6f);
+
+	// "(Vanilla: ...)" tooltip reference annotations must NEVER be rewritten
+	assert(RewriteAlwaysOnFantasyUIText("Spire of Ascension (Vanilla: Space Elevator)").empty());
+	assert(RewriteAlwaysOnFantasyUIText("Guild Tribute Kiln (Vanilla: AWESOME Sink)").empty());
+	assert(RewriteAlwaysOnFantasyUIText("Stone Workbench (Vanilla: Craft Bench)").empty());
+	assert(RewriteAlwaysOnFantasyUIText("Build Space Elevator (Vanilla: Space Elevator)")
+		== "Build Spire of Ascension (Vanilla: Space Elevator)");
+
+	// Word-boundary protection: never rewrite substrings inside larger identifiers
+	assert(RewriteAlwaysOnFantasyUIText("SubCraft BenchMark").empty());
+	assert(RewriteAlwaysOnFantasyUIText("Drop Podding").empty());
+	assert(RewriteProjectAssemblyLaunchText("Robust BusSystem") == "Robust BusSystem");
+	assert(RewriteProjectAssemblyLaunchText("Activate Bus B2") == "Activate Ward Seal B2");
+
+	// Shared theme tokens sanity checks
+	assert(Tokens::kMarginPanel.Left > 0.0f && Tokens::kMarginPanel.Left == Tokens::kMarginPanel.Right);
+	assert(Tokens::kZeroOpacityThreshold > 0.0f && Tokens::kZeroOpacityThreshold <= 0.05f);
+	assert(Tokens::kDimmedTextLiftOpacity >= 0.85f && Tokens::kDimmedTextLiftOpacity <= 1.0f);
+	const FLinearRGBA TitleCol = Tokens::TextTitleGold();
+	const FLinearRGBA BodyCol = Tokens::TextBodyOnWood();
+	const FLinearRGBA ParchCol = Tokens::TextBodyOnParchment();
+	assert(TitleCol.R > TitleCol.B && BodyCol.R > BodyCol.B);
+	assert(ParchCol.R < 0.1f && ParchCol.G < 0.1f && ParchCol.B < 0.1f);
+	assert(Tokens::kShadowHero.OffsetX >= Tokens::kShadowHeading.OffsetX);
+	assert(Tokens::kShadowHeading.OffsetX >= Tokens::kShadowSubtle.OffsetX);
+	assert(Tokens::kLightBarTintAlpha > 0.0f && Tokens::kLightBarTintAlpha <= 0.25f);
+	assert(Tokens::kGlowingButtonGlowAlpha > 0.0f && Tokens::kGlowingButtonGlowAlpha <= 0.25f);
+	assert(Tokens::kContentBackingAlpha >= 0.85f && Tokens::kAltContentBackingAlpha >= 0.85f);
+
+	// Menu-wide static chassis material allowlist vs. animated/functional shader preservation
+	assert(IsReplaceableStaticChassisMaterial("MM_UI_CraftBench_CraftPanel"));
+	assert(IsReplaceableStaticChassisMaterial("MM_UI_PlayerStorageBG"));
+	assert(IsReplaceableStaticChassisMaterial("MI_UI_ManufacturerBG"));
+	assert(IsReplaceableStaticChassisMaterial("MI_UI_GeneratorBG"));
+	assert(IsReplaceableStaticChassisMaterial("MI_UI_HUBBG"));
+	assert(IsReplaceableStaticChassisMaterial("MI_UI_SinkBG"));
+	assert(IsReplaceableStaticChassisMaterial("MI_UI_BGDronePort"));
+	assert(IsReplaceableStaticChassisMaterial("MI_UI_TruckStFluidBG"));
+	assert(IsReplaceableStaticChassisMaterial("MI_UI_PowerGraphBG"));
+	assert(!IsReplaceableStaticChassisMaterial("MM_UI_InventorySlot"));
+	assert(!IsReplaceableStaticChassisMaterial("Radial_Circle_Material"));
+	assert(!IsReplaceableStaticChassisMaterial("MM_UI_CompassLine"));
+	assert(!IsReplaceableStaticChassisMaterial("Material_UI_MapFog"));
+	assert(!IsReplaceableStaticChassisMaterial("MM_UI_OverclockingSlider"));
+	assert(!IsReplaceableStaticChassisMaterial("MM_UI_FilledGraph"));
+	assert(!IsReplaceableStaticChassisMaterial("MM_UI_FluidOrb"));
+	assert(!IsReplaceableStaticChassisMaterial("MM_UI_AOClock_Cable"));
+	assert(!IsReplaceableStaticChassisMaterial("MM_UI_MAMResearching"));
+	assert(!IsReplaceableStaticChassisMaterial("MM_UI_BlueprintGrid"));
+
+	// Dynamic Tiling=Both chassis swap detection
+	assert(IsDynamicChassisSwapImage("bg", "Widget_VehicleTrunk_C", "TXUI_VehicleStorageBG"));
+	assert(IsDynamicChassisSwapImage("bg", "Widget_ManualManufacturing_C", "TXUI_ManualManufacturing_CraftbenchBG"));
+	assert(IsDynamicChassisSwapImage("mManufacturingBG", "Widget_Manufacturing_C", "TXUI_Manufacturer_BG_Blender"));
+	assert(!IsDynamicChassisSwapImage("bg", "Widget_Vehicle_C", "Vehicle_Speedometer"));
+
+	// Functional HUD / Map / World Sign surfaces must stay preserved
+	assert(ShouldPreserveOriginalImage("bg", "Vehicle_Speedometer", "Widget_Vehicle_C"));
+	assert(ShouldPreserveOriginalImage("Image_0", "Vehicle_Visor", "Widget_Vehicle_C"));
+	assert(ShouldPreserveOriginalImage("TopVisorLeft", "visor_top_corner", "Widget_Compass_new_C"));
+	assert(ShouldPreserveOriginalImage("mTilingStripes", "TilingStripes", "Widget_Map_C"));
+	assert(ShouldPreserveOriginalImage("mBackground", "TXUI_MIcon_BG_Dots", "BPW_Sign1x1_0_C"));
+	assert(IsWorldSignSurfaceWidgetClass("BPW_Sign2x1_0_C"));
+	assert(!IsWorldSignSurfaceWidgetClass("Widget_Window_DarkMode_C"));
+
+	// Black-void backing containers, Warning pill contrast parity, and Crafting Bench chrome roles
+	assert(ClassifyImageRole("Image_0", "Widget_Window_ContentBackground_DarkMode_C", "") == EFFUIWidgetRole::PanelSidebarWalnut);
+	assert(ClassifyImageRole("Image_0", "Widget_Window_AlternateContentBackground_DarkMode_C", "") == EFFUIWidgetRole::PanelAgedOak);
+	assert(ClassifyImageRole("mWarningBG", "Widget_SmallManufacturingScreen_C", "Rectangle_Background_Square") == EFFUIWidgetRole::BannerWarningParchment);
+	assert(ClassifyWidgetRole("mWarningText", "Widget_SmallManufacturingScreen_C", "") == EFFUIWidgetRole::BannerWarningParchment);
+	assert(ClassifyImageRole("mCraftButtonBG", "Widget_ManualManufacturing_C", "MM_UI_CraftBench_CraftPanel") == EFFUIWidgetRole::PanelAgedOak);
+	assert(ClassifyImageRole("mFrameBG", "Widget_Manufacturing_C", "") == EFFUIWidgetRole::PanelSidebarWalnut);
+	assert(ClassifyImageRole("Background", "Widget_Map_C", "") == EFFUIWidgetRole::PanelSidebarWalnut);
+	assert(ClassifyImageRole("bg", "Widget_VehicleTrunk_C", "TXUI_VehicleStorageBG") == EFFUIWidgetRole::PanelMahogany);
+	assert(ClassifyImageRole("div", "Widget_ManualManufacturing_C", "") == EFFUIWidgetRole::DividerBrass);
+	assert(ClassifyImageRole("div_1", "Widget_ManualManufacturing_C", "") == EFFUIWidgetRole::DividerBrass);
+	assert(ClassifyImageRole("listDivider", "Widget_ManualManufacturing_C", "") == EFFUIWidgetRole::DividerBrass);
+	assert(ClassifyImageRole("mNameDiv", "Widget_SmallManufacturingScreen_C", "") == EFFUIWidgetRole::DividerBrass);
+
+	// In-game embedded options checkbox allowlist (still excluded inside /Menu/ or /SML/)
+	assert(IsInGameEmbeddedOptionsCheckbox("/Game/FactoryGame/Interface/UI/Menu/Options/BPW_OptionsCheckbox", "BPW_OptionsCheckbox_C"));
+	assert(!IsInGameEmbeddedOptionsCheckbox("/SML/UI/Configuration/BPW_OptionsCheckbox", "BPW_OptionsCheckbox_C"));
+	assert(!IsInGameEmbeddedOptionsCheckbox("/Game/FactoryGame/Interface/UI/Menu/Options/BPW_Options", "BPW_Options_C"));
+
+	// Compact HUD shortcut tiles, ammo/equipment HUD blocks, bottom inventory hints, and hotbar badges
+	// must NEVER receive large brass-framed card/panel brushes.
+	assert(IsCompactHudOrHintWidgetClass("Widget_KeyShortcuts_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_Hint_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_HintContainer_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_ButtonHint_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_ButtonHintBar_PlayerInventory_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_BottomBarButtonHint_C"));
+	assert(IsCompactHudOrHintWidgetClass("BPW_HUD_ESlot_Container_C"));
+	assert(IsCompactHudOrHintWidgetClass("BPW_HUD_ESlot_Ammo_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_HUDBox_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_HUDBox_Equipment_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_HUDBox_Weapon_C"));
+	assert(IsCompactHudOrHintWidgetClass("BPW_HUDBox_ChargedWeapon_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_HotbarIndicator_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_HotbarNotification_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_PickupIndicator_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_BuildMode_C"));
+	assert(IsCompactHudOrHintWidgetClass("BPW_BuildMode_Disqualifier_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_DismantleMode_C"));
+	assert(IsExcludedFromSteampunkTheme("/Game/FactoryGame/Interface/UI/Widget_KeyShortcuts", "Widget_KeyShortcuts_C"));
+	assert(IsExcludedFromSteampunkTheme("/Game/FactoryGame/Interface/UI/InGame/-Shared/KeybindingHints/Widget_Hint", "Widget_Hint_C"));
+	assert(IsExcludedFromSteampunkTheme("/Game/FactoryGame/Interface/UI/InGame/HudBox/HudEquipmentSlot/BPW_HUD_ESlot_Container", "BPW_HUD_ESlot_Container_C"));
+	assert(IsExcludedFromSteampunkTheme("/Game/FactoryGame/Interface/UI/HUDHelpers/Widget_HUDBox", "Widget_HUDBox_C"));
+	assert(!IsExcludedFromSteampunkTheme("/Game/FactoryGame/Interface/UI/InGame/Widget_PlayerInteraction", "Widget_PlayerInteraction_C"));
+	assert(!IsExcludedFromSteampunkTheme("/Game/FactoryGame/Interface/UI/InGame/Player/Widget_PlayerHealthBar", "Widget_PlayerHealthBar_C"));
+
+	// PlayerInteraction prompt ("Press [E] to drive ...") must stay Preserve in generic ClassifyImageRole
+	// so only the slim single-strip handler styles it without splitting into two boxed halves.
+	assert(ClassifyImageRole("BG", "Widget_PlayerInteraction_C", "Rectangle_Background_Square") == EFFUIWidgetRole::Preserve);
+	assert(ClassifyImageRole("bg_1", "Widget_PlayerInteraction_C", "Rectangle_Background_Square") == EFFUIWidgetRole::Preserve);
+	assert(ClassifyImageRole("mKeyBackground", "Widget_PlayerInteraction_C", "Rectangle_Background_Square") == EFFUIWidgetRole::Preserve);
+
+	// Universal size/role guard for large brass-framed cards
+	assert(IsLargeCardPanelRole(EFFUIWidgetRole::PanelMahogany));
+	assert(IsLargeCardPanelRole(EFFUIWidgetRole::PanelSidebarWalnut));
+	assert(IsLargeCardPanelRole(EFFUIWidgetRole::PanelAgedOak));
+	assert(!IsLargeCardPanelRole(EFFUIWidgetRole::SubHeaderBrassBar));
+	assert(!IsLargeCardPanelRole(EFFUIWidgetRole::BannerWarningParchment));
+	assert(!IsLargeCardPanelRole(EFFUIWidgetRole::DividerBrass));
+
+	// Small/un-sized non-container widgets blocked; large menu frames & container backings allowed
+	assert(ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelMahogany, 48.0, 48.0, false, false, "bg_10", "Widget_KeyShortcuts_C"));
+	assert(ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelMahogany, 0.0, 0.0, false, false, "bg_action", "Widget_Hint_C"));
+	assert(ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelMahogany, 80.0, 0.0, false, false, "mBG", "BPW_HUD_ESlot_Container_C"));
+	assert(ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelMahogany, 96.0, 48.0, false, false, "mBadgeBG", "Widget_CustomPrompt_C"));
+	assert(ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelMahogany, 240.0, 36.0, false, false, "mStripBG", "Widget_CustomPrompt_C"));
+	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelMahogany, 701.0, 726.0, false, false, "bg", "Widget_VehicleTrunk_C"));
+	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelAgedOak, 502.0, 189.0, false, true, "mCraftButtonBG", "Widget_ManualManufacturing_C"));
+	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelMahogany, 32.0, 32.0, false, true, "mBG", "BPW_Hub_C"));
+	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelSidebarWalnut, 0.0, 0.0, false, false, "Image_0", "Widget_Window_ContentBackground_DarkMode_C"));
+	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelAgedOak, 0.0, 0.0, false, false, "Image_0", "Widget_Window_AlternateContentBackground_DarkMode_C"));
+	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelSidebarWalnut, 32.0, 32.0, true, false, "mFrameBG", "Widget_Manufacturing_C"));
+	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::BannerWarningParchment, 16.0, 16.0, false, false, "mWarningBG", "Widget_SmallManufacturingScreen_C"));
+}
 } // namespace
 
 int main()
@@ -331,6 +550,7 @@ int main()
 	TestRoleClassification();
 	TestContrastAndHeaders();
 	TestProjectAssemblyLaunchRewrite();
+	TestExclusionsAndGuards();
 	std::cout << "test_ui_theme_core: ALL PASSED\n";
 	return 0;
 }
