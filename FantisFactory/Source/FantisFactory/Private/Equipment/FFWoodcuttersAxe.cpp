@@ -600,9 +600,12 @@ void AFFWoodcuttersAxe::EnforceFuelFreeState()
 {
 	mFuelClass = nullptr;
 	mEnergyConsumption = 0.0f;
-	mEnergyStored = 100.0f;
 	mCollateralPickupRadius = 0.0f;
-	mIsAOEOn = false;
+	if (HasAuthority() || HasAnyFlags(RF_ClassDefaultObject))
+	{
+		mEnergyStored = 100.0f;
+		mIsAOEOn = false;
+	}
 }
 
 void AFFWoodcuttersAxe::AddEquipmentActionBindings()
@@ -1006,14 +1009,12 @@ bool AFFWoodcuttersAxe::FindChopTarget(FChopTarget& OutTarget) const
 	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(WoodcuttersAxeChop), false, Player);
 	QueryParams.AddIgnoredActor(this);
 
-	// Priority 2: Direct forward line trace on ECC_Visibility
+	// Priority 2: Direct forward line trace on ECC_Visibility (check OutHits directly because overlap-only foliage returns false)
 	TArray<FHitResult> LineHits;
-	if (World->LineTraceMultiByChannel(LineHits, EyeLoc, EyeLoc + EyeDir * kAxeChopReachCm, ECC_Visibility, QueryParams))
+	World->LineTraceMultiByChannel(LineHits, EyeLoc, EyeLoc + EyeDir * kAxeChopReachCm, ECC_Visibility, QueryParams);
+	if (LineHits.Num() > 0 && TryExtractFromHits(LineHits, OutTarget))
 	{
-		if (TryExtractFromHits(LineHits, OutTarget))
-		{
-			return true;
-		}
+		return true;
 	}
 
 	// Priority 3: Octree foliage look-at via AFGFoliageRemovalSubsystem
@@ -1062,21 +1063,19 @@ bool AFFWoodcuttersAxe::FindChopTarget(FChopTarget& OutTarget) const
 		}
 	}
 
-	// Priority 4: Compact melee blade sweep on ECC_Visibility
+	// Priority 4: Compact melee blade sweep on ECC_Visibility (check OutHits directly for overlap-only foliage)
 	TArray<FHitResult> SweepHits;
-	if (World->SweepMultiByChannel(
+	World->SweepMultiByChannel(
 		SweepHits,
 		EyeLoc,
 		EyeLoc + EyeDir * kAxeSweepReachCm,
 		FQuat::Identity,
 		ECC_Visibility,
 		FCollisionShape::MakeSphere(kAxeSweepRadiusCm),
-		QueryParams))
+		QueryParams);
+	if (SweepHits.Num() > 0 && TryExtractFromHits(SweepHits, OutTarget))
 	{
-		if (TryExtractFromHits(SweepHits, OutTarget))
-		{
-			return true;
-		}
+		return true;
 	}
 
 	return false;
@@ -1286,7 +1285,21 @@ void AFFWoodcuttersAxe::ApplyChopImpact()
 void AFFWoodcuttersAxe::Tick(float dt)
 {
 	EnforceFuelFreeState();
+	if (IsLocalInstigator())
+	{
+		// Keep vanilla AFGChainsaw::Tick from accumulating mSawingProgress and felling trees
+		// independently of our 3-chop ApplyChopImpact() flow, while preserving mChainsawState replication.
+		mSawingProgress = 0.0f;
+		mSawingComponent = nullptr;
+		mSawingInstance = INDEX_NONE;
+	}
 	Super::Tick(dt);
+	if (IsLocalInstigator())
+	{
+		mSawingProgress = 0.0f;
+		mSawingComponent = nullptr;
+		mSawingInstance = INDEX_NONE;
+	}
 
 	if (!IsEquipped())
 	{

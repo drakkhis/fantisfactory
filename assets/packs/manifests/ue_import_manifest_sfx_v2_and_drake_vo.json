@@ -1,31 +1,119 @@
 {
   "sound_waves": [
-    {"name": "VO_MSG_Organism_Spitter",                "dest_folder": "/FantisFactoryMedia/Audio/VO",            "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Spitter.wav",                "looping": false},
-    {"name": "VO_MSG_Organism_Spitter_Pickup_PostMAM", "dest_folder": "/FantisFactoryMedia/Audio/VO",            "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Spitter_Pickup_PostMAM.wav", "looping": false},
-    {"name": "VO_MSG_Organism_Spitter_Pickup_PreMAM",  "dest_folder": "/FantisFactoryMedia/Audio/VO",            "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Spitter_Pickup_PreMAM.wav",  "looping": false},
-
-    {"name": "SW_FF_Cyclops_Roar_01",       "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures", "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Cyclops_Roar_01.wav",       "looping": false},
-    {"name": "SW_FF_Cyclops_Hurt_01",       "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures", "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Cyclops_Hurt_01.wav",       "looping": false},
-    {"name": "SW_FF_Cyclops_Death_01",      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures", "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Cyclops_Death_01.wav",      "looping": false},
-    {"name": "SW_FF_Cyclops_Stomp_01",      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures", "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Cyclops_Stomp_01.wav",      "looping": false},
-
-    {"name": "SW_FF_Drake_Spit_01",         "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures", "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Drake_Spit_01.wav",         "looping": false},
-    {"name": "SW_FF_Drake_Roar_01",         "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures", "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Drake_Roar_01.wav",         "looping": false},
-    {"name": "SW_FF_Hydra_Roar_01",         "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures", "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Hydra_Roar_01.wav",         "looping": false},
-    {"name": "SW_FF_Hydra_FireBreath_01",   "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures", "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Hydra_FireBreath_01.wav",   "looping": false},
-
-    {"name": "SW_FF_Dragon_Roar_01",        "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures", "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_Roar_01.wav",        "looping": false},
-    {"name": "SW_FF_Dragon_Roar_02",        "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures", "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_Roar_02.wav",        "looping": false},
-    {"name": "SW_FF_Dragon_FireBreath_01",  "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures", "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_FireBreath_01.wav",  "looping": false},
-    {"name": "SW_FF_Dragon_FireBreath_02",  "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures", "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_FireBreath_02.wav",  "looping": false},
-
-    {"name": "SW_FF_Axe_BrushClear_01",     "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment", "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_BrushClear_01.wav",     "looping": false},
-    {"name": "SW_FF_Axe_BrushClear_02",     "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment", "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_BrushClear_02.wav",     "looping": false},
-    {"name": "SW_FF_Axe_ChopWood_01",       "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment", "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_ChopWood_01.wav",       "looping": false},
-    {"name": "SW_FF_Axe_Equip_01",          "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment", "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_Equip_01.wav",          "looping": false},
-    {"name": "SW_FF_Axe_Swing_01",          "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment", "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_Swing_01.wav",          "looping": false},
-    {"name": "SW_FF_Axe_Swing_02",          "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment", "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_Swing_02.wav",          "looping": false},
-    {"name": "SW_FF_Axe_Swing_03",          "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment", "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_Swing_03.wav",          "looping": false}
+    {
+      "name": "VO_MSG_Organism_Spitter",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Spitter.wav",
+      "looping": false
+    },
+    {
+      "name": "VO_MSG_Organism_Spitter_Pickup_PostMAM",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Spitter_Pickup_PostMAM.wav",
+      "looping": false
+    },
+    {
+      "name": "VO_MSG_Organism_Spitter_Pickup_PreMAM",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Spitter_Pickup_PreMAM.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Cyclops_Roar_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Cyclops_Roar_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Cyclops_Hurt_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Cyclops_Hurt_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Cyclops_Death_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Cyclops_Death_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Cyclops_Stomp_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Cyclops_Stomp_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Drake_Spit_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Drake_Spit_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Drake_Roar_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Drake_Roar_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Hydra_Roar_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Hydra_Roar_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Hydra_FireBreath_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Hydra_FireBreath_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Dragon_Roar_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_Roar_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Dragon_Roar_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_Roar_02.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Dragon_FireBreath_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_FireBreath_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Dragon_FireBreath_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_FireBreath_02.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Axe_BrushClear_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_BrushClear_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Axe_BrushClear_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_BrushClear_02.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Axe_ChopWood_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_ChopWood_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Axe_Equip_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_Equip_01.wav",
+      "looping": false
+    }
   ],
   "save_dirs": [
     "/FantisFactoryMedia/Audio/VO",

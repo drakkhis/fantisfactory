@@ -327,11 +327,11 @@ enum class EFFUIWidgetRole : uint8_t
 	if (EqualsIgnoreCase(T, "MAM")
 		|| EqualsIgnoreCase(T, "M.A.M.")
 		|| EqualsIgnoreCase(T, "M.A.M")
-		|| ContainsCaseInsensitive(T, "MOLECULAR ANALYSIS MACHINE"))
+		|| EqualsIgnoreCase(T, "MOLECULAR ANALYSIS MACHINE"))
 	{
 		return bAllCaps ? std::string_view("SCHOLAR'S STUDY") : std::string_view("Scholar's Study");
 	}
-	if (ContainsCaseInsensitive(T, "HARD DRIVE LIBRARY"))
+	if (EqualsIgnoreCase(T, "HARD DRIVE LIBRARY"))
 	{
 		return bAllCaps ? std::string_view("CIPHER-SLATE ARCHIVE") : std::string_view("Cipher-Slate Archive");
 	}
@@ -339,47 +339,52 @@ enum class EFFUIWidgetRole : uint8_t
 	{
 		return bAllCaps ? std::string_view("DECIPHER CIPHER-SLATE") : std::string_view("Decipher Cipher-Slate");
 	}
-	if (ContainsCaseInsensitive(T, "PROJECT ASSEMBLY"))
+	if (EqualsIgnoreCase(T, "PROJECT ASSEMBLY"))
 	{
 		return bAllCaps ? std::string_view("THE GREAT WORK") : std::string_view("The Great Work");
 	}
-	if (ContainsCaseInsensitive(T, "THE GREAT WORK") && ContainsCaseInsensitive(T, "SPIRE"))
+	if (EqualsIgnoreCase(T, "THE GREAT WORK - SPIRE OF ASCENSION")
+		|| EqualsIgnoreCase(T, "THE GREAT WORK \xE2\x80\x94 SPIRE OF ASCENSION"))
 	{
 		return "THE GREAT WORK";
 	}
-	if (ContainsCaseInsensitive(T, "SPACE ELEVATOR"))
+	if (EqualsIgnoreCase(T, "OBJECTIVE: BUILD SPACE ELEVATOR")
+		|| EqualsIgnoreCase(T, "OBJECTIVE: BUILD THE SPACE ELEVATOR"))
 	{
-		if (ContainsCaseInsensitive(T, "BUILD"))
-		{
-			if (ContainsCaseInsensitive(T, "OBJECTIVE"))
-			{
-				return bAllCaps
-					? std::string_view("OBJECTIVE: BUILD THE SPIRE OF ASCENSION")
-					: std::string_view("Objective: Build the Spire of Ascension");
-			}
-			return bAllCaps
-				? std::string_view("BUILD THE SPIRE OF ASCENSION")
-				: std::string_view("Build the Spire of Ascension");
-		}
+		return bAllCaps
+			? std::string_view("OBJECTIVE: BUILD THE SPIRE OF ASCENSION")
+			: std::string_view("Objective: Build the Spire of Ascension");
+	}
+	if (EqualsIgnoreCase(T, "BUILD SPACE ELEVATOR")
+		|| EqualsIgnoreCase(T, "BUILD THE SPACE ELEVATOR"))
+	{
+		return bAllCaps
+			? std::string_view("BUILD THE SPIRE OF ASCENSION")
+			: std::string_view("Build the Spire of Ascension");
+	}
+	if (EqualsIgnoreCase(T, "SPACE ELEVATOR"))
+	{
 		return bAllCaps ? std::string_view("SPIRE OF ASCENSION") : std::string_view("Spire of Ascension");
 	}
-	if (ContainsCaseInsensitive(T, "FICSIT TOILET")
-		|| ContainsCaseInsensitive(T, "HUB TOILET")
+	if (EqualsIgnoreCase(T, "FICSIT TOILET")
+		|| EqualsIgnoreCase(T, "HUB TOILET")
 		|| EqualsIgnoreCase(T, "TOILET"))
 	{
 		return bAllCaps ? std::string_view("VOID PRIVY") : std::string_view("Void Privy");
 	}
-	if (ContainsCaseInsensitive(T, "HUB TERMINAL")
+	if (EqualsIgnoreCase(T, "HUB TERMINAL")
 		|| EqualsIgnoreCase(T, "HUB")
 		|| EqualsIgnoreCase(T, "THE HUB"))
 	{
 		return bAllCaps ? std::string_view("THE KEEP") : std::string_view("The Keep");
 	}
-	if (ContainsCaseInsensitive(T, "AWESOME SINK"))
+	if (EqualsIgnoreCase(T, "AWESOME SINK") || EqualsIgnoreCase(T, "FICSIT AWESOME SINK"))
 	{
 		return bAllCaps ? std::string_view("TRIBUTE KILN") : std::string_view("Guild Tribute Kiln");
 	}
-	if (ContainsCaseInsensitive(T, "FICSIT AWESOME") || ContainsCaseInsensitive(T, "AWESOME SHOP"))
+	if (EqualsIgnoreCase(T, "AWESOME SHOP")
+		|| EqualsIgnoreCase(T, "FICSIT AWESOME SHOP")
+		|| EqualsIgnoreCase(T, "FICSIT AWESOME SH"))
 	{
 		return "Guild Shop";
 	}
@@ -509,8 +514,9 @@ enum class EFFUIWidgetRole : uint8_t
 	{
 		return bAllCaps ? std::string_view("CONDUIT CUT-OFF LEVER") : std::string_view("Conduit Cut-Off Lever");
 	}
-	if (ContainsCaseInsensitive(T, "FICSMAS")
-		&& (ContainsCaseInsensitive(T, "CALENDAR") || EqualsIgnoreCase(T, "FICSMAS")))
+	if (EqualsIgnoreCase(T, "FICSMAS ADVENT CALENDAR")
+		|| EqualsIgnoreCase(T, "FICSMAS CALENDAR")
+		|| EqualsIgnoreCase(T, "FICSMAS"))
 	{
 		return bAllCaps ? std::string_view("SOLSTICE ADVENT CALENDAR") : std::string_view("Solstice Advent Calendar");
 	}
@@ -607,11 +613,26 @@ enum class EFFUIWidgetRole : uint8_t
 
 	if (ContainsCaseInsensitive(OuterClassName, "Widget_Compass"))
 	{
+		if (ContainsCaseInsensitive(WidgetName, "CompassLine")
+			|| ContainsCaseInsensitive(WidgetName, "Visor")
+			|| ContainsCaseInsensitive(ResourceName, "CompassLine")
+			|| ContainsCaseInsensitive(ResourceName, "Visor"))
+		{
+			return EFFUIWidgetRole::Preserve;
+		}
 		return EFFUIWidgetRole::CompassAstrolabe;
 	}
 
 	if (ContainsCaseInsensitive(OuterClassName, "RadialMenu"))
 	{
+		if (ContainsCaseInsensitive(OuterClassName, "RadialMenuButton")
+			|| ContainsCaseInsensitive(WidgetName, "Selection")
+			|| ContainsCaseInsensitive(WidgetName, "Button")
+			|| ContainsCaseInsensitive(ResourceName, "Radial_Circle")
+			|| ContainsCaseInsensitive(ResourceName, "Material"))
+		{
+			return EFFUIWidgetRole::Preserve;
+		}
 		return EFFUIWidgetRole::RadialWheel;
 	}
 
@@ -740,11 +761,26 @@ enum class EFFUIWidgetRole : uint8_t
 
 	if (ContainsCaseInsensitive(OuterClassName, "Widget_Compass"))
 	{
+		if (ContainsCaseInsensitive(WidgetName, "CompassLine")
+			|| ContainsCaseInsensitive(WidgetName, "Visor")
+			|| ContainsCaseInsensitive(ResourceName, "CompassLine")
+			|| ContainsCaseInsensitive(ResourceName, "Visor"))
+		{
+			return EFFUIWidgetRole::Preserve;
+		}
 		return EFFUIWidgetRole::CompassAstrolabe;
 	}
 
 	if (ContainsCaseInsensitive(OuterClassName, "RadialMenu"))
 	{
+		if (ContainsCaseInsensitive(OuterClassName, "RadialMenuButton")
+			|| ContainsCaseInsensitive(WidgetName, "Selection")
+			|| ContainsCaseInsensitive(WidgetName, "Button")
+			|| ContainsCaseInsensitive(ResourceName, "Radial_Circle")
+			|| ContainsCaseInsensitive(ResourceName, "Material"))
+		{
+			return EFFUIWidgetRole::Preserve;
+		}
 		return EFFUIWidgetRole::RadialWheel;
 	}
 
@@ -1160,7 +1196,36 @@ inline bool ReplacePhrasePreservingAllCaps(
 	bModified |= ReplacePhrasePreservingAllCaps(Out, "Factory Cart", "Clockwork Automaton", "CLOCKWORK AUTOMATON");
 	bModified |= ReplacePhrasePreservingAllCaps(Out, "Cyber Wagon", "Guild Timber Wagon", "GUILD TIMBER WAGON");
 	bModified |= ReplacePhrasePreservingAllCaps(Out, "Cyberwagon", "Guild Timber Wagon", "GUILD TIMBER WAGON");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Molecular Analysis Machine", "Scholar's Study", "SCHOLAR'S STUDY");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Hard Drive Library", "Cipher-Slate Archive", "CIPHER-SLATE ARCHIVE");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Hard Drive Scanner", "Decipher Cipher-Slate", "DECIPHER CIPHER-SLATE");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Scan Hard Drive", "Decipher Cipher-Slate", "DECIPHER CIPHER-SLATE");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Project Assembly", "The Great Work", "THE GREAT WORK");
 	bModified |= ReplacePhrasePreservingAllCaps(Out, "Space Elevator", "Spire of Ascension", "SPIRE OF ASCENSION");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "FICSIT AWESOME Sink", "Guild Tribute Kiln", "TRIBUTE KILN");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "AWESOME Sink", "Guild Tribute Kiln", "TRIBUTE KILN");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "FICSIT AWESOME Shop", "Guild Shop", "GUILD SHOP");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "AWESOME Shop", "Guild Shop", "GUILD SHOP");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "HUB Terminal", "The Keep", "THE KEEP");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "FICSIT Toilet", "Void Privy", "VOID PRIVY");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "HUB Toilet", "Void Privy", "VOID PRIVY");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "FICSMAS Advent Calendar", "Solstice Advent Calendar", "SOLSTICE ADVENT CALENDAR");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "FICSMAS Calendar", "Solstice Advent Calendar", "SOLSTICE ADVENT CALENDAR");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Dimensional Depot Uploader", "Dimensional Rift Vault", "DIMENSIONAL RIFT VAULT");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Dimensional Depot", "Dimensional Rift Vault", "DIMENSIONAL RIFT VAULT");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Blueprint Designer Mk.3", "Grand Drafting Basilica Mk.3", "GRAND DRAFTING BASILICA MK.3");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Blueprint Designer Mk.2", "Grand Drafting Hall Mk.2", "GRAND DRAFTING HALL MK.2");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Blueprint Designer Mk.1", "Guild Drafting Pavilion", "GUILD DRAFTING PAVILION");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Blueprint Designer", "Guild Drafting Pavilion", "GUILD DRAFTING PAVILION");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Equipment Workshop", "Timber Workshop", "TIMBER WORKSHOP");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Craft Bench", "Stone Workbench", "STONE WORKBENCH");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Personnel Elevator", "Clockwork Personnel Lift", "CLOCKWORK PERSONNEL LIFT");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Portable Miner", "Hand Dredge Rig", "HAND DREDGE RIG");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Drop Pod", "Fallen Guild Vessel", "FALLEN GUILD VESSEL");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Throughput Monitor", "Brass Tally Chronometer", "BRASS TALLY CHRONOMETER");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Printable Coupons", "Printable Writs", "PRINTABLE WRITS");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "Print Coupon", "Issue Writ", "ISSUE WRIT");
+	bModified |= ReplacePhrasePreservingAllCaps(Out, "FICSIT Coupon", "Guild Writ", "GUILD WRIT");
 	return bModified ? Out : std::string();
 }
 
@@ -1204,7 +1269,7 @@ inline bool ReplacePhrasePreservingAllCaps(
 	{
 		return true;
 	}
-	static constexpr std::array<std::string_view, 31> kTitleWidgetPatterns = {
+	static constexpr std::array<std::string_view, 32> kTitleWidgetPatterns = {
 		"Widget_Window_DarkMode",
 		"Widget_TabsContainer",
 		"Widget_SlidingTabs_Button",
@@ -1215,6 +1280,7 @@ inline bool ReplacePhrasePreservingAllCaps(
 		"Widget_TradingPost",
 		"BPW_Toilet",
 		"BPW_SpaceElevator",
+		"BPW_SpaceEleavtor",
 		"BPW_ResourceSink",
 		"BPW_ConveyorMonitor",
 		"BPW_CentralStorage",

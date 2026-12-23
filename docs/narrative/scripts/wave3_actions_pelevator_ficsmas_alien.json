@@ -3354,7 +3354,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Emergency_01",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Emergency/MSG_Pelevator_Emergency_01.MSG_Pelevator_Emergency_01",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Emergency/MSG_Pelevator_Emergency_01.MSG_Pelevator_Emergency_01",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "Spire-Lift Halt Lever Pulled",
@@ -3369,7 +3369,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Emergency_02",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Emergency/MSG_Pelevator_Emergency_02.MSG_Pelevator_Emergency_02",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Emergency/MSG_Pelevator_Emergency_02.MSG_Pelevator_Emergency_02",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "Spire-Lift Halt Lever Pulled",
@@ -3384,7 +3384,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Emergency_03",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Emergency/MSG_Pelevator_Emergency_03.MSG_Pelevator_Emergency_03",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Emergency/MSG_Pelevator_Emergency_03.MSG_Pelevator_Emergency_03",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "Spire-Lift Halt Lever Pulled",
@@ -3399,7 +3399,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Emergency_04",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Emergency/MSG_Pelevator_Emergency_04.MSG_Pelevator_Emergency_04",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Emergency/MSG_Pelevator_Emergency_04.MSG_Pelevator_Emergency_04",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "Spire-Lift Halt Lever Pulled",
@@ -3414,7 +3414,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Emergency_05",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Emergency/MSG_Pelevator_Emergency_05.MSG_Pelevator_Emergency_05",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Emergency/MSG_Pelevator_Emergency_05.MSG_Pelevator_Emergency_05",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "Spire-Lift Halt Lever Pulled",
@@ -3429,7 +3429,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Emergency_06",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Emergency/MSG_Pelevator_Emergency_06.MSG_Pelevator_Emergency_06",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Emergency/MSG_Pelevator_Emergency_06.MSG_Pelevator_Emergency_06",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "Spire-Lift Halt Lever Pulled",
@@ -3444,7 +3444,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Emergency_07",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Emergency/MSG_Pelevator_Emergency_07.MSG_Pelevator_Emergency_07",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Emergency/MSG_Pelevator_Emergency_07.MSG_Pelevator_Emergency_07",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "Spire-Lift Halt Lever Pulled",
@@ -3459,7 +3459,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Emergency_08",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Emergency/MSG_Pelevator_Emergency_08.MSG_Pelevator_Emergency_08",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Emergency/MSG_Pelevator_Emergency_08.MSG_Pelevator_Emergency_08",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "Spire-Lift Halt Lever Pulled",
@@ -3474,7 +3474,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Emergency_09",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Emergency/MSG_Pelevator_Emergency_09.MSG_Pelevator_Emergency_09",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Emergency/MSG_Pelevator_Emergency_09.MSG_Pelevator_Emergency_09",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "Spire-Lift Halt Lever Pulled",
@@ -3489,7 +3489,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Emergency_10",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Emergency/MSG_Pelevator_Emergency_10.MSG_Pelevator_Emergency_10",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Emergency/MSG_Pelevator_Emergency_10.MSG_Pelevator_Emergency_10",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "Spire-Lift Halt Lever Pulled",
@@ -3504,7 +3504,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Emergency_11",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Emergency/MSG_Pelevator_Emergency_11.MSG_Pelevator_Emergency_11",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Emergency/MSG_Pelevator_Emergency_11.MSG_Pelevator_Emergency_11",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "Spire-Lift Halt Lever Pulled",
@@ -3519,7 +3519,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Emergency_12",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Emergency/MSG_Pelevator_Emergency_12.MSG_Pelevator_Emergency_12",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Emergency/MSG_Pelevator_Emergency_12.MSG_Pelevator_Emergency_12",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "Spire-Lift Halt Lever Pulled",
@@ -3534,7 +3534,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Emergency_13",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Emergency/MSG_Pelevator_Emergency_13.MSG_Pelevator_Emergency_13",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Emergency/MSG_Pelevator_Emergency_13.MSG_Pelevator_Emergency_13",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "Spire-Lift Halt Lever Pulled",
@@ -3549,7 +3549,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Emergency_14",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Emergency/MSG_Pelevator_Emergency_14.MSG_Pelevator_Emergency_14",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Emergency/MSG_Pelevator_Emergency_14.MSG_Pelevator_Emergency_14",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "Spire-Lift Halt Lever Pulled",
@@ -3564,7 +3564,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Emergency_15",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Emergency/MSG_Pelevator_Emergency_15.MSG_Pelevator_Emergency_15",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Emergency/MSG_Pelevator_Emergency_15.MSG_Pelevator_Emergency_15",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "Spire-Lift Halt Lever Pulled",
@@ -3579,7 +3579,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_01",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_01.MSG_Pelevator_Ride_01",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_01.MSG_Pelevator_Ride_01",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3599,7 +3599,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_02",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_02.MSG_Pelevator_Ride_02",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_02.MSG_Pelevator_Ride_02",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3614,7 +3614,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_03",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_03.MSG_Pelevator_Ride_03",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_03.MSG_Pelevator_Ride_03",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3629,7 +3629,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_04",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_04.MSG_Pelevator_Ride_04",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_04.MSG_Pelevator_Ride_04",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3644,7 +3644,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_05",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_05.MSG_Pelevator_Ride_05",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_05.MSG_Pelevator_Ride_05",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3659,7 +3659,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_06",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_06.MSG_Pelevator_Ride_06",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_06.MSG_Pelevator_Ride_06",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3674,7 +3674,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_07",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_07.MSG_Pelevator_Ride_07",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_07.MSG_Pelevator_Ride_07",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3689,7 +3689,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_08",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_08.MSG_Pelevator_Ride_08",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_08.MSG_Pelevator_Ride_08",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3704,7 +3704,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_09",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_09.MSG_Pelevator_Ride_09",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_09.MSG_Pelevator_Ride_09",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3719,7 +3719,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_10",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_10.MSG_Pelevator_Ride_10",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_10.MSG_Pelevator_Ride_10",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3734,7 +3734,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_11",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_11.MSG_Pelevator_Ride_11",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_11.MSG_Pelevator_Ride_11",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3749,7 +3749,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_12",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_12.MSG_Pelevator_Ride_12",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_12.MSG_Pelevator_Ride_12",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3764,7 +3764,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_13",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_13.MSG_Pelevator_Ride_13",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_13.MSG_Pelevator_Ride_13",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3779,7 +3779,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_14",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_14.MSG_Pelevator_Ride_14",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_14.MSG_Pelevator_Ride_14",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3804,7 +3804,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_15",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_15.MSG_Pelevator_Ride_15",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_15.MSG_Pelevator_Ride_15",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3819,7 +3819,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_16",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_16.MSG_Pelevator_Ride_16",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_16.MSG_Pelevator_Ride_16",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3839,7 +3839,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_17",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_17.MSG_Pelevator_Ride_17",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_17.MSG_Pelevator_Ride_17",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3854,7 +3854,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_18",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_18.MSG_Pelevator_Ride_18",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_18.MSG_Pelevator_Ride_18",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3869,7 +3869,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_19",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_19.MSG_Pelevator_Ride_19",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_19.MSG_Pelevator_Ride_19",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3884,7 +3884,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_20",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_20.MSG_Pelevator_Ride_20",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_20.MSG_Pelevator_Ride_20",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3904,7 +3904,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_21",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_21.MSG_Pelevator_Ride_21",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_21.MSG_Pelevator_Ride_21",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3924,7 +3924,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_22",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_22.MSG_Pelevator_Ride_22",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_22.MSG_Pelevator_Ride_22",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3944,7 +3944,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_23",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_23.MSG_Pelevator_Ride_23",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_23.MSG_Pelevator_Ride_23",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -3959,7 +3959,7 @@
     },
     {
       "assetName": "MSG_Pelevator_Ride_24",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/PElevator/Ride/MSG_Pelevator_Ride_24.MSG_Pelevator_Ride_24",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Pelevator/Ride/MSG_Pelevator_Ride_24.MSG_Pelevator_Ride_24",
       "category": "PElevator",
       "audioMode": "custom_full",
       "title": "A Brief Spire-Lift Greeting",
@@ -5366,7 +5366,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Cartridge_01",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Cartridge_01.MSG_FICSMAS_Calendar_Cartridge_01",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Cartridge_01.MSG_FICSMAS_Calendar_Cartridge_01",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — First Day Scroll",
@@ -5386,7 +5386,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Cartridge_02",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Cartridge_02.MSG_FICSMAS_Calendar_Cartridge_02",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Cartridge_02.MSG_FICSMAS_Calendar_Cartridge_02",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Fourth Day Scroll",
@@ -5406,7 +5406,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Cartridge_03",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Cartridge_03.MSG_FICSMAS_Calendar_Cartridge_03",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Cartridge_03.MSG_FICSMAS_Calendar_Cartridge_03",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Eighth Day Scroll",
@@ -5431,7 +5431,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Cartridge_04",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Cartridge_04.MSG_FICSMAS_Calendar_Cartridge_04",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Cartridge_04.MSG_FICSMAS_Calendar_Cartridge_04",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Fourteenth Day Scroll",
@@ -5446,7 +5446,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Coal",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Coal.MSG_FICSMAS_Calendar_Coal",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Coal.MSG_FICSMAS_Calendar_Coal",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Lump of Coal",
@@ -5461,7 +5461,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Fireworks",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Fireworks.MSG_FICSMAS_Calendar_Fireworks",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Fireworks.MSG_FICSMAS_Calendar_Fireworks",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Solstice Spark-Rockets",
@@ -5481,7 +5481,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Hat",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Hat.MSG_FICSMAS_Calendar_Hat",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Hat.MSG_FICSMAS_Calendar_Hat",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Frosttide Cap",
@@ -5496,7 +5496,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Inhaler",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Inhaler.MSG_FICSMAS_Calendar_Inhaler",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Inhaler.MSG_FICSMAS_Calendar_Inhaler",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Wintermint Restorative",
@@ -5516,7 +5516,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_LogisticsSkin",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_LogisticsSkin.MSG_FICSMAS_Calendar_LogisticsSkin",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_LogisticsSkin.MSG_FICSMAS_Calendar_LogisticsSkin",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Frosttide Roller Glamour",
@@ -5531,7 +5531,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Nuke",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Nuke.MSG_FICSMAS_Calendar_Nuke",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Nuke.MSG_FICSMAS_Calendar_Nuke",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Solar Nova Orb",
@@ -5546,7 +5546,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_PineTrinket",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_PineTrinket.MSG_FICSMAS_Calendar_PineTrinket",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_PineTrinket.MSG_FICSMAS_Calendar_PineTrinket",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Scented Pine Charm",
@@ -5566,7 +5566,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Random_01",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Random_01.MSG_FICSMAS_Calendar_Random_01",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Random_01.MSG_FICSMAS_Calendar_Random_01",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Unremarkable Parcel",
@@ -5581,7 +5581,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Random_02",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Random_02.MSG_FICSMAS_Calendar_Random_02",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Random_02.MSG_FICSMAS_Calendar_Random_02",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Unremarkable Parcel",
@@ -5596,7 +5596,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Random_03",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Random_03.MSG_FICSMAS_Calendar_Random_03",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Random_03.MSG_FICSMAS_Calendar_Random_03",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Unremarkable Parcel",
@@ -5611,7 +5611,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Random_04",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Random_04.MSG_FICSMAS_Calendar_Random_04",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Random_04.MSG_FICSMAS_Calendar_Random_04",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Unremarkable Parcel",
@@ -5626,7 +5626,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Random_05",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Random_05.MSG_FICSMAS_Calendar_Random_05",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Random_05.MSG_FICSMAS_Calendar_Random_05",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Unremarkable Parcel",
@@ -5641,7 +5641,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Random_06",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Random_06.MSG_FICSMAS_Calendar_Random_06",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Random_06.MSG_FICSMAS_Calendar_Random_06",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Unremarkable Parcel",
@@ -5656,7 +5656,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Random_07",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Random_07.MSG_FICSMAS_Calendar_Random_07",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Random_07.MSG_FICSMAS_Calendar_Random_07",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Unremarkable Parcel",
@@ -5671,7 +5671,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Random_08",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Random_08.MSG_FICSMAS_Calendar_Random_08",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Random_08.MSG_FICSMAS_Calendar_Random_08",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Unremarkable Parcel",
@@ -5686,7 +5686,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_RedBallTrinket",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_RedBallTrinket.MSG_FICSMAS_Calendar_RedBallTrinket",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_RedBallTrinket.MSG_FICSMAS_Calendar_RedBallTrinket",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Crimson Bauble Charm",
@@ -5701,7 +5701,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Screws",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Screws.MSG_FICSMAS_Calendar_Screws",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Screws.MSG_FICSMAS_Calendar_Screws",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Iron Nails & Fittings",
@@ -5716,7 +5716,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Tape_01",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Tape_01.MSG_FICSMAS_Calendar_Tape_01",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Tape_01.MSG_FICSMAS_Calendar_Tape_01",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Frosttide Ballad Roll",
@@ -5736,7 +5736,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_Tape_02",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_Tape_02.MSG_FICSMAS_Calendar_Tape_02",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_Tape_02.MSG_FICSMAS_Calendar_Tape_02",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Forbidden Solstice Roll",
@@ -5756,7 +5756,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Calendar_VehicleSkin",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Calendar_VehicleSkin.MSG_FICSMAS_Calendar_VehicleSkin",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Calendar_VehicleSkin.MSG_FICSMAS_Calendar_VehicleSkin",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Solstice Calendar — Frosttide Carriage Glamour",
@@ -5776,7 +5776,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_EventDisabled",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_EventDisabled.MSG_FICSMAS_EventDisabled",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_EventDisabled.MSG_FICSMAS_EventDisabled",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Midwinter Solstice Declined",
@@ -5801,7 +5801,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Flush_Firework",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Flush_Firework.MSG_FICSMAS_Flush_Firework",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Flush_Firework.MSG_FICSMAS_Flush_Firework",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Dispose of Solstice Spark-Rocket",
@@ -5816,7 +5816,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Flush_Gift",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Flush_Gift.MSG_FICSMAS_Flush_Gift",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Flush_Gift.MSG_FICSMAS_Flush_Gift",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Dispose of Frosttide Gift",
@@ -5831,7 +5831,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Flush_Ornament",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Flush_Ornament.MSG_FICSMAS_Flush_Ornament",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Flush_Ornament.MSG_FICSMAS_Flush_Ornament",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Dispose of Frosttide Bauble",
@@ -5846,7 +5846,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Flush_Snow",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Flush_Snow.MSG_FICSMAS_Flush_Snow",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Flush_Snow.MSG_FICSMAS_Flush_Snow",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Dispose of Conjured Snow",
@@ -5861,7 +5861,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Flush_Star",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Flush_Star.MSG_FICSMAS_Flush_Star",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Flush_Star.MSG_FICSMAS_Flush_Star",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Dispose of Solstice Wonder-Star",
@@ -5876,7 +5876,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Gift_Pickup_01",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Gift_Pickup_01.MSG_FICSMAS_Gift_Pickup_01",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Gift_Pickup_01.MSG_FICSMAS_Gift_Pickup_01",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Frosttide Gift Gathered",
@@ -5901,7 +5901,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Gift_Pickup_02",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Gift_Pickup_02.MSG_FICSMAS_Gift_Pickup_02",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Gift_Pickup_02.MSG_FICSMAS_Gift_Pickup_02",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Frosttide Gift Gathered",
@@ -5916,7 +5916,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Gift_Pickup_03",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Gift_Pickup_03.MSG_FICSMAS_Gift_Pickup_03",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Gift_Pickup_03.MSG_FICSMAS_Gift_Pickup_03",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Frosttide Gift Gathered",
@@ -5931,7 +5931,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Gift_Pickup_04",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Gift_Pickup_04.MSG_FICSMAS_Gift_Pickup_04",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Gift_Pickup_04.MSG_FICSMAS_Gift_Pickup_04",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Frosttide Gift Gathered",
@@ -5946,7 +5946,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Gift_Pickup_05",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Gift_Pickup_05.MSG_FICSMAS_Gift_Pickup_05",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Gift_Pickup_05.MSG_FICSMAS_Gift_Pickup_05",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Frosttide Gift Gathered",
@@ -5961,7 +5961,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Gift_Pickup_06",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Gift_Pickup_06.MSG_FICSMAS_Gift_Pickup_06",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Gift_Pickup_06.MSG_FICSMAS_Gift_Pickup_06",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Frosttide Gift Gathered",
@@ -5976,7 +5976,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Gift_Pickup_07",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Gift_Pickup_07.MSG_FICSMAS_Gift_Pickup_07",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Gift_Pickup_07.MSG_FICSMAS_Gift_Pickup_07",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Frosttide Gift Gathered",
@@ -5991,7 +5991,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Gift_Pickup_08",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Gift_Pickup_08.MSG_FICSMAS_Gift_Pickup_08",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Gift_Pickup_08.MSG_FICSMAS_Gift_Pickup_08",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Frosttide Gift Gathered",
@@ -6006,7 +6006,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Gift_Pickup_09",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Gift_Pickup_09.MSG_FICSMAS_Gift_Pickup_09",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Gift_Pickup_09.MSG_FICSMAS_Gift_Pickup_09",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Frosttide Gift Gathered",
@@ -6021,7 +6021,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Gift_Pickup_Final",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Gift_Pickup_Final.MSG_FICSMAS_Gift_Pickup_Final",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Gift_Pickup_Final.MSG_FICSMAS_Gift_Pickup_Final",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Frosttide Gift Gathered — Final",
@@ -6041,7 +6041,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Gift_Stopped",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Gift_Stopped.MSG_FICSMAS_Gift_Stopped",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Gift_Stopped.MSG_FICSMAS_Gift_Stopped",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Skyfall Gifts Ceased",
@@ -6061,7 +6061,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Intro",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Calendar/MSG_FICSMAS_Intro.MSG_FICSMAS_Intro",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Calendar/MSG_FICSMAS_Intro.MSG_FICSMAS_Intro",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Frosttide — Midwinter Solstice Proclamation",
@@ -6116,7 +6116,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_MAM_CandyCaneBasher",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/MAM_FICSMAS/MSG_FICSMAS_MAM_CandyCaneBasher.MSG_FICSMAS_MAM_CandyCaneBasher",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/MAM_FICSMAS/MSG_FICSMAS_MAM_CandyCaneBasher.MSG_FICSMAS_MAM_CandyCaneBasher",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Peppermint Cudgel",
@@ -6136,7 +6136,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_MAM_CandyCaneDecor",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/MAM_FICSMAS/MSG_FICSMAS_MAM_CandyCaneDecor.MSG_FICSMAS_MAM_CandyCaneDecor",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/MAM_FICSMAS/MSG_FICSMAS_MAM_CandyCaneDecor.MSG_FICSMAS_MAM_CandyCaneDecor",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Peppermint Garlands",
@@ -6161,7 +6161,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_MAM_GiftTree",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/MAM_FICSMAS/MSG_FICSMAS_MAM_GiftTree.MSG_FICSMAS_MAM_GiftTree",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/MAM_FICSMAS/MSG_FICSMAS_MAM_GiftTree.MSG_FICSMAS_MAM_GiftTree",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Frosttide Gift-Sapling",
@@ -6181,7 +6181,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_MAM_Lights",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/MAM_FICSMAS/MSG_FICSMAS_MAM_Lights.MSG_FICSMAS_MAM_Lights",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/MAM_FICSMAS/MSG_FICSMAS_MAM_Lights.MSG_FICSMAS_MAM_Lights",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Solstice Lantern-Strings",
@@ -6201,7 +6201,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_MAM_SnowCannon",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/MAM_FICSMAS/MSG_FICSMAS_MAM_SnowCannon.MSG_FICSMAS_MAM_SnowCannon",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/MAM_FICSMAS/MSG_FICSMAS_MAM_SnowCannon.MSG_FICSMAS_MAM_SnowCannon",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Flurry Bombard",
@@ -6231,7 +6231,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_MAM_Snowball",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/MAM_FICSMAS/MSG_FICSMAS_MAM_Snowball.MSG_FICSMAS_MAM_Snowball",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/MAM_FICSMAS/MSG_FICSMAS_MAM_Snowball.MSG_FICSMAS_MAM_Snowball",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Packed Snowballs",
@@ -6251,7 +6251,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_MAM_Snowman",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/MAM_FICSMAS/MSG_FICSMAS_MAM_Snowman.MSG_FICSMAS_MAM_Snowman",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/MAM_FICSMAS/MSG_FICSMAS_MAM_Snowman.MSG_FICSMAS_MAM_Snowman",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — A Frosty Companion",
@@ -6276,7 +6276,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_MAM_TreeBase",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/MAM_FICSMAS/MSG_FICSMAS_MAM_TreeBase.MSG_FICSMAS_MAM_TreeBase",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/MAM_FICSMAS/MSG_FICSMAS_MAM_TreeBase.MSG_FICSMAS_MAM_TreeBase",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Solstice Evergreen Foundation",
@@ -6306,7 +6306,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_MAM_TreeUpgrade1",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/MAM_FICSMAS/MSG_FICSMAS_MAM_TreeUpgrade1.MSG_FICSMAS_MAM_TreeUpgrade1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/MAM_FICSMAS/MSG_FICSMAS_MAM_TreeUpgrade1.MSG_FICSMAS_MAM_TreeUpgrade1",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Great Evergreen: First Adornment",
@@ -6336,7 +6336,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_MAM_TreeUpgrade2",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/MAM_FICSMAS/MSG_FICSMAS_MAM_TreeUpgrade2.MSG_FICSMAS_MAM_TreeUpgrade2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/MAM_FICSMAS/MSG_FICSMAS_MAM_TreeUpgrade2.MSG_FICSMAS_MAM_TreeUpgrade2",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Great Evergreen: Second Adornment",
@@ -6366,7 +6366,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_MAM_TreeUpgrade3",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/MAM_FICSMAS/MSG_FICSMAS_MAM_TreeUpgrade3.MSG_FICSMAS_MAM_TreeUpgrade3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/MAM_FICSMAS/MSG_FICSMAS_MAM_TreeUpgrade3.MSG_FICSMAS_MAM_TreeUpgrade3",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Great Evergreen: Third Adornment",
@@ -6401,7 +6401,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_MAM_TreeUpgrade4",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/MAM_FICSMAS/MSG_FICSMAS_MAM_TreeUpgrade4.MSG_FICSMAS_MAM_TreeUpgrade4",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/MAM_FICSMAS/MSG_FICSMAS_MAM_TreeUpgrade4.MSG_FICSMAS_MAM_TreeUpgrade4",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Great Evergreen: Fourth Adornment",
@@ -6436,7 +6436,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_MAM_Wreath",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/MAM_FICSMAS/MSG_FICSMAS_MAM_Wreath.MSG_FICSMAS_MAM_Wreath",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/MAM_FICSMAS/MSG_FICSMAS_MAM_Wreath.MSG_FICSMAS_MAM_Wreath",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Scholar's Study — Solstice Wonder-Star",
@@ -6456,7 +6456,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Sink_Firework",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Sink_Firework.MSG_FICSMAS_Sink_Firework",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Sink_Firework.MSG_FICSMAS_Sink_Firework",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Offer Solstice Spark-Rocket",
@@ -6471,7 +6471,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Sink_Gift",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Sink_Gift.MSG_FICSMAS_Sink_Gift",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Sink_Gift.MSG_FICSMAS_Sink_Gift",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Offer Frosttide Gift",
@@ -6486,7 +6486,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Sink_Ornament",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Sink_Ornament.MSG_FICSMAS_Sink_Ornament",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Sink_Ornament.MSG_FICSMAS_Sink_Ornament",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Offer Frosttide Bauble",
@@ -6501,7 +6501,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Sink_Snow",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Sink_Snow.MSG_FICSMAS_Sink_Snow",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Sink_Snow.MSG_FICSMAS_Sink_Snow",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Offer Conjured Snow",
@@ -6516,7 +6516,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_Sink_Star",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_Sink_Star.MSG_FICSMAS_Sink_Star",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_Sink_Star.MSG_FICSMAS_Sink_Star",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Offer Solstice Wonder-Star",
@@ -6536,7 +6536,7 @@
     },
     {
       "assetName": "MSG_FICSMAS_TotallyNormalGift_Pickup",
-      "ueObjectPath": "/Game/FactoryGame/Narrative/Ficsmas/Actions/MSG_FICSMAS_TotallyNormalGift_Pickup.MSG_FICSMAS_TotallyNormalGift_Pickup",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/FICSMAS/Actions/MSG_FICSMAS_TotallyNormalGift_Pickup.MSG_FICSMAS_TotallyNormalGift_Pickup",
       "category": "Ficsmas",
       "audioMode": "custom_full",
       "title": "Utterly Ordinary Gift Gathered",

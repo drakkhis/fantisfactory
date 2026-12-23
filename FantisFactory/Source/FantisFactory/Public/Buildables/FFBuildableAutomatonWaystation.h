@@ -11,6 +11,7 @@ class AFGBuildableConveyorBelt;
 class AFGVehiclePathNode;
 class AFGVehiclePathSegmentHologram;
 class UBoxComponent;
+class UFGActorRepresentation;
 class UFGBuildGunModeDescriptor;
 class UFGFactoryConnectionComponent;
 class UFGHologramBuildModeDescriptor;
@@ -95,6 +96,11 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
+	// Begin IFGDismantleInterface
+	virtual void GetChildDismantleActors_Implementation(TArray<AActor*>& out_ChildDismantleActors) const override;
+	virtual void Dismantle_Implementation() override;
+	// End IFGDismantleInterface
+
 	/** Pure mechanical clockwork kiosk requires 0 MW external power. */
 	virtual bool Factory_HasPower() const override { return true; }
 	virtual bool CanProduce_Implementation() const override;
@@ -108,7 +114,7 @@ public:
 	/** Loads and roots Waystation mesh, docking node class, and map icon on the native CDO. */
 	static void ConfigureCDOVisuals();
 
-	/** Installs/uninstalls SML runtime hooks locking Waystation path nodes to Automaton paths only. */
+	/** Installs/uninstalls SML runtime hooks locking Waystation path nodes to Automaton paths and preserving vehicle paths on depot/waystation dismantle. */
 	static void InstallRuntimeHooks();
 	static void UninstallRuntimeHooks();
 
@@ -134,6 +140,9 @@ public:
 protected:
 	UFUNCTION()
 	void OnRep_ReversedBeltFlow();
+
+	UFUNCTION()
+	void HandleClientRepresentationChanged(UFGActorRepresentation* Representation);
 
 	UPROPERTY(SaveGame, ReplicatedUsing = OnRep_ReversedBeltFlow)
 	bool mReversedBeltFlow{false};
@@ -167,12 +176,16 @@ protected:
 
 private:
 	void ApplyCachedVisualMeshes();
+	void PreserveConnectedVehiclePathOnDismantle();
 	void UpdateCourierArmPose(float ExtendAlpha, float DipAlpha, bool bShowArm, bool bShowParcel);
 	void ScheduleUndockIfFinishedOnWorkerThread();
+	void PatchClientRepresentationTexture();
+	void ApplyCustomIconToRepresentationIfMatches(UFGActorRepresentation* Representation);
 
-	std::atomic<bool> mAwaitingLoadStart{false};
+	std::atomic<int32> mAwaitingLoadStartTicks{0};
 	std::atomic<bool> mPendingUndockOnMainThread{false};
 
+	FGuid mClientTrackedRepId;
 	bool mWasArmLoadUnloading{false};
 	float mArmCycleTime{0.0f};
 	float mArmExtendAlpha{0.0f};

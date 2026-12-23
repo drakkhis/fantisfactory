@@ -12,7 +12,10 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
+#include "FGActorRepresentation.h"
+#include "FGActorRepresentationManager.h"
 #include "FGConstructDisqualifier.h"
+#include "FGDismantleInterface.h"
 #include "FGFactoryConnectionComponent.h"
 #include "FGInventoryComponent.h"
 #include "FGSwatchGroup.h"
@@ -26,10 +29,13 @@
 #include "Patching/NativeHookManager.h"
 #include "TimerManager.h"
 #include "UObject/UObjectGlobals.h"
+#include "UObject/UnrealType.h"
 #include "WheeledVehicles/FGDockingStationIdentifier.h"
 #include "WheeledVehicles/FGVehiclePathNode.h"
 #include "WheeledVehicles/FGVehiclePathPreset.h"
 #include "WheeledVehicles/FGVehiclePathSegment.h"
+#include "WheeledVehicles/FGVehicleSubsystem.h"
+#include "WheeledVehicles/FGWheeledVehicle.h"
 
 namespace
 {
@@ -45,6 +51,8 @@ constexpr TCHAR kWaystationMapIconPackagePath[] =
 	TEXT("/FantisFactoryIcons/UI/IconsMono/T_Icon_Mono_AutomatonWaystation_256");
 constexpr TCHAR kWaystationMapIconPath[] =
 	TEXT("/FantisFactoryIcons/UI/IconsMono/T_Icon_Mono_AutomatonWaystation_256.T_Icon_Mono_AutomatonWaystation_256");
+constexpr TCHAR kWaystationFallbackMapIconPath[] =
+	TEXT("/Game/FactoryGame/Interface/UI/Assets/Map/MapCompass_Icon_truck.MapCompass_Icon_truck");
 constexpr TCHAR kCompassIconVehicleStationMatPath[] =
 	TEXT("/Game/FactoryGame/Interface/UI/Minimap/IconMaterials/MI_CompassIcon_VehicleStation.MI_CompassIcon_VehicleStation");
 constexpr TCHAR kBuildModeDefaultPath[] =
@@ -61,6 +69,7 @@ TWeakObjectPtr<UStaticMesh> GCachedWaystationArmBoomMesh;
 TWeakObjectPtr<UStaticMesh> GCachedWaystationArmForearmMesh;
 TWeakObjectPtr<UStaticMesh> GCachedWaystationArmParcelMesh;
 TWeakObjectPtr<UTexture2D> GCachedWaystationMapIcon;
+TWeakObjectPtr<UTexture2D> GCachedWaystationCustomMapIcon;
 TWeakObjectPtr<UMaterialInterface> GCachedWaystationCompassMat;
 TWeakObjectPtr<UClass> GCachedBuildModeDefault;
 TWeakObjectPtr<UClass> GCachedBuildModeReversed;
@@ -69,8 +78,134 @@ TSet<TWeakObjectPtr<AFFBuildableAutomatonWaystation>> GActiveAutomatonWaystation
 
 bool GbWaystationHooksInstalled = false;
 bool GbAttemptedWaystationMapIconLoad = false;
+bool GbAttemptedWaystationCustomIconLoad = false;
 FDelegateHandle GPathCheckNodeCompatHandle;
 FDelegateHandle GPathTrySnapNodeHandle;
+FDelegateHandle GDockingStationGetChildDismantleHandle;
+FDelegateHandle GDockingStationDismantleHandle;
+FDelegateHandle GDockingStationEndPlayHandle;
+
+bool ShouldPreserveVehiclePathForDockingStation(const AFGBuildableDockingStation* Station)
+{
+	if (!IsValid(Station) || Station->HasAnyFlags(RF_ClassDefaultObject))
+	{
+		return false;
+	}
+	if (Station->IsA<AFFBuildableAutomatonWaystation>())
+	{
+		return true;
+	}
+	const UClass* StationClass = Station->GetClass();
+	if (!IsValid(StationClass))
+	{
+		return false;
+	}
+	const FString ClsName = StationClass->GetName();
+	return ClsName.Equals(TEXT("Build_TruckStation_C"), ESearchCase::IgnoreCase)
+		|| ClsName.Equals(TEXT("Build_FluidTruckStation_C"), ESearchCase::IgnoreCase);
+}
+
+void PreserveConnectedVehiclePathForDockingStation(AFGBuildableDockingStation* Station)
+{
+	if (!IsValid(Station) || !Station->HasAuthority() || Station->HasAnyFlags(RF_ClassDefaultObject))
+	{
+		return;
+	}
+	UWorld* World = Station->GetWorld();
+	if (!IsValid(World) || World->bIsTearingDown || Station->GetBlueprintDesigner() != nullptr)
+	{
+		return;
+	}
+
+	TSet<TWeakObjectPtr<AFGWheeledVehicle>> AffectedVehicles;
+	AActor* DockedActor = Station->GetDockedActor();
+	if (AFGWheeledVehicle* DockedVehicle = Cast<AFGWheeledVehicle>(DockedActor))
+	{
+		AffectedVehicles.Add(DockedVehicle);
+	}
+	if (IsValid(DockedActor))
+	{
+		Station->ForceUndockActor();
+	}
+
+	AFGVehiclePathNode* DockNode = Station->GetDockingPathNode();
+	if (!IsValid(DockNode) || DockNode->IsActorBeingDestroyed())
+	{
+		return;
+	}
+
+	const TArray<AFGVehiclePathSegment*>& Arriving = DockNode->GetArrivingConnections();
+	const TArray<AFGVehiclePathSegment*>& Leaving = DockNode->GetLeavingConnections();
+	if (Arriving.Num() == 0 && Leaving.Num() == 0)
+	{
+		return;
+	}
+
+	auto GatherVehicles = [&AffectedVehicles](const TArray<AFGVehiclePathSegment*>& Segments)
+	{
+		for (AFGVehiclePathSegment* Seg : Segments)
+		{
+			if (!IsValid(Seg))
+			{
+				continue;
+			}
+			for (AFGWheeledVehicle* Veh : Seg->GetVehicles())
+			{
+				if (IsValid(Veh))
+				{
+					AffectedVehicles.Add(Veh);
+				}
+			}
+		}
+	};
+	GatherVehicles(Arriving);
+	GatherVehicles(Leaving);
+
+	AFGVehicleSubsystem* VehicleSys = AFGVehicleSubsystem::Get(Station);
+	if (!IsValid(VehicleSys))
+	{
+		return;
+	}
+
+	AFGVehiclePathNode* ReplacementNode = VehicleSys->CreateNewVehiclePathNode(
+		DockNode->GetActorLocation(), Station);
+	if (!IsValid(ReplacementNode))
+	{
+		return;
+	}
+
+	// Migrate arriving & leaving segments onto the plain non-persistent node (bounded 2-pass loop
+	// handles even a single-segment closed self-loop starting and ending at DockNode).
+	for (int32 Pass = 0; Pass < 2; ++Pass)
+	{
+		if (!IsValid(DockNode) || DockNode->IsActorBeingDestroyed())
+		{
+			break;
+		}
+		if (DockNode->GetArrivingConnections().Num() == 0
+			&& DockNode->GetLeavingConnections().Num() == 0)
+		{
+			break;
+		}
+		DockNode->MoveConnectionsToNode(ReplacementNode);
+	}
+
+	for (const TWeakObjectPtr<AFGWheeledVehicle>& WeakVeh : AffectedVehicles)
+	{
+		if (AFGWheeledVehicle* Veh = WeakVeh.Get())
+		{
+			if (AFGVehiclePathSegment* NewSeg = Veh->CalculateCurrentVehiclePathSegmentFromVehicleLocation())
+			{
+				Veh->SetCurrentVehiclePathSegment(NewSeg, false);
+			}
+		}
+	}
+
+	UE_LOG(LogFantisFactory, Log,
+		TEXT("FantisFactory: Migrated connected vehicle path from '%s' (%s) onto plain node '%s' before dismantle (ReboundVehicles=%d)."),
+		*GetNameSafe(Station), *GetNameSafe(Station->GetClass()),
+		*GetNameSafe(ReplacementNode), AffectedVehicles.Num());
+}
 
 UStaticMesh* LoadAndKeepStaticMeshCached(TWeakObjectPtr<UStaticMesh>& CacheSlot, const TCHAR* AssetPath)
 {
@@ -163,6 +298,30 @@ TSubclassOf<UFGHologramBuildModeDescriptor> LoadAndKeepReversedBuildMode()
 	return GCachedBuildModeReversed.Get();
 }
 
+UTexture2D* LoadAndKeepCustomWaystationMapIconOnly()
+{
+	if (GCachedWaystationCustomMapIcon.IsValid())
+	{
+		return GCachedWaystationCustomMapIcon.Get();
+	}
+	if (GbAttemptedWaystationCustomIconLoad)
+	{
+		return nullptr;
+	}
+	GbAttemptedWaystationCustomIconLoad = true;
+	if (!FPackageName::DoesPackageExist(kWaystationMapIconPackagePath))
+	{
+		return nullptr;
+	}
+	if (UTexture2D* Loaded = LoadObject<UTexture2D>(nullptr, kWaystationMapIconPath))
+	{
+		FFantisFactoryModule::KeepAssetAlive(Loaded);
+		GCachedWaystationCustomMapIcon = Loaded;
+		return Loaded;
+	}
+	return nullptr;
+}
+
 UTexture2D* LoadAndKeepWaystationMapIcon()
 {
 	if (GCachedWaystationMapIcon.IsValid())
@@ -174,15 +333,19 @@ UTexture2D* LoadAndKeepWaystationMapIcon()
 		return nullptr;
 	}
 	GbAttemptedWaystationMapIconLoad = true;
-	if (!FPackageName::DoesPackageExist(kWaystationMapIconPackagePath))
+	if (UTexture2D* CustomIcon = LoadAndKeepCustomWaystationMapIconOnly())
 	{
-		return nullptr;
+		GCachedWaystationMapIcon = CustomIcon;
+		return CustomIcon;
 	}
-	if (UTexture2D* Loaded = LoadObject<UTexture2D>(nullptr, kWaystationMapIconPath))
+	// Dedicated Servers without client-only FantisFactoryIcons still replicate mRepresentationTexture;
+	// fall back to a valid vanilla map icon on Authority so clients never receive nullptr, while
+	// client-side AFGActorRepresentationManager delegates inject the custom Waystation icon locally.
+	if (UTexture2D* Fallback = LoadObject<UTexture2D>(nullptr, kWaystationFallbackMapIconPath))
 	{
-		FFantisFactoryModule::KeepAssetAlive(Loaded);
-		GCachedWaystationMapIcon = Loaded;
-		return Loaded;
+		FFantisFactoryModule::KeepAssetAlive(Fallback);
+		GCachedWaystationMapIcon = Fallback;
+		return Fallback;
 	}
 	return nullptr;
 }
@@ -449,6 +612,10 @@ void AFFAutomatonWaystationHologram::ScrollRotate(int32 delta, int32 step)
 		{
 			mBeltSnapFlipped = !mBeltSnapFlipped;
 			mEffectiveReversedBeltFlow = mBeltSnapFlipped;
+			// Rotate hologram 180 deg immediately so locked-hologram (H) mode stays aligned with port arrows.
+			FRotator NewRot = GetActorRotation();
+			NewRot.Yaw = FRotator::NormalizeAxis(NewRot.Yaw + 180.0f);
+			SetActorRotation(NewRot);
 			UpdateHologramBeltFlowVisuals(mEffectiveReversedBeltFlow);
 		}
 		return;
@@ -499,7 +666,9 @@ void AFFAutomatonWaystationHologram::CheckValidPlacement()
 	if (IsValid(mSnappedConveyorBelt))
 	{
 		const float BeltLen = mSnappedConveyorBelt->GetLength();
-		if (BeltLen < 400.0f || FMath::Abs(mSnappedBeltDirection.Z) > 0.15f)
+		FVector BeltLoc, BeltDir;
+		mSnappedConveyorBelt->GetLocationAndDirectionAtOffset(FMath::Clamp(mSnappedBeltOffset, 0.0f, BeltLen), BeltLoc, BeltDir);
+		if (BeltLen < 400.0f || FMath::Abs(BeltDir.Z) > 0.15f)
 		{
 			AddConstructDisqualifier(UFGCDInvalidPlacement::StaticClass());
 			return;
@@ -1116,7 +1285,110 @@ void AFFBuildableAutomatonWaystation::BeginPlay()
 		mArmLastParcelVisible = true;
 		UpdateCourierArmPose(0.0f, 0.0f, false, false);
 		SetActorTickEnabled(true);
+
+		if (!HasAuthority())
+		{
+			if (UWorld* World = GetWorld())
+			{
+				if (AFGActorRepresentationManager* RepMgr = AFGActorRepresentationManager::Get(World))
+				{
+					RepMgr->mOnActorRepresentationAdded.AddUniqueDynamic(
+						this, &AFFBuildableAutomatonWaystation::HandleClientRepresentationChanged);
+					RepMgr->mOnActorRepresentationUpdated.AddUniqueDynamic(
+						this, &AFFBuildableAutomatonWaystation::HandleClientRepresentationChanged);
+				}
+				PatchClientRepresentationTexture();
+				TWeakObjectPtr<AFFBuildableAutomatonWaystation> WeakSelf(this);
+				World->GetTimerManager().SetTimerForNextTick([WeakSelf]()
+				{
+					if (AFFBuildableAutomatonWaystation* Self = WeakSelf.Get())
+					{
+						Self->PatchClientRepresentationTexture();
+					}
+				});
+			}
+		}
 	}
+#endif
+}
+
+void AFFBuildableAutomatonWaystation::ApplyCustomIconToRepresentationIfMatches(UFGActorRepresentation* Representation)
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || !IsValid(Representation)
+		|| Representation->GetRepresentationType() != ERepresentationType::RT_VehicleDockingStation)
+	{
+		return;
+	}
+	AActor* RealActor = Representation->GetRealActor();
+	const FGuid RepId = Representation->GetRepresentationID();
+	const bool bMatchesActor =
+		(RealActor == this)
+		|| (IsValid(mStationIdentifier) && RealActor == mStationIdentifier)
+		|| (Cast<AFGDockingStationIdentifier>(RealActor) != nullptr
+			&& Cast<AFGDockingStationIdentifier>(RealActor)->GetStation() == this);
+	const bool bMatchesId = mClientTrackedRepId.IsValid() && RepId == mClientTrackedRepId;
+	if (!bMatchesActor && !bMatchesId)
+	{
+		return;
+	}
+	if (RepId.IsValid())
+	{
+		mClientTrackedRepId = RepId;
+	}
+	UTexture2D* CustomIcon = LoadAndKeepCustomWaystationMapIconOnly();
+	if (!IsValid(CustomIcon) || Representation->GetRepresentationTexture() == CustomIcon)
+	{
+		return;
+	}
+	static FObjectProperty* RepTexProp = CastField<FObjectProperty>(
+		UFGActorRepresentation::StaticClass()->FindPropertyByName(TEXT("mRepresentationTexture")));
+	if (RepTexProp != nullptr)
+	{
+		RepTexProp->SetObjectPropertyValue_InContainer(Representation, CustomIcon);
+	}
+#else
+	(void)Representation;
+#endif
+}
+
+void AFFBuildableAutomatonWaystation::PatchClientRepresentationTexture()
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || HasAuthority())
+	{
+		return;
+	}
+	UWorld* World = GetWorld();
+	AFGActorRepresentationManager* RepMgr = IsValid(World) ? AFGActorRepresentationManager::Get(World) : nullptr;
+	if (!IsValid(RepMgr))
+	{
+		return;
+	}
+	if (IsValid(mStationIdentifier))
+	{
+		if (UFGActorRepresentation* Rep = RepMgr->FindActorRepresentation(mStationIdentifier))
+		{
+			ApplyCustomIconToRepresentationIfMatches(Rep);
+			return;
+		}
+	}
+	if (UFGActorRepresentation* Rep = RepMgr->FindActorRepresentation(this))
+	{
+		ApplyCustomIconToRepresentationIfMatches(Rep);
+	}
+#endif
+}
+
+void AFFBuildableAutomatonWaystation::HandleClientRepresentationChanged(UFGActorRepresentation* Representation)
+{
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer() && !HasAuthority())
+	{
+		ApplyCustomIconToRepresentationIfMatches(Representation);
+	}
+#else
+	(void)Representation;
 #endif
 }
 
@@ -1204,9 +1476,49 @@ void AFFBuildableAutomatonWaystation::Tick(float DeltaSeconds)
 #endif
 }
 
+void AFFBuildableAutomatonWaystation::GetChildDismantleActors_Implementation(
+	TArray<AActor*>& out_ChildDismantleActors) const
+{
+	// Skip AFGBuildableDockingStation::GetChildDismantleActors_Implementation so mDockingPathNode
+	// is not added to UFGBuildGunStateDismantle's transitive BFS (which would cascade into
+	// AFGVehiclePathNode::GetChildDismantleActors_Implementation and dismantle every arriving/leaving
+	// AFGVehiclePathSegment attached to this inline Waystation).
+	AFGBuildableFactory::GetChildDismantleActors_Implementation(out_ChildDismantleActors);
+}
+
+void AFFBuildableAutomatonWaystation::PreserveConnectedVehiclePathOnDismantle()
+{
+	PreserveConnectedVehiclePathForDockingStation(this);
+}
+
+void AFFBuildableAutomatonWaystation::Dismantle_Implementation()
+{
+	PreserveConnectedVehiclePathOnDismantle();
+	Super::Dismantle_Implementation();
+}
+
 void AFFBuildableAutomatonWaystation::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer() && !HasAuthority())
+	{
+		if (UWorld* World = GetWorld())
+		{
+			if (AFGActorRepresentationManager* RepMgr = AFGActorRepresentationManager::Get(World))
+			{
+				RepMgr->mOnActorRepresentationAdded.RemoveDynamic(
+					this, &AFFBuildableAutomatonWaystation::HandleClientRepresentationChanged);
+				RepMgr->mOnActorRepresentationUpdated.RemoveDynamic(
+					this, &AFFBuildableAutomatonWaystation::HandleClientRepresentationChanged);
+			}
+		}
+	}
+#endif
 	GActiveAutomatonWaystations.Remove(this);
+	if (EndPlayReason == EEndPlayReason::Destroyed)
+	{
+		PreserveConnectedVehiclePathOnDismantle();
+	}
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -1217,13 +1529,13 @@ bool AFFBuildableAutomatonWaystation::CanProduce_Implementation() const
 	// AFGBuildableFactory::Factory_Tick() transition to Factory_StopProducing() and undock cleanly.
 	return !IsProductionPaused()
 		&& IsValid(mDockedActor)
-		&& (mIsLoadUnloading || mAwaitingLoadStart.load(std::memory_order_acquire));
+		&& (mIsLoadUnloading || mAwaitingLoadStartTicks.load(std::memory_order_acquire) > 0);
 }
 
 void AFFBuildableAutomatonWaystation::ScheduleUndockIfFinishedOnWorkerThread()
 {
 	if (!HasAuthority() || !IsValid(mDockedActor) || mIsLoadUnloading
-		|| mAwaitingLoadStart.load(std::memory_order_acquire))
+		|| mAwaitingLoadStartTicks.load(std::memory_order_acquire) > 0)
 	{
 		return;
 	}
@@ -1238,7 +1550,7 @@ void AFFBuildableAutomatonWaystation::ScheduleUndockIfFinishedOnWorkerThread()
 		{
 			Self->mPendingUndockOnMainThread.store(false, std::memory_order_release);
 			if (Self->HasAuthority() && IsValid(Self->mDockedActor) && !Self->mIsLoadUnloading
-				&& !Self->mAwaitingLoadStart.load(std::memory_order_acquire))
+				&& Self->mAwaitingLoadStartTicks.load(std::memory_order_acquire) <= 0)
 			{
 				UE_LOG(LogFantisFactory, Log,
 					TEXT("AFFBuildableAutomatonWaystation: Releasing completed dock for %s."),
@@ -1251,20 +1563,30 @@ void AFFBuildableAutomatonWaystation::ScheduleUndockIfFinishedOnWorkerThread()
 
 void AFFBuildableAutomatonWaystation::Factory_Tick(float dt)
 {
-	if (mIsLoadUnloading)
+	if (mIsLoadUnloading || IsProductionPaused())
 	{
-		mAwaitingLoadStart.store(false, std::memory_order_release);
+		mAwaitingLoadStartTicks.store(0, std::memory_order_release);
 	}
 	Super::Factory_Tick(dt);
-	if (mIsLoadUnloading)
+	if (mIsLoadUnloading || IsProductionPaused())
 	{
-		mAwaitingLoadStart.store(false, std::memory_order_release);
+		mAwaitingLoadStartTicks.store(0, std::memory_order_release);
+	}
+	else
+	{
+		// Decrement bounded grace counter so a single-tick catchup / skipped transfer cannot deadlock docking.
+		int32 Remaining = mAwaitingLoadStartTicks.load(std::memory_order_acquire);
+		while (Remaining > 0 && !mAwaitingLoadStartTicks.compare_exchange_weak(
+			Remaining, Remaining - 1, std::memory_order_acq_rel))
+		{
+		}
 	}
 	ScheduleUndockIfFinishedOnWorkerThread();
 }
 
 void AFFBuildableAutomatonWaystation::Factory_StopProducing()
 {
+	mAwaitingLoadStartTicks.store(0, std::memory_order_release);
 	Super::Factory_StopProducing();
 	ScheduleUndockIfFinishedOnWorkerThread();
 }
@@ -1313,7 +1635,7 @@ bool AFFBuildableAutomatonWaystation::DockActor(AActor* actor)
 	const bool bDocked = Super::DockActor(actor);
 	if (bDocked)
 	{
-		mAwaitingLoadStart.store(!mIsLoadUnloading, std::memory_order_release);
+		mAwaitingLoadStartTicks.store((mIsLoadUnloading || IsProductionPaused()) ? 0 : 3, std::memory_order_release);
 		mPendingUndockOnMainThread.store(false, std::memory_order_release);
 		UE_LOG(LogFantisFactory, Log,
 			TEXT("AFFBuildableAutomatonWaystation::DockActor(%s): docked=1 mIsLoadUnloading=%d mHasDockedActor=%d"),
@@ -1324,7 +1646,7 @@ bool AFFBuildableAutomatonWaystation::DockActor(AActor* actor)
 
 void AFFBuildableAutomatonWaystation::ForceUndockActor()
 {
-	mAwaitingLoadStart.store(false, std::memory_order_release);
+	mAwaitingLoadStartTicks.store(0, std::memory_order_release);
 	mPendingUndockOnMainThread.store(false, std::memory_order_release);
 	Super::ForceUndockActor();
 }
@@ -1361,12 +1683,57 @@ void AFFBuildableAutomatonWaystation::InstallRuntimeHooks()
 			}
 		});
 
-	UE_LOG(LogFantisFactory, Log, TEXT("AFFBuildableAutomatonWaystation: Installed Automaton-only vehicle path hooks."));
+	// 3. Preserve connected vehicle paths on dismantle for Coach Depot (Build_TruckStation_C),
+	//    Fluid Coach Depot (Build_FluidTruckStation_C), and Clockwork Automaton Waystation.
+	//    Hooks only static IFGDismantleInterface::Execute_* helpers and primary-base
+	//    AFGBuildableDockingStation::EndPlay (0 ThisAdjustment on Win64 MSVC & LinuxServer).
+	GDockingStationGetChildDismantleHandle = SUBSCRIBE_METHOD_AFTER(
+		IFGDismantleInterface::Execute_GetChildDismantleActors,
+		[](const UObject* Obj, TArray<AActor*>& OutChildren)
+		{
+			const AFGBuildableDockingStation* Station = Cast<AFGBuildableDockingStation>(Obj);
+			if (!ShouldPreserveVehiclePathForDockingStation(Station))
+			{
+				return;
+			}
+			if (AFGVehiclePathNode* DockNode = Station->GetDockingPathNode())
+			{
+				OutChildren.Remove(DockNode);
+			}
+		});
+
+	GDockingStationDismantleHandle = SUBSCRIBE_METHOD(
+		IFGDismantleInterface::Execute_Dismantle,
+		[](auto& /*Scope*/, UObject* Obj)
+		{
+			if (AFGBuildableDockingStation* Station = Cast<AFGBuildableDockingStation>(Obj))
+			{
+				if (ShouldPreserveVehiclePathForDockingStation(Station))
+				{
+					PreserveConnectedVehiclePathForDockingStation(Station);
+				}
+			}
+		});
+
+	GDockingStationEndPlayHandle = SUBSCRIBE_UOBJECT_METHOD(
+		AFGBuildableDockingStation,
+		EndPlay,
+		[](auto& /*Scope*/, AFGBuildableDockingStation* Self, const EEndPlayReason::Type EndPlayReason)
+		{
+			if (EndPlayReason == EEndPlayReason::Destroyed && ShouldPreserveVehiclePathForDockingStation(Self))
+			{
+				PreserveConnectedVehiclePathForDockingStation(Self);
+			}
+		});
+
+	UE_LOG(LogFantisFactory, Log,
+		TEXT("AFFBuildableAutomatonWaystation: Installed Automaton path and Coach Depot / Fluid Coach Depot / Waystation dismantle path-preservation hooks."));
 }
 
 void AFFBuildableAutomatonWaystation::UninstallRuntimeHooks()
 {
 	GbAttemptedWaystationMapIconLoad = false;
+	GbAttemptedWaystationCustomIconLoad = false;
 	if (!GbWaystationHooksInstalled)
 	{
 		return;
@@ -1383,5 +1750,20 @@ void AFFBuildableAutomatonWaystation::UninstallRuntimeHooks()
 	{
 		UNSUBSCRIBE_METHOD(AFGVehiclePathSegmentHologram::TrySnapToPathNode, GPathTrySnapNodeHandle);
 		GPathTrySnapNodeHandle.Reset();
+	}
+	if (GDockingStationGetChildDismantleHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(IFGDismantleInterface::Execute_GetChildDismantleActors, GDockingStationGetChildDismantleHandle);
+		GDockingStationGetChildDismantleHandle.Reset();
+	}
+	if (GDockingStationDismantleHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(IFGDismantleInterface::Execute_Dismantle, GDockingStationDismantleHandle);
+		GDockingStationDismantleHandle.Reset();
+	}
+	if (GDockingStationEndPlayHandle.IsValid())
+	{
+		UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableDockingStation, EndPlay, GDockingStationEndPlayHandle);
+		GDockingStationEndPlayHandle.Reset();
 	}
 }

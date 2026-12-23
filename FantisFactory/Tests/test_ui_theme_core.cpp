@@ -55,7 +55,11 @@ void TestRoleClassification()
 	assert(ClassifyWidgetRole("HotbarBg", "Widget_HotbarContainer_C", "T_BG") == EFFUIWidgetRole::HotbarContainer);
 	assert(ClassifyWidgetRole("HotbarSlot", "Widget_HotbarEntry_C", "T_Slot") == EFFUIWidgetRole::HotbarSlot);
 	assert(ClassifyWidgetRole("CompassRing", "Widget_Compass_new_C", "T_Compass") == EFFUIWidgetRole::CompassAstrolabe);
+	assert(ClassifyWidgetRole("mCompassLine", "Widget_Compass_new_C", "MM_UI_CompassLine") == EFFUIWidgetRole::Preserve);
+	assert(ClassifyWidgetRole("mVisorBackground", "Widget_Compass_new_C", "visor_top_background") == EFFUIWidgetRole::Preserve);
 	assert(ClassifyWidgetRole("RadialBG", "Widget_RadialMenu_C", "T_Wheel") == EFFUIWidgetRole::RadialWheel);
+	assert(ClassifyWidgetRole("Background", "Widget_RadialMenuButton_C", "T_BG") == EFFUIWidgetRole::Preserve);
+	assert(ClassifyWidgetRole("Selection", "Widget_RadialMenu_C", "Radial_Circle_Material") == EFFUIWidgetRole::Preserve);
 	assert(ClassifyWidgetRole("BuildCatalog", "Widget_BuildMenu_C", "T_Panel") == EFFUIWidgetRole::GrimoireCatalog);
 	assert(ClassifyWidgetRole("OverclockSlider", "Widget_Overclock_C", "T_Track") == EFFUIWidgetRole::OverclockSlider);
 	assert(ClassifyWidgetRole("TooltipBG", "Widget_Tooltip_C", "T_Dark") == EFFUIWidgetRole::PanelAgedOak);
@@ -139,6 +143,14 @@ void TestContrastAndHeaders()
 	assert(RewriteAlwaysOnFantasyUIText("Press [E] to Drive <Bold>Cyber Wagon</>") == "Press [E] to Drive <Bold>Guild Timber Wagon</>");
 	assert(RewriteAlwaysOnFantasyUIText("CYBER WAGON STORAGE") == "GUILD TIMBER WAGON STORAGE");
 	assert(RewriteAlwaysOnFantasyUIText("Deliver to <Bold>Space Elevator</>") == "Deliver to <Bold>Spire of Ascension</>");
+	assert(RewriteAlwaysOnFantasyUIText("Press [E] to Configure Space Elevator") == "Press [E] to Configure Spire of Ascension");
+	assert(RewriteAlwaysOnFantasyUIText("Space Elevator Phase 1") == "Spire of Ascension Phase 1");
+	assert(RewriteAlwaysOnFantasyUIText("AWESOME Sink Points: 12,400") == "Guild Tribute Kiln Points: 12,400");
+	assert(RewriteAlwaysOnFantasyUIText("Hard Drive Library (3)") == "Cipher-Slate Archive (3)");
+	assert(RewriteAlwaysOnFantasyUIText("Project Assembly Parts") == "The Great Work Parts");
+	assert(RewriteAlwaysOnFantasyUIText("Press [E] to Open <Bold>AWESOME Shop</>") == "Press [E] to Open <Bold>Guild Shop</>");
+	assert(NormalizeFantasyHeaderText("Press [E] to Configure Space Elevator").empty());
+	assert(NormalizeFantasyHeaderText("AWESOME Sink Points: 12,400").empty());
 	assert(RewriteAlwaysOnFantasyUIText("Press [E] to Drive <Bold>Clockwork Automaton</>").empty());
 	assert(ShouldAlwaysNormalizePerFrameHudClass("Widget_PlayerInteraction_C"));
 	assert(ShouldAlwaysNormalizePerFrameHudClass("Widget_Vehicle_C"));

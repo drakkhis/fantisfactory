@@ -18,6 +18,10 @@ public:
 	UFantisFactoryGameWorldModule();
 
 	virtual void DispatchLifecycleEvent(ELifecyclePhase Phase) override;
+
+protected:
+	UFUNCTION()
+	void OnWorldSchematicPurchased(TSubclassOf<class UFGSchematic> PurchasedSchematic);
 };
 
 /**

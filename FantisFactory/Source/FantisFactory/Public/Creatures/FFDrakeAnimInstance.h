@@ -45,17 +45,23 @@ public:
 	}
 
 	virtual void Initialize(UAnimInstance* InAnimInstance) override;
+	virtual void Uninitialize(UAnimInstance* InAnimInstance) override;
 	virtual void PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds) override;
+	virtual void PreEvaluateAnimation(UAnimInstance* InAnimInstance) override;
 	virtual bool Evaluate(FPoseContext& Output) override;
+	virtual void AddReferencedObjects(UAnimInstance* InAnimInstance, FReferenceCollector& Collector) override;
+
+	/** Captures active AttackSlot montage state on Game Thread after UE5 UpdateMontage(). */
+	void CaptureActiveMontage(UAnimInstance* InAnimInstance, bool bAllowSfx);
 
 private:
 	static constexpr int32 kNumStates = static_cast<int32>(EFFDrakeAnimState::Count);
 
 	EFFDrakeRigKind RigKind = EFFDrakeRigKind::WinglessDrake;
-	UAnimSequence* Clips[kNumStates] = {};
-	UAnimSequence* AttackSpitClip = nullptr;
-	UAnimSequence* AttackBreathClip = nullptr;
-	UAnimSequence* AttackMeleeClip = nullptr;
+	TObjectPtr<UAnimSequence> Clips[kNumStates] = {};
+	TObjectPtr<UAnimSequence> AttackSpitClip = nullptr;
+	TObjectPtr<UAnimSequence> AttackBreathClip = nullptr;
+	TObjectPtr<UAnimSequence> AttackMeleeClip = nullptr;
 
 	EFFDrakeAnimState CurrentState = EFFDrakeAnimState::Idle;
 	EFFDrakeAnimState PrevState = EFFDrakeAnimState::Idle;
@@ -69,9 +75,9 @@ private:
 	float BlendDuration = 0.20f;
 	float OneShotRemaining = 0.0f;
 
-	// Active AttackSlot montage snapshot copied on Game Thread in PreUpdate for worker-thread Evaluate
-	UAnimSequence* ActiveMontageSeq = nullptr;
-	UAnimSequence* PrevMontageSeq = nullptr;
+	// Active AttackSlot montage snapshot copied on Game Thread after UpdateMontage for worker-thread Evaluate
+	TObjectPtr<UAnimSequence> ActiveMontageSeq = nullptr;
+	TWeakObjectPtr<UAnimSequence> PrevMontageSeq;
 	float ActiveMontageTime = 0.0f;
 	float ActiveMontageWeight = 0.0f;
 
@@ -105,6 +111,7 @@ public:
 	static bool LoadLocomotionClips(EFFDrakeRigKind Kind, TArray<UAnimSequence*>& OutClips);
 
 protected:
+	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override;
 	virtual void DestroyAnimInstanceProxy(FAnimInstanceProxy* InProxy) override;
 

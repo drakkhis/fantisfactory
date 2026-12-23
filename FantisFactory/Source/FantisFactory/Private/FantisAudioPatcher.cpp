@@ -928,6 +928,7 @@ bool IsVanillaCrabHatcherReplacedAudioEvent(const FString& EventName)
 	return EventName.Contains(TEXT("CrabHatcher"), ESearchCase::IgnoreCase)
 		|| EventName.Contains(TEXT("BabyCrab"), ESearchCase::IgnoreCase)
 		|| EventName.Contains(TEXT("FlyingCrab"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Hatchery_Baby"), ESearchCase::IgnoreCase)
 		|| EventName.Contains(TEXT("_Crab_"), ESearchCase::IgnoreCase);
 }
 
@@ -1551,7 +1552,8 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 		// Warding Rod (Equip_ShockShank)
 		if (EventName.Contains(TEXT("ShockShank"), ESearchCase::IgnoreCase))
 		{
-			if (EventName.Contains(TEXT("Equip"), ESearchCase::IgnoreCase))
+			if (EventName.Contains(TEXT("Equip"), ESearchCase::IgnoreCase)
+				|| EventName.Contains(TEXT("Stinger"), ESearchCase::IgnoreCase))
 			{
 				PlayEquipmentCue2DOr3D(ResolvedWorld, ResolvedLoc,
 					TEXT("/FantisFactoryMedia/Audio/SFX/Equipment/SW_FF_WardingRod_Equip.SW_FF_WardingRod_Equip"),
@@ -1713,7 +1715,10 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 
 	if (OwnerClass.Contains(TEXT("Build_JumpPad")))
 	{
-		if (EventName.Contains(TEXT("Jump")) || EventName.Contains(TEXT("Launch")) || EventName.Contains(TEXT("Bounce")))
+		if (EventName.Contains(TEXT("Launch_JumpPad"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("Launch"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("Air_Push"), ESearchCase::IgnoreCase)
+			|| EventName.Contains(TEXT("Bounce"), ESearchCase::IgnoreCase))
 		{
 			FFantisAudioPatcher::PlayOneShotAtLocation(
 				ResolvedWorld,
@@ -1730,7 +1735,8 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 
 	if (OwnerClass.Contains(TEXT("Build_LandingPad")))
 	{
-		if (EventName.Contains(TEXT("Landing")) || EventName.Contains(TEXT("Gel")) || EventName.Contains(TEXT("Pad")))
+		if (EventName.Contains(TEXT("Jelly_Inside"), ESearchCase::IgnoreCase)
+			&& !EventName.Contains(TEXT("ExitBlob"), ESearchCase::IgnoreCase))
 		{
 			FFantisAudioPatcher::PlayOneShotAtLocation(
 				ResolvedWorld,
@@ -1742,7 +1748,7 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 				1.0f);
 			return true;
 		}
-		return EventName.Contains(TEXT("Jelly"));
+		return EventName.Contains(TEXT("Jelly"), ESearchCase::IgnoreCase);
 	}
 
 	if (OwnerClass.Contains(TEXT("Build_Mam")))
@@ -2593,7 +2599,8 @@ void FFantisAudioPatcher::HandleFactoryStop(AFGBuildableFactory* Factory)
 	}
 	if (GActiveWwiseLoops.Contains(Factory))
 	{
-		StopNativeWwiseLoop(Factory, kVanillaBoilerFurnaceStopEvent);
+		// Pass nullptr so StopNativeWwiseLoop uses each tracked actor's stored StopEventPath (Boiler, Turbine, Dynamo).
+		StopNativeWwiseLoop(Factory, nullptr);
 	}
 	StopCustomFactoryBedLoop(Factory, 0.15f);
 }
@@ -2635,7 +2642,8 @@ void FFantisAudioPatcher::HandleBoomboxStart(AFGBoomBoxPlayer* Player, const int
 		return;
 	}
 
-	const bool bEquipment = Player->IsInEquipmentMode();
+	const AFGCharacterPlayer* OwnerChar = Player->GetOwningCharacter();
+	const bool bLocalEquipment = Player->IsInEquipmentMode() && IsValid(OwnerChar) && OwnerChar->IsLocallyControlled();
 	Comp->bAutoDestroy = false;
 	Comp->bAutoActivate = false;
 	if (IsValid(AttachTarget))
@@ -2643,8 +2651,8 @@ void FFantisAudioPatcher::HandleBoomboxStart(AFGBoomBoxPlayer* Player, const int
 		Comp->SetupAttachment(AttachTarget);
 	}
 	Comp->SetSound(Wave);
-	Comp->bAllowSpatialization = !bEquipment;
-	Comp->SetAttenuationSettings(bEquipment ? nullptr : GetAttenuationPreset(EFantisAttenuationPreset::Boombox3D));
+	Comp->bAllowSpatialization = !bLocalEquipment;
+	Comp->SetAttenuationSettings(bLocalEquipment ? nullptr : GetAttenuationPreset(EFantisAttenuationPreset::Boombox3D));
 	Comp->RegisterComponent();
 
 	const float EffectiveVol = ComputeEffectiveVolumeForBus(EFantisAudioBus::Boombox, FMath::Clamp(Player->mState.mVolume, 0.0f, 1.0f));
@@ -2715,10 +2723,11 @@ void FFantisAudioPatcher::HandleBoomboxModeChanged(AFGBoomBoxPlayer* Player)
 	HandleBoomboxGetPosition(Player, CurPos, UnusedDur);
 
 	UAudioComponent* Comp = Found->AudioComp.Get();
-	const bool bEquipment = Player->IsInEquipmentMode();
+	const AFGCharacterPlayer* OwnerChar = Player->GetOwningCharacter();
+	const bool bLocalEquipment = Player->IsInEquipmentMode() && IsValid(OwnerChar) && OwnerChar->IsLocallyControlled();
 	const bool bPlaying = Comp->IsPlaying();
-	Comp->bAllowSpatialization = !bEquipment;
-	Comp->SetAttenuationSettings(bEquipment ? nullptr : GetAttenuationPreset(EFantisAttenuationPreset::Boombox3D));
+	Comp->bAllowSpatialization = !bLocalEquipment;
+	Comp->SetAttenuationSettings(bLocalEquipment ? nullptr : GetAttenuationPreset(EFantisAttenuationPreset::Boombox3D));
 	if (bPlaying)
 	{
 		// Re-seek cleanly at current timestamp so UE5 applies 2D <-> 3D spatialization switch immediately
@@ -2917,55 +2926,63 @@ bool FFantisAudioPatcher::OnAudioRefreshTick(const float /*DeltaTime*/)
 		const float Vol = ::ComputeEffectiveVolumeForBus(It.Value().Bus, It.Value().BaseGain);
 		Comp->SetVolumeMultiplier(Vol);
 	}
-	// Prune native Wwise loops (Steam Boilers / Turbines) that lost significance or stopped producing
-	TArray<TWeakObjectPtr<AActor>> WwiseLoopsToStop;
-	for (const auto& Pair : GActiveWwiseLoops)
+	// Prune native Wwise loops (Steam Boilers / Turbines) directly via iterator so GC'd weak keys never leak.
+	for (auto It = GActiveWwiseLoops.CreateIterator(); It; ++It)
 	{
-		AActor* Owner = Pair.Key.Get();
-		if (!IsValid(Owner) || Owner->IsActorBeingDestroyed() || !Pair.Value.AkComp.IsValid())
+		AActor* Owner = It.Key().Get();
+		bool bShouldRemove = !IsValid(Owner) || Owner->IsActorBeingDestroyed() || !It.Value().AkComp.IsValid();
+		if (!bShouldRemove)
 		{
-			WwiseLoopsToStop.Add(Pair.Key);
-			continue;
-		}
-		if (AFGBuildableFactory* Fac = Cast<AFGBuildableFactory>(Owner))
-		{
-			if (!Fac->GetIsSignificant())
+			if (AFGBuildableFactory* Fac = Cast<AFGBuildableFactory>(Owner))
 			{
-				WwiseLoopsToStop.Add(Pair.Key);
-			}
-			else if (IsCustomSteamBoilerActor(Fac) && !Fac->IsProducing())
-			{
-				WwiseLoopsToStop.Add(Pair.Key);
+				if (!Fac->GetIsSignificant() || (IsCustomSteamBoilerActor(Fac) && !Fac->IsProducing()))
+				{
+					bShouldRemove = true;
+				}
 			}
 		}
-	}
-	for (const TWeakObjectPtr<AActor>& Key : WwiseLoopsToStop)
-	{
-		StopNativeWwiseLoop(Key.Get());
+		if (bShouldRemove)
+		{
+			if (UAkComponent* AkComp = It.Value().AkComp.Get(); IsValid(AkComp))
+			{
+				if (!It.Value().StopEventPath.IsEmpty())
+				{
+					if (UAkAudioEvent* StopEv = LoadAkEventCached(*It.Value().StopEventPath))
+					{
+						AkComp->PostAkEvent(StopEv);
+					}
+				}
+				AkComp->Stop();
+				AkComp->DestroyComponent();
+			}
+			It.RemoveCurrent();
+		}
 	}
 
-	// Prune custom machine bed loops (Shaping Mill / Grand Assembler) when idle, destroyed, or insignificant
-	TArray<TWeakObjectPtr<AActor>> BedsToStop;
-	for (const auto& Pair : GCustomFactoryBedLoops)
+	// Prune custom machine bed loops (Shaping Mill / Grand Assembler) directly via iterator so GC'd weak keys never leak.
+	for (auto It = GCustomFactoryBedLoops.CreateIterator(); It; ++It)
 	{
-		AActor* Owner = Pair.Key.Get();
-		UAudioComponent* Comp = Pair.Value.Get();
-		if (!IsValid(Owner) || Owner->IsActorBeingDestroyed() || !IsValid(Comp))
+		AActor* Owner = It.Key().Get();
+		UAudioComponent* Comp = It.Value().Get();
+		bool bShouldRemove = !IsValid(Owner) || Owner->IsActorBeingDestroyed() || !IsValid(Comp);
+		if (!bShouldRemove)
 		{
-			BedsToStop.Add(Pair.Key);
-			continue;
-		}
-		if (AFGBuildableFactory* Fac = Cast<AFGBuildableFactory>(Owner))
-		{
-			if (!Fac->GetIsSignificant() || !Fac->IsProducing())
+			if (AFGBuildableFactory* Fac = Cast<AFGBuildableFactory>(Owner))
 			{
-				BedsToStop.Add(Pair.Key);
+				if (!Fac->GetIsSignificant() || !Fac->IsProducing())
+				{
+					bShouldRemove = true;
+				}
 			}
 		}
-	}
-	for (const TWeakObjectPtr<AActor>& Key : BedsToStop)
-	{
-		StopCustomFactoryBedLoop(Key.Get(), 0.35f);
+		if (bShouldRemove)
+		{
+			if (IsValid(Comp))
+			{
+				StopTrackedLoop(Comp, 0.35f);
+			}
+			It.RemoveCurrent();
+		}
 	}
 
 	// 2b. Clean up stale handheld equipment loops (unequipped / destroyed actors)
@@ -3127,7 +3144,8 @@ void FFantisAudioPatcher::InstallRuntimeHooks()
 			}
 			else if (IsVanillaMantaAudioEvent(EventName, nullptr)
 				|| IsVanillaSpaceGiraffeReplacedAudioEvent(EventName)
-				|| IsVanillaSpitterReplacedAudioEvent(EventName))
+				|| IsVanillaSpitterReplacedAudioEvent(EventName)
+				|| IsVanillaCrabHatcherReplacedAudioEvent(EventName))
 			{
 				Scope.Override(AK_INVALID_PLAYING_ID);
 			}
@@ -3201,7 +3219,13 @@ void FFantisAudioPatcher::InstallRuntimeHooks()
 					|| GBoomboxPlaybacks.Contains(Self)))
 			{
 				HandleBoomboxStop(Self);
-				Scope.Cancel();
+				// Only suppress vanilla Wwise StopPlayingNoNotify if no real vanilla Wwise playing ID is active;
+				// otherwise let Wwise cleanly stop the previous vanilla track to prevent overlap.
+				if (Self->mPlayingId == AK_INVALID_PLAYING_ID
+					|| Self->mPlayingId == static_cast<AkPlayingID>(kMedievalBoomboxPlayingIdSentinel))
+				{
+					Scope.Cancel();
+				}
 			}
 		});
 

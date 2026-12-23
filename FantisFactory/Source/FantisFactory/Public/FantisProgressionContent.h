@@ -1092,6 +1092,7 @@ public:
 	static void ScrubUnpatchedBuildableTooltips();
 	static void RegisterResourceSinkPoints(UWorld* World, FName ModReference);
 	static void ReconcileLoadedSaveRecipes(UWorld* World);
+	static void SyncCompactedCoalBoilerRecipes(UWorld* World);
 	static void SyncAwesomeShopSchematicsInWorld(UWorld* World);
 	static void InitCustomSteamRecipeCDO(UFGRecipe* RecipeCDO, const FText& DisplayName, float DurationSec, float Priority);
 	static void InitCustomAlternateSchematicCDO(UFGSchematic* SchemCDO, const FText& DisplayName, const FText& Desc, int32 TechTier);
@@ -1121,6 +1122,11 @@ private:
 		const TCHAR* SchematicPath,
 		UClass* UnlockRecipeBPClass,
 		const TSubclassOf<UFGRecipe>& RecipeClass,
+		const TCHAR* Label);
+	static void AppendScannableResourceUnlockToSchematic(
+		const TCHAR* SchematicPath,
+		UClass* UnlockScannableBPClass,
+		const TCHAR* ResourceDescPath,
 		const TCHAR* Label);
 	static void RemoveRecipeUnlockFromSchematic(
 		const TCHAR* SchematicPath,

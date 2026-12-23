@@ -165,6 +165,7 @@ public:
 		}
 
 		const uint64 ExpectedByteSize = static_cast<uint64>(ExpectedWidth) * static_cast<uint64>(ExpectedHeight) * 4ull;
+		uint32 ConsecutiveFailures = 0;
 
 		while (!bStopRequested.Load())
 		{
@@ -193,7 +194,7 @@ public:
 						break;
 					}
 				}
-				if (!bAlreadyInRing && (Ahead < static_cast<uint32>(kRingBufferSlots - 1) || Consumed == UINT32_MAX))
+				if (!bAlreadyInRing && Ahead < static_cast<uint32>(kRingBufferSlots - 1))
 				{
 					FrameToDecode = Candidate;
 					NextDecodeFrame.Store((Candidate + 1u) % FrameCount);
@@ -212,28 +213,42 @@ public:
 			const std::string FileNameUtf8 = FantisMainMenuVideoCore::FormatFrameFilename(FrameToDecode);
 			const FString FilePath = FPaths::Combine(FramesDir, UTF8_TO_TCHAR(FileNameUtf8.c_str()));
 
+			auto HandleDecodeFailure = [&]()
+			{
+				++ConsecutiveFailures;
+				if (WakeEvent)
+				{
+					WakeEvent->Wait(ConsecutiveFailures > 10u ? 500u : 50u);
+				}
+			};
+
 			CompressedBytes.Reset();
 			if (!FFileHelper::LoadFileToArray(CompressedBytes, *FilePath) || CompressedBytes.Num() == 0)
 			{
+				HandleDecodeFailure();
 				continue;
 			}
 
 			if (!Wrapper->SetCompressed(CompressedBytes.GetData(), CompressedBytes.Num()))
 			{
+				HandleDecodeFailure();
 				continue;
 			}
 			if (static_cast<uint32>(Wrapper->GetWidth()) != ExpectedWidth
 				|| static_cast<uint32>(Wrapper->GetHeight()) != ExpectedHeight)
 			{
+				HandleDecodeFailure();
 				continue;
 			}
 
 			TSharedPtr<TArray<uint8>, ESPMode::ThreadSafe> RawBgra = MakeShared<TArray<uint8>, ESPMode::ThreadSafe>();
 			if (!Wrapper->GetRaw(ERGBFormat::BGRA, 8, *RawBgra) || static_cast<uint64>(RawBgra->Num()) != ExpectedByteSize)
 			{
+				HandleDecodeFailure();
 				continue;
 			}
 
+			ConsecutiveFailures = 0;
 			{
 				FScopeLock Lock(&RingMutex);
 				const int32 SlotIdx = WriteCursor % kRingBufferSlots;
@@ -267,7 +282,7 @@ private:
 	TAtomic<bool> bStopRequested{ false };
 	TAtomic<bool> bPaused{ false };
 	TAtomic<uint32> NextDecodeFrame{ 1 };
-	TAtomic<uint32> LastConsumedFrame{ UINT32_MAX };
+	TAtomic<uint32> LastConsumedFrame{ 0 };
 
 	FCriticalSection RingMutex;
 	TArray<FDecodedVideoFrame> Ring;
@@ -312,19 +327,60 @@ public:
 		}
 		if (bSessionActive && ActiveWorld.Get() == World)
 		{
+			ApplyEnabledState(GMainMenuVideoEnabled);
 			return true;
 		}
 		Stop();
 
-		const FString FramesDir = ResolveMainMenuFramesDir();
-		if (FramesDir.IsEmpty())
+		CachedFramesDir = ResolveMainMenuFramesDir();
+		if (CachedFramesDir.IsEmpty())
 		{
 			UE_LOG(LogFantisFactory, Log, TEXT("[MainMenuVideo] MainMenuFrames directory not present; keeping 3D Main Menu."));
 			return false;
 		}
 
+		ActiveWorld = World;
+		bSessionActive = true;
+
+		IImageWrapperModule& ImageWrapperModule = FModuleManager::LoadModuleChecked<IImageWrapperModule>(FName(TEXT("ImageWrapper")));
+
+		// Always load & apply the optional FantisFactory Main Menu title logo independently of video playback.
+		LoadMainMenuLogoTexture(ImageWrapperModule, CachedFramesDir);
+		LogoPollAccumSec = 0.0;
+		PatchMainMenuLogoWidgets();
+
+		// Lightweight 4 Hz logo-only ticker when video is disabled; upgraded to per-frame ticker only while video plays.
+		if (LogoTexture && !LogoTickerHandle.IsValid())
+		{
+			LogoTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
+				FTickerDelegate::CreateRaw(this, &FMainMenuVideoSession::HandleLogoTick),
+				0.25f);
+		}
+
+		if (GMainMenuVideoEnabled)
+		{
+			StartVideoPlayback();
+		}
+		else
+		{
+			UE_LOG(LogFantisFactory, Log, TEXT("[MainMenuVideo] Main Menu video disabled in Mod Options; skipping video allocation & decode thread (keeping logo)."));
+		}
+		return true;
+	}
+
+	bool StartVideoPlayback()
+	{
+		if (!bSessionActive || !ActiveWorld.IsValid() || CachedFramesDir.IsEmpty())
+		{
+			return false;
+		}
+		if (bVideoRunning)
+		{
+			return true;
+		}
+
 		FString MetaJsonText;
-		const FString MetaPath = FPaths::Combine(FramesDir, TEXT("meta.json"));
+		const FString MetaPath = FPaths::Combine(CachedFramesDir, TEXT("meta.json"));
 		if (!FFileHelper::LoadFileToString(MetaJsonText, *MetaPath))
 		{
 			UE_LOG(LogFantisFactory, Warning, TEXT("[MainMenuVideo] Missing '%s'; keeping 3D Main Menu."), *MetaPath);
@@ -341,14 +397,9 @@ public:
 
 		IImageWrapperModule& ImageWrapperModule = FModuleManager::LoadModuleChecked<IImageWrapperModule>(FName(TEXT("ImageWrapper")));
 
-		// Load optional FantisFactory Main Menu title logo PNG (replaces upper-left TXUI_SatisfactoryLogo).
-		LoadMainMenuLogoTexture(ImageWrapperModule, FramesDir);
-		LogoPollAccumSec = 0.0;
-		PatchMainMenuLogoWidgets();
-
 		// Decode frame_0000.jpg synchronously once so the first rendered frame has zero black flash.
 		const FString FirstFramePath = FPaths::Combine(
-			FramesDir,
+			CachedFramesDir,
 			UTF8_TO_TCHAR(FantisMainMenuVideoCore::FormatFrameFilename(0).c_str()));
 		TArray<uint8> FirstCompressed;
 		TArray<uint8> FirstBgra;
@@ -372,7 +423,7 @@ public:
 			static_cast<int32>(ParsedMeta.Width),
 			static_cast<int32>(ParsedMeta.Height),
 			PF_B8G8R8A8,
-			FName(TEXT("T_FF_MainMenuVideoFrame")));
+			NAME_None);
 		if (!IsValid(Tex))
 		{
 			return false;
@@ -404,7 +455,6 @@ public:
 
 		FrameTexture = Tex;
 		Meta = ParsedMeta;
-		ActiveWorld = World;
 		ElapsedSeconds = 0.0;
 		LastUploadedFrame = 0;
 
@@ -415,7 +465,7 @@ public:
 		VideoBrush->Tiling = ESlateBrushTileType::NoTile;
 
 		SAssignNew(RootWidget, SOverlay)
-			.Visibility(GMainMenuVideoEnabled ? EVisibility::HitTestInvisible : EVisibility::Collapsed)
+			.Visibility(EVisibility::HitTestInvisible)
 			+ SOverlay::Slot()
 			.HAlign(HAlign_Fill)
 			.VAlign(VAlign_Fill)
@@ -434,44 +484,31 @@ public:
 
 		Worker = MakeUnique<FMainMenuVideoDecoderWorker>(
 			&ImageWrapperModule,
-			FramesDir,
+			CachedFramesDir,
 			Meta.Width,
 			Meta.Height,
 			Meta.FrameCount);
-		Worker->SetPaused(!GMainMenuVideoEnabled);
+		Worker->SetPaused(false);
 		Worker->Start();
 
 		TickerHandle = FTSTicker::GetCoreTicker().AddTicker(
 			FTickerDelegate::CreateRaw(this, &FMainMenuVideoSession::HandleTick),
 			0.0f);
 
-		bSessionActive = true;
+		bVideoRunning = true;
 		UE_LOG(
 			LogFantisFactory,
 			Log,
-			TEXT("[MainMenuVideo] Started seamless Main Menu video (%ux%u @ %.1f fps, %u frames, dir='%s', enabled=%d)."),
+			TEXT("[MainMenuVideo] Started seamless Main Menu video (%ux%u @ %.1f fps, %u frames, dir='%s')."),
 			Meta.Width,
 			Meta.Height,
 			Meta.Fps,
 			Meta.FrameCount,
-			*FramesDir,
-			GMainMenuVideoEnabled ? 1 : 0);
+			*CachedFramesDir);
 		return true;
 	}
 
-	void ApplyEnabledState(bool bEnabled)
-	{
-		if (RootWidget.IsValid())
-		{
-			RootWidget->SetVisibility(bEnabled ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
-		}
-		if (Worker)
-		{
-			Worker->SetPaused(!bEnabled);
-		}
-	}
-
-	void Stop()
+	void StopVideoPlayback()
 	{
 		if (TickerHandle.IsValid())
 		{
@@ -499,8 +536,38 @@ public:
 			FlushRenderingCommands();
 			FrameTexture = nullptr;
 		}
-		LogoTexture = nullptr;
+		bVideoRunning = false;
+	}
 
+	void ApplyEnabledState(bool bEnabled)
+	{
+		if (!bSessionActive)
+		{
+			return;
+		}
+		if (bEnabled)
+		{
+			StartVideoPlayback();
+		}
+		else
+		{
+			StopVideoPlayback();
+		}
+	}
+
+	void Stop()
+	{
+		StopVideoPlayback();
+
+		if (LogoTickerHandle.IsValid())
+		{
+			FTSTicker::GetCoreTicker().RemoveTicker(LogoTickerHandle);
+			LogoTickerHandle.Reset();
+		}
+		// Keep LogoTexture cached across Main Menu visits (rooted via AddReferencedObjects/KeepAssetAlive)
+		// so returning to Main Menu reuses it safely without recreating a transient texture while Slate draws it.
+
+		CachedFramesDir.Empty();
 		ActiveWorld.Reset();
 		bSessionActive = false;
 	}
@@ -534,9 +601,27 @@ private:
 		UE_LOG(LogFantisFactory, Log, TEXT("[MainMenuVideo] Mounted fullscreen Slate video widget at viewport ZOrder=%d."), kMainMenuVideoViewportZOrder);
 	}
 
-	bool HandleTick(float DeltaTime)
+	bool HandleLogoTick(float /*DeltaTime*/)
 	{
 		if (!bSessionActive)
+		{
+			return false;
+		}
+		if (!ActiveWorld.IsValid())
+		{
+			Stop();
+			return false;
+		}
+		if (LogoTexture)
+		{
+			PatchMainMenuLogoWidgets();
+		}
+		return true;
+	}
+
+	bool HandleTick(float DeltaTime)
+	{
+		if (!bSessionActive || !bVideoRunning)
 		{
 			return false;
 		}
@@ -553,20 +638,9 @@ private:
 			TryMountViewportWidget();
 		}
 
-		// Keep replacing any newly constructed BP_MainMenuWidget's SatisfactoryLogo with FantisFactory's wordmark.
-		if (LogoTexture)
-		{
-			LogoPollAccumSec += static_cast<double>(DeltaTime);
-			if (LogoPollAccumSec >= 0.25)
-			{
-				LogoPollAccumSec = 0.0;
-				PatchMainMenuLogoWidgets();
-			}
-		}
-
 		if (!GMainMenuVideoEnabled || !FrameTexture || !Worker)
 		{
-			return true;
+			return false;
 		}
 
 		const double ClampedDt = FMath::Clamp(static_cast<double>(DeltaTime), 0.0, 0.1);
@@ -619,6 +693,10 @@ private:
 
 	void LoadMainMenuLogoTexture(IImageWrapperModule& ImageWrapperModule, const FString& FramesDir)
 	{
+		if (IsValid(LogoTexture))
+		{
+			return;
+		}
 		const FString LogoPath = FPaths::Combine(FramesDir, TEXT("logo_fantisfactory.png"));
 		TArray<uint8> PngBytes;
 		if (!FFileHelper::LoadFileToArray(PngBytes, *LogoPath) || PngBytes.Num() == 0)
@@ -640,7 +718,7 @@ private:
 		{
 			return;
 		}
-		UTexture2D* Tex = UTexture2D::CreateTransient(W, H, PF_B8G8R8A8, FName(TEXT("T_FF_MainMenuLogo")));
+		UTexture2D* Tex = UTexture2D::CreateTransient(W, H, PF_B8G8R8A8, NAME_None);
 		if (!IsValid(Tex))
 		{
 			return;
@@ -663,6 +741,7 @@ private:
 			}
 		}
 		Tex->UpdateResource();
+		FFantisFactoryModule::KeepAssetAlive(Tex);
 		LogoTexture = Tex;
 		UE_LOG(LogFantisFactory, Log, TEXT("[MainMenuVideo] Loaded FantisFactory Main Menu title logo (%dx%d) from '%s'."), W, H, *LogoPath);
 	}
@@ -676,7 +755,7 @@ private:
 		for (TObjectIterator<UImage> It; It; ++It)
 		{
 			UImage* Img = *It;
-			if (!IsValid(Img) || Img->HasAnyFlags(RF_ClassDefaultObject))
+			if (!IsValid(Img) || Img->HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject) || Img->IsTemplate())
 			{
 				continue;
 			}
@@ -708,6 +787,7 @@ private:
 
 	TObjectPtr<UTexture2D> FrameTexture = nullptr;
 	TObjectPtr<UTexture2D> LogoTexture = nullptr;
+	FString CachedFramesDir;
 	double LogoPollAccumSec = 0.0;
 	FantisMainMenuVideoCore::FMainMenuVideoMeta Meta;
 	TWeakObjectPtr<UWorld> ActiveWorld;
@@ -715,9 +795,11 @@ private:
 	TSharedPtr<SOverlay> RootWidget;
 	TUniquePtr<FMainMenuVideoDecoderWorker> Worker;
 	FTSTicker::FDelegateHandle TickerHandle;
+	FTSTicker::FDelegateHandle LogoTickerHandle;
 	double ElapsedSeconds = 0.0;
 	uint32 LastUploadedFrame = UINT32_MAX;
 	bool bWidgetMounted = false;
+	bool bVideoRunning = false;
 	bool bSessionActive = false;
 };
 

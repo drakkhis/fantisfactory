@@ -160,6 +160,7 @@ private:
 	static bool EnsureHoverGrip1PMaterial();
 	static bool EnsureArcaneArquebusMaterials();
 	static bool ApplySpirePhaseVisualCaches();
+	static bool ApplyVehicleAuthorityOverrides();
 	static bool ApplyVehicleVisualCaches();
 	static bool ApplyDropPodVisualCaches();
 	static bool ApplyElevatorVisualOverrides();
@@ -185,6 +186,7 @@ private:
 	static void OnPortableMinerBeginPlay(AFGPortableMiner* Miner);
 	static void PatchHandheldPortableMiner(AFGPortableMinerDispenser* Dispenser, bool bEnsureReplacementVisible = true);
 	static void OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle);
+	static void OnWheeledVehicleBeginPlayClientVisuals(AFGWheeledVehicle* Vehicle);
 	static void OnWheeledVehicleProxyBeginPlay(AFGWheeledVehicleProxyActor* Proxy);
 	static void OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHologram* Hologram);
 	static void PatchRailroadSignalVisuals(AFGBuildableRailroadSignal* Signal);

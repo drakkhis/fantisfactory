@@ -1,5 +1,24 @@
 # FantisFactory Changelog
 
+## [0.9.8] - 2026-12-23 (Beta)
+
+### Full Audit Hardening (Waves 1–4), Wyvern Nest Fix & Asset Hygiene
+- **Wyvern Brood-Nest Spawning & Death Fix (`UFFHatcherAnimInstance`):** Bound all 4 `Char_CrabHatcher` Blueprint multicast delegates (`OnSpawnedBaby`, `OnDeath`, `OnHit`, `OnRespawned`) onto the custom Wyvern Brood-Nest animation instance so hatchlings properly spawn when nests open and slain nests vanish and stop ticking across Single Player and Dedicated Servers.
+- **Progression, Balance & Save-Safe Fixes:**
+  - Unblocked Tier 4 `Schematic_4-1` without requiring unannounced MAM Caterium while preserving already-unlocked recipes on existing saves, and consistently gated late-tier Compacted Coal Boiler unlocks without revoking existing unlocks.
+  - Upgraded the **Arcane Boiler** (`AFFBuildableArcaneBoiler` + `SM_FF_ArcaneBoiler`) with a second physical and logical water input port so overclocking is no longer bottlenecked at `600 m³/min`.
+  - Resolved the MAM node override collision, stopped `ScrubUnpatchedBuildableTooltips()` from clobbering already-patched schematics, corrected `7` inaccurate alternate-recipe descriptions, and registered `UDesc_FF_MedievalAutomaton` for conveyor rendering (`SM_FF_MedievalAutomaton_Proxy`).
+- **Runtime C++, Multiplayer & Equipment Stability:**
+  - Hardened `TickSkyRuneAnimations` against array reallocation, fixed **Tanker Coach** (`BP_FluidTruck`) and **Gilded Clockwork Automaton** (`BP_GolfcartGold`) hologram class/build-class matching, fixed **Automaton Waystation** belt-snap direction and immediate `180°` scroll rotation, preserved connected vehicle paths when dismantling **Coach Depot**, **Fluid Coach Depot**, or **Automaton Waystation** (bypassing docking-node BFS teardown and migrating arriving/leaving segments onto a plain non-persistent path node while cleanly undocking and removing only the station stop), scoped Guild Shop archery target & wishing well chat toasts to the instigating player, fixed **Woodcutter's Axe** overlap-only foliage traces, fixed Shop Pack decor flame scaling & explicit light offsets, and exposed clean Shipping display names for `EFFPioneerOutfitStyle`.
+  - Fixed save-load crash conditions, tightened GC rooting and null guards, preserved per-class `ApplyShopTierSkins` material isolation (no shared-mesh mutation), and hardened Dedicated Server sync/deploy scripts.
+- **UI, Icon Library, Main Menu Video & Audio Polish:**
+  - Rebuilt `FF_IconLibrary.uasset` (`841` entries covering all `49/49` `Desc_FF_*` descriptors with soft references and zero hard imports to `FantisFactoryIcons`), added missing-texture negative caching with safe High-Contrast Boombox tape fallbacks, and synced Mod Options before override passes so High-Contrast mode no longer double-loads Standard + HC icons on boot.
+  - Added vanilla typo `BPW_SpaceEleavtorPhaseScreen` title matching, excluded Always-On Launch/Credits overlays and dynamic text labels from UI theme snapshot/restore, skipped Main Menu video decode thread/texture allocation when disabled while keeping the title logo active, and updated the Main Menu loop frames (`FantisFactoryMedia v1.2.6`).
+  - Fixed **Jump Pad** and **Shock Shank** SFX event matching, fixed Wwise loop map cleanup on stopped/destroyed factories, and fixed Alien VO fallback seek & Outro pause synchronization.
+- **Plugin Boundaries, 165-Asset Purge & Packaging Hygiene (`FantisFactoryMedia v1.2.6`, `FantisFactoryIcons v1.2.3`, `FantisFactoryFauna v1.0.1`):**
+  - Permanently purged `165` orphaned `.uasset` files (`217 MiB` raw) across all 4 plugins and cleaned `5` UE import manifests; added an automated `.smod` size gate (`850 MiB` warn / `950 MiB` hard ceiling) in `tools/package_release.sh`.
+  - Marked `FantisFactoryMedia` and `FantisFactoryIcons` `"Optional": true` (`TargetDenyList: ["Server"]`) so Dedicated Servers only require `SML`, `FantisFactory`, and `FantisFactoryFauna`, flipped the `HudItemTooltips` dependency onto `HudItemTooltips.uplugin`, added `Config/PluginSettings.ini` (`[StageSettings]` `+AdditionalNonUSFDirectories=Resources`) so `Resources/Icon128.png` ships in all 4 `.smod` archives, and documented `0.9.x` compatibility scope (SF+/PEP unsupported) in `README.md`.
+
 ## [0.8.2] - 2026-12-17 (Beta)
 
 ### Runtime Concurrency, Multiplayer & UI Audit Hardening

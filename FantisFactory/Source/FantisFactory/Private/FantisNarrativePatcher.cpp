@@ -651,6 +651,12 @@ void HandleAudioMessagePlayNextAfter(UFGAudioMessage* Self, bool bSkipToNextTime
 	{
 		if (SubSpec && SubSpec->SenderKind && FCString::Stricmp(SubSpec->SenderKind, TEXT("pause")) == 0)
 		{
+			if (bSkipToNextTimeStamp && Playback->AudioComponent.IsValid())
+			{
+				// Stop active audio when skipping directly onto a pause beat so the next subtitle seeks cleanly.
+				Playback->AudioComponent->Stop();
+				Playback->bAudioStarted = false;
+			}
 			const float PauseDur = FMath::Max(0.20f, SubSpec->DurationSec);
 			ScheduleSubtitleAdvanceTimer(Self, PauseDur);
 			return;
@@ -749,8 +755,9 @@ void HandleAudioMessagePlayNextAfter(UFGAudioMessage* Self, bool bSkipToNextTime
 		PlayOrSeekMasterVoice(Self, *Playback, SubSpec->AudioOffsetSec, Volume, bForceSeek);
 
 		// Follow exact baked silence spacing between consecutive Master turns (0.00s drift),
-		// and add 0.45s tail slack before transitioning to an Alien turn or ending playback.
-		float TurnDur = FMath::Max(0.35f, SubSpec->DurationSec + 0.45f);
+		// and keep tail slack strictly inside the 0.40s pause gap before an Alien turn so the
+		// next Master Aldric segment never bleeds through.
+		float TurnDur = FMath::Max(0.35f, SubSpec->DurationSec + 0.30f);
 		if (const FFantisSubtitleOverrideSpec* NextSub = FindSubtitleSpec(Playback->Spec, CurIdx + 1))
 		{
 			if (NextSub->SenderKind && FCString::Stricmp(NextSub->SenderKind, TEXT("master")) == 0)
@@ -761,6 +768,25 @@ void HandleAudioMessagePlayNextAfter(UFGAudioMessage* Self, bool bSkipToNextTime
 					TurnDur = AudioDelta;
 				}
 			}
+			else if (Playback->Spec && Playback->Spec->Subtitles)
+			{
+				for (int32 ScanIdx = CurIdx + 2; ScanIdx < Playback->Spec->NumSubtitles; ++ScanIdx)
+				{
+					if (const FFantisSubtitleOverrideSpec* LaterSub = FindSubtitleSpec(Playback->Spec, ScanIdx))
+					{
+						if (LaterSub->SenderKind && FCString::Stricmp(LaterSub->SenderKind, TEXT("master")) == 0)
+						{
+							const float SafeCap = FMath::Max(0.35f, (LaterSub->AudioOffsetSec - SubSpec->AudioOffsetSec) - 0.05f);
+							TurnDur = FMath::Min(TurnDur, SafeCap);
+							break;
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			TurnDur = FMath::Max(0.35f, SubSpec->DurationSec + 0.45f);
 		}
 		ScheduleSubtitleAdvanceTimer(Self, TurnDur);
 		return;
@@ -804,6 +830,26 @@ void HandleAudioMessagePlayNextAfter(UFGAudioMessage* Self, bool bSkipToNextTime
 				else
 				{
 					Playback->ActiveAlienPlayingID = OrigEvent->PostOnActor(nullptr, FOnAkPostEventCallback(), 0, false);
+					if (SubSpec->AudioOffsetSec > 0.05f && Playback->ActiveAlienPlayingID != 0)
+					{
+						if (FAkAudioDevice* AkDev = FAkAudioDevice::Get())
+						{
+							const float TotalDur = (OrigEvent->MaximumDuration > 0.1f)
+								? OrigEvent->MaximumDuration
+								: FMath::Max(Playback->Spec->TotalDurationSec, SubSpec->AudioOffsetSec + SubSpec->DurationSec);
+							if (TotalDur > 0.1f)
+							{
+								const float Pct = FMath::Clamp(SubSpec->AudioOffsetSec / TotalDur, 0.0f, 0.99f);
+								// Passing nullptr Actor routes to DUMMY_GAMEOBJ inside FAkAudioDevice::SeekOnEvent.
+								AkDev->SeekOnEvent(
+									OrigEvent->GetShortID(),
+									static_cast<AActor*>(nullptr),
+									Pct,
+									false,
+									static_cast<AkPlayingID>(Playback->ActiveAlienPlayingID));
+							}
+						}
+					}
 				}
 
 				UE_LOG(

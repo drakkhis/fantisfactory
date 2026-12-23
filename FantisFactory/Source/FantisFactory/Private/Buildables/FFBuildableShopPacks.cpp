@@ -25,6 +25,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerState.h"
+#include "Net/UnrealNetwork.h"
 #include "Patching/NativeHookManager.h"
 
 namespace
@@ -34,7 +35,6 @@ constexpr double kDragonPetCooldownSec = 1.25;
 constexpr double kDragonPromptCooldownSec = 60.0;
 
 FDelegateHandle GPlayerOnUseHandle;
-FDelegateHandle GPlayerServerOnUseHandle;
 #if !UE_SERVER
 FDelegateHandle GGiveSchematicHandle;
 FDelegateHandle GGiveSchematicsHandle;
@@ -473,6 +473,21 @@ void FFantisShopPacksRuntime::ConfigureAllCDOVisuals()
 	AFFBuildableTorchBase::ConfigureCDOVisualsFor(GetMutableDefault<AFFBuildablePropAlchemicalCauldron>());
 }
 
+void UFFShopPacksRCO::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(UFFShopPacksRCO, DummyReplicatedField);
+}
+
+void UFFShopPacksRCO::Server_PetNearbySkyDragon_Implementation()
+{
+	AFGCharacterPlayer* Player = GetOwnerPlayerCharacter();
+	if (IsValid(Player) && Player->HasAuthority() && IsValid(FindNearbySkyDragon(Player)))
+	{
+		HandleDragonPetOnAuthority(Player);
+	}
+}
+
 void FFantisShopPacksRuntime::InstallRuntimeHooks()
 {
 	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
@@ -528,8 +543,14 @@ void FFantisShopPacksRuntime::InstallRuntimeHooks()
 				}
 				else
 				{
-					// Forward to Server even when mBestUsableActor is null so Dedicated Server unlocks cleanly
-					Self->Server_OnUse();
+					// Send dedicated reliable RCO RPC so Dedicated Server never misfires on non-replicated mBestUsableActor
+					if (AFGPlayerController* PC = Cast<AFGPlayerController>(Self->GetController()))
+					{
+						if (UFFShopPacksRCO* RCO = PC->GetRemoteCallObjectOfClass<UFFShopPacksRCO>())
+						{
+							RCO->Server_PetNearbySkyDragon();
+						}
+					}
 #if !UE_SERVER
 					if (!IsRunningDedicatedServer() && Self->IsLocallyControlled())
 					{
@@ -545,20 +566,6 @@ void FFantisShopPacksRuntime::InstallRuntimeHooks()
 			}
 		};
 		GPlayerOnUseHandle = SUBSCRIBE_METHOD_AFTER(AFGCharacterPlayer::OnUse, OnPlayerUseAfter);
-	}
-
-	if (!GPlayerServerOnUseHandle.IsValid())
-	{
-		GPlayerServerOnUseHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-			AFGCharacterPlayer,
-			Server_OnUse_Implementation,
-			[](AFGCharacterPlayer* Self)
-			{
-				if (IsValid(Self) && Self->HasAuthority() && !IsValid(Self->GetBestUsableActor()) && IsValid(FindNearbySkyDragon(Self)))
-				{
-					HandleDragonPetOnAuthority(Self);
-				}
-			});
 	}
 
 #if !UE_SERVER
@@ -661,11 +668,6 @@ void FFantisShopPacksRuntime::UninstallRuntimeHooks()
 		UNSUBSCRIBE_METHOD(AFGCharacterPlayer::OnUse, GPlayerOnUseHandle);
 		GPlayerOnUseHandle.Reset();
 	}
-	if (GPlayerServerOnUseHandle.IsValid())
-	{
-		UNSUBSCRIBE_UOBJECT_METHOD(AFGCharacterPlayer, Server_OnUse_Implementation, GPlayerServerOnUseHandle);
-		GPlayerServerOnUseHandle.Reset();
-	}
 	if (GDragonProximityTickerHandle.IsValid())
 	{
 		FTSTicker::GetCoreTicker().RemoveTicker(GDragonProximityTickerHandle);
@@ -767,7 +769,12 @@ float AFFBuildablePropTargetBase::TakeDamage(
 
 		const FVector LocalDir = GetActorTransform().InverseTransformVectorNoScale(WorldDir).GetSafeNormal();
 		const bool bIsHeavy = (EffectiveDmg >= 15.0f);
-		NetMulticast_OnTargetHit(LocalDir, EffectiveDmg, mTotalStrikes, bIsHeavy);
+		AFGCharacterPlayer* InstigatorPlayer = Cast<AFGCharacterPlayer>(EventInstigator ? EventInstigator->GetPawn() : nullptr);
+		if (!IsValid(InstigatorPlayer) && IsValid(DamageCauser))
+		{
+			InstigatorPlayer = Cast<AFGCharacterPlayer>(DamageCauser->GetInstigator());
+		}
+		NetMulticast_OnTargetHit(LocalDir, EffectiveDmg, mTotalStrikes, bIsHeavy, InstigatorPlayer);
 	}
 	return EffectiveDmg;
 }
@@ -797,7 +804,7 @@ void AFFBuildablePropTargetBase::OnUse_Implementation(AFGCharacterPlayer* byChar
 		WorldDir = (GetActorLocation() - byCharacter->GetActorLocation()).GetSafeNormal();
 	}
 	const FVector LocalDir = GetActorTransform().InverseTransformVectorNoScale(WorldDir).GetSafeNormal();
-	NetMulticast_OnTargetHit(LocalDir, 10.0f, mTotalStrikes, false);
+	NetMulticast_OnTargetHit(LocalDir, 10.0f, mTotalStrikes, false, byCharacter);
 }
 
 FText AFFBuildablePropTargetBase::GetLookAtDecription_Implementation(AFGCharacterPlayer* byCharacter, const FUseState& state) const
@@ -815,7 +822,8 @@ void AFFBuildablePropTargetBase::NetMulticast_OnTargetHit_Implementation(
 	FVector_NetQuantizeNormal LocalImpactDir,
 	float DamageAmount,
 	int32 StrikeCount,
-	bool bIsHeavy)
+	bool bIsHeavy,
+	AFGCharacterPlayer* InstigatorPlayer)
 {
 #if !UE_SERVER
 	if (IsRunningDedicatedServer() || IsRunningCommandlet())
@@ -849,16 +857,20 @@ void AFFBuildablePropTargetBase::NetMulticast_OnTargetHit_Implementation(
 		bIsHeavy ? 0.92f : 0.80f,
 		FMath::FRandRange(0.92f, 1.08f));
 
-	SendLocalChatToast(
-		GetWorld(),
-		mTargetLabel,
-		FString::Printf(TEXT("Strike #%d — %.0f damage!"), StrikeCount, DamageAmount),
-		FLinearColor(0.96f, 0.78f, 0.34f, 1.0f));
+	if (IsValid(InstigatorPlayer) && InstigatorPlayer->IsLocallyControlled())
+	{
+		SendLocalChatToast(
+			GetWorld(),
+			mTargetLabel,
+			FString::Printf(TEXT("Strike #%d — %.0f damage!"), StrikeCount, DamageAmount),
+			FLinearColor(0.96f, 0.78f, 0.34f, 1.0f));
+	}
 #else
 	(void)LocalImpactDir;
 	(void)DamageAmount;
 	(void)StrikeCount;
 	(void)bIsHeavy;
+	(void)InstigatorPlayer;
 #endif
 }
 
@@ -881,7 +893,6 @@ AFFBuildablePropStoneWell::AFFBuildablePropStoneWell()
 
 void AFFBuildablePropStoneWell::OnUse_Implementation(AFGCharacterPlayer* byCharacter, const FUseState& state)
 {
-	(void)byCharacter;
 	(void)state;
 	if (!HasAuthority())
 	{
@@ -893,7 +904,7 @@ void AFFBuildablePropStoneWell::OnUse_Implementation(AFGCharacterPlayer* byChara
 		return;
 	}
 	mLastUseTime = Now;
-	NetMulticast_OnWellUsed();
+	NetMulticast_OnWellUsed(byCharacter);
 }
 
 FText AFFBuildablePropStoneWell::GetLookAtDecription_Implementation(AFGCharacterPlayer* byCharacter, const FUseState& state) const
@@ -904,7 +915,7 @@ FText AFFBuildablePropStoneWell::GetLookAtDecription_Implementation(AFGCharacter
 	return FText::FromString(FString::Printf(TEXT("Press [%s] to Draw Spring Water"), *KeyText.ToString()));
 }
 
-void AFFBuildablePropStoneWell::NetMulticast_OnWellUsed_Implementation()
+void AFFBuildablePropStoneWell::NetMulticast_OnWellUsed_Implementation(AFGCharacterPlayer* InstigatorPlayer)
 {
 #if !UE_SERVER
 	if (IsRunningDedicatedServer() || IsRunningCommandlet())
@@ -928,11 +939,16 @@ void AFFBuildablePropStoneWell::NetMulticast_OnWellUsed_Implementation()
 		EFantisAttenuationPreset::MachineSmall,
 		0.80f,
 		0.92f);
-	SendLocalChatToast(
-		GetWorld(),
-		TEXT("Stone Well"),
-		TEXT("You crank the oak windlass and draw a cool bucket of mountain spring water."),
-		FLinearColor(0.42f, 0.82f, 0.96f, 1.0f));
+	if (IsValid(InstigatorPlayer) && InstigatorPlayer->IsLocallyControlled())
+	{
+		SendLocalChatToast(
+			GetWorld(),
+			TEXT("Stone Well"),
+			TEXT("You crank the oak windlass and draw a cool bucket of mountain spring water."),
+			FLinearColor(0.42f, 0.82f, 0.96f, 1.0f));
+	}
+#else
+	(void)InstigatorPlayer;
 #endif
 }
 
@@ -1275,6 +1291,8 @@ AFFBuildablePropDragonClawUrn::AFFBuildablePropDragonClawUrn()
 	mBodyMeshAssetPath = TEXT("/FantisFactory/Shop/Meshes/SM_FF_Prop_DragonClawUrn.SM_FF_Prop_DragonClawUrn");
 	mTorchLabel = TEXT("Dragon-Claw Urn");
 	mFlameOffsetCm = FVector(0.0f, 0.0f, 146.0f);
+	mLightOffsetCm = mFlameOffsetCm + FVector(0.0f, 0.0f, 24.0f);
+	mHasExplicitLightOffset = true;
 	mFlameScale = 1.65f;
 	mBaseLightIntensity = 90.0f;
 	mLightAttenuationRadius = 2100.0f;
@@ -1282,7 +1300,7 @@ AFFBuildablePropDragonClawUrn::AFFBuildablePropDragonClawUrn()
 
 	mFlameMesh->SetRelativeLocation(mFlameOffsetCm);
 	mFlameMesh->SetRelativeScale3D(FVector(mFlameScale));
-	mTorchLight->SetRelativeLocation(mFlameOffsetCm + FVector(0.0f, 0.0f, 24.0f));
+	mTorchLight->SetRelativeLocation(mLightOffsetCm);
 	mTorchLight->SetIntensity(mBaseLightIntensity);
 	mTorchLight->SetAttenuationRadius(mLightAttenuationRadius);
 	mTorchLight->SetLightColor(FLinearColor(1.0f, 0.48f, 0.16f), true);
@@ -1343,6 +1361,8 @@ AFFBuildablePropGrimoireLectern::AFFBuildablePropGrimoireLectern()
 	mFlameMeshAssetPath = nullptr;
 	mTorchLabel = TEXT("Lectern Candles");
 	mFlameOffsetCm = FVector(0.0f, 0.0f, 148.0f);
+	mLightOffsetCm = FVector(0.0f, 0.0f, 155.0f);
+	mHasExplicitLightOffset = true;
 	mFlameScale = 0.0f;
 	mBaseLightIntensity = 42.0f;
 	mLightAttenuationRadius = 1100.0f;
@@ -1350,7 +1370,7 @@ AFFBuildablePropGrimoireLectern::AFFBuildablePropGrimoireLectern()
 
 	mFlameMesh->SetVisibility(false, false);
 	mFlameMesh->SetHiddenInGame(true, false);
-	mTorchLight->SetRelativeLocation(FVector(0.0f, 0.0f, 155.0f));
+	mTorchLight->SetRelativeLocation(mLightOffsetCm);
 	mTorchLight->SetIntensity(mBaseLightIntensity);
 	mTorchLight->SetAttenuationRadius(mLightAttenuationRadius);
 	mTorchLight->SetLightColor(FLinearColor(1.0f, 0.72f, 0.36f), true);
@@ -1369,6 +1389,8 @@ AFFBuildablePropCelestialOrrery::AFFBuildablePropCelestialOrrery()
 	mFlameMeshAssetPath = nullptr;
 	mTorchLabel = TEXT("Orrery Sun");
 	mFlameOffsetCm = FVector(0.0f, 0.0f, 155.0f);
+	mLightOffsetCm = FVector(0.0f, 0.0f, 158.0f);
+	mHasExplicitLightOffset = true;
 	mFlameScale = 0.0f;
 	mBaseLightIntensity = 64.0f;
 	mLightAttenuationRadius = 1450.0f;
@@ -1376,7 +1398,7 @@ AFFBuildablePropCelestialOrrery::AFFBuildablePropCelestialOrrery()
 
 	mFlameMesh->SetVisibility(false, false);
 	mFlameMesh->SetHiddenInGame(true, false);
-	mTorchLight->SetRelativeLocation(FVector(0.0f, 0.0f, 158.0f));
+	mTorchLight->SetRelativeLocation(mLightOffsetCm);
 	mTorchLight->SetIntensity(mBaseLightIntensity);
 	mTorchLight->SetAttenuationRadius(mLightAttenuationRadius);
 	mTorchLight->SetLightColor(FLinearColor(1.0f, 0.86f, 0.48f), true);
@@ -1395,6 +1417,8 @@ AFFBuildablePropArcaneCrystalPlinth::AFFBuildablePropArcaneCrystalPlinth()
 	mFlameMeshAssetPath = nullptr;
 	mTorchLabel = TEXT("Arcane Crystal");
 	mFlameOffsetCm = FVector(0.0f, 0.0f, 200.0f);
+	mLightOffsetCm = FVector(0.0f, 0.0f, 205.0f);
+	mHasExplicitLightOffset = true;
 	mFlameScale = 0.0f;
 	mBaseLightIntensity = 72.0f;
 	mLightAttenuationRadius = 1550.0f;
@@ -1402,7 +1426,7 @@ AFFBuildablePropArcaneCrystalPlinth::AFFBuildablePropArcaneCrystalPlinth()
 
 	mFlameMesh->SetVisibility(false, false);
 	mFlameMesh->SetHiddenInGame(true, false);
-	mTorchLight->SetRelativeLocation(FVector(0.0f, 0.0f, 205.0f));
+	mTorchLight->SetRelativeLocation(mLightOffsetCm);
 	mTorchLight->SetIntensity(mBaseLightIntensity);
 	mTorchLight->SetAttenuationRadius(mLightAttenuationRadius);
 	mTorchLight->SetLightColor(FLinearColor(0.32f, 0.85f, 1.0f), true);
@@ -1421,6 +1445,8 @@ AFFBuildablePropAlchemicalCauldron::AFFBuildablePropAlchemicalCauldron()
 	mFlameMeshAssetPath = nullptr;
 	mTorchLabel = TEXT("Cauldron Hearth");
 	mFlameOffsetCm = FVector(0.0f, 0.0f, 108.0f);
+	mLightOffsetCm = FVector(0.0f, 0.0f, 118.0f);
+	mHasExplicitLightOffset = true;
 	mFlameScale = 0.0f;
 	mBaseLightIntensity = 68.0f;
 	mLightAttenuationRadius = 1500.0f;
@@ -1428,7 +1454,7 @@ AFFBuildablePropAlchemicalCauldron::AFFBuildablePropAlchemicalCauldron()
 
 	mFlameMesh->SetVisibility(false, false);
 	mFlameMesh->SetHiddenInGame(true, false);
-	mTorchLight->SetRelativeLocation(FVector(0.0f, 0.0f, 118.0f));
+	mTorchLight->SetRelativeLocation(mLightOffsetCm);
 	mTorchLight->SetIntensity(mBaseLightIntensity);
 	mTorchLight->SetAttenuationRadius(mLightAttenuationRadius);
 	mTorchLight->SetLightColor(FLinearColor(0.28f, 0.96f, 0.48f), true);

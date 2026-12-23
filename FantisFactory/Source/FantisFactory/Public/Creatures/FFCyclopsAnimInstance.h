@@ -36,13 +36,15 @@ public:
 	}
 
 	virtual void Initialize(UAnimInstance* InAnimInstance) override;
+	virtual void Uninitialize(UAnimInstance* InAnimInstance) override;
 	virtual void PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds) override;
 	virtual bool Evaluate(FPoseContext& Output) override;
+	virtual void AddReferencedObjects(UAnimInstance* InAnimInstance, FReferenceCollector& Collector) override;
 
 private:
 	static constexpr int32 kNumStates = static_cast<int32>(EFFCyclopsAnimState::Count);
 
-	UAnimSequence* Clips[kNumStates] = {};
+	TObjectPtr<UAnimSequence> Clips[kNumStates] = {};
 
 	EFFCyclopsAnimState CurrentState = EFFCyclopsAnimState::Idle;
 	EFFCyclopsAnimState PrevState = EFFCyclopsAnimState::Idle;
@@ -94,6 +96,8 @@ protected:
 	virtual void DestroyAnimInstanceProxy(FAnimInstanceProxy* InProxy) override;
 
 private:
+	friend struct FFFCyclopsAnimInstanceProxy;
+
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UAnimSequence>> CachedClips;
 

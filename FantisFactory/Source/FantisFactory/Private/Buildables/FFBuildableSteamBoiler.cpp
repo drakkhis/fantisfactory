@@ -271,7 +271,7 @@ AFFBuildableArcaneBoiler::AFFBuildableArcaneBoiler()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Build_ArcaneBoiler_Desc",
-		"Self-fired crystalline heat-exchanger boiler operating at +25.0% thermal efficiency with 0 MW dead-start draw. Boils 600 m3/min Pure Spring Water into 300 m3/min Superheated Steam (1,250 MW) from Anthracite Coal (200/min), Alchemical Cinder (333.33/min), or Compacted Coal (95.24/min), or run 10 Aether Ley-Cells/min with closed-loop 480 m3/min Water.");
+		"Self-fired crystalline heat-exchanger boiler operating at +25.0% thermal efficiency with 0 MW dead-start draw and dual Pure Spring Water intake ports (up to 1,200 m3/min combined feed for overclocking). At 100% clock, boils 600 m3/min Pure Spring Water into 300 m3/min Superheated Steam (1,250 MW) from Anthracite Coal (200/min), Alchemical Cinder (333.33/min), or Compacted Coal (95.24/min), or run 10 Aether Ley-Cells/min with closed-loop 480 m3/min Water.");
 
 	mBodyMeshAssetPath = TEXT("/FantisFactory/Tier07/Meshes/SM_FF_ArcaneBoiler.SM_FF_ArcaneBoiler");
 	mFluidStackSizeMultiplier = 2; // 100 m3 internal pipe buffer (max cycle volume = 48 m3)
@@ -288,9 +288,18 @@ AFFBuildableArcaneBoiler::AFFBuildableArcaneBoiler()
 	}
 	if (IsValid(mWaterInput))
 	{
-		// Blender (+4.00, -8.60, 1.75) m -> UE (+400, +860, 175) cm
+		// Primary water input: Blender (+4.00, -8.60, 1.75) m -> UE (+400, +860, 175) cm facing +Y
 		mWaterInput->SetRelativeLocation(FVector(400.0f, 860.0f, 175.0f));
 	}
+	// Secondary water input: Blender (0.00, -8.60, 1.75) m -> UE (0, +860, 175) cm facing +Y
+	// Centered on the front intake plane (4.0 m clear of FuelInput0 and WaterInput0) so twin Mk.2 pipes
+	// deliver up to 1,200 m^3/min combined water intake without disturbing existing single-pipe saves.
+	mWaterInput2 = CreateDefaultSubobject<UFGPipeConnectionFactory>(TEXT("WaterInput1"));
+	mWaterInput2->SetupAttachment(RootComponent);
+	mWaterInput2->SetRelativeLocation(FVector(0.0f, 860.0f, 175.0f));
+	mWaterInput2->SetRelativeRotation(FRotator(0.0f, 90.0f, 0.0f));
+	mWaterInput2->SetPipeConnectionType(EPipeConnectionType::PCT_CONSUMER);
+	mWaterInput2->SetConnectorClearance(0.0f);
 	if (IsValid(mSteamOutput))
 	{
 		// Blender (0.00, +8.60, 1.75) m -> UE (0, -860, 175) cm
@@ -303,6 +312,51 @@ AFFBuildableArcaneBoiler::AFFBuildableArcaneBoiler()
 	Clearance.ClearanceBox = FBox(FVector(-765.0f, -865.0f, 0.0f), FVector(765.0f, 865.0f, 2280.0f));
 	Clearance.RelativeTransform = FTransform::Identity;
 	mClearanceData.Add(MoveTemp(Clearance));
+}
+
+void AFFBuildableArcaneBoiler::SyncDualWaterInputAccessIndices()
+{
+	if (!IsValid(mWaterInput) || !IsValid(mWaterInput2))
+	{
+		return;
+	}
+	const int32 Idx0 = mWaterInput->GetInventoryAccessIndex();
+	const int32 Idx1 = mWaterInput2->GetInventoryAccessIndex();
+	if (Idx0 != INDEX_NONE && Idx1 == INDEX_NONE)
+	{
+		mWaterInput2->SetInventoryAccessIndex(Idx0);
+		if (TSubclassOf<UFGItemDescriptor> FluidDesc = mWaterInput->GetFluidDescriptor())
+		{
+			mWaterInput2->SetFluidDescriptor(FluidDesc);
+		}
+	}
+	else if (Idx1 != INDEX_NONE && Idx0 == INDEX_NONE)
+	{
+		mWaterInput->SetInventoryAccessIndex(Idx1);
+		if (TSubclassOf<UFGItemDescriptor> FluidDesc = mWaterInput2->GetFluidDescriptor())
+		{
+			mWaterInput->SetFluidDescriptor(FluidDesc);
+		}
+	}
+}
+
+void AFFBuildableArcaneBoiler::BeginPlay()
+{
+	Super::BeginPlay();
+	if (IsValid(mCurrentRecipe))
+	{
+		SyncDualWaterInputAccessIndices();
+	}
+}
+
+bool AFFBuildableArcaneBoiler::AssignInputAccessIndices(TSubclassOf<UFGRecipe> recipe)
+{
+	const bool bAssigned = Super::AssignInputAccessIndices(recipe);
+	if (bAssigned)
+	{
+		SyncDualWaterInputAccessIndices();
+	}
+	return bAssigned;
 }
 
 void AFFBuildableArcaneBoiler::ConfigureArcaneCDOVisuals()

@@ -74,6 +74,8 @@ protected:
 	const TCHAR* mFlameMeshAssetPath = TEXT("/FantisFactory/Shop/Meshes/SM_FF_TorchFlame.SM_FF_TorchFlame");
 	const TCHAR* mTorchLabel = TEXT("Wall Torch");
 	FVector mFlameOffsetCm = FVector(38.0f, 0.0f, 24.0f);
+	FVector mLightOffsetCm = FVector::ZeroVector;
+	bool mHasExplicitLightOffset = false;
 	float mFlameScale = 1.0f;
 	float mBaseLightIntensity = 55.0f;
 	float mLightAttenuationRadius = 1400.0f;

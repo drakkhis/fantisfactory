@@ -2,11 +2,33 @@
 
 #include "CoreMinimal.h"
 #include "Buildables/FFBuildableDecor.h"
+#include "FGRemoteCallObject.h"
 #include "FFBuildableShopPacks.generated.h"
 
 class AFGCharacterPlayer;
 struct FDamageEvent;
 class AController;
+
+/**
+ * Dedicated reliable Remote Call Object for Shop Pack client->server interactions
+ * (e.g., petting a nearby Sky Dragon without piggybacking on AFGCharacterPlayer::Server_OnUse).
+ */
+UCLASS(NotBlueprintable)
+class FANTISFACTORY_API UFFShopPacksRCO : public UFGRemoteCallObject
+{
+	GENERATED_BODY()
+
+public:
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	UFUNCTION(Server, Reliable)
+	void Server_PetNearbySkyDragon();
+
+private:
+	/** Required by UE/SML so the RCO is registered as a replicated subobject on AFGPlayerController. */
+	UPROPERTY(Replicated)
+	int32 DummyReplicatedField = 0;
+};
 
 /**
  * Runtime hooks & helpers for the 5 Guild Shop Packs (25 High-Poly props)
@@ -48,7 +70,12 @@ public:
 	virtual FText GetLookAtDecription_Implementation(AFGCharacterPlayer* byCharacter, const FUseState& state) const override;
 
 	UFUNCTION(NetMulticast, Unreliable)
-	void NetMulticast_OnTargetHit(FVector_NetQuantizeNormal LocalImpactDir, float DamageAmount, int32 StrikeCount, bool bIsHeavy);
+	void NetMulticast_OnTargetHit(
+		FVector_NetQuantizeNormal LocalImpactDir,
+		float DamageAmount,
+		int32 StrikeCount,
+		bool bIsHeavy,
+		AFGCharacterPlayer* InstigatorPlayer);
 
 protected:
 	const TCHAR* mTargetLabel = TEXT("Training Dummy");
@@ -83,7 +110,7 @@ public:
 	virtual FText GetLookAtDecription_Implementation(AFGCharacterPlayer* byCharacter, const FUseState& state) const override;
 
 	UFUNCTION(NetMulticast, Unreliable)
-	void NetMulticast_OnWellUsed();
+	void NetMulticast_OnWellUsed(AFGCharacterPlayer* InstigatorPlayer);
 
 private:
 	double mLastUseTime = -10.0;

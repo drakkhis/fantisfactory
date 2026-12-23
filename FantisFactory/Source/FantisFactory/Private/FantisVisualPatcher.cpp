@@ -66,10 +66,24 @@
 #include "InstanceData.h"
 #include "Misc/CoreMiscDefines.h"
 #include "Patching/NativeHookManager.h"
+#include "Animation/AnimMontage.h"
+#include "Animation/AnimSequence.h"
+#include "Components/CapsuleComponent.h"
+#include "Creature/Actions/FGCreatureActionAnimated.h"
+#include "Creature/Enemy/FGCrabHatcher.h"
+#include "Creature/FGCreature.h"
+#include "Creatures/FFCyclopsAnimInstance.h"
+#include "Creatures/FFDrakeAnimInstance.h"
+#include "Creatures/FFHatcherAnimInstance.h"
+#include "FGAnimNotify_Attack.h"
+#include "FGInventoryComponent.h"
+#include "Materials/MaterialInterface.h"
+#include "PhysicsEngine/PhysicsAsset.h"
 #include "UObject/UObjectGlobals.h"
 #include "UObject/UObjectHash.h"
 #include "UObject/UObjectIterator.h"
 #include "UObject/UnrealType.h"
+#include "WheeledVehicles/FGWheeledVehicle.h"
 
 #if !UE_SERVER
 #include "AkAudioEvent.h"
@@ -88,7 +102,6 @@
 #include "FGFreightWagon.h"
 #include "FGLocomotive.h"
 #include "FGRailroadVehicle.h"
-#include "Animation/AnimSequence.h"
 #include "Components/AudioComponent.h"
 #include "Components/LightComponent.h"
 #include "Components/PointLightComponent.h"
@@ -128,18 +141,8 @@
 #include "Hologram/FGHologram.h"
 #include "InputCoreTypes.h"
 #include "FGManta.h"
-#include "Creature/FGCreature.h"
-#include "Creature/Enemy/FGCrabHatcher.h"
 #include "Creature/Enemy/FGFlyingBabyCrab.h"
-#include "Creature/Actions/FGCreatureActionAnimated.h"
-#include "Creatures/FFCyclopsAnimInstance.h"
-#include "Creatures/FFDrakeAnimInstance.h"
-#include "Creatures/FFHatcherAnimInstance.h"
-#include "Components/CapsuleComponent.h"
-#include "Animation/AnimMontage.h"
 #include "Engine/SkeletalMeshSocket.h"
-#include "FGAnimNotify_Attack.h"
-#include "PhysicsEngine/PhysicsAsset.h"
 #include "FGPipeConnectionComponent.h"
 #include "FGPortableMiner.h"
 #include "Equipment/FGPortableMinerDispenser.h"
@@ -153,14 +156,11 @@
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
 #include "Materials/MaterialInstanceDynamic.h"
-#include "Materials/MaterialInterface.h"
 #include "Hologram/FGRailroadVehicleHologram.h"
 #include "Hologram/FGTradingPostHologram.h"
 #include "Hologram/FGWheeledVehicleHologram.h"
 #include "Resources/FGItemDescriptor.h"
 #include "TimerManager.h"
-#include "FGInventoryComponent.h"
-#include "WheeledVehicles/FGWheeledVehicle.h"
 #include "WheeledVehicles/FGWheeledVehicleIdentifier.h"
 #include "WheeledVehicles/FGWheeledVehicleProxyActor.h"
 #include "FantisTitleScreenDiorama.inl"
@@ -864,6 +864,39 @@ int32 PatchCrashSiteStaticMeshesOnActor(AActor* Actor, UStaticMesh* CrashVesselM
 	return Patched;
 }
 
+FDelegateHandle GWheeledVehicleBeginPlayHandle;
+FDelegateHandle GCreatureBeginPlayHandle;
+FDelegateHandle GCrabHatcherSpawnBabyHandle;
+FDelegateHandle GServerFaunaWorldCleanupHandle;
+
+TWeakObjectPtr<USkeletalMesh> GCachedCyclopsMesh;
+TWeakObjectPtr<UClass> GCachedSpaceGiraffeClass;
+TWeakObjectPtr<USkeletalMesh> GCachedDrakeMesh;
+TWeakObjectPtr<USkeletalMesh> GCachedHydraMesh;
+TWeakObjectPtr<UMaterialInterface> GCachedDrakeBiomeMats[4];
+TWeakObjectPtr<UMaterialInterface> GCachedHydraBiomeMats[4];
+TWeakObjectPtr<UAnimMontage> GCachedDrakeSpitMontage;
+TWeakObjectPtr<UAnimMontage> GCachedDrakeRapidMontage;
+TWeakObjectPtr<UAnimMontage> GCachedDrakeMeleeMontage;
+TWeakObjectPtr<UAnimMontage> GCachedHydraSpitComboMontage;
+TWeakObjectPtr<UAnimMontage> GCachedHydraBreathMontage;
+TWeakObjectPtr<UAnimMontage> GCachedHydraMeleeMontage;
+TWeakObjectPtr<UClass> GCachedSpitterClasses[8];
+TWeakObjectPtr<USkeletalMesh> GCachedWyvernNestMesh;
+TWeakObjectPtr<UMaterialInterface> GCachedWyvernNestMat;
+TWeakObjectPtr<UMaterialInterface> GCachedWyvernNestEliteMat;
+TWeakObjectPtr<UClass> GCachedCrabHatcherClass;
+TWeakObjectPtr<UClass> GCachedBigCrabHatcherClass;
+TSet<TWeakObjectPtr<AFGCrabHatcher>> GPatchedWyvernHatchers;
+
+bool GbAppliedVehicleAuthority = false;
+bool GbAppliedSpaceGiraffeCyclops = false;
+bool GbAppliedSpitterDrakes = false;
+bool GbAppliedWyvernHatchers = false;
+
+void PatchSingleLiveWyvernHatcher(AFGCrabHatcher* Hatcher);
+void ClearWyvernHatcherCoreState(UWorld* CleanupWorld);
+
 #if !UE_SERVER
 FDelegateHandle GStartProductionEffectsHandle;
 FDelegateHandle GStartIdlingEffectsHandle;
@@ -901,7 +934,6 @@ FDelegateHandle GEquipChildSetVisHandle;
 FDelegateHandle GPortableMinerBeginPlayHandle;
 FDelegateHandle GGamePhaseOnRepHandle;
 FDelegateHandle GGamePhaseCompletedOnRepHandle;
-FDelegateHandle GWheeledVehicleBeginPlayHandle;
 FDelegateHandle GWheeledVehicleProxyBeginPlayHandle;
 FDelegateHandle GWheeledVehicleHologramBeginPlayHandle;
 FDelegateHandle GRailroadSignalApplyStateHandle;
@@ -916,8 +948,6 @@ FDelegateHandle GStartingPodBeginPlayHandle;
 FDelegateHandle GVisualStartingPodSetupAfterHandle;
 FDelegateHandle GStartingPodEndAfterHandle;
 FDelegateHandle GMantaBeginPlayHandle;
-FDelegateHandle GCreatureBeginPlayHandle;
-FDelegateHandle GCrabHatcherSpawnBabyHandle;
 FDelegateHandle GFlyingBabyCrabBeginPlayHandle;
 FDelegateHandle GFlyingBabyCrabEndPlayHandle;
 FDelegateHandle GFlyingBabyCrabExplodeHandle;
@@ -1020,10 +1050,6 @@ struct FPioneerBodyTextureSet
 	}
 };
 
-FPioneerBodyTextureSet GPioneerTorsoTex;
-FPioneerBodyTextureSet GPioneerLegsTex;
-FPioneerBodyTextureSet GPioneerBootsTex;
-FPioneerBodyTextureSet GPioneerBackpackTex;
 FPioneerBodyTextureSet GPioneerHazmatTorsoTex;
 FPioneerBodyTextureSet GPioneerHazmatLegsTex;
 bool GPioneerBodyReskinLoaded = false;
@@ -1097,19 +1123,6 @@ TWeakObjectPtr<UAnimSequence> GCachedDragonGlideAnim;
 TWeakObjectPtr<UStaticMesh> GCachedDragonHatchMesh;
 TWeakObjectPtr<USkeletalMesh> GCachedDragonHatchSkelMesh;
 TWeakObjectPtr<UAnimSequence> GCachedDragonHatchAnim;
-TWeakObjectPtr<USkeletalMesh> GCachedCyclopsMesh;
-TWeakObjectPtr<UClass> GCachedSpaceGiraffeClass;
-TWeakObjectPtr<USkeletalMesh> GCachedDrakeMesh;
-TWeakObjectPtr<USkeletalMesh> GCachedHydraMesh;
-TWeakObjectPtr<UMaterialInterface> GCachedDrakeBiomeMats[4];
-TWeakObjectPtr<UMaterialInterface> GCachedHydraBiomeMats[4];
-TWeakObjectPtr<UAnimMontage> GCachedDrakeSpitMontage;
-TWeakObjectPtr<UAnimMontage> GCachedDrakeRapidMontage;
-TWeakObjectPtr<UAnimMontage> GCachedDrakeMeleeMontage;
-TWeakObjectPtr<UAnimMontage> GCachedHydraSpitComboMontage;
-TWeakObjectPtr<UAnimMontage> GCachedHydraBreathMontage;
-TWeakObjectPtr<UAnimMontage> GCachedHydraMeleeMontage;
-TWeakObjectPtr<UClass> GCachedSpitterClasses[8];
 TWeakObjectPtr<UStaticMesh> GCachedSpireP2AstrolabeMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpireP3ButtressesMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSpireP3AstrolabeOuterMesh;
@@ -1238,9 +1251,6 @@ bool GbAppliedIndicatorLanternOverride = false;
 bool GbAppliedEquipmentCaches = false;
 bool GbAppliedVehicleCaches = false;
 bool GbAppliedMantaDragon = false;
-bool GbAppliedSpaceGiraffeCyclops = false;
-bool GbAppliedSpitterDrakes = false;
-bool GbAppliedWyvernHatchers = false;
 bool GbAppliedShopTierSkins = false;
 bool GbAppliedThatchRoofMatIcon = false;
 bool GbAppliedSlateRoofMatIcon = false;
@@ -3504,8 +3514,12 @@ void TickSkyRuneAnimations(float Dt)
 
 	for (int32 RuneIdx = GActiveSkyRunes.Num() - 1; RuneIdx >= 0; --RuneIdx)
 	{
-		FFantisSkyRuneState& State = GActiveSkyRunes[RuneIdx];
-		AFGProjectAssembly* PA = State.ProjectAssembly.Get();
+		if (RuneIdx >= GActiveSkyRunes.Num())
+		{
+			continue;
+		}
+		FFantisSkyRuneState* StatePtr = &GActiveSkyRunes[RuneIdx];
+		AFGProjectAssembly* PA = StatePtr->ProjectAssembly.Get();
 		if (!IsValid(PA) || PA->IsActorBeingDestroyed() || !IsValid(PA->GetWorld()))
 		{
 			GActiveSkyRunes.RemoveAtSwap(RuneIdx);
@@ -3520,7 +3534,7 @@ void TickSkyRuneAnimations(float Dt)
 		const bool bNowLaunchSeq = (LaunchPlayer != nullptr) || PA->IsPlayingLaunchSequence();
 		if (bNowLaunchSeq)
 		{
-			if (!State.bWasPlayingLaunchSequence)
+			if (!StatePtr->bWasPlayingLaunchSequence)
 			{
 				FFantisNarrativePatcher::PatchOutroSequence();
 				UE_LOG(
@@ -3530,16 +3544,16 @@ void TickSkyRuneAnimations(float Dt)
 					SeqTimeSec,
 					FFantisNarrativePatcher::GetOutroVoiceLeadInSec(),
 					LaunchPlayer ? 0 : 1);
-				State.PreLaunchSweepAccumSec = 0.0f;
+				StatePtr->PreLaunchSweepAccumSec = 0.0f;
 				SuppressVanillaPhase5LaunchActors(PAWorld);
 			}
 
 			if (!GActiveFinale.bActive)
 			{
-				State.PreLaunchSweepAccumSec += Dt;
-				if (State.PreLaunchSweepAccumSec >= 0.15f)
+				StatePtr->PreLaunchSweepAccumSec += Dt;
+				if (StatePtr->PreLaunchSweepAccumSec >= 0.15f)
 				{
-					State.PreLaunchSweepAccumSec = 0.0f;
+					StatePtr->PreLaunchSweepAccumSec = 0.0f;
 					SuppressVanillaPhase5LaunchActors(PAWorld);
 				}
 
@@ -3550,9 +3564,9 @@ void TickSkyRuneAnimations(float Dt)
 
 				if (OutroElapsed < 0.0f)
 				{
-					if (!State.bPreIgnitionTriggeredForCurrentLaunch)
+					if (!StatePtr->bPreIgnitionTriggeredForCurrentLaunch)
 					{
-						State.bPreIgnitionTriggeredForCurrentLaunch = true;
+						StatePtr->bPreIgnitionTriggeredForCurrentLaunch = true;
 						for (TActorIterator<AFGBuildableSpaceElevator> ElevIt(PAWorld); ElevIt; ++ElevIt)
 						{
 							if (IsValid(*ElevIt) && !(*ElevIt)->IsActorBeingDestroyed())
@@ -3560,23 +3574,42 @@ void TickSkyRuneAnimations(float Dt)
 								FFantisVisualPatcher::TriggerSpireBifrostSequence(*ElevIt, FMath::Max(16.0f, LeadInSec + 3.0f), false, 0.0f);
 							}
 						}
+						// Re-locate StatePtr in case TriggerSpireBifrostSequence -> RefreshSkyRunicCircles reallocated GActiveSkyRunes.
+						StatePtr = GActiveSkyRunes.FindByPredicate([PA](const FFantisSkyRuneState& Item)
+						{
+							return Item.ProjectAssembly.Get() == PA;
+						});
+						if (!StatePtr)
+						{
+							continue;
+						}
 					}
 				}
-				else if (OutroElapsed < 120.0f && !State.bFinaleTriggeredForCurrentLaunch)
+				else if (OutroElapsed < 120.0f && !StatePtr->bFinaleTriggeredForCurrentLaunch)
 				{
-					State.bFinaleTriggeredForCurrentLaunch = true;
+					StatePtr->bFinaleTriggeredForCurrentLaunch = true;
 					FFantisVisualPatcher::StartPhase5GrandFinale(PAWorld, OutroElapsed, false);
 					FinaleWorld = GActiveFinale.World.Get();
 					FinaleVisual = FantisFactoryCore::EvaluatePhase5FinaleTimeline(GActiveFinale.ElapsedSec);
+					// Re-locate StatePtr in case StartPhase5GrandFinale -> RefreshSkyRunicCircles reallocated GActiveSkyRunes.
+					StatePtr = GActiveSkyRunes.FindByPredicate([PA](const FFantisSkyRuneState& Item)
+					{
+						return Item.ProjectAssembly.Get() == PA;
+					});
+					if (!StatePtr)
+					{
+						continue;
+					}
 				}
 			}
 		}
 		else
 		{
-			State.bFinaleTriggeredForCurrentLaunch = false;
-			State.bPreIgnitionTriggeredForCurrentLaunch = false;
-			State.PreLaunchSweepAccumSec = 0.0f;
+			StatePtr->bFinaleTriggeredForCurrentLaunch = false;
+			StatePtr->bPreIgnitionTriggeredForCurrentLaunch = false;
+			StatePtr->PreLaunchSweepAccumSec = 0.0f;
 		}
+		FFantisSkyRuneState& State = *StatePtr;
 		State.bWasPlayingLaunchSequence = bNowLaunchSeq;
 
 		float SurgeEnvelope = 0.0f;
@@ -4340,10 +4373,6 @@ bool IsSharedCdoPioneerMID(const UMaterialInterface* Mat)
 {
 	return Mat != nullptr && (
 		Mat == GCachedPioneerGloveReskinMID_1P.Get() || Mat == GCachedPioneerGloveReskinMID_3P.Get()
-		|| Mat == GPioneerTorsoTex.CdoMID_1P.Get() || Mat == GPioneerTorsoTex.CdoMID_3P.Get()
-		|| Mat == GPioneerLegsTex.CdoMID_1P.Get() || Mat == GPioneerLegsTex.CdoMID_3P.Get()
-		|| Mat == GPioneerBootsTex.CdoMID_1P.Get() || Mat == GPioneerBootsTex.CdoMID_3P.Get()
-		|| Mat == GPioneerBackpackTex.CdoMID_3P.Get()
 		|| Mat == GPioneerHazmatTorsoTex.CdoMID_1P.Get() || Mat == GPioneerHazmatTorsoTex.CdoMID_3P.Get()
 		|| Mat == GPioneerHazmatLegsTex.CdoMID_1P.Get() || Mat == GPioneerHazmatLegsTex.CdoMID_3P.Get());
 }
@@ -9195,7 +9224,8 @@ UStaticMeshComponent* ReplaceWeaponSkelWithStaticMesh(
 	const FName BoneName,
 	const FName PartTag,
 	UStaticMesh* MeshAsset,
-	const bool bEnsureReplacementVisible)
+	const bool bEnsureReplacementVisible,
+	const bool bKeepVanillaVisibilityFlags = false)
 {
 	if (!IsValid(OwnerActor) || !IsValid(SkelComp) || !IsValid(MeshAsset))
 	{
@@ -9204,7 +9234,14 @@ UStaticMeshComponent* ReplaceWeaponSkelWithStaticMesh(
 
 	// Keep skeletal bone transforms ticking through montages while hiding vanilla render/depth passes.
 	SkelComp->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
-	HideMeshRenderPassOnly(SkelComp);
+	if (bKeepVanillaVisibilityFlags)
+	{
+		HideMeshRenderPassKeepVisibility(SkelComp);
+	}
+	else
+	{
+		HideMeshRenderPassOnly(SkelComp);
+	}
 
 	const USkeletalMesh* SkelAsset = SkelComp->GetSkeletalMeshAsset();
 	UStaticMeshComponent* PartSMC = (IsValid(SkelAsset) && SkelAsset->GetRefSkeleton().FindBoneIndex(BoneName) != INDEX_NONE)
@@ -9273,7 +9310,8 @@ void SyncSingleCustomizationLocker(AFGCustomizationLocker* Locker)
 					FName(TEXT("handle")),
 					FName(TEXT("FF_ArchitectsStaffMesh")),
 					StaffMesh,
-					bShowStaff);
+					bShowStaff,
+					true);
 
 				// Detect live hovered/selected BuildGun skin right from the Locker's BuildGun material name!
 				FString SkinKey(TEXT("Default"));
@@ -11672,7 +11710,7 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 	{
 		FFantisVisualOverride O = MakeTier3Override(
 			TEXT("Stage6_ArcanePressurePumpMk2"),
-			TEXT("/Game/FactoryGame/Buildable/Factory/PipePumpMk2/Build_PipelinePumpMk2.Build_PipelinePumpMk2_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipePumpMk2/Build_PipelinePumpMK2.Build_PipelinePumpMK2_C"),
 			TEXT("/Game/FactoryGame/Buildable/Factory/PipePumpMk2/Desc_PipelinePumpMK2.Desc_PipelinePumpMK2_C"),
 			TEXT("SM_PipePumpMk2_01"),
 			TEXT("/FantisFactory/Tier06/Meshes/SM_FF_ArcanePressurePump_Mk2.SM_FF_ArcanePressurePump_Mk2"),
@@ -12374,6 +12412,32 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 		{
 			OnElevatorCabinBeginPlay(Self);
 		});
+	GWheeledVehicleBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGWheeledVehicle,
+		BeginPlay,
+		[](AFGWheeledVehicle* Self)
+		{
+			OnWheeledVehicleBeginPlay(Self);
+		});
+	GCreatureBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGCreature,
+		BeginPlay,
+		[](AFGCreature* Self)
+		{
+			OnCreatureBeginPlay(Self);
+		});
+	GCrabHatcherSpawnBabyHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGCrabHatcher,
+		SpawnBabyCrab,
+		[](AFGFlyingBabyCrab* /*Ret*/, AFGCrabHatcher* Self)
+		{
+			OnCrabHatcherSpawnBaby(Self);
+		});
+	GServerFaunaWorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddLambda(
+		[](UWorld* CleanupWorld, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
+		{
+			ClearWyvernHatcherCoreState(CleanupWorld);
+		});
 
 #if !UE_SERVER
 	if (!IsRunningDedicatedServer())
@@ -12701,13 +12765,6 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			{
 				RefreshSpirePhaseVisuals(Self);
 			});
-		GWheeledVehicleBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-			AFGWheeledVehicle,
-			BeginPlay,
-			[](AFGWheeledVehicle* Self)
-			{
-				OnWheeledVehicleBeginPlay(Self);
-			});
 		GWheeledVehicleProxyBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGWheeledVehicleProxyActor,
 			BeginPlay,
@@ -12807,20 +12864,6 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			[](AFGManta* Self)
 			{
 				OnMantaBeginPlay(Self);
-			});
-		GCreatureBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-			AFGCreature,
-			BeginPlay,
-			[](AFGCreature* Self)
-			{
-				OnCreatureBeginPlay(Self);
-			});
-		GCrabHatcherSpawnBabyHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
-			AFGCrabHatcher,
-			SpawnBabyCrab,
-			[](AFGFlyingBabyCrab* /*Ret*/, AFGCrabHatcher* Self)
-			{
-				OnCrabHatcherSpawnBaby(Self);
 			});
 		GFlyingBabyCrabBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGFlyingBabyCrab,
@@ -13119,6 +13162,26 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGElevatorCabin, BeginPlay, GElevatorCabinBeginPlayHandle);
 			GElevatorCabinBeginPlayHandle.Reset();
 		}
+		if (GWheeledVehicleBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGWheeledVehicle, BeginPlay, GWheeledVehicleBeginPlayHandle);
+			GWheeledVehicleBeginPlayHandle.Reset();
+		}
+		if (GCreatureBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGCreature, BeginPlay, GCreatureBeginPlayHandle);
+			GCreatureBeginPlayHandle.Reset();
+		}
+		if (GCrabHatcherSpawnBabyHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGCrabHatcher, SpawnBabyCrab, GCrabHatcherSpawnBabyHandle);
+			GCrabHatcherSpawnBabyHandle.Reset();
+		}
+		if (GServerFaunaWorldCleanupHandle.IsValid())
+		{
+			FWorldDelegates::OnWorldCleanup.Remove(GServerFaunaWorldCleanupHandle);
+			GServerFaunaWorldCleanupHandle.Reset();
+		}
 
 #if !UE_SERVER
 		if (GStartProductionEffectsHandle.IsValid())
@@ -13316,11 +13379,6 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_METHOD(AFGGamePhaseManager::OnRep_IsGameCompleted, GGamePhaseCompletedOnRepHandle);
 			GGamePhaseCompletedOnRepHandle.Reset();
 		}
-		if (GWheeledVehicleBeginPlayHandle.IsValid())
-		{
-			UNSUBSCRIBE_UOBJECT_METHOD(AFGWheeledVehicle, BeginPlay, GWheeledVehicleBeginPlayHandle);
-			GWheeledVehicleBeginPlayHandle.Reset();
-		}
 		if (GWheeledVehicleProxyBeginPlayHandle.IsValid())
 		{
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGWheeledVehicleProxyActor, BeginPlay, GWheeledVehicleProxyBeginPlayHandle);
@@ -13390,16 +13448,6 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		{
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGManta, BeginPlay, GMantaBeginPlayHandle);
 			GMantaBeginPlayHandle.Reset();
-		}
-		if (GCreatureBeginPlayHandle.IsValid())
-		{
-			UNSUBSCRIBE_UOBJECT_METHOD(AFGCreature, BeginPlay, GCreatureBeginPlayHandle);
-			GCreatureBeginPlayHandle.Reset();
-		}
-		if (GCrabHatcherSpawnBabyHandle.IsValid())
-		{
-			UNSUBSCRIBE_UOBJECT_METHOD(AFGCrabHatcher, SpawnBabyCrab, GCrabHatcherSpawnBabyHandle);
-			GCrabHatcherSpawnBabyHandle.Reset();
 		}
 		if (GFlyingBabyCrabBeginPlayHandle.IsValid())
 		{
@@ -13558,10 +13606,6 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedPioneerGloveIDMask.Reset();
 	GCachedPioneerGloveReskinMID_3P.Reset();
 	GCachedPioneerGloveReskinMID_1P.Reset();
-	GPioneerTorsoTex.Reset();
-	GPioneerLegsTex.Reset();
-	GPioneerBootsTex.Reset();
-	GPioneerBackpackTex.Reset();
 	GPioneerHazmatTorsoTex.Reset();
 	GPioneerHazmatLegsTex.Reset();
 	GPioneerBodyReskinLoaded = false;
@@ -13621,29 +13665,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedDragonHatchMesh.Reset();
 	GCachedDragonHatchSkelMesh.Reset();
 	GCachedDragonHatchAnim.Reset();
-	GCachedCyclopsMesh.Reset();
-	GCachedSpaceGiraffeClass.Reset();
-	GbAppliedSpaceGiraffeCyclops = false;
-	GCachedDrakeMesh.Reset();
-	GCachedHydraMesh.Reset();
-	for (int32 i = 0; i < 4; ++i)
-	{
-		GCachedDrakeBiomeMats[i].Reset();
-		GCachedHydraBiomeMats[i].Reset();
-	}
-	GCachedDrakeSpitMontage.Reset();
-	GCachedDrakeRapidMontage.Reset();
-	GCachedDrakeMeleeMontage.Reset();
-	GCachedHydraSpitComboMontage.Reset();
-	GCachedHydraBreathMontage.Reset();
-	GCachedHydraMeleeMontage.Reset();
-	for (int32 i = 0; i < 8; ++i)
-	{
-		GCachedSpitterClasses[i].Reset();
-	}
-	GbAppliedSpitterDrakes = false;
 	ClearWyvernHatcherState(nullptr);
-	GbAppliedWyvernHatchers = false;
 	GCachedSpireP2AstrolabeMesh.Reset();
 	GCachedSpireP3ButtressesMesh.Reset();
 	GCachedSpireP3AstrolabeOuterMesh.Reset();
@@ -13795,6 +13817,30 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	}
 	GAppliedOverrideIds.Reset();
 	GRuntimeOverridesByClass.Reset();
+	GbAppliedVehicleAuthority = false;
+	GCachedCyclopsMesh.Reset();
+	GCachedSpaceGiraffeClass.Reset();
+	GbAppliedSpaceGiraffeCyclops = false;
+	GCachedDrakeMesh.Reset();
+	GCachedHydraMesh.Reset();
+	for (int32 i = 0; i < 4; ++i)
+	{
+		GCachedDrakeBiomeMats[i].Reset();
+		GCachedHydraBiomeMats[i].Reset();
+	}
+	GCachedDrakeSpitMontage.Reset();
+	GCachedDrakeRapidMontage.Reset();
+	GCachedDrakeMeleeMontage.Reset();
+	GCachedHydraSpitComboMontage.Reset();
+	GCachedHydraBreathMontage.Reset();
+	GCachedHydraMeleeMontage.Reset();
+	for (int32 i = 0; i < 8; ++i)
+	{
+		GCachedSpitterClasses[i].Reset();
+	}
+	GbAppliedSpitterDrakes = false;
+	ClearWyvernHatcherCoreState(nullptr);
+	GbAppliedWyvernHatchers = false;
 }
 
 #if !UE_SERVER
@@ -14131,9 +14177,10 @@ void FFantisVisualPatcher::OnMantaBeginPlay(AFGManta* Manta)
 {
 	OnMantaBeginPlayInternal(Manta);
 }
+#endif // !UE_SERVER (Manta Dragon is client-only)
 
 // ============================================================================
-// Bean (Char_SpaceGiraffe) -> Cyclops Replacement
+// Bean (Char_SpaceGiraffe) -> Cyclops Replacement (Server + Client physics/collision)
 // ============================================================================
 namespace
 {
@@ -14157,9 +14204,12 @@ bool EnsureCyclopsAssetsLoaded(USkeletalMesh*& OutCyclopsMesh)
 		if (USkeletalMesh* Loaded = LoadObject<USkeletalMesh>(nullptr, TEXT("/FantisFactoryFauna/Creatures/Cyclops/SK_FF_Cyclops.SK_FF_Cyclops")))
 		{
 			FFantisFactoryModule::KeepAssetAlive(Loaded);
-			for (const FSkeletalMaterial& Slot : Loaded->GetMaterials())
+			if (!IsRunningDedicatedServer())
 			{
-				FFantisFactoryModule::KeepAssetAlive(Slot.MaterialInterface);
+				for (const FSkeletalMaterial& Slot : Loaded->GetMaterials())
+				{
+					FFantisFactoryModule::KeepAssetAlive(Slot.MaterialInterface);
+				}
 			}
 			GCachedCyclopsMesh = Loaded;
 		}
@@ -14215,7 +14265,10 @@ void ConfigureCyclopsSkeletalComponent(USkeletalMeshComponent* Skel, USkeletalMe
 		return;
 	}
 	Skel->SetSkeletalMesh(CyclopsMesh, true);
-	Skel->EmptyOverrideMaterials();
+	if (!IsRunningDedicatedServer())
+	{
+		Skel->EmptyOverrideMaterials();
+	}
 	if (UPhysicsAsset* PhysAsset = CyclopsMesh->GetPhysicsAsset())
 	{
 		FFantisFactoryModule::KeepAssetAlive(PhysAsset);
@@ -14326,7 +14379,7 @@ bool ApplySpaceGiraffeCyclopsOverride()
 
 void OnCreatureBeginPlayInternal(AFGCreature* Creature)
 {
-	if (!IsValid(Creature) || IsRunningDedicatedServer())
+	if (!IsValid(Creature))
 	{
 		return;
 	}
@@ -14485,22 +14538,25 @@ bool EnsureDrakeAndHydraAssetsLoaded()
 			GCachedHydraMesh = Loaded;
 		}
 	}
-	for (int32 i = 0; i < 4; ++i)
+	if (!IsRunningDedicatedServer())
 	{
-		if (!GCachedDrakeBiomeMats[i].IsValid())
+		for (int32 i = 0; i < 4; ++i)
 		{
-			if (UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, kDrakeBiomeMatPaths[i]))
+			if (!GCachedDrakeBiomeMats[i].IsValid())
 			{
-				FFantisFactoryModule::KeepAssetAlive(Mat);
-				GCachedDrakeBiomeMats[i] = Mat;
+				if (UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, kDrakeBiomeMatPaths[i]))
+				{
+					FFantisFactoryModule::KeepAssetAlive(Mat);
+					GCachedDrakeBiomeMats[i] = Mat;
+				}
 			}
-		}
-		if (!GCachedHydraBiomeMats[i].IsValid())
-		{
-			if (UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, kHydraBiomeMatPaths[i]))
+			if (!GCachedHydraBiomeMats[i].IsValid())
 			{
-				FFantisFactoryModule::KeepAssetAlive(Mat);
-				GCachedHydraBiomeMats[i] = Mat;
+				if (UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, kHydraBiomeMatPaths[i]))
+				{
+					FFantisFactoryModule::KeepAssetAlive(Mat);
+					GCachedHydraBiomeMats[i] = Mat;
+				}
 			}
 		}
 	}
@@ -14752,10 +14808,13 @@ void ConfigureDrakeSkeletalComponent(
 	}
 
 	Skel->SetSkeletalMesh(TargetMesh, true);
-	Skel->EmptyOverrideMaterials();
-	if (IsValid(BiomeMat))
+	if (!IsRunningDedicatedServer())
 	{
-		Skel->SetMaterial(0, BiomeMat);
+		Skel->EmptyOverrideMaterials();
+		if (IsValid(BiomeMat))
+		{
+			Skel->SetMaterial(0, BiomeMat);
+		}
 	}
 	if (UPhysicsAsset* PhysAsset = TargetMesh->GetPhysicsAsset())
 	{
@@ -14900,7 +14959,7 @@ void OnSpitterBeginPlayInternal(AFGCreature* Creature, const int32 VariantIdx)
 
 void FFantisVisualPatcher::OnCreatureBeginPlay(AFGCreature* Creature)
 {
-	if (!IsValid(Creature) || IsRunningDedicatedServer())
+	if (!IsValid(Creature))
 	{
 		return;
 	}
@@ -14914,31 +14973,12 @@ void FFantisVisualPatcher::OnCreatureBeginPlay(AFGCreature* Creature)
 }
 
 // ============================================================================
-// Wyvern Brood-Nest (Char_CrabHatcher / Char_BigCrabHatcher) &
-// Mini Wyvern Hatchlings (BP_FlyingBabyCrab) Overhaul
+// Wyvern Brood-Nest (Char_CrabHatcher / Char_BigCrabHatcher) Core Overhaul (Server + Client)
+// & Mini Wyvern Hatchlings (BP_FlyingBabyCrab, Client-only)
 // ============================================================================
 namespace
 {
-TWeakObjectPtr<USkeletalMesh> GCachedWyvernNestMesh;
-TWeakObjectPtr<UMaterialInterface> GCachedWyvernNestMat;
-TWeakObjectPtr<UMaterialInterface> GCachedWyvernNestEliteMat;
-TWeakObjectPtr<USkeletalMesh> GCachedWyvernHatchlingMesh;
-TWeakObjectPtr<UMaterialInterface> GCachedWyvernHatchlingMat;
-TWeakObjectPtr<UMaterialInterface> GCachedWyvernHatchlingEliteMat;
-TWeakObjectPtr<UAnimSequence> GCachedWyvernHatchlingFlyAnim;
-TWeakObjectPtr<UClass> GCachedCrabHatcherClass;
-TWeakObjectPtr<UClass> GCachedBigCrabHatcherClass;
-
-TSet<TWeakObjectPtr<AFGCrabHatcher>> GPatchedWyvernHatchers;
-TMap<TWeakObjectPtr<AFGFlyingBabyCrab>, TWeakObjectPtr<UAudioComponent>> GWyvernHatchlingFlapLoops;
-float GWyvernHatcherSweepAccum = 0.0f;
-
-constexpr const TCHAR* kWyvernHatchlingSfxScreech =
-	TEXT("/FantisFactoryMedia/Audio/SFX/Creatures/SW_FF_WyvernHatchling_Screech_01.SW_FF_WyvernHatchling_Screech_01");
-constexpr const TCHAR* kWyvernHatchlingSfxFlapLoop =
-	TEXT("/FantisFactoryMedia/Audio/SFX/Creatures/SW_FF_WyvernHatchling_FlapLoop_01.SW_FF_WyvernHatchling_FlapLoop_01");
-
-bool EnsureWyvernHatcherAssetsLoaded()
+bool EnsureWyvernNestCoreAssetsLoaded()
 {
 	auto LoadKeep = [](auto& WeakSlot, const TCHAR* Path)
 	{
@@ -14954,12 +14994,11 @@ bool EnsureWyvernHatcherAssetsLoaded()
 	};
 
 	LoadKeep(GCachedWyvernNestMesh, TEXT("/FantisFactoryFauna/Creatures/Wyverns/SK_FF_WyvernNest.SK_FF_WyvernNest"));
-	LoadKeep(GCachedWyvernNestMat, TEXT("/FantisFactoryFauna/Creatures/Wyverns/MI_FF_WyvernNest.MI_FF_WyvernNest"));
-	LoadKeep(GCachedWyvernNestEliteMat, TEXT("/FantisFactoryFauna/Creatures/Wyverns/MI_FF_WyvernNest_Elite.MI_FF_WyvernNest_Elite"));
-	LoadKeep(GCachedWyvernHatchlingMesh, TEXT("/FantisFactoryFauna/Creatures/Wyverns/SK_FF_WyvernHatchling.SK_FF_WyvernHatchling"));
-	LoadKeep(GCachedWyvernHatchlingMat, TEXT("/FantisFactoryFauna/Creatures/Wyverns/MI_FF_WyvernHatchling.MI_FF_WyvernHatchling"));
-	LoadKeep(GCachedWyvernHatchlingEliteMat, TEXT("/FantisFactoryFauna/Creatures/Wyverns/MI_FF_WyvernHatchling_Elite.MI_FF_WyvernHatchling_Elite"));
-	LoadKeep(GCachedWyvernHatchlingFlyAnim, TEXT("/FantisFactoryFauna/Creatures/Wyverns/Animations/A_FF_WyvernHatchling_Fly.A_FF_WyvernHatchling_Fly"));
+	if (!IsRunningDedicatedServer())
+	{
+		LoadKeep(GCachedWyvernNestMat, TEXT("/FantisFactoryFauna/Creatures/Wyverns/MI_FF_WyvernNest.MI_FF_WyvernNest"));
+		LoadKeep(GCachedWyvernNestEliteMat, TEXT("/FantisFactoryFauna/Creatures/Wyverns/MI_FF_WyvernNest_Elite.MI_FF_WyvernNest_Elite"));
+	}
 	LoadKeep(GCachedCrabHatcherClass, TEXT("/Game/FactoryGame/Character/Creature/Enemy/CrabHatcher/Char_CrabHatcher.Char_CrabHatcher_C"));
 	LoadKeep(GCachedBigCrabHatcherClass, TEXT("/Game/FactoryGame/Character/Creature/Enemy/CrabHatcher/Char_BigCrabHatcher.Char_BigCrabHatcher_C"));
 
@@ -14973,10 +15012,7 @@ bool EnsureWyvernHatcherAssetsLoaded()
 
 	TArray<UAnimSequence*> NestAnims;
 	const bool bNestAnimsReady = UFFHatcherAnimInstance::LoadAllHatcherAnims(NestAnims);
-	return GCachedWyvernNestMesh.IsValid()
-		&& GCachedWyvernHatchlingMesh.IsValid()
-		&& GCachedWyvernHatchlingFlyAnim.IsValid()
-		&& bNestAnimsReady;
+	return GCachedWyvernNestMesh.IsValid() && bNestAnimsReady;
 }
 
 void PopulateWyvernNestDamageableBones(UObject* TargetObj, USkeletalMesh* NestMesh)
@@ -15003,7 +15039,7 @@ void PopulateWyvernNestDamageableBones(UObject* TargetObj, USkeletalMesh* NestMe
 	}
 }
 
-void ConfigureWyvernNestSkeletalComponent(USkeletalMeshComponent* Skel, const bool bIsElite, const bool bLiveInstance)
+void ConfigureWyvernNestSkeletalComponent(USkeletalMeshComponent* Skel, const bool bIsElite, const bool bLiveInstance, const bool bIsAlive = true)
 {
 	USkeletalMesh* NestMesh = GCachedWyvernNestMesh.Get();
 	UMaterialInterface* Mat = bIsElite ? GCachedWyvernNestEliteMat.Get() : GCachedWyvernNestMat.Get();
@@ -15013,10 +15049,13 @@ void ConfigureWyvernNestSkeletalComponent(USkeletalMeshComponent* Skel, const bo
 	}
 
 	Skel->SetSkeletalMesh(NestMesh, true);
-	Skel->EmptyOverrideMaterials();
-	if (IsValid(Mat))
+	if (!IsRunningDedicatedServer())
 	{
-		Skel->SetMaterial(0, Mat);
+		Skel->EmptyOverrideMaterials();
+		if (IsValid(Mat))
+		{
+			Skel->SetMaterial(0, Mat);
+		}
 	}
 	if (UPhysicsAsset* PA = NestMesh->GetPhysicsAsset())
 	{
@@ -15024,24 +15063,37 @@ void ConfigureWyvernNestSkeletalComponent(USkeletalMeshComponent* Skel, const bo
 		Skel->SetPhysicsAsset(PA, bLiveInstance);
 	}
 
-	Skel->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 	Skel->SetCollisionObjectType(ECC_PhysicsBody);
 	Skel->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 	Skel->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
 	Skel->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block);
 	Skel->SetCollisionResponseToChannel(ECC_GameTraceChannel6, ECR_Block);
-	Skel->SetHiddenInGame(false, true);
-	Skel->SetVisibility(true, true);
 	Skel->bComponentUseFixedSkelBounds = true;
 	Skel->SetBoundsScale(2.5f);
+	// Always tick pose & refresh bones on BOTH template (Dedicated Server) and live instances
+	// so UFFHatcherAnimInstance reliably fires StartSpawningBabies() and death hide callbacks.
+	Skel->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+
+	if (bIsAlive)
+	{
+		Skel->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		Skel->SetHiddenInGame(false, false);
+		Skel->SetVisibility(true, false);
+	}
+	else
+	{
+		Skel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Skel->SetHiddenInGame(true, false);
+		Skel->SetVisibility(false, false);
+	}
 
 	if (bLiveInstance)
 	{
-		Skel->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 		Skel->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 		Skel->SetAnimInstanceClass(UFFHatcherAnimInstance::StaticClass());
 		Skel->InitAnim(true);
 		Skel->RecreatePhysicsState();
+		Skel->SetComponentTickEnabled(bIsAlive);
 	}
 	else
 	{
@@ -15050,14 +15102,41 @@ void ConfigureWyvernNestSkeletalComponent(USkeletalMeshComponent* Skel, const bo
 	}
 }
 
+void UnbindVanillaHatcherAnimDelegates(AFGCrabHatcher* Hatcher, UAnimInstance* OldAnim)
+{
+	if (!IsValid(Hatcher) || !IsValid(OldAnim) || OldAnim->IsA<UFFHatcherAnimInstance>())
+	{
+		return;
+	}
+	struct FPair { const TCHAR* PropName; const TCHAR* FuncName; };
+	static constexpr FPair kPairs[] = {
+		{ TEXT("OnSpawnedBaby"), TEXT("PlaySpawnAnim") },
+		{ TEXT("OnDeath"),       TEXT("PlayDeathAnim") },
+		{ TEXT("OnHit"),         TEXT("PlayHitAnim") },
+		{ TEXT("OnRespawned"),   TEXT("Respawn") },
+	};
+	for (const FPair& P : kPairs)
+	{
+		if (FMulticastDelegateProperty* Prop = FindFProperty<FMulticastDelegateProperty>(Hatcher->GetClass(), P.PropName))
+		{
+			FScriptDelegate Del;
+			Del.BindUFunction(OldAnim, FName(P.FuncName));
+			Prop->RemoveDelegate(Del, Hatcher, Prop->ContainerPtrToValuePtr<void>(Hatcher));
+		}
+	}
+}
+
 void PatchSingleLiveWyvernHatcher(AFGCrabHatcher* Hatcher)
 {
-	if (!IsValid(Hatcher) || !EnsureWyvernHatcherAssetsLoaded())
+	if (!IsValid(Hatcher) || !EnsureWyvernNestCoreAssetsLoaded())
 	{
 		return;
 	}
 	const bool bIsElite = Hatcher->GetClass()->GetName().Contains(TEXT("BigCrabHatcher"), ESearchCase::IgnoreCase);
-	PopulateWyvernNestDamageableBones(Hatcher, GCachedWyvernNestMesh.Get());
+	const bool bIsAlive = (Hatcher->mCurrentHealth > 0.0f);
+	USkeletalMesh* NestMesh = GCachedWyvernNestMesh.Get();
+	UMaterialInterface* Mat = bIsElite ? GCachedWyvernNestEliteMat.Get() : GCachedWyvernNestMat.Get();
+	PopulateWyvernNestDamageableBones(Hatcher, NestMesh);
 
 	TArray<UStaticMeshComponent*> StaticComps;
 	Hatcher->GetComponents<UStaticMeshComponent>(StaticComps);
@@ -15066,8 +15145,8 @@ void PatchSingleLiveWyvernHatcher(AFGCrabHatcher* Hatcher)
 		if (IsValid(SMC))
 		{
 			SMC->SetStaticMesh(nullptr);
-			SMC->SetVisibility(false, true);
-			SMC->SetHiddenInGame(true, true);
+			SMC->SetVisibility(false, false);
+			SMC->SetHiddenInGame(true, false);
 			SMC->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		}
 	}
@@ -15076,20 +15155,82 @@ void PatchSingleLiveWyvernHatcher(AFGCrabHatcher* Hatcher)
 	Hatcher->GetComponents<USkeletalMeshComponent>(SkelComps);
 	for (USkeletalMeshComponent* Skel : SkelComps)
 	{
-		if (IsValid(Skel))
+		if (!IsValid(Skel))
 		{
-			ConfigureWyvernNestSkeletalComponent(Skel, bIsElite, true);
+			continue;
+		}
+		UAnimInstance* ExistingAnim = Skel->GetAnimInstance();
+		const bool bAlreadyUsingWyvernNest =
+			(Skel->GetSkeletalMeshAsset() == NestMesh)
+			&& IsValid(ExistingAnim)
+			&& ExistingAnim->IsA<UFFHatcherAnimInstance>();
+
+		if (bAlreadyUsingWyvernNest)
+		{
+			// Already instantiated from our patched template — preserve live animation state!
+			if (!IsRunningDedicatedServer() && IsValid(Mat))
+			{
+				Skel->SetMaterial(0, Mat);
+			}
+			Skel->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+			if (bIsAlive && !Hatcher->IsHidden())
+			{
+				Skel->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+				Skel->SetHiddenInGame(false, false);
+				Skel->SetVisibility(true, false);
+				Skel->SetComponentTickEnabled(true);
+			}
+			else if (!bIsAlive)
+			{
+				Skel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Skel->SetHiddenInGame(true, false);
+				Skel->SetVisibility(false, false);
+				Skel->SetComponentTickEnabled(false);
+			}
+		}
+		else
+		{
+			UnbindVanillaHatcherAnimDelegates(Hatcher, ExistingAnim);
+			ConfigureWyvernNestSkeletalComponent(Skel, bIsElite, true, bIsAlive);
 		}
 	}
 
+	if (!bIsAlive)
+	{
+		Hatcher->SetActorEnableCollision(false);
+		Hatcher->SetActorHiddenInGame(true);
+	}
+
 	GPatchedWyvernHatchers.Add(Hatcher);
-	UE_LOG(LogFantisFactory, Log, TEXT("WyvernHatchers: patched live '%s' (elite=%d, skels=%d)."),
-		*Hatcher->GetName(), bIsElite ? 1 : 0, SkelComps.Num());
+	UE_LOG(LogFantisFactory, Log, TEXT("WyvernHatchers: patched live '%s' (elite=%d, alive=%d, skels=%d)."),
+		*Hatcher->GetName(), bIsElite ? 1 : 0, bIsAlive ? 1 : 0, SkelComps.Num());
+}
+
+void ClearWyvernHatcherCoreState(UWorld* CleanupWorld)
+{
+	if (!CleanupWorld)
+	{
+		GPatchedWyvernHatchers.Reset();
+		GCachedWyvernNestMesh.Reset();
+		GCachedWyvernNestMat.Reset();
+		GCachedWyvernNestEliteMat.Reset();
+		GCachedCrabHatcherClass.Reset();
+		GCachedBigCrabHatcherClass.Reset();
+		return;
+	}
+	for (auto It = GPatchedWyvernHatchers.CreateIterator(); It; ++It)
+	{
+		AFGCrabHatcher* H = It->Get();
+		if (!IsValid(H) || H->GetWorld() == CleanupWorld)
+		{
+			It.RemoveCurrent();
+		}
+	}
 }
 
 bool ApplyWyvernHatcherOverrides()
 {
-	if (!EnsureWyvernHatcherAssetsLoaded())
+	if (!EnsureWyvernNestCoreAssetsLoaded())
 	{
 		UE_LOG(LogFantisFactory, Warning, TEXT("WyvernHatchers: assets not ready yet; will retry."));
 		return false;
@@ -15116,8 +15257,8 @@ bool ApplyWyvernHatcherOverrides()
 				if (UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(Template))
 				{
 					SMC->SetStaticMesh(nullptr);
-					SMC->SetVisibility(false, true);
-					SMC->SetHiddenInGame(true, true);
+					SMC->SetVisibility(false, false);
+					SMC->SetHiddenInGame(true, false);
 					SMC->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 				}
 				else if (USkeletalMeshComponent* Skel = Cast<USkeletalMeshComponent>(Template))
@@ -15160,9 +15301,92 @@ bool ApplyWyvernHatcherOverrides()
 		}
 	}
 
-	EnsureVisualAnimTickerStarted();
-	UE_LOG(LogFantisFactory, Log, TEXT("WyvernHatchers: patched %d/2 Hatcher classes (Normal + Elite Wyvern Brood-Nest & Mini Wyverns)."), PatchedClasses);
+	// Also patch any AFGCrabHatcher actors already loaded in active game worlds (both Server and Client).
+	int32 PatchedLive = 0;
+	if (GEngine)
+	{
+		for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+		{
+			UWorld* World = Ctx.World();
+			if (!IsValid(World) || !World->IsGameWorld())
+			{
+				continue;
+			}
+			for (TActorIterator<AFGCrabHatcher> It(World); It; ++It)
+			{
+				AFGCrabHatcher* Hatcher = *It;
+				if (IsValid(Hatcher) && !GPatchedWyvernHatchers.Contains(Hatcher))
+				{
+					PatchSingleLiveWyvernHatcher(Hatcher);
+					++PatchedLive;
+				}
+			}
+		}
+	}
+
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		EnsureVisualAnimTickerStarted();
+	}
+#endif
+	UE_LOG(LogFantisFactory, Log, TEXT("WyvernHatchers: patched %d/2 Hatcher classes + %d live hatcher(s) (Normal + Elite Wyvern Brood-Nest)."), PatchedClasses, PatchedLive);
 	return PatchedClasses > 0;
+}
+} // namespace
+
+void FFantisVisualPatcher::OnCrabHatcherSpawnBaby(AFGCrabHatcher* Hatcher)
+{
+	if (!IsValid(Hatcher))
+	{
+		return;
+	}
+	if (!GPatchedWyvernHatchers.Contains(Hatcher))
+	{
+		PatchSingleLiveWyvernHatcher(Hatcher);
+	}
+}
+
+#if !UE_SERVER
+namespace
+{
+TWeakObjectPtr<USkeletalMesh> GCachedWyvernHatchlingMesh;
+TWeakObjectPtr<UMaterialInterface> GCachedWyvernHatchlingMat;
+TWeakObjectPtr<UMaterialInterface> GCachedWyvernHatchlingEliteMat;
+TWeakObjectPtr<UAnimSequence> GCachedWyvernHatchlingFlyAnim;
+
+TMap<TWeakObjectPtr<AFGFlyingBabyCrab>, TWeakObjectPtr<UAudioComponent>> GWyvernHatchlingFlapLoops;
+float GWyvernHatcherSweepAccum = 0.0f;
+
+constexpr const TCHAR* kWyvernHatchlingSfxScreech =
+	TEXT("/FantisFactoryMedia/Audio/SFX/Creatures/SW_FF_WyvernHatchling_Screech_01.SW_FF_WyvernHatchling_Screech_01");
+constexpr const TCHAR* kWyvernHatchlingSfxFlapLoop =
+	TEXT("/FantisFactoryMedia/Audio/SFX/Creatures/SW_FF_WyvernHatchling_FlapLoop_01.SW_FF_WyvernHatchling_FlapLoop_01");
+
+bool EnsureWyvernHatcherAssetsLoaded()
+{
+	auto LoadKeep = [](auto& WeakSlot, const TCHAR* Path)
+	{
+		using ObjType = typename TRemovePointer<decltype(WeakSlot.Get())>::Type;
+		if (!WeakSlot.IsValid())
+		{
+			if (ObjType* Loaded = LoadObject<ObjType>(nullptr, Path))
+			{
+				FFantisFactoryModule::KeepAssetAlive(Loaded);
+				WeakSlot = Loaded;
+			}
+		}
+	};
+
+	const bool bCoreReady = EnsureWyvernNestCoreAssetsLoaded();
+	LoadKeep(GCachedWyvernHatchlingMesh, TEXT("/FantisFactoryFauna/Creatures/Wyverns/SK_FF_WyvernHatchling.SK_FF_WyvernHatchling"));
+	LoadKeep(GCachedWyvernHatchlingMat, TEXT("/FantisFactoryFauna/Creatures/Wyverns/MI_FF_WyvernHatchling.MI_FF_WyvernHatchling"));
+	LoadKeep(GCachedWyvernHatchlingEliteMat, TEXT("/FantisFactoryFauna/Creatures/Wyverns/MI_FF_WyvernHatchling_Elite.MI_FF_WyvernHatchling_Elite"));
+	LoadKeep(GCachedWyvernHatchlingFlyAnim, TEXT("/FantisFactoryFauna/Creatures/Wyverns/Animations/A_FF_WyvernHatchling_Fly.A_FF_WyvernHatchling_Fly"));
+
+	return bCoreReady
+		&& GCachedWyvernHatchlingMesh.IsValid()
+		&& GCachedWyvernHatchlingFlyAnim.IsValid();
 }
 
 void TickWyvernHatcherSweep(const float Dt)
@@ -15220,9 +15444,9 @@ void TickWyvernHatcherSweep(const float Dt)
 
 void ClearWyvernHatcherState(UWorld* CleanupWorld)
 {
+	ClearWyvernHatcherCoreState(CleanupWorld);
 	if (!CleanupWorld)
 	{
-		GPatchedWyvernHatchers.Reset();
 		for (auto& Pair : GWyvernHatchlingFlapLoops)
 		{
 			if (UAudioComponent* Comp = Pair.Value.Get(); IsValid(Comp))
@@ -15231,26 +15455,13 @@ void ClearWyvernHatcherState(UWorld* CleanupWorld)
 			}
 		}
 		GWyvernHatchlingFlapLoops.Reset();
-		GCachedWyvernNestMesh.Reset();
-		GCachedWyvernNestMat.Reset();
-		GCachedWyvernNestEliteMat.Reset();
 		GCachedWyvernHatchlingMesh.Reset();
 		GCachedWyvernHatchlingMat.Reset();
 		GCachedWyvernHatchlingEliteMat.Reset();
 		GCachedWyvernHatchlingFlyAnim.Reset();
-		GCachedCrabHatcherClass.Reset();
-		GCachedBigCrabHatcherClass.Reset();
 		return;
 	}
 
-	for (auto It = GPatchedWyvernHatchers.CreateIterator(); It; ++It)
-	{
-		AFGCrabHatcher* H = It->Get();
-		if (!IsValid(H) || H->GetWorld() == CleanupWorld)
-		{
-			It.RemoveCurrent();
-		}
-	}
 	for (auto It = GWyvernHatchlingFlapLoops.CreateIterator(); It; ++It)
 	{
 		AFGFlyingBabyCrab* Crab = It.Key().Get();
@@ -15265,18 +15476,6 @@ void ClearWyvernHatcherState(UWorld* CleanupWorld)
 	}
 }
 } // namespace
-
-void FFantisVisualPatcher::OnCrabHatcherSpawnBaby(AFGCrabHatcher* Hatcher)
-{
-	if (!IsValid(Hatcher) || IsRunningDedicatedServer())
-	{
-		return;
-	}
-	if (!GPatchedWyvernHatchers.Contains(Hatcher))
-	{
-		PatchSingleLiveWyvernHatcher(Hatcher);
-	}
-}
 
 void FFantisVisualPatcher::OnFlyingBabyCrabBeginPlay(AFGFlyingBabyCrab* BabyCrab)
 {
@@ -17357,8 +17556,9 @@ bool ApplyShopTierSkins()
 						continue;
 					}
 					FFantisFactoryModule::KeepAssetAlive(Entry.StaticMesh);
-					TArray<FStaticMaterial>& MeshMats = Entry.StaticMesh->GetStaticMaterials();
+					const TArray<FStaticMaterial>& MeshMats = Entry.StaticMesh->GetStaticMaterials();
 					TArray<TObjectPtr<UMaterialInterface>> NewMats;
+					NewMats.Reserve(MeshMats.Num());
 					for (int32 SlotIdx = 0; SlotIdx < MeshMats.Num(); ++SlotIdx)
 					{
 						UMaterialInterface* Base = (Entry.OverridenMaterials.IsValidIndex(SlotIdx) && Entry.OverridenMaterials[SlotIdx])
@@ -17366,10 +17566,6 @@ bool ApplyShopTierSkins()
 							: MeshMats[SlotIdx].MaterialInterface.Get();
 						UMaterialInterface* Chosen = ShouldKeepShopSlotMaterial(Base) ? Base : Mat;
 						NewMats.Add(Chosen);
-						if (!ShouldKeepShopSlotMaterial(MeshMats[SlotIdx].MaterialInterface))
-						{
-							MeshMats[SlotIdx].MaterialInterface = Chosen;
-						}
 					}
 					Entry.OverridenMaterials = MoveTemp(NewMats);
 					Entry.NumCustomDataFloats = FMath::Max(Entry.NumCustomDataFloats, static_cast<int32>(BuildableColorConstants::EColorDataIndices::CDI_LastPlusOne));
@@ -17524,6 +17720,10 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 	{
 		GbAppliedSpirePhaseCaches = true;
 	}
+	if (!GbAppliedVehicleAuthority && ApplyVehicleAuthorityOverrides())
+	{
+		GbAppliedVehicleAuthority = true;
+	}
 #if !UE_SERVER
 	if (!IsRunningDedicatedServer())
 	{
@@ -17544,20 +17744,20 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 		{
 			GbAppliedMantaDragon = true;
 		}
-		if (!GbAppliedSpaceGiraffeCyclops && ApplySpaceGiraffeCyclopsOverride())
-		{
-			GbAppliedSpaceGiraffeCyclops = true;
-		}
-		if (!GbAppliedSpitterDrakes && ApplySpitterDrakeOverrides())
-		{
-			GbAppliedSpitterDrakes = true;
-		}
-		if (!GbAppliedWyvernHatchers && ApplyWyvernHatcherOverrides())
-		{
-			GbAppliedWyvernHatchers = true;
-		}
 	}
 #endif
+	if (!GbAppliedSpaceGiraffeCyclops && ApplySpaceGiraffeCyclopsOverride())
+	{
+		GbAppliedSpaceGiraffeCyclops = true;
+	}
+	if (!GbAppliedSpitterDrakes && ApplySpitterDrakeOverrides())
+	{
+		GbAppliedSpitterDrakes = true;
+	}
+	if (!GbAppliedWyvernHatchers && ApplyWyvernHatcherOverrides())
+	{
+		GbAppliedWyvernHatchers = true;
+	}
 	if (!GbAppliedElevatorVisuals && ApplyElevatorVisualOverrides())
 	{
 		GbAppliedElevatorVisuals = true;
@@ -23304,7 +23504,8 @@ bool FFantisVisualPatcher::EnsurePioneerGloveReskinMaterials()
 		}
 	}
 
-	// Phase 1: Also load & wire Pioneer 1P/3P Torso, Legs, Boots, Backpack & Arcane Warding Vestments (Hazmat)
+	// Phase 1: Load & wire Arcane Warding Vestments (Hazmat) 1P/3P textures
+	// (Classic Pioneer Suit intentionally keeps crisp native 4K Torso/Legs/Boots/Backpack materials)
 	if (!GPioneerBodyReskinLoaded)
 	{
 		auto LoadSet = [&](const TCHAR* Prefix, FPioneerBodyTextureSet& OutSet, bool bHasEmissive, FLinearColor EmColor, float EmStrength) -> bool
@@ -23320,13 +23521,9 @@ bool FFantisVisualPatcher::EnsurePioneerGloveReskinMaterials()
 			return OutSet.IsTexturesValid();
 		};
 
-		const bool bTorsoOk = LoadSet(TEXT("T_FF_PioneerTorso"), GPioneerTorsoTex, false, FLinearColor::Black, 0.0f);
-		const bool bLegsOk = LoadSet(TEXT("T_FF_PioneerLegs"), GPioneerLegsTex, false, FLinearColor::Black, 0.0f);
-		const bool bBootsOk = LoadSet(TEXT("T_FF_PioneerBoots"), GPioneerBootsTex, false, FLinearColor::Black, 0.0f);
-		const bool bPackOk = LoadSet(TEXT("T_FF_PioneerBackpack"), GPioneerBackpackTex, true, FLinearColor(1.0f, 0.72f, 0.25f, 1.0f), 2.6f);
 		const bool bHazTorsoOk = LoadSet(TEXT("T_FF_PioneerHazmatTorso"), GPioneerHazmatTorsoTex, true, FLinearColor(0.35f, 0.92f, 1.0f, 1.0f), 2.8f);
 		const bool bHazLegsOk = LoadSet(TEXT("T_FF_PioneerHazmatLegs"), GPioneerHazmatLegsTex, true, FLinearColor(0.35f, 0.92f, 1.0f, 1.0f), 2.8f);
-		GPioneerBodyReskinLoaded = bTorsoOk && bLegsOk && bBootsOk && bPackOk && bHazTorsoOk && bHazLegsOk;
+		GPioneerBodyReskinLoaded = bHazTorsoOk && bHazLegsOk;
 
 		auto CreateBodyCdoMID = [](const TCHAR* BaseMatPath, const FPioneerBodyTextureSet& TexSet, TWeakObjectPtr<UMaterialInstanceDynamic>& OutMID) -> UMaterialInstanceDynamic*
 		{
@@ -25895,44 +26092,7 @@ bool FFantisVisualPatcher::ApplyVehicleVisualCaches()
 	PatchProxyCDO(TEXT("/FantisFactory/Shop/Vehicles/BP_FF_MedievalAutomaton_Proxy.BP_FF_MedievalAutomaton_Proxy_C"), MedievalAutomatonProxyMesh);
 	PatchProxyCDO(TEXT("/Game/FactoryGame/Buildable/Vehicle/Cyberwagon/BP_Cyberwagon_Proxy.BP_Cyberwagon_Proxy_C"), GuildWagonProxyMesh);
 
-	// Wire BP_FF_MedievalAutomaton CDO so pickup [E] & dismantle [F] return UDesc_FF_MedievalAutomaton
-	if (UClass* MedievalVehClass = LoadObject<UClass>(nullptr, TEXT("/FantisFactory/Shop/Vehicles/BP_FF_MedievalAutomaton.BP_FF_MedievalAutomaton_C")))
-	{
-		FFantisFactoryModule::KeepAssetAlive(MedievalVehClass);
-		if (AFGWheeledVehicle* MedievalCDO = Cast<AFGWheeledVehicle>(MedievalVehClass->GetDefaultObject()))
-		{
-			FFantisFactoryModule::KeepAssetAlive(MedievalCDO);
-			MedievalCDO->mDisplayName = FText::FromString(TEXT("Ironclad Knight Automaton"));
-			if (FClassProperty* ItemClsProp = CastField<FClassProperty>(MedievalVehClass->FindPropertyByName(TEXT("mGolfCardItemClass"))))
-			{
-				ItemClsProp->SetPropertyValue_InContainer(MedievalCDO, UDesc_FF_MedievalAutomaton::StaticClass());
-			}
-			if (FClassProperty* RecipeClsProp = CastField<FClassProperty>(MedievalVehClass->FindPropertyByName(TEXT("mBuiltWithRecipe"))))
-			{
-				RecipeClsProp->SetPropertyValue_InContainer(MedievalCDO, URecipe_FF_MedievalAutomaton::StaticClass());
-			}
-			if (UClass* MedievalProxyClass = LoadObject<UClass>(nullptr, TEXT("/FantisFactory/Shop/Vehicles/BP_FF_MedievalAutomaton_Proxy.BP_FF_MedievalAutomaton_Proxy_C")))
-			{
-				FFantisFactoryModule::KeepAssetAlive(MedievalProxyClass);
-				if (FClassProperty* ProxyClsProp = CastField<FClassProperty>(MedievalVehClass->FindPropertyByName(TEXT("mProxyActorClass"))))
-				{
-					ProxyClsProp->SetPropertyValue_InContainer(MedievalCDO, MedievalProxyClass);
-				}
-			}
-		}
-		if (UClass* MedievalDispClass = LoadObject<UClass>(nullptr, TEXT("/FantisFactory/Shop/Vehicles/Equip_FF_MedievalAutomatonDispenser.Equip_FF_MedievalAutomatonDispenser_C")))
-		{
-			FFantisFactoryModule::KeepAssetAlive(MedievalDispClass);
-			if (UObject* DispCDO = MedievalDispClass->GetDefaultObject())
-			{
-				FFantisFactoryModule::KeepAssetAlive(DispCDO);
-				if (FClassProperty* CartClsProp = CastField<FClassProperty>(MedievalDispClass->FindPropertyByName(TEXT("mGolfCartClass"))))
-				{
-					CartClsProp->SetPropertyValue_InContainer(DispCDO, MedievalVehClass);
-				}
-			}
-		}
-	}
+	ApplyVehicleAuthorityOverrides();
 	(void)GuildWagonBodyMesh;
 	(void)GuildWagonWheelMesh;
 	(void)MedievalAutomatonBodyMesh;
@@ -25953,9 +26113,9 @@ bool FFantisVisualPatcher::ApplyVehicleVisualCaches()
 		&& IsValid(AutomatonDispenserMesh) && IsValid(AutomatonProxyMesh) && IsValid(GildedAutomatonProxyMesh);
 }
 
-void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle)
+void FFantisVisualPatcher::OnWheeledVehicleBeginPlayClientVisuals(AFGWheeledVehicle* Vehicle)
 {
-	if (!IsValid(Vehicle))
+	if (!IsValid(Vehicle) || IsRunningDedicatedServer())
 	{
 		return;
 	}
@@ -25963,61 +26123,6 @@ void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle)
 	const bool bIsCyberWagon = VehClassName.Contains(TEXT("Testa"), ESearchCase::IgnoreCase)
 		|| VehClassName.Contains(TEXT("Cyberwagon"), ESearchCase::IgnoreCase);
 	const bool bIsMedievalAutomaton = VehClassName.Contains(TEXT("MedievalAutomaton"), ESearchCase::IgnoreCase);
-
-	// Ironclad Knight Automaton pickup/dismantle item parity (runs on both Authority/Dedicated Server & Client)
-	if (bIsMedievalAutomaton)
-	{
-		Vehicle->mDisplayName = FText::FromString(TEXT("Ironclad Knight Automaton"));
-		if (FClassProperty* ItemClsProp = CastField<FClassProperty>(Vehicle->GetClass()->FindPropertyByName(TEXT("mGolfCardItemClass"))))
-		{
-			ItemClsProp->SetPropertyValue_InContainer(Vehicle, UDesc_FF_MedievalAutomaton::StaticClass());
-		}
-		if (FClassProperty* RecipeClsProp = CastField<FClassProperty>(Vehicle->GetClass()->FindPropertyByName(TEXT("mBuiltWithRecipe"))))
-		{
-			RecipeClsProp->SetPropertyValue_InContainer(Vehicle, URecipe_FF_MedievalAutomaton::StaticClass());
-		}
-	}
-
-	// Guild Timber Wagon (Cyber Wagon) live-instance parity (runs on both Server & Client, including pre-existing saves)
-	if (bIsCyberWagon)
-	{
-		// Clear BumpLocArray populated by Testa_BP_WB::ReceiveBeginPlay so zero random bump impulses can fire
-		if (FArrayProperty* BumpArrProp = CastField<FArrayProperty>(Vehicle->GetClass()->FindPropertyByName(TEXT("BumpLocArray"))))
-		{
-			FScriptArrayHelper ArrHelper(BumpArrProp, BumpArrProp->ContainerPtrToValuePtr<void>(Vehicle));
-			ArrHelper.EmptyValues();
-		}
-
-		// Sync seated driving pose onto pre-existing saved wagon instances as well as newly constructed ones
-		if (AFGWheeledVehicle* WagonCDO = Cast<AFGWheeledVehicle>(Vehicle->GetClass()->GetDefaultObject()))
-		{
-			if (FObjectPropertyBase* SeatAnimProp = CastField<FObjectPropertyBase>(Vehicle->GetClass()->FindPropertyByName(TEXT("mDriverSeatAnimation"))))
-			{
-				if (UObject* CdoAnim = SeatAnimProp->GetObjectPropertyValue_InContainer(WagonCDO))
-				{
-					SeatAnimProp->SetObjectPropertyValue_InContainer(Vehicle, CdoAnim);
-				}
-			}
-		}
-
-		// Upgrade trunk to 48 slots on authority (works on Linux Dedicated Server & existing saves)
-		if (Vehicle->HasAuthority())
-		{
-			if (UFGInventoryComponent* StorageInv = Vehicle->GetStorageInventory())
-			{
-				if (StorageInv->GetSizeLinear() < 48)
-				{
-					StorageInv->Resize(48);
-					UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Upgraded Guild Timber Wagon trunk inventory to 48 slots."));
-				}
-			}
-		}
-	}
-
-	if (IsRunningDedicatedServer())
-	{
-		return;
-	}
 	const bool bIsGolfcart = VehClassName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase) || bIsMedievalAutomaton;
 	const bool bIsGoldGolfcart = bIsGolfcart && !bIsMedievalAutomaton && VehClassName.Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
 	const bool bIsTractor = VehClassName.Contains(TEXT("Tractor"), ESearchCase::IgnoreCase);
@@ -26567,16 +26672,19 @@ void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHo
 	const FString HoloClassName = Hologram->GetClass()->GetName();
 	const TSubclassOf<AActor> HoloBuildCls = Hologram->GetBuildClass();
 	const FString HoloBuildClsName = HoloBuildCls ? HoloBuildCls->GetName() : FString();
-	bool bIsCyberWagonHolo = HoloClassName.Contains(TEXT("Cyberwagon"), ESearchCase::IgnoreCase)
-		|| HoloClassName.Contains(TEXT("Testa"), ESearchCase::IgnoreCase);
-	bool bIsMedievalAutomatonHolo = HoloClassName.Contains(TEXT("MedievalAutomaton"), ESearchCase::IgnoreCase)
-		|| HoloBuildClsName.Contains(TEXT("MedievalAutomaton"), ESearchCase::IgnoreCase);
-	bool bIsGolfcartHolo = HoloClassName.Contains(TEXT("Golfcart"), ESearchCase::IgnoreCase) || bIsMedievalAutomatonHolo;
-	bool bIsGoldGolfcartHolo = bIsGolfcartHolo && !bIsMedievalAutomatonHolo && HoloClassName.Contains(TEXT("Gold"), ESearchCase::IgnoreCase);
-	bool bIsTractorHolo = HoloClassName.Contains(TEXT("Tractor"), ESearchCase::IgnoreCase);
-	bool bIsExplorerHolo = HoloClassName.Contains(TEXT("Explorer"), ESearchCase::IgnoreCase);
-	bool bIsFluidTruckHolo = HoloClassName.Contains(TEXT("FluidTruck"), ESearchCase::IgnoreCase);
-	bool bIsTruckHolo = !bIsFluidTruckHolo && HoloClassName.Contains(TEXT("Truck"), ESearchCase::IgnoreCase);
+	auto MatchesHoloToken = [&HoloClassName, &HoloBuildClsName](const TCHAR* Token) -> bool
+	{
+		return HoloClassName.Contains(Token, ESearchCase::IgnoreCase)
+			|| HoloBuildClsName.Contains(Token, ESearchCase::IgnoreCase);
+	};
+	bool bIsCyberWagonHolo = MatchesHoloToken(TEXT("Cyberwagon")) || MatchesHoloToken(TEXT("Testa"));
+	bool bIsMedievalAutomatonHolo = MatchesHoloToken(TEXT("MedievalAutomaton"));
+	bool bIsGolfcartHolo = MatchesHoloToken(TEXT("Golfcart")) || bIsMedievalAutomatonHolo;
+	bool bIsGoldGolfcartHolo = bIsGolfcartHolo && !bIsMedievalAutomatonHolo && MatchesHoloToken(TEXT("Gold"));
+	bool bIsTractorHolo = MatchesHoloToken(TEXT("Tractor"));
+	bool bIsExplorerHolo = MatchesHoloToken(TEXT("Explorer"));
+	bool bIsFluidTruckHolo = MatchesHoloToken(TEXT("FluidTruck")) || MatchesHoloToken(TEXT("TruckFluid"));
+	bool bIsTruckHolo = !bIsFluidTruckHolo && MatchesHoloToken(TEXT("Truck"));
 	TArray<UMeshComponent*> VanillaMeshes;
 	USceneComponent* TargetParent = Hologram->GetRootComponent();
 	UMaterialInterface* HoloMat = nullptr;
@@ -26712,6 +26820,120 @@ void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHo
 	}
 }
 #endif
+
+bool FFantisVisualPatcher::ApplyVehicleAuthorityOverrides()
+{
+	// Wire BP_FF_MedievalAutomaton & Equip_FF_MedievalAutomatonDispenser CDOs on both Dedicated Server and Client
+	UClass* MedievalVehClass = LoadObject<UClass>(nullptr, TEXT("/FantisFactory/Shop/Vehicles/BP_FF_MedievalAutomaton.BP_FF_MedievalAutomaton_C"));
+	if (!IsValid(MedievalVehClass))
+	{
+		return false;
+	}
+	FFantisFactoryModule::KeepAssetAlive(MedievalVehClass);
+	if (AFGWheeledVehicle* MedievalCDO = Cast<AFGWheeledVehicle>(MedievalVehClass->GetDefaultObject()))
+	{
+		FFantisFactoryModule::KeepAssetAlive(MedievalCDO);
+		MedievalCDO->mDisplayName = FText::FromString(TEXT("Ironclad Knight Automaton"));
+		if (FClassProperty* ItemClsProp = CastField<FClassProperty>(MedievalVehClass->FindPropertyByName(TEXT("mGolfCardItemClass"))))
+		{
+			ItemClsProp->SetPropertyValue_InContainer(MedievalCDO, UDesc_FF_MedievalAutomaton::StaticClass());
+		}
+		if (FClassProperty* RecipeClsProp = CastField<FClassProperty>(MedievalVehClass->FindPropertyByName(TEXT("mBuiltWithRecipe"))))
+		{
+			RecipeClsProp->SetPropertyValue_InContainer(MedievalCDO, URecipe_FF_MedievalAutomaton::StaticClass());
+		}
+		if (UClass* MedievalProxyClass = LoadObject<UClass>(nullptr, TEXT("/FantisFactory/Shop/Vehicles/BP_FF_MedievalAutomaton_Proxy.BP_FF_MedievalAutomaton_Proxy_C")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(MedievalProxyClass);
+			if (FClassProperty* ProxyClsProp = CastField<FClassProperty>(MedievalVehClass->FindPropertyByName(TEXT("mProxyActorClass"))))
+			{
+				ProxyClsProp->SetPropertyValue_InContainer(MedievalCDO, MedievalProxyClass);
+			}
+		}
+	}
+	if (UClass* MedievalDispClass = LoadObject<UClass>(nullptr, TEXT("/FantisFactory/Shop/Vehicles/Equip_FF_MedievalAutomatonDispenser.Equip_FF_MedievalAutomatonDispenser_C")))
+	{
+		FFantisFactoryModule::KeepAssetAlive(MedievalDispClass);
+		if (UObject* DispCDO = MedievalDispClass->GetDefaultObject())
+		{
+			FFantisFactoryModule::KeepAssetAlive(DispCDO);
+			if (FClassProperty* CartClsProp = CastField<FClassProperty>(MedievalDispClass->FindPropertyByName(TEXT("mGolfCartClass"))))
+			{
+				CartClsProp->SetPropertyValue_InContainer(DispCDO, MedievalVehClass);
+			}
+		}
+	}
+	return true;
+}
+
+void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle* Vehicle)
+{
+	if (!IsValid(Vehicle))
+	{
+		return;
+	}
+	const FString VehClassName = Vehicle->GetClass()->GetName();
+	const bool bIsCyberWagon = VehClassName.Contains(TEXT("Testa"), ESearchCase::IgnoreCase)
+		|| VehClassName.Contains(TEXT("Cyberwagon"), ESearchCase::IgnoreCase);
+	const bool bIsMedievalAutomaton = VehClassName.Contains(TEXT("MedievalAutomaton"), ESearchCase::IgnoreCase);
+
+	// Ironclad Knight Automaton pickup/dismantle item parity (runs on both Authority/Dedicated Server & Client)
+	if (bIsMedievalAutomaton)
+	{
+		Vehicle->mDisplayName = FText::FromString(TEXT("Ironclad Knight Automaton"));
+		if (FClassProperty* ItemClsProp = CastField<FClassProperty>(Vehicle->GetClass()->FindPropertyByName(TEXT("mGolfCardItemClass"))))
+		{
+			ItemClsProp->SetPropertyValue_InContainer(Vehicle, UDesc_FF_MedievalAutomaton::StaticClass());
+		}
+		if (FClassProperty* RecipeClsProp = CastField<FClassProperty>(Vehicle->GetClass()->FindPropertyByName(TEXT("mBuiltWithRecipe"))))
+		{
+			RecipeClsProp->SetPropertyValue_InContainer(Vehicle, URecipe_FF_MedievalAutomaton::StaticClass());
+		}
+	}
+
+	// Guild Timber Wagon (Cyber Wagon) live-instance parity (runs on both Server & Client, including pre-existing saves)
+	if (bIsCyberWagon)
+	{
+		// Clear BumpLocArray populated by Testa_BP_WB::ReceiveBeginPlay so zero random bump impulses can fire
+		if (FArrayProperty* BumpArrProp = CastField<FArrayProperty>(Vehicle->GetClass()->FindPropertyByName(TEXT("BumpLocArray"))))
+		{
+			FScriptArrayHelper ArrHelper(BumpArrProp, BumpArrProp->ContainerPtrToValuePtr<void>(Vehicle));
+			ArrHelper.EmptyValues();
+		}
+
+		// Sync seated driving pose onto pre-existing saved wagon instances as well as newly constructed ones
+		if (AFGWheeledVehicle* WagonCDO = Cast<AFGWheeledVehicle>(Vehicle->GetClass()->GetDefaultObject()))
+		{
+			if (FObjectPropertyBase* SeatAnimProp = CastField<FObjectPropertyBase>(Vehicle->GetClass()->FindPropertyByName(TEXT("mDriverSeatAnimation"))))
+			{
+				if (UObject* CdoAnim = SeatAnimProp->GetObjectPropertyValue_InContainer(WagonCDO))
+				{
+					SeatAnimProp->SetObjectPropertyValue_InContainer(Vehicle, CdoAnim);
+				}
+			}
+		}
+
+		// Upgrade trunk to 48 slots on authority (works on Linux Dedicated Server & existing saves)
+		if (Vehicle->HasAuthority())
+		{
+			if (UFGInventoryComponent* StorageInv = Vehicle->GetStorageInventory())
+			{
+				if (StorageInv->GetSizeLinear() < 48)
+				{
+					StorageInv->Resize(48);
+					UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Upgraded Guild Timber Wagon trunk inventory to 48 slots."));
+				}
+			}
+		}
+	}
+
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		OnWheeledVehicleBeginPlayClientVisuals(Vehicle);
+	}
+#endif
+}
 
 void FFantisVisualPatcher::PatchRailroadSignalVisuals(AFGBuildableRailroadSignal* Signal)
 {
@@ -28029,6 +28251,13 @@ void FFantisVisualPatcher::SweepLevelCrashSitesAndPickups(ULevel* Level, UWorld*
 			OnCrashSiteDebrisBeginPlay(CrashDebris);
 			++PatchedCrashDebris;
 		}
+		else if (AFGCrabHatcher* Hatcher = Cast<AFGCrabHatcher>(Actor))
+		{
+			if (!GPatchedWyvernHatchers.Contains(Hatcher))
+			{
+				PatchSingleLiveWyvernHatcher(Hatcher);
+			}
+		}
 		else
 		{
 #if !UE_SERVER
@@ -28733,7 +28962,7 @@ void FFantisVisualPatcher::PatchMamEquipmentVisuals(AFGEquipment*, bool) {}
 void FFantisVisualPatcher::PatchMamEquipmentChildVisuals(AFGEquipmentChild*, bool) {}
 void FFantisVisualPatcher::OnPortableMinerBeginPlay(AFGPortableMiner*) {}
 void FFantisVisualPatcher::PatchHandheldPortableMiner(AFGPortableMinerDispenser*, bool) {}
-void FFantisVisualPatcher::OnWheeledVehicleBeginPlay(AFGWheeledVehicle*) {}
+void FFantisVisualPatcher::OnWheeledVehicleBeginPlayClientVisuals(AFGWheeledVehicle*) {}
 void FFantisVisualPatcher::OnWheeledVehicleProxyBeginPlay(AFGWheeledVehicleProxyActor*) {}
 void FFantisVisualPatcher::OnWheeledVehicleHologramBeginPlay(AFGWheeledVehicleHologram*) {}
 void FFantisVisualPatcher::OnRailroadVehicleBeginPlay(AFGRailroadVehicle*) {}
@@ -28746,8 +28975,6 @@ void FFantisVisualPatcher::PatchStartingPodVisuals(AFGStartingPod*, int32) {}
 void FFantisVisualPatcher::PatchStartingPodCrates(AFGStartingPod*) {}
 void FFantisVisualPatcher::PatchStartingPodBuildGun(AFGStartingPod*) {}
 void FFantisVisualPatcher::OnMantaBeginPlay(AFGManta*) {}
-void FFantisVisualPatcher::OnCreatureBeginPlay(AFGCreature*) {}
-void FFantisVisualPatcher::OnCrabHatcherSpawnBaby(AFGCrabHatcher*) {}
 void FFantisVisualPatcher::OnFlyingBabyCrabBeginPlay(AFGFlyingBabyCrab*) {}
 void FFantisVisualPatcher::OnFlyingBabyCrabCleanup(AFGFlyingBabyCrab*) {}
 bool FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(UWorld*, bool) { return false; }

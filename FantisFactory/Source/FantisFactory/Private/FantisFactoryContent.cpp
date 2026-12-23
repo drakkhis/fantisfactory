@@ -1,12 +1,17 @@
 #include "FantisFactoryContent.h"
 
+#include "Buildables/FFBuildableShopPacks.h"
 #include "FantisAudioPatcher.h"
 #include "FFModConfiguration.h"
 #include "FantisFactoryModule.h"
 #include "FantisNarrativePatcher.h"
 #include "FantisProgressionContent.h"
 #include "FantisVisualPatcher.h"
+#include "Configuration/ConfigManager.h"
+#include "Engine/GameInstance.h"
+#include "FGSchematicManager.h"
 #include "UI/FantisIconPatcher.h"
+#include "UI/FantisMainMenuVideoPatcher.h"
 #include "UI/FantisUIThemePatcher.h"
 
 UFantisFactoryGameWorldModule::UFantisFactoryGameWorldModule()
@@ -68,12 +73,28 @@ void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase
 		FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(GetWorld());
 		FFantisProgressionPatcher::SyncAwesomeShopSchematicsInWorld(GetWorld());
 		FFantisVisualPatcher::SweepWorldCrashSitesAndPickups(GetWorld());
+
+		if (AFGSchematicManager* SchemMgr = AFGSchematicManager::Get(GetWorld()))
+		{
+			if (SchemMgr->HasAuthority())
+			{
+				SchemMgr->PurchasedSchematicDelegate.AddUniqueDynamic(
+					this, &UFantisFactoryGameWorldModule::OnWorldSchematicPurchased);
+			}
+		}
 	}
+}
+
+void UFantisFactoryGameWorldModule::OnWorldSchematicPurchased(TSubclassOf<UFGSchematic> PurchasedSchematic)
+{
+	(void)PurchasedSchematic;
+	FFantisProgressionPatcher::SyncCompactedCoalBoilerRecipes(GetWorld());
 }
 
 UFantisFactoryGameInstanceModule::UFantisFactoryGameInstanceModule()
 {
 	bRootModule = true;
+	RemoteCallObjects.AddUnique(UFFShopPacksRCO::StaticClass());
 }
 
 void UFantisFactoryGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase)
@@ -83,20 +104,26 @@ void UFantisFactoryGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Ph
 		UFFModConfiguration::EnsureInitialized();
 		ModConfigurations.AddUnique(UFFModConfiguration::StaticClass());
 		FFantisIconPatcher::RegisterPrimaryIconLibraryAsset();
-
-		FFantisVisualPatcher::ApplyAllVisualOverrides();
-		FFantisAudioPatcher::ApplyAllAudioOverrides();
-		FFantisProgressionPatcher::ApplyAllProgressionOverrides();
-		FFantisNarrativePatcher::ApplyAllNarrativeOverrides();
 	}
 
 	Super::DispatchLifecycleEvent(Phase);
 
 	if (Phase == ELifecyclePhase::INITIALIZATION)
 	{
-		FFantisProgressionPatcher::SyncTooltipConfigFromGameInstance(GetGameInstance());
-		FFantisIconPatcher::SyncConfigFromGameInstance(GetGameInstance());
-		FFantisUIThemePatcher::SyncConfigFromGameInstance(GetGameInstance());
+		// Sync saved Mod Options (High-Contrast Icons, Steampunk UI, Main Menu Video, Vanilla Tooltips)
+		// BEFORE ApplyAll*Overrides() so High-Contrast mode never double-loads ~900 standard icons on boot.
+		if (UGameInstance* GI = GetGameInstance())
+		{
+			FFantisProgressionPatcher::SyncTooltipConfigFromGameInstance(GI);
+			FFantisIconPatcher::SyncConfigFromGameInstance(GI);
+			FFantisUIThemePatcher::SyncConfigFromGameInstance(GI);
+			FFantisMainMenuVideoPatcher::SyncConfigFromManager(GI->GetSubsystem<UConfigManager>());
+		}
+
+		FFantisVisualPatcher::ApplyAllVisualOverrides();
+		FFantisAudioPatcher::ApplyAllAudioOverrides();
+		FFantisProgressionPatcher::ApplyAllProgressionOverrides();
+		FFantisNarrativePatcher::ApplyAllNarrativeOverrides();
 		FFantisUIThemePatcher::ApplyAllUIThemeOverrides();
 	}
 }

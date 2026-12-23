@@ -217,20 +217,36 @@ void AFFBuildableTorchBase::ApplyCachedVisualMeshes()
 
 	if (!IsRunningDedicatedServer())
 	{
-		UStaticMesh* FlameMesh = LoadAndKeepDecorMesh(mFlameMeshAssetPath);
+		const bool bHasFlame = (mFlameMeshAssetPath != nullptr && mFlameScale > KINDA_SMALL_NUMBER);
 		if (IsValid(mFlameMesh))
 		{
-			mFlameMesh->SetRelativeLocation(mFlameOffsetCm);
-			mFlameMesh->SetRelativeScale3D(FVector(mFlameScale));
-			if (IsValid(FlameMesh) && mFlameMesh->GetStaticMesh() != FlameMesh)
+			if (bHasFlame)
 			{
-				mFlameMesh->SetStaticMesh(FlameMesh);
-				mFlameMesh->EmptyOverrideMaterials();
+				UStaticMesh* FlameMesh = LoadAndKeepDecorMesh(mFlameMeshAssetPath);
+				mFlameMesh->SetRelativeLocation(mFlameOffsetCm);
+				mFlameMesh->SetRelativeScale3D(FVector(mFlameScale));
+				if (IsValid(FlameMesh) && mFlameMesh->GetStaticMesh() != FlameMesh)
+				{
+					mFlameMesh->SetStaticMesh(FlameMesh);
+					mFlameMesh->EmptyOverrideMaterials();
+				}
+			}
+			else
+			{
+				// Keep a non-singular unit scale and permanently hide unused flame mesh components.
+				mFlameMesh->SetRelativeLocation(mFlameOffsetCm);
+				mFlameMesh->SetRelativeScale3D(FVector(1.0f));
+				mFlameMesh->SetStaticMesh(nullptr);
+				mFlameMesh->SetVisibility(false, false);
+				mFlameMesh->SetHiddenInGame(true, false);
 			}
 		}
 		if (IsValid(mTorchLight))
 		{
-			mTorchLight->SetRelativeLocation(mFlameOffsetCm + FVector(0.0f, 0.0f, 18.0f * mFlameScale));
+			const FVector LightLoc = mHasExplicitLightOffset
+				? mLightOffsetCm
+				: (mFlameOffsetCm + FVector(0.0f, 0.0f, 18.0f * mFlameScale));
+			mTorchLight->SetRelativeLocation(LightLoc);
 			mTorchLight->SetAttenuationRadius(mLightAttenuationRadius);
 		}
 		ApplyLitState();
@@ -248,10 +264,11 @@ void AFFBuildableTorchBase::ApplyLitState()
 	{
 		return;
 	}
+	const bool bShowFlame = mIsLit && (mFlameMeshAssetPath != nullptr && mFlameScale > KINDA_SMALL_NUMBER);
 	if (IsValid(mFlameMesh))
 	{
-		mFlameMesh->SetVisibility(mIsLit, false);
-		mFlameMesh->SetHiddenInGame(!mIsLit, false);
+		mFlameMesh->SetVisibility(bShowFlame, false);
+		mFlameMesh->SetHiddenInGame(!bShowFlame, false);
 	}
 	if (IsValid(mTorchLight))
 	{

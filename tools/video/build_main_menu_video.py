@@ -147,7 +147,7 @@ def process_input_video(args: argparse.Namespace) -> int:
         tmp_dir = Path(tmp)
         vf = (
             f"fps={fps:.6f},"
-            f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"scale={width}:{height}:force_original_aspect_ratio=increase:flags=lanczos,"
             f"crop={width}:{height}"
         )
         cmd = [
@@ -165,13 +165,13 @@ def process_input_video(args: argparse.Namespace) -> int:
             vf,
             "-frames:v",
             str(total_extract),
-            "-q:v",
-            "2",
-            str(tmp_dir / "raw_%05d.jpg"),
+            "-compression_level",
+            "1",
+            str(tmp_dir / "raw_%05d.png"),
         ]
         subprocess.run(cmd, check=True)
 
-        raw_files = sorted(tmp_dir.glob("raw_*.jpg"))
+        raw_files = sorted(tmp_dir.glob("raw_*.png"))
         if len(raw_files) < n_frames:
             raise RuntimeError(
                 f"Input clip yielded only {len(raw_files)} frames at {fps} fps; "
@@ -202,7 +202,7 @@ def process_input_video(args: argparse.Namespace) -> int:
                 format="JPEG",
                 quality=int(args.quality),
                 optimize=True,
-                subsampling=2,
+                subsampling=int(args.subsampling),
             )
             total_bytes += out_fp.stat().st_size
 
@@ -432,7 +432,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--fps", type=float, default=24.0, help="Output framerate (default: 24.0)")
     p.add_argument("--width", type=int, default=1920, help="Output width (default: 1920)")
     p.add_argument("--height", type=int, default=1080, help="Output height (default: 1080)")
-    p.add_argument("--quality", type=int, default=84, help="JPEG quality 60..95 (default: 84)")
+    p.add_argument("--quality", type=int, default=86, help="JPEG quality 60..95 (default: 86)")
+    p.add_argument("--subsampling", type=int, choices=[0, 1, 2], default=2, help="JPEG chroma subsampling: 0=4:4:4, 1=4:2:2, 2=4:2:0 (default: 2)")
     p.add_argument("--left-scrim", type=float, default=0.30, help="Left-edge dark scrim 0..0.7 (default: 0.30)")
     p.add_argument("--vignette", type=float, default=0.18, help="Subtle edge vignette 0..0.5 (default: 0.18)")
     p.add_argument("--out-dir", type=str, default=str(DEFAULT_OUT_DIR), help="Target frames directory")

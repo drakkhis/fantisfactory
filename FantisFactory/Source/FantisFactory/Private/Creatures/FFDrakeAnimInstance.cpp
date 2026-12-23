@@ -143,6 +143,13 @@ bool UFFDrakeAnimInstance::LoadLocomotionClips(const EFFDrakeRigKind Kind, TArra
 	return bHasIdle;
 }
 
+void UFFDrakeAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
+{
+	Super::NativeUpdateAnimation(DeltaSeconds);
+	// Runs after UE5's UpdateMontage() & UpdateMontageEvaluationData(), before worker-thread Evaluate().
+	Proxy.CaptureActiveMontage(this, true);
+}
+
 FAnimInstanceProxy* UFFDrakeAnimInstance::CreateAnimInstanceProxy()
 {
 	return &Proxy;
@@ -277,25 +284,49 @@ void FFFDrakeAnimInstanceProxy::Initialize(UAnimInstance* InAnimInstance)
 	}
 }
 
-void FFFDrakeAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const float DeltaSeconds)
+void FFFDrakeAnimInstanceProxy::Uninitialize(UAnimInstance* InAnimInstance)
 {
-	FAnimInstanceProxy::PreUpdate(InAnimInstance, DeltaSeconds);
+	for (int32 i = 0; i < kNumStates; ++i)
+	{
+		Clips[i] = nullptr;
+	}
+	AttackSpitClip = nullptr;
+	AttackBreathClip = nullptr;
+	AttackMeleeClip = nullptr;
+	ActiveMontageSeq = nullptr;
+	PrevMontageSeq.Reset();
+	ActiveMontageTime = 0.0f;
+	ActiveMontageWeight = 0.0f;
+	FAnimInstanceProxy::Uninitialize(InAnimInstance);
+}
 
-	RefreshClipTable(InAnimInstance);
+void FFFDrakeAnimInstanceProxy::AddReferencedObjects(UAnimInstance* InAnimInstance, FReferenceCollector& Collector)
+{
+	FAnimInstanceProxy::AddReferencedObjects(InAnimInstance, Collector);
+	for (int32 i = 0; i < kNumStates; ++i)
+	{
+		Collector.AddReferencedObject(Clips[i]);
+	}
+	Collector.AddReferencedObject(AttackSpitClip);
+	Collector.AddReferencedObject(AttackBreathClip);
+	Collector.AddReferencedObject(AttackMeleeClip);
+	Collector.AddReferencedObject(ActiveMontageSeq);
+}
 
+void FFFDrakeAnimInstanceProxy::CaptureActiveMontage(UAnimInstance* InAnimInstance, const bool bAllowSfx)
+{
 	ActiveMontageSeq = nullptr;
 	ActiveMontageTime = 0.0f;
 	ActiveMontageWeight = 0.0f;
 
-	if (!InAnimInstance || DeltaSeconds <= 0.0f)
+	if (!IsValid(InAnimInstance) || CurrentState == EFFDrakeAnimState::Death)
 	{
+		PrevMontageSeq.Reset();
 		return;
 	}
 
-	// Capture active AttackSlot UAnimMontage snapshot (UE5's UpdateMontage ticks notifies natively!)
-	// CRITICAL: Verify skeleton compatibility before evaluating! UAnimInstance::Montage_PlayInternal accepts
-	// montages from mismatched skeletons (e.g., vanilla Spitter_Skeleton), which would collapse SK_FF_Drake
-	// bones to garbage/invisible during evaluation. Automatically remap any mismatched montage to our rig clip.
+	// Capture active AttackSlot UAnimMontage snapshot AFTER UE5's UpdateMontage() has advanced position/weight/notifies.
+	// Verify skeleton compatibility before evaluating so mismatched montages never collapse SK_FF_Drake/Hydra bones.
 	USkeleton* ExpectedSkeleton = IsValid(Clips[static_cast<int32>(EFFDrakeAnimState::Idle)])
 		? Clips[static_cast<int32>(EFFDrakeAnimState::Idle)]->GetSkeleton()
 		: nullptr;
@@ -355,6 +386,63 @@ void FFFDrakeAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const f
 		}
 	}
 
+	if (bAllowSfx)
+	{
+		AActor* Owner = InAnimInstance->GetOwningActor();
+		if (IsValid(Owner) && IsValid(ActiveMontageSeq) && ActiveMontageSeq.Get() != PrevMontageSeq.Get())
+		{
+			const bool bIsHydra = (RigKind == EFFDrakeRigKind::Hydra);
+			const float MouthZ = bIsHydra ? 185.0f : 95.0f;
+			const FString SeqName = ActiveMontageSeq->GetName();
+			if (bIsHydra)
+			{
+				if (SeqName.Contains(TEXT("Breath")))
+				{
+					PlayDrakeHydraSfx(Owner, kHydraSfxFireBreath, MouthZ, 1.18f, 0.94f, 1.06f);
+				}
+				else if (SeqName.Contains(TEXT("Spit")))
+				{
+					PlayDrakeHydraSfx(Owner, kDrakeSfxSpit, MouthZ, 1.12f, 0.72f, 0.84f);
+				}
+				else
+				{
+					PlayDrakeHydraSfx(Owner, kHydraSfxRoar, MouthZ, 1.15f, 0.92f, 1.06f);
+				}
+			}
+			else
+			{
+				if (SeqName.Contains(TEXT("Spit")) || SeqName.Contains(TEXT("Fire")))
+				{
+					PlayDrakeHydraSfx(Owner, kDrakeSfxSpit, MouthZ, 1.08f, 0.94f, 1.08f);
+				}
+				else
+				{
+					PlayDrakeHydraSfx(Owner, kDrakeSfxRoar, MouthZ, 1.00f, 0.90f, 1.03f);
+				}
+			}
+		}
+		PrevMontageSeq = ActiveMontageSeq.Get();
+	}
+}
+
+void FFFDrakeAnimInstanceProxy::PreEvaluateAnimation(UAnimInstance* InAnimInstance)
+{
+	FAnimInstanceProxy::PreEvaluateAnimation(InAnimInstance);
+	// Refresh montage pointer on Game Thread even if PreUpdate/NativeUpdateAnimation was skipped (e.g. ShouldOnlyTickMontages).
+	CaptureActiveMontage(InAnimInstance, false);
+}
+
+void FFFDrakeAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const float DeltaSeconds)
+{
+	FAnimInstanceProxy::PreUpdate(InAnimInstance, DeltaSeconds);
+
+	RefreshClipTable(InAnimInstance);
+
+	if (!InAnimInstance || DeltaSeconds <= 0.0f)
+	{
+		return;
+	}
+
 	const float Dt = FMath::Clamp(DeltaSeconds, 0.0f, 0.15f);
 	HurtSfxCooldown = FMath::Max(0.0f, HurtSfxCooldown - Dt);
 	AActor* Owner = InAnimInstance->GetOwningActor();
@@ -368,39 +456,7 @@ void FFFDrakeAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const f
 
 	const bool bIsHydra = (RigKind == EFFDrakeRigKind::Hydra);
 	const float MouthZ = bIsHydra ? 185.0f : 95.0f;
-
-	// Trigger synced combat attack SFX on montage onset (Spit, SpreadFire/FireBreath, Melee)
-	if (IsValid(ActiveMontageSeq) && ActiveMontageSeq != PrevMontageSeq)
-	{
-		const FString SeqName = ActiveMontageSeq->GetName();
-		if (bIsHydra)
-		{
-			if (SeqName.Contains(TEXT("Breath")))
-			{
-				PlayDrakeHydraSfx(Owner, kHydraSfxFireBreath, MouthZ, 1.18f, 0.94f, 1.06f);
-			}
-			else if (SeqName.Contains(TEXT("Spit")))
-			{
-				PlayDrakeHydraSfx(Owner, kDrakeSfxSpit, MouthZ, 1.12f, 0.72f, 0.84f);
-			}
-			else
-			{
-				PlayDrakeHydraSfx(Owner, kHydraSfxRoar, MouthZ, 1.15f, 0.92f, 1.06f);
-			}
-		}
-		else
-		{
-			if (SeqName.Contains(TEXT("Spit")) || SeqName.Contains(TEXT("Fire")))
-			{
-				PlayDrakeHydraSfx(Owner, kDrakeSfxSpit, MouthZ, 1.08f, 0.94f, 1.08f);
-			}
-			else
-			{
-				PlayDrakeHydraSfx(Owner, kDrakeSfxRoar, MouthZ, 1.00f, 0.90f, 1.03f);
-			}
-		}
-	}
-	PrevMontageSeq = ActiveMontageSeq;
+	const bool bMontagePlaying = InAnimInstance->IsAnyMontagePlaying();
 
 	const FVector Vel = Owner->GetVelocity();
 	const FVector Vel2D(Vel.X, Vel.Y, 0.0f);
@@ -478,7 +534,7 @@ void FFFDrakeAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const f
 					bIsHydra ? 0.96f : 0.90f,
 					bIsHydra ? 1.08f : 1.04f);
 			}
-			if (ActiveMontageWeight < 0.25f && IsValid(Clips[static_cast<int32>(EFFDrakeAnimState::GetHit)]))
+			if (!bMontagePlaying && IsValid(Clips[static_cast<int32>(EFFDrakeAnimState::GetHit)]))
 			{
 				const float HitLen = Clips[static_cast<int32>(EFFDrakeAnimState::GetHit)]->GetPlayLength();
 				OneShotRemaining = FMath::Max(HitLen * 0.72f, 0.35f);
@@ -548,7 +604,7 @@ void FFFDrakeAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const f
 				DesiredRate = 1.0f;
 				BlendSec = 0.22f;
 				IdleRoarCooldown -= Dt;
-				if (IdleRoarCooldown <= 0.0f && ActiveMontageWeight < 0.1f)
+				if (IdleRoarCooldown <= 0.0f && !bMontagePlaying)
 				{
 					IdleRoarCooldown = FMath::FRandRange(22.0f, 40.0f);
 					PlayDrakeHydraSfx(
@@ -619,11 +675,11 @@ bool FFFDrakeAnimInstanceProxy::Evaluate(FPoseContext& Output)
 	}
 
 	UAnimSequence* CurSeq = Clips[static_cast<int32>(CurrentState)];
-	if (!IsValid(CurSeq))
+	if (!IsValid(CurSeq) || (TargetSkeleton != nullptr && CurSeq->GetSkeleton() != TargetSkeleton))
 	{
 		CurSeq = Clips[static_cast<int32>(EFFDrakeAnimState::Idle)];
 	}
-	if (!IsValid(CurSeq))
+	if (!IsValid(CurSeq) || (TargetSkeleton != nullptr && CurSeq->GetSkeleton() != TargetSkeleton))
 	{
 		Output.ResetToRefPose();
 		return true;
@@ -635,7 +691,8 @@ bool FFFDrakeAnimInstanceProxy::Evaluate(FPoseContext& Output)
 		: 1.0f;
 
 	UAnimSequence* PrevSeq = Clips[static_cast<int32>(PrevState)];
-	if (RawAlpha >= 0.999f || !IsValid(PrevSeq) || PrevState == CurrentState)
+	const bool bPrevCompatible = IsValid(PrevSeq) && (TargetSkeleton == nullptr || PrevSeq->GetSkeleton() == TargetSkeleton);
+	if (RawAlpha >= 0.999f || !bPrevCompatible || PrevState == CurrentState)
 	{
 		FAnimationPoseData OutPoseData(Output);
 		CurSeq->GetAnimationPose(OutPoseData, FAnimExtractContext(static_cast<double>(CurrentTime), false));

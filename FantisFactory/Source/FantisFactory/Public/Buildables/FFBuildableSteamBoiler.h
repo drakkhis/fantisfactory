@@ -81,6 +81,8 @@ public:
  * Tier 7 Self-Fired Runic Aether-Core Boiler Mk.3 (AFFBuildableArcaneBoiler).
  * Concentrates solid fuels or Aether Ley-Cells with Pure Spring Water to generate 300 m^3/min
  * Superheated Steam (0.25 MJ/L = 1,250 MW) with +25.0% (5/4x) thermal recovery and 0 MW dead-start draw.
+ * Exposes twin water feed ports (WaterInput0 + WaterInput1, up to 1,200 m^3/min combined intake)
+ * so overclocking above 100% is not bottlenecked by a single Mk.2 pipe ceiling.
  */
 UCLASS()
 class FANTISFACTORY_API AFFBuildableArcaneBoiler : public AFFBuildableSteamBoiler
@@ -90,5 +92,16 @@ class FANTISFACTORY_API AFFBuildableArcaneBoiler : public AFFBuildableSteamBoile
 public:
 	AFFBuildableArcaneBoiler();
 
+	virtual void BeginPlay() override;
+
 	static void ConfigureArcaneCDOVisuals();
+
+protected:
+	virtual bool AssignInputAccessIndices(TSubclassOf<UFGRecipe> recipe) override;
+
+	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|SteamPower")
+	TObjectPtr<UFGPipeConnectionFactory> mWaterInput2;
+
+private:
+	void SyncDualWaterInputAccessIndices();
 };

@@ -13,9 +13,10 @@ Procedural Blender 5.3.0 generator for Tier 6 & Tier 7 Pipe-Network Steam Power 
        - Flywheel Mount:   (-2.60, +0.20, 3.10)  -> UE (-260,  -20, 310), YZ plane Roll spin
   3. SM_FF_ArcaneBoiler (Tier 7 - AFFBuildableArcaneBoiler)
        - Envelope ~15.3m x 17.6m x 22.8m, 4 SOCKET_foot_01..04 at (+-6.40, +-6.80, 1.00)
-       - Belt Fuel Input:  (-4.00, -8.60, 1.00)  -> UE (-400, +860, 100)
-       - Pipe Water Input: (+4.00, -8.60, 1.75)  -> UE (+400, +860, 175)
-       - Pipe Steam Out:   ( 0.00, +8.60, 1.75)  -> UE (   0, -860, 175)
+       - Belt Fuel Input:    (-4.00, -8.60, 1.00)  -> UE (-400, +860, 100)
+       - Pipe Water Input 0: (+4.00, -8.60, 1.75)  -> UE (+400, +860, 175)
+       - Pipe Water Input 1: ( 0.00, -8.60, 1.75)  -> UE (   0, +860, 175)
+       - Pipe Steam Out:     ( 0.00, +8.60, 1.75)  -> UE (   0, -860, 175)
   4. SM_FF_AstralSteamDynamo_Body + SM_FF_AstralSteamDynamo_Rotor (Tier 7 - 1,250 MW)
        - Envelope ~9.2m x 10.6m x 11.4m, 4 SOCKET_foot_01..04 at (+-3.80, +-4.30, 1.00)
        - Pipe Steam In:    ( 0.00, -5.10, 1.75)  -> UE (   0, +510, 175)
@@ -773,7 +774,7 @@ def build_arcane_boiler(skip_icons: bool = False) -> None:
     ab_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
     _build_arcane_boiler_bastions_and_hearths(parts, mats, export_col, ucx_out=ab_ucx_bmeshes)
 
-    # 2. Ports: Fuel Belt (-4.00, -8.60, 1.00), Water Pipe (+4.00, -8.60, 1.75), Steam Out (0.00, +8.60, 1.75)
+    # 2. Ports: Fuel Belt (-4.00, -8.60, 1.00), Dual Water Pipes (+4.00 & 0.00, -8.60, 1.75), Steam Out (0.00, +8.60, 1.75)
     _add_fuel_belt_hood(parts, "AB_FuelIn", (-4.00, -8.60, 1.00), mats, export_col, mithril, gold, void_offset=0.68)
     parts.append(_p("AB_HopperPlinth", mp.bm_box((-4.00, -7.15, 2.95), (2.20, 1.85, 1.35)), iron, export_col, 0.0))
     parts.append(_p("AB_HopperCup", mp.bm_frustum(3.60, 5.45, 1.28, 1.08, 0.88, 0.72, cx=-4.00, cy=-6.85), mithril, export_col, 0.0))
@@ -781,13 +782,27 @@ def build_arcane_boiler(skip_icons: bool = False) -> None:
     parts.append(_p("AB_HopperChute", mp.bm_beam((-4.00, -6.20, 4.95), (-4.00, -4.60, 4.45), 0.78, 0.68), iron, export_col, 0.0))
 
     _add_high_pressure_pipe_port(parts, "AB_WaterIn", (+4.00, -8.60, 1.75), -1.0, mats, export_col, gold, mithril, ped_w=1.65)
+    _add_high_pressure_pipe_port(parts, "AB_WaterIn2", (0.00, -8.60, 1.75), -1.0, mats, export_col, gold, mithril, ped_w=1.65)
     _add_high_pressure_pipe_port(parts, "AB_SteamOut", (0.00, +8.60, 1.75), +1.0, mats, export_col, gold, mithril, ped_w=1.80)
 
-    # Water distribution manifold + Clean Over-Deck Y-Split Copper Risers (zero wall clipping!)
+    # Dual-intake water distribution manifold + Clean Over-Deck Copper Risers (zero wall/gauge clipping!)
     parts.append(_p("AB_WaterValveChest", mp.bm_box((+4.00, -7.30, 1.85), (1.42, 1.28, 1.10)), brass, export_col, 0.012))
-    mp.add_handwheel_valve(parts, "AB_WaterValve", (+3.12, -7.30, 1.85), "-X", 0.44, gold, brass, export_col)
+    mp.add_handwheel_valve(parts, "AB_WaterValve", (+4.88, -7.30, 1.85), "+X", 0.44, gold, brass, export_col)
+    parts.append(_p("AB_WaterValveChest2", mp.bm_box((0.00, -7.30, 1.85), (1.42, 1.28, 1.10)), brass, export_col, 0.0))
+    mp.add_handwheel_valve(parts, "AB_WaterValve2", (-0.88, -7.30, 1.85), "-X", 0.44, gold, brass, export_col)
+    # Horizontal balance header joining WaterIn2 (0.00) and WaterIn (+4.00) cleanly across front intake gallery
+    parts.append(_p("AB_WaterHeaderPipe", mp.bm_cylinder((+2.00, -7.30, 1.85), 0.24, 2.75, 8, "X"), copper, export_col, 0.0, sharp_deg=45.0))
+    parts.append(_p("AB_WaterHeaderCollar", mp.bm_tube_ring((+2.00, -7.30, 1.85), 0.34, 0.22, 0.24, 8, "X"), gold, export_col, 0.0, sharp_deg=45.0))
+    # Primary + Secondary copper risers feeding twin flanking drums via unified upper manifold
     parts.append(_p("AB_WaterTrunkPipe", mp.bm_cylinder((+4.00, -7.15, 3.55), 0.26, 2.95, 10, "Z"), copper, export_col, 0.0, sharp_deg=45.0))
     parts.append(_p("AB_WaterSplitterBox", mp.bm_box((+4.00, -7.00, 4.95), (0.85, 0.85, 0.72)), gold, export_col, 0.0))
+    parts.append(_p("AB_WaterRiser2", mp.bm_curved_pipe(
+        [(0.00, -7.20, 2.25), (0.00, -7.15, 3.65), (0.00, -6.45, 4.55), (0.00, -5.85, 4.85)],
+        0.24,
+        segs=6,
+        collar_indices=[1],
+    ), copper, export_col, 0.0, sharp_deg=45.0))
+    parts.append(_p("AB_WaterTeeCenter", mp.bm_box((0.00, -5.85, 4.85), (0.72, 0.72, 0.64)), gold, export_col, 0.0))
     water_riser_paths = [
         ("+4.25", [(+4.00, -6.85, 4.95), (+4.15, -5.85, 5.35), (+4.25, -4.85, 5.85), (+4.25, -3.95, 6.20)]),
         ("-4.25", [(+4.00, -6.85, 4.95), (+2.20, -5.85, 4.85), (-2.20, -5.85, 4.85), (-4.25, -4.85, 5.75), (-4.25, -3.95, 6.20)]),
@@ -932,7 +947,7 @@ def build_arcane_boiler(skip_icons: bool = False) -> None:
             sharp_deg=45.0,
         ))
 
-    _check_budget("SM_FF_ArcaneBoiler", parts, 12000)
+    _check_budget("SM_FF_ArcaneBoiler", parts, 13000)
 
     ucx_boxes = [
         ("UCX_SM_FF_ArcaneBoiler_01", (0.0, 0.0, 2.23), (14.40, 15.60, 4.46)),
@@ -1367,11 +1382,14 @@ def main() -> int:
         d.mkdir(parents=True, exist_ok=True)
 
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    only_arcane = "--only-arcane-boiler" in argv
     only_mk3 = "--only-mk3" in argv
     only_boilers = "--only-boilers" in argv
     only_railed = "--only-railed" in argv
     skip_icons = "--skip-icons" in argv
-    if only_railed:
+    if only_arcane:
+        build_arcane_boiler(skip_icons=skip_icons)
+    elif only_railed:
         build_mithril_boiler(skip_icons=skip_icons)
         build_mithril_turbine(skip_icons=skip_icons)
         build_arcane_boiler(skip_icons=skip_icons)

@@ -1,33 +1,52 @@
 {
   "icons": [
-    {"name": "T_FF_PioneerTorso_BC", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerTorso_BC.png", "kind": "srgb"},
-    {"name": "T_FF_PioneerTorso_N", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerTorso_N.png", "kind": "normal"},
-    {"name": "T_FF_PioneerTorso_MREA", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerTorso_MREA.png", "kind": "orm"},
-    {"name": "T_FF_PioneerTorso_IDMask", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerTorso_IDMask.png", "kind": "orm"},
-
-    {"name": "T_FF_PioneerLegs_BC", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerLegs_BC.png", "kind": "srgb"},
-    {"name": "T_FF_PioneerLegs_N", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerLegs_N.png", "kind": "normal"},
-    {"name": "T_FF_PioneerLegs_MREA", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerLegs_MREA.png", "kind": "orm"},
-    {"name": "T_FF_PioneerLegs_IDMask", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerLegs_IDMask.png", "kind": "orm"},
-
-    {"name": "T_FF_PioneerBoots_BC", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerBoots_BC.png", "kind": "srgb"},
-    {"name": "T_FF_PioneerBoots_N", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerBoots_N.png", "kind": "normal"},
-    {"name": "T_FF_PioneerBoots_MREA", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerBoots_MREA.png", "kind": "orm"},
-    {"name": "T_FF_PioneerBoots_IDMask", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerBoots_IDMask.png", "kind": "orm"},
-
-    {"name": "T_FF_PioneerBackpack_BC", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerBackpack_BC.png", "kind": "srgb"},
-    {"name": "T_FF_PioneerBackpack_N", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerBackpack_N.png", "kind": "normal"},
-    {"name": "T_FF_PioneerBackpack_MREA", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerBackpack_MREA.png", "kind": "orm"},
-    {"name": "T_FF_PioneerBackpack_IDMask", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerBackpack_IDMask.png", "kind": "orm"},
-
-    {"name": "T_FF_PioneerHazmatTorso_BC", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatTorso_BC.png", "kind": "srgb"},
-    {"name": "T_FF_PioneerHazmatTorso_N", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatTorso_N.png", "kind": "normal"},
-    {"name": "T_FF_PioneerHazmatTorso_MREA", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatTorso_MREA.png", "kind": "orm"},
-    {"name": "T_FF_PioneerHazmatTorso_IDMask", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatTorso_IDMask.png", "kind": "orm"},
-
-    {"name": "T_FF_PioneerHazmatLegs_BC", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatLegs_BC.png", "kind": "srgb"},
-    {"name": "T_FF_PioneerHazmatLegs_N", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatLegs_N.png", "kind": "normal"},
-    {"name": "T_FF_PioneerHazmatLegs_MREA", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatLegs_MREA.png", "kind": "orm"},
-    {"name": "T_FF_PioneerHazmatLegs_IDMask", "dest_folder": "/FantisFactory/Character/Pioneer/Textures", "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatLegs_IDMask.png", "kind": "orm"}
+    {
+      "name": "T_FF_PioneerHazmatTorso_BC",
+      "dest_folder": "/FantisFactory/Character/Pioneer/Textures",
+      "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatTorso_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PioneerHazmatTorso_N",
+      "dest_folder": "/FantisFactory/Character/Pioneer/Textures",
+      "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatTorso_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PioneerHazmatTorso_MREA",
+      "dest_folder": "/FantisFactory/Character/Pioneer/Textures",
+      "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatTorso_MREA.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PioneerHazmatTorso_IDMask",
+      "dest_folder": "/FantisFactory/Character/Pioneer/Textures",
+      "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatTorso_IDMask.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PioneerHazmatLegs_BC",
+      "dest_folder": "/FantisFactory/Character/Pioneer/Textures",
+      "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatLegs_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PioneerHazmatLegs_N",
+      "dest_folder": "/FantisFactory/Character/Pioneer/Textures",
+      "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatLegs_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PioneerHazmatLegs_MREA",
+      "dest_folder": "/FantisFactory/Character/Pioneer/Textures",
+      "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatLegs_MREA.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PioneerHazmatLegs_IDMask",
+      "dest_folder": "/FantisFactory/Character/Pioneer/Textures",
+      "file": "assets/textures/ue_ready/pioneer/T_FF_PioneerHazmatLegs_IDMask.png",
+      "kind": "orm"
+    }
   ]
 }

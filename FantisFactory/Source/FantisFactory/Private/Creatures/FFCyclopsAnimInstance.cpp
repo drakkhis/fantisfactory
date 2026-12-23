@@ -179,9 +179,11 @@ void FFFCyclopsAnimInstanceProxy::Initialize(UAnimInstance* InAnimInstance)
 
 	if (UFFCyclopsAnimInstance* Typed = Cast<UFFCyclopsAnimInstance>(InAnimInstance))
 	{
+		Typed->CachedClips.SetNumZeroed(kNumStates);
 		for (int32 i = 0; i < kNumStates; ++i)
 		{
 			Clips[i] = Loaded.IsValidIndex(i) ? Loaded[i] : nullptr;
+			Typed->CachedClips[i] = Clips[i];
 		}
 	}
 
@@ -207,6 +209,24 @@ void FFFCyclopsAnimInstanceProxy::Initialize(UAnimInstance* InAnimInstance)
 	}
 }
 
+void FFFCyclopsAnimInstanceProxy::Uninitialize(UAnimInstance* InAnimInstance)
+{
+	for (int32 i = 0; i < kNumStates; ++i)
+	{
+		Clips[i] = nullptr;
+	}
+	FAnimInstanceProxy::Uninitialize(InAnimInstance);
+}
+
+void FFFCyclopsAnimInstanceProxy::AddReferencedObjects(UAnimInstance* InAnimInstance, FReferenceCollector& Collector)
+{
+	FAnimInstanceProxy::AddReferencedObjects(InAnimInstance, Collector);
+	for (int32 i = 0; i < kNumStates; ++i)
+	{
+		Collector.AddReferencedObject(Clips[i]);
+	}
+}
+
 void FFFCyclopsAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const float DeltaSeconds)
 {
 	FAnimInstanceProxy::PreUpdate(InAnimInstance, DeltaSeconds);
@@ -216,9 +236,18 @@ void FFFCyclopsAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const
 	{
 		TArray<UAnimSequence*> Loaded;
 		UFFCyclopsAnimInstance::LoadAllCyclopsAnims(Loaded);
+		UFFCyclopsAnimInstance* Typed = Cast<UFFCyclopsAnimInstance>(InAnimInstance);
+		if (Typed)
+		{
+			Typed->CachedClips.SetNumZeroed(kNumStates);
+		}
 		for (int32 i = 0; i < kNumStates; ++i)
 		{
 			Clips[i] = Loaded.IsValidIndex(i) ? Loaded[i] : nullptr;
+			if (Typed)
+			{
+				Typed->CachedClips[i] = Clips[i];
+			}
 		}
 	}
 
@@ -432,12 +461,28 @@ void FFFCyclopsAnimInstanceProxy::PreUpdate(UAnimInstance* InAnimInstance, const
 
 bool FFFCyclopsAnimInstanceProxy::Evaluate(FPoseContext& Output)
 {
+	auto SanitizeOutputPose = [&Output]()
+	{
+		const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+		for (FCompactPoseBoneIndex Idx : Output.Pose.ForEachBoneIndex())
+		{
+			FTransform& Tf = Output.Pose[Idx];
+			const FVector Sc = Tf.GetScale3D();
+			if (!Tf.IsValid() || !FMath::IsFinite(Tf.GetTranslation().X) || !FMath::IsFinite(Sc.X) || Sc.GetAbsMin() < 0.05)
+			{
+				Tf = Bones.GetRefPoseTransform(Idx);
+			}
+		}
+		Output.Pose.NormalizeRotations();
+	};
+
+	const USkeleton* TargetSkeleton = Output.Pose.GetBoneContainer().GetSkeletonAsset();
 	UAnimSequence* CurSeq = Clips[static_cast<int32>(CurrentState)];
-	if (!IsValid(CurSeq))
+	if (!IsValid(CurSeq) || (TargetSkeleton != nullptr && CurSeq->GetSkeleton() != TargetSkeleton))
 	{
 		CurSeq = Clips[static_cast<int32>(EFFCyclopsAnimState::Idle)];
 	}
-	if (!IsValid(CurSeq))
+	if (!IsValid(CurSeq) || (TargetSkeleton != nullptr && CurSeq->GetSkeleton() != TargetSkeleton))
 	{
 		Output.ResetToRefPose();
 		return true;
@@ -448,10 +493,12 @@ bool FFFCyclopsAnimInstanceProxy::Evaluate(FPoseContext& Output)
 		: 1.0f;
 
 	UAnimSequence* PrevSeq = Clips[static_cast<int32>(PrevState)];
-	if (RawAlpha >= 0.999f || !IsValid(PrevSeq) || PrevState == CurrentState)
+	const bool bPrevCompatible = IsValid(PrevSeq) && (TargetSkeleton == nullptr || PrevSeq->GetSkeleton() == TargetSkeleton);
+	if (RawAlpha >= 0.999f || !bPrevCompatible || PrevState == CurrentState)
 	{
 		FAnimationPoseData OutPoseData(Output);
 		CurSeq->GetAnimationPose(OutPoseData, FAnimExtractContext(static_cast<double>(CurrentTime), false));
+		SanitizeOutputPose();
 		return true;
 	}
 
@@ -476,5 +523,6 @@ bool FFFCyclopsAnimInstanceProxy::Evaluate(FPoseContext& Output)
 
 	FAnimationPoseData OutPoseData(Output);
 	FAnimationRuntime::BlendTwoPosesTogether(CurPoseData, PrevPoseData, SmoothAlpha, OutPoseData);
+	SanitizeOutputPose();
 	return true;
 }

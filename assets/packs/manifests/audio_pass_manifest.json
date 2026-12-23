@@ -78,30 +78,6 @@
       "sound_group": "SOUNDGROUP_EFFECTS"
     },
     {
-      "name": "SW_FF_Axe_Swing_01",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
-      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_Swing_01.wav",
-      "looping": false,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Axe_Swing_02",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
-      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_Swing_02.wav",
-      "looping": false,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Axe_Swing_03",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
-      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_Swing_03.wav",
-      "looping": false,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
       "name": "SW_FF_Axe_ChopWood_01",
       "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
       "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_ChopWood_01.wav",
@@ -174,54 +150,6 @@
       "sound_group": "SOUNDGROUP_EFFECTS"
     },
     {
-      "name": "SW_FF_Hearth_Burn_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Hearth_Burn_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Bloomery_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Bloomery_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Bloomery_Idle_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Bloomery_Idle_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Sawmill_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Sawmill_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_TimberAuger_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_TimberAuger_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_HandDredge_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_HandDredge_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
       "name": "SW_FF_Windmill_Timber_Loop",
       "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
       "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Windmill_Timber_Loop.wav",
@@ -238,25 +166,9 @@
       "sound_group": "SOUNDGROUP_EFFECTS"
     },
     {
-      "name": "SW_FF_Study_Idle_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Study_Idle_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
       "name": "SW_FF_Study_Complete",
       "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
       "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Study_Complete.wav",
-      "looping": false,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Spire_SendOff",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Spire_SendOff.wav",
       "looping": false,
       "compression_quality": 55,
       "sound_group": "SOUNDGROUP_EFFECTS"
@@ -310,30 +222,6 @@
       "sound_group": "SOUNDGROUP_EFFECTS"
     },
     {
-      "name": "SW_FF_Mason_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Mason_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_GuildKiln_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_GuildKiln_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_GuildKiln_Idle_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_GuildKiln_Idle_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
       "name": "SW_FF_Catapult_Launch",
       "dest_folder": "/FantisFactoryMedia/Audio/SFX/Logistics",
       "wav": "assets/audio/sfx_mastered/Logistics/SW_FF_Catapult_Launch.wav",
@@ -350,121 +238,9 @@
       "sound_group": "SOUNDGROUP_EFFECTS"
     },
     {
-      "name": "SW_FF_Belt_WoodRollers_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Logistics",
-      "wav": "assets/audio/sfx_mastered/Logistics/SW_FF_Belt_WoodRollers_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Belt_IronRiveted_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Logistics",
-      "wav": "assets/audio/sfx_mastered/Logistics/SW_FF_Belt_IronRiveted_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Foundry_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Foundry_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_WaterWheel_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_WaterWheel_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_SteamBoiler_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_SteamBoiler_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_SteamBoiler_Idle_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_SteamBoiler_Idle_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_SteamTurbine_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_SteamTurbine_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
       "name": "SW_FF_Windmill_Masonry_Loop",
       "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
       "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Windmill_Masonry_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_ClockworkPump_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_ClockworkPump_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_ClockworkAssembler_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_ClockworkAssembler_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_DeepDrill_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_DeepDrill_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_AetherCapacitor_Idle_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_AetherCapacitor_Idle_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_PneumaticTube_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Logistics",
-      "wav": "assets/audio/sfx_mastered/Logistics/SW_FF_PneumaticTube_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_PneumaticIntake_Whoosh",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Logistics",
-      "wav": "assets/audio/sfx_mastered/Logistics/SW_FF_PneumaticIntake_Whoosh.wav",
-      "looping": false,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Belt_Clockwork_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Logistics",
-      "wav": "assets/audio/sfx_mastered/Logistics/SW_FF_Belt_Clockwork_Loop.wav",
       "looping": true,
       "compression_quality": 55,
       "sound_group": "SOUNDGROUP_EFFECTS"
@@ -529,14 +305,6 @@
       "name": "SW_FF_Grimoire_Equip",
       "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
       "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Grimoire_Equip.wav",
-      "looping": false,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Grimoire_Charge",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
-      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Grimoire_Charge.wav",
       "looping": false,
       "compression_quality": 55,
       "sound_group": "SOUNDGROUP_EFFECTS"
@@ -614,214 +382,6 @@
       "sound_group": "SOUNDGROUP_EFFECTS"
     },
     {
-      "name": "SW_FF_LeyExtractor_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_LeyExtractor_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Alembic_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Alembic_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Alembic_Idle_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Alembic_Idle_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Bottler_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Bottler_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_AetherEngine_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_AetherEngine_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_GeothermalTap_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_GeothermalTap_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_ScryingSpire_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_ScryingSpire_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_PowerAugmenter_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_PowerAugmenter_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Calcinator_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Calcinator_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Calcinator_Idle_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Calcinator_Idle_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_ManaReactor_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_ManaReactor_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_ManaReactor_Idle_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_ManaReactor_Idle_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Rookery_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Rookery_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Rookery_Idle_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Rookery_Idle_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_LeyResonator_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_LeyResonator_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_LeyWellTap_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_LeyWellTap_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_DeepBoreMk3_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_DeepBoreMk3_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Monolith_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Monolith_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Monolith_Idle_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Monolith_Idle_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_CelestialAltar_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_CelestialAltar_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_CelestialAltar_Idle_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_CelestialAltar_Idle_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_SingularityForge_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_SingularityForge_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_SingularityForge_Idle_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_SingularityForge_Idle_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_AstralGate_Active_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_AstralGate_Active_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_AstralGate_Idle_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
-      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_AstralGate_Idle_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_Belt_Arcane_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Logistics",
-      "wav": "assets/audio/sfx_mastered/Logistics/SW_FF_Belt_Arcane_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
       "name": "SW_FF_WardingRod_Equip",
       "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
       "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_WardingRod_Equip.wav",
@@ -834,46 +394,6 @@
       "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
       "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_WardingRod_Strike.wav",
       "looping": false,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_ThunderMaul_Equip",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
-      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_ThunderMaul_Equip.wav",
-      "looping": false,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_ThunderMaul_Strike",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
-      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_ThunderMaul_Strike.wav",
-      "looping": false,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_SteamSaw_Equip",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
-      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_SteamSaw_Equip.wav",
-      "looping": false,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_SteamSaw_Idle_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
-      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_SteamSaw_Idle_Loop.wav",
-      "looping": true,
-      "compression_quality": 55,
-      "sound_group": "SOUNDGROUP_EFFECTS"
-    },
-    {
-      "name": "SW_FF_SteamSaw_Cut_Loop",
-      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
-      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_SteamSaw_Cut_Loop.wav",
-      "looping": true,
       "compression_quality": 55,
       "sound_group": "SOUNDGROUP_EFFECTS"
     },

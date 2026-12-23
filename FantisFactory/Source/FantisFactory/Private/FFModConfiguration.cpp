@@ -63,6 +63,25 @@ UConfigPropertyBool* MakeBoolProperty(
 	RootSection->SectionProperties.Add(Key, Prop);
 	return Prop;
 }
+
+FText GetPioneerOutfitStyleDisplayName(int32 Index)
+{
+	switch (static_cast<EFFPioneerOutfitStyle>(Index))
+	{
+	case EFFPioneerOutfitStyle::GuildApprentice:
+		return NSLOCTEXT("FantisFactory", "Outfit_GuildApprentice", "Guild Apprentice");
+	case EFFPioneerOutfitStyle::SteampunkArtificer:
+		return NSLOCTEXT("FantisFactory", "Outfit_SteampunkArtificer", "Steampunk Artificer");
+	case EFFPioneerOutfitStyle::IroncladKnight:
+		return NSLOCTEXT("FantisFactory", "Outfit_IroncladKnight", "Ironclad Guild Knight");
+	case EFFPioneerOutfitStyle::ArcaneArchmage:
+		return NSLOCTEXT("FantisFactory", "Outfit_ArcaneArchmage", "High Arcane Archmage (Default)");
+	case EFFPioneerOutfitStyle::SleekTunicOnly:
+		return NSLOCTEXT("FantisFactory", "Outfit_SleekTunicOnly", "Classic Pioneer Suit (No 3D Armor)");
+	default:
+		return FText::AsNumber(Index);
+	}
+}
 } // namespace
 
 UFFModConfiguration::UFFModConfiguration()
@@ -78,6 +97,13 @@ UFFModConfiguration::UFFModConfiguration()
 
 void UFFModConfiguration::EnsureInitialized()
 {
+	// Register runtime display names so Shipping builds (where UMETA DisplayName metadata is stripped)
+	// show the authored dropdown labels in SML Mod Options instead of raw C++ enumerator names.
+	if (UEnum* OutfitEnum = StaticEnum<EFFPioneerOutfitStyle>())
+	{
+		OutfitEnum->SetEnumDisplayNameFn(&GetPioneerOutfitStyleDisplayName);
+	}
+
 	UFFModConfiguration* CDO = GetMutableDefault<UFFModConfiguration>();
 	if (!CDO)
 	{

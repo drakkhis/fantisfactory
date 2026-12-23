@@ -57,10 +57,12 @@
 #include "Patching/NativeHookManager.h"
 #include "Registry/ModContentRegistry.h"
 #include "Resources/FGItemDescriptor.h"
+#include "Resources/FGResourceDescriptor.h"
 #include "Unlocks/FGUnlock.h"
 #include "Unlocks/FGUnlockGiveItem.h"
 #include "Unlocks/FGUnlockInfoOnly.h"
 #include "Unlocks/FGUnlockRecipe.h"
+#include "Unlocks/FGUnlockScannableResource.h"
 #include "Unlocks/FGUnlockSchematic.h"
 #include "UObject/Package.h"
 #include "UObject/UObjectGlobals.h"
@@ -176,6 +178,7 @@ struct FFFTollTipEntry
 };
 
 TMap<TWeakObjectPtr<UObject>, FFFTollTipEntry> GTooltipEntries;
+TSet<TWeakObjectPtr<UFGSchematic>> GPatchedSchematics;
 TMap<TWeakObjectPtr<UFGSchematic>, TWeakObjectPtr<UClass>> GShopSyncedSchematics;
 
 FText FormatTooltipText(const FFFTollTipEntry& Entry, const bool bShowVanillaNames)
@@ -498,10 +501,12 @@ void FFantisProgressionPatcher::SetSchematicCostAndMetadata(
 	if (DisplayName && DisplayName[0] != TEXT('\0'))
 	{
 		SchemCDO->mDisplayName = FText::FromString(DisplayName);
+		GPatchedSchematics.Add(SchemCDO);
 	}
 	if (Description && Description[0] != TEXT('\0'))
 	{
 		SchemCDO->mDescription = FText::FromString(Description);
+		GPatchedSchematics.Add(SchemCDO);
 	}
 	if (TimeToComplete >= 0.0f)
 	{
@@ -552,6 +557,65 @@ void FFantisProgressionPatcher::AppendRecipeUnlockToSchematic(
 	if (NewUnlock)
 	{
 		NewUnlock->mRecipes.AddUnique(RecipeClass);
+		FFantisFactoryModule::KeepAssetAlive(NewUnlock);
+		SchemCDO->mUnlocks.Add(NewUnlock);
+	}
+}
+
+void FFantisProgressionPatcher::AppendScannableResourceUnlockToSchematic(
+	const TCHAR* SchematicPath,
+	UClass* UnlockScannableBPClass,
+	const TCHAR* ResourceDescPath,
+	const TCHAR* Label)
+{
+	UClass* SchemClass = LoadGenericClass(SchematicPath, UFGSchematic::StaticClass(), Label);
+	UClass* ResClass = LoadGenericClass(ResourceDescPath, UFGResourceDescriptor::StaticClass(), Label);
+	if (!SchemClass || !ResClass)
+	{
+		return;
+	}
+	UFGSchematic* SchemCDO = Cast<UFGSchematic>(SchemClass->GetDefaultObject());
+	if (!SchemCDO)
+	{
+		return;
+	}
+	const TSubclassOf<UFGResourceDescriptor> ResSub(ResClass);
+	const FScannableResourcePair Pair(ResSub, EResourceNodeType::Node);
+
+	auto AddPairUnique = [&](UFGUnlockScannableResource* ScanUnlock)
+	{
+		bool bFoundPair = false;
+		for (const FScannableResourcePair& Existing : ScanUnlock->mResourcePairsToAddToScanner)
+		{
+			if (Existing.ResourceDescriptor == Pair.ResourceDescriptor
+				&& Existing.ResourceNodeType == Pair.ResourceNodeType)
+			{
+				bFoundPair = true;
+				break;
+			}
+		}
+		if (!bFoundPair)
+		{
+			ScanUnlock->mResourcePairsToAddToScanner.Add(Pair);
+		}
+		ScanUnlock->mResourcesToAddToScanner.AddUnique(ResSub);
+	};
+
+	for (TObjectPtr<UFGUnlock>& Unlock : SchemCDO->mUnlocks)
+	{
+		if (UFGUnlockScannableResource* ScanUnlock = Cast<UFGUnlockScannableResource>(Unlock.Get()))
+		{
+			AddPairUnique(ScanUnlock);
+			return;
+		}
+	}
+	UClass* UnlockClass = IsValid(UnlockScannableBPClass)
+		? UnlockScannableBPClass
+		: UFGUnlockScannableResource::StaticClass();
+	UFGUnlockScannableResource* NewUnlock = NewObject<UFGUnlockScannableResource>(SchemCDO, UnlockClass);
+	if (NewUnlock)
+	{
+		AddPairUnique(NewUnlock);
 		FFantisFactoryModule::KeepAssetAlive(NewUnlock);
 		SchemCDO->mUnlocks.Add(NewUnlock);
 	}
@@ -5824,10 +5888,10 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Clean Mithril Pipe Mk.2"),
 		  TEXT("Seamless mithril-banded high-pressure conduit rated to 600 m3/min without external flow sight rings."),
 		  TEXT("Build_PipelineMK2_NoIndicator") },
-		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipePumpMk2/Build_PipelinePumpMk2.Build_PipelinePumpMk2_C"),
+		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipePumpMk2/Build_PipelinePumpMK2.Build_PipelinePumpMK2_C"),
 		  TEXT("Arcane Pressure Pump Mk.2"),
 		  TEXT("Mithril-and-crystal pressure booster restoring up to 50 m of upward head pressure along high-flow pipelines."),
-		  TEXT("Build_PipelinePumpMk2") },
+		  TEXT("Build_PipelinePumpMK2") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/BlueprintDesigner/Build_BlueprintDesigner_MK2.Build_BlueprintDesigner_MK2_C"),
 		  TEXT("Grand Drafting Hall Mk.2"),
 		  TEXT("Expanded 5x5x5 foundation guild design floor anchored by an illuminated Drafting Lectern for recording larger modular workshops."),
@@ -6778,15 +6842,32 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 
 	const TSubclassOf<UFGRecipe> ManufacturerRecipeClass = LoadRecipeClass(kRecipeManufacturerPath, TEXT("Recipe_ManufacturerMk1"));
 	const TSubclassOf<UFGRecipe> CircuitBoardRecipeClass = LoadRecipeClass(kRecipeCircuitBoardPath, TEXT("Recipe_CircuitBoard"));
+	const TSubclassOf<UFGRecipe> IngotCateriumRecipeClass = LoadRecipeClass(
+		TEXT("/Game/FactoryGame/Recipes/Smelter/Recipe_IngotCaterium.Recipe_IngotCaterium_C"),
+		TEXT("Recipe_IngotCaterium"));
+	const TSubclassOf<UFGRecipe> QuickwireRecipeClass = LoadRecipeClass(
+		TEXT("/Game/FactoryGame/Recipes/Constructor/Recipe_Quickwire.Recipe_Quickwire_C"),
+		TEXT("Recipe_Quickwire"));
 	const TSubclassOf<UFGRecipe> kSchematic4_1AddedUnlocks[] = {
 		URecipe_FF_ConjuredTimber::StaticClass(),
 		ManufacturerRecipeClass,
 		CircuitBoardRecipeClass,
+		IngotCateriumRecipeClass,
+		QuickwireRecipeClass,
 	};
 	for (const TSubclassOf<UFGRecipe>& UnlockCls : kSchematic4_1AddedUnlocks)
 	{
 		AppendRecipeUnlockToSchematic(kSchematic4_1Path, UnlockRecipeBPClass, UnlockCls, TEXT("Schematic_4-1_Unlock"));
 	}
+	UClass* UnlockScannableBPClass = LoadGenericClass(
+		TEXT("/Game/FactoryGame/Unlocks/BP_UnlockScannableResource.BP_UnlockScannableResource_C"),
+		UFGUnlockScannableResource::StaticClass(),
+		TEXT("BP_UnlockScannableResource"));
+	AppendScannableResourceUnlockToSchematic(
+		kSchematic4_1Path,
+		UnlockScannableBPClass,
+		TEXT("/Game/FactoryGame/Resource/RawResources/OreGold/Desc_OreGold.Desc_OreGold_C"),
+		TEXT("Schematic_4-1_UnlockSunGoldScan"));
 
 	// Re-recipe Clockwork Cogitator (Desc_CircuitBoard) to Sun-Gold Wire + Boiler Plates (eliminating Tier 5 Plastic)
 	ApplyPartRecipe(
@@ -6807,7 +6888,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 
 	ApplyMilestone(kSchematic4_1Path,
 		TEXT("High Clockwork & Grand Assembly"),
-		TEXT("Unlocks the four-input Clockwork Grand Assembler, Conjured Timber Planks automation, Clockwork Cogitators, Deep-Core Drills, Mortared Steel Beams, Mainspring Drums, Clockwork Escapements, and Astral Astrolabes."),
+		TEXT("Attunes your Dowsing Compass to Sun-Gold Ore and unlocks Sun-Gold Ingots, Sun-Gold Wire, the four-input Clockwork Grand Assembler, Conjured Timber Planks automation, Clockwork Cogitators, Deep-Core Drills, Mortared Steel Beams, Mainspring Drums, Clockwork Escapements, and Astral Astrolabes."),
 		{ { kDescSteelPipePath, TEXT("Desc_SteelPipe"), 100 }, { kDescModularFramePath, TEXT("Desc_ModularFrame"), 100 }, { kDescRotorPath, TEXT("Desc_Rotor"), 200 }, { kDescCementPath, TEXT("Desc_Cement"), 500 } },
 		240.0f, TEXT("Schematic_4-1"));
 	ApplyMilestone(kSchematic4_3Path,
@@ -6985,7 +7066,6 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		URecipe_FF_MithrilSteamTurbine::StaticClass(),
 		URecipe_FF_SuperSteamMk2_Coal::StaticClass(),
 		URecipe_FF_SuperSteamMk2_Cinder::StaticClass(),
-		URecipe_FF_SuperSteamMk2_CompactedCoal::StaticClass(),
 		URecipe_FF_SuperSteam_BrassTubing::StaticClass() })
 	{
 		AppendRecipeUnlockToSchematic(
@@ -7050,7 +7130,6 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		URecipe_FF_AstralSteamDynamo::StaticClass(),
 		URecipe_FF_SuperSteamMk3_Coal::StaticClass(),
 		URecipe_FF_SuperSteamMk3_Cinder::StaticClass(),
-		URecipe_FF_SuperSteamMk3_CompactedCoal::StaticClass(),
 		URecipe_FF_SuperSteamMk3_LeyCell::StaticClass(),
 		URecipe_FF_SuperSteam_Vitriol::StaticClass() })
 	{
@@ -7348,7 +7427,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Opens dense high-heat alchemical fuel combinations for steam boilers and overland coaches."),
 		  TEXT("Research_Sulfur_ExperimentalPower") },
 		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_compactedCoal.Research_Sulfur_compactedCoal_C"), TEXT("Compacted Coal"),
-		  TEXT("Presses Anthracite Coal and Brimstone Ore into dense, clean-burning Compacted Coal fuel briquettes."),
+		  TEXT("Compresses Anthracite Coal and Brimstone Ore in a Cobble Gear-Mason into dense Compacted Coal briquettes for Firetube, Mithril, and Aether-Core Steam Boilers."),
 		  TEXT("Research_Sulfur_compactedCoal") },
 
 		// Temporal Leeches & Overclocking
@@ -7514,9 +7593,6 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Research/Caterium_RS/Research_Caterium_7_2.Research_Caterium_7_2_C"), TEXT("Geothermal Vent Tap"),
 		  TEXT("Unlocks the towering Geothermal Vent Tap to harvest steady subterranean geyser heat cleanly with zero fuel."),
 		  TEXT("Research_Caterium_7_2") },
-		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_compactedCoal.Research_Sulfur_CompactedCoal_C"), TEXT("Compacted Coal"),
-		  TEXT("Compresses Anthracite Coal and Brimstone Ore in a Cobble Gear-Mason into dense Compacted Coal briquettes for Firetube, Mithril, and Aether-Core Steam Boilers."),
-		  TEXT("Research_Sulfur_CompactedCoal") },
 		{ TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_3.Research_Sulfur_3_C"), TEXT("Smokeless Powder"),
 		  TEXT("Refines Blasting Powder with Crude Aether inside the Distillation Alembic to mill potent Smokeless Powder."),
 		  TEXT("Research_Sulfur_3") },
@@ -8168,12 +8244,12 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_ReinforcedIronPlate1.Schematic_Alternate_ReinforcedIronPlate1_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_ReinforcedIronPlate_1.Recipe_Alternate_ReinforcedIronPlate_1_C"),
 		  TEXT("Alternate: All-Iron Riveted Strapping"),
-		  TEXT("Rapidly fastens Riveted Iron Plates from Wrought Iron Plate and Iron Rivets & Bolts inside a Cobble Gear-Mason, eliminating Timber Planks entirely."),
+		  TEXT("Rapidly fastens Riveted Iron Plates at triple output speed from Wrought Iron Plates and Iron Rivets & Bolts inside a Cobble Gear-Mason."),
 		  TEXT("Alternate_ReinforcedIronPlate1") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_ReinforcedIronPlate2.Schematic_Alternate_ReinforcedIronPlate2_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_ReinforcedIronPlate_2.Recipe_Alternate_ReinforcedIronPlate_2_C"),
 		  TEXT("Alternate: Wire-Bound Iron Plating"),
-		  TEXT("Laces Wrought Iron Plates with Drawn Copper Wire inside a Cobble Gear-Mason to forge Riveted Iron Plates without Timber Planks or Iron Rivets & Bolts."),
+		  TEXT("Laces Wrought Iron Plates with Drawn Copper Wire inside a Cobble Gear-Mason to forge Riveted Iron Plates without Iron Rivets & Bolts."),
 		  TEXT("Alternate_ReinforcedIronPlate2") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_BoltedFrame.Schematic_Alternate_BoltedFrame_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_BoltedFrame.Recipe_Alternate_BoltedFrame_C"),
@@ -8561,7 +8637,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update9_Ingots/Schematic_Alternate_Quartz_Purified.Schematic_Alternate_Quartz_Purified_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update9_Ingots/Recipe_Alternate_Quartz_Purified.Recipe_Alternate_Quartz_Purified_C"),
 		  TEXT("Alternate: Starlight Purified Quartz"),
-		  TEXT("Washes Raw Quartz with Starlight Aqua Regia in a Distillation Alembic for crystal clarity and pure water return."),
+		  TEXT("Washes Raw Quartz with Starlight Aqua Regia in a Distillation Alembic for elevated Quartz Crystal yield alongside Quartz Solution byproduct."),
 		  TEXT("Alternate_Quartz_Purified") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update9_Ingots/Schematic_Alternate_Silica_Distilled.Schematic_Alternate_Silica_Distilled_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update9_Ingots/Recipe_Alternate_Silica_Distilled.Recipe_Alternate_Silica_Distilled_C"),
@@ -8611,7 +8687,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update4/Schematic_Alternate_HeatFusedFrame.Schematic_Alternate_HeatFusedFrame_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update4/Recipe_Alternate_HeatFusedFrame.Recipe_Alternate_HeatFusedFrame_C"),
 		  TEXT("Alternate: Vapor-Annealed Lattice Frame"),
-		  TEXT("Forges Sky-Silver Lattice Frames at accelerated rate inside a Calcinator using Starfire Elixir or Fuel Vapors alongside Aether Vapor."),
+		  TEXT("Forges Sky-Silver Lattice Frames at accelerated rate inside a Pressurized Alchemical Calcinator using Starlight Aqua Regia and Distilled Aether Spirits instead of Aether Vapor."),
 		  TEXT("Alternate_HeatFusedFrame") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update4/Schematic_Alternate_ElectricMotor.Schematic_Alternate_ElectricMotor_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update4/Recipe_Alternate_ElectricMotor.Recipe_Alternate_ElectricMotor_C"),
@@ -8626,7 +8702,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update4/Schematic_Alternate_TurboPressureMotor.Schematic_Alternate_TurboPressureMotor_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update4/Recipe_Alternate_TurboPressureMotor.Recipe_Alternate_TurboPressureMotor_C"),
 		  TEXT("Alternate: Pressurized Aether-Vortex Turbine"),
-		  TEXT("Drives Clockwork Escapements and Arcane Containment Cubes under raw Aether Vapor inside a Grand Assembler."),
+		  TEXT("Assembles Aether-Vortex Turbines from Clockwork Escapements, Mainspring Drums, Arcane Containment Cubes, and Pressurized Aether Vessels inside a Clockwork Grand Assembler."),
 		  TEXT("Alternate_TurboPressureMotor") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_UraniumCell1.Schematic_Alternate_UraniumCell1_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_UraniumCell_1.Recipe_Alternate_UraniumCell_1_C"),
@@ -8635,8 +8711,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Alternate_UraniumCell1") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_NuclearFuelRod1.Schematic_Alternate_NuclearFuelRod1_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_NuclearFuelRod_1.Recipe_Alternate_NuclearFuelRod_1_C"),
-		  TEXT("Alternate: Beacon-Warded Mana Rod"),
-		  TEXT("Encases Runed Void-Cells in Beacon Modules and Aetheric Control Rods in a Grand Assembler for superior Mana Rod efficiency."),
+		  TEXT("Alternate: Crystal-Warded Mana Rod"),
+		  TEXT("Encases Runed Void-Cells with Aetheric Control Rods, Crystal Oscillators, and Iron Gears inside a Clockwork Grand Assembler for superior Mana Rod efficiency."),
 		  TEXT("Alternate_NuclearFuelRod1") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update4/Schematic_Alternate_FertileUranium.Schematic_Alternate_FertileUranium_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update4/Recipe_Alternate_FertileUranium.Recipe_Alternate_FertileUranium_C"),
@@ -8661,7 +8737,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Alt_Tier9/Schematic_Alternate_IonizedFuel_Dark.Schematic_Alternate_IonizedFuel_Dark_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Alt_Tier9/Recipe_Alternate_IonizedFuel_Dark.Recipe_Alternate_IonizedFuel_Dark_C"),
 		  TEXT("Alternate: Void-Infused Celestial Plasma"),
-		  TEXT("Charges Bottled Starfire Elixir with Crystallized Void Spheres in a Singularity Forge to distill Celestial Plasma with Compacted Coal byproduct."),
+		  TEXT("Charges Bottled Starfire Elixir with Crystallized Void Spheres on a Celestial Transmutation Altar to distill Celestial Plasma with Compacted Coal byproduct."),
 		  TEXT("Alternate_IonizedFuel_Dark") },
 		{ TEXT("/Game/FactoryGame/Schematics/Alternate/Alt_Tier9/Schematic_Alternate_Diamond_Turbo.Schematic_Alternate_Diamond_Turbo_C"),
 		  TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Alt_Tier9/Recipe_Alternate_Diamond_Turbo.Recipe_Alternate_Diamond_Turbo_C"),
@@ -8711,6 +8787,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 				FFantisFactoryModule::KeepAssetAlive(SchemCDO);
 				SchemCDO->mDisplayName = FText::FromString(Alt.DisplayName);
 				SchemCDO->mDescription = FText::FromString(Alt.Description);
+				GPatchedSchematics.Add(SchemCDO);
 				++PatchedAltSchematics;
 			}
 		}
@@ -10632,6 +10709,7 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 
 		SchemCDO->mDisplayName = FText::FromString(Pack.DisplayName);
 		SchemCDO->mDescription = FText::FromString(Pack.Description);
+		GPatchedSchematics.Add(SchemCDO);
 
 #if !UE_SERVER
 		if (!IsRunningDedicatedServer())
@@ -10874,6 +10952,7 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 			{
 				SchemCDO->mDisplayName = FText::FromString(Nov.DisplayName);
 				SchemCDO->mDescription = FText::FromString(Nov.Description);
+				GPatchedSchematics.Add(SchemCDO);
 #if !UE_SERVER
 				if (!IsRunningDedicatedServer() && Nov.BigIconPath && Nov.SmallIconPath)
 				{
@@ -11331,7 +11410,7 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		GetMutableDefault<USchematic_FF_Shop_MedievalAutomaton>(),
 		10,
 		TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_FactoryCart.ResourceSink_FactoryCart_C"),
-		TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Special.SC_RSS_Special_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Vehicles.SC_RSS_Vehicles_C"),
 		TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Vehicles.SC_RSS_Vehicles_C"),
 		TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_MedievalAutomaton_512.T_Icon_MedievalAutomaton_512"),
 		TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_MedievalAutomaton_256.T_Icon_MedievalAutomaton_256"),
@@ -11410,10 +11489,12 @@ void FFantisProgressionPatcher::ApplyCustomizerPhase4Overrides()
 		if (DisplayName && DisplayName[0] != TEXT('\0'))
 		{
 			SchemCDO->mDisplayName = FText::FromString(DisplayName);
+			GPatchedSchematics.Add(SchemCDO);
 		}
 		if (Description && Description[0] != TEXT('\0'))
 		{
 			SchemCDO->mDescription = FText::FromString(Description);
+			GPatchedSchematics.Add(SchemCDO);
 		}
 #if !UE_SERVER
 		if (!IsRunningDedicatedServer() && BigIconPath && BigIconPath[0] != TEXT('\0'))
@@ -12011,11 +12092,40 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 		URecipe_FF_ConjuredTimber::StaticClass(),
 		LoadRecipeClass(TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ManufacturerMk1.Recipe_ManufacturerMk1_C"), TEXT("Reconcile_Manufacturer")),
 		LoadRecipeClass(TEXT("/Game/FactoryGame/Recipes/Assembler/Recipe_CircuitBoard.Recipe_CircuitBoard_C"), TEXT("Reconcile_CircuitBoard")),
+		LoadRecipeClass(TEXT("/Game/FactoryGame/Recipes/Smelter/Recipe_IngotCaterium.Recipe_IngotCaterium_C"), TEXT("Reconcile_IngotCaterium")),
+		LoadRecipeClass(TEXT("/Game/FactoryGame/Recipes/Constructor/Recipe_Quickwire.Recipe_Quickwire_C"), TEXT("Reconcile_Quickwire")),
 	};
 	EnsureRecipesForPurchasedSchematic(
 		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_4-1.Schematic_4-1_C"),
 		Schem4_1Recipes,
 		TEXT("Schematic_4-1"));
+
+	// On existing saves where Schematic_4-1 was already purchased without MAM Caterium, also unlock Sun-Gold Ore scanning.
+	if (UClass* Schem4_1Cls = LoadGenericClass(
+		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_4-1.Schematic_4-1_C"),
+		UFGSchematic::StaticClass(),
+		TEXT("Reconcile_Schematic_4-1_Scan")))
+	{
+		if (SchematicManager->IsSchematicPurchased(TSubclassOf<UFGSchematic>(Schem4_1Cls)))
+		{
+			if (AFGUnlockSubsystem* UnlockSub = AFGUnlockSubsystem::Get(World))
+			{
+				if (UClass* OreGoldCls = LoadGenericClass(
+					TEXT("/Game/FactoryGame/Resource/RawResources/OreGold/Desc_OreGold.Desc_OreGold_C"),
+					UFGResourceDescriptor::StaticClass(),
+					TEXT("Reconcile_OreGold_Scan")))
+				{
+					const FScannableResourcePair SunGoldPair(TSubclassOf<UFGResourceDescriptor>(OreGoldCls), EResourceNodeType::Node);
+					if (!UnlockSub->IsNodeScannable(SunGoldPair))
+					{
+						UnlockSub->UnlockScannableResource(SunGoldPair);
+						UE_LOG(LogFantisFactory, Log,
+							TEXT("FFantisProgressionPatcher: Unlocked Sun-Gold Ore scanning on loaded save where Schematic_4-1 was already purchased."));
+					}
+				}
+			}
+		}
+	}
 
 	const TSubclassOf<UFGRecipe> Schem5_1Recipes[] = {
 		URecipe_FF_Steam_Cinder::StaticClass(),
@@ -12039,7 +12149,6 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 		URecipe_FF_MithrilSteamTurbine::StaticClass(),
 		URecipe_FF_SuperSteamMk2_Coal::StaticClass(),
 		URecipe_FF_SuperSteamMk2_Cinder::StaticClass(),
-		URecipe_FF_SuperSteamMk2_CompactedCoal::StaticClass(),
 		URecipe_FF_SuperSteam_BrassTubing::StaticClass(),
 	};
 	EnsureRecipesForPurchasedSchematic(
@@ -12052,7 +12161,6 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 		URecipe_FF_AstralSteamDynamo::StaticClass(),
 		URecipe_FF_SuperSteamMk3_Coal::StaticClass(),
 		URecipe_FF_SuperSteamMk3_Cinder::StaticClass(),
-		URecipe_FF_SuperSteamMk3_CompactedCoal::StaticClass(),
 		URecipe_FF_SuperSteamMk3_LeyCell::StaticClass(),
 		URecipe_FF_SuperSteam_Vitriol::StaticClass(),
 	};
@@ -12100,6 +12208,10 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 		TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_EnrichedCoal.Schematic_Alternate_EnrichedCoal_C"),
 		CompactedCoalSteamRecipes,
 		TEXT("Schematic_Alternate_EnrichedCoal"));
+
+	// Gate Tier 6 & Tier 7 Compacted Coal boiler recipes consistently on Compacted Coal unlock
+	// without revoking recipes already granted on existing saves.
+	SyncCompactedCoalBoilerRecipes(World);
 
 	auto EnsureNativeSchematicRecipes = [&](
 		TSubclassOf<UFGSchematic> NativeSchemCls,
@@ -12323,6 +12435,68 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 	}
 }
 
+void FFantisProgressionPatcher::SyncCompactedCoalBoilerRecipes(UWorld* World)
+{
+	if (!IsValid(World))
+	{
+		return;
+	}
+	AFGSchematicManager* SchematicManager = AFGSchematicManager::Get(World);
+	AFGRecipeManager* RecipeManager = AFGRecipeManager::Get(World);
+	if (!IsValid(SchematicManager) || !IsValid(RecipeManager) || !SchematicManager->HasAuthority())
+	{
+		return;
+	}
+
+	auto IsPurchasedByPath = [&](const TCHAR* Path, const TCHAR* Label) -> bool
+	{
+		UClass* Cls = LoadGenericClass(Path, UFGSchematic::StaticClass(), Label);
+		return Cls && SchematicManager->IsSchematicPurchased(TSubclassOf<UFGSchematic>(Cls));
+	};
+
+	const TSubclassOf<UFGRecipe> EnrichedCoalRecipe = LoadRecipeClass(
+		TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_EnrichedCoal.Recipe_Alternate_EnrichedCoal_C"),
+		TEXT("SyncCompactedCoal_Recipe"));
+	const bool bHasCompactedCoal =
+		IsPurchasedByPath(
+			TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_compactedCoal.Research_Sulfur_compactedCoal_C"),
+			TEXT("SyncCompactedCoal_MAM"))
+		|| IsPurchasedByPath(
+			TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_EnrichedCoal.Schematic_Alternate_EnrichedCoal_C"),
+			TEXT("SyncCompactedCoal_Alt"))
+		|| (EnrichedCoalRecipe && RecipeManager->IsRecipeAvailable(EnrichedCoalRecipe));
+
+	// Never revoke recipes already granted on existing saves; only grant when both prerequisites are met.
+	if (!bHasCompactedCoal)
+	{
+		return;
+	}
+
+	if (IsPurchasedByPath(
+		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_6-5.Schematic_6-5_C"),
+		TEXT("SyncCompactedCoal_Schem6_5")))
+	{
+		if (!RecipeManager->IsRecipeAvailable(URecipe_FF_SuperSteamMk2_CompactedCoal::StaticClass()))
+		{
+			RecipeManager->AddAvailableRecipe(URecipe_FF_SuperSteamMk2_CompactedCoal::StaticClass());
+			UE_LOG(LogFantisFactory, Log,
+				TEXT("FFantisProgressionPatcher: Granted URecipe_FF_SuperSteamMk2_CompactedCoal (Compacted Coal + Schematic_6-5 unlocked)."));
+		}
+	}
+
+	if (IsPurchasedByPath(
+		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_7-5.Schematic_7-5_C"),
+		TEXT("SyncCompactedCoal_Schem7_5")))
+	{
+		if (!RecipeManager->IsRecipeAvailable(URecipe_FF_SuperSteamMk3_CompactedCoal::StaticClass()))
+		{
+			RecipeManager->AddAvailableRecipe(URecipe_FF_SuperSteamMk3_CompactedCoal::StaticClass());
+			UE_LOG(LogFantisFactory, Log,
+				TEXT("FFantisProgressionPatcher: Granted URecipe_FF_SuperSteamMk3_CompactedCoal (Compacted Coal + Schematic_7-5 unlocked)."));
+		}
+	}
+}
+
 void FFantisProgressionPatcher::OnGatherAdditionalConveyorItemDescriptors(
 	UWorld* WorldContext,
 	TSet<TSubclassOf<UFGItemDescriptor>>& OutItemDescriptors)
@@ -12355,6 +12529,11 @@ void FFantisProgressionPatcher::OnGatherAdditionalConveyorItemDescriptors(
 			UDesc_FF_BoilerPlate::StaticClass(),
 			TEXT("/FantisFactory/Tier03/Items/SM_FF_BoilerPlate.SM_FF_BoilerPlate"),
 			TEXT("SM_FF_BoilerPlate"),
+		},
+		{
+			UDesc_FF_MedievalAutomaton::StaticClass(),
+			TEXT("/FantisFactory/Shop/Meshes/SM_FF_MedievalAutomaton_Proxy.SM_FF_MedievalAutomaton_Proxy"),
+			TEXT("SM_FF_MedievalAutomaton_Proxy"),
 		},
 	};
 
@@ -12583,7 +12762,7 @@ void FFantisProgressionPatcher::ScrubUnpatchedBuildableTooltips()
 		if (Cls->IsChildOf(UFGSchematic::StaticClass()) && PathName.StartsWith(TEXT("/Game/FactoryGame/Schematics/")))
 		{
 			UFGSchematic* SchemCDO = Cast<UFGSchematic>(Cls->GetDefaultObject(false));
-			if (!IsValid(SchemCDO))
+			if (!IsValid(SchemCDO) || GPatchedSchematics.Contains(SchemCDO) || GShopSyncedSchematics.Contains(SchemCDO))
 			{
 				continue;
 			}

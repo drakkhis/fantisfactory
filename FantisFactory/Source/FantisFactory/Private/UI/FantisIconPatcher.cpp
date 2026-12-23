@@ -16,6 +16,7 @@
 #include "FantisFactoryModule.h"
 #include "Misc/App.h"
 #include "Misc/CoreMiscDefines.h"
+#include "Misc/PackageName.h"
 #include "Patching/NativeHookManager.h"
 #include "Resources/FGItemDescriptor.h"
 #include "Resources/FGResourceDescriptor.h"
@@ -90,6 +91,7 @@ TMap<TWeakObjectPtr<UFGUnlockInfoOnly>, FUnlockInfoIconEntry> GUnlockInfoEntries
 
 TMap<FString, FString> GHighContrastToStandardPath;
 TMap<FString, TWeakObjectPtr<UTexture2D>> GLoadedTextures;
+TSet<FString> GMissingTextures;
 
 bool IsFantisIconTexturePath(const FString& Path)
 {
@@ -178,7 +180,38 @@ FString ResolveTargetIconPath(const FString& StandardPath, const bool bSmallHint
 	return StandardPath;
 }
 
-UTexture2D* LoadAndCacheIconTexture(const FString& AssetPath, const FString& ContextLabel)
+FString ResolveExistingTargetIconPath(const FString& StandardPath, const bool bSmallHint)
+{
+	if (StandardPath.IsEmpty())
+	{
+		return FString();
+	}
+	const FString TargetPath = ResolveTargetIconPath(StandardPath, bSmallHint);
+	if (TargetPath == StandardPath || TargetPath.IsEmpty())
+	{
+		return StandardPath;
+	}
+	if (const TWeakObjectPtr<UTexture2D>* Cached = GLoadedTextures.Find(TargetPath))
+	{
+		if (Cached->IsValid())
+		{
+			return TargetPath;
+		}
+	}
+	if (GMissingTextures.Contains(TargetPath))
+	{
+		return StandardPath;
+	}
+	const FString PkgName = FPackageName::ObjectPathToPackageName(TargetPath);
+	if (PkgName.IsEmpty() || !FPackageName::DoesPackageExist(PkgName))
+	{
+		GMissingTextures.Add(TargetPath);
+		return StandardPath;
+	}
+	return TargetPath;
+}
+
+UTexture2D* LoadAndCacheIconTexture(const FString& AssetPath, const FString& ContextLabel, const bool bSilentOnMissing = false)
 {
 	if (AssetPath.IsEmpty() || IsRunningDedicatedServer())
 	{
@@ -191,12 +224,32 @@ UTexture2D* LoadAndCacheIconTexture(const FString& AssetPath, const FString& Con
 			return Cached->Get();
 		}
 	}
+	if (GMissingTextures.Contains(AssetPath))
+	{
+		return nullptr;
+	}
+	const FString PkgName = FPackageName::ObjectPathToPackageName(AssetPath);
+	if (PkgName.IsEmpty() || !FPackageName::DoesPackageExist(PkgName))
+	{
+		GMissingTextures.Add(AssetPath);
+		if (!bSilentOnMissing)
+		{
+			UE_LOG(LogFantisFactory, Warning,
+				TEXT("FFantisIconPatcher[%s]: Icon package missing '%s'."),
+				*ContextLabel, *AssetPath);
+		}
+		return nullptr;
+	}
 	UTexture2D* Loaded = LoadObject<UTexture2D>(nullptr, *AssetPath);
 	if (!IsValid(Loaded))
 	{
-		UE_LOG(LogFantisFactory, Warning,
-			TEXT("FFantisIconPatcher[%s]: Failed to load icon texture '%s'."),
-			*ContextLabel, *AssetPath);
+		GMissingTextures.Add(AssetPath);
+		if (!bSilentOnMissing)
+		{
+			UE_LOG(LogFantisFactory, Warning,
+				TEXT("FFantisIconPatcher[%s]: Failed to load icon texture '%s'."),
+				*ContextLabel, *AssetPath);
+		}
 		return nullptr;
 	}
 	FFantisFactoryModule::KeepAssetAlive(Loaded);
@@ -210,13 +263,14 @@ UTexture2D* LoadActiveIconWithFallback(
 	const FString& ContextLabel)
 {
 	const FString TargetPath = ResolveTargetIconPath(StandardPath, bSmallHint);
-	if (UTexture2D* Tex = LoadAndCacheIconTexture(TargetPath, ContextLabel))
+	const bool bHasFallback = (TargetPath != StandardPath);
+	if (UTexture2D* Tex = LoadAndCacheIconTexture(TargetPath, ContextLabel, bHasFallback))
 	{
 		return Tex;
 	}
-	if (TargetPath != StandardPath)
+	if (bHasFallback)
 	{
-		return LoadAndCacheIconTexture(StandardPath, ContextLabel);
+		return LoadAndCacheIconTexture(StandardPath, ContextLabel, false);
 	}
 	return nullptr;
 }
@@ -743,8 +797,8 @@ void FFantisIconPatcher::SetHighContrastIconsEnabled(const bool bEnable)
 			continue;
 		}
 		const FTapeIconEntry& Entry = It.Value();
-		const FString TargetSmall = ResolveTargetIconPath(Entry.StandardSmallPath, true);
-		const FString TargetBig = ResolveTargetIconPath(Entry.StandardBigPath, false);
+		const FString TargetSmall = ResolveExistingTargetIconPath(Entry.StandardSmallPath, true);
+		const FString TargetBig = ResolveExistingTargetIconPath(Entry.StandardBigPath, false);
 		UTexture2D* SwapSmallTex = (!Entry.StandardSmallPath.IsEmpty() && TapeCDO->mSmallIcon.Get() != nullptr)
 			? LoadActiveIconWithFallback(Entry.StandardSmallPath, true, Entry.Label)
 			: nullptr;
@@ -1080,8 +1134,8 @@ bool FFantisIconPatcher::RegisterAndApplyTapeIcons(
 	FFantisFactoryModule::KeepAssetAlive(TapeCDO);
 	GTapeEntries.Add(TapeCDO, Entry);
 
-	const FString TargetSmall = ResolveTargetIconPath(Entry.StandardSmallPath, true);
-	const FString TargetBig = ResolveTargetIconPath(Entry.StandardBigPath, false);
+	const FString TargetSmall = ResolveExistingTargetIconPath(Entry.StandardSmallPath, true);
+	const FString TargetBig = ResolveExistingTargetIconPath(Entry.StandardBigPath, false);
 	return ApplyTapeTextures(TapeCDO, TargetSmall, TargetBig, nullptr, nullptr, nullptr);
 #else
 	(void)TapeCDO;

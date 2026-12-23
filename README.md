@@ -106,6 +106,16 @@ fantisfactory/
 
 ---
 
+## Compatibility & Dependencies (0.9.x)
+
+- **Satisfactory Plus (SF+) & Persistent Paintables (PEP) — Unsupported for `0.9.x`:** FantisFactory is a total progression and visual overhaul that patches vanilla item, recipe, milestone, and buildable CDOs in-place. Running FantisFactory alongside **Satisfactory Plus (SF+)**, **Persistent Paintables (PEP)**, or other total progression/material-persistence overhauls is **unsupported** for `0.9.x` and will cause recipe-graph or material-slot conflicts.
+- **UI & Third-Party Mod Isolation:** FantisFactory's Steampunk UI theming and runtime title normalization are strictly scoped to vanilla `/Game/FactoryGame/` widgets (leaving SML, `HudItemTooltips`, and other third-party mod UIs untouched), and `ApplyShopTierSkins` applies material overrides strictly per buildable class without mutating shared `UStaticMesh` assets.
+- **Optional Companion Packs & Dedicated Servers:**
+  - `FantisFactoryMedia` (audio/video) and `FantisFactoryIcons` (icons/UI textures) are marked `"Optional": true` with `"TargetDenyList": ["Server"]` in `FantisFactory.uplugin` so Dedicated Servers only require `SML`, `FantisFactory`, and `FantisFactoryFauna`.
+  - `HudItemTooltips` is no longer required by `FantisFactory.uplugin`; it is a standalone optional companion mod that declares its own dependency on `FantisFactory`.
+
+---
+
 ## Audio & Music Credits
 
 FantisFactory replaces sci-fi industrial sounds with real-world acoustic recordings and includes a free medieval Boombox mixtape (*Bard's Guild: Songs of the Realm*). Full per-file provenance and license links are documented in [`assets/audio/LICENSES.md`](assets/audio/LICENSES.md).

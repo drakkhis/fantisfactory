@@ -28,7 +28,8 @@ WINE_MSVC_SHORT_DRIVE="s" \
   -serverplatform=Win64+Linux \
   -nocompileeditor \
   -installed \
-  -merge
+  -merge \
+  "$@"
 
 echo "=== [3/3] Staging release archives to ${DIST_DIR} ==="
 mkdir -p "${DIST_DIR}"
@@ -61,6 +62,25 @@ os.replace(tmp_path, src_path)
 print(f"Stripped {removed} debug symbol file(s) ({saved / 1048576:.2f} MiB compressed).")
 PY
   SEMVER="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["SemVersion"])' "${REPO_ROOT}/FantisFactory/FantisFactory.uplugin")"
-  cp -v "${DIST_DIR}/FantisFactory.zip" "${DIST_DIR}/FantisFactory-${SEMVER}.smod"
+  SMOD_PATH="${DIST_DIR}/FantisFactory-${SEMVER}.smod"
+  cp -v "${DIST_DIR}/FantisFactory.zip" "${SMOD_PATH}"
+
+  # Size gate protecting ficsit.app's 1 GB (1,000 MB / 100-chunk) upload ceiling
+  WARN_MIB="${FANTIS_SMOD_WARN_MIB:-850}"
+  MAX_MIB="${FANTIS_SMOD_MAX_MIB:-950}"
+  SMOD_BYTES="$(stat -c%s "${SMOD_PATH}")"
+  SMOD_MIB="$(python3 -c "print(f'{${SMOD_BYTES} / 1048576:.2f}')")"
+  SMOD_MB="$(python3 -c "print(f'{${SMOD_BYTES} / 1000000:.2f}')")"
+  WARN_BYTES="$(( WARN_MIB * 1048576 ))"
+  MAX_BYTES="$(( MAX_MIB * 1048576 ))"
+  echo "=== Release Size Gate: ${SMOD_PATH} = ${SMOD_MIB} MiB (${SMOD_MB} MB / ${SMOD_BYTES} bytes) ==="
+  if (( SMOD_BYTES > MAX_BYTES )); then
+    echo "ERROR: ${SMOD_PATH} (${SMOD_MIB} MiB) exceeds the ${MAX_MIB} MiB release ceiling (approaching ficsit.app's 1 GB cap)!" >&2
+    exit 1
+  elif (( SMOD_BYTES > WARN_BYTES )); then
+    echo "WARNING: ${SMOD_PATH} (${SMOD_MIB} MiB) exceeds ${WARN_MIB} MiB soft warning threshold (max ${MAX_MIB} MiB)." >&2
+  else
+    echo "Size gate OK (${SMOD_MIB} MiB <= ${WARN_MIB} MiB warning / ${MAX_MIB} MiB hard cap)."
+  fi
 fi
 echo "Done. Archives staged in ${DIST_DIR}."

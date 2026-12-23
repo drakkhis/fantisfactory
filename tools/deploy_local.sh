@@ -83,9 +83,9 @@ fi
 echo "Deployed FantisFactory + companion asset packs cleanly for local playtesting."
 
 if [[ "${DEPLOY_REMOTE_SERVER}" == "1" && -n "${REMOTE_SERVER_SSH:-}" ]]; then
-  echo "=== Syncing LinuxServer builds -> ${REMOTE_SERVER_SSH}:${REMOTE_SERVER_MODS_DIR} ==="
+  echo "=== Syncing LinuxServer builds (FantisFactory + FantisFactoryFauna) -> ${REMOTE_SERVER_SSH}:${REMOTE_SERVER_MODS_DIR} ==="
   SERVER_ZIPS=()
-  for mod in FantisFactory FantisFactoryMedia FantisFactoryIcons FantisFactoryFauna; do
+  for mod in FantisFactory FantisFactoryFauna; do
     SZIP="$(find_plugin_zip "${mod}" "${DIST_DIR}/${mod}-LinuxServer.zip" || true)"
     if [[ -z "${SZIP}" || ! -f "${SZIP}" ]]; then
       echo "ERROR: Missing ${DIST_DIR}/${mod}-LinuxServer.zip for remote dedicated server sync." >&2
@@ -119,7 +119,7 @@ if systemctl --user list-unit-files "${SERVICE}" >/dev/null 2>&1; then
   systemctl --user stop "${SERVICE}" || true
 fi
 
-for mod in FantisFactory FantisFactoryMedia FantisFactoryIcons FantisFactoryFauna; do
+for mod in FantisFactory FantisFactoryFauna; do
   if [[ -f "${TMP_DIR}/${mod}.zip" ]]; then
     echo "  Unpacking ${mod} -> ${MODS_DIR}/${mod}"
     rm -rf "${MODS_DIR:?}/${mod}"
