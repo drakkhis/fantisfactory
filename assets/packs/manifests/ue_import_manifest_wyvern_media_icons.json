@@ -1,0 +1,80 @@
+{
+  "sound_waves": [
+    {
+      "name": "SW_FF_WyvernNest_Wake_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_WyvernNest_Wake_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_WyvernNest_Spawn_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_WyvernNest_Spawn_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_WyvernNest_Death_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_WyvernNest_Death_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_WyvernHatchling_Screech_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_WyvernHatchling_Screech_01.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_WyvernHatchling_FlapLoop_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_WyvernHatchling_FlapLoop_01.wav",
+      "looping": true
+    },
+    {
+      "name": "VO_MSG_Organism_Hatcher",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Hatcher.wav",
+      "looping": false
+    },
+    {
+      "name": "VO_MSG_Organism_Hatcher_Pickup_PostMAM",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Hatcher_Pickup_PostMAM.wav",
+      "looping": false
+    },
+    {
+      "name": "VO_MSG_Organism_Hatcher_Pickup_PreMAM",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Hatcher_Pickup_PreMAM.wav",
+      "looping": false
+    }
+  ],
+  "icons": [
+    {
+      "name": "T_Icon_HatcherRemains_512",
+      "dest_folder": "/FantisFactoryIcons/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_HatcherRemains_512.png"
+    },
+    {
+      "name": "T_Icon_HatcherRemains_256",
+      "dest_folder": "/FantisFactoryIcons/MAM/Icons",
+      "file": "assets/exports/mam/icons/T_Icon_HatcherRemains_256.png"
+    },
+    {
+      "name": "T_Icon_HC_HatcherRemains_512",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_HatcherRemains_512.png"
+    },
+    {
+      "name": "T_Icon_HC_HatcherRemains_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_HatcherRemains_256.png"
+    },
+    {
+      "name": "T_Icon_Mono_HatcherRemains_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_HatcherRemains_256.png"
+    }
+  ],
+  "save_dirs": []
+}

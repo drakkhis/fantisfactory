@@ -51,6 +51,7 @@
 #include "FantisFactoryModule.h"
 #include "FantisFactoryProgressionCore.h"
 #include "UI/FantisIconPatcher.h"
+#include "UI/FantisMainMenuVideoPatcher.h"
 #include "UI/FantisUIThemePatcher.h"
 #include "Misc/CoreMiscDefines.h"
 #include "Patching/NativeHookManager.h"
@@ -3741,8 +3742,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("/FantisFactoryIcons/MAM/Icons/T_Icon_SpitterRemains_512.T_Icon_SpitterRemains_512"),
 		  TEXT("Desc_SpitterParts") },
 		{ TEXT("/Game/FactoryGame/Resource/Parts/AnimalParts/Desc_HatcherParts.Desc_HatcherParts_C"),
-		  TEXT("Hatcher Remains"), TEXT("Hatcher Parts"),
-		  TEXT("Iridescent winged brood-husks recovered from nesting pods. Processed cleanly into concentrated Beast Protein."),
+		  TEXT("Wyvern Remains"), TEXT("Wyvern Parts"),
+		  TEXT("Ember-veined Wyvern eggshells and scorched nest briars recovered from shattered Wyvern brood-nests. Processed cleanly into concentrated Beast Protein."),
 		  TEXT("/FantisFactory/MAM/Items/SM_FF_HatcherRemains.SM_FF_HatcherRemains"),
 		  TEXT("/FantisFactoryIcons/MAM/Icons/T_Icon_HatcherRemains_256.T_Icon_HatcherRemains_256"),
 		  TEXT("/FantisFactoryIcons/MAM/Icons/T_Icon_HatcherRemains_512.T_Icon_HatcherRemains_512"),
@@ -7423,8 +7424,8 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Schematics/Research/AlienOrganisms_RS/Research_AOrgans_0.Research_AOrgans_0_C"), TEXT("Drake & Hydra Bestiary"),
 		  TEXT("Examines fire-spitting Drakes and three-headed Hydras, rendering Drake Remains into Beast Protein."),
 		  TEXT("Research_AOrgans_0") },
-		{ TEXT("/Game/FactoryGame/Schematics/Research/AlienOrganisms_RS/Research_AO_Hatcher.Research_AO_Hatcher_C"), TEXT("Hatcher Bestiary"),
-		  TEXT("Assays brood-pod Hatcher husks so they may be distilled cleanly into Beast Protein."),
+		{ TEXT("/Game/FactoryGame/Schematics/Research/AlienOrganisms_RS/Research_AO_Hatcher.Research_AO_Hatcher_C"), TEXT("Wyvern Bestiary"),
+		  TEXT("Studies thorny Wyvern brood-nests and ember-veined eggshells so Wyvern Remains may be distilled cleanly into Beast Protein."),
 		  TEXT("Research_AO_Hatcher") },
 		{ TEXT("/Game/FactoryGame/Schematics/Research/AlienOrganisms_RS/Research_AO_Stinger.Research_AO_Stinger_C"), TEXT("Stinger Bestiary"),
 		  TEXT("Dissects subterranean Stinger fangs and converts Stinger Remains into Beast Protein."),
@@ -7804,7 +7805,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{ TEXT("/Game/FactoryGame/Recipes/Constructor/Recipe_Protein_Spitter.Recipe_Protein_Spitter_C"),
 		  TEXT("Beast Protein (Drake)"), TEXT("Recipe_Protein_Spitter") },
 		{ TEXT("/Game/FactoryGame/Recipes/Constructor/Recipe_Protein_Crab.Recipe_Protein_Crab_C"),
-		  TEXT("Beast Protein (Hatcher)"), TEXT("Recipe_Protein_Crab") },
+		  TEXT("Beast Protein (Wyvern)"), TEXT("Recipe_Protein_Crab") },
 		{ TEXT("/Game/FactoryGame/Recipes/Constructor/Recipe_Protein_Stinger.Recipe_Protein_Stinger_C"),
 		  TEXT("Beast Protein (Stinger)"), TEXT("Recipe_Protein_Stinger") },
 		{ TEXT("/Game/FactoryGame/Recipes/Equipment/Recipe_MedicinalInhaler.Recipe_MedicinalInhaler_C"),
@@ -12488,6 +12489,7 @@ void FFantisProgressionPatcher::SyncTooltipConfigFromManager(const UConfigManage
 	FFantisVisualPatcher::SetPioneerOutfitConfig(OutfitStyleIndex, bShowOutfitCloak);
 	FFantisIconPatcher::SyncConfigFromManager(ConfigManager);
 	FFantisUIThemePatcher::SyncConfigFromManager(ConfigManager);
+	FFantisMainMenuVideoPatcher::SyncConfigFromManager(ConfigManager);
 }
 
 void FFantisProgressionPatcher::SyncTooltipConfigFromGameInstance(UGameInstance* GameInstance)

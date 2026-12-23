@@ -65,15 +65,13 @@ namespace FantisWalkwaySnap
 					{ -755.0f,  +135.0f,   68.0f,  180.0f }, // West Porch edge
 				}
 			},
-			// 2. Timber Workshop — 4-sided workshop deck (Z=45)
+			// 2. Timber Workshop — Open front & right workshop deck (Z=45; rear & forge sides omitted)
 			{
 				TEXT("Workshop"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/Workshop/Build_Workshop.Build_Workshop_C"),
 				{
 					{ +265.0f,     0.0f,   45.0f,    0.0f }, // Front open workshop deck
-					{ -265.0f,     0.0f,   45.0f,  180.0f }, // Rear workshop edge
 					{    0.0f,  +265.0f,   45.0f,   90.0f }, // Right workshop edge
-					{    0.0f,  -265.0f,   45.0f,  -90.0f }, // Left workshop edge
 				}
 			},
 			// 3. Wooden Lookout Tower — Millimeter-flush 4-sided top platform (Z=1962, ±289)
@@ -166,18 +164,15 @@ namespace FantisWalkwaySnap
 					{ +200.0f,  -420.0f,  200.0f,  -90.0f },
 				}
 			},
-			// 11. Brass Foundry (Foundry Mk.1) — 4-sided upper terrace (Z=312)
+			// 11. Brass Foundry (Foundry Mk.1) — Open gated East upper terrace (Z=312; Proxy Yaw=-180 -> Actor -X)
 			{
 				TEXT("FoundryMk1"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/FoundryMk1/Build_FoundryMk1.Build_FoundryMk1_C"),
 				{
-					{ +382.0f,   -40.0f,  312.0f,    0.0f }, // Opposite side terrace (+X Actor)
-					{ -382.0f,   -40.0f,  312.0f,  180.0f }, // Open gated terrace (-X Actor = +X Blender)
-					{ -160.0f,  +278.0f,  312.0f,   90.0f }, // Rear terrace edge
-					{ -160.0f,  -278.0f,  312.0f,  -90.0f }, // Front terrace edge
+					{ -382.0f,   -40.0f,  312.0f,  180.0f }, // Open 4.42m gated terrace (-X Actor = +X Blender)
 				}
 			},
-			// 12. Waterwheel Pump (Water Extractor) — 4-sided flush oak pontoon deck (Z=156)
+			// 12. Waterwheel Pump (Water Extractor) — Open port/starboard pier & rear dock walkway snaps (Z=156; front dock reserved for railings, ladder & pipe)
 			{
 				TEXT("WaterPump"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/WaterPump/Build_WaterPump.Build_WaterPump_C"),
@@ -188,8 +183,6 @@ namespace FantisWalkwaySnap
 					{ +701.0f,  +560.0f,  156.0f,    0.0f }, // Starboard rear pier
 					{ -300.0f,  +768.0f,  156.0f,   90.0f }, // Rear-left dock
 					{ +300.0f,  +768.0f,  156.0f,   90.0f }, // Rear-right dock
-					{ -300.0f,  -468.0f,  156.0f,  -90.0f }, // Front-left dock (clear of pipe/ladder)
-					{ +300.0f,  -468.0f,  156.0f,  -90.0f }, // Front-right dock
 				}
 			},
 			// 13. Coach Depot (Truck Station) — 4-sided flank decks (Z=110) & roof terraces (Z=568/584)
@@ -270,23 +263,14 @@ namespace FantisWalkwaySnap
 					{    0.0f,  -355.0f,  200.0f,  -90.0f },
 				}
 			},
-			// 19. Power Tower with Platform — Full 4-sided balcony (Z=1975, ±414)
+			// 19. Power Tower with Platform — Centered 4.08m N/S/E boarding gates (Z=1985, ±414; West reserved for ladder)
 			{
 				TEXT("PowerTowerPlatform"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/PowerTower/Build_PowerTowerPlatform.Build_PowerTowerPlatform_C"),
 				{
-					{ +414.0f,     0.0f, 1975.0f,    0.0f }, // East center gate
-					{ +414.0f,  +200.0f, 1975.0f,    0.0f },
-					{ +414.0f,  -200.0f, 1975.0f,    0.0f },
-					{ -414.0f,     0.0f, 1975.0f,  180.0f }, // West edge
-					{ -414.0f,  +200.0f, 1975.0f,  180.0f },
-					{ -414.0f,  -200.0f, 1975.0f,  180.0f },
-					{    0.0f,  -414.0f, 1975.0f,  -90.0f }, // South center gate
-					{ +200.0f,  -414.0f, 1975.0f,  -90.0f },
-					{ -200.0f,  -414.0f, 1975.0f,  -90.0f },
-					{    0.0f,  +414.0f, 1975.0f,   90.0f }, // North center gate
-					{ +200.0f,  +414.0f, 1975.0f,   90.0f },
-					{ -200.0f,  +414.0f, 1975.0f,   90.0f },
+					{ +414.0f,     0.0f, 1985.0f,    0.0f }, // East center gate
+					{    0.0f,  -414.0f, 1985.0f,  -90.0f }, // South center gate
+					{    0.0f,  +414.0f, 1985.0f,   90.0f }, // North center gate
 				}
 			},
 
@@ -302,19 +286,15 @@ namespace FantisWalkwaySnap
 					{ -223.0f,  +110.0f,  854.0f,  180.0f },
 				}
 			},
-			// 21. Distillation Alembic (Oil Refinery) — 4-sided lower stone terrace (Z=395) & 4-sided upper gallery (Z=1159)
+			// 21. Distillation Alembic (Oil Refinery) — Exact 4.08m East/West lower (Z=395) & upper gallery (Z=1159, Actor Y=+40 with Proxy Yaw=180)
 			{
 				TEXT("OilRefinery"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/OilRefinery/Build_OilRefinery.Build_OilRefinery_C"),
 				{
-					{ +466.0f,     0.0f,  395.0f,    0.0f }, // Lower East gate
-					{ -466.0f,     0.0f,  395.0f,  180.0f }, // Lower West gate
-					{    0.0f,  +880.0f,  395.0f,   90.0f }, // Lower Front end
-					{    0.0f,  -880.0f,  395.0f,  -90.0f }, // Lower Rear end
-					{ +280.0f,   -40.0f, 1159.0f,    0.0f }, // Upper gallery East gate
-					{ -280.0f,   -40.0f, 1159.0f,  180.0f }, // Upper gallery West gate
-					{    0.0f,  +280.0f, 1159.0f,   90.0f }, // Upper gallery Front
-					{    0.0f,  -360.0f, 1159.0f,  -90.0f }, // Upper gallery Rear
+					{ +466.0f,     0.0f,  395.0f,    0.0f }, // Lower East 4.08m gate
+					{ -466.0f,     0.0f,  395.0f,  180.0f }, // Lower West 4.08m gate
+					{ +280.0f,   +40.0f, 1159.0f,    0.0f }, // Upper gallery East 4.08m gate (Bl Y=+0.40 -> Actor Y=+40)
+					{ -280.0f,   +40.0f, 1159.0f,  180.0f }, // Upper gallery West 4.08m gate (Bl Y=+0.40 -> Actor Y=+40)
 				}
 			},
 			// 22. Aether Combustion Engine (Fuel Generator) — 4-sided crimson octagonal deck (Z=425)
@@ -328,15 +308,13 @@ namespace FantisWalkwaySnap
 					{    0.0f,  -733.0f,  425.0f,  -90.0f },
 				}
 			},
-			// 23. Alchemical Bottler (Packager) — 4-sided upper stone terrace (Z=494)
+			// 23. Alchemical Bottler (Packager) — Open East/West upper stone terrace (Z=494; N/S edges have solid railings)
 			{
 				TEXT("Packager"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/Packager/Build_Packager.Build_Packager_C"),
 				{
 					{ +373.0f,     0.0f,  494.0f,    0.0f },
 					{ -373.0f,     0.0f,  494.0f,  180.0f },
-					{    0.0f,  +375.0f,  494.0f,   90.0f },
-					{    0.0f,  -355.0f,  494.0f,  -90.0f },
 				}
 			},
 			// 24. Geothermal Vent Tap — 4-sided red-timber derrick terrace (Z=848)
@@ -352,7 +330,7 @@ namespace FantisWalkwaySnap
 			},
 
 			// --- Tier 6 Railways ---
-			// 25. Grand Railway Terminal — 4-sided upper catwalk (Z=778) & ground stone platform (Z=100)
+			// 25. Grand Railway Terminal — East/West upper concourse gates (Z=778) & ground stone platforms (Z=100)
 			{
 				TEXT("TrainStation"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainStation.Build_TrainStation_C"),
@@ -361,47 +339,35 @@ namespace FantisWalkwaySnap
 					{ +797.0f, +1000.0f,  778.0f,    0.0f },
 					{ -797.0f, -1000.0f,  778.0f,  180.0f },
 					{ -797.0f, +1000.0f,  778.0f,  180.0f },
-					{    0.0f, +1600.0f,  778.0f,   90.0f },
-					{    0.0f, -1600.0f,  778.0f,  -90.0f },
 					{ +797.0f, -1000.0f,  100.0f,    0.0f },
 					{ +797.0f, +1000.0f,  100.0f,    0.0f },
 					{ -797.0f, -1000.0f,  100.0f,  180.0f },
 					{ -797.0f, +1000.0f,  100.0f,  180.0f },
-					{    0.0f, +1600.0f,  100.0f,   90.0f },
-					{    0.0f, -1600.0f,  100.0f,  -90.0f },
 				}
 			},
-			// 26. Solid Freight Platform — 4-sided upper catwalk (Z=778) & ground stone platform (Z=100)
+			// 26. Solid Freight Platform — East/West upper concourse (Z=778) & ground stone platform (Z=100)
 			{
 				TEXT("TrainDockingStation"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainDockingStation.Build_TrainDockingStation_C"),
 				{
 					{ +797.0f, -1000.0f,  778.0f,    0.0f },
 					{ -797.0f, -1000.0f,  778.0f,  180.0f },
-					{    0.0f, +1600.0f,  778.0f,   90.0f },
-					{    0.0f, -1600.0f,  778.0f,  -90.0f },
 					{ +797.0f, -1000.0f,  100.0f,    0.0f },
 					{ -797.0f, -1000.0f,  100.0f,  180.0f },
-					{    0.0f, +1600.0f,  100.0f,   90.0f },
-					{    0.0f, -1600.0f,  100.0f,  -90.0f },
 				}
 			},
-			// 27. Fluid Freight Platform — 4-sided upper catwalk (Z=778) & ground stone platform (Z=100)
+			// 27. Fluid Freight Platform — East/West upper concourse (Z=778) & ground stone platform (Z=100)
 			{
 				TEXT("TrainDockingStationLiquid"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainDockingStationLiquid.Build_TrainDockingStationLiquid_C"),
 				{
 					{ +797.0f, -1000.0f,  778.0f,    0.0f },
 					{ -797.0f, -1000.0f,  778.0f,  180.0f },
-					{    0.0f, +1600.0f,  778.0f,   90.0f },
-					{    0.0f, -1600.0f,  778.0f,  -90.0f },
 					{ +797.0f, -1000.0f,  100.0f,    0.0f },
 					{ -797.0f, -1000.0f,  100.0f,  180.0f },
-					{    0.0f, +1600.0f,  100.0f,   90.0f },
-					{    0.0f, -1600.0f,  100.0f,  -90.0f },
 				}
 			},
-			// 28. Stone Rail Platform (Empty Platform) — 4-sided ground stone platform (Z=100)
+			// 28. Stone Rail Platform (Empty Platform) — East/West ground stone platforms (Z=100)
 			{
 				TEXT("TrainPlatformEmpty"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainPlatformEmpty.Build_TrainPlatformEmpty_C"),
@@ -410,11 +376,9 @@ namespace FantisWalkwaySnap
 					{ +797.0f, +1000.0f,  100.0f,    0.0f },
 					{ -797.0f, -1000.0f,  100.0f,  180.0f },
 					{ -797.0f, +1000.0f,  100.0f,  180.0f },
-					{    0.0f, +1600.0f,  100.0f,   90.0f },
-					{    0.0f, -1600.0f,  100.0f,  -90.0f },
 				}
 			},
-			// 29. Catwalk Rail Platform — 4-sided upper catwalk (Z=778) & ground platform (Z=100)
+			// 29. Catwalk Rail Platform — East/West upper catwalk (Z=778) & ground platform (Z=100)
 			{
 				TEXT("TrainPlatformEmpty_02"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/Train/Station/Build_TrainPlatformEmpty_02.Build_TrainPlatformEmpty_02_C"),
@@ -423,31 +387,23 @@ namespace FantisWalkwaySnap
 					{ +797.0f, +1000.0f,  778.0f,    0.0f },
 					{ -797.0f, -1000.0f,  778.0f,  180.0f },
 					{ -797.0f, +1000.0f,  778.0f,  180.0f },
-					{    0.0f, +1600.0f,  778.0f,   90.0f },
-					{    0.0f, -1600.0f,  778.0f,  -90.0f },
 					{ +797.0f, -1000.0f,  100.0f,    0.0f },
 					{ +797.0f, +1000.0f,  100.0f,    0.0f },
 					{ -797.0f, -1000.0f,  100.0f,  180.0f },
 					{ -797.0f, +1000.0f,  100.0f,  180.0f },
-					{    0.0f, +1600.0f,  100.0f,   90.0f },
-					{    0.0f, -1600.0f,  100.0f,  -90.0f },
 				}
 			},
 
 			// --- Tier 7–9 High Arcane & Endgame ---
-			// 30. Alchemical Calcinator (Blender) — 4-sided lower iron deck (Z=178) & 4-sided upper gantry (Z=791)
+			// 30. Alchemical Calcinator (Blender) — East/West lower iron deck (Z=178) & East/West upper gantry gates (Z=791)
 			{
 				TEXT("Blender"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/Blender/Build_Blender.Build_Blender_C"),
 				{
 					{ +846.0f,     0.0f,  178.0f,    0.0f },
 					{ -846.0f,     0.0f,  178.0f,  180.0f },
-					{    0.0f,  +795.0f,  178.0f,   90.0f },
-					{    0.0f,  -795.0f,  178.0f,  -90.0f },
 					{ +679.0f,     0.0f,  791.0f,    0.0f },
 					{ -679.0f,     0.0f,  791.0f,  180.0f },
-					{    0.0f,  +680.0f,  791.0f,   90.0f },
-					{    0.0f,  -680.0f,  791.0f,  -90.0f },
 				}
 			},
 			// 31. Runed Deep Bore (Miner Mk.3) — 4-sided platform deck (Z=200)
@@ -483,12 +439,11 @@ namespace FantisWalkwaySnap
 					{    0.0f,  -220.0f,  200.0f,  -90.0f },
 				}
 			},
-			// 34. Arcane Familiar Rookery (Drone Port) — 4-sided stone landing pad deck (Z=370)
+			// 34. Arcane Familiar Rookery (Drone Port) — Open landing pad deck edges (Z=370; rear tower side omitted)
 			{
 				TEXT("DroneStation"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/DroneStation/Build_DroneStation.Build_DroneStation_C"),
 				{
-					{ +1138.0f,    0.0f,  370.0f,    0.0f }, // Rear pad edge
 					{ -1138.0f,    0.0f,  370.0f,  180.0f }, // Front landing pad edge
 					{  -400.0f, -1167.0f, 370.0f,  -90.0f }, // Left pad front
 					{  +200.0f, -1167.0f, 370.0f,  -90.0f }, // Left pad mid
@@ -496,18 +451,14 @@ namespace FantisWalkwaySnap
 					{  +200.0f, +1167.0f, 370.0f,   90.0f }, // Right pad mid
 				}
 			},
-			// 35. Mana Core Reactor (Nuclear Power Plant) — 4-sided promenade (Z=370) & port-house deck (Z=570)
+			// 35. Mana Core Reactor (Nuclear Power Plant) — 3 gated 4.08m sanctuary promenade entries (Z=370)
 			{
 				TEXT("GeneratorNuclear"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/GeneratorNuclear/Build_GeneratorNuclear.Build_GeneratorNuclear_C"),
 				{
 					{ +1385.0f,    0.0f,  370.0f,    0.0f },
 					{ -1385.0f,    0.0f,  370.0f,  180.0f },
-					{     0.0f, +1950.0f, 370.0f,   90.0f },
 					{     0.0f, -1385.0f, 370.0f,  -90.0f },
-					{  +417.0f, +1520.0f, 570.0f,    0.0f },
-					{  -417.0f, +1520.0f, 570.0f,  180.0f },
-					{     0.0f, +1950.0f, 570.0f,   90.0f },
 				}
 			},
 			// 36. Runic Resonance Monolith (Particle Accelerator) — 4-sided upper hall cornice (Z=822) & plinth (Z=205)
@@ -534,61 +485,58 @@ namespace FantisWalkwaySnap
 					{     0.0f, -1054.0f, 253.0f,  -90.0f },
 				}
 			},
-			// 38. Celestial Altar (Converter) — 4-sided stone terrace (Z=220)
+			// 38. Celestial Altar (Converter) — 4-sided sanctuary dais terrace (Z=220, flush with dais edge ±650)
 			{
 				TEXT("Converter"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/Converter/Build_Converter.Build_Converter_C"),
 				{
-					{ +700.0f,     0.0f,  220.0f,    0.0f },
-					{ -700.0f,     0.0f,  220.0f,  180.0f },
-					{    0.0f,  +700.0f,  220.0f,   90.0f },
-					{    0.0f,  -700.0f,  220.0f,  -90.0f },
+					{ +650.0f,     0.0f,  220.0f,    0.0f },
+					{ -650.0f,     0.0f,  220.0f,  180.0f },
+					{    0.0f,  +650.0f,  220.0f,   90.0f },
+					{    0.0f,  -650.0f,  220.0f,  -90.0f },
 				}
 			},
-			// 39. Arcane Singularity Forge (Quantum Encoder) — 4-sided main forge deck (Z=382)
+			// 39. Arcane Singularity Forge (Quantum Encoder) — East/West center forge deck (Z=382, Bl Y=+0.40 -> Actor Y=-40)
 			{
 				TEXT("QuantumEncoder"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/QuantumEncoder/Build_QuantumEncoder.Build_QuantumEncoder_C"),
 				{
-					{ +958.0f,     0.0f,  382.0f,    0.0f },
-					{ -958.0f,     0.0f,  382.0f,  180.0f },
-					{    0.0f, +2150.0f,  382.0f,   90.0f },
-					{    0.0f, -2470.0f,  382.0f,  -90.0f },
+					{ +958.0f,   -40.0f,  382.0f,    0.0f },
+					{ -958.0f,   -40.0f,  382.0f,  180.0f },
 				}
 			},
 
-			// --- Custom Native FantisFactory Steam Power Buildings (All 4 Sides!) ---
-			// 40. Firetube Steam Boiler — 4-sided catwalk deck (Z=323)
+			// --- Custom Native FantisFactory Steam Power Buildings (Exact 4.08m Gated Deck Alignment!) ---
+			// 40. Firetube Steam Boiler — Catwalk deck (Z=323; 4.08m East/West & Front boarding gates; rear occupied by downcomer)
 			{
 				TEXT("FF_SteamBoiler"),
 				TEXT("/Script/FantisFactory.FFBuildableSteamBoiler"),
 				{
 					{ +358.0f,     0.0f,  323.0f,    0.0f },
 					{ -358.0f,     0.0f,  323.0f,  180.0f },
-					{    0.0f,  +465.0f,  323.0f,   90.0f },
-					{    0.0f,  -465.0f,  323.0f,  -90.0f },
+					{    0.0f,  +410.0f,  323.0f,   90.0f },
 				}
 			},
-			// 41. Mithril Boiler — 4-sided catwalk deck (Z=330)
+			// 41. Mithril Boiler — 4-sided catwalk deck (Z=328; 4.08m East/West boarding gates)
 			{
 				TEXT("FF_MithrilBoiler"),
 				TEXT("/Script/FantisFactory.FFBuildableMithrilBoiler"),
 				{
-					{ +392.0f,     0.0f,  330.0f,    0.0f },
-					{ -392.0f,     0.0f,  330.0f,  180.0f },
-					{    0.0f,  +515.0f,  330.0f,   90.0f },
-					{    0.0f,  -515.0f,  330.0f,  -90.0f },
+					{ +392.0f,     0.0f,  328.0f,    0.0f },
+					{ -392.0f,     0.0f,  328.0f,  180.0f },
+					{    0.0f,  +450.0f,  328.0f,   90.0f },
+					{    0.0f,  -450.0f,  328.0f,  -90.0f },
 				}
 			},
-			// 42. Arcane Boiler — 4-sided catwalk deck (Z=446)
+			// 42. Arcane Boiler — 4-sided catwalk deck (Z=446; 4.08m East/West & Front boarding gates)
 			{
 				TEXT("FF_ArcaneBoiler"),
 				TEXT("/Script/FantisFactory.FFBuildableArcaneBoiler"),
 				{
 					{ +690.0f,     0.0f,  446.0f,    0.0f },
 					{ -690.0f,     0.0f,  446.0f,  180.0f },
-					{    0.0f,  +865.0f,  446.0f,   90.0f },
-					{    0.0f,  -865.0f,  446.0f,  -90.0f },
+					{    0.0f,  +740.0f,  446.0f,   90.0f },
+					{    0.0f,  -740.0f,  446.0f,  -90.0f },
 				}
 			},
 			// 43. Steam Turbine — 4-sided stone/iron deck (Z=109)

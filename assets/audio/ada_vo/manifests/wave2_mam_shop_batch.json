@@ -1379,7 +1379,7 @@
     },
     {
       "id": "MSG_Organism_Hatcher__seg00",
-      "text": "So those pulsing Hatcher pods spawn buzzing flying horrors whenever a noisy idiot stomps nearby. How wonderfully theatrical!",
+      "text": "So those thorny Wyvern brood-nests burst open and unleash swarming mini-Wyverns whenever a noisy idiot stomps nearby. How wonderfully theatrical!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1388,7 +1388,7 @@
     },
     {
       "id": "MSG_Organism_Hatcher__seg01",
-      "text": "Smash the nests before they hatch, harvest their Beast Protein, and spare my ears your undignified shrieking.",
+      "text": "Smash the egg clutches before they hatch, harvest their Beast Protein, and spare my ears your undignified shrieking.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1397,7 +1397,7 @@
     },
     {
       "id": "MSG_Organism_Hatcher_Pickup_PostMAM__seg00",
-      "text": "Ugh! What foul, twitching chitin-husk did you just scoop up in your bare palms?",
+      "text": "Ugh! What warm, ember-veined Wyvern eggshell did you just scoop up in your bare palms?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1406,7 +1406,7 @@
     },
     {
       "id": "MSG_Organism_Hatcher_Pickup_PostMAM__seg01",
-      "text": "Do wash your hands before touching my Architect's Staff; I will not have swamp slime staining good brass.",
+      "text": "Do wash your hands before touching my Architect's Staff; I will not have wyvern-yolk staining good brass.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1415,7 +1415,7 @@
     },
     {
       "id": "MSG_Organism_Hatcher_Pickup_PostMAM__seg02",
-      "text": "Still, the Scholar's Study awaits that horrid Hatcher trophy... march it inside before it wakes up and bites you.",
+      "text": "Still, the Scholar's Study awaits those charred Wyvern remains... march them inside before another hatchling wakes up and bites you.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1424,7 +1424,7 @@
     },
     {
       "id": "MSG_Organism_Hatcher_Pickup_PreMAM__seg00",
-      "text": "By the Nine Seals, must you poke every buzzing, slimy corpse lying in the weeds?",
+      "text": "By the Nine Seals, must you poke every smoldering Wyvern nest lying in the weeds?",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1433,7 +1433,7 @@
     },
     {
       "id": "MSG_Organism_Hatcher_Pickup_PreMAM__seg01",
-      "text": "Even from my cushioned Sanctum, that strange Hatcher remnant looks delightfully nasty and utterly unstudied.",
+      "text": "Even from my cushioned Sanctum, those strange Wyvern remains look delightfully nasty and utterly unstudied.",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",
@@ -1442,7 +1442,7 @@
     },
     {
       "id": "MSG_Organism_Hatcher_Pickup_PreMAM__seg02",
-      "text": "Stash it in a distant pouch until you actually possess a Scholar's Study, and keep it downwind!",
+      "text": "Stash them in a distant pouch until you actually possess a Scholar's Study, and keep them downwind!",
       "voice": "fantis_wizard",
       "engine": "qwen-clone",
       "model_size": "1.7B",

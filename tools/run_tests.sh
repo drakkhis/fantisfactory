@@ -32,6 +32,12 @@ g++ -std=c++20 -Wall -Wextra -Werror \
   -o "${BUILD_DIR}/test_icon_core"
 "${BUILD_DIR}/test_icon_core"
 
+g++ -std=c++20 -Wall -Wextra -Werror \
+  -I "${PLUGIN_DIR}/Source/FantisFactory/Public" \
+  "${PLUGIN_DIR}/Tests/test_main_menu_video_core.cpp" \
+  -o "${BUILD_DIR}/test_main_menu_video_core"
+"${BUILD_DIR}/test_main_menu_video_core"
+
 echo "=== [2/3] Checking Python tooling syntax ==="
 "${PYTHON_BIN}" -m py_compile \
   "${REPO_ROOT}/tools/inspect_vanilla.py" \
@@ -121,6 +127,7 @@ echo "=== [2/3] Checking Python tooling syntax ==="
   "${REPO_ROOT}/tools/audio/build_sfx_pack.py" \
   "${REPO_ROOT}/tools/audio/build_boombox_tape.py" \
   "${REPO_ROOT}/tools/video/build_intro_video.py" \
+  "${REPO_ROOT}/tools/video/build_main_menu_video.py" \
   "${REPO_ROOT}/tools/video/build_spire_slides.py" \
   "${REPO_ROOT}/tools/video/test_spire_slides_linux.py"
 

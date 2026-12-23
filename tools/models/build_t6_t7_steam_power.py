@@ -253,7 +253,7 @@ def _make_octa_frame_arch(
 # 1. SM_FF_MithrilBoiler (Tier 6)
 # ===========================================================================
 
-def build_mithril_boiler() -> None:
+def build_mithril_boiler(skip_icons: bool = False) -> None:
     """Mithril Watertube Boiler Mk.2 (SM_FF_MithrilBoiler, 8.5m x 10.6m x 10.4m — width matched to Mk.2 Turbine)."""
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     export_col = toolkit._get_or_create_collection("Export_Model")
@@ -284,10 +284,11 @@ def build_mithril_boiler() -> None:
     parts.append(_p("MB_FireboxBody", mp.bm_box((0.0, 0.15, 2.04), (6.90, 8.30, 2.02)), stone, export_col, 0.025))
     parts.append(_p("MB_CatwalkDeck", mp.bm_box((0.0, 0.0, 3.16), (7.86, 9.00, 0.24)), iron, export_col, 0.02))
 
-    # Perimeter catwalk railings on left/right sides with open 3.00m center catwalk boarding gates
+    # Perimeter catwalk railings on left/right sides with open 4.08m center catwalk boarding gates
+    mb_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
     for sx in (-1.0, 1.0):
-        mp.add_catwalk_railing(parts, f"MB_RailS_{sx:+.0f}", [(sx * 3.78, -3.55, 3.28), (sx * 3.78, -1.50, 3.28)], iron, export_col, height=0.88, closed=False)
-        mp.add_catwalk_railing(parts, f"MB_RailN_{sx:+.0f}", [(sx * 3.78, +1.50, 3.28), (sx * 3.78, +3.55, 3.28)], iron, export_col, height=0.88, closed=False)
+        mp.add_catwalk_railing(parts, f"MB_RailS_{sx:+.0f}", [(sx * 3.78, -4.35, 3.28), (sx * 3.78, -2.04, 3.28)], iron, export_col, height=0.88, closed=False, ucx_out=mb_ucx_bmeshes, ucx_mesh_name="SM_FF_MithrilBoiler")
+        mp.add_catwalk_railing(parts, f"MB_RailN_{sx:+.0f}", [(sx * 3.78, +2.04, 3.28), (sx * 3.78, +4.35, 3.28)], iron, export_col, height=0.88, closed=False, ucx_out=mb_ucx_bmeshes, ucx_mesh_name="SM_FF_MithrilBoiler")
 
     # Recessed Side Hearth Fireboxes with proud iron grates & sun-gold mullions (zero Z-fighting!)
     for sx in (-1.0, 1.0):
@@ -406,7 +407,7 @@ def build_mithril_boiler() -> None:
     _check_budget("SM_FF_MithrilBoiler", parts, 12000)
 
     ucx_boxes = [
-        ("UCX_SM_FF_MithrilBoiler_01", (0.0, 0.0, 1.65), (7.85, 9.10, 3.30)),
+        ("UCX_SM_FF_MithrilBoiler_01", (0.0, 0.0, 1.64), (7.86, 9.00, 3.28)),
         ("UCX_SM_FF_MithrilBoiler_02", (0.0, 0.15, 5.75), (5.10, 7.20, 5.10)),
         ("UCX_SM_FF_MithrilBoiler_03", (0.0, -2.05, 8.95), (4.20, 1.65, 3.00)),
     ]
@@ -414,6 +415,7 @@ def build_mithril_boiler() -> None:
         mesh_name="SM_FF_MithrilBoiler",
         parts=parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=mb_ucx_bmeshes,
         export_col=export_col,
         mat_ucx=iron,
         cam_loc=Vector((15.2, -16.4, 10.8)),
@@ -421,8 +423,8 @@ def build_mithril_boiler() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=T6_BLEND_DIR / "SM_FF_MithrilBoiler.blend",
         fbx_out=T6_EXPORT_DIR / "SM_FF_MithrilBoiler.fbx",
-        icon_256=T6_ICON_DIR / "T_Icon_MithrilBoiler_256.png",
-        icon_512=T6_ICON_DIR / "T_Icon_MithrilBoiler_512.png",
+        icon_256=None if skip_icons else (T6_ICON_DIR / "T_Icon_MithrilBoiler_256.png"),
+        icon_512=None if skip_icons else (T6_ICON_DIR / "T_Icon_MithrilBoiler_512.png"),
         cam_lens=40.0,
         texels_per_meter=0.38,
         sockets=MITHRIL_BOILER_SOCKETS,
@@ -434,7 +436,11 @@ def build_mithril_boiler() -> None:
 # 2. SM_FF_MithrilSteamTurbine_Body + Flywheel (Tier 6, 600 MW)
 # ===========================================================================
 
-def _make_mithril_turbine_body_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
+def _make_mithril_turbine_body_parts(
+    mats: dict[str, bpy.types.Material],
+    col: bpy.types.Collection,
+    ucx_out: list[tuple[str, bmesh.types.BMesh]] | None = None,
+) -> list[bpy.types.Object]:
     basalt = mats["M_FF_DarkBasalt"]
     stone = mats["M_FF_DressedStone"]
     mithril = mats["M_FF_MithrilSteel"]
@@ -453,15 +459,28 @@ def _make_mithril_turbine_body_parts(mats: dict[str, bpy.types.Material], col: b
     parts.append(_p("MT_BasePlinth", mp.bm_box((0.0, 0.0, 0.48), (7.80, 8.70, 0.96)), basalt, col, 0.03))
     parts.append(_p("MT_UpperDeck", mp.bm_box((0.0, 0.0, 1.06), (7.35, 8.25, 0.24)), stone, col, 0.02))
 
-    # Perimeter catwalk railings on right side & front-left apron (clear of flywheel at X=-2.60 and pipe at X=0, Y=-4.90)
+    # Perimeter catwalk railings on right side with open 4.08m center boarding gate (clear of flywheel at X=-2.60 and power plinth at Y=+3.90)
     mp.add_catwalk_railing(
         parts,
-        "MT_Rail_East",
-        [(+3.52, -3.50, 1.18), (+3.52, +2.60, 1.18)],
+        "MT_Rail_EastS",
+        [(+3.52, -3.95, 1.18), (+3.52, -2.04, 1.18)],
         iron,
         col,
         height=0.86,
         closed=False,
+        ucx_out=ucx_out,
+        ucx_mesh_name="SM_FF_MithrilSteamTurbine_Body",
+    )
+    mp.add_catwalk_railing(
+        parts,
+        "MT_Rail_EastN",
+        [(+3.52, +2.04, 1.18), (+3.52, +3.25, 1.18)],
+        iron,
+        col,
+        height=0.86,
+        closed=False,
+        ucx_out=ucx_out,
+        ucx_mesh_name="SM_FF_MithrilSteamTurbine_Body",
     )
 
     # 2. Front Steam Pipe Intake (0.00, -4.90, 1.75) -> Throttle Valve -> Crossover Steam Chest
@@ -573,17 +592,18 @@ def _make_mithril_turbine_flywheel_parts(mats: dict[str, bpy.types.Material], co
     return parts
 
 
-def build_mithril_turbine() -> None:
+def build_mithril_turbine(skip_icons: bool = False) -> None:
     """Mithril Compound Turbine (Body + Flywheel, 600 MW)."""
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     col_body = toolkit._get_or_create_collection("Export_Model")
     mats = mp.ensure_t4_materials()
-    body_parts = _make_mithril_turbine_body_parts(mats, col_body)
+    mt_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
+    body_parts = _make_mithril_turbine_body_parts(mats, col_body, ucx_out=mt_ucx_bmeshes)
     body_tris = _check_budget("SM_FF_MithrilSteamTurbine_Body", body_parts, 10000)
 
     ucx_body = [
-        ("UCX_SM_FF_MithrilSteamTurbine_Body_01", (0.0, 0.0, 1.40), (7.80, 8.70, 2.80)),
-        ("UCX_SM_FF_MithrilSteamTurbine_Body_02", (0.0, +0.40, 3.85), (6.40, 5.20, 4.10)),
+        ("UCX_SM_FF_MithrilSteamTurbine_Body_01", (0.0, 0.0, 0.59), (7.80, 8.70, 1.18)),
+        ("UCX_SM_FF_MithrilSteamTurbine_Body_02", (0.0, +0.40, 3.54), (6.00, 5.00, 4.72)),
         ("UCX_SM_FF_MithrilSteamTurbine_Body_03", (+3.10, +3.90, 3.10), (0.95, 0.95, 6.20)),
         ("UCX_SM_FF_MithrilSteamTurbine_Body_Crown", (0.0, +0.45, 6.95), (3.40, 3.80, 1.75)),
     ]
@@ -593,6 +613,7 @@ def build_mithril_turbine() -> None:
         mesh_name="SM_FF_MithrilSteamTurbine_Body",
         parts=body_parts,
         ucx_boxes=ucx_body,
+        ucx_bmeshes=mt_ucx_bmeshes,
         export_col=col_body,
         mat_ucx=mats["M_FF_WroughtIron"],
         cam_loc=cam_loc,
@@ -658,7 +679,8 @@ def build_mithril_turbine() -> None:
     SCRATCH_BLEND_DIR.mkdir(parents=True, exist_ok=True)
     comp_blend = SCRATCH_BLEND_DIR / "Composite_MithrilSteamTurbine.blend"
     bpy.ops.wm.save_as_mainfile(filepath=str(comp_blend))
-    toolkit.cmd_render_icon(comp_blend, T6_ICON_DIR / "T_Icon_MithrilSteamTurbine_256.png", T6_ICON_DIR / "T_Icon_MithrilSteamTurbine_512.png")
+    if not skip_icons:
+        toolkit.cmd_render_icon(comp_blend, T6_ICON_DIR / "T_Icon_MithrilSteamTurbine_256.png", T6_ICON_DIR / "T_Icon_MithrilSteamTurbine_512.png")
     mp.render_qa_sheet(comp_blend, T6_QA_DIR / "QA_SM_FF_MithrilSteamTurbine.png", cam_loc, target, cam_lens=40.0)
 
 
@@ -670,6 +692,7 @@ def _build_arcane_boiler_bastions_and_hearths(
     parts: list[bpy.types.Object],
     mats: dict[str, bpy.types.Material],
     col: bpy.types.Collection,
+    ucx_out: list[tuple[str, bmesh.types.BMesh]] | None = None,
 ) -> None:
     basalt = mats["M_FF_DarkBasalt"]
     stone = mats["M_FF_DressedStone"]
@@ -699,18 +722,20 @@ def _build_arcane_boiler_bastions_and_hearths(
     parts.append(_p("AB_FireboxGallery", mp.bm_box((0.0, 0.0, 2.95), (12.80, 13.80, 2.55)), stone, col, 0.02))
     parts.append(_p("AB_CatwalkDeck", mp.bm_box((0.0, 0.0, 4.30), (13.80, 14.80, 0.32)), iron, col, 0.018))
 
-    # Perimeter Wrought-Iron Catwalk Handrails along East/West galleries with open 3.60m center boarding gates
+    # Perimeter Wrought-Iron Catwalk Handrails along East/West galleries with open 4.08m center boarding gates
     for sx in (-1.0, 1.0):
-        mp.add_catwalk_railing(parts, f"AB_SideRailS_{sx:+.0f}", [(sx * 6.72, -5.30, 4.46), (sx * 6.72, -1.80, 4.46)], iron, col, height=0.96, closed=False)
-        mp.add_catwalk_railing(parts, f"AB_SideRailN_{sx:+.0f}", [(sx * 6.72, +1.80, 4.46), (sx * 6.72, +5.30, 4.46)], iron, col, height=0.96, closed=False)
+        mp.add_catwalk_railing(parts, f"AB_SideRailS_{sx:+.0f}", [(sx * 6.72, -5.30, 4.46), (sx * 6.72, -2.04, 4.46)], iron, col, height=0.96, closed=False, ucx_out=ucx_out, ucx_mesh_name="SM_FF_ArcaneBoiler")
+        mp.add_catwalk_railing(parts, f"AB_SideRailN_{sx:+.0f}", [(sx * 6.72, +2.04, 4.46), (sx * 6.72, +5.30, 4.46)], iron, col, height=0.96, closed=False, ucx_out=ucx_out, ucx_mesh_name="SM_FF_ArcaneBoiler")
         mp.add_catwalk_railing(
             parts,
             f"AB_FrontRail_{sx:+.0f}",
-            [(sx * 2.75, -7.22, 4.46), (sx * 1.20, -7.22, 4.46)],
+            [(sx * 2.85, -7.22, 4.46), (sx * 2.04, -7.22, 4.46)],
             iron,
             col,
             height=0.96,
             closed=False,
+            ucx_out=ucx_out,
+            ucx_mesh_name="SM_FF_ArcaneBoiler",
         )
 
     # 6 Blazing Gothic Furnace Firebox Bays (3 per side along X = ±6.40, ember 6cm proud of frame -> never buried!)
@@ -726,7 +751,7 @@ def _build_arcane_boiler_bastions_and_hearths(
                 parts.append(_p(f"AB_HearthBar_{sx:+.0f}_{fy:+.0f}_{gy:+.2f}", mp.bm_box((wx + sx * 0.31, fy + gy, 2.72), (0.08, 0.10, 1.28)), gold, col, 0.0))
 
 
-def build_arcane_boiler() -> None:
+def build_arcane_boiler(skip_icons: bool = False) -> None:
     """Runic Aether-Core Boiler Mk.3 (SM_FF_ArcaneBoiler, 15.2m x 17.6m x 22.6m Cathedral Furnace-Citadel)."""
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     export_col = toolkit._get_or_create_collection("Export_Model")
@@ -745,7 +770,8 @@ def build_arcane_boiler() -> None:
     parts: list[bpy.types.Object] = []
 
     # 1. Stepped Citadel Bastions, Gallery Deck & 6 Blazing Fireboxes (Z = 0.0..5.15 m)
-    _build_arcane_boiler_bastions_and_hearths(parts, mats, export_col)
+    ab_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
+    _build_arcane_boiler_bastions_and_hearths(parts, mats, export_col, ucx_out=ab_ucx_bmeshes)
 
     # 2. Ports: Fuel Belt (-4.00, -8.60, 1.00), Water Pipe (+4.00, -8.60, 1.75), Steam Out (0.00, +8.60, 1.75)
     _add_fuel_belt_hood(parts, "AB_FuelIn", (-4.00, -8.60, 1.00), mats, export_col, mithril, gold, void_offset=0.68)
@@ -909,7 +935,7 @@ def build_arcane_boiler() -> None:
     _check_budget("SM_FF_ArcaneBoiler", parts, 12000)
 
     ucx_boxes = [
-        ("UCX_SM_FF_ArcaneBoiler_01", (0.0, 0.0, 2.25), (14.40, 15.60, 4.50)),
+        ("UCX_SM_FF_ArcaneBoiler_01", (0.0, 0.0, 2.23), (14.40, 15.60, 4.46)),
         ("UCX_SM_FF_ArcaneBoiler_02", (0.0, 0.0, 8.80), (11.60, 11.40, 8.60)),
         ("UCX_SM_FF_ArcaneBoiler_03", (0.0, 0.0, 17.60), (10.60, 10.60, 9.40)),
     ]
@@ -917,6 +943,7 @@ def build_arcane_boiler() -> None:
         mesh_name="SM_FF_ArcaneBoiler",
         parts=parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=ab_ucx_bmeshes,
         export_col=export_col,
         mat_ucx=iron,
         cam_loc=Vector((26.8, -29.2, 19.6)),
@@ -924,8 +951,8 @@ def build_arcane_boiler() -> None:
         lights=MONUMENTAL_LIGHTS,
         blend_out=T7_BLEND_DIR / "SM_FF_ArcaneBoiler.blend",
         fbx_out=T7_EXPORT_DIR / "SM_FF_ArcaneBoiler.fbx",
-        icon_256=T7_ICON_DIR / "T_Icon_ArcaneBoiler_256.png",
-        icon_512=T7_ICON_DIR / "T_Icon_ArcaneBoiler_512.png",
+        icon_256=None if skip_icons else (T7_ICON_DIR / "T_Icon_ArcaneBoiler_256.png"),
+        icon_512=None if skip_icons else (T7_ICON_DIR / "T_Icon_ArcaneBoiler_512.png"),
         cam_lens=40.0,
         texels_per_meter=0.35,
         sockets=ARCANE_BOILER_SOCKETS,
@@ -1342,14 +1369,20 @@ def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     only_mk3 = "--only-mk3" in argv
     only_boilers = "--only-boilers" in argv
-    if only_boilers:
-        build_mithril_boiler()
-        build_arcane_boiler()
+    only_railed = "--only-railed" in argv
+    skip_icons = "--skip-icons" in argv
+    if only_railed:
+        build_mithril_boiler(skip_icons=skip_icons)
+        build_mithril_turbine(skip_icons=skip_icons)
+        build_arcane_boiler(skip_icons=skip_icons)
+    elif only_boilers:
+        build_mithril_boiler(skip_icons=skip_icons)
+        build_arcane_boiler(skip_icons=skip_icons)
     else:
         if not only_mk3:
-            build_mithril_boiler()
-            build_mithril_turbine()
-        build_arcane_boiler()
+            build_mithril_boiler(skip_icons=skip_icons)
+            build_mithril_turbine(skip_icons=skip_icons)
+        build_arcane_boiler(skip_icons=skip_icons)
         build_astral_dynamo()
         if not only_mk3:
             build_superheated_steam_icon()

@@ -33,6 +33,8 @@ public class FantisFactory : ModuleRules
 		{
 			PrivateDependencyModuleNames.AddRange(new string[] {
 				"ApplicationCore",
+				"ImageWrapper",
+				"RHI",
 				"MediaAssets",
 				"LevelSequence",
 				"MovieScene",

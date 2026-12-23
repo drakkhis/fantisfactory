@@ -387,13 +387,17 @@ def build_ley_line_extractor() -> None:
 
     # Mid-level Railed Inspection Catwalk Deck at Z=8.4m + 4 corner guardrails with open center catwalk gates
     parts.append(_p("LLE_MidDeck", mp.bm_box((0.0, 0.0, 8.42), (4.45, 4.55, 0.24)), mahog, col, 0.015))
+    lle_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
     for ctag, cpts in (
         ("SW", [(-1.25, -2.18, 8.54), (-2.15, -2.18, 8.54), (-2.15, -1.25, 8.54)]),
         ("SE", [(+1.25, -2.18, 8.54), (+2.15, -2.18, 8.54), (+2.15, -1.25, 8.54)]),
         ("NE", [(+1.25, +2.18, 8.54), (+2.15, +2.18, 8.54), (+2.15, +1.25, 8.54)]),
         ("NW", [(-1.25, +2.18, 8.54), (-2.15, +2.18, 8.54), (-2.15, +1.25, 8.54)]),
     ):
-        mp.add_catwalk_railing(parts, f"LLE_MidRail_{ctag}", cpts, iron, col, height=0.95, closed=False)
+        mp.add_catwalk_railing(
+            parts, f"LLE_MidRail_{ctag}", cpts, iron, col, height=0.95, closed=False,
+            ucx_out=lle_ucx_bmeshes, ucx_mesh_name="SM_FF_LeyLineExtractor",
+        )
     _add_ladder_run(parts, "LLE_TowerLadder", (2.32, -0.35, 1.45), 7.05, "+X", iron, col)
 
     # 4. Static Crown Deck, Trunnion Pedestal & Crank Pillow Blocks (moving Beam, Rod & Flywheels split to animated sub-meshes!)
@@ -436,13 +440,17 @@ def build_ley_line_extractor() -> None:
     ]
     ucx_boxes = [
         ("UCX_SM_FF_LeyLineExtractor_01", (0.0, -0.40, 2.40), (7.0, 11.4, 4.8)),
-        ("UCX_SM_FF_LeyLineExtractor_02", (0.0, 0.65, 9.80), (4.8, 5.0, 13.8)),
+        ("UCX_SM_FF_LeyLineExtractor_MidDeck", (0.0, 0.0, 8.42), (4.45, 4.55, 0.24)),
+        ("UCX_SM_FF_LeyLineExtractor_TowerLow", (0.0, 0.55, 6.55), (2.20, 2.20, 3.50)),
+        ("UCX_SM_FF_LeyLineExtractor_TowerHigh", (0.0, 0.55, 13.00), (2.10, 2.30, 6.40)),
     ]
     _check_budget("SM_FF_LeyLineExtractor", parts)
+    skip_icons = "--skip-icons" in sys.argv
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_LeyLineExtractor",
         parts=parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=lle_ucx_bmeshes,
         export_col=col,
         mat_ucx=iron,
         cam_loc=Vector((18.5, -20.5, 15.0)),
@@ -450,8 +458,8 @@ def build_ley_line_extractor() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_LeyLineExtractor.blend",
         fbx_out=EXPORT_DIR / "SM_FF_LeyLineExtractor.fbx",
-        icon_256=ICON_DIR / "T_Icon_LeyLineExtractor_256.png",
-        icon_512=ICON_DIR / "T_Icon_LeyLineExtractor_512.png",
+        icon_256=None if skip_icons else ICON_DIR / "T_Icon_LeyLineExtractor_256.png",
+        icon_512=None if skip_icons else ICON_DIR / "T_Icon_LeyLineExtractor_512.png",
         cam_lens=44.0,
         texels_per_meter=0.35,
         sockets=sockets,
@@ -498,10 +506,17 @@ def build_distillation_alembic() -> None:
     parts.append(_p("DA_PlinthBase", mp.bm_frustum(0.0, 1.25, 4.75, 8.55, 4.45, 8.35), basalt, col, 0.03))
     parts.append(_p("DA_HearthHall", mp.bm_box((0.0, 0.0, 2.48), (8.40, 16.80, 2.35)), stone, col, 0.025))
     parts.append(_p("DA_LowerCatwalk", mp.bm_box((0.0, 0.0, 3.80), (9.35, 17.65, 0.30)), basalt, col, 0.02))
-    # Gated lower terrace railings leaving open 3.60m center boarding gates on East & West
+    da_rail_ucx: list[tuple[str, bmesh.types.BMesh]] = []
+    # Gated lower terrace railings leaving exact 4.08m center boarding gates (Y in [-2.04, +2.04]) for 4m snapped walkways
     for stag, rx in (("W", -4.52), ("E", +4.52)):
-        mp.add_catwalk_railing(parts, f"DA_LowerRail{stag}S", [(rx, -7.80, 3.95), (rx, -1.80, 3.95)], iron, col, height=0.92, closed=False)
-        mp.add_catwalk_railing(parts, f"DA_LowerRail{stag}N", [(rx, +1.80, 3.95), (rx, +7.80, 3.95)], iron, col, height=0.92, closed=False)
+        mp.add_catwalk_railing(
+            parts, f"DA_LowerRail{stag}S", [(rx, -7.80, 3.95), (rx, -2.04, 3.95)], iron, col, height=0.92, closed=False,
+            ucx_out=da_rail_ucx, ucx_mesh_name="SM_FF_DistillationAlembic",
+        )
+        mp.add_catwalk_railing(
+            parts, f"DA_LowerRail{stag}N", [(rx, +2.04, 3.95), (rx, +7.80, 3.95)], iron, col, height=0.92, closed=False,
+            ucx_out=da_rail_ucx, ucx_mesh_name="SM_FF_DistillationAlembic",
+        )
     for sy_b in (-6.2, -2.0, 2.0, 6.2):
         for sx in (-4.40, 4.40):
             parts.append(_p(f"DA_Pilaster_{sx:.1f}_{sy_b:.1f}", mp.bm_box((sx, sy_b, 2.05), (0.62, 0.85, 3.55)), stone, col, 0.015))
@@ -585,34 +600,40 @@ def build_distillation_alembic() -> None:
         for sx_k in (-2.40, 2.40):
             parts.append(_p(f"DA_KneePost_{sx_k:.1f}_{gy:.1f}", mp.bm_beam((sx_k, gy, 3.90), (sx_k, gy, 11.35), 0.24, 0.24), iron, col, 0.01))
             parts.append(_p(f"DA_KneeDiag_{sx_k:.1f}_{gy:.1f}", mp.bm_beam((sx_k, gy, 9.20), (sx_k * 0.65, gy, 11.35), 0.16, 0.16), iron, col, 0.008))
-    # Gated upper gallery railings leaving open 3.40m center catwalk boarding gates on East & West (Y in [-1.30, +2.10])
-    # AND a clean 1.20m boarding gate on the East (+X) side at Y in [-5.60, -4.40] for DA_UpperLadder!
+    # Gated upper gallery railings leaving exact 4.08m center catwalk boarding gates on East & West (Y in [-1.64, +2.44], centered at Y=+0.40)
+    # matching Actor-space snaps (±280, +40, 1159), PLUS a clean 1.20m boarding gate on East (+X) at Y in [-5.60, -4.40] for DA_UpperLadder!
     mp.add_catwalk_railing(
         parts,
         "DA_UpperRailSW",
-        [(-2.68, -1.30, 11.59), (-2.68, -7.15, 11.59), (2.68, -7.15, 11.59), (2.68, -5.60, 11.59)],
+        [(-2.68, -1.64, 11.59), (-2.68, -7.15, 11.59), (2.68, -7.15, 11.59), (2.68, -5.60, 11.59)],
         iron,
         col,
         height=0.98,
         closed=False,
+        ucx_out=da_rail_ucx,
+        ucx_mesh_name="SM_FF_DistillationAlembic",
     )
     mp.add_catwalk_railing(
         parts,
         "DA_UpperRailSE",
-        [(2.68, -4.40, 11.59), (2.68, -1.30, 11.59)],
+        [(2.68, -4.40, 11.59), (2.68, -1.64, 11.59)],
         iron,
         col,
         height=0.98,
         closed=False,
+        ucx_out=da_rail_ucx,
+        ucx_mesh_name="SM_FF_DistillationAlembic",
     )
     mp.add_catwalk_railing(
         parts,
         "DA_UpperRailN",
-        [(-2.68, +2.10, 11.59), (-2.68, +7.95, 11.59), (2.68, +7.95, 11.59), (2.68, +2.10, 11.59)],
+        [(-2.68, +2.44, 11.59), (-2.68, +7.95, 11.59), (2.68, +7.95, 11.59), (2.68, +2.44, 11.59)],
         iron,
         col,
         height=0.98,
         closed=False,
+        ucx_out=da_rail_ucx,
+        ucx_mesh_name="SM_FF_DistillationAlembic",
     )
     # Matching ground-to-lower-terrace (+X East boarding gate, Z=0..3.95m) & terrace-to-upper-gallery (Z=3.92..11.57m) ladders!
     _add_ladder_run(parts, "DA_LowerLadder", (4.72, -1.35, 0.0), 3.95, "+X", iron, col)
@@ -658,7 +679,7 @@ def build_distillation_alembic() -> None:
         ("UCX_SM_FF_DistillationAlembic_RetortRearTop", mp.bm_cylinder((0.0, 2.65, 12.395), 1.65, 1.61, 8, "Z", radius2=0.80)),
         ("UCX_SM_FF_DistillationAlembic_MainStackHigh", mp.bm_cylinder((0.0, -6.20, 16.35), 1.18, 14.30, 8, "Z", radius2=1.02)),
         ("UCX_SM_FF_DistillationAlembic_SecStackHigh", mp.bm_cylinder((0.0, 7.20, 18.65), 1.02, 19.70, 8, "Z", radius2=0.82)),
-    ]
+    ] + da_rail_ucx
     _check_budget("SM_FF_DistillationAlembic", parts, limit=15000)
     skip_icons = "--skip-icons" in sys.argv
     mp.finalize_and_export_hero(
@@ -770,14 +791,15 @@ def build_alchemical_bottler() -> None:
     parts.append(_p("AB_VentCrown", mp.bm_cylinder((vx, vy, 9.65), 0.42, 0.34, 12, "Z", radius2=0.34), iron, col, 0.0))
     mp.add_pipe_port_void_disc(parts, "AB_VentVoid", (vx, vy, 9.81), 0.24, "Z", col, thickness=0.06, segments=10, mat_void=void)
 
-    # Upper railed deck apron + access ladder
+    # Upper railed deck apron leaving East/West (+/-X) open for 4m snapped walkways & ladder access
+    ab_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
     mp.add_catwalk_railing(
-        parts,
-        "AB_UpperRail",
-        [(-3.45, -2.95, 4.94), (-3.45, 2.95, 4.94), (3.45, 2.95, 4.94), (3.45, -2.95, 4.94)],
-        iron,
-        col,
-        height=0.88,
+        parts, "AB_UpperRailS", [(-3.45, -2.95, 4.94), (3.45, -2.95, 4.94)], iron, col, height=0.88, closed=False,
+        ucx_out=ab_ucx_bmeshes, ucx_mesh_name="SM_FF_AlchemicalBottler",
+    )
+    mp.add_catwalk_railing(
+        parts, "AB_UpperRailN", [(-3.45, +2.95, 4.94), (3.45, +2.95, 4.94)], iron, col, height=0.88, closed=False,
+        ucx_out=ab_ucx_bmeshes, ucx_mesh_name="SM_FF_AlchemicalBottler",
     )
     _add_ladder_run(parts, "AB_Ladder", (-3.56, 1.50, 0.90), 4.08, "-X", iron, col)
 
@@ -795,14 +817,16 @@ def build_alchemical_bottler() -> None:
         ("VFX_Ventilation_Socket", (1.65, -1.65, 9.85)),
     ]
     ucx_boxes = [
-        ("UCX_SM_FF_AlchemicalBottler_01", (0.0, 0.0, 2.40), (7.6, 7.4, 4.8)),
-        ("UCX_SM_FF_AlchemicalBottler_02", (0.0, 0.0, 8.10), (5.2, 5.4, 6.6)),
+        ("UCX_SM_FF_AlchemicalBottler_01", (0.0, 0.0, 2.47), (7.6, 7.4, 4.94)),
+        ("UCX_SM_FF_AlchemicalBottler_02", (0.0, 0.0, 8.20), (4.8, 4.8, 6.52)),
     ]
     _check_budget("SM_FF_AlchemicalBottler", parts)
+    skip_icons = "--skip-icons" in sys.argv
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_AlchemicalBottler",
         parts=parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=ab_ucx_bmeshes,
         export_col=col,
         mat_ucx=iron,
         cam_loc=Vector((13.5, -14.8, 11.2)),
@@ -810,8 +834,8 @@ def build_alchemical_bottler() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_AlchemicalBottler.blend",
         fbx_out=EXPORT_DIR / "SM_FF_AlchemicalBottler.fbx",
-        icon_256=ICON_DIR / "T_Icon_AlchemicalBottler_256.png",
-        icon_512=ICON_DIR / "T_Icon_AlchemicalBottler_512.png",
+        icon_256=None if skip_icons else ICON_DIR / "T_Icon_AlchemicalBottler_256.png",
+        icon_512=None if skip_icons else ICON_DIR / "T_Icon_AlchemicalBottler_512.png",
         cam_lens=45.0,
         texels_per_meter=0.40,
         sockets=sockets,
@@ -866,17 +890,21 @@ def build_aether_combustion_engine() -> None:
 
     # Perimeter Mahogany & Iron Maintenance Catwalk Deck (Z=4.05m) + Full Safety Railings + Access Ladder
     parts.append(_p("ACE_CatwalkDeck", mp.bm_frustum(3.92, 4.25, 7.35, 7.35, 7.35, 7.35), mahog, col, 0.02))
-    # Octagonal gallery handrails split at 4 cardinal 3.20m boarding gates ([-1.60, +1.60])
+    # Octagonal gallery handrails split at 4 cardinal 4.08m boarding gates ([-2.04, +2.04]) matching 4m snapped walkways
     ch = 7.12 * 0.24
     h = 7.12
-    g = 1.60
+    g = 2.04
+    ace_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
     for ctag, cpts in (
         ("SW", [(-g, -h, 4.25), (-h + ch, -h, 4.25), (-h, -h + ch, 4.25), (-h, -g, 4.25)]),
         ("SE", [(+g, -h, 4.25), (+h - ch, -h, 4.25), (+h, -h + ch, 4.25), (+h, -g, 4.25)]),
         ("NE", [(+h, +g, 4.25), (+h, +h - ch, 4.25), (+h - ch, +h, 4.25), (+g, +h, 4.25)]),
         ("NW", [(-g, +h, 4.25), (-h + ch, +h, 4.25), (-h, +h - ch, 4.25), (-h, +g, 4.25)]),
     ):
-        mp.add_catwalk_railing(parts, f"ACE_CatwalkRail_{ctag}", cpts, iron, col, height=0.96, closed=False)
+        mp.add_catwalk_railing(
+            parts, f"ACE_CatwalkRail_{ctag}", cpts, iron, col, height=0.96, closed=False,
+            ucx_out=ace_ucx_bmeshes, ucx_mesh_name="SM_FF_AetherCombustionEngine",
+        )
     _add_ladder_run(parts, "ACE_FrontLadder", (-4.55, 7.18, 0.85), 3.45, "+Y", iron, col)
 
     # Arched glowing furnace grates on the lower +/-X & -Y plinth shoulders
@@ -956,19 +984,23 @@ def build_aether_combustion_engine() -> None:
         ("Foot_08", (-2.974, -9.540, 0.80)),
     ]
     ucx_boxes = [
-        ("UCX_SM_FF_AetherCombustionEngine_01", (0.0, 0.0, 2.30), (14.6, 14.6, 4.6)),
-        ("UCX_SM_FF_AetherCombustionEngine_02", (0.0, 0.0, 14.50), (13.6, 13.6, 21.8)),
+        ("UCX_SM_FF_AetherCombustionEngine_01", (0.0, 0.0, 2.125), (14.6, 14.6, 4.25)),
+        ("UCX_SM_FF_AetherCombustionEngine_02", (0.0, 0.0, 15.10), (7.2, 7.2, 21.7)),
         ("UCX_SM_FF_AetherCombustionEngine_03", (0.0, -8.40, 1.12), (7.6, 3.0, 2.24)),
         ("UCX_SM_FF_AetherCombustionEngine_04", (-8.65, 0.0, 1.12), (3.4, 6.8, 2.24)),
         ("UCX_SM_FF_AetherCombustionEngine_05", (8.65, 0.0, 1.12), (3.4, 6.8, 2.24)),
         ("UCX_SM_FF_AetherCombustionEngine_06", (-2.95, 8.28, 1.12), (1.8, 3.0, 2.24)),
         ("UCX_SM_FF_AetherCombustionEngine_07", (2.95, 8.28, 1.12), (1.8, 3.0, 2.24)),
     ]
+    for ci, (cx_c, cy_c) in enumerate(((-4.35, -4.35), (-4.35, 4.35), (4.35, -4.35), (4.35, 4.35)), start=1):
+        ace_ucx_bmeshes.append((f"UCX_SM_FF_AetherCombustionEngine_Cyl{ci:02d}", mp.bm_cylinder((cx_c, cy_c, 8.75), 1.88, 9.00, 8, "Z")))
     _check_budget("SM_FF_AetherCombustionEngine", parts)
+    skip_icons = "--skip-icons" in sys.argv
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_AetherCombustionEngine",
         parts=parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=ace_ucx_bmeshes,
         export_col=col,
         mat_ucx=iron,
         cam_loc=Vector((30.0, -33.0, 24.0)),
@@ -976,8 +1008,8 @@ def build_aether_combustion_engine() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_AetherCombustionEngine.blend",
         fbx_out=EXPORT_DIR / "SM_FF_AetherCombustionEngine.fbx",
-        icon_256=ICON_DIR / "T_Icon_AetherCombustionEngine_256.png",
-        icon_512=ICON_DIR / "T_Icon_AetherCombustionEngine_512.png",
+        icon_256=None if skip_icons else ICON_DIR / "T_Icon_AetherCombustionEngine_256.png",
+        icon_512=None if skip_icons else ICON_DIR / "T_Icon_AetherCombustionEngine_512.png",
         cam_lens=44.0,
         texels_per_meter=0.25,
         sockets=sockets,
@@ -1064,13 +1096,17 @@ def build_grand_glass_cistern() -> None:
     for hz, rad in ((4.90, 5.12), (7.20, 5.04), (9.35, 4.98)):
         parts.append(_p(f"GGC_Hoop_{hz:.1f}", mp.bm_tube_ring((0.0, 0.0, hz), rad + 0.16, rad - 0.12, 0.24, 16, "Z"), brass, col, 0.0))
 
-    # 4. Wrap-Around Upper Inspection Catwalk Gallery (Z=9.4m) + Full Railings + Caged Vertical Ladder
+    # 4. Wrap-Around Upper Inspection Catwalk Gallery (Z=9.4m) + Full Railings (open at +X ladder) + Caged Vertical Ladder
     parts.append(_p("GGC_CatwalkRing", mp.bm_tube_ring((0.0, 0.0, 9.48), 6.18, 4.90, 0.24, 16, "Z"), mahog, col, 0.0))
+    ggc_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
     rail_pts = []
-    for k in range(16):
+    for k in range(1, 16):
         th = 2.0 * math.pi * k / 16.0
         rail_pts.append((6.06 * math.cos(th), 6.06 * math.sin(th), 9.60))
-    mp.add_catwalk_railing(parts, "GGC_CatwalkRail", rail_pts, iron, col, height=0.92, closed=True)
+    mp.add_catwalk_railing(
+        parts, "GGC_CatwalkRail", rail_pts, iron, col, height=0.92, closed=False,
+        ucx_out=ggc_ucx_bmeshes, ucx_mesh_name="SM_FF_GrandGlassCistern",
+    )
     for k in range(8):
         th = math.radians(k * 45.0)
         cx, cy = math.cos(th), math.sin(th)
@@ -1102,13 +1138,16 @@ def build_grand_glass_cistern() -> None:
     ]
     ucx_boxes = [
         ("UCX_SM_FF_GrandGlassCistern_01", (0.0, 0.0, 1.35), (12.8, 12.8, 2.7)),
-        ("UCX_SM_FF_GrandGlassCistern_02", (0.0, 0.0, 7.60), (10.6, 10.6, 10.6)),
     ]
+    ggc_ucx_bmeshes.append(("UCX_SM_FF_GrandGlassCistern_Body", mp.bm_cylinder((0.0, 0.0, 8.00), 4.95, 10.80, 12, "Z")))
+    ggc_ucx_bmeshes.append(("UCX_SM_FF_GrandGlassCistern_Ring", mp.bm_cylinder((0.0, 0.0, 9.48), 6.18, 0.24, 12, "Z")))
     _check_budget("SM_FF_GrandGlassCistern", parts)
+    skip_icons = "--skip-icons" in sys.argv
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_GrandGlassCistern",
         parts=parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=ggc_ucx_bmeshes,
         export_col=col,
         mat_ucx=iron,
         cam_loc=Vector((22.0, -23.5, 16.5)),
@@ -1116,8 +1155,8 @@ def build_grand_glass_cistern() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_GrandGlassCistern.blend",
         fbx_out=EXPORT_DIR / "SM_FF_GrandGlassCistern.fbx",
-        icon_256=ICON_DIR / "T_Icon_GrandGlassCistern_256.png",
-        icon_512=ICON_DIR / "T_Icon_GrandGlassCistern_512.png",
+        icon_256=None if skip_icons else ICON_DIR / "T_Icon_GrandGlassCistern_256.png",
+        icon_512=None if skip_icons else ICON_DIR / "T_Icon_GrandGlassCistern_512.png",
         cam_lens=44.0,
         texels_per_meter=0.30,
         sockets=sockets,
@@ -1294,6 +1333,13 @@ def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     if "--only-alembic" in argv:
         build_distillation_alembic()
+        return 0
+    if "--only-railed" in argv:
+        build_ley_line_extractor()
+        build_distillation_alembic()
+        build_alchemical_bottler()
+        build_aether_combustion_engine()
+        build_grand_glass_cistern()
         return 0
     if "--only-wave3" in argv:
         build_ley_line_extractor()

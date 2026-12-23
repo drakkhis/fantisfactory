@@ -66,18 +66,18 @@ package_content_pack() {
   rm -f "${DIST_DIR}/${dlc_name}"*.zip "${DIST_DIR}/${dlc_name}-${semver}.smod"
   cp -v "${archive_src}/${dlc_name}"*.zip "${DIST_DIR}/"
 
-  # Stage NonUFS Movies/IntroFrames into the content-only FantisFactoryMedia archives
-  # so FantisFactoryMedia stays 100% C++-free (zero DLLs/SOs).
-  if [[ -d "${plugin_dir}/Movies/IntroFrames" ]]; then
-    echo "=== Staging Movies/IntroFrames into ${dlc_name} Windows archives ==="
+  # Stage NonUFS Movies/* (IntroFrames, MainMenuFrames, etc.) into the content-only
+  # FantisFactoryMedia archives so FantisFactoryMedia stays 100% C++-free (zero DLLs/SOs).
+  if [[ -d "${plugin_dir}/Movies" ]]; then
+    echo "=== Staging Movies/* into ${dlc_name} Windows archives ==="
     python3 - "${plugin_dir}" "${DIST_DIR}/${dlc_name}-Windows.zip" "${DIST_DIR}/${dlc_name}.zip" <<'PY'
 import pathlib, sys, zipfile
 
 plugin_dir = pathlib.Path(sys.argv[1])
 win_zip = pathlib.Path(sys.argv[2])
 merged_zip = pathlib.Path(sys.argv[3])
-frames_dir = plugin_dir / "Movies" / "IntroFrames"
-files = sorted(p for p in frames_dir.rglob("*") if p.is_file())
+movies_dir = plugin_dir / "Movies"
+files = sorted(p for p in movies_dir.rglob("*") if p.is_file())
 
 def add_files(zip_path: pathlib.Path, prefix: str) -> None:
     if not zip_path.is_file():
@@ -91,7 +91,7 @@ def add_files(zip_path: pathlib.Path, prefix: str) -> None:
 
 add_files(win_zip, "")
 add_files(merged_zip, "Windows/")
-print(f"Staged {len(files)} IntroFrames file(s) via Python zipfile.")
+print(f"Staged {len(files)} Movies/* file(s) via Python zipfile.")
 PY
   fi
 

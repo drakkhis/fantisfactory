@@ -914,6 +914,23 @@ bool IsVanillaSpitterReplacedAudioEvent(const FString& EventName)
 		|| EventName.Contains(TEXT("SnipeShot"), ESearchCase::IgnoreCase);
 }
 
+bool IsVanillaCrabHatcherReplacedAudioEvent(const FString& EventName)
+{
+	// Silence vanilla Crab Hatcher pod vocals/clicks & Flying Baby Crab buzzing loops
+	// (replaced by Wyvern Brood-Nest & Mini Wyvern Hatchling SFX), preserving explosions & MAM narrative VOs.
+	if (EventName.Contains(TEXT("Play_VO_"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Explode"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Explosion"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("Impact"), ESearchCase::IgnoreCase))
+	{
+		return false;
+	}
+	return EventName.Contains(TEXT("CrabHatcher"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("BabyCrab"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("FlyingCrab"), ESearchCase::IgnoreCase)
+		|| EventName.Contains(TEXT("_Crab_"), ESearchCase::IgnoreCase);
+}
+
 bool IsVanillaOutroAdaVoEventName(const FString& EventName)
 {
 	const FTCHARToUTF8 Utf8(*EventName);
@@ -1384,9 +1401,10 @@ bool FFantisAudioPatcher::InterceptAndHandleAkEvent(
 		return true;
 	}
 
-	// 0b. Silence vanilla Bean (SpaceGiraffe) VO/footsteps and Spitter vocal/spit-launch events (replaced by Cyclops / Drake / Hydra SFX).
+	// 0b. Silence vanilla Bean (SpaceGiraffe), Spitter, and Crab Hatcher / Baby Crab vocal/loop events.
 	if (IsVanillaSpaceGiraffeReplacedAudioEvent(EventName)
-		|| IsVanillaSpitterReplacedAudioEvent(EventName))
+		|| IsVanillaSpitterReplacedAudioEvent(EventName)
+		|| IsVanillaCrabHatcherReplacedAudioEvent(EventName))
 	{
 		return true;
 	}

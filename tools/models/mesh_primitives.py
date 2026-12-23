@@ -1146,6 +1146,43 @@ def add_pressure_gauge(
     parts.append(create_part(f"{prefix}_Needle", bm_box(needle_pos, n_sz, n_rot), mat_needle, col, bevel_width=0.0, smooth=False))
 
 
+def bm_sheared_rail(
+    p0: tuple[float, float, float],
+    p1: tuple[float, float, float],
+    thickness: float = 0.14,
+    height: float = 1.04,
+) -> bmesh.types.BMesh:
+    """Create a strictly convex 8-vertex sheared prism along a flat or sloped railing segment."""
+    x0, y0, z0 = p0
+    x1, y1, z1 = p1
+    dx, dy = x1 - x0, y1 - y0
+    h_len = math.hypot(dx, dy)
+    if h_len < 1e-5:
+        return bm_box((0.5 * (x0 + x1), 0.5 * (y0 + y1), 0.5 * (z0 + z1) + 0.5 * height), (thickness, thickness, height))
+    nx, ny = -dy / h_len, dx / h_len
+    ht = thickness * 0.5
+    bm = bmesh.new()
+    bot = [
+        bm.verts.new((x0 - nx * ht, y0 - ny * ht, z0)),
+        bm.verts.new((x1 - nx * ht, y1 - ny * ht, z1)),
+        bm.verts.new((x1 + nx * ht, y1 + ny * ht, z1)),
+        bm.verts.new((x0 + nx * ht, y0 + ny * ht, z0)),
+    ]
+    top = [
+        bm.verts.new((x0 - nx * ht, y0 - ny * ht, z0 + height)),
+        bm.verts.new((x1 - nx * ht, y1 - ny * ht, z1 + height)),
+        bm.verts.new((x1 + nx * ht, y1 + ny * ht, z1 + height)),
+        bm.verts.new((x0 + nx * ht, y0 + ny * ht, z0 + height)),
+    ]
+    bm.faces.new(list(reversed(bot)))
+    bm.faces.new(top)
+    for idx in range(4):
+        nxt = (idx + 1) % 4
+        bm.faces.new((bot[idx], bot[nxt], top[nxt], top[idx]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
 def add_catwalk_railing(
     parts: list[bpy.types.Object],
     prefix: str,
@@ -1157,8 +1194,11 @@ def add_catwalk_railing(
     closed: bool = True,
     post_w: float = 0.09,
     rail_w: float = 0.075,
+    ucx_out: list[tuple[str, bmesh.types.BMesh]] | None = None,
+    ucx_mesh_name: str | None = None,
 ) -> None:
-    """Append continuous wrought-iron catwalk stanchion posts and top/mid handrails along waypoints."""
+    """Append continuous wrought-iron catwalk stanchion posts and top/mid handrails along waypoints,
+    plus optional per-segment convex UCX collision prisms when ucx_out & ucx_mesh_name are provided."""
     if len(waypoints) < 2:
         return
     # Combined single BMesh keeps part count & draw/join overhead minimal
@@ -1166,6 +1206,9 @@ def add_catwalk_railing(
     for x, y, z in waypoints:
         _append_bm(bm, bm_box((x, y, z + height * 0.5), (post_w, post_w, height)))
     n_seg = len(waypoints) if closed else len(waypoints) - 1
+    clean_tag = "".join(ch for ch in prefix if ch.isalnum())
+    ucx_thick = max(post_w + 0.05, 0.14)
+    ucx_height = height + 0.06
     for i in range(n_seg):
         p0 = waypoints[i]
         p1 = waypoints[(i + 1) % len(waypoints)]
@@ -1174,6 +1217,8 @@ def add_catwalk_railing(
         _append_bm(bm, bm_beam((p0[0], p0[1], p0[2] + height), (p1[0], p1[1], p1[2] + height), rail_w, rail_w))
         if mid_rail:
             _append_bm(bm, bm_beam((p0[0], p0[1], p0[2] + height * 0.52), (p1[0], p1[1], p1[2] + height * 0.52), rail_w * 0.78, rail_w * 0.78))
+        if ucx_out is not None and ucx_mesh_name:
+            ucx_out.append((f"UCX_{ucx_mesh_name}_{clean_tag}{i:02d}", bm_sheared_rail(p0, p1, thickness=ucx_thick, height=ucx_height)))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     parts.append(create_part(prefix, bm, mat_iron, col, bevel_width=0.0, smooth=False))
 

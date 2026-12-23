@@ -136,7 +136,7 @@ def _add_pipe_collar_x(
 # 1. SM_FF_ManaCoreReactor (Build_GeneratorNuclear_C) + _Ring
 # ---------------------------------------------------------------------------
 
-def build_mana_core_reactor() -> None:
+def build_mana_core_reactor(skip_icons: bool = False) -> None:
     """
     Cathedral Hyperbolic Arcane Mana Core Reactor (Build_GeneratorNuclear_C):
       - Input0=(-2.00,-19.88,1.00) -Y   - Output0=(+2.00,-19.88,1.00) -Y
@@ -167,13 +167,32 @@ def build_mana_core_reactor() -> None:
     parts.append(_p("MCR_CopingHex", mp.bm_cylinder((0.0, 0.0, 3.48), 13.75, 0.44, 8, "Z", radius2=13.45), basalt, col, 0.02))
     parts.append(_p("MCR_GiltBelt", mp.bm_tube_ring((0.0, 0.0, 3.55), 13.85, 13.10, 0.24, 16, "Z"), gold, col, 0.0))
 
-    # Perimeter iron balustrade along upper sanctuary plinth (keeping -Y gatehouse clear)
-    rail_pts = [
-        (5.50, -12.00, 3.68), (12.20, -5.50, 3.68), (12.40, 5.20, 3.68),
-        (5.20, 12.40, 3.68), (-5.20, 12.40, 3.68), (-12.40, 5.20, 3.68),
-        (-12.20, -5.50, 3.68), (-5.50, -12.00, 3.68),
-    ]
-    mp.add_catwalk_railing(parts, "MCR_PlinthRail", rail_pts, iron, col, height=1.05, closed=False, post_w=0.14, rail_w=0.10)
+    # Perimeter iron balustrade along upper sanctuary plinth with open 4.08m East/North/West boarding gates (keeping -Y gatehouse clear)
+    mcr_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
+    mp.add_catwalk_railing(
+        parts, "MCR_PlinthRailSE",
+        [(5.50, -12.00, 3.70), (12.20, -5.50, 3.70), (12.35, -2.04, 3.70)],
+        iron, col, height=1.05, closed=False, post_w=0.14, rail_w=0.10,
+        ucx_out=mcr_ucx_bmeshes, ucx_mesh_name="SM_FF_ManaCoreReactor",
+    )
+    mp.add_catwalk_railing(
+        parts, "MCR_PlinthRailNE",
+        [(12.35, +2.04, 3.70), (12.40, +5.20, 3.70), (5.20, +12.40, 3.70), (+2.04, +12.40, 3.70)],
+        iron, col, height=1.05, closed=False, post_w=0.14, rail_w=0.10,
+        ucx_out=mcr_ucx_bmeshes, ucx_mesh_name="SM_FF_ManaCoreReactor",
+    )
+    mp.add_catwalk_railing(
+        parts, "MCR_PlinthRailNW",
+        [(-2.04, +12.40, 3.70), (-5.20, +12.40, 3.70), (-12.40, +5.20, 3.70), (-12.35, +2.04, 3.70)],
+        iron, col, height=1.05, closed=False, post_w=0.14, rail_w=0.10,
+        ucx_out=mcr_ucx_bmeshes, ucx_mesh_name="SM_FF_ManaCoreReactor",
+    )
+    mp.add_catwalk_railing(
+        parts, "MCR_PlinthRailSW",
+        [(-12.35, -2.04, 3.70), (-12.20, -5.50, 3.70), (-5.50, -12.00, 3.70)],
+        iron, col, height=1.05, closed=False, post_w=0.14, rail_w=0.10,
+        ucx_out=mcr_ucx_bmeshes, ucx_mesh_name="SM_FF_ManaCoreReactor",
+    )
 
     foot_coords = [
         (-11.29, -11.28, 3.28), (-15.91, 0.0, 3.28), (11.28, -11.22, 3.28),
@@ -243,14 +262,16 @@ def build_mana_core_reactor() -> None:
 
     sockets = [(f"foot_{i:02d}", coord) for i, coord in enumerate(foot_coords, start=1)]
     ucx_boxes = [
-        ("UCX_SM_FF_ManaCoreReactor_01", (0.0, -0.75, 2.8), (28.0, 41.5, 5.6)),
-        ("UCX_SM_FF_ManaCoreReactor_02", (0.0, 0.0, 19.5), (15.6, 15.6, 30.0)),
+        ("UCX_SM_FF_ManaCoreReactor_01", (0.0, 0.0, 1.85), (27.4, 27.4, 3.70)),
+        ("UCX_SM_FF_ManaCoreReactor_Gate", (0.0, -15.20, 3.75), (8.80, 8.60, 7.50)),
+        ("UCX_SM_FF_ManaCoreReactor_02", (0.0, 0.0, 19.80), (15.6, 15.6, 32.2)),
     ]
     _check_budget("SM_FF_ManaCoreReactor", parts, limit=12000)
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_ManaCoreReactor",
         parts=parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=mcr_ucx_bmeshes,
         export_col=col,
         mat_ucx=iron,
         cam_loc=Vector((42.0, -48.0, 34.0)),
@@ -258,8 +279,8 @@ def build_mana_core_reactor() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_MACH_DIR / "SM_FF_ManaCoreReactor.blend",
         fbx_out=EXPORT_DIR / "SM_FF_ManaCoreReactor.fbx",
-        icon_256=ICON_DIR / "T_Icon_ManaCoreReactor_256.png",
-        icon_512=ICON_DIR / "T_Icon_ManaCoreReactor_512.png",
+        icon_256=None if skip_icons else (ICON_DIR / "T_Icon_ManaCoreReactor_256.png"),
+        icon_512=None if skip_icons else (ICON_DIR / "T_Icon_ManaCoreReactor_512.png"),
         cam_lens=40.0,
         texels_per_meter=0.22,
         sockets=sockets,
@@ -639,7 +660,7 @@ def build_clockwork_owl_familiar() -> None:
 # 4 & 5. SM_FF_LeyWellResonator (Build_FrackingSmasher_C) & SM_FF_LeyWellTap
 # ---------------------------------------------------------------------------
 
-def build_ley_well_resonator() -> None:
+def build_ley_well_resonator(skip_icons: bool = False) -> None:
     """Seismic Runic Bell-Temple & Arcane Pile-Driver for Resource Wells (Build_FrackingSmasher_C)."""
     col, m = _setup_scene()
     basalt, stone, iron, copper, brass, mithril, gold, patina, cyan = (
@@ -683,8 +704,9 @@ def build_ley_well_resonator() -> None:
     # 2. Crenellated Crown Gallery Deck (Z=6.45m) with Railings & Mithril Piston Guide Rails
     parts.append(_p("LWR_CrownDeck", mp.bm_cylinder((0.0, 0.0, 6.45), 3.65, 0.95, 16, "Z"), stone, col, 0.02))
     parts.append(_p("LWR_CrownGilt", mp.bm_tube_ring((0.0, 0.0, 6.96), 3.78, 3.25, 0.24, 16, "Z"), gold, col, 0.0))
+    lwr_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
     rail_ring = [(3.48 * math.cos(k * math.pi / 4.0), 3.48 * math.sin(k * math.pi / 4.0), 6.95) for k in range(8)]
-    mp.add_catwalk_railing(parts, "LWR_CrownRail", rail_ring, iron, col, height=0.88, closed=True, post_w=0.10, rail_w=0.08)
+    mp.add_catwalk_railing(parts, "LWR_CrownRail", rail_ring, iron, col, height=0.88, closed=True, post_w=0.10, rail_w=0.08, ucx_out=lwr_ucx_bmeshes, ucx_mesh_name="SM_FF_LeyWellResonator")
 
     # 3. 4 Vertical Mithril Piston Guide Rails & Upper Guide Collar (moving hammer split to SM_FF_LeyWellResonator_Plunger!)
     parts.append(_p("LWR_UpperSleeve", mp.bm_tube_ring((0.0, 0.0, 5.75), 1.92, 1.56, 0.65, 16, "Z"), brass, col, 0.0))
@@ -715,13 +737,16 @@ def build_ley_well_resonator() -> None:
     sockets = [(f"foot_{i:02d}", coord) for i, coord in enumerate(foot_coords, start=1)]
     ucx_boxes = [
         ("UCX_SM_FF_LeyWellResonator_01", (0.0, 0.80, 1.50), (15.2, 13.8, 3.0)),
-        ("UCX_SM_FF_LeyWellResonator_02", (0.0, 0.0, 7.60), (5.6, 5.6, 11.2)),
+        ("UCX_SM_FF_LeyWellResonator_Shaft", (0.0, 0.0, 4.50), (4.8, 4.8, 5.00)),
+        ("UCX_SM_FF_LeyWellResonator_CrownDeck", (0.0, 0.0, 6.475), (7.1, 7.1, 0.95)),
+        ("UCX_SM_FF_LeyWellResonator_Belfry", (0.0, 0.0, 10.20), (3.4, 3.4, 6.50)),
     ]
     _check_budget("SM_FF_LeyWellResonator", parts, limit=12000)
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_LeyWellResonator",
         parts=parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=lwr_ucx_bmeshes,
         export_col=col,
         mat_ucx=iron,
         cam_loc=Vector((21.0, -23.0, 16.5)),
@@ -729,8 +754,8 @@ def build_ley_well_resonator() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_MACH_DIR / "SM_FF_LeyWellResonator.blend",
         fbx_out=EXPORT_DIR / "SM_FF_LeyWellResonator.fbx",
-        icon_256=ICON_DIR / "T_Icon_LeyWellResonator_256.png",
-        icon_512=ICON_DIR / "T_Icon_LeyWellResonator_512.png",
+        icon_256=None if skip_icons else (ICON_DIR / "T_Icon_LeyWellResonator_256.png"),
+        icon_512=None if skip_icons else (ICON_DIR / "T_Icon_LeyWellResonator_512.png"),
         cam_lens=44.0,
         texels_per_meter=0.32,
         sockets=sockets,
@@ -843,7 +868,7 @@ def build_ley_well_tap() -> None:
 # 6. SM_FF_RunedDeepBoreMk3 (Build_MinerMk3_C) + _Bit
 # ---------------------------------------------------------------------------
 
-def build_runed_deep_bore_mk3() -> None:
+def build_runed_deep_bore_mk3(skip_icons: bool = False) -> None:
     """
     Gilded Mithril & Basalt Siege-Cathedral Arcane Bore Derrick (Build_MinerMk3_C):
       - Output0=(0, -8.0, 1.0) -Y   - Power=(+1.391, -0.208, 17.985)   - Ind=(0, -7.648, 2.500)
@@ -890,8 +915,19 @@ def build_runed_deep_bore_mk3() -> None:
     # 3. Heavy Riveted Siege Derrick Gantry + Recessed Rune-Stone Conduit Channels + 2 Catwalk Decks
     parts.append(_p("DBM3_DeckMid", mp.bm_box((0.0, 0.0, 6.20), (4.60, 4.60, 0.26)), mahog, col, 0.02))
     parts.append(_p("DBM3_DeckHigh", mp.bm_box((0.0, 0.0, 11.20), (3.85, 3.85, 0.24)), mahog, col, 0.02))
-    mp.add_catwalk_railing(parts, "DBM3_RailMid", [(-2.2, -2.2, 6.33), (2.2, -2.2, 6.33), (2.2, 2.2, 6.33), (-2.2, 2.2, 6.33)], iron, col, height=0.88, closed=True)
-    mp.add_catwalk_railing(parts, "DBM3_RailHigh", [(-1.82, -1.82, 11.32), (1.82, -1.82, 11.32), (1.82, 1.82, 11.32), (-1.82, 1.82, 11.32)], iron, col, height=0.84, closed=True)
+    dbm3_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
+    mp.add_catwalk_railing(
+        parts, "DBM3_RailMid",
+        [(+1.1, -2.2, 6.33), (-2.2, -2.2, 6.33), (-2.2, 2.2, 6.33), (2.2, 2.2, 6.33), (2.2, -1.1, 6.33)],
+        iron, col, height=0.88, closed=False,
+        ucx_out=dbm3_ucx_bmeshes, ucx_mesh_name="SM_FF_RunedDeepBoreMk3",
+    )
+    mp.add_catwalk_railing(
+        parts, "DBM3_RailHigh",
+        [(-1.82, -1.82, 11.32), (1.82, -1.82, 11.32), (1.82, 1.82, 11.32), (-1.82, 1.82, 11.32)],
+        iron, col, height=0.84, closed=True,
+        ucx_out=dbm3_ucx_bmeshes, ucx_mesh_name="SM_FF_RunedDeepBoreMk3",
+    )
 
     channel_bm = bmesh.new()
     for sx in (-2.15, 2.15):
@@ -946,13 +982,17 @@ def build_runed_deep_bore_mk3() -> None:
     sockets = [(f"foot_{i:02d}", coord) for i, coord in enumerate(foot_coords, start=1)]
     ucx_boxes = [
         ("UCX_SM_FF_RunedDeepBoreMk3_01", (0.0, -3.5, 2.4), (5.2, 9.6, 4.8)),
-        ("UCX_SM_FF_RunedDeepBoreMk3_02", (0.0, 0.0, 11.2), (4.6, 4.6, 15.6)),
+        ("UCX_SM_FF_RunedDeepBoreMk3_DeckMid", (0.0, 0.0, 6.20), (4.60, 4.60, 0.26)),
+        ("UCX_SM_FF_RunedDeepBoreMk3_ShaftMid", (0.0, 0.0, 8.76), (3.00, 3.00, 4.86)),
+        ("UCX_SM_FF_RunedDeepBoreMk3_DeckHigh", (0.0, 0.0, 11.20), (3.85, 3.85, 0.24)),
+        ("UCX_SM_FF_RunedDeepBoreMk3_Crown", (0.0, 0.0, 15.50), (3.40, 3.40, 8.30)),
     ]
     _check_budget("SM_FF_RunedDeepBoreMk3", parts, limit=12000)
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_RunedDeepBoreMk3",
         parts=parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=dbm3_ucx_bmeshes,
         export_col=col,
         mat_ucx=iron,
         cam_loc=Vector((18.0, -22.0, 15.0)),
@@ -960,8 +1000,8 @@ def build_runed_deep_bore_mk3() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_MACH_DIR / "SM_FF_RunedDeepBoreMk3.blend",
         fbx_out=EXPORT_DIR / "SM_FF_RunedDeepBoreMk3.fbx",
-        icon_256=ICON_DIR / "T_Icon_RunedDeepBoreMk3_256.png",
-        icon_512=ICON_DIR / "T_Icon_RunedDeepBoreMk3_512.png",
+        icon_256=None if skip_icons else (ICON_DIR / "T_Icon_RunedDeepBoreMk3_256.png"),
+        icon_512=None if skip_icons else (ICON_DIR / "T_Icon_RunedDeepBoreMk3_512.png"),
         cam_lens=42.0,
         texels_per_meter=0.35,
         sockets=sockets,
@@ -1301,26 +1341,32 @@ def main() -> int:
     BLEND_MACH_DIR.mkdir(parents=True, exist_ok=True)
 
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    skip_icons = "--skip-icons" in argv
+    if "--only-railed" in argv:
+        build_mana_core_reactor(skip_icons=skip_icons)
+        build_ley_well_resonator(skip_icons=skip_icons)
+        build_runed_deep_bore_mk3(skip_icons=skip_icons)
+        return 0
     if "--only-reactor" in argv:
-        build_mana_core_reactor()
+        build_mana_core_reactor(skip_icons=skip_icons)
         return 0
     if "--only-monolith-vfx" in argv:
         build_monolith_lightning_arc()
         return 0
     if "--only-wave1-2" in argv:
         build_arcane_familiar_rookery()
-        build_ley_well_resonator()
+        build_ley_well_resonator(skip_icons=skip_icons)
         build_ley_well_resonator_plunger()
         return 0
 
-    build_mana_core_reactor()
+    build_mana_core_reactor(skip_icons=skip_icons)
     build_mana_core_reactor_ring()
     build_arcane_familiar_rookery()
     build_clockwork_owl_familiar()
-    build_ley_well_resonator()
+    build_ley_well_resonator(skip_icons=skip_icons)
     build_ley_well_resonator_plunger()
     build_ley_well_tap()
-    build_runed_deep_bore_mk3()
+    build_runed_deep_bore_mk3(skip_icons=skip_icons)
     build_runed_deep_bore_mk3_bit()
     build_runic_resonance_monolith()
     build_runic_resonance_monolith_ring()

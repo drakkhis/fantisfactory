@@ -129,9 +129,12 @@
 #include "InputCoreTypes.h"
 #include "FGManta.h"
 #include "Creature/FGCreature.h"
+#include "Creature/Enemy/FGCrabHatcher.h"
+#include "Creature/Enemy/FGFlyingBabyCrab.h"
 #include "Creature/Actions/FGCreatureActionAnimated.h"
 #include "Creatures/FFCyclopsAnimInstance.h"
 #include "Creatures/FFDrakeAnimInstance.h"
+#include "Creatures/FFHatcherAnimInstance.h"
 #include "Components/CapsuleComponent.h"
 #include "Animation/AnimMontage.h"
 #include "Engine/SkeletalMeshSocket.h"
@@ -914,6 +917,10 @@ FDelegateHandle GVisualStartingPodSetupAfterHandle;
 FDelegateHandle GStartingPodEndAfterHandle;
 FDelegateHandle GMantaBeginPlayHandle;
 FDelegateHandle GCreatureBeginPlayHandle;
+FDelegateHandle GCrabHatcherSpawnBabyHandle;
+FDelegateHandle GFlyingBabyCrabBeginPlayHandle;
+FDelegateHandle GFlyingBabyCrabEndPlayHandle;
+FDelegateHandle GFlyingBabyCrabExplodeHandle;
 FDelegateHandle GProjectAssemblyBeginPlayHandle;
 FDelegateHandle GProjectAssemblyEndPlayHandle;
 FDelegateHandle GProjectAssemblyPhaseChangedHandle;
@@ -1233,6 +1240,7 @@ bool GbAppliedVehicleCaches = false;
 bool GbAppliedMantaDragon = false;
 bool GbAppliedSpaceGiraffeCyclops = false;
 bool GbAppliedSpitterDrakes = false;
+bool GbAppliedWyvernHatchers = false;
 bool GbAppliedShopTierSkins = false;
 bool GbAppliedThatchRoofMatIcon = false;
 bool GbAppliedSlateRoofMatIcon = false;
@@ -1848,6 +1856,8 @@ void EnsureVisualAnimTickerStarted();
 void RegisterSkyDragonFireShowInternalImpl(AFGManta* Manta, USkeletalMeshComponent* AdultSkel);
 void TickSkyDragonFireShows(const float Dt);
 void ClearSkyDragonFireShows(UWorld* CleanupWorld);
+void TickWyvernHatcherSweep(const float Dt);
+void ClearWyvernHatcherState(UWorld* CleanupWorld);
 void RegisterWildTemporalLeechIfApplicable(AFGItemPickup* Pickup);
 void TickTemporalLeechField();
 void ClearTemporalLeechField(UWorld* CleanupWorld);
@@ -8855,6 +8865,7 @@ bool TickVisualAnimations(float DeltaTime)
 	TickBuildingVfxShows(Dt);
 	TickKeepDirigibles(Dt);
 	TickSkyDragonFireShows(Dt);
+	TickWyvernHatcherSweep(Dt);
 	TickTemporalLeechField();
 	TickWindmillRangeSpheres();
 	TickFluidVisuals(DeltaTime);
@@ -12804,6 +12815,34 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			{
 				OnCreatureBeginPlay(Self);
 			});
+		GCrabHatcherSpawnBabyHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGCrabHatcher,
+			SpawnBabyCrab,
+			[](AFGFlyingBabyCrab* /*Ret*/, AFGCrabHatcher* Self)
+			{
+				OnCrabHatcherSpawnBaby(Self);
+			});
+		GFlyingBabyCrabBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGFlyingBabyCrab,
+			BeginPlay,
+			[](AFGFlyingBabyCrab* Self)
+			{
+				OnFlyingBabyCrabBeginPlay(Self);
+			});
+		GFlyingBabyCrabEndPlayHandle = SUBSCRIBE_UOBJECT_METHOD(
+			AFGFlyingBabyCrab,
+			EndPlay,
+			[](auto& /*Scope*/, AFGFlyingBabyCrab* Self, const EEndPlayReason::Type /*EndPlayReason*/)
+			{
+				OnFlyingBabyCrabCleanup(Self);
+			});
+		GFlyingBabyCrabExplodeHandle = SUBSCRIBE_UOBJECT_METHOD(
+			AFGFlyingBabyCrab,
+			Explode,
+			[](auto& /*Scope*/, AFGFlyingBabyCrab* Self)
+			{
+				OnFlyingBabyCrabCleanup(Self);
+			});
 		GProjectAssemblyBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 			AFGProjectAssembly,
 			BeginPlay,
@@ -12925,6 +12964,7 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			[](UWorld* CleanupWorld, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
 			{
 				ClearSkyDragonFireShows(CleanupWorld);
+				ClearWyvernHatcherState(CleanupWorld);
 				ClearTemporalLeechField(CleanupWorld);
 				ClearWindmillRangeSpheres(CleanupWorld);
 				if (GActiveFinale.World.Get() == CleanupWorld || CleanupWorld == nullptr)
@@ -13356,6 +13396,26 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGCreature, BeginPlay, GCreatureBeginPlayHandle);
 			GCreatureBeginPlayHandle.Reset();
 		}
+		if (GCrabHatcherSpawnBabyHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGCrabHatcher, SpawnBabyCrab, GCrabHatcherSpawnBabyHandle);
+			GCrabHatcherSpawnBabyHandle.Reset();
+		}
+		if (GFlyingBabyCrabBeginPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGFlyingBabyCrab, BeginPlay, GFlyingBabyCrabBeginPlayHandle);
+			GFlyingBabyCrabBeginPlayHandle.Reset();
+		}
+		if (GFlyingBabyCrabEndPlayHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGFlyingBabyCrab, EndPlay, GFlyingBabyCrabEndPlayHandle);
+			GFlyingBabyCrabEndPlayHandle.Reset();
+		}
+		if (GFlyingBabyCrabExplodeHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGFlyingBabyCrab, Explode, GFlyingBabyCrabExplodeHandle);
+			GFlyingBabyCrabExplodeHandle.Reset();
+		}
 		if (GProjectAssemblyBeginPlayHandle.IsValid())
 		{
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGProjectAssembly, BeginPlay, GProjectAssemblyBeginPlayHandle);
@@ -13582,6 +13642,8 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		GCachedSpitterClasses[i].Reset();
 	}
 	GbAppliedSpitterDrakes = false;
+	ClearWyvernHatcherState(nullptr);
+	GbAppliedWyvernHatchers = false;
 	GCachedSpireP2AstrolabeMesh.Reset();
 	GCachedSpireP3ButtressesMesh.Reset();
 	GCachedSpireP3AstrolabeOuterMesh.Reset();
@@ -14849,6 +14911,500 @@ void FFantisVisualPatcher::OnCreatureBeginPlay(AFGCreature* Creature)
 		return;
 	}
 	OnCreatureBeginPlayInternal(Creature);
+}
+
+// ============================================================================
+// Wyvern Brood-Nest (Char_CrabHatcher / Char_BigCrabHatcher) &
+// Mini Wyvern Hatchlings (BP_FlyingBabyCrab) Overhaul
+// ============================================================================
+namespace
+{
+TWeakObjectPtr<USkeletalMesh> GCachedWyvernNestMesh;
+TWeakObjectPtr<UMaterialInterface> GCachedWyvernNestMat;
+TWeakObjectPtr<UMaterialInterface> GCachedWyvernNestEliteMat;
+TWeakObjectPtr<USkeletalMesh> GCachedWyvernHatchlingMesh;
+TWeakObjectPtr<UMaterialInterface> GCachedWyvernHatchlingMat;
+TWeakObjectPtr<UMaterialInterface> GCachedWyvernHatchlingEliteMat;
+TWeakObjectPtr<UAnimSequence> GCachedWyvernHatchlingFlyAnim;
+TWeakObjectPtr<UClass> GCachedCrabHatcherClass;
+TWeakObjectPtr<UClass> GCachedBigCrabHatcherClass;
+
+TSet<TWeakObjectPtr<AFGCrabHatcher>> GPatchedWyvernHatchers;
+TMap<TWeakObjectPtr<AFGFlyingBabyCrab>, TWeakObjectPtr<UAudioComponent>> GWyvernHatchlingFlapLoops;
+float GWyvernHatcherSweepAccum = 0.0f;
+
+constexpr const TCHAR* kWyvernHatchlingSfxScreech =
+	TEXT("/FantisFactoryMedia/Audio/SFX/Creatures/SW_FF_WyvernHatchling_Screech_01.SW_FF_WyvernHatchling_Screech_01");
+constexpr const TCHAR* kWyvernHatchlingSfxFlapLoop =
+	TEXT("/FantisFactoryMedia/Audio/SFX/Creatures/SW_FF_WyvernHatchling_FlapLoop_01.SW_FF_WyvernHatchling_FlapLoop_01");
+
+bool EnsureWyvernHatcherAssetsLoaded()
+{
+	auto LoadKeep = [](auto& WeakSlot, const TCHAR* Path)
+	{
+		using ObjType = typename TRemovePointer<decltype(WeakSlot.Get())>::Type;
+		if (!WeakSlot.IsValid())
+		{
+			if (ObjType* Loaded = LoadObject<ObjType>(nullptr, Path))
+			{
+				FFantisFactoryModule::KeepAssetAlive(Loaded);
+				WeakSlot = Loaded;
+			}
+		}
+	};
+
+	LoadKeep(GCachedWyvernNestMesh, TEXT("/FantisFactoryFauna/Creatures/Wyverns/SK_FF_WyvernNest.SK_FF_WyvernNest"));
+	LoadKeep(GCachedWyvernNestMat, TEXT("/FantisFactoryFauna/Creatures/Wyverns/MI_FF_WyvernNest.MI_FF_WyvernNest"));
+	LoadKeep(GCachedWyvernNestEliteMat, TEXT("/FantisFactoryFauna/Creatures/Wyverns/MI_FF_WyvernNest_Elite.MI_FF_WyvernNest_Elite"));
+	LoadKeep(GCachedWyvernHatchlingMesh, TEXT("/FantisFactoryFauna/Creatures/Wyverns/SK_FF_WyvernHatchling.SK_FF_WyvernHatchling"));
+	LoadKeep(GCachedWyvernHatchlingMat, TEXT("/FantisFactoryFauna/Creatures/Wyverns/MI_FF_WyvernHatchling.MI_FF_WyvernHatchling"));
+	LoadKeep(GCachedWyvernHatchlingEliteMat, TEXT("/FantisFactoryFauna/Creatures/Wyverns/MI_FF_WyvernHatchling_Elite.MI_FF_WyvernHatchling_Elite"));
+	LoadKeep(GCachedWyvernHatchlingFlyAnim, TEXT("/FantisFactoryFauna/Creatures/Wyverns/Animations/A_FF_WyvernHatchling_Fly.A_FF_WyvernHatchling_Fly"));
+	LoadKeep(GCachedCrabHatcherClass, TEXT("/Game/FactoryGame/Character/Creature/Enemy/CrabHatcher/Char_CrabHatcher.Char_CrabHatcher_C"));
+	LoadKeep(GCachedBigCrabHatcherClass, TEXT("/Game/FactoryGame/Character/Creature/Enemy/CrabHatcher/Char_BigCrabHatcher.Char_BigCrabHatcher_C"));
+
+	if (USkeletalMesh* NestMesh = GCachedWyvernNestMesh.Get())
+	{
+		if (UPhysicsAsset* PA = NestMesh->GetPhysicsAsset())
+		{
+			FFantisFactoryModule::KeepAssetAlive(PA);
+		}
+	}
+
+	TArray<UAnimSequence*> NestAnims;
+	const bool bNestAnimsReady = UFFHatcherAnimInstance::LoadAllHatcherAnims(NestAnims);
+	return GCachedWyvernNestMesh.IsValid()
+		&& GCachedWyvernHatchlingMesh.IsValid()
+		&& GCachedWyvernHatchlingFlyAnim.IsValid()
+		&& bNestAnimsReady;
+}
+
+void PopulateWyvernNestDamageableBones(UObject* TargetObj, USkeletalMesh* NestMesh)
+{
+	if (!IsValid(TargetObj) || !IsValid(NestMesh))
+	{
+		return;
+	}
+	if (FArrayProperty* BonesProp = FindFProperty<FArrayProperty>(TargetObj->GetClass(), TEXT("mDamageableBones")))
+	{
+		if (CastField<FNameProperty>(BonesProp->Inner))
+		{
+			if (TArray<FName>* Arr = BonesProp->ContainerPtrToValuePtr<TArray<FName>>(TargetObj))
+			{
+				const FReferenceSkeleton& RefSkel = NestMesh->GetRefSkeleton();
+				const int32 NumBones = RefSkel.GetNum();
+				Arr->Reset(NumBones);
+				for (int32 i = 0; i < NumBones; ++i)
+				{
+					Arr->Add(RefSkel.GetBoneName(i));
+				}
+			}
+		}
+	}
+}
+
+void ConfigureWyvernNestSkeletalComponent(USkeletalMeshComponent* Skel, const bool bIsElite, const bool bLiveInstance)
+{
+	USkeletalMesh* NestMesh = GCachedWyvernNestMesh.Get();
+	UMaterialInterface* Mat = bIsElite ? GCachedWyvernNestEliteMat.Get() : GCachedWyvernNestMat.Get();
+	if (!IsValid(Skel) || !IsValid(NestMesh))
+	{
+		return;
+	}
+
+	Skel->SetSkeletalMesh(NestMesh, true);
+	Skel->EmptyOverrideMaterials();
+	if (IsValid(Mat))
+	{
+		Skel->SetMaterial(0, Mat);
+	}
+	if (UPhysicsAsset* PA = NestMesh->GetPhysicsAsset())
+	{
+		FFantisFactoryModule::KeepAssetAlive(PA);
+		Skel->SetPhysicsAsset(PA, bLiveInstance);
+	}
+
+	Skel->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	Skel->SetCollisionObjectType(ECC_PhysicsBody);
+	Skel->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	Skel->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+	Skel->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block);
+	Skel->SetCollisionResponseToChannel(ECC_GameTraceChannel6, ECR_Block);
+	Skel->SetHiddenInGame(false, true);
+	Skel->SetVisibility(true, true);
+	Skel->bComponentUseFixedSkelBounds = true;
+	Skel->SetBoundsScale(2.5f);
+
+	if (bLiveInstance)
+	{
+		Skel->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+		Skel->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+		Skel->SetAnimInstanceClass(UFFHatcherAnimInstance::StaticClass());
+		Skel->InitAnim(true);
+		Skel->RecreatePhysicsState();
+	}
+	else
+	{
+		Skel->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+		Skel->AnimClass = UFFHatcherAnimInstance::StaticClass();
+	}
+}
+
+void PatchSingleLiveWyvernHatcher(AFGCrabHatcher* Hatcher)
+{
+	if (!IsValid(Hatcher) || !EnsureWyvernHatcherAssetsLoaded())
+	{
+		return;
+	}
+	const bool bIsElite = Hatcher->GetClass()->GetName().Contains(TEXT("BigCrabHatcher"), ESearchCase::IgnoreCase);
+	PopulateWyvernNestDamageableBones(Hatcher, GCachedWyvernNestMesh.Get());
+
+	TArray<UStaticMeshComponent*> StaticComps;
+	Hatcher->GetComponents<UStaticMeshComponent>(StaticComps);
+	for (UStaticMeshComponent* SMC : StaticComps)
+	{
+		if (IsValid(SMC))
+		{
+			SMC->SetStaticMesh(nullptr);
+			SMC->SetVisibility(false, true);
+			SMC->SetHiddenInGame(true, true);
+			SMC->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		}
+	}
+
+	TArray<USkeletalMeshComponent*> SkelComps;
+	Hatcher->GetComponents<USkeletalMeshComponent>(SkelComps);
+	for (USkeletalMeshComponent* Skel : SkelComps)
+	{
+		if (IsValid(Skel))
+		{
+			ConfigureWyvernNestSkeletalComponent(Skel, bIsElite, true);
+		}
+	}
+
+	GPatchedWyvernHatchers.Add(Hatcher);
+	UE_LOG(LogFantisFactory, Log, TEXT("WyvernHatchers: patched live '%s' (elite=%d, skels=%d)."),
+		*Hatcher->GetName(), bIsElite ? 1 : 0, SkelComps.Num());
+}
+
+bool ApplyWyvernHatcherOverrides()
+{
+	if (!EnsureWyvernHatcherAssetsLoaded())
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("WyvernHatchers: assets not ready yet; will retry."));
+		return false;
+	}
+
+	UClass* Classes[2] = { GCachedCrabHatcherClass.Get(), GCachedBigCrabHatcherClass.Get() };
+	int32 PatchedClasses = 0;
+	for (int32 idx = 0; idx < 2; ++idx)
+	{
+		UClass* Cls = Classes[idx];
+		if (!IsValid(Cls))
+		{
+			continue;
+		}
+		const bool bIsElite = (idx == 1);
+		if (UObject* CDO = Cls->GetDefaultObject())
+		{
+			PopulateWyvernNestDamageableBones(CDO, GCachedWyvernNestMesh.Get());
+		}
+		if (UBlueprintGeneratedClass* BPGC = Cast<UBlueprintGeneratedClass>(Cls))
+		{
+			auto PatchTemplate = [bIsElite](UActorComponent* Template)
+			{
+				if (UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(Template))
+				{
+					SMC->SetStaticMesh(nullptr);
+					SMC->SetVisibility(false, true);
+					SMC->SetHiddenInGame(true, true);
+					SMC->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				}
+				else if (USkeletalMeshComponent* Skel = Cast<USkeletalMeshComponent>(Template))
+				{
+					ConfigureWyvernNestSkeletalComponent(Skel, bIsElite, false);
+				}
+			};
+
+			if (BPGC->SimpleConstructionScript)
+			{
+				for (USCS_Node* Node : BPGC->SimpleConstructionScript->GetAllNodes())
+				{
+					if (!IsValid(Node))
+					{
+						continue;
+					}
+					UActorComponent* Tmpl = Node->GetActualComponentTemplate(BPGC);
+					if (!Tmpl)
+					{
+						Tmpl = Node->ComponentTemplate;
+					}
+					PatchTemplate(Tmpl);
+					Node->CookedComponentInstancingData.bHasValidCookedData = false;
+				}
+			}
+			if (UInheritableComponentHandler* ICH = BPGC->GetInheritableComponentHandler())
+			{
+				TArray<UActorComponent*> ICHTemplates;
+				ICH->GetAllTemplates(ICHTemplates);
+				for (UActorComponent* Tmpl : ICHTemplates)
+				{
+					PatchTemplate(Tmpl);
+				}
+			}
+			for (auto& Pair : BPGC->CookedComponentInstancingData)
+			{
+				Pair.Value.bHasValidCookedData = false;
+			}
+			++PatchedClasses;
+		}
+	}
+
+	EnsureVisualAnimTickerStarted();
+	UE_LOG(LogFantisFactory, Log, TEXT("WyvernHatchers: patched %d/2 Hatcher classes (Normal + Elite Wyvern Brood-Nest & Mini Wyverns)."), PatchedClasses);
+	return PatchedClasses > 0;
+}
+
+void TickWyvernHatcherSweep(const float Dt)
+{
+	GWyvernHatcherSweepAccum += Dt;
+	if (GWyvernHatcherSweepAccum < 0.75f)
+	{
+		return;
+	}
+	GWyvernHatcherSweepAccum = 0.0f;
+
+	if (!GEngine || !EnsureWyvernHatcherAssetsLoaded())
+	{
+		return;
+	}
+
+	// Prune stale weak refs
+	for (auto It = GPatchedWyvernHatchers.CreateIterator(); It; ++It)
+	{
+		if (!It->IsValid())
+		{
+			It.RemoveCurrent();
+		}
+	}
+	for (auto It = GWyvernHatchlingFlapLoops.CreateIterator(); It; ++It)
+	{
+		if (!It.Key().IsValid())
+		{
+			if (UAudioComponent* Comp = It.Value().Get(); IsValid(Comp))
+			{
+				FFantisAudioPatcher::StopTrackedLoop(Comp, 0.0f);
+			}
+			It.RemoveCurrent();
+		}
+	}
+
+	for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+	{
+		UWorld* World = Ctx.World();
+		if (!IsValid(World) || !World->IsGameWorld())
+		{
+			continue;
+		}
+		for (TActorIterator<AFGCrabHatcher> It(World); It; ++It)
+		{
+			AFGCrabHatcher* Hatcher = *It;
+			if (!IsValid(Hatcher) || GPatchedWyvernHatchers.Contains(Hatcher))
+			{
+				continue;
+			}
+			PatchSingleLiveWyvernHatcher(Hatcher);
+		}
+	}
+}
+
+void ClearWyvernHatcherState(UWorld* CleanupWorld)
+{
+	if (!CleanupWorld)
+	{
+		GPatchedWyvernHatchers.Reset();
+		for (auto& Pair : GWyvernHatchlingFlapLoops)
+		{
+			if (UAudioComponent* Comp = Pair.Value.Get(); IsValid(Comp))
+			{
+				FFantisAudioPatcher::StopTrackedLoop(Comp, 0.0f);
+			}
+		}
+		GWyvernHatchlingFlapLoops.Reset();
+		GCachedWyvernNestMesh.Reset();
+		GCachedWyvernNestMat.Reset();
+		GCachedWyvernNestEliteMat.Reset();
+		GCachedWyvernHatchlingMesh.Reset();
+		GCachedWyvernHatchlingMat.Reset();
+		GCachedWyvernHatchlingEliteMat.Reset();
+		GCachedWyvernHatchlingFlyAnim.Reset();
+		GCachedCrabHatcherClass.Reset();
+		GCachedBigCrabHatcherClass.Reset();
+		return;
+	}
+
+	for (auto It = GPatchedWyvernHatchers.CreateIterator(); It; ++It)
+	{
+		AFGCrabHatcher* H = It->Get();
+		if (!IsValid(H) || H->GetWorld() == CleanupWorld)
+		{
+			It.RemoveCurrent();
+		}
+	}
+	for (auto It = GWyvernHatchlingFlapLoops.CreateIterator(); It; ++It)
+	{
+		AFGFlyingBabyCrab* Crab = It.Key().Get();
+		if (!IsValid(Crab) || Crab->GetWorld() == CleanupWorld)
+		{
+			if (UAudioComponent* Comp = It.Value().Get(); IsValid(Comp))
+			{
+				FFantisAudioPatcher::StopTrackedLoop(Comp, 0.0f);
+			}
+			It.RemoveCurrent();
+		}
+	}
+}
+} // namespace
+
+void FFantisVisualPatcher::OnCrabHatcherSpawnBaby(AFGCrabHatcher* Hatcher)
+{
+	if (!IsValid(Hatcher) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	if (!GPatchedWyvernHatchers.Contains(Hatcher))
+	{
+		PatchSingleLiveWyvernHatcher(Hatcher);
+	}
+}
+
+void FFantisVisualPatcher::OnFlyingBabyCrabBeginPlay(AFGFlyingBabyCrab* BabyCrab)
+{
+	if (!IsValid(BabyCrab) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	if (!EnsureWyvernHatcherAssetsLoaded())
+	{
+		return;
+	}
+
+	// Hide/deactivate vanilla flying-crab Niagara mesh (NS_BabyProjectile_02) while leaving spawn/splash VFX intact
+	TArray<UNiagaraComponent*> NiagComps;
+	BabyCrab->GetComponents<UNiagaraComponent>(NiagComps);
+	for (UNiagaraComponent* NC : NiagComps)
+	{
+		if (!IsValid(NC))
+		{
+			continue;
+		}
+		const FString AssetName = NC->GetAsset() ? NC->GetAsset()->GetName() : FString();
+		const FString CompName = NC->GetName();
+		if (AssetName.Contains(TEXT("BabyProjectile"), ESearchCase::IgnoreCase)
+			|| CompName.Equals(TEXT("Niagara"), ESearchCase::IgnoreCase))
+		{
+			NC->DeactivateImmediate();
+			NC->SetVisibility(false, true);
+			NC->SetHiddenInGame(true, true);
+		}
+	}
+
+	// Attach animated Mini Wyvern Hatchling skeletal mesh centered inside BP_FlyingBabyCrab's 60 cm sphere
+	USceneComponent* Root = BabyCrab->GetRootComponent();
+	if (!IsValid(Root))
+	{
+		return;
+	}
+
+	const FName WyvernCompName(TEXT("FF_WyvernHatchlingMesh"));
+	USkeletalMeshComponent* WyvernSkel = nullptr;
+	TArray<USkeletalMeshComponent*> ExistingSkels;
+	BabyCrab->GetComponents<USkeletalMeshComponent>(ExistingSkels);
+	for (USkeletalMeshComponent* Existing : ExistingSkels)
+	{
+		if (IsValid(Existing) && Existing->GetFName() == WyvernCompName)
+		{
+			WyvernSkel = Existing;
+			break;
+		}
+	}
+	if (!IsValid(WyvernSkel))
+	{
+		WyvernSkel = NewObject<USkeletalMeshComponent>(BabyCrab, WyvernCompName, RF_Transient);
+		WyvernSkel->SetupAttachment(Root);
+		WyvernSkel->RegisterComponent();
+	}
+
+	const bool bFromElite = IsValid(BabyCrab->mParentCrabHatcher)
+		&& BabyCrab->mParentCrabHatcher->GetClass()->GetName().Contains(TEXT("BigCrabHatcher"), ESearchCase::IgnoreCase);
+
+	WyvernSkel->SetSkeletalMesh(GCachedWyvernHatchlingMesh.Get(), true);
+	WyvernSkel->EmptyOverrideMaterials();
+	if (UMaterialInterface* Mat = bFromElite ? GCachedWyvernHatchlingEliteMat.Get() : GCachedWyvernHatchlingMat.Get())
+	{
+		WyvernSkel->SetMaterial(0, Mat);
+	}
+	WyvernSkel->SetVisibility(true, true);
+	WyvernSkel->SetHiddenInGame(false, true);
+	WyvernSkel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	WyvernSkel->SetRelativeLocation(FVector::ZeroVector);
+	WyvernSkel->SetRelativeRotation(FRotator::ZeroRotator);
+	WyvernSkel->SetRelativeScale3D(FVector(bFromElite ? 1.12f : 1.0f));
+	WyvernSkel->bComponentUseFixedSkelBounds = true;
+	WyvernSkel->SetBoundsScale(2.5f);
+	WyvernSkel->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+
+	if (UAnimSequence* FlyAnim = GCachedWyvernHatchlingFlyAnim.Get())
+	{
+		WyvernSkel->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+		WyvernSkel->SetAnimation(FlyAnim);
+		WyvernSkel->SetPlayRate(FMath::FRandRange(1.38f, 1.56f));
+		WyvernSkel->SetPosition(FMath::FRandRange(0.0f, FMath::Max(0.1f, FlyAnim->GetPlayLength())), false);
+		WyvernSkel->Play(true);
+	}
+
+	// Play spawn hiss/snarl and attach gentle looping leathery wing-flutter SFX
+	if (UWorld* World = BabyCrab->GetWorld())
+	{
+		FFantisAudioPatcher::PlayOneShotAtLocation(
+			World,
+			kWyvernHatchlingSfxScreech,
+			BabyCrab->GetActorLocation(),
+			EFantisAudioBus::Creatures,
+			EFantisAttenuationPreset::CreatureCombat,
+			0.88f,
+			FMath::FRandRange(0.92f, 1.08f));
+	}
+	if (!GWyvernHatchlingFlapLoops.Contains(BabyCrab))
+	{
+		if (UAudioComponent* FlapComp = FFantisAudioPatcher::CreateTrackedLoop(
+				BabyCrab,
+				Root,
+				kWyvernHatchlingSfxFlapLoop,
+				EFantisAudioBus::Creatures,
+				EFantisAttenuationPreset::CreatureCombat,
+				0.72f))
+		{
+			FFantisAudioPatcher::UpdateTrackedLoop(FlapComp, 1.0f, FMath::FRandRange(0.92f, 1.12f));
+			GWyvernHatchlingFlapLoops.Add(BabyCrab, FlapComp);
+		}
+	}
+}
+
+void FFantisVisualPatcher::OnFlyingBabyCrabCleanup(AFGFlyingBabyCrab* BabyCrab)
+{
+	if (!BabyCrab)
+	{
+		return;
+	}
+	if (TWeakObjectPtr<UAudioComponent>* Found = GWyvernHatchlingFlapLoops.Find(BabyCrab))
+	{
+		if (UAudioComponent* Comp = Found->Get(); IsValid(Comp))
+		{
+			FFantisAudioPatcher::StopTrackedLoop(Comp, 0.0f);
+		}
+		GWyvernHatchlingFlapLoops.Remove(BabyCrab);
+	}
 }
 
 // ============================================================================
@@ -16995,6 +17551,10 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 		if (!GbAppliedSpitterDrakes && ApplySpitterDrakeOverrides())
 		{
 			GbAppliedSpitterDrakes = true;
+		}
+		if (!GbAppliedWyvernHatchers && ApplyWyvernHatcherOverrides())
+		{
+			GbAppliedWyvernHatchers = true;
 		}
 	}
 #endif
@@ -28187,6 +28747,9 @@ void FFantisVisualPatcher::PatchStartingPodCrates(AFGStartingPod*) {}
 void FFantisVisualPatcher::PatchStartingPodBuildGun(AFGStartingPod*) {}
 void FFantisVisualPatcher::OnMantaBeginPlay(AFGManta*) {}
 void FFantisVisualPatcher::OnCreatureBeginPlay(AFGCreature*) {}
+void FFantisVisualPatcher::OnCrabHatcherSpawnBaby(AFGCrabHatcher*) {}
+void FFantisVisualPatcher::OnFlyingBabyCrabBeginPlay(AFGFlyingBabyCrab*) {}
+void FFantisVisualPatcher::OnFlyingBabyCrabCleanup(AFGFlyingBabyCrab*) {}
 bool FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(UWorld*, bool) { return false; }
 void FFantisVisualPatcher::SetTemporalLeechFieldEnabled(bool) {}
 bool FFantisVisualPatcher::IsTemporalLeechFieldEnabled() { return false; }

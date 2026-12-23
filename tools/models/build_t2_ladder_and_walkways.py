@@ -23,6 +23,42 @@ QA_DIR = REPO_ROOT / "assets/qa_renders/tier02"
 def _box(parts, name, center, size, mat, col, rot_deg=(0.0, 0.0, 0.0), bevel=0.005):
     parts.append(mp.create_part(name, mp.bm_box(center, size, rot_deg=rot_deg), mat, col, bevel_width=bevel, bevel_segments=1))
 
+def _sheared_rail_bm(
+    p0: tuple[float, float, float],
+    p1: tuple[float, float, float],
+    thickness: float = 0.14,
+    height: float = 1.08,
+) -> bmesh.types.BMesh:
+    """Create a strictly convex 8-vertex sheared prism along a flat or sloped railing run."""
+    x0, y0, z0 = p0
+    x1, y1, z1 = p1
+    dx, dy = x1 - x0, y1 - y0
+    h_len = math.hypot(dx, dy)
+    if h_len < 1e-6:
+        raise ValueError(f"Degenerate railing run: {p0} -> {p1}")
+    nx, ny = -dy / h_len, dx / h_len
+    ht = thickness * 0.5
+    bm = bmesh.new()
+    bot = [
+        bm.verts.new((x0 - nx * ht, y0 - ny * ht, z0)),
+        bm.verts.new((x1 - nx * ht, y1 - ny * ht, z1)),
+        bm.verts.new((x1 + nx * ht, y1 + ny * ht, z1)),
+        bm.verts.new((x0 + nx * ht, y0 + ny * ht, z0)),
+    ]
+    top = [
+        bm.verts.new((x0 - nx * ht, y0 - ny * ht, z0 + height)),
+        bm.verts.new((x1 - nx * ht, y1 - ny * ht, z1 + height)),
+        bm.verts.new((x1 + nx * ht, y1 + ny * ht, z1 + height)),
+        bm.verts.new((x0 + nx * ht, y0 + ny * ht, z0 + height)),
+    ]
+    bm.faces.new(list(reversed(bot)))
+    bm.faces.new(top)
+    for i in range(4):
+        j = (i + 1) % 4
+        bm.faces.new((bot[i], bot[j], top[j], top[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
 def _finish_asset(
     name: str,
     parts: list[bpy.types.Object],
@@ -30,6 +66,7 @@ def _finish_asset(
     cam_loc: Vector,
     target: Vector,
     skip_icons: bool = False,
+    ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] | None = None,
 ) -> None:
     exp_col = toolkit._get_or_create_collection("Export_Model")
     bpy.ops.object.select_all(action="DESELECT")
@@ -55,6 +92,11 @@ def _finish_asset(
         cname, loc, dim = entry[0], entry[1], entry[2]
         rot_deg = entry[3] if len(entry) >= 4 else (0.0, 0.0, 0.0)
         bm = mp.bm_box(loc, dim, rot_deg=rot_deg)
+        me = bpy.data.meshes.new(cname); bm.to_mesh(me); bm.free()
+        co = bpy.data.objects.new(cname, me); co.location = (0.0, 0.0, 0.0)
+        co.display_type = "WIRE"; co.hide_render = True
+        toolkit._link_exclusively(co, exp_col)
+    for cname, bm in (ucx_bmeshes or []):
         me = bpy.data.meshes.new(cname); bm.to_mesh(me); bm.free()
         co = bpy.data.objects.new(cname, me); co.location = (0.0, 0.0, 0.0)
         co.display_type = "WIRE"; co.hide_render = True
@@ -126,28 +168,37 @@ def build_walkway(name: str, x0: float, x1: float, rails: list[tuple], is_ramp: 
         for i in range(8):
             py = -2.0 + 0.08 + ((4.0 - 0.16) / 8) * (i + 0.5)
             _box(parts, "RampPlank", (-2.0, py, 0.96), (L, 0.44, 0.08), wood, col, rot_deg=(0.0, pitch, 0.0))
-        for ry in (-1.94, 1.94):
+        rail_ucx: list[tuple[str, bmesh.types.BMesh]] = []
+        for idx, ry in enumerate((-1.94, 1.94), start=1):
             _box(parts, "RampStringer", (-2.0, ry, 0.92), (L, 0.09, 0.15), iron, col, rot_deg=(0.0, pitch, 0.0))
             _add_railing(parts, (0.0, ry, 0.0), (-4.0, ry, 2.0), iron, col)
+            rail_ucx.append((f"UCX_{name}_Rail{idx:02d}", _sheared_rail_bm((0.0, ry, 0.0), (-4.0, ry, 2.0), thickness=0.14, height=1.08)))
         ucx = [("UCX_SM_FF_Walkway_Ramp_01", (-2.0, 0.0, 0.92), (L, 4.0, 0.16), (0.0, pitch, 0.0))]
-        _finish_asset(name, parts, ucx, Vector((4.2, -5.2, 4.2)), Vector((-2.0, 0.0, 1.0)), skip_icons=skip_icons)
+        _finish_asset(name, parts, ucx, Vector((4.2, -5.2, 4.2)), Vector((-2.0, 0.0, 1.0)), skip_icons=skip_icons, ucx_bmeshes=rail_ucx)
     else:
         _add_flat_deck(parts, x0, x1, wood, oak, iron, col)
-        for p0, p1 in rails: _add_railing(parts, p0, p1, iron, col)
+        rail_ucx = []
+        for idx, (p0, p1) in enumerate(rails, start=1):
+            _add_railing(parts, p0, p1, iron, col)
+            rail_ucx.append((f"UCX_{name}_Rail{idx:02d}", _sheared_rail_bm(p0, p1, thickness=0.14, height=1.08)))
         cx = (x0 + x1) * 0.5
-        _finish_asset(name, parts, [(f"UCX_{name}_Deck", (cx, 0.0, -0.08), (4.0, 4.0, 0.16))], Vector((cx + 5.5, -5.5, 4.2)), Vector((cx, 0.0, 0.4)), skip_icons=skip_icons)
+        _finish_asset(name, parts, [(f"UCX_{name}_Deck", (cx, 0.0, -0.08), (4.0, 4.0, 0.16))], Vector((cx + 5.5, -5.5, 4.2)), Vector((cx, 0.0, 0.4)), skip_icons=skip_icons, ucx_bmeshes=rail_ucx)
 
 def main():
     only_ramp = "--only-ramp" in sys.argv
+    only_walkways = "--only-walkways" in sys.argv
+    skip_icons = "--skip-icons" in sys.argv or only_walkways
     if only_ramp:
         build_walkway("SM_FF_Walkway_Ramp", -4.0, 0.0, [], is_ramp=True, skip_icons=True)
         return
-    build_ladder()
-    build_walkway("SM_FF_Walkway_Straight", -4.0, 0.0, [((-4.0, -1.94, 0.0), (0.0, -1.94, 0.0)), ((-4.0, 1.94, 0.0), (0.0, 1.94, 0.0))])
-    build_walkway("SM_FF_Walkway_Turn",      0.0, 4.0, [(( 3.94, -2.0, 0.0), (3.94, 2.0, 0.0)), (( 0.0, 1.94, 0.0), (4.0, 1.94, 0.0))])
-    build_walkway("SM_FF_Walkway_T",         0.0, 4.0, [(( 3.94, -2.0, 0.0), (3.94, 2.0, 0.0))])
-    build_walkway("SM_FF_Walkway_Cross",     0.0, 4.0, [])
-    build_walkway("SM_FF_Walkway_Ramp",     -4.0, 0.0, [], is_ramp=True)
+    if not only_walkways:
+        build_ladder()
+    build_walkway("SM_FF_Walkway_Straight", -4.0, 0.0, [((-4.0, -1.94, 0.0), (0.0, -1.94, 0.0)), ((-4.0, 1.94, 0.0), (0.0, 1.94, 0.0))], skip_icons=skip_icons)
+    build_walkway("SM_FF_Walkway_Turn",      0.0, 4.0, [(( 3.94, -2.0, 0.0), (3.94, 2.0, 0.0)), (( 0.0, 1.94, 0.0), (4.0, 1.94, 0.0))], skip_icons=skip_icons)
+    build_walkway("SM_FF_Walkway_T",         0.0, 4.0, [(( 3.94, -2.0, 0.0), (3.94, 2.0, 0.0))], skip_icons=skip_icons)
+    if not only_walkways:
+        build_walkway("SM_FF_Walkway_Cross", 0.0, 4.0, [], skip_icons=skip_icons)
+    build_walkway("SM_FF_Walkway_Ramp",     -4.0, 0.0, [], is_ramp=True, skip_icons=skip_icons)
 
 if __name__ == "__main__":
     main()

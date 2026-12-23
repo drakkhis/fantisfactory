@@ -416,6 +416,41 @@ def _build_elevator_console(mats: dict[str, bpy.types.Material], col: bpy.types.
     return parts
 
 
+def _sheared_rail_bm(
+    p0: tuple[float, float, float],
+    p1: tuple[float, float, float],
+    thickness: float = 0.14,
+    height: float = 1.08,
+) -> bmesh.types.BMesh:
+    """Create a strictly convex 8-vertex sheared prism along a sloped catwalk railing run."""
+    x0, y0, z0 = p0
+    x1, y1, z1 = p1
+    dx, dy = x1 - x0, y1 - y0
+    h_len = math.hypot(dx, dy)
+    nx, ny = -dy / h_len, dx / h_len
+    ht = thickness * 0.5
+    bm = bmesh.new()
+    bot = [
+        bm.verts.new((x0 - nx * ht, y0 - ny * ht, z0)),
+        bm.verts.new((x1 - nx * ht, y1 - ny * ht, z1)),
+        bm.verts.new((x1 + nx * ht, y1 + ny * ht, z1)),
+        bm.verts.new((x0 + nx * ht, y0 + ny * ht, z0)),
+    ]
+    top = [
+        bm.verts.new((x0 - nx * ht, y0 - ny * ht, z0 + height)),
+        bm.verts.new((x1 - nx * ht, y1 - ny * ht, z1 + height)),
+        bm.verts.new((x1 + nx * ht, y1 + ny * ht, z1 + height)),
+        bm.verts.new((x0 + nx * ht, y0 + ny * ht, z0 + height)),
+    ]
+    bm.faces.new(list(reversed(bot)))
+    bm.faces.new(top)
+    for i in range(4):
+        j = (i + 1) % 4
+        bm.faces.new((bot[i], bot[j], top[j], top[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
 def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description="Build Wave S4 Clockwork Catwalks & Personnel Elevator.")
@@ -423,6 +458,11 @@ def main() -> int:
         "--only-floorstop-button",
         action="store_true",
         help="Only rebuild SM_FF_Elevator_FloorStop, SM_FF_Elevator_Button, and T_Icon_ElevatorFloorStop.",
+    )
+    parser.add_argument(
+        "--only-catwalk-ramps-stairs",
+        action="store_true",
+        help="Only rebuild SM_FF_IronCatwalk_Ramp and SM_FF_IronCatwalk_Stairs (without overwriting icons).",
     )
     args, _ = parser.parse_known_args(argv)
     floorstop_ucx = [
@@ -448,6 +488,43 @@ def main() -> int:
             ],
             az_deg=34.0,
             el_deg=20.0,
+        )
+        return 0
+
+    ramp_ucx = [
+        (f"UCX_SM_FF_IronCatwalk_Ramp_{i+1:02d}", (-0.25 - i * 0.5, 0.0, 0.04 + i * 0.25), (0.54, 3.64, 0.16))
+        for i in range(8)
+    ]
+    ramp_rail_bmeshes = [
+        ("UCX_SM_FF_IronCatwalk_Ramp_09", _sheared_rail_bm((0.0, -1.91, 0.0), (-4.0, -1.91, 2.0), thickness=0.14, height=1.08)),
+        ("UCX_SM_FF_IronCatwalk_Ramp_10", _sheared_rail_bm((0.0, 1.91, 0.0), (-4.0, 1.91, 2.0), thickness=0.14, height=1.08)),
+    ]
+    stairs_ucx = [
+        (f"UCX_SM_FF_IronCatwalk_Stairs_{i+1:02d}", (-0.25 - i * 0.5, 0.0, 0.18 + i * 0.50), (0.52, 3.64, 0.24))
+        for i in range(8)
+    ]
+    stairs_rail_bmeshes = [
+        ("UCX_SM_FF_IronCatwalk_Stairs_09", _sheared_rail_bm((0.02, -1.91, 0.0), (-4.02, -1.91, 3.92), thickness=0.14, height=1.08)),
+        ("UCX_SM_FF_IronCatwalk_Stairs_10", _sheared_rail_bm((0.02, 1.91, 0.0), (-4.02, 1.91, 3.92), thickness=0.14, height=1.08)),
+    ]
+    if args.only_catwalk_ramps_stairs:
+        sc.export_shop_mesh(
+            WAVE,
+            "SM_FF_IronCatwalk_Ramp",
+            _build_catwalk_ramp,
+            ramp_ucx,
+            ucx_bmeshes=ramp_rail_bmeshes,
+            icon_name=None,
+            qa_name="SM_FF_IronCatwalk_Ramp",
+        )
+        sc.export_shop_mesh(
+            WAVE,
+            "SM_FF_IronCatwalk_Stairs",
+            _build_catwalk_stairs,
+            stairs_ucx,
+            ucx_bmeshes=stairs_rail_bmeshes,
+            icon_name=None,
+            qa_name="SM_FF_IronCatwalk_Stairs",
         )
         return 0
 
@@ -496,31 +573,21 @@ def main() -> int:
         qa_name="SM_FF_IronCatwalk_Cross",
         el_deg=32.0,
     )
-    ramp_ucx = [
-        (f"UCX_SM_FF_IronCatwalk_Ramp_{i+1:02d}", (-0.25 - i * 0.5, 0.0, 0.04 + i * 0.25), (0.54, 3.64, 0.16))
-        for i in range(8)
-    ]
-    ramp_ucx += [
-        ("UCX_SM_FF_IronCatwalk_Ramp_09", (-2.0, -1.91, 1.54), (4.00, 0.14, 1.90)),
-        ("UCX_SM_FF_IronCatwalk_Ramp_10", (-2.0, 1.91, 1.54), (4.00, 0.14, 1.90)),
-    ]
     sc.export_shop_mesh(
         WAVE,
         "SM_FF_IronCatwalk_Ramp",
         _build_catwalk_ramp,
         ramp_ucx,
+        ucx_bmeshes=ramp_rail_bmeshes,
         icon_name="T_Icon_IronCatwalk_Ramp",
         qa_name="SM_FF_IronCatwalk_Ramp",
     )
-    stairs_ucx = [
-        (f"UCX_SM_FF_IronCatwalk_Stairs_{i+1:02d}", (-0.25 - i * 0.5, 0.0, 0.18 + i * 0.50), (0.52, 3.64, 0.24))
-        for i in range(8)
-    ]
     sc.export_shop_mesh(
         WAVE,
         "SM_FF_IronCatwalk_Stairs",
         _build_catwalk_stairs,
         stairs_ucx,
+        ucx_bmeshes=stairs_rail_bmeshes,
         icon_name="T_Icon_IronCatwalk_Stairs",
         qa_name="SM_FF_IronCatwalk_Stairs",
     )

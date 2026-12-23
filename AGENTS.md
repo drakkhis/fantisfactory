@@ -25,9 +25,10 @@ Authoritative design & workflow files synced from Google Drive (`18P1IftwCWoui_z
 - **Satisfactory Game & Community Resources:** `/mnt/Games/SteamLibrary/steamapps/common/Satisfactory`
   - Vanilla JSON catalog: `CommunityResources/Docs/en-US.json` (UTF-16LE with BOM)
   - Inspection CLI: `.venv/bin/python tools/inspect_vanilla.py tier0-audit`
-- **Local Playtest Mod Install Targets (always run `./tools/deploy_local.sh` after every mod change — deploys `FantisFactory`, `FantisFactoryMedia`, `FantisFactoryIcons`, `FantisFactoryFauna`, and `HudItemTooltips`):**
+- **Local Playtest & Dedicated Server Mod Install Targets (always run `./tools/deploy_local.sh` after every mod change — deploys `FantisFactory`, `FantisFactoryMedia`, `FantisFactoryIcons`, `FantisFactoryFauna`, and `HudItemTooltips` locally AND syncs all 4 `LinuxServer` packs + restarts the dedicated server):**
   - Primary SatisSwap testing profile: `/home/drakkhis/.local/share/SatisSwap/profiles/FanyisFactory Testing/`
   - Live game `Mods/` folder (when present): `/mnt/Games/SteamLibrary/steamapps/common/Satisfactory/FactoryGame/Mods/`
+  - Remote Linux Dedicated Server (`LinuxServer` builds, user systemd unit `satisfactory.service`): `drakkhis@192.168.50.103:/home/drakkhis/SatisfactoryDedicatedServer/FactoryGame/Mods/` (pass `--no-server` only to skip remote sync)
 - **Modding CLI Tools (`tools/bin/`):** `ficsit`, `retoc` (+ `liboo2corelinux64.so.9`), `wwise-cli`, plus `/usr/bin/SatisfactoryModManager`
 - **3D Modeling & Textures:** Blender `5.3.0` (`/usr/bin/blender`, `tools/blender_ue_toolkit.py`), CC0 PBR & prop packs (`assets/textures/ue_ready/`, `assets/packs/polyhaven_models/`), and ComfyUI (`/mnt/Workspace/Comfy-Desktop`).
 

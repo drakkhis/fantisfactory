@@ -130,7 +130,7 @@ def _add_pipe_port(
     )
 
 
-def build_steam_boiler() -> None:
+def build_steam_boiler(skip_icons: bool = False) -> None:
     """Firetube Steam Boiler (SM_FF_SteamBoiler, 7.6m x 9.6m x 9.26m — width matched to Mk.1 Turbine)."""
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     export_col = toolkit._get_or_create_collection("Export_Model")
@@ -156,25 +156,30 @@ def build_steam_boiler() -> None:
     parts.append(_part("Blr_FireboxMain", mp.bm_box((0.0, 0.20, 2.05), (6.40, 7.50, 2.00)), brick, export_col, 0.025, bevel_segments=1))
     parts.append(_part("Blr_DeckWalk", mp.bm_box((0.0, 0.0, 3.12), (7.16, 8.20, 0.22)), basalt, export_col, 0.02))
 
-    # Flanking Wrought-Iron Catwalk Handrails along East/West Deck Edges (open 2.60m center catwalk boarding gates!)
+    # Flanking Wrought-Iron Catwalk Handrails along East/West Deck Edges (open 4.08m center catwalk boarding gates!)
+    blr_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
     for sx in (-1.0, 1.0):
         mp.add_catwalk_railing(
             parts,
             f"Blr_SideRailS_{sx:+.0f}",
-            [(sx * 3.42, -2.90, 3.23), (sx * 3.42, -1.30, 3.23)],
+            [(sx * 3.42, -3.95, 3.23), (sx * 3.42, -2.04, 3.23)],
             iron,
             export_col,
             height=0.85,
             closed=False,
+            ucx_out=blr_ucx_bmeshes,
+            ucx_mesh_name="SM_FF_SteamBoiler",
         )
         mp.add_catwalk_railing(
             parts,
             f"Blr_SideRailN_{sx:+.0f}",
-            [(sx * 3.42, +1.30, 3.23), (sx * 3.42, +2.90, 3.23)],
+            [(sx * 3.42, +2.04, 3.23), (sx * 3.42, +3.95, 3.23)],
             iron,
             export_col,
             height=0.85,
             closed=False,
+            ucx_out=blr_ucx_bmeshes,
+            ucx_mesh_name="SM_FF_SteamBoiler",
         )
 
     # Glowing Hearth Fire Grates on left & right walls of Brick Firebox (proud >= 6cm, zero Z-fighting!)
@@ -240,7 +245,7 @@ def build_steam_boiler() -> None:
     parts.append(_part("Blr_WaterFeedPipe", mp.bm_beam((+2.00, -3.75, 1.75), (+1.65, -1.85, 4.30), 0.44, 0.44), copper, export_col, 0.012))
 
     ucx_boxes = [
-        ("UCX_SM_FF_SteamBoiler_01", (0.0, 0.0, 1.65), (7.20, 8.40, 3.30)),
+        ("UCX_SM_FF_SteamBoiler_01", (0.0, 0.0, 1.615), (7.20, 8.20, 3.23)),
         ("UCX_SM_FF_SteamBoiler_02", (0.0, 0.20, 5.35), (4.60, 6.80, 4.00)),
         ("UCX_SM_FF_SteamBoiler_03", (0.0, -2.35, 7.90), (1.70, 1.70, 2.75)),
     ]
@@ -248,6 +253,7 @@ def build_steam_boiler() -> None:
         mesh_name="SM_FF_SteamBoiler",
         parts=parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=blr_ucx_bmeshes,
         export_col=export_col,
         mat_ucx=iron,
         cam_loc=Vector((13.6, -14.8, 9.8)),
@@ -255,8 +261,8 @@ def build_steam_boiler() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_SteamBoiler.blend",
         fbx_out=EXPORT_DIR / "SM_FF_SteamBoiler.fbx",
-        icon_256=ICON_DIR / "T_Icon_SteamBoiler_256.png",
-        icon_512=ICON_DIR / "T_Icon_SteamBoiler_512.png",
+        icon_256=None if skip_icons else (ICON_DIR / "T_Icon_SteamBoiler_256.png"),
+        icon_512=None if skip_icons else (ICON_DIR / "T_Icon_SteamBoiler_512.png"),
         cam_lens=40.0,
         texels_per_meter=0.38,
         sockets=BOILER_SOCKETS,
@@ -373,7 +379,7 @@ def _make_turbine_flywheel_parts(mats: dict[str, bpy.types.Material], col: bpy.t
     return parts
 
 
-def build_steam_turbine() -> None:
+def build_steam_turbine(skip_icons: bool = False) -> None:
     """Brass Steam Turbine (Body + Flywheel, 150 MW)."""
     # 1. Body FBX
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
@@ -381,8 +387,8 @@ def build_steam_turbine() -> None:
     mats = mp.ensure_t2_materials()
     body_parts = _make_turbine_body_parts(mats, col_body)
     ucx_body = [
-        ("UCX_SM_FF_SteamTurbine_Body_01", (0.0, 0.0, 1.35), (7.20, 8.20, 2.70)),
-        ("UCX_SM_FF_SteamTurbine_Body_02", (0.0, +0.40, 3.60), (5.60, 4.80, 3.80)),
+        ("UCX_SM_FF_SteamTurbine_Body_01", (0.0, 0.0, 0.545), (7.20, 8.20, 1.09)),
+        ("UCX_SM_FF_SteamTurbine_Body_02", (0.0, +0.40, 3.30), (5.60, 4.80, 4.42)),
         ("UCX_SM_FF_SteamTurbine_Body_03", (+2.80, +3.60, 2.70), (0.85, 0.85, 5.40)),
         ("UCX_SM_FF_SteamTurbine_Body_Crown", (0.0, +0.20, 6.25), (3.20, 3.60, 1.55)),
     ]
@@ -453,7 +459,8 @@ def build_steam_turbine() -> None:
     SCRATCH_BLEND_DIR.mkdir(parents=True, exist_ok=True)
     comp_blend = SCRATCH_BLEND_DIR / "Icon_SteamTurbine.blend"
     bpy.ops.wm.save_as_mainfile(filepath=str(comp_blend))
-    toolkit.cmd_render_icon(comp_blend, ICON_DIR / "T_Icon_SteamTurbine_256.png", ICON_DIR / "T_Icon_SteamTurbine_512.png")
+    if not skip_icons:
+        toolkit.cmd_render_icon(comp_blend, ICON_DIR / "T_Icon_SteamTurbine_256.png", ICON_DIR / "T_Icon_SteamTurbine_512.png")
     mp.render_qa_sheet(comp_blend, QA_DIR / "QA_SteamTurbine.png", cam_loc, target, cam_lens=40.0)
 
 
@@ -702,10 +709,16 @@ def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     only_boiler = "--only-boiler" in argv
     only_windmill = "--only-windmill" in argv
+    only_boiler_turbine = "--only-boiler-turbine" in argv
+    skip_icons = "--skip-icons" in argv
+    if only_boiler_turbine:
+        build_steam_boiler(skip_icons=skip_icons)
+        build_steam_turbine(skip_icons=skip_icons)
+        return 0
     if not only_windmill:
-        build_steam_boiler()
+        build_steam_boiler(skip_icons=skip_icons)
     if not only_boiler and not only_windmill:
-        build_steam_turbine()
+        build_steam_turbine(skip_icons=skip_icons)
     if not only_boiler:
         build_masonry_windmill()
     return 0

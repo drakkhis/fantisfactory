@@ -316,13 +316,13 @@ def _make_power_tower_platform_parts(mats: dict[str, bpy.types.Material], col: b
             parts.append(_p(f"Plat_LadStrut_{tie_z:.1f}_{sy_t:.2f}", mp.bm_beam((lad_x + 0.06, sy_t, tie_z), (target_x, sy_t, tie_z), 0.10, 0.10), iron, col, 0.006))
 
     # 3. True Open Gothic Iron & Brass Balustrade + 4 Corner Brass Lantern Newel Posts (Z=19.85..20.95m)
-    #    Open 2.80m center catwalk boarding gates ([-1.40, +1.40]) on North (+Y), South (-Y), and East (+X)
-    #    framed by gilded gate newel posts so snapped Wooden Walkways & Iron Catwalks join seamlessly!
+    #    Open 4.08m center catwalk boarding gates ([-2.04, +2.04]) on North (+Y), South (-Y), and East (+X)
+    #    framed by gilded gate newel posts so snapped 4.00m Wooden Walkways & Iron Catwalks join seamlessly!
     post_xy = [
         (-4.04, -4.04), (+4.04, -4.04), (+4.04, +4.04), (-4.04, +4.04),
-        (-1.40, -4.04), (+1.40, -4.04),
-        (-1.40, +4.04), (+1.40, +4.04),
-        (+4.04, -1.40), (+4.04, +1.40),
+        (-2.04, -4.04), (+2.04, -4.04),
+        (-2.04, +4.04), (+2.04, +4.04),
+        (+4.04, -2.04), (+4.04, +2.04),
         (-4.04, -1.10), (-4.04, +1.10), (-3.60, -1.10), (-3.60, +1.10),
     ]
     for idx, (px, py) in enumerate(post_xy):
@@ -333,14 +333,14 @@ def _make_power_tower_platform_parts(mats: dict[str, bpy.types.Material], col: b
             parts.append(_p(f"Plat_Lantern_{idx}", mp.bm_cylinder((px, py, deck_z + 1.32), 0.12, 0.24, 8, "Z"), ember, col, 0.008))
             parts.append(_p(f"Plat_LanternHat_{idx}", mp.bm_cylinder((px, py, deck_z + 1.48), 0.18, 0.12, 8, "Z", radius2=0.04), brass, col, 0.008))
 
-    # Perimeter handrails + mid-rails + vertical balusters (leaving -X ladder notch & N/S/E 2.80m catwalk gates open!)
+    # Perimeter handrails + mid-rails + vertical balusters (leaving -X ladder notch & N/S/E 4.08m catwalk gates open!)
     spans = [
-        ((-4.04, +4.04), (-1.40, +4.04), 4),   # North West
-        ((+1.40, +4.04), (+4.04, +4.04), 4),   # North East
-        ((-4.04, -4.04), (-1.40, -4.04), 4),   # South West
-        ((+1.40, -4.04), (+4.04, -4.04), 4),   # South East
-        ((+4.04, -4.04), (+4.04, -1.40), 4),   # East South
-        ((+4.04, +1.40), (+4.04, +4.04), 4),   # East North
+        ((-4.04, +4.04), (-2.04, +4.04), 3),   # North West
+        ((+2.04, +4.04), (+4.04, +4.04), 3),   # North East
+        ((-4.04, -4.04), (-2.04, -4.04), 3),   # South West
+        ((+2.04, -4.04), (+4.04, -4.04), 3),   # South East
+        ((+4.04, -4.04), (+4.04, -2.04), 3),   # East South
+        ((+4.04, +2.04), (+4.04, +4.04), 3),   # East North
         ((-4.04, +1.10), (-4.04, +4.04), 4),   # West North
         ((-4.04, -4.04), (-4.04, -1.10), 4),   # West South
         ((-4.04, +1.10), (-3.60, +1.10), 1),   # Ladder Notch Return N
@@ -357,7 +357,7 @@ def _make_power_tower_platform_parts(mats: dict[str, bpy.types.Material], col: b
 
 
 def _make_pylon_mk3_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
-    """Brass Lightning Pylon Mk.3 (PoleMeshProxy loc=(0,0,+10cm) -> Actor PowerConnection Z=700cm == Mesh Z=6.90m)."""
+    """Brass Lightning Pylon Mk.3 (PoleMeshProxy loc=(0,0,+10cm) -> real Build_PowerPoleMk3_C Actor PowerConnection Z=885cm == Mesh Z=8.75m, vanilla height 9.88m)."""
     stone = mats["M_FF_DressedStone"]
     basalt = mats["M_FF_DarkBasalt"]
     iron = mats["M_FF_WroughtIron"]
@@ -371,18 +371,21 @@ def _make_pylon_mk3_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Co
     parts.append(_p("Pylon_Plinth", mp.bm_cylinder((0.0, 0.0, 0.72), 0.50, 0.88, 8, "Z", radius2=0.38), basalt, col, 0.02))
     parts.append(_p("Pylon_LowerCollar", mp.bm_tube_ring((0.0, 0.0, 1.20), 0.44, 0.24, 0.18, 12, "Z"), iron, col, 0.01))
 
-    # Tapered riveted iron & brass lightning mast (Z = 1.15 .. 6.75 m)
-    parts.append(_p("Pylon_MastLower", mp.bm_cylinder((0.0, 0.0, 2.85), 0.26, 3.40, 10, "Z", radius2=0.18), iron, col, 0.01))
-    parts.append(_p("Pylon_MastUpper", mp.bm_cylinder((0.0, 0.0, 5.55), 0.18, 2.30, 10, "Z", radius2=0.11), brass, col, 0.01))
+    # Tall tapered riveted iron & brass lightning mast rising cleanly to Z=8.75m power connection (Actor Z=885cm)
+    parts.append(_p("Pylon_MastLower", mp.bm_cylinder((0.0, 0.0, 3.40), 0.28, 4.50, 10, "Z", radius2=0.20), iron, col, 0.01))
+    parts.append(_p("Pylon_MidCollar", mp.bm_tube_ring((0.0, 0.0, 3.60), 0.31, 0.21, 0.16, 12, "Z"), brass, col, 0.008))
+    parts.append(_p("Pylon_UpperCollar", mp.bm_tube_ring((0.0, 0.0, 5.65), 0.28, 0.17, 0.18, 12, "Z"), gold, col, 0.008))
+    parts.append(_p("Pylon_MastUpper", mp.bm_cylinder((0.0, 0.0, 7.09), 0.20, 2.98, 10, "Z", radius2=0.12), brass, col, 0.01))
 
-    # Three stepped Sun-Gold Tesla coil insulator rings + radial brass spokes + glowing cyan orb right at Z=6.90m
-    for idx, (rz, r_out) in enumerate(((5.35, 0.52), (5.88, 0.42), (6.38, 0.32))):
-        parts.append(_p(f"Pylon_TeslaRing_{idx}", mp.bm_tube_ring((0.0, 0.0, rz), r_out, r_out - 0.10, 0.10, 16, "Z"), gold, col, 0.008))
+    # Three stepped Sun-Gold Tesla coil insulator rings + radial brass spokes + glowing cyan orb centered at EXACT Z=8.75m
+    for idx, (rz, r_out) in enumerate(((6.95, 0.56), (7.55, 0.46), (8.12, 0.36))):
+        parts.append(_p(f"Pylon_TeslaRing_{idx}", mp.bm_tube_ring((0.0, 0.0, rz), r_out, r_out - 0.10, 0.11, 16, "Z"), gold, col, 0.008))
         for k in range(3):
             th = math.radians(idx * 30.0 + k * 120.0)
-            parts.append(_p(f"Pylon_Spoke_{idx}_{k}", mp.bm_beam((0.04 * math.cos(th), 0.04 * math.sin(th), rz), ((r_out - 0.04) * math.cos(th), (r_out - 0.04) * math.sin(th), rz), 0.05, 0.05), brass, col, 0.0))
-    parts.append(_p("Pylon_OrbCradle", mp.bm_cylinder((0.0, 0.0, 6.70), 0.22, 0.18, 10, "Z"), brass, col, 0.01))
-    parts.append(_p("Pylon_FinialOrb", mp.bm_cylinder((0.0, 0.0, 6.92), 0.18, 0.34, 10, "Z"), cyan, col, 0.02))
+            parts.append(_p(f"Pylon_Spoke_{idx}_{k}", mp.bm_beam((0.04 * math.cos(th), 0.04 * math.sin(th), rz), ((r_out - 0.04) * math.cos(th), (r_out - 0.04) * math.sin(th), rz), 0.055, 0.055), brass, col, 0.0))
+    parts.append(_p("Pylon_OrbCradle", mp.bm_cylinder((0.0, 0.0, 8.50), 0.24, 0.22, 12, "Z"), brass, col, 0.01))
+    parts.append(_p("Pylon_FinialOrb", mp.bm_cylinder((0.0, 0.0, 8.75), 0.20, 0.36, 12, "Z"), cyan, col, 0.02))
+    parts.append(_p("Pylon_LightningTip", mp.bm_frustum(8.92, 9.28, 0.09, 0.09, 0.02, 0.02), gold, col, 0.006))
     return parts
 
 
@@ -501,8 +504,55 @@ def _render_power_tower_platform_composite() -> None:
 
 def main() -> int:
     cli_args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    skip_icons = "--skip-icons" in cli_args
     if "--only-platform-icon" in cli_args:
         _render_power_tower_platform_composite()
+        return 0
+    platform_ucx_boxes = [
+        ("UCX_SM_FF_PowerTower_Platform_N", (0.0, +3.16, 19.68), (8.28, 1.96, 0.36)),
+        ("UCX_SM_FF_PowerTower_Platform_S", (0.0, -3.16, 19.68), (8.28, 1.96, 0.36)),
+        ("UCX_SM_FF_PowerTower_Platform_WN", (-3.16, +1.64, 19.68), (1.96, 1.08, 0.36)),
+        ("UCX_SM_FF_PowerTower_Platform_WS", (-3.16, -1.64, 19.68), (1.96, 1.08, 0.36)),
+        ("UCX_SM_FF_PowerTower_Platform_WIn", (-2.87, 0.00, 19.68), (1.38, 2.20, 0.36)),
+        ("UCX_SM_FF_PowerTower_Platform_E", (+3.16, 0.0, 19.68), (1.96, 4.36, 0.36)),
+        ("UCX_SM_FF_PowerTower_Platform_LadderSpine", (-3.62, 0.0, 9.90), (0.12, 0.68, 19.20)),
+        # Solid railing collision hulls matching widened 4.08m N/S/E boarding gates & open West ladder notch
+        ("UCX_SM_FF_PowerTower_Platform_RailNW", (-3.04, +4.04, 20.38), (2.14, 0.16, 1.08)),
+        ("UCX_SM_FF_PowerTower_Platform_RailNE", (+3.04, +4.04, 20.38), (2.14, 0.16, 1.08)),
+        ("UCX_SM_FF_PowerTower_Platform_RailSW", (-3.04, -4.04, 20.38), (2.14, 0.16, 1.08)),
+        ("UCX_SM_FF_PowerTower_Platform_RailSE", (+3.04, -4.04, 20.38), (2.14, 0.16, 1.08)),
+        ("UCX_SM_FF_PowerTower_Platform_RailES", (+4.04, -3.04, 20.38), (0.16, 2.14, 1.08)),
+        ("UCX_SM_FF_PowerTower_Platform_RailEN", (+4.04, +3.04, 20.38), (0.16, 2.14, 1.08)),
+        ("UCX_SM_FF_PowerTower_Platform_RailWN", (-4.04, +2.57, 20.38), (0.16, 3.08, 1.08)),
+        ("UCX_SM_FF_PowerTower_Platform_RailWS", (-4.04, -2.57, 20.38), (0.16, 3.08, 1.08)),
+        ("UCX_SM_FF_PowerTower_Platform_RailNotchN", (-3.82, +1.10, 20.38), (0.58, 0.16, 1.08)),
+        ("UCX_SM_FF_PowerTower_Platform_RailNotchS", (-3.82, -1.10, 20.38), (0.58, 0.16, 1.08)),
+    ]
+    if "--only-pylon-mk3" in cli_args:
+        _export_asset(
+            "SM_FF_BrassLightningPylon_Mk3",
+            _make_pylon_mk3_parts,
+            [("UCX_SM_FF_BrassLightningPylon_Mk3_01", (0.0, 0.0, 4.35), (0.95, 0.95, 9.88))],
+            Vector((9.2, -9.6, 7.4)),
+            Vector((0.0, 0.0, 4.4)),
+            POWER_LIGHTS,
+            icon_name=None if skip_icons else "T_Icon_BrassLightningPylon_Mk3",
+            qa_out=QA_DIR / "QA_SM_FF_BrassLightningPylon_Mk3.png",
+            texels=0.55,
+        )
+        return 0
+    if "--only-platform" in cli_args:
+        _export_asset(
+            "SM_FF_PowerTower_Platform",
+            _make_power_tower_platform_parts,
+            platform_ucx_boxes,
+            Vector((14.5, -16.5, 22.8)),
+            Vector((-1.0, 0.0, 14.5)),
+            POWER_LIGHTS,
+            qa_out=QA_DIR / "QA_SM_FF_PowerTower_Platform.png",
+        )
+        if not skip_icons:
+            _render_power_tower_platform_composite()
         return 0
     # 1. Aether Capacitor + Spinning Rotor
     _export_asset(
@@ -553,30 +603,23 @@ def main() -> int:
     _export_asset(
         "SM_FF_PowerTower_Platform",
         _make_power_tower_platform_parts,
-        [
-            ("UCX_SM_FF_PowerTower_Platform_N", (0.0, +3.16, 19.68), (8.28, 1.96, 0.36)),
-            ("UCX_SM_FF_PowerTower_Platform_S", (0.0, -3.16, 19.68), (8.28, 1.96, 0.36)),
-            ("UCX_SM_FF_PowerTower_Platform_WN", (-3.16, +1.64, 19.68), (1.96, 1.08, 0.36)),
-            ("UCX_SM_FF_PowerTower_Platform_WS", (-3.16, -1.64, 19.68), (1.96, 1.08, 0.36)),
-            ("UCX_SM_FF_PowerTower_Platform_WIn", (-2.87, 0.00, 19.68), (1.38, 2.20, 0.36)),
-            ("UCX_SM_FF_PowerTower_Platform_E", (+3.16, 0.0, 19.68), (1.96, 4.36, 0.36)),
-            ("UCX_SM_FF_PowerTower_Platform_LadderSpine", (-3.62, 0.0, 9.90), (0.12, 0.68, 19.20)),
-        ],
+        platform_ucx_boxes,
         Vector((14.5, -16.5, 22.8)),
         Vector((-1.0, 0.0, 14.5)),
         POWER_LIGHTS,
     )
-    _render_power_tower_platform_composite()
+    if not skip_icons:
+        _render_power_tower_platform_composite()
 
     # 3. Brass Lightning Pylon Mk.3
     _export_asset(
         "SM_FF_BrassLightningPylon_Mk3",
         _make_pylon_mk3_parts,
-        [("UCX_SM_FF_BrassLightningPylon_Mk3_01", (0.0, 0.0, 3.30), (0.95, 0.95, 7.60))],
-        Vector((7.5, -7.8, 5.8)),
-        Vector((0.0, 0.0, 3.4)),
+        [("UCX_SM_FF_BrassLightningPylon_Mk3_01", (0.0, 0.0, 4.35), (0.95, 0.95, 9.88))],
+        Vector((9.2, -9.6, 7.4)),
+        Vector((0.0, 0.0, 4.4)),
         POWER_LIGHTS,
-        icon_name="T_Icon_BrassLightningPylon_Mk3",
+        icon_name=None if skip_icons else "T_Icon_BrassLightningPylon_Mk3",
         qa_out=QA_DIR / "QA_SM_FF_BrassLightningPylon_Mk3.png",
         texels=0.55,
     )

@@ -7445,28 +7445,28 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Organisms/MSG_Organism_Hatcher.MSG_Organism_Hatcher",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Scholar's Study - Hatcher Bestiary",
-      "message": "So those pulsing Hatcher pods spawn buzzing flying horrors whenever a noisy idiot stomps nearby. How wonderfully theatrical! Smash the nests before they hatch, harvest their Beast Protein, and spare my ears your undignified shrieking.",
+      "title": "Scholar's Study - Wyvern Bestiary",
+      "message": "So those thorny Wyvern brood-nests burst open and unleash swarming mini-Wyverns whenever a noisy idiot stomps nearby. How wonderfully theatrical! Smash the egg clutches before they hatch, harvest their Beast Protein, and spare my ears your undignified shrieking.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Hatcher.wav",
       "ueSoundWavePath": "/FantisFactoryMedia/Audio/VO/VO_MSG_Organism_Hatcher.VO_MSG_Organism_Hatcher",
-      "totalDurationSec": 15.6559,
+      "totalDurationSec": 18.4054,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "So those pulsing Hatcher pods spawn buzzing flying horrors whenever a noisy idiot stomps nearby. How wonderfully theatrical!",
+          "text": "So those thorny Wyvern brood-nests burst open and unleash swarming mini-Wyverns whenever a noisy idiot stomps nearby. How wonderfully theatrical!",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 8.2994,
+          "durationSec": 10.1814,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Organism_Hatcher__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
-          "text": "Smash the nests before they hatch, harvest their Beast Protein, and spare my ears your undignified shrieking.",
-          "timeStamp": 8.5494,
-          "audioOffsetSec": 8.5494,
-          "durationSec": 6.8565,
+          "text": "Smash the egg clutches before they hatch, harvest their Beast Protein, and spare my ears your undignified shrieking.",
+          "timeStamp": 10.4314,
+          "audioOffsetSec": 10.4314,
+          "durationSec": 7.7241,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Organism_Hatcher__seg01.wav"
         }
       ]
@@ -7478,36 +7478,36 @@
       "category": "MAM",
       "audioMode": "custom_full",
       "title": "Beast Trophy Collected",
-      "message": "Ugh! What foul, twitching chitin-husk did you just scoop up in your bare palms? Do wash your hands before touching my Architect's Staff; I will not have swamp slime staining good brass. Still, the Scholar's Study awaits that horrid Hatcher trophy... march it inside before it wakes up and bites you.",
+      "message": "Ugh! What warm, ember-veined Wyvern eggshell did you just scoop up in your bare palms? Do wash your hands before touching my Architect's Staff; I will not have wyvern-yolk staining good brass. Still, the Scholar's Study awaits those charred Wyvern remains... march them inside before another hatchling wakes up and bites you.",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Hatcher_Pickup_PostMAM.wav",
       "ueSoundWavePath": "/FantisFactoryMedia/Audio/VO/VO_MSG_Organism_Hatcher_Pickup_PostMAM.VO_MSG_Organism_Hatcher_Pickup_PostMAM",
-      "totalDurationSec": 19.7099,
+      "totalDurationSec": 20.9159,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Ugh! What foul, twitching chitin-husk did you just scoop up in your bare palms?",
+          "text": "Ugh! What warm, ember-veined Wyvern eggshell did you just scoop up in your bare palms?",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 5.8172,
+          "durationSec": 5.324,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Organism_Hatcher_Pickup_PostMAM__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
-          "text": "Do wash your hands before touching my Architect's Staff; I will not have swamp slime staining good brass.",
-          "timeStamp": 6.0672,
-          "audioOffsetSec": 6.0672,
-          "durationSec": 6.2213,
+          "text": "Do wash your hands before touching my Architect's Staff; I will not have wyvern-yolk staining good brass.",
+          "timeStamp": 5.574,
+          "audioOffsetSec": 5.574,
+          "durationSec": 7.1649,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Organism_Hatcher_Pickup_PostMAM__seg01.wav"
         },
         {
           "index": 2,
           "sender": "master",
-          "text": "Still, the Scholar's Study awaits that horrid Hatcher trophy... march it inside before it wakes up and bites you.",
-          "timeStamp": 12.5385,
-          "audioOffsetSec": 12.5385,
-          "durationSec": 6.9213,
+          "text": "Still, the Scholar's Study awaits those charred Wyvern remains... march them inside before another hatchling wakes up and bites you.",
+          "timeStamp": 12.989,
+          "audioOffsetSec": 12.989,
+          "durationSec": 7.6769,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Organism_Hatcher_Pickup_PostMAM__seg02.wav"
         }
       ]
@@ -7519,36 +7519,36 @@
       "category": "MAM",
       "audioMode": "custom_full",
       "title": "Beast Trophy Collected",
-      "message": "By the Nine Seals, must you poke every buzzing, slimy corpse lying in the weeds? Even from my cushioned Sanctum, that strange Hatcher remnant looks delightfully nasty and utterly unstudied. Stash it in a distant pouch until you actually possess a Scholar's Study, and keep it downwind!",
+      "message": "By the Nine Seals, must you poke every smoldering Wyvern nest lying in the weeds? Even from my cushioned Sanctum, those strange Wyvern remains look delightfully nasty and utterly unstudied. Stash them in a distant pouch until you actually possess a Scholar's Study, and keep them downwind!",
       "wavPath": "assets/audio/ada_vo/wav_final/VO_MSG_Organism_Hatcher_Pickup_PreMAM.wav",
       "ueSoundWavePath": "/FantisFactoryMedia/Audio/VO/VO_MSG_Organism_Hatcher_Pickup_PreMAM.VO_MSG_Organism_Hatcher_Pickup_PreMAM",
-      "totalDurationSec": 18.8488,
+      "totalDurationSec": 19.6419,
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "By the Nine Seals, must you poke every buzzing, slimy corpse lying in the weeds?",
+          "text": "By the Nine Seals, must you poke every smoldering Wyvern nest lying in the weeds?",
           "timeStamp": 0.0,
           "audioOffsetSec": 0.0,
-          "durationSec": 6.1482,
+          "durationSec": 6.2274,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Organism_Hatcher_Pickup_PreMAM__seg00.wav"
         },
         {
           "index": 1,
           "sender": "master",
-          "text": "Even from my cushioned Sanctum, that strange Hatcher remnant looks delightfully nasty and utterly unstudied.",
-          "timeStamp": 6.3982,
-          "audioOffsetSec": 6.3982,
-          "durationSec": 6.5334,
+          "text": "Even from my cushioned Sanctum, those strange Wyvern remains look delightfully nasty and utterly unstudied.",
+          "timeStamp": 6.4774,
+          "audioOffsetSec": 6.4774,
+          "durationSec": 6.7904,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Organism_Hatcher_Pickup_PreMAM__seg01.wav"
         },
         {
           "index": 2,
           "sender": "master",
-          "text": "Stash it in a distant pouch until you actually possess a Scholar's Study, and keep it downwind!",
-          "timeStamp": 13.1817,
-          "audioOffsetSec": 13.1817,
-          "durationSec": 5.4171,
+          "text": "Stash them in a distant pouch until you actually possess a Scholar's Study, and keep them downwind!",
+          "timeStamp": 13.5177,
+          "audioOffsetSec": 13.5177,
+          "durationSec": 5.8742,
           "segmentFile": "assets/audio/ada_vo/segments_rsc_baritone/MSG_Organism_Hatcher_Pickup_PreMAM__seg02.wav"
         }
       ]

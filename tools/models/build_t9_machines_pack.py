@@ -338,7 +338,7 @@ def build_celestial_altar_vfx_proxy() -> None:
     )
 
 
-def build_celestial_altar() -> None:
+def build_celestial_altar(skip_icons: bool = False) -> None:
     """
     Celestial Transmutation Altar (Build_Converter_C / SM_Converter_01):
       AAA Gothic Cathedral Observatory with curved flying buttresses, zodiac pylons, hanging censers,
@@ -464,8 +464,8 @@ def build_celestial_altar() -> None:
 
     sockets = [(f"foot_{i:02d}", coord) for i, coord in enumerate(foot_coords, start=1)]
     ucx_boxes = [
-        ("UCX_SM_FF_CelestialAltar_01", (0.0, 0.0, 1.8), (15.0, 14.8, 3.6)),
-        ("UCX_SM_FF_CelestialAltar_02", (0.0, 0.0, 8.8), (11.8, 11.8, 10.8)),
+        ("UCX_SM_FF_CelestialAltar_01", (0.0, 0.0, 1.10), (13.0, 13.0, 2.20)),
+        ("UCX_SM_FF_CelestialAltar_02", (0.0, 0.0, 8.20), (8.2, 8.2, 12.0)),
     ]
     _check_budget("SM_FF_CelestialAltar", parts, limit=12000)
     mp.finalize_and_export_hero(
@@ -479,8 +479,8 @@ def build_celestial_altar() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_MACH_DIR / "SM_FF_CelestialAltar.blend",
         fbx_out=EXPORT_DIR / "SM_FF_CelestialAltar.fbx",
-        icon_256=ICON_DIR / "T_Icon_CelestialAltar_256.png",
-        icon_512=ICON_DIR / "T_Icon_CelestialAltar_512.png",
+        icon_256=None if skip_icons else (ICON_DIR / "T_Icon_CelestialAltar_256.png"),
+        icon_512=None if skip_icons else (ICON_DIR / "T_Icon_CelestialAltar_512.png"),
         cam_lens=40.0,
         texels_per_meter=0.28,
         sockets=sockets,
@@ -530,7 +530,7 @@ def build_celestial_altar_astrolabe() -> None:
 # 2. SM_FF_ArcaneSingularityForge (Build_QuantumEncoder_C) + NebulaCore + Rings
 # ---------------------------------------------------------------------------
 
-def build_arcane_singularity_forge() -> None:
+def build_arcane_singularity_forge(skip_icons: bool = False) -> None:
     """
     Monumental Floating Runestone & Sun-Gold Singularity Cathedral (Build_QuantumEncoder_C):
       - Input1 (+2.00,+24.60,1.00) +Y   - Input2 (-2.00,+24.60,1.00) +Y   - InPut3 (-6.00,+21.00,1.00) +Y
@@ -654,10 +654,12 @@ def build_arcane_singularity_forge() -> None:
 
     sockets = [(f"foot_{i:02d}", coord) for i, coord in enumerate(foot_coords, start=1)]
     ucx_boxes = [
-        ("UCX_SM_FF_ArcaneSingularityForge_01", (0.0, 0.4, 2.2), (20.8, 39.0, 4.4)),
+        ("UCX_SM_FF_ArcaneSingularityForge_01", (0.0, 0.4, 1.91), (19.2, 18.4, 3.82)),
+        ("UCX_SM_FF_ArcaneSingularityForge_NorthDeck", (0.0, 14.6, 1.59), (15.1, 11.7, 3.18)),
+        ("UCX_SM_FF_ArcaneSingularityForge_SouthDeck", (0.0, -13.8, 1.59), (14.7, 11.3, 3.18)),
         ("UCX_SM_FF_ArcaneSingularityForge_02", (0.0, 13.8, 7.6), (13.6, 11.4, 7.4)),
         ("UCX_SM_FF_ArcaneSingularityForge_03", (0.0, -13.4, 7.6), (13.6, 11.4, 7.4)),
-        ("UCX_SM_FF_ArcaneSingularityForge_04", (0.0, 0.0, 11.5), (16.4, 15.2, 16.0)),
+        ("UCX_SM_FF_ArcaneSingularityForge_04", (0.0, 0.0, 11.8), (14.4, 14.4, 15.6)),
     ]
     _check_budget("SM_FF_ArcaneSingularityForge", parts, limit=12000)
     mp.finalize_and_export_hero(
@@ -671,8 +673,8 @@ def build_arcane_singularity_forge() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_MACH_DIR / "SM_FF_ArcaneSingularityForge.blend",
         fbx_out=EXPORT_DIR / "SM_FF_ArcaneSingularityForge.fbx",
-        icon_256=ICON_DIR / "T_Icon_ArcaneSingularityForge_256.png",
-        icon_512=ICON_DIR / "T_Icon_ArcaneSingularityForge_512.png",
+        icon_256=None if skip_icons else (ICON_DIR / "T_Icon_ArcaneSingularityForge_256.png"),
+        icon_512=None if skip_icons else (ICON_DIR / "T_Icon_ArcaneSingularityForge_512.png"),
         cam_lens=38.0,
         texels_per_meter=0.20,
         sockets=sockets,
@@ -1013,9 +1015,16 @@ def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     only_portals = "--only-portals" in argv
     only_fixes = "--only-fixes" in argv
+    only_altar_forge = "--only-altar-forge" in argv
+    skip_icons = "--skip-icons" in argv
+
+    if only_altar_forge:
+        build_celestial_altar(skip_icons=skip_icons)
+        build_arcane_singularity_forge(skip_icons=skip_icons)
+        return 0
 
     if only_fixes:
-        build_arcane_singularity_forge()
+        build_arcane_singularity_forge(skip_icons=skip_icons)
         _build_astral_gate_arch(is_main=True)
         _build_astral_gate_arch(is_main=False)
         return 0

@@ -444,12 +444,39 @@ def _make_stairs_ucx(left: bool, mesh_name: str) -> list[tuple[str, bmesh.types.
         bm_ramp.faces.new((bot[i], bot[j], top[j], top[i]))
     bmesh.ops.recalc_face_normals(bm_ramp, faces=bm_ramp.faces)
 
+    def _sloped_rail_y(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, h: float = 1.04) -> bmesh.types.BMesh:
+        xa_r, xb_r = min(x0 * sx, x1 * sx), max(x0 * sx, x1 * sx)
+        bm_r = bmesh.new()
+        rbot = [
+            bm_r.verts.new((xa_r, y0, z0)),
+            bm_r.verts.new((xb_r, y0, z0)),
+            bm_r.verts.new((xb_r, y1, z1)),
+            bm_r.verts.new((xa_r, y1, z1)),
+        ]
+        rtop = [
+            bm_r.verts.new((xa_r, y0, z0 + h)),
+            bm_r.verts.new((xb_r, y0, z0 + h)),
+            bm_r.verts.new((xb_r, y1, z1 + h)),
+            bm_r.verts.new((xa_r, y1, z1 + h)),
+        ]
+        bm_r.faces.new(list(reversed(rbot)))
+        bm_r.faces.new(rtop)
+        for ii in range(4):
+            jj = (ii + 1) % 4
+            bm_r.faces.new((rbot[ii], rbot[jj], rtop[jj], rtop[ii]))
+        bmesh.ops.recalc_face_normals(bm_r, faces=bm_r.faces)
+        return bm_r
+
     return [
         (f"UCX_{mesh_name}_01", _box_bm(1.80, 4.00, -4.00, -1.80, -0.40, 0.20)),
         (f"UCX_{mesh_name}_02", bm_ramp),
         (f"UCX_{mesh_name}_03", _box_bm(-1.80, 4.00, 1.80, 4.00, 1.86, 2.20)),
-        (f"UCX_{mesh_name}_04", _box_bm(-1.80, 4.00, 3.84, 4.00, 2.20, 3.22)),
-        (f"UCX_{mesh_name}_05", _box_bm(-1.80, 1.94, 1.80, 1.96, 2.20, 3.22)),
+        (f"UCX_{mesh_name}_04", _box_bm(-1.80, 4.00, 3.84, 4.00, 2.20, 3.24)),
+        (f"UCX_{mesh_name}_05", _box_bm(-1.80, 1.94, 1.80, 1.96, 2.20, 3.24)),
+        (f"UCX_{mesh_name}_06", _box_bm(3.86, 4.00, -3.98, -1.80, 0.20, 1.24)),
+        (f"UCX_{mesh_name}_07", _sloped_rail_y(3.86, 4.00, -1.80, 1.80, 0.20, 2.20, 1.04)),
+        (f"UCX_{mesh_name}_08", _box_bm(3.86, 4.00, 1.80, 3.98, 2.20, 3.24)),
+        (f"UCX_{mesh_name}_09", _sloped_rail_y(1.80, 1.94, -1.80, 1.86, 0.20, 2.20, 1.04)),
     ]
 
 
@@ -609,9 +636,10 @@ def main() -> int:
             )
 
     if not only or only == "switchback_stairs":
+        skip_icons = "--skip-icons" in argv
         for left, tag, az in ((True, "Left", -38.0), (False, "Right", -142.0)):
             mname = f"SM_FF_Stairs_{tag}"
-            iname = f"T_Icon_Stairs_{tag}"
+            iname = None if skip_icons else f"T_Icon_Stairs_{tag}"
             sc.export_shop_mesh(
                 WAVE,
                 mname,

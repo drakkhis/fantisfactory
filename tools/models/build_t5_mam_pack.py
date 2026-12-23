@@ -1089,14 +1089,19 @@ def build_geothermal_vent_tap() -> None:
     # 2. Octagonal Railed Turbine Gallery (Z=7.8m) + 4 Curved Copper Steam Risers + Twin Brass Governor Flywheels
     parts.append(_p("GVT_GalleryBase", mp.bm_frustum(7.05, 8.20, 4.85, 4.85, 5.15, 5.15, cx=vx, cy=vy), basalt, col, 0.025))
     parts.append(_p("GVT_GalleryDeck", mp.bm_frustum(8.20, 8.48, 5.25, 5.25, 5.25, 5.25, cx=vx, cy=vy), mahog, col, 0.02))
-    # Octagonal gallery handrails with open 2.80m catwalk boarding gates on +X, +Y, and -Y
-    gh, gch, gg = 5.05, 5.05 * 0.24, 1.40
+    # Octagonal gallery handrails with exact 4.08m catwalk boarding gates on all 4 cardinal sides (+X, -X, +Y, -Y)
+    gh, gch, gg = 5.05, 5.05 * 0.24, 2.04
+    gvt_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
     for ctag, cpts in (
-        ("W", [(vx - gg, vy - gh, 8.48), (vx - gh + gch, vy - gh, 8.48), (vx - gh, vy - gh + gch, 8.48), (vx - gh, vy + gh - gch, 8.48), (vx - gh + gch, vy + gh, 8.48), (vx - gg, vy + gh, 8.48)]),
+        ("SW", [(vx - gg, vy - gh, 8.48), (vx - gh + gch, vy - gh, 8.48), (vx - gh, vy - gh + gch, 8.48), (vx - gh, vy - gg, 8.48)]),
+        ("NW", [(vx - gh, vy + gg, 8.48), (vx - gh, vy + gh - gch, 8.48), (vx - gh + gch, vy + gh, 8.48), (vx - gg, vy + gh, 8.48)]),
         ("SE", [(vx + gg, vy - gh, 8.48), (vx + gh - gch, vy - gh, 8.48), (vx + gh, vy - gh + gch, 8.48), (vx + gh, vy - gg, 8.48)]),
         ("NE", [(vx + gh, vy + gg, 8.48), (vx + gh, vy + gh - gch, 8.48), (vx + gh - gch, vy + gh, 8.48), (vx + gg, vy + gh, 8.48)]),
     ):
-        mp.add_catwalk_railing(parts, f"GVT_GalleryRail_{ctag}", cpts, iron, col, height=0.98, closed=False)
+        mp.add_catwalk_railing(
+            parts, f"GVT_GalleryRail_{ctag}", cpts, iron, col, height=0.98, closed=False,
+            ucx_out=gvt_ucx_bmeshes, ucx_mesh_name="SM_FF_GeothermalVentTap",
+        )
     t5_mach._add_ladder_run(parts, "GVT_AccessLadder", (5.65, -4.40, 1.75), 6.80, "+X", iron, col)
 
     # 4 Swept Copper Steam Risers feeding Turbine Drum
@@ -1169,13 +1174,18 @@ def build_geothermal_vent_tap() -> None:
         ("Foot_04", (-1.65, 4.40, 0.75)),
     ]
     ucx_boxes = [
-        ("UCX_SM_FF_GeothermalVentTap_01", (1.85, 0.0, 15.8), (8.6, 9.6, 29.0)),
+        ("UCX_SM_FF_GeothermalVentTap_Deck", (1.85, 0.0, 8.34), (10.50, 10.50, 0.28)),
+        ("UCX_SM_FF_GeothermalVentTap_BellLow", (1.85, 0.0, 4.10), (7.00, 7.00, 8.20)),
+        ("UCX_SM_FF_GeothermalVentTap_SpireHigh", (1.85, 0.0, 20.50), (5.60, 5.60, 24.00)),
+        ("UCX_SM_FF_GeothermalVentTap_PowerAnnex", (-2.70, -4.85, 4.25), (2.90, 2.90, 8.50)),
     ]
     _check_budget("SM_FF_GeothermalVentTap", parts, 12000)
+    skip_icons = "--skip-icons" in sys.argv
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_GeothermalVentTap",
         parts=parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=gvt_ucx_bmeshes,
         export_col=col,
         mat_ucx=iron,
         cam_loc=Vector((34.5, -37.5, 26.5)),
@@ -1183,8 +1193,8 @@ def build_geothermal_vent_tap() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_GeothermalVentTap.blend",
         fbx_out=MESH_EXPORT_DIR / "SM_FF_GeothermalVentTap.fbx",
-        icon_256=ICON_DIR / "T_Icon_GeothermalVentTap_256.png",
-        icon_512=ICON_DIR / "T_Icon_GeothermalVentTap_512.png",
+        icon_256=None if skip_icons else ICON_DIR / "T_Icon_GeothermalVentTap_256.png",
+        icon_512=None if skip_icons else ICON_DIR / "T_Icon_GeothermalVentTap_512.png",
         cam_lens=44.0,
         texels_per_meter=0.28,
         sockets=sockets,

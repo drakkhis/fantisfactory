@@ -1522,18 +1522,18 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/MAM/Organisms/MSG_Organism_Hatcher.MSG_Organism_Hatcher",
       "category": "MAM",
       "audioMode": "custom_full",
-      "title": "Scholar's Study - Hatcher Bestiary",
-      "message": "So those pulsing Hatcher pods spawn buzzing flying horrors whenever a noisy idiot stomps nearby. How wonderfully theatrical! Smash the nests before they hatch, harvest their Beast Protein, and spare my ears your undignified shrieking.",
+      "title": "Scholar's Study - Wyvern Bestiary",
+      "message": "So those thorny Wyvern brood-nests burst open and unleash swarming mini-Wyverns whenever a noisy idiot stomps nearby. How wonderfully theatrical! Smash the egg clutches before they hatch, harvest their Beast Protein, and spare my ears your undignified shrieking.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "So those pulsing Hatcher pods spawn buzzing flying horrors whenever a noisy idiot stomps nearby. How wonderfully theatrical!"
+          "text": "So those thorny Wyvern brood-nests burst open and unleash swarming mini-Wyverns whenever a noisy idiot stomps nearby. How wonderfully theatrical!"
         },
         {
           "index": 1,
           "sender": "master",
-          "text": "Smash the nests before they hatch, harvest their Beast Protein, and spare my ears your undignified shrieking."
+          "text": "Smash the egg clutches before they hatch, harvest their Beast Protein, and spare my ears your undignified shrieking."
         }
       ]
     },
@@ -1543,22 +1543,22 @@
       "category": "MAM",
       "audioMode": "custom_full",
       "title": "Beast Trophy Collected",
-      "message": "Ugh! What foul, twitching chitin-husk did you just scoop up in your bare palms? Do wash your hands before touching my Architect's Staff; I will not have swamp slime staining good brass. Still, the Scholar's Study awaits that horrid Hatcher trophy... march it inside before it wakes up and bites you.",
+      "message": "Ugh! What warm, ember-veined Wyvern eggshell did you just scoop up in your bare palms? Do wash your hands before touching my Architect's Staff; I will not have wyvern-yolk staining good brass. Still, the Scholar's Study awaits those charred Wyvern remains... march them inside before another hatchling wakes up and bites you.",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Ugh! What foul, twitching chitin-husk did you just scoop up in your bare palms?"
+          "text": "Ugh! What warm, ember-veined Wyvern eggshell did you just scoop up in your bare palms?"
         },
         {
           "index": 1,
           "sender": "master",
-          "text": "Do wash your hands before touching my Architect's Staff; I will not have swamp slime staining good brass."
+          "text": "Do wash your hands before touching my Architect's Staff; I will not have wyvern-yolk staining good brass."
         },
         {
           "index": 2,
           "sender": "master",
-          "text": "Still, the Scholar's Study awaits that horrid Hatcher trophy... march it inside before it wakes up and bites you."
+          "text": "Still, the Scholar's Study awaits those charred Wyvern remains... march them inside before another hatchling wakes up and bites you."
         }
       ]
     },
@@ -1568,22 +1568,22 @@
       "category": "MAM",
       "audioMode": "custom_full",
       "title": "Beast Trophy Collected",
-      "message": "By the Nine Seals, must you poke every buzzing, slimy corpse lying in the weeds? Even from my cushioned Sanctum, that strange Hatcher remnant looks delightfully nasty and utterly unstudied. Stash it in a distant pouch until you actually possess a Scholar's Study, and keep it downwind!",
+      "message": "By the Nine Seals, must you poke every smoldering Wyvern nest lying in the weeds? Even from my cushioned Sanctum, those strange Wyvern remains look delightfully nasty and utterly unstudied. Stash them in a distant pouch until you actually possess a Scholar's Study, and keep them downwind!",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "By the Nine Seals, must you poke every buzzing, slimy corpse lying in the weeds?"
+          "text": "By the Nine Seals, must you poke every smoldering Wyvern nest lying in the weeds?"
         },
         {
           "index": 1,
           "sender": "master",
-          "text": "Even from my cushioned Sanctum, that strange Hatcher remnant looks delightfully nasty and utterly unstudied."
+          "text": "Even from my cushioned Sanctum, those strange Wyvern remains look delightfully nasty and utterly unstudied."
         },
         {
           "index": 2,
           "sender": "master",
-          "text": "Stash it in a distant pouch until you actually possess a Scholar's Study, and keep it downwind!"
+          "text": "Stash them in a distant pouch until you actually possess a Scholar's Study, and keep them downwind!"
         }
       ]
     },

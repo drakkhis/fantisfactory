@@ -100,7 +100,7 @@ def _check_budget(name: str, parts: list[bpy.types.Object], limit: int = 12000) 
 # 1. SM_FF_AlchemicalCalcinator (Build_Blender_C) + Animated Agitator Rotor
 # ---------------------------------------------------------------------------
 
-def build_alchemical_calcinator() -> None:
+def build_alchemical_calcinator(skip_icons: bool = False) -> None:
     """
     Master Alchemist's Pressurized Calcinator (Build_Blender_C / SM_Blender_01):
       Proxy Transform: loc=(0,0,0), yaw=0 -> Blender=(+mx/100, -my/100, +mz/100).
@@ -239,11 +239,12 @@ def build_alchemical_calcinator() -> None:
     bmesh.ops.recalc_face_normals(cat_trim, faces=cat_trim.faces)
     parts.append(_p("AC_CatwalkGirderTrim", cat_trim, iron, col, 0.0))
 
-    mp.add_catwalk_railing(parts, "AC_RailS", [(-6.50, -3.95, 7.92), (6.50, -3.95, 7.92)], iron, col, height=0.92, closed=False)
-    mp.add_catwalk_railing(parts, "AC_RailN", [(-6.50, 3.95, 7.92), (6.50, 3.95, 7.92)], iron, col, height=0.92, closed=False)
-    # East upper rail split around 3.00m center catwalk boarding gate (West side already open at ladder)
-    mp.add_catwalk_railing(parts, "AC_RailES", [(6.50, -3.95, 7.92), (6.50, -1.50, 7.92)], iron, col, height=0.92, closed=False)
-    mp.add_catwalk_railing(parts, "AC_RailEN", [(6.50, +1.50, 7.92), (6.50, +3.95, 7.92)], iron, col, height=0.92, closed=False)
+    ac_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
+    mp.add_catwalk_railing(parts, "AC_RailS", [(-6.50, -3.95, 7.92), (6.50, -3.95, 7.92)], iron, col, height=0.92, closed=False, ucx_out=ac_ucx_bmeshes, ucx_mesh_name="SM_FF_AlchemicalCalcinator")
+    mp.add_catwalk_railing(parts, "AC_RailN", [(-6.50, 3.95, 7.92), (6.50, 3.95, 7.92)], iron, col, height=0.92, closed=False, ucx_out=ac_ucx_bmeshes, ucx_mesh_name="SM_FF_AlchemicalCalcinator")
+    # East upper rail split around 4.08m center catwalk boarding gate (West side open at ladder & walkway)
+    mp.add_catwalk_railing(parts, "AC_RailES", [(6.50, -3.95, 7.92), (6.50, -2.04, 7.92)], iron, col, height=0.92, closed=False, ucx_out=ac_ucx_bmeshes, ucx_mesh_name="SM_FF_AlchemicalCalcinator")
+    mp.add_catwalk_railing(parts, "AC_RailEN", [(6.50, +2.04, 7.92), (6.50, +3.95, 7.92)], iron, col, height=0.92, closed=False, ucx_out=ac_ucx_bmeshes, ucx_mesh_name="SM_FF_AlchemicalCalcinator")
     t5_mach._add_ladder_run(parts, "AC_LadderW", (-8.15, 0.0, 1.65), 6.20, "-X", iron, col)
 
     parts.append(_p("AC_PowerPier", mp.bm_frustum(1.65, 5.80, 0.65, 0.65, 0.45, 0.45, cx=-7.80, cy=5.40), stone, col, 0.015))
@@ -256,14 +257,21 @@ def build_alchemical_calcinator() -> None:
 
     sockets = [(f"foot_{idx:02d}", coord) for idx, coord in enumerate(foot_coords, start=1)]
     ucx_boxes = [
-        ("UCX_SM_FF_AlchemicalCalcinator_01", (0.0, 0.0, 1.50), (17.0, 12.8, 3.0)),
-        ("UCX_SM_FF_AlchemicalCalcinator_02", (0.0, 0.0, 7.40), (14.2, 8.8, 9.6)),
+        ("UCX_SM_FF_AlchemicalCalcinator_01", (0.0, 0.0, 0.89), (16.95, 12.50, 1.78)),
+        ("UCX_SM_FF_AlchemicalCalcinator_UpperDeck", (0.0, 0.0, 7.77), (13.56, 8.28, 0.28)),
+        ("UCX_SM_FF_AlchemicalCalcinator_CoreLow", (0.0, 0.0, 4.70), (7.20, 7.20, 5.84)),
+        ("UCX_SM_FF_AlchemicalCalcinator_CoreTop", (0.0, 0.0, 10.30), (6.40, 6.40, 4.78)),
+        ("UCX_SM_FF_AlchemicalCalcinator_DrumS", (-5.40, -2.95, 5.25), (3.60, 3.60, 6.94)),
+        ("UCX_SM_FF_AlchemicalCalcinator_DrumN", (-5.40, +2.95, 5.25), (3.60, 3.60, 6.94)),
+        ("UCX_SM_FF_AlchemicalCalcinator_StackS", (+5.40, -3.25, 7.34), (2.20, 2.20, 11.12)),
+        ("UCX_SM_FF_AlchemicalCalcinator_StackN", (+5.40, +3.25, 7.34), (2.20, 2.20, 11.12)),
     ]
     _check_budget("SM_FF_AlchemicalCalcinator", parts, limit=12000)
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_AlchemicalCalcinator",
         parts=parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=ac_ucx_bmeshes,
         export_col=col,
         mat_ucx=iron,
         cam_loc=Vector((25.5, -26.5, 19.5)),
@@ -271,8 +279,8 @@ def build_alchemical_calcinator() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_MACH_DIR / "SM_FF_AlchemicalCalcinator.blend",
         fbx_out=EXPORT_DIR / "SM_FF_AlchemicalCalcinator.fbx",
-        icon_256=ICON_DIR / "T_Icon_AlchemicalCalcinator_256.png",
-        icon_512=ICON_DIR / "T_Icon_AlchemicalCalcinator_512.png",
+        icon_256=None if skip_icons else (ICON_DIR / "T_Icon_AlchemicalCalcinator_256.png"),
+        icon_512=None if skip_icons else (ICON_DIR / "T_Icon_AlchemicalCalcinator_512.png"),
         cam_lens=44.0,
         texels_per_meter=0.30,
         sockets=sockets,
@@ -734,7 +742,13 @@ def main() -> int:
     BLEND_MACH_DIR.mkdir(parents=True, exist_ok=True)
     BLEND_LOG_DIR.mkdir(parents=True, exist_ok=True)
 
-    build_alchemical_calcinator()
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    skip_icons = "--skip-icons" in argv
+    if "--only-calcinator" in argv:
+        build_alchemical_calcinator(skip_icons=skip_icons)
+        return 0
+
+    build_alchemical_calcinator(skip_icons=skip_icons)
     build_alchemical_calcinator_agitator()
     build_levitation_belt_mk5()
     build_levitation_lift_mk5()

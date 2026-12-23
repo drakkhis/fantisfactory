@@ -5,6 +5,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=tools/env.sh
 source "${SCRIPT_DIR}/env.sh"
 
+DEPLOY_REMOTE_SERVER="${DEPLOY_REMOTE_SERVER:-1}"
+REQUIRE_REMOTE_SERVER=0
+for arg in "$@"; do
+  case "${arg}" in
+    --no-server) DEPLOY_REMOTE_SERVER=0 ;;
+    --require-server) DEPLOY_REMOTE_SERVER=1; REQUIRE_REMOTE_SERVER=1 ;;
+  esac
+done
+
 find_plugin_zip() {
   local name="$1"
   shift
@@ -72,3 +81,74 @@ if [[ -n "${HUD_TOOLTIPS_ZIP}" && -f "${HUD_TOOLTIPS_ZIP}" ]]; then
 fi
 
 echo "Deployed FantisFactory + companion asset packs cleanly for local playtesting."
+
+if [[ "${DEPLOY_REMOTE_SERVER}" == "1" && -n "${REMOTE_SERVER_SSH:-}" ]]; then
+  echo "=== Syncing LinuxServer builds -> ${REMOTE_SERVER_SSH}:${REMOTE_SERVER_MODS_DIR} ==="
+  SERVER_ZIPS=()
+  for mod in FantisFactory FantisFactoryMedia FantisFactoryIcons FantisFactoryFauna; do
+    SZIP="$(find_plugin_zip "${mod}" "${DIST_DIR}/${mod}-LinuxServer.zip" || true)"
+    if [[ -z "${SZIP}" || ! -f "${SZIP}" ]]; then
+      echo "ERROR: Missing ${DIST_DIR}/${mod}-LinuxServer.zip for remote dedicated server sync." >&2
+      exit 1
+    fi
+    SERVER_ZIPS+=("${mod}:${SZIP}")
+  done
+
+  if ssh -o BatchMode=yes -o ConnectTimeout=5 "${REMOTE_SERVER_SSH}" "test -d '${REMOTE_SERVER_MODS_DIR}'" 2>/dev/null; then
+    REMOTE_TMP="/tmp/fantisfactory_deploy_$$"
+    ssh -o BatchMode=yes "${REMOTE_SERVER_SSH}" "mkdir -p '${REMOTE_TMP}'"
+    for pair in "${SERVER_ZIPS[@]}"; do
+      mod="${pair%%:*}"
+      szip="${pair#*:}"
+      echo "  Uploading $(basename "${szip}") -> ${REMOTE_SERVER_SSH}:${REMOTE_TMP}/${mod}.zip"
+      scp -q -o BatchMode=yes "${szip}" "${REMOTE_SERVER_SSH}:${REMOTE_TMP}/${mod}.zip"
+    done
+
+    echo "=== Stopping ${REMOTE_SERVER_SERVICE}, unpacking mods, and restarting server ==="
+    ssh -o BatchMode=yes "${REMOTE_SERVER_SSH}" bash -s -- "${REMOTE_SERVER_MODS_DIR}" "${REMOTE_TMP}" "${REMOTE_SERVER_SERVICE}" <<'REMOTE_EOF'
+set -euo pipefail
+MODS_DIR="$1"
+TMP_DIR="$2"
+SERVICE="$3"
+
+cleanup() { rm -rf "${TMP_DIR}"; }
+trap cleanup EXIT
+
+if systemctl --user list-unit-files "${SERVICE}" >/dev/null 2>&1; then
+  echo "Stopping user service ${SERVICE}..."
+  systemctl --user stop "${SERVICE}" || true
+fi
+
+for mod in FantisFactory FantisFactoryMedia FantisFactoryIcons FantisFactoryFauna; do
+  if [[ -f "${TMP_DIR}/${mod}.zip" ]]; then
+    echo "  Unpacking ${mod} -> ${MODS_DIR}/${mod}"
+    rm -rf "${MODS_DIR:?}/${mod}"
+    mkdir -p "${MODS_DIR}/${mod}"
+    unzip -q -o "${TMP_DIR}/${mod}.zip" -d "${MODS_DIR}/${mod}"
+  fi
+done
+
+if systemctl --user list-unit-files "${SERVICE}" >/dev/null 2>&1; then
+  echo "Starting user service ${SERVICE}..."
+  systemctl --user start "${SERVICE}"
+  sleep 2
+  STATE="$(systemctl --user is-active "${SERVICE}" || true)"
+  echo "Service ${SERVICE} state: ${STATE}"
+  if [[ "${STATE}" != "active" ]]; then
+    systemctl --user status "${SERVICE}" --no-pager || true
+    exit 1
+  fi
+fi
+
+ls -la "${MODS_DIR}"
+REMOTE_EOF
+    echo "Synced & restarted remote dedicated server (${REMOTE_SERVER_SSH}) cleanly."
+  else
+    if [[ "${REQUIRE_REMOTE_SERVER}" == "1" ]]; then
+      echo "ERROR: Remote dedicated server ${REMOTE_SERVER_SSH} is unreachable or ${REMOTE_SERVER_MODS_DIR} is missing." >&2
+      exit 1
+    else
+      echo "WARNING: Remote dedicated server ${REMOTE_SERVER_SSH} unreachable; skipped remote sync (local deploy succeeded)." >&2
+    fi
+  fi
+fi

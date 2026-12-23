@@ -115,7 +115,7 @@ def _add_foundry_hood(
     mp.add_port_void_plane(parts, f"Fdy_Throat_{tag}", (cx, y_throat, 1.55), 1.86, 1.06, "+Y" if dir_y > 0 else "-Y", col, thickness=0.06, mat_void=mats["M_FF_PortVoid"])
 
 
-def build_brass_foundry() -> None:
+def build_brass_foundry(skip_icons: bool = False) -> None:
     """Brass & Crucible Foundry (SM_FF_BrassFoundry) replacing Build_FoundryMk1_C (AAA pass + fixed (-4.20,-3.20,5.55) mast)."""
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     ref_col = toolkit._get_or_create_collection("Reference_NonExport")
@@ -169,10 +169,11 @@ def build_brass_foundry() -> None:
         for gx in (-0.20, 0.0, +0.20):
             parts.append(mp.create_part(f"Fdy_HearthBar_{htag}_{gx:+.2f}", mp.bm_box((hcx + gx, hcy + hsgn * 0.26, 1.94), (0.07, 0.08, 0.74)), iron, export_col, 0.0))
 
-    # Unified Full-Span Upper Mezzanine Deck (X in [-3.36, +3.82]) & Gated Safety Railings (centered East catwalk gate!)
+    # Unified Full-Span Upper Mezzanine Deck (X in [-3.36, +3.82]) & Gated Safety Railings (open >=4.08m East catwalk gate!)
     parts.append(mp.create_part("Fdy_UpperDeck", mp.bm_box((+0.23, -0.05, 2.98), (7.18, 4.66, 0.28)), basalt, export_col, 0.015, bevel_segments=1))
-    mp.add_catwalk_railing(parts, "Fdy_RailFront", [(+0.35, -2.26, 3.12), (+3.65, -2.26, 3.12), (+3.65, -1.45, 3.12)], iron, export_col, height=0.88, closed=False)
-    mp.add_catwalk_railing(parts, "Fdy_RailRearEast", [(+0.35, +2.16, 3.12), (+3.65, +2.16, 3.12), (+3.65, +1.35, 3.12)], iron, export_col, height=0.88, closed=False)
+    fdy_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
+    mp.add_catwalk_railing(parts, "Fdy_RailFront", [(+0.35, -2.26, 3.12), (+3.65, -2.26, 3.12)], iron, export_col, height=0.88, closed=False, ucx_out=fdy_ucx_bmeshes, ucx_mesh_name="SM_FF_BrassFoundry")
+    mp.add_catwalk_railing(parts, "Fdy_RailRearEast", [(+0.35, +2.16, 3.12), (+3.65, +2.16, 3.12)], iron, export_col, height=0.88, closed=False, ucx_out=fdy_ucx_bmeshes, ucx_mesh_name="SM_FF_BrassFoundry")
 
     # 2. Three Conveyor Port Hoods: Input0 (-2.00, -2.60), Input1 (+2.00, -2.60), Output2 (+2.00, +2.40)
     _add_foundry_hood(parts, "In0", -2.00, -2.60, -1.0, mats, export_col)
@@ -289,7 +290,7 @@ def build_brass_foundry() -> None:
     _check_waterwheel_budget("SM_FF_BrassFoundry", parts, 12000)
 
     ucx_boxes = [
-        ("UCX_SM_FF_BrassFoundry_01", (0.0, -0.05, 1.48), (7.60, 5.20, 2.96)),
+        ("UCX_SM_FF_BrassFoundry_01", (0.0, -0.05, 1.56), (7.60, 5.20, 3.12)),
         ("UCX_SM_FF_BrassFoundry_02", (-1.74, 0.10, 5.80), (3.80, 3.80, 5.80)),
         ("UCX_SM_FF_BrassFoundry_03", (-4.20, -3.20, 2.75), (1.05, 1.05, 5.50)),
         ("UCX_SM_FF_BrassFoundry_HoodIn0", (-2.00, -2.22, 1.35), (2.20, 1.08, 2.70)),
@@ -300,6 +301,7 @@ def build_brass_foundry() -> None:
         mesh_name="SM_FF_BrassFoundry",
         parts=parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=fdy_ucx_bmeshes,
         export_col=export_col,
         mat_ucx=iron,
         cam_loc=Vector((-12.2, -13.8, 10.0)),
@@ -307,8 +309,8 @@ def build_brass_foundry() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_DIR / "SM_FF_BrassFoundry.blend",
         fbx_out=EXPORT_DIR / "SM_FF_BrassFoundry.fbx",
-        icon_256=ICON_DIR / "T_Icon_BrassFoundry_256.png",
-        icon_512=ICON_DIR / "T_Icon_BrassFoundry_512.png",
+        icon_256=None if skip_icons else (ICON_DIR / "T_Icon_BrassFoundry_256.png"),
+        icon_512=None if skip_icons else (ICON_DIR / "T_Icon_BrassFoundry_512.png"),
         cam_lens=40.0,
         texels_per_meter=0.38,
         sockets=FOUNDRY_SOCKETS,
@@ -363,7 +365,11 @@ def _check_waterwheel_budget(label: str, objs: list[bpy.types.Object], limit: in
     return exact_tris
 
 
-def _make_water_wheel_pump_body_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
+def _make_water_wheel_pump_body_parts(
+    mats: dict[str, bpy.types.Material],
+    col: bpy.types.Collection,
+    ucx_out: list[tuple[str, bmesh.types.BMesh]] | None = None,
+) -> list[bpy.types.Object]:
     """Build static Waterwheel Pump millhouse, catamaran raceway hulls, central surge dome & straight aqueduct."""
     stone = mats["M_FF_DressedStone"]
     brick = mats["M_FF_CastleBrick"]
@@ -400,8 +406,8 @@ def _make_water_wheel_pump_body_parts(mats: dict[str, bpy.types.Material], col: 
         parts.append(mp.create_part(f"Wtr_{btag}TieDeck", mp.bm_box((+3.22, by_c, 1.60), (3.84, 1.38, 0.20)), planks, col, 0.01, bevel_segments=1))
 
     # Front Dock Timber Handrails (clear of central pipe X in [-1.25, +1.25] & front boarding ladder X in [-3.05, -1.50])
-    mp.add_catwalk_railing(parts, "Wtr_PortFrontRail", [(-6.20, +3.88, 1.56), (-3.05, +3.88, 1.56)], oak, col, height=0.82, closed=False)
-    mp.add_catwalk_railing(parts, "Wtr_StbdFrontRail", [(+1.65, +3.88, 1.70), (+6.65, +3.88, 1.56)], oak, col, height=0.82, closed=False)
+    mp.add_catwalk_railing(parts, "Wtr_PortFrontRail", [(-6.20, +3.88, 1.56), (-3.05, +3.88, 1.56)], oak, col, height=0.82, closed=False, ucx_out=ucx_out, ucx_mesh_name="SM_FF_WaterWheelPump")
+    mp.add_catwalk_railing(parts, "Wtr_StbdFrontRail", [(+1.65, +3.88, 1.70), (+6.65, +3.88, 1.56)], oak, col, height=0.82, closed=False, ucx_out=ucx_out, ucx_mesh_name="SM_FF_WaterWheelPump")
 
     # 1b. Front Maritime Boarding Ladder (to the right of the delivery pipe when facing front: X = -2.40, Y = +4.26)
     # Dips below waterline (Z = -0.95 m) up to deck-bolted wrought-iron grab rails (Z = +2.38 m) so players can climb out of water!
@@ -599,7 +605,7 @@ def _make_water_wheel_pump_wheel_parts(mats: dict[str, bpy.types.Material], col:
     return parts
 
 
-def build_water_wheel_pump() -> None:
+def build_water_wheel_pump(skip_icons: bool = False) -> None:
     """Water Wheel / Archimedean Pump (SM_FF_WaterWheelPump + rotating SM_FF_WaterWheelPump_Wheel)."""
     # 1. Export Static Body (with Vanilla reference placed strictly inside Reference_NonExport)
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
@@ -608,7 +614,8 @@ def build_water_wheel_pump() -> None:
     mp.import_vanilla_ref(REF_WATER_GLB, ref_col)
 
     mats = mp.ensure_t2_materials()
-    body_parts = _make_water_wheel_pump_body_parts(mats, export_col)
+    wtr_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
+    body_parts = _make_water_wheel_pump_body_parts(mats, export_col, ucx_out=wtr_ucx_bmeshes)
     body_tris = _check_waterwheel_budget("SM_FF_WaterWheelPump", body_parts, 9500)
 
     ucx_boxes = [
@@ -625,6 +632,7 @@ def build_water_wheel_pump() -> None:
         mesh_name="SM_FF_WaterWheelPump",
         parts=body_parts,
         ucx_boxes=ucx_boxes,
+        ucx_bmeshes=wtr_ucx_bmeshes,
         export_col=export_col,
         mat_ucx=mats["M_FF_WroughtIron"],
         cam_loc=Vector((+18.5, +19.5, 13.8)),
@@ -692,7 +700,8 @@ def build_water_wheel_pump() -> None:
     SCRATCH_BLEND_DIR.mkdir(parents=True, exist_ok=True)
     comp_blend = SCRATCH_BLEND_DIR / "Composite_WaterWheelPump.blend"
     bpy.ops.wm.save_as_mainfile(filepath=str(comp_blend))
-    toolkit.cmd_render_icon(comp_blend, ICON_DIR / "T_Icon_WaterWheelPump_256.png", ICON_DIR / "T_Icon_WaterWheelPump_512.png")
+    if not skip_icons:
+        toolkit.cmd_render_icon(comp_blend, ICON_DIR / "T_Icon_WaterWheelPump_256.png", ICON_DIR / "T_Icon_WaterWheelPump_512.png")
     mp.render_qa_sheet(comp_blend, QA_DIR / "QA_SM_FF_WaterWheelPump.png", cam_loc, target, cam_lens=40.0)
 
 
@@ -700,11 +709,13 @@ def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     only_waterwheel = "--only-waterwheel" in argv
     only_foundry = "--only-foundry" in argv
+    skip_icons = "--skip-icons" in argv
     if not only_waterwheel:
-        build_brass_foundry()
-        build_brass_foundry_bellows()
+        build_brass_foundry(skip_icons=skip_icons)
+        if not skip_icons:
+            build_brass_foundry_bellows()
     if not only_foundry:
-        build_water_wheel_pump()
+        build_water_wheel_pump(skip_icons=skip_icons)
     return 0
 
 

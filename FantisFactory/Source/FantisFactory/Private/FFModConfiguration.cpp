@@ -11,7 +11,7 @@
 
 namespace
 {
-constexpr int32 FFExpectedConfigPropertyCount = 6;
+constexpr int32 FFExpectedConfigPropertyCount = 7;
 
 UClass* ResolveConfigPropertyClass(const TCHAR* BlueprintClassPath, UClass* NativeFallback)
 {
@@ -188,4 +188,15 @@ void UFFModConfiguration::EnsureInitialized()
 			"FantisFactory",
 			"Tip_ShowOutfitCloak",
 			"When enabled (default), displays your selected 3D outfit's flowing cape or cloak whenever no back-slot equipment (Parachute, Aether-Wing Harness, or Arcane Hover Cloak) is equipped. Can be toggled live."));
+
+	MakeBoolProperty(
+		CDO->RootSection,
+		BoolClass,
+		kEnableCustomMainMenuVideoKey,
+		true,
+		NSLOCTEXT("FantisFactory", "Prop_EnableCustomMainMenuVideo", "Custom FantisFactory Main Menu Video"),
+		NSLOCTEXT(
+			"FantisFactory",
+			"Tip_EnableCustomMainMenuVideo",
+			"When enabled (default), replaces the vanilla Main Menu 3D backdrop with FantisFactory's looped fantasy citadel video backdrop (from FantisFactoryMedia/Movies/MainMenuFrames). Automatically unloads when entering a save; can be toggled live."));
 }

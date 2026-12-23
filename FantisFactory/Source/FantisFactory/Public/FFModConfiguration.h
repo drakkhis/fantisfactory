@@ -32,6 +32,7 @@ public:
 	static constexpr const TCHAR* kEnableTemporalLeechFieldKey = TEXT("EnableTemporalLeechField");
 	static constexpr const TCHAR* kPioneerOutfitStyleKey = TEXT("PioneerOutfitStyle");
 	static constexpr const TCHAR* kShowOutfitCloakKey = TEXT("ShowOutfitCloak");
+	static constexpr const TCHAR* kEnableCustomMainMenuVideoKey = TEXT("EnableCustomMainMenuVideo");
 
 	/** Ensures the CDO RootSection and all configuration properties are constructed idempotently. */
 	static void EnsureInitialized();

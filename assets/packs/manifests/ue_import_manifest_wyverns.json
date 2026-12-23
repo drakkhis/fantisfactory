@@ -1,0 +1,98 @@
+{
+  "material_instances": [
+    {
+      "name": "MI_FF_WyvernNest",
+      "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns",
+      "texture_folder": "/FantisFactoryFauna/Creatures/Wyverns/Textures",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {"file": "build/unity_wyverns/out/T_FF_WyvernNest_BaseColor.png", "kind": "srgb"},
+        "TX_Normal":     {"file": "build/unity_wyverns/out/T_FF_WyvernNest_NormalDX.png", "kind": "normal"},
+        "TX_AOMasks":    {"file": "build/unity_wyverns/out/T_FF_WyvernNest_AOMasks.png", "kind": "orm"},
+        "TX_Relf":       {"file": "build/unity_wyverns/out/T_FF_WyvernNest_Refl.png", "kind": "orm"}
+      },
+      "scalars": {}
+    },
+    {
+      "name": "MI_FF_WyvernNest_Elite",
+      "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns",
+      "texture_folder": "/FantisFactoryFauna/Creatures/Wyverns/Textures",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {"file": "build/unity_wyverns/out/T_FF_WyvernNest_Elite_BaseColor.png", "kind": "srgb"},
+        "TX_Normal":     {"file": "build/unity_wyverns/out/T_FF_WyvernNest_NormalDX.png", "kind": "normal"},
+        "TX_AOMasks":    {"file": "build/unity_wyverns/out/T_FF_WyvernNest_AOMasks.png", "kind": "orm"},
+        "TX_Relf":       {"file": "build/unity_wyverns/out/T_FF_WyvernNest_Refl.png", "kind": "orm"}
+      },
+      "scalars": {}
+    },
+    {
+      "name": "MI_FF_WyvernHatchling",
+      "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns",
+      "texture_folder": "/FantisFactoryFauna/Creatures/Wyverns/Textures",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {"file": "build/unity_wyverns/out/T_FF_WyvernHatchling_BaseColor.png", "kind": "srgb"},
+        "TX_Normal":     {"file": "build/unity_wyverns/out/T_FF_WyvernHatchling_NormalDX.png", "kind": "normal"},
+        "TX_AOMasks":    {"file": "build/unity_wyverns/out/T_FF_WyvernHatchling_AOMasks.png", "kind": "orm"},
+        "TX_Relf":       {"file": "build/unity_wyverns/out/T_FF_WyvernHatchling_Refl.png", "kind": "orm"}
+      },
+      "scalars": {}
+    },
+    {
+      "name": "MI_FF_WyvernHatchling_Elite",
+      "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns",
+      "texture_folder": "/FantisFactoryFauna/Creatures/Wyverns/Textures",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {"file": "build/unity_wyverns/out/T_FF_WyvernHatchling_Elite_BaseColor.png", "kind": "srgb"},
+        "TX_Normal":     {"file": "build/unity_wyverns/out/T_FF_WyvernHatchling_NormalDX.png", "kind": "normal"},
+        "TX_AOMasks":    {"file": "build/unity_wyverns/out/T_FF_WyvernHatchling_AOMasks.png", "kind": "orm"},
+        "TX_Relf":       {"file": "build/unity_wyverns/out/T_FF_WyvernHatchling_Refl.png", "kind": "orm"}
+      },
+      "scalars": {}
+    }
+  ],
+  "meshes": [],
+  "skeletal_meshes": [
+    {
+      "name": "SK_FF_WyvernNest",
+      "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns",
+      "fbx": "build/unity_wyverns/out/SK_FF_WyvernNest.fbx",
+      "import_animations": false,
+      "create_physics_asset": true,
+      "scale": 1.0,
+      "import_rotation": [0.0, 0.0, 0.0],
+      "materials": {
+        "MI_FF_WyvernNest": "MI_FF_WyvernNest"
+      }
+    },
+    {
+      "name": "SK_FF_WyvernHatchling",
+      "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns",
+      "fbx": "build/unity_wyverns/out/SK_FF_WyvernHatchling.fbx",
+      "import_animations": false,
+      "create_physics_asset": false,
+      "scale": 1.0,
+      "import_rotation": [0.0, 0.0, 0.0],
+      "materials": {
+        "MI_FF_WyvernHatchling": "MI_FF_WyvernHatchling"
+      }
+    }
+  ],
+  "anim_sequences": [
+    {"name": "A_FF_WyvernNest_Idle",        "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns/Animations", "fbx": "build/unity_wyverns/out/A_FF_WyvernNest_Idle.fbx",        "skeleton": "/FantisFactoryFauna/Creatures/Wyverns/SK_FF_WyvernNest_Skeleton"},
+    {"name": "A_FF_WyvernNest_Open",        "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns/Animations", "fbx": "build/unity_wyverns/out/A_FF_WyvernNest_Open.fbx",        "skeleton": "/FantisFactoryFauna/Creatures/Wyverns/SK_FF_WyvernNest_Skeleton"},
+    {"name": "A_FF_WyvernNest_OpenIdle",    "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns/Animations", "fbx": "build/unity_wyverns/out/A_FF_WyvernNest_OpenIdle.fbx",    "skeleton": "/FantisFactoryFauna/Creatures/Wyverns/SK_FF_WyvernNest_Skeleton"},
+    {"name": "A_FF_WyvernNest_Spawn",       "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns/Animations", "fbx": "build/unity_wyverns/out/A_FF_WyvernNest_Spawn.fbx",       "skeleton": "/FantisFactoryFauna/Creatures/Wyverns/SK_FF_WyvernNest_Skeleton"},
+    {"name": "A_FF_WyvernNest_Close",       "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns/Animations", "fbx": "build/unity_wyverns/out/A_FF_WyvernNest_Close.fbx",       "skeleton": "/FantisFactoryFauna/Creatures/Wyverns/SK_FF_WyvernNest_Skeleton"},
+    {"name": "A_FF_WyvernNest_Hit",         "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns/Animations", "fbx": "build/unity_wyverns/out/A_FF_WyvernNest_Hit.fbx",         "skeleton": "/FantisFactoryFauna/Creatures/Wyverns/SK_FF_WyvernNest_Skeleton"},
+    {"name": "A_FF_WyvernNest_Death",       "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns/Animations", "fbx": "build/unity_wyverns/out/A_FF_WyvernNest_Death.fbx",       "skeleton": "/FantisFactoryFauna/Creatures/Wyverns/SK_FF_WyvernNest_Skeleton"},
+    {"name": "A_FF_WyvernHatchling_Fly",    "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns/Animations", "fbx": "build/unity_wyverns/out/A_FF_WyvernHatchling_Fly.fbx",    "skeleton": "/FantisFactoryFauna/Creatures/Wyverns/SK_FF_WyvernHatchling_Skeleton"},
+    {"name": "A_FF_WyvernHatchling_Glide",  "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns/Animations", "fbx": "build/unity_wyverns/out/A_FF_WyvernHatchling_Glide.fbx",  "skeleton": "/FantisFactoryFauna/Creatures/Wyverns/SK_FF_WyvernHatchling_Skeleton"},
+    {"name": "A_FF_WyvernHatchling_Hover",  "dest_folder": "/FantisFactoryFauna/Creatures/Wyverns/Animations", "fbx": "build/unity_wyverns/out/A_FF_WyvernHatchling_Hover.fbx",  "skeleton": "/FantisFactoryFauna/Creatures/Wyverns/SK_FF_WyvernHatchling_Skeleton"}
+  ],
+  "save_dirs": [
+    "/FantisFactoryFauna/Creatures/Wyverns"
+  ]
+}
