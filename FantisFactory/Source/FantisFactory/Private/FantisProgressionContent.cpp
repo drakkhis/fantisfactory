@@ -8,6 +8,7 @@
 #include "AvailabilityDependencies/FGSchematicPurchasedDependency.h"
 #include "Buildables/FFBuildableAutomatonWaystation.h"
 #include "Buildables/FFBuildableDecor.h"
+#include "Buildables/FFBuildableDrawbridge.h"
 #include "Buildables/FFBuildableShopPacks.h"
 #include "Buildables/FFBuildableSteamBoiler.h"
 #include "Buildables/FFBuildableSteamTurbine.h"
@@ -1683,6 +1684,9 @@ DEFINE_FF_DECOR_DESC_RECIPE(Prop_GrimoireLectern, AFFBuildablePropGrimoireLecter
 DEFINE_FF_DECOR_DESC_RECIPE(Prop_CelestialOrrery, AFFBuildablePropCelestialOrrery, 15.2f)
 DEFINE_FF_DECOR_DESC_RECIPE(Prop_ArcaneCrystalPlinth, AFFBuildablePropArcaneCrystalPlinth, 15.3f)
 DEFINE_FF_DECOR_DESC_RECIPE(Prop_AlchemicalCauldron, AFFBuildablePropAlchemicalCauldron, 15.4f)
+// Fortress Drawbridges Pack
+DEFINE_FF_DECOR_DESC_RECIPE(WoodDrawbridge, AFFBuildableWoodDrawbridge, 11.0f)
+DEFINE_FF_DECOR_DESC_RECIPE(StoneDrawbridge, AFFBuildableStoneDrawbridge, 11.1f)
 
 #undef DEFINE_FF_DECOR_DESC_RECIPE
 
@@ -1823,6 +1827,19 @@ USchematic_FF_Shop_MedievalAutomaton::USchematic_FF_Shop_MedievalAutomaton()
 		"A blackened wrought-iron and oak medieval knight variant of the Automaton with warhorse leather saddle, glowing ember-slit sallet helm, and forged iron wind-up key — plus the 0 MW Automaton Waystation for indoor courier logistics.");
 	mTechTier = 0;
 	mMenuPriority = 2.0f;
+	mTimeToComplete = 0.0f;
+}
+
+USchematic_FF_Shop_FortressDrawbridges::USchematic_FF_Shop_FortressDrawbridges()
+{
+	mType = ESchematicType::EST_ResourceSink;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Shop_FortressDrawbridges_Name", "Fortress Drawbridges");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Shop_FortressDrawbridges_Desc",
+		"Unlocks 8m x 16m Wooden and Stone single-leaf castle drawbridges with rotating chain windlasses and status lanterns. Automatically lower for approaching vehicles and Pioneers, support Vehicle Paths even while raised, and cycle [E] between Auto, Always Open, and Always Closed.");
+	mTechTier = 0;
+	mMenuPriority = 48.0f;
 	mTimeToComplete = 0.0f;
 }
 
@@ -2887,6 +2904,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	// 5d. Configure Phase 3 Torches, Braziers, Arrival Vessel Monument & Courtyard Decor Props
 	AFFBuildableTorchBase::ConfigureCDOVisuals();
 	AFFBuildableDecorProp::ConfigureCDOVisuals();
+	AFFBuildableDrawbridgeBase::ConfigureCDOVisuals();
 	FFantisShopPacksRuntime::ConfigureAllCDOVisuals();
 
 	UClass* BCOrganizationClass = LoadAndKeepClass(
@@ -3277,6 +3295,66 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_Prop_AlchemicalCauldron_512.T_Icon_Prop_AlchemicalCauldron_512"),
 		TEXT("Desc_FF_Prop_AlchemicalCauldron"),
 		{ { kDescCementPath, TEXT("Desc_Cement"), 8 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 10 }, { kDescPlanksPath, TEXT("TimberPlanks"), 6 }, { kDescLeavesPath, TEXT("Desc_Leaves"), 6 } });
+
+	// Fortress Drawbridges Pack — routed into Doors/Gates subcategory alongside Automated Keep Gate
+	UClass* SCDoorsClass = LoadAndKeepClass(
+		TEXT("/Game/FactoryGame/Interface/UI/InGame/BuildMenu/BuildCategories/Sub_Walls/SC_Doors.SC_Doors_C"),
+		TEXT("SC_Doors"));
+	UClass* BCWallsClass = nullptr;
+	if (UClass* AutomatedGateDescCls = LoadAndKeepClass(
+		TEXT("/Game/FactoryGame/Buildable/Building/Doors/Desc_Gate_Automated_8x4.Desc_Gate_Automated_8x4_C"),
+		TEXT("Desc_Gate_Automated_8x4")))
+	{
+		if (const UFGBuildDescriptor* GateDescCDO = Cast<UFGBuildDescriptor>(AutomatedGateDescCls->GetDefaultObject()))
+		{
+			BCWallsClass = GateDescCDO->mCategory;
+			if (!SCDoorsClass && GateDescCDO->mSubCategories.Num() > 0)
+			{
+				SCDoorsClass = GateDescCDO->mSubCategories[0];
+			}
+		}
+	}
+	auto ConfigureDrawbridgeDescAndRecipe = [&](
+		UClass* DescCls,
+		UClass* RecipeCls,
+		float PriorityVal,
+		const TCHAR* Icon256Path,
+		const TCHAR* Icon512Path,
+		const TCHAR* IconLabel,
+		std::initializer_list<FRecipeIngredientSpec> Costs)
+	{
+		ConfigureDecorDescAndRecipe(DescCls, RecipeCls, SCDoorsClass ? SCDoorsClass : SCUtilityClass, PriorityVal, Icon256Path, Icon512Path, IconLabel, Costs);
+		if (UFGBuildDescriptor* DescCDO = DescCls ? Cast<UFGBuildDescriptor>(DescCls->GetDefaultObject()) : nullptr)
+		{
+			if (BCWallsClass && BCWallsClass->IsChildOf(UFGCategory::StaticClass()))
+			{
+				DescCDO->mCategory = BCWallsClass;
+			}
+			else if (SCDoorsClass)
+			{
+				// Vanilla Doors leave mCategory null and resolve category from SC_Doors
+				DescCDO->mCategory = nullptr;
+			}
+		}
+	};
+
+	ConfigureDrawbridgeDescAndRecipe(
+		UDesc_FF_WoodDrawbridge::StaticClass(),
+		URecipe_FF_WoodDrawbridge::StaticClass(),
+		11.0f,
+		TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_WoodDrawbridge_256.T_Icon_WoodDrawbridge_256"),
+		TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_WoodDrawbridge_512.T_Icon_WoodDrawbridge_512"),
+		TEXT("Desc_FF_WoodDrawbridge"),
+		{ { kDescPlanksPath, TEXT("TimberPlanks"), 24 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 12 }, { kDescIronRodPath, TEXT("Desc_IronRod"), 8 } });
+
+	ConfigureDrawbridgeDescAndRecipe(
+		UDesc_FF_StoneDrawbridge::StaticClass(),
+		URecipe_FF_StoneDrawbridge::StaticClass(),
+		11.1f,
+		TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_StoneDrawbridge_256.T_Icon_StoneDrawbridge_256"),
+		TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_StoneDrawbridge_512.T_Icon_StoneDrawbridge_512"),
+		TEXT("Desc_FF_StoneDrawbridge"),
+		{ { kDescCementPath, TEXT("Desc_Cement"), 24 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 16 }, { kDescPlanksPath, TEXT("TimberPlanks"), 12 }, { kDescRotorPath, TEXT("Desc_Rotor"), 8 } });
 
 	// 6. Tier 0-2 fantasy descriptor renames, descriptions, conveyor meshes, and UI icons
 	struct FItemOverrideSpec
@@ -11420,6 +11498,20 @@ void FFantisProgressionPatcher::ApplyAwesomeShopOverrides()
 		},
 		TEXT("Shop_MedievalAutomaton"));
 
+	ConfigureShopRecipePack(
+		GetMutableDefault<USchematic_FF_Shop_FortressDrawbridges>(),
+		4,
+		TEXT("/Game/FactoryGame/Schematics/ResourceSink/ResourceSink_GateWalls.ResourceSink_GateWalls_C"),
+		TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Architecture.SC_RSS_Architecture_C"),
+		nullptr,
+		TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_StoneDrawbridge_512.T_Icon_StoneDrawbridge_512"),
+		TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_StoneDrawbridge_256.T_Icon_StoneDrawbridge_256"),
+		{
+			URecipe_FF_WoodDrawbridge::StaticClass(),
+			URecipe_FF_StoneDrawbridge::StaticClass(),
+		},
+		TEXT("Shop_FortressDrawbridges"));
+
 #if !UE_SERVER
 	PatchAwesomeShopWidgetChrome();
 #endif
@@ -12332,6 +12424,15 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 		USchematic_FF_Shop_MedievalAutomaton::StaticClass(),
 		MedievalAutomatonShopRecipes,
 		TEXT("USchematic_FF_Shop_MedievalAutomaton"));
+
+	const TSubclassOf<UFGRecipe> FortressDrawbridgeRecipes[] = {
+		URecipe_FF_WoodDrawbridge::StaticClass(),
+		URecipe_FF_StoneDrawbridge::StaticClass(),
+	};
+	EnsureNativeSchematicRecipes(
+		USchematic_FF_Shop_FortressDrawbridges::StaticClass(),
+		FortressDrawbridgeRecipes,
+		TEXT("USchematic_FF_Shop_FortressDrawbridges"));
 
 	// Ensure legacy Coal-Powered Generator is revoked on loaded saves
 	if (TSubclassOf<UFGRecipe> CoalGenRecipeSub = LoadRecipeClass(

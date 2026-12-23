@@ -3028,24 +3028,6 @@
       "kind": "icon"
     },
     {
-      "name": "T_Icon_HC_ConjuredTimber_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConjuredTimber_256.png",
-      "kind": "icon"
-    },
-    {
-      "name": "T_Icon_HC_ConjuredTimber_512",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConjuredTimber_512.png",
-      "kind": "icon_compressed"
-    },
-    {
-      "name": "T_Icon_Mono_ConjuredTimber_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
-      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ConjuredTimber_256.png",
-      "kind": "icon"
-    },
-    {
       "name": "T_Icon_HC_ConservatoryRoof_256",
       "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConservatoryRoof_256.png",
@@ -7636,24 +7618,6 @@
       "kind": "icon"
     },
     {
-      "name": "T_Icon_HC_PipeSightRing_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_PipeSightRing_256.png",
-      "kind": "icon"
-    },
-    {
-      "name": "T_Icon_HC_PipeSightRing_512",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_PipeSightRing_512.png",
-      "kind": "icon_compressed"
-    },
-    {
-      "name": "T_Icon_Mono_PipeSightRing_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
-      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_PipeSightRing_256.png",
-      "kind": "icon"
-    },
-    {
       "name": "T_Icon_HC_PipeWallHole_256",
       "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_PipeWallHole_256.png",
@@ -8641,24 +8605,6 @@
       "name": "T_Icon_Mono_RealityAnchor_256",
       "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
       "file": "assets/exports/ui_icons_mono/T_Icon_Mono_RealityAnchor_256.png",
-      "kind": "icon"
-    },
-    {
-      "name": "T_Icon_HC_ReinforcedTimber_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ReinforcedTimber_256.png",
-      "kind": "icon"
-    },
-    {
-      "name": "T_Icon_HC_ReinforcedTimber_512",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_ReinforcedTimber_512.png",
-      "kind": "icon_compressed"
-    },
-    {
-      "name": "T_Icon_Mono_ReinforcedTimber_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
-      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_ReinforcedTimber_256.png",
       "kind": "icon"
     },
     {
@@ -9796,78 +9742,6 @@
       "kind": "icon"
     },
     {
-      "name": "T_Icon_HC_SpireOfAscension_Phase2_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_SpireOfAscension_Phase2_256.png",
-      "kind": "icon"
-    },
-    {
-      "name": "T_Icon_HC_SpireOfAscension_Phase2_512",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_SpireOfAscension_Phase2_512.png",
-      "kind": "icon_compressed"
-    },
-    {
-      "name": "T_Icon_Mono_SpireOfAscension_Phase2_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
-      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_SpireOfAscension_Phase2_256.png",
-      "kind": "icon"
-    },
-    {
-      "name": "T_Icon_HC_SpireOfAscension_Phase3_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_SpireOfAscension_Phase3_256.png",
-      "kind": "icon"
-    },
-    {
-      "name": "T_Icon_HC_SpireOfAscension_Phase3_512",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_SpireOfAscension_Phase3_512.png",
-      "kind": "icon_compressed"
-    },
-    {
-      "name": "T_Icon_Mono_SpireOfAscension_Phase3_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
-      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_SpireOfAscension_Phase3_256.png",
-      "kind": "icon"
-    },
-    {
-      "name": "T_Icon_HC_SpireOfAscension_Phase4_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_SpireOfAscension_Phase4_256.png",
-      "kind": "icon"
-    },
-    {
-      "name": "T_Icon_HC_SpireOfAscension_Phase4_512",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_SpireOfAscension_Phase4_512.png",
-      "kind": "icon_compressed"
-    },
-    {
-      "name": "T_Icon_Mono_SpireOfAscension_Phase4_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
-      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_SpireOfAscension_Phase4_256.png",
-      "kind": "icon"
-    },
-    {
-      "name": "T_Icon_HC_SpireOfAscension_Phase5_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_SpireOfAscension_Phase5_256.png",
-      "kind": "icon"
-    },
-    {
-      "name": "T_Icon_HC_SpireOfAscension_Phase5_512",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_SpireOfAscension_Phase5_512.png",
-      "kind": "icon_compressed"
-    },
-    {
-      "name": "T_Icon_Mono_SpireOfAscension_Phase5_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
-      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_SpireOfAscension_Phase5_256.png",
-      "kind": "icon"
-    },
-    {
       "name": "T_Icon_HC_SpitterRemains_256",
       "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_SpitterRemains_256.png",
@@ -10207,6 +10081,24 @@
       "name": "T_Icon_Mono_StoneCornerBollard_256",
       "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
       "file": "assets/exports/ui_icons_mono/T_Icon_Mono_StoneCornerBollard_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_StoneDrawbridge_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_StoneDrawbridge_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_StoneDrawbridge_512",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_StoneDrawbridge_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_StoneDrawbridge_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_StoneDrawbridge_256.png",
       "kind": "icon"
     },
     {
@@ -11953,24 +11845,6 @@
       "name": "T_Icon_Mono_TimberPowerPost_Mk1_256",
       "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
       "file": "assets/exports/ui_icons_mono/T_Icon_Mono_TimberPowerPost_Mk1_256.png",
-      "kind": "icon"
-    },
-    {
-      "name": "T_Icon_HC_TimberRamp_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_TimberRamp_256.png",
-      "kind": "icon"
-    },
-    {
-      "name": "T_Icon_HC_TimberRamp_512",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
-      "file": "assets/exports/ui_icons_hc/T_Icon_HC_TimberRamp_512.png",
-      "kind": "icon_compressed"
-    },
-    {
-      "name": "T_Icon_Mono_TimberRamp_256",
-      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
-      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_TimberRamp_256.png",
       "kind": "icon"
     },
     {
@@ -14131,6 +14005,24 @@
       "name": "T_Icon_Mono_WoodConveyorPole_256",
       "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
       "file": "assets/exports/ui_icons_mono/T_Icon_Mono_WoodConveyorPole_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_WoodDrawbridge_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_WoodDrawbridge_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_WoodDrawbridge_512",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_WoodDrawbridge_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_WoodDrawbridge_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_WoodDrawbridge_256.png",
       "kind": "icon"
     },
     {

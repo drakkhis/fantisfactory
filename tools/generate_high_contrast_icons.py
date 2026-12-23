@@ -330,6 +330,18 @@ NATIVE_DESCRIPTORS: list[tuple[str, str, str, str]] = [
         "Garrison Weapon & Shield Rack",
         "/FantisFactoryIcons/Shop/Icons/T_Icon_Prop_WeaponRack_512.T_Icon_Prop_WeaponRack_512",
     ),
+    (
+        "/Script/FantisFactory.Desc_FF_WoodDrawbridge",
+        "ESIT_Building",
+        "Timber Moat Drawbridge",
+        "/FantisFactoryIcons/Shop/Icons/T_Icon_WoodDrawbridge_512.T_Icon_WoodDrawbridge_512",
+    ),
+    (
+        "/Script/FantisFactory.Desc_FF_StoneDrawbridge",
+        "ESIT_Building",
+        "Fortress Stone Drawbridge",
+        "/FantisFactoryIcons/Shop/Icons/T_Icon_StoneDrawbridge_512.T_Icon_StoneDrawbridge_512",
+    ),
 ]
 
 

@@ -1,5 +1,14 @@
 # FantisFactory Changelog
 
+## [0.9.9] - 2026-12-23 (Beta)
+
+### Automated Fortress Drawbridges & Synchronized 32m Twin-Leaf Crossings
+- **Timber Moat Drawbridge & Fortress Stone Drawbridge (`AFFBuildableWoodDrawbridge`, `AFFBuildableStoneDrawbridge`, Guild Shop Pack *Fortress Drawbridges* — 4 Coupons):**
+  - Added two custom native C++ hinged castle drawbridges (`8 m × 16 m` flush with `1m/2m/4m` foundation tops) featuring fixed gatehouse arches, rotating overhead winch drums, dynamically aimed iron chains, and diegetic pier status lanterns (`Amber` = Auto, `Emerald` = Always Open, `Crimson` = Always Closed).
+  - **Built-In Universal Vehicle Path & Persistent Snap Nodes:** Every drawbridge automatically spawns persistent Front & Back `AFGVehiclePathNode` snap points (`[R]` toggles Default/Reversed flow) connected by a straight built-in `AFGVehiclePathSegment` over a permanent invisible `WorldStatic` vehicle roadway floor—allowing Satisfactory 1.2 Vehicle Paths to validate and route smoothly even while the leaf is raised (`0` `NoFloor`/`StaticObstacle`/`Clearance` warnings), while Pioneers cannot walk on invisible air when raised.
+  - **Synchronized 32m Twin-Leaf Bascule Pairing:** Snapping a second drawbridge onto the far `+X` tip defaults immediately to `180°` nose-to-nose placement (zero scrolling required), auto-pairs both halves bidirectionally, welds their center `AFGVehiclePathNode` into one unbroken `32 m` Vehicle Path, synchronizes `[E]` mode cycling across the pair, and lowers/hoists both leaves in unison with generous approach leads (`16 m` vehicles / `9 m` Pioneers) and hysteresis grace timing.
+  - **Dedicated Assets & SFX (`FantisFactoryIcons v1.2.4`, `FantisFactoryMedia v1.2.7`):** Added 6 custom Blender/UE5 meshes (`SM_FF_Drawbridge_*`), Standard/High-Contrast/Monochrome icons + `FF_IconLibrary` entries, 3 mastered 48 kHz mechanical winch/thud/click SFX (`SW_FF_Drawbridge_*`), and pure-C++20 unit tests (`test_drawbridge_core.cpp`).
+
 ## [0.9.8] - 2026-12-23 (Beta)
 
 ### Full Audit Hardening (Waves 1–4), Wyvern Nest Fix & Asset Hygiene

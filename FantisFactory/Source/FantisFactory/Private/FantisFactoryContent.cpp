@@ -44,6 +44,7 @@ UFantisFactoryGameWorldModule::UFantisFactoryGameWorldModule()
 	mSchematics.AddUnique(USchematic_FF_Shop_DragonHeadReward::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Shop_AlchemistSanctumPack::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Shop_MedievalAutomaton::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_FortressDrawbridges::StaticClass());
 }
 
 void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase)

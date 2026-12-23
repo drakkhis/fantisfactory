@@ -1072,6 +1072,13 @@ UCLASS() class FANTISFACTORY_API URecipe_FF_MedievalAutomaton : public UFGRecipe
 /** Guild Shop schematic unlocking the Ironclad Knight Automaton + Automaton Waystation. */
 UCLASS() class FANTISFACTORY_API USchematic_FF_Shop_MedievalAutomaton : public UFGSchematic { GENERATED_BODY() public: USchematic_FF_Shop_MedievalAutomaton(); };
 
+// --- Fortress Drawbridges Pack (Wooden & Stone 8m x 16m Automated Drawbridges) ---
+UCLASS() class FANTISFACTORY_API UDesc_FF_WoodDrawbridge : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_WoodDrawbridge(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_WoodDrawbridge : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_WoodDrawbridge(); };
+UCLASS() class FANTISFACTORY_API UDesc_FF_StoneDrawbridge : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_StoneDrawbridge(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_StoneDrawbridge : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_StoneDrawbridge(); };
+UCLASS() class FANTISFACTORY_API USchematic_FF_Shop_FortressDrawbridges : public UFGSchematic { GENERATED_BODY() public: USchematic_FF_Shop_FortressDrawbridges(); };
+
 /**
  * Populates FantisFactory equipment/recipe/schematic CDOs, configures Tier 0-1
  * item/buildable identities and build costs, moves Recipe_Chainsaw from Tier 2
