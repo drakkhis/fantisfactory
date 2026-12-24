@@ -1,5 +1,18 @@
 # FantisFactory Changelog
 
+## [0.9.11] - 2026-12-24 (Beta)
+
+### Dedicated Server Drake/Hydra Crash Fix & Major Frame-Time / Stutter Optimization (+ `FantisFactoryFauna v1.0.2`)
+- **Dedicated Server Multiplayer Crash Fix (`FantisFactoryFauna v1.0.2` + `FantisVisualPatcher`):**
+  - Replaced the 6 runtime-created transient Wingless Drake and 3-Headed Hydra attack montages with real cooked `UAnimMontage` `.uasset`s in `FantisFactoryFauna/Content/Creatures/Drakes/Animations/` (`AM_FF_Drake_{Spit,Rapid,Melee}` and `AM_FF_Hydra_{SpitCombo,SpreadBreath,Melee}`, `0` shaders) so UE5 replicates stable NetGUIDs over `NetMulticast_StartActionAnimation` across Clients and Dedicated Servers with zero `FNetGUIDCache::SupportsObject` warnings.
+  - Added defensive null-guard + local `mActionMontage` fallback hooks on `UFGCreatureActionAnimatedBase::StartActionAnimation_Internal` and `StopActionAnimation_Internal` (with `AccessTransformers.ini` friend grants) so a null montage RPC can never trigger a `0x160` access violation in `BindAnimNotifyDelegate`, even across mismatched client/server Fauna pack versions.
+- **Game-Thread Frame-Time & Streaming Stutter Elimination:**
+  - Replaced the per-frame (`90 Hz`) full-world `TActorIterator<AFGHologram>` inside `TickWindmillRangeSpheres()` with an **O(1)** `AFGBuildGun` → `UFGBuildGunStateBuild::GetHologram()` lookup.
+  - Cached per-widget ancestor flags (`GResolvedWidgetFlagsCache`) and skipped Slate parent walks unless `UClass` flags match in `FFantisUIThemePatcher`'s live `UTextBlock::SetText` / `URichTextBlock::SetText` hooks, throttled the fallback `TObjectIterator<UUserWidget>` sweep from `0.25s` → `1.50s` (skipping already-normalized/themed widgets), and throttled the fallback HUD tree walk from `30 Hz` → `4 Hz`.
+  - Eliminated periodic full-world actor sweeps for Wyvern Brood-Nests (`0.75s` `TActorIterator<AFGCrabHatcher>`), Sky Dragons (`2.0s` `TActorIterator<AFGManta>`), and Temporal Leeches (`2.5s` `TActorIterator<AFGItemPickup>`).
+  - Optimized World Partition streaming (`SweepLevelCrashSitesAndPickups` / `PatchCrashSiteStaticMeshesOnActor`) with fast class-skipping, stack `TInlineComponentArray`, and a per-`UStaticMesh` classification cache (`GCrashSiteMeshClassifyCache`) so `GetPathName()` runs at most once per unique mesh.
+  - Added camera distance culling (`180 m` factory machines / `1500 m` Spire landmarks) to `GAnimatedAttachments`, throttled static-building maintenance (`2 Hz`) and non-animated equipment syncs (`10 Hz`), kept **Arcane Grimoire** (`SyncSingleNobeliskWeapon`) at **full native FPS** with cached component pointers and holstered early-out, and smoothed **Spell Orb** (`TickSpellVfx`) projectile comet-trail velocity across Dedicated Server tick intervals.
+
 ## [0.9.10] - 2026-12-23 (Beta)
 
 ### Opt-In Steampunk HUD & Menu Overhaul Hardening (Graduated from Experimental)

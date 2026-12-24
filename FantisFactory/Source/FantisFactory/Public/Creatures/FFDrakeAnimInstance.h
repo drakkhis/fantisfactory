@@ -99,7 +99,7 @@ private:
 /**
  * Native C++ AnimInstance shared across all 8 Spitter replacements (Small Drakes + Alpha Hydras).
  */
-UCLASS()
+UCLASS(BlueprintType)
 class FANTISFACTORY_API UFFDrakeAnimInstance : public UAnimInstance
 {
 	GENERATED_BODY()
@@ -109,6 +109,12 @@ public:
 
 	/** Load & root all locomotion clips for the requested rig kind. */
 	static bool LoadLocomotionClips(EFFDrakeRigKind Kind, TArray<UAnimSequence*>& OutClips);
+
+#if WITH_EDITOR
+	/** Editor-only utility to author and save the 6 cooked Drake/Hydra attack UAnimMontage assets into FantisFactoryFauna. */
+	UFUNCTION(BlueprintCallable, Category = "FantisFactory|Editor")
+	static int32 BuildAndSaveCookedAttackMontages();
+#endif
 
 protected:
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;

@@ -1,8 +1,8 @@
 {
 	"FileVersion": 3,
 	"Version": 0,
-	"VersionName": "0.9.10",
-	"SemVersion": "0.9.10",
+	"VersionName": "0.9.11",
+	"SemVersion": "0.9.11",
 	"GameVersion": ">=520140",
 	"FriendlyName": "FantisFactory — Medieval Fantasy & Magic Overhaul",
 	"Description": "Total progression and visual overhaul transforming Satisfactory from Medieval Timber & Wrought Iron through Steampunk & Alchemy into High Arcane & Celestial Magic.",
@@ -55,7 +55,7 @@
 		{
 			"Name": "FantisFactoryFauna",
 			"Enabled": true,
-			"SemVersion": "^1.0.1"
+			"SemVersion": "^1.0.2"
 		}
 	]
 }

@@ -249,14 +249,38 @@ AFGManta* FindNearbySkyDragon(AFGCharacterPlayer* Player)
 		}
 	}
 
-	// 2. Generous proximity check (Sky Dragon wingspan is ~25 m)
+	// 2. Generous proximity check (Sky Dragon wingspan is ~25 m).
+	// Cache the world's 2-3 AFGManta actors instead of running a full-world TActorIterator every 2s.
+	static TWeakObjectPtr<UWorld> GCachedMantaWorld;
+	static TArray<TWeakObjectPtr<AFGManta>> GCachedMantas;
+	static double GLastMantaRefreshSec = -100.0;
+	const double NowSec = FPlatformTime::Seconds();
+	if (GCachedMantaWorld.Get() != World)
+	{
+		GCachedMantaWorld = World;
+		GCachedMantas.Reset();
+		GLastMantaRefreshSec = -100.0;
+	}
+	GCachedMantas.RemoveAllSwap([](const TWeakObjectPtr<AFGManta>& Ptr) { return !Ptr.IsValid(); });
+	if (GCachedMantas.Num() == 0 && (NowSec - GLastMantaRefreshSec) >= 15.0)
+	{
+		GLastMantaRefreshSec = NowSec;
+		for (TActorIterator<AFGManta> It(World); It; ++It)
+		{
+			if (IsValid(*It))
+			{
+				GCachedMantas.Add(*It);
+			}
+		}
+	}
+
 	const FVector PlayerLoc = Player->GetActorLocation();
 	const float MaxDistSq = kDragonPetRadiusCm * kDragonPetRadiusCm;
 	AFGManta* BestManta = nullptr;
 	float BestDistSq = MaxDistSq;
-	for (TActorIterator<AFGManta> It(World); It; ++It)
+	for (const TWeakObjectPtr<AFGManta>& WeakManta : GCachedMantas)
 	{
-		AFGManta* Manta = *It;
+		AFGManta* Manta = WeakManta.Get();
 		if (!IsValid(Manta))
 		{
 			continue;

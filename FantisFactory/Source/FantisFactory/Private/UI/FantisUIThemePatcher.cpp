@@ -343,6 +343,8 @@ TArray<TWeakObjectPtr<UUserWidget>> GActiveLaunchWidgets;
 TArray<TWeakObjectPtr<UUserWidget>> GActiveAlwaysOnHudWidgets;
 TMap<TWeakObjectPtr<UWidget>, uint8> GLaunchBigButtonIconRole;
 TMap<TWeakObjectPtr<UClass>, uint8> GCachedWidgetClassFlags;
+TMap<TWeakObjectPtr<const UUserWidget>, uint8> GResolvedWidgetFlagsCache;
+TSet<TWeakObjectPtr<UUserWidget>> GTitleNormalizedWidgets;
 
 uint8 GetCachedWidgetClassFlags(UClass* Cls)
 {
@@ -694,6 +696,8 @@ void OnWorldCleanup(UWorld* World, bool /*bSessionEnded*/, bool /*bCleanupResour
 			It.RemoveCurrent();
 		}
 	}
+	GResolvedWidgetFlagsCache.Reset();
+	GTitleNormalizedWidgets.Reset();
 }
 
 void OnPostGarbageCollect()
@@ -734,6 +738,20 @@ void OnPostGarbageCollect()
 	for (auto It = GCachedWidgetClassFlags.CreateIterator(); It; ++It)
 	{
 		if (!It.Key().IsValid())
+		{
+			It.RemoveCurrent();
+		}
+	}
+	for (auto It = GResolvedWidgetFlagsCache.CreateIterator(); It; ++It)
+	{
+		if (!It.Key().IsValid())
+		{
+			It.RemoveCurrent();
+		}
+	}
+	for (auto It = GTitleNormalizedWidgets.CreateIterator(); It; ++It)
+	{
+		if (!It->IsValid())
 		{
 			It.RemoveCurrent();
 		}
@@ -1481,17 +1499,22 @@ uint8 ResolveAncestorWidgetFlags(const UWidget* Widget)
 	{
 		return kUIClass_None;
 	}
-	const UUserWidget* UserW = Cast<UUserWidget>(Widget);
-	if (!UserW)
+	const UUserWidget* RootUserW = Cast<UUserWidget>(Widget);
+	if (!RootUserW)
 	{
-		UserW = Widget->GetTypedOuter<UUserWidget>();
+		RootUserW = Widget->GetTypedOuter<UUserWidget>();
 	}
-	if (!IsValid(UserW) || IsHostedByExcludedSlateOverlay(UserW))
+	if (!IsValid(RootUserW))
 	{
 		return kUIClass_None;
 	}
+	if (const uint8* Cached = GResolvedWidgetFlagsCache.Find(RootUserW))
+	{
+		return *Cached;
+	}
 
 	uint8 Combined = kUIClass_None;
+	const UUserWidget* UserW = RootUserW;
 	for (int32 Depth = 0; Depth < 8 && IsValid(UserW); ++Depth)
 	{
 		const uint8 CurFlags = GetCachedWidgetClassFlags(UserW->GetClass());
@@ -1501,7 +1524,8 @@ uint8 ResolveAncestorWidgetFlags(const UWidget* Widget)
 		if ((CurFlags & kUIClass_VanillaFactoryGame) == 0
 			|| (CurFlags & kUIClass_ProtectedUserText) != 0)
 		{
-			return kUIClass_None;
+			Combined = kUIClass_None;
+			break;
 		}
 
 		// Window_DarkMode title normalization applies ONLY to widgets directly owned by
@@ -1512,6 +1536,18 @@ uint8 ResolveAncestorWidgetFlags(const UWidget* Widget)
 		}
 		Combined |= (CurFlags & (kUIClass_ProjectAssembly | kUIClass_AlwaysNormalizeTitles | kUIClass_AlwaysPerFrameHud));
 		UserW = GetEnclosingUserWidget(UserW);
+	}
+
+	// Only walk Slate parent chain when UClass flags actually matched (avoids 24 FString allocs per SetText!).
+	if (Combined != kUIClass_None && IsHostedByExcludedSlateOverlay(RootUserW))
+	{
+		Combined = kUIClass_None;
+	}
+
+	// Cache once RootUserW is live/mounted (avoid locking in kUIClass_None while detached pre-Construct).
+	if (RootUserW->GetParent() != nullptr || RootUserW->IsInViewport() || RootUserW->GetCachedWidget().IsValid())
+	{
+		GResolvedWidgetFlagsCache.Add(RootUserW, Combined);
 	}
 	return Combined;
 }
@@ -4015,24 +4051,31 @@ bool OnUIAnimTick(float DeltaTime)
 		}
 	}
 
-	// Unconditional Always-On per-frame HUD/hover/vehicle text normalizer (zero flicker — kept at 30 Hz)
-	for (int32 i = GActiveAlwaysOnHudWidgets.Num() - 1; i >= 0; --i)
+	// Unconditional Always-On fallback HUD/hover/vehicle text normalizer at 4 Hz
+	// (live UTextBlock::SetText / URichTextBlock::SetText hooks already rewrite dynamic text on the exact frame).
+	static float AlwaysOnHudAccum = 0.0f;
+	AlwaysOnHudAccum += DeltaTime;
+	if (AlwaysOnHudAccum >= 0.25f)
 	{
-		if (UUserWidget* HudW = GActiveAlwaysOnHudWidgets[i].Get())
+		AlwaysOnHudAccum = 0.0f;
+		for (int32 i = GActiveAlwaysOnHudWidgets.Num() - 1; i >= 0; --i)
 		{
-			if (IsLiveMountedWidget(HudW))
+			if (UUserWidget* HudW = GActiveAlwaysOnHudWidgets[i].Get())
 			{
-				NormalizeWindowAndLabelProperties(HudW);
-				if (IsValid(HudW->WidgetTree))
+				if (IsLiveMountedWidget(HudW))
 				{
-					TSet<UWidgetTree*> VisitedHudTrees;
-					NormalizeFantasyTitlesInWidgetTree(HudW->WidgetTree, VisitedHudTrees);
+					NormalizeWindowAndLabelProperties(HudW);
+					if (IsValid(HudW->WidgetTree))
+					{
+						TSet<UWidgetTree*> VisitedHudTrees;
+						NormalizeFantasyTitlesInWidgetTree(HudW->WidgetTree, VisitedHudTrees);
+					}
 				}
 			}
-		}
-		else
-		{
-			GActiveAlwaysOnHudWidgets.RemoveAtSwap(i);
+			else
+			{
+				GActiveAlwaysOnHudWidgets.RemoveAtSwap(i);
+			}
 		}
 	}
 
@@ -4040,7 +4083,7 @@ bool OnUIAnimTick(float DeltaTime)
 
 	static float LiveWidgetSweepAccum = 0.0f;
 	LiveWidgetSweepAccum += DeltaTime;
-	if (LiveWidgetSweepAccum >= 0.25f)
+	if (LiveWidgetSweepAccum >= 1.50f)
 	{
 		LiveWidgetSweepAccum = 0.0f;
 		for (TObjectIterator<UUserWidget> It; It; ++It)
@@ -4070,6 +4113,7 @@ bool OnUIAnimTick(float DeltaTime)
 			}
 
 			if ((Flags & (kUIClass_AlwaysNormalizeTitles | kUIClass_WindowChromeOnlyTitles)) != 0
+				&& !GTitleNormalizedWidgets.Contains(Inst)
 				&& IsSafeForAlwaysOnTitleNormalization(Inst))
 			{
 				NormalizeWindowAndLabelProperties(Inst);
@@ -4078,13 +4122,16 @@ bool OnUIAnimTick(float DeltaTime)
 					TSet<UWidgetTree*> VisitedTitleTrees;
 					NormalizeFantasyTitlesInWidgetTree(Inst->WidgetTree, VisitedTitleTrees);
 				}
+				GTitleNormalizedWidgets.Add(Inst);
 				if ((Flags & kUIClass_AlwaysPerFrameHud) != 0)
 				{
 					GActiveAlwaysOnHudWidgets.AddUnique(Inst);
 				}
 			}
 
-			if (bCanThemeSteampunk && (Flags & kUIClass_VanillaSteampunkEligible) != 0)
+			if (bCanThemeSteampunk
+				&& (Flags & kUIClass_VanillaSteampunkEligible) != 0
+				&& !GThemedWidgetInstances.Contains(Inst))
 			{
 				ThemeWidgetInstanceIfEligible(Inst, /*bAllowRefresh=*/false, /*bRequireParentOrViewport=*/false);
 			}
@@ -4206,6 +4253,11 @@ void FFantisUIThemePatcher::InstallRuntimeHooks()
 			NativeConstruct,
 			[](UFGBaseWidget* Self)
 			{
+				if (IsValid(Self))
+				{
+					GResolvedWidgetFlagsCache.Remove(Self);
+					GTitleNormalizedWidgets.Remove(Self);
+				}
 				if (GSteampunkUIEnabled && IsValid(Self))
 				{
 					// Require parent or viewport at NativeConstruct so detached overlays
@@ -4252,6 +4304,11 @@ void FFantisUIThemePatcher::InstallRuntimeHooks()
 			RequestWidget,
 			[](UUserWidget* const& Result, UFGGameUI* /*Self*/, TSubclassOf<UUserWidget> /*WidgetClass*/)
 			{
+				if (IsValid(Result))
+				{
+					GResolvedWidgetFlagsCache.Remove(Result);
+					GTitleNormalizedWidgets.Remove(Result);
+				}
 				if (GSteampunkUIEnabled && IsValid(Result))
 				{
 					// Re-theme pooled widgets cleanly if OnReconstructedFromPool reset any brush/color,
@@ -4277,6 +4334,8 @@ void FFantisUIThemePatcher::InstallRuntimeHooks()
 				{
 					return;
 				}
+				GResolvedWidgetFlagsCache.Remove(Self);
+				GTitleNormalizedWidgets.Remove(Self);
 				const FString ClassName = Self->GetClass() ? Self->GetClass()->GetName() : FString();
 				const uint8 Flags = GetCachedWidgetClassFlags(Self->GetClass());
 				if ((Flags & kUIClass_ProjectAssembly) != 0)

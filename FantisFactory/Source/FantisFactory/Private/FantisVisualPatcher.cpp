@@ -83,6 +83,10 @@
 #include "UObject/UObjectHash.h"
 #include "UObject/UObjectIterator.h"
 #include "UObject/UnrealType.h"
+#include "Engine/Light.h"
+#include "GameFramework/Info.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/Volume.h"
 #include "WheeledVehicles/FGWheeledVehicle.h"
 
 #if !UE_SERVER
@@ -109,13 +113,13 @@
 #include "Containers/Ticker.h"
 #include "Engine/Engine.h"
 #include "Engine/Texture2D.h"
-#include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Camera/PlayerCameraManager.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundWave.h"
 #include "Equipment/FGBuildGun.h"
+#include "Equipment/FGBuildGunBuild.h"
 #include "Equipment/FGChargedWeapon.h"
 #include "Equipment/FGEquipmentStunSpear.h"
 #include "Equipment/FGParachute.h"
@@ -816,6 +820,9 @@ bool ForceReplaceStaticMesh(
 	return SMC->GetStaticMesh() == NewMesh;
 }
 
+TMap<TWeakObjectPtr<const UStaticMesh>, int8> GCrashSiteMeshClassifyCache;
+TMap<TWeakObjectPtr<const UStaticMesh>, TWeakObjectPtr<UStaticMesh>> GCrashSiteDebrisMeshMap;
+
 int32 PatchCrashSiteStaticMeshesOnActor(AActor* Actor, UStaticMesh* CrashVesselMesh)
 {
 	if (!IsValid(Actor))
@@ -823,7 +830,7 @@ int32 PatchCrashSiteStaticMeshesOnActor(AActor* Actor, UStaticMesh* CrashVesselM
 		return 0;
 	}
 	int32 Patched = 0;
-	TArray<UStaticMeshComponent*> StaticComponents;
+	TInlineComponentArray<UStaticMeshComponent*, 8> StaticComponents;
 	Actor->GetComponents<UStaticMeshComponent>(StaticComponents);
 	for (UStaticMeshComponent* SMC : StaticComponents)
 	{
@@ -836,25 +843,51 @@ int32 PatchCrashSiteStaticMeshesOnActor(AActor* Actor, UStaticMesh* CrashVesselM
 		{
 			continue;
 		}
-		const FString MeshPath = VanillaSM->GetPathName();
-		if (MeshPath.StartsWith(TEXT("/FantisFactory/")))
+		// Classify each unique UStaticMesh at most ONCE per session (zero GetPathName heap allocs on streaming!)
+		int8 Kind = 0;
+		if (const int8* CachedKind = GCrashSiteMeshClassifyCache.Find(VanillaSM))
+		{
+			Kind = *CachedKind;
+		}
+		else
+		{
+			const FString MeshPath = VanillaSM->GetPathName();
+			if (!MeshPath.StartsWith(TEXT("/FantisFactory/")))
+			{
+				const FString MeshName = VanillaSM->GetName();
+				if (MeshName.Equals(TEXT("DropPod"), ESearchCase::IgnoreCase)
+					&& MeshPath.Contains(TEXT("/DropPod/"), ESearchCase::IgnoreCase))
+				{
+					Kind = 1;
+				}
+				else if (MeshName.StartsWith(TEXT("Spaceship_Debris"), ESearchCase::IgnoreCase))
+				{
+					Kind = 2;
+					if (UStaticMesh* Replacement = SelectWreckDebrisMesh(MeshName))
+					{
+						GCrashSiteDebrisMeshMap.Add(VanillaSM, Replacement);
+					}
+				}
+			}
+			GCrashSiteMeshClassifyCache.Add(VanillaSM, Kind);
+		}
+
+		if (Kind == 0)
 		{
 			continue;
 		}
-		const FString MeshName = VanillaSM->GetName();
-		if (MeshName.Equals(TEXT("DropPod"), ESearchCase::IgnoreCase)
-			&& MeshPath.Contains(TEXT("/DropPod/"), ESearchCase::IgnoreCase))
+		if (Kind == 1)
 		{
 			if (IsValid(CrashVesselMesh) && ForceReplaceStaticMesh(SMC, CrashVesselMesh, true, false))
 			{
 				++Patched;
 			}
 		}
-		else if (MeshName.StartsWith(TEXT("Spaceship_Debris"), ESearchCase::IgnoreCase))
+		else if (Kind == 2)
 		{
-			if (UStaticMesh* Replacement = SelectWreckDebrisMesh(MeshName))
+			if (const TWeakObjectPtr<UStaticMesh>* ReplPtr = GCrashSiteDebrisMeshMap.Find(VanillaSM))
 			{
-				if (ForceReplaceStaticMesh(SMC, Replacement, true, true))
+				if (UStaticMesh* Replacement = ReplPtr->Get(); IsValid(Replacement) && ForceReplaceStaticMesh(SMC, Replacement, true, true))
 				{
 					++Patched;
 				}
@@ -896,6 +929,8 @@ bool GbAppliedWyvernHatchers = false;
 
 void PatchSingleLiveWyvernHatcher(AFGCrabHatcher* Hatcher);
 void ClearWyvernHatcherCoreState(UWorld* CleanupWorld);
+FDelegateHandle GCreatureActionStartAnimInternalHandle;
+FDelegateHandle GCreatureActionStopAnimInternalHandle;
 
 #if !UE_SERVER
 FDelegateHandle GStartProductionEffectsHandle;
@@ -1418,6 +1453,10 @@ struct FGrimoireVfxState
 	double LastTickSec = 0.0;
 	float SpinPhase = 0.0f;
 	float PulsePhaseRad = 0.0f;
+	TWeakObjectPtr<UStaticMeshComponent> CachedGrimoireSMC;
+	TWeakObjectPtr<UStaticMeshComponent> CachedSigilSMC;
+	TWeakObjectPtr<UPointLightComponent> CachedCastLight;
+	bool bWasEquipped = true;
 };
 
 struct FTrackedSpellProjectile
@@ -1431,6 +1470,8 @@ struct FTrackedSpellProjectile
 	bool bIsStuck = false;
 	bool bExplodedHandled = false;
 	FVector PrevLocation = FVector::ZeroVector;
+	FVector SmoothedVel = FVector::ZeroVector;
+	float TimeSinceMoveSec = 0.0f;
 	float AgeSec = 0.0f;
 	float MoteAccumSec = 0.0f;
 };
@@ -5254,18 +5295,39 @@ void TickSpellVfx(const float Dt)
 		UWorld* World = Proj->GetWorld();
 		const FVector CurrLoc = Proj->GetActorLocation();
 		const FVector ActorVel = Proj->GetVelocity();
-		const FVector DeltaVel = (Entry.AgeSec > KINDA_SMALL_NUMBER && Dt > KINDA_SMALL_NUMBER)
-			? (CurrLoc - Entry.PrevLocation) / Dt
-			: ActorVel;
-		const FVector Vel = (Entry.AgeSec > 0.04f && !DeltaVel.IsNearlyZero(1.0f)) ? DeltaVel : ActorVel;
+		Entry.AgeSec += Dt;
+		Entry.TimeSinceMoveSec += Dt;
+
+		// Smooth velocity across Dedicated Server ~20-30 TPS replication intervals so
+		// CometTrailSMC rotation/stretch never snaps between server position packets.
+		const double MovedDistSq = FVector::DistSquared(CurrLoc, Entry.PrevLocation);
+		if (MovedDistSq > 1.0)
+		{
+			const FVector MeasuredVel = (CurrLoc - Entry.PrevLocation) / FMath::Max(Entry.TimeSinceMoveSec, Dt);
+			Entry.SmoothedVel = Entry.SmoothedVel.IsNearlyZero(1.0f)
+				? MeasuredVel
+				: FMath::VInterpTo(Entry.SmoothedVel, MeasuredVel, FMath::Max(Entry.TimeSinceMoveSec, Dt), 18.0f);
+			Entry.PrevLocation = CurrLoc;
+			Entry.TimeSinceMoveSec = 0.0f;
+		}
+		else if (!ActorVel.IsNearlyZero(5.0f))
+		{
+			Entry.SmoothedVel = Entry.SmoothedVel.IsNearlyZero(1.0f)
+				? ActorVel
+				: FMath::VInterpTo(Entry.SmoothedVel, ActorVel, Dt, 12.0f);
+		}
+		else if (Entry.TimeSinceMoveSec > 0.16f)
+		{
+			Entry.SmoothedVel = FVector::ZeroVector;
+		}
+
+		const FVector Vel = !Entry.SmoothedVel.IsNearlyZero(5.0f) ? Entry.SmoothedVel : ActorVel;
 		const float MoveSpeed = Vel.Size();
 		const float ActorSpeed = ActorVel.Size();
-		Entry.AgeSec += Dt;
-		Entry.PrevLocation = CurrLoc;
 
 		const bool bJustStuckNow = !Entry.bIsStuck
 			&& (Proj->GetAttachParentActor() != nullptr
-				|| (Entry.AgeSec > 0.14f && MoveSpeed <= 25.0f && ActorSpeed <= 25.0f));
+				|| (Entry.AgeSec > 0.18f && Entry.TimeSinceMoveSec >= 0.18f && MoveSpeed <= 25.0f && ActorSpeed <= 25.0f));
 		if (bJustStuckNow)
 		{
 			Entry.bIsStuck = true;
@@ -8147,6 +8209,24 @@ bool TickVisualAnimations(float DeltaTime)
 		return true;
 	}
 
+	bool bHasAnimCam = false;
+	FVector AnimCamLoc = FVector::ZeroVector;
+	if (GEngine)
+	{
+		for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+		{
+			if (UWorld* W = Ctx.World(); IsValid(W) && W->IsGameWorld())
+			{
+				if (APlayerController* PC = W->GetFirstPlayerController(); IsValid(PC) && PC->PlayerCameraManager)
+				{
+					AnimCamLoc = PC->PlayerCameraManager->GetCameraLocation();
+					bHasAnimCam = true;
+					break;
+				}
+			}
+		}
+	}
+
 	for (int32 i = GAnimatedAttachments.Num() - 1; i >= 0; --i)
 	{
 		FFantisAnimatedAttachment& Entry = GAnimatedAttachments[i];
@@ -8156,6 +8236,22 @@ bool TickVisualAnimations(float DeltaTime)
 		{
 			GAnimatedAttachments.RemoveAtSwap(i);
 			continue;
+		}
+
+		// Distance-cull per-frame transform updates so distant factories across the map don't dirty render proxies at 90 Hz.
+		if (bHasAnimCam)
+		{
+			const bool bIsSpireLandmark =
+				Entry.Kind == EAnimatedVisualKind::SpireP2Halo
+				|| Entry.Kind == EAnimatedVisualKind::SpireP3Buttresses
+				|| Entry.Kind == EAnimatedVisualKind::SpireP3AstroOuter
+				|| Entry.Kind == EAnimatedVisualKind::SpireP3AstroInner
+				|| Entry.Kind == EAnimatedVisualKind::SpireP3Beacons;
+			const double MaxAnimDistSq = bIsSpireLandmark ? (150000.0 * 150000.0) : (18000.0 * 18000.0);
+			if (FVector::DistSquared(AnimCamLoc, Owner->GetActorLocation()) > MaxAnimDistSq)
+			{
+				continue;
+			}
 		}
 
 		Entry.PhaseSec += Dt;
@@ -8777,94 +8873,120 @@ bool TickVisualAnimations(float DeltaTime)
 		Comp->SetRelativeLocationAndRotation(NewLoc, NewRot, false, nullptr, ETeleportType::None);
 	}
 
-	for (int32 i = GActiveResourceSinks.Num() - 1; i >= 0; --i)
+	// Static-building maintenance syncs at 2 Hz (0.50s) instead of 90 Hz GetComponents/FindFProperty sweeps.
+	static float StaticBuildingSyncAccum = 0.0f;
+	StaticBuildingSyncAccum += Dt;
+	if (StaticBuildingSyncAccum >= 0.50f)
 	{
-		AActor* SinkActor = GActiveResourceSinks[i].Get();
-		if (!IsValid(SinkActor) || !IsValid(SinkActor->GetWorld()) || SinkActor->IsActorBeingDestroyed())
+		StaticBuildingSyncAccum = 0.0f;
+		for (int32 i = GActiveResourceSinks.Num() - 1; i >= 0; --i)
 		{
-			GActiveResourceSinks.RemoveAtSwap(i);
-			continue;
+			AActor* SinkActor = GActiveResourceSinks[i].Get();
+			if (!IsValid(SinkActor) || !IsValid(SinkActor->GetWorld()) || SinkActor->IsActorBeingDestroyed())
+			{
+				GActiveResourceSinks.RemoveAtSwap(i);
+				continue;
+			}
+			SuppressResourceSinkDebrisVfx(SinkActor);
 		}
-		SuppressResourceSinkDebrisVfx(SinkActor);
+
+		for (int32 i = GTrackedRailroadStations.Num() - 1; i >= 0; --i)
+		{
+			AActor* StationActor = GTrackedRailroadStations[i].Get();
+			if (!IsValid(StationActor) || !IsValid(StationActor->GetWorld()) || StationActor->IsActorBeingDestroyed())
+			{
+				GTrackedRailroadStations.RemoveAtSwap(i);
+				continue;
+			}
+			SyncGrandTerminalSignRenderers(StationActor);
+		}
 	}
 
-	for (int32 i = GTrackedRailroadStations.Num() - 1; i >= 0; --i)
+	// Player / equipment / locker visual syncs at 10 Hz (0.10s) instead of 90 Hz GetComponents sweeps.
+	static float EquipmentSyncAccum = 0.0f;
+	EquipmentSyncAccum += Dt;
+	if (EquipmentSyncAccum >= 0.10f)
 	{
-		AActor* StationActor = GTrackedRailroadStations[i].Get();
-		if (!IsValid(StationActor) || !IsValid(StationActor->GetWorld()) || StationActor->IsActorBeingDestroyed())
+		EquipmentSyncAccum = 0.0f;
+		for (int32 i = GTrackedObjectScanners.Num() - 1; i >= 0; --i)
 		{
-			GTrackedRailroadStations.RemoveAtSwap(i);
-			continue;
+			AFGObjectScanner* Scanner = GTrackedObjectScanners[i].Get();
+			if (!IsValid(Scanner) || !IsValid(Scanner->GetWorld()) || Scanner->IsActorBeingDestroyed())
+			{
+				GTrackedObjectScanners.RemoveAtSwap(i);
+				continue;
+			}
+			SyncSingleObjectScanner(Scanner, true);
 		}
-		SyncGrandTerminalSignRenderers(StationActor);
+
+		for (int32 i = GTrackedResourceScanners.Num() - 1; i >= 0; --i)
+		{
+			AFGResourceScanner* ResourceScanner = GTrackedResourceScanners[i].Get();
+			if (!IsValid(ResourceScanner) || !IsValid(ResourceScanner->GetWorld()) || ResourceScanner->IsActorBeingDestroyed())
+			{
+				GTrackedResourceScanners.RemoveAtSwap(i);
+				continue;
+			}
+			SyncSingleResourceScanner(ResourceScanner);
+		}
+
+		for (int32 i = GTrackedPlayerCharacters.Num() - 1; i >= 0; --i)
+		{
+			AFGCharacterPlayer* Player = GTrackedPlayerCharacters[i].Get();
+			if (!IsValid(Player) || !IsValid(Player->GetWorld()) || Player->IsActorBeingDestroyed())
+			{
+				GTrackedPlayerCharacters.RemoveAtSwap(i);
+				continue;
+			}
+			SyncSinglePlayerHands(Player);
+		}
+
+		for (int32 i = GTrackedCustomizationLockers.Num() - 1; i >= 0; --i)
+		{
+			AFGCustomizationLocker* Locker = GTrackedCustomizationLockers[i].Get();
+			if (!IsValid(Locker) || !IsValid(Locker->GetWorld()) || Locker->IsActorBeingDestroyed())
+			{
+				GTrackedCustomizationLockers.RemoveAtSwap(i);
+				continue;
+			}
+			SyncSingleCustomizationLocker(Locker);
+		}
+
+		for (int32 i = GTrackedHoverPacks.Num() - 1; i >= 0; --i)
+		{
+			AFGHoverPack* HoverPack = GTrackedHoverPacks[i].Get();
+			if (!IsValid(HoverPack) || !IsValid(HoverPack->GetWorld()) || HoverPack->IsActorBeingDestroyed())
+			{
+				GTrackedHoverPacks.RemoveAtSwap(i);
+				continue;
+			}
+			SyncSingleHoverPack1P(HoverPack);
+		}
+
+		for (int32 i = GTrackedBoomBoxPlayers.Num() - 1; i >= 0; --i)
+		{
+			AFGBoomBoxPlayer* BoomBoxPlayer = GTrackedBoomBoxPlayers[i].Get();
+			if (!IsValid(BoomBoxPlayer) || !IsValid(BoomBoxPlayer->GetWorld()) || BoomBoxPlayer->IsActorBeingDestroyed())
+			{
+				GTrackedBoomBoxPlayers.RemoveAtSwap(i);
+				continue;
+			}
+			FFantisVisualPatcher::SyncSingleBoomBoxPlayer(BoomBoxPlayer);
+		}
+
+		for (int32 i = GTrackedArcaneArquebusWeapons.Num() - 1; i >= 0; --i)
+		{
+			AFGWeapon* Weapon = GTrackedArcaneArquebusWeapons[i].Get();
+			if (!IsValid(Weapon) || !IsValid(Weapon->GetWorld()) || Weapon->IsActorBeingDestroyed())
+			{
+				GTrackedArcaneArquebusWeapons.RemoveAtSwap(i);
+				continue;
+			}
+			SyncSingleArcaneArquebus(Weapon);
+		}
 	}
 
-	for (int32 i = GTrackedObjectScanners.Num() - 1; i >= 0; --i)
-	{
-		AFGObjectScanner* Scanner = GTrackedObjectScanners[i].Get();
-		if (!IsValid(Scanner) || !IsValid(Scanner->GetWorld()) || Scanner->IsActorBeingDestroyed())
-		{
-			GTrackedObjectScanners.RemoveAtSwap(i);
-			continue;
-		}
-		SyncSingleObjectScanner(Scanner, true);
-	}
-
-	for (int32 i = GTrackedResourceScanners.Num() - 1; i >= 0; --i)
-	{
-		AFGResourceScanner* ResourceScanner = GTrackedResourceScanners[i].Get();
-		if (!IsValid(ResourceScanner) || !IsValid(ResourceScanner->GetWorld()) || ResourceScanner->IsActorBeingDestroyed())
-		{
-			GTrackedResourceScanners.RemoveAtSwap(i);
-			continue;
-		}
-		SyncSingleResourceScanner(ResourceScanner);
-	}
-
-	for (int32 i = GTrackedPlayerCharacters.Num() - 1; i >= 0; --i)
-	{
-		AFGCharacterPlayer* Player = GTrackedPlayerCharacters[i].Get();
-		if (!IsValid(Player) || !IsValid(Player->GetWorld()) || Player->IsActorBeingDestroyed())
-		{
-			GTrackedPlayerCharacters.RemoveAtSwap(i);
-			continue;
-		}
-		SyncSinglePlayerHands(Player);
-	}
-
-	for (int32 i = GTrackedCustomizationLockers.Num() - 1; i >= 0; --i)
-	{
-		AFGCustomizationLocker* Locker = GTrackedCustomizationLockers[i].Get();
-		if (!IsValid(Locker) || !IsValid(Locker->GetWorld()) || Locker->IsActorBeingDestroyed())
-		{
-			GTrackedCustomizationLockers.RemoveAtSwap(i);
-			continue;
-		}
-		SyncSingleCustomizationLocker(Locker);
-	}
-
-	for (int32 i = GTrackedHoverPacks.Num() - 1; i >= 0; --i)
-	{
-		AFGHoverPack* HoverPack = GTrackedHoverPacks[i].Get();
-		if (!IsValid(HoverPack) || !IsValid(HoverPack->GetWorld()) || HoverPack->IsActorBeingDestroyed())
-		{
-			GTrackedHoverPacks.RemoveAtSwap(i);
-			continue;
-		}
-		SyncSingleHoverPack1P(HoverPack);
-	}
-
-	for (int32 i = GTrackedBoomBoxPlayers.Num() - 1; i >= 0; --i)
-	{
-		AFGBoomBoxPlayer* BoomBoxPlayer = GTrackedBoomBoxPlayers[i].Get();
-		if (!IsValid(BoomBoxPlayer) || !IsValid(BoomBoxPlayer->GetWorld()) || BoomBoxPlayer->IsActorBeingDestroyed())
-		{
-			GTrackedBoomBoxPlayers.RemoveAtSwap(i);
-			continue;
-		}
-		FFantisVisualPatcher::SyncSingleBoomBoxPlayer(BoomBoxPlayer);
-	}
-
+	// Keep Arcane Grimoire (cast sigil, light pulse, hand-orb throw/reload halo) at full native FPS!
 	for (int32 i = GTrackedNobeliskWeapons.Num() - 1; i >= 0; --i)
 	{
 		AFGWeapon* Weapon = GTrackedNobeliskWeapons[i].Get();
@@ -8874,17 +8996,6 @@ bool TickVisualAnimations(float DeltaTime)
 			continue;
 		}
 		FFantisVisualPatcher::SyncSingleNobeliskWeapon(Weapon);
-	}
-
-	for (int32 i = GTrackedArcaneArquebusWeapons.Num() - 1; i >= 0; --i)
-	{
-		AFGWeapon* Weapon = GTrackedArcaneArquebusWeapons[i].Get();
-		if (!IsValid(Weapon) || !IsValid(Weapon->GetWorld()) || Weapon->IsActorBeingDestroyed())
-		{
-			GTrackedArcaneArquebusWeapons.RemoveAtSwap(i);
-			continue;
-		}
-		SyncSingleArcaneArquebus(Weapon);
 	}
 
 	TickSpellVfx(Dt);
@@ -12438,6 +12549,43 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 		{
 			ClearWyvernHatcherCoreState(CleanupWorld);
 		});
+	GCreatureActionStartAnimInternalHandle = SUBSCRIBE_METHOD(
+		UFGCreatureActionAnimatedBase::StartActionAnimation_Internal,
+		[](auto& Scope, UFGCreatureActionAnimatedBase* Self, UAnimMontage* Montage, bool bStopOtherMontages)
+		{
+			if (IsValid(Montage))
+			{
+				return;
+			}
+			if (UFGCreatureActionAnimated* AnimAction = Cast<UFGCreatureActionAnimated>(Self))
+			{
+				if (IsValid(AnimAction->mActionMontage))
+				{
+					Scope(Self, AnimAction->mActionMontage, bStopOtherMontages);
+					return;
+				}
+			}
+			// Guard vanilla BindAnimNotifyDelegate(nullptr, true) against 0x160 AV if an unreplicated/missing montage arrives over RPC.
+			Scope.Cancel();
+		});
+	GCreatureActionStopAnimInternalHandle = SUBSCRIBE_METHOD(
+		UFGCreatureActionAnimatedBase::StopActionAnimation_Internal,
+		[](auto& Scope, UFGCreatureActionAnimatedBase* Self, UAnimMontage* Montage)
+		{
+			if (IsValid(Montage))
+			{
+				return;
+			}
+			if (UFGCreatureActionAnimated* AnimAction = Cast<UFGCreatureActionAnimated>(Self))
+			{
+				if (IsValid(AnimAction->mActionMontage))
+				{
+					Scope(Self, AnimAction->mActionMontage);
+					return;
+				}
+			}
+			Scope.Cancel();
+		});
 
 #if !UE_SERVER
 	if (!IsRunningDedicatedServer())
@@ -13010,6 +13158,8 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 				ClearWyvernHatcherState(CleanupWorld);
 				ClearTemporalLeechField(CleanupWorld);
 				ClearWindmillRangeSpheres(CleanupWorld);
+				GCrashSiteMeshClassifyCache.Reset();
+				GCrashSiteDebrisMeshMap.Reset();
 				if (GActiveFinale.World.Get() == CleanupWorld || CleanupWorld == nullptr)
 				{
 					FFantisVisualPatcher::StopPhase5GrandFinale();
@@ -13181,6 +13331,16 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		{
 			FWorldDelegates::OnWorldCleanup.Remove(GServerFaunaWorldCleanupHandle);
 			GServerFaunaWorldCleanupHandle.Reset();
+		}
+		if (GCreatureActionStartAnimInternalHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(UFGCreatureActionAnimatedBase::StartActionAnimation_Internal, GCreatureActionStartAnimInternalHandle);
+			GCreatureActionStartAnimInternalHandle.Reset();
+		}
+		if (GCreatureActionStopAnimInternalHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(UFGCreatureActionAnimatedBase::StopActionAnimation_Internal, GCreatureActionStopAnimInternalHandle);
+			GCreatureActionStopAnimInternalHandle.Reset();
 		}
 
 #if !UE_SERVER
@@ -14510,6 +14670,31 @@ UAnimMontage* BuildAttackMontageWithNotifies(
 	return Montage;
 }
 
+UAnimMontage* LoadOrBuildAttackMontage(
+	const TCHAR* CookedMontagePath,
+	const TCHAR* FallbackSeqPath,
+	const float PlayRate,
+	const int32 LoopCount,
+	std::initializer_list<float> TriggerTimesSec)
+{
+	if (UAnimMontage* Cooked = LoadObject<UAnimMontage>(nullptr, CookedMontagePath))
+	{
+		FFantisFactoryModule::KeepAssetAlive(Cooked);
+		for (const FAnimNotifyEvent& Ev : Cooked->Notifies)
+		{
+			if (IsValid(Ev.Notify))
+			{
+				FFantisFactoryModule::KeepAssetAlive(Ev.Notify);
+			}
+		}
+		return Cooked;
+	}
+	UE_LOG(LogFantisFactory, Warning,
+		TEXT("SpitterDrakes: Cooked montage '%s' not found (outdated FantisFactoryFauna?); falling back to dynamic montage."),
+		CookedMontagePath);
+	return BuildAttackMontageWithNotifies(FallbackSeqPath, PlayRate, LoopCount, TriggerTimesSec);
+}
+
 bool EnsureDrakeAndHydraAssetsLoaded()
 {
 	if (!GCachedDrakeMesh.IsValid())
@@ -14567,37 +14752,43 @@ bool EnsureDrakeAndHydraAssetsLoaded()
 
 	if (!GCachedDrakeSpitMontage.IsValid())
 	{
-		GCachedDrakeSpitMontage = BuildAttackMontageWithNotifies(
+		GCachedDrakeSpitMontage = LoadOrBuildAttackMontage(
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/AM_FF_Drake_Spit.AM_FF_Drake_Spit"),
 			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_Spit.A_FF_Drake_Spit"),
 			1.0f, 1, { 0.42f });
 	}
 	if (!GCachedDrakeRapidMontage.IsValid())
 	{
-		GCachedDrakeRapidMontage = BuildAttackMontageWithNotifies(
+		GCachedDrakeRapidMontage = LoadOrBuildAttackMontage(
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/AM_FF_Drake_Rapid.AM_FF_Drake_Rapid"),
 			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_Spit.A_FF_Drake_Spit"),
 			1.55f, 3, { 0.27f, 0.91f, 1.56f });
 	}
 	if (!GCachedDrakeMeleeMontage.IsValid())
 	{
-		GCachedDrakeMeleeMontage = BuildAttackMontageWithNotifies(
+		GCachedDrakeMeleeMontage = LoadOrBuildAttackMontage(
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/AM_FF_Drake_Melee.AM_FF_Drake_Melee"),
 			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_Melee.A_FF_Drake_Melee"),
 			1.15f, 1, { 0.45f });
 	}
 	if (!GCachedHydraSpitComboMontage.IsValid())
 	{
-		GCachedHydraSpitComboMontage = BuildAttackMontageWithNotifies(
+		GCachedHydraSpitComboMontage = LoadOrBuildAttackMontage(
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/AM_FF_Hydra_SpitCombo.AM_FF_Hydra_SpitCombo"),
 			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_SpitCombo.A_FF_Hydra_SpitCombo"),
 			1.0f, 1, { 0.32f, 0.68f, 1.04f });
 	}
 	if (!GCachedHydraBreathMontage.IsValid())
 	{
-		GCachedHydraBreathMontage = BuildAttackMontageWithNotifies(
+		GCachedHydraBreathMontage = LoadOrBuildAttackMontage(
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/AM_FF_Hydra_SpreadBreath.AM_FF_Hydra_SpreadBreath"),
 			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_SpreadBreath.A_FF_Hydra_SpreadBreath"),
 			1.65f, 1, { 0.78f });
 	}
 	if (!GCachedHydraMeleeMontage.IsValid())
 	{
-		GCachedHydraMeleeMontage = BuildAttackMontageWithNotifies(
+		GCachedHydraMeleeMontage = LoadOrBuildAttackMontage(
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/AM_FF_Hydra_Melee.AM_FF_Hydra_Melee"),
 			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_Melee.A_FF_Hydra_Melee"),
 			1.15f, 1, { 0.42f });
 	}
@@ -15391,19 +15582,16 @@ bool EnsureWyvernHatcherAssetsLoaded()
 
 void TickWyvernHatcherSweep(const float Dt)
 {
+	// Live AFGCrabHatcher actors are already caught by AFGCreature::BeginPlay,
+	// AFGCrabHatcher::SpawnBabyCrab, ApplyWyvernHatcherOverrides, and LevelAddedToWorld.
+	// Only prune stale weak refs on a 5-second cadence (no periodic full-world TActorIterator!).
 	GWyvernHatcherSweepAccum += Dt;
-	if (GWyvernHatcherSweepAccum < 0.75f)
+	if (GWyvernHatcherSweepAccum < 5.0f)
 	{
 		return;
 	}
 	GWyvernHatcherSweepAccum = 0.0f;
 
-	if (!GEngine || !EnsureWyvernHatcherAssetsLoaded())
-	{
-		return;
-	}
-
-	// Prune stale weak refs
 	for (auto It = GPatchedWyvernHatchers.CreateIterator(); It; ++It)
 	{
 		if (!It->IsValid())
@@ -15420,24 +15608,6 @@ void TickWyvernHatcherSweep(const float Dt)
 				FFantisAudioPatcher::StopTrackedLoop(Comp, 0.0f);
 			}
 			It.RemoveCurrent();
-		}
-	}
-
-	for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
-	{
-		UWorld* World = Ctx.World();
-		if (!IsValid(World) || !World->IsGameWorld())
-		{
-			continue;
-		}
-		for (TActorIterator<AFGCrabHatcher> It(World); It; ++It)
-		{
-			AFGCrabHatcher* Hatcher = *It;
-			if (!IsValid(Hatcher) || GPatchedWyvernHatchers.Contains(Hatcher))
-			{
-				continue;
-			}
-			PatchSingleLiveWyvernHatcher(Hatcher);
 		}
 	}
 }
@@ -16880,7 +17050,9 @@ void TickTemporalLeechField()
 		return;
 	}
 
-	if ((NowWall - GTemporalLeechField.LastSweepWallSec) >= 2.5)
+	// One-shot initial sweep per GameWorld; newly spawned/streamed pickups register via
+	// AFGItemPickup::BeginPlay and SweepLevelCrashSitesAndPickups (LevelAddedToWorld) with zero periodic world scan.
+	if (GTemporalLeechField.LastSweepWallSec < 0.0)
 	{
 		GTemporalLeechField.LastSweepWallSec = NowWall;
 		SweepWorldTemporalLeeches(GameWorld);
@@ -17183,22 +17355,27 @@ void TickWindmillRangeSpheres()
 	}
 
 	// Only show Windmill crowding orbs while the local player is actively placing a Windmill.
+	// Direct O(1) lookup via BuildGun state (never full-world TActorIterator<AFGHologram> at 90 Hz!).
 	const AFGHologram* ActiveWindmillHolo = nullptr;
 	float ActiveHoloRadiusCm = 2800.0f;
-	for (TActorIterator<AFGHologram> It(GameWorld); It; ++It)
+	if (AFGCharacterPlayer* LocalPlayer = Cast<AFGCharacterPlayer>(LocalPC->GetPawn()); IsValid(LocalPlayer))
 	{
-		const AFGHologram* Holo = *It;
-		if (!IsValid(Holo) || Holo->IsActorBeingDestroyed() || Holo->IsHidden())
+		if (AFGBuildGun* BuildGun = LocalPlayer->GetBuildGun(); IsValid(BuildGun))
 		{
-			continue;
-		}
-		const UClass* BuildCls = Holo->GetBuildClass();
-		if (BuildCls && BuildCls->IsChildOf(AFFBuildableWindmill::StaticClass()))
-		{
-			ActiveWindmillHolo = Holo;
-			const AFFBuildableWindmill* MillCDO = Cast<AFFBuildableWindmill>(BuildCls->GetDefaultObject());
-			ActiveHoloRadiusCm = MillCDO ? MillCDO->GetWindmillSpacingRadiusCm() : 2800.0f;
-			break;
+			if (const UFGBuildGunStateBuild* BuildState = Cast<UFGBuildGunStateBuild>(BuildGun->GetCurrentState()))
+			{
+				if (const AFGHologram* Holo = BuildState->GetHologram();
+					IsValid(Holo) && !Holo->IsActorBeingDestroyed() && !Holo->IsHidden())
+				{
+					const UClass* BuildCls = Holo->GetBuildClass();
+					if (BuildCls && BuildCls->IsChildOf(AFFBuildableWindmill::StaticClass()))
+					{
+						ActiveWindmillHolo = Holo;
+						const AFFBuildableWindmill* MillCDO = Cast<AFFBuildableWindmill>(BuildCls->GetDefaultObject());
+						ActiveHoloRadiusCm = MillCDO ? MillCDO->GetWindmillSpacingRadiusCm() : 2800.0f;
+					}
+				}
+			}
 		}
 	}
 
@@ -24696,6 +24873,15 @@ void FFantisVisualPatcher::SyncSingleNobeliskWeapon(AFGWeapon* Weapon)
 	{
 		return;
 	}
+	FGrimoireVfxState& VfxState = GGrimoireVfxStates.FindOrAdd(Weapon);
+	const bool bEquippedNow = Weapon->IsEquipped() && !Weapon->IsHidden();
+	if (!bEquippedNow && !VfxState.bWasEquipped)
+	{
+		VfxState.LastTickSec = FPlatformTime::Seconds();
+		return;
+	}
+	VfxState.bWasEquipped = bEquippedNow;
+
 	if (IsValid(Weapon->mEjectMagazineMesh))
 	{
 		if (Weapon->mEjectMagazineMesh->bRenderInMainPass)
@@ -24734,7 +24920,6 @@ void FFantisVisualPatcher::SyncSingleNobeliskWeapon(AFGWeapon* Weapon)
 	const EFantisSpellElement Element = ResolveSpellElementFromHint(Hint);
 	const FFantisSpellElementStyle Style = GetSpellElementStyle(Element);
 	const double NowSec = FPlatformTime::Seconds();
-	FGrimoireVfxState& VfxState = GGrimoireVfxStates.FindOrAdd(Weapon);
 	const float Dt = (VfxState.LastTickSec > 0.0)
 		? FMath::Clamp(static_cast<float>(NowSec - VfxState.LastTickSec), 0.0f, 0.05f)
 		: 0.0f;
@@ -24807,30 +24992,39 @@ void FFantisVisualPatcher::SyncSingleNobeliskWeapon(AFGWeapon* Weapon)
 		TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_RuneHalo.SM_FF_Spell_RuneHalo"),
 		GCachedSpellRuneHaloMesh);
 
-	// Left-hand Arcane Grimoire floating cast sigil & elemental glow light.
+	// Left-hand Arcane Grimoire floating cast sigil & elemental glow light (cached pointers -> zero per-frame GetComponents).
 	const FName GrimoireTag(TEXT("FF_AlchemicalDetonatorMesh"));
-	UStaticMeshComponent* GrimoireSMC = nullptr;
-	TArray<UStaticMeshComponent*> WeaponSMCs;
-	Weapon->GetComponents<UStaticMeshComponent>(WeaponSMCs);
-	for (UStaticMeshComponent* Candidate : WeaponSMCs)
+	UStaticMeshComponent* GrimoireSMC = VfxState.CachedGrimoireSMC.Get();
+	if (!IsValid(GrimoireSMC))
 	{
-		if (IsValid(Candidate) && Candidate->ComponentTags.Contains(GrimoireTag))
+		TInlineComponentArray<UStaticMeshComponent*, 8> WeaponSMCs;
+		Weapon->GetComponents<UStaticMeshComponent>(WeaponSMCs);
+		for (UStaticMeshComponent* Candidate : WeaponSMCs)
 		{
-			GrimoireSMC = Candidate;
-			break;
+			if (IsValid(Candidate) && Candidate->ComponentTags.Contains(GrimoireTag))
+			{
+				GrimoireSMC = Candidate;
+				VfxState.CachedGrimoireSMC = GrimoireSMC;
+				break;
+			}
 		}
 	}
 	if (IsValid(GrimoireSMC) && IsValid(HaloMesh))
 	{
 		const FName SigilTag(TEXT("FF_GrimoireCastSigil"));
-		UStaticMeshComponent* SigilSMC = FindTaggedChildSMC(GrimoireSMC, SigilTag);
+		UStaticMeshComponent* SigilSMC = VfxState.CachedSigilSMC.Get();
 		if (!IsValid(SigilSMC))
 		{
-			SigilSMC = CreateSpellVfxStaticMeshComp(Weapon, GrimoireSMC, SigilTag, HaloMesh, Style.PrimaryMat);
-			if (IsValid(SigilSMC))
+			SigilSMC = FindTaggedChildSMC(GrimoireSMC, SigilTag);
+			if (!IsValid(SigilSMC))
 			{
-				SigilSMC->SetRelativeLocation(FVector(0.0f, 0.0f, 16.0f));
+				SigilSMC = CreateSpellVfxStaticMeshComp(Weapon, GrimoireSMC, SigilTag, HaloMesh, Style.PrimaryMat);
+				if (IsValid(SigilSMC))
+				{
+					SigilSMC->SetRelativeLocation(FVector(0.0f, 0.0f, 16.0f));
+				}
 			}
+			VfxState.CachedSigilSMC = SigilSMC;
 		}
 		if (IsValid(SigilSMC))
 		{
@@ -24847,31 +25041,35 @@ void FFantisVisualPatcher::SyncSingleNobeliskWeapon(AFGWeapon* Weapon)
 		}
 
 		const FName CastLightTag(TEXT("FF_GrimoireCastLight"));
-		UPointLightComponent* CastLight = nullptr;
-		for (USceneComponent* Child : GrimoireSMC->GetAttachChildren())
-		{
-			if (UPointLightComponent* Candidate = Cast<UPointLightComponent>(Child))
-			{
-				if (Candidate->ComponentTags.Contains(CastLightTag))
-				{
-					CastLight = Candidate;
-					break;
-				}
-			}
-		}
+		UPointLightComponent* CastLight = VfxState.CachedCastLight.Get();
 		if (!IsValid(CastLight))
 		{
-			CastLight = CreateSpellVfxPointLight(
-				Weapon,
-				GrimoireSMC,
-				CastLightTag,
-				Style.LightColor,
-				200.0f,
-				2.0f);
-			if (IsValid(CastLight))
+			for (USceneComponent* Child : GrimoireSMC->GetAttachChildren())
 			{
-				CastLight->SetRelativeLocation(FVector(0.0f, 0.0f, 20.0f));
+				if (UPointLightComponent* Candidate = Cast<UPointLightComponent>(Child))
+				{
+					if (Candidate->ComponentTags.Contains(CastLightTag))
+					{
+						CastLight = Candidate;
+						break;
+					}
+				}
 			}
+			if (!IsValid(CastLight))
+			{
+				CastLight = CreateSpellVfxPointLight(
+					Weapon,
+					GrimoireSMC,
+					CastLightTag,
+					Style.LightColor,
+					200.0f,
+					2.0f);
+				if (IsValid(CastLight))
+				{
+					CastLight->SetRelativeLocation(FVector(0.0f, 0.0f, 20.0f));
+				}
+			}
+			VfxState.CachedCastLight = CastLight;
 		}
 
 		const bool bShowGrimoire = Weapon->IsEquipped()
@@ -24893,6 +25091,7 @@ void FFantisVisualPatcher::SyncSingleNobeliskWeapon(AFGWeapon* Weapon)
 
 	// Keep at most one active hand orb attached to MagSkel; destroy any orphaned/ejected duplicates across Weapon.
 	UStaticMeshComponent* PartSMC = IsValid(MagSkel) ? FindTaggedChildSMC(MagSkel, PartTag) : nullptr;
+	TInlineComponentArray<UStaticMeshComponent*, 8> WeaponSMCs;
 	Weapon->GetComponents<UStaticMeshComponent>(WeaponSMCs);
 	for (UStaticMeshComponent* Comp : WeaponSMCs)
 	{
@@ -24916,7 +25115,6 @@ void FFantisVisualPatcher::SyncSingleNobeliskWeapon(AFGWeapon* Weapon)
 		}
 	}
 	UStaticMeshComponent* ActiveOrbHaloSMC = IsValid(PartSMC) ? FindTaggedChildSMC(PartSMC, OrbHaloTag) : nullptr;
-	Weapon->GetComponents<UStaticMeshComponent>(WeaponSMCs);
 	for (UStaticMeshComponent* Comp : WeaponSMCs)
 	{
 		if (!IsValid(Comp))
@@ -28263,14 +28461,27 @@ void FFantisVisualPatcher::SweepLevelCrashSitesAndPickups(ULevel* Level, UWorld*
 #if !UE_SERVER
 			if (!IsRunningDedicatedServer())
 			{
-				if (AFGItemPickup_Spawnable* Pickup = Cast<AFGItemPickup_Spawnable>(Actor))
+				if (AFGItemPickup* AnyPickup = Cast<AFGItemPickup>(Actor))
 				{
-					OnItemPickupSpawnableBeginPlay(Pickup);
-					++PatchedPickups;
+					RegisterWildTemporalLeechIfApplicable(AnyPickup);
+					if (AFGItemPickup_Spawnable* Pickup = Cast<AFGItemPickup_Spawnable>(AnyPickup))
+					{
+						OnItemPickupSpawnableBeginPlay(Pickup);
+						++PatchedPickups;
+					}
 					continue;
 				}
 			}
 #endif
+			// Fast-skip classes that never carry world crash-site DropPod / Spaceship_Debris static meshes.
+			if (Actor->IsA<AFGBuildable>()
+				|| Actor->IsA<APawn>()
+				|| Actor->IsA<ALight>()
+				|| Actor->IsA<AVolume>()
+				|| Actor->IsA<AInfo>())
+			{
+				continue;
+			}
 			PatchedStaticMeshes += PatchCrashSiteStaticMeshesOnActor(Actor, CrashVesselMesh);
 		}
 	}

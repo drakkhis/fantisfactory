@@ -11,6 +11,12 @@
 #include "FGHealthComponent.h"
 #include "FantisAudioPatcher.h"
 #include "FantisFactoryModule.h"
+#if WITH_EDITOR
+#include "AssetRegistry/AssetRegistryModule.h"
+#include "FGAnimNotify_Attack.h"
+#include "Misc/PackageName.h"
+#include "UObject/SavePackage.h"
+#endif
 
 namespace
 {
@@ -746,3 +752,175 @@ bool FFFDrakeAnimInstanceProxy::Evaluate(FPoseContext& Output)
 	SanitizeOutputPose();
 	return true;
 }
+
+#if WITH_EDITOR
+int32 UFFDrakeAnimInstance::BuildAndSaveCookedAttackMontages()
+{
+	struct FMontageBuildSpec
+	{
+		const TCHAR* PackagePath;
+		const TCHAR* AssetName;
+		const TCHAR* SeqPath;
+		float PlayRate;
+		int32 LoopCount;
+		TArray<float> TriggerTimes;
+	};
+
+	const TArray<FMontageBuildSpec> Specs = {
+		{
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/AM_FF_Drake_Spit"),
+			TEXT("AM_FF_Drake_Spit"),
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_Spit.A_FF_Drake_Spit"),
+			1.0f, 1, { 0.42f }
+		},
+		{
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/AM_FF_Drake_Rapid"),
+			TEXT("AM_FF_Drake_Rapid"),
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_Spit.A_FF_Drake_Spit"),
+			1.55f, 3, { 0.27f, 0.91f, 1.56f }
+		},
+		{
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/AM_FF_Drake_Melee"),
+			TEXT("AM_FF_Drake_Melee"),
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Drake_Melee.A_FF_Drake_Melee"),
+			1.15f, 1, { 0.45f }
+		},
+		{
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/AM_FF_Hydra_SpitCombo"),
+			TEXT("AM_FF_Hydra_SpitCombo"),
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_SpitCombo.A_FF_Hydra_SpitCombo"),
+			1.0f, 1, { 0.32f, 0.68f, 1.04f }
+		},
+		{
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/AM_FF_Hydra_SpreadBreath"),
+			TEXT("AM_FF_Hydra_SpreadBreath"),
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_SpreadBreath.A_FF_Hydra_SpreadBreath"),
+			1.65f, 1, { 0.78f }
+		},
+		{
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/AM_FF_Hydra_Melee"),
+			TEXT("AM_FF_Hydra_Melee"),
+			TEXT("/FantisFactoryFauna/Creatures/Drakes/Animations/A_FF_Hydra_Melee.A_FF_Hydra_Melee"),
+			1.15f, 1, { 0.42f }
+		},
+	};
+
+	int32 SavedCount = 0;
+	for (const FMontageBuildSpec& Spec : Specs)
+	{
+		UAnimSequence* Seq = LoadObject<UAnimSequence>(nullptr, Spec.SeqPath);
+		if (!IsValid(Seq))
+		{
+			UE_LOG(LogFantisFactory, Error, TEXT("BuildAndSaveCookedAttackMontages: Failed to load AnimSequence '%s'."), Spec.SeqPath);
+			continue;
+		}
+		USkeleton* Skel = Seq->GetSkeleton();
+		if (!IsValid(Skel))
+		{
+			UE_LOG(LogFantisFactory, Error, TEXT("BuildAndSaveCookedAttackMontages: AnimSequence '%s' has no Skeleton."), Spec.SeqPath);
+			continue;
+		}
+
+		UPackage* Pkg = CreatePackage(Spec.PackagePath);
+		if (!IsValid(Pkg))
+		{
+			UE_LOG(LogFantisFactory, Error, TEXT("BuildAndSaveCookedAttackMontages: Failed to create package '%s'."), Spec.PackagePath);
+			continue;
+		}
+		Pkg->FullyLoad();
+
+		UAnimMontage* Montage = FindObject<UAnimMontage>(Pkg, Spec.AssetName);
+		const bool bCreatedNew = !IsValid(Montage);
+		if (bCreatedNew)
+		{
+			Montage = NewObject<UAnimMontage>(Pkg, FName(Spec.AssetName), RF_Public | RF_Standalone);
+		}
+		if (!IsValid(Montage))
+		{
+			UE_LOG(LogFantisFactory, Error, TEXT("BuildAndSaveCookedAttackMontages: Failed to construct UAnimMontage '%s'."), Spec.AssetName);
+			continue;
+		}
+
+		Montage->SetSkeleton(Skel);
+		if (Montage->SlotAnimTracks.Num() == 0)
+		{
+			Montage->SlotAnimTracks.AddDefaulted();
+		}
+		Montage->SlotAnimTracks.SetNum(1);
+		FSlotAnimationTrack& Track = Montage->SlotAnimTracks[0];
+		Track.SlotName = FName(TEXT("AttackSlot"));
+		Track.AnimTrack.AnimSegments.Reset();
+
+		FAnimSegment NewSeg;
+		NewSeg.SetAnimReference(Seq, true);
+		NewSeg.AnimPlayRate = Spec.PlayRate;
+		NewSeg.LoopingCount = Spec.LoopCount;
+		Track.AnimTrack.AnimSegments.Add(NewSeg);
+
+		const float MontageLen = FMath::Max(NewSeg.GetLength(), 0.05f);
+		Montage->SetCompositeLength(MontageLen);
+		static_cast<UAnimCompositeBase*>(Montage)->UpdateCommonTargetFrameRate();
+
+		Montage->CompositeSections.Reset();
+		FCompositeSection DefaultSection;
+		DefaultSection.SectionName = FName(TEXT("Default"));
+		DefaultSection.Link(Montage, 0.0f);
+		DefaultSection.SetTime(0.0f);
+		Montage->CompositeSections.Add(DefaultSection);
+
+		Montage->BlendIn.SetBlendTime(0.14f);
+		Montage->BlendOut.SetBlendTime(0.18f);
+		Montage->BlendOutTriggerTime = -1.0f;
+
+		Montage->AnimNotifyTracks.Reset();
+		Montage->AnimNotifyTracks.Add(FAnimNotifyTrack(FName(TEXT("Attack")), FLinearColor::Yellow));
+		Montage->Notifies.Reset();
+
+		for (const float T : Spec.TriggerTimes)
+		{
+			UFGAnimNotify_Attack* AttackNotify = NewObject<UFGAnimNotify_Attack>(Montage);
+			FAnimNotifyEvent NewEvent;
+			const float ClampedT = FMath::Clamp(T, 0.02f, FMath::Max(MontageLen - 0.02f, 0.05f));
+			NewEvent.Link(Montage, ClampedT);
+			NewEvent.TriggerTimeOffset = 0.0f;
+			NewEvent.TriggerWeightThreshold = 0.0001f;
+			NewEvent.NotifyName = FName(TEXT("FGAnimNotify_Attack"));
+			NewEvent.Notify = AttackNotify;
+			NewEvent.MontageTickType = EMontageNotifyTickType::Queued;
+			NewEvent.TrackIndex = 0;
+			Montage->Notifies.Add(NewEvent);
+		}
+
+		Montage->RefreshCacheData();
+		Montage->PostEditChange();
+		Montage->MarkPackageDirty();
+		if (bCreatedNew)
+		{
+			FAssetRegistryModule::AssetCreated(Montage);
+		}
+
+		const FString PackageFilename = FPackageName::LongPackageNameToFilename(
+			Spec.PackagePath, FPackageName::GetAssetPackageExtension());
+		FSavePackageArgs SaveArgs;
+		SaveArgs.TopLevelFlags = RF_Public | RF_Standalone;
+		SaveArgs.Error = GError;
+		const bool bSaved = UPackage::SavePackage(Pkg, Montage, *PackageFilename, SaveArgs);
+		UE_LOG(LogFantisFactory, Log,
+			TEXT("BuildAndSaveCookedAttackMontages: %s '%s' (SeqLen=%.3fs, PlayRate=%.2f, Loops=%d, MontageLen=%.3fs, Notifies=%d) -> %s"),
+			bSaved ? TEXT("SAVED") : TEXT("FAILED"),
+			Spec.AssetName,
+			Seq->GetPlayLength(),
+			Spec.PlayRate,
+			Spec.LoopCount,
+			MontageLen,
+			Montage->Notifies.Num(),
+			*PackageFilename);
+		if (bSaved)
+		{
+			++SavedCount;
+		}
+	}
+
+	return SavedCount;
+}
+#endif
