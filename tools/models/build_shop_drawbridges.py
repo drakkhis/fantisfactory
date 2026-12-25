@@ -153,7 +153,7 @@ def _add_side_crank_gear(
 # =============================================================================
 
 def _build_wood_frame(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
-    """SM_FF_Drawbridge_Wood_Frame: Oak trestle gatehouse, stone plinths, far timber abutment."""
+    """SM_FF_Drawbridge_Wood_Frame: Oak trestle gatehouse & stone plinths (clean far edge for seamless 32m pairing)."""
     oak = mats["M_FF_WarmOak"]
     timber = mats["M_FF_TimberPlanks"]
     dark_wood = mats["M_FF_Mahogany"]
@@ -230,22 +230,11 @@ def _build_wood_frame(mats: dict[str, bpy.types.Material], col: bpy.types.Collec
         parts.append(sc.part(f"WF_CrestPlate_{sx_lbl}", mp.bm_box((sx, 0.0, 6.50), (0.06, 0.96, 0.56)), iron, col, 0.008))
         parts.append(sc.part(f"WF_CrestBoss_{sx_lbl}", mp.bm_cylinder((sx + (0.03 if sx > -7.4 else -0.03), 0.0, 6.50), 0.20, 0.06, 10, "X"), brass, col, 0.0))
 
-    # 4. Far-Bank Landing Abutment (X=[+7.76..+8.00], Y=[-4..4], Z=[-0.50..+0.50])
-    parts.append(sc.part("WF_FarStoneBase", mp.bm_box((7.88, 0.0, -0.14), (0.24, 8.00, 0.72)), stone, col, 0.010))
-    parts.append(sc.part("WF_FarTimberSill", mp.bm_box((7.88, 0.0, 0.36), (0.24, 8.00, 0.28)), timber, col, 0.010))
-    parts.append(sc.part("WF_FarStriker", mp.bm_box((7.78, 0.0, 0.48), (0.06, 6.84, 0.05)), iron, col, 0.004))
-    for side in (-1.0, 1.0):
-        s = "L" if side < 0 else "R"
-        by = side * 3.74
-        parts.append(sc.part(f"WF_Bollard_{s}", mp.bm_box((7.82, by, 0.96), (0.34, 0.34, 0.92)), oak, col, 0.012))
-        parts.append(sc.part(f"WF_BollardBand_{s}", mp.bm_box((7.82, by, 1.24), (0.38, 0.38, 0.09)), iron, col, 0.004))
-        parts.append(sc.part(f"WF_BollardCap_{s}", mp.bm_cylinder((7.82, by, 1.48), 0.14, 0.14, 8, "Z", radius2=0.05), brass, col, 0.0))
-
     return parts
 
 
 def _build_wood_leaf(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
-    """SM_FF_Drawbridge_Wood_Leaf: Origin at hinge pivot (-7.10, 0, +0.15). X=[0..14.86], |Y|<=3.36, Z=[-0.58..+0.50]."""
+    """SM_FF_Drawbridge_Wood_Leaf: Origin at hinge pivot (-7.10, 0, +0.15). X=[0..15.10], |Y|<=3.36, Z=[-0.58..+0.50]."""
     oak = mats["M_FF_WarmOak"]
     timber = mats["M_FF_TimberPlanks"]
     dark_wood = mats["M_FF_Mahogany"]
@@ -253,9 +242,9 @@ def _build_wood_leaf(mats: dict[str, bpy.types.Material], col: bpy.types.Collect
     brass = mats["M_FF_Brass"]
     parts: list[bpy.types.Object] = []
 
-    # 1. Flush Oak Plank Roadway Deck (top Z_leaf = +0.35 -> Actor Z = +0.50 m!)
+    # 1. Flush Oak Plank Roadway Deck (top Z_leaf = +0.35 -> Actor Z = +0.50 m, tip flush at X_world = +8.00 m!)
     # Built as 6 longitudinal modular deck bay slabs framed by transverse iron wear strips
-    bay_len = 14.86 / 6.0
+    bay_len = 15.10 / 6.0
     for i in range(6):
         cx = (i + 0.5) * bay_len
         parts.append(sc.part(f"WL_DeckBay_{i}", mp.bm_box((cx, 0.0, 0.17), (bay_len - 0.02, 6.54, 0.36)), timber, col, 0.012))
@@ -267,18 +256,18 @@ def _build_wood_leaf(mats: dict[str, bpy.types.Material], col: bpy.types.Collect
     for side in (-1.0, 1.0):
         s = "L" if side < 0 else "R"
         cy = side * 3.25
-        parts.append(sc.part(f"WL_Curb_{s}", mp.bm_box((7.43, cy, 0.24), (14.86, 0.22, 0.48)), oak, col, 0.012))
+        parts.append(sc.part(f"WL_Curb_{s}", mp.bm_box((7.55, cy, 0.24), (15.10, 0.22, 0.48)), oak, col, 0.012))
         # Riveted iron binding brackets along curb
-        for bx in (0.60, 2.80, 5.00, 7.10, 9.40, 11.80, 14.10):
+        for bx in (0.60, 2.80, 5.00, 7.10, 9.50, 11.95, 14.35):
             parts.append(sc.part(f"WL_CurbStrap_{s}_{bx}", mp.bm_box((bx, cy, 0.26), (0.16, 0.26, 0.52)), iron, col, 0.005))
 
     # 3. Heavy Underside Oak Stringers & Cross-Joists (dramatic visual when raised at 76 deg!)
     for sy in (-2.75, -0.95, 0.95, 2.75):
-        parts.append(sc.part(f"WL_Stringer_{sy}", mp.bm_box((7.40, sy, -0.24), (14.60, 0.34, 0.48)), dark_wood, col, 0.012))
-    for jx in (0.45, 2.40, 4.40, 6.40, 8.40, 10.40, 12.40, 14.35):
+        parts.append(sc.part(f"WL_Stringer_{sy}", mp.bm_box((7.52, sy, -0.24), (14.84, 0.34, 0.48)), dark_wood, col, 0.012))
+    for jx in (0.45, 2.45, 4.45, 6.45, 8.45, 10.45, 12.45, 14.55):
         parts.append(sc.part(f"WL_Joist_{jx}", mp.bm_box((jx, 0.0, -0.18), (0.28, 6.44, 0.32)), oak, col, 0.008))
     # Underside diagonal cross-braces
-    for bx0, bx1 in ((0.55, 4.30), (4.50, 8.30), (8.50, 12.30)):
+    for bx0, bx1 in ((0.55, 4.35), (4.55, 8.35), (8.55, 12.35)):
         parts.append(sc.part(f"WL_UnderDiagA_{bx0}", mp.bm_beam((bx0, -2.55, -0.32), (bx1, 2.55, -0.32), 0.16, 0.16), dark_wood, col, 0.006))
         parts.append(sc.part(f"WL_UnderDiagB_{bx0}", mp.bm_beam((bx0, 2.55, -0.32), (bx1, -2.55, -0.32), 0.16, 0.16), dark_wood, col, 0.006))
 
@@ -295,8 +284,8 @@ def _build_wood_leaf(mats: dict[str, bpy.types.Material], col: bpy.types.Collect
         parts.append(sc.part(f"WL_ChainRing_{s}", mp.bm_tube_ring((LEAF_CHAIN_X, ay, LEAF_CHAIN_Z + 0.04), 0.17, 0.10, 0.08, 12, "Y"), iron, col, 0.0))
         parts.append(sc.part(f"WL_ChainPin_{s}", mp.bm_cylinder((LEAF_CHAIN_X, ay, LEAF_CHAIN_Z + 0.04), 0.06, 0.24, 8, "Y"), brass, col, 0.0))
 
-    # 6. Far-End Beveled Iron Landing Lip
-    parts.append(sc.part("WL_FarLip", mp.bm_box((14.88, 0.0, 0.32), (0.14, 6.68, 0.07)), iron, col, 0.006))
+    # 6. Far-End Beveled Iron Landing Lip (outer edge at exact X_local = +15.10 m = X_world +8.00 m)
+    parts.append(sc.part("WL_FarLip", mp.bm_box((15.03, 0.0, 0.32), (0.14, 6.68, 0.07)), iron, col, 0.006))
 
     return parts
 
@@ -306,7 +295,7 @@ def _build_wood_leaf(mats: dict[str, bpy.types.Material], col: bpy.types.Collect
 # =============================================================================
 
 def _build_stone_frame(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
-    """SM_FF_Drawbridge_Stone_Frame: Crenellated ashlar castle gatehouse, gothic arch & far stone abutment."""
+    """SM_FF_Drawbridge_Stone_Frame: Crenellated ashlar castle gatehouse & gothic arch (clean far edge for seamless 32m pairing)."""
     stone = mats["M_FF_DressedStoneWall"]
     stone_deck = mats["M_FF_DressedStoneFoundation"]
     brick = mats["M_FF_CastleBrick"]
@@ -370,22 +359,11 @@ def _build_stone_frame(mats: dict[str, bpy.types.Material], col: bpy.types.Colle
         parts.append(sc.part(f"SF_CrestBack_{sx_lbl}", mp.bm_box((sx, 0.0, 6.82), (0.08, 1.38, 0.86)), iron, col, 0.010))
         parts.append(sc.part(f"SF_CrestShield_{sx_lbl}", mp.bm_box((sx + (0.04 if sx > -7.38 else -0.04), 0.0, 6.82), (0.08, 1.04, 0.68)), brass, col, 0.010))
 
-    # 4. Far-Bank Dressed-Stone Abutment (X=[+7.76..+8.00], Y=[-4..4], Z=[-0.50..+0.50])
-    parts.append(sc.part("SF_FarBase", mp.bm_box((7.88, 0.0, -0.15), (0.24, 8.00, 0.70)), brick, col, 0.010))
-    parts.append(sc.part("SF_FarSill", mp.bm_box((7.88, 0.0, 0.35), (0.24, 8.00, 0.30)), stone_deck, col, 0.010))
-    parts.append(sc.part("SF_FarStriker", mp.bm_box((7.78, 0.0, 0.48), (0.06, 6.84, 0.05)), iron, col, 0.004))
-    for side in (-1.0, 1.0):
-        s = "L" if side < 0 else "R"
-        by = side * 3.72
-        parts.append(sc.part(f"SF_FarPier_{s}", mp.bm_box((7.80, by, 1.02), (0.38, 0.46, 1.04)), stone, col, 0.014))
-        parts.append(sc.part(f"SF_FarCap_{s}", mp.bm_box((7.80, by, 1.58), (0.44, 0.52, 0.12)), brick, col, 0.010))
-        parts.append(sc.part(f"SF_FarFinial_{s}", mp.bm_cylinder((7.80, by, 1.78), 0.14, 0.28, 8, "Z", radius2=0.04), brass, col, 0.0))
-
     return parts
 
 
 def _build_stone_leaf(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
-    """SM_FF_Drawbridge_Stone_Leaf: Flagstone causeway slab framed in riveted iron chassis."""
+    """SM_FF_Drawbridge_Stone_Leaf: Flagstone causeway slab framed in riveted iron chassis (X=[0..15.10])."""
     stone_deck = mats["M_FF_DressedStoneFoundation"]
     stone_wall = mats["M_FF_DressedStoneWall"]
     iron = mats["M_FF_WroughtIron"]
@@ -393,8 +371,8 @@ def _build_stone_leaf(mats: dict[str, bpy.types.Material], col: bpy.types.Collec
     brass = mats["M_FF_Brass"]
     parts: list[bpy.types.Object] = []
 
-    # 1. Dressed Flagstone Causeway Deck (top Z_leaf = +0.35 -> Actor Z = +0.50 m!)
-    bay_len = 14.86 / 5.0
+    # 1. Dressed Flagstone Causeway Deck (top Z_leaf = +0.35 -> Actor Z = +0.50 m, tip flush at X_world = +8.00 m!)
+    bay_len = 15.10 / 5.0
     for i in range(5):
         cx = (i + 0.5) * bay_len
         parts.append(sc.part(f"SL_StoneSlab_{i}", mp.bm_box((cx, 0.0, 0.17), (bay_len - 0.06, 6.20, 0.36)), stone_deck, col, 0.014))
@@ -406,20 +384,20 @@ def _build_stone_leaf(mats: dict[str, bpy.types.Material], col: bpy.types.Collec
     for side in (-1.0, 1.0):
         s = "L" if side < 0 else "R"
         cy = side * 3.23
-        parts.append(sc.part(f"SL_SideGirder_{s}", mp.bm_box((7.43, cy, -0.02), (14.86, 0.26, 0.72)), iron, col, 0.010))
-        parts.append(sc.part(f"SL_StoneCurb_{s}", mp.bm_box((7.43, cy, 0.42), (14.70, 0.24, 0.18)), stone_wall, col, 0.010))
-        for bx in (0.75, 3.00, 5.20, 7.10, 9.50, 11.90, 14.15):
+        parts.append(sc.part(f"SL_SideGirder_{s}", mp.bm_box((7.55, cy, -0.02), (15.10, 0.26, 0.72)), iron, col, 0.010))
+        parts.append(sc.part(f"SL_StoneCurb_{s}", mp.bm_box((7.55, cy, 0.42), (14.94, 0.24, 0.18)), stone_wall, col, 0.010))
+        for bx in (0.75, 3.00, 5.20, 7.10, 9.60, 12.05, 14.40):
             parts.append(sc.part(f"SL_CurbClamp_{s}_{bx}", mp.bm_box((bx, cy, 0.43), (0.16, 0.28, 0.22)), iron, col, 0.005))
 
     # 3. Armored Iron & Oak Underside Chassis (imposing fortress gate face when raised!)
-    parts.append(sc.part("SL_UnderArmourPlate", mp.bm_box((7.43, 0.0, -0.10), (14.64, 6.26, 0.16)), oak, col, 0.008))
+    parts.append(sc.part("SL_UnderArmourPlate", mp.bm_box((7.55, 0.0, -0.10), (14.88, 6.26, 0.16)), oak, col, 0.008))
     for sy in (-2.55, -0.85, 0.85, 2.55):
-        parts.append(sc.part(f"SL_IronBeam_{sy}", mp.bm_box((7.43, sy, -0.32), (14.70, 0.28, 0.40)), iron, col, 0.008))
-    for jx in (0.50, 2.95, 5.40, 7.85, 10.30, 12.75, 14.35):
+        parts.append(sc.part(f"SL_IronBeam_{sy}", mp.bm_box((7.55, sy, -0.32), (14.94, 0.28, 0.40)), iron, col, 0.008))
+    for jx in (0.50, 2.98, 5.46, 7.94, 10.42, 12.90, 14.58):
         parts.append(sc.part(f"SL_CrossGirder_{jx}", mp.bm_box((jx, 0.0, -0.30), (0.26, 6.46, 0.36)), iron, col, 0.008))
     # Central decorative brass-studded castle boss on underside
-    parts.append(sc.part("SL_UnderBoss", mp.bm_cylinder((7.43, 0.0, -0.46), 0.72, 0.14, 12, "Z"), iron, col, 0.0))
-    parts.append(sc.part("SL_UnderBossRing", mp.bm_tube_ring((7.43, 0.0, -0.50), 0.62, 0.46, 0.08, 12, "Z"), brass, col, 0.0))
+    parts.append(sc.part("SL_UnderBoss", mp.bm_cylinder((7.55, 0.0, -0.46), 0.72, 0.14, 12, "Z"), iron, col, 0.0))
+    parts.append(sc.part("SL_UnderBossRing", mp.bm_tube_ring((7.55, 0.0, -0.50), 0.62, 0.46, 0.08, 12, "Z"), brass, col, 0.0))
 
     # 4. Hinge Barrels & Forged Iron Arms at X=0
     for idx, hy in enumerate((-2.80, -1.40, 0.0, 1.40, 2.80)):
@@ -434,8 +412,8 @@ def _build_stone_leaf(mats: dict[str, bpy.types.Material], col: bpy.types.Collec
         parts.append(sc.part(f"SL_ChainRing_{s}", mp.bm_tube_ring((LEAF_CHAIN_X, ay, LEAF_CHAIN_Z + 0.05), 0.18, 0.11, 0.09, 12, "Y"), iron, col, 0.0))
         parts.append(sc.part(f"SL_ChainPin_{s}", mp.bm_cylinder((LEAF_CHAIN_X, ay, LEAF_CHAIN_Z + 0.05), 0.065, 0.26, 8, "Y"), brass, col, 0.0))
 
-    # 6. Far-End Beveled Iron Landing Lip
-    parts.append(sc.part("SL_FarLip", mp.bm_box((14.88, 0.0, 0.32), (0.14, 6.68, 0.08)), iron, col, 0.006))
+    # 6. Far-End Beveled Iron Landing Lip (outer edge at exact X_local = +15.10 m = X_world +8.00 m)
+    parts.append(sc.part("SL_FarLip", mp.bm_box((15.03, 0.0, 0.32), (0.14, 6.68, 0.08)), iron, col, 0.006))
 
     return parts
 
@@ -515,17 +493,12 @@ def _frame_ucx(mesh_name: str) -> list[tuple[str, tuple[float, float, float], tu
         (f"UCX_{mesh_name}_03", (-7.38, 3.72, 4.45), (1.20, 0.56, 7.90)),
         # Overhead winch arch lintel (Z in [6.15..8.40] -> leaves 5.65m clear headroom!)
         (f"UCX_{mesh_name}_04", (-7.38, 0.0, 7.25), (1.10, 7.00, 2.20)),
-        # Far-bank landing sill (below deck top Z=+0.50)
-        (f"UCX_{mesh_name}_05", (7.88, 0.0, 0.0), (0.24, 8.00, 1.00)),
-        # Far-bank outer bollards (|Y| in [3.54..4.00])
-        (f"UCX_{mesh_name}_06", (7.82, -3.74, 1.02), (0.38, 0.44, 1.04)),
-        (f"UCX_{mesh_name}_07", (7.82, 3.74, 1.02), (0.38, 0.44, 1.04)),
     ]
 
 
 def _leaf_ucx(mesh_name: str) -> list[tuple[str, tuple[float, float, float], tuple[float, float, float]]]:
     return [
-        (f"UCX_{mesh_name}_01", (7.43, 0.0, -0.08), (14.86, 6.72, 0.86)),
+        (f"UCX_{mesh_name}_01", (7.55, 0.0, -0.08), (15.10, 6.72, 0.86)),
     ]
 
 

@@ -596,10 +596,12 @@ def main() -> int:
 
     # 3. Grand Storage Vault
     vault_ucx = [
-        ("UCX_SM_FF_GrandStorageVault_01", (0.0, 0.0, 4.00), (4.85, 8.20, 8.00)),
-        ("UCX_SM_FF_GrandStorageVault_Roof", (0.0, 0.0, 8.68), (4.30, 7.30, 1.36)),
-        ("UCX_SM_FF_GrandStorageVault_HoodN", (0.0, +4.48, 3.40), (2.90, 0.80, 6.80)),
-        ("UCX_SM_FF_GrandStorageVault_HoodS", (0.0, -4.48, 3.40), (2.90, 0.80, 6.80)),
+        ("UCX_SM_FF_GrandStorageVault_01",       (0.0,  0.00, 4.05), (4.85, 7.40, 8.10)),
+        ("UCX_SM_FF_GrandStorageVault_Roof",     (0.0,  0.00, 8.68), (4.30, 7.30, 1.36)),
+        ("UCX_SM_FF_GrandStorageVault_HoodBotN", (0.0, +3.88, 1.20), (2.52, 0.54, 2.38)),
+        ("UCX_SM_FF_GrandStorageVault_HoodBotS", (0.0, -3.88, 1.20), (2.52, 0.54, 2.38)),
+        ("UCX_SM_FF_GrandStorageVault_HoodTopN", (0.0, +3.88, 5.47), (2.52, 0.54, 1.82)),
+        ("UCX_SM_FF_GrandStorageVault_HoodTopS", (0.0, -3.88, 5.47), (2.52, 0.54, 1.82)),
     ]
     _export_single("SM_FF_GrandStorageVault", _make_vault_parts, vault_ucx, Vector((12.5, -13.5, 9.8)), Vector((0.0, 0.0, 3.8)), sockets=VAULT_SOCKETS, icon_name="T_Icon_GrandStorageVault", qa_out=QA_DIR / "QA_SM_FF_GrandStorageVault.png")
     return 0

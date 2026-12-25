@@ -171,6 +171,7 @@
 #include "FantisArchVariantIcons.inl"
 #endif
 #include "FGAttachmentPoint.h"
+#include "FGAttachmentPointComponent.h"
 #include "FantisWalkwaySnapPoints.inl"
 
 struct FFantisResolvedOverride
@@ -17949,6 +17950,8 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 	}
 #endif
 
+	FantisWalkwaySnap::InitRegistry();
+
 	for (const FFantisVisualOverride& Override : GetOverrides())
 	{
 		if (GAppliedOverrideIds.Contains(Override.Id))
@@ -17962,10 +17965,111 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 	}
 
 	RefreshAllPoleVariationOverrides();
-	FantisWalkwaySnap::InitRegistry();
 }
 
 int32 SuppressTradingPostSciFiProps(UObject* TargetObj);
+
+static int32 PatchDecoSignAttachmentPoints(UClass* BuildableClass, UClass* DecoClass)
+{
+	if (!IsValid(BuildableClass) || !IsValid(DecoClass))
+	{
+		return 0;
+	}
+
+	int32 PatchedCount = 0;
+	UBlueprintGeneratedClass* MostDerivedBPGC = Cast<UBlueprintGeneratedClass>(DecoClass);
+
+	auto PatchAttachComp = [&](UObject* Obj) -> bool
+	{
+		UFGAttachmentPointComponent* AttachComp = Cast<UFGAttachmentPointComponent>(Obj);
+		if (!IsValid(AttachComp))
+		{
+			return false;
+		}
+		FVector NewLoc = FVector::ZeroVector;
+		if (FantisWalkwaySnap::TryRemapSignAttachmentLocation(BuildableClass, AttachComp->GetRelativeLocation(), NewLoc))
+		{
+			AttachComp->SetRelativeLocation(NewLoc);
+			return true;
+		}
+		return false;
+	};
+
+	UBlueprintGeneratedClass::ForEachGeneratedClassInHierarchy(DecoClass, [&](const UBlueprintGeneratedClass* ConstBPGC) -> bool
+	{
+		UBlueprintGeneratedClass* BPGC = const_cast<UBlueprintGeneratedClass*>(ConstBPGC);
+		if (!IsValid(BPGC))
+		{
+			return true;
+		}
+
+		bool bClearedCooked = false;
+		if (UObject* ClassCDO = BPGC->GetDefaultObject(false))
+		{
+			TArray<UObject*> Subobjects;
+			GetObjectsWithOuter(ClassCDO, Subobjects, true);
+			for (UObject* Sub : Subobjects)
+			{
+				if (PatchAttachComp(Sub))
+				{
+					++PatchedCount;
+				}
+			}
+		}
+
+		if (BPGC->SimpleConstructionScript)
+		{
+			for (USCS_Node* Node : BPGC->SimpleConstructionScript->GetAllNodes())
+			{
+				if (!IsValid(Node))
+				{
+					continue;
+				}
+				bool bNodePatched = false;
+				UActorComponent* ActualTemplate = MostDerivedBPGC ? Node->GetActualComponentTemplate(MostDerivedBPGC) : nullptr;
+				if (ActualTemplate && PatchAttachComp(ActualTemplate))
+				{
+					++PatchedCount;
+					bNodePatched = true;
+				}
+				if (Node->ComponentTemplate != ActualTemplate && PatchAttachComp(Node->ComponentTemplate))
+				{
+					++PatchedCount;
+					bNodePatched = true;
+				}
+				if (bNodePatched)
+				{
+					Node->CookedComponentInstancingData.bHasValidCookedData = false;
+					bClearedCooked = true;
+				}
+			}
+		}
+
+		if (UInheritableComponentHandler* ICH = BPGC->GetInheritableComponentHandler(false))
+		{
+			for (auto It = ICH->CreateRecordIterator(); It; ++It)
+			{
+				if (PatchAttachComp(It->ComponentTemplate))
+				{
+					++PatchedCount;
+					It->CookedComponentInstancingData.bHasValidCookedData = false;
+					bClearedCooked = true;
+				}
+			}
+		}
+
+		if (bClearedCooked)
+		{
+			for (auto& Pair : BPGC->CookedComponentInstancingData)
+			{
+				Pair.Value.bHasValidCookedData = false;
+			}
+		}
+		return true;
+	});
+
+	return PatchedCount;
+}
 
 bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Override)
 {
@@ -18133,6 +18237,7 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 			{
 				FFantisFactoryModule::KeepAssetAlive(DecoClass.Get());
 				PatchedComponents += PatchBlueprintHierarchy(DecoClass.Get(), Resolved);
+				PatchedComponents += PatchDecoSignAttachmentPoints(BuildableClass, DecoClass.Get());
 			}
 		}
 		PatchedComponents += PatchBlueprintDesignerMeshes(BuildableCDO, Resolved);

@@ -1442,6 +1442,18 @@
       "animated": false
     },
     {
+      "id": 1120,
+      "key": "mono:RailDrawbridge",
+      "icon_type": "ESIT_Monochrome",
+      "icon_name": "Grand Railway Bascule Drawbridge",
+      "display_name_override": true,
+      "texture": "/FantisFactoryIcons/UI/IconsMono/T_Icon_Mono_RailDrawbridge_256.T_Icon_Mono_RailDrawbridge_256",
+      "item_descriptor": "",
+      "hidden": false,
+      "search_only": false,
+      "animated": false
+    },
+    {
       "id": 1121,
       "key": "mono:ConveyorCeilingMount",
       "icon_type": "ESIT_Monochrome",
@@ -10041,6 +10053,18 @@
       "display_name_override": false,
       "texture": "/FantisFactoryIcons/Shop/Icons/T_Icon_StoneDrawbridge_512.T_Icon_StoneDrawbridge_512",
       "item_descriptor": "/Script/FantisFactory.Desc_FF_StoneDrawbridge",
+      "hidden": false,
+      "search_only": false,
+      "animated": false
+    },
+    {
+      "id": 2051,
+      "key": "desc:/Script/FantisFactory.Desc_FF_RailDrawbridge",
+      "icon_type": "ESIT_Building",
+      "icon_name": "Grand Railway Bascule Drawbridge",
+      "display_name_override": false,
+      "texture": "/FantisFactoryIcons/Tier06/Icons/T_Icon_RailDrawbridge_512.T_Icon_RailDrawbridge_512",
+      "item_descriptor": "/Script/FantisFactory.Desc_FF_RailDrawbridge",
       "hidden": false,
       "search_only": false,
       "animated": false

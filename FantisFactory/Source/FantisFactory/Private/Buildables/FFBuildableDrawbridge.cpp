@@ -8,6 +8,7 @@
 #include "Components/PrimitiveComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SplineComponent.h"
+#include "Components/SplineMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "CoreGlobals.h"
 #include "Engine/CollisionProfile.h"
@@ -16,6 +17,7 @@
 #include "EngineUtils.h"
 #include "FactoryGame.h"
 #include "FGCharacterPlayer.h"
+#include "FGFactoryColoringTypes.h"
 #include "FGPlayerController.h"
 #include "FGSwatchGroup.h"
 #include "FGVehicleDetectionComponent.h"
@@ -23,7 +25,9 @@
 #include "Hologram/FGHologramBuildModeDescriptor.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "UI/FFDrawbridgeInteractWidget.h"
 #include "WheeledVehicles/FGVehiclePathNode.h"
+#include "WheeledVehicles/FGVehiclePathPreset.h"
 #include "WheeledVehicles/FGVehiclePathSegment.h"
 #include "WheeledVehicles/FGVehicleSubsystem.h"
 #include "WheeledVehicles/FGWheeledVehicle.h"
@@ -59,9 +63,9 @@ constexpr const TCHAR* kPersistentPathNodeClassPath =
 constexpr const TCHAR* kUniversalPathSegmentClassPath =
 	TEXT("/Game/FactoryGame/Buildable/Vehicle/VehiclePath/Build_VehiclePath_Universal.Build_VehiclePath_Universal_C");
 constexpr const TCHAR* kDrawbridgeBuildModeDefaultPath =
-	TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorLift/BM_Default.BM_Default_C");
+	TEXT("/Game/FactoryGame/Buildable/Factory/-Shared/BuildGunModes/BuildMode_Default.BuildMode_Default_C");
 constexpr const TCHAR* kDrawbridgeBuildModeReversedPath =
-	TEXT("/Game/FactoryGame/Buildable/Factory/ConveyorLift/BM_Reversed.BM_Reversed_C");
+	TEXT("/Game/FactoryGame/Buildable/Factory/-Shared/BuildGunModes/BuildMode_Reversed.BuildMode_Reversed_C");
 
 TMap<FString, TWeakObjectPtr<UStaticMesh>> GCachedDrawbridgeMeshes;
 TMap<FString, TWeakObjectPtr<UMaterialInterface>> GCachedDrawbridgeMats;
@@ -166,6 +170,12 @@ TSubclassOf<UFGHologramBuildModeDescriptor> LoadAndKeepDrawbridgeDefaultMode()
 			FFantisFactoryModule::KeepAssetAlive(Loaded);
 			GCachedDrawbridgeBuildModeDefault = Loaded;
 		}
+		else
+		{
+			UE_LOG(LogFantisFactory, Warning,
+				TEXT("FFBuildableDrawbridge: Failed to load Default build mode '%s'."),
+				kDrawbridgeBuildModeDefaultPath);
+		}
 	}
 	return GCachedDrawbridgeBuildModeDefault.Get();
 }
@@ -178,6 +188,12 @@ TSubclassOf<UFGHologramBuildModeDescriptor> LoadAndKeepDrawbridgeReversedMode()
 		{
 			FFantisFactoryModule::KeepAssetAlive(Loaded);
 			GCachedDrawbridgeBuildModeReversed = Loaded;
+		}
+		else
+		{
+			UE_LOG(LogFantisFactory, Warning,
+				TEXT("FFBuildableDrawbridge: Failed to load Reversed build mode '%s'."),
+				kDrawbridgeBuildModeReversedPath);
 		}
 	}
 	return GCachedDrawbridgeBuildModeReversed.Get();
@@ -204,6 +220,37 @@ FantisDrawbridgeCore::EDrawbridgeMode DecodeMode(uint8 RawValue)
 	default:
 		return FantisDrawbridgeCore::EDrawbridgeMode::Auto;
 	}
+}
+
+void ApplyCustomPrimitiveDataToMesh(
+	UStaticMeshComponent* MeshComp,
+	const FFactoryCustomizationData& EffectiveData,
+	uint8 FallbackColorSlot)
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || !IsValid(MeshComp))
+	{
+		return;
+	}
+	if (EffectiveData.IsInitialized() && EffectiveData.Data.Num() > 0)
+	{
+		// Write strictly indices 0..10 (CDI_LastPlusOne = 11); never touch index 19 (spline data collision).
+		const int32 Count = FMath::Min(EffectiveData.Data.Num(), 11);
+		for (int32 Idx = 0; Idx < Count; ++Idx)
+		{
+			MeshComp->SetCustomPrimitiveDataFloat(Idx, EffectiveData.Data[Idx]);
+		}
+	}
+	else
+	{
+		FResolvedFactoryCustomizationData Resolved(EffectiveData, static_cast<int32>(FallbackColorSlot));
+		Resolved.ApplyToMeshComponent(MeshComp);
+	}
+#else
+	(void)MeshComp;
+	(void)EffectiveData;
+	(void)FallbackColorSlot;
+#endif
 }
 
 void DetachAndMigrateExternalNodeConnections(AFGVehiclePathNode* Node, AFGBuildable* OwnerBuildable)
@@ -304,6 +351,206 @@ void AFFDrawbridgeHologram::BeginPlay()
 		mDefaultBuildMode = DefaultMode;
 	}
 	mReversedPathDirection = IsCurrentBuildMode(LoadAndKeepDrawbridgeReversedMode());
+
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer() && !IsRunningCommandlet())
+	{
+		if (AFGVehicleSubsystem* VehicleSys = AFGVehicleSubsystem::Get(this))
+		{
+			mActivePathVisualizationHandle = MakeShared<FVehiclePathVisualizationHandle>();
+			mActivePathVisualizationHandle->Priority = 10;
+			if (TSubclassOf<AFGVehiclePathSegment> SegClass = LoadAndKeepUniversalPathSegmentClass())
+			{
+				if (const AFGVehiclePathSegment* SegCDO = Cast<AFGVehiclePathSegment>(SegClass->GetDefaultObject()))
+				{
+					for (UFGVehiclePathPreset* Preset : SegCDO->GetAllowedVehicleTypes())
+					{
+						if (IsValid(Preset))
+						{
+							mActivePathVisualizationHandle->VisualizationPresets.AddUnique(Preset);
+						}
+					}
+				}
+			}
+			VehicleSys->RequestVehiclePathVisualization(mActivePathVisualizationHandle);
+		}
+		RebuildDirectionPreview(true);
+	}
+#endif
+}
+
+void AFFDrawbridgeHologram::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+#if !UE_SERVER
+	if (mActivePathVisualizationHandle.IsValid())
+	{
+		if (AFGVehicleSubsystem* VehicleSys = AFGVehicleSubsystem::Get(this))
+		{
+			VehicleSys->RemoveVehiclePathVisualization(mActivePathVisualizationHandle);
+		}
+		mActivePathVisualizationHandle.Reset();
+	}
+	for (USplineMeshComponent* SMC : mPreviewSplineMeshes)
+	{
+		if (IsValid(SMC))
+		{
+			SMC->DestroyComponent();
+		}
+	}
+	mPreviewSplineMeshes.Reset();
+	mPreviewOriginalMaterials.Reset();
+#endif
+	Super::EndPlay(EndPlayReason);
+}
+
+void AFFDrawbridgeHologram::SetMaterialState(EHologramMaterialState state)
+{
+	Super::SetMaterialState(state);
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		const int32 Count = FMath::Min(mPreviewSplineMeshes.Num(), mPreviewOriginalMaterials.Num());
+		for (int32 Idx = 0; Idx < Count; ++Idx)
+		{
+			USplineMeshComponent* SMC = mPreviewSplineMeshes[Idx];
+			UMaterialInterface* OrigMat = mPreviewOriginalMaterials[Idx];
+			if (IsValid(SMC))
+			{
+				if (IsValid(OrigMat))
+				{
+					SMC->SetMaterial(0, OrigMat);
+				}
+				SMC->SetRenderCustomDepth(false);
+			}
+		}
+	}
+#endif
+}
+
+bool AFFDrawbridgeHologram::ComputeEffectivePreviewReversed() const
+{
+	bool bHasFacingPartner = false;
+	bool bPartnerReversed = false;
+	if (const AFFBuildableDrawbridgeBase* Partner = Cast<AFFBuildableDrawbridgeBase>(mSnappedBuilding))
+	{
+		const FVector MyLoc = GetActorLocation();
+		const FVector MyFwd = GetActorForwardVector().GetSafeNormal2D();
+		const FVector OtherLoc = Partner->GetActorLocation();
+		const FVector OtherFwd = Partner->GetActorForwardVector().GetSafeNormal2D();
+		if (FantisDrawbridgeCore::AreDrawbridgesFacingNoseToNose(
+			MyLoc.X, MyLoc.Y, MyLoc.Z, MyFwd.X, MyFwd.Y,
+			OtherLoc.X, OtherLoc.Y, OtherLoc.Z, OtherFwd.X, OtherFwd.Y))
+		{
+			bHasFacingPartner = true;
+			bPartnerReversed = Partner->IsPathDirectionReversed();
+		}
+	}
+	return FantisDrawbridgeCore::ResolveHologramPreviewReversed(
+		bHasFacingPartner, bPartnerReversed, mReversedPathDirection);
+}
+
+void AFFDrawbridgeHologram::RebuildDirectionPreview(bool bForce)
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || IsRunningCommandlet() || !IsValid(RootComponent))
+	{
+		return;
+	}
+
+	const bool bPreviewReversed = ComputeEffectivePreviewReversed();
+	if (!bForce && mHasBuiltDirectionPreview && bPreviewReversed == mLastPreviewReversed)
+	{
+		return;
+	}
+
+	for (USplineMeshComponent* SMC : mPreviewSplineMeshes)
+	{
+		if (IsValid(SMC))
+		{
+			SMC->DestroyComponent();
+		}
+	}
+	mPreviewSplineMeshes.Reset();
+	mPreviewOriginalMaterials.Reset();
+
+	if (!IsValid(mPathPreviewSpline))
+	{
+		mPathPreviewSpline = NewObject<USplineComponent>(this, TEXT("DrawbridgePathPreviewSpline"));
+		if (IsValid(mPathPreviewSpline))
+		{
+			mPathPreviewSpline->SetMobility(EComponentMobility::Movable);
+			mPathPreviewSpline->SetupAttachment(RootComponent);
+			mPathPreviewSpline->RegisterComponent();
+		}
+	}
+	if (!IsValid(mPathPreviewSpline))
+	{
+		return;
+	}
+
+	const float StartX = bPreviewReversed ? kBackPathNodeXCm : kFrontPathNodeXCm;
+	const float EndX = bPreviewReversed ? kFrontPathNodeXCm : kBackPathNodeXCm;
+	const FVector LocalStart(StartX, 0.0f, kPathNodeSurfaceZCm);
+	const FVector LocalEnd(EndX, 0.0f, kPathNodeSurfaceZCm);
+	const FVector LocalTangent(EndX - StartX, 0.0f, 0.0f);
+
+	mPathPreviewSpline->ClearSplinePoints(false);
+	mPathPreviewSpline->AddSplinePoint(LocalStart, ESplineCoordinateSpace::Local, false);
+	mPathPreviewSpline->AddSplinePoint(LocalEnd, ESplineCoordinateSpace::Local, false);
+	mPathPreviewSpline->SetTangentAtSplinePoint(0, LocalTangent, ESplineCoordinateSpace::Local, false);
+	mPathPreviewSpline->SetTangentAtSplinePoint(1, LocalTangent, ESplineCoordinateSpace::Local, false);
+	mPathPreviewSpline->UpdateSpline();
+
+	if (TSubclassOf<AFGVehiclePathSegment> SegClass = LoadAndKeepUniversalPathSegmentClass())
+	{
+		if (const AFGVehiclePathSegment* SegCDO = Cast<AFGVehiclePathSegment>(SegClass->GetDefaultObject()))
+		{
+			FVehiclePathVisualizationInfo VisInfo;
+			VisInfo.bIsSegmentRelevant = true;
+			VisInfo.bIsSegmentDeadEnd = false;
+			VisInfo.bIsSegmentAnIntersection = false;
+
+			SegCDO->CreateSplineMeshComponents(
+				mPathPreviewSpline,
+				VisInfo,
+				mPreviewSplineMeshes,
+				[this](UStaticMesh* StaticMesh) -> USplineMeshComponent*
+				{
+					USplineMeshComponent* SMC = NewObject<USplineMeshComponent>(this);
+					if (IsValid(SMC))
+					{
+						SMC->SetMobility(EComponentMobility::Movable);
+						SMC->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+						SMC->SetGenerateOverlapEvents(false);
+						SMC->SetCastShadow(false);
+						if (IsValid(StaticMesh))
+						{
+							SMC->SetStaticMesh(StaticMesh);
+						}
+						SMC->SetupAttachment(RootComponent);
+						SMC->RegisterComponent();
+					}
+					return SMC;
+				});
+
+			mPreviewOriginalMaterials.Reserve(mPreviewSplineMeshes.Num());
+			for (USplineMeshComponent* SMC : mPreviewSplineMeshes)
+			{
+				UMaterialInterface* Mat = IsValid(SMC) ? SMC->GetMaterial(0) : nullptr;
+				mPreviewOriginalMaterials.Add(Mat);
+				if (IsValid(SMC))
+				{
+					SMC->SetRenderCustomDepth(false);
+				}
+			}
+		}
+	}
+
+	mLastPreviewReversed = bPreviewReversed;
+	mHasBuiltDirectionPreview = true;
+#else
+	(void)bForce;
+#endif
 }
 
 void AFFDrawbridgeHologram::GetSupportedBuildModes_Implementation(
@@ -328,6 +575,7 @@ void AFFDrawbridgeHologram::OnBuildModeChanged(TSubclassOf<UFGHologramBuildModeD
 {
 	Super::OnBuildModeChanged(buildMode);
 	mReversedPathDirection = (buildMode == LoadAndKeepDrawbridgeReversedMode());
+	RebuildDirectionPreview(false);
 }
 
 TSubclassOf<UFGHologramBuildModeDescriptor> AFFDrawbridgeHologram::SampleBuildGunMode(AFGBuildable* buildable) const
@@ -415,6 +663,7 @@ bool AFFDrawbridgeHologram::TrySnapToActor(const FHitResult& hitResult)
 	SetActorLocationAndRotation(SnapLoc, FRotator(0.0f, FinalYaw, 0.0f));
 	mSnappedBuilding = OtherFound;
 	mIsSnappedVertically = false;
+	RebuildDirectionPreview(false);
 	return true;
 }
 
@@ -435,6 +684,7 @@ void AFFDrawbridgeHologram::SetHologramLocationAndRotation(const FHitResult& hit
 	}
 	const float Yaw = ApplyScrollRotationTo(BaseYaw, false);
 	SetActorLocationAndRotation(PlaceLoc, FRotator(0.0f, Yaw, 0.0f));
+	RebuildDirectionPreview(false);
 }
 
 // ===========================================================================
@@ -451,7 +701,14 @@ AFFBuildableDrawbridgeBase::AFFBuildableDrawbridgeBase()
 
 	mHologramClass = AFFDrawbridgeHologram::StaticClass();
 	mIsUseable = true;
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		mInteractWidgetSoftClass = TSoftClassPtr<UFGInteractWidget>(UFFDrawbridgeInteractWidget::StaticClass());
+	}
+#else
 	mInteractWidgetSoftClass = nullptr;
+#endif
 	mAllowColoring = true;
 	mAllowPatterning = false;
 	mShouldApplyCustomizationData = true;
@@ -468,7 +725,7 @@ AFFBuildableDrawbridgeBase::AFFBuildableDrawbridgeBase()
 	mClearanceData.Reset();
 	AppendSoftClearance(mClearanceData, FVector(-795.0f, -395.0f, -48.0f), FVector(795.0f, 395.0f, 36.0f));
 
-	// 1. Fixed Gatehouse Arch, Hinge Apron & Far Abutment
+	// 1. Fixed Gatehouse Arch & Hinge Apron
 	// ObjectType = ECC_WorldDynamic (applied in ApplyCollisionPolicy) so WheeledVehicle path
 	// obstacle sweeps ignore the 8m gatehouse piers while still physically blocking Pawns & Vehicles.
 	mFrameMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("DrawbridgeFrameMesh"));
@@ -499,8 +756,8 @@ AFFBuildableDrawbridgeBase::AFFBuildableDrawbridgeBase()
 
 	mLeafDeckCollisionBox = CreateDefaultSubobject<UBoxComponent>(TEXT("DrawbridgeLeafCollision"));
 	mLeafDeckCollisionBox->SetupAttachment(mLeafPivot);
-	mLeafDeckCollisionBox->SetRelativeLocation(FVector(743.0f, 0.0f, -8.0f));
-	mLeafDeckCollisionBox->InitBoxExtent(FVector(743.0f, 336.0f, 43.0f));
+	mLeafDeckCollisionBox->SetRelativeLocation(FVector(755.0f, 0.0f, -8.0f));
+	mLeafDeckCollisionBox->InitBoxExtent(FVector(755.0f, 336.0f, 43.0f));
 	mLeafDeckCollisionBox->SetMobility(EComponentMobility::Movable);
 	mLeafDeckCollisionBox->SetHiddenInGame(true);
 	mLeafDeckCollisionBox->SetVisibility(false, false);
@@ -557,13 +814,19 @@ AFFBuildableDrawbridgeBase::AFFBuildableDrawbridgeBase()
 	mVehicleDetector->SetMobility(EComponentMobility::Movable);
 	mVehicleDetector->SetHiddenInGame(true);
 
+	// NOTE: Never use Satisfactory's "OverlapOnlyPawn" profile here — DefaultEngine.ini edits
+	// OverlapOnlyPawn to BLOCK BuildGun, Visibility, WorldStatic, and WeaponInstantHit!
 	mPawnDetector = CreateDefaultSubobject<UBoxComponent>(TEXT("DrawbridgePawnDetector"));
 	mPawnDetector->SetupAttachment(RootComponent);
 	mPawnDetector->SetRelativeLocation(FVector(0.0f, 0.0f, 180.0f));
 	mPawnDetector->InitBoxExtent(FVector(1700.0f, 440.0f, 240.0f));
 	mPawnDetector->SetMobility(EComponentMobility::Movable);
 	mPawnDetector->SetHiddenInGame(true);
-	mPawnDetector->SetCollisionProfileName(TEXT("OverlapOnlyPawn"));
+	mPawnDetector->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	mPawnDetector->SetCollisionObjectType(ECC_WorldDynamic);
+	mPawnDetector->SetCollisionResponseToAllChannels(ECR_Ignore);
+	mPawnDetector->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+	mPawnDetector->SetCollisionResponseToChannel(ECC_Vehicle, ECR_Overlap);
 	mPawnDetector->SetGenerateOverlapEvents(true);
 
 	ApplyCollisionPolicy();
@@ -741,6 +1004,30 @@ void AFFBuildableDrawbridgeBase::ApplyCachedVisualMeshes()
 	}
 }
 
+void AFFBuildableDrawbridgeBase::PushCustomizationToMeshes(const FFactoryCustomizationData& CustomizationData)
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || IsRunningCommandlet())
+	{
+		return;
+	}
+	const FFactoryCustomizationData& EffectiveData =
+		CustomizationData.IsInitialized() ? CustomizationData : GetCustomizationData_Native();
+
+	ApplyMeshPrimitiveData(EffectiveData);
+	ApplyCustomPrimitiveDataToMesh(mFrameMesh, EffectiveData, mColorSlot);
+	ApplyCustomPrimitiveDataToMesh(mLeafMesh, EffectiveData, mColorSlot);
+#else
+	(void)CustomizationData;
+#endif
+}
+
+void AFFBuildableDrawbridgeBase::ApplyCustomizationData_Native(const FFactoryCustomizationData& customizationData)
+{
+	Super::ApplyCustomizationData_Native(customizationData);
+	PushCustomizationToMeshes(customizationData);
+}
+
 void AFFBuildableDrawbridgeBase::ApplyCollisionPolicy()
 {
 	const auto Policy = FantisDrawbridgeCore::ComputeCollisionPolicy(DecodeMode(mDrawbridgeModeRaw));
@@ -793,6 +1080,18 @@ void AFFBuildableDrawbridgeBase::ApplyCollisionPolicy()
 		mLeafDeckCollisionBox->SetCollisionResponseToChannel(ECC_GameTraceChannel7, ECR_Ignore);
 		mLeafDeckCollisionBox->SetCollisionResponseToChannel(ECC_GameTraceChannel5, ECR_Ignore);
 	}
+
+	// Pawn/Vehicle Overlap Trigger: strictly overlap-only on Pawn + Vehicle so it NEVER
+	// blocks BuildGun, Visibility, WorldStatic, or WeaponInstantHit traces!
+	if (IsValid(mPawnDetector))
+	{
+		mPawnDetector->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		mPawnDetector->SetCollisionObjectType(ECC_WorldDynamic);
+		mPawnDetector->SetCollisionResponseToAllChannels(ECR_Ignore);
+		mPawnDetector->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+		mPawnDetector->SetCollisionResponseToChannel(ECC_Vehicle, ECR_Overlap);
+		mPawnDetector->SetGenerateOverlapEvents(true);
+	}
 }
 
 AFFBuildableDrawbridgeBase* AFFBuildableDrawbridgeBase::FindFacingPartnerDrawbridge() const
@@ -823,6 +1122,31 @@ AFFBuildableDrawbridgeBase* AFFBuildableDrawbridgeBase::FindFacingPartnerDrawbri
 	return nullptr;
 }
 
+void AFFBuildableDrawbridgeBase::RefreshPartnerLink()
+{
+	if (!HasAuthority() || IsRunningCommandlet())
+	{
+		return;
+	}
+	AFFBuildableDrawbridgeBase* CurrentPartner = mPartnerDrawbridge.Get();
+	if (CurrentPartner && (!IsValid(CurrentPartner) || CurrentPartner->IsActorBeingDestroyed()))
+	{
+		mPartnerDrawbridge.Reset();
+		CurrentPartner = nullptr;
+	}
+	if (!IsValid(CurrentPartner))
+	{
+		if (AFFBuildableDrawbridgeBase* Found = FindFacingPartnerDrawbridge())
+		{
+			LinkFacingPartner(Found);
+			Found->LinkFacingPartner(this);
+			UE_LOG(LogFantisFactory, Log,
+				TEXT("%s: Paired nose-to-nose with partner drawbridge '%s' (32m synchronized bascule crossing)."),
+				*GetName(), *Found->GetName());
+		}
+	}
+}
+
 bool AFFBuildableDrawbridgeBase::IsLocalPresenceDetected() const
 {
 	const bool bVehicleNow =
@@ -843,7 +1167,7 @@ bool AFFBuildableDrawbridgeBase::IsLocalPresenceDetected() const
 
 void AFFBuildableDrawbridgeBase::LinkFacingPartner(AFFBuildableDrawbridgeBase* Partner)
 {
-	if (!IsValid(Partner) || Partner == this)
+	if (!IsValid(Partner) || Partner == this || Partner->IsActorBeingDestroyed())
 	{
 		return;
 	}
@@ -873,7 +1197,8 @@ void AFFBuildableDrawbridgeBase::ApplySyncedModeFromPartner(uint8 NewModeRaw)
 	const auto NextMode = DecodeMode(mDrawbridgeModeRaw);
 
 	AFFBuildableDrawbridgeBase* Partner = mPartnerDrawbridge.Get();
-	const bool bAnyPresent = IsLocalPresenceDetected() || (IsValid(Partner) && Partner->IsLocalPresenceDetected());
+	const bool bAnyPresent = IsLocalPresenceDetected()
+		|| (IsValid(Partner) && !Partner->IsActorBeingDestroyed() && Partner->IsLocalPresenceDetected());
 	mAutoState = FantisDrawbridgeCore::EvaluateDrawbridgeTarget(NextMode, bAnyPresent, 0.0f, mAutoState);
 
 	const bool bTargetChanged = (mTargetOpen != mAutoState.bDesiredOpen);
@@ -899,19 +1224,8 @@ void AFFBuildableDrawbridgeBase::EnsureBuiltInVehiclePath()
 	}
 
 	// Discover & bidirectionally link any nose-to-nose facing partner drawbridge (32m double-leaf span)
+	RefreshPartnerLink();
 	AFFBuildableDrawbridgeBase* Partner = mPartnerDrawbridge.Get();
-	if (!IsValid(Partner))
-	{
-		Partner = FindFacingPartnerDrawbridge();
-		if (IsValid(Partner))
-		{
-			LinkFacingPartner(Partner);
-			Partner->LinkFacingPartner(this);
-			UE_LOG(LogFantisFactory, Log,
-				TEXT("%s: Paired nose-to-nose with partner drawbridge '%s' (32m synchronized bascule crossing)."),
-				*GetName(), *Partner->GetName());
-		}
-	}
 
 	TSubclassOf<AFGVehiclePathNode> NodeClass = LoadAndKeepPersistentPathNodeClass();
 	if (!IsValid(NodeClass))
@@ -963,25 +1277,52 @@ void AFFBuildableDrawbridgeBase::EnsureBuiltInVehiclePath()
 		return;
 	}
 
-	// If a built-in segment does not exist yet (new build or upgrading an earlier save),
-	// create a straight Universal Vehicle Path segment spanning cleanly between Front and Back nodes.
 	if (!IsValid(mBuiltInPathSegment))
 	{
-		// Check if the two nodes already share a connecting segment in either direction
-		if (AFGVehiclePathSegment* ExistingFwd = mFrontPathNode->FindConnectionArrivingToNode(mBackPathNode))
+		CreateOrAdoptBuiltInSegment(false);
+	}
+
+	if (bSpawnedAnyNode || IsValid(mBuiltInPathSegment))
+	{
+		ForceNetUpdate();
+	}
+}
+
+void AFFBuildableDrawbridgeBase::CreateOrAdoptBuiltInSegment(bool bRefreshVisualization)
+{
+	if (!HasAuthority() || !IsValid(mFrontPathNode) || !IsValid(mBackPathNode))
+	{
+		return;
+	}
+	UWorld* World = GetWorld();
+	if (!IsValid(World))
+	{
+		return;
+	}
+
+	AFGVehiclePathNode* DesiredStart = mReversedPathDirection ? mBackPathNode.Get() : mFrontPathNode.Get();
+	AFGVehiclePathNode* DesiredEnd = mReversedPathDirection ? mFrontPathNode.Get() : mBackPathNode.Get();
+
+	if (AFGVehiclePathSegment* ExistingDesired = DesiredStart->FindConnectionArrivingToNode(DesiredEnd))
+	{
+		mBuiltInPathSegment = ExistingDesired;
+	}
+	else if (!bRefreshVisualization)
+	{
+		// On initial load / adoption, respect an opposite manually-redrawn segment if one already exists
+		if (AFGVehiclePathSegment* ExistingOpposite = DesiredEnd->FindConnectionArrivingToNode(DesiredStart))
 		{
-			mBuiltInPathSegment = ExistingFwd;
+			mBuiltInPathSegment = ExistingOpposite;
+			mReversedPathDirection = !mReversedPathDirection;
 		}
-		else if (AFGVehiclePathSegment* ExistingRev = mBackPathNode->FindConnectionArrivingToNode(mFrontPathNode))
+	}
+
+	if (!IsValid(mBuiltInPathSegment))
+	{
+		if (TSubclassOf<AFGVehiclePathSegment> SegClass = LoadAndKeepUniversalPathSegmentClass())
 		{
-			mBuiltInPathSegment = ExistingRev;
-		}
-		else if (TSubclassOf<AFGVehiclePathSegment> SegClass = LoadAndKeepUniversalPathSegmentClass())
-		{
-			AFGVehiclePathNode* StartNode = mReversedPathDirection ? mBackPathNode.Get() : mFrontPathNode.Get();
-			AFGVehiclePathNode* EndNode = mReversedPathDirection ? mFrontPathNode.Get() : mBackPathNode.Get();
-			const FVector StartLoc = StartNode->GetActorLocation();
-			const FVector EndLoc = EndNode->GetActorLocation();
+			const FVector StartLoc = DesiredStart->GetActorLocation();
+			const FVector EndLoc = DesiredEnd->GetActorLocation();
 			const FVector WorldDelta = EndLoc - StartLoc;
 
 			// Unrotated segment transform with spline points in local (= world offset) space
@@ -994,22 +1335,130 @@ void AFFBuildableDrawbridgeBase::EnsureBuiltInVehiclePath()
 				Points.Emplace(FVector::ZeroVector, WorldDelta, WorldDelta);
 				Points.Emplace(WorldDelta, WorldDelta, WorldDelta);
 
-				NewSeg->SetNodeConnections(StartNode, EndNode);
+				NewSeg->SetNodeConnections(DesiredStart, DesiredEnd);
 				NewSeg->SetSplinePointsAndValidatePath(Points);
 				NewSeg->FinishSpawning(SegTransform);
 				mBuiltInPathSegment = NewSeg;
 
 				UE_LOG(LogFantisFactory, Log,
-					TEXT("%s: Created built-in Universal Vehicle Path segment (%s -> %s, Reversed=%d, SharedCenter=%d)."),
-					*GetName(), *GetNameSafe(StartNode), *GetNameSafe(EndNode),
-					mReversedPathDirection ? 1 : 0, mOwnsBackPathNode ? 0 : 1);
+					TEXT("%s: Created built-in Universal Vehicle Path segment (Reversed=%d, SharedCenter=%d)."),
+					*GetName(), mReversedPathDirection ? 1 : 0, mOwnsBackPathNode ? 0 : 1);
 			}
 		}
 	}
 
-	if (bSpawnedAnyNode || IsValid(mBuiltInPathSegment))
+	if (bRefreshVisualization)
 	{
+		if (AFGVehicleSubsystem* VehicleSys = AFGVehicleSubsystem::Get(this))
+		{
+			VehicleSys->RequestFullVisualizationUpdate();
+		}
+	}
+}
+
+void AFFBuildableDrawbridgeBase::SetDrawbridgeModeAuthoritative(uint8 NewModeRaw, bool bSyncPartner)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	const uint8 ClampedRaw = static_cast<uint8>(DecodeMode(NewModeRaw));
+	if (mDrawbridgeModeRaw != ClampedRaw)
+	{
+		FlushNetDormancy();
+		mDrawbridgeModeRaw = ClampedRaw;
+		const auto NextMode = DecodeMode(mDrawbridgeModeRaw);
+
+		AFFBuildableDrawbridgeBase* Partner = mPartnerDrawbridge.Get();
+		const bool bPartnerPresent = IsValid(Partner) && !Partner->IsActorBeingDestroyed() && Partner->IsLocalPresenceDetected();
+		const bool bAnyPresent = IsLocalPresenceDetected() || bPartnerPresent;
+		mAutoState = FantisDrawbridgeCore::EvaluateDrawbridgeTarget(NextMode, bAnyPresent, 0.0f, mAutoState);
+
+		const bool bTargetChanged = (mTargetOpen != mAutoState.bDesiredOpen);
+		mTargetOpen = mAutoState.bDesiredOpen;
+
+		OnRep_DrawbridgeMode();
+		if (bTargetChanged)
+		{
+			OnRep_TargetOpen();
+		}
 		ForceNetUpdate();
+	}
+
+	if (bSyncPartner)
+	{
+		RefreshPartnerLink();
+		if (AFFBuildableDrawbridgeBase* Partner = mPartnerDrawbridge.Get())
+		{
+			if (IsValid(Partner) && !Partner->IsActorBeingDestroyed())
+			{
+				Partner->SetDrawbridgeModeAuthoritative(ClampedRaw, false);
+			}
+		}
+	}
+}
+
+void AFFBuildableDrawbridgeBase::ReverseRoadDirectionAuthoritative(bool bSyncPartner)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	RefreshPartnerLink();
+	if (!IsValid(mFrontPathNode) || !IsValid(mBackPathNode))
+	{
+		EnsureBuiltInVehiclePath();
+	}
+	if (!IsValid(mFrontPathNode) || !IsValid(mBackPathNode))
+	{
+		return;
+	}
+
+	TArray<TWeakObjectPtr<AFGWheeledVehicle>> AffectedVehicles;
+	if (IsValid(mBuiltInPathSegment) && !mBuiltInPathSegment->IsActorBeingDestroyed())
+	{
+		for (AFGWheeledVehicle* Veh : mBuiltInPathSegment->GetVehicles())
+		{
+			if (IsValid(Veh))
+			{
+				AffectedVehicles.AddUnique(Veh);
+			}
+		}
+		mBuiltInPathSegment->Destroy();
+	}
+	mBuiltInPathSegment = nullptr;
+
+	FlushNetDormancy();
+	mReversedPathDirection = !mReversedPathDirection;
+	CreateOrAdoptBuiltInSegment(true);
+
+	for (const TWeakObjectPtr<AFGWheeledVehicle>& WeakVeh : AffectedVehicles)
+	{
+		if (AFGWheeledVehicle* Veh = WeakVeh.Get())
+		{
+			if (AFGVehiclePathSegment* NewSeg = Veh->CalculateCurrentVehiclePathSegmentFromVehicleLocation())
+			{
+				Veh->SetCurrentVehiclePathSegment(NewSeg, false);
+			}
+		}
+	}
+
+	OnRep_ReversedPathDirection();
+	ForceNetUpdate();
+
+	UE_LOG(LogFantisFactory, Log,
+		TEXT("%s: Reversed built-in Vehicle Path direction (Reversed=%d, SyncPartner=%d)."),
+		*GetName(), mReversedPathDirection ? 1 : 0, bSyncPartner ? 1 : 0);
+
+	if (bSyncPartner)
+	{
+		if (AFFBuildableDrawbridgeBase* Partner = mPartnerDrawbridge.Get())
+		{
+			if (IsValid(Partner) && !Partner->IsActorBeingDestroyed())
+			{
+				Partner->ReverseRoadDirectionAuthoritative(false);
+			}
+		}
 	}
 }
 
@@ -1186,13 +1635,7 @@ void AFFBuildableDrawbridgeBase::BeginPlay()
 	ApplyCachedVisualMeshes();
 	ApplyCollisionPolicy();
 	ApplyModeVisualFeedback();
-
-#if !UE_SERVER
-	if (!IsRunningDedicatedServer())
-	{
-		ApplyMeshPrimitiveData(GetCustomizationData_Native());
-	}
-#endif
+	PushCustomizationToMeshes(GetCustomizationData_Native());
 
 	if (HasAuthority())
 	{
@@ -1244,6 +1687,11 @@ void AFFBuildableDrawbridgeBase::EndPlay(const EEndPlayReason::Type EndPlayReaso
 	{
 		CleanupBuiltInVehiclePathOnDismantle();
 	}
+	else if (AFFBuildableDrawbridgeBase* Partner = mPartnerDrawbridge.Get())
+	{
+		Partner->UnlinkFacingPartner(this, false);
+		mPartnerDrawbridge.Reset();
+	}
 	if (IsValid(mVehicleDetector))
 	{
 		mVehicleDetector->OnOverlappingAnyVehiclesChanged.RemoveAll(this);
@@ -1271,9 +1719,18 @@ void AFFBuildableDrawbridgeBase::PostLoadGame_Implementation(int32 saveVersion, 
 		mOpenProgress = mTargetOpen ? 1.0f : 0.0f;
 	}
 	mInitializedPose = true;
+
+	ApplyCachedVisualMeshes();
 	ApplyCollisionPolicy();
 	ApplyModeVisualFeedback();
+	PushCustomizationToMeshes(GetCustomizationData_Native());
 	ApplyKinematics(FantisDrawbridgeCore::SmoothStep01(mOpenProgress), !IsRunningDedicatedServer());
+
+	if (HasAuthority())
+	{
+		RefreshPartnerLink();
+		EnsureBuiltInVehiclePath();
+	}
 }
 
 void AFFBuildableDrawbridgeBase::HandleVehicleOverlapChanged(bool bIsOverlapping)
@@ -1332,7 +1789,12 @@ void AFFBuildableDrawbridgeBase::Tick(float DeltaSeconds)
 
 		// Combine local detection with any nose-to-nose partner drawbridge so both halves lower/raise in unison!
 		AFFBuildableDrawbridgeBase* Partner = mPartnerDrawbridge.Get();
-		const bool bPartnerPresent = IsValid(Partner) && !Partner->IsActorBeingDestroyed() && Partner->IsLocalPresenceDetected();
+		if (mPartnerDrawbridge.IsStale() || (Partner && Partner->IsActorBeingDestroyed()))
+		{
+			mPartnerDrawbridge.Reset();
+			Partner = nullptr;
+		}
+		const bool bPartnerPresent = IsValid(Partner) && Partner->IsLocalPresenceDetected();
 		const bool bAnyPresent = IsLocalPresenceDetected() || bPartnerPresent;
 
 		mAutoState = FantisDrawbridgeCore::EvaluateDrawbridgeTarget(
@@ -1377,37 +1839,31 @@ void AFFBuildableDrawbridgeBase::Tick(float DeltaSeconds)
 
 void AFFBuildableDrawbridgeBase::OnUse_Implementation(AFGCharacterPlayer* byCharacter, const FUseState& state)
 {
-	(void)byCharacter;
-	(void)state;
-	if (!HasAuthority())
+	// Opens the compact Fortress Drawbridge Control Panel (UFFDrawbridgeInteractWidget)
+	// so players can set Mode or Reverse Road Direction anytime (standing, crouched, or flying).
+	Super::OnUse_Implementation(byCharacter, state);
+}
+
+void AFFBuildableDrawbridgeBase::OnRep_ReversedPathDirection()
+{
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer() && mInitializedPose && GetWorld())
 	{
-		return;
+		if (AFGVehicleSubsystem* VehicleSys = AFGVehicleSubsystem::Get(this))
+		{
+			VehicleSys->RequestFullVisualizationUpdate();
+		}
+		const FVector WinchWorld = GetActorTransform().TransformPosition(FVector(kWinchXCm, 0.0f, 220.0f));
+		FFantisAudioPatcher::PlayOneShotAtLocation(
+			GetWorld(),
+			kSfxModeClickPath,
+			WinchWorld,
+			EFantisAudioBus::Foley,
+			EFantisAttenuationPreset::MachineSmall,
+			0.88f,
+			0.92f);
 	}
-
-	FlushNetDormancy();
-	const auto NextMode = FantisDrawbridgeCore::CycleDrawbridgeMode(DecodeMode(mDrawbridgeModeRaw));
-	mDrawbridgeModeRaw = static_cast<uint8>(NextMode);
-
-	AFFBuildableDrawbridgeBase* Partner = mPartnerDrawbridge.Get();
-	const bool bPartnerPresent = IsValid(Partner) && !Partner->IsActorBeingDestroyed() && Partner->IsLocalPresenceDetected();
-	const bool bAnyPresent = IsLocalPresenceDetected() || bPartnerPresent;
-	mAutoState = FantisDrawbridgeCore::EvaluateDrawbridgeTarget(NextMode, bAnyPresent, 0.0f, mAutoState);
-
-	const bool bTargetChanged = (mTargetOpen != mAutoState.bDesiredOpen);
-	mTargetOpen = mAutoState.bDesiredOpen;
-
-	OnRep_DrawbridgeMode();
-	if (bTargetChanged)
-	{
-		OnRep_TargetOpen();
-	}
-	ForceNetUpdate();
-
-	// Keep nose-to-nose paired drawbridge synchronized in the same Auto / Open / Closed mode!
-	if (IsValid(Partner) && !Partner->IsActorBeingDestroyed())
-	{
-		Partner->ApplySyncedModeFromPartner(mDrawbridgeModeRaw);
-	}
+#endif
 }
 
 void AFFBuildableDrawbridgeBase::OnRep_DrawbridgeMode()
@@ -1415,7 +1871,7 @@ void AFFBuildableDrawbridgeBase::OnRep_DrawbridgeMode()
 	ApplyCollisionPolicy();
 	ApplyModeVisualFeedback();
 #if !UE_SERVER
-	if (!IsRunningDedicatedServer() && GetWorld())
+	if (!IsRunningDedicatedServer() && mInitializedPose && GetWorld())
 	{
 		const FVector WinchWorld = GetActorTransform().TransformPosition(FVector(kWinchXCm, 0.0f, 220.0f));
 		FFantisAudioPatcher::PlayOneShotAtLocation(
@@ -1433,7 +1889,7 @@ void AFFBuildableDrawbridgeBase::OnRep_DrawbridgeMode()
 void AFFBuildableDrawbridgeBase::OnRep_TargetOpen()
 {
 #if !UE_SERVER
-	if (!IsRunningDedicatedServer() && GetWorld())
+	if (!IsRunningDedicatedServer() && mInitializedPose && GetWorld())
 	{
 		const double Now = FPlatformTime::Seconds();
 		if ((Now - mLastWinchSfxSec) > 0.35)
@@ -1463,13 +1919,17 @@ FText AFFBuildableDrawbridgeBase::GetLookAtDecription_Implementation(
 	const FText KeyText = PC ? PC->GetKeyNameForUseAction() : FText::FromString(TEXT("E"));
 
 	const auto CurMode = DecodeMode(mDrawbridgeModeRaw);
-	const auto NextMode = FantisDrawbridgeCore::CycleDrawbridgeMode(CurMode);
+	const TCHAR* PairSuffix = mPartnerDrawbridge.IsValid() ? TEXT(" [32m Paired]") : TEXT("");
+	const TCHAR* RoadDirLabel = mReversedPathDirection ? TEXT("Reversed") : TEXT("Outward");
+
+	// Single-line formatting required by Satisfactory's 3-column Look-At HorizontalBox
 	const FString Desc = FString::Printf(
-		TEXT("Press [%s] to Set %s (%s — Currently: %s)"),
+		TEXT("Press [%s] to Configure (%s%s — Mode: %s | Road: %s)"),
 		*KeyText.ToString(),
-		UTF8_TO_TCHAR(FantisDrawbridgeCore::ModeDisplayName(NextMode)),
 		mDrawbridgeLabel,
-		UTF8_TO_TCHAR(FantisDrawbridgeCore::ModeDisplayName(CurMode)));
+		PairSuffix,
+		UTF8_TO_TCHAR(FantisDrawbridgeCore::ModeDisplayName(CurMode)),
+		RoadDirLabel);
 	return FText::FromString(Desc);
 }
 
@@ -1487,7 +1947,7 @@ AFFBuildableWoodDrawbridge::AFFBuildableWoodDrawbridge()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Build_WoodDrawbridge_Desc",
-		"An 8m x 16m oak-and-wrought-iron castle drawbridge with built-in Universal Vehicle Path and front/back snap nodes (press [R] while placing to reverse path direction). Automatically lowers for approaching vehicles and Pioneers, and cycles [E] between Auto, Always Open, and Always Closed.");
+		"An 8m x 16m oak-and-wrought-iron castle drawbridge with rotating chain windlass and reversible built-in Universal Vehicle Path (press [R] while placing to reverse road direction). Snaps nose-to-nose for a synchronized 32m crossing; press [E] anytime to configure Mode or Reverse Road Direction.");
 }
 
 AFFBuildableStoneDrawbridge::AFFBuildableStoneDrawbridge()
@@ -1500,5 +1960,5 @@ AFFBuildableStoneDrawbridge::AFFBuildableStoneDrawbridge()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Build_StoneDrawbridge_Desc",
-		"A monumental 8m x 16m crenellated ashlar-stone and iron-armored castle drawbridge with built-in Universal Vehicle Path and front/back snap nodes (press [R] while placing to reverse path direction). Automatically lowers for approaching vehicles and Pioneers, and cycles [E] between Auto, Always Open, and Always Closed.");
+		"A monumental 8m x 16m crenellated ashlar-stone and iron-armored castle drawbridge with rotating chain windlass and reversible built-in Universal Vehicle Path (press [R] while placing to reverse road direction). Snaps nose-to-nose for a synchronized 32m crossing; press [E] anytime to configure Mode or Reverse Road Direction.");
 }

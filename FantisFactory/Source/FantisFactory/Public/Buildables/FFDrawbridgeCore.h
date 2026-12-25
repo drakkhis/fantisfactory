@@ -22,6 +22,23 @@ inline constexpr float kLowerDurationSec = 1.25f;
 inline constexpr float kRaiseDurationSec = 1.65f;
 inline constexpr float kAutoCloseGraceSec = 1.50f;
 inline constexpr float kWinchTotalTurnsDeg = 720.0f;
+
+// Monumental 16m x 24m Iron-Truss Railway Bascule Drawbridge timing & dynamic speed-scaled approach parameters
+inline constexpr float kRailClosedLeafPitchDeg = 72.0f;
+inline constexpr float kRailLowerDurationSec = 1.60f;
+inline constexpr float kRailRaiseDurationSec = 2.10f;
+inline constexpr float kRailAutoCloseGraceSec = 2.20f;
+inline constexpr float kRailSafetyMarginSec = 1.60f; // 1.60s lower + 1.60s locked margin = 3.20s total lead
+inline constexpr float kRailWinchTotalTurnsDeg = 900.0f;
+inline constexpr float kRailHalfSpanCm = 1200.0f;
+inline constexpr float kRailMinTriggerLeadCm = 8800.0f;  // 88m minimum lead for slow/medium trains
+inline constexpr float kRailMaxTriggerLeadCm = 18000.0f; // 180m cap (covers up to ~200 km/h downhill/modded trains)
+inline constexpr float kRailTriggerLeadCm = kRailMinTriggerLeadCm;
+inline constexpr float kRailNearHoldMarginCm = 2800.0f;
+inline constexpr float kRailMaxLateralCm = 1800.0f;
+inline constexpr float kRailMaxDeltaZCm = 1400.0f;
+inline constexpr float kRailMinApproachSpeedCmPerSec = 150.0f;
+
 inline constexpr float kDegToRad = 3.14159265358979323846f / 180.0f;
 inline constexpr float kRadToDeg = 180.0f / 3.14159265358979323846f;
 
@@ -261,5 +278,92 @@ inline bool AreDrawbridgesFacingNoseToNose(
 constexpr bool ResolvePairedPathReversed(bool bPartnerReversed, bool bRequestedReversed) noexcept
 {
 	return (bRequestedReversed == bPartnerReversed) ? !bPartnerReversed : bRequestedReversed;
+}
+
+/**
+ * Resolves the effective directional preview for a Vehicle Drawbridge hologram:
+ * standalone placement reflects the player's [R] Default/Reversed choice directly,
+ * while nose-to-nose 32m pairing automatically continues the partner's flow direction.
+ */
+constexpr bool ResolveHologramPreviewReversed(
+	bool bHasFacingPartner,
+	bool bPartnerReversed,
+	bool bRequestedReversed) noexcept
+{
+	return bHasFacingPartner
+		? ResolvePairedPathReversed(bPartnerReversed, bRequestedReversed)
+		: bRequestedReversed;
+}
+
+/**
+ * Computes the dynamic speed-scaled approach lead distance for a Railway Bascule Drawbridge:
+ *   Lead = clamp(ApproachSpeed * (LowerDurationSec + SafetyMarginSec), MinTriggerLeadCm, MaxTriggerLeadCm)
+ * Guarantees the 1.60s leaf lower finishes and locks >= SafetyMarginSec (1.60s) before arrival
+ * even for 120 km/h - 200 km/h downhill/modded locomotives.
+ */
+constexpr float ComputeDynamicRailLeadCm(
+	float ApproachSpeedCmPerSec,
+	float LowerDurationSec = kRailLowerDurationSec,
+	float SafetyMarginSec = kRailSafetyMarginSec,
+	float MinTriggerLeadCm = kRailMinTriggerLeadCm,
+	float MaxTriggerLeadCm = kRailMaxTriggerLeadCm) noexcept
+{
+	const float Speed = (ApproachSpeedCmPerSec > 0.0f) ? ApproachSpeedCmPerSec : 0.0f;
+	const float Required = Speed * (LowerDurationSec + SafetyMarginSec);
+	return std::clamp(Required, MinTriggerLeadCm, MaxTriggerLeadCm);
+}
+
+/**
+ * Evaluates whether a railroad vehicle (locomotive or freight wagon) on the same track graph
+ * should hold open a 24m Railway Bascule Drawbridge.
+ * - Within HalfSpan + NearHoldMargin: always opens (even stopped or crawling near the gatehouse).
+ * - Within HalfSpan + DynamicLead(ApproachSpeed): opens when moving toward the bridge
+ *   (>= MinApproachSpeed), guaranteeing full touchdown & lock well before arrival without holding
+ *   the bridge open for trains speeding away.
+ */
+constexpr bool ShouldTrainTriggerRailDrawbridge(
+	float BridgeX, float BridgeY, float BridgeZ,
+	float FwdX, float FwdY,
+	float VehX, float VehY, float VehZ,
+	float VelX, float VelY,
+	float HalfSpanCm = kRailHalfSpanCm,
+	float MinTriggerLeadCm = kRailMinTriggerLeadCm,
+	float MaxTriggerLeadCm = kRailMaxTriggerLeadCm,
+	float NearHoldMarginCm = kRailNearHoldMarginCm,
+	float MaxLateralCm = kRailMaxLateralCm,
+	float MaxDeltaZCm = kRailMaxDeltaZCm,
+	float MinApproachSpeedCmPerSec = kRailMinApproachSpeedCmPerSec,
+	float LowerDurationSec = kRailLowerDurationSec,
+	float SafetyMarginSec = kRailSafetyMarginSec) noexcept
+{
+	const float Dz = (VehZ >= BridgeZ) ? (VehZ - BridgeZ) : (BridgeZ - VehZ);
+	if (Dz > MaxDeltaZCm)
+	{
+		return false;
+	}
+	const float Rx = VehX - BridgeX;
+	const float Ry = VehY - BridgeY;
+	const float Along = Rx * FwdX + Ry * FwdY;
+	const float AbsAlong = (Along >= 0.0f) ? Along : -Along;
+	const float Lateral = -Rx * FwdY + Ry * FwdX;
+	const float AbsLat = (Lateral >= 0.0f) ? Lateral : -Lateral;
+	if (AbsLat > MaxLateralCm)
+	{
+		return false;
+	}
+	if (AbsAlong <= (HalfSpanCm + NearHoldMarginCm))
+	{
+		return true;
+	}
+	// Signed speed along bridge axis toward the center (positive = approaching)
+	const float VelAlong = VelX * FwdX + VelY * FwdY;
+	const float ApproachSpeed = (Along > 0.0f) ? -VelAlong : VelAlong;
+	if (ApproachSpeed < MinApproachSpeedCmPerSec)
+	{
+		return false;
+	}
+	const float DynamicLeadCm = ComputeDynamicRailLeadCm(
+		ApproachSpeed, LowerDurationSec, SafetyMarginSec, MinTriggerLeadCm, MaxTriggerLeadCm);
+	return AbsAlong <= (HalfSpanCm + DynamicLeadCm);
 }
 } // namespace FantisDrawbridgeCore

@@ -1,6 +1,7 @@
 #include "FantisFactoryContent.h"
 
 #include "Buildables/FFBuildableShopPacks.h"
+#include "Buildables/FFDrawbridgeRCO.h"
 #include "FantisAudioPatcher.h"
 #include "FFModConfiguration.h"
 #include "FantisFactoryModule.h"
@@ -96,6 +97,7 @@ UFantisFactoryGameInstanceModule::UFantisFactoryGameInstanceModule()
 {
 	bRootModule = true;
 	RemoteCallObjects.AddUnique(UFFShopPacksRCO::StaticClass());
+	RemoteCallObjects.AddUnique(UFFDrawbridgeRCO::StaticClass());
 }
 
 void UFantisFactoryGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase)

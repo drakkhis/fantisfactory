@@ -9,6 +9,7 @@
 #include "Buildables/FFBuildableAutomatonWaystation.h"
 #include "Buildables/FFBuildableDecor.h"
 #include "Buildables/FFBuildableDrawbridge.h"
+#include "Buildables/FFBuildableRailDrawbridge.h"
 #include "Buildables/FFBuildableShopPacks.h"
 #include "Buildables/FFBuildableSteamBoiler.h"
 #include "Buildables/FFBuildableSteamTurbine.h"
@@ -1686,8 +1687,10 @@ DEFINE_FF_DECOR_DESC_RECIPE(Prop_CelestialOrrery, AFFBuildablePropCelestialOrrer
 DEFINE_FF_DECOR_DESC_RECIPE(Prop_ArcaneCrystalPlinth, AFFBuildablePropArcaneCrystalPlinth, 15.3f)
 DEFINE_FF_DECOR_DESC_RECIPE(Prop_AlchemicalCauldron, AFFBuildablePropAlchemicalCauldron, 15.4f)
 // Fortress Drawbridges Pack
-DEFINE_FF_DECOR_DESC_RECIPE(WoodDrawbridge, AFFBuildableWoodDrawbridge, 11.0f)
-DEFINE_FF_DECOR_DESC_RECIPE(StoneDrawbridge, AFFBuildableStoneDrawbridge, 11.1f)
+DEFINE_FF_DECOR_DESC_RECIPE(WoodDrawbridge, AFFBuildableWoodDrawbridge, 105.0f)
+DEFINE_FF_DECOR_DESC_RECIPE(StoneDrawbridge, AFFBuildableStoneDrawbridge, 105.1f)
+// Tier 6 Grand Railway Bascule Drawbridge
+DEFINE_FF_DECOR_DESC_RECIPE(RailDrawbridge, AFFBuildableRailDrawbridge, 14.0f)
 
 #undef DEFINE_FF_DECOR_DESC_RECIPE
 
@@ -1838,7 +1841,7 @@ USchematic_FF_Shop_FortressDrawbridges::USchematic_FF_Shop_FortressDrawbridges()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Shop_FortressDrawbridges_Desc",
-		"Unlocks 8m x 16m Wooden and Stone single-leaf castle drawbridges with rotating chain windlasses and status lanterns. Automatically lower for approaching vehicles and Pioneers, support Vehicle Paths even while raised, and cycle [E] between Auto, Always Open, and Always Closed.");
+		"Unlocks 8m x 16m Wooden and Stone single-leaf castle drawbridges with rotating chain windlasses, status lanterns, and reversible built-in Universal Vehicle Paths (press [R] while placing to reverse direction). Snaps nose-to-nose for synchronized 32m crossings; press [E] anytime to configure Mode or Reverse Road Direction.");
 	mTechTier = 0;
 	mMenuPriority = 48.0f;
 	mTimeToComplete = 0.0f;
@@ -2906,6 +2909,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	AFFBuildableTorchBase::ConfigureCDOVisuals();
 	AFFBuildableDecorProp::ConfigureCDOVisuals();
 	AFFBuildableDrawbridgeBase::ConfigureCDOVisuals();
+	AFFBuildableRailDrawbridge::ConfigureCDOVisuals();
 	FFantisShopPacksRuntime::ConfigureAllCDOVisuals();
 
 	UClass* BCOrganizationClass = LoadAndKeepClass(
@@ -3297,21 +3301,21 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		TEXT("Desc_FF_Prop_AlchemicalCauldron"),
 		{ { kDescCementPath, TEXT("Desc_Cement"), 8 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 10 }, { kDescPlanksPath, TEXT("TimberPlanks"), 6 }, { kDescLeavesPath, TEXT("Desc_Leaves"), 6 } });
 
-	// Fortress Drawbridges Pack — routed into Doors/Gates subcategory alongside Automated Keep Gate
-	UClass* SCDoorsClass = LoadAndKeepClass(
-		TEXT("/Game/FactoryGame/Interface/UI/InGame/BuildMenu/BuildCategories/Sub_Walls/SC_Doors.SC_Doors_C"),
-		TEXT("SC_Doors"));
-	UClass* BCWallsClass = nullptr;
-	if (UClass* AutomatedGateDescCls = LoadAndKeepClass(
-		TEXT("/Game/FactoryGame/Buildable/Building/Doors/Desc_Gate_Automated_8x4.Desc_Gate_Automated_8x4_C"),
-		TEXT("Desc_Gate_Automated_8x4")))
+	// Fortress Drawbridges Pack — routed into Transportation -> Vehicle Paths right next to the 5 Vehicle Paths
+	UClass* SCVehiclePathsClass = LoadAndKeepClass(
+		TEXT("/Game/FactoryGame/Interface/UI/InGame/BuildMenu/BuildCategories/Sub_Transport/SC_VehiclePaths.SC_VehiclePaths_C"),
+		TEXT("SC_VehiclePaths"));
+	UClass* BCVehiclePathsClass = nullptr;
+	if (UClass* VehiclePathDescCls = LoadAndKeepClass(
+		TEXT("/Game/FactoryGame/Buildable/Vehicle/VehiclePath/Desc_VehiclePath_Universal.Desc_VehiclePath_Universal_C"),
+		TEXT("Desc_VehiclePath_Universal")))
 	{
-		if (const UFGBuildDescriptor* GateDescCDO = Cast<UFGBuildDescriptor>(AutomatedGateDescCls->GetDefaultObject()))
+		if (const UFGBuildDescriptor* PathDescCDO = Cast<UFGBuildDescriptor>(VehiclePathDescCls->GetDefaultObject()))
 		{
-			BCWallsClass = GateDescCDO->mCategory;
-			if (!SCDoorsClass && GateDescCDO->mSubCategories.Num() > 0)
+			BCVehiclePathsClass = PathDescCDO->mCategory;
+			if (!SCVehiclePathsClass && PathDescCDO->mSubCategories.Num() > 0)
 			{
-				SCDoorsClass = GateDescCDO->mSubCategories[0];
+				SCVehiclePathsClass = PathDescCDO->mSubCategories[0];
 			}
 		}
 	}
@@ -3324,16 +3328,16 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		const TCHAR* IconLabel,
 		std::initializer_list<FRecipeIngredientSpec> Costs)
 	{
-		ConfigureDecorDescAndRecipe(DescCls, RecipeCls, SCDoorsClass ? SCDoorsClass : SCUtilityClass, PriorityVal, Icon256Path, Icon512Path, IconLabel, Costs);
+		ConfigureDecorDescAndRecipe(DescCls, RecipeCls, SCVehiclePathsClass ? SCVehiclePathsClass : SCUtilityClass, PriorityVal, Icon256Path, Icon512Path, IconLabel, Costs);
 		if (UFGBuildDescriptor* DescCDO = DescCls ? Cast<UFGBuildDescriptor>(DescCls->GetDefaultObject()) : nullptr)
 		{
-			if (BCWallsClass && BCWallsClass->IsChildOf(UFGCategory::StaticClass()))
+			if (BCVehiclePathsClass && BCVehiclePathsClass->IsChildOf(UFGCategory::StaticClass()))
 			{
-				DescCDO->mCategory = BCWallsClass;
+				DescCDO->mCategory = BCVehiclePathsClass;
 			}
-			else if (SCDoorsClass)
+			else if (SCVehiclePathsClass)
 			{
-				// Vanilla Doors leave mCategory null and resolve category from SC_Doors
+				// Vanilla Vehicle Paths leave mCategory null and resolve Transportation from SC_VehiclePaths
 				DescCDO->mCategory = nullptr;
 			}
 		}
@@ -3342,7 +3346,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	ConfigureDrawbridgeDescAndRecipe(
 		UDesc_FF_WoodDrawbridge::StaticClass(),
 		URecipe_FF_WoodDrawbridge::StaticClass(),
-		11.0f,
+		105.0f,
 		TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_WoodDrawbridge_256.T_Icon_WoodDrawbridge_256"),
 		TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_WoodDrawbridge_512.T_Icon_WoodDrawbridge_512"),
 		TEXT("Desc_FF_WoodDrawbridge"),
@@ -3351,11 +3355,56 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	ConfigureDrawbridgeDescAndRecipe(
 		UDesc_FF_StoneDrawbridge::StaticClass(),
 		URecipe_FF_StoneDrawbridge::StaticClass(),
-		11.1f,
+		105.1f,
 		TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_StoneDrawbridge_256.T_Icon_StoneDrawbridge_256"),
 		TEXT("/FantisFactoryIcons/Shop/Icons/T_Icon_StoneDrawbridge_512.T_Icon_StoneDrawbridge_512"),
 		TEXT("Desc_FF_StoneDrawbridge"),
 		{ { kDescCementPath, TEXT("Desc_Cement"), 24 }, { kDescIronPlatePath, TEXT("Desc_IronPlate"), 16 }, { kDescPlanksPath, TEXT("TimberPlanks"), 12 }, { kDescRotorPath, TEXT("Desc_Rotor"), 8 } });
+
+	// Tier 6 Grand Railway Bascule Drawbridge — routed into Transportation -> Railway alongside Runed Rail Track
+	UClass* SCTrainsClass = LoadAndKeepClass(
+		TEXT("/Game/FactoryGame/Interface/UI/InGame/BuildMenu/BuildCategories/Sub_Transport/SC_Trains.SC_Trains_C"),
+		TEXT("SC_Trains"));
+	UClass* BCTransportClass = nullptr;
+	if (UClass* RailTrackDescCls = LoadAndKeepClass(
+		TEXT("/Game/FactoryGame/Buildable/Factory/Train/Track/Desc_RailroadTrack.Desc_RailroadTrack_C"),
+		TEXT("Desc_RailroadTrack")))
+	{
+		if (const UFGBuildDescriptor* RailDescCDO = Cast<UFGBuildDescriptor>(RailTrackDescCls->GetDefaultObject()))
+		{
+			BCTransportClass = RailDescCDO->mCategory;
+			if (!SCTrainsClass && RailDescCDO->mSubCategories.Num() > 0)
+			{
+				SCTrainsClass = RailDescCDO->mSubCategories[0];
+			}
+		}
+	}
+	ConfigureDecorDescAndRecipe(
+		UDesc_FF_RailDrawbridge::StaticClass(),
+		URecipe_FF_RailDrawbridge::StaticClass(),
+		SCTrainsClass ? SCTrainsClass : SCUtilityClass,
+		14.0f,
+		TEXT("/FantisFactoryIcons/Tier06/Icons/T_Icon_RailDrawbridge_256.T_Icon_RailDrawbridge_256"),
+		TEXT("/FantisFactoryIcons/Tier06/Icons/T_Icon_RailDrawbridge_512.T_Icon_RailDrawbridge_512"),
+		TEXT("Desc_FF_RailDrawbridge"),
+		{
+			{ kDescSteelBeamPath, TEXT("Desc_SteelPlate"), 16 },
+			{ kDescSteelPipePath, TEXT("Desc_SteelPipe"), 16 },
+			{ kDescModularFrameHeavyPath, TEXT("Desc_ModularFrameHeavy"), 8 },
+			{ kDescCementPath, TEXT("Desc_Cement"), 24 },
+			{ kDescMotorPath, TEXT("Desc_Motor"), 4 }
+		});
+	if (UFGBuildDescriptor* RailBridgeDescCDO = GetMutableDefault<UDesc_FF_RailDrawbridge>())
+	{
+		if (BCTransportClass && BCTransportClass->IsChildOf(UFGCategory::StaticClass()))
+		{
+			RailBridgeDescCDO->mCategory = BCTransportClass;
+		}
+		else if (SCTrainsClass)
+		{
+			RailBridgeDescCDO->mCategory = nullptr;
+		}
+	}
 
 	// 6. Tier 0-2 fantasy descriptor renames, descriptions, conveyor meshes, and UI icons
 	struct FItemOverrideSpec
@@ -7132,9 +7181,14 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 
 	ApplyMilestone(kSchematic6_3Path,
 		TEXT("Grand Rail Network"),
-		TEXT("Unlocks electrified Runed Rail Tracks, Runed Steam Locomotives, Guild Freight Carriages, Grand Railway Terminals, and Freight Platforms."),
+		TEXT("Unlocks electrified Runed Rail Tracks, Runed Steam Locomotives, Guild Freight Carriages, Grand Railway Terminals, Freight Platforms, and the 16m x 24m Grand Railway Bascule Drawbridge."),
 		{ { kDescMotorPath, TEXT("Desc_Motor"), 250 }, { kDescSteelPlateReinforcedPath, TEXT("Desc_SteelPlateReinforced"), 500 }, { kDescSteelBeamPath, TEXT("Desc_SteelPlate"), 1000 }, { kDescSteelPipePath, TEXT("Desc_SteelPipe"), 1000 } },
 		360.0f, TEXT("Schematic_6-3"));
+	AppendRecipeUnlockToSchematic(
+		kSchematic6_3Path,
+		UnlockRecipeBPClass,
+		URecipe_FF_RailDrawbridge::StaticClass(),
+		TEXT("Schematic_6-3_UnlockRailDrawbridge"));
 	ApplyMilestone(kSchematic6_5Path,
 		TEXT("High-Pressure Mithril Conduits"),
 		TEXT("Unlocks 600 m3/min Mithril-Banded Pipes Mk.2, 50 m head Arcane Pressure Pumps Mk.2, the Mithril Watertube Boiler Mk.2, Superheated Extruded Brass Tubing, and the 600 MW Mithril Compound Turbine burning Superheated Steam."),
@@ -12236,6 +12290,14 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_5-2.Schematic_5-2_C"),
 		Schem5_2Recipes,
 		TEXT("Schematic_5-2"));
+
+	const TSubclassOf<UFGRecipe> Schem6_3Recipes[] = {
+		URecipe_FF_RailDrawbridge::StaticClass(),
+	};
+	EnsureRecipesForPurchasedSchematic(
+		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_6-3.Schematic_6-3_C"),
+		Schem6_3Recipes,
+		TEXT("Schematic_6-3"));
 
 	const TSubclassOf<UFGRecipe> Schem6_5Recipes[] = {
 		URecipe_FF_MithrilBoiler::StaticClass(),

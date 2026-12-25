@@ -1079,6 +1079,10 @@ UCLASS() class FANTISFACTORY_API UDesc_FF_StoneDrawbridge : public UFGBuildingDe
 UCLASS() class FANTISFACTORY_API URecipe_FF_StoneDrawbridge : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_StoneDrawbridge(); };
 UCLASS() class FANTISFACTORY_API USchematic_FF_Shop_FortressDrawbridges : public UFGSchematic { GENERATED_BODY() public: USchematic_FF_Shop_FortressDrawbridges(); };
 
+// --- Tier 6 Grand Railway Bascule Drawbridge (16m x 24m Iron-Truss Railway Drawbridge) ---
+UCLASS() class FANTISFACTORY_API UDesc_FF_RailDrawbridge : public UFGBuildingDescriptor { GENERATED_BODY() public: UDesc_FF_RailDrawbridge(); };
+UCLASS() class FANTISFACTORY_API URecipe_FF_RailDrawbridge : public UFGRecipe { GENERATED_BODY() public: URecipe_FF_RailDrawbridge(); };
+
 /**
  * Populates FantisFactory equipment/recipe/schematic CDOs, configures Tier 0-1
  * item/buildable identities and build costs, moves Recipe_Chainsaw from Tier 2

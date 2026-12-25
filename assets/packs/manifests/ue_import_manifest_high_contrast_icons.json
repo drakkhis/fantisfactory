@@ -8554,6 +8554,24 @@
       "kind": "icon"
     },
     {
+      "name": "T_Icon_HC_RailDrawbridge_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_RailDrawbridge_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_RailDrawbridge_512",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_RailDrawbridge_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_RailDrawbridge_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_RailDrawbridge_256.png",
+      "kind": "icon"
+    },
+    {
       "name": "T_Icon_HC_Railing_WroughtIron_256",
       "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_Railing_WroughtIron_256.png",

@@ -342,6 +342,12 @@ NATIVE_DESCRIPTORS: list[tuple[str, str, str, str]] = [
         "Fortress Stone Drawbridge",
         "/FantisFactoryIcons/Shop/Icons/T_Icon_StoneDrawbridge_512.T_Icon_StoneDrawbridge_512",
     ),
+    (
+        "/Script/FantisFactory.Desc_FF_RailDrawbridge",
+        "ESIT_Building",
+        "Grand Railway Bascule Drawbridge",
+        "/FantisFactoryIcons/Tier06/Icons/T_Icon_RailDrawbridge_512.T_Icon_RailDrawbridge_512",
+    ),
 ]
 
 

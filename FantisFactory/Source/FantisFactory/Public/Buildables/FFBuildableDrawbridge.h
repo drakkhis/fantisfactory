@@ -17,7 +17,10 @@ class UMaterialInterface;
 class UPointLightComponent;
 class UPrimitiveComponent;
 class USceneComponent;
+class USplineComponent;
+class USplineMeshComponent;
 class UStaticMeshComponent;
+struct FVehiclePathVisualizationHandle;
 
 /**
  * Custom foundation-snapping hologram for 8m x 16m Wooden and Stone Drawbridges.
@@ -35,6 +38,8 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	virtual void SetMaterialState(EHologramMaterialState state) override;
 	virtual bool TrySnapToActor(const FHitResult& hitResult) override;
 	virtual void SetHologramLocationAndRotation(const FHitResult& hitResult) override;
 	virtual void GetSupportedBuildModes_Implementation(
@@ -49,8 +54,24 @@ protected:
 	virtual void ConfigureActor(AFGBuildable* inBuildable) const override;
 	virtual void SerializeConstructMessage(FArchive& ar, FNetConstructionID id) override;
 
+	bool ComputeEffectivePreviewReversed() const;
+	void RebuildDirectionPreview(bool bForce = false);
+
 	UPROPERTY(Replicated)
 	bool mReversedPathDirection = false;
+
+	UPROPERTY(Transient)
+	TObjectPtr<USplineComponent> mPathPreviewSpline;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<USplineMeshComponent>> mPreviewSplineMeshes;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UMaterialInterface>> mPreviewOriginalMaterials;
+
+	TSharedPtr<FVehiclePathVisualizationHandle> mActivePathVisualizationHandle;
+	bool mLastPreviewReversed = false;
+	bool mHasBuiltDirectionPreview = false;
 };
 
 /**
@@ -81,6 +102,10 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void PostLoadGame_Implementation(int32 saveVersion, int32 gameVersion) override;
 
+	// Begin IFGColorInterface
+	virtual void ApplyCustomizationData_Native(const FFactoryCustomizationData& customizationData) override;
+	// End IFGColorInterface
+
 	// Begin IFGDismantleInterface
 	virtual void GetChildDismantleActors_Implementation(TArray<AActor*>& out_ChildDismantleActors) const override;
 	virtual void Dismantle_Implementation() override;
@@ -102,6 +127,10 @@ public:
 	bool IsTargetOpen() const { return mTargetOpen; }
 	bool IsPathDirectionReversed() const { return mReversedPathDirection; }
 	void SetPathDirectionReversed(bool bReversed) { mReversedPathDirection = bReversed; }
+	const TCHAR* GetDrawbridgeLabel() const { return mDrawbridgeLabel; }
+
+	void SetDrawbridgeModeAuthoritative(uint8 NewModeRaw, bool bSyncPartner = true);
+	void ReverseRoadDirectionAuthoritative(bool bSyncPartner = true);
 
 	AFGVehiclePathNode* GetFrontPathNode() const { return mFrontPathNode; }
 	AFGVehiclePathNode* GetBackPathNode() const { return mBackPathNode; }
@@ -119,9 +148,12 @@ protected:
 	void ApplyCachedVisualMeshes();
 	void ApplyCollisionPolicy();
 	void ApplyModeVisualFeedback();
+	void PushCustomizationToMeshes(const FFactoryCustomizationData& CustomizationData);
 	void ApplyKinematics(float SmoothedAlpha, bool bUpdateClientCosmetics);
 
+	void RefreshPartnerLink();
 	void EnsureBuiltInVehiclePath();
+	void CreateOrAdoptBuiltInSegment(bool bRefreshVisualization);
 	void CleanupBuiltInVehiclePathOnDismantle();
 	AFFBuildableDrawbridgeBase* FindFacingPartnerDrawbridge() const;
 
@@ -148,6 +180,9 @@ protected:
 
 	UFUNCTION()
 	void OnRep_TargetOpen();
+
+	UFUNCTION()
+	void OnRep_ReversedPathDirection();
 
 	const TCHAR* mFrameMeshAssetPath = TEXT("/FantisFactory/Shop/Meshes/SM_FF_Drawbridge_Wood_Frame.SM_FF_Drawbridge_Wood_Frame");
 	const TCHAR* mLeafMeshAssetPath = TEXT("/FantisFactory/Shop/Meshes/SM_FF_Drawbridge_Wood_Leaf.SM_FF_Drawbridge_Wood_Leaf");
@@ -216,7 +251,7 @@ protected:
 	TObjectPtr<AFGVehiclePathSegment> mBuiltInPathSegment;
 
 	/** Built-in path direction: false = Gatehouse (-X) -> Far Bank (+X); true = Far Bank (+X) -> Gatehouse (-X). */
-	UPROPERTY(SaveGame, Replicated)
+	UPROPERTY(SaveGame, ReplicatedUsing = OnRep_ReversedPathDirection)
 	bool mReversedPathDirection = false;
 
 	/** Replicated & saved mode: 0 = Auto, 1 = Always Open, 2 = Always Closed. */

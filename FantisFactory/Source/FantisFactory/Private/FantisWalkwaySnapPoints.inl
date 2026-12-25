@@ -27,8 +27,22 @@ namespace FantisWalkwaySnap
 		TArray<FSnapSpec> Points;
 	};
 
+	struct FSignSnapRemap
+	{
+		FVector VanillaLoc;
+		FVector NewLoc;
+	};
+
+	struct FBuildingSignRemapTable
+	{
+		const TCHAR* Id;
+		const TCHAR* ClassPath;
+		TArray<FSignSnapRemap> Remaps;
+	};
+
 	static TWeakObjectPtr<UClass> GCachedWalkwayAttachmentType;
 	static TMap<TWeakObjectPtr<UClass>, TArray<FSnapSpec>> GWalkwaySnapsByClass;
+	static TMap<TWeakObjectPtr<UClass>, TArray<FSignSnapRemap>> GSignRemapsByClass;
 	static bool GbWalkwayRegistryInitialized = false;
 
 	static UClass* GetWalkwayAttachmentType()
@@ -576,6 +590,54 @@ namespace FantisWalkwaySnap
 		return Tables;
 	}
 
+	static const TArray<FBuildingSignRemapTable>& GetSignRemapTables()
+	{
+		static const TArray<FBuildingSignRemapTable> Tables = {
+			// Storage Container Mk.1 (SM_FF_TimberStorageChest): EndWall +-371, LidSkirt/UCX_01 +-380, Hood +-415 (Z<=243), UCX_02 Z<=250, SideRibs +-245
+			{
+				TEXT("StorageContainerMk1"),
+				TEXT("/Game/FactoryGame/Buildable/Factory/StorageContainerMk1/Build_StorageContainerMk1.Build_StorageContainerMk1_C"),
+				{
+					{ FVector(   0.0, +470.0, 281.0), FVector(   0.0, +392.0, 252.0) }, // Front
+					{ FVector(   0.0, -470.0, 281.0), FVector(   0.0, -392.0, 252.0) }, // Back
+					{ FVector(+230.0,    0.0, 220.0), FVector(+247.0,    0.0, 220.0) }, // Left
+					{ FVector(-230.0,    0.0, 220.0), FVector(-247.0,    0.0, 220.0) }, // Right
+				}
+			},
+			// Storage Container Mk.2 (SM_FF_GrandStorageVault): VaultCore +-360, UCX_01 +-370, Hoods +-415 (Z=0..238, 456..638), Pilasters +-245, LockHub +-285
+			{
+				TEXT("StorageContainerMk2"),
+				TEXT("/Game/FactoryGame/Buildable/Factory/StorageContainerMk2/Build_StorageContainerMk2.Build_StorageContainerMk2_C"),
+				{
+					{ FVector(   0.0, +470.0, 280.0), FVector(   0.0, +382.0, 242.0) }, // Front_Bottom
+					{ FVector(   0.0, -470.0, 281.0), FVector(   0.0, -382.0, 242.0) }, // Back_Bottom
+					{ FVector(   0.0, +509.0, 466.0), FVector(   0.0, +382.0, 452.0) }, // Front_Center (Top-snapped under upper hood)
+					{ FVector(   0.0, -507.0, 466.0), FVector(   0.0, -382.0, 452.0) }, // Back_Center  (Top-snapped under upper hood)
+					{ FVector(   0.0, +470.0, 681.0), FVector(   0.0, +382.0, 642.0) }, // Front_Top
+					{ FVector(   0.0, -470.0, 681.0), FVector(   0.0, -382.0, 642.0) }, // Back_Top
+					{ FVector(+230.0,    0.0, 400.0), FVector(+288.0,    0.0, 400.0) }, // Left center (clear of +285 lock hub)
+					{ FVector(-230.0,    0.0, 400.0), FVector(-288.0,    0.0, 400.0) }, // Right center
+					{ FVector(+230.0,    0.0, 240.0), FVector(+248.0,    0.0, 175.0) }, // LeftBottom (below lock wheel Z=252)
+					{ FVector(-230.0,    0.0, 240.0), FVector(-248.0,    0.0, 175.0) }, // RightBottom
+					{ FVector(+230.0,    0.0, 600.0), FVector(+248.0,    0.0, 650.0) }, // LeftTop (above lock wheel Z=548)
+					{ FVector(-230.0,    0.0, 600.0), FVector(-248.0,    0.0, 650.0) }, // RightTop
+				}
+			},
+			// Dimensional Depot Uploader (SM_FF_DimensionalRiftVault): Front hood roof Z=286, Rear apse/dome Y=-465, Buttresses X=+-230
+			{
+				TEXT("CentralStorage"),
+				TEXT("/Game/FactoryGame/Buildable/Factory/CentralStorage/Build_CentralStorage.Build_CentralStorage_C"),
+				{
+					{ FVector(   0.0, +470.0, 281.0), FVector(   0.0, +468.0, 288.0) }, // Front
+					{ FVector(   0.0, -455.0, 381.0), FVector(   0.0, -476.0, 348.0) }, // Back
+					{ FVector(+225.0,    0.0, 365.0), FVector(+238.0,    0.0, 330.0) }, // Left
+					{ FVector(-225.0,    0.0, 365.0), FVector(-238.0,    0.0, 330.0) }, // Right
+				}
+			},
+		};
+		return Tables;
+	}
+
 	static void InitRegistry()
 	{
 		if (GbWalkwayRegistryInitialized)
@@ -586,27 +648,72 @@ namespace FantisWalkwaySnap
 		if (!IsValid(WalkwayType))
 		{
 			UE_LOG(LogFantisFactory, Warning, TEXT("FantisWalkwaySnap: Failed to load APT_Walkway_C; walkway snapping overrides skipped."));
-			return;
 		}
 
 		int32 LoadedClasses = 0;
 		int32 TotalPoints = 0;
-		for (const FBuildingSnapTable& Entry : GetSnapTables())
+		if (IsValid(WalkwayType))
+		{
+			for (const FBuildingSnapTable& Entry : GetSnapTables())
+			{
+				UClass* TargetClass = LoadClass<AFGBuildable>(nullptr, Entry.ClassPath);
+				if (!IsValid(TargetClass))
+				{
+					UE_LOG(LogFantisFactory, Warning, TEXT("FantisWalkwaySnap[%s]: Failed to load class '%s'."), Entry.Id, Entry.ClassPath);
+					continue;
+				}
+				FFantisFactoryModule::KeepAssetAlive(TargetClass);
+				GWalkwaySnapsByClass.Add(TargetClass, Entry.Points);
+				++LoadedClasses;
+				TotalPoints += Entry.Points.Num();
+			}
+		}
+
+		int32 LoadedSignClasses = 0;
+		int32 TotalSignRemaps = 0;
+		for (const FBuildingSignRemapTable& Entry : GetSignRemapTables())
 		{
 			UClass* TargetClass = LoadClass<AFGBuildable>(nullptr, Entry.ClassPath);
 			if (!IsValid(TargetClass))
 			{
-				UE_LOG(LogFantisFactory, Warning, TEXT("FantisWalkwaySnap[%s]: Failed to load class '%s'."), Entry.Id, Entry.ClassPath);
+				UE_LOG(LogFantisFactory, Warning, TEXT("FantisWalkwaySnap[Sign:%s]: Failed to load class '%s'."), Entry.Id, Entry.ClassPath);
 				continue;
 			}
 			FFantisFactoryModule::KeepAssetAlive(TargetClass);
-			GWalkwaySnapsByClass.Add(TargetClass, Entry.Points);
-			++LoadedClasses;
-			TotalPoints += Entry.Points.Num();
+			GSignRemapsByClass.Add(TargetClass, Entry.Remaps);
+			++LoadedSignClasses;
+			TotalSignRemaps += Entry.Remaps.Num();
 		}
 
 		GbWalkwayRegistryInitialized = true;
-		UE_LOG(LogFantisFactory, Log, TEXT("FantisWalkwaySnap: Registered %d custom APT_Walkway_C snap points across %d buildings."), TotalPoints, LoadedClasses);
+		UE_LOG(LogFantisFactory, Log, TEXT("FantisWalkwaySnap: Registered %d custom APT_Walkway_C snap points across %d buildings, and %d APT_Sign* remaps across %d storage buildings."),
+			TotalPoints, LoadedClasses, TotalSignRemaps, LoadedSignClasses);
+	}
+
+	static bool TryRemapSignAttachmentLocation(UClass* BuildableClass, const FVector& CurrentLoc, FVector& OutNewLoc)
+	{
+		if (!IsValid(BuildableClass))
+		{
+			return false;
+		}
+		if (!GbWalkwayRegistryInitialized)
+		{
+			InitRegistry();
+		}
+		const TArray<FSignSnapRemap>* Remaps = GSignRemapsByClass.Find(BuildableClass);
+		if (!Remaps)
+		{
+			return false;
+		}
+		for (const FSignSnapRemap& Remap : *Remaps)
+		{
+			if (CurrentLoc.Equals(Remap.VanillaLoc, 10.0f))
+			{
+				OutNewLoc = Remap.NewLoc;
+				return true;
+			}
+		}
+		return false;
 	}
 
 	static void PatchAttachmentPointsForClass(UClass* BuildableClass, TArray<FFGAttachmentPoint>& Points, AActor* Owner)
@@ -619,33 +726,50 @@ namespace FantisWalkwaySnap
 		{
 			InitRegistry();
 		}
-		const TArray<FSnapSpec>* CustomSnaps = GWalkwaySnapsByClass.Find(BuildableClass);
-		if (!CustomSnaps)
-		{
-			return;
-		}
+
 		UClass* WalkwayType = GetWalkwayAttachmentType();
-		if (!IsValid(WalkwayType))
+		if (IsValid(WalkwayType))
 		{
-			return;
+			if (const TArray<FSnapSpec>* CustomSnaps = GWalkwaySnapsByClass.Find(BuildableClass))
+			{
+				// Strip only existing APT_Walkway_C entries so all APT_Sign* and other snap types remain untouched.
+				Points.RemoveAll([WalkwayType](const FFGAttachmentPoint& Pt)
+				{
+					return Pt.Type == WalkwayType;
+				});
+
+				for (const FSnapSpec& Spec : *CustomSnaps)
+				{
+					FFGAttachmentPoint NewPt;
+					NewPt.RelativeTransform = FTransform(
+						FRotator(0.0f, Spec.Yaw, 0.0f),
+						FVector(Spec.X, Spec.Y, Spec.Z),
+						FVector::OneVector);
+					NewPt.Type = WalkwayType;
+					NewPt.Owner = Owner;
+					Points.Add(MoveTemp(NewPt));
+				}
+			}
 		}
 
-		// Strip only existing APT_Walkway_C entries so all APT_Sign* and other snap types remain untouched.
-		Points.RemoveAll([WalkwayType](const FFGAttachmentPoint& Pt)
+		if (const TArray<FSignSnapRemap>* SignRemaps = GSignRemapsByClass.Find(BuildableClass))
 		{
-			return Pt.Type == WalkwayType;
-		});
-
-		for (const FSnapSpec& Spec : *CustomSnaps)
-		{
-			FFGAttachmentPoint NewPt;
-			NewPt.RelativeTransform = FTransform(
-				FRotator(0.0f, Spec.Yaw, 0.0f),
-				FVector(Spec.X, Spec.Y, Spec.Z),
-				FVector::OneVector);
-			NewPt.Type = WalkwayType;
-			NewPt.Owner = Owner;
-			Points.Add(MoveTemp(NewPt));
+			for (FFGAttachmentPoint& Pt : Points)
+			{
+				if (IsValid(WalkwayType) && Pt.Type == WalkwayType)
+				{
+					continue;
+				}
+				const FVector CurLoc = Pt.RelativeTransform.GetLocation();
+				for (const FSignSnapRemap& Remap : *SignRemaps)
+				{
+					if (CurLoc.Equals(Remap.VanillaLoc, 10.0f))
+					{
+						Pt.RelativeTransform.SetLocation(Remap.NewLoc);
+						break;
+					}
+				}
+			}
 		}
 	}
 }
