@@ -38,8 +38,10 @@ class AFGWheeledVehicle;
 class AFGWheeledVehicleHologram;
 class AFGWheeledVehicleProxyActor;
 class UClass;
+class UFGAmmoType;
 class UFGFactoryLegsComponent;
 class UFGGamePhase;
+class UFGProductionIndicatorInstanceComponent;
 class ULevel;
 class UObject;
 class USkeletalMeshComponent;
@@ -133,6 +135,8 @@ public:
 	static bool TriggerNearestSkyDragonFireBreath(UWorld* World, bool bForceAldricQuip = false);
 	static void SetTemporalLeechFieldEnabled(bool bEnable);
 	static bool IsTemporalLeechFieldEnabled();
+	static void SetPhotosensitiveModeEnabled(bool bEnable);
+	static bool IsPhotosensitiveModeEnabled();
 	static void SetPioneerOutfitConfig(int32 OutfitStyleIndex, bool bShowCloak);
 	static class UStaticMeshComponent* GetPlayerHelmetComponent(class AFGCharacterPlayer* Player);
 
@@ -225,4 +229,8 @@ private:
 	static void OnBuildableBeginPlay(AFGBuildable* Buildable);
 	static void OnBuildableAfterBeginPlay(AFGBuildable* Buildable);
 	static void OnFactoryProductionEffectsStarted(AFGBuildableFactory* Factory, bool bDidStartProducing);
+	static void ApplyPhotosensitiveFlashingToIndicator(UFGProductionIndicatorInstanceComponent* IndComp);
+	static void SyncAllProductionIndicatorFlashing();
+	static void ApplyPhotosensitiveToAmmoType(UFGAmmoType* Ammo);
+	static void SyncAllWeaponMuzzleFlashes();
 };

@@ -3,6 +3,7 @@
 #include "FantisAudioCore.h"
 #include "FantisAudioPatcher.h"
 #include "FantisFactoryModule.h"
+#include "FantisVisualPatcher.h"
 
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
@@ -1656,12 +1657,13 @@ void AFFWoodcuttersAxe::UpdateAxeHUD(const float dt)
 		? &HoveredChopTarget
 		: (bHasTracked ? &TrackedChopTarget : nullptr);
 
+	const bool bPhotosensitive = FFantisVisualPatcher::IsPhotosensitiveModeEnabled();
 	FAxeHUDViewState ViewState;
 	ViewState.bRootVisible = true;
 	ViewState.bHoldingPrimary = bPrimaryFireHeld;
 	ViewState.KeyPromptText = CachedPrimaryFireKeyText;
-	ViewState.IdlePulseAlpha = 0.5f + 0.5f * FMath::Sin(HUDAnimTime * 4.2f);
-	ViewState.ImpactFlashAlpha = FMath::Clamp(ImpactFlashTimer / kImpactFlashDurationSeconds, 0.0f, 1.0f);
+	ViewState.IdlePulseAlpha = bPhotosensitive ? 1.0f : (0.5f + 0.5f * FMath::Sin(HUDAnimTime * 4.2f));
+	ViewState.ImpactFlashAlpha = bPhotosensitive ? 0.0f : FMath::Clamp(ImpactFlashTimer / kImpactFlashDurationSeconds, 0.0f, 1.0f);
 
 	if (FelledFlashTimer > 0.0f && !(bPrimaryFireHeld && bHasHovered))
 	{

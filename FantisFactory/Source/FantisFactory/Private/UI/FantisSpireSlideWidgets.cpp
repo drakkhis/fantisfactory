@@ -6,6 +6,7 @@
 #include "Engine/Texture2D.h"
 #include "FantisFactoryModule.h"
 #include "FantisNarrativeCore.h"
+#include "FantisVisualPatcher.h"
 #include "FantisSpireSlidesManifestGenerated.inl"
 #include "Math/TransformCalculus2D.h"
 #include "Styling/SlateBrush.h"
@@ -542,6 +543,7 @@ void UFFPresentationSlideWidget::ApplyVisualStateForElapsed()
 
 	const FFantisSpireSlideSpec* Spec = SlateState->SlideSpec;
 	const float SlideFade = FantisNarrativeCore::ComputeEaseOutCubic(FMath::Clamp(ElapsedSec / 0.30f, 0.0f, 1.0f));
+	const bool bPhotosensitive = FFantisVisualPatcher::IsPhotosensitiveModeEnabled();
 
 	if (SlateState->ParchmentImage)
 	{
@@ -550,15 +552,29 @@ void UFFPresentationSlideWidget::ApplyVisualStateForElapsed()
 
 	if (SlateState->AstrolabeOuterImage)
 	{
-		const float AngleRad = FMath::DegreesToRadians(ElapsedSec * 7.5f);
-		SlateState->AstrolabeOuterImage->SetRenderTransform(FSlateRenderTransform(FQuat2D(AngleRad)));
+		if (bPhotosensitive)
+		{
+			SlateState->AstrolabeOuterImage->SetRenderTransform(FSlateRenderTransform());
+		}
+		else
+		{
+			const float AngleRad = FMath::DegreesToRadians(ElapsedSec * 7.5f);
+			SlateState->AstrolabeOuterImage->SetRenderTransform(FSlateRenderTransform(FQuat2D(AngleRad)));
+		}
 		SlateState->AstrolabeOuterImage->SetRenderOpacity(Spec->AstrolabeAlpha * SlideFade);
 	}
 
 	if (SlateState->AstrolabeInnerImage)
 	{
-		const float AngleRad = FMath::DegreesToRadians(-ElapsedSec * 11.0f);
-		SlateState->AstrolabeInnerImage->SetRenderTransform(FSlateRenderTransform(FQuat2D(AngleRad)));
+		if (bPhotosensitive)
+		{
+			SlateState->AstrolabeInnerImage->SetRenderTransform(FSlateRenderTransform());
+		}
+		else
+		{
+			const float AngleRad = FMath::DegreesToRadians(-ElapsedSec * 11.0f);
+			SlateState->AstrolabeInnerImage->SetRenderTransform(FSlateRenderTransform(FQuat2D(AngleRad)));
+		}
 		SlateState->AstrolabeInnerImage->SetRenderOpacity(Spec->AstrolabeAlpha * 0.85f * SlideFade);
 	}
 
@@ -566,6 +582,11 @@ void UFFPresentationSlideWidget::ApplyVisualStateForElapsed()
 	{
 		if (!Mote.Widget)
 		{
+			continue;
+		}
+		if (bPhotosensitive)
+		{
+			Mote.Widget->SetRenderOpacity(0.0f);
 			continue;
 		}
 		constexpr float LoopSpan = 608.0f;
@@ -643,15 +664,21 @@ void UFFPresentationSlideWidget::ApplyVisualStateForElapsed()
 			break;
 		case EFantisSlideAnimStyle::ScalePop:
 		{
-			const float PopScale = 0.84f + 0.16f * Ease + 0.045f * FMath::Sin(RawT * PI);
-			Transform = FSlateRenderTransform(FScale2D(PopScale, PopScale));
+			if (!bPhotosensitive)
+			{
+				const float PopScale = 0.84f + 0.16f * Ease + 0.045f * FMath::Sin(RawT * PI);
+				Transform = FSlateRenderTransform(FScale2D(PopScale, PopScale));
+			}
 			break;
 		}
 		case EFantisSlideAnimStyle::StampSlam:
 		{
-			Opacity = FMath::Clamp(RawT * 3.5f, 0.0f, 1.0f);
-			const float SlamScale = FantisNarrativeCore::ComputeStampOvershootScale(RawT);
-			Transform = FSlateRenderTransform(FScale2D(SlamScale, SlamScale));
+			if (!bPhotosensitive)
+			{
+				Opacity = FMath::Clamp(RawT * 3.5f, 0.0f, 1.0f);
+				const float SlamScale = FantisNarrativeCore::ComputeStampOvershootScale(RawT);
+				Transform = FSlateRenderTransform(FScale2D(SlamScale, SlamScale));
+			}
 			break;
 		}
 		case EFantisSlideAnimStyle::WipeRight:

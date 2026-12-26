@@ -126,6 +126,7 @@
 #include "Equipment/FGHoverPack.h"
 #include "Equipment/FGObjectScanner.h"
 #include "Equipment/FGResourceScanner.h"
+#include "Equipment/FGAmmoType.h"
 #include "Equipment/FGWeapon.h"
 #include "Equipment/FGWeaponState.h"
 #include "Equipment/FFWoodcuttersAxe.h"
@@ -1918,6 +1919,28 @@ void ClearWindmillRangeSpheres(UWorld* CleanupWorld);
 void HandleDragonFireBreathCommand(const TArray<FString>& Args, UWorld* World);
 static IConsoleObject* GTestDragonFireCmd = nullptr;
 
+bool GPhotosensitiveModeEnabled = false;
+static IConsoleObject* GPhotosensitiveModeCmd = nullptr;
+
+struct FFantisIndicatorFlashSnapshot
+{
+	int32 NonePat = 0;
+	int32 ActivePat = 0;
+	int32 CrystalPat = 0;
+	int32 ErrorPat = 0;
+	int32 StandbyPat = 0;
+};
+
+TMap<TWeakObjectPtr<UFGProductionIndicatorInstanceComponent>, FFantisIndicatorFlashSnapshot> GIndicatorFlashSnapshots;
+TMap<TWeakObjectPtr<UFGAmmoType>, TWeakObjectPtr<UFXSystemAsset>> GAmmoMuzzleFlashSnapshots;
+TSet<TWeakObjectPtr<USceneComponent>> GPhotosensitiveHiddenFxComps;
+
+void SyncPhotosensitivePostProcess();
+void ClearPhotosensitivePostProcess(UWorld* CleanupWorld);
+void RestorePhotosensitiveHiddenFxComps();
+void PrunePhotosensitiveWeakCaches();
+void HandlePhotosensitiveModeCommand(const TArray<FString>& Args, UWorld* World);
+
 FTransform GetMainMeshLocalToActorTransform(AActor* Owner, const UStaticMesh* ExpectedMainMesh)
 {
 	if (!IsValid(Owner))
@@ -3656,7 +3679,11 @@ void TickSkyRuneAnimations(float Dt)
 
 		float SurgeEnvelope = 0.0f;
 		float SurgeProgress = 0.0f;
-		if (State.SurgeRemainingSec > 0.0f)
+		if (GPhotosensitiveModeEnabled)
+		{
+			State.SurgeRemainingSec = 0.0f;
+		}
+		else if (State.SurgeRemainingSec > 0.0f)
 		{
 			State.SurgeRemainingSec = FMath::Max(0.0f, State.SurgeRemainingSec - Dt);
 			const float SafeTotal = FMath::Max(0.5f, State.SurgeTotalSec);
@@ -3692,9 +3719,13 @@ void TickSkyRuneAnimations(float Dt)
 			SetSkyRuneCompVisibility(State.StageComps[SlotIdx].Get(), EffectiveStage >= kSlotMinStages[SlotIdx]);
 		}
 
-		const float SpeedMul = bInFinaleForWorld
+		float SpeedMul = bInFinaleForWorld
 			? FinaleVisual.RingSpinMul
 			: (1.0f + 2.2f * SurgeEnvelope);
+		if (GPhotosensitiveModeEnabled)
+		{
+			SpeedMul = FMath::Min(SpeedMul, 1.0f);
+		}
 		State.AnimTimeSec += Dt * SpeedMul;
 
 		for (int32 SlotIdx = 0; SlotIdx < 7; ++SlotIdx)
@@ -3729,29 +3760,37 @@ void TickSkyRuneAnimations(float Dt)
 			Comp->SetRelativeScale3D(FVector(ScaleXY, ScaleXY, 6350.0f));
 		}
 
-		const FLinearColor PrismaticCol = EvalThorPrismaticColor(State.AnimTimeSec * 1.45f);
+		const FLinearColor PrismaticCol = GPhotosensitiveModeEnabled
+			? FLinearColor(0.68f, 0.80f, 0.96f, 1.0f)
+			: EvalThorPrismaticColor(State.AnimTimeSec * 1.45f);
 		if (UMaterialInstanceDynamic* VortexMID = State.VortexGasMID.Get())
 		{
 			const FLinearColor CalmVortexCol(0.32f, 0.68f, 1.00f, 1.0f);
-			const float MixAlpha = bInFinaleForWorld ? FMath::Max(SurgeEnvelope, 0.45f) : SurgeEnvelope;
+			const float MixAlpha = GPhotosensitiveModeEnabled
+				? 0.0f
+				: (bInFinaleForWorld ? FMath::Max(SurgeEnvelope, 0.45f) : SurgeEnvelope);
 			const FLinearColor CurVortexCol = FLinearColor::LerpUsingHSV(CalmVortexCol, PrismaticCol, MixAlpha);
 			VortexMID->SetVectorParameterValue(FName(TEXT("GasColor")), CurVortexCol);
 			VortexMID->SetScalarParameterValue(FName(TEXT("GasDensity")), FMath::Lerp(0.42f, 0.72f, MixAlpha));
-			VortexMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), FMath::Lerp(0.20f, 1.15f, MixAlpha));
-			VortexMID->SetScalarParameterValue(FName(TEXT("GasEmissive")), FMath::Lerp(1.8f, 14.0f, MixAlpha));
+			VortexMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), GPhotosensitiveModeEnabled ? 0.12f : FMath::Lerp(0.20f, 1.15f, MixAlpha));
+			VortexMID->SetScalarParameterValue(
+				FName(TEXT("GasEmissive")),
+				FantisFactoryCore::ComputePhotosensitiveEmissive(FMath::Lerp(1.8f, 14.0f, MixAlpha), 1.8f, GPhotosensitiveModeEnabled));
 		}
 
 		for (const FFantisGlowMidEntry& Entry : State.RingGlowMIDs)
 		{
-			const float GlowBoost = bInFinaleForWorld
-				? FMath::Max(1.0f + 4.5f * SurgeEnvelope, 1.25f + 2.8f * FinaleVisual.SupernovaBurstAlpha)
-				: (1.0f + 4.5f * SurgeEnvelope);
-			ApplyGlowEntryScale(Entry, GlowBoost, PrismaticCol, 0.55f * SurgeEnvelope);
+			const float GlowBoost = GPhotosensitiveModeEnabled
+				? 1.0f
+				: (bInFinaleForWorld
+					? FMath::Max(1.0f + 4.5f * SurgeEnvelope, 1.25f + 2.8f * FinaleVisual.SupernovaBurstAlpha)
+					: (1.0f + 4.5f * SurgeEnvelope));
+			ApplyGlowEntryScale(Entry, GlowBoost, PrismaticCol, GPhotosensitiveModeEnabled ? 0.0f : (0.55f * SurgeEnvelope));
 		}
 
 		if (UStaticMeshComponent* ImpactComp = State.StageComps[7].Get())
 		{
-			const bool bShowImpact = (State.SurgeRemainingSec > 0.0f);
+			const bool bShowImpact = !GPhotosensitiveModeEnabled && (State.SurgeRemainingSec > 0.0f);
 			SetSkyRuneCompVisibility(ImpactComp, bShowImpact);
 			if (bShowImpact)
 			{
@@ -3778,15 +3817,21 @@ void TickSkyRuneAnimations(float Dt)
 		// Golden-Prismatic Astral Portal overhead (permanent once open / Stage 5 complete)
 		SetSkyRuneCompVisibility(State.PortalArchComp.Get(), bPortalActive);
 		SetSkyRuneCompVisibility(State.PortalHorizonComp.Get(), bPortalActive);
-		SetSkyRuneCompVisibility(State.PortalStarburstComp.Get(), bPortalActive);
+		SetSkyRuneCompVisibility(State.PortalStarburstComp.Get(), bPortalActive && !GPhotosensitiveModeEnabled);
 		if (bPortalActive)
 		{
 			const float PortalAlpha = bInFinaleForWorld ? FinaleVisual.PortalOpenAlpha : 1.0f;
-			const float BurstAlpha = bInFinaleForWorld ? FinaleVisual.SupernovaBurstAlpha : 0.0f;
+			const float BurstAlpha = GPhotosensitiveModeEnabled
+				? 0.0f
+				: (bInFinaleForWorld ? FinaleVisual.SupernovaBurstAlpha : 0.0f);
 			const float PortalBaseXY = 6350.0f * FMath::Lerp(0.05f, 1.0f, PortalAlpha);
-			const float Breath = 0.90f + 0.10f * FMath::Sin(State.AnimTimeSec * 0.85f);
+			const float Breath = GPhotosensitiveModeEnabled
+				? 1.0f
+				: (0.90f + 0.10f * FMath::Sin(State.AnimTimeSec * 0.85f));
 			const FLinearColor GoldPortalCol(1.00f, 0.82f, 0.28f, 1.0f);
-			const FLinearColor ShimmerCol = FLinearColor::LerpUsingHSV(GoldPortalCol, PrismaticCol, 0.35f + 0.40f * BurstAlpha);
+			const FLinearColor ShimmerCol = GPhotosensitiveModeEnabled
+				? GoldPortalCol
+				: FLinearColor::LerpUsingHSV(GoldPortalCol, PrismaticCol, 0.35f + 0.40f * BurstAlpha);
 
 			if (UStaticMeshComponent* Arch = State.PortalArchComp.Get())
 			{
@@ -3805,36 +3850,45 @@ void TickSkyRuneAnimations(float Dt)
 				{
 					HorizonGasMID->SetVectorParameterValue(FName(TEXT("GasColor")), ShimmerCol);
 					HorizonGasMID->SetScalarParameterValue(FName(TEXT("GasDensity")), 0.62f * PortalAlpha);
-					HorizonGasMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), FMath::Lerp(0.32f, 1.45f, BurstAlpha));
-					HorizonGasMID->SetScalarParameterValue(FName(TEXT("GasEmissive")), (5.5f * Breath + 18.0f * BurstAlpha) * PortalAlpha);
+					HorizonGasMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), GPhotosensitiveModeEnabled ? 0.15f : FMath::Lerp(0.32f, 1.45f, BurstAlpha));
+					HorizonGasMID->SetScalarParameterValue(
+						FName(TEXT("GasEmissive")),
+						FantisFactoryCore::ComputePhotosensitiveEmissive((5.5f * Breath + 18.0f * BurstAlpha) * PortalAlpha, 3.0f, GPhotosensitiveModeEnabled));
 				}
 				if (UMaterialInstanceDynamic* HorizonGlassMID = State.PortalHorizonGlassMID.Get())
 				{
 					HorizonGlassMID->SetVectorParameterValue(FName(TEXT("GlassColor")), ShimmerCol);
-					HorizonGlassMID->SetScalarParameterValue(FName(TEXT("EdgeGlow")), (6.0f + 16.0f * BurstAlpha) * PortalAlpha);
+					HorizonGlassMID->SetScalarParameterValue(
+						FName(TEXT("EdgeGlow")),
+						FantisFactoryCore::ComputePhotosensitiveEmissive((6.0f + 16.0f * BurstAlpha) * PortalAlpha, 3.0f, GPhotosensitiveModeEnabled));
 					HorizonGlassMID->SetScalarParameterValue(FName(TEXT("EdgeOpacity")), 0.68f * PortalAlpha);
 					HorizonGlassMID->SetScalarParameterValue(FName(TEXT("CenterOpacity")), 0.18f * PortalAlpha);
 				}
 			}
-			if (UStaticMeshComponent* Starburst = State.PortalStarburstComp.Get())
+			if (!GPhotosensitiveModeEnabled)
 			{
-				const float BurstXY = PortalBaseXY * (1.0f + 0.85f * BurstAlpha);
-				Starburst->SetRelativeLocationAndRotation(
-					FVector(0.0, 0.0, 115000.0),
-					FRotator(0.0f, FMath::Fmod(State.AnimTimeSec * 2.4f, 360.0f), 0.0f));
-				Starburst->SetRelativeScale3D(FVector(BurstXY, BurstXY, 6350.0f));
-				if (UMaterialInstanceDynamic* SBGasMID = State.PortalStarburstGasMID.Get())
+				if (UStaticMeshComponent* Starburst = State.PortalStarburstComp.Get())
 				{
-					SBGasMID->SetVectorParameterValue(FName(TEXT("GasColor")), ShimmerCol);
-					SBGasMID->SetScalarParameterValue(FName(TEXT("GasDensity")), (0.36f + 0.45f * BurstAlpha) * PortalAlpha);
-					SBGasMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), FMath::Lerp(0.25f, 1.35f, BurstAlpha));
-					SBGasMID->SetScalarParameterValue(FName(TEXT("GasEmissive")), (4.5f + 18.0f * BurstAlpha) * PortalAlpha);
+					const float BurstXY = PortalBaseXY * (1.0f + 0.85f * BurstAlpha);
+					Starburst->SetRelativeLocationAndRotation(
+						FVector(0.0, 0.0, 115000.0),
+						FRotator(0.0f, FMath::Fmod(State.AnimTimeSec * 2.4f, 360.0f), 0.0f));
+					Starburst->SetRelativeScale3D(FVector(BurstXY, BurstXY, 6350.0f));
+					if (UMaterialInstanceDynamic* SBGasMID = State.PortalStarburstGasMID.Get())
+					{
+						SBGasMID->SetVectorParameterValue(FName(TEXT("GasColor")), ShimmerCol);
+						SBGasMID->SetScalarParameterValue(FName(TEXT("GasDensity")), (0.36f + 0.45f * BurstAlpha) * PortalAlpha);
+						SBGasMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), FMath::Lerp(0.25f, 1.35f, BurstAlpha));
+						SBGasMID->SetScalarParameterValue(FName(TEXT("GasEmissive")), (4.5f + 18.0f * BurstAlpha) * PortalAlpha);
+					}
 				}
 			}
-			const float PortalGlowScale = (2.6f * Breath + 8.5f * BurstAlpha) * PortalAlpha;
+			const float PortalGlowScale = GPhotosensitiveModeEnabled
+				? (1.4f * PortalAlpha)
+				: ((2.6f * Breath + 8.5f * BurstAlpha) * PortalAlpha);
 			for (const FFantisGlowMidEntry& Entry : State.PortalGlowMIDs)
 			{
-				ApplyGlowEntryScale(Entry, PortalGlowScale, ShimmerCol, 0.42f + 0.38f * BurstAlpha);
+				ApplyGlowEntryScale(Entry, PortalGlowScale, ShimmerCol, GPhotosensitiveModeEnabled ? 0.0f : (0.42f + 0.38f * BurstAlpha));
 			}
 		}
 	}
@@ -3986,14 +4040,22 @@ void TickBifrostSequences(float Dt)
 		const float WidthEnv = FMath::Lerp(0.04f, 1.0f, ClampedFade)
 			* FMath::Lerp(0.45f, 1.0f, IgnitionPower)
 			* (Seq.bFinaleMode ? Seq.ExternalWidthMul : 1.0f);
-		const float Crackle = 1.0f + 0.08f * FMath::Sin(23.0f * T) + 0.04f * FMath::Cos(37.0f * T);
-		const FLinearColor PrismaticCol = EvalThorPrismaticColor(T * 1.35f);
-		const FLinearColor SheathCol = EvalThorPrismaticColor(T * 1.35f + 1.5f);
+		const float Crackle = GPhotosensitiveModeEnabled
+			? 1.0f
+			: (1.0f + 0.08f * FMath::Sin(23.0f * T) + 0.04f * FMath::Cos(37.0f * T));
+		const FLinearColor PrismaticCol = GPhotosensitiveModeEnabled
+			? FLinearColor(0.92f, 0.82f, 0.56f, 1.0f)
+			: EvalThorPrismaticColor(T * 1.35f);
+		const FLinearColor SheathCol = GPhotosensitiveModeEnabled
+			? FLinearColor(0.42f, 0.72f, 0.92f, 1.0f)
+			: EvalThorPrismaticColor(T * 1.35f + 1.5f);
 
 		if (UStaticMeshComponent* Rune = Seq.GroundRuneComp.Get())
 		{
-			const float RuneSpin = (T < kIgnitionEnd) ? FMath::Lerp(15.0f, 95.0f, T / kIgnitionEnd) : (95.0f * ClampedFade);
-			const float RuneYaw = FMath::Fmod(T * (30.0f + RuneSpin * 0.7f), 360.0f);
+			const float RuneSpin = GPhotosensitiveModeEnabled
+				? 12.0f
+				: ((T < kIgnitionEnd) ? FMath::Lerp(15.0f, 95.0f, T / kIgnitionEnd) : (95.0f * ClampedFade));
+			const float RuneYaw = FMath::Fmod(T * (GPhotosensitiveModeEnabled ? RuneSpin : (30.0f + RuneSpin * 0.7f)), 360.0f);
 			Rune->SetVisibility(true, false);
 			Rune->SetHiddenInGame(false, false);
 			Rune->SetRelativeLocationAndRotation(FVector(0.0, 0.0, 15.0), FRotator(0.0f, RuneYaw, 0.0f));
@@ -4011,8 +4073,13 @@ void TickBifrostSequences(float Dt)
 			if (UMaterialInstanceDynamic* CoreMID = Seq.CoreMID.Get())
 			{
 				const FLinearColor WhiteGold(1.00f, 0.96f, 0.82f, 1.0f);
-				const FLinearColor CoreCol = FLinearColor::LerpUsingHSV(WhiteGold, PrismaticCol, 0.22f);
-				const float CoreEmissive = FMath::Lerp(10.0f, 24.0f, IgnitionPower) * FadeMul;
+				const FLinearColor CoreCol = GPhotosensitiveModeEnabled
+					? PrismaticCol
+					: FLinearColor::LerpUsingHSV(WhiteGold, PrismaticCol, 0.22f);
+				const float CoreEmissive = FantisFactoryCore::ComputePhotosensitiveEmissive(
+					FMath::Lerp(10.0f, 24.0f, IgnitionPower) * FadeMul,
+					3.2f * FadeMul,
+					GPhotosensitiveModeEnabled);
 				CoreMID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), CoreCol);
 				CoreMID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), CoreEmissive);
 			}
@@ -4027,7 +4094,9 @@ void TickBifrostSequences(float Dt)
 			if (UMaterialInstanceDynamic* SheathMID = Seq.SheathMID.Get())
 			{
 				SheathMID->SetVectorParameterValue(FName(TEXT("GlassColor")), SheathCol);
-				SheathMID->SetScalarParameterValue(FName(TEXT("EdgeGlow")), 9.5f * FadeMul * IgnitionPower);
+				SheathMID->SetScalarParameterValue(
+					FName(TEXT("EdgeGlow")),
+					FantisFactoryCore::ComputePhotosensitiveEmissive(9.5f * FadeMul * IgnitionPower, 2.5f * FadeMul, GPhotosensitiveModeEnabled));
 				SheathMID->SetScalarParameterValue(FName(TEXT("EdgeOpacity")), FMath::Clamp(0.72f * FadeMul, 0.0f, 0.92f));
 				SheathMID->SetScalarParameterValue(FName(TEXT("CenterOpacity")), FMath::Clamp(0.14f * FadeMul, 0.0f, 0.26f));
 			}
@@ -4035,6 +4104,9 @@ void TickBifrostSequences(float Dt)
 
 		const float HelixAppear = FMath::Clamp((T - 0.35f) / 0.65f, 0.0f, 1.0f);
 		const float HelixScaleXY = 2.40f * WidthEnv * FMath::Lerp(0.4f, 1.0f, HelixAppear);
+		const float HelixSpinA = GPhotosensitiveModeEnabled ? 20.0f : 220.0f;
+		const float HelixSpinB = GPhotosensitiveModeEnabled ? -18.0f : -185.0f;
+		const float HelixSpinUpper = GPhotosensitiveModeEnabled ? 14.0f : 90.0f;
 		if (UStaticMeshComponent* HelixA = Seq.HelixAComp.Get())
 		{
 			const bool bShowHelixA = (HelixAppear > 0.02f);
@@ -4043,7 +4115,7 @@ void TickBifrostSequences(float Dt)
 			if (bShowHelixA)
 			{
 				const float HelixAZ = FMath::Min(2.5f, (BeamDist * ReachFrac) / 40000.0f);
-				HelixA->SetRelativeRotation(FRotator(0.0f, FMath::Fmod(220.0f * T, 360.0f), 0.0f));
+				HelixA->SetRelativeRotation(FRotator(0.0f, FMath::Fmod(HelixSpinA * T, 360.0f), 0.0f));
 				HelixA->SetRelativeScale3D(FVector(HelixScaleXY, HelixScaleXY, FMath::Max(0.1f, HelixAZ)));
 			}
 		}
@@ -4055,7 +4127,7 @@ void TickBifrostSequences(float Dt)
 			if (bShowHelixB)
 			{
 				const float HelixBZ = FMath::Min(3.0f, (BeamDist * ReachFrac) / 40000.0f);
-				HelixB->SetRelativeRotation(FRotator(0.0f, FMath::Fmod(-185.0f * T + 360.0f, 360.0f), 0.0f));
+				HelixB->SetRelativeRotation(FRotator(0.0f, FMath::Fmod(HelixSpinB * T + 360.0f, 360.0f), 0.0f));
 				HelixB->SetRelativeScale3D(FVector(HelixScaleXY * 0.95f, HelixScaleXY * 0.95f, FMath::Max(0.1f, HelixBZ)));
 			}
 		}
@@ -4071,21 +4143,27 @@ void TickBifrostSequences(float Dt)
 				const float UpperXY = 4.0f * WidthEnv;
 				HelixUpper->SetRelativeLocationAndRotation(
 					FVector(0.0, 0.0, 90000.0),
-					FRotator(0.0f, FMath::Fmod(90.0f * T, 360.0f), 0.0f));
+					FRotator(0.0f, FMath::Fmod(HelixSpinUpper * T, 360.0f), 0.0f));
 				HelixUpper->SetRelativeScale3D(FVector(UpperXY, UpperXY, UpperScaleZ));
 			}
 		}
 
+		const float HelixGlowMul = GPhotosensitiveModeEnabled
+			? FMath::Min(0.65f, 0.65f * FadeMul * HelixAppear)
+			: (1.35f * FadeMul * HelixAppear);
+		const float AccentGlowMul = GPhotosensitiveModeEnabled
+			? FMath::Min(0.65f, 0.65f * FadeMul * IgnitionPower)
+			: (1.45f * FadeMul * IgnitionPower);
 		for (const FFantisGlowMidEntry& Entry : Seq.HelixGlowMIDs)
 		{
-			ApplyGlowEntryScale(Entry, 1.35f * FadeMul * HelixAppear, PrismaticCol, 0.0f);
+			ApplyGlowEntryScale(Entry, HelixGlowMul, PrismaticCol, 0.0f);
 		}
 		for (const FFantisGlowMidEntry& Entry : Seq.AccentGlowMIDs)
 		{
-			ApplyGlowEntryScale(Entry, 1.45f * FadeMul * IgnitionPower, PrismaticCol, 0.15f);
+			ApplyGlowEntryScale(Entry, AccentGlowMul, PrismaticCol, GPhotosensitiveModeEnabled ? 0.0f : 0.15f);
 		}
 
-		const bool bShowRings = (T >= kIgnitionEnd);
+		const bool bShowRings = !GPhotosensitiveModeEnabled && (T >= kIgnitionEnd);
 		for (int32 RingIdx = 0; RingIdx < 3; ++RingIdx)
 		{
 			UStaticMeshComponent* Ring = Seq.PulseRingComps[RingIdx].Get();
@@ -4106,7 +4184,7 @@ void TickBifrostSequences(float Dt)
 			}
 		}
 
-		const bool bShowSparks = (T >= 0.8f);
+		const bool bShowSparks = !GPhotosensitiveModeEnabled && (T >= 0.8f);
 		for (int32 SparkIdx = 0; SparkIdx < 2; ++SparkIdx)
 		{
 			UStaticMeshComponent* Spark = Seq.SparkStreamComps[SparkIdx].Get();
@@ -4138,7 +4216,7 @@ void TickBifrostSequences(float Dt)
 				return;
 			}
 			const float SwTime = T - kShockwaveStart;
-			const bool bShow = (SwTime >= 0.0f && SwTime <= 2.4f);
+			const bool bShow = !GPhotosensitiveModeEnabled && (SwTime >= 0.0f && SwTime <= 2.4f);
 			Comp->SetVisibility(bShow, false);
 			Comp->SetHiddenInGame(!bShow, false);
 			if (bShow)
@@ -4180,12 +4258,20 @@ void TickBifrostSequences(float Dt)
 
 		if (UPointLightComponent* Light = Seq.CrownLight.Get())
 		{
-			const float LightLevel = (T < kIgnitionEnd)
-				? FMath::Lerp(12.0f, 55.0f, T / kIgnitionEnd)
-				: (68.0f * FadeMul * (0.85f + 0.15f * FMath::Sin(14.0f * T)));
-			Light->SetVisibility(LightLevel > 0.25f);
-			Light->SetIntensity(LightLevel);
-			Light->SetLightColor(PrismaticCol);
+			if (GPhotosensitiveModeEnabled)
+			{
+				Light->SetVisibility(false);
+				Light->SetIntensity(0.0f);
+			}
+			else
+			{
+				const float LightLevel = (T < kIgnitionEnd)
+					? FMath::Lerp(12.0f, 55.0f, T / kIgnitionEnd)
+					: (68.0f * FadeMul * (0.85f + 0.15f * FMath::Sin(14.0f * T)));
+				Light->SetVisibility(LightLevel > 0.25f);
+				Light->SetIntensity(LightLevel);
+				Light->SetLightColor(PrismaticCol);
+			}
 		}
 	}
 }
@@ -4301,7 +4387,7 @@ void SyncSingleObjectScanner(AFGObjectScanner* Scanner, bool bAllowVisible)
 	{
 		SkelComp->SetHiddenInGame(!bShow, false);
 	}
-	if (!bShow)
+	if (!bShow || GPhotosensitiveModeEnabled)
 	{
 		TurnOffScannerPointLights();
 	}
@@ -5082,6 +5168,10 @@ void SpawnSpellMote(
 	const float StartScale,
 	const float LifetimeSec)
 {
+	if (!FantisFactoryCore::ShouldSpawnPhotosensitiveFlashVfx(GPhotosensitiveModeEnabled))
+	{
+		return;
+	}
 	AActor* Host = EnsureSpellVfxHost(World);
 	UStaticMesh* MoteMesh = LoadKeepSpellAsset(
 		TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_SparkMote.SM_FF_Spell_SparkMote"),
@@ -5137,6 +5227,10 @@ void SpawnSpellBurst(
 	const EFantisSpellElement Element,
 	const bool bIsClusterSub)
 {
+	if (!FantisFactoryCore::ShouldSpawnPhotosensitiveFlashVfx(GPhotosensitiveModeEnabled))
+	{
+		return;
+	}
 	AActor* Host = EnsureSpellVfxHost(World);
 	UStaticMesh* HaloMesh = LoadKeepSpellAsset(
 		TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_RuneHalo.SM_FF_Spell_RuneHalo"),
@@ -5346,19 +5440,22 @@ void TickSpellVfx(const float Dt)
 			// Keep vanilla physical StickBump thud on landing rather than ringing a bell cue on throw/stick.
 
 			const FFantisSpellElementStyle Style = GetSpellElementStyle(Entry.Element);
-			const int32 StickSparks = Entry.bIsClusterSub ? 2 : 4;
-			for (int32 s = 0; s < StickSparks; ++s)
+			if (!GPhotosensitiveModeEnabled)
 			{
-				FVector Scatter = FMath::VRand();
-				Scatter.Z = FMath::Abs(Scatter.Z) + 0.25f;
-				Scatter = Scatter.GetSafeNormal();
-				SpawnSpellMote(
-					World,
-					CurrLoc,
-					Scatter * FMath::FRandRange(110.0f, 220.0f),
-					Style.PrimaryMat,
-					Entry.bIsClusterSub ? 0.45f : 0.65f,
-					0.32f);
+				const int32 StickSparks = Entry.bIsClusterSub ? 2 : 4;
+				for (int32 s = 0; s < StickSparks; ++s)
+				{
+					FVector Scatter = FMath::VRand();
+					Scatter.Z = FMath::Abs(Scatter.Z) + 0.25f;
+					Scatter = Scatter.GetSafeNormal();
+					SpawnSpellMote(
+						World,
+						CurrLoc,
+						Scatter * FMath::FRandRange(110.0f, 220.0f),
+						Style.PrimaryMat,
+						Entry.bIsClusterSub ? 0.45f : 0.65f,
+						0.32f);
+				}
 			}
 		}
 
@@ -5369,7 +5466,7 @@ void TickSpellVfx(const float Dt)
 			{
 				const FVector FlightDir = !Vel.IsNearlyZero(5.0f) ? Vel.GetSafeNormal() : Proj->GetActorForwardVector();
 				FRotator TrailRot = FlightDir.Rotation();
-				TrailRot.Roll = FMath::Fmod(Entry.AgeSec * 540.0f, 360.0f);
+				TrailRot.Roll = FMath::Fmod(Entry.AgeSec * (GPhotosensitiveModeEnabled ? 30.0f : 540.0f), 360.0f);
 				Comet->SetWorldRotation(TrailRot);
 				const float SubMult = Entry.bIsClusterSub ? 0.58f : 1.0f;
 				const float StretchX = FMath::Clamp(MoveSpeed / 950.0f, 0.55f, 1.85f) * SubMult;
@@ -5377,54 +5474,67 @@ void TickSpellVfx(const float Dt)
 				Comet->SetWorldScale3D(FVector(StretchX, RadYZ, RadYZ));
 			}
 
-			Entry.MoteAccumSec += Dt;
-			const float EmitInterval = Entry.bIsClusterSub ? 0.085f : 0.042f;
-			if (Entry.MoteAccumSec >= EmitInterval)
+			if (!GPhotosensitiveModeEnabled)
 			{
-				Entry.MoteAccumSec = 0.0f;
-				const FVector FlightDir = !Vel.IsNearlyZero(5.0f) ? Vel.GetSafeNormal() : Proj->GetActorForwardVector();
-				const FVector Jitter = FVector(
-					FMath::FRandRange(-45.0f, 45.0f),
-					FMath::FRandRange(-45.0f, 45.0f),
-					FMath::FRandRange(-45.0f, 45.0f));
-				SpawnSpellMote(
-					World,
-					CurrLoc - FlightDir * 14.0f,
-					-FlightDir * 95.0f + Jitter,
-					Style.PrimaryMat,
-					Entry.bIsClusterSub ? 0.45f : 0.72f,
-					0.36f);
+				Entry.MoteAccumSec += Dt;
+				const float EmitInterval = Entry.bIsClusterSub ? 0.085f : 0.042f;
+				if (Entry.MoteAccumSec >= EmitInterval)
+				{
+					Entry.MoteAccumSec = 0.0f;
+					const FVector FlightDir = !Vel.IsNearlyZero(5.0f) ? Vel.GetSafeNormal() : Proj->GetActorForwardVector();
+					const FVector Jitter = FVector(
+						FMath::FRandRange(-45.0f, 45.0f),
+						FMath::FRandRange(-45.0f, 45.0f),
+						FMath::FRandRange(-45.0f, 45.0f));
+					SpawnSpellMote(
+						World,
+						CurrLoc - FlightDir * 14.0f,
+						-FlightDir * 95.0f + Jitter,
+						Style.PrimaryMat,
+						Entry.bIsClusterSub ? 0.45f : 0.72f,
+						0.36f);
+				}
 			}
 		}
 		else
 		{
-			const float Pulse = 0.86f + 0.18f * FMath::Sin(Entry.AgeSec * 5.2f);
+			const float Pulse = GPhotosensitiveModeEnabled ? 1.0f : (0.86f + 0.18f * FMath::Sin(Entry.AgeSec * 5.2f));
 			if (UStaticMeshComponent* Halo = Entry.StuckHaloSMC.Get(); IsValid(Halo))
 			{
 				const float BaseScale = (Entry.Element == EFantisSpellElement::Nova ? 1.25f : 0.90f)
 					* (Entry.bIsClusterSub ? 0.55f : 1.0f);
 				Halo->SetWorldScale3D(FVector(BaseScale * Pulse));
-				Halo->SetWorldRotation(FRotator(0.0f, FMath::Fmod(Entry.AgeSec * 115.0f, 360.0f), 0.0f));
+				Halo->SetWorldRotation(FRotator(0.0f, FMath::Fmod(Entry.AgeSec * (GPhotosensitiveModeEnabled ? 24.0f : 115.0f), 360.0f), 0.0f));
 			}
 			if (UPointLightComponent* Light = Entry.GlowLight.Get(); IsValid(Light))
 			{
-				Light->SetIntensity((Entry.bIsClusterSub ? 3.2f : 5.5f) + 2.4f * FMath::Sin(Entry.AgeSec * 5.2f));
+				if (GPhotosensitiveModeEnabled)
+				{
+					Light->SetIntensity(Entry.bIsClusterSub ? 2.5f : 4.0f);
+				}
+				else
+				{
+					Light->SetIntensity((Entry.bIsClusterSub ? 3.2f : 5.5f) + 2.4f * FMath::Sin(Entry.AgeSec * 5.2f));
+				}
 			}
-			Entry.MoteAccumSec += Dt;
-			if (Entry.MoteAccumSec >= (Entry.bIsClusterSub ? 0.35f : 0.22f))
+			if (!GPhotosensitiveModeEnabled)
 			{
-				Entry.MoteAccumSec = 0.0f;
-				const FVector Drift(
-					FMath::FRandRange(-28.0f, 28.0f),
-					FMath::FRandRange(-28.0f, 28.0f),
-					FMath::FRandRange(85.0f, 145.0f));
-				SpawnSpellMote(
-					World,
-					CurrLoc + FVector(FMath::FRandRange(-8.0f, 8.0f), FMath::FRandRange(-8.0f, 8.0f), 6.0f),
-					Drift,
-					(Entry.Element == EFantisSpellElement::Nova) ? Style.SecondaryMat : Style.PrimaryMat,
-					Entry.bIsClusterSub ? 0.35f : 0.52f,
-					0.45f);
+				Entry.MoteAccumSec += Dt;
+				if (Entry.MoteAccumSec >= (Entry.bIsClusterSub ? 0.35f : 0.22f))
+				{
+					Entry.MoteAccumSec = 0.0f;
+					const FVector Drift(
+						FMath::FRandRange(-28.0f, 28.0f),
+						FMath::FRandRange(-28.0f, 28.0f),
+						FMath::FRandRange(85.0f, 145.0f));
+					SpawnSpellMote(
+						World,
+						CurrLoc + FVector(FMath::FRandRange(-8.0f, 8.0f), FMath::FRandRange(-8.0f, 8.0f), 6.0f),
+						Drift,
+						(Entry.Element == EFantisSpellElement::Nova) ? Style.SecondaryMat : Style.PrimaryMat,
+						Entry.bIsClusterSub ? 0.35f : 0.52f,
+						0.45f);
+				}
 			}
 		}
 	}
@@ -5855,6 +5965,40 @@ void TickMonolithElectricShows(const float Dt)
 		if (!bHasPower && !bProducing && Charge < 0.02f && ClimaxFrac <= 0.0f)
 		{
 			SetMonolithVfxVisibility(State, false);
+			continue;
+		}
+
+		if (GPhotosensitiveModeEnabled)
+		{
+			State.ClimaxTimer = 0.0f;
+			for (int32 k = 0; k < 5; ++k)
+			{
+				State.ArcLife[k] = 0.0f;
+				if (UStaticMeshComponent* ArcComp = State.LightningArcs[k].Get(); IsValid(ArcComp))
+				{
+					ArcComp->SetVisibility(false, false);
+				}
+			}
+			if (UStaticMeshComponent* ShockComp = State.ShockwaveComp.Get(); IsValid(ShockComp))
+			{
+				ShockComp->SetVisibility(false, false);
+			}
+			if (UStaticMeshComponent* C = State.CometA.Get(); IsValid(C)) { C->SetVisibility(false, false); }
+			if (UStaticMeshComponent* C = State.CometB.Get(); IsValid(C)) { C->SetVisibility(false, false); }
+			if (UStaticMeshComponent* R = State.CoilRingA.Get(); IsValid(R)) { R->SetVisibility(false, false); }
+			if (UStaticMeshComponent* R = State.CoilRingB.Get(); IsValid(R)) { R->SetVisibility(false, false); }
+			if (UPointLightComponent* CL = State.CometLight.Get(); IsValid(CL))
+			{
+				CL->SetVisibility(false, false);
+				CL->SetIntensity(0.0f);
+			}
+			if (UPointLightComponent* LanternLight = State.LanternLight.Get(); IsValid(LanternLight))
+			{
+				LanternLight->SetRelativeLocation(kMonolithLanternLoc);
+				LanternLight->SetLightColor(FLinearColor(0.28f, 0.78f, 0.95f), true);
+				LanternLight->SetIntensity(bProducing ? 10.0f : 5.0f);
+				LanternLight->SetVisibility(true, false);
+			}
 			continue;
 		}
 
@@ -6697,6 +6841,30 @@ void TickBuildingVfxShows(const float Dt)
 			}
 
 			const FVector CorePt = BuildingBlenderToActor(M2A, 0.0, 0.0, 10.50);
+			if (GPhotosensitiveModeEnabled)
+			{
+				State.ClimaxTimer = 0.0f;
+				for (int32 k = 0; k < 4; ++k)
+				{
+					State.ArcLife[k] = 0.0f;
+					if (UStaticMeshComponent* ArcComp = State.Arcs[k].Get(); IsValid(ArcComp))
+					{
+						ArcComp->SetVisibility(false, false);
+					}
+				}
+				if (UStaticMeshComponent* Shock = State.Shockwave.Get(); IsValid(Shock))
+				{
+					Shock->SetVisibility(false, false);
+				}
+				if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+				{
+					Light->SetRelativeLocation(CorePt);
+					Light->SetLightColor(FLinearColor(0.62f, 0.42f, 0.92f), true);
+					Light->SetIntensity(bProducing ? 12.0f : 6.0f);
+					Light->SetVisibility(true, false);
+				}
+				break;
+			}
 			const FVector CanopyPt = BuildingBlenderToActor(M2A, 0.0, 0.0, 20.85);
 			const FVector WellPt = BuildingBlenderToActor(M2A, 0.0, 0.0, 4.10);
 			static constexpr double kPinSigns[4][2] = { { -1.0, -1.0 }, { 1.0, -1.0 }, { 1.0, 1.0 }, { -1.0, 1.0 } };
@@ -6837,6 +7005,29 @@ void TickBuildingVfxShows(const float Dt)
 			}
 
 			const FVector AstroPt = BuildingBlenderToActor(M2A, 0.0, 0.0, 7.60);
+			if (GPhotosensitiveModeEnabled)
+			{
+				for (int32 k = 0; k < 4; ++k)
+				{
+					State.ArcLife[k] = 0.0f;
+					if (UStaticMeshComponent* ArcComp = State.Arcs[k].Get(); IsValid(ArcComp))
+					{
+						ArcComp->SetVisibility(false, false);
+					}
+				}
+				if (UStaticMeshComponent* Halo = State.HaloA.Get(); IsValid(Halo))
+				{
+					Halo->SetVisibility(false, false);
+				}
+				if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+				{
+					Light->SetRelativeLocation(AstroPt);
+					Light->SetLightColor(FLinearColor(0.56f, 0.66f, 0.98f), true);
+					Light->SetIntensity(bProducing ? 12.0f : 6.0f);
+					Light->SetVisibility(true, false);
+				}
+				break;
+			}
 			const FVector CrownPt = BuildingBlenderToActor(M2A, 0.0, 0.0, 13.55);
 			static constexpr double kQuadSigns[4][2] = { { -1.0, -1.0 }, { 1.0, -1.0 }, { 1.0, 1.0 }, { -1.0, 1.0 } };
 
@@ -6938,6 +7129,26 @@ void TickBuildingVfxShows(const float Dt)
 			}
 
 			const FVector CorePt = BuildingBlenderToActor(M2A, 0.0, 0.0, 15.20);
+			if (GPhotosensitiveModeEnabled)
+			{
+				for (int32 k = 0; k < 3; ++k)
+				{
+					State.ArcLife[k] = 0.0f;
+					if (UStaticMeshComponent* ArcComp = State.Arcs[k].Get(); IsValid(ArcComp))
+					{
+						ArcComp->SetVisibility(false, false);
+					}
+				}
+				if (UStaticMeshComponent* H = State.HaloA.Get(); IsValid(H)) { H->SetVisibility(false, false); }
+				if (UStaticMeshComponent* H = State.HaloB.Get(); IsValid(H)) { H->SetVisibility(false, false); }
+				if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+				{
+					Light->SetRelativeLocation(CorePt);
+					Light->SetIntensity(bProducing ? 14.0f : 7.0f);
+					Light->SetVisibility(true, false);
+				}
+				break;
+			}
 
 			auto UpdateContainmentRing = [&](UStaticMeshComponent* RingComp, const float PhaseOff, const float SpinDir)
 			{
@@ -7022,6 +7233,30 @@ void TickBuildingVfxShows(const float Dt)
 			if (!bHasPower && !bProducing && Charge < 0.02f && State.ClimaxTimer <= 0.0f)
 			{
 				SetBuildingVfxVisibility(State, false);
+				break;
+			}
+
+			if (GPhotosensitiveModeEnabled)
+			{
+				State.ClimaxTimer = 0.0f;
+				for (int32 k = 0; k < 2; ++k)
+				{
+					State.ArcLife[k] = 0.0f;
+					if (UStaticMeshComponent* ArcComp = State.Arcs[k].Get(); IsValid(ArcComp))
+					{
+						ArcComp->SetVisibility(false, false);
+					}
+				}
+				if (UStaticMeshComponent* Ring = State.HaloA.Get(); IsValid(Ring))
+				{
+					Ring->SetVisibility(false, false);
+				}
+				if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+				{
+					Light->SetRelativeLocation(BuildingBlenderToActor(M2A, 0.0, 0.0, 2.20));
+					Light->SetIntensity(8.0f * Charge);
+					Light->SetVisibility(Charge > 0.02f, false);
+				}
 				break;
 			}
 
@@ -7133,6 +7368,20 @@ void TickBuildingVfxShows(const float Dt)
 				break;
 			}
 			const FVector CrownPt = BuildingBlenderToActor(M2A, 0.0, 0.0, 104.0);
+			if (GPhotosensitiveModeEnabled)
+			{
+				if (UStaticMeshComponent* Halo = State.HaloA.Get(); IsValid(Halo))
+				{
+					Halo->SetVisibility(false, false);
+				}
+				if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
+				{
+					Light->SetRelativeLocation(CrownPt);
+					Light->SetIntensity(12.0f);
+					Light->SetVisibility(true, false);
+				}
+				break;
+			}
 			const float ScanU = FMath::Fmod(State.TimeSec + State.SeedPhase, 6.0f) / 6.0f;
 			if (UStaticMeshComponent* Halo = State.HaloA.Get(); IsValid(Halo))
 			{
@@ -7172,7 +7421,8 @@ void TickBuildingVfxShows(const float Dt)
 				{
 					const float Pulse = 0.72f + 0.28f * FMath::Sin(2.65f * (State.TimeSec + State.SeedPhase));
 					Light->SetRelativeLocation(BuildingBlenderToActor(M2A, 0.0, 0.55, 5.20));
-					Light->SetIntensity(20.0f * State.SmoothedCharge * Pulse);
+					Light->SetIntensity(FantisFactoryCore::ComputePhotosensitiveLightIntensity(
+						20.0f * State.SmoothedCharge, Pulse, 0.0f, 12.0f, GPhotosensitiveModeEnabled));
 					Light->SetVisibility(true, false);
 				}
 				else
@@ -7194,7 +7444,8 @@ void TickBuildingVfxShows(const float Dt)
 				{
 					const float Pulse = 0.80f + 0.20f * FMath::Sin(2.2f * State.TimeSec + State.SeedPhase);
 					Light->SetRelativeLocation(BuildingBlenderToActor(M2A, 0.0, 7.20, 25.40));
-					Light->SetIntensity(22.0f * State.SmoothedCharge * Pulse);
+					Light->SetIntensity(FantisFactoryCore::ComputePhotosensitiveLightIntensity(
+						22.0f * State.SmoothedCharge, Pulse, 0.0f, 14.0f, GPhotosensitiveModeEnabled));
 					Light->SetVisibility(true, false);
 				}
 				else
@@ -7216,7 +7467,8 @@ void TickBuildingVfxShows(const float Dt)
 				{
 					const float Cadence = 0.78f + 0.22f * FMath::Sin(9.5f * State.TimeSec + State.SeedPhase);
 					Light->SetRelativeLocation(BuildingBlenderToActor(M2A, 0.0, 0.0, 7.70));
-					Light->SetIntensity(24.0f * State.SmoothedCharge * Cadence);
+					Light->SetIntensity(FantisFactoryCore::ComputePhotosensitiveLightIntensity(
+						24.0f * State.SmoothedCharge, Cadence, 0.0f, 14.0f, GPhotosensitiveModeEnabled));
 					Light->SetVisibility(true, false);
 				}
 				else
@@ -7233,9 +7485,11 @@ void TickBuildingVfxShows(const float Dt)
 			if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
 			{
 				// Matches vanilla 15s sinusoidal geothermal geyser power cycle
-				const float GeyserWave = 0.5f + 0.5f * FMath::Sin(0.418879f * State.TimeSec + State.SeedPhase);
+				const float GeyserWave = GPhotosensitiveModeEnabled
+					? 0.5f
+					: (0.5f + 0.5f * FMath::Sin(0.418879f * State.TimeSec + State.SeedPhase));
 				Light->SetRelativeLocation(BuildingBlenderToActor(M2A, 1.85, 0.0, 26.30));
-				Light->SetIntensity(FMath::Lerp(10.0f, 32.0f, GeyserWave));
+				Light->SetIntensity(GPhotosensitiveModeEnabled ? 14.0f : FMath::Lerp(10.0f, 32.0f, GeyserWave));
 				Light->SetVisibility(true, false);
 			}
 			break;
@@ -7253,9 +7507,10 @@ void TickBuildingVfxShows(const float Dt)
 				if (State.SmoothedCharge > 0.02f)
 				{
 					const float T = State.TimeSec + State.SeedPhase;
-					const float Flicker = 0.78f
+					const float RawFlicker = 0.78f
 						+ 0.14f * FMath::Sin(11.3f * T)
 						+ 0.08f * FMath::Sin(23.7f * T + 1.4f);
+					const float Flicker = FantisFactoryCore::ApplyPhotosensitiveFlicker(RawFlicker, GPhotosensitiveModeEnabled);
 					FVector LightLoc = FVector::ZeroVector;
 					float MaxInt = 12.0f;
 					if (State.Kind == EBuildingVfxKind::StoneBloomery)
@@ -7322,9 +7577,10 @@ void TickBuildingVfxShows(const float Dt)
 				{
 					const FLampCornerSpec& C = kCorners[k];
 					const float PhaseK = T + static_cast<float>(k) * 1.57f;
-					const float LampFlicker = 0.86f
+					const float RawLampFlicker = 0.86f
 						+ 0.09f * FMath::Sin(8.3f * PhaseK)
 						+ 0.05f * FMath::Sin(19.1f * PhaseK + 0.7f);
+					const float LampFlicker = FantisFactoryCore::ApplyPhotosensitiveFlicker(RawLampFlicker, GPhotosensitiveModeEnabled);
 					if (IsValid(LampComp))
 					{
 						const FVector PostLoc = BuildingBlenderToActor(M2A, C.Bx, C.By, C.Bz);
@@ -7336,14 +7592,22 @@ void TickBuildingVfxShows(const float Dt)
 					if (IsValid(FlameComp))
 					{
 						// Lantern glass wick cup sits at exact local (+66.9, -0.43, +231.0) cm
-						const float FXY = 0.54f + 0.05f * FMath::Sin(9.5f * PhaseK);
-						const float FZ = 0.68f + 0.11f * FMath::Sin(13.8f * PhaseK + 0.4f);
-						const FRotator FRot(
-							3.5f * FMath::Sin(7.2f * PhaseK),
-							FMath::Fmod(PhaseK * 32.0f, 360.0f),
-							3.0f * FMath::Cos(6.8f * PhaseK));
-						FlameComp->SetRelativeLocationAndRotation(FVector(66.9f, -0.43f, 231.0f), FRot);
-						FlameComp->SetRelativeScale3D(FVector(FXY, FXY, FZ));
+						if (GPhotosensitiveModeEnabled)
+						{
+							FlameComp->SetRelativeLocationAndRotation(FVector(66.9f, -0.43f, 231.0f), FRotator::ZeroRotator);
+							FlameComp->SetRelativeScale3D(FVector(0.54f, 0.54f, 0.68f));
+						}
+						else
+						{
+							const float FXY = 0.54f + 0.05f * FMath::Sin(9.5f * PhaseK);
+							const float FZ = 0.68f + 0.11f * FMath::Sin(13.8f * PhaseK + 0.4f);
+							const FRotator FRot(
+								3.5f * FMath::Sin(7.2f * PhaseK),
+								FMath::Fmod(PhaseK * 32.0f, 360.0f),
+								3.0f * FMath::Cos(6.8f * PhaseK));
+							FlameComp->SetRelativeLocationAndRotation(FVector(66.9f, -0.43f, 231.0f), FRot);
+							FlameComp->SetRelativeScale3D(FVector(FXY, FXY, FZ));
+						}
 						FlameComp->SetVisibility(true, false);
 					}
 					if (IsValid(LightComp))
@@ -7371,9 +7635,10 @@ void TickBuildingVfxShows(const float Dt)
 				break;
 			}
 
-			const float Flicker = 0.80f
+			const float RawFlicker = 0.80f
 				+ 0.12f * FMath::Sin(9.7f * T)
 				+ 0.08f * FMath::Sin(21.3f * T + 1.1f);
+			const float Flicker = FantisFactoryCore::ApplyPhotosensitiveFlicker(RawFlicker, GPhotosensitiveModeEnabled);
 
 			const FVector CoalPt = BuildingBlenderToActor(M2A, 0.0, -10.35, 2.02);
 			const FVector FirePt = BuildingBlenderToActor(M2A, 0.0, -10.35, 2.08);
@@ -7382,22 +7647,41 @@ void TickBuildingVfxShows(const float Dt)
 
 			if (UStaticMeshComponent* FlameMesh = State.HaloA.Get(); IsValid(FlameMesh))
 			{
-				const float ScaleXY = 2.15f + 0.16f * FMath::Sin(8.4f * T + 0.5f);
-				const float ScaleZ = 1.75f + 0.24f * FMath::Sin(12.6f * T);
-				const FQuat SwirlQ = BaseQ * FRotator(0.0f, FMath::Fmod(T * 28.0f, 360.0f), 0.0f).Quaternion();
-				FlameMesh->SetRelativeLocationAndRotation(CoalPt, SwirlQ);
-				FlameMesh->SetRelativeScale3D(FVector(ScaleXY, ScaleXY, ScaleZ));
+				if (GPhotosensitiveModeEnabled)
+				{
+					FlameMesh->SetRelativeLocationAndRotation(CoalPt, BaseQ);
+					FlameMesh->SetRelativeScale3D(FVector(2.15f, 2.15f, 1.75f));
+				}
+				else
+				{
+					const float ScaleXY = 2.15f + 0.16f * FMath::Sin(8.4f * T + 0.5f);
+					const float ScaleZ = 1.75f + 0.24f * FMath::Sin(12.6f * T);
+					const FQuat SwirlQ = BaseQ * FRotator(0.0f, FMath::Fmod(T * 28.0f, 360.0f), 0.0f).Quaternion();
+					FlameMesh->SetRelativeLocationAndRotation(CoalPt, SwirlQ);
+					FlameMesh->SetRelativeScale3D(FVector(ScaleXY, ScaleXY, ScaleZ));
+				}
 				FlameMesh->SetVisibility(true, false);
 			}
 
 			if (UNiagaraComponent* FireNC = State.NiagaraA.Get(); IsValid(FireNC))
 			{
-				FireNC->SetRelativeLocationAndRotation(FirePt, BaseQ);
-				FireNC->SetRelativeScale3D(FVector(0.68f, 0.68f, 0.78f));
-				FireNC->SetVisibility(true, false);
-				if (!FireNC->IsActive())
+				if (GPhotosensitiveModeEnabled)
 				{
-					FireNC->Activate(false);
+					FireNC->SetVisibility(false, false);
+					if (FireNC->IsActive())
+					{
+						FireNC->Deactivate();
+					}
+				}
+				else
+				{
+					FireNC->SetRelativeLocationAndRotation(FirePt, BaseQ);
+					FireNC->SetRelativeScale3D(FVector(0.68f, 0.68f, 0.78f));
+					FireNC->SetVisibility(true, false);
+					if (!FireNC->IsActive())
+					{
+						FireNC->Activate(false);
+					}
 				}
 			}
 
@@ -7415,7 +7699,7 @@ void TickBuildingVfxShows(const float Dt)
 			if (UPointLightComponent* Light = State.GlowLight.Get(); IsValid(Light))
 			{
 				Light->SetRelativeLocation(LightPt);
-				Light->SetIntensity(18.5f * Flicker);
+				Light->SetIntensity(GPhotosensitiveModeEnabled ? 16.0f : (18.5f * Flicker));
 				Light->SetVisibility(true, false);
 			}
 			break;
@@ -8147,20 +8431,32 @@ void TickKeepDirigibles(const float Dt)
 		}
 
 		// Coal-Burner Flame, Warm Firelight, & Ascent Smoke Plume (strictly inside 0.42m iron cage bars!)
-		const float Flicker = 0.84f + 0.10f * FMath::Sin(11.3f * T) + 0.06f * FMath::Sin(23.7f * T + 0.9f);
+		const float RawFlicker = 0.84f + 0.10f * FMath::Sin(11.3f * T) + 0.06f * FMath::Sin(23.7f * T + 0.9f);
+		const float Flicker = FantisFactoryCore::ApplyPhotosensitiveFlicker(RawFlicker, GPhotosensitiveModeEnabled);
 		if (UStaticMeshComponent* Flame = State.BurnerFlameComp.Get(); IsValid(Flame))
 		{
-			const float FScaleXY = FMath::Lerp(0.56f, 0.96f, BurnerFlare) * (0.94f + 0.06f * FMath::Sin(9.5f * T));
-			const float FScaleZ = FMath::Lerp(0.54f, 1.10f, BurnerFlare) * (0.90f + 0.10f * FMath::Sin(14.2f * T));
-			Flame->SetRelativeLocationAndRotation(
-				FVector(0.0f, 0.0f, 292.0f),
-				FRotator(0.0f, FMath::Fmod(T * 42.0f, 360.0f), 0.0f));
-			Flame->SetRelativeScale3D(FVector(FScaleXY, FScaleXY, FScaleZ));
+			if (GPhotosensitiveModeEnabled)
+			{
+				const float SteadyScale = FMath::Lerp(0.56f, 0.85f, BurnerFlare);
+				Flame->SetRelativeLocationAndRotation(FVector(0.0f, 0.0f, 292.0f), FRotator::ZeroRotator);
+				Flame->SetRelativeScale3D(FVector(SteadyScale, SteadyScale, SteadyScale));
+			}
+			else
+			{
+				const float FScaleXY = FMath::Lerp(0.56f, 0.96f, BurnerFlare) * (0.94f + 0.06f * FMath::Sin(9.5f * T));
+				const float FScaleZ = FMath::Lerp(0.54f, 1.10f, BurnerFlare) * (0.90f + 0.10f * FMath::Sin(14.2f * T));
+				Flame->SetRelativeLocationAndRotation(
+					FVector(0.0f, 0.0f, 292.0f),
+					FRotator(0.0f, FMath::Fmod(T * 42.0f, 360.0f), 0.0f));
+				Flame->SetRelativeScale3D(FVector(FScaleXY, FScaleXY, FScaleZ));
+			}
 			Flame->SetVisibility(true, false);
 		}
 		if (UPointLightComponent* Light = State.BurnerLightComp.Get(); IsValid(Light))
 		{
-			Light->SetIntensity(FMath::Lerp(5.5f, 22.0f, BurnerFlare) * Flicker);
+			Light->SetIntensity(GPhotosensitiveModeEnabled
+				? FMath::Lerp(5.5f, 14.0f, BurnerFlare)
+				: (FMath::Lerp(5.5f, 22.0f, BurnerFlare) * Flicker));
 			Light->SetVisibility(true, false);
 		}
 		if (UNiagaraComponent* Smoke = State.BurnerSmokeComp.Get(); IsValid(Smoke))
@@ -8379,8 +8675,17 @@ bool TickVisualAnimations(float DeltaTime)
 					{
 						continue;
 					}
-					const USceneComponent* VfxComp = Cast<USceneComponent>(ObjProp->GetObjectPropertyValue_InContainer(AugmenterOwner));
-					if (!IsValid(VfxComp) || !VfxComp->IsRegistered() || !VfxComp->IsActive() || !VfxComp->IsVisible())
+					USceneComponent* VfxComp = Cast<USceneComponent>(ObjProp->GetObjectPropertyValue_InContainer(AugmenterOwner));
+					if (!IsValid(VfxComp))
+					{
+						continue;
+					}
+					if (GPhotosensitiveModeEnabled && !VfxComp->bHiddenInGame)
+					{
+						VfxComp->SetHiddenInGame(true, false);
+						GPhotosensitiveHiddenFxComps.Add(VfxComp);
+					}
+					if (!VfxComp->IsRegistered() || !VfxComp->IsActive() || !VfxComp->IsVisible())
 					{
 						continue;
 					}
@@ -8473,9 +8778,13 @@ bool TickVisualAnimations(float DeltaTime)
 			const bool bProducing = Factory && Factory->IsProducing();
 			const float ProdProgress = bProducing ? FMath::Clamp(Factory->GetProductionProgress(), 0.0f, 1.0f) : 0.0f;
 			// Ramp astrolabe spin smoothly from idle (28 deg/s) up to high-energy climax (440 deg/s)
-			const float TargetBlend = bProducing
+			float TargetBlend = bProducing
 				? FMath::Lerp(0.95f, 4.60f, FMath::Pow(ProdProgress, 1.25f))
 				: ((Factory && Factory->HasPower()) ? 0.30f : 0.05f);
+			if (GPhotosensitiveModeEnabled)
+			{
+				TargetBlend = FMath::Min(TargetBlend, 1.0f);
+			}
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.8f);
 			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 95.0f * Entry.SpeedBlend * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
@@ -8501,9 +8810,13 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const bool bProducing = Factory && Factory->IsProducing();
 			const float ProdProgress = bProducing ? FMath::Clamp(Factory->GetProductionProgress(), 0.0f, 1.0f) : 0.0f;
-			const float TargetBlend = bProducing
+			float TargetBlend = bProducing
 				? FMath::Lerp(1.0f, 2.75f, FMath::Pow(ProdProgress, 1.15f))
 				: ((Factory && Factory->HasPower()) ? 0.30f : 0.12f);
+			if (GPhotosensitiveModeEnabled)
+			{
+				TargetBlend = FMath::Min(TargetBlend, 1.0f);
+			}
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.4f);
 			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 56.0f * Entry.SpeedBlend * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
@@ -8519,9 +8832,13 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const bool bProducing = Factory && Factory->IsProducing();
 			const float ProdProgress = bProducing ? FMath::Clamp(Factory->GetProductionProgress(), 0.0f, 1.0f) : 0.0f;
-			const float TargetBlend = bProducing
+			float TargetBlend = bProducing
 				? FMath::Lerp(1.0f, 3.10f, FMath::Pow(ProdProgress, 1.2f))
 				: ((Factory && Factory->HasPower()) ? 0.32f : 0.15f);
+			if (GPhotosensitiveModeEnabled)
+			{
+				TargetBlend = FMath::Min(TargetBlend, 1.0f);
+			}
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.4f);
 			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg - 68.0f * Entry.SpeedBlend * Dt + 360.0f, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
@@ -8537,9 +8854,13 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const bool bProducing = Factory && Factory->IsProducing();
 			const float ProdProgress = bProducing ? FMath::Clamp(Factory->GetProductionProgress(), 0.0f, 1.0f) : 0.0f;
-			const float TargetBlend = bProducing
+			float TargetBlend = bProducing
 				? FMath::Lerp(1.0f, 3.25f, FMath::Pow(ProdProgress, 1.2f))
 				: ((Factory && Factory->HasPower()) ? 0.28f : 0.12f);
+			if (GPhotosensitiveModeEnabled)
+			{
+				TargetBlend = FMath::Min(TargetBlend, 1.0f);
+			}
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.5f);
 			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 92.0f * Entry.SpeedBlend * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
@@ -9008,6 +9329,7 @@ bool TickVisualAnimations(float DeltaTime)
 	TickSkyDragonFireShows(Dt);
 	TickWyvernHatcherSweep(Dt);
 	TickTemporalLeechField();
+	SyncPhotosensitivePostProcess();
 	TickWindmillRangeSpheres();
 	TickFluidVisuals(DeltaTime);
 	return true;
@@ -12742,6 +13064,17 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			[](AFGWeapon* Self, AFGCharacterPlayer* /*Character*/)
 			{
 				PatchMamEquipmentVisuals(Self, Self && Self->IsEquipped() && !Self->IsHidden());
+				if (GPhotosensitiveModeEnabled && IsValid(Self))
+				{
+					if (UFGAmmoType* Ammo = Self->GetAmmoTypeDescriptor())
+					{
+						ApplyPhotosensitiveToAmmoType(Ammo);
+						if (UFGAmmoType* AmmoCDO = Cast<UFGAmmoType>(Ammo->GetClass()->GetDefaultObject(false)))
+						{
+							ApplyPhotosensitiveToAmmoType(AmmoCDO);
+						}
+					}
+				}
 			});
 		GWeaponInitMagHandle = SUBSCRIBE_METHOD_AFTER(
 			AFGWeapon::InitializeMagazineObject,
@@ -12750,6 +13083,17 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 				if (Self)
 				{
 					PatchMamEquipmentVisuals(Self, Self->IsEquipped() && !Self->IsHidden());
+					if (GPhotosensitiveModeEnabled)
+					{
+						if (UFGAmmoType* Ammo = Self->GetAmmoTypeDescriptor())
+						{
+							ApplyPhotosensitiveToAmmoType(Ammo);
+							if (UFGAmmoType* AmmoCDO = Cast<UFGAmmoType>(Ammo->GetClass()->GetDefaultObject(false)))
+							{
+								ApplyPhotosensitiveToAmmoType(AmmoCDO);
+							}
+						}
+					}
 				}
 			});
 		GWeaponOnRepMagObjHandle = SUBSCRIBE_METHOD_AFTER(
@@ -12759,6 +13103,17 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 				if (Self)
 				{
 					PatchMamEquipmentVisuals(Self, Self->IsEquipped() && !Self->IsHidden());
+					if (GPhotosensitiveModeEnabled)
+					{
+						if (UFGAmmoType* Ammo = Self->GetAmmoTypeDescriptor())
+						{
+							ApplyPhotosensitiveToAmmoType(Ammo);
+							if (UFGAmmoType* AmmoCDO = Cast<UFGAmmoType>(Ammo->GetClass()->GetDefaultObject(false)))
+							{
+								ApplyPhotosensitiveToAmmoType(AmmoCDO);
+							}
+						}
+					}
 				}
 			});
 		GBoomBoxBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
@@ -13152,12 +13507,19 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			TEXT("Trigger the nearest Sky Dragon to roar and unleash fire breath. Pass 'aldric' to also trigger a Master Aldric reaction."),
 			FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&HandleDragonFireBreathCommand),
 			ECVF_Default);
+		GPhotosensitiveModeCmd = IConsoleManager::Get().RegisterConsoleCommand(
+			TEXT("ff.PhotosensitiveMode"),
+			TEXT("Toggle FantisFactory Photosensitive Mode (disable flashing lights and strobing effects). Optional arg: 'on', 'off', or 'toggle'."),
+			FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&HandlePhotosensitiveModeCommand),
+			ECVF_Default);
 		GVisualWorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddLambda(
 			[](UWorld* CleanupWorld, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
 			{
 				ClearSkyDragonFireShows(CleanupWorld);
 				ClearWyvernHatcherState(CleanupWorld);
 				ClearTemporalLeechField(CleanupWorld);
+				ClearPhotosensitivePostProcess(CleanupWorld);
+				PrunePhotosensitiveWeakCaches();
 				ClearWindmillRangeSpheres(CleanupWorld);
 				GCrashSiteMeshClassifyCache.Reset();
 				GCrashSiteDebrisMeshMap.Reset();
@@ -13704,6 +14066,21 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		IConsoleManager::Get().UnregisterConsoleObject(GTestDragonFireCmd);
 		GTestDragonFireCmd = nullptr;
 	}
+	if (GPhotosensitiveModeCmd)
+	{
+		IConsoleManager::Get().UnregisterConsoleObject(GPhotosensitiveModeCmd);
+		GPhotosensitiveModeCmd = nullptr;
+	}
+	if (GPhotosensitiveModeEnabled)
+	{
+		GPhotosensitiveModeEnabled = false;
+		FFantisVisualPatcher::SyncAllProductionIndicatorFlashing();
+		FFantisVisualPatcher::SyncAllWeaponMuzzleFlashes();
+	}
+	RestorePhotosensitiveHiddenFxComps();
+	ClearPhotosensitivePostProcess(nullptr);
+	GIndicatorFlashSnapshots.Reset();
+	GAmmoMuzzleFlashSnapshots.Reset();
 	ClearSkyDragonFireShows(nullptr);
 	ClearTemporalLeechField(nullptr);
 	ClearWindmillRangeSpheres(nullptr);
@@ -16367,6 +16744,14 @@ void StartSkyDragonFireBreath(FTrackedSkyDragonFireState& State, const float Dis
 		FMath::FRandRange(0.93f, 1.07f));
 
 	ScheduleRareAldricDragonQuipIfEligible(State, DistToPlayerCm, bForceAldricQuip);
+	if (GPhotosensitiveModeEnabled)
+	{
+		State.bBreathing = false;
+		HideAllDragonBreathVisuals(State);
+		UE_LOG(LogFantisFactory, Log, TEXT("MantaDragon: '%s' roared (fire-breath flash visuals suppressed by Photosensitive Mode, dist=%.0fm)."),
+			*Manta->GetName(), DistToPlayerCm / 100.0f);
+		return;
+	}
 	UE_LOG(LogFantisFactory, Log, TEXT("MantaDragon: '%s' unleashed Sky Dragon Fire Breath (dist=%.0fm)."),
 		*Manta->GetName(), DistToPlayerCm / 100.0f);
 }
@@ -16531,6 +16916,12 @@ void TickSkyDragonFireShows(const float Dt)
 		}
 
 		// Active volumetric dragonfire breath sequence (0.0 -> ~4.9 s until all billowing clouds dissipate)
+		if (GPhotosensitiveModeEnabled)
+		{
+			State.bBreathing = false;
+			HideAllDragonBreathVisuals(State);
+			continue;
+		}
 		State.BreathElapsed += Dt;
 		const float T = State.BreathElapsed;
 
@@ -17165,7 +17556,15 @@ void TickTemporalLeechField()
 	}
 
 	// 2. Apply zero-shader built-in UE5 post-process color drain, contrast, vignette & chromatic warp
-	if (UPostProcessComponent* PP = EnsureTemporalPostProcessComp(GameWorld))
+	if (GPhotosensitiveModeEnabled)
+	{
+		if (UPostProcessComponent* PP = GTemporalLeechField.PostProcessComp.Get(); IsValid(PP))
+		{
+			PP->bEnabled = false;
+			PP->BlendWeight = 0.0f;
+		}
+	}
+	else if (UPostProcessComponent* PP = EnsureTemporalPostProcessComp(GameWorld))
 	{
 		FPostProcessSettings& S = PP->Settings;
 		S.bOverride_ColorSaturation = true;
@@ -17562,7 +17961,377 @@ void HandleDragonFireBreathCommand(const TArray<FString>& Args, UWorld* World)
 	}
 	FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(World, bForceAldric);
 }
+
+struct FPhotosensitivePostProcessState
+{
+	TWeakObjectPtr<UWorld> ActiveWorld;
+	TWeakObjectPtr<UPostProcessComponent> PostProcessComp;
+};
+
+FPhotosensitivePostProcessState GPhotosensitivePostProcess;
+
+UPostProcessComponent* EnsurePhotosensitivePostProcessComp(UWorld* World)
+{
+	if (!IsValid(World))
+	{
+		return nullptr;
+	}
+	if (UPostProcessComponent* Existing = GPhotosensitivePostProcess.PostProcessComp.Get())
+	{
+		if (IsValid(Existing) && Existing->GetWorld() == World)
+		{
+			return Existing;
+		}
+		if (IsValid(Existing))
+		{
+			Existing->DestroyComponent();
+		}
+		GPhotosensitivePostProcess.PostProcessComp.Reset();
+	}
+	AActor* Host = World->GetWorldSettings();
+	if (!IsValid(Host))
+	{
+		return nullptr;
+	}
+	UPostProcessComponent* PP = NewObject<UPostProcessComponent>(Host, NAME_None, RF_Transient);
+	if (!IsValid(PP))
+	{
+		return nullptr;
+	}
+	PP->bUnbound = true;
+	PP->Priority = 200.0f;
+	PP->BlendRadius = 0.0f;
+	PP->BlendWeight = 0.0f;
+	PP->bEnabled = false;
+	PP->RegisterComponent();
+	GPhotosensitivePostProcess.PostProcessComp = PP;
+	GPhotosensitivePostProcess.ActiveWorld = World;
+	return PP;
+}
+
+void ClearPhotosensitivePostProcess(UWorld* CleanupWorld)
+{
+	if (CleanupWorld == nullptr || GPhotosensitivePostProcess.ActiveWorld.Get() == CleanupWorld)
+	{
+		if (UPostProcessComponent* PP = GPhotosensitivePostProcess.PostProcessComp.Get(); IsValid(PP))
+		{
+			PP->bEnabled = false;
+			PP->BlendWeight = 0.0f;
+			PP->DestroyComponent();
+		}
+		GPhotosensitivePostProcess.PostProcessComp.Reset();
+		GPhotosensitivePostProcess.ActiveWorld.Reset();
+	}
+}
+
+void SyncPhotosensitivePostProcess()
+{
+	if (IsRunningDedicatedServer() || !IsInGameThread() || IsEngineExitRequested())
+	{
+		return;
+	}
+
+	UWorld* GameWorld = nullptr;
+	if (GEngine)
+	{
+		for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+		{
+			UWorld* W = Ctx.World();
+			if (IsValid(W) && W->IsGameWorld() && !W->bIsTearingDown)
+			{
+				if (APlayerController* PC = W->GetFirstPlayerController(); IsValid(PC) && PC->IsLocalController())
+				{
+					GameWorld = W;
+					break;
+				}
+			}
+		}
+	}
+
+	if (!GPhotosensitiveModeEnabled || !IsValid(GameWorld))
+	{
+		if (UPostProcessComponent* PP = GPhotosensitivePostProcess.PostProcessComp.Get(); IsValid(PP))
+		{
+			if (PP->bEnabled || PP->BlendWeight > 0.0f)
+			{
+				PP->bEnabled = false;
+				PP->BlendWeight = 0.0f;
+			}
+		}
+		return;
+	}
+
+	if (GPhotosensitivePostProcess.ActiveWorld.Get() == GameWorld)
+	{
+		if (UPostProcessComponent* Existing = GPhotosensitivePostProcess.PostProcessComp.Get(); IsValid(Existing) && Existing->bEnabled && Existing->BlendWeight >= 0.99f)
+		{
+			return;
+		}
+	}
+
+	if (UPostProcessComponent* PP = EnsurePhotosensitivePostProcessComp(GameWorld))
+	{
+		FPostProcessSettings& S = PP->Settings;
+		S.bOverride_BloomIntensity = true;
+		S.BloomIntensity = 0.0f;
+		S.bOverride_LensFlareIntensity = true;
+		S.LensFlareIntensity = 0.0f;
+		PP->BlendWeight = 1.0f;
+		PP->bEnabled = true;
+	}
+}
+
+void RestorePhotosensitiveHiddenFxComps()
+{
+	for (const TWeakObjectPtr<USceneComponent>& CompPtr : GPhotosensitiveHiddenFxComps)
+	{
+		if (USceneComponent* Comp = CompPtr.Get(); IsValid(Comp))
+		{
+			Comp->SetHiddenInGame(false, false);
+		}
+	}
+	GPhotosensitiveHiddenFxComps.Reset();
+}
+
+void PrunePhotosensitiveWeakCaches()
+{
+	for (auto It = GIndicatorFlashSnapshots.CreateIterator(); It; ++It)
+	{
+		if (!It.Key().IsValid())
+		{
+			It.RemoveCurrent();
+		}
+	}
+	for (auto It = GAmmoMuzzleFlashSnapshots.CreateIterator(); It; ++It)
+	{
+		if (!It.Key().IsValid())
+		{
+			It.RemoveCurrent();
+		}
+	}
+	for (auto It = GPhotosensitiveHiddenFxComps.CreateIterator(); It; ++It)
+	{
+		if (!It->IsValid())
+		{
+			It.RemoveCurrent();
+		}
+	}
+}
+
+void HandlePhotosensitiveModeCommand(const TArray<FString>& Args, UWorld* /*World*/)
+{
+	bool bNext = !FFantisVisualPatcher::IsPhotosensitiveModeEnabled();
+	if (Args.Num() > 0)
+	{
+		if (Args[0].Equals(TEXT("on"), ESearchCase::IgnoreCase) || Args[0].Equals(TEXT("1")) || Args[0].Equals(TEXT("true"), ESearchCase::IgnoreCase))
+		{
+			bNext = true;
+		}
+		else if (Args[0].Equals(TEXT("off"), ESearchCase::IgnoreCase) || Args[0].Equals(TEXT("0")) || Args[0].Equals(TEXT("false"), ESearchCase::IgnoreCase))
+		{
+			bNext = false;
+		}
+	}
+	FFantisVisualPatcher::SetPhotosensitiveModeEnabled(bNext);
+}
 } // namespace
+
+void FFantisVisualPatcher::ApplyPhotosensitiveFlashingToIndicator(UFGProductionIndicatorInstanceComponent* IndComp)
+{
+	if (!IsValid(IndComp) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	FFantisIndicatorFlashSnapshot* Snap = GIndicatorFlashSnapshots.Find(IndComp);
+	if (!Snap)
+	{
+		FFantisIndicatorFlashSnapshot NewSnap;
+		NewSnap.NonePat = IndComp->mStateNoneData.FlashingPattern;
+		NewSnap.ActivePat = IndComp->mStateActiveData.FlashingPattern;
+		NewSnap.CrystalPat = IndComp->mStateActiveWithCrystalData.FlashingPattern;
+		NewSnap.ErrorPat = IndComp->mStateErrorData.FlashingPattern;
+		NewSnap.StandbyPat = IndComp->mStateStandbyData.FlashingPattern;
+		Snap = &GIndicatorFlashSnapshots.Add(IndComp, NewSnap);
+	}
+
+	const int32 DesiredNone = FantisFactoryCore::ResolveIndicatorFlashingPattern(Snap->NonePat, GPhotosensitiveModeEnabled);
+	const int32 DesiredActive = FantisFactoryCore::ResolveIndicatorFlashingPattern(Snap->ActivePat, GPhotosensitiveModeEnabled);
+	const int32 DesiredCrystal = FantisFactoryCore::ResolveIndicatorFlashingPattern(Snap->CrystalPat, GPhotosensitiveModeEnabled);
+	const int32 DesiredError = FantisFactoryCore::ResolveIndicatorFlashingPattern(Snap->ErrorPat, GPhotosensitiveModeEnabled);
+	const int32 DesiredStandby = FantisFactoryCore::ResolveIndicatorFlashingPattern(Snap->StandbyPat, GPhotosensitiveModeEnabled);
+
+	const bool bChanged =
+		IndComp->mStateNoneData.FlashingPattern != DesiredNone
+		|| IndComp->mStateActiveData.FlashingPattern != DesiredActive
+		|| IndComp->mStateActiveWithCrystalData.FlashingPattern != DesiredCrystal
+		|| IndComp->mStateErrorData.FlashingPattern != DesiredError
+		|| IndComp->mStateStandbyData.FlashingPattern != DesiredStandby;
+
+	if (!bChanged)
+	{
+		return;
+	}
+
+	IndComp->mStateNoneData.FlashingPattern = DesiredNone;
+	IndComp->mStateActiveData.FlashingPattern = DesiredActive;
+	IndComp->mStateActiveWithCrystalData.FlashingPattern = DesiredCrystal;
+	IndComp->mStateErrorData.FlashingPattern = DesiredError;
+	IndComp->mStateStandbyData.FlashingPattern = DesiredStandby;
+
+	if (!IndComp->IsTemplate()
+		&& IndComp->IsRegistered()
+		&& IsValid(IndComp->GetWorld())
+		&& IsValid(IndComp->GetOwner())
+		&& !IndComp->GetOwner()->IsActorBeingDestroyed())
+	{
+		IndComp->ForceUpdateVisuals();
+	}
+}
+
+void FFantisVisualPatcher::SyncAllProductionIndicatorFlashing()
+{
+	if (IsRunningDedicatedServer() || !IsInGameThread() || IsEngineExitRequested())
+	{
+		return;
+	}
+	PrunePhotosensitiveWeakCaches();
+
+	if (UClass* IndicatorClass = LoadClass<UFGProductionIndicatorInstanceComponent>(
+			nullptr,
+			TEXT("/Game/FactoryGame/Buildable/Factory/-Shared/ProductionIndicator/BP_ProductionIndicatorInstanced.BP_ProductionIndicatorInstanced_C")))
+	{
+		if (UFGProductionIndicatorInstanceComponent* IndicatorCDO = Cast<UFGProductionIndicatorInstanceComponent>(IndicatorClass->GetDefaultObject(false)))
+		{
+			ApplyPhotosensitiveFlashingToIndicator(IndicatorCDO);
+		}
+	}
+
+	for (TObjectIterator<UFGProductionIndicatorInstanceComponent> It; It; ++It)
+	{
+		ApplyPhotosensitiveFlashingToIndicator(*It);
+	}
+}
+
+void FFantisVisualPatcher::ApplyPhotosensitiveToAmmoType(UFGAmmoType* Ammo)
+{
+	if (!IsValid(Ammo) || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	TWeakObjectPtr<UFXSystemAsset>* Snap = GAmmoMuzzleFlashSnapshots.Find(Ammo);
+	if (!Snap && IsValid(Ammo->mMuzzleFlashVFX))
+	{
+		FFantisFactoryModule::KeepAssetAlive(Ammo->mMuzzleFlashVFX);
+		Snap = &GAmmoMuzzleFlashSnapshots.Add(Ammo, Ammo->mMuzzleFlashVFX.Get());
+	}
+
+	if (GPhotosensitiveModeEnabled)
+	{
+		if (Ammo->mMuzzleFlashVFX != nullptr)
+		{
+			Ammo->mMuzzleFlashVFX = nullptr;
+		}
+	}
+	else if (Snap && Snap->IsValid())
+	{
+		if (Ammo->mMuzzleFlashVFX != Snap->Get())
+		{
+			Ammo->mMuzzleFlashVFX = Snap->Get();
+		}
+	}
+}
+
+void FFantisVisualPatcher::SyncAllWeaponMuzzleFlashes()
+{
+	if (IsRunningDedicatedServer() || !IsInGameThread() || IsEngineExitRequested())
+	{
+		return;
+	}
+	PrunePhotosensitiveWeakCaches();
+
+	for (TObjectIterator<UFGAmmoType> It; It; ++It)
+	{
+		ApplyPhotosensitiveToAmmoType(*It);
+	}
+}
+
+void FFantisVisualPatcher::SetPhotosensitiveModeEnabled(const bool bEnable)
+{
+	if (IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	const bool bChanged = (GPhotosensitiveModeEnabled != bEnable);
+	GPhotosensitiveModeEnabled = bEnable;
+
+	if (bEnable)
+	{
+		// Clear any active spell detonation bursts & spark motes immediately
+		for (FActiveSpellBurst& Burst : GActiveSpellBursts)
+		{
+			if (UStaticMeshComponent* R1 = Burst.PrimaryRing.Get(); IsValid(R1)) { R1->DestroyComponent(); }
+			if (UStaticMeshComponent* R2 = Burst.SecondaryRing.Get(); IsValid(R2)) { R2->DestroyComponent(); }
+			if (UPointLightComponent* L = Burst.BurstLight.Get(); IsValid(L)) { L->DestroyComponent(); }
+		}
+		GActiveSpellBursts.Reset();
+
+		for (FActiveSpellMote& Mote : GActiveSpellMotes)
+		{
+			if (UStaticMeshComponent* Comp = Mote.Comp.Get(); IsValid(Comp)) { Comp->DestroyComponent(); }
+		}
+		GActiveSpellMotes.Reset();
+
+		// Stop active Sky Dragon fire-breath flashes immediately
+		for (FTrackedSkyDragonFireState& State : GTrackedSkyDragonFireShows)
+		{
+			if (State.bBreathing)
+			{
+				State.bBreathing = false;
+				HideAllDragonBreathVisuals(State);
+			}
+		}
+
+		// Clear active sky impact surges and Grimoire detonate flash timers
+		for (FFantisSkyRuneState& State : GActiveSkyRunes)
+		{
+			State.SurgeRemainingSec = 0.0f;
+			SetSkyRuneCompVisibility(State.StageComps[7].Get(), false);
+		}
+		for (auto& Pair : GGrimoireVfxStates)
+		{
+			Pair.Value.LastDetonateFlashSec = -100.0;
+		}
+
+		// Clear Temporal Leech post-process chromatic aberration/vignette immediately
+		if (UPostProcessComponent* PP = GTemporalLeechField.PostProcessComp.Get(); IsValid(PP))
+		{
+			PP->bEnabled = false;
+			PP->BlendWeight = 0.0f;
+		}
+	}
+	else
+	{
+		RestorePhotosensitiveHiddenFxComps();
+	}
+
+	SyncPhotosensitivePostProcess();
+	SyncAllProductionIndicatorFlashing();
+	SyncAllWeaponMuzzleFlashes();
+
+	if (bChanged)
+	{
+		UE_LOG(LogFantisFactory, Log, TEXT("FFantisVisualPatcher: Photosensitive Mode %s."),
+			bEnable ? TEXT("ENABLED (flashing lights & strobing effects disabled)") : TEXT("DISABLED (restored default visual effects)"));
+	}
+}
+
+bool FFantisVisualPatcher::IsPhotosensitiveModeEnabled()
+{
+	return GPhotosensitiveModeEnabled;
+}
 
 void FFantisVisualPatcher::SetTemporalLeechFieldEnabled(const bool bEnable)
 {
@@ -22025,7 +22794,7 @@ void FFantisVisualPatcher::RefreshSkyRunicCircles(UWorld* World, const UFGGamePh
 
 void FFantisVisualPatcher::TriggerSkyRuneImpactSurge(UWorld* World, float DurationSec)
 {
-	if (!IsValid(World) || IsRunningDedicatedServer() || !IsInGameThread())
+	if (!IsValid(World) || IsRunningDedicatedServer() || !IsInGameThread() || GPhotosensitiveModeEnabled)
 	{
 		return;
 	}
@@ -22697,6 +23466,7 @@ bool FFantisVisualPatcher::ApplyProductionIndicatorGlobalOverride()
 		}
 	}
 
+	SyncAllProductionIndicatorFlashing();
 	UE_LOG(LogFantisFactory, Log,
 		TEXT("FFantisVisualPatcher[IndicatorLantern]: Applied SM_FF_IndicatorLantern globally (%d components/templates patched)."),
 		PatchedCount);
@@ -22785,14 +23555,16 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 #if !UE_SERVER
 	if (!IsRunningDedicatedServer())
 	{
-		if (UStaticMesh* LanternMesh = GCachedIndicatorLanternMesh.Get())
+		TArray<UFGProductionIndicatorInstanceComponent*> IndicatorComponents;
+		Buildable->GetComponents<UFGProductionIndicatorInstanceComponent>(IndicatorComponents);
+		UStaticMesh* LanternMesh = GCachedIndicatorLanternMesh.Get();
+		for (UFGProductionIndicatorInstanceComponent* IndComp : IndicatorComponents)
 		{
-			TArray<UFGProductionIndicatorInstanceComponent*> IndicatorComponents;
-			Buildable->GetComponents<UFGProductionIndicatorInstanceComponent>(IndicatorComponents);
-			for (UFGProductionIndicatorInstanceComponent* IndComp : IndicatorComponents)
+			if (IsValid(LanternMesh))
 			{
 				PatchIndicatorMeshComponent(IndComp, LanternMesh, true);
 			}
+			ApplyPhotosensitiveFlashingToIndicator(IndComp);
 		}
 	}
 #endif
@@ -25035,11 +25807,15 @@ void FFantisVisualPatcher::SyncSingleNobeliskWeapon(AFGWeapon* Weapon)
 	{
 		ChargePct = FMath::Clamp(ChargedWeapon->GetChargePct(), 0.0f, 1.0f);
 	}
-	const float FlashAlpha = FMath::Clamp(
-		1.0f - static_cast<float>((NowSec - VfxState.LastDetonateFlashSec) / 0.45),
-		0.0f,
-		1.0f);
-	const float SpinSpeedDeg = 45.0f + 280.0f * ChargePct + 420.0f * FlashAlpha;
+	const float FlashAlpha = GPhotosensitiveModeEnabled
+		? 0.0f
+		: FMath::Clamp(
+			1.0f - static_cast<float>((NowSec - VfxState.LastDetonateFlashSec) / 0.45),
+			0.0f,
+			1.0f);
+	const float SpinSpeedDeg = GPhotosensitiveModeEnabled
+		? 30.0f
+		: (45.0f + 280.0f * ChargePct + 420.0f * FlashAlpha);
 	VfxState.SpinPhase = FMath::Fmod(VfxState.SpinPhase + SpinSpeedDeg * Dt, 360.0f);
 	VfxState.PulsePhaseRad = FMath::Fmod(VfxState.PulsePhaseRad + 3.2f * Dt, UE_TWO_PI);
 
@@ -25138,7 +25914,7 @@ void FFantisVisualPatcher::SyncSingleNobeliskWeapon(AFGWeapon* Weapon)
 				SigilSMC->SetMaterial(0, Style.PrimaryMat);
 			}
 			const float SigilScale = 0.28f
-				+ 0.03f * FMath::Sin(VfxState.PulsePhaseRad)
+				+ (GPhotosensitiveModeEnabled ? 0.0f : (0.03f * FMath::Sin(VfxState.PulsePhaseRad)))
 				+ 0.40f * ChargePct
 				+ 0.30f * FlashAlpha;
 			SigilSMC->SetRelativeRotation(FRotator(0.0f, VfxState.SpinPhase, 0.0f));
@@ -25185,7 +25961,7 @@ void FFantisVisualPatcher::SyncSingleNobeliskWeapon(AFGWeapon* Weapon)
 		if (IsValid(CastLight))
 		{
 			CastLight->SetLightColor(Style.LightColor, true);
-			CastLight->SetIntensity(1.6f + 5.5f * ChargePct + 9.0f * FlashAlpha);
+			CastLight->SetIntensity(GPhotosensitiveModeEnabled ? 1.4f : (1.6f + 5.5f * ChargePct + 9.0f * FlashAlpha));
 			CastLight->SetVisibility(bShowGrimoire, false);
 			CastLight->SetHiddenInGame(!bShowGrimoire, false);
 		}
@@ -25678,7 +26454,7 @@ void FFantisVisualPatcher::PatchNobeliskProjectileActor(AFGProjectile* Projectil
 
 void FFantisVisualPatcher::NotifyGrimoireDetonateFlash(AActor* InstigatorOrWeapon)
 {
-	if (!IsValid(InstigatorOrWeapon) || IsRunningDedicatedServer() || !IsInGameThread())
+	if (!IsValid(InstigatorOrWeapon) || IsRunningDedicatedServer() || !IsInGameThread() || GPhotosensitiveModeEnabled)
 	{
 		return;
 	}
@@ -29296,5 +30072,11 @@ void FFantisVisualPatcher::OnFlyingBabyCrabCleanup(AFGFlyingBabyCrab*) {}
 bool FFantisVisualPatcher::TriggerNearestSkyDragonFireBreath(UWorld*, bool) { return false; }
 void FFantisVisualPatcher::SetTemporalLeechFieldEnabled(bool) {}
 bool FFantisVisualPatcher::IsTemporalLeechFieldEnabled() { return false; }
+void FFantisVisualPatcher::SetPhotosensitiveModeEnabled(bool) {}
+bool FFantisVisualPatcher::IsPhotosensitiveModeEnabled() { return false; }
+void FFantisVisualPatcher::ApplyPhotosensitiveFlashingToIndicator(UFGProductionIndicatorInstanceComponent*) {}
+void FFantisVisualPatcher::SyncAllProductionIndicatorFlashing() {}
+void FFantisVisualPatcher::ApplyPhotosensitiveToAmmoType(UFGAmmoType*) {}
+void FFantisVisualPatcher::SyncAllWeaponMuzzleFlashes() {}
 void FFantisVisualPatcher::SetPioneerOutfitConfig(int32, bool) {}
 #endif

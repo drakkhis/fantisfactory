@@ -29,6 +29,7 @@ public:
 	static constexpr const TCHAR* kShowVanillaNamesKey = TEXT("ShowVanillaNamesInTooltips");
 	static constexpr const TCHAR* kEnableSteampunkUIKey = TEXT("EnableMagicalSteampunkUI");
 	static constexpr const TCHAR* kEnableHighContrastIconsKey = TEXT("EnableHighContrastIcons");
+	static constexpr const TCHAR* kEnablePhotosensitiveModeKey = TEXT("EnablePhotosensitiveMode");
 	static constexpr const TCHAR* kEnableTemporalLeechFieldKey = TEXT("EnableTemporalLeechField");
 	static constexpr const TCHAR* kPioneerOutfitStyleKey = TEXT("PioneerOutfitStyle");
 	static constexpr const TCHAR* kShowOutfitCloakKey = TEXT("ShowOutfitCloak");

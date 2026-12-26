@@ -1,6 +1,7 @@
 #include "Buildables/FFBuildableDecor.h"
 
 #include "FantisFactoryModule.h"
+#include "FantisVisualPatcher.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/PointLightComponent.h"
@@ -332,6 +333,18 @@ void AFFBuildableTorchBase::Tick(float DeltaSeconds)
 #if !UE_SERVER
 	if (!mIsLit || IsRunningDedicatedServer() || IsRunningCommandlet())
 	{
+		return;
+	}
+	if (FFantisVisualPatcher::IsPhotosensitiveModeEnabled())
+	{
+		if (IsValid(mTorchLight))
+		{
+			mTorchLight->SetIntensity(mBaseLightIntensity);
+		}
+		if (mFlameScale > KINDA_SMALL_NUMBER && IsValid(mFlameMesh))
+		{
+			mFlameMesh->SetRelativeScale3D(FVector(mFlameScale));
+		}
 		return;
 	}
 	const float T = (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f) + mFlickerPhase;

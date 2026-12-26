@@ -11,7 +11,7 @@
 
 namespace
 {
-constexpr int32 FFExpectedConfigPropertyCount = 7;
+constexpr int32 FFExpectedConfigPropertyCount = 8;
 
 UClass* ResolveConfigPropertyClass(const TCHAR* BlueprintClassPath, UClass* NativeFallback)
 {
@@ -168,6 +168,17 @@ void UFFModConfiguration::EnsureInitialized()
 			"FantisFactory",
 			"Tip_EnableHighContrastIcons",
 			"Opt-in accessibility & readability option: swaps FantisFactory item, equipment, machine, build-menu, schematic, and Guild Shop icons to high-contrast shadow-lifted variants with crisp dual-tone contours so dark iron, coal, and stone icons remain clear against dark inventory slots and Steampunk Wood panels. Off by default; can be toggled on or off live."));
+
+	MakeBoolProperty(
+		CDO->RootSection,
+		BoolClass,
+		kEnablePhotosensitiveModeKey,
+		false,
+		NSLOCTEXT("FantisFactory", "Prop_EnablePhotosensitiveMode", "Photosensitive Mode (Disable Flashing Lights & Effects)"),
+		NSLOCTEXT(
+			"FantisFactory",
+			"Tip_EnablePhotosensitiveMode",
+			"Accessibility option: disables strobing lightning arcs, shockwave bursts, rapid firelight and lantern flicker, Arcane Grimoire and spell explosion flashes, Sky Dragon fire-breath sky lights, Spire Bifrost and Phase 5 prismatic surges, blinking factory indicator lanterns, weapon muzzle flashes, Temporal Leech chromatic distortion, HUD chop flashes, and harsh HDR bloom/lens flares, replacing animated lights with calm steady lighting. Off by default; can be toggled on or off live."));
 
 	MakeBoolProperty(
 		CDO->RootSection,

@@ -598,6 +598,40 @@ int main()
 		static_assert(IsFantisPaintActive(0.085f, 0.085f, 0.095f, 0.72f, 0.24f, 0.04f, 1.0f, 0.0f)); // 15: Charcoal Basalt & Ember Ochre
 	}
 
+	// Photosensitive Mode policy & math helpers
+	{
+		// Flicker suppression
+		static_assert(ApplyPhotosensitiveFlicker(1.14f, false) == 1.14f);
+		static_assert(ApplyPhotosensitiveFlicker(0.78f, false) == 0.78f);
+		static_assert(ApplyPhotosensitiveFlicker(1.14f, true) == 1.0f);
+		static_assert(ApplyPhotosensitiveFlicker(0.78f, true) == 1.0f);
+
+		// Light intensity clamping, flicker & burst suppression
+		assert(std::fabs(ComputePhotosensitiveLightIntensity(20.0f, 1.15f, 52.0f, 12.0f, false) - 75.0f) < 1e-4f);
+		assert(std::fabs(ComputePhotosensitiveLightIntensity(20.0f, 1.15f, 52.0f, 12.0f, true) - 12.0f) < 1e-4f);
+		assert(std::fabs(ComputePhotosensitiveLightIntensity(8.0f, 0.85f, 30.0f, 12.0f, true) - 8.0f) < 1e-4f);
+		assert(std::fabs(ComputePhotosensitiveLightIntensity(-5.0f, 1.0f, 0.0f, 12.0f, true) - 0.0f) < 1e-4f);
+		assert(std::fabs(ComputePhotosensitiveLightIntensity(10.0f, 1.0f, 0.0f, -2.0f, true) - 0.0f) < 1e-4f);
+		assert(std::fabs(ComputePhotosensitiveLightIntensity(-5.0f, 1.0f, 0.0f, 12.0f, false) - 0.0f) < 1e-4f);
+
+		// Emissive capping
+		static_assert(ComputePhotosensitiveEmissive(24.0f, 3.2f, false) == 24.0f);
+		static_assert(ComputePhotosensitiveEmissive(24.0f, 3.2f, true) == 3.2f);
+		static_assert(ComputePhotosensitiveEmissive(1.8f, 3.2f, true) == 1.8f);
+		static_assert(ComputePhotosensitiveEmissive(-3.0f, 3.2f, true) == 0.0f);
+		static_assert(ComputePhotosensitiveEmissive(-3.0f, 3.2f, false) == 0.0f);
+
+		// Flash VFX spawn gating
+		static_assert(ShouldSpawnPhotosensitiveFlashVfx(false));
+		static_assert(!ShouldSpawnPhotosensitiveFlashVfx(true));
+
+		// Factory production indicator flashing pattern resolution
+		static_assert(ResolveIndicatorFlashingPattern(0, false) == 0);
+		static_assert(ResolveIndicatorFlashingPattern(2, false) == 2);
+		static_assert(ResolveIndicatorFlashingPattern(1, true) == 0);
+		static_assert(ResolveIndicatorFlashingPattern(2, true) == 0);
+	}
+
 	std::cout << "FantisFactory progression & narrative core tests passed (10 tiers, 50 pipeline steps).\n";
 	return 0;
 }

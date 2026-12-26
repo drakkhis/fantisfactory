@@ -830,4 +830,51 @@ struct FFantisFinaleVisualState
 	return !bMatchesStockDefault;
 }
 
+[[nodiscard]] constexpr float ApplyPhotosensitiveFlicker(
+	float AnimatedFlickerMult,
+	bool bPhotosensitiveMode) noexcept
+{
+	return bPhotosensitiveMode ? 1.0f : AnimatedFlickerMult;
+}
+
+[[nodiscard]] constexpr float ComputePhotosensitiveLightIntensity(
+	float BaseIntensity,
+	float FlickerMult,
+	float BurstBonus,
+	float MaxSafeSteadyIntensity,
+	bool bPhotosensitiveMode) noexcept
+{
+	if (!bPhotosensitiveMode)
+	{
+		return std::max(0.0f, BaseIntensity * FlickerMult + BurstBonus);
+	}
+	const float SafeCap = std::max(0.0f, MaxSafeSteadyIntensity);
+	return std::clamp(BaseIntensity, 0.0f, SafeCap);
+}
+
+[[nodiscard]] constexpr float ComputePhotosensitiveEmissive(
+	float RawEmissive,
+	float MaxSafeEmissive,
+	bool bPhotosensitiveMode) noexcept
+{
+	if (!bPhotosensitiveMode)
+	{
+		return std::max(0.0f, RawEmissive);
+	}
+	const float SafeCap = std::max(0.0f, MaxSafeEmissive);
+	return std::clamp(RawEmissive, 0.0f, SafeCap);
+}
+
+[[nodiscard]] constexpr bool ShouldSpawnPhotosensitiveFlashVfx(bool bPhotosensitiveMode) noexcept
+{
+	return !bPhotosensitiveMode;
+}
+
+[[nodiscard]] constexpr int32_t ResolveIndicatorFlashingPattern(
+	int32_t OriginalPattern,
+	bool bPhotosensitiveMode) noexcept
+{
+	return bPhotosensitiveMode ? 0 : OriginalPattern;
+}
+
 } // namespace FantisFactoryCore

@@ -12813,6 +12813,15 @@ void FFantisProgressionPatcher::SyncTooltipConfigFromManager(const UConfigManage
 		}
 	}
 	FFantisVisualPatcher::SetTemporalLeechFieldEnabled(bTemporalLeechField);
+	bool bPhotosensitiveMode = false;
+	if (const TObjectPtr<UConfigProperty>* FoundPhotosensitive = RootSection->SectionProperties.Find(UFFModConfiguration::kEnablePhotosensitiveModeKey))
+	{
+		if (const UConfigPropertyBool* BoolProp = Cast<UConfigPropertyBool>(FoundPhotosensitive->Get()))
+		{
+			bPhotosensitiveMode = BoolProp->Value;
+		}
+	}
+	FFantisVisualPatcher::SetPhotosensitiveModeEnabled(bPhotosensitiveMode);
 	int32 OutfitStyleIndex = static_cast<int32>(EFFPioneerOutfitStyle::ArcaneArchmage);
 	if (const TObjectPtr<UConfigProperty>* FoundOutfit = RootSection->SectionProperties.Find(UFFModConfiguration::kPioneerOutfitStyleKey))
 	{
