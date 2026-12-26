@@ -272,7 +272,20 @@ enum class EFFUIWidgetRole : uint8_t
 		|| ContainsCaseInsensitive(ClassName, "BPW_AutosaveNotification")
 		|| ContainsCaseInsensitive(ClassName, "BPW_CopyNotification")
 		|| ContainsCaseInsensitive(ClassName, "Widget_InventoryAddNotification")
-		|| ContainsCaseInsensitive(ClassName, "Widget_ItemNotification");
+		|| ContainsCaseInsensitive(ClassName, "Widget_ItemNotification")
+		|| ContainsCaseInsensitive(ClassName, "Widget_CostSlotWrapperHUD")
+		|| ContainsCaseInsensitive(ClassName, "BPW_WorldObjectHUDIndicator")
+		|| ContainsCaseInsensitive(ClassName, "Widget_MessageNotifier")
+		|| ContainsCaseInsensitive(ClassName, "Widget_WaterNotifier")
+		|| ContainsCaseInsensitive(ClassName, "BPW_Build_QuickSwitch")
+		|| ContainsCaseInsensitive(ClassName, "BPW_BuildFilter")
+		|| ContainsCaseInsensitive(ClassName, "BPW_CostSlotOverflowIndicator")
+		|| ContainsCaseInsensitive(ClassName, "Widget_ActorDetails_")
+		|| ContainsCaseInsensitive(ClassName, "BPW_ActorDetails_")
+		|| ContainsCaseInsensitive(ClassName, "Widget_ShortcutRadialMenu")
+		|| ContainsCaseInsensitive(ClassName, "Widget_HotbarRadialMenu")
+		|| ContainsCaseInsensitive(ClassName, "BPW_ExperimentalLabel")
+		|| ContainsCaseInsensitive(ClassName, "BPW_Monochrome_Switch");
 }
 
 /**
@@ -363,11 +376,11 @@ enum class EFFUIWidgetRole : uint8_t
 		"MI_UI_SpaceElevatorBG",
 		"MI_UI_ExtractorBG",
 		"MM_UI_BGGrayscale",
-		"Material_MenuBackground",
+		"MM_UI_BGGrayscale_0",
 	};
 	for (const std::string_view Allowed : kStaticChassisMaterials)
 	{
-		if (ContainsCaseInsensitive(ResourceName, Allowed))
+		if (EqualsIgnoreCase(ResourceName, Allowed))
 		{
 			return true;
 		}
@@ -1103,6 +1116,8 @@ enum class EFFUIWidgetRole : uint8_t
 	if (ContainsCaseInsensitive(OuterClassName, "RadialMenu"))
 	{
 		if (ContainsCaseInsensitive(OuterClassName, "RadialMenuButton")
+			|| ContainsCaseInsensitive(OuterClassName, "QuickButton")
+			|| ContainsCaseInsensitive(OuterClassName, "ShortcutRadial")
 			|| ContainsCaseInsensitive(WidgetName, "Selection")
 			|| ContainsCaseInsensitive(WidgetName, "Button")
 			|| ContainsCaseInsensitive(ResourceName, "Radial_Circle")
@@ -1266,6 +1281,8 @@ enum class EFFUIWidgetRole : uint8_t
 	if (ContainsCaseInsensitive(OuterClassName, "RadialMenu"))
 	{
 		if (ContainsCaseInsensitive(OuterClassName, "RadialMenuButton")
+			|| ContainsCaseInsensitive(OuterClassName, "QuickButton")
+			|| ContainsCaseInsensitive(OuterClassName, "ShortcutRadial")
 			|| ContainsCaseInsensitive(WidgetName, "Selection")
 			|| ContainsCaseInsensitive(WidgetName, "Button")
 			|| ContainsCaseInsensitive(ResourceName, "Radial_Circle")
@@ -1612,8 +1629,9 @@ inline bool ReplacePhraseCaseInsensitive(
 
 inline bool IsInsideVanillaTooltipAnnotation(std::string_view Text, const size_t Pos) noexcept
 {
-	// Protect "(Vanilla: ...)" / "Vanilla: ..." reference annotations emitted by ShowVanillaNamesInTooltips.
-	static constexpr std::string_view kVanillaMarker = "(vanilla:";
+	// Protect both "(Vanilla: ...)" and line-leading/standalone "Vanilla: ..." reference
+	// annotations emitted by FormatTooltipDescription() / ShowVanillaNamesInTooltips.
+	static constexpr std::string_view kVanillaMarker = "vanilla:";
 	size_t Search = 0;
 	while (Search + kVanillaMarker.size() <= Text.size())
 	{
@@ -1631,9 +1649,25 @@ inline bool IsInsideVanillaTooltipAnnotation(std::string_view Text, const size_t
 			++Search;
 			continue;
 		}
-		const size_t CloseParen = Text.find(')', Search + kVanillaMarker.size());
-		const size_t SpanEnd = (CloseParen == std::string_view::npos) ? Text.size() : (CloseParen + 1);
-		if (Pos >= Search && Pos < SpanEnd)
+		if (Search > 0 && IsWordCharAscii(Text[Search - 1]))
+		{
+			++Search;
+			continue;
+		}
+		size_t SpanStart = Search;
+		size_t SpanEnd = Text.size();
+		if (Search > 0 && Text[Search - 1] == '(')
+		{
+			SpanStart = Search - 1;
+			const size_t CloseParen = Text.find(')', Search + kVanillaMarker.size());
+			SpanEnd = (CloseParen == std::string_view::npos) ? Text.size() : (CloseParen + 1);
+		}
+		else
+		{
+			const size_t NextNewline = Text.find('\n', Search + kVanillaMarker.size());
+			SpanEnd = (NextNewline == std::string_view::npos) ? Text.size() : NextNewline;
+		}
+		if (Pos >= SpanStart && Pos < SpanEnd)
 		{
 			return true;
 		}
@@ -1732,7 +1766,7 @@ inline bool ReplacePhrasePreservingAllCaps(
 	{
 		return {};
 	}
-	if (Input.find('<') == std::string_view::npos && !ContainsCaseInsensitive(Input, "(vanilla:"))
+	if (Input.find('<') == std::string_view::npos && !ContainsCaseInsensitive(Input, "vanilla:"))
 	{
 		const std::string_view ExactTitle = NormalizeFantasyHeaderText(Input);
 		if (!ExactTitle.empty())

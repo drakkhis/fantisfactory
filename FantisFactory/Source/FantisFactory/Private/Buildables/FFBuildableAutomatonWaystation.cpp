@@ -309,7 +309,8 @@ UTexture2D* LoadAndKeepCustomWaystationMapIconOnly()
 		return nullptr;
 	}
 	GbAttemptedWaystationCustomIconLoad = true;
-	if (!FPackageName::DoesPackageExist(kWaystationMapIconPackagePath))
+	if (!FPackageName::MountPointExists(TEXT("/FantisFactoryIcons/"))
+		|| !FPackageName::DoesPackageExist(kWaystationMapIconPackagePath))
 	{
 		return nullptr;
 	}

@@ -8,32 +8,34 @@ source "${SCRIPT_DIR}/env.sh"
 PACK_MEDIA=0
 PACK_ICONS=0
 PACK_FAUNA=0
+FORCE_OVERWRITE="${FANTIS_ALLOW_SMOD_OVERWRITE:-0}"
 
-if [[ $# -eq 0 ]]; then
+for arg in "$@"; do
+  case "${arg}" in
+    --media) PACK_MEDIA=1 ;;
+    --icons) PACK_ICONS=1 ;;
+    --fauna) PACK_FAUNA=1 ;;
+    --all)
+      PACK_MEDIA=1
+      PACK_ICONS=1
+      PACK_FAUNA=1
+      ;;
+    --force-overwrite) FORCE_OVERWRITE=1 ;;
+    -h|--help)
+      echo "Usage: $0 [--media] [--icons] [--fauna] [--all] [--force-overwrite]"
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: ${arg}" >&2
+      exit 1
+      ;;
+  esac
+done
+
+if [[ "${PACK_MEDIA}" -eq 0 && "${PACK_ICONS}" -eq 0 && "${PACK_FAUNA}" -eq 0 ]]; then
   PACK_MEDIA=1
   PACK_ICONS=1
   PACK_FAUNA=1
-else
-  for arg in "$@"; do
-    case "${arg}" in
-      --media) PACK_MEDIA=1 ;;
-      --icons) PACK_ICONS=1 ;;
-      --fauna) PACK_FAUNA=1 ;;
-      --all)
-        PACK_MEDIA=1
-        PACK_ICONS=1
-        PACK_FAUNA=1
-        ;;
-      -h|--help)
-        echo "Usage: $0 [--media] [--icons] [--fauna] [--all]"
-        exit 0
-        ;;
-      *)
-        echo "Unknown option: ${arg}" >&2
-        exit 1
-        ;;
-    esac
-  done
 fi
 
 package_content_pack() {
@@ -63,7 +65,7 @@ package_content_pack() {
     -merge
 
   mkdir -p "${DIST_DIR}"
-  rm -f "${DIST_DIR}/${dlc_name}"*.zip "${DIST_DIR}/${dlc_name}-${semver}.smod"
+  rm -f "${DIST_DIR}/${dlc_name}"*.zip
   cp -v "${archive_src}/${dlc_name}"*.zip "${DIST_DIR}/"
 
   # Stage NonUFS Movies/* (IntroFrames, MainMenuFrames, etc.) into the content-only
@@ -95,8 +97,14 @@ print(f"Staged {len(files)} Movies/* file(s) via Python zipfile.")
 PY
   fi
 
+  local smod_path="${DIST_DIR}/${dlc_name}-${semver}.smod"
   if [[ -f "${DIST_DIR}/${dlc_name}.zip" ]]; then
-    cp -v "${DIST_DIR}/${dlc_name}.zip" "${DIST_DIR}/${dlc_name}-${semver}.smod"
+    if [[ -f "${smod_path}" && "${FORCE_OVERWRITE}" != "1" ]]; then
+      smod_path="${DIST_DIR}/${dlc_name}-${semver}-dev.smod"
+      echo "NOTE: Preserving existing release archive ${DIST_DIR}/${dlc_name}-${semver}.smod (pass --force-overwrite or bump SemVersion to replace)."
+      echo "      Staging development archive to ${smod_path}."
+    fi
+    cp -v "${DIST_DIR}/${dlc_name}.zip" "${smod_path}"
   fi
 
   # Verify 0 shader archives were cooked into the content-only pack
@@ -106,8 +114,8 @@ PY
     echo "ERROR: Expected 0 shader archives in ${dlc_name}, found ${shader_count}!" >&2
     exit 1
   fi
-  echo "Verified ${dlc_name}: 0 shader archives, staged ${DIST_DIR}/${dlc_name}-${semver}.smod"
-  ls -lh "${DIST_DIR}/${dlc_name}"*.zip "${DIST_DIR}/${dlc_name}-${semver}.smod"
+  echo "Verified ${dlc_name}: 0 shader archives, staged ${smod_path}"
+  ls -lh "${DIST_DIR}/${dlc_name}"*.zip "${smod_path}"
 }
 
 if [[ "${PACK_MEDIA}" -eq 1 ]]; then

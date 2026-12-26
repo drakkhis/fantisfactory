@@ -7,6 +7,16 @@ source "${SCRIPT_DIR}/env.sh"
 
 ARCHIVE_SRC="${SML_ROOT}/Saved/ArchivedPlugins/FantisFactory"
 
+FORCE_OVERWRITE="${FANTIS_ALLOW_SMOD_OVERWRITE:-0}"
+UAT_EXTRA_ARGS=()
+for arg in "$@"; do
+  if [[ "${arg}" == "--force-overwrite" ]]; then
+    FORCE_OVERWRITE=1
+  else
+    UAT_EXTRA_ARGS+=("${arg}")
+  fi
+done
+
 echo "=== [1/3] Running C++20 unit tests & Python checks ==="
 "${REPO_ROOT}/tools/run_tests.sh"
 
@@ -29,7 +39,7 @@ WINE_MSVC_SHORT_DRIVE="s" \
   -nocompileeditor \
   -installed \
   -merge \
-  "$@"
+  "${UAT_EXTRA_ARGS[@]}"
 
 echo "=== [3/3] Staging release archives to ${DIST_DIR} ==="
 mkdir -p "${DIST_DIR}"
@@ -40,29 +50,42 @@ rm -f \
   "${DIST_DIR}/FantisFactory-LinuxServer.zip"
 cp -v "${ARCHIVE_SRC}"/FantisFactory*.zip "${DIST_DIR}/"
 
-# Strip optional .pdb/.debug/.sym debug symbols from the merged release archive so multi-target
-# .smod uploads stay safely under ficsit.app's 1 GB / 100-chunk ceiling with zero runtime impact.
-if [[ -f "${DIST_DIR}/FantisFactory.zip" ]]; then
-  echo "=== Stripping optional debug symbols (.pdb/.debug/.sym) from merged release archive ==="
-  python3 - "${DIST_DIR}/FantisFactory.zip" <<'PY'
+# Strip optional .pdb/.debug/.sym debug symbols from ALL staged release zips (merged + per-target)
+# so .smod and platform zips stay compact and safely under ficsit.app's 1 GB / 100-chunk ceiling.
+echo "=== Stripping optional debug symbols (.pdb/.debug/.sym) from staged release archives ==="
+python3 - \
+  "${DIST_DIR}/FantisFactory.zip" \
+  "${DIST_DIR}/FantisFactory-Windows.zip" \
+  "${DIST_DIR}/FantisFactory-WindowsServer.zip" \
+  "${DIST_DIR}/FantisFactory-LinuxServer.zip" <<'PY'
 import os, sys, zipfile
-src_path = sys.argv[1]
-tmp_path = src_path + ".stripped.tmp"
-removed = 0
-saved = 0
-with zipfile.ZipFile(src_path, "r") as zin, zipfile.ZipFile(tmp_path, "w", allowZip64=True) as zout:
-    for info in zin.infolist():
-        if info.filename.endswith((".pdb", ".debug", ".sym")):
-            removed += 1
-            saved += info.compress_size
-            continue
-        data = zin.read(info.filename)
-        zout.writestr(info, data)
-os.replace(tmp_path, src_path)
-print(f"Stripped {removed} debug symbol file(s) ({saved / 1048576:.2f} MiB compressed).")
+
+for src_path in sys.argv[1:]:
+    if not os.path.isfile(src_path):
+        continue
+    tmp_path = src_path + ".stripped.tmp"
+    removed = 0
+    saved = 0
+    with zipfile.ZipFile(src_path, "r") as zin, zipfile.ZipFile(tmp_path, "w", allowZip64=True) as zout:
+        for info in zin.infolist():
+            if info.filename.endswith((".pdb", ".debug", ".sym")):
+                removed += 1
+                saved += info.compress_size
+                continue
+            data = zin.read(info.filename)
+            zout.writestr(info, data)
+    os.replace(tmp_path, src_path)
+    print(f"{os.path.basename(src_path)}: stripped {removed} debug symbol file(s) ({saved / 1048576:.2f} MiB compressed).")
 PY
+
+if [[ -f "${DIST_DIR}/FantisFactory.zip" ]]; then
   SEMVER="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["SemVersion"])' "${REPO_ROOT}/FantisFactory/FantisFactory.uplugin")"
   SMOD_PATH="${DIST_DIR}/FantisFactory-${SEMVER}.smod"
+  if [[ -f "${SMOD_PATH}" && "${FORCE_OVERWRITE}" != "1" ]]; then
+    SMOD_PATH="${DIST_DIR}/FantisFactory-${SEMVER}-dev.smod"
+    echo "NOTE: Preserving existing release archive ${DIST_DIR}/FantisFactory-${SEMVER}.smod (pass --force-overwrite or bump SemVersion to replace)."
+    echo "      Staging development archive to ${SMOD_PATH}."
+  fi
   cp -v "${DIST_DIR}/FantisFactory.zip" "${SMOD_PATH}"
 
   # Size gate protecting ficsit.app's 1 GB (1,000 MB / 100-chunk) upload ceiling

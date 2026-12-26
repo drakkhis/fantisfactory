@@ -122,6 +122,8 @@ public:
 	/** Loads and roots static meshes, path classes & glow materials on both Drawbridge CDOs. */
 	static void ConfigureCDOVisuals();
 	static void ConfigureCDOVisualsFor(AFFBuildableDrawbridgeBase* TargetCDO);
+	static void InstallRuntimeHooks();
+	static void UninstallRuntimeHooks();
 
 	uint8 GetDrawbridgeModeRaw() const { return mDrawbridgeModeRaw; }
 	bool IsTargetOpen() const { return mTargetOpen; }
@@ -271,7 +273,8 @@ private:
 	int32 mLanternMaterialSlotIndex = INDEX_NONE;
 	double mLastWinchSfxSec = -10.0;
 
-	/** Transient runtime link to a directly facing nose-to-nose partner drawbridge (32m double-leaf bascule). */
+	/** Replicated runtime link to a directly facing nose-to-nose partner drawbridge (32m double-leaf bascule). */
+	UPROPERTY(Replicated)
 	TWeakObjectPtr<AFFBuildableDrawbridgeBase> mPartnerDrawbridge;
 
 	UPROPERTY(Transient)

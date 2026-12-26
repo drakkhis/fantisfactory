@@ -231,7 +231,8 @@ private:
 	int32 mLanternMaterialSlotIndex = INDEX_NONE;
 	double mLastWinchSfxSec = -10.0;
 
-	/** Transient runtime link to a directly facing nose-to-nose partner (48m double-leaf railway bascule). */
+	/** Replicated runtime link to a directly facing nose-to-nose partner (48m double-leaf railway bascule). */
+	UPROPERTY(Replicated)
 	TWeakObjectPtr<AFFBuildableRailDrawbridge> mPartnerDrawbridge;
 
 	UPROPERTY(Transient)

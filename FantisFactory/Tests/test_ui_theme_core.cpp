@@ -403,12 +403,19 @@ void TestExclusionsAndGuards()
 	const FLinearRGBA FadedActive = EnforceLegibleTextColorOnWood(0.95f, 0.30f, 0.06f, 0.05f, false);
 	assert(std::fabs(FadedActive.A - 0.05f) < 1e-6f);
 
-	// "(Vanilla: ...)" tooltip reference annotations must NEVER be rewritten
+	// "(Vanilla: ...)" and unparenthesized "Vanilla: ..." tooltip reference annotations must NEVER be rewritten
 	assert(RewriteAlwaysOnFantasyUIText("Spire of Ascension (Vanilla: Space Elevator)").empty());
 	assert(RewriteAlwaysOnFantasyUIText("Guild Tribute Kiln (Vanilla: AWESOME Sink)").empty());
 	assert(RewriteAlwaysOnFantasyUIText("Stone Workbench (Vanilla: Craft Bench)").empty());
 	assert(RewriteAlwaysOnFantasyUIText("Build Space Elevator (Vanilla: Space Elevator)")
 		== "Build Spire of Ascension (Vanilla: Space Elevator)");
+	assert(RewriteAlwaysOnFantasyUIText("Vanilla: Space Elevator").empty());
+	assert(RewriteAlwaysOnFantasyUIText("Spire of Ascension\n\nVanilla: Space Elevator").empty());
+	assert(RewriteAlwaysOnFantasyUIText("Stone Workbench\n\nVanilla: Craft Bench").empty());
+	assert(RewriteAlwaysOnFantasyUIText("Build Space Elevator\n\nVanilla: Space Elevator")
+		== "Build Spire of Ascension\n\nVanilla: Space Elevator");
+	assert(RewriteAlwaysOnFantasyUIText("Vanilla: Space Elevator\nCraft Bench")
+		== "Vanilla: Space Elevator\nStone Workbench");
 
 	// Word-boundary protection: never rewrite substrings inside larger identifiers
 	assert(RewriteAlwaysOnFantasyUIText("SubCraft BenchMark").empty());
@@ -441,6 +448,12 @@ void TestExclusionsAndGuards()
 	assert(IsReplaceableStaticChassisMaterial("MI_UI_BGDronePort"));
 	assert(IsReplaceableStaticChassisMaterial("MI_UI_TruckStFluidBG"));
 	assert(IsReplaceableStaticChassisMaterial("MI_UI_PowerGraphBG"));
+	assert(IsReplaceableStaticChassisMaterial("MM_UI_BGGrayscale"));
+	assert(IsReplaceableStaticChassisMaterial("MM_UI_BGGrayscale_0"));
+	assert(!IsReplaceableStaticChassisMaterial("Material_MenuBackground"));
+	assert(!IsReplaceableStaticChassisMaterial("Material_MenuBackground_0"));
+	assert(!IsReplaceableStaticChassisMaterial("MM_UI_BGGrayscale_NineSlice"));
+	assert(!IsReplaceableStaticChassisMaterial("MI_UI_ManufacturerBG_Dynamic"));
 	assert(!IsReplaceableStaticChassisMaterial("MM_UI_InventorySlot"));
 	assert(!IsReplaceableStaticChassisMaterial("Radial_Circle_Material"));
 	assert(!IsReplaceableStaticChassisMaterial("MM_UI_CompassLine"));
@@ -506,6 +519,21 @@ void TestExclusionsAndGuards()
 	assert(IsCompactHudOrHintWidgetClass("Widget_BuildMode_C"));
 	assert(IsCompactHudOrHintWidgetClass("BPW_BuildMode_Disqualifier_C"));
 	assert(IsCompactHudOrHintWidgetClass("Widget_DismantleMode_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_CostSlotWrapperHUD_C"));
+	assert(IsCompactHudOrHintWidgetClass("BPW_WorldObjectHUDIndicator_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_MessageNotifier_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_WaterNotifier_C"));
+	assert(IsCompactHudOrHintWidgetClass("BPW_Build_QuickSwitch_C"));
+	assert(IsCompactHudOrHintWidgetClass("BPW_BuildFilter_C"));
+	assert(IsCompactHudOrHintWidgetClass("BPW_CostSlotOverflowIndicator_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_ActorDetails_WheeledVehicle_C"));
+	assert(IsCompactHudOrHintWidgetClass("BPW_ActorDetails_Vehicle_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_ShortcutRadialMenu_C"));
+	assert(IsCompactHudOrHintWidgetClass("Widget_HotbarRadialMenu_C"));
+	assert(IsCompactHudOrHintWidgetClass("BPW_ExperimentalLabel_C"));
+	assert(IsCompactHudOrHintWidgetClass("BPW_Monochrome_Switch_C"));
+	assert(ClassifyWidgetRole("Background", "BPW_RadialMenu_QuickButton_C", "T_BG") == EFFUIWidgetRole::Preserve);
+	assert(ClassifyImageRole("Background", "Widget_ShortcutRadialMenu_C", "T_BG") == EFFUIWidgetRole::Preserve);
 	assert(IsExcludedFromSteampunkTheme("/Game/FactoryGame/Interface/UI/Widget_KeyShortcuts", "Widget_KeyShortcuts_C"));
 	assert(IsExcludedFromSteampunkTheme("/Game/FactoryGame/Interface/UI/InGame/-Shared/KeybindingHints/Widget_Hint", "Widget_Hint_C"));
 	assert(IsExcludedFromSteampunkTheme("/Game/FactoryGame/Interface/UI/InGame/HudBox/HudEquipmentSlot/BPW_HUD_ESlot_Container", "BPW_HUD_ESlot_Container_C"));

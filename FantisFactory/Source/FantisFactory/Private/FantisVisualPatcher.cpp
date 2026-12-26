@@ -1933,6 +1933,7 @@ struct FFantisIndicatorFlashSnapshot
 
 TMap<TWeakObjectPtr<UFGProductionIndicatorInstanceComponent>, FFantisIndicatorFlashSnapshot> GIndicatorFlashSnapshots;
 TMap<TWeakObjectPtr<UFGAmmoType>, TWeakObjectPtr<UFXSystemAsset>> GAmmoMuzzleFlashSnapshots;
+TMap<TWeakObjectPtr<UClass>, TWeakObjectPtr<UFXSystemAsset>> GAmmoClassOriginalMuzzleFlash;
 TSet<TWeakObjectPtr<USceneComponent>> GPhotosensitiveHiddenFxComps;
 
 void SyncPhotosensitivePostProcess();
@@ -12871,6 +12872,8 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 		[](UWorld* CleanupWorld, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
 		{
 			ClearWyvernHatcherCoreState(CleanupWorld);
+			GCrashSiteMeshClassifyCache.Reset();
+			GCrashSiteDebrisMeshMap.Reset();
 		});
 	GCreatureActionStartAnimInternalHandle = SUBSCRIBE_METHOD(
 		UFGCreatureActionAnimatedBase::StartActionAnimation_Internal,
@@ -13705,6 +13708,8 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_METHOD(UFGCreatureActionAnimatedBase::StopActionAnimation_Internal, GCreatureActionStopAnimInternalHandle);
 			GCreatureActionStopAnimInternalHandle.Reset();
 		}
+		GCrashSiteMeshClassifyCache.Reset();
+		GCrashSiteDebrisMeshMap.Reset();
 
 #if !UE_SERVER
 		if (GStartProductionEffectsHandle.IsValid())
@@ -14081,6 +14086,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	ClearPhotosensitivePostProcess(nullptr);
 	GIndicatorFlashSnapshots.Reset();
 	GAmmoMuzzleFlashSnapshots.Reset();
+	GAmmoClassOriginalMuzzleFlash.Reset();
 	ClearSkyDragonFireShows(nullptr);
 	ClearTemporalLeechField(nullptr);
 	ClearWindmillRangeSpheres(nullptr);
@@ -18109,6 +18115,13 @@ void PrunePhotosensitiveWeakCaches()
 			It.RemoveCurrent();
 		}
 	}
+	for (auto It = GAmmoClassOriginalMuzzleFlash.CreateIterator(); It; ++It)
+	{
+		if (!It.Key().IsValid() || !It.Value().IsValid())
+		{
+			It.RemoveCurrent();
+		}
+	}
 	for (auto It = GPhotosensitiveHiddenFxComps.CreateIterator(); It; ++It)
 	{
 		if (!It->IsValid())
@@ -18138,12 +18151,22 @@ void HandlePhotosensitiveModeCommand(const TArray<FString>& Args, UWorld* /*Worl
 
 void FFantisVisualPatcher::ApplyPhotosensitiveFlashingToIndicator(UFGProductionIndicatorInstanceComponent* IndComp)
 {
-	if (!IsValid(IndComp) || IsRunningDedicatedServer())
+	// Never mutate CDOs or archetypes: mutating BP_ProductionIndicatorInstanced_C's CDO would cause
+	// newly spawned indicators created while Photosensitive Mode is ON to inherit FlashingPattern=0
+	// and snapshot 0 as their "original" pattern, breaking OFF restoration.
+	if (!IsValid(IndComp)
+		|| IsRunningDedicatedServer()
+		|| IndComp->IsTemplate()
+		|| IndComp->HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject))
 	{
 		return;
 	}
 
 	FFantisIndicatorFlashSnapshot* Snap = GIndicatorFlashSnapshots.Find(IndComp);
+	if (!GPhotosensitiveModeEnabled && !Snap)
+	{
+		return;
+	}
 	if (!Snap)
 	{
 		FFantisIndicatorFlashSnapshot NewSnap;
@@ -18168,24 +18191,31 @@ void FFantisVisualPatcher::ApplyPhotosensitiveFlashingToIndicator(UFGProductionI
 		|| IndComp->mStateErrorData.FlashingPattern != DesiredError
 		|| IndComp->mStateStandbyData.FlashingPattern != DesiredStandby;
 
-	if (!bChanged)
+	if (bChanged)
 	{
-		return;
+		IndComp->mStateNoneData.FlashingPattern = DesiredNone;
+		IndComp->mStateActiveData.FlashingPattern = DesiredActive;
+		IndComp->mStateActiveWithCrystalData.FlashingPattern = DesiredCrystal;
+		IndComp->mStateErrorData.FlashingPattern = DesiredError;
+		IndComp->mStateStandbyData.FlashingPattern = DesiredStandby;
+
+		const int32 RequiredCustomDataFloats = FMath::Max<int32>(4, static_cast<int32>(IndComp->GetNumCustomDataFloats()));
+		if (IndComp->IsRegistered()
+			&& IndComp->HasBegunPlay()
+			&& IndComp->mInstanceHandle.IsInstanced()
+			&& IsValid(IndComp->mInstanceManager)
+			&& IndComp->mInstanceHandle.GetCustomData().Num() >= RequiredCustomDataFloats
+			&& IsValid(IndComp->GetWorld())
+			&& IsValid(IndComp->GetOwner())
+			&& !IndComp->GetOwner()->IsActorBeingDestroyed())
+		{
+			IndComp->ForceUpdateVisuals();
+		}
 	}
 
-	IndComp->mStateNoneData.FlashingPattern = DesiredNone;
-	IndComp->mStateActiveData.FlashingPattern = DesiredActive;
-	IndComp->mStateActiveWithCrystalData.FlashingPattern = DesiredCrystal;
-	IndComp->mStateErrorData.FlashingPattern = DesiredError;
-	IndComp->mStateStandbyData.FlashingPattern = DesiredStandby;
-
-	if (!IndComp->IsTemplate()
-		&& IndComp->IsRegistered()
-		&& IsValid(IndComp->GetWorld())
-		&& IsValid(IndComp->GetOwner())
-		&& !IndComp->GetOwner()->IsActorBeingDestroyed())
+	if (!GPhotosensitiveModeEnabled)
 	{
-		IndComp->ForceUpdateVisuals();
+		GIndicatorFlashSnapshots.Remove(IndComp);
 	}
 }
 
@@ -18196,16 +18226,6 @@ void FFantisVisualPatcher::SyncAllProductionIndicatorFlashing()
 		return;
 	}
 	PrunePhotosensitiveWeakCaches();
-
-	if (UClass* IndicatorClass = LoadClass<UFGProductionIndicatorInstanceComponent>(
-			nullptr,
-			TEXT("/Game/FactoryGame/Buildable/Factory/-Shared/ProductionIndicator/BP_ProductionIndicatorInstanced.BP_ProductionIndicatorInstanced_C")))
-	{
-		if (UFGProductionIndicatorInstanceComponent* IndicatorCDO = Cast<UFGProductionIndicatorInstanceComponent>(IndicatorClass->GetDefaultObject(false)))
-		{
-			ApplyPhotosensitiveFlashingToIndicator(IndicatorCDO);
-		}
-	}
 
 	for (TObjectIterator<UFGProductionIndicatorInstanceComponent> It; It; ++It)
 	{
@@ -18220,11 +18240,29 @@ void FFantisVisualPatcher::ApplyPhotosensitiveToAmmoType(UFGAmmoType* Ammo)
 		return;
 	}
 
-	TWeakObjectPtr<UFXSystemAsset>* Snap = GAmmoMuzzleFlashSnapshots.Find(Ammo);
-	if (!Snap && IsValid(Ammo->mMuzzleFlashVFX))
+	UClass* AmmoClass = Ammo->GetClass();
+	if (IsValid(AmmoClass) && IsValid(Ammo->mMuzzleFlashVFX) && !GAmmoClassOriginalMuzzleFlash.Contains(AmmoClass))
 	{
 		FFantisFactoryModule::KeepAssetAlive(Ammo->mMuzzleFlashVFX);
-		Snap = &GAmmoMuzzleFlashSnapshots.Add(Ammo, Ammo->mMuzzleFlashVFX.Get());
+		GAmmoClassOriginalMuzzleFlash.Add(AmmoClass, Ammo->mMuzzleFlashVFX.Get());
+	}
+
+	TWeakObjectPtr<UFXSystemAsset>* Snap = GAmmoMuzzleFlashSnapshots.Find(Ammo);
+	if (!Snap)
+	{
+		UFXSystemAsset* OrigVfx = IsValid(Ammo->mMuzzleFlashVFX) ? Ammo->mMuzzleFlashVFX.Get() : nullptr;
+		if (!IsValid(OrigVfx) && IsValid(AmmoClass))
+		{
+			if (const TWeakObjectPtr<UFXSystemAsset>* ClassOrig = GAmmoClassOriginalMuzzleFlash.Find(AmmoClass))
+			{
+				OrigVfx = ClassOrig->Get();
+			}
+		}
+		if (IsValid(OrigVfx))
+		{
+			FFantisFactoryModule::KeepAssetAlive(OrigVfx);
+			Snap = &GAmmoMuzzleFlashSnapshots.Add(Ammo, OrigVfx);
+		}
 	}
 
 	if (GPhotosensitiveModeEnabled)
@@ -18234,12 +18272,21 @@ void FFantisVisualPatcher::ApplyPhotosensitiveToAmmoType(UFGAmmoType* Ammo)
 			Ammo->mMuzzleFlashVFX = nullptr;
 		}
 	}
-	else if (Snap && Snap->IsValid())
+	else
 	{
-		if (Ammo->mMuzzleFlashVFX != Snap->Get())
+		UFXSystemAsset* RestoreVfx = (Snap && Snap->IsValid()) ? Snap->Get() : nullptr;
+		if (!IsValid(RestoreVfx) && IsValid(AmmoClass))
 		{
-			Ammo->mMuzzleFlashVFX = Snap->Get();
+			if (const TWeakObjectPtr<UFXSystemAsset>* ClassOrig = GAmmoClassOriginalMuzzleFlash.Find(AmmoClass))
+			{
+				RestoreVfx = ClassOrig->Get();
+			}
 		}
+		if (IsValid(RestoreVfx) && Ammo->mMuzzleFlashVFX != RestoreVfx)
+		{
+			Ammo->mMuzzleFlashVFX = RestoreVfx;
+		}
+		GAmmoMuzzleFlashSnapshots.Remove(Ammo);
 	}
 }
 
@@ -23564,7 +23611,10 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 			{
 				PatchIndicatorMeshComponent(IndComp, LanternMesh, true);
 			}
-			ApplyPhotosensitiveFlashingToIndicator(IndComp);
+			if (GPhotosensitiveModeEnabled || GIndicatorFlashSnapshots.Contains(IndComp))
+			{
+				ApplyPhotosensitiveFlashingToIndicator(IndComp);
+			}
 		}
 	}
 #endif

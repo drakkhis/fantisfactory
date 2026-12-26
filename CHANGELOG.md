@@ -1,5 +1,47 @@
 # FantisFactory Changelog
 
+## [0.9.14] - 2026-12-26 (Beta)
+
+### UI Overhaul Hardening, Photosensitive Restore & Crash Fix, Drawbridge DS Parity & Packaging Hygiene
+- **Steampunk HUD & Menu Overhaul Hardening (`FantisUIThemeCore`, `FantisUIThemePatcher`):**
+  - **Vanilla Tooltip Reference Protection:** Fixed `IsInsideVanillaTooltipAnnotation()` and `RewriteAlwaysOnFantasyUIText()` to protect both parenthesized `(Vanilla: ...)` and unparenthesized line-leading `Vanilla: ...` annotations emitted by `ShowVanillaNamesInTooltips` across Inventory, Build Menu, and `HudItemTooltips`.
+  - **`NamedSlot` Owner Attribution:** Updated `NormalizeFantasyTitlesInWidgetTree()` to resolve true `Widget->GetTypedOuter<UUserWidget>()` ownership on leaf text blocks so slotted child widgets inside `Widget_Window_DarkMode` are never rewritten unless their own class is allowlisted and safe.
+  - **Compact HUD / Hint / Radial Sizing & Pre-Layout Guards:** Excluded 13 additional compact HUD, hint, notifier, actor-details, and radial menu classes (`Widget_CostSlotWrapperHUD`, `BPW_WorldObjectHUDIndicator`, `Widget_MessageNotifier`, `Widget_WaterNotifier`, `BPW_Build_QuickSwitch`, `BPW_BuildFilter`, `BPW_CostSlotOverflowIndicator`, `Widget_ActorDetails_*`, `BPW_ActorDetails_*`, `Widget_ShortcutRadialMenu`, `Widget_HotbarRadialMenu`, `BPW_ExperimentalLabel`, `BPW_Monochrome_Switch`), preserved `QuickButton` / `ShortcutRadial` radial visuals, applied `MakeSizePreservingBrush()` across `UBorder`, `UButton`, `UEditableTextBox`, `UCheckBox`, `UScrollBox`, `UProgressBar`, `USlider`, and `SyncSlidingTabButtonStyle()`, added one-shot post-layout bounds verification (`bHasVerifiedLayoutBounds`, `GPendingPostLayoutWidgets`, `GPostLayoutRetriedWidgets`), and deferred `UFGGameUI::RequestWidget` pooled theming (`GPendingPooledWidgets` + recursive `InvalidateWidgetTreeCaches`) until parent attachment.
+  - **Zero-Opacity & Dynamic/Shader Material Guards:** Tightened `IsReplaceableStaticChassisMaterial()` to exact case-insensitive matching (removed `Material_MenuBackground`, added `MM_UI_BGGrayscale_0`) and enforced `IsImageEffectivelyHidden()` + material guards across `ApplyRoleBrushToImage()`, all 6 sub-widget helpers, early-return `UImage` tint branches, `UBorder` (`RenderOpacity`), all multi-state widget styles, and the 15 Hz chassis refresh tick.
+- **Photosensitive Mode Restore & Save-Load Crash Fix (`FantisVisualPatcher`):**
+  - Eliminated `BP_ProductionIndicatorInstanced_C` CDO mutation so newly constructed machines always snapshot pristine vanilla flashing patterns and restore cleanly when toggling Photosensitive Mode `ON -> OFF`.
+  - Added `GAmmoClassOriginalMuzzleFlash` per-class pristine VFX snapshots so weapons/ammo spawned while Photosensitive Mode is ON restore muzzle flashes cleanly when toggled OFF.
+  - Guarded `UFGProductionIndicatorInstanceComponent::ForceUpdateVisuals()` with `HasBegunPlay() && mInstanceHandle.IsInstanced() && IsValid(mInstanceManager) && CustomData.Num() >= RequiredCustomDataFloats`, fixing an `Array.h:1067` out-of-bounds crash in `SetCustomDataById()` when loading saves with Photosensitive Mode enabled.
+- **Drawbridge & Rail Drawbridge Dedicated Server Parity & Path Safety (`AFFBuildableDrawbridgeBase`, `AFFBuildableRailDrawbridge`):**
+  - Replicated `mPartnerDrawbridge` (`FlushNetDormancy()` / `ForceNetUpdate()`) on both Vehicle and Rail Drawbridges so Dedicated Server clients accurately display `[32m Paired]` / `[48m Paired]` look-at text and Control Panel pairing status.
+  - Added `World->bIsTearingDown || GetBlueprintDesigner() != nullptr` guards in path/track creation and teardown, enforced `mBuiltInPathSegment->SetOwner(this)`, and hooked static `IFGDismantleInterface::Execute_CanDismantle` (`ThisAdjustment == 0`) to prevent accidental manual Build Gun deletion of a live drawbridge's built-in road segment.
+- **Runtime Cache, Audit & Packaging Hygiene:**
+  - Cleared `GResolvedWidgetFlagsCache`, `GTitleNormalizedWidgets`, and deferred queues on `SynchronizeProperties` / `UninstallRuntimeHooks()`, pruned weak references and expanded `ff.UIThemeAudit` (`PhotosensitiveMode`, `DeferredSyncPending`, cache & queue counts), and cleared `GCrashSiteMeshClassifyCache` / `GCrashSiteDebrisMeshMap` on Dedicated Server world cleanup and shutdown.
+  - Guarded `FFBuildableAutomatonWaystation`'s custom map icon lookup with `FPackageName::MountPointExists(TEXT("/FantisFactoryIcons/"))`, eliminating `LogPackageName` warnings on icon-pack-free Dedicated Servers.
+  - Updated `tools/package_release.sh` to strip `.pdb`/`.debug`/`.sym` debug symbols from all 4 release zips (merged + per-platform) and added non-destructive `-dev.smod` overwrite guards to `tools/package_release.sh` and `tools/package_asset_packs.sh`.
+
+## [0.9.13] - 2026-12-26 (Beta)
+
+### Live Photosensitive Mode Accessibility Option & Color-Coded Machine/Pipe I/O Ports
+- **Live Photosensitive Mode (`EnablePhotosensitiveMode`, `ff.PhotosensitiveMode`):**
+  - Added a live-toggleable `Photosensitive Mode (Reduce Flashes & Strobing)` Mod Option (`false` by default) and console command (`ff.PhotosensitiveMode [on|off]`) that smoothly suppresses strobing production indicator flashes, weapon muzzle flash VFX, high-intensity spell detonation/Grimoire flashes, Sky Rune & Phase 5 Spire surge bursts, and flicker modulation while keeping full factory readability and lossless OFF restore.
+- **Unified Color-Coded Conveyor & Pipe I/O Ports (`50` StaticMeshes across Tiers 0–9, MAM & Guild Shop):**
+  - Standardized metallic framing across all port-bearing machines, splitters, mergers, lift junctions, valves, pumps, boilers, turbines, freight platforms, and the Automaton Waystation (while preserving strictly `5` `ShaderMapHash`es and `0` companion-pack changes):
+    - **Input ports (`FCD_INPUT` / `PCT_CONSUMER`):** Dark Wrought Iron (`M_FF_WroughtIron`) across full hood collars and pipe flange/clamp rings.
+    - **Output ports (`FCD_OUTPUT` / `PCT_PRODUCER`):** Bright Brass (`M_FF_Brass`) across full hood collars and pipe flange/clamp rings.
+    - **Bidirectional cisterns** (Stone Cistern, Grand Glass Cistern) preserved neutral.
+
+## [0.9.12] - 2026-12-25 (Beta)
+
+### Tier 6 Grand Railway Bascule Drawbridge, Vehicle Drawbridge Control Panel & Storage Sign Snapping Fix (+ `FantisFactoryIcons v1.2.5`)
+- **Tier 6 Grand Railway Bascule Drawbridge (`AFFBuildableRailDrawbridge`, `AFFRailDrawbridgeTrack`, `AFFRailDrawbridgeHologram`):**
+  - Added a monumental `16 m × 24 m` iron-truss and dressed-stone railway bascule drawbridge with an invisible integrated `24 m` native railroad track (`AFFRailDrawbridgeTrack`) registered with `AFGRailroadSubsystem` so vanilla tracks, switches, signals, third-rail power, and automated Train Timetables route seamlessly even while raised.
+  - Supports automatic `180°` nose-to-nose snapping for a synchronized `48 m` twin-leaf railway crossing, `88 m` track-graph train lookahead + Pioneer foot detection, pier semaphore beacons, overhead gear-winch kinematics, and full Standard/High-Contrast/Monochrome icons (`FantisFactoryIcons v1.2.5`) + `FF_IconLibrary` registration.
+- **Vehicle Drawbridge Control Panel & RCO (`UFFDrawbridgeInteractWidget`, `UFFDrawbridgeRCO`):**
+  - Added a custom `[E]` Drawbridge Control Panel for Timber & Fortress Stone Drawbridges supporting authoritative multiplayer mode selection (`Auto` / `Always Open` / `Always Closed`) and live built-in Vehicle Path direction reversal (`Outward` / `Reversed`), synchronized across paired `32 m` crossings.
+- **Grand Storage Vault Sign Snapping & Walkway Snap Points:**
+  - Updated `SM_FF_GrandStorageVault` and `FantisWalkwaySnapPoints.inl` so storage signs snap cleanly without clipping into facade trim.
+
 ## [0.9.11] - 2026-12-24 (Beta)
 
 ### Dedicated Server Drake/Hydra Crash Fix & Major Frame-Time / Stutter Optimization (+ `FantisFactoryFauna v1.0.2`)

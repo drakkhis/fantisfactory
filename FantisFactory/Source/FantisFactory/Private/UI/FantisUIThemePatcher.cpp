@@ -8,6 +8,7 @@
 #include "Engine/World.h"
 #include "FFModConfiguration.h"
 #include "FantisFactoryModule.h"
+#include "FantisVisualPatcher.h"
 #include "Misc/CoreMiscDefines.h"
 #include "Patching/NativeHookManager.h"
 #include "UI/FantisUIThemeCore.h"
@@ -140,6 +141,40 @@ bool IsTransparentOrInvisibleBrush(const FSlateBrush& Brush)
 	}
 	return Brush.TintColor.IsColorSpecified()
 		&& Brush.TintColor.GetSpecifiedColor().A < FantisFactoryUI::Tokens::kZeroOpacityThreshold;
+}
+
+bool IsImageEffectivelyHidden(const UImage* Img)
+{
+	if (!IsValid(Img))
+	{
+		return true;
+	}
+	if (Img->GetRenderOpacity() <= FantisFactoryUI::Tokens::kZeroOpacityThreshold)
+	{
+		return true;
+	}
+	if (Img->GetColorAndOpacity().A <= FantisFactoryUI::Tokens::kZeroOpacityThreshold)
+	{
+		return true;
+	}
+	const FSlateBrush& Brush = Img->GetBrush();
+	if (Brush.DrawAs == ESlateBrushDrawType::NoDrawType)
+	{
+		return true;
+	}
+	if (Brush.TintColor.IsColorSpecified()
+		&& Brush.TintColor.GetSpecifiedColor().A <= FantisFactoryUI::Tokens::kZeroOpacityThreshold)
+	{
+		return true;
+	}
+	return false;
+}
+
+FSlateBrush MakeSizePreservingBrush(const FSlateBrush& TemplateBrush, const FSlateBrush& ExistingBrush)
+{
+	FSlateBrush Out = TemplateBrush;
+	Out.ImageSize = ExistingBrush.ImageSize;
+	return Out;
 }
 
 bool IsPreservedResourceBrush(
@@ -345,6 +380,38 @@ TMap<TWeakObjectPtr<UWidget>, uint8> GLaunchBigButtonIconRole;
 TMap<TWeakObjectPtr<UClass>, uint8> GCachedWidgetClassFlags;
 TMap<TWeakObjectPtr<const UUserWidget>, uint8> GResolvedWidgetFlagsCache;
 TSet<TWeakObjectPtr<UUserWidget>> GTitleNormalizedWidgets;
+TArray<TWeakObjectPtr<UUserWidget>> GPendingPooledWidgets;
+TArray<TWeakObjectPtr<UUserWidget>> GPendingPostLayoutWidgets;
+TSet<TWeakObjectPtr<UUserWidget>> GPostLayoutRetriedWidgets;
+
+void InvalidateWidgetTreeCachesInternal(UUserWidget* Root, TSet<UWidgetTree*>& Visited)
+{
+	if (!IsValid(Root))
+	{
+		return;
+	}
+	GResolvedWidgetFlagsCache.Remove(Root);
+	GTitleNormalizedWidgets.Remove(Root);
+	GPostLayoutRetriedWidgets.Remove(Root);
+	if (!IsValid(Root->WidgetTree) || Visited.Contains(Root->WidgetTree))
+	{
+		return;
+	}
+	Visited.Add(Root->WidgetTree);
+	Root->WidgetTree->ForEachWidget([&](UWidget* Child)
+	{
+		if (UUserWidget* Nested = Cast<UUserWidget>(Child))
+		{
+			InvalidateWidgetTreeCachesInternal(Nested, Visited);
+		}
+	});
+}
+
+void InvalidateWidgetTreeCaches(UUserWidget* Root)
+{
+	TSet<UWidgetTree*> Visited;
+	InvalidateWidgetTreeCachesInternal(Root, Visited);
+}
 
 uint8 GetCachedWidgetClassFlags(UClass* Cls)
 {
@@ -688,6 +755,16 @@ void OnWorldCleanup(UWorld* World, bool /*bSessionEnded*/, bool /*bCleanupResour
 	}
 	PruneWeakArray(GActiveLaunchWidgets, World);
 	PruneWeakArray(GActiveAlwaysOnHudWidgets, World);
+	PruneWeakArray(GPendingPooledWidgets, World);
+	PruneWeakArray(GPendingPostLayoutWidgets, World);
+	for (auto It = GPostLayoutRetriedWidgets.CreateIterator(); It; ++It)
+	{
+		UUserWidget* Inst = It->Get();
+		if (!IsValid(Inst) || (World != nullptr && Inst->GetWorld() == World))
+		{
+			It.RemoveCurrent();
+		}
+	}
 	for (auto It = GLaunchBigButtonIconRole.CreateIterator(); It; ++It)
 	{
 		UWidget* Widget = It.Key().Get();
@@ -728,6 +805,15 @@ void OnPostGarbageCollect()
 	}
 	PruneWeakArray(GActiveLaunchWidgets);
 	PruneWeakArray(GActiveAlwaysOnHudWidgets);
+	PruneWeakArray(GPendingPooledWidgets);
+	PruneWeakArray(GPendingPostLayoutWidgets);
+	for (auto It = GPostLayoutRetriedWidgets.CreateIterator(); It; ++It)
+	{
+		if (!It->IsValid())
+		{
+			It.RemoveCurrent();
+		}
+	}
 	for (auto It = GLaunchBigButtonIconRole.CreateIterator(); It; ++It)
 	{
 		if (!It.Key().IsValid())
@@ -1015,6 +1101,9 @@ void RestoreAllOriginalUI()
 	GActiveSpireWidgets.Empty();
 	GActiveSlidingTabButtons.Empty();
 	GActiveChassisBgImages.Empty();
+	GPendingPooledWidgets.Empty();
+	GPendingPostLayoutWidgets.Empty();
+	GPostLayoutRetriedWidgets.Empty();
 	ApplyAlwaysOnFantasyUIOverrides();
 
 	const int32 RemainingSnapshots = GSnapshotStore ? GSnapshotStore->Snapshots.Num() : 0;
@@ -1650,7 +1739,10 @@ void NormalizeWindowAndLabelProperties(UObject* Obj)
 	}
 }
 
-void NormalizeFantasyTitlesInWidgetTree(UWidgetTree* Tree, TSet<UWidgetTree*>& VisitedTrees)
+void NormalizeFantasyTitlesInWidgetTree(
+	UWidgetTree* Tree,
+	const UUserWidget* TreeOwner,
+	TSet<UWidgetTree*>& VisitedTrees)
 {
 	if (!IsValid(Tree) || VisitedTrees.Contains(Tree))
 	{
@@ -1678,9 +1770,27 @@ void NormalizeFantasyTitlesInWidgetTree(UWidgetTree* Tree, TSet<UWidgetTree*>& V
 			if ((NestedFlags & (kUIClass_AlwaysNormalizeTitles | kUIClass_WindowChromeOnlyTitles)) != 0)
 			{
 				NormalizeWindowAndLabelProperties(Nested);
-				NormalizeFantasyTitlesInWidgetTree(Nested->WidgetTree, VisitedTrees);
+				NormalizeFantasyTitlesInWidgetTree(Nested->WidgetTree, Nested, VisitedTrees);
 			}
 			return;
+		}
+		// Resolve true UUserWidget owner for leaf text widgets so NamedSlot children
+		// slotted inside Widget_Window_DarkMode::WindowBody are never normalized unless
+		// their own class is allowlisted and safe.
+		const UUserWidget* RealOwner = Widget->GetTypedOuter<UUserWidget>();
+		if (IsValid(RealOwner))
+		{
+			if (!IsSafeForAlwaysOnTitleNormalization(RealOwner))
+			{
+				return;
+			}
+			const uint8 OwnerFlags = GetCachedWidgetClassFlags(RealOwner->GetClass());
+			const bool bOwnerAllowed = ((OwnerFlags & kUIClass_AlwaysNormalizeTitles) != 0)
+				|| (((OwnerFlags & kUIClass_WindowChromeOnlyTitles) != 0) && RealOwner == TreeOwner);
+			if (!bOwnerAllowed)
+			{
+				return;
+			}
 		}
 		if (UTextBlock* Txt = Cast<UTextBlock>(Widget))
 		{
@@ -2549,6 +2659,7 @@ struct FFFWidgetLayoutBoundsHint
 	double EffectiveW = 0.0;
 	double EffectiveH = 0.0;
 	bool bFillsFixedParentContainer = false;
+	bool bHasVerifiedLayoutBounds = false;
 };
 
 FFFWidgetLayoutBoundsHint ComputeWidgetLayoutBoundsHint(const UWidget* Widget, const FVector2D& BrushImageSize)
@@ -2566,6 +2677,7 @@ FFFWidgetLayoutBoundsHint ComputeWidgetLayoutBoundsHint(const UWidget* Widget, c
 	{
 		Hint.EffectiveW = GeoSize.X;
 		Hint.EffectiveH = GeoSize.Y;
+		Hint.bHasVerifiedLayoutBounds = true;
 		return Hint;
 	}
 
@@ -2577,6 +2689,7 @@ FFFWidgetLayoutBoundsHint ComputeWidgetLayoutBoundsHint(const UWidget* Widget, c
 			if (Anchors.IsStretchedHorizontal() && Anchors.IsStretchedVertical())
 			{
 				Hint.bFillsFixedParentContainer = true;
+				Hint.bHasVerifiedLayoutBounds = true;
 				return Hint;
 			}
 			const FVector2D SlotSize = CanvasSlot->GetSize();
@@ -2584,6 +2697,7 @@ FFFWidgetLayoutBoundsHint ComputeWidgetLayoutBoundsHint(const UWidget* Widget, c
 			{
 				Hint.EffectiveW = SlotSize.X;
 				Hint.EffectiveH = SlotSize.Y;
+				Hint.bHasVerifiedLayoutBounds = true;
 				return Hint;
 			}
 		}
@@ -2591,13 +2705,19 @@ FFFWidgetLayoutBoundsHint ComputeWidgetLayoutBoundsHint(const UWidget* Widget, c
 
 	if (const USizeBox* SizeBox = Cast<USizeBox>(Widget->GetParent()))
 	{
-		if (SizeBox->IsWidthOverride())
+		const bool bHasW = SizeBox->IsWidthOverride();
+		const bool bHasH = SizeBox->IsHeightOverride();
+		if (bHasW)
 		{
 			Hint.EffectiveW = SizeBox->GetWidthOverride();
 		}
-		if (SizeBox->IsHeightOverride())
+		if (bHasH)
 		{
 			Hint.EffectiveH = SizeBox->GetHeightOverride();
+		}
+		if (bHasW && bHasH && Hint.EffectiveW > 1.0 && Hint.EffectiveH > 1.0)
+		{
+			Hint.bHasVerifiedLayoutBounds = true;
 		}
 	}
 	return Hint;
@@ -2609,7 +2729,7 @@ void ApplyRoleBrushToImage(
 	const FLinearColor& TargetColor = FLinearColor::White,
 	const FVector2D* ExplicitBoxSize = nullptr)
 {
-	if (!IsValid(Img))
+	if (!IsValid(Img) || IsImageEffectivelyHidden(Img) || IsPreservedMaterialBrush(Img->GetBrush()))
 	{
 		return;
 	}
@@ -2672,12 +2792,16 @@ void ThemePlayerInteractionPromptSubWidget(UUserWidget* PromptWidget)
 	using namespace FantisFactoryUI::Tokens;
 	PromptWidget->WidgetTree->ForEachWidget([&](UWidget* Child)
 	{
-		if (!IsValid(Child))
+		if (!IsValid(Child) || Child->GetTypedOuter<UUserWidget>() != PromptWidget)
 		{
 			return;
 		}
 		if (UImage* Img = Cast<UImage>(Child))
 		{
+			if (IsImageEffectivelyHidden(Img) || IsMaterialBrush(Img->GetBrush()))
+			{
+				return;
+			}
 			const FString ChildName = Child->GetName();
 			if (ChildName.Equals(TEXT("BG"), ESearchCase::IgnoreCase)
 				|| ChildName.Equals(TEXT("bg_1"), ESearchCase::IgnoreCase))
@@ -2725,7 +2849,7 @@ void SyncSlidingTabButtonStyle(UUserWidget* TabBtn)
 
 	TabBtn->WidgetTree->ForEachWidget([&](UWidget* Child)
 	{
-		if (!IsValid(Child))
+		if (!IsValid(Child) || Child->GetTypedOuter<UUserWidget>() != TabBtn)
 		{
 			return;
 		}
@@ -2734,19 +2858,32 @@ void SyncSlidingTabButtonStyle(UUserWidget* TabBtn)
 			if (Child->GetName().Equals(TEXT("mButton"), ESearchCase::IgnoreCase))
 			{
 				FButtonStyle Style = Btn->GetStyle();
-				const bool bNeedStyle = !(Style.Normal == TargetNormal)
-					|| !(Style.Hovered == TargetHovered)
-					|| !(Style.Pressed == TargetPressed);
+				if (IsTransparentOrInvisibleBrush(Style.Normal)
+					|| IsMaterialBrush(Style.Normal)
+					|| IsMaterialBrush(Style.Hovered)
+					|| IsMaterialBrush(Style.Pressed)
+					|| IsMaterialBrush(Style.Disabled))
+				{
+					return;
+				}
+				const FSlateBrush NewNormal = MakeSizePreservingBrush(TargetNormal, Style.Normal);
+				const FSlateBrush NewHovered = MakeSizePreservingBrush(TargetHovered, Style.Hovered);
+				const FSlateBrush NewPressed = MakeSizePreservingBrush(TargetPressed, Style.Pressed);
+				const FSlateBrush NewDisabled = MakeSizePreservingBrush(GThemeBrushes.BrushSidebarWalnut, Style.Disabled);
+				const bool bNeedStyle = !(Style.Normal == NewNormal)
+					|| !(Style.Hovered == NewHovered)
+					|| !(Style.Pressed == NewPressed)
+					|| !(Style.Disabled == NewDisabled);
 				const bool bNeedBg = !ColorsNearlyEqual(Btn->GetBackgroundColor(), FLinearColor::White);
 				if (bNeedStyle || bNeedBg)
 				{
 					FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Btn, false);
 					if (bNeedStyle)
 					{
-						Style.SetNormal(TargetNormal);
-						Style.SetHovered(TargetHovered);
-						Style.SetPressed(TargetPressed);
-						Style.SetDisabled(GThemeBrushes.BrushSidebarWalnut);
+						Style.SetNormal(NewNormal);
+						Style.SetHovered(NewHovered);
+						Style.SetPressed(NewPressed);
+						Style.SetDisabled(NewDisabled);
 						Btn->SetStyle(Style);
 					}
 					if (bNeedBg)
@@ -2787,13 +2924,17 @@ void ThemeLabelSubWidget(UUserWidget* LabelWidget)
 	using namespace FantisFactoryUI::Tokens;
 	LabelWidget->WidgetTree->ForEachWidget([&](UWidget* Child)
 	{
-		if (!IsValid(Child))
+		if (!IsValid(Child) || Child->GetTypedOuter<UUserWidget>() != LabelWidget)
 		{
 			return;
 		}
 		const FString ChildName = Child->GetName();
 		if (UImage* Img = Cast<UImage>(Child))
 		{
+			if (IsImageEffectivelyHidden(Img) || IsMaterialBrush(Img->GetBrush()))
+			{
+				return;
+			}
 			if (ChildName.Equals(TEXT("mLabelImage"), ESearchCase::IgnoreCase))
 			{
 				ApplyRoleBrushToImage(Img, GThemeBrushes.BrushSubHeaderBar, FLinearColor::White);
@@ -2853,12 +2994,16 @@ void ThemeGlowingFactoryButtonSubWidget(UUserWidget* BtnWidget)
 
 	BtnWidget->WidgetTree->ForEachWidget([&](UWidget* Child)
 	{
-		if (!IsValid(Child))
+		if (!IsValid(Child) || Child->GetTypedOuter<UUserWidget>() != BtnWidget)
 		{
 			return;
 		}
 		if (UImage* Img = Cast<UImage>(Child))
 		{
+			if (IsImageEffectivelyHidden(Img) || IsMaterialBrush(Img->GetBrush()))
+			{
+				return;
+			}
 			const FString ChildName = Child->GetName();
 			if (ChildName.Equals(TEXT("Idle"), ESearchCase::IgnoreCase)
 				|| ChildName.Equals(TEXT("Disabled"), ESearchCase::IgnoreCase))
@@ -2918,13 +3063,17 @@ void ThemeInputBoxSubWidget(UUserWidget* InputWidget)
 	using namespace FantisFactoryUI::Tokens;
 	InputWidget->WidgetTree->ForEachWidget([&](UWidget* Child)
 	{
-		if (!IsValid(Child))
+		if (!IsValid(Child) || Child->GetTypedOuter<UUserWidget>() != InputWidget)
 		{
 			return;
 		}
 		const FString ChildName = Child->GetName();
 		if (UImage* Img = Cast<UImage>(Child))
 		{
+			if (IsImageEffectivelyHidden(Img) || IsMaterialBrush(Img->GetBrush()))
+			{
+				return;
+			}
 			if (ChildName.Equals(TEXT("mBG"), ESearchCase::IgnoreCase))
 			{
 				ApplyRoleBrushToImage(Img, GThemeBrushes.BrushInputField, FLinearColor::White);
@@ -2972,12 +3121,16 @@ void ThemeInGameOptionsCheckboxSubWidget(UUserWidget* CheckWidget)
 	using namespace FantisFactoryUI::Tokens;
 	CheckWidget->WidgetTree->ForEachWidget([&](UWidget* Child)
 	{
-		if (!IsValid(Child))
+		if (!IsValid(Child) || Child->GetTypedOuter<UUserWidget>() != CheckWidget)
 		{
 			return;
 		}
 		if (UImage* Img = Cast<UImage>(Child))
 		{
+			if (IsImageEffectivelyHidden(Img) || IsMaterialBrush(Img->GetBrush()))
+			{
+				return;
+			}
 			const FString ChildName = Child->GetName();
 			if (ChildName.Equals(TEXT("mBG"), ESearchCase::IgnoreCase))
 			{
@@ -3089,7 +3242,7 @@ void ThemeWidgetTreeInternal(
 		// Resolve TRUE owning UUserWidget class so children slotted inside NamedSlot hosts
 		// (Widget_Window_DarkMode::WindowBody, Widget_SlidingTabs::mContent, Widget_Scrollbox)
 		// are never misattributed to the wrapper container class!
-		const UUserWidget* RealOwner = Widget->GetTypedOuter<UUserWidget>();
+		UUserWidget* RealOwner = Widget->GetTypedOuter<UUserWidget>();
 		if (IsValid(RealOwner) && !IsEligibleForSteampunkTheme(RealOwner))
 		{
 			return;
@@ -3119,6 +3272,13 @@ void ThemeWidgetTreeInternal(
 		if (UImage* Img = Cast<UImage>(Widget))
 		{
 			const FSlateBrush& CurBrush = Img->GetBrush();
+			// Strict zero-opacity & dynamic/shader material guard BEFORE any early-return tinting
+			// so hidden overlays (mLights, LED, mScreenOverlay, Silhouette) are never revealed and
+			// animated/functional UI materials/MIDs are never tinted or overwritten.
+			if (IsImageEffectivelyHidden(Img) || IsPreservedMaterialBrush(CurBrush))
+			{
+				return;
+			}
 			const UObject* ResObj = CurBrush.GetResourceObject();
 			const FString ResName = IsValid(ResObj) ? ResObj->GetName() : FString();
 			const FTCHARToUTF8 ResUtf8(*ResName);
@@ -3228,13 +3388,7 @@ void ThemeWidgetTreeInternal(
 				return;
 			}
 
-			// Preserve any UImage driven by an animated/functional UI material or MID
-			// (allowlisting ONLY static panel/chassis materials in IsReplaceableStaticChassisMaterial).
-			if (IsPreservedMaterialBrush(CurBrush))
-			{
-				return;
-			}
-
+			// Material guard already enforced at the top of the UImage branch (IsPreservedMaterialBrush).
 			const auto Role = FantisFactoryUI::ClassifyImageRole(NameView, OuterView, ResView);
 			if (Role == FantisFactoryUI::EFFUIWidgetRole::Preserve)
 			{
@@ -3308,6 +3462,18 @@ void ThemeWidgetTreeInternal(
 				{
 					return;
 				}
+				if (!BoundsHint.bHasVerifiedLayoutBounds
+					&& !bIsStaticChassis
+					&& !BoundsHint.bFillsFixedParentContainer
+					&& !FantisFactoryUI::IsFullContainerBackingWidget(NameView, OuterView)
+					&& FantisFactoryUI::IsLargeCardPanelRole(Role))
+				{
+					if (Widget->IsVisible() && IsValid(RealOwner) && !GPostLayoutRetriedWidgets.Contains(RealOwner))
+					{
+						GPendingPostLayoutWidgets.AddUnique(RealOwner);
+					}
+					return;
+				}
 				FLinearColor TargetTint = FLinearColor::White;
 				if (EffectiveOuterClass.Contains(TEXT("AlternateContentBackground"), ESearchCase::IgnoreCase))
 				{
@@ -3327,8 +3493,10 @@ void ThemeWidgetTreeInternal(
 		else if (UBorder* Border = Cast<UBorder>(Widget))
 		{
 			const FLinearColor CurCol = Border->GetBrushColor();
-			// Never replace transparent layout wrapper borders with opaque wood boxes!
-			if (Border->Background.DrawAs == ESlateBrushDrawType::NoDrawType || CurCol.A < kZeroOpacityThreshold)
+			// Never replace transparent or hidden layout wrapper borders with opaque wood boxes!
+			if (Border->GetRenderOpacity() <= kZeroOpacityThreshold
+				|| Border->Background.DrawAs == ESlateBrushDrawType::NoDrawType
+				|| CurCol.A < kZeroOpacityThreshold)
 			{
 				return;
 			}
@@ -3363,7 +3531,8 @@ void ThemeWidgetTreeInternal(
 					|| WidgetName.Contains(TEXT("Background"), ESearchCase::IgnoreCase))
 				{
 					const FMargin TargetPad = ToMargin(kEquipmentFramePadding);
-					if (!(Border->Background == GThemeBrushes.BrushAgedOak)
+					const FSlateBrush TargetBrush = MakeSizePreservingBrush(GThemeBrushes.BrushAgedOak, Border->Background);
+					if (!(Border->Background == TargetBrush)
 						|| !ColorsNearlyEqual(CurCol, FLinearColor::White)
 						|| Border->GetPadding() != TargetPad)
 					{
@@ -3371,7 +3540,7 @@ void ThemeWidgetTreeInternal(
 						{
 							Snap->bModifiedPadding = true;
 						}
-						Border->SetBrush(GThemeBrushes.BrushAgedOak);
+						Border->SetBrush(TargetBrush);
 						Border->SetBrushColor(FLinearColor::White);
 						Border->SetPadding(TargetPad);
 					}
@@ -3401,6 +3570,7 @@ void ThemeWidgetTreeInternal(
 			{
 				Role = FantisFactoryUI::EFFUIWidgetRole::SelectionBrassGlow;
 			}
+			const FFFWidgetLayoutBoundsHint BorderBoundsHint = ComputeWidgetLayoutBoundsHint(Border, Border->Background.ImageSize);
 			// Pure-black or pure-white solid backing in Shop/Production/Workshop -> warm walnut/oak
 			if ((EffectiveOuterClass.Contains(TEXT("ResourceSinkShop"), ESearchCase::IgnoreCase)
 				|| EffectiveOuterClass.Contains(TEXT("ProductionDisplay"), ESearchCase::IgnoreCase)
@@ -3408,15 +3578,30 @@ void ThemeWidgetTreeInternal(
 				&& (!IsValid(ResObj) || WidgetName.Contains(TEXT("BG"), ESearchCase::IgnoreCase) || WidgetName.Contains(TEXT("Background"), ESearchCase::IgnoreCase))
 				&& (CurCol.R < 0.05f || (CurCol.R > 0.85f && CurCol.G > 0.85f && CurCol.B > 0.85f)))
 			{
-				if (!(Border->Background == GThemeBrushes.BrushAgedOak) || !ColorsNearlyEqual(CurCol, FLinearColor::White))
+				if (FantisFactoryUI::ShouldBlockLargeCardBrushForLayout(
+					FantisFactoryUI::EFFUIWidgetRole::PanelAgedOak,
+					BorderBoundsHint.EffectiveW,
+					BorderBoundsHint.EffectiveH,
+					BorderBoundsHint.bFillsFixedParentContainer,
+					false,
+					NameView,
+					OuterView))
 				{
-					SnapshotOriginalIfNeeded(Widget, false);
-					Border->SetBrush(GThemeBrushes.BrushAgedOak);
-					Border->SetBrushColor(FLinearColor::White);
+					return;
 				}
+				if (!BorderBoundsHint.bHasVerifiedLayoutBounds
+					&& !BorderBoundsHint.bFillsFixedParentContainer
+					&& !FantisFactoryUI::IsFullContainerBackingWidget(NameView, OuterView))
+				{
+					if (Widget->IsVisible() && IsValid(RealOwner) && !GPostLayoutRetriedWidgets.Contains(RealOwner))
+					{
+						GPendingPostLayoutWidgets.AddUnique(RealOwner);
+					}
+					return;
+				}
+				ApplyRoleBrushToBorder(Border, GThemeBrushes.BrushAgedOak, FLinearColor::White);
 				return;
 			}
-			const FFFWidgetLayoutBoundsHint BorderBoundsHint = ComputeWidgetLayoutBoundsHint(Border, Border->Background.ImageSize);
 			if (const FSlateBrush* Brush = SelectBrushForRole(Role))
 			{
 				if (FantisFactoryUI::ShouldBlockLargeCardBrushForLayout(
@@ -3428,6 +3613,17 @@ void ThemeWidgetTreeInternal(
 					NameView,
 					OuterView))
 				{
+					return;
+				}
+				if (!BorderBoundsHint.bHasVerifiedLayoutBounds
+					&& !BorderBoundsHint.bFillsFixedParentContainer
+					&& !FantisFactoryUI::IsFullContainerBackingWidget(NameView, OuterView)
+					&& FantisFactoryUI::IsLargeCardPanelRole(Role))
+				{
+					if (Widget->IsVisible() && IsValid(RealOwner) && !GPostLayoutRetriedWidgets.Contains(RealOwner))
+					{
+						GPendingPostLayoutWidgets.AddUnique(RealOwner);
+					}
 					return;
 				}
 				ApplyRoleBrushToBorder(Border, *Brush, FLinearColor::White);
@@ -3443,6 +3639,16 @@ void ThemeWidgetTreeInternal(
 					NameView,
 					OuterView))
 				{
+					return;
+				}
+				if (!BorderBoundsHint.bHasVerifiedLayoutBounds
+					&& !BorderBoundsHint.bFillsFixedParentContainer
+					&& !FantisFactoryUI::IsFullContainerBackingWidget(NameView, OuterView))
+				{
+					if (Widget->IsVisible() && IsValid(RealOwner) && !GPostLayoutRetriedWidgets.Contains(RealOwner))
+					{
+						GPendingPostLayoutWidgets.AddUnique(RealOwner);
+					}
 					return;
 				}
 				ApplyRoleBrushToBorder(Border, GThemeBrushes.BrushMahogany, FLinearColor::White);
@@ -3471,7 +3677,11 @@ void ThemeWidgetTreeInternal(
 			{
 				FSlateBrush TransparentBrush;
 				TransparentBrush.DrawAs = ESlateBrushDrawType::NoDrawType;
-				FSlateBrush HoverHighlight = GThemeBrushes.BrushSelectionBrassGlow;
+				TransparentBrush.ImageSize = Style.Normal.ImageSize;
+				const FSlateBrush& HoverSizeRef = (Style.Hovered.DrawAs != ESlateBrushDrawType::NoDrawType)
+					? Style.Hovered
+					: Style.Normal;
+				FSlateBrush HoverHighlight = MakeSizePreservingBrush(GThemeBrushes.BrushSelectionBrassGlow, HoverSizeRef);
 				HoverHighlight.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, kOverlayHoverAlpha));
 				if (!(Style.Normal == TransparentBrush) || !(Style.Hovered == HoverHighlight) || !(Style.Pressed == HoverHighlight))
 				{
@@ -3497,17 +3707,24 @@ void ThemeWidgetTreeInternal(
 			const FSlateBrush& TargetPressed = (bIsCategoryHeader || bIsTab)
 				? GThemeBrushes.BrushTabActive
 				: GThemeBrushes.BrushBtnPressed;
-			const bool bNeedStyle = !(Style.Normal == TargetNormal) || !(Style.Hovered == TargetHovered) || !(Style.Pressed == TargetPressed);
+			const FSlateBrush NewNormal = MakeSizePreservingBrush(TargetNormal, Style.Normal);
+			const FSlateBrush NewHovered = MakeSizePreservingBrush(TargetHovered, Style.Hovered);
+			const FSlateBrush NewPressed = MakeSizePreservingBrush(TargetPressed, Style.Pressed);
+			const FSlateBrush NewDisabled = MakeSizePreservingBrush(GThemeBrushes.BrushSidebarWalnut, Style.Disabled);
+			const bool bNeedStyle = !(Style.Normal == NewNormal)
+				|| !(Style.Hovered == NewHovered)
+				|| !(Style.Pressed == NewPressed)
+				|| !(Style.Disabled == NewDisabled);
 			const bool bNeedBg = !ColorsNearlyEqual(Btn->GetBackgroundColor(), FLinearColor::White);
 			if (bNeedStyle || bNeedBg)
 			{
 				FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Widget, false);
 				if (bNeedStyle)
 				{
-					Style.SetNormal(TargetNormal);
-					Style.SetHovered(TargetHovered);
-					Style.SetPressed(TargetPressed);
-					Style.SetDisabled(GThemeBrushes.BrushSidebarWalnut);
+					Style.SetNormal(NewNormal);
+					Style.SetHovered(NewHovered);
+					Style.SetPressed(NewPressed);
+					Style.SetDisabled(NewDisabled);
 					Btn->SetStyle(Style);
 				}
 				if (bNeedBg)
@@ -3523,20 +3740,30 @@ void ThemeWidgetTreeInternal(
 		else if (UEditableTextBox* EditBox = Cast<UEditableTextBox>(Widget))
 		{
 			const FEditableTextBoxStyle& CurStyle = EditBox->WidgetStyle;
-			if (IsMaterialBrush(CurStyle.BackgroundImageNormal))
+			if (IsMaterialBrush(CurStyle.BackgroundImageNormal)
+				|| IsMaterialBrush(CurStyle.BackgroundImageHovered)
+				|| IsMaterialBrush(CurStyle.BackgroundImageFocused)
+				|| IsMaterialBrush(CurStyle.BackgroundImageReadOnly))
 			{
 				return;
 			}
+			const FSlateBrush NewNormal = MakeSizePreservingBrush(GThemeBrushes.BrushInputField, CurStyle.BackgroundImageNormal);
+			const FSlateBrush NewHovered = MakeSizePreservingBrush(GThemeBrushes.BrushBtnHover, CurStyle.BackgroundImageHovered);
+			const FSlateBrush NewFocused = MakeSizePreservingBrush(GThemeBrushes.BrushTabActive, CurStyle.BackgroundImageFocused);
+			const FSlateBrush NewReadOnly = MakeSizePreservingBrush(GThemeBrushes.BrushSidebarWalnut, CurStyle.BackgroundImageReadOnly);
 			const FLinearColor TargetFg = ToLinear(TextBodyOnWood());
-			if (!(CurStyle.BackgroundImageNormal == GThemeBrushes.BrushInputField)
+			if (!(CurStyle.BackgroundImageNormal == NewNormal)
+				|| !(CurStyle.BackgroundImageHovered == NewHovered)
+				|| !(CurStyle.BackgroundImageFocused == NewFocused)
+				|| !(CurStyle.BackgroundImageReadOnly == NewReadOnly)
 				|| !SlateColorMatchesLinear(CurStyle.ForegroundColor, TargetFg))
 			{
 				SnapshotOriginalIfNeeded(Widget, false);
 				FEditableTextBoxStyle Style = CurStyle;
-				Style.SetBackgroundImageNormal(GThemeBrushes.BrushInputField);
-				Style.SetBackgroundImageHovered(GThemeBrushes.BrushBtnHover);
-				Style.SetBackgroundImageFocused(GThemeBrushes.BrushTabActive);
-				Style.SetBackgroundImageReadOnly(GThemeBrushes.BrushSidebarWalnut);
+				Style.SetBackgroundImageNormal(NewNormal);
+				Style.SetBackgroundImageHovered(NewHovered);
+				Style.SetBackgroundImageFocused(NewFocused);
+				Style.SetBackgroundImageReadOnly(NewReadOnly);
 				Style.SetForegroundColor(FSlateColor(TargetFg));
 				EditBox->WidgetStyle = Style;
 				EditBox->SynchronizeProperties();
@@ -3557,21 +3784,31 @@ void ThemeWidgetTreeInternal(
 		{
 			FCheckBoxStyle Style = Check->GetWidgetStyle();
 			if (IsPreservedResourceBrush(Style.UncheckedImage, NameView, OuterView)
+				|| IsPreservedResourceBrush(Style.UncheckedHoveredImage, NameView, OuterView)
+				|| IsPreservedResourceBrush(Style.UncheckedPressedImage, NameView, OuterView)
 				|| IsPreservedResourceBrush(Style.CheckedImage, NameView, OuterView)
+				|| IsPreservedResourceBrush(Style.CheckedHoveredImage, NameView, OuterView)
+				|| IsPreservedResourceBrush(Style.CheckedPressedImage, NameView, OuterView)
 				|| IsPreservedResourceBrush(Style.UndeterminedImage, NameView, OuterView))
 			{
 				return;
 			}
-			if (!(Style.UncheckedImage == GThemeBrushes.BrushSlotCopperFelt)
-				|| !(Style.CheckedImage == GThemeBrushes.BrushSelectionBrassGlow))
+			const FSlateBrush NewUnchecked = MakeSizePreservingBrush(GThemeBrushes.BrushSlotCopperFelt, Style.UncheckedImage);
+			const FSlateBrush NewUncheckedHovered = MakeSizePreservingBrush(GThemeBrushes.BrushBtnHover, Style.UncheckedHoveredImage);
+			const FSlateBrush NewUncheckedPressed = MakeSizePreservingBrush(GThemeBrushes.BrushBtnPressed, Style.UncheckedPressedImage);
+			const FSlateBrush NewChecked = MakeSizePreservingBrush(GThemeBrushes.BrushSelectionBrassGlow, Style.CheckedImage);
+			const FSlateBrush NewCheckedHovered = MakeSizePreservingBrush(GThemeBrushes.BrushTabActive, Style.CheckedHoveredImage);
+			const FSlateBrush NewCheckedPressed = MakeSizePreservingBrush(GThemeBrushes.BrushBtnPressed, Style.CheckedPressedImage);
+			if (!(Style.UncheckedImage == NewUnchecked)
+				|| !(Style.CheckedImage == NewChecked))
 			{
 				SnapshotOriginalIfNeeded(Widget, false);
-				Style.SetUncheckedImage(GThemeBrushes.BrushSlotCopperFelt);
-				Style.SetUncheckedHoveredImage(GThemeBrushes.BrushBtnHover);
-				Style.SetUncheckedPressedImage(GThemeBrushes.BrushBtnPressed);
-				Style.SetCheckedImage(GThemeBrushes.BrushSelectionBrassGlow);
-				Style.SetCheckedHoveredImage(GThemeBrushes.BrushTabActive);
-				Style.SetCheckedPressedImage(GThemeBrushes.BrushBtnPressed);
+				Style.SetUncheckedImage(NewUnchecked);
+				Style.SetUncheckedHoveredImage(NewUncheckedHovered);
+				Style.SetUncheckedPressedImage(NewUncheckedPressed);
+				Style.SetCheckedImage(NewChecked);
+				Style.SetCheckedHoveredImage(NewCheckedHovered);
+				Style.SetCheckedPressedImage(NewCheckedPressed);
 				Check->SetWidgetStyle(Style);
 			}
 		}
@@ -3581,24 +3818,27 @@ void ThemeWidgetTreeInternal(
 			// Preserve hidden scrollbars and material-driven scrollbars.
 			if (IsTransparentOrInvisibleBrush(BarStyle.NormalThumbImage)
 				|| IsMaterialBrush(BarStyle.NormalThumbImage)
+				|| IsMaterialBrush(BarStyle.HoveredThumbImage)
+				|| IsMaterialBrush(BarStyle.DraggedThumbImage)
 				|| IsMaterialBrush(BarStyle.VerticalBackgroundImage)
 				|| IsMaterialBrush(BarStyle.HorizontalBackgroundImage))
 			{
 				return;
 			}
-			if (!(BarStyle.NormalThumbImage == GThemeBrushes.BrushTabActive))
+			const FSlateBrush NewNormalThumb = MakeSizePreservingBrush(GThemeBrushes.BrushTabActive, BarStyle.NormalThumbImage);
+			if (!(BarStyle.NormalThumbImage == NewNormalThumb))
 			{
 				SnapshotOriginalIfNeeded(Widget, false);
-				BarStyle.SetNormalThumbImage(GThemeBrushes.BrushTabActive);
-				BarStyle.SetHoveredThumbImage(GThemeBrushes.BrushBtnHover);
-				BarStyle.SetDraggedThumbImage(GThemeBrushes.BrushSelectionBrassGlow);
+				BarStyle.SetNormalThumbImage(NewNormalThumb);
+				BarStyle.SetHoveredThumbImage(MakeSizePreservingBrush(GThemeBrushes.BrushBtnHover, BarStyle.HoveredThumbImage));
+				BarStyle.SetDraggedThumbImage(MakeSizePreservingBrush(GThemeBrushes.BrushSelectionBrassGlow, BarStyle.DraggedThumbImage));
 				if (!IsTransparentOrInvisibleBrush(BarStyle.VerticalBackgroundImage))
 				{
-					BarStyle.SetVerticalBackgroundImage(GThemeBrushes.BrushInputField);
+					BarStyle.SetVerticalBackgroundImage(MakeSizePreservingBrush(GThemeBrushes.BrushInputField, BarStyle.VerticalBackgroundImage));
 				}
 				if (!IsTransparentOrInvisibleBrush(BarStyle.HorizontalBackgroundImage))
 				{
-					BarStyle.SetHorizontalBackgroundImage(GThemeBrushes.BrushInputField);
+					BarStyle.SetHorizontalBackgroundImage(MakeSizePreservingBrush(GThemeBrushes.BrushInputField, BarStyle.HorizontalBackgroundImage));
 				}
 				Scroll->SetWidgetBarStyle(BarStyle);
 			}
@@ -3632,24 +3872,26 @@ void ThemeWidgetTreeInternal(
 			const FSlateBrush& TargetBg = EffectiveOuterClass.Contains(TEXT("SmallManufacturing"), ESearchCase::IgnoreCase)
 				? GThemeBrushes.BrushSidebarWalnut
 				: GThemeBrushes.BrushTubeFrame;
+			const FSlateBrush NewBg = MakeSizePreservingBrush(TargetBg, Style.BackgroundImage);
+			const FSlateBrush NewFill = MakeSizePreservingBrush(TargetFill, Style.FillImage);
 			const FLinearColor CurFillTint = Bar->GetFillColorAndOpacity();
 			// Preserve chromatic semantic fill tints (e.g., fluids, radiation, overclock purple, warning red);
 			// only normalize neutral grey/white/FICSIT-orange fills to White so the glass-tube fill texture reads cleanly.
 			const bool bResetFillTintToWhite = FantisFactoryUI::IsNeutralGreyOrHarshOrangeOrWhite(
 				CurFillTint.R, CurFillTint.G, CurFillTint.B, CurFillTint.A);
-			const bool bNeedBgUpdate = bHasBg && !(Style.BackgroundImage == TargetBg);
-			const bool bNeedFillUpdate = bHasFill && !(Style.FillImage == TargetFill);
+			const bool bNeedBgUpdate = bHasBg && !(Style.BackgroundImage == NewBg);
+			const bool bNeedFillUpdate = bHasFill && !(Style.FillImage == NewFill);
 			const bool bNeedTintUpdate = bResetFillTintToWhite && !ColorsNearlyEqual(CurFillTint, FLinearColor::White);
 			if (bNeedBgUpdate || bNeedFillUpdate || bNeedTintUpdate)
 			{
 				SnapshotOriginalIfNeeded(Widget, false);
 				if (bNeedBgUpdate)
 				{
-					Style.SetBackgroundImage(TargetBg);
+					Style.SetBackgroundImage(NewBg);
 				}
 				if (bNeedFillUpdate)
 				{
-					Style.SetFillImage(TargetFill);
+					Style.SetFillImage(NewFill);
 				}
 				if (bNeedBgUpdate || bNeedFillUpdate)
 				{
@@ -3664,7 +3906,12 @@ void ThemeWidgetTreeInternal(
 		else if (USlider* Slider = Cast<USlider>(Widget))
 		{
 			FSliderStyle Style = Slider->GetWidgetStyle();
-			if (IsMaterialBrush(Style.NormalBarImage) || IsMaterialBrush(Style.NormalThumbImage))
+			if (IsMaterialBrush(Style.NormalBarImage)
+				|| IsMaterialBrush(Style.HoveredBarImage)
+				|| IsMaterialBrush(Style.DisabledBarImage)
+				|| IsMaterialBrush(Style.NormalThumbImage)
+				|| IsMaterialBrush(Style.HoveredThumbImage)
+				|| IsMaterialBrush(Style.DisabledThumbImage))
 			{
 				return;
 			}
@@ -3675,20 +3922,24 @@ void ThemeWidgetTreeInternal(
 			{
 				return;
 			}
-			const bool bNeedBar = bHasBar && !(Style.NormalBarImage == GThemeBrushes.BrushSliderTrack);
-			const bool bNeedThumb = bHasThumb && !(Style.NormalThumbImage == GThemeBrushes.BrushSliderLever);
+			const FSlateBrush NewNormalBar = MakeSizePreservingBrush(GThemeBrushes.BrushSliderTrack, Style.NormalBarImage);
+			const FSlateBrush NewHoveredBar = MakeSizePreservingBrush(GThemeBrushes.BrushSliderTrack, Style.HoveredBarImage);
+			const FSlateBrush NewNormalThumb = MakeSizePreservingBrush(GThemeBrushes.BrushSliderLever, Style.NormalThumbImage);
+			const FSlateBrush NewHoveredThumb = MakeSizePreservingBrush(GThemeBrushes.BrushSliderLever, Style.HoveredThumbImage);
+			const bool bNeedBar = bHasBar && (!(Style.NormalBarImage == NewNormalBar) || !(Style.HoveredBarImage == NewHoveredBar));
+			const bool bNeedThumb = bHasThumb && (!(Style.NormalThumbImage == NewNormalThumb) || !(Style.HoveredThumbImage == NewHoveredThumb));
 			if (bNeedBar || bNeedThumb)
 			{
 				SnapshotOriginalIfNeeded(Widget, false);
 				if (bNeedBar)
 				{
-					Style.SetNormalBarImage(GThemeBrushes.BrushSliderTrack);
-					Style.SetHoveredBarImage(GThemeBrushes.BrushSliderTrack);
+					Style.SetNormalBarImage(NewNormalBar);
+					Style.SetHoveredBarImage(NewHoveredBar);
 				}
 				if (bNeedThumb)
 				{
-					Style.SetNormalThumbImage(GThemeBrushes.BrushSliderLever);
-					Style.SetHoveredThumbImage(GThemeBrushes.BrushSliderLever);
+					Style.SetNormalThumbImage(NewNormalThumb);
+					Style.SetHoveredThumbImage(NewHoveredThumb);
 				}
 				Slider->SetWidgetStyle(Style);
 			}
@@ -3935,7 +4186,7 @@ void ApplyAlwaysOnFantasyUIOverrides()
 				if (UWidgetTree* Tree = WBPGC->GetWidgetTreeArchetype())
 				{
 					TSet<UWidgetTree*> VisitedTrees;
-					NormalizeFantasyTitlesInWidgetTree(Tree, VisitedTrees);
+					NormalizeFantasyTitlesInWidgetTree(Tree, nullptr, VisitedTrees);
 					++TitleArchetypes;
 				}
 			}
@@ -3959,7 +4210,7 @@ void ApplyAlwaysOnFantasyUIOverrides()
 		if (IsValid(Inst->WidgetTree))
 		{
 			TSet<UWidgetTree*> VisitedTrees;
-			NormalizeFantasyTitlesInWidgetTree(Inst->WidgetTree, VisitedTrees);
+			NormalizeFantasyTitlesInWidgetTree(Inst->WidgetTree, Inst, VisitedTrees);
 		}
 		if ((Flags & kUIClass_AlwaysPerFrameHud) != 0)
 		{
@@ -4068,7 +4319,7 @@ bool OnUIAnimTick(float DeltaTime)
 					if (IsValid(HudW->WidgetTree))
 					{
 						TSet<UWidgetTree*> VisitedHudTrees;
-						NormalizeFantasyTitlesInWidgetTree(HudW->WidgetTree, VisitedHudTrees);
+						NormalizeFantasyTitlesInWidgetTree(HudW->WidgetTree, HudW, VisitedHudTrees);
 					}
 				}
 			}
@@ -4120,7 +4371,7 @@ bool OnUIAnimTick(float DeltaTime)
 				if (IsValid(Inst->WidgetTree))
 				{
 					TSet<UWidgetTree*> VisitedTitleTrees;
-					NormalizeFantasyTitlesInWidgetTree(Inst->WidgetTree, VisitedTitleTrees);
+					NormalizeFantasyTitlesInWidgetTree(Inst->WidgetTree, Inst, VisitedTitleTrees);
 				}
 				GTitleNormalizedWidgets.Add(Inst);
 				if ((Flags & kUIClass_AlwaysPerFrameHud) != 0)
@@ -4141,6 +4392,62 @@ bool OnUIAnimTick(float DeltaTime)
 	if (!bCanThemeSteampunk)
 	{
 		return true;
+	}
+
+	// Drain pooled widgets queued from UFGGameUI::RequestWidget once attached to their real
+	// UMG/Slate parent so ancestor exclusions (HudItemTooltips / compact HUD / Pause Menu) are accurate.
+	TArray<TWeakObjectPtr<UUserWidget>> ReadyPooled;
+	for (int32 i = GPendingPooledWidgets.Num() - 1; i >= 0; --i)
+	{
+		UUserWidget* PooledW = GPendingPooledWidgets[i].Get();
+		if (!IsValid(PooledW))
+		{
+			GPendingPooledWidgets.RemoveAtSwap(i);
+			continue;
+		}
+		if (IsLiveMountedWidget(PooledW))
+		{
+			ReadyPooled.Add(PooledW);
+			GPendingPooledWidgets.RemoveAtSwap(i);
+		}
+	}
+	for (const TWeakObjectPtr<UUserWidget>& WeakPooled : ReadyPooled)
+	{
+		if (UUserWidget* PooledW = WeakPooled.Get(); IsValid(PooledW) && IsLiveMountedWidget(PooledW))
+		{
+			ThemeWidgetInstanceIfEligible(PooledW, /*bAllowRefresh=*/true, /*bRequireParentOrViewport=*/false);
+		}
+	}
+
+	// Re-evaluate widgets whose large-card panels lacked verified Slate layout bounds at NativeConstruct
+	// (strictly one-shot per widget lifecycle via GPostLayoutRetriedWidgets to avoid 30 Hz re-queue loops).
+	TArray<TWeakObjectPtr<UUserWidget>> ReadyPostLayout;
+	for (int32 i = GPendingPostLayoutWidgets.Num() - 1; i >= 0; --i)
+	{
+		UUserWidget* LayoutW = GPendingPostLayoutWidgets[i].Get();
+		if (!IsValid(LayoutW))
+		{
+			GPendingPostLayoutWidgets.RemoveAtSwap(i);
+			continue;
+		}
+		if (!IsLiveMountedWidget(LayoutW))
+		{
+			continue;
+		}
+		const FVector2D GeoSize = LayoutW->GetCachedGeometry().GetLocalSize();
+		if (GeoSize.X > 1.0 && GeoSize.Y > 1.0)
+		{
+			ReadyPostLayout.Add(LayoutW);
+			GPendingPostLayoutWidgets.RemoveAtSwap(i);
+		}
+	}
+	for (const TWeakObjectPtr<UUserWidget>& WeakLayout : ReadyPostLayout)
+	{
+		if (UUserWidget* LayoutW = WeakLayout.Get(); IsValid(LayoutW) && IsLiveMountedWidget(LayoutW))
+		{
+			GPostLayoutRetriedWidgets.Add(LayoutW);
+			ThemeWidgetInstanceIfEligible(LayoutW, /*bAllowRefresh=*/true, /*bRequireParentOrViewport=*/false);
+		}
 	}
 
 	// Keep live sliding tab strips (Crafting Bench / Vehicle Storage / Vehicle Path, HUB, MAM, Shop, Codex, BuildMenu)
@@ -4176,8 +4483,10 @@ bool OnUIAnimTick(float DeltaTime)
 				It.RemoveCurrent();
 				continue;
 			}
-			if (Img->GetBrush().GetResourceObject() != TargetBrush->GetResourceObject()
-				|| Img->GetBrush().Tiling != ESlateBrushTileType::NoTile)
+			if (!IsImageEffectivelyHidden(Img)
+				&& !IsPreservedMaterialBrush(Img->GetBrush())
+				&& (Img->GetBrush().GetResourceObject() != TargetBrush->GetResourceObject()
+					|| Img->GetBrush().Tiling != ESlateBrushTileType::NoTile))
 			{
 				ApplyRoleBrushToImage(Img, *TargetBrush, FLinearColor::White);
 			}
@@ -4274,6 +4583,11 @@ void FFantisUIThemePatcher::InstallRuntimeHooks()
 			SynchronizeProperties,
 			[](UUserWidget* Self)
 			{
+				if (IsValid(Self))
+				{
+					GResolvedWidgetFlagsCache.Remove(Self);
+					GTitleNormalizedWidgets.Remove(Self);
+				}
 				// Pure UUserWidget subclasses (non-UFGBaseWidget) do not hit UFGBaseWidget::NativeConstruct;
 				// UFGBaseWidget subclasses defer to NativeConstruct so Blueprint::Construct runs first.
 				if (GSteampunkUIEnabled && IsValid(Self) && !Self->IsA<UFGBaseWidget>())
@@ -4306,19 +4620,14 @@ void FFantisUIThemePatcher::InstallRuntimeHooks()
 			{
 				if (IsValid(Result))
 				{
-					GResolvedWidgetFlagsCache.Remove(Result);
-					GTitleNormalizedWidgets.Remove(Result);
+					InvalidateWidgetTreeCaches(Result);
 				}
 				if (GSteampunkUIEnabled && IsValid(Result))
 				{
-					// Re-theme pooled widgets cleanly if OnReconstructedFromPool reset any brush/color,
-					// while preserving their original vanilla snapshot in GSnapshotStore.
-					// bAllowDetachedPooled=true because RequestWidget returns before AddChild attaches it.
-					ThemeWidgetInstanceIfEligible(
-						Result,
-						/*bAllowRefresh=*/true,
-						/*bRequireParentOrViewport=*/false,
-						/*bAllowDetachedPooled=*/true);
+					// Defer pooled widget theming until the caller attaches Result to its real
+					// UMG/Slate parent so ancestor exclusion checks (HudItemTooltips, compact HUD,
+					// Pause Menu) cannot be bypassed on a detached widget.
+					GPendingPooledWidgets.AddUnique(Result);
 				}
 			});
 	}
@@ -4360,7 +4669,7 @@ void FFantisUIThemePatcher::InstallRuntimeHooks()
 					if (IsValid(Self->WidgetTree))
 					{
 						TSet<UWidgetTree*> VisitedTitleTrees;
-						NormalizeFantasyTitlesInWidgetTree(Self->WidgetTree, VisitedTitleTrees);
+						NormalizeFantasyTitlesInWidgetTree(Self->WidgetTree, Self, VisitedTitleTrees);
 					}
 				}
 				if ((Flags & kUIClass_AlwaysPerFrameHud) != 0 && IsSafeForAlwaysOnTitleNormalization(Self))
@@ -4428,20 +4737,27 @@ void FFantisUIThemePatcher::InstallRuntimeHooks()
 	{
 		GUIThemeAuditCmd = IConsoleManager::Get().RegisterConsoleCommand(
 			TEXT("ff.UIThemeAudit"),
-			TEXT("Logs FantisFactory UI Overhaul live state (SteampunkUI, HighContrastIcons, themed widgets, snapshots)."),
+			TEXT("Logs FantisFactory UI Overhaul live state (SteampunkUI, HighContrastIcons, PhotosensitiveMode, themed widgets, snapshots, caches)."),
 			FConsoleCommandDelegate::CreateLambda([]()
 			{
+				OnPostGarbageCollect();
 				UE_LOG(LogFantisFactory, Log,
-					TEXT("FFantisUIThemePatcher[Audit]: SteampunkUI=%s HighContrastIcons=%s ThemedWidgets=%d Snapshots=%d SpireWidgets=%d TabButtons=%d ChassisImages=%d LaunchWidgets=%d HudWidgets=%d"),
+					TEXT("FFantisUIThemePatcher[Audit]: SteampunkUI=%s HighContrastIcons=%s PhotosensitiveMode=%s DeferredSyncPending=%s ThemedWidgets=%d Snapshots=%d SpireWidgets=%d TabButtons=%d ChassisImages=%d LaunchWidgets=%d HudWidgets=%d ResolvedFlags=%d TitleNormalized=%d PendingPooled=%d PendingPostLayout=%d"),
 					GSteampunkUIEnabled ? TEXT("true") : TEXT("false"),
 					FFantisIconPatcher::IsHighContrastIconsEnabled() ? TEXT("true") : TEXT("false"),
+					FFantisVisualPatcher::IsPhotosensitiveModeEnabled() ? TEXT("true") : TEXT("false"),
+					GDeferredToggleTickerHandle.IsValid() ? TEXT("true") : TEXT("false"),
 					GThemedWidgetInstances.Num(),
 					GSnapshotStore ? GSnapshotStore->Snapshots.Num() : 0,
 					GActiveSpireWidgets.Num(),
 					GActiveSlidingTabButtons.Num(),
 					GActiveChassisBgImages.Num(),
 					GActiveLaunchWidgets.Num(),
-					GActiveAlwaysOnHudWidgets.Num());
+					GActiveAlwaysOnHudWidgets.Num(),
+					GResolvedWidgetFlagsCache.Num(),
+					GTitleNormalizedWidgets.Num(),
+					GPendingPooledWidgets.Num(),
+					GPendingPostLayoutWidgets.Num());
 			}),
 			ECVF_Default);
 	}
@@ -4515,6 +4831,11 @@ void FFantisUIThemePatcher::UninstallRuntimeHooks()
 	GActiveAlwaysOnHudWidgets.Empty();
 	GLaunchBigButtonIconRole.Empty();
 	GCachedWidgetClassFlags.Empty();
+	GResolvedWidgetFlagsCache.Empty();
+	GTitleNormalizedWidgets.Empty();
+	GPendingPooledWidgets.Empty();
+	GPendingPostLayoutWidgets.Empty();
+	GPostLayoutRetriedWidgets.Empty();
 	GSnapshotStore.Reset();
 	GThemeBrushes = FFFUIThemeBrushes{};
 	GSteampunkUIEnabled = false;

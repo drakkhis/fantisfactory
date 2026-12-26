@@ -17,6 +17,7 @@
 #include "EngineUtils.h"
 #include "FactoryGame.h"
 #include "FGCharacterPlayer.h"
+#include "FGDismantleInterface.h"
 #include "FGFactoryColoringTypes.h"
 #include "FGPlayerController.h"
 #include "FGSwatchGroup.h"
@@ -24,7 +25,9 @@
 #include "GameFramework/Pawn.h"
 #include "Hologram/FGHologramBuildModeDescriptor.h"
 #include "Materials/MaterialInterface.h"
+#include "Misc/CoreMiscDefines.h"
 #include "Net/UnrealNetwork.h"
+#include "Patching/NativeHookManager.h"
 #include "UI/FFDrawbridgeInteractWidget.h"
 #include "WheeledVehicles/FGVehiclePathNode.h"
 #include "WheeledVehicles/FGVehiclePathPreset.h"
@@ -34,6 +37,9 @@
 
 namespace
 {
+bool GbDrawbridgeHooksInstalled = false;
+FDelegateHandle GDrawbridgeCanDismantleHandle;
+
 constexpr float kPivotXCm = -710.0f;
 constexpr float kPivotZCm = 15.0f;
 constexpr float kWinchXCm = -735.0f;
@@ -841,6 +847,51 @@ void AFFBuildableDrawbridgeBase::GetLifetimeReplicatedProps(TArray<FLifetimeProp
 	DOREPLIFETIME(AFFBuildableDrawbridgeBase, mReversedPathDirection);
 	DOREPLIFETIME(AFFBuildableDrawbridgeBase, mDrawbridgeModeRaw);
 	DOREPLIFETIME(AFFBuildableDrawbridgeBase, mTargetOpen);
+	DOREPLIFETIME(AFFBuildableDrawbridgeBase, mPartnerDrawbridge);
+}
+
+void AFFBuildableDrawbridgeBase::InstallRuntimeHooks()
+{
+	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || GbDrawbridgeHooksInstalled)
+	{
+		return;
+	}
+	GbDrawbridgeHooksInstalled = true;
+
+	// Prevent accidental manual BuildGun dismantling of a drawbridge's owned built-in road segment
+	// (static IFGDismantleInterface::Execute_CanDismantle has 0 ThisAdjustment on Win64 MSVC & LinuxServer).
+	GDrawbridgeCanDismantleHandle = SUBSCRIBE_METHOD(
+		IFGDismantleInterface::Execute_CanDismantle,
+		[](auto& Scope, const UObject* Obj)
+		{
+			if (const AFGVehiclePathSegment* Seg = Cast<AFGVehiclePathSegment>(Obj))
+			{
+				if (const AFFBuildableDrawbridgeBase* OwnerBridge = Cast<AFFBuildableDrawbridgeBase>(Seg->GetOwner()))
+				{
+					if (IsValid(OwnerBridge)
+						&& !OwnerBridge->IsActorBeingDestroyed()
+						&& OwnerBridge->GetBuiltInPathSegment() == Seg)
+					{
+						Scope.Override(false);
+					}
+				}
+			}
+		});
+}
+
+void AFFBuildableDrawbridgeBase::UninstallRuntimeHooks()
+{
+	if (!GbDrawbridgeHooksInstalled)
+	{
+		return;
+	}
+	GbDrawbridgeHooksInstalled = false;
+	if (GDrawbridgeCanDismantleHandle.IsValid())
+	{
+		UNSUBSCRIBE_METHOD(IFGDismantleInterface::Execute_CanDismantle, GDrawbridgeCanDismantleHandle);
+		GDrawbridgeCanDismantleHandle.Reset();
+	}
 }
 
 void AFFBuildableDrawbridgeBase::ConfigureCDOVisualsFor(AFFBuildableDrawbridgeBase* TargetCDO)
@@ -1171,18 +1222,40 @@ void AFFBuildableDrawbridgeBase::LinkFacingPartner(AFFBuildableDrawbridgeBase* P
 	{
 		return;
 	}
+	if (mPartnerDrawbridge.Get() == Partner)
+	{
+		return;
+	}
+	if (HasAuthority())
+	{
+		FlushNetDormancy();
+	}
 	mPartnerDrawbridge = Partner;
+	if (HasAuthority())
+	{
+		ForceNetUpdate();
+	}
 }
 
 void AFFBuildableDrawbridgeBase::UnlinkFacingPartner(AFFBuildableDrawbridgeBase* Partner, bool bTransferBackNodeOwnership)
 {
+	bool bChanged = false;
 	if (mPartnerDrawbridge.Get() == Partner)
 	{
+		if (HasAuthority())
+		{
+			FlushNetDormancy();
+		}
 		mPartnerDrawbridge.Reset();
+		bChanged = true;
 	}
 	if (bTransferBackNodeOwnership && IsValid(mBackPathNode))
 	{
 		mOwnsBackPathNode = true;
+	}
+	if (bChanged && HasAuthority())
+	{
+		ForceNetUpdate();
 	}
 }
 
@@ -1213,12 +1286,12 @@ void AFFBuildableDrawbridgeBase::ApplySyncedModeFromPartner(uint8 NewModeRaw)
 
 void AFFBuildableDrawbridgeBase::EnsureBuiltInVehiclePath()
 {
-	if (!HasAuthority() || IsRunningCommandlet())
+	if (!HasAuthority() || IsRunningCommandlet() || GetBlueprintDesigner() != nullptr)
 	{
 		return;
 	}
 	UWorld* World = GetWorld();
-	if (!IsValid(World))
+	if (!IsValid(World) || World->bIsTearingDown)
 	{
 		return;
 	}
@@ -1280,6 +1353,10 @@ void AFFBuildableDrawbridgeBase::EnsureBuiltInVehiclePath()
 	if (!IsValid(mBuiltInPathSegment))
 	{
 		CreateOrAdoptBuiltInSegment(false);
+	}
+	else if (mBuiltInPathSegment->GetOwner() != this)
+	{
+		mBuiltInPathSegment->SetOwner(this);
 	}
 
 	if (bSpawnedAnyNode || IsValid(mBuiltInPathSegment))
@@ -1345,6 +1422,11 @@ void AFFBuildableDrawbridgeBase::CreateOrAdoptBuiltInSegment(bool bRefreshVisual
 					*GetName(), mReversedPathDirection ? 1 : 0, mOwnsBackPathNode ? 0 : 1);
 			}
 		}
+	}
+
+	if (IsValid(mBuiltInPathSegment) && mBuiltInPathSegment->GetOwner() != this)
+	{
+		mBuiltInPathSegment->SetOwner(this);
 	}
 
 	if (bRefreshVisualization)
@@ -1464,7 +1546,12 @@ void AFFBuildableDrawbridgeBase::ReverseRoadDirectionAuthoritative(bool bSyncPar
 
 void AFFBuildableDrawbridgeBase::CleanupBuiltInVehiclePathOnDismantle()
 {
-	if (!HasAuthority() || mCleanedUpPathOnDismantle)
+	if (!HasAuthority() || mCleanedUpPathOnDismantle || GetBlueprintDesigner() != nullptr)
+	{
+		return;
+	}
+	UWorld* World = GetWorld();
+	if (!IsValid(World) || World->bIsTearingDown)
 	{
 		return;
 	}
@@ -1509,12 +1596,8 @@ void AFFBuildableDrawbridgeBase::CleanupBuiltInVehiclePathOnDismantle()
 void AFFBuildableDrawbridgeBase::GetChildDismantleActors_Implementation(TArray<AActor*>& out_ChildDismantleActors) const
 {
 	Super::GetChildDismantleActors_Implementation(out_ChildDismantleActors);
-	// Highlight the built-in bridge segment when aiming dismantle at the drawbridge;
-	// nodes themselves are cleaned up safely in Dismantle_Implementation after migrating external roads.
-	if (IsValid(mBuiltInPathSegment))
-	{
-		out_ChildDismantleActors.AddUnique(mBuiltInPathSegment);
-	}
+	// Built-in bridge segment is protected against manual dismantle (CanDismantle=false) and
+	// both the segment and path nodes are cleaned up safely in Dismantle_Implementation.
 }
 
 void AFFBuildableDrawbridgeBase::Dismantle_Implementation()

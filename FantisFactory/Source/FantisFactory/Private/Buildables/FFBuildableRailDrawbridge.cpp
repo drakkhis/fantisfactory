@@ -594,6 +594,7 @@ void AFFBuildableRailDrawbridge::GetLifetimeReplicatedProps(TArray<FLifetimeProp
 	DOREPLIFETIME(AFFBuildableRailDrawbridge, mRailroadTrack);
 	DOREPLIFETIME(AFFBuildableRailDrawbridge, mDrawbridgeModeRaw);
 	DOREPLIFETIME(AFFBuildableRailDrawbridge, mTargetOpen);
+	DOREPLIFETIME(AFFBuildableRailDrawbridge, mPartnerDrawbridge);
 }
 
 void AFFBuildableRailDrawbridge::ConfigureCDOVisuals()
@@ -998,14 +999,34 @@ void AFFBuildableRailDrawbridge::LinkFacingPartner(AFFBuildableRailDrawbridge* P
 	{
 		return;
 	}
+	if (mPartnerDrawbridge.Get() == Partner)
+	{
+		return;
+	}
+	if (HasAuthority())
+	{
+		FlushNetDormancy();
+	}
 	mPartnerDrawbridge = Partner;
+	if (HasAuthority())
+	{
+		ForceNetUpdate();
+	}
 }
 
 void AFFBuildableRailDrawbridge::UnlinkFacingPartner(AFFBuildableRailDrawbridge* Partner)
 {
 	if (mPartnerDrawbridge.Get() == Partner)
 	{
+		if (HasAuthority())
+		{
+			FlushNetDormancy();
+		}
 		mPartnerDrawbridge.Reset();
+		if (HasAuthority())
+		{
+			ForceNetUpdate();
+		}
 	}
 }
 
@@ -1037,12 +1058,12 @@ void AFFBuildableRailDrawbridge::ApplySyncedModeFromPartner(uint8 NewModeRaw)
 
 void AFFBuildableRailDrawbridge::EnsureBuiltInRailroadTrack()
 {
-	if (!HasAuthority() || IsRunningCommandlet())
+	if (!HasAuthority() || IsRunningCommandlet() || GetBlueprintDesigner() != nullptr)
 	{
 		return;
 	}
 	UWorld* World = GetWorld();
-	if (!IsValid(World))
+	if (!IsValid(World) || World->bIsTearingDown)
 	{
 		return;
 	}
@@ -1122,7 +1143,12 @@ void AFFBuildableRailDrawbridge::TryConnectTrackEndpoints()
 
 void AFFBuildableRailDrawbridge::CleanupBuiltInTrackOnDismantle()
 {
-	if (!HasAuthority() || mCleanedUpTrackOnDismantle)
+	if (!HasAuthority() || mCleanedUpTrackOnDismantle || GetBlueprintDesigner() != nullptr)
+	{
+		return;
+	}
+	UWorld* World = GetWorld();
+	if (!IsValid(World) || World->bIsTearingDown)
 	{
 		return;
 	}
