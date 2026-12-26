@@ -73,3 +73,6 @@ pakstore.json
 
 # Local showcase / recording videos (too large for GitHub)
 *.mp4
+
+# Rust Updater build output
+updater/target/
