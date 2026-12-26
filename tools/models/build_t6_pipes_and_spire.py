@@ -366,8 +366,9 @@ def build_arcane_pressure_pump_mk2() -> None:
     parts.append(_p("PMP_MainBarrel", mp.bm_cylinder((0.29, 0.0, 0.0), 0.78, 3.84, 20, "X"), mithril, col, 0.0))
     for side_tag, px in (("In", -1.71), ("Out", +2.29)):
         sgn = -1.0 if px < 0 else 1.0
-        parts.append(_p(f"PMP_Flange_{side_tag}", mp.bm_tube_ring((px - sgn * 0.08, 0.0, 0.0), 0.96, 0.72, 0.18, 20, "X"), brass, col, 0.0))
-        parts.append(_p(f"PMP_NeckClamp_{side_tag}", mp.bm_tube_ring((px - sgn * 0.28, 0.0, 0.0), 0.88, 0.74, 0.14, 20, "X"), iron, col, 0.0))
+        flange_mat = brass if side_tag == "Out" else iron
+        parts.append(_p(f"PMP_Flange_{side_tag}", mp.bm_tube_ring((px - sgn * 0.08, 0.0, 0.0), 0.96, 0.72, 0.18, 20, "X"), flange_mat, col, 0.0))
+        parts.append(_p(f"PMP_NeckClamp_{side_tag}", mp.bm_tube_ring((px - sgn * 0.28, 0.0, 0.0), 0.88, 0.74, 0.14, 20, "X"), flange_mat, col, 0.0))
         mp.add_pipe_port_void_disc(
             parts, f"PMP_Void_{side_tag}", (px - sgn * 0.06, 0.0, 0.0),
             0.73, "+X" if sgn > 0 else "-X", col, thickness=0.04, segments=18, mat_void=void,

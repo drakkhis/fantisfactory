@@ -108,12 +108,11 @@ def _add_conveyor_hood(
     mats: dict[str, bpy.types.Material],
     col: bpy.types.Collection,
     void_depth: float = 0.58,
+    is_output: bool = False,
 ) -> None:
-    """Standard 1.88m clear-width medieval brass & stone conveyor hood with +12cm belt overlap & PortVoid."""
+    """Standard 1.88m clear-width medieval conveyor hood with +12cm belt overlap & PortVoid (Input=Iron, Output=Brass)."""
     stone = mats["M_FF_DressedStone"]
-    iron = mats["M_FF_WroughtIron"]
-    brass = mats["M_FF_Brass"]
-    gold = mats["M_FF_SunGold"]
+    frame_mat = mats["M_FF_Brass"] if is_output else mats["M_FF_WroughtIron"]
 
     mouth_y = port_y + dir_y * 0.12
     back_y = port_y - dir_y * 1.15
@@ -123,9 +122,9 @@ def _add_conveyor_hood(
     # Clear interior [-0.94..+0.94], walls outside (+-1.08), sill below belt (Z_rel=0.68), lintel at Z_rel=2.04
     parts.append(_p(f"{prefix}_Sill", mp.bm_box((cx, mid_y, floor_z + 0.68), (2.40, hood_d, 0.24)), stone, col, 0.02))
     for sx in (-1.08, 1.08):
-        parts.append(_p(f"{prefix}_Jamb_{sx:.2f}", mp.bm_box((cx + sx, mid_y, floor_z + 1.42), (0.28, hood_d, 1.32)), iron, col, 0.015))
-    parts.append(_p(f"{prefix}_Lintel", mp.bm_box((cx, mid_y, floor_z + 2.12), (2.48, hood_d + 0.06, 0.28)), brass, col, 0.02))
-    parts.append(_p(f"{prefix}_TrimTop", mp.bm_box((cx, mouth_y - dir_y * 0.10, floor_z + 2.30), (2.10, 0.24, 0.16)), gold, col, 0.01))
+        parts.append(_p(f"{prefix}_Jamb_{sx:.2f}", mp.bm_box((cx + sx, mid_y, floor_z + 1.42), (0.28, hood_d, 1.32)), frame_mat, col, 0.015))
+    parts.append(_p(f"{prefix}_Lintel", mp.bm_box((cx, mid_y, floor_z + 2.12), (2.48, hood_d + 0.06, 0.28)), frame_mat, col, 0.02))
+    parts.append(_p(f"{prefix}_TrimTop", mp.bm_box((cx, mouth_y - dir_y * 0.10, floor_z + 2.30), (2.10, 0.24, 0.16)), frame_mat, col, 0.01))
     mp.add_port_void_plane(
         parts,
         f"{prefix}_Void",
@@ -221,8 +220,8 @@ def _make_grand_asm_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Co
 
     # 4. 4 Front Input Conveyor Hoods (+Y) + 1 Rear Output Hood (-Y), ALL with M_FF_PortVoid!
     for idx, ix in enumerate((+6.00, +2.00, -2.00, -6.00)):
-        _add_conveyor_hood(parts, f"Asm_In{idx}", ix, +8.75, 0.0, +1.0, mats, col)
-    _add_conveyor_hood(parts, "Asm_Out0", 0.00, -8.00, 0.0, -1.0, mats, col, void_depth=0.50)
+        _add_conveyor_hood(parts, f"Asm_In{idx}", ix, +8.75, 0.0, +1.0, mats, col, is_output=False)
+    _add_conveyor_hood(parts, "Asm_Out0", 0.00, -8.00, 0.0, -1.0, mats, col, void_depth=0.50, is_output=True)
 
     # 5. Exact Power Mast at (+8.40, -4.95, 10.15) & Grounded Production Indicator Mast at (-6.93, -5.24, 11.19)
     parts.append(_p("Asm_PowBase", mp.bm_box((8.40, -4.95, 4.40), (1.10, 1.10, 8.80)), iron, col, 0.015))
@@ -309,7 +308,7 @@ def _make_drill_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collec
     for sx_st in (-0.98, 0.98):
         parts.append(_p(f"Drill_Stack_{sx_st:.1f}", mp.bm_cylinder((sx_st, -5.95, 5.10), 0.22, 2.20, 10, "Z", radius2=0.17), copper, col, 0.0))
         parts.append(_p(f"Drill_StackRim_{sx_st:.1f}", mp.bm_tube_ring((sx_st, -5.95, 6.20), 0.28, 0.14, 0.14, 10, "Z"), brass, col, 0.0))
-    _add_conveyor_hood(parts, "Drill_Out0", 0.00, -8.00, 0.0, -1.0, mats, col)
+    _add_conveyor_hood(parts, "Drill_Out0", 0.00, -8.00, 0.0, -1.0, mats, col, is_output=True)
 
     # 3. Twin Heavy Copper Steam Boilers, Brass Banding Rings, Pressure Gauges & Steam Manifold Pipes
     for sx in (-1.95, 1.95):
@@ -460,10 +459,10 @@ def _make_vault_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collec
         parts.append(_p(f"Vault_Pier_{sname}", mp.bm_frustum(0.0, 1.10, 0.52, 0.52, 0.42, 0.42, fx, fy), stone, col, 0.02))
 
     # 4 Stacked Conveyor Hoods (Input0/1 @ +Y, Output1/2 @ -Y; Z=1.00 and Z=5.00), ALL with M_FF_PortVoid clear of +-3.60m core!
-    _add_conveyor_hood(parts, "Vault_InBot", 0.0, +4.00, 0.0, +1.0, mats, col, void_depth=0.22)
-    _add_conveyor_hood(parts, "Vault_InTop", 0.0, +4.00, 4.0, +1.0, mats, col, void_depth=0.22)
-    _add_conveyor_hood(parts, "Vault_OutBot", 0.0, -4.00, 0.0, -1.0, mats, col, void_depth=0.22)
-    _add_conveyor_hood(parts, "Vault_OutTop", 0.0, -4.00, 4.0, -1.0, mats, col, void_depth=0.22)
+    _add_conveyor_hood(parts, "Vault_InBot", 0.0, +4.00, 0.0, +1.0, mats, col, void_depth=0.22, is_output=False)
+    _add_conveyor_hood(parts, "Vault_InTop", 0.0, +4.00, 4.0, +1.0, mats, col, void_depth=0.22, is_output=False)
+    _add_conveyor_hood(parts, "Vault_OutBot", 0.0, -4.00, 0.0, -1.0, mats, col, void_depth=0.22, is_output=True)
+    _add_conveyor_hood(parts, "Vault_OutTop", 0.0, -4.00, 4.0, -1.0, mats, col, void_depth=0.22, is_output=True)
 
     # 4 Stack-Aligned Vertical Ladders at exact BP_LadderComponent (X=+-2.52, Y=+-3.70, Z=0.00..8.00 m)
     # Uniform 0.40m rung period (0.20 + k*0.40) and unbeveled ends align seamlessly with both Mk.1 & Mk.2!

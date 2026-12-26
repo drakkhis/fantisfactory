@@ -122,13 +122,15 @@ def _add_pipe_collar_x(
     void_mat: bpy.types.Material,
     col: bpy.types.Collection,
     neck_len: float = 0.72,
+    is_output: bool = True,
 ) -> None:
-    """Brass/iron flanged pipe nozzle facing +/-X with recessed matte-black M_FF_PortVoid disc."""
+    """Flanged pipe nozzle facing +/-X with recessed M_FF_PortVoid disc (Input=Iron, Output=Brass)."""
     px, py, pz = port_xyz
     d_in = -out_sign
+    flange_mat = brass if is_output else iron
     parts.append(_p(f"{prefix}_Neck", mp.bm_cylinder((px + d_in * (neck_len * 0.5 + 0.12), py, pz), 0.42, neck_len, 14, "X"), copper, col, 0.0))
-    parts.append(_p(f"{prefix}_Flange", mp.bm_tube_ring((px + d_in * 0.06, py, pz), 0.64, 0.40, 0.14, 14, "X"), brass, col, 0.0))
-    parts.append(_p(f"{prefix}_Clamp", mp.bm_tube_ring((px + d_in * 0.22, py, pz), 0.56, 0.42, 0.10, 14, "X"), iron, col, 0.0))
+    parts.append(_p(f"{prefix}_Flange", mp.bm_tube_ring((px + d_in * 0.06, py, pz), 0.64, 0.40, 0.14, 14, "X"), flange_mat, col, 0.0))
+    parts.append(_p(f"{prefix}_Clamp", mp.bm_tube_ring((px + d_in * 0.22, py, pz), 0.56, 0.42, 0.10, 14, "X"), flange_mat, col, 0.0))
     mp.add_pipe_port_void_disc(parts, f"{prefix}_Void", (px + d_in * 0.06, py, pz), 0.415, "X", col, thickness=0.04, segments=14, mat_void=void_mat)
 
 
@@ -210,12 +212,12 @@ def build_mana_core_reactor(skip_icons: bool = False) -> None:
     parts.append(_p("MCR_GateQuoinR", mp.bm_box((4.25, -15.20, 2.85), (0.65, 8.30, 5.85)), basalt, col, 0.02))
     parts.append(_p("MCR_GateRoof", mp.bm_frustum(5.70, 7.65, 4.75, 4.45, 1.40, 4.10, cx=0.0, cy=-15.20), patina, col, 0.025))
     mp.add_gable_roof_details(parts, "MCR_GateGable", (0.0, -15.20), 5.75, 7.70, 9.20, 8.80, "Y", m["M_FF_Mahogany"], iron, col, n_rafters=5, beam_t=0.22)
-    t5_mach._add_belt_port_bay(parts, "MCR_BeltIn", (-2.00, -19.88, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58)
-    t5_mach._add_belt_port_bay(parts, "MCR_BeltOut", (2.00, -19.88, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58)
+    t5_mach._add_belt_port_bay(parts, "MCR_BeltIn", (-2.00, -19.88, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=False)
+    t5_mach._add_belt_port_bay(parts, "MCR_BeltOut", (2.00, -19.88, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=True)
 
     # Aqueduct pier & curved coolant manifold for PipeIn at (0, -20.65, 5.75)
     parts.append(_p("MCR_PipeBridge", mp.bm_box((0.0, -19.45, 5.75), (2.15, 1.95, 1.80)), basalt, col, 0.02))
-    t5_mach._add_pipe_port_collar(parts, "MCR_PipeIn", (0.0, -20.65, 5.75), -1.0, copper, brass, iron, void, col, neck_len=0.72)
+    t5_mach._add_pipe_port_collar(parts, "MCR_PipeIn", (0.0, -20.65, 5.75), -1.0, copper, brass, iron, void, col, neck_len=0.72, is_output=False)
     pip_run = mp.sample_cubic_bezier((0.0, -19.20, 5.75), (0.0, -16.80, 6.40), (0.0, -12.50, 7.80), (0.0, -8.50, 8.40), steps=6)
     parts.append(_p("MCR_CoolantRun", mp.bm_curved_pipe(pip_run, 0.42, segs=12, collar_indices=[0, 3, 6]), copper, col, 0.0))
     mp.add_handwheel_valve(parts, "MCR_CoolantValve", (-0.85, -18.10, 6.10), "-X", 0.36, brass, iron, col)
@@ -409,9 +411,9 @@ def build_arcane_familiar_rookery() -> None:
         parts.append(_p(f"AFR_Foot_{idx:02d}", mp.bm_frustum(0.0, 1.25, 0.88, 0.88, 0.68, 0.68, cx=fx, cy=fy), basalt, col, 0.0))
 
     # 2. All 3 Logistics Bays on +Y Face (+12.00, Z=1.00)
-    t5_mach._add_belt_port_bay(parts, "AFR_BeltOut0", (-9.00, 12.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58)
-    t5_mach._add_belt_port_bay(parts, "AFR_BeltIn1", (-5.00, 12.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58)
-    t5_mach._add_belt_port_bay(parts, "AFR_BeltIn0", (7.00, 12.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58)
+    t5_mach._add_belt_port_bay(parts, "AFR_BeltOut0", (-9.00, 12.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=True)
+    t5_mach._add_belt_port_bay(parts, "AFR_BeltIn1", (-5.00, 12.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=False)
+    t5_mach._add_belt_port_bay(parts, "AFR_BeltIn0", (7.00, 12.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=False)
 
     # 3. Twin Multi-Story Gothic Belfry Roost Towers + Sky-Bridge Gallery along +Y >= 7.5m
     for tag, sx, tw_h in (("W", -8.50, 10.60), ("E", 8.50, 10.20)):
@@ -840,7 +842,7 @@ def build_ley_well_tap() -> None:
     bmesh.ops.recalc_face_normals(cage_bm, faces=cage_bm.faces)
     parts.append(_p("LWT_IronCage", cage_bm, iron, col, 0.0))
 
-    _add_pipe_collar_x(parts, "LWT_PipeOut", (1.00, 0.0, 3.75), +1.0, copper, brass, iron, void, col, neck_len=0.58)
+    _add_pipe_collar_x(parts, "LWT_PipeOut", (1.00, 0.0, 3.75), +1.0, copper, brass, iron, void, col, neck_len=0.58, is_output=True)
     mp.add_handwheel_valve(parts, "LWT_Valve", (0.55, -0.78, 2.65), "-Y", 0.32, brass, iron, col)
     mp.add_pressure_gauge(parts, "LWT_Gauge", (0.0, -0.92, 2.65), "-Y", 0.28, brass, gold, iron, col)
 
@@ -903,7 +905,7 @@ def build_runed_deep_bore_mk3(skip_icons: bool = False) -> None:
     parts.append(_p("DBM3_ChuteSlant", mp.bm_beam((0.0, -0.75, 4.10), (0.0, -7.10, 1.65), 1.95, 0.75), iron, col, 0.015))
     mp.add_riveted_iron_strap(parts, "DBM3_ChuteStrap", (0.0, -4.15, 2.48), (3.55, 0.42, 0.32), iron, col, rivet_count=4, rivet_axis="X", rivet_face="+Z")
     mp.add_pressure_gauge(parts, "DBM3_BaseGauge", (1.76, -3.60, 2.15), "+X", 0.32, brass, gold, iron, col)
-    t5_mach._add_belt_port_bay(parts, "DBM3_BeltOut", (0.0, -8.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58)
+    t5_mach._add_belt_port_bay(parts, "DBM3_BeltOut", (0.0, -8.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=True)
 
     # 2. Exposed Brass Bevel-Gear Winch & Twin Spoked Flywheel Drive House (Z=4.45m, open center r>=1.25m)
     parts.append(_p("DBM3_WinchFrame", mp.bm_tube_ring((0.0, 0.0, 4.45), 2.05, 1.32, 1.10, 16, "Z"), brass, col, 0.0))
@@ -1137,11 +1139,11 @@ def build_runic_resonance_monolith() -> None:
         parts.append(_p(f"RRM_Rib_{k}", mp.bm_beam((-1.30 + 4.75 * math.cos(th), 2.00 + 4.75 * math.sin(th), 11.65), (-1.30 + 3.35 * math.cos(th), 2.00 + 3.35 * math.sin(th), 23.20), 0.56, 0.56), gold, col, 0.015))
 
     # 3. All 4 Verified Basilica Logistics Bays
-    t5_mach._add_belt_port_bay(parts, "RRM_BeltIn0", (-6.00, -9.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58)
-    t5_mach._add_belt_port_bay(parts, "RRM_BeltIn1", (-2.00, -9.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58)
+    t5_mach._add_belt_port_bay(parts, "RRM_BeltIn0", (-6.00, -9.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=False)
+    t5_mach._add_belt_port_bay(parts, "RRM_BeltIn1", (-2.00, -9.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=False)
     parts.append(_p("RRM_PipePier", mp.bm_box((2.00, -8.80, 1.25), (1.75, 1.95, 2.50)), stone, col, 0.015))
-    t5_mach._add_pipe_port_collar(parts, "RRM_PipeIn", (2.00, -9.90, 1.75), -1.0, copper, brass, iron, void, col, neck_len=0.72)
-    t5_mach._add_belt_port_bay(parts, "RRM_BeltOut0", (-4.00, 13.10, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58)
+    t5_mach._add_pipe_port_collar(parts, "RRM_PipeIn", (2.00, -9.90, 1.75), -1.0, copper, brass, iron, void, col, neck_len=0.72, is_output=False)
+    t5_mach._add_belt_port_bay(parts, "RRM_BeltOut0", (-4.00, 13.10, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=True)
 
     # 4. Smooth 24-Segment Elliptical Runic Ley-Collider Loop & Tangent-Aligned Induction Yokes
     ctrl_loop = [

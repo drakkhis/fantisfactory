@@ -120,12 +120,21 @@ def _add_junction_ports(
         parts.append(_p(f"{prefix}_HubDrum", mp.bm_cylinder((0.0, 0.0, 0.92), 0.96, 1.12, 12, "Z"), iron, 0.015))
 
     # 4. Notched Port Pockets (+X/-X/+Y/-Y) with Split Shoulders & Recessed +-1.26m M_FF_PortVoid Planes
-    port_defs = [
-        ("PX", (+1.0, 0.0), True, iron if is_splitter else gold),
-        ("NX", (-1.0, 0.0), True, brass if is_splitter else iron),
-        ("PY", (0.0, +1.0), False, brass if is_splitter else iron),
-        ("NY", (0.0, -1.0), False, brass if is_splitter else iron),
-    ]
+    # Unified I/O rule: Input = M_FF_WroughtIron, Output = M_FF_Brass (closed/non-port lift sides = M_FF_WroughtIron)
+    if is_lift:
+        port_defs = [
+            ("PX", (+1.0, 0.0), True, iron),
+            ("NX", (-1.0, 0.0), True, iron),
+            ("PY", (0.0, +1.0), False, brass if is_splitter else iron),
+            ("NY", (0.0, -1.0), False, brass if is_splitter else iron),
+        ]
+    else:
+        port_defs = [
+            ("PX", (+1.0, 0.0), True, iron if is_splitter else brass),
+            ("NX", (-1.0, 0.0), True, brass if is_splitter else iron),
+            ("PY", (0.0, +1.0), False, brass if is_splitter else iron),
+            ("NY", (0.0, -1.0), False, brass if is_splitter else iron),
+        ]
     for pname, (dx, dy), along_x, mat_port in port_defs:
         ax_sh = dx * 1.615
         ax_jb = dx * 1.565

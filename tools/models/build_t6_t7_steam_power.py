@@ -161,18 +161,20 @@ def _add_high_pressure_pipe_port(
     collar_mat: bpy.types.Material,
     neck_mat: bpy.types.Material,
     ped_w: float = 1.42,
+    is_output: bool = False,
 ) -> None:
-    """Grounded pipe port pedestal + ribbed flange collar + proud bolster + M_FF_PortVoid bore disc."""
+    """Grounded pipe port pedestal + ribbed flange collar + proud bolster + M_FF_PortVoid bore disc (Input=Iron, Output=Brass)."""
     basalt = mats["M_FF_DarkBasalt"]
     iron = mats["M_FF_WroughtIron"]
+    flange_mat = mats["M_FF_Brass"] if is_output else iron
     px, py, pz = loc
     ym_ped = py - dir_y * 0.62
     ped_h = max(0.42, pz - 0.54)
     parts.append(_p(f"{prefix}_Pedestal", mp.bm_box((px, ym_ped, ped_h * 0.5), (ped_w, 0.64, ped_h)), basalt, col, 0.02))
     parts.append(_p(f"{prefix}_CradleBand", mp.bm_box((px, ym_ped, pz - 0.55), (ped_w + 0.14, 0.42, 0.24)), iron, col, 0.012))
     parts.append(_p(f"{prefix}_Neck", mp.bm_cylinder((px, py - dir_y * 0.52, pz), 0.62, 0.76, 16, "Y"), neck_mat, col, 0.0, sharp_deg=45.0))
-    parts.append(_p(f"{prefix}_FlangeRing", mp.bm_tube_ring((px, py - dir_y * 0.10, pz), 0.86, 0.55, 0.24, 16, "Y"), collar_mat, col, 0.006, sharp_deg=45.0))
-    parts.append(_p(f"{prefix}_FlangeRim", mp.bm_tube_ring((px, py - dir_y * 0.28, pz), 0.76, 0.58, 0.16, 16, "Y"), iron, col, 0.005, sharp_deg=45.0))
+    parts.append(_p(f"{prefix}_FlangeRing", mp.bm_tube_ring((px, py - dir_y * 0.10, pz), 0.86, 0.55, 0.24, 16, "Y"), flange_mat, col, 0.006, sharp_deg=45.0))
+    parts.append(_p(f"{prefix}_FlangeRim", mp.bm_tube_ring((px, py - dir_y * 0.28, pz), 0.76, 0.58, 0.16, 16, "Y"), flange_mat, col, 0.005, sharp_deg=45.0))
     mp.add_pipe_port_void_disc(
         parts,
         f"{prefix}_Void",
@@ -205,8 +207,8 @@ def _add_fuel_belt_hood(
     parts.append(_p(f"{prefix}_Sill", mp.bm_box((fx, yc, 0.45), (2.46, 1.24, 0.90)), basalt, col, 0.02))
     parts.append(_p(f"{prefix}_Bed", mp.bm_box((fx, yc, 0.94), (1.94, 1.26, 0.08)), iron, col, 0.008))
     for sx in (-1.0, 1.0):
-        parts.append(_p(f"{prefix}_Cheek_{sx:+.0f}", mp.bm_box((fx + sx * 1.10, yc, 1.58), (0.30, 1.24, 1.28)), cheek_mat, col, 0.015))
-    parts.append(_p(f"{prefix}_Lintel", mp.bm_box((fx, yc, 2.28), (2.56, 1.30, 0.26)), lintel_mat, col, 0.014))
+        parts.append(_p(f"{prefix}_Cheek_{sx:+.0f}", mp.bm_box((fx + sx * 1.10, yc, 1.58), (0.30, 1.24, 1.28)), iron, col, 0.015))
+    parts.append(_p(f"{prefix}_Lintel", mp.bm_box((fx, yc, 2.28), (2.56, 1.30, 0.26)), iron, col, 0.014))
     mp.add_port_void_plane(
         parts,
         f"{prefix}_ThroatVoid",
@@ -305,8 +307,8 @@ def build_mithril_boiler(skip_icons: bool = False) -> None:
     _add_fuel_belt_hood(parts, "MB_FuelIn", (-2.00, -5.10, 1.00), mats, export_col, mithril, gold)
     parts.append(_p("MB_CoalHopper", mp.bm_frustum(2.38, 3.48, 1.12, 0.78, 0.80, 0.56, cx=-2.00, cy=-3.85), iron, export_col, 0.018))
 
-    _add_high_pressure_pipe_port(parts, "MB_WaterIn", (+2.00, -5.10, 1.75), -1.0, mats, export_col, brass, copper)
-    _add_high_pressure_pipe_port(parts, "MB_SteamOut", (0.00, +5.10, 1.75), +1.0, mats, export_col, gold, mithril)
+    _add_high_pressure_pipe_port(parts, "MB_WaterIn", (+2.00, -5.10, 1.75), -1.0, mats, export_col, brass, copper, is_output=False)
+    _add_high_pressure_pipe_port(parts, "MB_SteamOut", (0.00, +5.10, 1.75), +1.0, mats, export_col, gold, mithril, is_output=True)
 
     # Curved Copper Feedwater Riser from WaterIn up into Lower Mud Drum + Deck Grommet Collar
     parts.append(_p("MB_FeedDeckGrommet", mp.bm_cylinder((+1.90, -2.90, 3.30), 0.34, 0.16, 10, "Z"), brass, export_col, 0.0))
@@ -485,7 +487,7 @@ def _make_mithril_turbine_body_parts(
     )
 
     # 2. Front Steam Pipe Intake (0.00, -4.90, 1.75) -> Throttle Valve -> Crossover Steam Chest
-    _add_high_pressure_pipe_port(parts, "MT_SteamIn", (0.00, -4.90, 1.75), -1.0, mats, col, gold, mithril)
+    _add_high_pressure_pipe_port(parts, "MT_SteamIn", (0.00, -4.90, 1.75), -1.0, mats, col, gold, mithril, is_output=False)
     parts.append(_p("MT_ThrottlePed", mp.bm_box((0.00, -2.55, 1.38), (1.16, 1.16, 0.56)), iron, col, 0.015))
     parts.append(_p("MT_ThrottleBody", mp.bm_cylinder((0.00, -2.55, 1.85), 0.56, 1.10, 16, "Z"), brass, col, 0.008))
     parts.append(_p("MT_ThrottleInRun", mp.bm_cylinder((0.00, -3.48, 1.75), 0.42, 1.95, 14, "Y"), mithril, col, 0.0, sharp_deg=45.0))
@@ -781,9 +783,9 @@ def build_arcane_boiler(skip_icons: bool = False) -> None:
     parts.append(_p("AB_HopperRim", mp.bm_box((-4.00, -6.85, 5.56), (2.05, 1.72, 0.24)), gold, export_col, 0.0))
     parts.append(_p("AB_HopperChute", mp.bm_beam((-4.00, -6.20, 4.95), (-4.00, -4.60, 4.45), 0.78, 0.68), iron, export_col, 0.0))
 
-    _add_high_pressure_pipe_port(parts, "AB_WaterIn", (+4.00, -8.60, 1.75), -1.0, mats, export_col, gold, mithril, ped_w=1.65)
-    _add_high_pressure_pipe_port(parts, "AB_WaterIn2", (0.00, -8.60, 1.75), -1.0, mats, export_col, gold, mithril, ped_w=1.65)
-    _add_high_pressure_pipe_port(parts, "AB_SteamOut", (0.00, +8.60, 1.75), +1.0, mats, export_col, gold, mithril, ped_w=1.80)
+    _add_high_pressure_pipe_port(parts, "AB_WaterIn", (+4.00, -8.60, 1.75), -1.0, mats, export_col, gold, mithril, ped_w=1.65, is_output=False)
+    _add_high_pressure_pipe_port(parts, "AB_WaterIn2", (0.00, -8.60, 1.75), -1.0, mats, export_col, gold, mithril, ped_w=1.65, is_output=False)
+    _add_high_pressure_pipe_port(parts, "AB_SteamOut", (0.00, +8.60, 1.75), +1.0, mats, export_col, gold, mithril, ped_w=1.80, is_output=True)
 
     # Dual-intake water distribution manifold + Clean Over-Deck Copper Risers (zero wall/gauge clipping!)
     parts.append(_p("AB_WaterValveChest", mp.bm_box((+4.00, -7.30, 1.85), (1.42, 1.28, 1.10)), brass, export_col, 0.012))
@@ -1021,7 +1023,7 @@ def _make_astral_dynamo_body_parts(mats: dict[str, bpy.types.Material], col: bpy
     parts.append(_p("AD_EmitterGlowRing", mp.bm_tube_ring((rcx, rcy, 4.15), 3.65, 2.85, 0.16, 16, "Z"), cyan, col, 0.0))
 
     # 2. Monumental Front Steam Admission Plaza (0.00, -8.20, 1.75) -> Valve Chest + Over-Deck Copper Volute Pipes (zero wall clip!)
-    _add_high_pressure_pipe_port(parts, "AD_SteamIn", (0.00, -8.20, 1.75), -1.0, mats, col, gold, mithril, ped_w=1.85)
+    _add_high_pressure_pipe_port(parts, "AD_SteamIn", (0.00, -8.20, 1.75), -1.0, mats, col, gold, mithril, ped_w=1.85, is_output=False)
     parts.append(_p("AD_ValvePlinth", mp.bm_box((0.00, -6.55, 1.45), (2.80, 2.15, 1.65)), basalt, col, 0.0))
     parts.append(_p("AD_ValveChest", mp.bm_box((0.00, -6.55, 2.55), (2.40, 1.65, 1.65)), brass, col, 0.012))
     parts.append(_p("AD_ValveChestTop", mp.bm_box((0.00, -6.55, 3.45), (2.65, 1.85, 0.24)), gold, col, 0.0))

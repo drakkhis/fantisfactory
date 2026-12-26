@@ -92,25 +92,25 @@ def _add_foundry_hood(
     dir_y: float,
     mats: dict[str, bpy.types.Material],
     col: bpy.types.Collection,
+    is_output: bool = False,
 ) -> None:
-    """Build 1.88m clear-interior conveyor hood extending 14cm past port_y along dir_y with zero Z-fighting."""
+    """Build 1.88m clear-interior conveyor hood extending 14cm past port_y along dir_y (Input=Iron, Output=Brass)."""
     brick = mats["M_FF_CastleBrick"]
     stone = mats["M_FF_DressedStone"]
-    iron = mats["M_FF_WroughtIron"]
-    brass = mats["M_FF_Brass"]
+    frame_mat = mats["M_FF_Brass"] if is_output else mats["M_FF_WroughtIron"]
 
     y_outer = port_y + dir_y * 0.14
     depth = 1.04
     ym = y_outer - dir_y * (depth * 0.5)
     y_throat = y_outer - dir_y * 0.30
 
-    # Continuous solid stone sill + iron conveyor bedplate (Z = 0.00..0.98)
+    # Continuous solid stone sill + metal conveyor bedplate (Z = 0.00..0.98)
     parts.append(mp.create_part(f"Fdy_Sill_{tag}", mp.bm_box((cx, ym, 0.45), (2.44, depth, 0.90)), stone, col, 0.015, bevel_segments=1))
-    parts.append(mp.create_part(f"Fdy_Bed_{tag}", mp.bm_box((cx, ym, 0.94), (1.88, depth + 0.04, 0.08)), iron, col, 0.0))
+    parts.append(mp.create_part(f"Fdy_Bed_{tag}", mp.bm_box((cx, ym, 0.94), (1.88, depth + 0.04, 0.08)), frame_mat, col, 0.0))
     for sx in (-1.0, 1.0):
-        parts.append(mp.create_part(f"Fdy_Cheek_{tag}_{sx:+.0f}", mp.bm_box((cx + sx * 1.06, ym, 1.56), (0.24, depth, 1.24)), iron, col, 0.01, bevel_segments=1))
-        parts.append(mp.create_part(f"Fdy_Trim_{tag}_{sx:+.0f}", mp.bm_box((cx + sx * 1.13, y_outer - dir_y * 0.13, 1.56), (0.14, 0.20, 1.18)), brass, col, 0.0))
-    parts.append(mp.create_part(f"Fdy_Lintel_{tag}", mp.bm_box((cx, ym, 2.26), (2.52, depth + 0.06, 0.22)), brass, col, 0.01, bevel_segments=1))
+        parts.append(mp.create_part(f"Fdy_Cheek_{tag}_{sx:+.0f}", mp.bm_box((cx + sx * 1.06, ym, 1.56), (0.24, depth, 1.24)), frame_mat, col, 0.01, bevel_segments=1))
+        parts.append(mp.create_part(f"Fdy_Trim_{tag}_{sx:+.0f}", mp.bm_box((cx + sx * 1.13, y_outer - dir_y * 0.13, 1.56), (0.14, 0.20, 1.18)), frame_mat, col, 0.0))
+    parts.append(mp.create_part(f"Fdy_Lintel_{tag}", mp.bm_box((cx, ym, 2.26), (2.52, depth + 0.06, 0.22)), frame_mat, col, 0.01, bevel_segments=1))
     parts.append(mp.create_part(f"Fdy_HoodCap_{tag}", mp.bm_box((cx, ym, 2.53), (2.34, depth - 0.06, 0.34)), brick, col, 0.015, bevel_segments=1))
     mp.add_port_void_plane(parts, f"Fdy_Throat_{tag}", (cx, y_throat, 1.55), 1.86, 1.06, "+Y" if dir_y > 0 else "-Y", col, thickness=0.06, mat_void=mats["M_FF_PortVoid"])
 
@@ -176,9 +176,9 @@ def build_brass_foundry(skip_icons: bool = False) -> None:
     mp.add_catwalk_railing(parts, "Fdy_RailRearEast", [(+0.35, +2.16, 3.12), (+3.65, +2.16, 3.12)], iron, export_col, height=0.88, closed=False, ucx_out=fdy_ucx_bmeshes, ucx_mesh_name="SM_FF_BrassFoundry")
 
     # 2. Three Conveyor Port Hoods: Input0 (-2.00, -2.60), Input1 (+2.00, -2.60), Output2 (+2.00, +2.40)
-    _add_foundry_hood(parts, "In0", -2.00, -2.60, -1.0, mats, export_col)
-    _add_foundry_hood(parts, "In1", +2.00, -2.60, -1.0, mats, export_col)
-    _add_foundry_hood(parts, "Out2", +2.00, +2.40, +1.0, mats, export_col)
+    _add_foundry_hood(parts, "In0", -2.00, -2.60, -1.0, mats, export_col, is_output=False)
+    _add_foundry_hood(parts, "In1", +2.00, -2.60, -1.0, mats, export_col, is_output=False)
+    _add_foundry_hood(parts, "Out2", +2.00, +2.40, +1.0, mats, export_col, is_output=True)
 
     # 3. Hero Brass Smelting Cupola, Bustle-Pipe Blast Ring & Tall Brick Smokestack at (-1.74, +0.51, 8.75)
     ccx, ccy = -1.74, +0.10

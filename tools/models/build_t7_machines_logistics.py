@@ -145,12 +145,12 @@ def build_alchemical_calcinator(skip_icons: bool = False) -> None:
         parts.append(_p(f"AC_FootTie_{idx:02d}", mp.bm_beam((fx, fy, 0.82), (fx * 0.72, fy * 0.72, 1.15), 0.28, 0.28), iron, col, 0.01))
 
     # 2. All 6 Verified Logistics Bays & Pressure Manifolds
-    t5_mach._add_belt_port_bay(parts, "AC_BeltIn0", (2.00, 7.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58)
-    t5_mach._add_belt_port_bay(parts, "AC_BeltIn1", (6.00, 7.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58)
-    t5_mach._add_belt_port_bay(parts, "AC_BeltOut1", (-2.00, -7.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58)
-    t5_mach._add_pipe_port_collar(parts, "AC_PipeIn0", (-2.00, 7.00, 1.75), +1.0, copper, brass, iron, void, col, neck_len=0.72)
-    t5_mach._add_pipe_port_collar(parts, "AC_PipeIn1", (-6.00, 7.00, 1.75), +1.0, copper, brass, iron, void, col, neck_len=0.72)
-    t5_mach._add_pipe_port_collar(parts, "AC_PipeOut", (-6.00, -7.40, 1.75), -1.0, copper, brass, iron, void, col, neck_len=0.92)
+    t5_mach._add_belt_port_bay(parts, "AC_BeltIn0", (2.00, 7.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=False)
+    t5_mach._add_belt_port_bay(parts, "AC_BeltIn1", (6.00, 7.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=False)
+    t5_mach._add_belt_port_bay(parts, "AC_BeltOut1", (-2.00, -7.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=True)
+    t5_mach._add_pipe_port_collar(parts, "AC_PipeIn0", (-2.00, 7.00, 1.75), +1.0, copper, brass, iron, void, col, neck_len=0.72, is_output=False)
+    t5_mach._add_pipe_port_collar(parts, "AC_PipeIn1", (-6.00, 7.00, 1.75), +1.0, copper, brass, iron, void, col, neck_len=0.72, is_output=False)
+    t5_mach._add_pipe_port_collar(parts, "AC_PipeOut", (-6.00, -7.40, 1.75), -1.0, copper, brass, iron, void, col, neck_len=0.92, is_output=True)
 
     p0_pts = mp.sample_cubic_bezier((-2.00, 6.25, 1.75), (-2.00, 5.20, 2.20), (-3.80, 4.40, 3.60), (-4.90, 3.10, 4.10), steps=4)
     parts.append(_p("AC_ManifoldIn0", mp.bm_curved_pipe(p0_pts, 0.34, segs=8, collar_indices=[0, 4]), copper, col, 0.0))

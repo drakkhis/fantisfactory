@@ -135,19 +135,20 @@ def _build_junction_unit(is_splitter: bool, is_lift: bool) -> None:
         parts.append(_p(f"{prefix}_CentralCore", mp.bm_cylinder((0.0, 0.0, 0.92), 1.04, 1.16, 16 if not is_splitter else 12, "Z"), mat_iron, 0.015))
 
     # 4. Four Notched Port Pockets (+X/-X/+Y/-Y) with Split Lintel/Sill Shoulders & +-1.26m PortVoids
+    # Unified I/O rule: Input = M_FF_WroughtIron, Output = M_FF_Brass (closed/non-port lift sides = M_FF_WroughtIron)
     if is_lift:
         port_defs = [
             ("PX", (+1.0, 0.0), True, mat_iron),
             ("NX", (-1.0, 0.0), True, mat_iron),
-            ("PY", (0.0, +1.0), False, mat_copper if is_splitter else mat_iron),
-            ("NY", (0.0, -1.0), False, mat_copper if is_splitter else mat_iron),
+            ("PY", (0.0, +1.0), False, mat_brass if is_splitter else mat_iron),
+            ("NY", (0.0, -1.0), False, mat_brass if is_splitter else mat_iron),
         ]
     else:
         port_defs = [
-            ("PX", (+1.0, 0.0), True, mat_iron if is_splitter else mat_accent),
-            ("NX", (-1.0, 0.0), True, mat_accent if is_splitter else mat_iron),
-            ("PY", (0.0, +1.0), False, mat_accent if is_splitter else mat_iron),
-            ("NY", (0.0, -1.0), False, mat_accent if is_splitter else mat_iron),
+            ("PX", (+1.0, 0.0), True, mat_iron if is_splitter else mat_brass),
+            ("NX", (-1.0, 0.0), True, mat_brass if is_splitter else mat_iron),
+            ("PY", (0.0, +1.0), False, mat_brass if is_splitter else mat_iron),
+            ("NY", (0.0, -1.0), False, mat_brass if is_splitter else mat_iron),
         ]
 
     for pname, (dx, dy), along_x, mat_port in port_defs:

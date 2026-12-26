@@ -165,8 +165,9 @@ def _add_conveyor_port_hood(
     tag: str,
     mats: dict[str, bpy.types.Material],
     col: bpy.types.Collection,
+    is_output: bool = False,
 ) -> None:
-    """Attach a precision-sized riveted wrought-iron + brass conveyor belt hood on Y = side_sign * 2.00 m.
+    """Attach a precision-sized riveted conveyor belt hood on Y = side_sign * 2.00 m (Input=Iron, Output=Brass).
 
     Matches Satisfactory's exact in-game belt dimensions:
       - Clear horizontal opening: 1.88 m (X in [-0.94, +0.94] m)
@@ -175,8 +176,7 @@ def _add_conveyor_port_hood(
       - Recessed matte-black M_FF_PortVoid plane at Y = side_sign * 1.72 m (36 cm inside mouth,
         strictly proud of the sculpted oak side wall at Y = +/-1.53..1.69 m so zero wall pokes through)
     """
-    iron = mats["M_FF_WroughtIron"]
-    brass = mats["M_FF_Brass"]
+    frame_mat = mats["M_FF_Brass"] if is_output else mats["M_FF_WroughtIron"]
     oak = mats["M_FF_WarmOak"]
     stone = mats["M_FF_DressedStone"]
     void_mat = mats["M_FF_PortVoid"]
@@ -195,42 +195,42 @@ def _add_conveyor_port_hood(
     parts.append(_p(f"Hood_Plinth_{tag}", mp.bm_box((0.0, ym - side_sign * 0.04, 0.22), (2.42, depth - 0.08, 0.44)), stone, 0.014))
     parts.append(_p(f"Hood_Apron_{tag}", mp.bm_box((0.0, ym - side_sign * 0.05, 0.62), (2.34, depth - 0.10, 0.36)), oak, 0.012))
 
-    # 2. Dark wrought-iron belt roller deck sill (Z = 0.80..0.86 m — matches Splitter 0.81m belt rail clearance!)
-    parts.append(_p(f"Hood_Deck_{tag}", mp.bm_box((0.0, ym + side_sign * 0.01, 0.83), (2.10, depth + 0.04, 0.06)), iron, 0.008))
+    # 2. Belt roller deck sill (Z = 0.80..0.86 m — matches Splitter 0.81m belt rail clearance!)
+    parts.append(_p(f"Hood_Deck_{tag}", mp.bm_box((0.0, ym + side_sign * 0.01, 0.83), (2.10, depth + 0.04, 0.06)), frame_mat, 0.008))
 
-    # 3. Heavy beveled wrought-iron side cheeks (inner clearance X = +/-0.94 m -> exact 1.88 m belt width, Z = 0.86..1.98 m!)
+    # 3. Heavy beveled side cheeks (inner clearance X = +/-0.94 m -> exact 1.88 m belt width, Z = 0.86..1.98 m!)
     for sx in (-1.0, 1.0):
         parts.append(_p(
             f"Hood_Cheek_{tag}_{sx:+.0f}",
             mp.bm_box((sx * 1.08, ym, 1.42), (0.28, depth, 1.12)),
-            iron,
+            frame_mat,
             0.014,
         ))
         parts.append(_p(
             f"Hood_BrassTrim_{tag}_{sx:+.0f}",
             mp.bm_box((sx * 1.10, y_outer - side_sign * 0.06, 1.42), (0.14, 0.14, 1.14)),
-            brass,
+            frame_mat,
             0.010,
         ))
         for rz in (1.04, 1.42, 1.80):
             parts.append(_p(
                 f"Hood_Rivet_{tag}_{sx:+.0f}_{int(rz*100)}",
                 mp.bm_cylinder((sx * 1.10, y_outer + side_sign * 0.01, rz), 0.026, 0.04, 8, "Y"),
-                brass,
+                frame_mat,
                 0.004,
             ))
 
-    # 4. Wrought-iron lintel & forged brass upper header (Z = 1.98..2.26 m)
+    # 4. Lintel & upper header (Z = 1.98..2.26 m)
     parts.append(_p(
         f"Hood_Lintel_{tag}",
         mp.bm_box((0.0, ym + side_sign * 0.02, 2.08), (2.48, depth + 0.06, 0.20)),
-        iron,
+        frame_mat,
         0.014,
     ))
     parts.append(_p(
         f"Hood_BrassCap_{tag}",
         mp.bm_box((0.0, y_outer - side_sign * 0.14, 2.22), (2.54, 0.34, 0.10)),
-        brass,
+        frame_mat,
         0.012,
     ))
 
@@ -290,8 +290,8 @@ def main() -> None:
 
     # Attach exact 1.88m-wide conveyor hoods on BOTH sides:
     # Blender +Y = UE -Y (Input0), Blender -Y = UE +Y (Output0)
-    _add_conveyor_port_hood(proc_parts, +1.0, "Input", mats, export_col)
-    _add_conveyor_port_hood(proc_parts, -1.0, "Output", mats, export_col)
+    _add_conveyor_port_hood(proc_parts, +1.0, "Input", mats, export_col, is_output=False)
+    _add_conveyor_port_hood(proc_parts, -1.0, "Output", mats, export_col, is_output=True)
 
     # Warm glowing lantern flame core tucked cleanly inside the hanging front brass carriage lantern
     bm_glow = bmesh.new()

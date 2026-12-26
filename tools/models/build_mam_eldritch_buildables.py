@@ -142,12 +142,12 @@ def build_dimensional_rift_vault() -> None:
 
     # 7. Conveyor Intake Archway at +Y (Y=+4.65..+5.12, centered X=0, Z=1.65) + Recessed PortVoid
     parts.append(mp.create_part("Rift_PortApron", mp.bm_box((0.0, +4.65, 0.50), (2.78, 0.90, 0.96)), basalt, col, 0.02, bevel_segments=1))
-    parts.append(mp.create_part("Rift_PortSill", mp.bm_box((0.0, +4.78, 1.00), (2.28, 0.64, 0.14)), brass, col, 0.012, bevel_segments=1))
+    parts.append(mp.create_part("Rift_PortSill", mp.bm_box((0.0, +4.78, 1.00), (2.28, 0.64, 0.14)), iron, col, 0.012, bevel_segments=1))
     for sx in (-1.08, +1.08):
         parts.append(mp.create_part(f"Rift_PortJamb_{sx:.2f}", mp.bm_box((sx, +4.72, 1.66), (0.34, 0.72, 1.32)), iron, col, 0.015, bevel_segments=1))
-        parts.append(mp.create_part(f"Rift_PortPier_{sx:.2f}", mp.bm_box((sx * 1.12, +4.92, 1.56), (0.28, 0.36, 1.48)), brass, col, 0.012, bevel_segments=1))
+        parts.append(mp.create_part(f"Rift_PortPier_{sx:.2f}", mp.bm_box((sx * 1.12, +4.92, 1.56), (0.28, 0.36, 1.48)), iron, col, 0.012, bevel_segments=1))
     parts.append(mp.create_part("Rift_PortLintel", mp.bm_box((0.0, +4.74, 2.38), (2.56, 0.74, 0.28)), iron, col, 0.015, bevel_segments=1))
-    parts.append(mp.create_part("Rift_PortHoodRoof", mp.bm_frustum(2.48, 2.86, 1.26, 0.38, 0.75, 0.34, cy=+4.74), brass, col, 0.015, bevel_segments=1))
+    parts.append(mp.create_part("Rift_PortHoodRoof", mp.bm_frustum(2.48, 2.86, 1.26, 0.38, 0.75, 0.34, cy=+4.74), basalt, col, 0.015, bevel_segments=1))
     parts.append(mp.create_part("Rift_PortKeystone", mp.bm_box((0.0, +5.04, 2.42), (0.32, 0.14, 0.36)), violet, col, 0.008))
 
     # Recessed matte-black PortVoid inset inside +Y intake hood (never stone/metal/ember backplate)

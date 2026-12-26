@@ -196,17 +196,19 @@ def _add_belt_port_bay_x(
     void_mat: bpy.types.Material,
     col: bpy.types.Collection,
     void_depth: float = 0.58,
+    is_output: bool = False,
 ) -> None:
-    """Zero-Z-fighting hooded conveyor port facing +/-X with recessed matte-black M_FF_PortVoid."""
+    """Zero-Z-fighting hooded conveyor port facing +/-X with recessed M_FF_PortVoid (Input=Iron, Output=Brass)."""
     px, py, pz = port_xyz
     d_in = -out_sign
+    frame_mat = brass if is_output else iron
     parts.append(_p(f"{prefix}_Sill", mp.bm_box((px + d_in * 0.32, py, pz - 0.32), (0.98, 2.38, 0.22)), stone, col, 0.015))
-    parts.append(_p(f"{prefix}_Apron", mp.bm_box((px + out_sign * 0.11, py, pz - 0.15), (0.18, 1.80, 0.10)), iron, col, 0.012))
-    parts.append(_p(f"{prefix}_Lintel", mp.bm_box((px + d_in * 0.31, py, pz + 1.11), (0.98, 2.42, 0.24)), iron, col, 0.015))
-    parts.append(_p(f"{prefix}_Trim", mp.bm_box((px + out_sign * 0.14, py, pz + 1.12), (0.14, 1.92, 0.14)), brass, col, 0.01))
+    parts.append(_p(f"{prefix}_Apron", mp.bm_box((px + out_sign * 0.11, py, pz - 0.15), (0.18, 1.80, 0.10)), frame_mat, col, 0.012))
+    parts.append(_p(f"{prefix}_Lintel", mp.bm_box((px + d_in * 0.31, py, pz + 1.11), (0.98, 2.42, 0.24)), frame_mat, col, 0.015))
+    parts.append(_p(f"{prefix}_Trim", mp.bm_box((px + out_sign * 0.14, py, pz + 1.12), (0.14, 1.92, 0.14)), frame_mat, col, 0.01))
     for sy in (-1.06, 1.06):
-        parts.append(_p(f"{prefix}_Jamb_{sy:+.2f}", mp.bm_box((px + d_in * 0.32, py + sy, pz + 0.39), (0.90, 0.24, 1.16)), stone, col, 0.015))
-        parts.append(_p(f"{prefix}_Flange_{sy:+.2f}", mp.bm_box((px + out_sign * 0.10, py + sy, pz + 0.39), (0.14, 0.16, 1.14)), iron, col, 0.01))
+        parts.append(_p(f"{prefix}_Jamb_{sy:+.2f}", mp.bm_box((px + d_in * 0.32, py + sy, pz + 0.39), (0.90, 0.24, 1.16)), frame_mat, col, 0.015))
+        parts.append(_p(f"{prefix}_Flange_{sy:+.2f}", mp.bm_box((px + out_sign * 0.10, py + sy, pz + 0.39), (0.14, 0.16, 1.14)), frame_mat, col, 0.01))
     mp.add_port_void_plane(
         parts,
         f"{prefix}_PortVoid",
@@ -231,17 +233,19 @@ def _add_belt_port_bay_y(
     void_mat: bpy.types.Material,
     col: bpy.types.Collection,
     void_depth: float = 0.58,
+    is_output: bool = False,
 ) -> None:
-    """Zero-Z-fighting hooded conveyor port facing +/-Y with recessed matte-black M_FF_PortVoid."""
+    """Zero-Z-fighting hooded conveyor port facing +/-Y with recessed M_FF_PortVoid (Input=Iron, Output=Brass)."""
     px, py, pz = port_xyz
     d_in = -out_sign
+    frame_mat = brass if is_output else iron
     parts.append(_p(f"{prefix}_Sill", mp.bm_box((px, py + d_in * 0.32, pz - 0.32), (2.34, 0.98, 0.22)), stone, col, 0.015))
-    parts.append(_p(f"{prefix}_Apron", mp.bm_box((px, py + out_sign * 0.11, pz - 0.15), (1.80, 0.18, 0.10)), iron, col, 0.012))
-    parts.append(_p(f"{prefix}_Lintel", mp.bm_box((px, py + d_in * 0.31, pz + 1.11), (2.38, 0.98, 0.24)), iron, col, 0.015))
-    parts.append(_p(f"{prefix}_Trim", mp.bm_box((px, py + out_sign * 0.14, pz + 1.12), (1.92, 0.14, 0.14)), brass, col, 0.01))
+    parts.append(_p(f"{prefix}_Apron", mp.bm_box((px, py + out_sign * 0.11, pz - 0.15), (1.80, 0.18, 0.10)), frame_mat, col, 0.012))
+    parts.append(_p(f"{prefix}_Lintel", mp.bm_box((px, py + d_in * 0.31, pz + 1.11), (2.38, 0.98, 0.24)), frame_mat, col, 0.015))
+    parts.append(_p(f"{prefix}_Trim", mp.bm_box((px, py + out_sign * 0.14, pz + 1.12), (1.92, 0.14, 0.14)), frame_mat, col, 0.01))
     for sx in (-1.04, 1.04):
-        parts.append(_p(f"{prefix}_Jamb_{sx:+.2f}", mp.bm_box((px + sx, py + d_in * 0.32, pz + 0.39), (0.24, 0.90, 1.16)), stone, col, 0.015))
-        parts.append(_p(f"{prefix}_Flange_{sx:+.2f}", mp.bm_box((px + sx, py + out_sign * 0.10, pz + 0.39), (0.16, 0.14, 1.14)), iron, col, 0.01))
+        parts.append(_p(f"{prefix}_Jamb_{sx:+.2f}", mp.bm_box((px + sx, py + d_in * 0.32, pz + 0.39), (0.24, 0.90, 1.16)), frame_mat, col, 0.015))
+        parts.append(_p(f"{prefix}_Flange_{sx:+.2f}", mp.bm_box((px + sx, py + out_sign * 0.10, pz + 0.39), (0.16, 0.14, 1.14)), frame_mat, col, 0.01))
     mp.add_port_void_plane(
         parts,
         f"{prefix}_PortVoid",
@@ -266,18 +270,20 @@ def _add_pipe_port_collar_y(
     void_mat: bpy.types.Material,
     col: bpy.types.Collection,
     neck_len: float = 0.72,
+    is_output: bool = False,
 ) -> None:
-    """Zero-Z-fighting fluid/gas pipe port collar facing +/-Y with recessed matte-black bore disc."""
+    """Zero-Z-fighting fluid/gas pipe port collar facing +/-Y with recessed bore disc (Input=Iron, Output=Brass)."""
     px, py, pz = port_xyz
     d_in = -out_sign
+    flange_mat = brass if is_output else iron
     if pz <= 2.60:
         ped_h = max(0.20, pz - 0.56)
         parts.append(_p(f"{prefix}_Plinth", mp.bm_box((px, py + d_in * 0.52, ped_h * 0.5), (1.12, 0.58, ped_h)), iron, col, 0.015))
-        parts.append(_p(f"{prefix}_Saddle", mp.bm_box((px, py + d_in * 0.52, pz - 0.48), (1.20, 0.36, 0.16)), iron, col, 0.0))
+        parts.append(_p(f"{prefix}_Saddle", mp.bm_box((px, py + d_in * 0.52, pz - 0.48), (1.20, 0.36, 0.16)), flange_mat, col, 0.0))
     else:
-        parts.append(_p(f"{prefix}_WallBolster", mp.bm_tube_ring((px, py + d_in * 0.48, pz), 0.64, 0.35, 0.20, 14, "Y"), iron, col, 0.0))
+        parts.append(_p(f"{prefix}_WallBolster", mp.bm_tube_ring((px, py + d_in * 0.48, pz), 0.64, 0.35, 0.20, 14, "Y"), flange_mat, col, 0.0))
     parts.append(_p(f"{prefix}_Neck", mp.bm_cylinder((px, py + d_in * (0.10 + neck_len * 0.5), pz), 0.36, neck_len, 14, "Y"), copper, col, 0.0))
-    parts.append(_p(f"{prefix}_Flange", mp.bm_tube_ring((px, py + d_in * 0.06, pz), 0.56, 0.35, 0.14, 14, "Y"), brass, col, 0.0))
+    parts.append(_p(f"{prefix}_Flange", mp.bm_tube_ring((px, py + d_in * 0.06, pz), 0.56, 0.35, 0.14, 14, "Y"), flange_mat, col, 0.0))
     mp.add_pipe_port_void_disc(
         parts,
         f"{prefix}_PipeVoid",
@@ -387,10 +393,10 @@ def build_celestial_altar(skip_icons: bool = False) -> None:
         parts.append(_p(f"CA_FootTrim_{idx:02d}", mp.bm_beam((fx * 0.90, fy * 0.90, 1.24), (fx * 0.58, fy * 0.58, 1.80), 0.24, 0.22), gold, col, 0.0))
 
     # 2. All 4 Verified Logistics Ports (+Y Inputs, -Y Output & Fluid Producer)
-    _add_belt_port_bay_y(parts, "CA_BeltIn0", (-2.00, 6.80, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58)
-    _add_belt_port_bay_y(parts, "CA_BeltIn1", (2.00, 6.80, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58)
-    _add_belt_port_bay_y(parts, "CA_BeltOut0", (2.00, -6.60, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58)
-    _add_pipe_port_collar_y(parts, "CA_PipeOut", (-2.00, -7.00, 1.75), -1.0, copper, brass, iron, void, col, neck_len=0.72)
+    _add_belt_port_bay_y(parts, "CA_BeltIn0", (-2.00, 6.80, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=False)
+    _add_belt_port_bay_y(parts, "CA_BeltIn1", (2.00, 6.80, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=False)
+    _add_belt_port_bay_y(parts, "CA_BeltOut0", (2.00, -6.60, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=True)
+    _add_pipe_port_collar_y(parts, "CA_PipeOut", (-2.00, -7.00, 1.75), -1.0, copper, brass, iron, void, col, neck_len=0.72, is_output=True)
 
     parts.append(_p("CA_ChuteIn0", mp.bm_beam((-2.00, 5.95, 1.50), (-1.45, 3.65, 2.75), 0.88, 0.62), mithril, col, 0.0))
     parts.append(_p("CA_ChuteIn1", mp.bm_beam((2.00, 5.95, 1.50), (1.45, 3.65, 2.75), 0.88, 0.62), mithril, col, 0.0))
@@ -580,13 +586,13 @@ def build_arcane_singularity_forge(skip_icons: bool = False) -> None:
     parts.append(_p("SF_NorthVaultLow", mp.bm_frustum(3.10, 4.14, 4.10, 1.95, 2.75, 1.80, cx=0.0, cy=22.10), mithril, col, 0.02))
     parts.append(_p("SF_NorthVaultCap", mp.bm_frustum(4.08, 5.10, 2.55, 1.65, 0.55, 1.40, cx=0.0, cy=22.10), gold, col, 0.015))
     parts.append(_p("SF_SouthGateExt", mp.bm_box((0.0, -19.95, 1.48), (8.00, 2.60, 2.84)), basalt, col, 0.025))
-    _add_belt_port_bay_y(parts, "SF_BeltIn1", (2.00, 24.60, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58)
-    _add_belt_port_bay_y(parts, "SF_BeltIn2", (-2.00, 24.60, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58)
-    _add_belt_port_bay_y(parts, "SF_BeltIn3", (-6.00, 21.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.46)
-    _add_pipe_port_collar_y(parts, "SF_PipeIn1", (6.00, 20.90, 1.75), +1.0, copper, brass, iron, void, col, neck_len=0.72)
+    _add_belt_port_bay_y(parts, "SF_BeltIn1", (2.00, 24.60, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=False)
+    _add_belt_port_bay_y(parts, "SF_BeltIn2", (-2.00, 24.60, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=False)
+    _add_belt_port_bay_y(parts, "SF_BeltIn3", (-6.00, 21.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.46, is_output=False)
+    _add_pipe_port_collar_y(parts, "SF_PipeIn1", (6.00, 20.90, 1.75), +1.0, copper, brass, iron, void, col, neck_len=0.72, is_output=False)
 
-    _add_belt_port_bay_y(parts, "SF_BeltOut0", (-2.00, -21.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58)
-    _add_pipe_port_collar_y(parts, "SF_PipeOut1", (2.00, -21.60, 1.75), -1.0, copper, brass, iron, void, col, neck_len=0.72)
+    _add_belt_port_bay_y(parts, "SF_BeltOut0", (-2.00, -21.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=True)
+    _add_pipe_port_collar_y(parts, "SF_PipeOut1", (2.00, -21.60, 1.75), -1.0, copper, brass, iron, void, col, neck_len=0.72, is_output=True)
 
     pin_pts = mp.sample_cubic_bezier((6.00, 20.15, 1.75), (6.00, 18.20, 2.40), (5.60, 13.50, 4.20), (4.80, 8.80, 4.80), steps=5)
     parts.append(_p("SF_PipeInManifold", mp.bm_curved_pipe(pin_pts, 0.36, segs=10, collar_indices=[0, 5]), copper, col, 0.0))
@@ -897,7 +903,7 @@ def _build_astral_gate_arch(is_main: bool) -> None:
         parts.append(_p("AG_FuelGlass", mp.bm_open_cylinder((-1.57, 0.0, 7.95), 0.68, 1.55, 14, "Z"), glass, col, 0.0, recalc_normals=False))
         parts.append(_p("AG_FuelOrb", mp.bm_octa_crystal((-1.57, 0.0, 7.95), 0.40, 1.15), void_g, col, 0.0, smooth=False))
         parts.append(_p("AG_FuelSpine", mp.bm_beam((-1.57, 0.0, 8.75), (0.55, 0.0, 8.75), 0.46, 0.44), gold, col, 0.015))
-        _add_belt_port_bay_x(parts, "AG_BeltFuelIn", (-3.00, 0.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.26)
+        _add_belt_port_bay_x(parts, "AG_BeltFuelIn", (-3.00, 0.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.26, is_output=False)
         _add_gilded_power_spire(parts, "AG_Power", (-1.57, 0.00, 9.83), 8.65, (0.45, 0.0, 9.10), mithril, gold, star, col)
     else:
         parts.append(_p("AG_SatBackVault", mp.bm_box((-0.62, 0.0, 3.10), (2.28, 3.60, 6.20)), basalt, col, 0.025))

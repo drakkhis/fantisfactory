@@ -63,23 +63,25 @@ def _add_chest_port_hood(
     mat_oak: bpy.types.Material,
     mat_stone: bpy.types.Material,
     mat_iron: bpy.types.Material,
-    mat_copper: bpy.types.Material,
+    mat_brass: bpy.types.Material,
     col: bpy.types.Collection,
     parts: list[bpy.types.Object],
+    is_output: bool = False,
 ) -> None:
-    """1.88m clear conveyor port hood extending 12cm past Y=+-4.00 (outer face at +-4.12m)."""
+    """1.88m clear conveyor port hood extending 12cm past Y=+-4.00 (outer face at +-4.12m) (Input=Iron, Output=Brass)."""
     ym = y_sign * 3.72
     depth = 0.80  # spans |Y| in [3.32, 4.12]
+    frame_mat = mat_brass if is_output else mat_iron
     parts.append(mp.create_part(f"{prefix}_Plinth", mp.bm_box((0.0, ym, 0.40), (2.68, depth, 0.78)), mat_stone, col, 0.025))
-    parts.append(mp.create_part(f"{prefix}_Sill", mp.bm_box((0.0, ym, 0.80), (2.60, depth + 0.04, 0.14)), mat_iron, col, 0.01))
+    parts.append(mp.create_part(f"{prefix}_Sill", mp.bm_box((0.0, ym, 0.80), (2.60, depth + 0.04, 0.14)), frame_mat, col, 0.01))
     mp.add_port_void_plane(parts, f"{prefix}_Throat", (0.0, y_sign * 3.60, 1.365), 1.86, 0.96, "+Y" if y_sign > 0 else "-Y", col, thickness=0.06)
     for sx in (-1.0, 1.0):
-        parts.append(mp.create_part(f"{prefix}_Cheek_{sx}", mp.bm_box((sx * 1.15, ym, 1.46), (0.42, depth, 1.36)), mat_oak, col, 0.018, bevel_segments=1))
-        parts.append(mp.create_part(f"{prefix}_CornerStrap_{sx}", mp.bm_box((sx * 1.36, y_sign * 3.92, 1.46), (0.08, 0.36, 1.24)), mat_iron, col, 0.008, bevel_segments=1))
-    parts.append(mp.create_part(f"{prefix}_Lintel", mp.bm_box((0.0, ym, 1.98), (2.74, depth + 0.04, 0.24)), mat_iron, col, 0.012, bevel_segments=1))
+        parts.append(mp.create_part(f"{prefix}_Cheek_{sx}", mp.bm_box((sx * 1.15, ym, 1.46), (0.42, depth, 1.36)), frame_mat, col, 0.018, bevel_segments=1))
+        parts.append(mp.create_part(f"{prefix}_CornerStrap_{sx}", mp.bm_box((sx * 1.36, y_sign * 3.92, 1.46), (0.08, 0.36, 1.24)), frame_mat, col, 0.008, bevel_segments=1))
+    parts.append(mp.create_part(f"{prefix}_Lintel", mp.bm_box((0.0, ym, 1.98), (2.74, depth + 0.04, 0.24)), frame_mat, col, 0.012, bevel_segments=1))
     parts.append(mp.create_part(f"{prefix}_Cap", mp.bm_box((0.0, ym, 2.26), (2.78, depth + 0.06, 0.34)), mat_oak, col, 0.02, bevel_segments=1))
-    parts.append(mp.create_part(f"{prefix}_ClaspBadge", mp.bm_box((0.0, y_sign * 4.11, 2.05), (0.58, 0.10, 0.30)), mat_copper, col, 0.01, bevel_segments=1))
-    parts.append(mp.create_part(f"{prefix}_ClaspHasps", mp.bm_box((0.0, y_sign * 4.15, 1.92), (0.20, 0.08, 0.34)), mat_iron, col, 0.0))
+    parts.append(mp.create_part(f"{prefix}_ClaspBadge", mp.bm_box((0.0, y_sign * 4.11, 2.05), (0.58, 0.10, 0.30)), frame_mat, col, 0.01, bevel_segments=1))
+    parts.append(mp.create_part(f"{prefix}_ClaspHasps", mp.bm_box((0.0, y_sign * 4.15, 1.92), (0.20, 0.08, 0.34)), frame_mat, col, 0.0))
 
 
 def _add_stack_ladder_mk1(
@@ -118,6 +120,7 @@ def build_timber_storage_chest() -> int:
     mat_stone = mats["M_FF_RoughStone"]
     mat_iron = mats["M_FF_WroughtIron"]
     mat_copper = mats["M_FF_Copper"]
+    mat_brass = mats["M_FF_Brass"]
 
     parts: list[bpy.types.Object] = []
 
@@ -166,8 +169,8 @@ def build_timber_storage_chest() -> int:
         parts.append(mp.create_part(f"EndWall_{sy}", mp.bm_box((0.0, sy * 3.52, 2.75), (4.20, 0.38, 1.55)), mat_planks, export_col, 0.02))
 
     # 4. Standard Input0 (+Y = +4.00) & Output1 (-Y = -4.00) Port Hoods
-    _add_chest_port_hood("InputHood", +1.0, mat_oak, mat_stone, mat_iron, mat_copper, export_col, parts)
-    _add_chest_port_hood("OutputHood", -1.0, mat_oak, mat_stone, mat_iron, mat_copper, export_col, parts)
+    _add_chest_port_hood("InputHood", +1.0, mat_oak, mat_stone, mat_iron, mat_brass, export_col, parts, is_output=False)
+    _add_chest_port_hood("OutputHood", -1.0, mat_oak, mat_stone, mat_iron, mat_brass, export_col, parts, is_output=True)
 
     ucx_boxes = [
         ("UCX_SM_FF_TimberStorageChest_01", (0.0, 0.0, 2.22), (4.85, 7.60, 4.44)),

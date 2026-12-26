@@ -854,10 +854,10 @@ def build_fluid_coach_depot() -> None:
     # Drive-bay lane (Y=[-0.8..+4.4]) intentionally left completely open on the ground so players' own foundations show through cleanly.
 
     # 2. Rear Ports along Y=+10.05 + Curved Copper Riser Manifold + Rear Access Ladder at X=+0.50
-    t5_mach._add_belt_port_bay(parts, "FCD_FuelBeltIn", (7.00, 10.053, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.28)
+    t5_mach._add_belt_port_bay(parts, "FCD_FuelBeltIn", (7.00, 10.053, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.28, is_output=False)
     for pz in (1.80, 3.80):
-        t5_mach._add_pipe_port_collar(parts, f"FCD_PipeOut_{pz:.1f}", (-3.00, 10.058, pz), +1.0, copper, brass, iron, void, col, neck_len=0.75)
-        t5_mach._add_pipe_port_collar(parts, f"FCD_PipeIn_{pz:.1f}", (3.00, 10.046, pz), +1.0, copper, brass, iron, void, col, neck_len=0.75)
+        t5_mach._add_pipe_port_collar(parts, f"FCD_PipeOut_{pz:.1f}", (-3.00, 10.058, pz), +1.0, copper, brass, iron, void, col, neck_len=0.75, is_output=True)
+        t5_mach._add_pipe_port_collar(parts, f"FCD_PipeIn_{pz:.1f}", (3.00, 10.046, pz), +1.0, copper, brass, iron, void, col, neck_len=0.75, is_output=False)
     for px_m, cx_t in ((-3.00, -1.60), (3.00, 3.80)):
         riser_pts = mp.sample_cubic_bezier((px_m, 9.55, 1.80), (px_m, 9.55, 4.70), (cx_t, 9.10, 5.60), (cx_t, 7.55, 6.55), steps=5)
         parts.append(_p(f"FCD_RearRiser_{px_m:.1f}", mp.bm_curved_pipe(riser_pts, 0.28, segs=8, collar_indices=[0, 5]), copper, col, 0.0))

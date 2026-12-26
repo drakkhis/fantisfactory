@@ -71,19 +71,21 @@ def _add_hood_channel(
     dir_y: float,
     mats: dict[str, bpy.types.Material],
     col: bpy.types.Collection,
+    is_output: bool = False,
 ) -> None:
-    """Build 1.88m interior clear conveyor port hood extending 14cm past port_y along dir_y."""
-    oak, iron, stone = mats["M_FF_WarmOak"], mats["M_FF_WroughtIron"], mats["M_FF_DressedStone"]
+    """Build 1.88m interior clear conveyor port hood extending 14cm past port_y along dir_y (Input=Iron, Output=Brass)."""
+    oak, stone = mats["M_FF_WarmOak"], mats["M_FF_DressedStone"]
+    frame_mat = mats["M_FF_Brass"] if is_output else mats["M_FF_WroughtIron"]
     # Sill sits at Z=1.00m (Actor 80cm), lintel at Z=2.18m (Actor 198cm)
     y_outer = port_y + dir_y * 0.14
     y_len = 1.10
     y_mid = y_outer - dir_y * (y_len * 0.5)
     parts.append(mp.create_part(f"Mason_PortSill_{tag}", mp.bm_box((cx, y_mid, 0.50), (2.44, y_len, 1.00)), stone, col, 0.025, bevel_segments=1))
-    parts.append(mp.create_part(f"Mason_PortBed_{tag}", mp.bm_box((cx, y_mid, 1.02), (1.92, y_len + 0.04, 0.12)), iron, col, 0.01, bevel_segments=1))
+    parts.append(mp.create_part(f"Mason_PortBed_{tag}", mp.bm_box((cx, y_mid, 1.02), (1.92, y_len + 0.04, 0.12)), frame_mat, col, 0.01, bevel_segments=1))
     for sx in (-1.0, 1.0):
-        parts.append(mp.create_part(f"Mason_PortCheek_{tag}_{sx}", mp.bm_box((cx + sx * 1.10, y_mid, 1.62), (0.32, y_len, 1.18)), iron, col, 0.015, bevel_segments=1))
-        parts.append(mp.create_part(f"Mason_PortPost_{tag}_{sx}", mp.bm_box((cx + sx * 1.24, y_outer - dir_y * 0.16, 1.62), (0.16, 0.28, 1.28)), oak, col, 0.012, bevel_segments=1))
-    parts.append(mp.create_part(f"Mason_PortLintel_{tag}", mp.bm_box((cx, y_mid, 2.24), (2.56, y_len + 0.06, 0.22)), iron, col, 0.012, bevel_segments=1))
+        parts.append(mp.create_part(f"Mason_PortCheek_{tag}_{sx}", mp.bm_box((cx + sx * 1.10, y_mid, 1.62), (0.32, y_len, 1.18)), frame_mat, col, 0.015, bevel_segments=1))
+        parts.append(mp.create_part(f"Mason_PortPost_{tag}_{sx}", mp.bm_box((cx + sx * 1.24, y_outer - dir_y * 0.16, 1.62), (0.16, 0.28, 1.28)), frame_mat, col, 0.012, bevel_segments=1))
+    parts.append(mp.create_part(f"Mason_PortLintel_{tag}", mp.bm_box((cx, y_mid, 2.24), (2.56, y_len + 0.06, 0.22)), frame_mat, col, 0.012, bevel_segments=1))
     parts.append(mp.create_part(f"Mason_PortHood_{tag}", mp.bm_box((cx, y_mid, 2.48), (2.50, y_len, 0.28)), oak, col, 0.02, bevel_segments=1))
     mp.add_port_void_plane(
         parts,
@@ -132,9 +134,9 @@ def build_cobble_gear_mason() -> int:
         parts.append(mp.create_part(f"Mason_OutWing_{sx}", mp.bm_box((sx * 2.40, -4.40, 1.85), (2.25, 0.68, 1.66)), cobble, export_col, 0.025, bevel_segments=1))
 
     # 2. Exact Dual-Input & Single-Output Conveyor Port Hoods (10-14cm overlap)
-    _add_hood_channel(parts, "In0", 2.00, 5.50, +1.0, mats, export_col)
-    _add_hood_channel(parts, "In1", -2.00, 5.50, +1.0, mats, export_col)
-    _add_hood_channel(parts, "Out0", 0.00, -5.50, -1.0, mats, export_col)
+    _add_hood_channel(parts, "In0", 2.00, 5.50, +1.0, mats, export_col, is_output=False)
+    _add_hood_channel(parts, "In1", -2.00, 5.50, +1.0, mats, export_col, is_output=False)
+    _add_hood_channel(parts, "Out0", 0.00, -5.50, -1.0, mats, export_col, is_output=True)
 
     # 3. Heavy Open-Bay Timber Post-and-Beam Gantry Frame (Z = 2.65..6.85m) matching T2_02 concept
     post_xs = (-3.62, 3.62)

@@ -107,13 +107,12 @@ def _add_rear_conveyor_hood(
     mats: dict[str, bpy.types.Material],
     col: bpy.types.Collection,
     with_roof_cap: bool = True,
+    is_output: bool = False,
 ) -> None:
-    """Build 1.88m clear-interior stone & iron conveyor hood opening cleanly toward +Y."""
+    """Build 1.88m clear-interior stone & metal conveyor hood opening cleanly toward +Y (Input=Iron, Output=Brass)."""
     stone = mats["M_FF_DressedStone"]
     brick = mats["M_FF_CastleBrick"]
-    iron = mats["M_FF_WroughtIron"]
-    brass = mats["M_FF_Brass"]
-    ember = mats["M_FF_EmberGlow"]
+    frame_mat = mats["M_FF_Brass"] if is_output else mats["M_FF_WroughtIron"]
 
     y_outer = port_y + 0.14
     depth = 1.02
@@ -127,11 +126,11 @@ def _add_rear_conveyor_hood(
     else:
         parts.append(_part(f"Dep_Sill_{tag}", mp.bm_box((cx, ym, port_z - 0.34), (2.40, depth, 0.48)), stone, col, 0.015))
 
-    parts.append(_part(f"Dep_Bed_{tag}", mp.bm_box((cx, ym, z_bed), (1.92, depth + 0.02, 0.08)), iron, col))
+    parts.append(_part(f"Dep_Bed_{tag}", mp.bm_box((cx, ym, z_bed), (1.92, depth + 0.02, 0.08)), frame_mat, col))
     for sx in (-1.0, 1.0):
-        parts.append(_part(f"Dep_Cheek_{tag}_{sx}", mp.bm_box((cx + sx * 1.08, ym, port_z + 0.56), (0.28, depth, 1.18)), iron, col, 0.01))
-        parts.append(_part(f"Dep_Trim_{tag}_{sx}", mp.bm_box((cx + sx * 1.10, y_outer - 0.075, port_z + 0.56), (0.14, 0.20, 1.20)), brass, col))
-    parts.append(_part(f"Dep_Lintel_{tag}", mp.bm_box((cx, ym + 0.02, port_z + 1.24), (2.46, depth + 0.06, 0.20)), brass, col, 0.01))
+        parts.append(_part(f"Dep_Cheek_{tag}_{sx}", mp.bm_box((cx + sx * 1.08, ym, port_z + 0.56), (0.28, depth, 1.18)), frame_mat, col, 0.01))
+        parts.append(_part(f"Dep_Trim_{tag}_{sx}", mp.bm_box((cx + sx * 1.10, y_outer - 0.075, port_z + 0.56), (0.14, 0.20, 1.20)), frame_mat, col))
+    parts.append(_part(f"Dep_Lintel_{tag}", mp.bm_box((cx, ym + 0.02, port_z + 1.24), (2.46, depth + 0.06, 0.20)), frame_mat, col, 0.01))
     if with_roof_cap:
         parts.append(_part(f"Dep_HoodCap_{tag}", mp.bm_box((cx, ym, port_z + 1.50), (2.36, depth - 0.06, 0.32)), brick, col, 0.015))
     mp.add_port_void_plane(parts, f"Dep_Throat_{tag}", (cx, y_throat, port_z + 0.56), 1.86, 1.08, "+Y", col, thickness=0.06, mat_void=mats["M_FF_PortVoid"])
@@ -291,11 +290,11 @@ def build_coach_depot() -> None:
     parts.append(_part("Dep_WinchDrum", mp.bm_cylinder((+6.05, +6.05, 6.50), 0.48, 1.10, 12, "X"), brass, export_col))
 
     # 7. Five Rear Conveyor Port Hoods (opening cleanly toward +Y_bl) + Rear Ladder Tower
-    _add_rear_conveyor_hood(parts, "In0_Fuel", +7.00, +10.0525, +1.00, mats, export_col, with_roof_cap=True)
-    _add_rear_conveyor_hood(parts, "In1", +3.00, +10.0463, +1.00, mats, export_col, with_roof_cap=False)
-    _add_rear_conveyor_hood(parts, "In2", +3.00, +10.0463, +3.00, mats, export_col, with_roof_cap=True)
-    _add_rear_conveyor_hood(parts, "Out0", -3.00, +10.0576, +1.00, mats, export_col, with_roof_cap=False)
-    _add_rear_conveyor_hood(parts, "Out1", -3.00, +10.0576, +3.00, mats, export_col, with_roof_cap=True)
+    _add_rear_conveyor_hood(parts, "In0_Fuel", +7.00, +10.0525, +1.00, mats, export_col, with_roof_cap=True, is_output=False)
+    _add_rear_conveyor_hood(parts, "In1", +3.00, +10.0463, +1.00, mats, export_col, with_roof_cap=False, is_output=False)
+    _add_rear_conveyor_hood(parts, "In2", +3.00, +10.0463, +3.00, mats, export_col, with_roof_cap=True, is_output=False)
+    _add_rear_conveyor_hood(parts, "Out0", -3.00, +10.0576, +1.00, mats, export_col, with_roof_cap=False, is_output=True)
+    _add_rear_conveyor_hood(parts, "Out1", -3.00, +10.0576, +3.00, mats, export_col, with_roof_cap=True, is_output=True)
 
     # Flush rear ladder buttress cleanly behind BP_LadderComponent at (+0.50, +11.00, +5.00)
     # Masonry ends at Y = +10.82m so ladder at Y = +11.00m climbs directly up onto roof landing at Z = 7.45m!

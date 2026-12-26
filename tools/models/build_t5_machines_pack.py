@@ -94,17 +94,19 @@ def _add_belt_port_bay(
     void_mat: bpy.types.Material,
     col: bpy.types.Collection,
     void_depth: float = 0.62,
+    is_output: bool = False,
 ) -> None:
-    """Hooded medieval-alchemical conveyor port facing +/-Y with recessed matte-black M_FF_PortVoid."""
+    """Hooded medieval-alchemical conveyor port facing +/-Y with recessed M_FF_PortVoid (Input=Iron, Output=Brass)."""
     px, py, pz = port_xyz
     d_in = -out_sign
+    frame_mat = brass if is_output else iron
     parts.append(_p(f"{prefix}_Sill", mp.bm_box((px, py + d_in * 0.35, pz - 0.30), (2.36, 0.92, 0.24)), stone, col, 0.015))
-    parts.append(_p(f"{prefix}_Apron", mp.bm_box((px, py + out_sign * 0.06, pz - 0.22), (2.18, 0.20, 0.14)), iron, col, 0.012))
-    parts.append(_p(f"{prefix}_Lintel", mp.bm_box((px, py + d_in * 0.30, pz + 1.08), (2.42, 0.98, 0.26)), iron, col, 0.015))
-    parts.append(_p(f"{prefix}_Trim", mp.bm_box((px, py + out_sign * 0.10, pz + 1.08), (2.28, 0.14, 0.14)), brass, col, 0.01))
+    parts.append(_p(f"{prefix}_Apron", mp.bm_box((px, py + out_sign * 0.06, pz - 0.22), (2.18, 0.20, 0.14)), frame_mat, col, 0.012))
+    parts.append(_p(f"{prefix}_Lintel", mp.bm_box((px, py + d_in * 0.30, pz + 1.08), (2.42, 0.98, 0.26)), frame_mat, col, 0.015))
+    parts.append(_p(f"{prefix}_Trim", mp.bm_box((px, py + out_sign * 0.10, pz + 1.08), (2.28, 0.14, 0.14)), frame_mat, col, 0.01))
     for sx in (-1.06, 1.06):
-        parts.append(_p(f"{prefix}_Jamb_{sx:.2f}", mp.bm_box((px + sx, py + d_in * 0.30, pz + 0.38), (0.26, 0.94, 1.38)), stone, col, 0.015))
-        parts.append(_p(f"{prefix}_Flange_{sx:.2f}", mp.bm_box((px + sx, py + out_sign * 0.08, pz + 0.38), (0.16, 0.16, 1.28)), iron, col, 0.01))
+        parts.append(_p(f"{prefix}_Jamb_{sx:.2f}", mp.bm_box((px + sx, py + d_in * 0.30, pz + 0.38), (0.26, 0.94, 1.38)), frame_mat, col, 0.015))
+        parts.append(_p(f"{prefix}_Flange_{sx:.2f}", mp.bm_box((px + sx, py + out_sign * 0.08, pz + 0.38), (0.16, 0.16, 1.28)), frame_mat, col, 0.01))
     mp.add_port_void_plane(
         parts,
         f"{prefix}_PortVoid",
@@ -129,13 +131,20 @@ def _add_pipe_port_collar(
     void_mat: bpy.types.Material,
     col: bpy.types.Collection,
     neck_len: float = 0.65,
+    is_output: bool | None = None,
 ) -> None:
-    """Brass/iron flanged pipe nozzle facing +/-Y with recessed matte-black M_FF_PortVoid disc."""
+    """Flanged pipe nozzle facing +/-Y with recessed M_FF_PortVoid disc (Input=Iron, Output=Brass, None=neutral)."""
     px, py, pz = port_xyz
     d_in = -out_sign
+    if is_output is None:
+        flange_mat, clamp_mat = brass, iron
+    elif is_output:
+        flange_mat = clamp_mat = brass
+    else:
+        flange_mat = clamp_mat = iron
     parts.append(_p(f"{prefix}_PipeNeck", mp.bm_cylinder((px, py + d_in * (neck_len * 0.5 + 0.12), pz), 0.42, neck_len, 14, "Y"), copper, col, 0.0))
-    parts.append(_p(f"{prefix}_Flange", mp.bm_tube_ring((px, py + d_in * 0.06, pz), 0.64, 0.40, 0.14, 14, "Y"), brass, col, 0.0))
-    parts.append(_p(f"{prefix}_Clamp", mp.bm_tube_ring((px, py + d_in * 0.22, pz), 0.56, 0.42, 0.10, 14, "Y"), iron, col, 0.0))
+    parts.append(_p(f"{prefix}_Flange", mp.bm_tube_ring((px, py + d_in * 0.06, pz), 0.64, 0.40, 0.14, 14, "Y"), flange_mat, col, 0.0))
+    parts.append(_p(f"{prefix}_Clamp", mp.bm_tube_ring((px, py + d_in * 0.22, pz), 0.56, 0.42, 0.10, 14, "Y"), clamp_mat, col, 0.0))
     mp.add_pipe_port_void_disc(
         parts,
         f"{prefix}_PipeVoid",
@@ -420,7 +429,7 @@ def build_ley_line_extractor() -> None:
     parts.append(_p("LLE_FeedCurve", mp.bm_curved_pipe(feed_pts, 0.34, segs=10, collar_indices=[0, 5]), copper, col, 0.0))
     drop_pts = mp.sample_cubic_bezier((0.0, -4.45, 2.35), (0.0, -4.45, 1.75), (0.0, -5.20, 1.75), (0.0, -5.85, 1.75), steps=5)
     parts.append(_p("LLE_DropCurve", mp.bm_curved_pipe(drop_pts, 0.38, segs=10, collar_indices=[0, 5]), copper, col, 0.0))
-    _add_pipe_port_collar(parts, "LLE_PipeOut", (0.0, -6.50, 1.75), -1.0, copper, brass, iron, void, col, neck_len=0.72)
+    _add_pipe_port_collar(parts, "LLE_PipeOut", (0.0, -6.50, 1.75), -1.0, copper, brass, iron, void, col, neck_len=0.72, is_output=True)
     mp.add_handwheel_valve(parts, "LLE_OutValve", (-0.62, -5.30, 1.75), "-X", 0.38, brass, iron, col)
     mp.add_pressure_gauge(parts, "LLE_SurgeGauge", (0.0, -5.75, 3.55), "-Y", 0.28, brass, gold, iron, col)
 
@@ -525,10 +534,10 @@ def build_distillation_alembic() -> None:
             _add_furnace_alcove(parts, f"DA_Furnace_{sx:.1f}_{fy:.1f}", (sx, fy, 2.15), 1.35, 1.55, ax_f, stone, iron, ember, void, col)
 
     # 2. Port Bays (+Y In, -Y Out) + Rear Header Risers
-    _add_belt_port_bay(parts, "DA_BeltIn", (-2.00, 9.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.40)
-    _add_belt_port_bay(parts, "DA_BeltOut", (-2.00, -9.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.40)
-    _add_pipe_port_collar(parts, "DA_PipeIn", (2.00, 9.00, 1.75), +1.0, copper, brass, iron, void, col, neck_len=0.75)
-    _add_pipe_port_collar(parts, "DA_PipeOut", (2.00, -9.00, 1.75), -1.0, copper, brass, iron, void, col, neck_len=0.75)
+    _add_belt_port_bay(parts, "DA_BeltIn", (-2.00, 9.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.40, is_output=False)
+    _add_belt_port_bay(parts, "DA_BeltOut", (-2.00, -9.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.40, is_output=True)
+    _add_pipe_port_collar(parts, "DA_PipeIn", (2.00, 9.00, 1.75), +1.0, copper, brass, iron, void, col, neck_len=0.75, is_output=False)
+    _add_pipe_port_collar(parts, "DA_PipeOut", (2.00, -9.00, 1.75), -1.0, copper, brass, iron, void, col, neck_len=0.75, is_output=True)
 
     in_pts = mp.sample_cubic_bezier((2.00, 8.35, 1.75), (2.20, 6.80, 1.75), (2.20, 5.60, 4.20), (1.85, 3.20, 5.20), steps=6)
     parts.append(_p("DA_PipeInCurve", mp.bm_curved_pipe(in_pts, 0.36, segs=12, collar_indices=[0, 3, 6]), copper, col, 0.0))
@@ -754,10 +763,10 @@ def build_alchemical_bottler() -> None:
         parts.append(_p(f"AB_Nozzle_{k}", mp.bm_cylinder((fx, fy, 3.60), 0.09, 0.42, 8, "Z", radius2=0.05), copper, col, 0.0))
 
     # 3. Belt Bays (-Y In, +Y Out) & Curved Overhead Pipe Manifolds (Z=3.75 -> Vat Z=5.8)
-    _add_belt_port_bay(parts, "AB_BeltIn", (0.0, -3.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.52)
-    _add_belt_port_bay(parts, "AB_BeltOut", (0.0, +3.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.52)
-    _add_pipe_port_collar(parts, "AB_PipeIn", (0.0, -3.80, 3.75), -1.0, copper, brass, iron, void, col, neck_len=0.72)
-    _add_pipe_port_collar(parts, "AB_PipeOut", (0.0, +3.50, 3.75), +1.0, copper, brass, iron, void, col, neck_len=0.72)
+    _add_belt_port_bay(parts, "AB_BeltIn", (0.0, -3.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.52, is_output=False)
+    _add_belt_port_bay(parts, "AB_BeltOut", (0.0, +3.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.52, is_output=True)
+    _add_pipe_port_collar(parts, "AB_PipeIn", (0.0, -3.80, 3.75), -1.0, copper, brass, iron, void, col, neck_len=0.72, is_output=False)
+    _add_pipe_port_collar(parts, "AB_PipeOut", (0.0, +3.50, 3.75), +1.0, copper, brass, iron, void, col, neck_len=0.72, is_output=True)
 
     pip_in = mp.sample_cubic_bezier((0.0, -3.20, 3.75), (0.0, -2.55, 3.75), (0.0, -2.40, 5.55), (0.0, -1.75, 5.85), steps=6)
     parts.append(_p("AB_PipeInArch", mp.bm_curved_pipe(pip_in, 0.34, segs=12, collar_indices=[0, 3, 6]), copper, col, 0.0))
@@ -965,7 +974,7 @@ def build_aether_combustion_engine() -> None:
         parts.append(_p(f"ACE_FlyCollar_{sx:.1f}", mp.bm_cylinder((sx * 0.85, 0.0, 6.50), 0.56, 1.45, 12, "X"), brass, col, 0.0))
 
     # 5. Pipe Intake (0.0, +8.602, 1.75) + Valve/Gauge + Power Truss (-0.001, -5.384, 9.197) + Indicator (-1.387, +5.176, 5.414)
-    _add_pipe_port_collar(parts, "ACE_PipeIn", (0.0, 8.602, 1.75), +1.0, copper, brass, iron, void, col, neck_len=1.80)
+    _add_pipe_port_collar(parts, "ACE_PipeIn", (0.0, 8.602, 1.75), +1.0, copper, brass, iron, void, col, neck_len=1.80, is_output=False)
     mp.add_handwheel_valve(parts, "ACE_InValve", (0.76, 7.80, 1.75), "+X", 0.36, brass, iron, col)
     mp.add_pressure_gauge(parts, "ACE_InGauge", (-0.46, 7.80, 1.75), "-X", 0.26, brass, gold, iron, col)
     _add_power_truss(parts, "ACE_Power", (-0.001, -5.384, 9.197), 4.25, (0.0, -3.40, 8.15), iron, copper, brass, col)

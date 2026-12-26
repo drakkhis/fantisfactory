@@ -166,7 +166,7 @@ def build_hearth_burner() -> int:
     parts.append(mp.create_part("IntakeChuteFloor", mp.bm_box((0.0, -2.58, 0.80), (1.88, 1.16, 0.14)), mat_iron, export_col, 0.01))
     mp.add_port_void_plane(parts, "IntakePortVoid", (0.0, -2.22, 1.365), 1.86, 0.96, "-Y", export_col, thickness=0.06, mat_void=mats["M_FF_PortVoid"])
     for sx in (-1.0, 1.0):
-        parts.append(mp.create_part(f"IntakeCheek_{sx}", mp.bm_box((sx * 1.15, -2.62, 1.425), (0.42, 1.00, 1.41)), mat_oak, export_col, 0.018))
+        parts.append(mp.create_part(f"IntakeCheek_{sx}", mp.bm_box((sx * 1.15, -2.62, 1.425), (0.42, 1.00, 1.41)), mat_iron, export_col, 0.018))
         parts.append(mp.create_part(f"IntakeStrap_{sx}", mp.bm_box((sx * 1.38, -2.62, 1.42), (0.06, 0.42, 1.06)), mat_iron, export_col, 0.008))
     parts.append(mp.create_part("IntakeIronLintel", mp.bm_box((0.0, -2.62, 1.98), (2.90, 1.08, 0.24)), mat_iron, export_col, 0.012))
     parts.append(mp.create_part("IntakeHoodCap", mp.bm_box((0.0, -2.62, 2.27), (2.98, 1.16, 0.34)), mat_oak, export_col, 0.02))

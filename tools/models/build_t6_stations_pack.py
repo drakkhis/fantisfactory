@@ -591,7 +591,7 @@ def build_solid_freight_platform() -> None:
 
     # 4 Exact Conveyor Ports facing -Y at Y = -16.00 (Input0/1 X=-3, Output0/1 X=+3, Z=1.0 & Z=5.0)
     for idx, (px, pz) in enumerate(((-3.0, 1.0), (-3.0, 5.0), (+3.0, 1.0), (+3.0, 5.0))):
-        t9._add_belt_port_bay_y(parts, f"SFP_Belt_{idx}", (px, -16.00, pz), -1.0, stone, iron, brass, void, col, void_depth=0.58)
+        t9._add_belt_port_bay_y(parts, f"SFP_Belt_{idx}", (px, -16.00, pz), -1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=(px > 0.0))
 
     # Overhead Arcane Hoist Carriage Drums, Chains & Twin Forged Grapple Claws (strictly Z >= 10.6 m above trains!)
     for hx in (-3.20, +3.20):
@@ -659,9 +659,9 @@ def build_fluid_freight_platform() -> None:
         parts.append(_p(f"FFP_ManSeamN_{rx:+.1f}", mp.bm_beam((rx, -11.52, 7.72), (tx, -12.52, 9.16), 0.11, 0.12), copper, col, 0.0))
     parts.append(_p("FFP_ManifoldCrest", mp.bm_box((0.0, -13.45, 9.25), (9.90, 0.42, 0.22)), gold, col, 0.01))
 
-    # 4 Flanged Pipe Ports facing -Y at Y = -16.00 (X = +-3.0, Z = 1.75 & Z = 5.75)
+    # 4 Flanged Pipe Ports facing -Y at Y = -16.00 (Input0/1 X=-3, Output0/1 X=+3, Z=1.75 & Z=5.75)
     for idx, (px, pz) in enumerate(((-3.0, 1.75), (-3.0, 5.75), (+3.0, 1.75), (+3.0, 5.75))):
-        t9._add_pipe_port_collar_y(parts, f"FFP_Pipe_{idx}", (px, -16.00, pz), -1.0, copper, brass, iron, void, col, neck_len=0.72)
+        t9._add_pipe_port_collar_y(parts, f"FFP_Pipe_{idx}", (px, -16.00, pz), -1.0, copper, brass, iron, void, col, neck_len=0.72, is_output=(px > 0.0))
 
     # Front Brass Pressure Gauges & Valves between pipe port tiers
     t9._add_clean_handwheel_valve(parts, "FFP_ValveMid", (0.0, -15.42, 3.75), "-Y", 0.38, brass, iron, col)

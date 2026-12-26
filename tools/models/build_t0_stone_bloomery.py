@@ -207,17 +207,19 @@ def _build_port_hood(
     y_throat: float,
     mats: dict[str, bpy.types.Material],
     col: bpy.types.Collection,
+    is_output: bool = False,
 ) -> None:
-    """Build standardized 188cm-wide medieval iron/stone conveyor port collar at z = 1.00 m."""
+    """Build standardized 188cm-wide medieval conveyor port collar at z = 1.00 m (Input=Iron, Output=Brass)."""
     ym = (y_outer + y_inner) * 0.5
     depth = abs(y_outer - y_inner)
+    frame_mat = mats["M_FF_Brass"] if is_output else mats["M_FF_WroughtIron"]
     # Continuous solid stone plinth sill down to Z=0 (eliminating dark ground gap below hood!)
     # while leaving interior [-0.94..+0.94, z=0.80..1.68] clear for 180.8cm belt and avoiding coplanar side Z-fighting.
     parts.append(_create_part(f"{prefix}_Sill", _bm_box((0.0, ym, 0.42), (2.52, depth + 0.08, 0.76)), mats["M_FF_RoughStone"], col, 0.02))
-    parts.append(_create_part(f"{prefix}_SideL", _bm_box((-1.06, ym, 1.24), (0.24, depth, 0.88)), mats["M_FF_WroughtIron"], col, 0.018))
-    parts.append(_create_part(f"{prefix}_SideR", _bm_box((1.06, ym, 1.24), (0.24, depth, 0.88)), mats["M_FF_WroughtIron"], col, 0.018))
-    parts.append(_create_part(f"{prefix}_Top", _bm_box((0.0, ym, 1.80), (2.44, depth + 0.08, 0.24)), mats["M_FF_WroughtIron"], col, 0.02))
-    parts.append(_create_part(f"{prefix}_IronPlateSill", _bm_box((0.0, ym, 0.83), (1.80, depth + 0.02, 0.06)), mats["M_FF_WroughtIron"], col, 0.008))
+    parts.append(_create_part(f"{prefix}_SideL", _bm_box((-1.06, ym, 1.24), (0.24, depth, 0.88)), frame_mat, col, 0.018))
+    parts.append(_create_part(f"{prefix}_SideR", _bm_box((1.06, ym, 1.24), (0.24, depth, 0.88)), frame_mat, col, 0.018))
+    parts.append(_create_part(f"{prefix}_Top", _bm_box((0.0, ym, 1.80), (2.44, depth + 0.08, 0.24)), frame_mat, col, 0.02))
+    parts.append(_create_part(f"{prefix}_IronPlateSill", _bm_box((0.0, ym, 0.83), (1.80, depth + 0.02, 0.06)), frame_mat, col, 0.008))
     # Furnace throat backing positioned cleanly inside collar behind belt endpoint
     mp.add_port_void_plane(
         parts,
@@ -415,9 +417,9 @@ def build_stone_bloomery() -> int:
     # 6. Standardized Conveyor Port Hoods (Exact Input0 & Output2 Alignment)
     # ------------------------------------------------------------------
     # Input0 @ Actor (0, -300, 100) -> Blender (0, -2.70, 1.00); hood overlaps by 14 cm to -2.84
-    _build_port_hood(parts, "Port_Input0", y_outer=-2.84, y_inner=-1.80, y_throat=-2.46, mats=mats, col=export_col)
+    _build_port_hood(parts, "Port_Input0", y_outer=-2.84, y_inner=-1.80, y_throat=-2.46, mats=mats, col=export_col, is_output=False)
     # Output2 @ Actor (0, +200, 100) -> Blender (0, +2.30, 1.00); hood overlaps by 14 cm to +2.44
-    _build_port_hood(parts, "Port_Output2", y_outer=2.44, y_inner=1.40, y_throat=2.06, mats=mats, col=export_col)
+    _build_port_hood(parts, "Port_Output2", y_outer=2.44, y_inner=1.40, y_throat=2.06, mats=mats, col=export_col, is_output=True)
 
     # ------------------------------------------------------------------
     # 7. Timber Work-Shed Overhang & Roofed Awning Over Hearth (-X)

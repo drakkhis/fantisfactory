@@ -106,6 +106,7 @@ def _add_ascendant_gatehouse(
 ) -> None:
     """Twin 3-bay conveyor intake gatehouses straddling X=12,15,18 at Y=+-20.0m, Z=1.0m."""
     basalt = mats["M_FF_DarkBasalt"]
+    iron = mats["M_FF_WroughtIron"]
     mithril = mats["M_FF_MithrilSteel"]
     gold = mats["M_FF_SunGold"]
     aurora = mats["MI_FF_AuroraTealGlow"]
@@ -131,10 +132,10 @@ def _add_ascendant_gatehouse(
         parts.append(_p(f"GatePierPin_{tag}_{idx}", mp.bm_frustum(2.62, 3.85, 0.34, 0.34, 0.08, 0.08, px, face_y + sign_y * 0.14), gold, col, 0.01))
 
     for idx, bx in enumerate((12.0, 15.0, 18.0)):
-        parts.append(_p(f"GateCollar_{tag}_{idx}", mp.bm_box((bx, face_y, 2.26), (2.22, 0.60, 0.24)), gold, col, 0.015))
+        parts.append(_p(f"GateCollar_{tag}_{idx}", mp.bm_box((bx, face_y, 2.26), (2.22, 0.60, 0.24)), iron, col, 0.015))
         parts.append(_p(f"GateKeystone_{tag}_{idx}", mp.bm_octa_crystal((bx, face_y + sign_y * 0.34, 2.50), 0.24, 0.48), aurora, col, smooth=False))
-        parts.append(_p(f"GateChuteL_{tag}_{idx}", mp.bm_box((bx - 0.98, face_y - sign_y * 0.65, 1.32), (0.16, 1.60, 1.66)), mithril, col, 0.01))
-        parts.append(_p(f"GateChuteR_{tag}_{idx}", mp.bm_box((bx + 0.98, face_y - sign_y * 0.65, 1.32), (0.16, 1.60, 1.66)), mithril, col, 0.01))
+        parts.append(_p(f"GateChuteL_{tag}_{idx}", mp.bm_box((bx - 0.98, face_y - sign_y * 0.65, 1.32), (0.16, 1.60, 1.66)), iron, col, 0.01))
+        parts.append(_p(f"GateChuteR_{tag}_{idx}", mp.bm_box((bx + 0.98, face_y - sign_y * 0.65, 1.32), (0.16, 1.60, 1.66)), iron, col, 0.01))
         mp.add_port_void_plane(
             parts,
             f"GatePortVoid_{tag}_{idx}",

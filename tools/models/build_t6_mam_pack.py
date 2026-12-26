@@ -157,12 +157,21 @@ def _build_programmable_splitter(is_lift: bool) -> None:
         parts.append(_p(f"{prefix}_CoreHousing", mp.bm_cylinder((0.0, 0.0, 0.94), 0.98, 1.18, 12, "Z"), mithril, col, 0.012))
 
     # 4. Four Notched Belt Port Pockets (+X/-X/+Y/-Y) with Split Shoulders & Recessed +-1.26m Port Voids
-    port_defs = (
-        ("PX", (+1.0, 0.0), True, mithril),
-        ("NX", (-1.0, 0.0), True, gold),
-        ("PY", (0.0, +1.0), False, brass),
-        ("NY", (0.0, -1.0), False, brass),
-    )
+    # Unified I/O rule: Input = M_FF_WroughtIron, Output = M_FF_Brass (closed/non-port lift sides = M_FF_WroughtIron)
+    if is_lift:
+        port_defs = (
+            ("PX", (+1.0, 0.0), True, iron),
+            ("NX", (-1.0, 0.0), True, iron),
+            ("PY", (0.0, +1.0), False, brass),
+            ("NY", (0.0, -1.0), False, brass),
+        )
+    else:
+        port_defs = (
+            ("PX", (+1.0, 0.0), True, iron),
+            ("NX", (-1.0, 0.0), True, brass),
+            ("PY", (0.0, +1.0), False, brass),
+            ("NY", (0.0, -1.0), False, brass),
+        )
     for pname, (dx, dy), along_x, mat_port in port_defs:
         ax_sh = dx * 1.615
         ax_jb = dx * 1.565
@@ -711,14 +720,14 @@ def _make_augmenter_base_parts(m: dict[str, bpy.types.Material], col: bpy.types.
     bmesh.ops.recalc_face_normals(claw_bm, faces=claw_bm.faces)
     parts.append(_p("APA_BeaconClaws", claw_bm, gold, col, 0.0))
 
-    # 6. Conveyor Input0 Portal at Blender (0.0, -9.10, +1.00) facing -Y
+    # 6. Conveyor Input0 Portal at Blender (0.0, -9.10, +1.00) facing -Y (Input = M_FF_WroughtIron)
     parts.append(_p("APA_InletSill", mp.bm_box((0.0, -8.55, 0.48), (2.86, 1.52, 0.64)), basalt, col, 0.015))
-    parts.append(_p("APA_InletLintel", mp.bm_box((0.0, -8.60, 2.26), (2.96, 1.42, 0.38)), mithril, col, 0.015))
-    parts.append(_p("APA_InletCrown", mp.bm_box((0.0, -9.26, 2.30), (2.76, 0.20, 0.22)), gold, col, 0.01))
+    parts.append(_p("APA_InletLintel", mp.bm_box((0.0, -8.60, 2.26), (2.96, 1.42, 0.38)), iron, col, 0.015))
+    parts.append(_p("APA_InletCrown", mp.bm_box((0.0, -9.26, 2.30), (2.76, 0.20, 0.22)), iron, col, 0.01))
     parts.append(_p("APA_InletRune", mp.bm_box((0.0, -9.32, 2.52), (1.80, 0.12, 0.14)), cyan, col, 0.0, smooth=False))
     for sx in (-1.22, +1.22):
-        parts.append(_p(f"APA_InletJamb_{sx:.2f}", mp.bm_box((sx, -8.60, 1.42), (0.38, 1.36, 1.42)), stone, col, 0.012))
-        parts.append(_p(f"APA_InletPilaster_{sx:.2f}", mp.bm_box((sx * 1.12, -9.18, 1.42), (0.20, 0.24, 1.66)), brass, col, 0.01))
+        parts.append(_p(f"APA_InletJamb_{sx:.2f}", mp.bm_box((sx, -8.60, 1.42), (0.38, 1.36, 1.42)), iron, col, 0.012))
+        parts.append(_p(f"APA_InletPilaster_{sx:.2f}", mp.bm_box((sx * 1.12, -9.18, 1.42), (0.20, 0.24, 1.66)), iron, col, 0.01))
     parts.append(_p("APA_InletTunnel", mp.bm_box((0.0, -7.58, 1.42), (2.68, 1.28, 1.94)), basalt, col, 0.015))
     mp.add_port_void_plane(parts, "APA_InletVoid", (0.0, -8.40, 1.40), 2.02, 1.26, "Y", col, thickness=0.06, mat_void=void)
 

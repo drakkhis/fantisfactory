@@ -71,6 +71,7 @@ def build_timber_auger() -> int:
     mat_stone = mats["M_FF_RoughStone"]
     mat_iron = mats["M_FF_WroughtIron"]
     mat_copper = mats["M_FF_Copper"]
+    mat_brass = mats["M_FF_Brass"]
 
     parts: list[bpy.types.Object] = []
 
@@ -171,15 +172,15 @@ def build_timber_auger() -> int:
         for sy_r in (-0.26, 0.26):
             parts.append(mp.create_part(f"Auger_LadStrut_{bz:.1f}_{sy_r:.2f}", mp.bm_beam((lad_x - 0.04, lad_y + sy_r, bz), (tx, ty + sy_r * 0.5, bz), 0.09, 0.09), mat_iron, export_col, 0.006))
 
-    # 6. Output0 Ore Discharge Hood overlapping 12cm past Y = -8.00 -> outer face Y = -8.12 m
+    # 6. Output0 Ore Discharge Hood overlapping 12cm past Y = -8.00 -> outer face Y = -8.12 m (Output = M_FF_Brass)
     # Clear opening: 1.88m wide (X in [-0.94, +0.94]), sill Z=0.80m, lintel Z=1.98m
     parts.append(mp.create_part("OutHoodBase", mp.bm_box((0.0, -6.70, 0.40), (2.78, 2.84, 0.80)), mat_stone, export_col, 0.025, bevel_segments=1))
-    parts.append(mp.create_part("OutHoodSill", mp.bm_box((0.0, -6.70, 0.80), (2.68, 2.86, 0.14)), mat_iron, export_col, 0.01, bevel_segments=1))
+    parts.append(mp.create_part("OutHoodSill", mp.bm_box((0.0, -6.70, 0.80), (2.68, 2.86, 0.14)), mat_brass, export_col, 0.01, bevel_segments=1))
     for sx in (-1.0, 1.0):
-        parts.append(mp.create_part(f"OutHoodCheek_{sx}", mp.bm_box((sx * 1.15, -6.70, 1.46), (0.42, 2.84, 1.36)), mat_oak, export_col, 0.02, bevel_segments=1))
-        parts.append(mp.create_part(f"OutHoodIronStrap_{sx}", mp.bm_box((sx * 1.38, -7.85, 1.46), (0.08, 0.42, 1.22)), mat_iron, export_col, 0.008, bevel_segments=1))
+        parts.append(mp.create_part(f"OutHoodCheek_{sx}", mp.bm_box((sx * 1.15, -6.70, 1.46), (0.42, 2.84, 1.36)), mat_brass, export_col, 0.02, bevel_segments=1))
+        parts.append(mp.create_part(f"OutHoodIronStrap_{sx}", mp.bm_box((sx * 1.38, -7.85, 1.46), (0.08, 0.42, 1.22)), mat_brass, export_col, 0.008, bevel_segments=1))
     mp.add_port_void_plane(parts, "OutHoodThroat", (0.0, -6.00, 1.365), 1.86, 0.96, "-Y", export_col, thickness=0.06, mat_void=mats["M_FF_PortVoid"])
-    parts.append(mp.create_part("OutHoodLintel", mp.bm_box((0.0, -6.70, 1.98), (2.76, 2.86, 0.24)), mat_iron, export_col, 0.012, bevel_segments=1))
+    parts.append(mp.create_part("OutHoodLintel", mp.bm_box((0.0, -6.70, 1.98), (2.76, 2.86, 0.24)), mat_brass, export_col, 0.012, bevel_segments=1))
     parts.append(mp.create_part("OutHoodCap", mp.bm_box((0.0, -6.68, 2.42), (2.82, 2.84, 0.68)), mat_planks, export_col, 0.025, bevel_segments=1))
 
     # 7. Mounting Bracket for BP_ProductionIndicatorInstanced = Blender (0.00, -7.66, 2.821)

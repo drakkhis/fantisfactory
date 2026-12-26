@@ -111,19 +111,19 @@ def _add_pipe_port(
     dir_y: float,
     mats: dict[str, bpy.types.Material],
     col: bpy.types.Collection,
+    is_output: bool = False,
 ) -> None:
-    """Build bolted brass pipe flange collar + stone pedestal anchor down to Z=0."""
+    """Build bolted pipe flange collar + stone pedestal anchor down to Z=0 (Input=Iron, Output=Brass)."""
     stone = mats["M_FF_DressedStone"]
     copper = mats["M_FF_Copper"]
-    brass = mats["M_FF_Brass"]
-    iron = mats["M_FF_WroughtIron"]
+    flange_mat = mats["M_FF_Brass"] if is_output else mats["M_FF_WroughtIron"]
     px, py, pz = loc
     ym_ped = py - dir_y * 0.54
     ped_h = max(0.40, pz - 0.58)
     parts.append(_part(f"{prefix}_Pedestal", mp.bm_box((px, ym_ped, ped_h * 0.5), (1.30, 0.68, ped_h)), stone, col, 0.02))
     parts.append(_part(f"{prefix}_PipeNeck", mp.bm_cylinder((px, py - dir_y * 0.52, pz), 0.62, 0.70, 16, "Y"), copper, col, 0.0))
-    parts.append(_part(f"{prefix}_FlangeRing", mp.bm_tube_ring((px, py - dir_y * 0.09, pz), 0.82, 0.54, 0.24, 16, "Y"), brass, col, 0.006))
-    parts.append(_part(f"{prefix}_CradleBand", mp.bm_box((px, ym_ped, pz - 0.56), (1.42, 0.36, 0.26)), iron, col, 0.01))
+    parts.append(_part(f"{prefix}_FlangeRing", mp.bm_tube_ring((px, py - dir_y * 0.09, pz), 0.82, 0.54, 0.24, 16, "Y"), flange_mat, col, 0.006))
+    parts.append(_part(f"{prefix}_CradleBand", mp.bm_box((px, ym_ped, pz - 0.56), (1.42, 0.36, 0.26)), flange_mat, col, 0.01))
     mp.add_pipe_port_void_disc(
         parts, f"{prefix}_Void", (px, py - dir_y * 0.12, pz),
         radius=0.57, normal_axis="+Y" if dir_y > 0 else "-Y", col=col, thickness=0.04, segments=16, mat_void=mats["M_FF_PortVoid"],
@@ -197,13 +197,13 @@ def build_steam_boiler(skip_icons: bool = False) -> None:
     parts.append(_part("Blr_FuelBed", mp.bm_box((fx_b, fy_b + 0.42, 0.94), (1.88, 1.14, 0.08)), iron, export_col, 0.008))
     for sx in (-1.0, 1.0):
         parts.append(_part(f"Blr_FuelCheek_{sx:+.0f}", mp.bm_box((fx_b + sx * 1.02, fy_b + 0.42, 1.56), (0.16, 1.12, 1.24)), iron, export_col, 0.012))
-    parts.append(_part("Blr_FuelLintel", mp.bm_box((fx_b, fy_b + 0.42, 2.24), (2.24, 1.16, 0.22)), brass, export_col, 0.012))
+    parts.append(_part("Blr_FuelLintel", mp.bm_box((fx_b, fy_b + 0.42, 2.24), (2.24, 1.16, 0.22)), iron, export_col, 0.012))
     mp.add_port_void_plane(parts, "Blr_FuelThroat", (fx_b, fy_b + 0.90, 1.55), 1.86, 1.06, "-Y", export_col, thickness=0.06, mat_void=mats["M_FF_PortVoid"])
     parts.append(_part("Blr_CoalHopper", mp.bm_frustum(2.35, 3.35, 1.02, 0.72, 0.74, 0.56, cx=fx_b, cy=-3.45), iron, export_col, 0.015))
 
     # Water Intake Port (+2.00, -4.60, 1.75) + Rear Steam Output Port (0.00, +4.60, 1.75)
-    _add_pipe_port(parts, "Blr_WaterIn", (+2.00, -4.60, 1.75), -1.0, mats, export_col)
-    _add_pipe_port(parts, "Blr_SteamOut", (0.00, +4.60, 1.75), +1.0, mats, export_col)
+    _add_pipe_port(parts, "Blr_WaterIn", (+2.00, -4.60, 1.75), -1.0, mats, export_col, is_output=False)
+    _add_pipe_port(parts, "Blr_SteamOut", (0.00, +4.60, 1.75), +1.0, mats, export_col, is_output=True)
 
     # 3. Widened Horizontal Firetube Pressure Drum + Brass Bands + Smokebox Door (Z = 5.10m)
     for sy in (-1.95, 0.0, +1.95):
@@ -291,7 +291,7 @@ def _make_turbine_body_parts(mats: dict[str, bpy.types.Material], col: bpy.types
     parts.append(_part("Trb_BedDeck", mp.bm_box((0.0, 0.0, 0.98), (6.90, 7.80, 0.22)), basalt, col, 0.02))
 
     # 2. Front Steam Intake Flange at EXACT Blender (0.00, -4.60, 1.75) -> Grounded Brass Throttle Valve -> Riser -> Bolted Steam Chest on LP Casing
-    _add_pipe_port(parts, "Trb_SteamIn", (0.00, -4.60, 1.75), -1.0, mats, col)
+    _add_pipe_port(parts, "Trb_SteamIn", (0.00, -4.60, 1.75), -1.0, mats, col, is_output=False)
     parts.append(_part("Trb_IntakeCollar", mp.bm_tube_ring((0.00, -3.76, 1.75), 0.68, 0.36, 0.18, 16, "Y"), brass, col, 0.006))
     parts.append(_part("Trb_IntakeRun", mp.bm_cylinder((0.00, -3.15, 1.75), 0.42, 1.70, 16, "Y"), copper, col, 0.0, sharp_angle_deg=45.0))
 

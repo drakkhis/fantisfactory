@@ -539,9 +539,9 @@ def build_brass_valve() -> None:
     parts: list[bpy.types.Object] = []
 
     cx = 0.475
-    # Barrel spanning X = [-0.085, +1.035] behind deep brass flanges & recessed matte-black port voids
+    # Barrel spanning X = [-0.085, +1.035] behind deep flanges & recessed matte-black port voids (-X Input=Iron, +X Output=Brass)
     parts.append(_part("Vlv_PipeBody", mp.bm_cylinder((cx, 0.0, 0.0), 0.74, 1.12, 20, "X"), copper, col, 0.0, sharp_angle_deg=45.0))
-    parts.append(_part("Vlv_FlangeNeg", mp.bm_tube_ring((-0.15, 0.0, 0.0), 0.90, 0.64, 0.22, 20, "X"), brass, col, 0.0, sharp_angle_deg=45.0))
+    parts.append(_part("Vlv_FlangeNeg", mp.bm_tube_ring((-0.15, 0.0, 0.0), 0.90, 0.64, 0.22, 20, "X"), iron, col, 0.0, sharp_angle_deg=45.0))
     parts.append(_part("Vlv_FlangePos", mp.bm_tube_ring((+1.10, 0.0, 0.0), 0.90, 0.64, 0.22, 20, "X"), brass, col, 0.0, sharp_angle_deg=45.0))
     mp.add_pipe_port_void_disc(parts, "Vlv_VoidNeg", (-0.13, 0.0, 0.0), radius=0.66, normal_axis="-X", col=col, thickness=0.04, segments=20, mat_void=mats["M_FF_PortVoid"])
     mp.add_pipe_port_void_disc(parts, "Vlv_VoidPos", (+1.08, 0.0, 0.0), radius=0.66, normal_axis="+X", col=col, thickness=0.04, segments=20, mat_void=mats["M_FF_PortVoid"])
@@ -592,12 +592,12 @@ def build_clockwork_pump() -> None:
     ember = mats["M_FF_EmberGlow"]
     parts: list[bpy.types.Object] = []
 
-    # Outer copper pressure sleeve wrapping around the 0.75-0.80m pipe (R_mesh=1.14m -> R_actor=0.866m)
+    # Outer copper pressure sleeve wrapping around the 0.75-0.80m pipe (R_mesh=1.14m -> R_actor=0.866m) (-X Input=Iron, +X Output=Brass)
     parts.append(_part("Pmp_PipeCore", mp.bm_cylinder((+0.296, 0.0, 0.0), 1.14, 4.16, 20, "X"), copper, col, 0.0, sharp_angle_deg=45.0))
-    parts.append(_part("Pmp_FlangeIn", mp.bm_tube_ring((-1.85, 0.0, 0.0), 1.28, 1.00, 0.26, 20, "X"), brass, col, 0.0, sharp_angle_deg=45.0))
+    parts.append(_part("Pmp_FlangeIn", mp.bm_tube_ring((-1.85, 0.0, 0.0), 1.28, 1.00, 0.26, 20, "X"), iron, col, 0.0, sharp_angle_deg=45.0))
     parts.append(_part("Pmp_FlangeOut", mp.bm_tube_ring((+2.44, 0.0, 0.0), 1.28, 1.00, 0.26, 20, "X"), brass, col, 0.0, sharp_angle_deg=45.0))
     parts.append(_part("Pmp_ClampIn", mp.bm_tube_ring((-1.52, 0.0, 0.0), 1.22, 1.10, 0.16, 20, "X"), iron, col, 0.0, sharp_angle_deg=45.0))
-    parts.append(_part("Pmp_ClampOut", mp.bm_tube_ring((+2.10, 0.0, 0.0), 1.22, 1.10, 0.16, 20, "X"), iron, col, 0.0, sharp_angle_deg=45.0))
+    parts.append(_part("Pmp_ClampOut", mp.bm_tube_ring((+2.10, 0.0, 0.0), 1.22, 1.10, 0.16, 20, "X"), brass, col, 0.0, sharp_angle_deg=45.0))
     mp.add_pipe_port_void_disc(parts, "Pmp_VoidIn", (-1.83, 0.0, 0.0), radius=1.02, normal_axis="-X", col=col, thickness=0.05, segments=20, mat_void=mats["M_FF_PortVoid"])
     mp.add_pipe_port_void_disc(parts, "Pmp_VoidOut", (+2.42, 0.0, 0.0), radius=1.02, normal_axis="+X", col=col, thickness=0.05, segments=20, mat_void=mats["M_FF_PortVoid"])
 

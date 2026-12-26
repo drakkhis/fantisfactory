@@ -59,12 +59,13 @@ def _add_hood_portal(
     sy: float,
     mats: dict[str, bpy.types.Material],
     col: bpy.types.Collection,
+    is_output: bool = False,
 ) -> None:
-    """Build 1.88 m interior-clear conveyor hood extending 12 cm past Input0/Output0 (Y = +-3.00)."""
+    """Build 1.88 m interior-clear conveyor hood extending 12 cm past Input0/Output0 (Y = +-3.00) (Input=Iron, Output=Brass)."""
     oak = mats["M_FF_WarmOak"]
     planks = mats["M_FF_TimberPlanks"]
     stone = mats["M_FF_RoughStone"]
-    iron = mats["M_FF_WroughtIron"]
+    frame_mat = mats["M_FF_Brass"] if is_output else mats["M_FF_WroughtIron"]
 
     y_center = sy * 2.70
     y_len = 0.84  # Spans [2.28, 3.12], 12 cm overlap past Y = +-3.00
@@ -92,7 +93,7 @@ def _add_hood_portal(
         mp.create_part(
             f"PortBedPlate_{tag}",
             mp.bm_box((0.0, sy * 2.66, 0.78), (1.88, y_len - 0.08, 0.14)),
-            iron,
+            frame_mat,
             col,
             0.0,
         )
@@ -111,7 +112,7 @@ def _add_hood_portal(
             mp.create_part(
                 f"PortCheek_{tag}_{sx}",
                 mp.bm_box((sx * 1.15, y_center, 1.42), (0.42, y_len, 1.48)),
-                oak,
+                frame_mat,
                 col,
                 0.015,
                 bevel_segments=1,
@@ -122,7 +123,7 @@ def _add_hood_portal(
             f"PortCheekStrap_{tag}_{sx}",
             (sx * 1.385, y_center, 1.40),
             (0.06, 0.44, 1.08),
-            iron,
+            frame_mat,
             col,
             rivet_count=2,
             rivet_axis="Z",
@@ -142,13 +143,13 @@ def _add_hood_portal(
         mp.create_part(
             f"PortLintel_{tag}",
             mp.bm_box((0.0, y_center, 1.98), (2.92, y_len + 0.08, 0.24)),
-            iron,
+            frame_mat,
             col,
             0.01,
             bevel_segments=1,
         )
     )
-    # Solid oak gable pediment + pitched dark-walnut portal gable cap + iron ridge strip
+    # Solid oak gable pediment + pitched dark-walnut portal gable cap + ridge strip
     parts.append(
         mp.create_part(
             f"PortHoodGable_{tag}",
@@ -173,7 +174,7 @@ def _add_hood_portal(
         mp.create_part(
             f"PortHoodRidge_{tag}",
             mp.bm_box((0.0, y_center, 2.57), (0.28, y_len + 0.20, 0.14)),
-            iron,
+            frame_mat,
             col,
             0.0,
         )
@@ -397,8 +398,8 @@ def build_guild_shaping_mill() -> int:
     parts.append(mp.create_part("CanopyIronCap", mp.bm_box((0.0, 0.0, 6.52), (0.38, 5.26, 0.14)), mat_iron, export_col, 0.0))
 
     # 3. Hooded Conveyor Portals at Input0 (Y = +3.00 -> +3.12) & Output0 (Y = -3.00 -> -3.12)
-    _add_hood_portal(parts, "In", +1.0, mats, export_col)
-    _add_hood_portal(parts, "Out", -1.0, mats, export_col)
+    _add_hood_portal(parts, "In", +1.0, mats, export_col, is_output=False)
+    _add_hood_portal(parts, "Out", -1.0, mats, export_col, is_output=True)
 
     # 4. Iron-Plated Feed Trough, Turned Rollers, Work Clamps & Central Anvil-Die Shaping Bed
     parts.append(mp.create_part("FeedBedOakFloor", mp.bm_box((0.0, 0.0, 0.78), (1.74, 6.08, 0.16)), mat_oak, export_col, 0.012, bevel_segments=1))
