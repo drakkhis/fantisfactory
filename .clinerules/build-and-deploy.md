@@ -52,3 +52,4 @@ Always read `AGENTS.md` and `.agents/skills/fantisfactory-asset-pipeline/SKILL.m
 - Never place non-`.uasset`/`.umap` files inside `FantisFactory/Content/`.
 - Never run `ficsit apply` (conflicts with SatisSwap `1.2.5`/`1.2.6` profile syncing).
 - Do NOT bump `FantisFactory/FantisFactory.uplugin`, commit, push, upload to `ficsit.app`, or post to Discord unless explicitly asked.
+- **Skip Git LFS on GitHub for now:** When explicitly asked to push to `origin`, always use `GIT_LFS_SKIP_PUSH=1 git push ...` (or `git push --no-verify ...`) and never run `git lfs push`, `git lfs pull`, or `git lfs fetch` against `origin`. Keep `.gitattributes` and local `.git/lfs/objects/` intact on disk, and distribute compiled `.smod` / `*Server.zip` releases via GitHub Releases.

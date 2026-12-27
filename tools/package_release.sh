@@ -8,14 +8,22 @@ source "${SCRIPT_DIR}/env.sh"
 ARCHIVE_SRC="${SML_ROOT}/Saved/ArchivedPlugins/FantisFactory"
 
 FORCE_OVERWRITE="${FANTIS_ALLOW_SMOD_OVERWRITE:-0}"
+SKIP_BUILD=0
 UAT_EXTRA_ARGS=()
 for arg in "$@"; do
   if [[ "${arg}" == "--force-overwrite" ]]; then
     FORCE_OVERWRITE=1
+  elif [[ "${arg}" == "--skip-build" ]]; then
+    SKIP_BUILD=1
   else
     UAT_EXTRA_ARGS+=("${arg}")
   fi
 done
+
+UAT_BUILD_ARGS=()
+if [[ "${SKIP_BUILD}" == "0" ]]; then
+  UAT_BUILD_ARGS+=("-build")
+fi
 
 echo "=== [1/3] Running C++20 unit tests & Python checks ==="
 "${REPO_ROOT}/tools/run_tests.sh"
@@ -32,7 +40,7 @@ WINE_MSVC_SHORT_DRIVE="s" \
   -serverconfig=Shipping \
   -utf8output \
   -DLCName=FantisFactory \
-  -build \
+  "${UAT_BUILD_ARGS[@]}" \
   -platform=Win64 \
   -server \
   -serverplatform=Win64+Linux \

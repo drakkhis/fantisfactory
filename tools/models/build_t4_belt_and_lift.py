@@ -414,9 +414,17 @@ def _parts_bottom(mats: dict[str, bpy.types.Material], col: bpy.types.Collection
         parts.append(_p(f"CBot_HoodFlange_{sy}", mp.bm_box((0.96, sy * 0.965, 0.60), (0.20, 0.21, 1.08)), brass, col, 0.01))
         parts.append(_p(f"CBot_Gear_{sy}", mp.bm_spur_gear((-0.05, sy * 0.96, 0.18), 0.30, 0.24, 0.12, 0.10, n_teeth=8, axis="Y"), gold, col))
         parts.append(_p(f"CBot_Pip_{sy}", mp.bm_cylinder((0.88, sy * 1.06, 0.92), 0.055, 0.05, 8, "Y"), cyan, col))
-    parts.append(_p("CBot_PortLintel", mp.bm_box((0.69, 0.0, 1.22), (0.78, 2.18, 0.16)), brass, col, 0.012))
-    parts.append(_p("CBot_PortCrest", mp.bm_box((0.92, 0.0, 1.34), (0.24, 1.98, 0.10)), gold, col, 0.008))
-    parts.append(_p("CBot_PortCap", mp.bm_box((0.27, 0.0, 1.41), (1.42, 2.04, 0.22)), iron, col, 0.018))
+    mp.add_lift_bottom_eye_slot_collar(
+        parts,
+        "CBot",
+        col,
+        mat_lintel=brass,
+        mat_wall=iron,
+        mat_inner=mahog,
+        mat_rim=brass,
+        mat_void=mats["M_FF_PortVoid"],
+    )
+    parts.append(_p("CBot_PortCrest", mp.bm_box((0.91, 0.0, 1.72), (0.18, 1.98, 0.08)), gold, col, 0.008))
     parts.append(_p("CBot_SprocketDrum", mp.bm_cylinder((-0.05, 0.0, -0.10), 0.24, 1.64, 14, "Y"), brass, col, 0.01))
     parts.append(_p("CBot_Axle", mp.bm_cylinder((-0.05, 0.0, -0.10), 0.09, 2.18, 10, "Y"), iron, col, 0.005))
     # Recessed matte-black void flush against inner BackArmor behind port opening (clear of X=-0.66 Shelf)
@@ -443,7 +451,17 @@ def _parts_top(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -
         parts.append(_p(f"CTop_HoodFlange_{sy}", mp.bm_box((0.96, sy * 0.965, 0.59), (0.20, 0.21, 1.14)), brass, col, 0.01))
         parts.append(_p(f"CTop_Gear_{sy}", mp.bm_spur_gear((-0.20, sy * 0.96, 1.09), 0.24, 0.19, 0.09, 0.10, n_teeth=8, axis="Y"), gold, col))
         parts.append(_p(f"CTop_Pip_{sy}", mp.bm_cylinder((0.88, sy * 1.06, 0.96), 0.055, 0.05, 8, "Y"), cyan, col))
-    parts.append(_p("CTop_PortSill", mp.bm_box((0.32, 0.0, -0.07), (1.52, 2.18, 0.18)), iron, col, 0.01))
+    mp.add_lift_top_eye_slot_collar(
+        parts,
+        "CTop",
+        col,
+        mat_sill=iron,
+        mat_wall=iron,
+        mat_inner=mahog,
+        mat_rim=brass,
+        mat_floor=iron,
+        mat_void=mats["M_FF_PortVoid"],
+    )
     parts.append(_p("CTop_SprocketDrum", mp.bm_cylinder((-0.20, 0.0, 1.09), 0.16, 1.66, 14, "Y"), brass, col, 0.01))
     parts.append(_p("CTop_Axle", mp.bm_cylinder((-0.20, 0.0, 1.09), 0.08, 2.18, 10, "Y"), iron, col, 0.005))
     mp.add_port_void_plane(parts, "CTop_PortVoid", (-0.75, 0.0, 0.58), 1.66, 1.12, "+X", col, thickness=0.04, mat_void=mats["M_FF_PortVoid"])
@@ -482,8 +500,8 @@ def _parts_bellow(mats: dict[str, bpy.types.Material], col: bpy.types.Collection
     parts = [
         _p("CBel_Floor", mp.bm_box((0.50, 0.0, -0.28), (1.00, 1.88, 0.20)), iron, col, 0.014),
         _p("CBel_Roof", mp.bm_box((0.50, 0.0, 1.38), (1.00, 1.88, 0.20)), brass, col, 0.014),
-        _p("CBel_Collar", mp.bm_box((0.50, 0.0, 0.55), (0.18, 2.00, 1.92)), gold, col, 0.012),
     ]
+    mp.add_lift_hollow_bellow_collar(parts, "CBel", col, gold, bevel_width=0.012)
     for sy in (-1.0, 1.0):
         parts.append(_p(f"CBel_Side_{sy}", mp.bm_box((0.50, sy * 0.88, 0.55), (1.00, 0.16, 1.46)), iron, col, 0.014))
     return parts
@@ -541,7 +559,7 @@ def _render_composite_lift_qa() -> None:
     _place(_parts_mid(2.00, mats, col), (0.0, 0.0, 2.00))
     _place(_parts_mid(2.00, mats, col), (0.0, 0.0, 4.00))
     _place(_parts_top(mats, col), (0.0, 0.0, 5.80))
-    for sz in (1.50, 3.10, 4.70):
+    for sz in (3.05, 4.45):
         _place(_parts_shelf(mats, col), (0.05, 0.0, sz))
 
     cam_loc = Vector((8.2, -7.8, 6.4))
@@ -567,7 +585,8 @@ def _render_composite_lift_qa() -> None:
 
 
 def main() -> int:
-    build_clockwork_belt()
+    if "--only-lift" not in sys.argv:
+        build_clockwork_belt()
     lift_specs = [
         ("SM_FF_ClockworkLift_Bottom", _parts_bottom, [("UCX_SM_FF_ClockworkLift_Bottom_01", (0.0, 0.0, 0.80), (2.10, 2.10, 2.86))]),
         ("SM_FF_ClockworkLift_Top", _parts_top, [("UCX_SM_FF_ClockworkLift_Top_01", (0.0, 0.0, 0.28), (2.10, 2.10, 2.86))]),

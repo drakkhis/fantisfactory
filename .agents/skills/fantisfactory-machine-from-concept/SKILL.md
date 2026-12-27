@@ -186,6 +186,8 @@ Wire the imported `/FantisFactory/...` mesh & `/FantisFactoryIcons/...` icons (a
 
 **Exit Gate:** `audit_single_machine.py --check-cooked` reports `0 FAIL` (strictly 5 `ShaderMapHash`es across all 4 cooked formats) and `./tools/check_env.sh` outputs `ALL CHECKS PASSED.`.
 
+- **Git / GitHub Push Note (Skip LFS for Now):** If explicitly asked to commit and push afterward, always bypass Git LFS uploads (`GIT_LFS_SKIP_PUSH=1 git push ...` or `git push --no-verify ...`; never run `git lfs push`/`pull`/`fetch` against `origin`), keep `.gitattributes` and local `.git/lfs/objects/` intact, and publish compiled `.smod`/`*Server.zip` builds via GitHub Releases.
+
 ---
 
 ## Phase 9 — In-Game Playtest Verification

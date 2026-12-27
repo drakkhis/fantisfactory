@@ -1,5 +1,18 @@
 # FantisFactory Changelog
 
+## [0.9.16] - 2026-12-27 (Beta)
+
+### Conveyor Lift Vertical Eye Slots & Hollow Bellows (Mk.1–Mk.6)
+- **Conveyor Lift Vertical Eye Slots (Mk.1–Mk.6):**
+  - Added framed `40 cm` deep recessed vertical eye slots with beveled 3-sided perimeter rims, twin mechanical guide cleats, inner throat cheeks, and matte-black `M_FF_PortVoid` shadow wells to both `_Bottom` and `_Top` housings across all 6 conveyor lift tiers (**Mk.1 Wooden Bucket Lift**, **Mk.2 Iron Chain Lift**, **Mk.3 Clockwork Lift**, **Mk.4 Runed Lift**, **Mk.5 Levitation Stream Lift**, and **Mk.6 Astral Light Lift**).
+  - Kept full vertical clearance around moving shelves (`X [-0.66, +0.64]`, `Y [-0.62, +0.62]`) and `Mid` rail/rune spines (`X <= -0.395`), and relocated Mk.3–Mk.6 top crests and Mk.6's Aurora beacon strictly onto the front rim lip so carried items emerge and enter smoothly without passing through solid covers.
+- **Hollow Conveyor Lift Bellows (Mk.1–Mk.6):**
+  - Replaced solid interior collar slabs across all 6 `SM_FF_*Lift_Bellow` meshes with hollow 4-sided perimeter collar frames (`add_lift_hollow_bellow_collar`), matching vanilla `ConveyorLift_Connector` open-through horizontal clearance while extending `_Top` lower eye-slot collars to cleanly cover the bellow lower rim.
+- **Build Menu Lift Icons (`FantisFactoryIcons v1.2.6`):**
+  - Regenerated and parity-audited all 6 composite lift icons across Standard (`256`/`512`), High-Contrast (`T_Icon_HC_*`), and Monochrome (`T_Icon_Mono_*`) variants to reflect the open vertical eye slots.
+- **Build & Packaging Tooling:**
+  - Added `--skip-build` to `tools/package_release.sh` for asset-only multi-target repacks.
+
 ## [0.9.15] - 2026-12-26 (Beta)
 
 ### Sign Designer Auto-Fill Text Button, Auto-Fill on Icon Change & Fantasy Icon Name Sync

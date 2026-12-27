@@ -1351,6 +1351,369 @@ def add_pipe_port_void_disc(
     return obj
 
 
+def _resolve_port_void_mat(mat_void: bpy.types.Material | None) -> bpy.types.Material:
+    mat = mat_void or bpy.data.materials.get("M_FF_PortVoid")
+    if mat is None:
+        bc, nx, orm = toolkit.CUSTOM_STARTER_MATERIALS["M_FF_PortVoid"]
+        mat = toolkit._build_pbr_material_from_paths("M_FF_PortVoid", bc, nx, orm)
+    return mat
+
+
+def add_lift_bottom_eye_slot_collar(
+    parts: list[bpy.types.Object],
+    prefix: str,
+    col: bpy.types.Collection,
+    mat_lintel: bpy.types.Material,
+    mat_wall: bpy.types.Material,
+    mat_inner: bpy.types.Material,
+    mat_rim: bpy.types.Material,
+    mat_void: bpy.types.Material | None = None,
+    *,
+    x_back_outer: float = -0.44,
+    z_mouth_top: float = 1.14,
+    outer_y: float = 1.03,
+    bevel_segments: int = 1,
+) -> None:
+    """Build a 40 cm deep framed vertical eye-slot throat above a conveyor lift's
+    Bottom front mouth so shelves and items emerge from recessed dark shadow rather
+    than clipping through a solid flat top cover."""
+    void_m = _resolve_port_void_mat(mat_void)
+    inner_y = outer_y - 0.14
+
+    # Front mouth lintel stopping cleanly at X=+0.76 (12 cm clear of moving shelf)
+    parts.append(
+        create_part(
+            f"{prefix}_PortLintel",
+            bm_box((0.92, 0.0, z_mouth_top + 0.08), (0.32, 2.18, 0.16)),
+            mat_lintel,
+            col,
+            bevel_width=0.012,
+            bevel_segments=bevel_segments,
+        )
+    )
+    # Recessed matte-black eye-slot floor (Z_bot = z_mouth_top + 0.06 > z_mouth_top -> no light leak)
+    parts.append(
+        create_part(
+            f"{prefix}_EyeSlotVoid",
+            bm_box((0.0, 0.0, z_mouth_top + 0.10), (1.58, inner_y * 2.0, 0.08)),
+            void_m,
+            col,
+            bevel_width=0.0,
+            smooth=False,
+        )
+    )
+    # Front coaming wall tucked cleanly between outer side walls (zero coplanar outer faces)
+    parts.append(
+        create_part(
+            f"{prefix}_SlotFrontWall",
+            bm_box((0.90, 0.0, z_mouth_top + 0.30), (0.26, inner_y * 2.0, 0.28)),
+            mat_wall,
+            col,
+            bevel_width=0.014,
+            bevel_segments=bevel_segments,
+        )
+    )
+    # Proud beveled front rim lip framing the front edge of the eye slot
+    parts.append(
+        create_part(
+            f"{prefix}_SlotRimFront",
+            bm_box((0.91, 0.0, z_mouth_top + 0.49), (0.34, 2.16, 0.10)),
+            mat_rim,
+            col,
+            bevel_width=0.012,
+            bevel_segments=bevel_segments,
+        )
+    )
+
+    sx_bridge = 0.76 - x_back_outer
+    cx_bridge = 0.5 * (x_back_outer + 0.76)
+    sx_outer = 1.04 - x_back_outer
+    cx_outer = 0.5 * (x_back_outer + 1.04)
+    sx_rim_ext = -0.36 - x_back_outer
+    cx_rim_ext = 0.5 * (x_back_outer - 0.36)
+    sy_inner_cheek = inner_y - 0.76
+    cy_inner_cheek = 0.5 * (0.76 + inner_y)
+    sy_rim_ext = 1.08 - inner_y
+    cy_rim_ext = 0.5 * (inner_y + 1.08)
+
+    for sy in (-1.0, 1.0):
+        tag = f"{sy:+.0f}"
+        parts.append(
+            create_part(
+                f"{prefix}_SlotSideBridge_{tag}",
+                bm_box((cx_bridge, sy * (inner_y + 0.07), z_mouth_top + 0.08), (sx_bridge, 0.14, 0.16)),
+                mat_wall,
+                col,
+                bevel_width=0.014,
+                bevel_segments=bevel_segments,
+            )
+        )
+        parts.append(
+            create_part(
+                f"{prefix}_SlotOuterSide_{tag}",
+                bm_box((cx_outer, sy * (inner_y + 0.07), z_mouth_top + 0.30), (sx_outer, 0.14, 0.28)),
+                mat_wall,
+                col,
+                bevel_width=0.014,
+                bevel_segments=bevel_segments,
+            )
+        )
+        parts.append(
+            create_part(
+                f"{prefix}_SlotInnerCheek_{tag}",
+                bm_box((0.205, sy * cy_inner_cheek, z_mouth_top + 0.29), (1.13, sy_inner_cheek, 0.30)),
+                mat_inner,
+                col,
+                bevel_width=0.008,
+                bevel_segments=bevel_segments,
+            )
+        )
+        parts.append(
+            create_part(
+                f"{prefix}_SlotRimSide_{tag}",
+                bm_box((0.19, sy * 0.91, z_mouth_top + 0.49), (1.10, 0.34, 0.10)),
+                mat_rim,
+                col,
+                bevel_width=0.012,
+                bevel_segments=bevel_segments,
+            )
+        )
+        parts.append(
+            create_part(
+                f"{prefix}_SlotRimOuterExt_{tag}",
+                bm_box((cx_rim_ext, sy * cy_rim_ext, z_mouth_top + 0.49), (sx_rim_ext, sy_rim_ext, 0.10)),
+                mat_rim,
+                col,
+                bevel_width=0.012,
+                bevel_segments=bevel_segments,
+            )
+        )
+        parts.append(
+            create_part(
+                f"{prefix}_SlotCleat_{tag}",
+                bm_box((0.77, sy * 0.42, z_mouth_top + 0.49), (0.08, 0.12, 0.12)),
+                mat_lintel,
+                col,
+                bevel_width=0.005,
+                bevel_segments=bevel_segments,
+            )
+        )
+
+
+def add_lift_top_eye_slot_collar(
+    parts: list[bpy.types.Object],
+    prefix: str,
+    col: bpy.types.Collection,
+    mat_sill: bpy.types.Material,
+    mat_wall: bpy.types.Material,
+    mat_inner: bpy.types.Material,
+    mat_rim: bpy.types.Material,
+    mat_floor: bpy.types.Material,
+    mat_void: bpy.types.Material | None = None,
+    *,
+    x_back_outer: float = -0.44,
+    z_mouth_bot: float = 0.02,
+    z_cheek_bot: float | None = None,
+    outer_y: float = 1.03,
+    bevel_segments: int = 1,
+) -> None:
+    """Build a 40 cm deep framed vertical eye-slot throat beneath a conveyor lift's
+    Top front mouth so ascending shelves and items enter recessed dark shadow cleanly
+    while keeping the front mouth floor solid and covering the Bellow lower edge."""
+    void_m = _resolve_port_void_mat(mat_void)
+    inner_y = outer_y - 0.14
+    z_bridge_top = z_cheek_bot if z_cheek_bot is not None else z_mouth_bot
+
+    # Front port sill bar stopping cleanly at X=+0.76 (12 cm clear of moving shelf)
+    parts.append(
+        create_part(
+            f"{prefix}_PortSillFront",
+            bm_box((0.92, 0.0, z_mouth_bot - 0.09), (0.32, 2.18, 0.18)),
+            mat_sill,
+            col,
+            bevel_width=0.010,
+            bevel_segments=bevel_segments,
+        )
+    )
+    # Solid interior floor for the Top front conveyor mouth (Z in [z_mouth_bot - 0.06, z_mouth_bot])
+    parts.append(
+        create_part(
+            f"{prefix}_MouthFloor",
+            bm_box((-0.01, 0.0, z_mouth_bot - 0.03), (1.56, inner_y * 2.0, 0.06)),
+            mat_floor,
+            col,
+            bevel_width=0.006,
+            bevel_segments=bevel_segments,
+        )
+    )
+    # Recessed matte-black eye-slot ceiling (separated by 2 cm below MouthFloor -> zero coplanar faces)
+    parts.append(
+        create_part(
+            f"{prefix}_EyeSlotVoid",
+            bm_box((0.0, 0.0, z_mouth_bot - 0.12), (1.58, inner_y * 2.0, 0.08)),
+            void_m,
+            col,
+            bevel_width=0.0,
+            smooth=False,
+        )
+    )
+    # Front coaming wall tucked cleanly between outer side walls
+    parts.append(
+        create_part(
+            f"{prefix}_SlotFrontWall",
+            bm_box((0.90, 0.0, z_mouth_bot - 0.32), (0.26, inner_y * 2.0, 0.28)),
+            mat_wall,
+            col,
+            bevel_width=0.014,
+            bevel_segments=bevel_segments,
+        )
+    )
+    # Proud beveled lower front rim lip
+    parts.append(
+        create_part(
+            f"{prefix}_SlotRimFront",
+            bm_box((0.91, 0.0, z_mouth_bot - 0.51), (0.34, 2.16, 0.10)),
+            mat_rim,
+            col,
+            bevel_width=0.012,
+            bevel_segments=bevel_segments,
+        )
+    )
+
+    sx_bridge = 0.76 - x_back_outer
+    cx_bridge = 0.5 * (x_back_outer + 0.76)
+    sz_bridge = z_bridge_top - (z_mouth_bot - 0.18)
+    cz_bridge = 0.5 * (z_bridge_top + (z_mouth_bot - 0.18))
+    sx_outer = 1.04 - x_back_outer
+    cx_outer = 0.5 * (x_back_outer + 1.04)
+    sx_rim_ext = -0.36 - x_back_outer
+    cx_rim_ext = 0.5 * (x_back_outer - 0.36)
+    sy_inner_cheek = inner_y - 0.76
+    cy_inner_cheek = 0.5 * (0.76 + inner_y)
+    sy_rim_ext = 1.08 - inner_y
+    cy_rim_ext = 0.5 * (inner_y + 1.08)
+
+    for sy in (-1.0, 1.0):
+        tag = f"{sy:+.0f}"
+        parts.append(
+            create_part(
+                f"{prefix}_SlotSideBridge_{tag}",
+                bm_box((cx_bridge, sy * (inner_y + 0.07), cz_bridge), (sx_bridge, 0.14, sz_bridge)),
+                mat_wall,
+                col,
+                bevel_width=0.014,
+                bevel_segments=bevel_segments,
+            )
+        )
+        parts.append(
+            create_part(
+                f"{prefix}_SlotOuterSide_{tag}",
+                bm_box((cx_outer, sy * (inner_y + 0.07), z_mouth_bot - 0.32), (sx_outer, 0.14, 0.28)),
+                mat_wall,
+                col,
+                bevel_width=0.014,
+                bevel_segments=bevel_segments,
+            )
+        )
+        parts.append(
+            create_part(
+                f"{prefix}_SlotInnerCheek_{tag}",
+                bm_box((0.205, sy * cy_inner_cheek, z_mouth_bot - 0.31), (1.13, sy_inner_cheek, 0.30)),
+                mat_inner,
+                col,
+                bevel_width=0.008,
+                bevel_segments=bevel_segments,
+            )
+        )
+        parts.append(
+            create_part(
+                f"{prefix}_SlotRimSide_{tag}",
+                bm_box((0.19, sy * 0.91, z_mouth_bot - 0.51), (1.10, 0.34, 0.10)),
+                mat_rim,
+                col,
+                bevel_width=0.012,
+                bevel_segments=bevel_segments,
+            )
+        )
+        parts.append(
+            create_part(
+                f"{prefix}_SlotRimOuterExt_{tag}",
+                bm_box((cx_rim_ext, sy * cy_rim_ext, z_mouth_bot - 0.51), (sx_rim_ext, sy_rim_ext, 0.10)),
+                mat_rim,
+                col,
+                bevel_width=0.012,
+                bevel_segments=bevel_segments,
+            )
+        )
+        parts.append(
+            create_part(
+                f"{prefix}_SlotCleat_{tag}",
+                bm_box((0.77, sy * 0.42, z_mouth_bot - 0.51), (0.08, 0.12, 0.12)),
+                mat_sill,
+                col,
+                bevel_width=0.005,
+                bevel_segments=bevel_segments,
+            )
+        )
+
+
+def add_lift_hollow_bellow_collar(
+    parts: list[bpy.types.Object],
+    prefix: str,
+    col: bpy.types.Collection,
+    mat_collar: bpy.types.Material,
+    *,
+    x_center: float = 0.50,
+    x_thick: float = 0.18,
+    outer_y: float = 1.00,
+    inner_y: float = 0.82,
+    z_bot: float = -0.41,
+    z_top: float = 1.51,
+    inner_z_bot: float = -0.19,
+    inner_z_top: float = 1.29,
+    bevel_width: float = 0.012,
+    bevel_segments: int = 1,
+) -> None:
+    """Build a hollow 4-sided perimeter collar ring around a conveyor lift bellow
+    so the interior tunnel bore (|Y| <= 0.80, Z in [-0.18, +1.28]) remains 100% open
+    through like vanilla ConveyorLift_Connector."""
+    parts.append(
+        create_part(
+            f"{prefix}_CollarTop",
+            bm_box((x_center, 0.0, 0.5 * (inner_z_top + z_top)), (x_thick, outer_y * 2.0, z_top - inner_z_top)),
+            mat_collar,
+            col,
+            bevel_width=bevel_width,
+            bevel_segments=bevel_segments,
+        )
+    )
+    parts.append(
+        create_part(
+            f"{prefix}_CollarBot",
+            bm_box((x_center, 0.0, 0.5 * (z_bot + inner_z_bot)), (x_thick, outer_y * 2.0, inner_z_bot - z_bot)),
+            mat_collar,
+            col,
+            bevel_width=bevel_width,
+            bevel_segments=bevel_segments,
+        )
+    )
+    side_y_thick = outer_y - inner_y
+    side_y_mid = 0.5 * (inner_y + outer_y)
+    side_z_span = inner_z_top - inner_z_bot
+    side_z_mid = 0.5 * (inner_z_bot + inner_z_top)
+    for sy in (-1.0, 1.0):
+        parts.append(
+            create_part(
+                f"{prefix}_CollarSide_{sy:+.0f}",
+                bm_box((x_center, sy * side_y_mid, side_z_mid), (x_thick, side_y_thick, side_z_span)),
+                mat_collar,
+                col,
+                bevel_width=bevel_width,
+                bevel_segments=bevel_segments,
+            )
+        )
+
+
 def add_gable_roof_details(
     parts: list[bpy.types.Object],
     prefix: str,

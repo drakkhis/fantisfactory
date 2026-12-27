@@ -105,8 +105,16 @@ def _parts_bottom(mats: dict[str, bpy.types.Material], col: bpy.types.Collection
         parts.append(mp.create_part(f"Bot_Bearing_{sy}", mp.bm_cylinder((-0.05, sy * 0.90, -0.10), 0.14, 0.12, 18, "Y"), copper, col, 0.008))
         for rz in (0.26, 0.60, 0.94):
             parts.append(mp.create_part(f"Bot_BracketRivet_{sy}_{rz:.2f}", mp.bm_cylinder((0.96, sy * 1.072, rz), 0.024, 0.016, 8, "Y"), iron, col, 0.003))
-    parts.append(mp.create_part("Bot_PortLintel", mp.bm_box((0.69, 0.0, 1.22), (0.78, 2.18, 0.16)), iron, col, 0.012))
-    parts.append(mp.create_part("Bot_PortCap", mp.bm_box((0.27, 0.0, 1.41), (1.42, 2.04, 0.22)), oak, col, 0.02))
+    mp.add_lift_bottom_eye_slot_collar(
+        parts,
+        "Bot",
+        col,
+        mat_lintel=iron,
+        mat_wall=oak,
+        mat_inner=planks,
+        mat_rim=iron,
+        mat_void=mats.get("M_FF_PortVoid"),
+    )
     parts.append(mp.create_part("Bot_LowerRoller", mp.bm_cylinder((-0.05, 0.0, -0.10), 0.24, 1.64, 24, "Y"), copper, col, 0.01))
     parts.append(mp.create_part("Bot_Axle", mp.bm_cylinder((-0.05, 0.0, -0.10), 0.09, 2.18, 16, "Y"), iron, col, 0.006))
     mp.add_port_void_plane(parts, "Bot_PortVoid", (-0.75, 0.0, 0.58), 1.66, 1.12, "+X", col, thickness=0.04, mat_void=mats.get("M_FF_PortVoid"))
@@ -129,7 +137,17 @@ def _parts_top(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -
         parts.append(mp.create_part(f"Top_Bearing_{sy}", mp.bm_cylinder((-0.20, sy * 0.90, 1.09), 0.13, 0.12, 18, "Y"), copper, col, 0.008))
         for rz in (0.24, 0.59, 0.94):
             parts.append(mp.create_part(f"Top_PortRivet_{sy}_{rz:.2f}", mp.bm_cylinder((0.96, sy * 1.072, rz), 0.024, 0.016, 8, "Y"), iron, col, 0.003))
-    parts.append(mp.create_part("Top_PortSill", mp.bm_box((0.32, 0.0, -0.07), (1.52, 2.18, 0.18)), iron, col, 0.01))
+    mp.add_lift_top_eye_slot_collar(
+        parts,
+        "Top",
+        col,
+        mat_sill=iron,
+        mat_wall=oak,
+        mat_inner=planks,
+        mat_rim=iron,
+        mat_floor=oak,
+        mat_void=mats.get("M_FF_PortVoid"),
+    )
     parts.append(mp.create_part("Top_HeadPulley", mp.bm_cylinder((-0.20, 0.0, 1.09), 0.16, 1.66, 24, "Y"), copper, col, 0.012))
     parts.append(mp.create_part("Top_Axle", mp.bm_cylinder((-0.20, 0.0, 1.09), 0.08, 2.18, 16, "Y"), iron, col, 0.006))
     mp.add_port_void_plane(parts, "Top_PortVoid", (-0.75, 0.0, 0.58), 1.66, 1.12, "+X", col, thickness=0.04, mat_void=mats.get("M_FF_PortVoid"))
@@ -154,13 +172,13 @@ def _parts_mid(height: float, mats: dict[str, bpy.types.Material], col: bpy.type
 
 
 def _parts_bellow(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
-    """Connector sleeve: X in [0.00, +1.00], Y in [-1.00, +1.00], Z in [-0.41, +1.51]. Collar proud on all faces."""
+    """Connector sleeve: X in [0.00, +1.00], Y in [-1.00, +1.00], Z in [-0.41, +1.51]. Hollow collar open through."""
     oak, iron = mats["M_FF_WarmOak"], mats["M_FF_WroughtIron"]
     parts = [
         mp.create_part("Bel_Floor", mp.bm_box((0.50, 0.0, -0.28), (1.00, 1.88, 0.20)), oak, col, 0.015),
         mp.create_part("Bel_Roof", mp.bm_box((0.50, 0.0, 1.38), (1.00, 1.88, 0.20)), oak, col, 0.015),
-        mp.create_part("Bel_Collar", mp.bm_box((0.50, 0.0, 0.55), (0.18, 2.00, 1.92)), iron, col, 0.012),
     ]
+    mp.add_lift_hollow_bellow_collar(parts, "Bel", col, iron, bevel_width=0.012)
     for sy in (-1.0, 1.0):
         parts.append(mp.create_part(f"Bel_SideWall_{sy}", mp.bm_box((0.50, sy * 0.88, 0.55), (1.00, 0.16, 1.46)), oak, col, 0.015))
     return parts
@@ -197,7 +215,7 @@ def _render_composite_lift_icon() -> None:
     _place(_parts_mid(2.00, mats, col), (0.0, 0.0, 2.00))
     _place(_parts_mid(2.00, mats, col), (0.0, 0.0, 4.00))
     _place(_parts_top(mats, col), (0.0, 0.0, 5.80))
-    for sz in (1.50, 3.10, 4.70):
+    for sz in (3.05, 4.45):
         _place(_parts_shelf(mats, col), (0.05, 0.0, sz))
 
     cam = bpy.data.objects.get("Studio_Icon_Camera")

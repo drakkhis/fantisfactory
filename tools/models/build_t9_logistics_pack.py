@@ -343,11 +343,22 @@ def _al_bottom(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -
         parts.append(_p(f"ALBot_SideRune_{sy:+.0f}", mp.bm_box((0.26, sy * 1.07, 0.62), (0.80, 0.05, 0.18)), void_g, col, 0.006))
         parts.append(_p(f"ALBot_SideGem_{sy:+.0f}", mp.bm_octa_crystal((0.97, sy * 1.10, 0.96), 0.10, 0.22), star, col, 0.0, smooth=False))
         parts.append(_p(f"ALBot_CollarKnob_{sy:+.0f}", mp.bm_cylinder((0.26, sy * 1.07, 0.24), 0.16, 0.08, 10, "Y"), brass, col, 0.008))
-    parts.append(_p("ALBot_HoodLintel", mp.bm_box((0.68, 0.0, 1.24), (0.76, 2.18, 0.16)), gold, col, 0.012))
-    parts.append(_p("ALBot_HoodCap", mp.bm_box((0.27, 0.0, 1.44), (1.40, 2.04, 0.20)), basalt, col, 0.016))
-    # Fixed bm_frustum half-extents: hx0=0.22, hy0=0.98 -> hx1=0.12, hy1=0.68
-    parts.append(_p("ALBot_HoodCrest", mp.bm_frustum(1.56, 1.78, 0.24, 0.98, 0.12, 0.72, cx=0.72, cy=0.0), mithril, col, 0.010))
-    parts.append(_p("ALBot_CrownBeacon", mp.bm_octa_crystal((0.72, 0.0, 1.94), 0.12, 0.26), aurora, col, 0.0, smooth=False))
+    mp.add_lift_bottom_eye_slot_collar(
+        parts,
+        "ALBot",
+        col,
+        mat_lintel=gold,
+        mat_wall=basalt,
+        mat_inner=mithril,
+        mat_rim=gold,
+        mat_void=void_m,
+        x_back_outer=-0.47,
+        z_mouth_top=1.13,
+        outer_y=1.05,
+    )
+    # Sleek front-rim crest & beacon strictly over the front rim (X >= +0.78, clear of eye slot)
+    parts.append(_p("ALBot_HoodCrest", mp.bm_frustum(1.67, 1.83, 0.13, 0.96, 0.07, 0.72, cx=0.91, cy=0.0), mithril, col, 0.010))
+    parts.append(_p("ALBot_CrownBeacon", mp.bm_octa_crystal((0.91, 0.0, 1.95), 0.09, 0.22), aurora, col, 0.0, smooth=False))
     mp.add_port_void_plane(parts, "ALBot_PortVoid", (-0.74, 0.0, 0.58), 1.64, 1.10, "+X", col, thickness=0.04, mat_void=void_m)
     _check_budget("SM_FF_AstralLightLift_Bottom", parts)
     return parts
@@ -374,7 +385,6 @@ def _al_top(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> l
         _p("ALTop_RoofPlate", mp.bm_box((0.0, 0.0, 1.80), (1.54, 1.54, 0.08)), mithril, col, 0.010),
         _p("ALTop_HaloRing", mp.bm_tube_ring((0.0, 0.0, 1.98), 0.72, 0.56, 0.08, 20, "Z"), aurora, col, 0.008),
         _p("ALTop_FinialGem", mp.bm_octa_crystal((0.0, 0.0, 2.12), 0.22, 0.52), star, col, 0.0, smooth=False),
-        _p("ALTop_PortSill", mp.bm_box((0.32, 0.0, -0.07), (1.48, 2.18, 0.18)), mithril, col, 0.012),
         _p("ALTop_SillTrim", mp.bm_box((1.07, 0.0, -0.05), (0.08, 2.02, 0.10)), gold, col, 0.008),
     ]
     for sy in (-1.0, 1.0):
@@ -384,6 +394,21 @@ def _al_top(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> l
         parts.append(_p(f"ALTop_Rune_{sy:+.0f}", mp.bm_box((0.26, sy * 1.07, 0.60), (0.80, 0.05, 0.18)), void_g, col, 0.006))
         parts.append(_p(f"ALTop_Gem_{sy:+.0f}", mp.bm_octa_crystal((0.97, sy * 1.10, 0.96), 0.10, 0.22), star, col, 0.0, smooth=False))
         parts.append(_p(f"ALTop_FocusRing_{sy:+.0f}", mp.bm_cylinder((0.26, sy * 1.07, 0.26), 0.16, 0.08, 10, "Y"), brass, col, 0.008))
+    mp.add_lift_top_eye_slot_collar(
+        parts,
+        "ALTop",
+        col,
+        mat_sill=mithril,
+        mat_wall=basalt,
+        mat_inner=mithril,
+        mat_rim=gold,
+        mat_floor=basalt,
+        mat_void=void_m,
+        x_back_outer=-0.47,
+        z_mouth_bot=0.04,
+        z_cheek_bot=0.06,
+        outer_y=1.05,
+    )
     mp.add_port_void_plane(parts, "ALTop_PortVoid", (-0.74, 0.0, 0.58), 1.64, 1.10, "+X", col, thickness=0.04, mat_void=void_m)
     _check_budget("SM_FF_AstralLightLift_Top", parts)
     return parts
@@ -422,11 +447,12 @@ def _al_bellow(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -
     parts = [
         _p("ALBel_Floor", mp.bm_box((0.50, 0.0, -0.28), (1.00, 1.88, 0.20)), basalt, col, 0.014),
         _p("ALBel_Roof", mp.bm_box((0.50, 0.0, 1.38), (1.00, 1.88, 0.20)), mithril, col, 0.014),
-        _p("ALBel_GoldCollar", mp.bm_box((0.50, 0.0, 0.55), (0.18, 2.00, 1.92)), gold, col, 0.012),
-        _p("ALBel_AuroraBand", mp.bm_box((0.50, 0.0, 0.55), (0.24, 2.04, 1.48)), aurora, col, 0.006),
+        _p("ALBel_AuroraTop", mp.bm_box((0.50, 0.0, 1.52), (0.24, 1.88, 0.04)), aurora, col, 0.006),
     ]
+    mp.add_lift_hollow_bellow_collar(parts, "ALBel_Gold", col, gold, bevel_width=0.012)
     for sy in (-1.0, 1.0):
         parts.append(_p(f"ALBel_Side_{sy:+.0f}", mp.bm_box((0.50, sy * 0.88, 0.55), (1.00, 0.16, 1.46)), mithril, col, 0.014))
+        parts.append(_p(f"ALBel_AuroraSide_{sy:+.0f}", mp.bm_box((0.50, sy * 1.01, 0.55), (0.24, 0.04, 1.38)), aurora, col, 0.006))
     _check_budget("SM_FF_AstralLightLift_Bellow", parts)
     return parts
 
@@ -487,7 +513,7 @@ def _render_composite_lift_qa() -> None:
     _place(_al_mid(2.00, mats, col), (0.0, 0.0, 2.00))
     _place(_al_mid(2.00, mats, col), (0.0, 0.0, 4.00))
     _place(_al_top(mats, col), (0.0, 0.0, 5.80))
-    for sz in (1.50, 3.10, 4.70):
+    for sz in (3.05, 4.45):
         _place(_al_shelf(mats, col), (0.05, 0.0, sz))
 
     cam_loc = Vector((8.2, -7.8, 6.4))
@@ -517,7 +543,8 @@ def _render_composite_lift_qa() -> None:
 
 
 def main() -> int:
-    build_astral_conduit_belt()
+    if "--only-lift" not in sys.argv:
+        build_astral_conduit_belt()
     lift_specs = [
         ("SM_FF_AstralLightLift_Bottom", _al_bottom, [("UCX_SM_FF_AstralLightLift_Bottom_01", (0.0, 0.0, 0.80), (2.10, 2.10, 2.86))]),
         ("SM_FF_AstralLightLift_Top", _al_top, [("UCX_SM_FF_AstralLightLift_Top_01", (0.0, 0.0, 0.28), (2.10, 2.10, 2.86))]),

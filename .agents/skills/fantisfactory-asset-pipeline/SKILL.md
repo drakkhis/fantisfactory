@@ -152,3 +152,7 @@ Always execute in this exact order after generating any new tier or revising ass
 4. **Local Playtest Deploy & Env Sanity Check:**
    - `./tools/deploy_local.sh` (deploys `FantisFactory`, `FantisFactoryMedia`, `FantisFactoryIcons`, and `HudItemTooltips` to BOTH SatisSwap `/home/drakkhis/.local/share/SatisSwap/profiles/FanyisFactory Testing/` AND `Game/FactoryGame/Mods/`)
    - `./tools/check_env.sh` (`ALL CHECKS PASSED.`)
+5. **Git & GitHub Push Policy (Skip Git LFS for Now):**
+   - Do **not** run `git lfs push`, `git lfs pull`, or `git lfs fetch` against `origin` (`drakkhis/fantisfactory`) — GitHub LFS uploads are intentionally skipped for now.
+   - When explicitly asked to push commits or tags to GitHub, always run **`GIT_LFS_SKIP_PUSH=1 git push ...`** (or **`git push --no-verify ...`**) so only code, scripts, manifests, docs, and LFS pointer stubs are pushed while keeping `.gitattributes` and local `.git/lfs/objects/` intact on disk.
+   - Ship compiled `.smod` packs and lightweight `*Server.zip` archives via **GitHub Releases** (`gh release create`/`upload`), not Git LFS.

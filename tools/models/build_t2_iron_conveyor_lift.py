@@ -101,8 +101,16 @@ def _parts_bottom(mats: dict[str, bpy.types.Material], col: bpy.types.Collection
         parts.append(mp.create_part(f"IBot_BearingCap_{sy}", mp.bm_cylinder((-0.05, sy * 0.90, -0.10), 0.15, 0.12, 16, "Y"), brass, col, 0.008, bevel_segments=1))
         for rz in (0.26, 0.60, 0.94):
             parts.append(mp.create_part(f"IBot_Rivet_{sy}_{rz:.2f}", mp.bm_cylinder((0.96, sy * 1.072, rz), 0.024, 0.016, 8, "Y"), steel, col, 0.003, bevel_segments=1))
-    parts.append(mp.create_part("IBot_PortLintel", mp.bm_box((0.69, 0.0, 1.22), (0.78, 2.18, 0.16)), iron, col, 0.012, bevel_segments=1))
-    parts.append(mp.create_part("IBot_PortCap", mp.bm_box((0.27, 0.0, 1.41), (1.42, 2.04, 0.22)), iron, col, 0.018, bevel_segments=1))
+    mp.add_lift_bottom_eye_slot_collar(
+        parts,
+        "IBot",
+        col,
+        mat_lintel=iron,
+        mat_wall=iron,
+        mat_inner=steel,
+        mat_rim=steel,
+        mat_void=mats.get("M_FF_PortVoid"),
+    )
     parts.append(mp.create_part("IBot_SprocketDrum", mp.bm_cylinder((-0.05, 0.0, -0.10), 0.24, 1.64, 20, "Y"), steel, col, 0.01, bevel_segments=1))
     parts.append(mp.create_part("IBot_Axle", mp.bm_cylinder((-0.05, 0.0, -0.10), 0.09, 2.18, 12, "Y"), iron, col, 0.005, bevel_segments=1))
     mp.add_port_void_plane(parts, "IBot_PortVoid", (-0.75, 0.0, 0.58), 1.66, 1.12, "+X", col, thickness=0.04, mat_void=mats.get("M_FF_PortVoid"))
@@ -124,7 +132,17 @@ def _parts_top(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -
         parts.append(mp.create_part(f"ITop_Bearing_{sy}", mp.bm_cylinder((-0.20, sy * 0.90, 1.09), 0.13, 0.12, 16, "Y"), brass, col, 0.008, bevel_segments=1))
         for rz in (0.24, 0.59, 0.94):
             parts.append(mp.create_part(f"ITop_Rivet_{sy}_{rz:.2f}", mp.bm_cylinder((0.96, sy * 1.072, rz), 0.024, 0.016, 8, "Y"), steel, col, 0.003, bevel_segments=1))
-    parts.append(mp.create_part("ITop_PortSill", mp.bm_box((0.32, 0.0, -0.07), (1.52, 2.18, 0.18)), iron, col, 0.01, bevel_segments=1))
+    mp.add_lift_top_eye_slot_collar(
+        parts,
+        "ITop",
+        col,
+        mat_sill=iron,
+        mat_wall=iron,
+        mat_inner=steel,
+        mat_rim=steel,
+        mat_floor=iron,
+        mat_void=mats.get("M_FF_PortVoid"),
+    )
     parts.append(mp.create_part("ITop_SprocketDrum", mp.bm_cylinder((-0.20, 0.0, 1.09), 0.16, 1.66, 20, "Y"), steel, col, 0.01, bevel_segments=1))
     parts.append(mp.create_part("ITop_Axle", mp.bm_cylinder((-0.20, 0.0, 1.09), 0.08, 2.18, 12, "Y"), iron, col, 0.005, bevel_segments=1))
     mp.add_port_void_plane(parts, "ITop_PortVoid", (-0.75, 0.0, 0.58), 1.66, 1.12, "+X", col, thickness=0.04, mat_void=mats.get("M_FF_PortVoid"))
@@ -160,8 +178,8 @@ def _parts_bellow(mats: dict[str, bpy.types.Material], col: bpy.types.Collection
     parts = [
         mp.create_part("IBel_Floor", mp.bm_box((0.50, 0.0, -0.28), (1.00, 1.88, 0.20)), iron, col, 0.014, bevel_segments=1),
         mp.create_part("IBel_Roof", mp.bm_box((0.50, 0.0, 1.38), (1.00, 1.88, 0.20)), iron, col, 0.014, bevel_segments=1),
-        mp.create_part("IBel_Collar", mp.bm_box((0.50, 0.0, 0.55), (0.18, 2.00, 1.92)), steel, col, 0.012, bevel_segments=1),
     ]
+    mp.add_lift_hollow_bellow_collar(parts, "IBel", col, steel, bevel_width=0.012)
     for sy in (-1.0, 1.0):
         parts.append(mp.create_part(f"IBel_Side_{sy}", mp.bm_box((0.50, sy * 0.88, 0.55), (1.00, 0.16, 1.46)), iron, col, 0.014, bevel_segments=1))
     return parts
@@ -197,7 +215,7 @@ def _render_composite_lift_icon() -> None:
     _place(_parts_mid(2.00, mats, col), (0.0, 0.0, 2.00))
     _place(_parts_mid(2.00, mats, col), (0.0, 0.0, 4.00))
     _place(_parts_top(mats, col), (0.0, 0.0, 5.80))
-    for sz in (1.50, 3.10, 4.70):
+    for sz in (3.05, 4.45):
         _place(_parts_shelf(mats, col), (0.05, 0.0, sz))
 
     target = Vector((0.0, 0.0, 3.70))
