@@ -161,7 +161,11 @@ def _add_ladder(
         parts.append(_p(f"{prefix}_Rung_{i}", mp.bm_cylinder((rx, cy, rz), 0.032, 0.56, 6, "Y"), brass, col, 0.0, False))
 
 
-def _make_grand_asm_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
+def _make_grand_asm_parts(
+    mats: dict[str, bpy.types.Material],
+    col: bpy.types.Collection,
+    ucx_out: list[tuple[str, bmesh.types.BMesh]] | None = None,
+) -> list[bpy.types.Object]:
     stone = mats["M_FF_DressedStone"]
     basalt = mats["M_FF_DarkBasalt"]
     mahog = mats["M_FF_Mahogany"]
@@ -198,18 +202,86 @@ def _make_grand_asm_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Co
             mp.add_mullioned_window(parts, f"Asm_Win_{sx_str}_{wy:.0f}", (wx, wy, 4.80), 2.20, 2.10, 0.26, sx_str, oak, brass, ember, col)
             parts.append(_p(f"Asm_WinHood_{sx_str}_{wy:.0f}", mp.bm_frustum(5.96, 6.34, 0.22, 1.28, 0.22, 0.80, wx + s_dir * 0.04, wy), stone, col, 0.0))
 
-    # 3. Open Upper Clockwork Automaton Bridge, Roof Parapet Coping & Twin Pressurized Dome Turrets (Z = 6.90 .. 11.2 m)
-    parts.append(_p("Asm_RoofDeck", mp.bm_box((0.0, -0.35, 7.12), (14.80, 12.60, 0.44)), basalt, col, 0.0))
+    # 3. Open Upper Clockwork Automaton Bridge, Flush Z=7.40m Rooftop Deck, Gated Guardrails & Twin Dome Turrets
+    parts.append(_p("Asm_RoofDeck", mp.bm_box((0.0, -0.35, 7.18), (14.80, 12.60, 0.44)), basalt, col, 0.0))
     for sy_trim in (-6.65, +5.95):
-        parts.append(_p(f"Asm_RoofCopingY_{sy_trim:.1f}", mp.bm_box((0.0, sy_trim, 7.46), (15.10, 0.34, 0.34)), stone, col, 0.015))
-        parts.append(_p(f"Asm_RoofTrimY_{sy_trim:.1f}", mp.bm_box((0.0, sy_trim, 7.66), (15.16, 0.40, 0.12)), brass, col, 0.0))
+        parts.append(_p(f"Asm_RoofCopingY_{sy_trim:.1f}", mp.bm_box((0.0, sy_trim, 7.22), (15.10, 0.34, 0.34)), stone, col, 0.015))
+        parts.append(_p(f"Asm_RoofTrimY_{sy_trim:.1f}", mp.bm_box((0.0, sy_trim, 7.35), (15.16, 0.40, 0.10)), brass, col, 0.0))
     for sx_trim in (-7.40, +7.40):
-        parts.append(_p(f"Asm_RoofCopingX_{sx_trim:.1f}", mp.bm_box((sx_trim, -0.35, 7.46), (0.34, 12.90, 0.34)), stone, col, 0.015))
-        parts.append(_p(f"Asm_RoofTrimX_{sx_trim:.1f}", mp.bm_box((sx_trim, -0.35, 7.66), (0.40, 12.96, 0.12)), brass, col, 0.0))
+        parts.append(_p(f"Asm_RoofCopingX_{sx_trim:.1f}", mp.bm_box((sx_trim, -0.35, 7.22), (0.34, 12.90, 0.34)), stone, col, 0.015))
+        parts.append(_p(f"Asm_RoofTrimX_{sx_trim:.1f}", mp.bm_box((sx_trim, -0.35, 7.35), (0.40, 12.96, 0.10)), brass, col, 0.0))
     for sx in (-5.60, 5.60):
         parts.append(_p(f"Asm_TurretBase_{sx:.1f}", mp.bm_cylinder((sx, -0.35, 8.60), 2.15, 2.80, 10, "Z"), stone, col, 0.02))
         parts.append(_p(f"Asm_TurretDome_{sx:.1f}", mp.bm_cylinder((sx, -0.35, 10.65), 1.95, 1.50, 10, "Z", radius2=0.55), brass, col, 0.015))
         parts.append(_p(f"Asm_TurretCap_{sx:.1f}", mp.bm_cylinder((sx, -0.35, 11.55), 0.36, 0.65, 8, "Z", radius2=0.10), gold, col, 0.0))
+
+    # 3B. Rooftop Perimeter Wrought-Iron Guardrails with 4 Open 4.08m Walkway Boarding Gates + Rear-East Ladder Gate
+    rail_runs = (
+        ("Asm_RailNW", [(-7.34, +5.90, 7.40), (-2.04, +5.90, 7.40)]),
+        ("Asm_RailNE", [(+2.04, +5.90, 7.40), (+7.34, +5.90, 7.40)]),
+        ("Asm_RailSW", [(-7.34, -6.60, 7.40), (-2.04, -6.60, 7.40)]),
+        ("Asm_RailSE", [(+2.04, -6.60, 7.40), (+6.06, -6.60, 7.40)]),
+        ("Asm_RailERear", [(+7.34, -6.60, 7.40), (+7.34, -1.60, 7.40)]),
+        ("Asm_RailEFrontStub", [(+7.34, +0.90, 7.40), (+7.34, +1.66, 7.40)]),
+        ("Asm_RailWRear", [(-7.34, -6.60, 7.40), (-7.34, -1.60, 7.40)]),
+        ("Asm_RailWFrontStub", [(-7.34, +0.90, 7.40), (-7.34, +1.66, 7.40)]),
+    )
+    for r_name, r_pts in rail_runs:
+        mp.add_catwalk_railing(
+            parts,
+            r_name,
+            r_pts,
+            iron,
+            col,
+            height=0.96,
+            mid_rail=True,
+            closed=False,
+            post_w=0.09,
+            rail_w=0.075,
+            ucx_out=ucx_out,
+            ucx_mesh_name="SM_FF_ClockworkGrandAssembler",
+        )
+    # Decorative brass bollard finial caps flanking all 4 walkway gates + ladder entrance
+    finial_bm = bmesh.new()
+    gate_posts = (
+        (-2.04, +5.90), (+2.04, +5.90),
+        (-2.04, -6.60), (+2.04, -6.60),
+        (+7.34, +1.66), (+7.34, +5.90),
+        (-7.34, +1.66), (-7.34, +5.90),
+        (+6.06, -6.60), (+7.34, -6.60),
+    )
+    for gx_f, gy_f in gate_posts:
+        mp._append_bm(finial_bm, mp.bm_box((gx_f, gy_f, 8.36), (0.14, 0.14, 0.16)))
+        mp._append_bm(finial_bm, mp.bm_cylinder((gx_f, gy_f, 8.49), 0.08, 0.12, 8, "Z", radius2=0.04))
+    bmesh.ops.recalc_face_normals(finial_bm, faces=finial_bm.faces)
+    parts.append(_p("Asm_GateFinials", finial_bm, brass, col, 0.0, False))
+
+    # 3C. Full-Height Rear-East Climbing Ladder on Stone Corner Pilaster (X=+6.70, Y=-7.42, Z=0.00..7.40m) + 1.21m Top Gate
+    lad_iron = bmesh.new()
+    lad_brass = bmesh.new()
+    for sx_l in (+6.38, +7.02):
+        mp._append_bm(lad_iron, mp.bm_box((sx_l, -7.42, 4.18), (0.08, 0.08, 8.36)))
+        for zb, y_wall in ((1.54, -7.20), (2.90, -6.95), (5.10, -6.45), (7.15, -6.60)):
+            mp._append_bm(lad_iron, mp.bm_beam((sx_l, -7.42, zb), (sx_l, y_wall, zb), 0.07, 0.07))
+    # Top safety grab-rails returning from ladder stiles cleanly into the rooftop ladder gate posts
+    mp._append_bm(lad_iron, mp.bm_beam((+6.38, -7.42, 8.36), (+6.06, -6.60, 8.36), 0.075, 0.075))
+    mp._append_bm(lad_iron, mp.bm_beam((+7.02, -7.42, 8.36), (+7.34, -6.60, 8.36), 0.075, 0.075))
+    mp._append_bm(lad_iron, mp.bm_beam((+6.38, -7.42, 7.90), (+6.06, -6.60, 7.90), 0.06, 0.06))
+    mp._append_bm(lad_iron, mp.bm_beam((+7.02, -7.42, 7.90), (+7.34, -6.60, 7.90), 0.06, 0.06))
+    # Diagonal iron knee braces supporting the cantilevered rooftop landing apron cleanly under the ladder stiles
+    mp._append_bm(lad_iron, mp.bm_beam((+6.42, -6.45, 5.85), (+6.42, -7.26, 7.12), 0.12, 0.12))
+    mp._append_bm(lad_iron, mp.bm_beam((+6.98, -6.45, 5.85), (+6.98, -7.26, 7.12), 0.12, 0.12))
+    # 18 solid brass rungs from Z=0.30m to Z=7.15m
+    n_rungs = 18
+    for i_r in range(n_rungs):
+        rz = 0.30 + i_r * ((7.15 - 0.30) / (n_rungs - 1))
+        mp._append_bm(lad_brass, mp.bm_cylinder((+6.70, -7.42, rz), 0.032, 0.64, 6, "X"))
+    mp._append_bm(lad_brass, mp.bm_box((+6.70, -7.35, 7.35), (1.26, 0.08, 0.10)))
+    bmesh.ops.recalc_face_normals(lad_iron, faces=lad_iron.faces)
+    bmesh.ops.recalc_face_normals(lad_brass, faces=lad_brass.faces)
+    parts.append(_p("Asm_LadderIron", lad_iron, iron, col, 0.0, False))
+    parts.append(_p("Asm_LadderRungsBrass", lad_brass, brass, col, 0.0, False))
+    parts.append(_p("Asm_LadderLanding", mp.bm_box((+6.70, -6.96, 7.25), (1.24, 0.78, 0.30)), basalt, col, 0.012))
 
     # Open arched gantry bridge straddling the centered spinning Cam/Flywheel well at (0, 0, 7.40)
     parts.append(_p("Asm_CamWell", mp.bm_box((0.0, 0.0, 7.45), (5.40, 4.60, 0.38)), brass, col, 0.015))
@@ -491,6 +563,7 @@ def _export_single(
     icon_name: str | None = None,
     qa_out: Path | None = None,
     texels: float = 0.32,
+    ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] | None = None,
 ) -> None:
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     col = toolkit._get_or_create_collection("Export_Model")
@@ -515,6 +588,7 @@ def _export_single(
         texels_per_meter=texels,
         sockets=sockets,
         qa_out=qa_out,
+        ucx_bmeshes=ucx_bmeshes,
     )
 
 
@@ -568,14 +642,26 @@ def main() -> int:
         asm_ucx = [
             ("UCX_SM_FF_ClockworkGrandAssembler_PlinthMain", (0.0, +1.35, 0.84), (17.20, 15.40, 1.68)),
             ("UCX_SM_FF_ClockworkGrandAssembler_PlinthRearW", (-1.65, -7.10, 0.84), (13.50, 1.50, 1.68)),
-            ("UCX_SM_FF_ClockworkGrandAssembler_Hall", (0.0, -0.20, 4.54), (15.00, 12.60, 5.72)),
+            ("UCX_SM_FF_ClockworkGrandAssembler_PlinthRearE", (+6.75, -6.83, 0.84), (3.30, 0.96, 1.68)),
+            ("UCX_SM_FF_ClockworkGrandAssembler_Hall", (0.0, -0.35, 4.54), (14.80, 12.60, 5.72)),
             ("UCX_SM_FF_ClockworkGrandAssembler_FrontDeck", (0.0, +7.45, 2.40), (15.40, 2.70, 1.55)),
             ("UCX_SM_FF_ClockworkGrandAssembler_RearOut", (0.0, -7.30, 1.40), (3.00, 1.60, 2.80)),
-            ("UCX_SM_FF_ClockworkGrandAssembler_Upper", (0.0, -0.35, 9.60), (14.60, 4.40, 4.40)),
+            ("UCX_SM_FF_ClockworkGrandAssembler_Upper", (0.0, -0.35, 9.60), (14.60, 4.00, 4.40)),
             ("UCX_SM_FF_ClockworkGrandAssembler_PowMast", (+8.40, -4.95, 5.10), (1.10, 1.10, 10.20)),
+            ("UCX_SM_FF_ClockworkGrandAssembler_LadderWall", (+6.70, -6.96, 3.70), (1.24, 0.80, 7.40)),
         ]
-        _export_single("SM_FF_ClockworkGrandAssembler", _make_grand_asm_parts, asm_ucx, Vector((22.0, -24.0, 17.5)), Vector((0.0, 0.0, 5.2)), sockets=GRAND_ASM_SOCKETS)
+        asm_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
+        _export_single(
+            "SM_FF_ClockworkGrandAssembler",
+            lambda m, c: _make_grand_asm_parts(m, c, asm_ucx_bmeshes),
+            asm_ucx,
+            Vector((22.0, -24.0, 17.5)),
+            Vector((0.0, 0.0, 5.2)),
+            sockets=GRAND_ASM_SOCKETS,
+            ucx_bmeshes=asm_ucx_bmeshes,
+        )
         if only_asm:
+            _render_composite("T_Icon_ClockworkGrandAssembler", "SM_FF_ClockworkGrandAssembler", _make_grand_asm_parts, _make_grand_asm_cams_parts, GRAND_ASM_CAMS_MOUNT, Vector((22.0, -24.0, 17.5)), Vector((0.0, 0.0, 5.2)))
             return 0
         _export_single("SM_FF_ClockworkGrandAssembler_Cams", _make_grand_asm_cams_parts, [], Vector((8.5, -8.5, 4.5)), Vector((0.0, 0.0, 0.0)), qa_out=QA_DIR / "QA_SM_FF_ClockworkGrandAssembler_Cams.png", texels=0.48)
         _render_composite("T_Icon_ClockworkGrandAssembler", "SM_FF_ClockworkGrandAssembler", _make_grand_asm_parts, _make_grand_asm_cams_parts, GRAND_ASM_CAMS_MOUNT, Vector((22.0, -24.0, 17.5)), Vector((0.0, 0.0, 5.2)))

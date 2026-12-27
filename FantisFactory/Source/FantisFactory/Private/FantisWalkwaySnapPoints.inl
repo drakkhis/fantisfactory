@@ -229,15 +229,15 @@ namespace FantisWalkwaySnap
 			},
 
 			// --- Tier 4 Infrastructure & Manufacturing ---
-			// 15. Clockwork Grand Assembler (Manufacturer Mk.1) — 4-sided flat rooftop deck (Z=690)
+			// 15. Clockwork Grand Assembler (Manufacturer Mk.1) — 4-sided gated rooftop promenade (Z=740, flush with Asm_RoofDeck & UCX_Hall)
 			{
 				TEXT("ManufacturerMk1"),
 				TEXT("/Game/FactoryGame/Buildable/Factory/ManufacturerMk1/Build_ManufacturerMk1.Build_ManufacturerMk1_C"),
 				{
-					{ +717.0f,     0.0f,  690.0f,    0.0f },
-					{ -717.0f,     0.0f,  690.0f,  180.0f },
-					{    0.0f,  +642.0f,  690.0f,   90.0f },
-					{    0.0f,  -572.0f,  690.0f,  -90.0f },
+					{ +740.0f,  -370.0f,  740.0f,    0.0f }, // East front-promenade 4.08m gate (clear of turret)
+					{ -740.0f,  -370.0f,  740.0f,  180.0f }, // West front-promenade 4.08m gate (clear of turret)
+					{    0.0f,  -595.0f,  740.0f,  -90.0f }, // Front (Input-side) centered 4.08m gate
+					{    0.0f,  +665.0f,  740.0f,   90.0f }, // Rear (Output-side) centered 4.08m gate
 				}
 			},
 			// 16. Deep Core Drill (Miner Mk.2) — 4-sided platform deck (Z=200)

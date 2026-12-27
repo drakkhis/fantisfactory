@@ -159,6 +159,78 @@ def _add_crate_stack(
         parts.append(_part(f"{prefix}_Hoop_{bz}", mp.bm_tube_ring((bx, by, z_floor + bz), 0.315, 0.285, 0.07, 12, "Z"), iron, col))
 
 
+def _bm_extruded_quad_slab(
+    top_pts: list[tuple[float, float, float]],
+    thickness_z: float = 0.18,
+) -> bmesh.types.BMesh:
+    """Create a solid prism slab extruded straight down by thickness_z from 4 top vertices."""
+    bm = bmesh.new()
+    top = [bm.verts.new(p) for p in top_pts]
+    bot = [bm.verts.new((p[0], p[1], p[2] - thickness_z)) for p in top_pts]
+    bm.faces.new(top)
+    bm.faces.new(list(reversed(bot)))
+    n = len(top)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((bot[i], bot[j], top[j], top[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def _bm_gable_triangle_x(
+    cx: float,
+    y_min: float,
+    y_max: float,
+    z_base: float,
+    z_peak: float,
+    thickness_x: float = 0.24,
+) -> bmesh.types.BMesh:
+    """Create a solid triangular gable infill prism perpendicular to X."""
+    bm = bmesh.new()
+    ym = 0.5 * (y_min + y_max)
+    hx = 0.5 * thickness_x
+    l_pts = [(cx - hx, y_min, z_base), (cx - hx, y_max, z_base), (cx - hx, ym, z_peak)]
+    r_pts = [(cx + hx, y_min, z_base), (cx + hx, y_max, z_base), (cx + hx, ym, z_peak)]
+    lv = [bm.verts.new(p) for p in l_pts]
+    rv = [bm.verts.new(p) for p in r_pts]
+    bm.faces.new(lv)
+    bm.faces.new(list(reversed(rv)))
+    for i in range(3):
+        j = (i + 1) % 3
+        bm.faces.new((lv[i], lv[j], rv[j], rv[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def _bm_oriented_sleeve(
+    p0: tuple[float, float, float],
+    p1: tuple[float, float, float],
+    radius: float,
+    length: float,
+    segments: int = 10,
+) -> bmesh.types.BMesh:
+    """Create a cylinder sleeve centered at midpoint of p0..p1 and oriented along (p1 - p0)."""
+    v0 = Vector(p0)
+    v1 = Vector(p1)
+    mid = (v0 + v1) * 0.5
+    direction = (v1 - v0).normalized()
+    rot_q = Vector((0.0, 0.0, 1.0)).rotation_difference(direction)
+    mat = Matrix.Translation(mid) @ rot_q.to_matrix().to_4x4()
+    bm = bmesh.new()
+    bmesh.ops.create_cone(
+        bm,
+        cap_ends=True,
+        cap_tris=False,
+        segments=segments,
+        radius1=radius,
+        radius2=radius,
+        depth=length,
+        matrix=mat,
+    )
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
 def _add_lantern(
     parts: list[bpy.types.Object],
     prefix: str,
@@ -221,8 +293,8 @@ def build_coach_depot() -> None:
     parts.append(_part("Dep_HallBrickUpper", mp.bm_box((+1.90, +7.65, 5.70), (6.90, 3.04, 3.30)), brick, export_col, 0.02))
     parts.append(_part("Dep_HallCornice", mp.bm_box((+1.90, +7.65, 7.36), (7.30, 3.35, 0.24)), stone, export_col, 0.015))
 
-    # Corner stone & timber framing pilasters on front dock facade
-    for px in (-1.55, +0.15, +3.65, +5.35):
+    # Inner timber framing pilasters on front dock facade (outer corners become full stone buttress piers!)
+    for px in (+0.15, +3.65):
         parts.append(_part(f"Dep_FrontPilaster_{px}", mp.bm_box((px, +6.08, 4.20), (0.36, 0.24, 6.20)), oak, export_col, 0.015))
     parts.append(_part("Dep_MidTimberBeam", mp.bm_box((+1.90, +6.06, 4.10), (7.20, 0.24, 0.28)), oak, col=export_col, bevel_width=0.012))
 
@@ -239,28 +311,30 @@ def build_coach_depot() -> None:
     mp.add_mullioned_window(parts, "Dep_WinFrontC", (+1.90, 6.10, 5.55), 1.20, 1.35, 0.26, "-Y", oak, iron, ember, export_col)
     mp.add_mullioned_window(parts, "Dep_WinFrontR", (+4.50, 6.10, 5.55), 1.05, 1.25, 0.26, "-Y", oak, iron, ember, export_col)
 
-    # Stacked cargo crates & barrels on dock terrace (safely at Y = +5.18m)
-    _add_crate_stack(parts, "Dep_CargoW", -0.95, 5.20, 1.10, mats, export_col)
-    _add_crate_stack(parts, "Dep_CargoE", +3.85, 5.22, 1.10, mats, export_col)
+    # Stacked cargo crates & barrels on dock terrace (shifted cleanly inward of corner stone buttresses!)
+    _add_crate_stack(parts, "Dep_CargoW", -0.78, 5.18, 1.10, mats, export_col)
+    _add_crate_stack(parts, "Dep_CargoE", +3.72, 5.20, 1.10, mats, export_col)
 
-    # 4. Pitched Slate & Copper-Ridge Hall Roof (eave Z=7.46, ridge Z=9.25 along X axis)
-    # Two pitched roof slopes made from rotated boxes + oak bargeboards/rafters
+    # 4. Pitched Slate & Copper-Ridge Hall Roof (eave Z=7.46, ridge Z=9.35 along X axis) + Solid Gable Ends
     half_run = 1.95
-    rise = 1.78
+    rise = 1.89
     slope_len = math.hypot(half_run, rise)
     slope_deg = math.degrees(math.atan2(rise, half_run))
     for sgn, rname in ((-1.0, "Front"), (1.0, "Rear")):
         parts.append(
             _part(
                 f"Dep_HallRoof_{rname}",
-                mp.bm_box((+1.90, +7.65 + sgn * 0.96, 8.34), (7.55, slope_len, 0.20), rot_deg=(-sgn * slope_deg, 0.0, 0.0)),
+                mp.bm_box((+1.90, +7.65 + sgn * 0.975, 8.405), (7.55, slope_len, 0.20), rot_deg=(-sgn * slope_deg, 0.0, 0.0)),
                 basalt,
                 export_col,
                 0.015,
             )
         )
-    parts.append(_part("Dep_HallRidge", mp.bm_box((+1.90, +7.65, 9.28), (7.72, 0.34, 0.26)), copper, export_col, 0.015))
-    mp.add_gable_roof_details(parts, "Dep_HallGable", (+1.90, +7.65), 7.46, 9.25, 3.80, 7.40, "X", oak, iron, export_col, n_rafters=5, beam_t=0.14)
+    parts.append(_part("Dep_HallRidge", mp.bm_box((+1.90, +7.65, 9.38), (7.72, 0.34, 0.26)), copper, export_col, 0.015))
+    # Close East & West Main Hall roof gable ends with solid brick triangular pediments (zero hollow black voids)
+    for g_tag, gx_end in (("W", -1.52), ("E", +5.32)):
+        parts.append(_part(f"Dep_HallGableWall_{g_tag}", _bm_gable_triangle_x(gx_end, +6.15, +9.15, 7.42, 9.28, 0.24), brick, export_col, 0.0, smooth=False))
+    mp.add_gable_roof_details(parts, "Dep_HallGable", (+1.90, +7.65), 7.46, 9.35, 3.80, 7.40, "X", oak, iron, export_col, n_rafters=5, beam_t=0.14)
 
     # 5. West Dispatch Bastion & Power Mast Wing (X = -4.90 .. -1.65, Y = +5.65 .. +9.25)
     parts.append(_part("Dep_WestWingStone", mp.bm_box((-3.25, +7.55, 2.35), (3.15, 3.30, 2.65)), stone, export_col, 0.02))
@@ -286,8 +360,8 @@ def build_coach_depot() -> None:
     parts.append(_part("Dep_EastChimneyBase", mp.bm_box((+8.95, +8.20, 6.20), (1.15, 1.15, 1.80)), brick, export_col, 0.02))
     parts.append(_part("Dep_EastChimneyStack", mp.bm_frustum(7.05, 9.25, 0.52, 0.52, 0.38, 0.38, cx=+8.95, cy=+8.20), iron, export_col, 0.01))
     parts.append(_part("Dep_EastChimneyCrown", mp.bm_cylinder((+8.95, +8.20, 9.32), 0.48, 0.22, 12, "Z", radius2=0.58), brass, export_col))
-    # Winch drum feeding gantry cables
-    parts.append(_part("Dep_WinchDrum", mp.bm_cylinder((+6.05, +6.05, 6.50), 0.48, 1.10, 12, "X"), brass, export_col))
+    # Winch drum shifted east (+6.45) to clear East stone buttress and visually feed East turret pulley
+    parts.append(_part("Dep_WinchDrum", mp.bm_cylinder((+6.45, +6.05, 6.50), 0.48, 1.10, 12, "X"), brass, export_col))
 
     # 7. Five Rear Conveyor Port Hoods (opening cleanly toward +Y_bl) + Rear Ladder Tower
     _add_rear_conveyor_hood(parts, "In0_Fuel", +7.00, +10.0525, +1.00, mats, export_col, with_roof_cap=True, is_output=False)
@@ -304,60 +378,160 @@ def build_coach_depot() -> None:
         parts.append(_part(f"Dep_RoofRailPost_{rx}", mp.bm_cylinder((rx, +10.75, 7.98), 0.05, 0.96, 8, "Z"), iron, export_col))
 
     # 8. Production Indicator Cupola Turret directly beneath (+1.0580, +8.4179, +9.1033)
-    parts.append(_part("Dep_IndicBase", mp.bm_box((+1.058, +8.418, 8.20), (1.28, 1.28, 1.15)), stone, export_col, 0.02))
-    parts.append(_part("Dep_IndicCollar", mp.bm_cylinder((+1.058, +8.418, 8.90), 0.46, 0.28, 12, "Z", radius2=0.34), brass, export_col))
+    parts.append(_part("Dep_IndicBase", mp.bm_box((+1.058, +8.418, 8.285), (1.28, 1.28, 1.07)), stone, export_col, 0.02))
+    parts.append(_part("Dep_IndicCollar", mp.bm_cylinder((+1.058, +8.418, 8.92), 0.46, 0.26, 12, "Z", radius2=0.34), brass, export_col))
 
-    # 9. CANTILEVERED OVERHEAD GANTRY CRANE & FREIGHT MARQUEE
-    # Strictly >= +7.50m Z everywhere in Y_bl < +4.50m so 5.53m Heavy Trucks drive underneath!
-    # Main twin cantilevered steel-and-oak box girders from front hall facade (Y=+6.10) out to Y=-3.20 at Z=8.25..8.75m
-    for gx in (-1.35, +5.15):
-        # Upper girder beam (Z = 8.45m)
-        parts.append(_part(f"Dep_GantryArm_{gx}", mp.bm_box((gx, +1.45, 8.45), (0.42, 9.35, 0.48)), iron, export_col, 0.012))
-        parts.append(_part(f"Dep_GantryOakInlay_{gx}", mp.bm_box((gx, +1.45, 8.45), (0.46, 9.10, 0.20)), oak, export_col))
-        # High diagonal suspension tie-rod anchoring roof parapet (Y=+6.20, Z=9.25 -> Y=-2.65, Z=8.62)
-        parts.append(_part(f"Dep_GantryTie_{gx}", mp.bm_beam((gx, +6.15, 9.25), (gx, -2.75, 8.65), 0.14, 0.14), iron, export_col))
-        # Brass anchor gusset at front hall wall (Z >= 7.55m!)
-        parts.append(_part(f"Dep_GantryBrace_{gx}", mp.bm_beam((gx, +6.10, 7.65), (gx, +3.65, 8.35), 0.22, 0.22), iron, export_col))
+    # 9. HEAVY CANTILEVERED OVERHEAD GANTRY CRANE, TWIN SUSPENSION TURRETS & CROSS-GABLE FREIGHT SHELTER
+    #    - Clears ALL vehicles: Y < +4.64 strictly clear below Z = 6.35m; main lane Y <= +2.60 clear below Z = 7.35m.
+    #    - Merged BMesh assemblies keep total poly count tight while delivering massive structural realism.
+    truss_iron_bm = bmesh.new()
+    canopy_oak_bm = bmesh.new()
+    canopy_brass_bm = bmesh.new()
 
-    # Transverse overhead crane bridge spanning across loading bay at Y = -0.46m (center of LegacyDockArea!)
-    parts.append(_part("Dep_CraneBridgeTop", mp.bm_box((+1.90, -0.46, 8.82), (7.10, 0.56, 0.38)), iron, export_col, 0.012))
-    parts.append(_part("Dep_CraneBridgeTrim", mp.bm_box((+1.90, -0.46, 8.82), (7.16, 0.60, 0.14)), brass, export_col))
-    parts.append(_part("Dep_CraneFrontHeader", mp.bm_box((+1.90, -3.12, 8.40), (6.95, 0.34, 0.42)), oak, export_col, 0.012))
+    # 9A. Twin Heavy Corner Stone Buttress Piers & Roof-Level Suspension Anchor Turrets (gx = -1.50, +5.30)
+    for side_tag, gx, sx in (("W", -1.50, -1.64), ("E", +5.30, +5.44)):
+        # Grounded masonry buttress pier rising from dock plinth directly over foot_05 / foot_04
+        parts.append(_part(f"Dep_ButtressLow_{side_tag}", mp.bm_box((gx, +6.00, 2.60), (0.76, 0.72, 3.10)), stone, export_col, 0.015))
+        parts.append(_part(f"Dep_ButtressCorbel_{side_tag}", mp.bm_box((gx, +5.88, 4.45), (0.84, 0.92, 0.62)), stone, export_col, 0.015))
+        mp._append_bm(truss_iron_bm, mp.bm_box((gx, +5.88, 4.28), (0.88, 0.96, 0.14)))
+        parts.append(_part(f"Dep_ButtressUp_{side_tag}", mp.bm_box((gx, +6.05, 6.08), (0.68, 0.62, 2.68)), brick, export_col, 0.012))
+        for zb in (5.45, 6.70):
+            mp._append_bm(truss_iron_bm, mp.bm_box((gx, +6.05, zb), (0.74, 0.68, 0.12)))
 
-    # Pitched timber & slate freight canopy roof protecting bay high above (Z = 8.70..9.60m, Y = -2.90..+6.05)
-    parts.append(_part("Dep_MarqueeRoofL", mp.bm_box((+0.25, +1.60, 9.18), (3.65, 9.10, 0.18), rot_deg=(0.0, -14.0, 0.0)), basalt, export_col, 0.012))
-    parts.append(_part("Dep_MarqueeRoofR", mp.bm_box((+3.55, +1.60, 9.18), (3.65, 9.10, 0.18), rot_deg=(0.0, +14.0, 0.0)), basalt, export_col, 0.012))
-    parts.append(_part("Dep_MarqueeRidge", mp.bm_box((+1.90, +1.60, 9.65), (0.38, 9.25, 0.24)), copper, export_col, 0.012))
+        # Roof-level stone & iron suspension anchor turret (Z = 7.42..10.94m < vanilla 11.05m)
+        parts.append(_part(f"Dep_TurretShaft_{side_tag}", mp.bm_box((gx, +6.12, 8.82), (0.76, 0.84, 2.80)), stone, export_col, 0.015))
+        for zt in (8.55, 9.75):
+            mp._append_bm(truss_iron_bm, mp.bm_box((gx, +6.12, zt), (0.82, 0.90, 0.14)))
+        parts.append(_part(f"Dep_TurretCap_{side_tag}", mp.bm_box((gx, +6.12, 10.33), (0.92, 0.98, 0.22)), stone, export_col, 0.012))
+        parts.append(_part(f"Dep_TurretSaddle_{side_tag}", mp.bm_box((gx, +6.12, 10.56), (0.64, 0.82, 0.26)), iron, export_col, 0.01))
+        mp._append_bm(canopy_brass_bm, mp.bm_cylinder((gx, +6.12, 10.56), 0.11, 0.82, 10, "X"))
+        parts.append(_part(f"Dep_TurretFinial_{side_tag}", mp.bm_frustum(10.69, 10.94, 0.26, 0.26, 0.08, 0.08, cx=gx, cy=+6.12), copper, export_col))
 
-    # Suspended Gantry Trolley Carriage & High-Clearance Brass Block-and-Tackle Hook (bottom Z = 7.52m!)
+        # Heavy rear anchor backstay & horizontal hall tie counterbalancing cantilever tension
+        mp._append_bm(truss_iron_bm, mp.bm_beam((gx, +6.35, 10.52), (gx, +9.15, 7.52), 0.18, 0.18))
+        mp._append_bm(truss_iron_bm, mp.bm_box((gx, +9.15, 7.52), (0.44, 0.44, 0.26)))
+        mp._append_bm(truss_iron_bm, mp.bm_beam((gx, +6.45, 9.05), (gx, +7.65, 9.05), 0.16, 0.16))
+
+        # 9B. Massive 3-Stage Sweeping Arched Hammerbeam Knee Brace seated on mid stone corbel
+        mp._append_bm(canopy_oak_bm, mp.bm_beam((gx, +5.65, 4.55), (gx, +4.74, 6.25), 0.30, 0.34))
+        mp._append_bm(canopy_oak_bm, mp.bm_beam((gx, +4.74, 6.25), (gx, +2.85, 7.42), 0.30, 0.34))
+        mp._append_bm(canopy_oak_bm, mp.bm_beam((gx, +2.85, 7.42), (gx, +0.75, 7.86), 0.28, 0.32))
+        # Iron spandrel web struts & elbow gusset collars tying arch solidly into bottom truss chord
+        mp._append_bm(truss_iron_bm, mp.bm_beam((gx, +4.74, 6.25), (gx, +4.74, 7.86), 0.14, 0.14))
+        mp._append_bm(truss_iron_bm, mp.bm_beam((gx, +2.85, 7.42), (gx, +2.85, 7.86), 0.14, 0.14))
+        mp._append_bm(truss_iron_bm, mp.bm_beam((gx, +4.74, 6.25), (gx, +2.85, 7.86), 0.13, 0.13))
+        mp._append_bm(truss_iron_bm, mp.bm_box((gx, +4.74, 6.25), (0.38, 0.38, 0.38)))
+        mp._append_bm(truss_iron_bm, mp.bm_box((gx, +2.85, 7.42), (0.38, 0.38, 0.38)))
+
+        # 9C. Deep Open-Web Riveted Steel & Oak Cantilever Truss Girder (Z = 7.75..8.71m, Y = -2.86..+6.05m)
+        mp._append_bm(truss_iron_bm, mp.bm_box((gx, +1.60, 8.60), (0.34, 8.92, 0.22)))
+        mp._append_bm(truss_iron_bm, mp.bm_box((gx, +1.60, 7.86), (0.34, 8.92, 0.22)))
+        mp._append_bm(canopy_oak_bm, mp.bm_box((gx, +1.60, 7.86), (0.38, 8.76, 0.10)))
+        bay_ys = (+5.60, +4.18, +2.76, +1.34, -0.08, -1.50, -2.84)
+        for by in bay_ys:
+            mp._append_bm(truss_iron_bm, mp.bm_beam((gx, by, 7.86), (gx, by, 8.60), 0.13, 0.13))
+        for i in range(len(bay_ys) - 1):
+            y0, y1 = bay_ys[i], bay_ys[i + 1]
+            if i % 2 == 0:
+                mp._append_bm(truss_iron_bm, mp.bm_beam((gx, y0, 7.86), (gx, y1, 8.60), 0.12, 0.12))
+            else:
+                mp._append_bm(truss_iron_bm, mp.bm_beam((gx, y0, 8.60), (gx, y1, 7.86), 0.12, 0.12))
+        for gy_p in (+2.76, +0.95, -0.46, -2.50):
+            mp._append_bm(canopy_brass_bm, mp.bm_box((gx, gy_p, 8.60), (0.38, 0.24, 0.24)))
+
+        # 9D. Paired Outboard Forged-Iron Suspension Forestays with Brass Turnbuckles (100% outside slate roof!)
+        cx_lug = 0.5 * (gx + sx)
+        mp._append_bm(truss_iron_bm, mp.bm_box((cx_lug, +5.90, 10.50), (0.42, 0.28, 0.26)))
+        for ay in (+0.95, -2.45):
+            mp._append_bm(truss_iron_bm, mp.bm_box((cx_lug, ay, 8.66), (0.42, 0.30, 0.28)))
+        p_top_out, p_bot_out = (sx, +5.90, 10.52), (sx, -2.45, 8.66)
+        p_top_in, p_bot_in = (sx, +5.90, 10.42), (sx, +0.95, 8.66)
+        mp._append_bm(truss_iron_bm, mp.bm_beam(p_top_out, p_bot_out, 0.12, 0.12))
+        mp._append_bm(truss_iron_bm, mp.bm_beam(p_top_in, p_bot_in, 0.12, 0.12))
+        mp._append_bm(canopy_brass_bm, _bm_oriented_sleeve(p_top_out, p_bot_out, 0.11, 0.52, segments=10))
+        mp._append_bm(canopy_brass_bm, _bm_oriented_sleeve(p_top_in, p_bot_in, 0.11, 0.52, segments=10))
+
+    # East Winch-to-Turret Drive Cable & Guide Sheave linking Steam Donkey Winch to Gantry
+    mp._append_bm(truss_iron_bm, mp.bm_beam((+6.35, +6.05, 6.92), (+5.72, +6.05, 9.40), 0.08, 0.08))
+    mp._append_bm(canopy_brass_bm, mp.bm_cylinder((+5.72, +6.05, 9.40), 0.22, 0.14, 10, "Y"))
+
+    # Inner Front-Pilaster Oak Corbel Brackets (centered cleanly between the 3 upper front windows)
+    for ix in (+0.15, +3.65):
+        mp._append_bm(truss_iron_bm, mp.bm_box((ix, +6.02, 6.25), (0.36, 0.30, 0.34)))
+        mp._append_bm(canopy_oak_bm, mp.bm_beam((ix, +6.02, 6.25), (ix, +4.75, 7.35), 0.22, 0.26))
+        mp._append_bm(canopy_oak_bm, mp.bm_beam((ix, +4.75, 7.35), (ix, +2.76, 8.20), 0.22, 0.26))
+        mp._append_bm(truss_iron_bm, mp.bm_beam((ix, +4.75, 7.35), (ix, +4.75, 8.58), 0.12, 0.12))
+
+    # 9E. Unified Cross-Gable Valley-Cut Pitched Slate Canopy Roof (seamless join into Main Hall ridge at Y=+7.65!)
+    roof_l_bm = _bm_extruded_quad_slab(
+        [(+1.90, -3.02, 9.35), (-1.58, -3.02, 8.68), (-1.58, +6.96, 8.68), (+1.90, +7.65, 9.35)],
+        thickness_z=0.18,
+    )
+    roof_r_bm = _bm_extruded_quad_slab(
+        [(+1.90, +7.65, 9.35), (+5.38, +6.96, 8.68), (+5.38, -3.02, 8.68), (+1.90, -3.02, 9.35)],
+        thickness_z=0.18,
+    )
+    parts.append(_part("Dep_MarqueeRoofL", roof_l_bm, basalt, export_col, 0.012))
+    parts.append(_part("Dep_MarqueeRoofR", roof_r_bm, basalt, export_col, 0.012))
+    parts.append(_part("Dep_MarqueeRidge", mp.bm_box((+1.90, +2.30, 9.42), (0.36, 10.72, 0.22)), copper, export_col, 0.012))
+    mp._append_bm(canopy_brass_bm, mp.bm_frustum(9.48, 9.84, 0.14, 0.14, 0.04, 0.04, cx=+1.90, cy=-3.00))
+
+    # Exposed Front Gable King-Post Truss (Y = -2.84) + Interior Transverse Tie-Beams & Pitched Timber Rafters
+    parts.append(_part("Dep_CraneFrontHeader", mp.bm_box((+1.90, -2.84, 7.92), (7.14, 0.34, 0.34)), oak, export_col, 0.012))
+    for fx_s in (-1.50, +1.90, +5.30):
+        mp._append_bm(truss_iron_bm, mp.bm_box((fx_s, -2.84, 7.92), (0.28, 0.38, 0.38)))
+    mp._append_bm(canopy_oak_bm, mp.bm_beam((+1.90, -2.84, 8.05), (+1.90, -2.84, 9.26), 0.24, 0.22))
+    mp._append_bm(canopy_oak_bm, mp.bm_beam((+1.90, -2.84, 8.15), (+0.30, -2.84, 8.92), 0.18, 0.18))
+    mp._append_bm(canopy_oak_bm, mp.bm_beam((+1.90, -2.84, 8.15), (+3.50, -2.84, 8.92), 0.18, 0.18))
+    mp._append_bm(canopy_oak_bm, mp.bm_beam((-1.62, -2.96, 8.65), (+1.90, -2.96, 9.36), 0.18, 0.24))
+    mp._append_bm(canopy_oak_bm, mp.bm_beam((+5.42, -2.96, 8.65), (+1.90, -2.96, 9.36), 0.18, 0.24))
+
+    for ty in (+4.18, +2.76, +1.34, -1.50):
+        mp._append_bm(canopy_oak_bm, mp.bm_beam((-1.50, ty, 8.56), (+5.30, ty, 8.56), 0.22, 0.22))
+        mp._append_bm(canopy_oak_bm, mp.bm_beam((-1.50, ty, 8.60), (+1.90, ty, 9.24), 0.16, 0.18))
+        mp._append_bm(canopy_oak_bm, mp.bm_beam((+5.30, ty, 8.60), (+1.90, ty, 9.24), 0.16, 0.18))
+    for ex_f in (-1.54, +5.34):
+        mp._append_bm(truss_iron_bm, mp.bm_box((ex_f, +1.60, 8.62), (0.12, 9.10, 0.16)))
+
+    bmesh.ops.recalc_face_normals(truss_iron_bm, faces=truss_iron_bm.faces)
+    bmesh.ops.recalc_face_normals(canopy_oak_bm, faces=canopy_oak_bm.faces)
+    bmesh.ops.recalc_face_normals(canopy_brass_bm, faces=canopy_brass_bm.faces)
+    parts.append(_part("Dep_CanopyTrussIron", truss_iron_bm, iron, export_col, 0.0, smooth=False))
+    parts.append(_part("Dep_CanopyBracesOak", canopy_oak_bm, oak, export_col, 0.0, smooth=False))
+    parts.append(_part("Dep_CanopyHardwareBrass", canopy_brass_bm, brass, export_col, 0.0, smooth=True))
+
+    # 9F. Transverse Overhead Crane Bridge & High-Clearance Brass Block-and-Tackle Hook (bottom Z = 7.52m >= 7.50m!)
+    parts.append(_part("Dep_CraneBridgeTop", mp.bm_box((+1.90, -0.46, 8.42), (6.85, 0.50, 0.36)), iron, export_col, 0.012))
+    parts.append(_part("Dep_CraneBridgeTrim", mp.bm_box((+1.90, -0.46, 8.42), (6.92, 0.54, 0.12)), brass, export_col))
+
     tx, ty = +1.89, -0.46
-    parts.append(_part("Dep_TrolleyBody", mp.bm_box((tx, ty, 8.50), (1.35, 1.05, 0.44)), brass, export_col, 0.015))
-    parts.append(_part("Dep_TrolleySheaveL", mp.bm_cylinder((tx - 0.35, ty, 8.20), 0.24, 0.16, 12, "Y"), iron, export_col))
-    parts.append(_part("Dep_TrolleySheaveR", mp.bm_cylinder((tx + 0.35, ty, 8.20), 0.24, 0.16, 12, "Y"), iron, export_col))
-    parts.append(_part("Dep_HoistSpreader", mp.bm_box((tx, ty, 7.66), (1.50, 0.22, 0.16)), oak, export_col, 0.01))
+    parts.append(_part("Dep_TrolleyBody", mp.bm_box((tx, ty, 8.20), (1.35, 1.05, 0.40)), brass, export_col, 0.015))
+    parts.append(_part("Dep_TrolleySheaveL", mp.bm_cylinder((tx - 0.35, ty, 7.98), 0.22, 0.16, 12, "Y"), iron, export_col))
+    parts.append(_part("Dep_TrolleySheaveR", mp.bm_cylinder((tx + 0.35, ty, 7.98), 0.22, 0.16, 12, "Y"), iron, export_col))
+    parts.append(_part("Dep_HoistSpreader", mp.bm_box((tx, ty, 7.64), (1.50, 0.22, 0.16)), oak, export_col, 0.01))
     for hx in (tx - 0.42, tx + 0.42):
-        parts.append(_part(f"Dep_HoistChain_{hx}", mp.bm_cylinder((hx, ty, 7.92), 0.045, 0.48, 8, "Z"), iron, export_col))
+        parts.append(_part(f"Dep_HoistChain_{hx}", mp.bm_cylinder((hx, ty, 7.82), 0.045, 0.34, 8, "Z"), iron, export_col))
         parts.append(_part(f"Dep_HoistHook_{hx}", mp.bm_cylinder((hx, ty, 7.55), 0.09, 0.06, 10, "Z"), brass, export_col))
 
-    # Coach Lanterns flanking dock doors & suspended cleanly beneath gantry headers (Z = 7.72m > 7.48m!)
+    # Coach Lanterns flanking dock doors & suspended cleanly beneath front truss corners (bottom Z ~ 7.36m)
     _add_lantern(parts, "Dep_LanternDoorL", (+0.38, +5.86, 3.25), mats, export_col, scale=1.05)
     _add_lantern(parts, "Dep_LanternDoorR", (+3.42, +5.86, 3.25), mats, export_col, scale=1.05)
-    _add_lantern(parts, "Dep_LanternBayL", (-1.35, -2.95, 7.82), mats, export_col, scale=1.20)
-    _add_lantern(parts, "Dep_LanternBayR", (+5.15, -2.95, 7.82), mats, export_col, scale=1.20)
-    for lx_h in (-1.35, +5.15):
-        parts.append(_part(f"Dep_LanternRod_{lx_h:+.2f}", mp.bm_cylinder((lx_h, -2.95, 8.12), 0.055, 0.56, 8, "Z"), iron, export_col))
+    _add_lantern(parts, "Dep_LanternBayL", (-1.50, -2.82, 7.52), mats, export_col, scale=1.08)
+    _add_lantern(parts, "Dep_LanternBayR", (+5.30, -2.82, 7.52), mats, export_col, scale=1.08)
+    for lx_h in (-1.50, +5.30):
+        parts.append(_part(f"Dep_LanternRod_{lx_h:+.2f}", mp.bm_cylinder((lx_h, -2.82, 7.68), 0.055, 0.22, 8, "Z"), iron, export_col))
 
-    # UCX collision: grounded Freight Hall & East/West wings behind Y >= +4.75 (clear of Y=11.00 ladder!) + high gantry strictly Z >= +7.65m!
+    # UCX collision: grounded Freight Hall & East/West wings behind Y >= +4.75 (clear of Y=11.00 ladder!) + high canopy strictly Z >= +7.70m!
     ucx_boxes = [
         ("UCX_SM_FF_CoachDepot_01", (+2.40, +7.60, 3.725), (14.80, 5.70, 7.45)),
         ("UCX_SM_FF_CoachDepot_02", (+1.90, +5.38, 0.55), (7.60, 1.48, 1.10)),
-        ("UCX_SM_FF_CoachDepot_03", (+1.90, +1.45, 8.65), (7.20, 9.30, 2.00)),
+        ("UCX_SM_FF_CoachDepot_03", (+1.90, +1.55, 8.60), (7.20, 9.10, 1.80)),
         ("UCX_SM_FF_CoachDepot_HallRoof", (+1.90, +8.10, 8.35), (7.50, 4.30, 1.80)),
         ("UCX_SM_FF_CoachDepot_EastChimney", (+8.95, +8.20, 7.40), (1.20, 1.20, 4.00)),
     ]
 
     cam_loc = Vector((+18.5, -15.0, +11.6))
-    target = Vector((+2.20, +3.60, +4.40))
+    target = Vector((+2.20, +3.60, +4.60))
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_CoachDepot",
         parts=parts,

@@ -800,22 +800,53 @@ def build_alchemical_bottler() -> None:
     parts.append(_p("AB_VentCrown", mp.bm_cylinder((vx, vy, 9.65), 0.42, 0.34, 12, "Z", radius2=0.34), iron, col, 0.0))
     mp.add_pipe_port_void_disc(parts, "AB_VentVoid", (vx, vy, 9.81), 0.24, "Z", col, thickness=0.06, segments=10, mat_void=void)
 
-    # Upper railed deck apron leaving East/West (+/-X) open for 4m snapped walkways & ladder access
+    # Upper railed deck apron leaving East/West (+/-X) open for 4m snapped walkways + Rear-West (+Y) ladder gate
     ab_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
     mp.add_catwalk_railing(
         parts, "AB_UpperRailS", [(-3.45, -2.95, 4.94), (3.45, -2.95, 4.94)], iron, col, height=0.88, closed=False,
         ucx_out=ab_ucx_bmeshes, ucx_mesh_name="SM_FF_AlchemicalBottler",
     )
     mp.add_catwalk_railing(
-        parts, "AB_UpperRailN", [(-3.45, +2.95, 4.94), (3.45, +2.95, 4.94)], iron, col, height=0.88, closed=False,
+        parts, "AB_UpperRailN", [(-2.14, +2.95, 4.94), (3.45, +2.95, 4.94)], iron, col, height=0.88, closed=False,
         ucx_out=ab_ucx_bmeshes, ucx_mesh_name="SM_FF_AlchemicalBottler",
     )
-    _add_ladder_run(parts, "AB_Ladder", (-3.56, 1.50, 0.90), 4.08, "-X", iron, col)
+    # Full-height Rear-West (+Y output face) climbing ladder on corner stone pier (X=-2.80, Y=+3.66, Z=0.00..5.82)
+    # Clear of +/-X snapped walkways (Y=[-2,+2]), adjacent 8m Bottlers, BeltOut (X=[-1.21,+1.21]), and PipeOut!
+    lad_iron = bmesh.new()
+    lad_brass = bmesh.new()
+    for sx_l in (-3.12, -2.48):
+        mp._append_bm(lad_iron, mp.bm_box((sx_l, 3.66, 2.91), (0.08, 0.08, 5.82)))
+        for zb, y_wall in ((0.45, 3.40), (1.45, 3.02), (2.75, 3.02), (4.10, 3.02), (4.79, 3.25)):
+            mp._append_bm(lad_iron, mp.bm_beam((sx_l, 3.66, zb), (sx_l, y_wall, zb), 0.07, 0.07))
+        # Diagonal iron knee braces tucked directly under the stiles supporting the landing apron
+        mp._append_bm(lad_iron, mp.bm_beam((sx_l, 3.05, 3.85), (sx_l, 3.52, 4.66), 0.11, 0.11))
+    # Visual corner bollard post at (-3.45, +2.95) (visual-only, no extra UCX so Pioneer has full 1.54m top exit)
+    mp._append_bm(lad_iron, mp.bm_box((-3.45, 2.95, 5.38), (0.09, 0.09, 0.88)))
+    # Top & mid safety return grab-rails framing the open rooftop ladder gate
+    mp._append_bm(lad_iron, mp.bm_beam((-3.12, 3.66, 5.82), (-3.45, 2.95, 5.82), 0.075, 0.075))
+    mp._append_bm(lad_iron, mp.bm_beam((-2.48, 3.66, 5.82), (-2.14, 2.95, 5.82), 0.075, 0.075))
+    mp._append_bm(lad_iron, mp.bm_beam((-3.12, 3.66, 5.38), (-3.45, 2.95, 5.38), 0.06, 0.06))
+    mp._append_bm(lad_iron, mp.bm_beam((-2.48, 3.66, 5.38), (-2.14, 2.95, 5.38), 0.06, 0.06))
+    # 13 solid brass rungs from Z=0.30m to Z=4.74m
+    n_rungs = 13
+    for i_r in range(n_rungs):
+        rz = 0.30 + i_r * ((4.74 - 0.30) / (n_rungs - 1))
+        mp._append_bm(lad_brass, mp.bm_cylinder((-2.80, 3.66, rz), 0.032, 0.64, 6, "X"))
+    # Brass threshold trim & gate post finial caps
+    mp._append_bm(lad_brass, mp.bm_box((-2.80, 3.57, 4.89), (1.22, 0.06, 0.10)))
+    for gx_f in (-3.45, -2.14):
+        mp._append_bm(lad_brass, mp.bm_box((gx_f, 2.95, 5.84), (0.13, 0.13, 0.14)))
+        mp._append_bm(lad_brass, mp.bm_cylinder((gx_f, 2.95, 5.96), 0.07, 0.10, 8, "Z", radius2=0.035))
+    bmesh.ops.recalc_face_normals(lad_iron, faces=lad_iron.faces)
+    bmesh.ops.recalc_face_normals(lad_brass, faces=lad_brass.faces)
+    parts.append(_p("AB_LadderIron", lad_iron, iron, col, bevel=0.0, smooth=False))
+    parts.append(_p("AB_LadderRungsBrass", lad_brass, brass, col, bevel=0.0, smooth=False))
+    parts.append(_p("AB_LadderLanding", mp.bm_box((-2.80, 3.42, 4.79), (1.20, 0.36, 0.30)), mahog, col, 0.012))
 
     # 5. Braced Power Truss (-2.190, -0.480, 10.740) & Indicator Arm (-3.402, +0.744, 8.670)
     _add_power_truss(parts, "AB_Power", (-2.190, -0.480, 10.740), 4.94, (-1.60, -0.48, 8.95), iron, copper, brass, col)
     parts.append(_p("AB_IndArm", mp.bm_beam((-3.402, 0.744, 8.62), (-1.95, 0.65, 7.65), 0.18, 0.18), iron, col, 0.01))
-    parts.append(_p("AB_IndStrut", mp.bm_beam((-3.402, 0.744, 8.62), (-2.65, 0.65, 4.94), 0.18, 0.18), iron, col, 0.01))
+    parts.append(_p("AB_IndStrut", mp.bm_beam((-3.402, 0.744, 8.62), (-2.12, 0.65, 5.60), 0.18, 0.18), iron, col, 0.01))
     parts.append(_p("AB_IndPad", mp.bm_cylinder((-3.402, 0.744, 8.60), 0.22, 0.12, 10, "Z"), gold, col, 0.0))
 
     sockets = [
@@ -826,7 +857,9 @@ def build_alchemical_bottler() -> None:
         ("VFX_Ventilation_Socket", (1.65, -1.65, 9.85)),
     ]
     ucx_boxes = [
-        ("UCX_SM_FF_AlchemicalBottler_01", (0.0, 0.0, 2.47), (7.6, 7.4, 4.94)),
+        ("UCX_SM_FF_AlchemicalBottler_01", (0.0, 0.0, 2.47), (7.50, 6.50, 4.94)),
+        ("UCX_SM_FF_AlchemicalBottler_Plinth", (0.0, 0.0, 0.45), (7.60, 7.16, 0.90)),
+        ("UCX_SM_FF_AlchemicalBottler_LadderWall", (-2.80, 3.42, 2.47), (1.20, 0.36, 4.94)),
         ("UCX_SM_FF_AlchemicalBottler_02", (0.0, 0.0, 8.20), (4.8, 4.8, 6.52)),
     ]
     _check_budget("SM_FF_AlchemicalBottler", parts)
@@ -1342,6 +1375,9 @@ def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     if "--only-alembic" in argv:
         build_distillation_alembic()
+        return 0
+    if "--only-bottler" in argv:
+        build_alchemical_bottler()
         return 0
     if "--only-railed" in argv:
         build_ley_line_extractor()

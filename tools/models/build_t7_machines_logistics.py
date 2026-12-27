@@ -217,7 +217,7 @@ def build_alchemical_calcinator(skip_icons: bool = False) -> None:
         parts.append(_p(f"AC_StackCollarB_{tag}", mp.bm_tube_ring((5.40, sy, 9.80), 1.18, 0.80, 0.28, 10, "Z"), brass, col, 0.0))
         parts.append(_p(f"AC_StackCrown_{tag}", mp.bm_cylinder((5.40, sy, 12.60), 1.20, 0.68, 10, "Z", radius2=0.92), copper, col, 0.0))
         mp.add_pipe_port_void_disc(parts, f"AC_StackVoid_{tag}", (5.40, sy, 12.90), 0.82, "Z", col, thickness=0.08, segments=10, mat_void=void)
-        parts.append(_p(f"AC_FlueBridge_{tag}", mp.bm_beam((5.40, sy, 7.60), (2.40, sy * 0.42, 8.20), 0.42, 0.42), iron, col, 0.01))
+        parts.append(_p(f"AC_FlueBridge_{tag}", mp.bm_beam((5.40, sy, 9.80), (2.05, sy * 0.42, 9.65), 0.42, 0.42), iron, col, 0.01))
 
     parts.append(_p("AC_FeedChute0", mp.bm_beam((2.00, 6.20, 1.55), (1.10, 3.10, 2.65), 0.85, 0.65), iron, col, 0.015))
     parts.append(_p("AC_FeedChute1", mp.bm_beam((6.00, 6.20, 1.55), (5.40, 3.40, 2.95), 0.85, 0.65), iron, col, 0.015))
@@ -240,12 +240,63 @@ def build_alchemical_calcinator(skip_icons: bool = False) -> None:
     parts.append(_p("AC_CatwalkGirderTrim", cat_trim, iron, col, 0.0))
 
     ac_ucx_bmeshes: list[tuple[str, bmesh.types.BMesh]] = []
-    mp.add_catwalk_railing(parts, "AC_RailS", [(-6.50, -3.95, 7.92), (6.50, -3.95, 7.92)], iron, col, height=0.92, closed=False, ucx_out=ac_ucx_bmeshes, ucx_mesh_name="SM_FF_AlchemicalCalcinator")
+    # South upper rail split around 1.20m clear upper ladder boarding gate centered at X=+2.65
+    mp.add_catwalk_railing(parts, "AC_RailSW", [(-6.50, -3.95, 7.92), (1.98, -3.95, 7.92)], iron, col, height=0.92, closed=False, ucx_out=ac_ucx_bmeshes, ucx_mesh_name="SM_FF_AlchemicalCalcinator")
+    mp.add_catwalk_railing(parts, "AC_RailSE", [(3.32, -3.95, 7.92), (6.50, -3.95, 7.92)], iron, col, height=0.92, closed=False, ucx_out=ac_ucx_bmeshes, ucx_mesh_name="SM_FF_AlchemicalCalcinator")
     mp.add_catwalk_railing(parts, "AC_RailN", [(-6.50, 3.95, 7.92), (6.50, 3.95, 7.92)], iron, col, height=0.92, closed=False, ucx_out=ac_ucx_bmeshes, ucx_mesh_name="SM_FF_AlchemicalCalcinator")
-    # East upper rail split around 4.08m center catwalk boarding gate (West side open at ladder & walkway)
+    # East upper rail split around 4.08m center catwalk boarding gate (West side open for West snapped walkway)
     mp.add_catwalk_railing(parts, "AC_RailES", [(6.50, -3.95, 7.92), (6.50, -2.04, 7.92)], iron, col, height=0.92, closed=False, ucx_out=ac_ucx_bmeshes, ucx_mesh_name="SM_FF_AlchemicalCalcinator")
     mp.add_catwalk_railing(parts, "AC_RailEN", [(6.50, +2.04, 7.92), (6.50, +3.95, 7.92)], iron, col, height=0.92, closed=False, ucx_out=ac_ucx_bmeshes, ucx_mesh_name="SM_FF_AlchemicalCalcinator")
-    t5_mach._add_ladder_run(parts, "AC_LadderW", (-8.15, 0.0, 1.65), 6.20, "-X", iron, col)
+
+    # 6B. Grounded Two-Stage -Y Service Ladders: Stage 1 (Ground Z=0 -> Plinth Z=1.78 @ X=+2.00) + Stage 2 (Plinth Z=1.78 -> Upper Catwalk Z=7.91 @ X=+2.65)
+    lad_iron = bmesh.new()
+    lad_brass = bmesh.new()
+    # Stage 1: Lower plinth ladder (X=+2.00, Y=-6.48, Z=0.00..1.78, clear of foot_01, foot_02, ports, and +/-X walkways)
+    for sx_l in (1.68, 2.32):
+        mp._append_bm(lad_iron, mp.bm_box((sx_l, -6.48, 1.09), (0.08, 0.08, 2.18)))
+        for zb, y_wall in ((0.45, -6.28), (1.15, -6.05), (1.66, -6.22)):
+            mp._append_bm(lad_iron, mp.bm_beam((sx_l, -6.48, zb), (sx_l, y_wall, zb), 0.07, 0.07))
+        # Low curved top grab-handles returning into coping
+        mp._append_bm(lad_iron, mp.bm_beam((sx_l, -6.48, 2.18), (sx_l, -6.22, 2.18), 0.07, 0.07))
+        mp._append_bm(lad_iron, mp.bm_beam((sx_l, -6.22, 2.18), (sx_l, -6.22, 1.78), 0.07, 0.07))
+    n_low_rungs = 5
+    for i_r in range(n_low_rungs):
+        rz = 0.28 + i_r * ((1.60 - 0.28) / (n_low_rungs - 1))
+        mp._append_bm(lad_brass, mp.bm_box((2.00, -6.48, rz), (0.64, 0.055, 0.055)))
+    mp._append_bm(lad_brass, mp.bm_box((2.00, -6.40, 1.73), (1.22, 0.06, 0.10)))
+    parts.append(_p("AC_LowLadApron", mp.bm_box((2.00, -6.33, 1.66), (1.20, 0.18, 0.24)), basalt, col, 0.0))
+
+    # Stage 2: Grounded upper service ladder tower (X=+2.65, Y=-4.32, Z=1.78..7.91, bolted onto AC_Coping)
+    for sx_u in (2.33, 2.97):
+        mp._append_bm(lad_iron, mp.bm_box((sx_u, -4.32, 5.31), (0.08, 0.08, 7.06)))
+        # Grounded heavy vertical iron stanchion column behind stile + bolted base shoe
+        mp._append_bm(lad_iron, mp.bm_box((sx_u, -4.06, 4.78), (0.14, 0.14, 6.00)))
+        mp._append_bm(lad_iron, mp.bm_box((sx_u, -4.16, 1.84), (0.28, 0.44, 0.14)))
+        for zb in (2.25, 3.60, 4.95, 6.30, 7.70):
+            mp._append_bm(lad_iron, mp.bm_beam((sx_u, -4.32, zb), (sx_u, -4.04, zb), 0.07, 0.07))
+        mp._append_bm(lad_iron, mp.bm_beam((sx_u, -4.06, 6.90), (sx_u, -4.24, 7.64), 0.11, 0.11))
+    # X-bracing between the two vertical stanchion columns
+    for z0, z1 in ((2.05, 4.75), (4.75, 7.55)):
+        mp._append_bm(lad_iron, mp.bm_beam((2.33, -4.06, z0), (2.97, -4.06, z1), 0.07, 0.07))
+        mp._append_bm(lad_iron, mp.bm_beam((2.97, -4.06, z0), (2.33, -4.06, z1), 0.07, 0.07))
+    # Return top & mid grab-rails framing the 1.20m upper gate
+    mp._append_bm(lad_iron, mp.bm_beam((2.33, -4.32, 8.84), (1.98, -3.95, 8.84), 0.075, 0.075))
+    mp._append_bm(lad_iron, mp.bm_beam((2.97, -4.32, 8.84), (3.32, -3.95, 8.84), 0.075, 0.075))
+    mp._append_bm(lad_iron, mp.bm_beam((2.33, -4.32, 8.38), (1.98, -3.95, 8.38), 0.06, 0.06))
+    mp._append_bm(lad_iron, mp.bm_beam((2.97, -4.32, 8.38), (3.32, -3.95, 8.38), 0.06, 0.06))
+    n_up_rungs = 17
+    for i_r in range(n_up_rungs):
+        rz = 2.08 + i_r * ((7.72 - 2.08) / (n_up_rungs - 1))
+        mp._append_bm(lad_brass, mp.bm_box((2.65, -4.32, rz), (0.64, 0.055, 0.055)))
+    mp._append_bm(lad_brass, mp.bm_box((2.65, -4.24, 7.86), (1.26, 0.06, 0.10)))
+    for gx_f in (1.98, 3.32):
+        mp._append_bm(lad_brass, mp.bm_box((gx_f, -3.95, 8.86), (0.13, 0.13, 0.14)))
+        mp._append_bm(lad_brass, mp.bm_cylinder((gx_f, -3.95, 8.98), 0.07, 0.10, 6, "Z", radius2=0.035))
+    bmesh.ops.recalc_face_normals(lad_iron, faces=lad_iron.faces)
+    bmesh.ops.recalc_face_normals(lad_brass, faces=lad_brass.faces)
+    parts.append(_p("AC_LaddersIron", lad_iron, iron, col, bevel=0.0, smooth=False))
+    parts.append(_p("AC_LaddersBrass", lad_brass, brass, col, bevel=0.0, smooth=False))
+    parts.append(_p("AC_UpLadLanding", mp.bm_box((2.65, -4.11, 7.77), (1.24, 0.30, 0.28)), mahog, col, 0.0))
 
     parts.append(_p("AC_PowerPier", mp.bm_frustum(1.65, 5.80, 0.65, 0.65, 0.45, 0.45, cx=-7.80, cy=5.40), stone, col, 0.015))
     parts.append(_p("AC_PowerCant", mp.bm_beam((-7.80, 5.40, 5.80), (-8.807, 6.900, 7.60), 0.34, 0.34), iron, col, 0.01))
@@ -256,15 +307,18 @@ def build_alchemical_calcinator(skip_icons: bool = False) -> None:
     parts.append(_p("AC_IndPad", mp.bm_cylinder((2.165, 0.0, 11.48), 0.26, 0.14, 10, "Z"), gold, col, 0.0))
 
     sockets = [(f"foot_{idx:02d}", coord) for idx, coord in enumerate(foot_coords, start=1)]
+    # Octagonal tapered upper crucible dome UCX keeping wide 1.46m landing plaza & 1.80m East corridor clear
+    ac_ucx_bmeshes.append(("UCX_SM_FF_AlchemicalCalcinator_CoreTop", mp.bm_cylinder((0.0, 0.0, 10.30), 3.30, 4.78, 8, "Z", radius2=2.10)))
     ucx_boxes = [
         ("UCX_SM_FF_AlchemicalCalcinator_01", (0.0, 0.0, 0.89), (16.95, 12.50, 1.78)),
         ("UCX_SM_FF_AlchemicalCalcinator_UpperDeck", (0.0, 0.0, 7.77), (13.56, 8.28, 0.28)),
         ("UCX_SM_FF_AlchemicalCalcinator_CoreLow", (0.0, 0.0, 4.70), (7.20, 7.20, 5.84)),
-        ("UCX_SM_FF_AlchemicalCalcinator_CoreTop", (0.0, 0.0, 10.30), (6.40, 6.40, 4.78)),
         ("UCX_SM_FF_AlchemicalCalcinator_DrumS", (-5.40, -2.95, 5.25), (3.60, 3.60, 6.94)),
         ("UCX_SM_FF_AlchemicalCalcinator_DrumN", (-5.40, +2.95, 5.25), (3.60, 3.60, 6.94)),
         ("UCX_SM_FF_AlchemicalCalcinator_StackS", (+5.40, -3.25, 7.34), (2.20, 2.20, 11.12)),
         ("UCX_SM_FF_AlchemicalCalcinator_StackN", (+5.40, +3.25, 7.34), (2.20, 2.20, 11.12)),
+        ("UCX_SM_FF_AlchemicalCalcinator_LowLadWall", (2.00, -6.33, 0.89), (1.20, 0.18, 1.78)),
+        ("UCX_SM_FF_AlchemicalCalcinator_UpLadWall", (2.65, -4.11, 4.845), (1.20, 0.30, 6.13)),
     ]
     _check_budget("SM_FF_AlchemicalCalcinator", parts, limit=12000)
     mp.finalize_and_export_hero(

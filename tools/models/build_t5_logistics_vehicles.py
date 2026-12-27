@@ -784,6 +784,35 @@ def build_tanker_coach() -> None:
 # 5. SM_FF_FluidCoachDepot (Build_FluidTruckStation_C / SM_TruckStation_Fluid_01)
 # ---------------------------------------------------------------------------
 
+def _bm_oriented_sleeve(
+    p0: tuple[float, float, float],
+    p1: tuple[float, float, float],
+    radius: float,
+    length: float,
+    segments: int = 10,
+) -> bmesh.types.BMesh:
+    """Create a cylinder sleeve centered at midpoint of p0..p1 and oriented along (p1 - p0)."""
+    v0 = Vector(p0)
+    v1 = Vector(p1)
+    mid = (v0 + v1) * 0.5
+    direction = (v1 - v0).normalized()
+    rot_q = Vector((0.0, 0.0, 1.0)).rotation_difference(direction)
+    mat = Matrix.Translation(mid) @ rot_q.to_matrix().to_4x4()
+    bm = bmesh.new()
+    bmesh.ops.create_cone(
+        bm,
+        cap_ends=True,
+        cap_tris=False,
+        segments=segments,
+        radius1=radius,
+        radius2=radius,
+        depth=length,
+        matrix=mat,
+    )
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
 def build_fluid_coach_depot() -> None:
     """
     AAA Medieval Alchemical Coach-House & Cantilevered Canopy Fluid Coach Depot
@@ -836,14 +865,15 @@ def build_fluid_coach_depot() -> None:
     parts.append(_p("FCD_Parapet", parapet_bm, basalt, col, bevel=0.0, smooth=False))
 
     # Stone quoins, half-timbered upper bays, carved corbels & wall lanterns
+    # Outer canopy lines (-4.45, +6.00) become full-height stepped stone-and-basalt buttress piers below!
     quoin_bm = bmesh.new()
     timber_bm = bmesh.new()
     for px in (-4.45, -1.00, 2.50, 6.00, 9.50):
-        mp._append_bm(quoin_bm, mp.bm_box((px, 4.92, 3.45), (0.58, 0.30, 4.46)))
+        if px in (-1.00, 2.50, 9.50):
+            mp._append_bm(quoin_bm, mp.bm_box((px, 4.92, 3.45), (0.58, 0.30, 4.46)))
+            mp._append_bm(timber_bm, mp.bm_beam((px, 4.90, 4.85), (px, 4.58, 5.65), 0.22, 0.24))
         rx = 5.45 if abs(px - 6.00) < 0.01 else px
         mp._append_bm(quoin_bm, mp.bm_box((rx, 9.78, 3.45), (0.58, 0.30, 4.46)))
-        # Carved timber corbel knee under front cornice
-        mp._append_bm(timber_bm, mp.bm_beam((px, 4.90, 4.85), (px, 4.58, 5.65), 0.22, 0.24))
         mp._append_bm(timber_bm, mp.bm_beam((rx, 9.80, 4.85), (rx, 10.02, 5.65), 0.22, 0.24))
     bmesh.ops.recalc_face_normals(quoin_bm, faces=quoin_bm.faces)
     parts.append(_p("FCD_Quoins", quoin_bm, basalt, col, bevel=0.0, smooth=False))
@@ -862,8 +892,8 @@ def build_fluid_coach_depot() -> None:
         mp.add_mullioned_window(parts, f"FCD_FrontWin_{wx_w:.1f}", (wx_w, 4.92, 2.85), 1.55, 1.65, 0.24, "-Y", mahog, iron, ember, col)
     for ex, ax_e in ((-4.58, "-X"), (9.66, "+X")):
         mp.add_mullioned_window(parts, f"FCD_EndWin_{ex:.1f}", (ex, 7.35, 2.85), 1.65, 1.75, 0.24, ax_e, mahog, iron, ember, col)
-    # Two wrought-iron coach-bay sconce lanterns flanking the front wall
-    for lx in (-1.00, 6.00):
+    # Two wrought-iron coach-bay sconce lanterns flanking the central loading bay (-1.00, +2.50, below inner corbels!)
+    for lx in (-1.00, 2.50):
         parts.append(_p(f"FCD_SconceArm_{lx:.1f}", mp.bm_beam((lx, 4.80, 3.85), (lx, 4.38, 4.02), 0.08, 0.08), iron, col, 0.0))
         parts.append(_p(f"FCD_SconceCage_{lx:.1f}", mp.bm_cylinder((lx, 4.38, 3.74), 0.15, 0.44, 6, "Z"), iron, col, 0.0))
         parts.append(_p(f"FCD_SconceGlow_{lx:.1f}", mp.bm_cylinder((lx, 4.38, 3.74), 0.10, 0.30, 6, "Z"), ember, col, 0.0))
@@ -876,7 +906,7 @@ def build_fluid_coach_depot() -> None:
     for pz in (1.80, 3.80):
         t5_mach._add_pipe_port_collar(parts, f"FCD_PipeOut_{pz:.1f}", (-3.00, 10.058, pz), +1.0, copper, brass, iron, void, col, neck_len=0.75, is_output=True)
         t5_mach._add_pipe_port_collar(parts, f"FCD_PipeIn_{pz:.1f}", (3.00, 10.046, pz), +1.0, copper, brass, iron, void, col, neck_len=0.75, is_output=False)
-    for px_m, cx_t in ((-3.00, -1.60), (3.00, 3.80)):
+    for px_m, cx_t in ((-3.00, -1.60), (3.00, 3.50)):
         riser_pts = mp.sample_cubic_bezier((px_m, 9.55, 1.80), (px_m, 9.55, 4.70), (cx_t, 9.10, 5.60), (cx_t, 7.55, 6.55), steps=5)
         parts.append(_p(f"FCD_RearRiser_{px_m:.1f}", mp.bm_curved_pipe(riser_pts, 0.28, segs=8, collar_indices=[0, 5]), copper, col, 0.0))
         mp.add_handwheel_valve(parts, f"FCD_RearValve_{px_m:.1f}", (px_m + 0.52, 9.65, 2.75), "+X", 0.26, brass, iron, col)
@@ -893,64 +923,167 @@ def build_fluid_coach_depot() -> None:
     bmesh.ops.recalc_face_normals(lad_bm, faces=lad_bm.faces)
     parts.append(_p("FCD_RearLadder", lad_bm, iron, col, bevel=0.0, smooth=False))
 
-    # 3. Twin Horizontal Riveted Copper Roof Cistern Drums (Z=7.60m) w/ Patina Domes, Brass Valves & Sight Gauges
-    for tag, cx in (("Out", -1.60), ("In", 3.80)):
-        parts.append(_p(f"FCD_DrumSaddleA_{tag}", mp.bm_box((cx - 1.35, 7.45, 6.50), (0.36, 2.20, 0.96)), iron, col, 0.0))
-        parts.append(_p(f"FCD_DrumSaddleB_{tag}", mp.bm_box((cx + 1.35, 7.45, 6.50), (0.36, 2.20, 0.96)), iron, col, 0.0))
-        parts.append(_p(f"FCD_Drum_{tag}", mp.bm_cylinder((cx, 7.45, 7.60), 1.32, 3.85, 14, "X"), copper, col, 0.0))
-        parts.append(_p(f"FCD_DrumDishL_{tag}", mp.bm_cylinder((cx - 2.02, 7.45, 7.60), 0.72, 0.24, 12, "X", radius2=1.28), patina, col, 0.0))
-        parts.append(_p(f"FCD_DrumDishR_{tag}", mp.bm_cylinder((cx + 2.02, 7.45, 7.60), 1.28, 0.24, 12, "X", radius2=0.72), patina, col, 0.0))
-        for hx in (cx - 1.25, cx, cx + 1.25):
+    # 3. Twin Horizontal Riveted Copper Roof Cistern Drums (Z=7.60m, cleanly framed inside X=-4.45..+6.00 anchor towers!)
+    for tag, cx in (("Out", -1.60), ("In", 3.50)):
+        parts.append(_p(f"FCD_DrumSaddleA_{tag}", mp.bm_box((cx - 1.25, 7.45, 6.50), (0.36, 2.20, 0.96)), iron, col, 0.0))
+        parts.append(_p(f"FCD_DrumSaddleB_{tag}", mp.bm_box((cx + 1.25, 7.45, 6.50), (0.36, 2.20, 0.96)), iron, col, 0.0))
+        parts.append(_p(f"FCD_Drum_{tag}", mp.bm_cylinder((cx, 7.45, 7.60), 1.32, 3.55, 14, "X"), copper, col, 0.0))
+        parts.append(_p(f"FCD_DrumDishL_{tag}", mp.bm_cylinder((cx - 1.88, 7.45, 7.60), 0.72, 0.24, 12, "X", radius2=1.28), patina, col, 0.0))
+        parts.append(_p(f"FCD_DrumDishR_{tag}", mp.bm_cylinder((cx + 1.88, 7.45, 7.60), 1.28, 0.24, 12, "X", radius2=0.72), patina, col, 0.0))
+        for hx in (cx - 1.18, cx, cx + 1.18):
             parts.append(_p(f"FCD_DrumBand_{tag}_{hx:.1f}", mp.bm_tube_ring((hx, 7.45, 7.60), 1.38, 1.26, 0.16, 14, "X"), brass, col, 0.0))
         # Top brass pressure-relief dome turret on each drum
         parts.append(_p(f"FCD_DrumDome_{tag}", mp.bm_cylinder((cx, 7.45, 9.04), 0.42, 0.34, 10, "Z", radius2=0.34), brass, col, 0.0))
         parts.append(_p(f"FCD_DrumCap_{tag}", mp.bm_cylinder((cx, 7.45, 9.26), 0.36, 0.14, 10, "Z", radius2=0.14), patina, col, 0.0))
         # Caged arcane-cyan fluid level sight tube along front of drum
-        parts.append(_p(f"FCD_SightCore_{tag}", mp.bm_cylinder((cx, 6.08, 7.60), 0.08, 2.20, 8, "X"), cyan, col, 0.0))
-        for sx_e in (cx - 1.12, cx + 1.12):
+        parts.append(_p(f"FCD_SightCore_{tag}", mp.bm_cylinder((cx, 6.08, 7.60), 0.08, 2.05, 8, "X"), cyan, col, 0.0))
+        for sx_e in (cx - 1.04, cx + 1.04):
             parts.append(_p(f"FCD_SightCap_{tag}_{sx_e:.1f}", mp.bm_cylinder((sx_e, 6.08, 7.60), 0.15, 0.14, 8, "X"), brass, col, 0.0))
     # Ornate central brass manifold turret linking both roof cisterns
-    parts.append(_p("FCD_CrossHeader", mp.bm_cylinder((1.10, 7.45, 7.60), 0.34, 2.15, 10, "X"), brass, col, 0.0))
-    parts.append(_p("FCD_ManifoldHub", mp.bm_cylinder((1.10, 7.45, 7.85), 0.46, 0.85, 10, "Z"), brass, col, 0.0))
+    parts.append(_p("FCD_CrossHeader", mp.bm_cylinder((0.95, 7.45, 7.60), 0.34, 2.05, 10, "X"), brass, col, 0.0))
+    parts.append(_p("FCD_ManifoldHub", mp.bm_cylinder((0.95, 7.45, 7.85), 0.46, 0.85, 10, "Z"), brass, col, 0.0))
 
-    # 4. AAA Cantilevered Timber, Slate & Wrought-Iron Drive-Through Filling Canopy
-    #    Centered cleanly over Hose Starting Point (0.00, 0.00, 8.71) m — zero awkward protruding struts!
+    # 4. HEAVY ARCHITECTURAL FILLING CANOPY, TWIN STONE SUSPENSION TURRETS & DEEP OPEN-WEB BOX-TRUSS FRAME
+    #    - Aligned dead-on with the 4 load-bearing front wall piers (X = -4.45, -1.00, +2.50, +6.00)!
+    #    - Clears 5.88m Tanker Coach cleanly (Z >= 6.48m at Y = +4.42; Z >= 8.37m across driving lane)
+    #    - Centered cleanly over Hose Starting Point (0.00, 0.00, 8.71) m.
     canopy_iron = bmesh.new()
     canopy_oak = bmesh.new()
-    canopy_x_bays = (-3.50, -0.75, 2.00, 5.90)
+    canopy_brass = bmesh.new()
+    canopy_x_bays = (-4.45, -1.00, 2.50, 6.00)
+
+    # 4A. Twin Massive Corner Buttress Piers, Roof-Level Stone Suspension Anchor Turrets & Rear Backstays
+    for side_tag, gx, sx in (("W", -4.45, -4.72), ("E", 6.00, 6.27)):
+        # Full-height stepped basalt & dressed-stone corner buttress pier grounded into hall plinth
+        parts.append(_p(f"FCD_ButtressLow_{side_tag}", mp.bm_box((gx, 4.92, 2.15), (0.78, 0.76, 4.30)), basalt, col, 0.015))
+        parts.append(_p(f"FCD_ButtressCorbel_{side_tag}", mp.bm_box((gx, 4.86, 4.62), (0.86, 0.90, 0.64)), stone, col, 0.015))
+        mp._append_bm(canopy_iron, mp.bm_box((gx, 4.86, 4.45), (0.90, 0.94, 0.14)))
+        parts.append(_p(f"FCD_ButtressUp_{side_tag}", mp.bm_box((gx, 4.98, 5.65), (0.74, 0.74, 1.42)), basalt, col, 0.012))
+        mp._append_bm(canopy_iron, mp.bm_box((gx, 4.98, 5.80), (0.80, 0.80, 0.14)))
+
+        # Roof-level stone & iron suspension anchor turret (Z = 6.35..11.00m < vanilla 11.05m)
+        parts.append(_p(f"FCD_TurretShaft_{side_tag}", mp.bm_box((gx, 5.10, 8.34), (0.78, 0.86, 3.98)), stone, col, 0.015))
+        for zt in (7.40, 8.65, 9.85):
+            mp._append_bm(canopy_iron, mp.bm_box((gx, 5.10, zt), (0.84, 0.92, 0.14)))
+        parts.append(_p(f"FCD_TurretCap_{side_tag}", mp.bm_box((gx, 5.10, 10.44), (0.94, 1.02, 0.22)), basalt, col, 0.012))
+        parts.append(_p(f"FCD_TurretSaddle_{side_tag}", mp.bm_box((gx, 5.10, 10.66), (0.66, 0.86, 0.24)), iron, col, 0.01))
+        mp._append_bm(canopy_brass, mp.bm_cylinder((gx, 5.10, 10.66), 0.11, 0.86, 10, "X"))
+        parts.append(_p(f"FCD_TurretFinial_{side_tag}", mp.bm_frustum(10.78, 11.01, 0.26, 0.26, 0.08, 0.08, cx=gx, cy=5.10), patina, col, 0.0))
+
+        # Heavy Rear Anchor Backstays Counterbalancing the Overhang Across the Roof Deck (clears cisterns, Power & Indicator!)
+        parts.append(_p(f"FCD_RearAnchorPier_{side_tag}", mp.bm_box((gx, 9.62, 6.48), (0.74, 0.68, 0.66)), basalt, col, 0.012))
+        mp._append_bm(canopy_iron, mp.bm_box((gx, 9.56, 6.84), (0.48, 0.48, 0.22)))
+        mp._append_bm(canopy_iron, mp.bm_beam((gx, 5.40, 10.62), (gx, 9.56, 6.84), 0.20, 0.20))
+        mp._append_bm(canopy_iron, mp.bm_beam((gx, 5.40, 8.65), (gx, 7.55, 6.25), 0.14, 0.14))
+        mp._append_bm(canopy_iron, mp.bm_box((gx, 7.55, 6.25), (0.40, 0.40, 0.22)))
+
+        # Outer Master 3-Stage Sweeping Oak Arched Hammerbeam Knee Brace seated on mid stone corbel
+        mp._append_bm(canopy_oak, mp.bm_beam((gx, 4.82, 4.75), (gx, 4.42, 6.48), 0.32, 0.34))
+        mp._append_bm(canopy_oak, mp.bm_beam((gx, 4.42, 6.48), (gx, 2.45, 7.95), 0.32, 0.34))
+        mp._append_bm(canopy_oak, mp.bm_beam((gx, 2.45, 7.95), (gx, 0.35, 8.48), 0.30, 0.32))
+        mp._append_bm(canopy_iron, mp.bm_beam((gx, 4.42, 6.48), (gx, 4.42, 8.48), 0.14, 0.14))
+        mp._append_bm(canopy_iron, mp.bm_beam((gx, 2.45, 7.95), (gx, 2.45, 8.48), 0.14, 0.14))
+        mp._append_bm(canopy_iron, mp.bm_beam((gx, 4.42, 6.48), (gx, 2.45, 8.48), 0.13, 0.13))
+        mp._append_bm(canopy_iron, mp.bm_box((gx, 4.42, 6.48), (0.40, 0.40, 0.40)))
+        mp._append_bm(canopy_iron, mp.bm_box((gx, 2.45, 7.95), (0.40, 0.40, 0.40)))
+
+        # Deep Open-Web Riveted Steel & Oak Outer Side Warren Truss Girder (Z = 8.37..9.39m, Y = -1.25..+5.10m)
+        mp._append_bm(canopy_iron, mp.bm_box((gx, 1.92, 9.28), (0.34, 6.42, 0.22)))
+        mp._append_bm(canopy_iron, mp.bm_box((gx, 1.92, 8.48), (0.34, 6.42, 0.22)))
+        mp._append_bm(canopy_oak, mp.bm_box((gx, 1.92, 8.48), (0.38, 6.26, 0.10)))
+        bay_ys = (4.85, 3.60, 2.35, 1.10, -0.15, -1.22)
+        for by in bay_ys:
+            mp._append_bm(canopy_iron, mp.bm_beam((gx, by, 8.48), (gx, by, 9.28), 0.13, 0.13))
+        for i in range(len(bay_ys) - 1):
+            y0, y1 = bay_ys[i], bay_ys[i + 1]
+            if i % 2 == 0:
+                mp._append_bm(canopy_iron, mp.bm_beam((gx, y0, 8.48), (gx, y1, 9.28), 0.12, 0.12))
+            else:
+                mp._append_bm(canopy_iron, mp.bm_beam((gx, y0, 9.28), (gx, y1, 8.48), 0.12, 0.12))
+        for gy_p in (1.70, 0.00, -0.95):
+            mp._append_bm(canopy_brass, mp.bm_box((gx, gy_p, 9.28), (0.38, 0.24, 0.24)))
+
+        # Paired Outboard Forged-Iron Suspension Forestays with Brass Turnbuckles (100% clear of bargeboard & slate roof!)
+        cx_lug = 0.5 * (gx + sx)
+        mp._append_bm(canopy_iron, mp.bm_box((cx_lug, 4.85, 10.64), (0.56, 0.28, 0.26)))
+        for ay in (1.70, -0.95):
+            mp._append_bm(canopy_iron, mp.bm_box((cx_lug, ay, 9.28), (0.56, 0.30, 0.28)))
+        p_top_out, p_bot_out = (sx, 4.85, 10.66), (sx, -0.95, 9.30)
+        p_top_in, p_bot_in = (sx, 4.85, 10.54), (sx, 1.70, 9.30)
+        mp._append_bm(canopy_iron, mp.bm_beam(p_top_out, p_bot_out, 0.12, 0.12))
+        mp._append_bm(canopy_iron, mp.bm_beam(p_top_in, p_bot_in, 0.12, 0.12))
+        mp._append_bm(canopy_brass, _bm_oriented_sleeve(p_top_out, p_bot_out, 0.11, 0.48, segments=10))
+        mp._append_bm(canopy_brass, _bm_oriented_sleeve(p_top_in, p_bot_in, 0.11, 0.48, segments=10))
+
+    # 4B. Inner Wall-Aligned King-Posts, Stone Corbels & Arched Oak Corbel Braces (ix = -1.00, +2.50)
+    for ix in (-1.00, 2.50):
+        parts.append(_p(f"FCD_InnerCorbel_{ix:.1f}", mp.bm_box((ix, 4.78, 5.08), (0.64, 0.56, 0.50)), stone, col, 0.012))
+        mp._append_bm(canopy_iron, mp.bm_box((ix, 4.78, 4.95), (0.68, 0.60, 0.12)))
+        parts.append(_p(f"FCD_InnerPierBase_{ix:.1f}", mp.bm_box((ix, 5.05, 6.45), (0.58, 0.58, 0.90)), stone, col, 0.012))
+        mp._append_bm(canopy_iron, mp.bm_beam((ix, 5.05, 6.85), (ix, 5.05, 10.35), 0.28, 0.28))
+        mp._append_bm(canopy_iron, mp.bm_beam((ix, 5.05, 8.35), (ix, 5.95, 6.22), 0.16, 0.16))
+        # Inner multi-stage oak arched bracket clearing Z >= 6.72m for all Y < +4.40
+        mp._append_bm(canopy_oak, mp.bm_beam((ix, 4.82, 5.15), (ix, 4.40, 6.72), 0.24, 0.28))
+        mp._append_bm(canopy_oak, mp.bm_beam((ix, 4.40, 6.72), (ix, 2.45, 8.20), 0.24, 0.28))
+        mp._append_bm(canopy_oak, mp.bm_beam((ix, 2.45, 8.20), (ix, 0.60, 8.58), 0.22, 0.26))
+        mp._append_bm(canopy_iron, mp.bm_beam((ix, 4.40, 6.72), (ix, 4.40, 9.75), 0.13, 0.13))
+        mp._append_bm(canopy_iron, mp.bm_beam((ix, 2.45, 8.20), (ix, 2.45, 9.65), 0.13, 0.13))
+        mp._append_bm(canopy_iron, mp.bm_box((ix, 4.40, 6.72), (0.34, 0.34, 0.34)))
+        mp._append_bm(canopy_iron, mp.bm_box((ix, 2.45, 8.20), (0.34, 0.34, 0.34)))
+
+    # 4C. Deep Front Open-Web Fascia Truss, Sloped Interior Roof Trusses, Rafters & Purlins
+    parts.append(_p("FCD_FrontOakLintel", mp.bm_box((0.775, -1.22, 8.50), (10.74, 0.34, 0.32)), oak, col, 0.012))
+    mp._append_bm(canopy_iron, mp.bm_box((0.775, -1.22, 9.28), (10.76, 0.28, 0.22)))
+    fx_pts = (-4.45, -2.725, -1.00, 0.75, 2.50, 4.25, 6.00)
+    for fx in fx_pts:
+        mp._append_bm(canopy_iron, mp.bm_beam((fx, -1.22, 8.54), (fx, -1.22, 9.28), 0.13, 0.13))
+    for i in range(len(fx_pts) - 1):
+        x0, x1 = fx_pts[i], fx_pts[i + 1]
+        if i % 2 == 0:
+            mp._append_bm(canopy_iron, mp.bm_beam((x0, -1.22, 8.54), (x1, -1.22, 9.28), 0.12, 0.12))
+        else:
+            mp._append_bm(canopy_iron, mp.bm_beam((x0, -1.22, 9.28), (x1, -1.22, 8.54), 0.12, 0.12))
+    for lx_s in (-4.45, -1.00, 2.50, 6.00):
+        mp._append_bm(canopy_iron, mp.bm_box((lx_s, -1.22, 8.50), (0.28, 0.38, 0.36)))
+    # Brass central medallion plaque over the filling nozzle bay
+    mp._append_bm(canopy_brass, mp.bm_box((0.00, -1.36, 8.88), (0.92, 0.10, 0.44)))
+
+    # Sloped upper oak rafters + interior wrought-iron triangular roof-truss webs on all 4 aligned bays
     for bx in canopy_x_bays:
-        # Rear vertical roof pier anchored firmly into the hall parapet (Y=+5.05, Z=6.00..10.25)
-        mp._append_bm(canopy_iron, mp.bm_beam((bx, 5.05, 6.00), (bx, 5.05, 10.25), 0.24, 0.24))
-        # Sweeping arched oak & iron cantilever brace from front facade (Y=+5.05, Z=6.15) to canopy eave (Y=-0.55, Z=9.25)
-        mp._append_bm(canopy_oak, mp.bm_beam((bx, 5.05, 6.15), (bx, 2.35, 8.15), 0.24, 0.26))
-        mp._append_bm(canopy_oak, mp.bm_beam((bx, 2.35, 8.15), (bx, -0.55, 9.25), 0.22, 0.24))
-        # Sloped upper roof rafter from high ridge (Y=+5.05, Z=10.45) to outer eave (Y=-0.65, Z=9.35)
-        mp._append_bm(canopy_oak, mp.bm_beam((bx, 5.05, 10.45), (bx, -0.65, 9.35), 0.22, 0.24))
-        # Clean interior wrought-iron web struts strictly inside the canopy truss envelope
-        mp._append_bm(canopy_iron, mp.bm_beam((bx, 2.35, 8.15), (bx, 2.35, 9.90), 0.13, 0.13))
-        mp._append_bm(canopy_iron, mp.bm_beam((bx, 5.05, 10.25), (bx, 2.35, 8.15), 0.12, 0.12))
-        mp._append_bm(canopy_iron, mp.bm_beam((bx, 2.35, 9.90), (bx, 0.90, 8.70), 0.12, 0.12))
-        # Forged iron tie-collar at the front eave nose
-        mp._append_bm(canopy_iron, mp.bm_box((bx, -0.55, 9.30), (0.30, 0.30, 0.30)))
-    # Longitudinal oak purlins & iron tie-beams strictly spanning X=[-3.65..+6.05] (no overhanging sticks!)
-    mp._append_bm(canopy_oak, mp.bm_beam((-3.65, -0.55, 9.30), (6.05, -0.55, 9.30), 0.24, 0.24))
-    mp._append_bm(canopy_oak, mp.bm_beam((-3.65, 2.35, 9.88), (6.05, 2.35, 9.88), 0.22, 0.22))
-    mp._append_bm(canopy_oak, mp.bm_beam((-3.65, 5.05, 10.40), (6.05, 5.05, 10.40), 0.24, 0.24))
-    mp._append_bm(canopy_iron, mp.bm_beam((-3.55, 0.00, 9.04), (5.95, 0.00, 9.04), 0.18, 0.20))
+        mp._append_bm(canopy_oak, mp.bm_beam((bx, 5.10, 10.38), (bx, -1.25, 9.36), 0.22, 0.24))
+        for wy in (3.60, 2.35, 1.10):
+            t_w = (5.10 - wy) / (5.10 - (-1.25))
+            wz_top = 10.38 + t_w * (9.36 - 10.38)
+            mp._append_bm(canopy_iron, mp.bm_beam((bx, wy, 9.28), (bx, wy, wz_top), 0.11, 0.11))
+        mp._append_bm(canopy_iron, mp.bm_beam((bx, 5.10, 10.35), (bx, 3.60, 9.28), 0.11, 0.11))
+        mp._append_bm(canopy_iron, mp.bm_beam((bx, 3.60, 10.12), (bx, 2.35, 9.28), 0.11, 0.11))
+        mp._append_bm(canopy_iron, mp.bm_beam((bx, 2.35, 9.92), (bx, 1.10, 9.28), 0.11, 0.11))
+        if bx in (-1.00, 2.50):
+            # Inner ceiling tie-chord supporting the triangular roof web cleanly above the filling bay
+            mp._append_bm(canopy_iron, mp.bm_beam((bx, 5.10, 9.28), (bx, -1.22, 9.28), 0.18, 0.20))
+
+    # Heavy longitudinal ridge beam, purlins & dedicated Y=0.00 iron filling-bell gantry girder
+    mp._append_bm(canopy_oak, mp.bm_beam((-4.50, 5.10, 10.35), (6.05, 5.10, 10.35), 0.26, 0.26))
+    mp._append_bm(canopy_oak, mp.bm_beam((-4.50, 2.35, 9.88), (6.05, 2.35, 9.88), 0.24, 0.24))
+    mp._append_bm(canopy_oak, mp.bm_beam((-4.50, -1.22, 9.32), (6.05, -1.22, 9.32), 0.24, 0.24))
+    mp._append_bm(canopy_iron, mp.bm_beam((-4.45, 0.00, 9.04), (6.00, 0.00, 9.04), 0.24, 0.26))
+
     bmesh.ops.recalc_face_normals(canopy_iron, faces=canopy_iron.faces)
     bmesh.ops.recalc_face_normals(canopy_oak, faces=canopy_oak.faces)
+    bmesh.ops.recalc_face_normals(canopy_brass, faces=canopy_brass.faces)
     parts.append(_p("FCD_CanopyIronFrame", canopy_iron, iron, col, bevel=0.0, smooth=False))
     parts.append(_p("FCD_CanopyTimberFrame", canopy_oak, oak, col, bevel=0.0, smooth=False))
+    parts.append(_p("FCD_CanopyBrassHardware", canopy_brass, brass, col, bevel=0.0, smooth=True))
 
-    # Pitched dark-slate canopy roof deck (sloping from Y=+5.20 Z=10.66 down to Y=-0.78 Z=9.50) + brass eave flashing & gable bargeboards
+    # 4D. Thick Pitched Dark-Slate Canopy Roof Deck + Brass Eave/Ridge Flashing + Mahogany Bargeboards
     canopy_roof_bm = bmesh.new()
     top = [
-        canopy_roof_bm.verts.new((-3.85, -0.78, 9.50)),
-        canopy_roof_bm.verts.new((6.25, -0.78, 9.50)),
-        canopy_roof_bm.verts.new((6.25, 5.20, 10.66)),
-        canopy_roof_bm.verts.new((-3.85, 5.20, 10.66)),
+        canopy_roof_bm.verts.new((-4.52, -1.36, 9.50)),
+        canopy_roof_bm.verts.new((6.07, -1.36, 9.50)),
+        canopy_roof_bm.verts.new((6.07, 5.22, 10.54)),
+        canopy_roof_bm.verts.new((-4.52, 5.22, 10.54)),
     ]
-    bot = [canopy_roof_bm.verts.new((v.co.x, v.co.y, v.co.z - 0.18)) for v in top]
+    bot = [canopy_roof_bm.verts.new((v.co.x, v.co.y, v.co.z - 0.20)) for v in top]
     canopy_roof_bm.faces.new(top)
     canopy_roof_bm.faces.new(list(reversed(bot)))
     for i in range(4):
@@ -958,15 +1091,21 @@ def build_fluid_coach_depot() -> None:
         canopy_roof_bm.faces.new((bot[i], bot[j], top[j], top[i]))
     bmesh.ops.recalc_face_normals(canopy_roof_bm, faces=canopy_roof_bm.faces)
     parts.append(_p("FCD_CanopySlateRoof", canopy_roof_bm, basalt, col, 0.015))
-    # Brass eave fascia & ridge flashing + mahogany gable bargeboards flanking the canopy roof
-    parts.append(_p("FCD_CanopyEaveTrim", mp.bm_box((1.20, -0.80, 9.40), (10.16, 0.12, 0.24)), brass, col, 0.0, smooth=False))
-    parts.append(_p("FCD_CanopyRidgeCap", mp.bm_box((1.20, 5.18, 10.72), (10.18, 0.24, 0.16)), brass, col, 0.0, smooth=False))
-    for gx in (-3.85, 6.25):
-        parts.append(_p(f"FCD_CanopyBarge_{gx:.1f}", mp.bm_beam((gx, 5.20, 10.60), (gx, -0.80, 9.44), 0.14, 0.26), mahog, col, 0.0, smooth=False))
+    parts.append(_p("FCD_CanopyEaveTrim", mp.bm_box((0.775, -1.38, 9.40), (10.66, 0.14, 0.26)), brass, col, 0.0, smooth=False))
+    parts.append(_p("FCD_CanopyRidgeCap", mp.bm_box((0.775, 5.20, 10.60), (10.66, 0.26, 0.18)), brass, col, 0.0, smooth=False))
+    for gx_b in (-4.52, 6.07):
+        parts.append(_p(f"FCD_CanopyBarge_{gx_b:.1f}", mp.bm_beam((gx_b, 5.22, 10.46), (gx_b, -1.38, 9.42), 0.18, 0.30), mahog, col, 0.0, smooth=False))
+
+    # Twin Front Bay Coach Lanterns hung cleanly beneath outer front truss corners (bottom Z = 7.92m > 5.88m Tanker!)
+    for l_tag, lx_b in (("L", -4.45), ("R", 6.00)):
+        parts.append(_p(f"FCD_BayLanternRod_{l_tag}", mp.bm_cylinder((lx_b, -1.22, 8.28), 0.055, 0.24, 8, "Z"), iron, col, 0.0))
+        parts.append(_p(f"FCD_BayLanternCap_{l_tag}", mp.bm_cylinder((lx_b, -1.22, 8.24), 0.20, 0.12, 8, "Z", radius2=0.05), brass, col, 0.0))
+        parts.append(_p(f"FCD_BayLanternGlow_{l_tag}", mp.bm_cylinder((lx_b, -1.22, 8.08), 0.13, 0.24, 8, "Z"), ember, col, 0.0, smooth=False))
+        parts.append(_p(f"FCD_BayLanternBase_{l_tag}", mp.bm_box((lx_b, -1.22, 7.95), (0.28, 0.28, 0.06)), iron, col, 0.0))
 
     # Spoked Brass Pulley Sheave + Overhead Copper Feeder Pipe + Hollow Brass Filling Bell sheathing Hose Starting Point (0.00, 0.00, 8.71)
     parts.append(_p("FCD_PulleyWheel", mp.bm_spoked_wheel((0.00, 0.00, 9.02), "X", 0.34, 0.16, 0.12, spoke_count=5, spoke_r=0.035, segs=12), brass, col, 0.0))
-    hose_pts = mp.sample_cubic_bezier((1.10, 7.45, 8.05), (0.55, 5.00, 9.75), (0.00, 2.20, 9.45), (0.00, 0.00, 9.05), steps=6)
+    hose_pts = mp.sample_cubic_bezier((0.95, 7.45, 8.05), (0.48, 5.00, 9.75), (0.00, 2.20, 9.45), (0.00, 0.00, 9.05), steps=6)
     parts.append(_p("FCD_TransferHose", mp.bm_curved_pipe(hose_pts, 0.25, segs=10, collar_indices=[0, 3, 6]), copper, col, 0.0))
     parts.append(_p("FCD_NozzleCap", mp.bm_cylinder((0.00, 0.00, 9.04), 0.46, 0.22, 14, "Z", radius2=0.34), brass, col, 0.0))
     parts.append(_p("FCD_FillingNozzle", mp.bm_tube_ring((0.00, 0.00, 8.56), 0.50, 0.42, 0.84, 14, "Z"), brass, col, 0.0))
@@ -991,9 +1130,9 @@ def build_fluid_coach_depot() -> None:
     ucx_boxes = [
         ("UCX_SM_FF_FluidCoachDepot_01", (2.55, 7.45, 3.05), (14.6, 5.2, 6.1)),
         ("UCX_SM_FF_FluidCoachDepot_02", (1.10, 7.45, 7.85), (10.6, 3.8, 3.4)),
-        ("UCX_SM_FF_FluidCoachDepot_03", (1.20, 2.20, 9.75), (10.1, 6.0, 1.15)),
+        ("UCX_SM_FF_FluidCoachDepot_03", (0.78, 1.95, 9.50), (10.70, 6.60, 2.20)),
     ]
-    _check_budget("SM_FF_FluidCoachDepot", parts, 12000)
+    _check_budget("SM_FF_FluidCoachDepot", parts, 18000)
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_FluidCoachDepot",
         parts=parts,
@@ -1001,7 +1140,7 @@ def build_fluid_coach_depot() -> None:
         export_col=col,
         mat_ucx=iron,
         cam_loc=Vector((21.5, -15.5, 14.5)),
-        target=Vector((2.4, 5.0, 5.0)),
+        target=Vector((2.2, 4.8, 5.2)),
         lights=[(n, l, e, s) for n, l, e, s in t5_mach.MACHINE_LIGHTS],
         blend_out=BLEND_DIR / "SM_FF_FluidCoachDepot.blend",
         fbx_out=EXPORT_DIR / "SM_FF_FluidCoachDepot.fbx",

@@ -10743,6 +10743,12 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		O.bDisableVatVfx = true;
 		O.bDisableVatSfx = true;
 		O.bVerifyLadderOverlap = true;
+		O.bOverrideLadderTransform = true;
+		// Relocate BP_LadderComponent2 (parented to RootComponent, identity proxy) onto Rear-East
+		// corner-pilaster climbing ladder (Blender (+6.70, -7.42, Z=0..7.40) w/ vertical backstop Y=-7.36 -> Actor (+670, +778, 373), Yaw=-90 -> -Y into wall).
+		O.LadderRelativeLocation = FVector(670.0, 778.0, 373.0);
+		O.LadderRelativeRotation = FRotator(0.0, -90.0, 0.0);
+		O.LadderBoxExtent = FVector(50.0, 42.0, 373.0);
 		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
 		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
 		Items.Add(MoveTemp(O));
@@ -10982,6 +10988,12 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		O.HideVanillaSkeletalMeshNames = { TEXT("SK_Packager_01") };
 		O.bSuppressDecoratorFogPlanes = true;
 		O.bVerifyLadderOverlap = true;
+		O.bOverrideLadderTransform = true;
+		// BP_LadderComponent on Build_Packager_C is parented to FGColoredInstanceMeshProxy (mesh-local space:
+		// UE = (+bx*100, -by*100, +bz*100), Yaw=+90 on +Y_bl (-Y_ml) output face so local +X / mWallDirection points into +Y_ml wall!).
+		O.LadderRelativeLocation = FVector(-280.0, -402.0, 250.0);
+		O.LadderRelativeRotation = FRotator(0.0, 90.0, 0.0);
+		O.LadderBoxExtent = FVector(50.0, 42.0, 250.0);
 		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
 		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
 		Items.Add(MoveTemp(O));
@@ -12367,6 +12379,14 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		O.bDisableVatVfx = true;
 		O.bSuppressDecoratorFogPlanes = true;
 		O.bVerifyLadderOverlap = true;
+		O.bOverrideLadderTransform = true;
+		// Build_Blender_C has 4 BP_LadderComponents parented to identity FGColoredInstanceMeshProxy (UE=(+bx*100, -by*100, +bz*100)):
+		//   BP_LadderComponent1 -> Lower plinth ladder (+200, +684, 93, Yaw=-90, Extent=(50,42,93))
+		//   BP_LadderComponent2 -> Upper gantry ladder (+265, +468, 488.5, Yaw=-90, Extent=(50,42,310.5))
+		//   BP_LadderComponent & BP_LadderComponent3 -> disabled in ResolveLadderTransformForComponent
+		O.LadderRelativeLocation = FVector(265.0, 468.0, 488.5);
+		O.LadderRelativeRotation = FRotator(0.0, -90.0, 0.0);
+		O.LadderBoxExtent = FVector(50.0, 42.0, 310.5);
 		O.ReplacementLegMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryLeg.SM_FF_StoneFactoryLeg");
 		O.ReplacementFootMeshPath = TEXT("/FantisFactory/Tier00/Meshes/SM_FF_StoneFactoryFoot.SM_FF_StoneFactoryFoot");
 		Items.Add(MoveTemp(O));
@@ -19508,6 +19528,39 @@ void ResolveLadderTransformForComponent(
 			OutExtent = FVector(45.0, 42.0, 200.0);
 		}
 	}
+
+	static const FName kGrandAssemblerId(TEXT("Stage4_ClockworkGrandAssembler"));
+	if (Resolved.Id == kGrandAssemblerId && IsValid(LadderComp))
+	{
+		// Build_ManufacturerMk1 has 3 vanilla BP_LadderComponents (all parented to RootComponent with non-1.0 scales!):
+		//   BP_LadderComponent2 -> relocate onto Rear-East corner-pilaster climbing ladder (+670, +778, 373, Yaw=-90, Scale=1)
+		//   BP_LadderComponent & BP_LadderComponent1 -> disable unused vanilla front belt-deck stubs
+		const FString CompName = LadderComp->GetName();
+		if (!CompName.Contains(TEXT("LadderComponent2"), ESearchCase::IgnoreCase))
+		{
+			bOutDisable = true;
+		}
+	}
+
+	static const FName kAlchemicalCalcinatorId(TEXT("Stage7_AlchemicalCalcinator"));
+	if (Resolved.Id == kAlchemicalCalcinatorId && IsValid(LadderComp))
+	{
+		// Build_Blender has 4 vanilla BP_LadderComponents (all parented to identity FGColoredInstanceMeshProxy):
+		//   BP_LadderComponent1 -> Lower plinth ladder (Blender (+2.00, -6.48, Z=0..1.78) -> UE (+200, +684, 93), Yaw=-90)
+		//   BP_LadderComponent2 -> Upper gantry ladder (Blender (+2.65, -4.32, Z=1.78..7.91) -> UE (+265, +468, 488.5), Yaw=-90)
+		//   BP_LadderComponent & BP_LadderComponent3 -> disable unused vanilla upper diagonal stubs
+		const FString CompName = LadderComp->GetName();
+		if (CompName.Contains(TEXT("LadderComponent1"), ESearchCase::IgnoreCase))
+		{
+			OutLoc = FVector(200.0, 684.0, 93.0);
+			OutRot = FRotator(0.0, -90.0, 0.0);
+			OutExtent = FVector(50.0, 42.0, 93.0);
+		}
+		else if (!CompName.Contains(TEXT("LadderComponent2"), ESearchCase::IgnoreCase))
+		{
+			bOutDisable = true;
+		}
+	}
 }
 
 bool PatchHubCollisionBoxComponent(UBoxComponent* BoxComp, const FFantisResolvedOverride& Resolved)
@@ -19563,9 +19616,11 @@ bool PatchHubCollisionBoxComponent(UBoxComponent* BoxComp, const FFantisResolved
 			}
 			const bool bNeedsLoc = !LadderComp->GetRelativeLocation().Equals(TargetLoc, 0.5f);
 			const bool bNeedsRot = !LadderComp->GetRelativeRotation().Equals(TargetRot, 0.5f);
+			const bool bNeedsScale = !TargetExtent.IsNearlyZero()
+				&& !LadderComp->GetRelativeScale3D().Equals(FVector::OneVector, 0.01f);
 			const bool bNeedsExtent = !TargetExtent.IsNearlyZero()
 				&& !LadderComp->GetUnscaledBoxExtent().Equals(TargetExtent, 0.5f);
-			if (bNeedsLoc || bNeedsRot || bNeedsExtent)
+			if (bNeedsLoc || bNeedsRot || bNeedsScale || bNeedsExtent)
 			{
 				if (LadderComp->IsRegistered() && LadderComp->Mobility != EComponentMobility::Movable)
 				{
@@ -19579,6 +19634,10 @@ bool PatchHubCollisionBoxComponent(UBoxComponent* BoxComp, const FFantisResolved
 						false,
 						nullptr,
 						ETeleportType::TeleportPhysics);
+				}
+				if (bNeedsScale)
+				{
+					LadderComp->SetRelativeScale3D(FVector::OneVector);
 				}
 				if (bNeedsExtent)
 				{
@@ -23843,6 +23902,7 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 						ETeleportType::TeleportPhysics);
 					if (!TargetExtent.IsNearlyZero())
 					{
+						LadderComp->SetRelativeScale3D(FVector::OneVector);
 						LadderComp->SetBoxExtent(TargetExtent, true);
 					}
 					LadderComp->UpdateComponentToWorld();

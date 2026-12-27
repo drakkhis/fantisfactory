@@ -1,8 +1,35 @@
 # FantisFactory Changelog
 
+## [0.9.17] - 2026-12-27 (Beta)
+
+### ⚡ TL;DR (Plain English)
+- **Stronger, sturdier Coach & Fluid Coach Depots (Truck Stations):** Rebuilt the vehicle overhang roofs on both depots with heavy stone, timber, and iron support trusses so they look rock-solid instead of flimsy.
+- **Clockwork Grand Assembler (Manufacturer) roof access:** Added wrought-iron roof guardrails with 4 walkway snap gates and a working climbing ladder up to the roof deck.
+- **Fixed Alchemical Bottler (Packager) & Calcinator (Blender) ladders:** Moved both ladders clear of snapped walkways and deck overhangs and wired up full working climbing from the ground all the way to the top catwalks.
+- **Updated Build Menu icons:** Refreshed all 5 building icons across Standard, High-Contrast, and Monochrome styles.
+
+### 📜 Full Details
+#### Sturdy Coach Depot Canopies, Grand Assembler Roof Rails & Climbable Machine Ladders
+- **Coach Depot (`SM_FF_CoachDepot`, Truck Station) & Fluid Coach Depot (`SM_FF_FluidCoachDepot`, Fluid Truck Station):**
+  - Rebuilt both overhanging vehicle canopies with monumental dressed-stone piers, heavy cantilevered mahogany & oak hammer-beam trusses, diagonal knee braces, wrought-iron tension ties, and purlin rafters so both vehicle bays look structurally grounded and heavy.
+- **Clockwork Grand Assembler (`SM_FF_ClockworkGrandAssembler`, Manufacturer):**
+  - Flushed the rooftop deck to `Z = 7.40 m`, added perimeter wrought-iron guardrails with 4 open `4.08 m` walkway boarding gates (aligned to updated `FantisWalkwaySnapPoints.inl` snap points at `Z = 740 cm`) and brass finial bollards, and added a full-height Rear-East climbing ladder with a `1.21 m` top gate, continuous vertical backstop UCX (`UCX_SM_FF_ClockworkGrandAssembler_LadderWall`), and relocated/rescaled `BP_LadderComponent2` (`FantisVisualPatcher.cpp`).
+- **Alchemical Bottler (`SM_FF_AlchemicalBottler`, Packager):**
+  - Relocated the ladder off the `-X` walkway/deck-overhang side onto the `+Y` output corner stone pier (clear of both `+/-X` snapped walkways, adjacent Bottlers, and belt/pipe ports), opened a wide rooftop gate in `AB_UpperRailN`, re-anchored `AB_IndStrut` onto the vat hoop for clear `-X` upper-deck walking, added a continuous vertical backstop UCX (`UCX_SM_FF_AlchemicalBottler_LadderWall`), and wired `BP_LadderComponent` in mesh-local space (`FantisVisualPatcher.cpp`).
+- **Pressurized Alchemical Calcinator (`SM_FF_AlchemicalCalcinator`, Blender):**
+  - Replaced the floating `-X` ladder with a grounded two-stage `-Y` service ladder system (ground `Z = 0` → lower plinth `Z = 1.78 m` → X-braced upper ladder tower to `Z = 7.91 m` catwalk with open `1.20 m` top gate), switched `UCX_SM_FF_AlchemicalCalcinator_CoreTop` to a tapered octagonal dome and raised `AC_FlueBridge_S/N` overhead for unobstructed upper-deck traversal, added continuous vertical backstop UCX walls (`LowLadWall` & `UpLadWall`), and wired `BP_LadderComponent1` & `BP_LadderComponent2` while disabling unused vanilla stubs (`FantisVisualPatcher.cpp`).
+- **Build Menu Icons (`FantisFactoryIcons v1.2.7`):**
+  - Regenerated and parity-audited Standard (`256`/`512`), High-Contrast (`T_Icon_HC_*`), and Monochrome (`T_Icon_Mono_*`) icons for all 5 updated machines (`0` audit violations, `0` shaders).
+
 ## [0.9.16] - 2026-12-27 (Beta)
 
-### Conveyor Lift Vertical Eye Slots & Hollow Bellows (Mk.1–Mk.6)
+### ⚡ TL;DR (Plain English)
+- **Conveyor Lifts now have real openings!** Items no longer pass straight through solid covers at the top, bottom, or belt connections on any Conveyor Lift (Mk.1–Mk.6).
+- **Top decorations moved out of the way** on Mk.3–Mk.6 lifts so items don't poke through them as they go up and down.
+- **Updated Build Menu icons** so all 6 lift icons match the new open look.
+
+### 📜 Full Details
+#### Conveyor Lift Vertical Eye Slots & Hollow Bellows (Mk.1–Mk.6)
 - **Conveyor Lift Vertical Eye Slots (Mk.1–Mk.6):**
   - Added framed `40 cm` deep recessed vertical eye slots with beveled 3-sided perimeter rims, twin mechanical guide cleats, inner throat cheeks, and matte-black `M_FF_PortVoid` shadow wells to both `_Bottom` and `_Top` housings across all 6 conveyor lift tiers (**Mk.1 Wooden Bucket Lift**, **Mk.2 Iron Chain Lift**, **Mk.3 Clockwork Lift**, **Mk.4 Runed Lift**, **Mk.5 Levitation Stream Lift**, and **Mk.6 Astral Light Lift**).
   - Kept full vertical clearance around moving shelves (`X [-0.66, +0.64]`, `Y [-0.62, +0.62]`) and `Mid` rail/rune spines (`X <= -0.395`), and relocated Mk.3–Mk.6 top crests and Mk.6's Aurora beacon strictly onto the front rim lip so carried items emerge and enter smoothly without passing through solid covers.
@@ -15,7 +42,13 @@
 
 ## [0.9.15] - 2026-12-26 (Beta)
 
-### Sign Designer Auto-Fill Text Button, Auto-Fill on Icon Change & Fantasy Icon Name Sync
+### ⚡ TL;DR (Plain English)
+- **One-click sign labels!** Every Sign and Billboard now has an **`Auto Fill Text`** button right under **`Select Icon`** — pick an item picture and click it to automatically fill in the item's name for you.
+- **Hands-free auto-fill option:** Check **`Auto-fill on icon change`** once and signs will automatically fill in the name whenever you pick a new icon *(without wiping text you already wrote on existing signs)*.
+- **Matching fantasy names in Signs:** Searching or picking icons in Signs now always shows FantisFactory names.
+
+### 📜 Full Details
+#### Sign Designer Auto-Fill Text Button, Auto-Fill on Icon Change & Fantasy Icon Name Sync
 - **Sign Designer Auto-Fill (`FFantisSignAutoFillPatcher`, `FantisSignAutoFillCore`):**
   - Added a native **`Auto Fill Text`** button and persistent **`Auto-fill on icon change`** checkbox (`GGameUserSettingsIni` -> `[/Script/FantisFactory.SignSettings] bAutoFillTextOnIconChange`) inside the primary **`Icon`** card of Satisfactory's Sign Designer (`BPW_SignInteractWidget_C`), directly underneath **`Select Icon`**, across all 10 sign and billboard types.
   - Resolves live item, building, and icon display names directly from `UFGItemDescriptor::GetItemName` (with `AFGIconDatabaseSubsystem` / `FIconData::IconName` fallback for monochrome, custom, material, and map-stamp icons) and updates the primary `"Name"` text field via `UFGFilteredMultiLineEditableText::InitializeFilteredText` + `BPW_SignSetting_TextField_C::SetText` + `BPW_SignInteractWidget_C::OnTextSettingChanged` for full live preview, Copy/Paste, Save, and Dedicated Server multiplayer parity.
