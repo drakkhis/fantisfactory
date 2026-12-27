@@ -1,0 +1,749 @@
+{
+  "wave": "wave0_vertical_slice",
+  "masterName": "Master Aldric",
+  "interSegmentPauseSec": 0.25,
+  "messages": [
+    {
+      "assetName": "MSG_IntroSequence",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/IntroSequence/MSG_IntroSequence.MSG_IntroSequence",
+      "category": "IntroSequence",
+      "audioMode": "fixed_timeline",
+      "title": "",
+      "message": "",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "My portal barge unhooks above Elderglen.",
+          "fixedTimeStamp": 0.0
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Eighth descent vessel hurled toward my frontier valley.",
+          "fixedTimeStamp": 2.5
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Arrival Vessel steadied. Keep muddy boots off the trim.",
+          "fixedTimeStamp": 6.0
+        },
+        {
+          "index": 3,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 10.0
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Heed me, Apprentice. I am Grand Archmage Aldric, speaking through my obsidian scrying crystal.",
+          "fixedTimeStamp": 13.0
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "You were summoned to raise my Spire of Ascension.",
+          "fixedTimeStamp": 20.0
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Your mortal service entails precisely three sacred duties.",
+          "fixedTimeStamp": 24.0
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "First, erect my Keep and workshops so grandly that Archmage Vaelen chokes on his sour evening wine.",
+          "fixedTimeStamp": 27.5
+        },
+        {
+          "index": 8,
+          "sender": "master",
+          "text": "Second, automate every forge and roller belt, lest a single speck of grime spoil my brocade doublet.",
+          "fixedTimeStamp": 35.0
+        },
+        {
+          "index": 9,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 43.5
+        },
+        {
+          "index": 10,
+          "sender": "master",
+          "text": "Third, strip Elderglen bare of every ore vein and forgotten relic, for my High Sanctum demands tribute.",
+          "fixedTimeStamp": 44.5
+        },
+        {
+          "index": 11,
+          "sender": "master",
+          "text": "Never cross the border—",
+          "fixedTimeStamp": 52.0
+        },
+        {
+          "index": 12,
+          "sender": "alien",
+          "text": "H E A R   O U R   S O N G",
+          "fixedTimeStamp": 53.5
+        },
+        {
+          "index": 13,
+          "sender": "master",
+          "text": "Nothing interrupted! The High Conclave expects brilliant results.",
+          "fixedTimeStamp": 55.5
+        },
+        {
+          "index": 14,
+          "sender": "master",
+          "text": "My motto: toil ceaselessly, glorify Aldric.",
+          "fixedTimeStamp": 59.0
+        },
+        {
+          "index": 15,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 63.0
+        },
+        {
+          "index": 16,
+          "sender": "master",
+          "text": "Entering the storm clouds.",
+          "fixedTimeStamp": 65.5
+        },
+        {
+          "index": 17,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 67.5
+        },
+        {
+          "index": 18,
+          "sender": "master",
+          "text": "Brace your knees. Three...",
+          "fixedTimeStamp": 69.5
+        },
+        {
+          "index": 19,
+          "sender": "master",
+          "text": "Two...",
+          "fixedTimeStamp": 71.8
+        },
+        {
+          "index": 20,
+          "sender": "master",
+          "text": "One... try not to scream.",
+          "fixedTimeStamp": 72.8
+        },
+        {
+          "index": 21,
+          "sender": "master",
+          "text": "My windward braking spell just flared.",
+          "fixedTimeStamp": 75.0
+        },
+        {
+          "index": 22,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 77.5
+        },
+        {
+          "index": 23,
+          "sender": "master",
+          "text": "Wind gusts remain bearable, especially from my balcony.",
+          "fixedTimeStamp": 78.5
+        },
+        {
+          "index": 24,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 82.0
+        },
+        {
+          "index": 25,
+          "sender": "master",
+          "text": "Plunging fast. My slowing charms are straining.",
+          "fixedTimeStamp": 88.0
+        },
+        {
+          "index": 26,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 91.0
+        },
+        {
+          "index": 27,
+          "sender": "master",
+          "text": "Unfurling silk canopy. Hideously expensive fabric.",
+          "fixedTimeStamp": 92.0
+        },
+        {
+          "index": 28,
+          "sender": "master",
+          "text": "Releasing the reserve cloth. Do hold steady.",
+          "fixedTimeStamp": 95.5
+        },
+        {
+          "index": 29,
+          "sender": "master",
+          "text": "Wretched rigging snapped!",
+          "fixedTimeStamp": 98.5
+        },
+        {
+          "index": 30,
+          "sender": "master",
+          "text": "Firing emergency impact wards! Mind my paintwork, clumsy fool!",
+          "fixedTimeStamp": 100.5
+        },
+        {
+          "index": 31,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 105.0
+        },
+        {
+          "index": 32,
+          "sender": "master",
+          "text": "Groundfall! My vintage spilled!",
+          "fixedTimeStamp": 120.0
+        },
+        {
+          "index": 33,
+          "sender": "master",
+          "text": "Landing complete.",
+          "fixedTimeStamp": 122.0
+        },
+        {
+          "index": 34,
+          "sender": "master",
+          "text": "Arrival Vessel scuffed, yet still serviceable.",
+          "fixedTimeStamp": 123.5
+        },
+        {
+          "index": 35,
+          "sender": "master",
+          "text": "Your guild robes and warding charms survived.",
+          "fixedTimeStamp": 126.0
+        },
+        {
+          "index": 36,
+          "sender": "master",
+          "text": "Pulse steady, spine crooked. Passable enough.",
+          "fixedTimeStamp": 129.0
+        },
+        {
+          "index": 37,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 132.0
+        },
+        {
+          "index": 38,
+          "sender": "master",
+          "text": "Honestly, you landed better than my last four novices.",
+          "fixedTimeStamp": 145.0
+        },
+        {
+          "index": 39,
+          "sender": "master",
+          "text": "Rise and welcome to Elderglen, Apprentice. Now step outside and begin constructing my immortal glory.",
+          "fixedTimeStamp": 149.5
+        },
+        {
+          "index": 40,
+          "sender": "pause",
+          "text": "SIGNALS END OF SUBTITLE. DO NOT REMOVE.",
+          "fixedTimeStamp": 156.0
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_Landing",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_Landing.MSG_Onboarding_Landing",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Awakening the Apprentice",
+      "message": "Step lively into Elderglen! My spiced pear cordial is warming while you gawk at mud instead of laying stone.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Step lively into Elderglen! My spiced pear cordial is warming while you gawk at mud instead of laying stone.",
+          "fixedTimeStamp": null
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_Equip",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_Equip.MSG_Onboarding_Equip",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Take Up the Warding Rod",
+      "message": "Equip your Warding Rod at once! Elderglen's feral beasts lack any proper reverence for my robes or my investment in you. Should a creature bite your shins, strike back briskly; replacing an Apprentice costs more than your yearly stipend.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Equip your Warding Rod at once! Elderglen's feral beasts lack any proper reverence for my robes or my investment in you.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Should a creature bite your shins, strike back briskly; replacing an Apprentice costs more than your yearly stipend.",
+          "fixedTimeStamp": null
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_Dismantle",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_Dismantle.MSG_Onboarding_Dismantle",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Salvage the Arrival Vessel",
+      "message": "First order of business: wave that Architect's Staff and unbind the Arrival Vessel before rust ruins what little salvage value remains. I refuse to pay High Conclave freight tariffs for scrap iron, so strip every bolt and plank for my Keep's foundation.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "First order of business: wave that Architect's Staff and unbind the Arrival Vessel before rust ruins what little salvage value remains.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "I refuse to pay High Conclave freight tariffs for scrap iron, so strip every bolt and plank for my Keep's foundation.",
+          "fixedTimeStamp": null
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_Scan",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_Scan.MSG_Onboarding_Scan",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Seek Bog Iron",
+      "message": "Channel your Divining Sense to sniff out nearby Bog Iron, and pry chunks loose with those remarkably uncalloused thumbs. Yes, it is beneath a wizard to scrape dirt, which is precisely why I hired you instead of dirtying my rings.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Channel your Divining Sense to sniff out nearby Bog Iron, and pry chunks loose with those remarkably uncalloused thumbs.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Yes, it is beneath a wizard to scrape dirt, which is precisely why I hired you instead of dirtying my rings.",
+          "fixedTimeStamp": null
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_HUB",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_HUB.MSG_Onboarding_HUB",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Raise the Keep",
+      "message": "You have hoarded enough scrap. Summon my Keep onto solid ground, preferably somewhere flat enough to flatter my architectural taste. Choose a scenic clearing; when I inspect your camp, I refuse to squint at crooked beams and weeds.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "You have hoarded enough scrap. Summon my Keep onto solid ground, preferably somewhere flat enough to flatter my architectural taste.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Choose a scenic clearing; when I inspect your camp, I refuse to squint at crooked beams and weeds.",
+          "fixedTimeStamp": null
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_HUB_Upgrade1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_HUB_Upgrade1.MSG_Onboarding_HUB_Upgrade1",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Keep Foundation Raised",
+      "message": "Well, the Keep's foundation stands, crooked by half a finger, yet still basking in my brilliant design. Feed Bog Iron into the Keep's drafting forge and raise the next wing before Archmage Vaelen laughs himself hoarse at us. And kindly keep ash off the flagstones; soot stains take three novices and an hour of scrubbing to vanish.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Well, the Keep's foundation stands, crooked by half a finger, yet still basking in my brilliant design.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Feed Bog Iron into the Keep's drafting forge and raise the next wing before Archmage Vaelen laughs himself hoarse at us.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "And kindly keep ash off the flagstones; soot stains take three novices and an hour of scrubbing to vanish.",
+          "fixedTimeStamp": null
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_HUB_Upgrade2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_HUB_Upgrade2.MSG_Onboarding_HUB_Upgrade2",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Keep Upgrade 1 Completed",
+      "message": "Splendid! With my ingenious Keep expansion complete, you may now smelt Bog Iron inside a proper Stone Bloomery instead of banging rocks. Set a Hand-Crank Pit Miner over a seam too, unless you secretly enjoy swinging a pickaxe until dusk like a peat-digger. Do hurry along. Lady Morwenna sent a smug owl bragging about her bronze balconies, and I intend to outshine her horribly.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Splendid! With my ingenious Keep expansion complete, you may now smelt Bog Iron inside a proper Stone Bloomery instead of banging rocks.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Set a Hand-Crank Pit Miner over a seam too, unless you secretly enjoy swinging a pickaxe until dusk like a peat-digger.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Do hurry along. Lady Morwenna sent a smug owl bragging about her bronze balconies, and I intend to outshine her horribly.",
+          "fixedTimeStamp": null
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_HUB_Upgrade3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_HUB_Upgrade3.MSG_Onboarding_HUB_Upgrade3",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Keep Upgrade 2 Completed",
+      "message": "My genius strikes again! Your Keep has sprouted fresh crafting alcoves, sparing me the agony of watching you hammer iron by hand. Put a Guild Shaping Mill to work forming Wrought Iron Plates and Drawn Copper Wire while I enjoy a civilized nap. Do keep the clanging muffled, by the way. That valley racket rattled straight into my study and ruined my afternoon reading. Every clever bevel and copper winding comes straight from my private grimoires, though you may sign your initials in the dust. Now gather more Malachite and Bog Iron before the Conclave finishes another tedious debate about my budget.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "My genius strikes again! Your Keep has sprouted fresh crafting alcoves, sparing me the agony of watching you hammer iron by hand.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Put a Guild Shaping Mill to work forming Wrought Iron Plates and Drawn Copper Wire while I enjoy a civilized nap.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Do keep the clanging muffled, by the way. That valley racket rattled straight into my study and ruined my afternoon reading.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Every clever bevel and copper winding comes straight from my private grimoires, though you may sign your initials in the dust.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Now gather more Malachite and Bog Iron before the Conclave finishes another tedious debate about my budget.",
+          "fixedTimeStamp": null
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_HUB_Upgrade4",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_HUB_Upgrade4.MSG_Onboarding_HUB_Upgrade4",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Keep Upgrade 3 Completed",
+      "message": "Look at that: another wing raised, entirely thanks to my impeccable supervision from this marble hearth. You will need Timber Power Posts and Copper Conduit Lines strung tightly, lest your workshops gasp and die mid-stroke. Feed Wild Brush and Kindling into your Hearth Burners properly; dark furnaces make my Keep look like a peasant's root cellar. And stop blowing smoke toward the sky. Even from leagues above, greasy squalor offends my refined High Sanctum sensibilities.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Look at that: another wing raised, entirely thanks to my impeccable supervision from this marble hearth.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "You will need Timber Power Posts and Copper Conduit Lines strung tightly, lest your workshops gasp and die mid-stroke.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Feed Wild Brush and Kindling into your Hearth Burners properly; dark furnaces make my Keep look like a peasant's root cellar.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "And stop blowing smoke toward the sky. Even from leagues above, greasy squalor offends my refined High Sanctum sensibilities.",
+          "fixedTimeStamp": null
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_HUB_Upgrade5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_HUB_Upgrade5.MSG_Onboarding_HUB_Upgrade5",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Keep Upgrade 4 Completed",
+      "message": "Four Keep expansions raised, and yet my Spire of Ascension remains tragically absent from the horizon. Do try to accelerate. With proper Timber-Frame Augers biting into the stone, you finally have no excuse left for whining about sore blisters. Let those augers chew through Bog Iron and Rough Fieldstone night and day while my High Sanctum basks in quiet luxury. Yesterday the Council of Nine mocked my valley venture over cheese platters. I mean to shove a towering Spire down their throats. Every nail, timber beam, and smelted bar you stack brings Archmage Vaelen one step closer to weeping openly in public. So polish your Architect's Staff, dust off your breeches, and finish the final Keep expansion before my silver-leaf tea cools.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Four Keep expansions raised, and yet my Spire of Ascension remains tragically absent from the horizon. Do try to accelerate.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "With proper Timber-Frame Augers biting into the stone, you finally have no excuse left for whining about sore blisters.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Let those augers chew through Bog Iron and Rough Fieldstone night and day while my High Sanctum basks in quiet luxury.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Yesterday the Council of Nine mocked my valley venture over cheese platters. I mean to shove a towering Spire down their throats.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Every nail, timber beam, and smelted bar you stack brings Archmage Vaelen one step closer to weeping openly in public.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "So polish your Architect's Staff, dust off your breeches, and finish the final Keep expansion before my silver-leaf tea cools.",
+          "fixedTimeStamp": null
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_HUB_Upgrade6",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_HUB_Upgrade6.MSG_Onboarding_HUB_Upgrade6",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Keep Upgrade 5 Completed",
+      "message": "Magnificent! Five expansions complete, and the Keep finally looks less like an outhouse and almost worthy of bearing my crest. All that remains before we leave wooden shacks behind is raising the final chambers and locking every furnace to steady toil. I practically rebuilt that courtyard through sheer force of personality while sitting for my latest portrait. Do not grow smug, Apprentice. The High Conclave measures prestige in towering stone spires, not quaint little wooden cottages. Complete this last Keep upgrade swiftly, and perhaps I shall stop referring to you solely by number in my ledger.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Magnificent! Five expansions complete, and the Keep finally looks less like an outhouse and almost worthy of bearing my crest.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "All that remains before we leave wooden shacks behind is raising the final chambers and locking every furnace to steady toil.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "I practically rebuilt that courtyard through sheer force of personality while sitting for my latest portrait.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Do not grow smug, Apprentice. The High Conclave measures prestige in towering stone spires, not quaint little wooden cottages.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Complete this last Keep upgrade swiftly, and perhaps I shall stop referring to you solely by number in my ledger.",
+          "fixedTimeStamp": null
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Onboarding_Completed",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Onboarding/MSG_Onboarding_Completed.MSG_Onboarding_Completed",
+      "category": "Onboarding",
+      "audioMode": "custom_full",
+      "title": "Apprenticeship Begun",
+      "message": "At last! Your pathetic little shanty has matured into a genuine Keep, and Tier One charters now lie open before you. Take a moment to admire my handiwork; few Archmages could coax a masterpiece out of one clumsy novice and stray planks. Your days of frantic hand-hammering should now dwindle, replaced by proper arcane workshops churning ceaselessly for my eternal glory. Next, master Timber and Masonry Estate, Logistics, and the Scholar's Study, unless you prefer explaining why we stalled at firewood. Wait... did I just dribble candied fig syrup down my ermine collar? Blast your distracting clatter down there in Elderglen! Never mind my laundry bills. March back to your drafting desk, claim your next charters, and begin building in earnest!",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "At last! Your pathetic little shanty has matured into a genuine Keep, and Tier One charters now lie open before you.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Take a moment to admire my handiwork; few Archmages could coax a masterpiece out of one clumsy novice and stray planks.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Your days of frantic hand-hammering should now dwindle, replaced by proper arcane workshops churning ceaselessly for my eternal glory.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Next, master Timber and Masonry Estate, Logistics, and the Scholar's Study, unless you prefer explaining why we stalled at firewood.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Wait... did I just dribble candied fig syrup down my ermine collar? Blast your distracting clatter down there in Elderglen!",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Never mind my laundry bills. March back to your drafting desk, claim your next charters, and begin building in earnest!",
+          "fixedTimeStamp": null
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier1_Schematic_1-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier1/MSG_Tier1_Schematic_1-1.MSG_Tier1_Schematic_1-1",
+      "category": "Tier1",
+      "audioMode": "custom_full",
+      "title": "Tier 1 - Timber Foundations & Watch",
+      "message": "Aha! Cut Stone foundations and proper masonry walls are finally yours. No more scattering crooked workshops straight into bog mud! Lay crisp stone terraces across the hillsides; even a tyrannical Archmage appreciates clean sightlines from above. Raise lookout towers too, so you can admire the sweeping glory of my future dominion, and spot charging beasts before they bite. Wait until Lady Morwenna sees fortified stone ramps instead of mud paths; she will swallow her jeweled spectacles whole.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Aha! Cut Stone foundations and proper masonry walls are finally yours. No more scattering crooked workshops straight into bog mud!",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Lay crisp stone terraces across the hillsides; even a tyrannical Archmage appreciates clean sightlines from above.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Raise lookout towers too, so you can admire the sweeping glory of my future dominion, and spot charging beasts before they bite.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Wait until Lady Morwenna sees fortified stone ramps instead of mud paths; she will swallow her jeweled spectacles whole.",
+          "fixedTimeStamp": null
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier1_Schematic_1-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier1/MSG_Tier1_Schematic_1-2.MSG_Tier1_Schematic_1-2",
+      "category": "Tier1",
+      "audioMode": "custom_full",
+      "title": "Tier 1 - Wooden Logistics",
+      "message": "Rejoice, Apprentice! My peerless Logistics charters now bestow Wooden Roller Belts, Wooden Bucket Elevators, splitters, and tidy mergers upon you. No longer must you haul armfuls of Bog Iron like a pack mule while I wait impatiently in the Sanctum. Link every Timber-Frame Auger to a Stone Bloomery, and feed those Smelted Copper Bars straight into humming Guild Shaping Mills. Keep your roller lines neat and straight. Tangled knots of belt make me violently ill, and nausea ruins a perfectly good evening. If a single roller line jams through sloppy placement, do not blame my arcane drafts; blame your own clumsy, mud-caked fingers. Send those Wooden Bucket Elevators skyward in graceful rows so even the Council of Nine squints northward with envious dread.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Rejoice, Apprentice! My peerless Logistics charters now bestow Wooden Roller Belts, Wooden Bucket Elevators, splitters, and tidy mergers upon you.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "No longer must you haul armfuls of Bog Iron like a pack mule while I wait impatiently in the Sanctum.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Link every Timber-Frame Auger to a Stone Bloomery, and feed those Smelted Copper Bars straight into humming Guild Shaping Mills.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Keep your roller lines neat and straight. Tangled knots of belt make me violently ill, and nausea ruins a perfectly good evening.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "If a single roller line jams through sloppy placement, do not blame my arcane drafts; blame your own clumsy, mud-caked fingers.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Send those Wooden Bucket Elevators skyward in graceful rows so even the Council of Nine squints northward with envious dread.",
+          "fixedTimeStamp": null
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier1_Schematic_1-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier1/MSG_Tier1_Schematic_1-3.MSG_Tier1_Schematic_1-3",
+      "category": "Tier1",
+      "audioMode": "custom_full",
+      "title": "Tier 1 - The Scholar's Study",
+      "message": "You have unlocked the Scholar's Study, my personal excuse to have you pry into Elderglen's strangest stones, beasts, and glowing curiosities. Assemble a study desk immediately and feed it samples from the wilds; every weird mushroom or crystal could outclass Vaelen's library. Do not dare sniff unfamiliar spores before bottling them. Explaining liquefied apprentices to the Guild clerk wastes priceless parchment. Chart the realm properly while poking through ruins, and remember that any dazzling discovery belongs legally to my personal collection. Now hurry back out into the brush; my display shelves look barren, and plundered valley secrets make splendid dinner conversation.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "You have unlocked the Scholar's Study, my personal excuse to have you pry into Elderglen's strangest stones, beasts, and glowing curiosities.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Assemble a study desk immediately and feed it samples from the wilds; every weird mushroom or crystal could outclass Vaelen's library.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Do not dare sniff unfamiliar spores before bottling them. Explaining liquefied apprentices to the Guild clerk wastes priceless parchment.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Chart the realm properly while poking through ruins, and remember that any dazzling discovery belongs legally to my personal collection.",
+          "fixedTimeStamp": null
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Now hurry back out into the brush; my display shelves look barren, and plundered valley secrets make splendid dinner conversation.",
+          "fixedTimeStamp": null
+        }
+      ]
+    }
+  ]
+}

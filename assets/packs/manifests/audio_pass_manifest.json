@@ -1,0 +1,833 @@
+{
+  "save_dirs": [
+    "/FantisFactoryMedia/Audio"
+  ],
+  "icons": [
+    {
+      "name": "T_FF_Tape_Medieval_Icon",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "file": "assets/icons/T_FF_Tape_Medieval_Icon.png"
+    },
+    {
+      "name": "T_FF_Tape_Medieval_Albedo",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "file": "assets/textures/ui/T_FF_Tape_Medieval_Albedo.png"
+    },
+    {
+      "name": "T_FF_Tape_HearthTavern_Icon",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "file": "assets/icons/T_FF_Tape_HearthTavern_Icon.png"
+    },
+    {
+      "name": "T_FF_Tape_HearthTavern_Albedo",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "file": "assets/textures/ui/T_FF_Tape_HearthTavern_Albedo.png"
+    },
+    {
+      "name": "T_FF_Tape_ClockworkBrass_Icon",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "file": "assets/icons/T_FF_Tape_ClockworkBrass_Icon.png"
+    },
+    {
+      "name": "T_FF_Tape_ClockworkBrass_Albedo",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "file": "assets/textures/ui/T_FF_Tape_ClockworkBrass_Albedo.png"
+    },
+    {
+      "name": "T_FF_Tape_ArcaneSanctum_Icon",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "file": "assets/icons/T_FF_Tape_ArcaneSanctum_Icon.png"
+    },
+    {
+      "name": "T_FF_Tape_ArcaneSanctum_Albedo",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "file": "assets/textures/ui/T_FF_Tape_ArcaneSanctum_Albedo.png"
+    }
+  ],
+  "sound_waves": [
+    {
+      "name": "SW_FF_Keep_GuildBell",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Keep",
+      "wav": "assets/audio/sfx_mastered/Keep/SW_FF_Keep_GuildBell.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Axe_Equip_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_Equip_01.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Axe_Equip_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_Equip_02.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Axe_Unequip_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_Unequip_01.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Axe_ChopWood_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_ChopWood_01.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Axe_ChopWood_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_ChopWood_02.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Axe_ChopWood_03",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_ChopWood_03.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Axe_ChopWood_04",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_ChopWood_04.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Axe_TreeFell_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_TreeFell_01.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Axe_TreeFell_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_TreeFell_02.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Axe_BrushClear_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_BrushClear_01.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Axe_BrushClear_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_BrushClear_02.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Axe_HitStone_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Axe_HitStone_01.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Windmill_Timber_Loop",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Windmill_Timber_Loop.wav",
+      "looping": true,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Windmill_Brake",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Windmill_Brake.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Study_Complete",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Study_Complete.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Bifrost_Ascension",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Bifrost_Ascension.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Bifrost_Finale",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Bifrost_Finale.wav",
+      "looping": false,
+      "compression_quality": 75,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_LaunchUI_Click",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/UI",
+      "wav": "assets/audio/sfx_mastered/UI/SW_FF_LaunchUI_Click.wav",
+      "looping": false,
+      "compression_quality": 80,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_LaunchUI_Chime",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/UI",
+      "wav": "assets/audio/sfx_mastered/UI/SW_FF_LaunchUI_Chime.wav",
+      "looping": false,
+      "compression_quality": 80,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_LaunchUI_HarmonicPulse",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/UI",
+      "wav": "assets/audio/sfx_mastered/UI/SW_FF_LaunchUI_HarmonicPulse.wav",
+      "looping": false,
+      "compression_quality": 80,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_LaunchUI_LeverThrow",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/UI",
+      "wav": "assets/audio/sfx_mastered/UI/SW_FF_LaunchUI_LeverThrow.wav",
+      "looping": false,
+      "compression_quality": 80,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Catapult_Launch",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Logistics",
+      "wav": "assets/audio/sfx_mastered/Logistics/SW_FF_Catapult_Launch.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Haystack_Land",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Logistics",
+      "wav": "assets/audio/sfx_mastered/Logistics/SW_FF_Haystack_Land.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Windmill_Masonry_Loop",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_Windmill_Masonry_Loop.wav",
+      "looping": true,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Tape_Medieval_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_Medieval_01.wav",
+      "looping": false,
+      "compression_quality": 70,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_Medieval_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_Medieval_02.wav",
+      "looping": false,
+      "compression_quality": 70,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_Medieval_03",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_Medieval_03.wav",
+      "looping": false,
+      "compression_quality": 70,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_Medieval_04",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_Medieval_04.wav",
+      "looping": false,
+      "compression_quality": 70,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_Medieval_05",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_Medieval_05.wav",
+      "looping": false,
+      "compression_quality": 70,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_Medieval_06",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_Medieval_06.wav",
+      "looping": false,
+      "compression_quality": 70,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_Medieval_07",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_Medieval_07.wav",
+      "looping": false,
+      "compression_quality": 70,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Grimoire_Equip",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Grimoire_Equip.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Grimoire_Detonate",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Grimoire_Detonate.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Fireball_Cast",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Fireball_Cast.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Venom_Cast",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Venom_Cast.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Tempest_Cast",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Tempest_Cast.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Cluster_Cast",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Cluster_Cast.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Nova_Cast",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Nova_Cast.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Orb_Stick",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Orb_Stick.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Detonate_Elemental",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Detonate_Elemental.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Spell_Detonate_Nova",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Spell_Detonate_Nova.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_WardingRod_Equip",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_WardingRod_Equip.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_WardingRod_Strike",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_WardingRod_Strike.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Arquebus_Equip",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Arquebus_Equip.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Arquebus_Fire",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Arquebus_Fire.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Arquebus_Reload",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Arquebus_Reload.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Arquebus_Homing",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Arquebus_Homing.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Arquebus_Turbo",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Arquebus_Turbo.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Compass_Ping",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Compass_Ping.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Compass_Switch",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Compass_Switch.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Elixir_Equip",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Elixir_Equip.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Elixir_Drink",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Elixir_Drink.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Zipline_Equip",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Zipline_Equip.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Zipline_Ride_Loop",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Zipline_Ride_Loop.wav",
+      "looping": true,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Glider_Open",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_Glider_Open.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_GuildWagon_Horn",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_GuildWagon_Horn.wav",
+      "looping": false,
+      "compression_quality": 65,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_GuildWagon_RollLoop",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Equipment",
+      "wav": "assets/audio/sfx_mastered/Equipment/SW_FF_GuildWagon_RollLoop.wav",
+      "looping": true,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Dragon_Roar_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_Roar_01.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Dragon_Roar_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_Roar_02.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Dragon_FireBreath_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_FireBreath_01.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Dragon_FireBreath_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Dragon_FireBreath_02.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "VO_FF_Aldric_DragonRoar_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Creatures",
+      "wav": "assets/audio/ada_vo/creatures/vo_ff_aldric_dragonroar_01.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_DragonRoar_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Creatures",
+      "wav": "assets/audio/ada_vo/creatures/vo_ff_aldric_dragonroar_02.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_DragonRoar_03",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Creatures",
+      "wav": "assets/audio/ada_vo/creatures/vo_ff_aldric_dragonroar_03.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_DragonRoar_04",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Creatures",
+      "wav": "assets/audio/ada_vo/creatures/vo_ff_aldric_dragonroar_04.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_GuildDecor",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_guild_decor.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_TownCommons",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_town_commons.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_QuarrySmithy",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_quarry_smithy.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_Garrison",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_garrison.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_DragonTrophy",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_dragon_trophy.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_Alchemist",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_alchemist.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_DragonPetReward",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_dragon_pet_reward.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_Tape_HearthTavern",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_tape_hearth_tavern.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_Tape_ClockworkBrass",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_tape_clockwork_brass.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "VO_FF_Aldric_Shop_Tape_ArcaneSanctum",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO/Shop",
+      "wav": "assets/audio/ada_vo/shop/vo_ff_aldric_shop_tape_arcane_sanctum.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_VOICE"
+    },
+    {
+      "name": "SW_FF_Tape_HearthTavern_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_HearthTavern_01.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_HearthTavern_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_HearthTavern_02.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_HearthTavern_03",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_HearthTavern_03.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_HearthTavern_04",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_HearthTavern_04.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_HearthTavern_05",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_HearthTavern_05.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_HearthTavern_06",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_HearthTavern_06.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_HearthTavern_07",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_HearthTavern_07.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ClockworkBrass_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ClockworkBrass_01.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ClockworkBrass_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ClockworkBrass_02.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ClockworkBrass_03",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ClockworkBrass_03.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ClockworkBrass_04",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ClockworkBrass_04.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ClockworkBrass_05",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ClockworkBrass_05.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ClockworkBrass_06",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ClockworkBrass_06.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ArcaneSanctum_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ArcaneSanctum_01.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ArcaneSanctum_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ArcaneSanctum_02.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ArcaneSanctum_03",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ArcaneSanctum_03.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ArcaneSanctum_04",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ArcaneSanctum_04.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ArcaneSanctum_05",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ArcaneSanctum_05.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Tape_ArcaneSanctum_06",
+      "dest_folder": "/FantisFactoryMedia/Audio/Boombox",
+      "wav": "assets/audio/boombox_mastered/SW_FF_Tape_ArcaneSanctum_06.wav",
+      "looping": false,
+      "compression_quality": 60,
+      "sound_group": "SOUNDGROUP_MUSIC"
+    },
+    {
+      "name": "SW_FF_Dirigible_Depart",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Keep",
+      "wav": "assets/audio/sfx_mastered/Keep/SW_FF_Dirigible_Depart.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Dirigible_FlightLoop",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Keep",
+      "wav": "assets/audio/sfx_mastered/Keep/SW_FF_Dirigible_FlightLoop.wav",
+      "looping": true,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    },
+    {
+      "name": "SW_FF_Dirigible_Arrive",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Keep",
+      "wav": "assets/audio/sfx_mastered/Keep/SW_FF_Dirigible_Arrive.wav",
+      "looping": false,
+      "compression_quality": 55,
+      "sound_group": "SOUNDGROUP_EFFECTS"
+    }
+  ]
+}

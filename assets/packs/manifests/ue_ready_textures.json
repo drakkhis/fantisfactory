@@ -1,0 +1,130 @@
+{
+  "materials": [
+    {
+      "id": "bark_brown_01",
+      "source": "polyhaven",
+      "base_color": "assets/textures/ue_ready/bark_brown_01/T_bark_brown_01_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/bark_brown_01/T_bark_brown_01_NormalDX.png",
+      "orm": "assets/textures/ue_ready/bark_brown_01/T_bark_brown_01_ORM.png"
+    },
+    {
+      "id": "brown_leather",
+      "source": "polyhaven",
+      "base_color": "assets/textures/ue_ready/brown_leather/T_brown_leather_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/brown_leather/T_brown_leather_NormalDX.png",
+      "orm": "assets/textures/ue_ready/brown_leather/T_brown_leather_ORM.png"
+    },
+    {
+      "id": "brown_planks_03",
+      "source": "polyhaven",
+      "base_color": "assets/textures/ue_ready/brown_planks_03/T_brown_planks_03_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/brown_planks_03/T_brown_planks_03_NormalDX.png",
+      "orm": "assets/textures/ue_ready/brown_planks_03/T_brown_planks_03_ORM.png"
+    },
+    {
+      "id": "castle_brick_01",
+      "source": "polyhaven",
+      "base_color": "assets/textures/ue_ready/castle_brick_01/T_castle_brick_01_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/castle_brick_01/T_castle_brick_01_NormalDX.png",
+      "orm": "assets/textures/ue_ready/castle_brick_01/T_castle_brick_01_ORM.png"
+    },
+    {
+      "id": "clay_plaster",
+      "source": "polyhaven",
+      "base_color": "assets/textures/ue_ready/clay_plaster/T_clay_plaster_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/clay_plaster/T_clay_plaster_NormalDX.png",
+      "orm": "assets/textures/ue_ready/clay_plaster/T_clay_plaster_ORM.png"
+    },
+    {
+      "id": "clay_roof_tiles",
+      "source": "polyhaven",
+      "base_color": "assets/textures/ue_ready/clay_roof_tiles/T_clay_roof_tiles_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/clay_roof_tiles/T_clay_roof_tiles_NormalDX.png",
+      "orm": "assets/textures/ue_ready/clay_roof_tiles/T_clay_roof_tiles_ORM.png"
+    },
+    {
+      "id": "cobblestone_01",
+      "source": "polyhaven",
+      "base_color": "assets/textures/ue_ready/cobblestone_01/T_cobblestone_01_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/cobblestone_01/T_cobblestone_01_NormalDX.png",
+      "orm": "assets/textures/ue_ready/cobblestone_01/T_cobblestone_01_ORM.png"
+    },
+    {
+      "id": "metal_grate_rusty",
+      "source": "polyhaven",
+      "base_color": "assets/textures/ue_ready/metal_grate_rusty/T_metal_grate_rusty_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/metal_grate_rusty/T_metal_grate_rusty_NormalDX.png",
+      "orm": "assets/textures/ue_ready/metal_grate_rusty/T_metal_grate_rusty_ORM.png"
+    },
+    {
+      "id": "metal_plate",
+      "source": "polyhaven",
+      "base_color": "assets/textures/ue_ready/metal_plate/T_metal_plate_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/metal_plate/T_metal_plate_NormalDX.png",
+      "orm": "assets/textures/ue_ready/metal_plate/T_metal_plate_ORM.png"
+    },
+    {
+      "id": "monastery_stone_floor",
+      "source": "polyhaven",
+      "base_color": "assets/textures/ue_ready/monastery_stone_floor/T_monastery_stone_floor_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/monastery_stone_floor/T_monastery_stone_floor_NormalDX.png",
+      "orm": "assets/textures/ue_ready/monastery_stone_floor/T_monastery_stone_floor_ORM.png"
+    },
+    {
+      "id": "old_stone_wall",
+      "source": "polyhaven",
+      "base_color": "assets/textures/ue_ready/old_stone_wall/T_old_stone_wall_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/old_stone_wall/T_old_stone_wall_NormalDX.png",
+      "orm": "assets/textures/ue_ready/old_stone_wall/T_old_stone_wall_ORM.png"
+    },
+    {
+      "id": "Marble012",
+      "source": "ambientcg",
+      "base_color": "assets/textures/ue_ready/Marble012/T_Marble012_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/Marble012/T_Marble012_NormalDX.png",
+      "orm": "assets/textures/ue_ready/Marble012/T_Marble012_ORM.png"
+    },
+    {
+      "id": "Metal035",
+      "source": "ambientcg",
+      "base_color": "assets/textures/ue_ready/Metal035/T_Metal035_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/Metal035/T_Metal035_NormalDX.png",
+      "orm": "assets/textures/ue_ready/Metal035/T_Metal035_ORM.png"
+    },
+    {
+      "id": "Metal047B",
+      "source": "ambientcg",
+      "base_color": "assets/textures/ue_ready/Metal047B/T_Metal047B_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/Metal047B/T_Metal047B_NormalDX.png",
+      "orm": "assets/textures/ue_ready/Metal047B/T_Metal047B_ORM.png"
+    },
+    {
+      "id": "Metal048A",
+      "source": "ambientcg",
+      "base_color": "assets/textures/ue_ready/Metal048A/T_Metal048A_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/Metal048A/T_Metal048A_NormalDX.png",
+      "orm": "assets/textures/ue_ready/Metal048A/T_Metal048A_ORM.png"
+    },
+    {
+      "id": "Metal048B",
+      "source": "ambientcg",
+      "base_color": "assets/textures/ue_ready/Metal048B/T_Metal048B_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/Metal048B/T_Metal048B_NormalDX.png",
+      "orm": "assets/textures/ue_ready/Metal048B/T_Metal048B_ORM.png"
+    },
+    {
+      "id": "Metal055A",
+      "source": "ambientcg",
+      "base_color": "assets/textures/ue_ready/Metal055A/T_Metal055A_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/Metal055A/T_Metal055A_NormalDX.png",
+      "orm": "assets/textures/ue_ready/Metal055A/T_Metal055A_ORM.png"
+    },
+    {
+      "id": "Rock064",
+      "source": "ambientcg",
+      "base_color": "assets/textures/ue_ready/Rock064/T_Rock064_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/Rock064/T_Rock064_NormalDX.png",
+      "orm": "assets/textures/ue_ready/Rock064/T_Rock064_ORM.png"
+    }
+  ]
+}

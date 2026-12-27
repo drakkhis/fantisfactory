@@ -1,0 +1,422 @@
+{
+  "polyhaven_textures": [
+    {
+      "id": "bark_brown_01",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/bark_brown_01",
+      "usage": "Tier 0 Timber Logs & Trees",
+      "files": {
+        "Diffuse": "assets/textures/pbr_packs/polyhaven/bark_brown_01/bark_brown_01_Diffuse_1k.png",
+        "nor_dx": "assets/textures/pbr_packs/polyhaven/bark_brown_01/bark_brown_01_nor_dx_1k.png",
+        "arm": "assets/textures/pbr_packs/polyhaven/bark_brown_01/bark_brown_01_arm_1k.png"
+      }
+    },
+    {
+      "id": "brown_leather",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/brown_leather",
+      "usage": "Axe Grips, Bellows, Belt Straps",
+      "files": {
+        "Diffuse": "assets/textures/pbr_packs/polyhaven/brown_leather/brown_leather_Diffuse_1k.png",
+        "nor_dx": "assets/textures/pbr_packs/polyhaven/brown_leather/brown_leather_nor_dx_1k.png",
+        "arm": "assets/textures/pbr_packs/polyhaven/brown_leather/brown_leather_arm_1k.png"
+      }
+    },
+    {
+      "id": "brown_planks_03",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/brown_planks_03",
+      "usage": "Tier 0-1 Timber Planks, Mk.1 Rollers, Sawmill",
+      "files": {
+        "Diffuse": "assets/textures/pbr_packs/polyhaven/brown_planks_03/brown_planks_03_Diffuse_1k.png",
+        "nor_dx": "assets/textures/pbr_packs/polyhaven/brown_planks_03/brown_planks_03_nor_dx_1k.png",
+        "arm": "assets/textures/pbr_packs/polyhaven/brown_planks_03/brown_planks_03_arm_1k.png"
+      }
+    },
+    {
+      "id": "castle_brick_01",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/castle_brick_01",
+      "usage": "Tier 1-2 Stone Bloomery, Fire Bricks",
+      "files": {
+        "Diffuse": "assets/textures/pbr_packs/polyhaven/castle_brick_01/castle_brick_01_Diffuse_1k.png",
+        "nor_dx": "assets/textures/pbr_packs/polyhaven/castle_brick_01/castle_brick_01_nor_dx_1k.png",
+        "arm": "assets/textures/pbr_packs/polyhaven/castle_brick_01/castle_brick_01_arm_1k.png"
+      }
+    },
+    {
+      "id": "clay_plaster",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/clay_plaster",
+      "usage": "Tier 1 Clay/Mortar, Keep Walls, Kilns",
+      "files": {
+        "Diffuse": "assets/textures/pbr_packs/polyhaven/clay_plaster/clay_plaster_Diffuse_1k.png",
+        "nor_dx": "assets/textures/pbr_packs/polyhaven/clay_plaster/clay_plaster_nor_dx_1k.png",
+        "arm": "assets/textures/pbr_packs/polyhaven/clay_plaster/clay_plaster_arm_1k.png"
+      }
+    },
+    {
+      "id": "clay_roof_tiles",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/clay_roof_tiles",
+      "usage": "Tier 0-2 The Keep & Workshop Roofs",
+      "files": {
+        "Diffuse": "assets/textures/pbr_packs/polyhaven/clay_roof_tiles/clay_roof_tiles_Diffuse_1k.png",
+        "nor_dx": "assets/textures/pbr_packs/polyhaven/clay_roof_tiles/clay_roof_tiles_nor_dx_1k.png",
+        "arm": "assets/textures/pbr_packs/polyhaven/clay_roof_tiles/clay_roof_tiles_arm_1k.png"
+      }
+    },
+    {
+      "id": "cobblestone_01",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/cobblestone_01",
+      "usage": "Tier 2 Dressed Stone, Cobble Mason",
+      "files": {
+        "Diffuse": "assets/textures/pbr_packs/polyhaven/cobblestone_01/cobblestone_01_Diffuse_1k.png",
+        "nor_dx": "assets/textures/pbr_packs/polyhaven/cobblestone_01/cobblestone_01_nor_dx_1k.png",
+        "arm": "assets/textures/pbr_packs/polyhaven/cobblestone_01/cobblestone_01_arm_1k.png"
+      }
+    },
+    {
+      "id": "metal_grate_rusty",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/metal_grate_rusty",
+      "usage": "Tier 0-2 Bog Iron Grates & Kiln Vents",
+      "files": {
+        "Diffuse": "assets/textures/pbr_packs/polyhaven/metal_grate_rusty/metal_grate_rusty_Diffuse_1k.png",
+        "nor_dx": "assets/textures/pbr_packs/polyhaven/metal_grate_rusty/metal_grate_rusty_nor_dx_1k.png",
+        "arm": "assets/textures/pbr_packs/polyhaven/metal_grate_rusty/metal_grate_rusty_arm_1k.png"
+      }
+    },
+    {
+      "id": "metal_plate",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/metal_plate",
+      "usage": "Tier 1-2 Wrought Iron Plates, Mk.2 Iron Belts",
+      "files": {
+        "Diffuse": "assets/textures/pbr_packs/polyhaven/metal_plate/metal_plate_Diffuse_1k.png",
+        "nor_dx": "assets/textures/pbr_packs/polyhaven/metal_plate/metal_plate_nor_dx_1k.png",
+        "arm": "assets/textures/pbr_packs/polyhaven/metal_plate/metal_plate_arm_1k.png"
+      }
+    },
+    {
+      "id": "monastery_stone_floor",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/monastery_stone_floor",
+      "usage": "Tier 2-7 Dressed Stone & Arcane Sanctuaries",
+      "files": {
+        "Diffuse": "assets/textures/pbr_packs/polyhaven/monastery_stone_floor/monastery_stone_floor_Diffuse_1k.png",
+        "nor_dx": "assets/textures/pbr_packs/polyhaven/monastery_stone_floor/monastery_stone_floor_nor_dx_1k.png",
+        "arm": "assets/textures/pbr_packs/polyhaven/monastery_stone_floor/monastery_stone_floor_arm_1k.png"
+      }
+    },
+    {
+      "id": "old_stone_wall",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/old_stone_wall",
+      "usage": "Tier 0-1 Rough Stone, Hearth Burner, Spire Phase 1",
+      "files": {
+        "Diffuse": "assets/textures/pbr_packs/polyhaven/old_stone_wall/old_stone_wall_Diffuse_1k.png",
+        "nor_dx": "assets/textures/pbr_packs/polyhaven/old_stone_wall/old_stone_wall_nor_dx_1k.png",
+        "arm": "assets/textures/pbr_packs/polyhaven/old_stone_wall/old_stone_wall_arm_1k.png"
+      }
+    }
+  ],
+  "ambientcg_textures": [
+    {
+      "id": "Marble012",
+      "provider": "AmbientCG",
+      "license": "CC0",
+      "source_url": "https://ambientcg.com/view?id=Marble012",
+      "usage": "Tier 6-9 Runed Mithril Stone / Quartz / Celestial Stone",
+      "files": [
+        "assets/textures/pbr_packs/ambientcg/Marble012/Marble012.png",
+        "assets/textures/pbr_packs/ambientcg/Marble012/Marble012_1K-PNG_Color.png",
+        "assets/textures/pbr_packs/ambientcg/Marble012/Marble012_1K-PNG_Displacement.png",
+        "assets/textures/pbr_packs/ambientcg/Marble012/Marble012_1K-PNG_NormalDX.png",
+        "assets/textures/pbr_packs/ambientcg/Marble012/Marble012_1K-PNG_NormalGL.png",
+        "assets/textures/pbr_packs/ambientcg/Marble012/Marble012_1K-PNG_Roughness.png"
+      ]
+    },
+    {
+      "id": "Metal035",
+      "provider": "AmbientCG",
+      "license": "CC0",
+      "source_url": "https://ambientcg.com/view?id=Metal035",
+      "usage": "Tier 3 Oxidized Copper & Patina Trim",
+      "files": [
+        "assets/textures/pbr_packs/ambientcg/Metal035/Metal035.png",
+        "assets/textures/pbr_packs/ambientcg/Metal035/Metal035_1K-PNG_Color.png",
+        "assets/textures/pbr_packs/ambientcg/Metal035/Metal035_1K-PNG_Displacement.png",
+        "assets/textures/pbr_packs/ambientcg/Metal035/Metal035_1K-PNG_Metalness.png",
+        "assets/textures/pbr_packs/ambientcg/Metal035/Metal035_1K-PNG_NormalDX.png",
+        "assets/textures/pbr_packs/ambientcg/Metal035/Metal035_1K-PNG_NormalGL.png",
+        "assets/textures/pbr_packs/ambientcg/Metal035/Metal035_1K-PNG_Roughness.png"
+      ]
+    },
+    {
+      "id": "Metal047B",
+      "provider": "AmbientCG",
+      "license": "CC0",
+      "source_url": "https://ambientcg.com/view?id=Metal047B",
+      "usage": "Tier 1-3 Copper / Tarnished Copper Pipes",
+      "files": [
+        "assets/textures/pbr_packs/ambientcg/Metal047B/Metal047B.png",
+        "assets/textures/pbr_packs/ambientcg/Metal047B/Metal047B_1K-PNG_Color.png",
+        "assets/textures/pbr_packs/ambientcg/Metal047B/Metal047B_1K-PNG_Displacement.png",
+        "assets/textures/pbr_packs/ambientcg/Metal047B/Metal047B_1K-PNG_Metalness.png",
+        "assets/textures/pbr_packs/ambientcg/Metal047B/Metal047B_1K-PNG_NormalDX.png",
+        "assets/textures/pbr_packs/ambientcg/Metal047B/Metal047B_1K-PNG_NormalGL.png",
+        "assets/textures/pbr_packs/ambientcg/Metal047B/Metal047B_1K-PNG_Roughness.png"
+      ]
+    },
+    {
+      "id": "Metal048A",
+      "provider": "AmbientCG",
+      "license": "CC0",
+      "source_url": "https://ambientcg.com/view?id=Metal048A",
+      "usage": "Tier 3-4 Polished Brass / Sun-Gold Clockwork",
+      "files": [
+        "assets/textures/pbr_packs/ambientcg/Metal048A/Metal048A.png",
+        "assets/textures/pbr_packs/ambientcg/Metal048A/Metal048A_1K-PNG_Color.png",
+        "assets/textures/pbr_packs/ambientcg/Metal048A/Metal048A_1K-PNG_Displacement.png",
+        "assets/textures/pbr_packs/ambientcg/Metal048A/Metal048A_1K-PNG_Metalness.png",
+        "assets/textures/pbr_packs/ambientcg/Metal048A/Metal048A_1K-PNG_NormalDX.png",
+        "assets/textures/pbr_packs/ambientcg/Metal048A/Metal048A_1K-PNG_NormalGL.png",
+        "assets/textures/pbr_packs/ambientcg/Metal048A/Metal048A_1K-PNG_Roughness.png"
+      ]
+    },
+    {
+      "id": "Metal048B",
+      "provider": "AmbientCG",
+      "license": "CC0",
+      "source_url": "https://ambientcg.com/view?id=Metal048B",
+      "usage": "Tier 3-4 Aged Brass & Boiler Plating",
+      "files": [
+        "assets/textures/pbr_packs/ambientcg/Metal048B/Metal048B.png",
+        "assets/textures/pbr_packs/ambientcg/Metal048B/Metal048B_1K-PNG_Color.png",
+        "assets/textures/pbr_packs/ambientcg/Metal048B/Metal048B_1K-PNG_Displacement.png",
+        "assets/textures/pbr_packs/ambientcg/Metal048B/Metal048B_1K-PNG_Metalness.png",
+        "assets/textures/pbr_packs/ambientcg/Metal048B/Metal048B_1K-PNG_NormalDX.png",
+        "assets/textures/pbr_packs/ambientcg/Metal048B/Metal048B_1K-PNG_NormalGL.png",
+        "assets/textures/pbr_packs/ambientcg/Metal048B/Metal048B_1K-PNG_Roughness.png"
+      ]
+    },
+    {
+      "id": "Metal055A",
+      "provider": "AmbientCG",
+      "license": "CC0",
+      "source_url": "https://ambientcg.com/view?id=Metal055A",
+      "usage": "Tier 3-6 Brushed Forged Steel / Hammered Mithril",
+      "files": [
+        "assets/textures/pbr_packs/ambientcg/Metal055A/Metal055A.png",
+        "assets/textures/pbr_packs/ambientcg/Metal055A/Metal055A_1K-PNG_Color.png",
+        "assets/textures/pbr_packs/ambientcg/Metal055A/Metal055A_1K-PNG_Displacement.png",
+        "assets/textures/pbr_packs/ambientcg/Metal055A/Metal055A_1K-PNG_Metalness.png",
+        "assets/textures/pbr_packs/ambientcg/Metal055A/Metal055A_1K-PNG_NormalDX.png",
+        "assets/textures/pbr_packs/ambientcg/Metal055A/Metal055A_1K-PNG_NormalGL.png",
+        "assets/textures/pbr_packs/ambientcg/Metal055A/Metal055A_1K-PNG_Roughness.png"
+      ]
+    },
+    {
+      "id": "Rock064",
+      "provider": "AmbientCG",
+      "license": "CC0",
+      "source_url": "https://ambientcg.com/view?id=Rock064",
+      "usage": "Tier 0-2 Coal / Dark Basalt / Obsidian Monoliths",
+      "files": [
+        "assets/textures/pbr_packs/ambientcg/Rock064/Rock064.png",
+        "assets/textures/pbr_packs/ambientcg/Rock064/Rock064_1K-PNG_AmbientOcclusion.png",
+        "assets/textures/pbr_packs/ambientcg/Rock064/Rock064_1K-PNG_Color.png",
+        "assets/textures/pbr_packs/ambientcg/Rock064/Rock064_1K-PNG_Displacement.png",
+        "assets/textures/pbr_packs/ambientcg/Rock064/Rock064_1K-PNG_NormalDX.png",
+        "assets/textures/pbr_packs/ambientcg/Rock064/Rock064_1K-PNG_NormalGL.png",
+        "assets/textures/pbr_packs/ambientcg/Rock064/Rock064_1K-PNG_Roughness.png"
+      ]
+    }
+  ],
+  "polyhaven_models": [
+    {
+      "id": "Barrel_01",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/Barrel_01",
+      "usage": "Cistern / Alchemical barrel base",
+      "entrypoint": "assets/packs/polyhaven_models/Barrel_01/Barrel_01_1k.gltf",
+      "files": [
+        "assets/packs/polyhaven_models/Barrel_01/Barrel_01_1k.gltf",
+        "assets/packs/polyhaven_models/Barrel_01/Barrel_01.bin",
+        "assets/packs/polyhaven_models/Barrel_01/textures/Barrel_01_explosive_diff_1k.jpg",
+        "assets/packs/polyhaven_models/Barrel_01/textures/Barrel_01_explosive_nor_gl_1k.jpg",
+        "assets/packs/polyhaven_models/Barrel_01/textures/Barrel_01_explosive_arm_1k.jpg"
+      ]
+    },
+    {
+      "id": "Lantern_01",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/Lantern_01",
+      "usage": "Tier 0 Timber Power Post lantern & beacon",
+      "entrypoint": "assets/packs/polyhaven_models/Lantern_01/Lantern_01_1k.gltf",
+      "files": [
+        "assets/packs/polyhaven_models/Lantern_01/Lantern_01_1k.gltf",
+        "assets/packs/polyhaven_models/Lantern_01/textures/Lantern_01_brass_arm_1k.jpg",
+        "assets/packs/polyhaven_models/Lantern_01/Lantern_01.bin",
+        "assets/packs/polyhaven_models/Lantern_01/textures/Lantern_01_brass_nor_gl_1k.jpg",
+        "assets/packs/polyhaven_models/Lantern_01/textures/Lantern_01_brass_diff_1k.jpg"
+      ]
+    },
+    {
+      "id": "WoodenTable_01",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/WoodenTable_01",
+      "usage": "Stone Workbench / Scholar's Study table",
+      "entrypoint": "assets/packs/polyhaven_models/WoodenTable_01/WoodenTable_01_1k.gltf",
+      "files": [
+        "assets/packs/polyhaven_models/WoodenTable_01/WoodenTable_01_1k.gltf",
+        "assets/packs/polyhaven_models/WoodenTable_01/WoodenTable_01.bin",
+        "assets/packs/polyhaven_models/WoodenTable_01/textures/WoodenTable_01_nor_gl_1k.jpg",
+        "assets/packs/polyhaven_models/WoodenTable_01/textures/WoodenTable_01_diff_1k.jpg",
+        "assets/packs/polyhaven_models/WoodenTable_01/textures/WoodenTable_01_arm_1k.jpg"
+      ]
+    },
+    {
+      "id": "barrel_stove",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/barrel_stove",
+      "usage": "Hearth Burner / Bloomery stove kitbash",
+      "entrypoint": "assets/packs/polyhaven_models/barrel_stove/barrel_stove_1k.gltf",
+      "files": [
+        "assets/packs/polyhaven_models/barrel_stove/barrel_stove_1k.gltf",
+        "assets/packs/polyhaven_models/barrel_stove/textures/barrel_stove_diff_1k.jpg",
+        "assets/packs/polyhaven_models/barrel_stove/textures/barrel_stove_nor_gl_1k.jpg",
+        "assets/packs/polyhaven_models/barrel_stove/textures/barrel_stove_arm_1k.jpg",
+        "assets/packs/polyhaven_models/barrel_stove/barrel_stove.bin"
+      ]
+    },
+    {
+      "id": "bench_vice_01",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/bench_vice_01",
+      "usage": "Tier 0 Stone Workbench vise",
+      "entrypoint": "assets/packs/polyhaven_models/bench_vice_01/bench_vice_01_1k.gltf",
+      "files": [
+        "assets/packs/polyhaven_models/bench_vice_01/bench_vice_01_1k.gltf",
+        "assets/packs/polyhaven_models/bench_vice_01/textures/bench_vice_01_diff_1k.jpg",
+        "assets/packs/polyhaven_models/bench_vice_01/bench_vice_01.bin",
+        "assets/packs/polyhaven_models/bench_vice_01/textures/bench_vice_01_arm_1k.jpg",
+        "assets/packs/polyhaven_models/bench_vice_01/textures/bench_vice_01_nor_gl_1k.jpg"
+      ]
+    },
+    {
+      "id": "book_encyclopedia_set_01",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/book_encyclopedia_set_01",
+      "usage": "Scholar's Study MAM & Tier 7 Grimoire",
+      "entrypoint": "assets/packs/polyhaven_models/book_encyclopedia_set_01/book_encyclopedia_set_01_1k.gltf",
+      "files": [
+        "assets/packs/polyhaven_models/book_encyclopedia_set_01/book_encyclopedia_set_01_1k.gltf",
+        "assets/packs/polyhaven_models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_diff_1k.jpg",
+        "assets/packs/polyhaven_models/book_encyclopedia_set_01/book_encyclopedia_set_01.bin",
+        "assets/packs/polyhaven_models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_nor_gl_1k.jpg",
+        "assets/packs/polyhaven_models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_arm_1k.jpg",
+        "assets/packs/polyhaven_models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_nor_gl_1k.jpg",
+        "assets/packs/polyhaven_models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_diff_1k.jpg",
+        "assets/packs/polyhaven_models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_roughness_1k.jpg"
+      ]
+    },
+    {
+      "id": "boulder_01",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/boulder_01",
+      "usage": "Rough Stone / Ore node mesh",
+      "entrypoint": "assets/packs/polyhaven_models/boulder_01/boulder_01_1k.gltf",
+      "files": [
+        "assets/packs/polyhaven_models/boulder_01/boulder_01_1k.gltf",
+        "assets/packs/polyhaven_models/boulder_01/textures/boulder_01_arm_1k.jpg",
+        "assets/packs/polyhaven_models/boulder_01/textures/boulder_01_diff_1k.jpg",
+        "assets/packs/polyhaven_models/boulder_01/boulder_01.bin",
+        "assets/packs/polyhaven_models/boulder_01/textures/boulder_01_nor_gl_1k.jpg"
+      ]
+    },
+    {
+      "id": "brass_blowtorch",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/brass_blowtorch",
+      "usage": "Tier 3-4 Steampunk brass nozzle/fittings",
+      "entrypoint": "assets/packs/polyhaven_models/brass_blowtorch/brass_blowtorch_1k.gltf",
+      "files": [
+        "assets/packs/polyhaven_models/brass_blowtorch/brass_blowtorch_1k.gltf",
+        "assets/packs/polyhaven_models/brass_blowtorch/textures/brass_blowtorch_nor_gl_1k.jpg",
+        "assets/packs/polyhaven_models/brass_blowtorch/textures/brass_blowtorch_diff_1k.jpg",
+        "assets/packs/polyhaven_models/brass_blowtorch/textures/brass_blowtorch_arm_1k.jpg",
+        "assets/packs/polyhaven_models/brass_blowtorch/brass_blowtorch.bin"
+      ]
+    },
+    {
+      "id": "brass_candleholders",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/brass_candleholders",
+      "usage": "Scholar's Study / Spire hardware",
+      "entrypoint": "assets/packs/polyhaven_models/brass_candleholders/brass_candleholders_1k.gltf",
+      "files": [
+        "assets/packs/polyhaven_models/brass_candleholders/brass_candleholders_1k.gltf",
+        "assets/packs/polyhaven_models/brass_candleholders/textures/brass_candleholders_03_arm_1k.jpg",
+        "assets/packs/polyhaven_models/brass_candleholders/textures/brass_candleholders_03_nor_gl_1k.jpg",
+        "assets/packs/polyhaven_models/brass_candleholders/textures/brass_candleholders_flame_diff_1k.jpg",
+        "assets/packs/polyhaven_models/brass_candleholders/textures/brass_candleholders_candles_nor_gl_1k.jpg",
+        "assets/packs/polyhaven_models/brass_candleholders/textures/brass_candleholders_candles_arm_1k.jpg",
+        "assets/packs/polyhaven_models/brass_candleholders/textures/brass_candleholders_02_arm_1k.jpg",
+        "assets/packs/polyhaven_models/brass_candleholders/textures/brass_candleholders_01_diff_1k.jpg",
+        "assets/packs/polyhaven_models/brass_candleholders/textures/brass_candleholders_03_diff_1k.jpg",
+        "assets/packs/polyhaven_models/brass_candleholders/textures/brass_candleholders_01_nor_gl_1k.jpg",
+        "assets/packs/polyhaven_models/brass_candleholders/textures/brass_candleholders_02_nor_gl_1k.jpg",
+        "assets/packs/polyhaven_models/brass_candleholders/textures/brass_candleholders_02_diff_1k.jpg",
+        "assets/packs/polyhaven_models/brass_candleholders/textures/brass_candleholders_candles_diff_1k.jpg",
+        "assets/packs/polyhaven_models/brass_candleholders/textures/brass_candleholders_01_arm_1k.jpg",
+        "assets/packs/polyhaven_models/brass_candleholders/brass_candleholders.bin"
+      ]
+    },
+    {
+      "id": "brass_pot_01",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "source_url": "https://polyhaven.com/a/brass_pot_01",
+      "usage": "Tier 3-5 Alchemy / Distillation vessel",
+      "entrypoint": "assets/packs/polyhaven_models/brass_pot_01/brass_pot_01_1k.gltf",
+      "files": [
+        "assets/packs/polyhaven_models/brass_pot_01/brass_pot_01_1k.gltf",
+        "assets/packs/polyhaven_models/brass_pot_01/textures/brass_pot_01_nor_gl_1k.jpg",
+        "assets/packs/polyhaven_models/brass_pot_01/brass_pot_01.bin",
+        "assets/packs/polyhaven_models/brass_pot_01/textures/brass_pot_01_diff_1k.jpg",
+        "assets/packs/polyhaven_models/brass_pot_01/textures/brass_pot_01_arm_1k.jpg"
+      ]
+    }
+  ],
+  "hdri": {
+    "id": "brown_photostudio_02",
+    "provider": "Poly Haven",
+    "license": "CC0",
+    "source_url": "https://polyhaven.com/a/brown_photostudio_02",
+    "usage": "Blender Studio Icon & Turnaround HDRI",
+    "file": "assets/textures/hdri/brown_photostudio_02_1k.hdr"
+  }
+}

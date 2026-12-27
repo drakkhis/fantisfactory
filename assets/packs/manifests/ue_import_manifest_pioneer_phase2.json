@@ -1,0 +1,702 @@
+{
+  "shared_macro_texture": "assets/textures/custom/shared/T_FF_MacroVariation_Linear.png",
+  "materials": [
+    {
+      "name": "M_FF_Cloth_CrimsonVelvet",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/Cloth_CrimsonVelvet",
+      "base_color": "assets/textures/custom/cloth_crimson_velvet/T_FF_Cloth_CrimsonVelvet_BaseColor.png",
+      "normal_dx": "assets/textures/custom/cloth_crimson_velvet/T_FF_Cloth_CrimsonVelvet_NormalDX.png",
+      "orm": "assets/textures/custom/cloth_crimson_velvet/T_FF_Cloth_CrimsonVelvet_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.06,
+        "MacroRoughnessStrength": 0.06,
+        "RoughnessMin": 0.55,
+        "RoughnessMax": 0.96,
+        "FarRoughness": 0.85,
+        "DistanceBlendStart": 15000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.15
+      }
+    },
+    {
+      "name": "M_FF_Cloth_ArcaneIndigo",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/Cloth_ArcaneIndigo",
+      "base_color": "assets/textures/custom/cloth_arcane_indigo/T_FF_Cloth_ArcaneIndigo_BaseColor.png",
+      "normal_dx": "assets/textures/custom/cloth_arcane_indigo/T_FF_Cloth_ArcaneIndigo_NormalDX.png",
+      "orm": "assets/textures/custom/cloth_arcane_indigo/T_FF_Cloth_ArcaneIndigo_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.06,
+        "MacroRoughnessStrength": 0.06,
+        "RoughnessMin": 0.55,
+        "RoughnessMax": 0.96,
+        "FarRoughness": 0.85,
+        "DistanceBlendStart": 15000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.15
+      }
+    },
+    {
+      "name": "M_FF_Cloth_CharcoalWool",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/Cloth_CharcoalWool",
+      "base_color": "assets/textures/custom/cloth_charcoal_wool/T_FF_Cloth_CharcoalWool_BaseColor.png",
+      "normal_dx": "assets/textures/custom/cloth_charcoal_wool/T_FF_Cloth_CharcoalWool_NormalDX.png",
+      "orm": "assets/textures/custom/cloth_charcoal_wool/T_FF_Cloth_CharcoalWool_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.06,
+        "MacroRoughnessStrength": 0.06,
+        "RoughnessMin": 0.55,
+        "RoughnessMax": 0.96,
+        "FarRoughness": 0.85,
+        "DistanceBlendStart": 15000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.15
+      }
+    },
+    {
+      "name": "M_FF_Cloth_ForestWool",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/Cloth_ForestWool",
+      "base_color": "assets/textures/custom/cloth_forest_wool/T_FF_Cloth_ForestWool_BaseColor.png",
+      "normal_dx": "assets/textures/custom/cloth_forest_wool/T_FF_Cloth_ForestWool_NormalDX.png",
+      "orm": "assets/textures/custom/cloth_forest_wool/T_FF_Cloth_ForestWool_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.06,
+        "MacroRoughnessStrength": 0.06,
+        "RoughnessMin": 0.55,
+        "RoughnessMax": 0.96,
+        "FarRoughness": 0.85,
+        "DistanceBlendStart": 15000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.15
+      }
+    },
+    {
+      "name": "M_FF_Cloth_CreamFur",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/Cloth_CreamFur",
+      "base_color": "assets/textures/custom/cloth_cream_fur/T_FF_Cloth_CreamFur_BaseColor.png",
+      "normal_dx": "assets/textures/custom/cloth_cream_fur/T_FF_Cloth_CreamFur_NormalDX.png",
+      "orm": "assets/textures/custom/cloth_cream_fur/T_FF_Cloth_CreamFur_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.0015,
+        "MacroScaleB": 0.0038,
+        "MacroColorStrength": 0.06,
+        "MacroRoughnessStrength": 0.06,
+        "RoughnessMin": 0.55,
+        "RoughnessMax": 0.96,
+        "FarRoughness": 0.85,
+        "DistanceBlendStart": 15000.0,
+        "DistanceBlendRange": 25000.0,
+        "DistanceRoughnessBlend": 0.0,
+        "DistanceNormalFade": 0.15
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "SM_FF_Helmet_ApprenticeHood",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_ApprenticeHood.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "M_FF_Cloth_CrimsonVelvet": "/FantisFactory/Materials/M_FF_Cloth_CrimsonVelvet",
+        "M_FF_Cloth_ArcaneIndigo": "/FantisFactory/Materials/M_FF_Cloth_ArcaneIndigo",
+        "M_FF_Cloth_CharcoalWool": "/FantisFactory/Materials/M_FF_Cloth_CharcoalWool",
+        "M_FF_Cloth_ForestWool": "/FantisFactory/Materials/M_FF_Cloth_ForestWool",
+        "M_FF_Cloth_CreamFur": "/FantisFactory/Materials/M_FF_Cloth_CreamFur"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_WayfarerGoggles",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_WayfarerGoggles.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "M_FF_Cloth_CrimsonVelvet": "/FantisFactory/Materials/M_FF_Cloth_CrimsonVelvet",
+        "M_FF_Cloth_ArcaneIndigo": "/FantisFactory/Materials/M_FF_Cloth_ArcaneIndigo",
+        "M_FF_Cloth_CharcoalWool": "/FantisFactory/Materials/M_FF_Cloth_CharcoalWool",
+        "M_FF_Cloth_ForestWool": "/FantisFactory/Materials/M_FF_Cloth_ForestWool",
+        "M_FF_Cloth_CreamFur": "/FantisFactory/Materials/M_FF_Cloth_CreamFur"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_FoundryVisor",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_FoundryVisor.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "M_FF_Cloth_CrimsonVelvet": "/FantisFactory/Materials/M_FF_Cloth_CrimsonVelvet",
+        "M_FF_Cloth_ArcaneIndigo": "/FantisFactory/Materials/M_FF_Cloth_ArcaneIndigo",
+        "M_FF_Cloth_CharcoalWool": "/FantisFactory/Materials/M_FF_Cloth_CharcoalWool",
+        "M_FF_Cloth_ForestWool": "/FantisFactory/Materials/M_FF_Cloth_ForestWool",
+        "M_FF_Cloth_CreamFur": "/FantisFactory/Materials/M_FF_Cloth_CreamFur"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_GuildmasterCrown",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_GuildmasterCrown.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "M_FF_Cloth_CrimsonVelvet": "/FantisFactory/Materials/M_FF_Cloth_CrimsonVelvet",
+        "M_FF_Cloth_ArcaneIndigo": "/FantisFactory/Materials/M_FF_Cloth_ArcaneIndigo",
+        "M_FF_Cloth_CharcoalWool": "/FantisFactory/Materials/M_FF_Cloth_CharcoalWool",
+        "M_FF_Cloth_ForestWool": "/FantisFactory/Materials/M_FF_Cloth_ForestWool",
+        "M_FF_Cloth_CreamFur": "/FantisFactory/Materials/M_FF_Cloth_CreamFur"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_KnightGreathelm",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_KnightGreathelm.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "M_FF_Cloth_CrimsonVelvet": "/FantisFactory/Materials/M_FF_Cloth_CrimsonVelvet",
+        "M_FF_Cloth_ArcaneIndigo": "/FantisFactory/Materials/M_FF_Cloth_ArcaneIndigo",
+        "M_FF_Cloth_CharcoalWool": "/FantisFactory/Materials/M_FF_Cloth_CharcoalWool",
+        "M_FF_Cloth_ForestWool": "/FantisFactory/Materials/M_FF_Cloth_ForestWool",
+        "M_FF_Cloth_CreamFur": "/FantisFactory/Materials/M_FF_Cloth_CreamFur"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_ArchmageHat",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_ArchmageHat.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "M_FF_Cloth_CrimsonVelvet": "/FantisFactory/Materials/M_FF_Cloth_CrimsonVelvet",
+        "M_FF_Cloth_ArcaneIndigo": "/FantisFactory/Materials/M_FF_Cloth_ArcaneIndigo",
+        "M_FF_Cloth_CharcoalWool": "/FantisFactory/Materials/M_FF_Cloth_CharcoalWool",
+        "M_FF_Cloth_ForestWool": "/FantisFactory/Materials/M_FF_Cloth_ForestWool",
+        "M_FF_Cloth_CreamFur": "/FantisFactory/Materials/M_FF_Cloth_CreamFur"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_TankardCap",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_TankardCap.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "M_FF_Cloth_CrimsonVelvet": "/FantisFactory/Materials/M_FF_Cloth_CrimsonVelvet",
+        "M_FF_Cloth_ArcaneIndigo": "/FantisFactory/Materials/M_FF_Cloth_ArcaneIndigo",
+        "M_FF_Cloth_CharcoalWool": "/FantisFactory/Materials/M_FF_Cloth_CharcoalWool",
+        "M_FF_Cloth_ForestWool": "/FantisFactory/Materials/M_FF_Cloth_ForestWool",
+        "M_FF_Cloth_CreamFur": "/FantisFactory/Materials/M_FF_Cloth_CreamFur"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_HoundHood",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_HoundHood.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "M_FF_Cloth_CrimsonVelvet": "/FantisFactory/Materials/M_FF_Cloth_CrimsonVelvet",
+        "M_FF_Cloth_ArcaneIndigo": "/FantisFactory/Materials/M_FF_Cloth_ArcaneIndigo",
+        "M_FF_Cloth_CharcoalWool": "/FantisFactory/Materials/M_FF_Cloth_CharcoalWool",
+        "M_FF_Cloth_ForestWool": "/FantisFactory/Materials/M_FF_Cloth_ForestWool",
+        "M_FF_Cloth_CreamFur": "/FantisFactory/Materials/M_FF_Cloth_CreamFur"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_FamiliarCatHood",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_FamiliarCatHood.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "M_FF_Cloth_CrimsonVelvet": "/FantisFactory/Materials/M_FF_Cloth_CrimsonVelvet",
+        "M_FF_Cloth_ArcaneIndigo": "/FantisFactory/Materials/M_FF_Cloth_ArcaneIndigo",
+        "M_FF_Cloth_CharcoalWool": "/FantisFactory/Materials/M_FF_Cloth_CharcoalWool",
+        "M_FF_Cloth_ForestWool": "/FantisFactory/Materials/M_FF_Cloth_ForestWool",
+        "M_FF_Cloth_CreamFur": "/FantisFactory/Materials/M_FF_Cloth_CreamFur"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_SolsticeHood",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_SolsticeHood.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "M_FF_Cloth_CrimsonVelvet": "/FantisFactory/Materials/M_FF_Cloth_CrimsonVelvet",
+        "M_FF_Cloth_ArcaneIndigo": "/FantisFactory/Materials/M_FF_Cloth_ArcaneIndigo",
+        "M_FF_Cloth_CharcoalWool": "/FantisFactory/Materials/M_FF_Cloth_CharcoalWool",
+        "M_FF_Cloth_ForestWool": "/FantisFactory/Materials/M_FF_Cloth_ForestWool",
+        "M_FF_Cloth_CreamFur": "/FantisFactory/Materials/M_FF_Cloth_CreamFur"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_EnvoyScarf",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_EnvoyScarf.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "M_FF_Cloth_CrimsonVelvet": "/FantisFactory/Materials/M_FF_Cloth_CrimsonVelvet",
+        "M_FF_Cloth_ArcaneIndigo": "/FantisFactory/Materials/M_FF_Cloth_ArcaneIndigo",
+        "M_FF_Cloth_CharcoalWool": "/FantisFactory/Materials/M_FF_Cloth_CharcoalWool",
+        "M_FF_Cloth_ForestWool": "/FantisFactory/Materials/M_FF_Cloth_ForestWool",
+        "M_FF_Cloth_CreamFur": "/FantisFactory/Materials/M_FF_Cloth_CreamFur"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_DragonHornHelm",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_DragonHornHelm.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "M_FF_Cloth_CrimsonVelvet": "/FantisFactory/Materials/M_FF_Cloth_CrimsonVelvet",
+        "M_FF_Cloth_ArcaneIndigo": "/FantisFactory/Materials/M_FF_Cloth_ArcaneIndigo",
+        "M_FF_Cloth_CharcoalWool": "/FantisFactory/Materials/M_FF_Cloth_CharcoalWool",
+        "M_FF_Cloth_ForestWool": "/FantisFactory/Materials/M_FF_Cloth_ForestWool",
+        "M_FF_Cloth_CreamFur": "/FantisFactory/Materials/M_FF_Cloth_CreamFur"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_FounderCrest",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_FounderCrest.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "M_FF_Cloth_CrimsonVelvet": "/FantisFactory/Materials/M_FF_Cloth_CrimsonVelvet",
+        "M_FF_Cloth_ArcaneIndigo": "/FantisFactory/Materials/M_FF_Cloth_ArcaneIndigo",
+        "M_FF_Cloth_CharcoalWool": "/FantisFactory/Materials/M_FF_Cloth_CharcoalWool",
+        "M_FF_Cloth_ForestWool": "/FantisFactory/Materials/M_FF_Cloth_ForestWool",
+        "M_FF_Cloth_CreamFur": "/FantisFactory/Materials/M_FF_Cloth_CreamFur"
+      }
+    },
+    {
+      "name": "SM_FF_Helmet_ScholarCirclet",
+      "dest_folder": "/FantisFactory/Character/Helmets",
+      "fbx": "assets/exports/pioneer/helmets/SM_FF_Helmet_ScholarCirclet.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_Leather": "/FantisFactory/Materials/M_FF_Leather",
+        "M_FF_PortVoid": "/FantisFactory/Materials/M_FF_PortVoid",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_Copper": "/FantisFactory/Materials/M_FF_Copper",
+        "M_FF_SunGold": "/FantisFactory/Materials/M_FF_SunGold",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow",
+        "MI_FF_SunGoldGlow": "/FantisFactory/Materials/MI_FF_SunGoldGlow",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "MI_FF_EmeraldRuneGlow": "/FantisFactory/Materials/MI_FF_EmeraldRuneGlow",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow",
+        "MI_FF_RubyBerryGlow": "/FantisFactory/Materials/MI_FF_RubyBerryGlow",
+        "MI_FF_CelestialStarlightGlow": "/FantisFactory/Materials/MI_FF_CelestialStarlightGlow",
+        "M_FF_Cloth_CrimsonVelvet": "/FantisFactory/Materials/M_FF_Cloth_CrimsonVelvet",
+        "M_FF_Cloth_ArcaneIndigo": "/FantisFactory/Materials/M_FF_Cloth_ArcaneIndigo",
+        "M_FF_Cloth_CharcoalWool": "/FantisFactory/Materials/M_FF_Cloth_CharcoalWool",
+        "M_FF_Cloth_ForestWool": "/FantisFactory/Materials/M_FF_Cloth_ForestWool",
+        "M_FF_Cloth_CreamFur": "/FantisFactory/Materials/M_FF_Cloth_CreamFur"
+      }
+    }
+  ],
+  "icons": [
+    {
+      "name": "T_Icon_Helmet_ApprenticeHood_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_ApprenticeHood_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_ApprenticeHood_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_ApprenticeHood_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_WayfarerGoggles_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_WayfarerGoggles_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_WayfarerGoggles_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_WayfarerGoggles_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_FoundryVisor_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_FoundryVisor_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_FoundryVisor_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_FoundryVisor_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_GuildmasterCrown_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_GuildmasterCrown_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_GuildmasterCrown_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_GuildmasterCrown_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_KnightGreathelm_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_KnightGreathelm_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_KnightGreathelm_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_KnightGreathelm_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_ArchmageHat_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_ArchmageHat_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_ArchmageHat_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_ArchmageHat_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_TankardCap_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_TankardCap_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_TankardCap_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_TankardCap_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_HoundHood_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_HoundHood_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_HoundHood_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_HoundHood_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_FamiliarCatHood_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_FamiliarCatHood_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_FamiliarCatHood_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_FamiliarCatHood_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_SolsticeHood_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_SolsticeHood_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_SolsticeHood_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_SolsticeHood_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_EnvoyScarf_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_EnvoyScarf_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_EnvoyScarf_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_EnvoyScarf_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_DragonHornHelm_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_DragonHornHelm_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_DragonHornHelm_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_DragonHornHelm_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_FounderCrest_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_FounderCrest_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_FounderCrest_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_FounderCrest_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_ScholarCirclet_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_ScholarCirclet_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Helmet_ScholarCirclet_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Helmets",
+      "file": "assets/exports/pioneer/icons/T_Icon_Helmet_ScholarCirclet_512.png",
+      "kind": "icon"
+    }
+  ]
+}

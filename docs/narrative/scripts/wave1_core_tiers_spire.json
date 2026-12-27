@@ -1,0 +1,2360 @@
+{
+  "wave": "wave1_core_tiers_spire",
+  "interSegmentPauseSec": 0.25,
+  "messages": [
+    {
+      "assetName": "MSG_Tier2_Schematic_2-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier2/MSG_Tier2_Schematic_2-1.MSG_Tier2_Schematic_2-1",
+      "category": "Tier2",
+      "audioMode": "custom_full",
+      "title": "Tier 2 - Masonry & Gearworks",
+      "message": "Praise be to my bottomless patience. You have finally learned how to fasten two parts together without swallowing a nail. With a Cobble and Gear Mason humming away, you can press Iron Gears and Reinforced Iron-Banded Timber at last. Naturally, the blueprints streamed straight from my own dazzling intellect while I was calibrating my astral astrolabe. Do not ruin my aesthetic triumph by slapping crooked Iron Gears together like a blindfolded village wheelwright. Feed two tidy Roller Belts into each workshop, let the brass clamps bite, and pretend the elegance is yours. Archmage Vaelen still boasts about his silver-hinged tea cabinet, the insufferable windbag. Once those Iron-Banded frames start stacking toward my Spire of Ascension, his little parlor tricks will look positively pathetic.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Praise be to my bottomless patience. You have finally learned how to fasten two parts together without swallowing a nail."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "With a Cobble and Gear Mason humming away, you can press Iron Gears and Reinforced Iron-Banded Timber at last."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Naturally, the blueprints streamed straight from my own dazzling intellect while I was calibrating my astral astrolabe."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Do not ruin my aesthetic triumph by slapping crooked Iron Gears together like a blindfolded village wheelwright."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Feed two tidy Roller Belts into each workshop, let the brass clamps bite, and pretend the elegance is yours."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Archmage Vaelen still boasts about his silver-hinged tea cabinet, the insufferable windbag."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Once those Iron-Banded frames start stacking toward my Spire of Ascension, his little parlor tricks will look positively pathetic."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier2_Schematic_2-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier2/MSG_Tier2_Schematic_2-2.MSG_Tier2_Schematic_2-2",
+      "category": "Tier2",
+      "audioMode": "custom_full",
+      "title": "Tier 2 - Charcoal & Fuel Refining",
+      "message": "My morning view has been forced to endure a simply appalling tangle of brambles and hideous mossy boulders. You now have full Guild clearance to chop, splinter, and obliterate every inconvenient thicket cluttering my future courtyard. Swing that Woodcutter's Axe with some aristocratic vigor, turn stubborn brush into tidy Kindling, and clear the valley floor. I refuse to let Lady Morwenna peer into Elderglen and mistake my rising domain for an overgrown peat bog. Every felled trunk feeds our Hearth Burners and frees up flat stone for proper workshops, which means fewer excuses from you. Try not to topple an ancient oak directly onto your own skull. Replacement apprentices cost a fortune in guild fees.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "My morning view has been forced to endure a simply appalling tangle of brambles and hideous mossy boulders."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "You now have full Guild clearance to chop, splinter, and obliterate every inconvenient thicket cluttering my future courtyard."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Swing that Woodcutter's Axe with some aristocratic vigor, turn stubborn brush into tidy Kindling, and clear the valley floor."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "I refuse to let Lady Morwenna peer into Elderglen and mistake my rising domain for an overgrown peat bog."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Every felled trunk feeds our Hearth Burners and frees up flat stone for proper workshops, which means fewer excuses from you."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Try not to topple an ancient oak directly onto your own skull. Replacement apprentices cost a fortune in guild fees."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier2_Schematic_2-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier2/MSG_Tier2_Schematic_2-3.MSG_Tier2_Schematic_2-3",
+      "category": "Tier2",
+      "audioMode": "custom_full",
+      "title": "Tier 2 - Catapults & Haystacks",
+      "message": "Medieval Catapult Pads. Truly, only an apprentice who hates stairs would invent a polite way to fling himself like sack cargo. Place them carefully, aim toward a landing cushion, and kindly refrain from cratering straight through my Keep's roof. Still, if you ever misjudge a wind gust and cartwheel into a hedge, do signal me before jumping.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Medieval Catapult Pads. Truly, only an apprentice who hates stairs would invent a polite way to fling himself like sack cargo."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Place them carefully, aim toward a landing cushion, and kindly refrain from cratering straight through my Keep's roof."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Still, if you ever misjudge a wind gust and cartwheel into a hedge, do signal me before jumping."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier2_Schematic_2-5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier2/MSG_Tier2_Schematic_2-5.MSG_Tier2_Schematic_2-5",
+      "category": "Tier2",
+      "audioMode": "custom_full",
+      "title": "Tier 2 - Guild Tribute & Quartermaster",
+      "message": "Marvelous news for my gilded treasury: you may now construct the Guild Tribute Kiln and access the Guild Quartermaster Stall. Whenever your sloppy production lines overflow with surplus junk, feed the excess directly into the Kiln's devouring flames. It vaporizes mundane wares into pure golden Guild Writs, proving once again that my Order wastes nothing, not even your mistakes. Do not try tossing twigs and muddy pebbles into the flames expecting a palace; finer crafts yield richer writs. Take those crisp Guild Writs to the Guild Quartermaster Stall for structural stonework, gilded trophies, and decorative flair worthy of my name. Frankly, the valley needs fewer raw mud huts and far more statues celebrating my remarkably handsome jawline. When the Council of Nine inspects our ledger, they will choke on their almond biscuits at our sheer opulence. Now go feed the Kiln. My marble hearth practically demands a matching golden pedestal.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Marvelous news for my gilded treasury: you may now construct the Guild Tribute Kiln and access the Guild Quartermaster Stall."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Whenever your sloppy production lines overflow with surplus junk, feed the excess directly into the Kiln's devouring flames."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "It vaporizes mundane wares into pure golden Guild Writs, proving once again that my Order wastes nothing, not even your mistakes."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Do not try tossing twigs and muddy pebbles into the flames expecting a palace; finer crafts yield richer writs."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Take those crisp Guild Writs to the Guild Quartermaster Stall for structural stonework, gilded trophies, and decorative flair worthy of my name."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Frankly, the valley needs fewer raw mud huts and far more statues celebrating my remarkably handsome jawline."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "When the Council of Nine inspects our ledger, they will choke on their almond biscuits at our sheer opulence."
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "Now go feed the Kiln. My marble hearth practically demands a matching golden pedestal."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier2_Schematic_3-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier2/MSG_Tier2_Schematic_3-2.MSG_Tier2_Schematic_3-2",
+      "category": "Tier2",
+      "audioMode": "custom_full",
+      "title": "Tier 2 - Riveted Iron Logistics Mk.2",
+      "message": "Thank the stars, those rickety early Wooden Roller Belts were dragging Bog Iron along slower than a sleepy snail. Reinforced Iron-Banded Timber unlocks swifter Riveted Iron Belts and Iron Chain Lifts, doubling what your clumsy lines can move. Upgrade your main arteries at once, before I grow a beard waiting for my next batch of Wrought Iron Plates.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Thank the stars, those rickety early Wooden Roller Belts were dragging Bog Iron along slower than a sleepy snail."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Reinforced Iron-Banded Timber unlocks swifter Riveted Iron Belts and Iron Chain Lifts, doubling what your clumsy lines can move."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Upgrade your main arteries at once, before I grow a beard waiting for my next batch of Wrought Iron Plates."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_CoalGenerator",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/Actions/MSG_Tier3_CoalGenerator.MSG_Tier3_CoalGenerator",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Info - Firetube Steam Boiler",
+      "message": "Ah, a gleaming Firetube Steam Boiler and Brass Steam Turbine. Now that is a silhouette fit for my High Sanctum's view. Keep both Surface Coal and river water flowing steadily inside, or the whole grid collapses in embarrassing silence. One choked pipe and half your workshops freeze mid-turn, which ruins the soothing hum I use for afternoon reading.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Ah, a gleaming Firetube Steam Boiler and Brass Steam Turbine. Now that is a silhouette fit for my High Sanctum's view."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Keep both Surface Coal and river water flowing steadily inside, or the whole grid collapses in embarrassing silence."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "One choked pipe and half your workshops freeze mid-turn, which ruins the soothing hum I use for afternoon reading."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_Pipeline",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/Actions/MSG_Tier3_Pipeline.MSG_Tier3_Pipeline",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Info - Tarnished Copper Pipes",
+      "message": "Brass pipelines! How refreshing to see water travel inside sealed copper-and-brass conduits instead of sloshing from leaky wooden buckets. Remember that fluids possess stubborn weight. Pump them uphill properly, or they will stall and laugh at your ambition. Keep the joints crisp and tidy; crooked spaghetti piping offends my sensibilities nearly as much as your posture.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Brass pipelines! How refreshing to see water travel inside sealed copper-and-brass conduits instead of sloshing from leaky wooden buckets."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Remember that fluids possess stubborn weight. Pump them uphill properly, or they will stall and laugh at your ambition."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Keep the joints crisp and tidy; crooked spaghetti piping offends my sensibilities nearly as much as your posture."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_Schematic_3-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/MSG_Tier3_Schematic_3-1.MSG_Tier3_Schematic_3-1",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Tier 3 - Steam Power & Brass Pipes",
+      "message": "At last, we cast off peasant twigs and graduate to Anthracite Coal: black, filthy, and deliciously potent. No more watching you scamper through bushes gathering Wild Brush like a panicked squirrel whenever the Keep's lights flicker. Pair roaring Firetube Steam Boilers with cold river water, and our workshops will run endlessly while I nap undisturbed. Keep the chimneys pointed firmly away from my tower. Soot ruins an ermine collar faster than cheap tavern ale. Meanwhile, my rivals are still coaxing sparks out of enchanted peat. Oh, how I adore winning effortlessly.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "At last, we cast off peasant twigs and graduate to Anthracite Coal: black, filthy, and deliciously potent."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "No more watching you scamper through bushes gathering Wild Brush like a panicked squirrel whenever the Keep's lights flicker."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Pair roaring Firetube Steam Boilers with cold river water, and our workshops will run endlessly while I nap undisturbed."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Keep the chimneys pointed firmly away from my tower. Soot ruins an ermine collar faster than cheap tavern ale."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Meanwhile, my rivals are still coaxing sparks out of enchanted peat. Oh, how I adore winning effortlessly."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_Schematic_3-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/MSG_Tier3_Schematic_3-3.MSG_Tier3_Schematic_3-3",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Tier 3 - Steam Coaches & Coach Depots",
+      "message": "Watching you trudge across Elderglen on foot with pockets bulging full of Malachite was ruining my appetite. Forge yourself Steam Coaches and automated Coach Depots so heavy freight rolls overland without your constant babysitting. Load them with Surface Coal, trace clean hauling routes, and keep their greasy wheels off my stone terraces. If you drive one straight into a ravine, you are spending a month polishing my gargoyles in the rain.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Watching you trudge across Elderglen on foot with pockets bulging full of Malachite was ruining my appetite."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Forge yourself Steam Coaches and automated Coach Depots so heavy freight rolls overland without your constant babysitting."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Load them with Surface Coal, trace clean hauling routes, and keep their greasy wheels off my stone terraces."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "If you drive one straight into a ravine, you are spending a month polishing my gargoyles in the rain."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_Schematic_3-4",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/MSG_Tier3_Schematic_3-4.MSG_Tier3_Schematic_3-4",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Tier 3 - Brass & Crucible Steel Forging",
+      "message": "Wrought Iron was charming for garden gates, Apprentice, but true monuments demand High-Heat Steel. Build a Reverberatory Foundry, blend Bog Iron with Surface Coal, and let roaring bellows birth steel worthy of my Spire. I sketched the thermal ratios myself between sips of spiced pear cordial. Try not to melt your own eyebrows learning them. Lady Morwenna insists marble alone looks refined; wait until she sees blackened steel towers casting shadows over her manor.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Wrought Iron was charming for garden gates, Apprentice, but true monuments demand High-Heat Steel."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Build a Reverberatory Foundry, blend Bog Iron with Surface Coal, and let roaring bellows birth steel worthy of my Spire."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "I sketched the thermal ratios myself between sips of spiced pear cordial. Try not to melt your own eyebrows learning them."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Lady Morwenna insists marble alone looks refined; wait until she sees blackened steel towers casting shadows over her manor."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_Schematic_4-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/MSG_Tier3_Schematic_4-2.MSG_Tier3_Schematic_4-2",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Tier 3 - Warden's Armory & Packwork",
+      "message": "Must my afternoon be blighted by the sight of you poking irritated valley beasts with that pathetic little Spark-Rod? You looked like an outraged butler swatting moths in a damp cellar, and frankly, it embarrassed both of us. Behold the Thunder-Maul: heavy iron, crackling arcs, and enough brute persuasion to send charging hogs flying clean over the ridge. Wield it when scouting distant Surface Coal seams, and stop squealing every time something growls behind a fern. Just keep that thundering head clear of my glasswork and fragile Insulated Conduit Braids, you violent oaf.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Must my afternoon be blighted by the sight of you poking irritated valley beasts with that pathetic little Spark-Rod?"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "You looked like an outraged butler swatting moths in a damp cellar, and frankly, it embarrassed both of us."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Behold the Thunder-Maul: heavy iron, crackling arcs, and enough brute persuasion to send charging hogs flying clean over the ridge."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Wield it when scouting distant Surface Coal seams, and stop squealing every time something growls behind a fern."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Just keep that thundering head clear of my glasswork and fragile Insulated Conduit Braids, you violent oaf."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_Tractor",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/Actions/MSG_Tier3_Tractor.MSG_Tier3_Tractor",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Info - Steam Coach",
+      "message": "Good grief, the rattling din of that Steam Coach just vibrated sun-mead straight out of my crystal goblet. Still, I suppose hauling five tons of Bog Iron on wheels beats watching you limp home at sunset. You can record a driving loop and command the iron beast to haul cargo automatically across the hillsides. Though judging by how crookedly you steer around trees, the poor contraption may end up nesting in a pond. Try not to flatten your own Roller Belts while playing grand charioteer down there.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Good grief, the rattling din of that Steam Coach just vibrated sun-mead straight out of my crystal goblet."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Still, I suppose hauling five tons of Bog Iron on wheels beats watching you limp home at sunset."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "You can record a driving loop and command the iron beast to haul cargo automatically across the hillsides."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Though judging by how crookedly you steer around trees, the poor contraption may end up nesting in a pond."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Try not to flatten your own Roller Belts while playing grand charioteer down there."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_TruckStation",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/Actions/MSG_Tier3_TruckStation.MSG_Tier3_TruckStation",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Info - Coach Depot",
+      "message": "A proper Coach Depot. How delightfully organized for someone who normally drops Wrought Iron Plates in random meadow piles. Stock its reserve slot with Surface Coal so every passing freight wain stays stoked without stranding itself in a bog. Flip the post to load or unload, hook up your Roller Belts, and let automation spare me your complaints. Even the High Conclave's stiff-necked couriers could learn a thing or two from watching my valley haul itself.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "A proper Coach Depot. How delightfully organized for someone who normally drops Wrought Iron Plates in random meadow piles."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Stock its reserve slot with Surface Coal so every passing freight wain stays stoked without stranding itself in a bog."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Flip the post to load or unload, hook up your Roller Belts, and let automation spare me your complaints."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Even the High Conclave's stiff-necked couriers could learn a thing or two from watching my valley haul itself."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier3_WaterExtractor",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier3/Actions/MSG_Tier3_WaterExtractor.MSG_Tier3_WaterExtractor",
+      "category": "Tier3",
+      "audioMode": "custom_full",
+      "title": "Info - Waterwheel Pump",
+      "message": "Look at that Waterwheel Pump churning away in the river: loud, wet, and mercifully keeping your boilers from exploding. Give each deep pool proper spacing and pipe the water straight uphill before your turbines dry out and whine. And do try to keep mud frogs out of the intake valves; I will not pay for clog-clearing potions.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Look at that Waterwheel Pump churning away in the river: loud, wet, and mercifully keeping your boilers from exploding."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Give each deep pool proper spacing and pipe the water straight uphill before your turbines dry out and whine."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "And do try to keep mud frogs out of the intake valves; I will not pay for clog-clearing potions."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier4_BlueprintDesigner",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier4/Actions/MSG_Tier4_BlueprintDesigner.MSG_Tier4_BlueprintDesigner",
+      "category": "Tier4",
+      "audioMode": "custom_full",
+      "title": "Info - Blueprint Designer",
+      "message": "Step onto the drafting stone of the Guild Drafting Pavilion. Every neat workshop module begins inside those glowing borders. Link your machines, belts, and Copper Conduit Lines inside the frame, name the folio, and save it to your staff. Keep the layout symmetrical and compact; nobody wants forty sprawling copies of an ugly asymmetrical shack. Double-check every input port before saving. Stamping the same blunder thirty times only multiplies my headache.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Step onto the drafting stone of the Guild Drafting Pavilion. Every neat workshop module begins inside those glowing borders."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Link your machines, belts, and Copper Conduit Lines inside the frame, name the folio, and save it to your staff."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Keep the layout symmetrical and compact; nobody wants forty sprawling copies of an ugly asymmetrical shack."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Double-check every input port before saving. Stamping the same blunder thirty times only multiplies my headache."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier4_CustomBlueprint",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier4/Actions/MSG_Tier4_CustomBlueprint.MSG_Tier4_CustomBlueprint",
+      "category": "Tier4",
+      "audioMode": "custom_full",
+      "title": "Info - Custom Blueprint",
+      "message": "Aha! An entire cluster of stonework and spinning gears manifested in one breath. Now that is proper wizardry! See how effortlessly true genius scales up when you stop hammering individual nails like a drowsy carpenter? Just verify the outbound Roller Belts actually connect to something before strutting around like an Archmage.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Aha! An entire cluster of stonework and spinning gears manifested in one breath. Now that is proper wizardry!"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "See how effortlessly true genius scales up when you stop hammering individual nails like a drowsy carpenter?"
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Just verify the outbound Roller Belts actually connect to something before strutting around like an Archmage."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier4_Schematic_4-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier4/MSG_Tier4_Schematic_4-1.MSG_Tier4_Schematic_4-1",
+      "category": "Tier4",
+      "audioMode": "custom_full",
+      "title": "Tier 4 - Precision Clockwork & Deep Drilling",
+      "message": "Thick Steel Girders and Brass Tubing. Now we are crafting architecture that makes rival Archmages sweat through their collars. Combine heavy fittings with steel girders, and Phase Two of my Spire of Ascension practically begs to pierce the clouds. The Council of Nine wastes centuries carving brittle sandstone; my steel skeleton will stand proud until the stars go cold. Scale up your Reverberatory Foundries at once, because timid little single-furnace lines will never feed this appetite. Go sweat beside the furnace. My gilded balcony remains splendidly cool up here.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Thick Steel Girders and Brass Tubing. Now we are crafting architecture that makes rival Archmages sweat through their collars."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Combine heavy fittings with steel girders, and Phase Two of my Spire of Ascension practically begs to pierce the clouds."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "The Council of Nine wastes centuries carving brittle sandstone; my steel skeleton will stand proud until the stars go cold."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Scale up your Reverberatory Foundries at once, because timid little single-furnace lines will never feed this appetite."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Go sweat beside the furnace. My gilded balcony remains splendidly cool up here."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier4_Schematic_4-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier4/MSG_Tier4_Schematic_4-3.MSG_Tier4_Schematic_4-3",
+      "category": "Tier4",
+      "audioMode": "custom_full",
+      "title": "Tier 4 - Expanded Conduit Infrastructure",
+      "message": "My view of the valley was beginning to resemble a drunken spiderweb of crooked Timber Power Posts. Expanded power towers and multi-line posts let you sling Insulated Conduit Braids cleanly from mountaintop to mountaintop. Fewer cluttered stakes, longer proud spans, and neat grid switches so one workshop tripping doesn't plunge the Keep into gloom. I expect symmetrical towers marching across Elderglen like gilded sentinels, not jagged sticks jammed crookedly into cliffsides. Archmage Vaelen brags about his little brass candelabra; wait until he sees thunder leaping across an entire valley. Now rewire that bird's nest near the Stone Bloomeries before I personally zap your heels from above.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "My view of the valley was beginning to resemble a drunken spiderweb of crooked Timber Power Posts."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Expanded power towers and multi-line posts let you sling Insulated Conduit Braids cleanly from mountaintop to mountaintop."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Fewer cluttered stakes, longer proud spans, and neat grid switches so one workshop tripping doesn't plunge the Keep into gloom."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "I expect symmetrical towers marching across Elderglen like gilded sentinels, not jagged sticks jammed crookedly into cliffsides."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Archmage Vaelen brags about his little brass candelabra; wait until he sees thunder leaping across an entire valley."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Now rewire that bird's nest near the Stone Bloomeries before I personally zap your heels from above."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier4_Schematic_4-4",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier4/MSG_Tier4_Schematic_4-4.MSG_Tier4_Schematic_4-4",
+      "category": "Tier4",
+      "audioMode": "custom_full",
+      "title": "Tier 4 - Pneumatic Tubes",
+      "message": "Aether-Vane Pneumatic Tubes! Who knew hurling an Apprentice through sealed glass via gale-force suction could look so irresistibly comical? Step inside an intake ring, let the air-spell yank you clear across Elderglen, and skip boring afternoon marches forever. Note that the tube stops abruptly if your power grid flickers out mid-flight, leaving you wedged inside. Honestly, watching you pop out the far side with hair standing straight up might replace theater as my favorite pastime. Build a tube straight from your ore pit to the Keep. I dislike waiting five minutes between lectures.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Aether-Vane Pneumatic Tubes! Who knew hurling an Apprentice through sealed glass via gale-force suction could look so irresistibly comical?"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Step inside an intake ring, let the air-spell yank you clear across Elderglen, and skip boring afternoon marches forever."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Note that the tube stops abruptly if your power grid flickers out mid-flight, leaving you wedged inside."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Honestly, watching you pop out the far side with hair standing straight up might replace theater as my favorite pastime."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Build a tube straight from your ore pit to the Keep. I dislike waiting five minutes between lectures."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier4_Schematic_4-5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier4/MSG_Tier4_Schematic_4-5.MSG_Tier4_Schematic_4-5",
+      "category": "Tier4",
+      "audioMode": "custom_full",
+      "title": "Tier 4 - Guild Blueprints",
+      "message": "At long last, the Guild Drafting Pavilion. Seeing you lay twenty identical Guild Shaping Mills by hand was aging me prematurely. With my Guild's sacred drafting sigils, you save entire workshop layouts once and conjure whole rows in one clean flash. Naturally, you still have to supply every Wrought Iron Plate and Drawn Copper Wire inside them. Magic drafts, it does not conjure. Use them wisely, and maybe my Spire will finish before Lady Morwenna celebrates another dishonest birthday.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "At long last, the Guild Drafting Pavilion. Seeing you lay twenty identical Guild Shaping Mills by hand was aging me prematurely."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "With my Guild's sacred drafting sigils, you save entire workshop layouts once and conjure whole rows in one clean flash."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Naturally, you still have to supply every Wrought Iron Plate and Drawn Copper Wire inside them. Magic drafts, it does not conjure."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Use them wisely, and maybe my Spire will finish before Lady Morwenna celebrates another dishonest birthday."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier4_Schematic_5-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier4/MSG_Tier4_Schematic_5-3.MSG_Tier4_Schematic_5-3",
+      "category": "Tier4",
+      "audioMode": "custom_full",
+      "title": "Tier 4 - Clockwork Logistics Mk.3",
+      "message": "Clockwork Track Belts and swift Clockwork Chain Lifts. Now your cargo actually flies instead of limping like a frostbitten donkey. When Steel Girders blur past in crisp lines, even an old perfectionist like myself feels a tiny flutter of pride. Replace every sluggish wooden bottleneck at your main smelters before they choke the whole glorious river of ore. Vaelen's clumsy apprentices still lug brass ingots up castle stairs in wicker baskets. Can you imagine the sheer vulgarity? Remember to match your belt speed to your mine output, or half that gleaming steel sits idle waiting for gravel. Neat ninety-degree turns, crisp lifts, zero tangled crossing ribbons. Make the valley floor look like a master jeweler's pocketwatch. The faster those Steel Girders reach my Spire, the sooner I unveil my victory banner to the High Conclave.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Clockwork Track Belts and swift Clockwork Chain Lifts. Now your cargo actually flies instead of limping like a frostbitten donkey."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "When Steel Girders blur past in crisp lines, even an old perfectionist like myself feels a tiny flutter of pride."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Replace every sluggish wooden bottleneck at your main smelters before they choke the whole glorious river of ore."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Vaelen's clumsy apprentices still lug brass ingots up castle stairs in wicker baskets. Can you imagine the sheer vulgarity?"
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Remember to match your belt speed to your mine output, or half that gleaming steel sits idle waiting for gravel."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Neat ninety-degree turns, crisp lifts, zero tangled crossing ribbons. Make the valley floor look like a master jeweler's pocketwatch."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "The faster those Steel Girders reach my Spire, the sooner I unveil my victory banner to the High Conclave."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier5_FluidTruckStation",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier5/MSG_Tier5_FluidTruckStation.MSG_Tier5_FluidTruckStation",
+      "category": "Tier5",
+      "audioMode": "custom_full",
+      "title": "Info - Fluid Coach Depot",
+      "message": "At last, a Fluid Coach Depot. Now your roaming Tanker Coaches can ferry Crude Aether and Distilled Aether Spirits across whole provinces. No more dragging ugly copper pipelines over three mountain ridges just to fill one lonely Stone Cistern. Keep the couplings sealed and away from open torches, unless you fancy inventing flying iron wagons.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "At last, a Fluid Coach Depot. Now your roaming Tanker Coaches can ferry Crude Aether and Distilled Aether Spirits across whole provinces."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "No more dragging ugly copper pipelines over three mountain ridges just to fill one lonely Stone Cistern."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Keep the couplings sealed and away from open torches, unless you fancy inventing flying iron wagons."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier5_Schematic_5-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier5/MSG_Tier5_Schematic_5-1.MSG_Tier5_Schematic_5-1",
+      "category": "Tier5",
+      "audioMode": "custom_full",
+      "title": "Tier 5 - Ley-Line Distillation",
+      "message": "Foul, tar-black Crude Aether bubbling up from Elderglen's crust: hideous to look at, indispensable to Alchemical Distillation. Pump that dark sludge into Distillation Alembics to refine Distilled Aether Spirits alongside Tempered Alchemical Glass and Elastic Resin. The fumes smell worse than Vaelen's winter slippers, so keep those alembics well downwind of my Keep. Watch your Philosophical Mercury byproducts closely; one backed-up tank stalls the entire distillation chain in seconds. Master this black alchemy, and every fine seal, tube, and Aether Combustion Engine in the valley becomes ours.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Foul, tar-black Crude Aether bubbling up from Elderglen's crust: hideous to look at, indispensable to Alchemical Distillation."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Pump that dark sludge into Distillation Alembics to refine Distilled Aether Spirits alongside Tempered Alchemical Glass and Elastic Resin."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "The fumes smell worse than Vaelen's winter slippers, so keep those alembics well downwind of my Keep."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Watch your Philosophical Mercury byproducts closely; one backed-up tank stalls the entire distillation chain in seconds."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Master this black alchemy, and every fine seal, tube, and Aether Combustion Engine in the valley becomes ours."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier5_Schematic_5-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier5/MSG_Tier5_Schematic_5-2.MSG_Tier5_Schematic_5-2",
+      "category": "Tier5",
+      "audioMode": "custom_full",
+      "title": "Tier 5 - Grand Clockwork Assembly",
+      "message": "Four input chutes converging into a Clockwork Grand Assembler. At last, machinery worthy of my ambitions. Cobble and Gear Masons were child's play; true Clockwork Drive Engines and Celestial Gyroscopes demand four ingredients woven in unison. Do not panic when four Wooden Roller Belts braid toward one hall. Stack your lifts like a civilized builder. Every intricate mechanism you stamp out brings my Spire of Ascension closer to humiliating the Council of Nine.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Four input chutes converging into a Clockwork Grand Assembler. At last, machinery worthy of my ambitions."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Cobble and Gear Masons were child's play; true Clockwork Drive Engines and Celestial Gyroscopes demand four ingredients woven in unison."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Do not panic when four Wooden Roller Belts braid toward one hall. Stack your lifts like a civilized builder."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Every intricate mechanism you stamp out brings my Spire of Ascension closer to humiliating the Council of Nine."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier5_Schematic_5-4",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier5/MSG_Tier5_Schematic_5-4.MSG_Tier5_Schematic_5-4",
+      "category": "Tier5",
+      "audioMode": "custom_full",
+      "title": "Tier 5 - Alchemical Bottling",
+      "message": "Evidently sloshing Crude Aether through pipes was too simple without Alchemical Bottling into neat flasks too. Cask your Distilled Aether Spirits or Pure Spring Water into sealed flasks, ride them along belts, and unbottle wherever needed. Just keep Empty Alchemical Flasks circulating in a closed loop, or your Alchemical Bottlers will drown beneath heaps of unused glass.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Evidently sloshing Crude Aether through pipes was too simple without Alchemical Bottling into neat flasks too."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Cask your Distilled Aether Spirits or Pure Spring Water into sealed flasks, ride them along belts, and unbottle wherever needed."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Just keep Empty Alchemical Flasks circulating in a closed loop, or your Alchemical Bottlers will drown beneath heaps of unused glass."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier5_Schematic_5-5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier5/MSG_Tier5_Schematic_5-5.MSG_Tier5_Schematic_5-5",
+      "category": "Tier5",
+      "audioMode": "custom_full",
+      "title": "Tier 5 - Aether Combustion Power",
+      "message": "Distilled Aether Spirits roaring inside Aether Combustion Engines, and by the stars, you actually finished your Sun-Gold research first! Pairing refined Sun-Gold Wire from the Scholar's Study with liquid aether yields currents that make thunderstorms blush. For once, Apprentice, you followed my grand sequence cleanly instead of skipping ahead like a greedy tavern pickpocket. Wire up those gleaming engines, watch our capacity soar, and listen for Vaelen weeping across the Conclave halls.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Distilled Aether Spirits roaring inside Aether Combustion Engines, and by the stars, you actually finished your Sun-Gold research first!"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Pairing refined Sun-Gold Wire from the Scholar's Study with liquid aether yields currents that make thunderstorms blush."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "For once, Apprentice, you followed my grand sequence cleanly instead of skipping ahead like a greedy tavern pickpocket."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Wire up those gleaming engines, watch our capacity soar, and listen for Vaelen weeping across the Conclave halls."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier5_Schematic_5-5_NoCaterium",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier5/MSG_Tier5_Schematic_5-5_NoCaterium.MSG_Tier5_Schematic_5-5_NoCaterium",
+      "category": "Tier5",
+      "audioMode": "custom_full",
+      "title": "Tier 5 - Aether Combustion Power",
+      "message": "Very well, Aether Combustion Engines are yours, yet the Sun-Gold Artifice folio in your Scholar's Study sits disgracefully unopened. Channeling surging spirit-power without refined Sun-Gold conductors is like draping silk over pig-iron, Apprentice. March back to your Scholar's Study before your careless wiring sets the valley's hedgehogs glowing in the dark.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Very well, Aether Combustion Engines are yours, yet the Sun-Gold Artifice folio in your Scholar's Study sits disgracefully unopened."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Channeling surging spirit-power without refined Sun-Gold conductors is like draping silk over pig-iron, Apprentice."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "March back to your Scholar's Study before your careless wiring sets the valley's hedgehogs glowing in the dark."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier6_Schematic_6-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier6/MSG_Tier6_Schematic_6-1.MSG_Tier6_Schematic_6-1",
+      "category": "Tier6",
+      "audioMode": "custom_full",
+      "title": "Tier 6 - Runed Logistics Mk.4",
+      "message": "At last, Mk.4 Runed Mithril-Inlaid Belts worthy of carrying tributes toward my Spire of Ascension! Those sluggish wooden chutes were giving me blinding migraines just watching them crawl across your valley. My revised carriage gearing triples their speed, though I expect you will still trip over your own feet. Keep the freight moving faster, Apprentice. Lady Morwenna actually laughed at my cargo rates last fortnight.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "At last, Mk.4 Runed Mithril-Inlaid Belts worthy of carrying tributes toward my Spire of Ascension!"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Those sluggish wooden chutes were giving me blinding migraines just watching them crawl across your valley."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "My revised carriage gearing triples their speed, though I expect you will still trip over your own feet."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Keep the freight moving faster, Apprentice. Lady Morwenna actually laughed at my cargo rates last fortnight."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier6_Schematic_6-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier6/MSG_Tier6_Schematic_6-2.MSG_Tier6_Schematic_6-2",
+      "category": "Tier6",
+      "audioMode": "custom_full",
+      "title": "Tier 6 - The Aether-Wing Harness",
+      "message": "I have graciously granted your Architect's Staff the draft for my Aether-Wing Harness. Try not to singe your eyebrows. Strap pressurized Distilled Aether Spirits to your spine, leap off a cliff, and call it aerial mastery. Naturally, I prefer levitating above my gilded balcony in the High Sanctum, far from soot and screaming apprentices.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "I have graciously granted your Architect's Staff the draft for my Aether-Wing Harness. Try not to singe your eyebrows."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Strap pressurized Distilled Aether Spirits to your spine, leap off a cliff, and call it aerial mastery."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Naturally, I prefer levitating above my gilded balcony in the High Sanctum, far from soot and screaming apprentices."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier6_Schematic_6-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier6/MSG_Tier6_Schematic_6-3.MSG_Tier6_Schematic_6-3",
+      "category": "Tier6",
+      "audioMode": "custom_full",
+      "title": "Tier 6 - Runed Steam-Rail Locomotives",
+      "message": "Behold the Grand Rail Network, my brilliant answer to your pathetic patchwork of winding roller belts! Command roaring Runed Steam Locomotives and Guild Freight Carriages across Elderglen without spilling a drop of my sun-mead. Archmage Vaelen still hauls his coal by mule cart like a bankrupt peat-digger. Truly tragic. Lay the Runed Rail Track straight for once, or the clatter will rattle every crystal decanter in my tower. Choo choo, motherfucker.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Behold the Grand Rail Network, my brilliant answer to your pathetic patchwork of winding roller belts!"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Command roaring Runed Steam Locomotives and Guild Freight Carriages across Elderglen without spilling a drop of my sun-mead."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Archmage Vaelen still hauls his coal by mule cart like a bankrupt peat-digger. Truly tragic."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Lay the Runed Rail Track straight for once, or the clatter will rattle every crystal decanter in my tower. Choo choo, motherfucker."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier6_Schematic_6-5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier6/MSG_Tier6_Schematic_6-5.MSG_Tier6_Schematic_6-5",
+      "category": "Tier6",
+      "audioMode": "custom_full",
+      "title": "Tier 6 - Pressurized Brass Conduits Mk.2",
+      "message": "Your leaky little copper straws could barely coax a trickle uphill, so I conjured Mithril-Banded Pipes Mk.2. They haul twice the Crude Aether at blistering pressure. Finally, plumbing fit for a Grand Archmage's vanity.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Your leaky little copper straws could barely coax a trickle uphill, so I conjured Mithril-Banded Pipes Mk.2."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "They haul twice the Crude Aether at blistering pressure. Finally, plumbing fit for a Grand Archmage's vanity."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier6_Schematic_6-6",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier6/MSG_Tier6_Schematic_6-6.MSG_Tier6_Schematic_6-6",
+      "category": "Tier6",
+      "audioMode": "custom_full",
+      "title": "Tier 6 - Guild Drafting Folio Mk.2",
+      "message": "Exhausted from watching you lay one wretched stone wall at a time, I enlarged your drafting frame. The Grand Drafting Hall Mk.2 lets your Architect's Staff stamp entire workshop wings in a single flick. Use the time you save to scrub the soot off your robes. I can smell them from three leagues up.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Exhausted from watching you lay one wretched stone wall at a time, I enlarged your drafting frame."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "The Grand Drafting Hall Mk.2 lets your Architect's Staff stamp entire workshop wings in a single flick."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Use the time you save to scrub the soot off your robes. I can smell them from three leagues up."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier6_Schematic_6-7",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier6/MSG_Tier6_Schematic_6-7.MSG_Tier6_Schematic_6-7",
+      "category": "Tier6",
+      "audioMode": "custom_full",
+      "title": "Tier 6 - Arcane Semaphore Signals",
+      "message": "Since your clumsy thumbs cannot keep two locomotives from kissing head-on, behold my Arcane Rail Signaling. Arcane Block Semaphores and Arcane Path Semaphores now referee your tracks while I enjoy a civilized afternoon nap. Should another freight carriage derail, the repair copper comes straight out of your salt-pork rations.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Since your clumsy thumbs cannot keep two locomotives from kissing head-on, behold my Arcane Rail Signaling."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Arcane Block Semaphores and Arcane Path Semaphores now referee your tracks while I enjoy a civilized afternoon nap."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Should another freight carriage derail, the repair copper comes straight out of your salt-pork rations."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier7_Schematic_7-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier7/MSG_Tier7_Schematic_7-1.MSG_Tier7_Schematic_7-1",
+      "category": "Tier7",
+      "audioMode": "custom_full",
+      "title": "Tier 7 - Sky-Silver & Mithril Refining",
+      "message": "Dig into the Sky-Silver Ore veins, Apprentice. The High Conclave has never beheld Sky-Silver and Mithril refined on this scale. Boil that Sky-Silver Slurry down through alchemical vats until it gleams brighter than Vaelen's polished bald pate. Every Gilded Sky-Silver Plate climbing my Spire of Ascension announces to nine pompous fools that I reign supreme.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Dig into the Sky-Silver Ore veins, Apprentice. The High Conclave has never beheld Sky-Silver and Mithril refined on this scale."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Boil that Sky-Silver Slurry down through alchemical vats until it gleams brighter than Vaelen's polished bald pate."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Every Gilded Sky-Silver Plate climbing my Spire of Ascension announces to nine pompous fools that I reign supreme."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier7_Schematic_7-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier7/MSG_Tier7_Schematic_7-2.MSG_Tier7_Schematic_7-2",
+      "category": "Tier7",
+      "audioMode": "custom_full",
+      "title": "Tier 7 - Levitation Stream Logistics Mk.5",
+      "message": "Upgrade to Levitation Stream Belts Mk.5 now, and witness freight glide faster than tavern gossip. Even a half-asleep Apprentice can keep ten foundries fed when the chutes float cargo on pure arcane lift. Keep your fingers clear of the stream edges. Replacing an Apprentice costs an outrage in guild fees. My High Sanctum demands uninterrupted brilliance, not another clumsy puddle on the workshop flagstones.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Upgrade to Levitation Stream Belts Mk.5 now, and witness freight glide faster than tavern gossip."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Even a half-asleep Apprentice can keep ten foundries fed when the chutes float cargo on pure arcane lift."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Keep your fingers clear of the stream edges. Replacing an Apprentice costs an outrage in guild fees."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "My High Sanctum demands uninterrupted brilliance, not another clumsy puddle on the workshop flagstones."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier7_Schematic_7-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier7/MSG_Tier7_Schematic_7-3.MSG_Tier7_Schematic_7-3",
+      "category": "Tier7",
+      "audioMode": "custom_full",
+      "title": "Tier 7 - Void-Ward Vestments",
+      "message": "Stop wheezing near those cursed vapors. Your coughing is ruining a rare silver-leaf tea infusion. Stitch yourself Arcane Warding Vestments before you wander anywhere near raw Void-Shard Ore or poisoned mires. Do not mistake this tailoring for tenderness; charred corpses simply slow down my Spire timetable. Lead-lined silk and Void-Ward Filters keep the rot out, though nothing cures your natural lack of grace. Keep the hood latched tight and fetch my glowing shards without melting your thick hide.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Stop wheezing near those cursed vapors. Your coughing is ruining a rare silver-leaf tea infusion."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Stitch yourself Arcane Warding Vestments before you wander anywhere near raw Void-Shard Ore or poisoned mires."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Do not mistake this tailoring for tenderness; charred corpses simply slow down my Spire timetable."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Lead-lined silk and Void-Ward Filters keep the rot out, though nothing cures your natural lack of grace."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Keep the hood latched tight and fetch my glowing shards without melting your thick hide."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier7_Schematic_7-4",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier7/MSG_Tier7_Schematic_7-4.MSG_Tier7_Schematic_7-4",
+      "category": "Tier7",
+      "audioMode": "custom_full",
+      "title": "Tier 7 - Arcane Familiar Rookeries",
+      "message": "Why crawl through ravines when my Clockwork Owl Familiars can haul treasures high above Elderglen's mud? Raise Arcane Familiar Rookeries and bind clockwork owls to ferry rare ingots straight across mountain peaks. Power them with Aether Ley-Cells and spare me any whining when one drops an anvil on a sheep. The Council of Nine will choke on their spiced tea once my sky-fleet blots out their horizon.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Why crawl through ravines when my Clockwork Owl Familiars can haul treasures high above Elderglen's mud?"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Raise Arcane Familiar Rookeries and bind clockwork owls to ferry rare ingots straight across mountain peaks."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Power them with Aether Ley-Cells and spare me any whining when one drops an anvil on a sheep."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "The Council of Nine will choke on their spiced tea once my sky-fleet blots out their horizon."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier7_Schematic_7-5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier7/MSG_Tier7_Schematic_7-5.MSG_Tier7_Schematic_7-5",
+      "category": "Tier7",
+      "audioMode": "custom_full",
+      "title": "Tier 7 - High Arcane Matrices",
+      "message": "Raw brute force only gets a sorcerer so far. Now weave High Arcane Matrices into your workshop machinery. Fashion Arcane Computing Matrices and Astral Chronometer Cores so your contraptions obey commands without my nagging. Naturally, every clever gear ratio and enchanted rune sequence originated in my own vast intellect. You merely bind the Drawn Copper Wire together while praying nothing explodes in your face.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Raw brute force only gets a sorcerer so far. Now weave High Arcane Matrices into your workshop machinery."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Fashion Arcane Computing Matrices and Astral Chronometer Cores so your contraptions obey commands without my nagging."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Naturally, every clever gear ratio and enchanted rune sequence originated in my own vast intellect."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "You merely bind the Drawn Copper Wire together while praying nothing explodes in your face."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier7_Schematic_8-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier7/MSG_Tier7_Schematic_8-3.MSG_Tier7_Schematic_8-3",
+      "category": "Tier7",
+      "audioMode": "custom_full",
+      "title": "Tier 7 - The Arcane Hover-Cloak",
+      "message": "Draw power straight from your Conduit Lines and glide effortlessly in my newly drafted Arcane Hover-Cloak. Of course, I mastered effortless levitation decades ago. You, however, still look like a dangling sack of oats.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Draw power straight from your Conduit Lines and glide effortlessly in my newly drafted Arcane Hover-Cloak."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Of course, I mastered effortless levitation decades ago. You, however, still look like a dangling sack of oats."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier8_Schematic_8-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier8/MSG_Tier8_Schematic_8-1.MSG_Tier8_Schematic_8-1",
+      "category": "Tier8",
+      "audioMode": "custom_full",
+      "title": "Tier 8 - Mana Core Reactors",
+      "message": "Why burn humble Anthracite Coal when we can crack Enriched Mana Rods inside a Mana Core Reactor? The power output is intoxicating, though one careless valve slip will turn half your valley into purple glass. Keep Pure Spring Water flooding those chambers and seal every last ounce of Spent Void-Ash far away. Lady Morwenna fears Void-Shard Ore like a scolded barn cat, all the more reason to flood Elderglen with it!",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Why burn humble Anthracite Coal when we can crack Enriched Mana Rods inside a Mana Core Reactor?"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "The power output is intoxicating, though one careless valve slip will turn half your valley into purple glass."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Keep Pure Spring Water flooding those chambers and seal every last ounce of Spent Void-Ash far away."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Lady Morwenna fears Void-Shard Ore like a scolded barn cat, all the more reason to flood Elderglen with it!"
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier8_Schematic_8-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier8/MSG_Tier8_Schematic_8-2.MSG_Tier8_Schematic_8-2",
+      "category": "Tier8",
+      "audioMode": "custom_full",
+      "title": "Tier 8 - Deep-Well Aether Extraction",
+      "message": "Your early Sky-Silver plates look hammered by drunken trolls. Time to elevate your metallurgy into genuine high art. Bind Sky-Silver with Aether Vapor inside a Pressurized Alchemical Calcinator to cast feather-light Sky-Silver Lattice Frames. Between us, I only want these alloys forged so my Spire outshines the sun at high noon. I spent three hours polishing a Sky-Silver astrolabe today; do try to match that standard outdoors. Mind the volatile vapors piping out of your calcinators. Soot ruins an ermine collar faster than cheap ink. Produce flawless Runed Sky-Silver Casings by sundown, or I shall assign you to scrub the Keep's cesspits.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Your early Sky-Silver plates look hammered by drunken trolls. Time to elevate your metallurgy into genuine high art."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Bind Sky-Silver with Aether Vapor inside a Pressurized Alchemical Calcinator to cast feather-light Sky-Silver Lattice Frames."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Between us, I only want these alloys forged so my Spire outshines the sun at high noon."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "I spent three hours polishing a Sky-Silver astrolabe today; do try to match that standard outdoors."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Mind the volatile vapors piping out of your calcinators. Soot ruins an ermine collar faster than cheap ink."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Produce flawless Runed Sky-Silver Casings by sundown, or I shall assign you to scrub the Keep's cesspits."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier8_Schematic_8-4",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier8/MSG_Tier8_Schematic_8-4.MSG_Tier8_Schematic_8-4",
+      "category": "Tier8",
+      "audioMode": "custom_full",
+      "title": "Tier 8 - Masterwork Deep-Auger Mk.3",
+      "message": "Ordinary brasswork belongs in peasant clockshops; now deploy Runed Deep-Bores Mk.3 and forge masterworks fit for an immortal sorcerer-king. Chill your Frost-Rune Condensers, assemble Aether-Vortex Turbines, and craft Starfire Propulsion Engines that hum right through my floor. The Council of Nine will weep into their dusty spellbooks when they glimpse what crowns my tower.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Ordinary brasswork belongs in peasant clockshops; now deploy Runed Deep-Bores Mk.3 and forge masterworks fit for an immortal sorcerer-king."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Chill your Frost-Rune Condensers, assemble Aether-Vortex Turbines, and craft Starfire Propulsion Engines that hum right through my floor."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "The Council of Nine will weep into their dusty spellbooks when they glimpse what crowns my tower."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier8_Schematic_8-5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier8/MSG_Tier8_Schematic_8-5.MSG_Tier8_Schematic_8-5",
+      "category": "Tier8",
+      "audioMode": "custom_full",
+      "title": "Tier 8 - Runic Resonance & Transmutation",
+      "message": "Observe my proudest architectural whim yet: a colossal Runic Resonance Monolith that whips Void-Shard Ore to blinding fury! Send dense arcane motes screaming round that stone halo until raw reality yields Condensed Star-Matter Cores. Yes, my chandelier just flickered violently, and no, I am definitely not trembling behind my desk. Feed that hungry monolith steady power surges, Apprentice, and stop gaping like a landed trout. When Archmage Vaelen hears I am splitting the very fabric of ether, his beard will fall right off.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Observe my proudest architectural whim yet: a colossal Runic Resonance Monolith that whips Void-Shard Ore to blinding fury!"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Send dense arcane motes screaming round that stone halo until raw reality yields Condensed Star-Matter Cores."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Yes, my chandelier just flickered violently, and no, I am definitely not trembling behind my desk."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Feed that hungry monolith steady power surges, Apprentice, and stop gaping like a landed trout."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "When Archmage Vaelen hears I am splitting the very fabric of ether, his beard will fall right off."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier9_Portal",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier9/Actions/MSG_Tier9_Portal.MSG_Tier9_Portal",
+      "category": "Tier9",
+      "audioMode": "custom_full",
+      "title": "Counsel - The Astral Waygates",
+      "message": "Did you just tear a glowing Astral Gate straight through the hills of Elderglen? Bold, almost insolent! Pairing a Main Astral Gate with a Satellite Astral Gate folds leagues of mountainside into a single stride, provided you feed them Singularity Vessels and steep power. Understand one sacred law immediately: never aim a gateway anywhere near my High Sanctum baths or cellar. If muddy Apprentice boots ever cross my brocade carpets, I shall turn your spleen into a toad. Link your distant Sky-Silver mines cleanly, step through with dignity, and finish raising my monument!",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Did you just tear a glowing Astral Gate straight through the hills of Elderglen? Bold, almost insolent!"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Pairing a Main Astral Gate with a Satellite Astral Gate folds leagues of mountainside into a single stride, provided you feed them Singularity Vessels and steep power."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Understand one sacred law immediately: never aim a gateway anywhere near my High Sanctum baths or cellar."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "If muddy Apprentice boots ever cross my brocade carpets, I shall turn your spleen into a toad."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Link your distant Sky-Silver mines cleanly, step through with dignity, and finish raising my monument!"
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier9_Schematic_9-1",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier9/MSG_Tier9_Schematic_9-1.MSG_Tier9_Schematic_9-1",
+      "category": "Tier9",
+      "audioMode": "custom_full",
+      "title": "Tier 9 - Celestial Matter Conversion",
+      "message": "Lesser wizards spend lifetimes trying to turn lead into gold. How quaint, how hopelessly pedestrian. Unlock the Celestial Transmutation Altar with glowing Astral Ore and bend stubborn matter into Astral Ingots. Out of Rough Fieldstone, conjure Sky-Silver; out of Bog Iron, coax rare silver. My sheer genius rewrites nature! Do not waste a single grain of Astral Ore on trinkets, or I will transmute your boots to lead.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Lesser wizards spend lifetimes trying to turn lead into gold. How quaint, how hopelessly pedestrian."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Unlock the Celestial Transmutation Altar with glowing Astral Ore and bend stubborn matter into Astral Ingots."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Out of Rough Fieldstone, conjure Sky-Silver; out of Bog Iron, coax rare silver. My sheer genius rewrites nature!"
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Do not waste a single grain of Astral Ore on trinkets, or I will transmute your boots to lead."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier9_Schematic_9-2",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier9/MSG_Tier9_Schematic_9-2.MSG_Tier9_Schematic_9-2",
+      "category": "Tier9",
+      "audioMode": "custom_full",
+      "title": "Tier 9 - The Arcane Singularity Forge",
+      "message": "We leave earthly smithing behind now, Apprentice, and ascend into pure Singularity Weaving. Raise the Arcane Singularity Forge to weave Starlight Condensate and Astral Ore into a Grand Grimoire Nexus. Every shimmering matrix you bind writes my grand name across the upper heavens in blazing violet fire. Even my High Sanctum candles just leaned inward to bow before such breathtaking arcane vanity. Mind the surging power draw and Void Essence byproducts. Two of my finest crystal decanters just shattered across the rug. Charge those star-matrices cleanly and ignore the faint humming sound coming from behind your own skull. History shall forget kings and conquerors, yet every bard in Elderglen will sing of Grand Archmage Aldric!",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "We leave earthly smithing behind now, Apprentice, and ascend into pure Singularity Weaving."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Raise the Arcane Singularity Forge to weave Starlight Condensate and Astral Ore into a Grand Grimoire Nexus."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Every shimmering matrix you bind writes my grand name across the upper heavens in blazing violet fire."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Even my High Sanctum candles just leaned inward to bow before such breathtaking arcane vanity."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Mind the surging power draw and Void Essence byproducts. Two of my finest crystal decanters just shattered across the rug."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Charge those star-matrices cleanly and ignore the faint humming sound coming from behind your own skull."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "History shall forget kings and conquerors, yet every bard in Elderglen will sing of Grand Archmage Aldric!"
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier9_Schematic_9-3",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier9/MSG_Tier9_Schematic_9-3.MSG_Tier9_Schematic_9-3",
+      "category": "Tier9",
+      "audioMode": "custom_full",
+      "title": "Tier 9 - Grand Archmage Folio Mk.3",
+      "message": "Rejoice! Here stands the Grand Drafting Basilica Mk.3, cathedral-sized mastery in one Architect's Staff sweep. Conjure whole citadels in seconds now, because I refuse to grow gray waiting on your slow wrists.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Rejoice! Here stands the Grand Drafting Basilica Mk.3, cathedral-sized mastery in one Architect's Staff sweep."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Conjure whole citadels in seconds now, because I refuse to grow gray waiting on your slow wrists."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier9_Schematic_9-4",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier9/MSG_Tier9_Schematic_9-4.MSG_Tier9_Schematic_9-4",
+      "category": "Tier9",
+      "audioMode": "custom_full",
+      "title": "Tier 9 - Dimensional Rift Mastery",
+      "message": "Behold the sixth and final rank of transport: Astral Conduit Belts Mk.6 carrying freight along threads of pure starlight! Nothing rolls, clanks, or creaks anymore; cargo simply surrenders to my will and glides toward the Spire. Alongside them, erect Astral Ley-Line Augmenters and Astral Warp Vessels to bend space itself to my whim. Honestly, watching you chop brush with a dull axe on your first afternoon feels like a fever dream. Hold on, why is my spiced pear cordial floating three inches above the marble table without my permission? Ahem! Naturally, I meant to levitate that chalice while demonstrating effortless spatial command. Imagine the Conclave's sour faces when they learn my Astral Conduits outrun time itself! Picture Lady Morwenna fainting dead into her rosebushes once the Council of Nine sees our surging ley-web! Bind the ley-lines tight, Apprentice. One last magnificent surge, and immortal glory belongs wholly to me!",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Behold the sixth and final rank of transport: Astral Conduit Belts Mk.6 carrying freight along threads of pure starlight!"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Nothing rolls, clanks, or creaks anymore; cargo simply surrenders to my will and glides toward the Spire."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Alongside them, erect Astral Ley-Line Augmenters and Astral Warp Vessels to bend space itself to my whim."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Honestly, watching you chop brush with a dull axe on your first afternoon feels like a fever dream."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Hold on, why is my spiced pear cordial floating three inches above the marble table without my permission?"
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Ahem! Naturally, I meant to levitate that chalice while demonstrating effortless spatial command."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Imagine the Conclave's sour faces when they learn my Astral Conduits outrun time itself!"
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "Picture Lady Morwenna fainting dead into her rosebushes once the Council of Nine sees our surging ley-web!"
+        },
+        {
+          "index": 8,
+          "sender": "master",
+          "text": "Bind the ley-lines tight, Apprentice. One last magnificent surge, and immortal glory belongs wholly to me!"
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Tier9_Schematic_9-5",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Tier9/MSG_Tier9_Schematic_9-5.MSG_Tier9_Schematic_9-5",
+      "category": "Tier9",
+      "audioMode": "custom_full",
+      "title": "Tier 9 - Peak Arcane Efficiency",
+      "message": "Look around Elderglen, Apprentice. Not a single scrap of stone, metal, or starlight escapes our dominion. Every forge sings, every Astral Conduit Belt blazes, and the Spire of Ascension stands poised to pierce heaven. Pour yourself cold water while I uncork my rarest vintage; perfection was always my destiny.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Look around Elderglen, Apprentice. Not a single scrap of stone, metal, or starlight escapes our dominion."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Every forge sings, every Astral Conduit Belt blazes, and the Spire of Ascension stands poised to pierce heaven."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Pour yourself cold water while I uncork my rarest vintage; perfection was always my destiny."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_OutroSequence",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/OutroSequence/MSG_OutroSequence.MSG_OutroSequence",
+      "category": "OutroSequence",
+      "audioMode": "fixed_timeline",
+      "title": "",
+      "message": "",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "At last! Begin the Spire's grand convergence!",
+          "fixedTimeStamp": 0.0
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Bind the tribute vessels onto my Spire core.",
+          "fixedTimeStamp": 3.5
+        },
+        {
+          "index": 2,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 7.0
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Align those vast stone and brass rings!",
+          "fixedTimeStamp": 26.0
+        },
+        {
+          "index": 4,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 29.0
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Seat the upper ascension crown without scratching my gilding.",
+          "fixedTimeStamp": 35.0
+        },
+        {
+          "index": 6,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 39.0
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "Pressurized aether mains and conduits locked!",
+          "fixedTimeStamp": 51.5
+        },
+        {
+          "index": 8,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 54.0
+        },
+        {
+          "index": 9,
+          "sender": "master",
+          "text": "Now seat my gilded sanctum chamber at the apex.",
+          "fixedTimeStamp": 56.0
+        },
+        {
+          "index": 10,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 60.0
+        },
+        {
+          "index": 11,
+          "sender": "master",
+          "text": "Sweep final wards across my Spire!",
+          "fixedTimeStamp": 69.5
+        },
+        {
+          "index": 12,
+          "sender": "master",
+          "text": "All Spire conduits singing!",
+          "fixedTimeStamp": 72.0
+        },
+        {
+          "index": 13,
+          "sender": "master",
+          "text": "Drop those ugly outer scaffolding cages!",
+          "fixedTimeStamp": 74.0
+        },
+        {
+          "index": 14,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 77.0
+        },
+        {
+          "index": 15,
+          "sender": "master",
+          "text": "Release the iron anchor clamps at once!",
+          "fixedTimeStamp": 84.7
+        },
+        {
+          "index": 16,
+          "sender": "master",
+          "text": "Aiming our astral trajectory straight past the High Conclave!",
+          "fixedTimeStamp": 87.8
+        },
+        {
+          "index": 17,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 92.0
+        },
+        {
+          "index": 18,
+          "sender": "master",
+          "text": "Seal my final tribute vault, and keep hands off!",
+          "fixedTimeStamp": 95.0
+        },
+        {
+          "index": 19,
+          "sender": "pause",
+          "text": "",
+          "fixedTimeStamp": 99.0
+        },
+        {
+          "index": 20,
+          "sender": "master",
+          "text": "Final count begins... ten.",
+          "fixedTimeStamp": 100.0
+        },
+        {
+          "index": 21,
+          "sender": "master",
+          "text": "Nine.",
+          "fixedTimeStamp": 102.0
+        },
+        {
+          "index": 22,
+          "sender": "master",
+          "text": "Eight.",
+          "fixedTimeStamp": 103.0
+        },
+        {
+          "index": 23,
+          "sender": "master",
+          "text": "Seven.",
+          "fixedTimeStamp": 104.0
+        },
+        {
+          "index": 24,
+          "sender": "master",
+          "text": "Six.",
+          "fixedTimeStamp": 105.0
+        },
+        {
+          "index": 25,
+          "sender": "master",
+          "text": "Five.",
+          "fixedTimeStamp": 106.0
+        },
+        {
+          "index": 26,
+          "sender": "master",
+          "text": "Four!",
+          "fixedTimeStamp": 107.0
+        },
+        {
+          "index": 27,
+          "sender": "master",
+          "text": "Three, two, one—ignite my Spire!",
+          "fixedTimeStamp": 108.5
+        },
+        {
+          "index": 28,
+          "sender": "pause",
+          "text": "SIGNALS END OF SUBTITLE. DO NOT REMOVE.",
+          "fixedTimeStamp": 112.0
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Priority_Interruption_01",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Priority_Interruptions/MSG_Priority_Interruption_01.MSG_Priority_Interruption_01",
+      "category": "Priority_Interruptions",
+      "audioMode": "custom_full",
+      "title": "Urgent Sending",
+      "message": "Silence that lesser chime! Something far more flattering to my genius demands your immediate, terrified attention.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Silence that lesser chime! Something far more flattering to my genius demands your immediate, terrified attention."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Priority_Interruption_02",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Priority_Interruptions/MSG_Priority_Interruption_02.MSG_Priority_Interruption_02",
+      "category": "Priority_Interruptions",
+      "audioMode": "custom_full",
+      "title": "Urgent Sending",
+      "message": "Halt whatever noisy mud-scraping you were doing, Apprentice. A decree of genuine imperial urgency just knocked my inkwell over.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Halt whatever noisy mud-scraping you were doing, Apprentice. A decree of genuine imperial urgency just knocked my inkwell over."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Priority_Interruption_03",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Priority_Interruptions/MSG_Priority_Interruption_03.MSG_Priority_Interruption_03",
+      "category": "Priority_Interruptions",
+      "audioMode": "custom_full",
+      "title": "Urgent Sending",
+      "message": "Stop chewing dry rations and pay attention! Matters infinitely loftier than your aching back have arrived.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Stop chewing dry rations and pay attention! Matters infinitely loftier than your aching back have arrived."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Outro",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Outro.MSG_PA_Outro",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "The Great Work Completed",
+      "message": "Look skyward, Apprentice! Watch my Spire split the clouds while Vaelen chokes on his gilded figs! Did you see that blinding flash? Even the constellations just shuffled sideways to spell my monogram! Decades of sneering from Lady Morwenna, and all it took to ruin her evening was one tower of pure genius. Oh, your boots lugged a plank or two. Let no chronicler say I ignored the cheap labor. Still, truth demands clarity: my brilliance guided every nail, every boiler, and every humming Astral Conduit Belt. Right now the Council of Nine are huddled behind shuttered windows, frantically burning their mocking letters. I shall dine on roasted ortolan tonight while they grovel for invitations to my outer terrace. Naturally, my throne stays up here in eternal glory. There is simply no room for dirty thumbs. You may remain in Elderglen to sweep the scorch marks, polish the Keep, and admire my plaque. Farewell from immortality, Apprentice! Try not to topple my boilers while I claim the heavens!",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Look skyward, Apprentice! Watch my Spire split the clouds while Vaelen chokes on his gilded figs!"
+        },
+        {
+          "index": 1,
+          "sender": "pause",
+          "text": " "
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Did you see that blinding flash? Even the constellations just shuffled sideways to spell my monogram!"
+        },
+        {
+          "index": 3,
+          "sender": "pause",
+          "text": " "
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Decades of sneering from Lady Morwenna, and all it took to ruin her evening was one tower of pure genius."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Oh, your boots lugged a plank or two. Let no chronicler say I ignored the cheap labor."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Still, truth demands clarity: my brilliance guided every nail, every boiler, and every humming Astral Conduit Belt."
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "Right now the Council of Nine are huddled behind shuttered windows, frantically burning their mocking letters."
+        },
+        {
+          "index": 8,
+          "sender": "master",
+          "text": "I shall dine on roasted ortolan tonight while they grovel for invitations to my outer terrace."
+        },
+        {
+          "index": 9,
+          "sender": "master",
+          "text": "Naturally, my throne stays up here in eternal glory. There is simply no room for dirty thumbs."
+        },
+        {
+          "index": 10,
+          "sender": "master",
+          "text": "You may remain in Elderglen to sweep the scorch marks, polish the Keep, and admire my plaque."
+        },
+        {
+          "index": 11,
+          "sender": "master",
+          "text": "Farewell from immortality, Apprentice! Try not to topple my boilers while I claim the heavens!"
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase1_Completed",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase1_Completed.MSG_PA_Phase1_Completed",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 1 Completed",
+      "message": "First tribute received! Half a crate of soot-stained iron and crooked planks, yet somehow my aura made it sing. Archmage Vaelen wagered a whole cask of chilled sun-mead that your shoddy tower would collapse before noon. I just sent a courier to collect his cellar keys, and his second-best ermine cloak. Do not swell with pride, Apprentice. My stern gaze practically held those Wooden Roller Belts together by sheer contempt. Since you survived basic carpentry without losing all ten fingers, I am tossing down the Guild's next drafting scrolls. Now earn your Keep with Anthracite Coal, Brass Ingots, and Crucible Steel before the valley noise ruins my afternoon nap.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "First tribute received! Half a crate of soot-stained iron and crooked planks, yet somehow my aura made it sing."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Archmage Vaelen wagered a whole cask of chilled sun-mead that your shoddy tower would collapse before noon."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "I just sent a courier to collect his cellar keys, and his second-best ermine cloak."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Do not swell with pride, Apprentice. My stern gaze practically held those Wooden Roller Belts together by sheer contempt."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Since you survived basic carpentry without losing all ten fingers, I am tossing down the Guild's next drafting scrolls."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Now earn your Keep with Anthracite Coal, Brass Ingots, and Crucible Steel before the valley noise ruins my afternoon nap."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase1_Loading",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase1_Loading.MSG_PA_Phase1_Loading",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 1 Proclamation",
+      "message": "Hold your breath, Apprentice. The first tribute cradle is rising up my magnificent Spire of Ascension! Listen to those gears groan... honestly, did you grease them with bog mud instead of tallow? Never mind, the sheer majesty of my tower's silhouette has already startled three rival scryers across the ridge. Up in the High Sanctum, I can already feel Lady Morwenna squinting through her opera glass in envy. Watch closely as that Clockwork Framing and Wrought Iron Plate ascend toward real refinement. Wait, did a smudge of hearth soot just drift onto my portrait easel? Unacceptable carelessness. Still, once that crate reaches the upper ward, the Arcane Guild will see my genius cannot be contained. Stand clear and look suitably impressed, and keep your grime off my polished stonework.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Hold your breath, Apprentice. The first tribute cradle is rising up my magnificent Spire of Ascension!"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Listen to those gears groan... honestly, did you grease them with bog mud instead of tallow?"
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Never mind, the sheer majesty of my tower's silhouette has already startled three rival scryers across the ridge."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Up in the High Sanctum, I can already feel Lady Morwenna squinting through her opera glass in envy."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Watch closely as that Clockwork Framing and Wrought Iron Plate ascend toward real refinement."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Wait, did a smudge of hearth soot just drift onto my portrait easel? Unacceptable carelessness."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Still, once that crate reaches the upper ward, the Arcane Guild will see my genius cannot be contained."
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "Stand clear and look suitably impressed, and keep your grime off my polished stonework."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase2_Completed",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase2_Completed.MSG_PA_Phase2_Completed",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 2 Completed",
+      "message": "Phase Two completed! My Spire grows taller, and Vaelen's excuses grow noticeably shriller. Those Firetube Steam Boilers down there shrieked loud enough to rattle my inkwell twice. Fix the racket later. For now, marvel at the new parchment schematics I so generously copied from my least-stained notebook. Crude Aether and Distilled Aether Spirits await, Apprentice, so stop gaping at the clouds and start pumping.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Phase Two completed! My Spire grows taller, and Vaelen's excuses grow noticeably shriller."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Those Firetube Steam Boilers down there shrieked loud enough to rattle my inkwell twice. Fix the racket later."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "For now, marvel at the new parchment schematics I so generously copied from my least-stained notebook."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Crude Aether and Distilled Aether Spirits await, Apprentice, so stop gaping at the clouds and start pumping."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase2_Loading",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase2_Loading.MSG_PA_Phase2_Loading",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 2 Proclamation",
+      "message": "Away goes the second shipment, creaking skyward on the strength of my immaculate architectural vision! Notice how smoothly the Spire accepts your Spire Framing Trusses and Clockwork Framing, almost as if it appreciates real nobility. Meanwhile, I am reclining beside my marble hearth, recovering from the exhausting ordeal of watching you hammer. Warding parchment prices tripled in the capital this week, purely because Morwenna keeps drawing panicked protection circles. She suspects I am building something vulgarly colossal out in Elderglen. She is, of course, entirely correct. Wait until that towering brass collar locks into place above the cloudline. She will weep into her sleeves. Do keep the Stone Bloomeries fed while it climbs; idle smoke looks pathetic from this altitude. Yes, yes, take a tiny bow if you must, then go mend that rattling pipe before I notice.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Away goes the second shipment, creaking skyward on the strength of my immaculate architectural vision!"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Notice how smoothly the Spire accepts your Spire Framing Trusses and Clockwork Framing, almost as if it appreciates real nobility."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Meanwhile, I am reclining beside my marble hearth, recovering from the exhausting ordeal of watching you hammer."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Warding parchment prices tripled in the capital this week, purely because Morwenna keeps drawing panicked protection circles."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "She suspects I am building something vulgarly colossal out in Elderglen. She is, of course, entirely correct."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Wait until that towering brass collar locks into place above the cloudline. She will weep into her sleeves."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Do keep the Stone Bloomeries fed while it climbs; idle smoke looks pathetic from this altitude."
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "Yes, yes, take a tiny bow if you must, then go mend that rattling pipe before I notice."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase3_Completed",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase3_Completed.MSG_PA_Phase3_Completed",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 3 Completed",
+      "message": "Phase Three is yours, or rather, mine, since my brilliance paid for every blessed drop of ink on those scrolls. The Council of Nine just sent an agitated envoy demanding to inspect my construction permits. I turned his hat purple. I have unlocked Sky-Silver and Mithril Refining and loftier enchantments for you; try not to spill molten metal on your boots.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Phase Three is yours, or rather, mine, since my brilliance paid for every blessed drop of ink on those scrolls."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "The Council of Nine just sent an agitated envoy demanding to inspect my construction permits. I turned his hat purple."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "I have unlocked Sky-Silver and Mithril Refining and loftier enchantments for you; try not to spill molten metal on your boots."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase3_Loading",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase3_Loading.MSG_PA_Phase3_Loading",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 3 Proclamation",
+      "message": "Stand back, Apprentice! The third grand offering is rising up the Spire, and it is practically glowing with spite. Every clanking piston and humming brass coil sings a hymn to my unrivaled mastery over the arcane crafts. Only three days ago, Archmage Vaelen boasted that Elderglen had nothing worth harvesting except wet moss and peat. Wait until he sees Clockwork Drive Engines and Celestial Gyroscopes pouring skyward like tribute to an emperor! Truthfully, I nearly spilled my candied figs laughing when that hoist snapped taut. Imagine if a single drop had stained my brocade doublet. You would still be scrubbing stone until autumn. Look at the Spire's silhouette piercing the mist now. Even the mountain peaks seem slightly embarrassed. Remember when you could barely swing a Woodcutter's Axe without striking your own kneecap? Under my patient, merciless tutelage, you have almost become tolerable with an Architect's Staff. Almost. Mind that crooked seam on the eastern scaffold before my eye starts twitching. Keep those Brass Steam Turbines roaring cleanly while the carriage clears the upper storm wards. Soon the High Conclave will have no choice but to stare upward and admit who truly rules the craft.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Stand back, Apprentice! The third grand offering is rising up the Spire, and it is practically glowing with spite."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Every clanking piston and humming brass coil sings a hymn to my unrivaled mastery over the arcane crafts."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Only three days ago, Archmage Vaelen boasted that Elderglen had nothing worth harvesting except wet moss and peat."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Wait until he sees Clockwork Drive Engines and Celestial Gyroscopes pouring skyward like tribute to an emperor!"
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Truthfully, I nearly spilled my candied figs laughing when that hoist snapped taut."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Imagine if a single drop had stained my brocade doublet. You would still be scrubbing stone until autumn."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Look at the Spire's silhouette piercing the mist now. Even the mountain peaks seem slightly embarrassed."
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "Remember when you could barely swing a Woodcutter's Axe without striking your own kneecap?"
+        },
+        {
+          "index": 8,
+          "sender": "master",
+          "text": "Under my patient, merciless tutelage, you have almost become tolerable with an Architect's Staff."
+        },
+        {
+          "index": 9,
+          "sender": "master",
+          "text": "Almost. Mind that crooked seam on the eastern scaffold before my eye starts twitching."
+        },
+        {
+          "index": 10,
+          "sender": "master",
+          "text": "Keep those Brass Steam Turbines roaring cleanly while the carriage clears the upper storm wards."
+        },
+        {
+          "index": 11,
+          "sender": "master",
+          "text": "Soon the High Conclave will have no choice but to stare upward and admit who truly rules the craft."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase4_Completed",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase4_Completed.MSG_PA_Phase4_Completed",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 4 Completed",
+      "message": "Phase Four conquered! My Spire now casts a shadow broad enough to ruin Lady Morwenna's prized moon-lily garden. She sent a scathing parchment complaining about altered wind currents. I replied with a thank-you note and dried parsley. Truly, nothing tastes sweeter than aged Ember-grape wine paired with a rival's audible teeth-grinding. Your workshop down in Elderglen has grown delightfully monstrous, though the soot drifting near my balcony remains a crime. Still, even I must confess your Sky-Silver plates and Astral Conduits perform passably well under my supervision. One final tier of high sorcery remains before my Spire pierces the starry vault itself. Unlock the final grimoire, Apprentice, and stop dawdling. Immortality waits on nobody's sore feet.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Phase Four conquered! My Spire now casts a shadow broad enough to ruin Lady Morwenna's prized moon-lily garden."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "She sent a scathing parchment complaining about altered wind currents. I replied with a thank-you note and dried parsley."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Truly, nothing tastes sweeter than aged Ember-grape wine paired with a rival's audible teeth-grinding."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Your workshop down in Elderglen has grown delightfully monstrous, though the soot drifting near my balcony remains a crime."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Still, even I must confess your Sky-Silver plates and Astral Conduits perform passably well under my supervision."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "One final tier of high sorcery remains before my Spire pierces the starry vault itself."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Unlock the final grimoire, Apprentice, and stop dawdling. Immortality waits on nobody's sore feet."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase4_Loading",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase4_Loading.MSG_PA_Phase4_Loading",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 4 Proclamation",
+      "message": "Behold the fourth ascension! Cartloads of Astral Chronometer Cores and Starfire Propulsion Engines soaring upward while you stand there blinking through coal dust. Feel that tremor under your boots? That is the sound of five centuries of Conclave tradition cracking down the middle. Vaelen swore nobody could bind Void-Shard Ore and Sky-Silver into continuous automated craft without blowing up half a province. To be fair, I fully expected you to blow up at least two hills by midweek. What a pleasant surprise. Do not misunderstand me; my watchful eye carried the heavy burden of glaring sternly at your mistakes. Without my piercing disapproval beaming down from the High Sanctum, your Conduit Lines would surely have tangled into knots. Just look at the Spire climbing past the thunderheads now, gleaming like a blade aimed at the Council's pride. Keep your head low and your furnaces hotter. Only one supreme phase separates me from absolute legend. When this batch locks into the upper crown, I am commissioning a marble statue of myself to celebrate.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Behold the fourth ascension! Cartloads of Astral Chronometer Cores and Starfire Propulsion Engines soaring upward while you stand there blinking through coal dust."
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Feel that tremor under your boots? That is the sound of five centuries of Conclave tradition cracking down the middle."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Vaelen swore nobody could bind Void-Shard Ore and Sky-Silver into continuous automated craft without blowing up half a province."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "To be fair, I fully expected you to blow up at least two hills by midweek. What a pleasant surprise."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Do not misunderstand me; my watchful eye carried the heavy burden of glaring sternly at your mistakes."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Without my piercing disapproval beaming down from the High Sanctum, your Conduit Lines would surely have tangled into knots."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Just look at the Spire climbing past the thunderheads now, gleaming like a blade aimed at the Council's pride."
+        },
+        {
+          "index": 7,
+          "sender": "master",
+          "text": "Keep your head low and your furnaces hotter. Only one supreme phase separates me from absolute legend."
+        },
+        {
+          "index": 8,
+          "sender": "master",
+          "text": "When this batch locks into the upper crown, I am commissioning a marble statue of myself to celebrate."
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase5_Completed",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase5_Completed.MSG_PA_Phase5_Completed",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 5 Completed",
+      "message": "Phase Five is complete! Every sacred mechanism, every arcane lock, every last gilded sigil is mine! Do you hear that deafening silence from the High Conclave? That is nine pompous fools dropping their gilded goblets. After months of ledger bills, noisy bellows, and your profoundly ungraceful stumbling, the Great Work stands finished. Wait, before the heavens crack open, let me straighten my collar in the looking glass. Priorities matter. Now throw open the final seals, Apprentice, and witness Grand Archmage Aldric ascend into eternal annoyance for his enemies!",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Phase Five is complete! Every sacred mechanism, every arcane lock, every last gilded sigil is mine!"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Do you hear that deafening silence from the High Conclave? That is nine pompous fools dropping their gilded goblets."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "After months of ledger bills, noisy bellows, and your profoundly ungraceful stumbling, the Great Work stands finished."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Wait, before the heavens crack open, let me straighten my collar in the looking glass. Priorities matter."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "Now throw open the final seals, Apprentice, and witness Grand Archmage Aldric ascend into eternal annoyance for his enemies!"
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_Phase5_Loading",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Phase5_Loading.MSG_PA_Phase5_Loading",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Spire of Ascension - Phase 5 Proclamation",
+      "message": "There rises the fifth and final tribute! Watch those Astral Sigil Lattices and Grand Grimoire Nexuses climb toward the waiting heavens! I have dreamed of this moment since Vaelen mocked my dissertation on self-stirring cauldrons forty winters ago. Every furnace, every turbine, every humming conduit down in Elderglen has led straight to this glorious vengeance. My ceremonial robes are pressed, my best crystal flute is filled, and my victory speech runs sixteen pages. You, naturally, are mentioned in a brisk footnote regarding dirt displacement and tireless hauling. Hold steady while the final crown settles. In moments, history begins spelling greatness with an A!",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "There rises the fifth and final tribute! Watch those Astral Sigil Lattices and Grand Grimoire Nexuses climb toward the waiting heavens!"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "I have dreamed of this moment since Vaelen mocked my dissertation on self-stirring cauldrons forty winters ago."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Every furnace, every turbine, every humming conduit down in Elderglen has led straight to this glorious vengeance."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "My ceremonial robes are pressed, my best crystal flute is filled, and my victory speech runs sixteen pages."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "You, naturally, are mentioned in a brisk footnote regarding dirt displacement and tireless hauling."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Hold steady while the final crown settles. In moments, history begins spelling greatness with an A!"
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_PA_SpaceElevator",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_SpaceElevator.MSG_PA_SpaceElevator",
+      "category": "ProjectAssembly",
+      "audioMode": "custom_full",
+      "title": "Raised the Spire of Ascension",
+      "message": "By the sunken stars... you actually erected the Spire of Ascension without dropping a spire-beam on the Keep! Look at that glorious monolith piercing the valley haze. It possesses all the towering elegance of my own posture. Of course, your clumsy thumbs only followed the lines my Architect's Staff schematic traced for you. Still, I must admit the stone foundation looks shockingly level, considering how crookedly you walk. That magnificent needle is our sole bridge to the High Sanctum's tribute vaults and the Great Work itself. Feed it crafted offerings in vast, obsessive heaps so I can dangle progress right under Archmage Vaelen's twitching nose. Now stop gawking like a bog-trotter and start weaving Wooden Roller Belts straight into its base!",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "By the sunken stars... you actually erected the Spire of Ascension without dropping a spire-beam on the Keep!"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Look at that glorious monolith piercing the valley haze. It possesses all the towering elegance of my own posture."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Of course, your clumsy thumbs only followed the lines my Architect's Staff schematic traced for you."
+        },
+        {
+          "index": 3,
+          "sender": "master",
+          "text": "Still, I must admit the stone foundation looks shockingly level, considering how crookedly you walk."
+        },
+        {
+          "index": 4,
+          "sender": "master",
+          "text": "That magnificent needle is our sole bridge to the High Sanctum's tribute vaults and the Great Work itself."
+        },
+        {
+          "index": 5,
+          "sender": "master",
+          "text": "Feed it crafted offerings in vast, obsessive heaps so I can dangle progress right under Archmage Vaelen's twitching nose."
+        },
+        {
+          "index": 6,
+          "sender": "master",
+          "text": "Now stop gawking like a bog-trotter and start weaving Wooden Roller Belts straight into its base!"
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Weather_RainSeen",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Weather/MSG_Weather_RainSeen.MSG_Weather_RainSeen",
+      "category": "Weather",
+      "audioMode": "custom_full",
+      "title": "Rain Squall",
+      "message": "Rain? Splendid. Listen to that racket drumming on my eaves while your boots churn Elderglen into soup. Keep forging anyway!",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Rain? Splendid. Listen to that racket drumming on my eaves while your boots churn Elderglen into soup. Keep forging anyway!"
+        }
+      ]
+    },
+    {
+      "assetName": "MSG_Weather_RainbowSeen",
+      "ueObjectPath": "/Game/FactoryGame/Narrative/Weather/MSG_Weather_RainbowSeen.MSG_Weather_RainbowSeen",
+      "category": "Weather",
+      "audioMode": "custom_full",
+      "title": "Prismatic Sky-Arch Sighted",
+      "message": "Hold everything! Are those seven shimmering bands arching above Elderglen right now? Clearly the very heavens felt moved to drape brocade ribbons in honor of my immaculate presence. Drink it in briefly, Apprentice, then go polish a Smelted Copper Bar. Beauty this radiant is wasted on dirt-smudged labor.",
+      "subtitles": [
+        {
+          "index": 0,
+          "sender": "master",
+          "text": "Hold everything! Are those seven shimmering bands arching above Elderglen right now?"
+        },
+        {
+          "index": 1,
+          "sender": "master",
+          "text": "Clearly the very heavens felt moved to drape brocade ribbons in honor of my immaculate presence."
+        },
+        {
+          "index": 2,
+          "sender": "master",
+          "text": "Drink it in briefly, Apprentice, then go polish a Smelted Copper Bar. Beauty this radiant is wasted on dirt-smudged labor."
+        }
+      ]
+    }
+  ]
+}

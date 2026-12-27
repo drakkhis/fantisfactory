@@ -1,0 +1,145 @@
+{
+  "meshes": [
+    {
+      "name": "SM_FF_Drawbridge_Wood_Frame",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_Drawbridge_Wood_Frame.fbx",
+      "scale": 1.0,
+      "lod_group": "Architecture",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Drawbridge_Wood_Leaf",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_Drawbridge_Wood_Leaf.fbx",
+      "scale": 1.0,
+      "lod_group": "Architecture",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_TimberPlanks": "/FantisFactory/Materials/M_FF_TimberPlanks",
+        "M_FF_Mahogany": "/FantisFactory/Materials/M_FF_Mahogany",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_Drawbridge_Stone_Frame",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_Drawbridge_Stone_Frame.fbx",
+      "scale": 1.0,
+      "lod_group": "Architecture",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_DressedStoneWall": "/FantisFactory/Materials/M_FF_DressedStoneWall",
+        "M_FF_DressedStoneFoundation": "/FantisFactory/Materials/M_FF_DressedStoneFoundation",
+        "M_FF_CastleBrick": "/FantisFactory/Materials/M_FF_CastleBrick",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_Drawbridge_Stone_Leaf",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_Drawbridge_Stone_Leaf.fbx",
+      "scale": 1.0,
+      "lod_group": "Architecture",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_DressedStoneFoundation": "/FantisFactory/Materials/M_FF_DressedStoneFoundation",
+        "M_FF_DressedStoneWall": "/FantisFactory/Materials/M_FF_DressedStoneWall",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_Drawbridge_WinchDrum",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_Drawbridge_WinchDrum.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_Drawbridge_Chain",
+      "dest_folder": "/FantisFactory/Shop/Meshes",
+      "fbx": "assets/exports/shop/meshes/SM_FF_Drawbridge_Chain.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron"
+      }
+    }
+  ],
+  "icons": [
+    {
+      "name": "T_Icon_WoodDrawbridge_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_WoodDrawbridge_512.png"
+    },
+    {
+      "name": "T_Icon_WoodDrawbridge_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_WoodDrawbridge_256.png"
+    },
+    {
+      "name": "T_Icon_StoneDrawbridge_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_StoneDrawbridge_512.png"
+    },
+    {
+      "name": "T_Icon_StoneDrawbridge_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons",
+      "file": "assets/exports/shop/icons/T_Icon_StoneDrawbridge_256.png"
+    },
+    {
+      "name": "T_Icon_HC_WoodDrawbridge_512",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_WoodDrawbridge_512.png"
+    },
+    {
+      "name": "T_Icon_HC_WoodDrawbridge_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_WoodDrawbridge_256.png"
+    },
+    {
+      "name": "T_Icon_HC_StoneDrawbridge_512",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_StoneDrawbridge_512.png"
+    },
+    {
+      "name": "T_Icon_HC_StoneDrawbridge_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_StoneDrawbridge_256.png"
+    },
+    {
+      "name": "T_Icon_Mono_WoodDrawbridge_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_WoodDrawbridge_256.png"
+    },
+    {
+      "name": "T_Icon_Mono_StoneDrawbridge_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_StoneDrawbridge_256.png"
+    }
+  ],
+  "save_dirs": []
+}

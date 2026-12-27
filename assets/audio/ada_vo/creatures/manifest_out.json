@@ -1,0 +1,52 @@
+{
+  "lines": [
+    {
+      "id": "VO_FF_Aldric_DragonRoar_01",
+      "text": "Ah, do ignore the winged lizard overhead, apprentice. The Guild's fire insurance explicitly excludes acts of sky-bound reptiles.",
+      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/creatures/vo_ff_aldric_dragonroar_01.wav",
+      "duration_sec": 8.0664,
+      "sample_rate": 48000,
+      "channels": 1,
+      "engine": "chatterbox-turbo",
+      "voice": "aldric_rsc_baritone",
+      "fx": "clean",
+      "skipped": false
+    },
+    {
+      "id": "VO_FF_Aldric_DragonRoar_02",
+      "text": "[sigh] Lovely. Simply lovely. Try not to build your timber storehouses directly beneath its flight path. I refuse to draft another singed-lumber requisition.",
+      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/creatures/vo_ff_aldric_dragonroar_02.wav",
+      "duration_sec": 11.8526,
+      "sample_rate": 48000,
+      "channels": 1,
+      "engine": "chatterbox-turbo",
+      "voice": "aldric_rsc_baritone",
+      "fx": "clean",
+      "skipped": false
+    },
+    {
+      "id": "VO_FF_Aldric_DragonRoar_03",
+      "text": "[chuckle] Hear that? Magnificent beast, dreadful table manners. Keep your cloak tucked in and your roof tiles well mortared.",
+      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/creatures/vo_ff_aldric_dragonroar_03.wav",
+      "duration_sec": 8.2435,
+      "sample_rate": 48000,
+      "channels": 1,
+      "engine": "chatterbox-turbo",
+      "voice": "aldric_rsc_baritone",
+      "fx": "clean",
+      "skipped": false
+    },
+    {
+      "id": "VO_FF_Aldric_DragonRoar_04",
+      "text": "Marvelous acoustics from up there! Though if it torches the conveyor rollers again, I am deducting the planks from your stipend.",
+      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/creatures/vo_ff_aldric_dragonroar_04.wav",
+      "duration_sec": 8.1031,
+      "sample_rate": 48000,
+      "channels": 1,
+      "engine": "chatterbox-turbo",
+      "voice": "aldric_rsc_baritone",
+      "fx": "clean",
+      "skipped": false
+    }
+  ]
+}

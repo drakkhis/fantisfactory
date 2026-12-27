@@ -1,0 +1,115 @@
+# Python & Virtual Environment
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Build & Release Outputs
+build/
+dist/
+pipeline/ai_refinement/temp/
+pipeline/ai_refinement/clean_retopo/
+
+# Local Environment Overrides & Root Audit Scratch Notes
+.env
+/AUDIT*.md
+
+# Unreal Engine / SML Plugin Build Artifacts
+FantisFactory/Binaries/
+FantisFactory/Intermediate/
+FantisFactory/Saved/
+FantisFactoryMedia/Binaries/
+FantisFactoryMedia/Intermediate/
+FantisFactoryMedia/Saved/
+FantisFactoryIcons/Binaries/
+FantisFactoryIcons/Intermediate/
+FantisFactoryIcons/Saved/
+FantisFactoryFauna/Binaries/
+FantisFactoryFauna/Intermediate/
+FantisFactoryFauna/Saved/
+
+# Downloaded CC0 Asset Packs & Generated UE-Ready Textures (reproducible via tools/)
+assets/textures/pbr_packs/
+assets/textures/ue_ready/
+assets/textures/hdri/
+assets/textures/backup_pre_*/
+assets/textures/tatami_staging/
+assets/packs/polyhaven_models/
+
+# Blender Backup Files
+assets/blender/**/*.blend1
+*.blend1
+
+# Downloaded/Symlinked Tooling & Reference Links
+tools/bin/ficsit
+tools/bin/retoc
+tools/bin/liboo2corelinux64.so.9
+tools/bin/wwise-cli
+tools/reference/
+
+# Extracted Vanilla Satisfactory Reference Models (Copyright Coffee Stain Studios — local reference only)
+assets/reference_models/
+
+# Local .NET 10 SDK & Cloned CUE4Parse Extractor Dependencies
+tools/dotnet/
+tools/vanilla_extractor/CUE4Parse/
+tools/vanilla_extractor/FantisExtractor/bin/
+tools/vanilla_extractor/FantisExtractor/obj/
+
+# QA Renders & Visual Inspection Contact Sheets (throwaway — never commit)
+assets/qa/
+assets/qa_renders/
+assets/exports/**/qa/
+**/QA_*.png
+**/QA_*.jpg
+**/QA_*.jpeg
+
+# Raw AI 3D Mesh / Texture Intermediates & Reference Concept Art
+# (Baked PBR maps live in assets/textures/custom/ and assets/textures/pioneer_colab/)
+assets/packs/hub_img2mesh/
+assets/packs/keep_dirigible_d3d/
+assets/packs/*_img2mesh/
+assets/packs/*_d3d/
+assets/concepts/
+
+# Regenerable / Intermediate UE Import Exports (already imported into FantisFactory*/Content/)
+# Keeps assets/exports/tier00/ui/ tracked
+assets/exports/ui_icons_hc/
+assets/exports/ui_icons_mono/
+assets/exports/**/icons/
+assets/exports/**/icons_*/
+assets/exports/**/*.fbx
+assets/video/spire_slides/ue_layers/
+
+# NonUFS Video Frame Sequences (keep MainMenuFrames/meta.json & logo_fantisfactory.png tracked)
+# Regenerable via tools/video/build_intro_video.py and tools/video/build_main_menu_video.py
+FantisFactoryMedia/Movies/IntroFrames/*.jpg
+FantisFactory/Movies/IntroFrames/*.jpg
+FantisFactoryMedia/Movies/MainMenuFrames/*.jpg
+FantisFactory/Movies/MainMenuFrames/*.jpg
+
+# Generated Voice Studio WAVs & Stitched Voiceovers (already imported into FantisFactoryMedia/Content/)
+assets/audio/ada_vo/**/*.wav
+assets/audio/ada_vo/segments/
+assets/audio/ada_vo/wav_final/
+assets/audio/ada_vo/segments_*/
+assets/audio/ada_vo/auditions_*/
+assets/audio/ada_vo/smoke_*/
+
+# Downloaded CC0/CC-BY audio sources & mastered WAVs (reproducible via tools/audio/)
+assets/audio/sfx_raw/
+assets/audio/sfx_mastered/
+assets/audio/boombox_raw/
+assets/audio/boombox_mastered/*.wav
+
+# Local UE5/retoc pak oplog cache
+pakstore.json
+
+# Local showcase / raw video captures (too large for GitHub)
+*.mp4
+*.mkv
+*.mov
+*.webm
+
+# Rust Updater build output
+updater/target/

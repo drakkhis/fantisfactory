@@ -1,0 +1,40 @@
+{
+  "lines": [
+    {
+      "id": "vo_ff_aldric_shop_tape_hearth_tavern",
+      "text": "Ah, Hearth and Tavern Ballads! Nothing lifts a weary artificer's spirits quite like fiddle and lute \u2014 just keep the ale mugs off the conveyor rollers.",
+      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/shop/vo_ff_aldric_shop_tape_hearth_tavern.wav",
+      "duration_sec": 10.8106,
+      "sample_rate": 48000,
+      "channels": 1,
+      "engine": "chatterbox-turbo",
+      "voice": "aldric_rsc_baritone",
+      "fx": "clean",
+      "skipped": false
+    },
+    {
+      "id": "vo_ff_aldric_shop_tape_clockwork_brass",
+      "text": "Clockwork and Brassworks \u2014 now that is music with proper gears behind it! Marching brass and thunderous pistons to keep your foundry humming on beat.",
+      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/shop/vo_ff_aldric_shop_tape_clockwork_brass.wav",
+      "duration_sec": 10.2366,
+      "sample_rate": 48000,
+      "channels": 1,
+      "engine": "chatterbox-turbo",
+      "voice": "aldric_rsc_baritone",
+      "fx": "clean",
+      "skipped": false
+    },
+    {
+      "id": "vo_ff_aldric_shop_tape_arcane_sanctum",
+      "text": "Collegium Arcana: Sanctum and Starfire. Refined, scholarly, and positively brimming with celestial poise \u2014 finally something civilized to listen to while charting the ley-lines.",
+      "file": "/mnt/Workspace/Antigravity/fantisfactory/assets/audio/ada_vo/shop/vo_ff_aldric_shop_tape_arcane_sanctum.wav",
+      "duration_sec": 12.4914,
+      "sample_rate": 48000,
+      "channels": 1,
+      "engine": "chatterbox-turbo",
+      "voice": "aldric_rsc_baritone",
+      "fx": "clean",
+      "skipped": false
+    }
+  ]
+}

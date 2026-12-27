@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Generate FantisShopSkinRulesGenerated.inl: tier-correct material rules for Lane A (re-skin) AWESOME Shop items.
+
+Reads docs/tier_buildables_registry.json + docs/vanilla_buildable_specs.json (+ lane heuristic from audit_shop_coverage.py).
+Join: registry product_class Desc_X_C -> spec BlueprintClass Build_X_C (fallback: display name).
+Edit MATERIAL_RULES below to change a tier/family look, then re-run:   python3 tools/generate_shop_skin_rules.py
+"""
+import json, re, collections, sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+
+reg = json.loads((ROOT / 'docs/tier_buildables_registry.json').read_text())['buildables']
+specs = json.loads((ROOT / 'docs/vanilla_buildable_specs.json').read_text())['buildables']
+OUT = ROOT / 'FantisFactory/Source/FantisFactory/Private/FantisShopSkinRulesGenerated.inl'
+
+M = lambda n: f'/FantisFactory/Materials/{n}.{n}'
+# (tier, regex on display name or bundle) -> material. First match wins. All are existing shared-ShaderMap materials.
+MATERIAL_RULES = [
+    # ---- Tier 2: masonry & gears
+    (2, r'Catwalk',                               'M_FF_WroughtIron'),
+    (2, r'Roof',                                  'M_FF_CastleBrick'),
+    (2, r'Concrete Pillar|Big Concrete|Big Pillar|Pillar Support', 'M_FF_RoughStone'),
+    (2, r'Fence|Road Barrier|Corner Road',        'M_FF_TimberPlanks'),
+    (2, r'Catwalk|Walkway',                       'M_FF_TimberPlanks'),
+    (2, r'Ladder',                                'M_FF_TimberPlanks'),
+    (2, r'Metal|Barrier|Railing|Ventilation|Vent|Industrial|Beam|Pillar', 'M_FF_WroughtIron'),
+    # ---- Tier 3: early steampunk
+    (3, r'Cable',                                 'M_FF_Copper'),
+    (3, r'Window',                                'M_FF_PatinaCopper'),
+    (3, r'Frame|Beam|Pillar|Painted',             'M_FF_WroughtIron'),
+    (3, r'.',                                     'M_FF_Brass'),
+]
+SKIP_LANE = ('Gate', 'Shelf', 'Storage Box', 'Cart', 'Sign', 'Billboard', 'Label', 'Hole', 'Wall Mount', 'Ceiling Mount', 'Wall Support', 'Outlet',
+             'Clean Pipeline', 'Elevator', 'Street Light', 'Flood', 'Indoor', 'Light Control', 'Monitor', 'Conveyor Wall', 'Wall Attachment', 'Walkway')
+SKIP_TIMBER_SET_CLASSES = {
+    'Build_Wall_Door_8x4_01_C',
+    'Build_Wall_Door_8x4_03_C',
+    'Build_Wall_Window_8x4_01_C',
+    'Build_Wall_Window_8x4_02_C',
+    'Build_Wall_Window_8x4_03_C',
+    'Build_Wall_Window_8x4_04_C',
+}
+def _collect_custom_shop_classes() -> set[str]:
+    import re
+    from pathlib import Path
+
+    vp_path = (
+        Path(__file__).resolve().parent.parent
+        / "FantisFactory"
+        / "Source"
+        / "FantisFactory"
+        / "Private"
+        / "FantisVisualPatcher.cpp"
+    )
+    text = vp_path.read_text(encoding="utf-8")
+    start = text.index("const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()")
+    end = text.index("\n\treturn Items;", start)
+    return set(re.findall(r"(Build_[A-Za-z0-9_]+_C)", text[start:end]))
+
+
+SKIP_CUSTOM_SHOP_CLASSES = {
+    'Build_FoundationGlass_01_C',
+    'Build_Wall_Window_8x4_05_C',
+    'Build_Wall_Window_8x4_06_C',
+    'Build_Wall_Window_8x4_07_C',
+    'Build_Wall_Window_Thin_8x4_01_C',
+    'Build_Wall_Window_Thin_8x4_02_C',
+} | _collect_custom_shop_classes()
+
+by_cls = {s['BlueprintClass']: s for s in specs}
+by_name = collections.defaultdict(list)
+for s in specs: by_name[s.get('display_name')].append(s)
+
+rows, unmatched, nomat = [], [], []
+for i in reg:
+    if 'AWESOME Shop' not in i['unlock_reason'] or 'Recipe_ResourceSink' in i['recipe_class']: continue
+    n = i['display_name']
+    if any(k in n for k in SKIP_LANE) or i['category'].split(',')[0] in ('Conveyors', 'Pipelines & Fluid Logistics', 'Power Generation & Distribution'): continue
+    cls = re.sub(r'^Desc_', 'Build_', i.get('product_class', ''))
+    s = by_cls.get(cls) or next(iter(by_name.get(n, [])), None)
+    if not s: unmatched.append((i['tier'], n)); continue
+    bp = s['BlueprintClass']
+    pkg = '/Game/' + s['PackagePath'].split('Content/', 1)[1].rsplit('.', 1)[0]
+    if bp in SKIP_CUSTOM_SHOP_CLASSES:
+        continue
+    # Skip Tier 2 FicsitSet foundations and FicsitWallSet walls already owned by ApplyFoundationMaterialOverrides / ApplyWallMaterialOverrides
+    if i['tier'] == 2 and (
+        'FicsitSet' in pkg
+        or 'FicsitWallSet' in pkg
+        or (bp.startswith('Build_Ramp') and 'Frame' not in bp)
+        or bp.startswith('Build_QuarterPipe')
+        or bp in SKIP_TIMBER_SET_CLASSES
+    ):
+        continue
+    mat = next((m for t, rx, m in MATERIAL_RULES if t == i['tier'] and re.search(rx, n + ' ' + i['unlock_reason'])), None)
+    if not mat: nomat.append((i['tier'], n)); continue
+    rows.append((i['tier'], n, f"{pkg}.{bp}", mat))
+
+seen, uniq = set(), []
+for r in rows:
+    if r[2] in seen or r[2].rsplit('.', 1)[-1] in SKIP_CUSTOM_SHOP_CLASSES: continue
+    seen.add(r[2]); uniq.append(r)
+lines = ['// GENERATED by tools/generate_shop_skin_rules.py -- do not edit by hand.', '// { BuildableClassPath, MaterialPath, DebugLabel }']
+for t, n, c, m in sorted(uniq):
+    lines.append(f'\t{{ TEXT("{c}"), TEXT("{M(m)}"), TEXT("T{t} {n.replace(chr(34), "")}") }},')
+OUT.write_text('\n'.join(lines).encode('ascii', 'replace').decode() + '\n')
+print(f'{len(uniq)} rules ({len(rows)} items before class de-dup); unmatched {len(unmatched)}; no material {len(nomat)}')
+print(collections.Counter(r[3] for r in uniq))
+print('unmatched:', unmatched)
+print('nomat:', nomat)

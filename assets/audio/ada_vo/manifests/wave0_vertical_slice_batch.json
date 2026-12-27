@@ -1,0 +1,778 @@
+{
+  "lines": [
+    {
+      "id": "MSG_IntroSequence__seg00",
+      "text": "My portal barge unhooks above Elderglen.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg00.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg01",
+      "text": "Eighth descent vessel hurled toward my frontier valley.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg01.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg02",
+      "text": "Arrival Vessel steadied. Keep muddy boots off the trim.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg02.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg04",
+      "text": "Heed me, Apprentice. I am Grand Archmage Aldric, speaking through my obsidian scrying crystal.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg04.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg05",
+      "text": "You were summoned to raise my Spire of Ascension.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg05.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg06",
+      "text": "Your mortal service entails precisely three sacred duties.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg06.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg07",
+      "text": "First, erect my Keep and workshops so grandly that Archmage Vaelen chokes on his sour evening wine.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg07.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg08",
+      "text": "Second, automate every forge and roller belt, lest a single speck of grime spoil my brocade doublet.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg08.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg10",
+      "text": "Third, strip Elderglen bare of every ore vein and forgotten relic, for my High Sanctum demands tribute.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg10.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg11",
+      "text": "Never cross the border—",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg11.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg13",
+      "text": "Nothing interrupted! The High Conclave expects brilliant results.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg13.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg14",
+      "text": "My motto: toil ceaselessly, glorify Aldric.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg14.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg16",
+      "text": "Entering the storm clouds.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg16.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg18",
+      "text": "Brace your knees. Three...",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg18.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg19",
+      "text": "Two...",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg19.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg20",
+      "text": "One... try not to scream.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg20.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg21",
+      "text": "My windward braking spell just flared.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg21.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg23",
+      "text": "Wind gusts remain bearable, especially from my balcony.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg23.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg25",
+      "text": "Plunging fast. My slowing charms are straining.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg25.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg27",
+      "text": "Unfurling silk canopy. Hideously expensive fabric.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg27.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg28",
+      "text": "Releasing the reserve cloth. Do hold steady.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg28.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg29",
+      "text": "Wretched rigging snapped!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg29.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg30",
+      "text": "Firing emergency impact wards! Mind my paintwork, clumsy fool!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg30.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg32",
+      "text": "Groundfall! My vintage spilled!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg32.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg33",
+      "text": "Landing complete.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg33.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg34",
+      "text": "Arrival Vessel scuffed, yet still serviceable.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg34.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg35",
+      "text": "Your guild robes and warding charms survived.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg35.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg36",
+      "text": "Pulse steady, spine crooked. Passable enough.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg36.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg38",
+      "text": "Honestly, you landed better than my last four novices.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg38.wav"
+    },
+    {
+      "id": "MSG_IntroSequence__seg39",
+      "text": "Rise and welcome to Elderglen, Apprentice. Now step outside and begin constructing my immortal glory.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_IntroSequence__seg39.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Landing__seg00",
+      "text": "Step lively into Elderglen! My spiced pear cordial is warming while you gawk at mud instead of laying stone.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Landing__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Equip__seg00",
+      "text": "Equip your Warding Rod at once! Elderglen's feral beasts lack any proper reverence for my robes or my investment in you.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Equip__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Equip__seg01",
+      "text": "Should a creature bite your shins, strike back briskly; replacing an Apprentice costs more than your yearly stipend.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Equip__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Dismantle__seg00",
+      "text": "First order of business: wave that Architect's Staff and unbind the Arrival Vessel before rust ruins what little salvage value remains.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Dismantle__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Dismantle__seg01",
+      "text": "I refuse to pay High Conclave freight tariffs for scrap iron, so strip every bolt and plank for my Keep's foundation.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Dismantle__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Scan__seg00",
+      "text": "Channel your Divining Sense to sniff out nearby Bog Iron, and pry chunks loose with those remarkably uncalloused thumbs.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Scan__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Scan__seg01",
+      "text": "Yes, it is beneath a wizard to scrape dirt, which is precisely why I hired you instead of dirtying my rings.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Scan__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB__seg00",
+      "text": "You have hoarded enough scrap. Summon my Keep onto solid ground, preferably somewhere flat enough to flatter my architectural taste.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB__seg01",
+      "text": "Choose a scenic clearing; when I inspect your camp, I refuse to squint at crooked beams and weeds.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade1__seg00",
+      "text": "Well, the Keep's foundation stands, crooked by half a finger, yet still basking in my brilliant design.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade1__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade1__seg01",
+      "text": "Feed Bog Iron into the Keep's drafting forge and raise the next wing before Archmage Vaelen laughs himself hoarse at us.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade1__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade1__seg02",
+      "text": "And kindly keep ash off the flagstones; soot stains take three novices and an hour of scrubbing to vanish.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade1__seg02.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade2__seg00",
+      "text": "Splendid! With my ingenious Keep expansion complete, you may now smelt Bog Iron inside a proper Stone Bloomery instead of banging rocks.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade2__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade2__seg01",
+      "text": "Set a Hand-Crank Pit Miner over a seam too, unless you secretly enjoy swinging a pickaxe until dusk like a peat-digger.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade2__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade2__seg02",
+      "text": "Do hurry along. Lady Morwenna sent a smug owl bragging about her bronze balconies, and I intend to outshine her horribly.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade2__seg02.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade3__seg00",
+      "text": "My genius strikes again! Your Keep has sprouted fresh crafting alcoves, sparing me the agony of watching you hammer iron by hand.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade3__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade3__seg01",
+      "text": "Put a Guild Shaping Mill to work forming Wrought Iron Plates and Drawn Copper Wire while I enjoy a civilized nap.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade3__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade3__seg02",
+      "text": "Do keep the clanging muffled, by the way. That valley racket rattled straight into my study and ruined my afternoon reading.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade3__seg02.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade3__seg03",
+      "text": "Every clever bevel and copper winding comes straight from my private grimoires, though you may sign your initials in the dust.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade3__seg03.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade3__seg04",
+      "text": "Now gather more Malachite and Bog Iron before the Conclave finishes another tedious debate about my budget.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade3__seg04.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade4__seg00",
+      "text": "Look at that: another wing raised, entirely thanks to my impeccable supervision from this marble hearth.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade4__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade4__seg01",
+      "text": "You will need Timber Power Posts and Copper Conduit Lines strung tightly, lest your workshops gasp and die mid-stroke.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade4__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade4__seg02",
+      "text": "Feed Wild Brush and Kindling into your Hearth Burners properly; dark furnaces make my Keep look like a peasant's root cellar.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade4__seg02.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade4__seg03",
+      "text": "And stop blowing smoke toward the sky. Even from leagues above, greasy squalor offends my refined High Sanctum sensibilities.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade4__seg03.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade5__seg00",
+      "text": "Four Keep expansions raised, and yet my Spire of Ascension remains tragically absent from the horizon. Do try to accelerate.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade5__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade5__seg01",
+      "text": "With proper Timber-Frame Augers biting into the stone, you finally have no excuse left for whining about sore blisters.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade5__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade5__seg02",
+      "text": "Let those augers chew through Bog Iron and Rough Fieldstone night and day while my High Sanctum basks in quiet luxury.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade5__seg02.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade5__seg03",
+      "text": "Yesterday the Council of Nine mocked my valley venture over cheese platters. I mean to shove a towering Spire down their throats.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade5__seg03.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade5__seg04",
+      "text": "Every nail, timber beam, and smelted bar you stack brings Archmage Vaelen one step closer to weeping openly in public.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade5__seg04.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade5__seg05",
+      "text": "So polish your Architect's Staff, dust off your breeches, and finish the final Keep expansion before my silver-leaf tea cools.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade5__seg05.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade6__seg00",
+      "text": "Magnificent! Five expansions complete, and the Keep finally looks less like an outhouse and almost worthy of bearing my crest.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade6__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade6__seg01",
+      "text": "All that remains before we leave wooden shacks behind is raising the final chambers and locking every furnace to steady toil.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade6__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade6__seg02",
+      "text": "I practically rebuilt that courtyard through sheer force of personality while sitting for my latest portrait.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade6__seg02.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade6__seg03",
+      "text": "Do not grow smug, Apprentice. The High Conclave measures prestige in towering stone spires, not quaint little wooden cottages.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade6__seg03.wav"
+    },
+    {
+      "id": "MSG_Onboarding_HUB_Upgrade6__seg04",
+      "text": "Complete this last Keep upgrade swiftly, and perhaps I shall stop referring to you solely by number in my ledger.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_HUB_Upgrade6__seg04.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Completed__seg00",
+      "text": "At last! Your pathetic little shanty has matured into a genuine Keep, and Tier One charters now lie open before you.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Completed__seg00.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Completed__seg01",
+      "text": "Take a moment to admire my handiwork; few Archmages could coax a masterpiece out of one clumsy novice and stray planks.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Completed__seg01.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Completed__seg02",
+      "text": "Your days of frantic hand-hammering should now dwindle, replaced by proper arcane workshops churning ceaselessly for my eternal glory.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Completed__seg02.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Completed__seg03",
+      "text": "Next, master Timber and Masonry Estate, Logistics, and the Scholar's Study, unless you prefer explaining why we stalled at firewood.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Completed__seg03.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Completed__seg04",
+      "text": "Wait... did I just dribble candied fig syrup down my ermine collar? Blast your distracting clatter down there in Elderglen!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Completed__seg04.wav"
+    },
+    {
+      "id": "MSG_Onboarding_Completed__seg05",
+      "text": "Never mind my laundry bills. March back to your drafting desk, claim your next charters, and begin building in earnest!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Onboarding_Completed__seg05.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-1__seg00",
+      "text": "Aha! Cut Stone foundations and proper masonry walls are finally yours. No more scattering crooked workshops straight into bog mud!",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-1__seg00.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-1__seg01",
+      "text": "Lay crisp stone terraces across the hillsides; even a tyrannical Archmage appreciates clean sightlines from above.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-1__seg01.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-1__seg02",
+      "text": "Raise lookout towers too, so you can admire the sweeping glory of my future dominion, and spot charging beasts before they bite.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-1__seg02.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-1__seg03",
+      "text": "Wait until Lady Morwenna sees fortified stone ramps instead of mud paths; she will swallow her jeweled spectacles whole.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-1__seg03.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-2__seg00",
+      "text": "Rejoice, Apprentice! My peerless Logistics charters now bestow Wooden Roller Belts, Wooden Bucket Elevators, splitters, and tidy mergers upon you.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-2__seg00.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-2__seg01",
+      "text": "No longer must you haul armfuls of Bog Iron like a pack mule while I wait impatiently in the Sanctum.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-2__seg01.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-2__seg02",
+      "text": "Link every Timber-Frame Auger to a Stone Bloomery, and feed those Smelted Copper Bars straight into humming Guild Shaping Mills.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-2__seg02.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-2__seg03",
+      "text": "Keep your roller lines neat and straight. Tangled knots of belt make me violently ill, and nausea ruins a perfectly good evening.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-2__seg03.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-2__seg04",
+      "text": "If a single roller line jams through sloppy placement, do not blame my arcane drafts; blame your own clumsy, mud-caked fingers.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-2__seg04.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-2__seg05",
+      "text": "Send those Wooden Bucket Elevators skyward in graceful rows so even the Council of Nine squints northward with envious dread.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-2__seg05.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-3__seg00",
+      "text": "You have unlocked the Scholar's Study, my personal excuse to have you pry into Elderglen's strangest stones, beasts, and glowing curiosities.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-3__seg00.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-3__seg01",
+      "text": "Assemble a study desk immediately and feed it samples from the wilds; every weird mushroom or crystal could outclass Vaelen's library.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-3__seg01.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-3__seg02",
+      "text": "Do not dare sniff unfamiliar spores before bottling them. Explaining liquefied apprentices to the Guild clerk wastes priceless parchment.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-3__seg02.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-3__seg03",
+      "text": "Chart the realm properly while poking through ruins, and remember that any dazzling discovery belongs legally to my personal collection.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-3__seg03.wav"
+    },
+    {
+      "id": "MSG_Tier1_Schematic_1-3__seg04",
+      "text": "Now hurry back out into the brush; my display shelves look barren, and plundered valley secrets make splendid dinner conversation.",
+      "voice": "fantis_wizard",
+      "engine": "qwen-clone",
+      "model_size": "1.7B",
+      "fx": "clean",
+      "out": "MSG_Tier1_Schematic_1-3__seg04.wav"
+    }
+  ]
+}

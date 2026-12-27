@@ -1,0 +1,127 @@
+{
+  "save_dirs": [
+    "/FantisFactoryMedia/Audio/SFX/Machines"
+  ],
+  "sound_waves": [
+    {
+      "name": "SW_FF_ShapingMill_HammerImpact_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_ShapingMill_HammerImpact_01.wav",
+      "looping": false,
+      "compression_quality": 75,
+      "sound_group": "SOUNDGROUP_Effects"
+    },
+    {
+      "name": "SW_FF_ShapingMill_HammerImpact_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_ShapingMill_HammerImpact_02.wav",
+      "looping": false,
+      "compression_quality": 75,
+      "sound_group": "SOUNDGROUP_Effects"
+    },
+    {
+      "name": "SW_FF_ShapingMill_HammerImpact_03",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_ShapingMill_HammerImpact_03.wav",
+      "looping": false,
+      "compression_quality": 75,
+      "sound_group": "SOUNDGROUP_Effects"
+    },
+    {
+      "name": "SW_FF_ShapingMill_CamLift_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_ShapingMill_CamLift_01.wav",
+      "looping": false,
+      "compression_quality": 75,
+      "sound_group": "SOUNDGROUP_Effects"
+    },
+    {
+      "name": "SW_FF_ShapingMill_CamLift_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_ShapingMill_CamLift_02.wav",
+      "looping": false,
+      "compression_quality": 75,
+      "sound_group": "SOUNDGROUP_Effects"
+    },
+    {
+      "name": "SW_FF_ShapingMill_FlywheelBed",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_ShapingMill_FlywheelBed.wav",
+      "looping": true,
+      "compression_quality": 70,
+      "sound_group": "SOUNDGROUP_Effects"
+    },
+    {
+      "name": "SW_FF_GrandAssembler_Escapement_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_GrandAssembler_Escapement_01.wav",
+      "looping": false,
+      "compression_quality": 75,
+      "sound_group": "SOUNDGROUP_Effects"
+    },
+    {
+      "name": "SW_FF_GrandAssembler_Escapement_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_GrandAssembler_Escapement_02.wav",
+      "looping": false,
+      "compression_quality": 75,
+      "sound_group": "SOUNDGROUP_Effects"
+    },
+    {
+      "name": "SW_FF_GrandAssembler_Escapement_03",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_GrandAssembler_Escapement_03.wav",
+      "looping": false,
+      "compression_quality": 75,
+      "sound_group": "SOUNDGROUP_Effects"
+    },
+    {
+      "name": "SW_FF_GrandAssembler_BrassPress_01",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_GrandAssembler_BrassPress_01.wav",
+      "looping": false,
+      "compression_quality": 75,
+      "sound_group": "SOUNDGROUP_Effects"
+    },
+    {
+      "name": "SW_FF_GrandAssembler_BrassPress_02",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_GrandAssembler_BrassPress_02.wav",
+      "looping": false,
+      "compression_quality": 75,
+      "sound_group": "SOUNDGROUP_Effects"
+    },
+    {
+      "name": "SW_FF_GrandAssembler_BrassPress_03",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_GrandAssembler_BrassPress_03.wav",
+      "looping": false,
+      "compression_quality": 75,
+      "sound_group": "SOUNDGROUP_Effects"
+    },
+    {
+      "name": "SW_FF_GrandAssembler_GearBed",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_GrandAssembler_GearBed.wav",
+      "looping": true,
+      "compression_quality": 70,
+      "sound_group": "SOUNDGROUP_Effects"
+    },
+    {
+      "name": "SW_FF_GrandAssembler_Start",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_GrandAssembler_Start.wav",
+      "looping": false,
+      "compression_quality": 75,
+      "sound_group": "SOUNDGROUP_Effects"
+    },
+    {
+      "name": "SW_FF_GrandAssembler_Stop",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Machines",
+      "wav": "assets/audio/sfx_mastered/Machines/SW_FF_GrandAssembler_Stop.wav",
+      "looping": false,
+      "compression_quality": 75,
+      "sound_group": "SOUNDGROUP_Effects"
+    }
+  ]
+}

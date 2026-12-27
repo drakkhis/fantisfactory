@@ -1,0 +1,103 @@
+{
+  "meshes": [
+    {
+      "name": "SM_FF_RailDrawbridge_Frame",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_RailDrawbridge_Frame.fbx",
+      "scale": 1.0,
+      "lod_group": "Architecture",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_DressedStoneFoundation": "/FantisFactory/Materials/M_FF_DressedStoneFoundation",
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_RivetedIronDeck": "/FantisFactory/Materials/M_FF_RivetedIronDeck",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow",
+        "M_FF_EmberGlow": "/FantisFactory/Materials/M_FF_EmberGlow"
+      }
+    },
+    {
+      "name": "SM_FF_RailDrawbridge_Leaf",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_RailDrawbridge_Leaf.fbx",
+      "scale": 1.0,
+      "lod_group": "Architecture",
+      "lightmap_res": 128,
+      "materials": {
+        "M_FF_DressedStone": "/FantisFactory/Materials/M_FF_DressedStone",
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_RivetedIronDeck": "/FantisFactory/Materials/M_FF_RivetedIronDeck",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WarmOak": "/FantisFactory/Materials/M_FF_WarmOak",
+        "MI_FF_ArcaneCyanGlow": "/FantisFactory/Materials/MI_FF_ArcaneCyanGlow"
+      }
+    },
+    {
+      "name": "SM_FF_RailDrawbridge_WinchDrum",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_RailDrawbridge_WinchDrum.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_MithrilSteel": "/FantisFactory/Materials/M_FF_MithrilSteel",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
+      }
+    },
+    {
+      "name": "SM_FF_RailDrawbridge_Chain",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_RailDrawbridge_Chain.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
+        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass"
+      }
+    }
+  ],
+  "icons": [
+    {
+      "name": "T_Icon_RailDrawbridge_512",
+      "dest_folder": "/FantisFactoryIcons/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_RailDrawbridge_512.png"
+    },
+    {
+      "name": "T_Icon_RailDrawbridge_256",
+      "dest_folder": "/FantisFactoryIcons/Tier06/Icons",
+      "file": "assets/exports/tier06/icons/T_Icon_RailDrawbridge_256.png"
+    },
+    {
+      "name": "T_Icon_HC_RailDrawbridge_512",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_RailDrawbridge_512.png"
+    },
+    {
+      "name": "T_Icon_HC_RailDrawbridge_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_RailDrawbridge_256.png"
+    },
+    {
+      "name": "T_Icon_Mono_RailDrawbridge_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_RailDrawbridge_256.png"
+    }
+  ],
+  "icon_library": {
+    "asset_path": "/FantisFactory/UI/IconLibrary/FF_IconLibrary",
+    "manifest": "assets/packs/manifests/icon_library_manifest.json"
+  },
+  "save_dirs": [
+    "/FantisFactory/Tier06/Meshes",
+    "/FantisFactory/UI/IconLibrary",
+    "/FantisFactoryIcons/Tier06/Icons",
+    "/FantisFactoryIcons/UI/IconsHC",
+    "/FantisFactoryIcons/UI/IconsMono"
+  ]
+}
