@@ -40,12 +40,14 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
+#include "Engine/StaticMeshSocket.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "FGBackgroundThread.h"
 #include "FGBuildablePipelineFlowIndicator.h"
 #include "FGBuildablePolePipe.h"
 #include "FGColoredInstanceMeshProxy.h"
+#include "FGPowerConnectionComponent.h"
 #include "FGFactoryColoringTypes.h"
 #include "FGCrashSiteBaseActor.h"
 #include "FGCrashSiteDebris.h"
@@ -938,6 +940,11 @@ FDelegateHandle GCreatureActionStopAnimInternalHandle;
 FDelegateHandle GStartProductionEffectsHandle;
 FDelegateHandle GStartIdlingEffectsHandle;
 FDelegateHandle GStopProductionEffectsHandle;
+FDelegateHandle GSetPendingProductionBoostHandle;
+FDelegateHandle GSetCurrentProductionBoostHandle;
+FDelegateHandle GOnRepPendingProductionBoostHandle;
+FDelegateHandle GOnRepCurrentProductionBoostHandle;
+FDelegateHandle GOnRepIsAlienOverclockedHandle;
 FDelegateHandle GBuildGunBeginPlayHandle;
 FDelegateHandle GItemPickupSpawnableBeginPlayHandle;
 FDelegateHandle GItemPickupBeginPlayHandle;
@@ -1360,6 +1367,7 @@ struct FFantisAnimatedAttachment
 	FVector BaseLocation = FVector::ZeroVector;
 	FRotator BaseRotation = FRotator::ZeroRotator;
 	float PhaseSec = 0.0f;
+	float AnimPhase = 0.0f;
 	float AngleDeg = 0.0f;
 	float SpeedBlend = 0.0f;
 	float PrevAudioPhase = 0.0f;
@@ -1929,12 +1937,45 @@ struct FFantisIndicatorFlashSnapshot
 	int32 CrystalPat = 0;
 	int32 ErrorPat = 0;
 	int32 StandbyPat = 0;
+	FLinearColor ActiveColor = FLinearColor(0.0f, 1.0f, 0.0f, 0.0f);
+	FLinearColor CrystalColor = FLinearColor(0.15f, 0.255f, 0.75f, 0.0f);
 };
 
 TMap<TWeakObjectPtr<UFGProductionIndicatorInstanceComponent>, FFantisIndicatorFlashSnapshot> GIndicatorFlashSnapshots;
 TMap<TWeakObjectPtr<UFGAmmoType>, TWeakObjectPtr<UFXSystemAsset>> GAmmoMuzzleFlashSnapshots;
 TMap<TWeakObjectPtr<UClass>, TWeakObjectPtr<UFXSystemAsset>> GAmmoClassOriginalMuzzleFlash;
 TSet<TWeakObjectPtr<USceneComponent>> GPhotosensitiveHiddenFxComps;
+
+struct FFantisSloopArmillaryState
+{
+	TWeakObjectPtr<AFGBuildableFactory> Factory;
+	TWeakObjectPtr<UStaticMeshComponent> OuterComp;
+	TWeakObjectPtr<UStaticMeshComponent> InnerComp;
+	TWeakObjectPtr<UMaterialInstanceDynamic> OuterVioletMID;
+	TWeakObjectPtr<UMaterialInstanceDynamic> InnerVioletMID;
+	TWeakObjectPtr<UNiagaraComponent> CenterVfxAuraComp;
+	TWeakObjectPtr<UNiagaraComponent> CenterVfxSparksComp;
+	float OuterYawDeg = 0.0f;
+	float InnerYawDeg = 0.0f;
+	float PhaseSec = 0.0f;
+	float SpeedBlend = 0.22f;
+	float VioletEmissiveBlend = 7.5f;
+	FantisFactoryCore::ESloopCoreStatus LastAppliedFlameStatus = FantisFactoryCore::ESloopCoreStatus::RunningOptimalGreen;
+	bool bHasAppliedFlameStatus = false;
+};
+
+TSet<TWeakObjectPtr<UStaticMesh>> GPatchedAlienOcSocketMeshes;
+TWeakObjectPtr<UStaticMesh> GCachedSloopArmillaryOuterMesh;
+TWeakObjectPtr<UStaticMesh> GCachedSloopArmillaryInnerMesh;
+TWeakObjectPtr<UMaterialInterface> GCachedSloopArmillaryGlowMat;
+TWeakObjectPtr<UNiagaraSystem> GCachedSloopCenterFlameVfx;
+TWeakObjectPtr<UNiagaraSystem> GCachedSloopCenterSparksVfx;
+TArray<FFantisSloopArmillaryState> GTrackedSloopArmillaries;
+
+void CopyAndFitAlienOverclockingSockets(const UStaticMesh* VanillaSourceMesh, UStaticMesh* FantasyTargetMesh, const TCHAR* ContextLabel);
+void SyncFactorySloopArmillary(AFGBuildableFactory* Factory);
+void TickSloopArmillaries(const float Dt, const bool bHasCam, const FVector& CamLoc);
+void ClearSloopArmillaries(UWorld* CleanupWorld);
 
 void SyncPhotosensitivePostProcess();
 void ClearPhotosensitivePostProcess(UWorld* CleanupWorld);
@@ -8552,7 +8593,16 @@ bool TickVisualAnimations(float DeltaTime)
 			}
 		}
 
+		const AFGBuildableFactory* AnimFactory = Cast<AFGBuildableFactory>(Owner);
+		const float FactorySpeedScale = IsValid(AnimFactory)
+			? FantisFactoryCore::ComputeFactoryAnimSpeedScale(
+				AnimFactory->GetCurrentPotential(),
+				FMath::Max(AnimFactory->GetCurrentProductionBoost(), AnimFactory->GetPendingProductionBoost()),
+				GPhotosensitiveModeEnabled)
+			: 1.0f;
+
 		Entry.PhaseSec += Dt;
+		Entry.AnimPhase += Dt * FactorySpeedScale;
 		FVector NewLoc = Entry.BaseLocation;
 		FRotator NewRot = FRotator::ZeroRotator;
 		bool bComposeInBaseSpace = false;
@@ -8595,7 +8645,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const float TargetBlend = bProducing ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.5f);
 			const float PrevAngle = Entry.AngleDeg;
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 110.0f * Entry.SpeedBlend * Dt, 360.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 110.0f * Entry.SpeedBlend * FactorySpeedScale * Dt, 360.0f);
 			NewRot.Roll = Entry.AngleDeg;
 			if (bProducing && Entry.SpeedBlend > 0.35f)
 			{
@@ -8625,9 +8675,9 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 3.0f);
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 240.0f * Entry.SpeedBlend * Dt, 360.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 240.0f * Entry.SpeedBlend * FactorySpeedScale * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
-			NewLoc.Z += 18.0f * Entry.SpeedBlend * FMath::Sin(3.2f * Entry.PhaseSec);
+			NewLoc.Z += 18.0f * Entry.SpeedBlend * FMath::Sin(3.2f * Entry.AnimPhase);
 			break;
 		}
 
@@ -8745,7 +8795,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.5f);
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 150.0f * Entry.SpeedBlend * Dt, 360.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 150.0f * Entry.SpeedBlend * FactorySpeedScale * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
 			break;
 		}
@@ -8755,10 +8805,10 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.25f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.0f);
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 56.0f * Entry.SpeedBlend * Dt, 360.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 56.0f * Entry.SpeedBlend * FactorySpeedScale * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
-			NewRot.Pitch = 6.0f * Entry.SpeedBlend * FMath::Sin(0.75f * Entry.PhaseSec);
-			NewLoc.Z += 24.0f * Entry.SpeedBlend * FMath::Sin(1.1f * Entry.PhaseSec);
+			NewRot.Pitch = 6.0f * Entry.SpeedBlend * FMath::Sin(0.75f * Entry.AnimPhase);
+			NewLoc.Z += 24.0f * Entry.SpeedBlend * FMath::Sin(1.1f * Entry.AnimPhase);
 			break;
 		}
 
@@ -8767,9 +8817,9 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 3.0f);
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 280.0f * Entry.SpeedBlend * Dt, 360.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 280.0f * Entry.SpeedBlend * FactorySpeedScale * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
-			NewLoc.Z += 22.0f * Entry.SpeedBlend * FMath::Sin(3.6f * Entry.PhaseSec);
+			NewLoc.Z += 22.0f * Entry.SpeedBlend * FMath::Sin(3.6f * Entry.AnimPhase);
 			break;
 		}
 
@@ -8780,7 +8830,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const float ProdProgress = bProducing ? FMath::Clamp(Factory->GetProductionProgress(), 0.0f, 1.0f) : 0.0f;
 			// Ramp astrolabe spin smoothly from idle (28 deg/s) up to high-energy climax (440 deg/s)
 			float TargetBlend = bProducing
-				? FMath::Lerp(0.95f, 4.60f, FMath::Pow(ProdProgress, 1.25f))
+				? (FMath::Lerp(0.95f, 4.60f, FMath::Pow(ProdProgress, 1.25f)) * FMath::Min(FactorySpeedScale, 1.65f))
 				: ((Factory && Factory->HasPower()) ? 0.30f : 0.05f);
 			if (GPhotosensitiveModeEnabled)
 			{
@@ -8790,8 +8840,8 @@ bool TickVisualAnimations(float DeltaTime)
 			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 95.0f * Entry.SpeedBlend * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
 			const float WobbleAmp = FMath::Clamp(Entry.SpeedBlend, 0.15f, 2.2f);
-			NewRot.Roll = 8.0f * WobbleAmp * FMath::Cos((0.85f + 0.55f * ProdProgress) * Entry.PhaseSec);
-			NewRot.Pitch = 5.5f * WobbleAmp * FMath::Sin((0.70f + 0.45f * ProdProgress) * Entry.PhaseSec);
+			NewRot.Roll = 8.0f * WobbleAmp * FMath::Cos((0.85f + 0.55f * ProdProgress) * Entry.AnimPhase);
+			NewRot.Pitch = 5.5f * WobbleAmp * FMath::Sin((0.70f + 0.45f * ProdProgress) * Entry.AnimPhase);
 			break;
 		}
 
@@ -8801,7 +8851,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.0f);
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 48.0f * Entry.SpeedBlend * Dt, 360.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 48.0f * Entry.SpeedBlend * FactorySpeedScale * Dt, 360.0f);
 			NewRot.Roll = Entry.AngleDeg;
 			break;
 		}
@@ -8812,7 +8862,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const bool bProducing = Factory && Factory->IsProducing();
 			const float ProdProgress = bProducing ? FMath::Clamp(Factory->GetProductionProgress(), 0.0f, 1.0f) : 0.0f;
 			float TargetBlend = bProducing
-				? FMath::Lerp(1.0f, 2.75f, FMath::Pow(ProdProgress, 1.15f))
+				? (FMath::Lerp(1.0f, 2.75f, FMath::Pow(ProdProgress, 1.15f)) * FMath::Min(FactorySpeedScale, 1.85f))
 				: ((Factory && Factory->HasPower()) ? 0.30f : 0.12f);
 			if (GPhotosensitiveModeEnabled)
 			{
@@ -8822,9 +8872,9 @@ bool TickVisualAnimations(float DeltaTime)
 			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 56.0f * Entry.SpeedBlend * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
 			const float Wob = FMath::Clamp(Entry.SpeedBlend, 0.2f, 2.0f);
-			NewRot.Pitch = 7.5f * Wob * FMath::Sin(0.85f * Entry.PhaseSec);
-			NewRot.Roll = 6.5f * Wob * FMath::Cos(0.70f * Entry.PhaseSec);
-			NewLoc.Z += 18.0f * FMath::Min(Entry.SpeedBlend, 1.4f) * FMath::Sin(1.15f * Entry.PhaseSec);
+			NewRot.Pitch = 7.5f * Wob * FMath::Sin(0.85f * Entry.AnimPhase);
+			NewRot.Roll = 6.5f * Wob * FMath::Cos(0.70f * Entry.AnimPhase);
+			NewLoc.Z += 18.0f * FMath::Min(Entry.SpeedBlend, 1.4f) * FMath::Sin(1.15f * Entry.AnimPhase);
 			break;
 		}
 
@@ -8834,7 +8884,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const bool bProducing = Factory && Factory->IsProducing();
 			const float ProdProgress = bProducing ? FMath::Clamp(Factory->GetProductionProgress(), 0.0f, 1.0f) : 0.0f;
 			float TargetBlend = bProducing
-				? FMath::Lerp(1.0f, 3.10f, FMath::Pow(ProdProgress, 1.2f))
+				? (FMath::Lerp(1.0f, 3.10f, FMath::Pow(ProdProgress, 1.2f)) * FMath::Min(FactorySpeedScale, 1.85f))
 				: ((Factory && Factory->HasPower()) ? 0.32f : 0.15f);
 			if (GPhotosensitiveModeEnabled)
 			{
@@ -8844,9 +8894,9 @@ bool TickVisualAnimations(float DeltaTime)
 			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg - 68.0f * Entry.SpeedBlend * Dt + 360.0f, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
 			const float Wob = FMath::Clamp(Entry.SpeedBlend, 0.2f, 2.1f);
-			NewRot.Pitch = 10.5f * Wob * FMath::Sin(0.95f * Entry.PhaseSec);
-			NewRot.Roll = 9.5f * Wob * FMath::Cos(0.80f * Entry.PhaseSec);
-			NewLoc.Z += 26.0f * FMath::Min(Entry.SpeedBlend, 1.45f) * FMath::Sin(1.05f * Entry.PhaseSec);
+			NewRot.Pitch = 10.5f * Wob * FMath::Sin(0.95f * Entry.AnimPhase);
+			NewRot.Roll = 9.5f * Wob * FMath::Cos(0.80f * Entry.AnimPhase);
+			NewLoc.Z += 26.0f * FMath::Min(Entry.SpeedBlend, 1.45f) * FMath::Sin(1.05f * Entry.AnimPhase);
 			break;
 		}
 
@@ -8856,7 +8906,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const bool bProducing = Factory && Factory->IsProducing();
 			const float ProdProgress = bProducing ? FMath::Clamp(Factory->GetProductionProgress(), 0.0f, 1.0f) : 0.0f;
 			float TargetBlend = bProducing
-				? FMath::Lerp(1.0f, 3.25f, FMath::Pow(ProdProgress, 1.2f))
+				? (FMath::Lerp(1.0f, 3.25f, FMath::Pow(ProdProgress, 1.2f)) * FMath::Min(FactorySpeedScale, 1.85f))
 				: ((Factory && Factory->HasPower()) ? 0.28f : 0.12f);
 			if (GPhotosensitiveModeEnabled)
 			{
@@ -8866,8 +8916,8 @@ bool TickVisualAnimations(float DeltaTime)
 			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 92.0f * Entry.SpeedBlend * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
 			const float Wob = FMath::Clamp(Entry.SpeedBlend, 0.2f, 2.0f);
-			NewRot.Pitch = 14.0f * Wob * FMath::Sin(0.90f * Entry.PhaseSec);
-			NewRot.Roll = 12.0f * Wob * FMath::Cos(1.10f * Entry.PhaseSec);
+			NewRot.Pitch = 14.0f * Wob * FMath::Sin(0.90f * Entry.AnimPhase);
+			NewRot.Roll = 12.0f * Wob * FMath::Cos(1.10f * Entry.AnimPhase);
 			break;
 		}
 
@@ -8930,7 +8980,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 3.0f);
 			const float Seed = FMath::Abs(FMath::Fmod(Owner->GetActorLocation().X * 0.0017f + Owner->GetActorLocation().Y * 0.0023f, 6.283185f));
-			const float U = FMath::Fmod(static_cast<float>(Owner->GetWorld()->GetTimeSeconds()) + FMath::Fmod(Seed, 3.2f), 3.2f) / 3.2f;
+			const float U = FMath::Fmod(Entry.AnimPhase + FMath::Fmod(Seed, 3.2f), 3.2f) / 3.2f;
 			float LiftCm = 0.0f;
 			bool bCharging = false;
 			EvalLeyWellThumperStroke(U, LiftCm, bCharging);
@@ -8945,7 +8995,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.5f);
-			NewRot.Roll = 10.5f * Entry.SpeedBlend * FMath::Sin(2.65f * Entry.PhaseSec);
+			NewRot.Roll = 10.5f * Entry.SpeedBlend * FMath::Sin(2.65f * Entry.AnimPhase);
 			break;
 		}
 
@@ -8956,7 +9006,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.5f);
-			const float RollDeg = 10.5f * Entry.SpeedBlend * FMath::Sin(2.65f * Entry.PhaseSec);
+			const float RollDeg = 10.5f * Entry.SpeedBlend * FMath::Sin(2.65f * Entry.AnimPhase);
 			NewLoc.Z = FRotator(0.0f, 0.0f, RollDeg).RotateVector(FVector(0.0, 110.0, 0.0)).Z;
 			break;
 		}
@@ -8968,7 +9018,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.5f);
-			const float RollDeg = 10.5f * Entry.SpeedBlend * FMath::Sin(2.65f * Entry.PhaseSec);
+			const float RollDeg = 10.5f * Entry.SpeedBlend * FMath::Sin(2.65f * Entry.AnimPhase);
 			NewLoc.Z = FRotator(0.0f, 0.0f, RollDeg).RotateVector(FVector(0.0, -260.0, 0.0)).Z;
 			break;
 		}
@@ -8980,7 +9030,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.5f);
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 151.83f * Entry.SpeedBlend * Dt, 360.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 151.83f * Entry.SpeedBlend * FactorySpeedScale * Dt, 360.0f);
 			NewRot.Roll = Entry.AngleDeg;
 			break;
 		}
@@ -8994,7 +9044,7 @@ bool TickVisualAnimations(float DeltaTime)
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.8f);
 			// Gentle 6-station indexing pulse so phials pause briefly under the filler spouts
 			const float Cadence = 0.65f + 0.35f * FMath::Sin(6.0f * FMath::DegreesToRadians(Entry.AngleDeg));
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 52.0f * Cadence * Entry.SpeedBlend * Dt, 360.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 52.0f * Cadence * Entry.SpeedBlend * FactorySpeedScale * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
 			break;
 		}
@@ -9006,7 +9056,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.2f);
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 260.0f * Entry.SpeedBlend * Dt, 360.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 260.0f * Entry.SpeedBlend * FactorySpeedScale * Dt, 360.0f);
 			NewRot.Roll = Entry.AngleDeg;
 			break;
 		}
@@ -9029,7 +9079,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.8f);
-			const float Pump = 0.5f - 0.5f * FMath::Cos(3.2f * Entry.PhaseSec);
+			const float Pump = 0.5f - 0.5f * FMath::Cos(3.2f * Entry.AnimPhase);
 			NewRot.Pitch = -11.5f * Entry.SpeedBlend * Pump;
 			break;
 		}
@@ -9041,7 +9091,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.8f);
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 140.0f * Entry.SpeedBlend * Dt, 360.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 140.0f * Entry.SpeedBlend * FactorySpeedScale * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
 			break;
 		}
@@ -9053,7 +9103,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.8f);
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 195.0f * Entry.SpeedBlend * Dt, 360.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 195.0f * Entry.SpeedBlend * FactorySpeedScale * Dt, 360.0f);
 			NewRot.Roll = Entry.AngleDeg;
 			break;
 		}
@@ -9065,7 +9115,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.8f);
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg - 115.0f * Entry.SpeedBlend * Dt + 360.0f, 360.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg - 115.0f * Entry.SpeedBlend * FactorySpeedScale * Dt + 360.0f, 360.0f);
 			NewRot.Roll = Entry.AngleDeg;
 			break;
 		}
@@ -9078,7 +9128,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 3.0f);
 			// Stamping press ram: smooth lift, crisp stamp down
-			const float Wave = FMath::Sin(2.8f * Entry.PhaseSec);
+			const float Wave = FMath::Sin(2.8f * Entry.AnimPhase);
 			NewLoc.Z = Entry.SpeedBlend * (-10.0f + 36.0f * Wave);
 			break;
 		}
@@ -9090,7 +9140,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 3.0f);
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 210.0f * Entry.SpeedBlend * Dt, 360.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 210.0f * Entry.SpeedBlend * FactorySpeedScale * Dt, 360.0f);
 			NewRot.Roll = Entry.AngleDeg;
 			break;
 		}
@@ -9103,7 +9153,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const bool bProducing = (Factory && Factory->IsProducing());
 			const float TargetBlend = bProducing ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 3.2f);
-			const float CurPhase = FMath::Fmod(3.4f * Entry.PhaseSec, TWO_PI);
+			const float CurPhase = FMath::Fmod(3.4f * Entry.AnimPhase, TWO_PI);
 			const float Wave = FMath::Sin(CurPhase);
 			NewLoc.Z = Entry.SpeedBlend * (-4.0f + 26.0f * Wave);
 			if (bProducing && Entry.SpeedBlend > 0.35f)
@@ -9139,9 +9189,9 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 3.0f);
-			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 230.0f * Entry.SpeedBlend * Dt, 360.0f);
+			Entry.AngleDeg = FMath::Fmod(Entry.AngleDeg + 230.0f * Entry.SpeedBlend * FactorySpeedScale * Dt, 360.0f);
 			NewRot.Yaw = Entry.AngleDeg;
-			NewLoc.Z = 18.0f * Entry.SpeedBlend * FMath::Sin(3.2f * Entry.PhaseSec);
+			NewLoc.Z = 18.0f * Entry.SpeedBlend * FMath::Sin(3.2f * Entry.AnimPhase);
 			break;
 		}
 
@@ -9152,7 +9202,7 @@ bool TickVisualAnimations(float DeltaTime)
 			const AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Owner);
 			const float TargetBlend = (Factory && Factory->IsProducing()) ? 1.0f : 0.0f;
 			Entry.SpeedBlend = FMath::FInterpTo(Entry.SpeedBlend, TargetBlend, Dt, 2.8f);
-			const float Pump = 0.5f - 0.5f * FMath::Cos(3.4f * Entry.PhaseSec);
+			const float Pump = 0.5f - 0.5f * FMath::Cos(3.4f * Entry.AnimPhase);
 			NewRot.Pitch = 10.5f * Entry.SpeedBlend * Pump;
 			break;
 		}
@@ -9328,6 +9378,7 @@ bool TickVisualAnimations(float DeltaTime)
 	TickBuildingVfxShows(Dt);
 	TickKeepDirigibles(Dt);
 	TickSkyDragonFireShows(Dt);
+	TickSloopArmillaries(Dt, bHasAnimCam, AnimCamLoc);
 	TickWyvernHatcherSweep(Dt);
 	TickTemporalLeechField();
 	SyncPhotosensitivePostProcess();
@@ -12954,6 +13005,41 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			{
 				OnFactoryProductionEffectsStarted(Self, false);
 			});
+		GSetPendingProductionBoostHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildableFactory,
+			SetPendingProductionBoost,
+			[](AFGBuildableFactory* Self, float /*NewPendingBoost*/)
+			{
+				FFantisVisualPatcher::SyncFactorySomersloopVisuals(Self);
+			});
+		GSetCurrentProductionBoostHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildableFactory,
+			SetCurrentProductionBoost,
+			[](AFGBuildableFactory* Self, float /*NewBoost*/)
+			{
+				FFantisVisualPatcher::SyncFactorySomersloopVisuals(Self);
+			});
+		GOnRepPendingProductionBoostHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildableFactory,
+			OnRep_PendingProductionBoost,
+			[](AFGBuildableFactory* Self)
+			{
+				FFantisVisualPatcher::SyncFactorySomersloopVisuals(Self);
+			});
+		GOnRepCurrentProductionBoostHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildableFactory,
+			OnRep_CurrentProductionBoost,
+			[](AFGBuildableFactory* Self)
+			{
+				FFantisVisualPatcher::SyncFactorySomersloopVisuals(Self);
+			});
+		GOnRepIsAlienOverclockedHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+			AFGBuildableFactory,
+			OnRep_IsAlienOverclocked,
+			[](AFGBuildableFactory* Self)
+			{
+				FFantisVisualPatcher::SyncFactorySomersloopVisuals(Self);
+			});
 		GBeltSetupAbstractInstancesHandle = SUBSCRIBE_UOBJECT_METHOD(
 			AFGBuildableConveyorBelt,
 			SetupAbstractInstances,
@@ -13539,6 +13625,7 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			[](UWorld* CleanupWorld, bool /*bSessionEnded*/, bool /*bCleanupResources*/)
 			{
 				ClearSkyDragonFireShows(CleanupWorld);
+				ClearSloopArmillaries(CleanupWorld);
 				ClearWyvernHatcherState(CleanupWorld);
 				ClearTemporalLeechField(CleanupWorld);
 				ClearPhotosensitivePostProcess(CleanupWorld);
@@ -13746,6 +13833,31 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		{
 			UNSUBSCRIBE_METHOD(AFGBuildableFactory::TryStopProductionLoopEffects, GStopProductionEffectsHandle);
 			GStopProductionEffectsHandle.Reset();
+		}
+		if (GSetPendingProductionBoostHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableFactory, SetPendingProductionBoost, GSetPendingProductionBoostHandle);
+			GSetPendingProductionBoostHandle.Reset();
+		}
+		if (GSetCurrentProductionBoostHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableFactory, SetCurrentProductionBoost, GSetCurrentProductionBoostHandle);
+			GSetCurrentProductionBoostHandle.Reset();
+		}
+		if (GOnRepPendingProductionBoostHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableFactory, OnRep_PendingProductionBoost, GOnRepPendingProductionBoostHandle);
+			GOnRepPendingProductionBoostHandle.Reset();
+		}
+		if (GOnRepCurrentProductionBoostHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableFactory, OnRep_CurrentProductionBoost, GOnRepCurrentProductionBoostHandle);
+			GOnRepCurrentProductionBoostHandle.Reset();
+		}
+		if (GOnRepIsAlienOverclockedHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildableFactory, OnRep_IsAlienOverclocked, GOnRepIsAlienOverclockedHandle);
+			GOnRepIsAlienOverclockedHandle.Reset();
 		}
 		if (GBeltSetupAbstractInstancesHandle.IsValid())
 		{
@@ -14108,6 +14220,13 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GAmmoMuzzleFlashSnapshots.Reset();
 	GAmmoClassOriginalMuzzleFlash.Reset();
 	ClearSkyDragonFireShows(nullptr);
+	ClearSloopArmillaries(nullptr);
+	GPatchedAlienOcSocketMeshes.Reset();
+	GCachedSloopArmillaryOuterMesh.Reset();
+	GCachedSloopArmillaryInnerMesh.Reset();
+	GCachedSloopArmillaryGlowMat.Reset();
+	GCachedSloopCenterFlameVfx.Reset();
+	GCachedSloopCenterSparksVfx.Reset();
 	ClearTemporalLeechField(nullptr);
 	ClearWindmillRangeSpheres(nullptr);
 	FFantisVisualPatcher::StopPhase5GrandFinale();
@@ -18167,7 +18286,667 @@ void HandlePhotosensitiveModeCommand(const TArray<FString>& Args, UWorld* /*Worl
 	}
 	FFantisVisualPatcher::SetPhotosensitiveModeEnabled(bNext);
 }
+
+void CopyAndFitAlienOverclockingSockets(const UStaticMesh* VanillaSourceMesh, UStaticMesh* FantasyTargetMesh, const TCHAR* ContextLabel)
+{
+	if (IsRunningDedicatedServer()
+		|| !IsValid(VanillaSourceMesh)
+		|| !IsValid(FantasyTargetMesh)
+		|| VanillaSourceMesh == FantasyTargetMesh
+		|| GPatchedAlienOcSocketMeshes.Contains(FantasyTargetMesh))
+	{
+		return;
+	}
+
+	TArray<UStaticMeshSocket*> SourceAoSockets;
+	for (const TObjectPtr<UStaticMeshSocket>& SockPtr : VanillaSourceMesh->Sockets)
+	{
+		UStaticMeshSocket* Sock = SockPtr.Get();
+		if (IsValid(Sock) && Sock->SocketName.ToString().StartsWith(TEXT("AOP_"), ESearchCase::IgnoreCase))
+		{
+			SourceAoSockets.Add(Sock);
+		}
+	}
+	if (SourceAoSockets.Num() == 0)
+	{
+		return;
+	}
+
+	const FBox VanillaBox = VanillaSourceMesh->GetBoundingBox();
+	const FBox FantasyBox = FantasyTargetMesh->GetBoundingBox();
+	const FVector VSize = VanillaBox.GetSize();
+	const FVector FSize = FantasyBox.GetSize();
+	const bool bCanRemap = VanillaBox.IsValid && FantasyBox.IsValid;
+
+	int32 AddedCount = 0;
+	for (UStaticMeshSocket* SrcSock : SourceAoSockets)
+	{
+		if (FantasyTargetMesh->FindSocket(SrcSock->SocketName) != nullptr)
+		{
+			continue;
+		}
+		UStaticMeshSocket* NewSock = NewObject<UStaticMeshSocket>(FantasyTargetMesh, NAME_None, RF_Transient);
+		if (!IsValid(NewSock))
+		{
+			continue;
+		}
+		NewSock->SocketName = SrcSock->SocketName;
+		NewSock->RelativeRotation = SrcSock->RelativeRotation;
+		NewSock->RelativeScale = SrcSock->RelativeScale;
+		NewSock->Tag = SrcSock->Tag;
+
+		FVector DstLoc = SrcSock->RelativeLocation;
+		const bool bIsPowerPoleTesla = SrcSock->SocketName.ToString().StartsWith(TEXT("AOP_3"), ESearchCase::IgnoreCase);
+		if (bIsPowerPoleTesla)
+		{
+			// Vanilla places AOP_3 (NS_AO_TeslaCoil) directly at the machine's Power Pole finial on all 10
+			// boostable machines; keep it anchored inside our Power-Pole Armillary Sphere (clamp only if far outside).
+			if (FantasyBox.IsValid)
+			{
+				const FBox PaddedBox = FantasyBox.ExpandBy(120.0);
+				DstLoc = PaddedBox.GetClosestPointTo(DstLoc);
+			}
+		}
+		else if (bCanRemap)
+		{
+			auto MapAxis = [](double Val, double VMin, double VSz, double FMin, double FSz) -> double
+			{
+				if (VSz > 10.0)
+				{
+					const double U = FMath::Clamp((Val - VMin) / VSz, 0.02, 0.98);
+					return FMin + U * FSz;
+				}
+				return FMath::Clamp(Val, FMin, FMin + FSz);
+			};
+			DstLoc.X = MapAxis(DstLoc.X, VanillaBox.Min.X, VSize.X, FantasyBox.Min.X, FSize.X);
+			DstLoc.Y = MapAxis(DstLoc.Y, VanillaBox.Min.Y, VSize.Y, FantasyBox.Min.Y, FSize.Y);
+			DstLoc.Z = MapAxis(DstLoc.Z, VanillaBox.Min.Z, VSize.Z, FantasyBox.Min.Z, FSize.Z);
+			const double MinZ = FantasyBox.Min.Z + 55.0;
+			const double MaxZ = FMath::Max(MinZ + 10.0, FantasyBox.Max.Z - 15.0);
+			DstLoc.Z = FMath::Clamp(DstLoc.Z, MinZ, MaxZ);
+		}
+
+		NewSock->RelativeLocation = DstLoc;
+		FantasyTargetMesh->AddSocket(NewSock);
+		++AddedCount;
+	}
+
+	GPatchedAlienOcSocketMeshes.Add(FantasyTargetMesh);
+	if (AddedCount > 0)
+	{
+		UE_LOG(LogFantisFactory, Log,
+			TEXT("FFantisVisualPatcher[%s]: Fitted %d Somersloop AOP_* sockets from '%s' onto '%s'."),
+			ContextLabel ? ContextLabel : TEXT("SloopVFX"),
+			AddedCount,
+			*VanillaSourceMesh->GetName(),
+			*FantasyTargetMesh->GetName());
+	}
+}
+
+bool EnsureSloopArmillaryAssetsLoaded()
+{
+	if (!GCachedSloopArmillaryOuterMesh.IsValid())
+	{
+		if (UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Shared/Meshes/SM_FF_SloopArmillaryOuter.SM_FF_SloopArmillaryOuter")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Mesh);
+			for (const FStaticMaterial& Slot : Mesh->GetStaticMaterials())
+			{
+				FFantisFactoryModule::KeepAssetAlive(Slot.MaterialInterface);
+			}
+			GCachedSloopArmillaryOuterMesh = Mesh;
+		}
+	}
+	if (!GCachedSloopArmillaryInnerMesh.IsValid())
+	{
+		if (UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, TEXT("/FantisFactory/Shared/Meshes/SM_FF_SloopArmillaryInner.SM_FF_SloopArmillaryInner")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Mesh);
+			for (const FStaticMaterial& Slot : Mesh->GetStaticMaterials())
+			{
+				FFantisFactoryModule::KeepAssetAlive(Slot.MaterialInterface);
+			}
+			GCachedSloopArmillaryInnerMesh = Mesh;
+		}
+	}
+	if (!GCachedSloopArmillaryGlowMat.IsValid())
+	{
+		UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, TEXT("/FantisFactory/Materials/MI_FF_AstralVioletGlow.MI_FF_AstralVioletGlow"));
+		if (!IsValid(Mat))
+		{
+			Mat = LoadObject<UMaterialInterface>(nullptr, TEXT("/FantisFactory/Materials/M_FF_EmberGlow.M_FF_EmberGlow"));
+		}
+		if (IsValid(Mat))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Mat);
+			GCachedSloopArmillaryGlowMat = Mat;
+		}
+	}
+	if (!GCachedSloopCenterFlameVfx.IsValid())
+	{
+		UNiagaraSystem* Sys = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FactoryGame/VFX/Factory/AlienOverclocking/NiagaraSystem/NS_AO_FlameSparse.NS_AO_FlameSparse"));
+		if (!IsValid(Sys))
+		{
+			Sys = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FactoryGame/VFX/Factory/AlienOverclocking/NiagaraSystem/NS_AO_Flame.NS_AO_Flame"));
+		}
+		if (IsValid(Sys))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Sys);
+			GCachedSloopCenterFlameVfx = Sys;
+		}
+	}
+	if (!GCachedSloopCenterSparksVfx.IsValid())
+	{
+		UNiagaraSystem* Sys = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FactoryGame/VFX/Factory/AlienOverclocking/NiagaraSystem/NS_AO_Sparks.NS_AO_Sparks"));
+		if (!IsValid(Sys))
+		{
+			Sys = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/FactoryGame/VFX/Factory/AlienOverclocking/NiagaraSystem/NS_AO_SparksSparse.NS_AO_SparksSparse"));
+		}
+		if (IsValid(Sys))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Sys);
+			GCachedSloopCenterSparksVfx = Sys;
+		}
+	}
+	return GCachedSloopArmillaryOuterMesh.IsValid() && GCachedSloopArmillaryInnerMesh.IsValid();
+}
+
+FantisFactoryCore::ESloopCoreStatus ClassifyFactorySloopCoreStatus(const AFGBuildableFactory* Factory)
+{
+	if (!IsValid(Factory))
+	{
+		return FantisFactoryCore::ESloopCoreStatus::NotRunningRed;
+	}
+	bool bIsAlienOverclocked = false;
+	bool bIsOverclocked = false;
+	bool bProductivityMonitorEnabled = false;
+	FFantisVisualPatcher::ReadFactorySloopStatusFlags(
+		Factory, bIsAlienOverclocked, bIsOverclocked, bProductivityMonitorEnabled);
+	const EProductionStatus ProdStatus = Factory->GetProductionIndicatorStatus();
+	return FantisFactoryCore::ClassifySloopCoreStatus(
+		Factory->HasPower(),
+		Factory->IsProductionPaused(),
+		Factory->IsProducing(),
+		ProdStatus == EProductionStatus::IS_STANDBY,
+		ProdStatus == EProductionStatus::IS_ERROR || ProdStatus == EProductionStatus::IS_NONE,
+		bIsOverclocked || ProdStatus == EProductionStatus::IS_PRODUCING_WITH_CRYSTAL,
+		Factory->GetCurrentPotential(),
+		bProductivityMonitorEnabled,
+		Factory->GetProductivity());
+}
+
+void DestroySloopArmillaryEntryComps(FFantisSloopArmillaryState& State)
+{
+	if (UStaticMeshComponent* Outer = State.OuterComp.Get(); IsValid(Outer))
+	{
+		Outer->DestroyComponent();
+	}
+	if (UStaticMeshComponent* Inner = State.InnerComp.Get(); IsValid(Inner))
+	{
+		Inner->DestroyComponent();
+	}
+	if (UNiagaraComponent* Aura = State.CenterVfxAuraComp.Get(); IsValid(Aura))
+	{
+		Aura->DeactivateImmediate();
+		Aura->DestroyComponent();
+	}
+	if (UNiagaraComponent* Sparks = State.CenterVfxSparksComp.Get(); IsValid(Sparks))
+	{
+		Sparks->DeactivateImmediate();
+		Sparks->DestroyComponent();
+	}
+	State.OuterComp.Reset();
+	State.InnerComp.Reset();
+	State.OuterVioletMID.Reset();
+	State.InnerVioletMID.Reset();
+	State.CenterVfxAuraComp.Reset();
+	State.CenterVfxSparksComp.Reset();
+}
+
+void ClearSloopArmillaries(UWorld* CleanupWorld)
+{
+	for (int32 i = GTrackedSloopArmillaries.Num() - 1; i >= 0; --i)
+	{
+		FFantisSloopArmillaryState& State = GTrackedSloopArmillaries[i];
+		AFGBuildableFactory* Factory = State.Factory.Get();
+		if (CleanupWorld == nullptr || !IsValid(Factory) || Factory->GetWorld() == CleanupWorld)
+		{
+			DestroySloopArmillaryEntryComps(State);
+			GTrackedSloopArmillaries.RemoveAtSwap(i);
+		}
+	}
+}
+
+void SyncFactorySloopArmillary(AFGBuildableFactory* Factory)
+{
+	if (!IsValid(Factory)
+		|| IsRunningDedicatedServer()
+		|| Factory->IsTemplate()
+		|| Factory->HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject)
+		|| Factory->IsActorBeingDestroyed()
+		|| !IsValid(Factory->GetWorld()))
+	{
+		return;
+	}
+
+	bool bIsAlienOverclocked = false;
+	bool bUnusedOverclocked = false;
+	bool bUnusedMonitor = false;
+	FFantisVisualPatcher::ReadFactorySloopStatusFlags(
+		Factory, bIsAlienOverclocked, bUnusedOverclocked, bUnusedMonitor);
+	const bool bIsSlooped = FantisFactoryCore::IsFactorySomerslooped(
+		Factory->GetCurrentProductionBoost(),
+		Factory->GetPendingProductionBoost(),
+		bIsAlienOverclocked);
+
+	int32 ExistingIdx = INDEX_NONE;
+	for (int32 i = 0; i < GTrackedSloopArmillaries.Num(); ++i)
+	{
+		if (GTrackedSloopArmillaries[i].Factory.Get() == Factory)
+		{
+			ExistingIdx = i;
+			break;
+		}
+	}
+
+	if (!bIsSlooped)
+	{
+		if (ExistingIdx != INDEX_NONE)
+		{
+			DestroySloopArmillaryEntryComps(GTrackedSloopArmillaries[ExistingIdx]);
+			GTrackedSloopArmillaries.RemoveAtSwap(ExistingIdx);
+		}
+		return;
+	}
+
+	if (ExistingIdx != INDEX_NONE)
+	{
+		FFantisSloopArmillaryState& Existing = GTrackedSloopArmillaries[ExistingIdx];
+		if (Existing.OuterComp.IsValid() && Existing.InnerComp.IsValid())
+		{
+			EnsureVisualAnimTickerStarted();
+			return;
+		}
+		DestroySloopArmillaryEntryComps(Existing);
+		GTrackedSloopArmillaries.RemoveAtSwap(ExistingIdx);
+	}
+
+	if (!EnsureSloopArmillaryAssetsLoaded())
+	{
+		return;
+	}
+
+	// Attach centered directly around the Gothic Flame Cage (SM_FF_IndicatorLantern: UE local center (0, -28, 250) cm).
+	// Fall back to Power Pole or top of machine only for rare buildables without an indicator component.
+	USceneComponent* AttachParent = nullptr;
+	FVector AttachOffset(0.0, -28.0, 250.0);
+	{
+		TArray<UFGProductionIndicatorInstanceComponent*> IndComps;
+		Factory->GetComponents<UFGProductionIndicatorInstanceComponent>(IndComps);
+		for (UFGProductionIndicatorInstanceComponent* Ind : IndComps)
+		{
+			if (IsValid(Ind) && !Ind->bHiddenInGame)
+			{
+				AttachParent = Ind;
+				break;
+			}
+		}
+	}
+	if (!IsValid(AttachParent))
+	{
+		AttachParent = Factory->FindComponentByClass<UFGPowerConnectionComponent>();
+		AttachOffset = FVector(0.0, 0.0, 20.0);
+	}
+	if (!IsValid(AttachParent))
+	{
+		AttachParent = Factory->GetRootComponent();
+		if (!IsValid(AttachParent))
+		{
+			return;
+		}
+		const FBox LocalBounds = Factory->CalculateComponentsBoundingBoxInLocalSpace(true, false);
+		AttachOffset = LocalBounds.IsValid
+			? FVector(LocalBounds.GetCenter().X, LocalBounds.GetCenter().Y, LocalBounds.Max.Z + 95.0)
+			: FVector(0.0, 0.0, 450.0);
+	}
+
+	auto SpawnRingComp = [&](const TCHAR* CompName, UStaticMesh* Mesh) -> UStaticMeshComponent*
+	{
+		UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(Factory, FName(CompName), RF_Transient);
+		if (!IsValid(Comp))
+		{
+			return nullptr;
+		}
+		Comp->SetStaticMesh(Mesh);
+		Comp->SetMobility(EComponentMobility::Movable);
+		Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Comp->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+		Comp->SetGenerateOverlapEvents(false);
+		Comp->SetCastShadow(false);
+		Comp->bCastDynamicShadow = false;
+		Comp->bCastStaticShadow = false;
+		Comp->bReceivesDecals = false;
+		Comp->SetRelativeLocation(AttachOffset);
+		Comp->SetRelativeRotation(FRotator::ZeroRotator);
+		Comp->SetRelativeScale3D(FVector::OneVector);
+		Comp->SetupAttachment(AttachParent);
+		Comp->RegisterComponent();
+		return Comp;
+	};
+
+	auto SpawnCenterVfxComp = [&](const TCHAR* CompName, UNiagaraSystem* Sys, const FVector& Scale, bool bStartActive) -> UNiagaraComponent*
+	{
+		if (!IsValid(Sys))
+		{
+			return nullptr;
+		}
+		UNiagaraComponent* NC = NewObject<UNiagaraComponent>(Factory, FName(CompName), RF_Transient);
+		if (!IsValid(NC))
+		{
+			return nullptr;
+		}
+		NC->SetAsset(Sys);
+		NC->bAutoActivate = bStartActive;
+		NC->SetMobility(EComponentMobility::Movable);
+		NC->SetRelativeLocation(AttachOffset + FVector(0.0, 0.0, -15.0));
+		NC->SetRelativeRotation(FRotator::ZeroRotator);
+		NC->SetRelativeScale3D(Scale);
+		NC->SetupAttachment(AttachParent);
+		NC->RegisterComponent();
+		NC->SetVisibility(bStartActive, false);
+		if (bStartActive)
+		{
+			NC->Activate(true);
+		}
+		else
+		{
+			NC->DeactivateImmediate();
+		}
+		return NC;
+	};
+
+	UStaticMeshComponent* OuterComp = SpawnRingComp(TEXT("FF_SloopArmillary_Outer"), GCachedSloopArmillaryOuterMesh.Get());
+	UStaticMeshComponent* InnerComp = SpawnRingComp(TEXT("FF_SloopArmillary_Inner"), GCachedSloopArmillaryInnerMesh.Get());
+	if (!IsValid(OuterComp) || !IsValid(InnerComp))
+	{
+		if (IsValid(OuterComp)) { OuterComp->DestroyComponent(); }
+		if (IsValid(InnerComp)) { InnerComp->DestroyComponent(); }
+		return;
+	}
+
+	FFantisSloopArmillaryState State;
+	State.Factory = Factory;
+	State.OuterComp = OuterComp;
+	State.InnerComp = InnerComp;
+
+	const bool bInitProducing = Factory->IsProducing();
+	State.CenterVfxAuraComp = SpawnCenterVfxComp(
+		TEXT("FF_SloopArmillary_CenterAura"),
+		GCachedSloopCenterFlameVfx.Get(),
+		FVector(0.85, 0.85, 0.85),
+		true);
+	State.CenterVfxSparksComp = SpawnCenterVfxComp(
+		TEXT("FF_SloopArmillary_CenterSparks"),
+		GCachedSloopCenterSparksVfx.Get(),
+		FVector(0.75, 0.75, 0.75),
+		bInitProducing && !GPhotosensitiveModeEnabled);
+
+	const float EffectiveBoost = FMath::Max(Factory->GetCurrentProductionBoost(), Factory->GetPendingProductionBoost());
+	const float InitVioletEmissive = FantisFactoryCore::ComputeSloopArmillaryEmissive(
+		bInitProducing, EffectiveBoost, GPhotosensitiveModeEnabled);
+	State.VioletEmissiveBlend = InitVioletEmissive;
+
+	auto BindArmillaryMaterials = [&](UStaticMeshComponent* Comp, UStaticMesh* Mesh, TWeakObjectPtr<UMaterialInstanceDynamic>& OutVioletMID)
+	{
+		if (!IsValid(Comp) || !IsValid(Mesh))
+		{
+			return;
+		}
+		const TArray<FStaticMaterial>& Slots = Mesh->GetStaticMaterials();
+		for (int32 SlotIdx = 0; SlotIdx < Slots.Num(); ++SlotIdx)
+		{
+			const FString SlotMatName = IsValid(Slots[SlotIdx].MaterialInterface)
+				? Slots[SlotIdx].MaterialInterface->GetName()
+				: Slots[SlotIdx].MaterialSlotName.ToString();
+			if (SlotMatName.Contains(TEXT("AstralViolet"), ESearchCase::IgnoreCase))
+			{
+				if (UMaterialInterface* BaseGlow = GCachedSloopArmillaryGlowMat.Get(); IsValid(BaseGlow))
+				{
+					if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(BaseGlow, Comp))
+					{
+						MID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), FLinearColor(0.76f, 0.12f, 1.0f, 1.0f));
+						MID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), InitVioletEmissive);
+						Comp->SetMaterial(SlotIdx, MID);
+						OutVioletMID = MID;
+					}
+				}
+			}
+		}
+	};
+
+	BindArmillaryMaterials(OuterComp, GCachedSloopArmillaryOuterMesh.Get(), State.OuterVioletMID);
+	BindArmillaryMaterials(InnerComp, GCachedSloopArmillaryInnerMesh.Get(), State.InnerVioletMID);
+
+	// Seed phase from world location so neighboring slooped machines don't spin in robotic lockstep
+	const FVector Loc = Factory->GetActorLocation();
+	const float Seed = FMath::Abs(FMath::Fmod(static_cast<float>(Loc.X * 0.013 + Loc.Y * 0.019), 360.0f));
+	State.OuterYawDeg = Seed;
+	State.InnerYawDeg = 360.0f - Seed;
+	State.PhaseSec = Seed * 0.05f;
+
+	GTrackedSloopArmillaries.Add(MoveTemp(State));
+	EnsureVisualAnimTickerStarted();
+}
+
+void TickSloopArmillaries(const float Dt, const bool bHasCam, const FVector& CamLoc)
+{
+	if (GTrackedSloopArmillaries.Num() == 0 || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	constexpr double kMaxArmillaryAnimDistSq = 18000.0 * 18000.0;
+
+	for (int32 i = GTrackedSloopArmillaries.Num() - 1; i >= 0; --i)
+	{
+		FFantisSloopArmillaryState& State = GTrackedSloopArmillaries[i];
+		AFGBuildableFactory* Factory = State.Factory.Get();
+		UStaticMeshComponent* OuterComp = State.OuterComp.Get();
+		UStaticMeshComponent* InnerComp = State.InnerComp.Get();
+		if (!IsValid(Factory)
+			|| Factory->IsActorBeingDestroyed()
+			|| !IsValid(Factory->GetWorld())
+			|| !IsValid(OuterComp)
+			|| !IsValid(InnerComp))
+		{
+			DestroySloopArmillaryEntryComps(State);
+			GTrackedSloopArmillaries.RemoveAtSwap(i);
+			continue;
+		}
+
+		bool bIsAlienOverclocked = false;
+		bool bUnusedOverclocked = false;
+		bool bUnusedMonitor = false;
+		FFantisVisualPatcher::ReadFactorySloopStatusFlags(
+			Factory, bIsAlienOverclocked, bUnusedOverclocked, bUnusedMonitor);
+		const bool bIsSlooped = FantisFactoryCore::IsFactorySomerslooped(
+			Factory->GetCurrentProductionBoost(),
+			Factory->GetPendingProductionBoost(),
+			bIsAlienOverclocked);
+		if (!bIsSlooped)
+		{
+			DestroySloopArmillaryEntryComps(State);
+			GTrackedSloopArmillaries.RemoveAtSwap(i);
+			FFantisVisualPatcher::SyncFactorySomersloopVisuals(Factory);
+			continue;
+		}
+
+		// Keep the Gothic Flame Cage's live status color synced on transitions (Green / Yellow / Red / White)
+		const FantisFactoryCore::ESloopCoreStatus CoreStatus = ClassifyFactorySloopCoreStatus(Factory);
+		if (!State.bHasAppliedFlameStatus || CoreStatus != State.LastAppliedFlameStatus)
+		{
+			State.LastAppliedFlameStatus = CoreStatus;
+			State.bHasAppliedFlameStatus = true;
+			FFantisVisualPatcher::SyncFactorySomersloopVisuals(Factory);
+		}
+
+		const bool bTooFar = Factory->IsHidden()
+			|| (bHasCam && FVector::DistSquared(CamLoc, Factory->GetActorLocation()) > kMaxArmillaryAnimDistSq);
+		const bool bProducing = Factory->IsProducing();
+
+		// Manage center arcane Niagara particle effects cleanly (and respect Photosensitive Mode + distance culling)
+		if (UNiagaraComponent* AuraNC = State.CenterVfxAuraComp.Get(); IsValid(AuraNC))
+		{
+			const bool bWantAura = !bTooFar;
+			if (bWantAura)
+			{
+				if (!AuraNC->IsVisible()) { AuraNC->SetVisibility(true, false); }
+				if (!AuraNC->IsActive()) { AuraNC->Activate(false); }
+			}
+			else
+			{
+				if (AuraNC->IsActive()) { AuraNC->Deactivate(); }
+				if (AuraNC->IsVisible()) { AuraNC->SetVisibility(false, false); }
+			}
+		}
+		if (UNiagaraComponent* SparksNC = State.CenterVfxSparksComp.Get(); IsValid(SparksNC))
+		{
+			const bool bWantSparks = !bTooFar && bProducing && !GPhotosensitiveModeEnabled;
+			if (bWantSparks)
+			{
+				if (!SparksNC->IsVisible()) { SparksNC->SetVisibility(true, false); }
+				if (!SparksNC->IsActive()) { SparksNC->Activate(false); }
+			}
+			else
+			{
+				if (SparksNC->IsActive()) { SparksNC->Deactivate(); }
+				if (SparksNC->IsVisible()) { SparksNC->SetVisibility(false, false); }
+			}
+		}
+
+		if (bTooFar)
+		{
+			continue;
+		}
+
+		const float EffectiveBoost = FMath::Max(Factory->GetCurrentProductionBoost(), Factory->GetPendingProductionBoost());
+		const float SpeedScale = FantisFactoryCore::ComputeFactoryAnimSpeedScale(
+			Factory->GetCurrentPotential(),
+			EffectiveBoost,
+			GPhotosensitiveModeEnabled);
+		float TargetSpeed = bProducing ? SpeedScale : 0.22f;
+		if (GPhotosensitiveModeEnabled)
+		{
+			TargetSpeed = FMath::Min(TargetSpeed, 0.35f);
+		}
+		State.SpeedBlend = FMath::FInterpTo(State.SpeedBlend, TargetSpeed, Dt, 3.0f);
+		State.OuterYawDeg = FMath::Fmod(State.OuterYawDeg + 64.0f * State.SpeedBlend * Dt, 360.0f);
+		State.InnerYawDeg = FMath::Fmod(State.InnerYawDeg - 102.0f * State.SpeedBlend * Dt + 360.0f, 360.0f);
+		State.PhaseSec += Dt * State.SpeedBlend;
+
+		// Outer shell spins purely around local Z so its hollow south brass collar orbits the lamp post cleanly.
+		OuterComp->SetRelativeRotation(FRotator(0.0f, State.OuterYawDeg, 0.0f));
+		// Inner tilted rings counter-rotate with gentle +/-8 deg precession, staying clear of both cage & post.
+		InnerComp->SetRelativeRotation(FRotator(
+			8.0f * FMath::Sin(1.10f * State.PhaseSec),
+			State.InnerYawDeg,
+			6.0f * FMath::Cos(0.90f * State.PhaseSec)));
+
+		const float TargetVioletEmissive = FantisFactoryCore::ComputeSloopArmillaryEmissive(
+			bProducing, EffectiveBoost, GPhotosensitiveModeEnabled);
+		const float PrevViolet = State.VioletEmissiveBlend;
+		State.VioletEmissiveBlend = FMath::FInterpTo(State.VioletEmissiveBlend, TargetVioletEmissive, Dt, 4.0f);
+		if (FMath::Abs(State.VioletEmissiveBlend - PrevViolet) > 0.05f)
+		{
+			if (UMaterialInstanceDynamic* M = State.OuterVioletMID.Get(); IsValid(M))
+			{
+				M->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), State.VioletEmissiveBlend);
+			}
+			if (UMaterialInstanceDynamic* M = State.InnerVioletMID.Get(); IsValid(M))
+			{
+				M->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), State.VioletEmissiveBlend);
+			}
+		}
+	}
+}
 } // namespace
+
+bool FFantisVisualPatcher::ReadFactorySloopStatusFlags(
+	const AFGBuildableFactory* Factory,
+	bool& OutIsAlienOverclocked,
+	bool& OutIsOverclocked,
+	bool& OutProductivityMonitorEnabled)
+{
+	OutIsAlienOverclocked = false;
+	OutIsOverclocked = false;
+	OutProductivityMonitorEnabled = false;
+	if (!IsValid(Factory))
+	{
+		return false;
+	}
+	OutIsAlienOverclocked = (Factory->mIsAlienOverclocked != 0);
+	OutIsOverclocked = (Factory->mIsOverclocked != 0);
+	OutProductivityMonitorEnabled = (Factory->mProductivityMonitorEnabled != 0);
+	return true;
+}
+
+void FFantisVisualPatcher::SyncFactorySomersloopVisuals(AFGBuildableFactory* Factory)
+{
+	if (!IsValid(Factory)
+		|| IsRunningDedicatedServer()
+		|| !IsInGameThread()
+		|| Factory->IsTemplate()
+		|| Factory->HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject)
+		|| Factory->IsActorBeingDestroyed())
+	{
+		return;
+	}
+
+	SyncFactorySloopArmillary(Factory);
+
+	TArray<UFGProductionIndicatorInstanceComponent*> IndicatorComponents;
+	Factory->GetComponents<UFGProductionIndicatorInstanceComponent>(IndicatorComponents);
+	for (UFGProductionIndicatorInstanceComponent* IndComp : IndicatorComponents)
+	{
+		ApplyPhotosensitiveFlashingToIndicator(IndComp);
+	}
+
+	if (GPhotosensitiveModeEnabled)
+	{
+		for (const TObjectPtr<UNiagaraComponent>& NcPtr : Factory->mAlienOverClockingParticleEffects)
+		{
+			UNiagaraComponent* NC = NcPtr.Get();
+			if (!IsValid(NC) || NC->bHiddenInGame)
+			{
+				continue;
+			}
+			const UFXSystemAsset* Asset = NC->GetFXSystemAsset();
+			const FString AssetName = IsValid(Asset) ? Asset->GetName() : FString();
+			if (AssetName.Contains(TEXT("Tesla"), ESearchCase::IgnoreCase)
+				|| AssetName.Contains(TEXT("Sparks"), ESearchCase::IgnoreCase))
+			{
+				NC->SetHiddenInGame(true, false);
+				GPhotosensitiveHiddenFxComps.Add(NC);
+			}
+		}
+	}
+}
+
+void FFantisVisualPatcher::SyncAllFactorySomersloopVisuals()
+{
+	if (IsRunningDedicatedServer() || !IsInGameThread() || IsEngineExitRequested())
+	{
+		return;
+	}
+	for (TObjectIterator<AFGBuildableFactory> It; It; ++It)
+	{
+		AFGBuildableFactory* Factory = *It;
+		if (IsValid(Factory) && !Factory->IsTemplate() && IsValid(Factory->GetWorld()) && Factory->GetWorld()->IsGameWorld())
+		{
+			SyncFactorySomersloopVisuals(Factory);
+		}
+	}
+}
 
 void FFantisVisualPatcher::ApplyPhotosensitiveFlashingToIndicator(UFGProductionIndicatorInstanceComponent* IndComp)
 {
@@ -18182,8 +18961,20 @@ void FFantisVisualPatcher::ApplyPhotosensitiveFlashingToIndicator(UFGProductionI
 		return;
 	}
 
+	const AFGBuildableFactory* OwnerFactory = Cast<AFGBuildableFactory>(IndComp->GetOwner());
+	const bool bIsSlooped = IsValid(OwnerFactory)
+		&& FantisFactoryCore::IsFactorySomerslooped(
+			OwnerFactory->GetCurrentProductionBoost(),
+			OwnerFactory->GetPendingProductionBoost(),
+			OwnerFactory->mIsAlienOverclocked != 0);
+
+	const FantisFactoryCore::IndicatorLinearRgb WhiteRgb =
+		FantisFactoryCore::ResolveSloopCoreStatusRgb(FantisFactoryCore::ESloopCoreStatus::OverclockedWhite);
+	const FLinearColor OverclockWhite(WhiteRgb.R, WhiteRgb.G, WhiteRgb.B, IndComp->mStateActiveWithCrystalData.mColor.A);
+
 	FFantisIndicatorFlashSnapshot* Snap = GIndicatorFlashSnapshots.Find(IndComp);
-	if (!GPhotosensitiveModeEnabled && !Snap)
+	if (!GPhotosensitiveModeEnabled && !bIsSlooped && !Snap
+		&& IndComp->mStateActiveWithCrystalData.mColor.Equals(OverclockWhite, 0.002f))
 	{
 		return;
 	}
@@ -18195,6 +18986,8 @@ void FFantisVisualPatcher::ApplyPhotosensitiveFlashingToIndicator(UFGProductionI
 		NewSnap.CrystalPat = IndComp->mStateActiveWithCrystalData.FlashingPattern;
 		NewSnap.ErrorPat = IndComp->mStateErrorData.FlashingPattern;
 		NewSnap.StandbyPat = IndComp->mStateStandbyData.FlashingPattern;
+		NewSnap.ActiveColor = IndComp->mStateActiveData.mColor;
+		NewSnap.CrystalColor = IndComp->mStateActiveWithCrystalData.mColor;
 		Snap = &GIndicatorFlashSnapshots.Add(IndComp, NewSnap);
 	}
 
@@ -18204,12 +18997,31 @@ void FFantisVisualPatcher::ApplyPhotosensitiveFlashingToIndicator(UFGProductionI
 	const int32 DesiredError = FantisFactoryCore::ResolveIndicatorFlashingPattern(Snap->ErrorPat, GPhotosensitiveModeEnabled);
 	const int32 DesiredStandby = FantisFactoryCore::ResolveIndicatorFlashingPattern(Snap->StandbyPat, GPhotosensitiveModeEnabled);
 
+	const FantisFactoryCore::ESloopCoreStatus LiveStatus = bIsSlooped
+		? ClassifyFactorySloopCoreStatus(OwnerFactory)
+		: FantisFactoryCore::ESloopCoreStatus::RunningOptimalGreen;
+
+	const FantisFactoryCore::IndicatorLinearRgb ActiveRgb = FantisFactoryCore::ResolveSomersloopIndicatorColor(
+		FantisFactoryCore::IndicatorLinearRgb{ Snap->ActiveColor.R, Snap->ActiveColor.G, Snap->ActiveColor.B },
+		bIsSlooped,
+		false,
+		LiveStatus);
+	const FantisFactoryCore::IndicatorLinearRgb CrystalRgb = FantisFactoryCore::ResolveSomersloopIndicatorColor(
+		FantisFactoryCore::IndicatorLinearRgb{ Snap->CrystalColor.R, Snap->CrystalColor.G, Snap->CrystalColor.B },
+		bIsSlooped,
+		true,
+		LiveStatus);
+	const FLinearColor DesiredActiveColor(ActiveRgb.R, ActiveRgb.G, ActiveRgb.B, Snap->ActiveColor.A);
+	const FLinearColor DesiredCrystalColor(CrystalRgb.R, CrystalRgb.G, CrystalRgb.B, Snap->CrystalColor.A);
+
 	const bool bChanged =
 		IndComp->mStateNoneData.FlashingPattern != DesiredNone
 		|| IndComp->mStateActiveData.FlashingPattern != DesiredActive
 		|| IndComp->mStateActiveWithCrystalData.FlashingPattern != DesiredCrystal
 		|| IndComp->mStateErrorData.FlashingPattern != DesiredError
-		|| IndComp->mStateStandbyData.FlashingPattern != DesiredStandby;
+		|| IndComp->mStateStandbyData.FlashingPattern != DesiredStandby
+		|| !IndComp->mStateActiveData.mColor.Equals(DesiredActiveColor, 0.002f)
+		|| !IndComp->mStateActiveWithCrystalData.mColor.Equals(DesiredCrystalColor, 0.002f);
 
 	if (bChanged)
 	{
@@ -18218,6 +19030,8 @@ void FFantisVisualPatcher::ApplyPhotosensitiveFlashingToIndicator(UFGProductionI
 		IndComp->mStateActiveWithCrystalData.FlashingPattern = DesiredCrystal;
 		IndComp->mStateErrorData.FlashingPattern = DesiredError;
 		IndComp->mStateStandbyData.FlashingPattern = DesiredStandby;
+		IndComp->mStateActiveData.mColor = DesiredActiveColor;
+		IndComp->mStateActiveWithCrystalData.mColor = DesiredCrystalColor;
 
 		const int32 RequiredCustomDataFloats = FMath::Max<int32>(4, static_cast<int32>(IndComp->GetNumCustomDataFloats()));
 		if (IndComp->IsRegistered()
@@ -18233,7 +19047,7 @@ void FFantisVisualPatcher::ApplyPhotosensitiveFlashingToIndicator(UFGProductionI
 		}
 	}
 
-	if (!GPhotosensitiveModeEnabled)
+	if (!GPhotosensitiveModeEnabled && !bIsSlooped)
 	{
 		GIndicatorFlashSnapshots.Remove(IndComp);
 	}
@@ -18386,6 +19200,7 @@ void FFantisVisualPatcher::SetPhotosensitiveModeEnabled(const bool bEnable)
 
 	SyncPhotosensitivePostProcess();
 	SyncAllProductionIndicatorFlashing();
+	SyncAllFactorySomersloopVisuals();
 	SyncAllWeaponMuzzleFlashes();
 
 	if (bChanged)
@@ -19433,6 +20248,12 @@ bool FFantisVisualPatcher::PatchStaticMeshComponent(UStaticMeshComponent* SMC, c
 		UStaticMesh* TargetMesh = Resolved.bPatchTradingPostStages
 			? ResolveTradingPostStageMeshFromVanillaName(MeshName, NewMesh)
 			: NewMesh;
+#if !UE_SERVER
+		if (!IsRunningDedicatedServer())
+		{
+			CopyAndFitAlienOverclockingSockets(CurrentMesh, TargetMesh, *Resolved.Id.ToString());
+		}
+#endif
 		SMC->SetStaticMesh(TargetMesh);
 		if (!IsRunningDedicatedServer())
 		{
@@ -19839,9 +20660,16 @@ int32 FFantisVisualPatcher::PatchLightweightInstances(AFGBuildable* BuildableCDO
 		const FString MeshName = Entry.StaticMesh->GetName();
 		if (MeshName.Equals(Resolved.PrimaryVanillaMeshName, ESearchCase::IgnoreCase))
 		{
-			Entry.StaticMesh = Resolved.bPatchTradingPostStages
+			UStaticMesh* TargetMesh = Resolved.bPatchTradingPostStages
 				? ResolveTradingPostStageMeshFromVanillaName(MeshName, Resolved.ReplacementMesh.Get())
 				: Resolved.ReplacementMesh.Get();
+#if !UE_SERVER
+			if (!IsRunningDedicatedServer())
+			{
+				CopyAndFitAlienOverclockingSockets(Entry.StaticMesh, TargetMesh, *Resolved.Id.ToString());
+			}
+#endif
+			Entry.StaticMesh = TargetMesh;
 			Entry.OverridenMaterials.Empty();
 			Entry.NumCustomDataFloats = FMath::Max(Entry.NumCustomDataFloats, static_cast<int32>(BuildableColorConstants::EColorDataIndices::CDI_LastPlusOne));
 			++PatchedCount;
@@ -20086,6 +20914,8 @@ void FFantisVisualPatcher::OnFactoryProductionEffectsStarted(AFGBuildableFactory
 	{
 		return;
 	}
+
+	SyncFactorySomersloopVisuals(Factory);
 
 	const FFantisResolvedOverride* Resolved = GRuntimeOverridesByClass.Find(Factory->GetClass());
 	static const FName kWaterWheelPumpId(TEXT("Stage3_WaterWheelPump"));
@@ -23394,9 +24224,13 @@ bool FFantisVisualPatcher::ApplyProductionIndicatorGlobalOverride()
 			TEXT("/Game/FactoryGame/Buildable/Factory/-Shared/ProductionIndicator/BP_ProductionIndicatorInstanced.BP_ProductionIndicatorInstanced_C")))
 	{
 		FFantisFactoryModule::KeepAssetAlive(IndicatorClass);
-		if (UStaticMeshComponent* IndicatorCDO = Cast<UStaticMeshComponent>(IndicatorClass->GetDefaultObject(true)))
+		if (UFGProductionIndicatorInstanceComponent* IndicatorCDO = Cast<UFGProductionIndicatorInstanceComponent>(IndicatorClass->GetDefaultObject(true)))
 		{
 			FFantisFactoryModule::KeepAssetAlive(IndicatorCDO);
+			// Crisp radiant White for Overclocked flame (with MI_FF_LanternIron_Unpainted / Brass, the metal cage stays unpainted!)
+			const FantisFactoryCore::IndicatorLinearRgb WhiteRgb =
+				FantisFactoryCore::ResolveSloopCoreStatusRgb(FantisFactoryCore::ESloopCoreStatus::OverclockedWhite);
+			IndicatorCDO->mStateActiveWithCrystalData.mColor = FLinearColor(WhiteRgb.R, WhiteRgb.G, WhiteRgb.B, 0.0f);
 			if (PatchIndicatorMeshComponent(IndicatorCDO, LanternMesh, false))
 			{
 				++PatchedCount;
@@ -23614,6 +24448,10 @@ void FFantisVisualPatcher::OnBuildableAfterBeginPlay(AFGBuildable* Buildable)
 		EnsurePioneerGloveReskinMaterials();
 		TrackCustomizationLocker(Locker);
 	}
+	if (AFGBuildableFactory* Factory = Cast<AFGBuildableFactory>(Buildable))
+	{
+		SyncFactorySomersloopVisuals(Factory);
+	}
 #endif
 }
 
@@ -23670,10 +24508,7 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 			{
 				PatchIndicatorMeshComponent(IndComp, LanternMesh, true);
 			}
-			if (GPhotosensitiveModeEnabled || GIndicatorFlashSnapshots.Contains(IndComp))
-			{
-				ApplyPhotosensitiveFlashingToIndicator(IndComp);
-			}
+			ApplyPhotosensitiveFlashingToIndicator(IndComp);
 		}
 	}
 #endif
@@ -30149,6 +30984,13 @@ bool FFantisVisualPatcher::ReadReservoirIndicatorData(const AFGBuildablePipeRese
 	OutFlowPct = 0.0f;
 	return false;
 }
+bool FFantisVisualPatcher::ReadFactorySloopStatusFlags(const AFGBuildableFactory*, bool& OutIsAlienOverclocked, bool& OutIsOverclocked, bool& OutProductivityMonitorEnabled)
+{
+	OutIsAlienOverclocked = false;
+	OutIsOverclocked = false;
+	OutProductivityMonitorEnabled = false;
+	return false;
+}
 void FFantisVisualPatcher::PatchProjectAssemblyVisuals(AFGProjectAssembly*) {}
 void FFantisVisualPatcher::RefreshSkyRunicCircles(UWorld*, const UFGGamePhase*) {}
 void FFantisVisualPatcher::TriggerSkyRuneImpactSurge(UWorld*, float) {}
@@ -30186,6 +31028,8 @@ void FFantisVisualPatcher::SetPhotosensitiveModeEnabled(bool) {}
 bool FFantisVisualPatcher::IsPhotosensitiveModeEnabled() { return false; }
 void FFantisVisualPatcher::ApplyPhotosensitiveFlashingToIndicator(UFGProductionIndicatorInstanceComponent*) {}
 void FFantisVisualPatcher::SyncAllProductionIndicatorFlashing() {}
+void FFantisVisualPatcher::SyncFactorySomersloopVisuals(AFGBuildableFactory*) {}
+void FFantisVisualPatcher::SyncAllFactorySomersloopVisuals() {}
 void FFantisVisualPatcher::ApplyPhotosensitiveToAmmoType(UFGAmmoType*) {}
 void FFantisVisualPatcher::SyncAllWeaponMuzzleFlashes() {}
 void FFantisVisualPatcher::SetPioneerOutfitConfig(int32, bool) {}

@@ -2711,6 +2711,26 @@
       }
     },
     {
+      "name": "MI_FF_LanternIron_Unpainted",
+      "dest_folder": "/FantisFactory/Shared/Materials",
+      "parent": "/FantisFactory/Materials/M_FF_WroughtIron",
+      "scalars": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintFinishInfluence": 0.0
+      }
+    },
+    {
+      "name": "MI_FF_LanternBrass_Unpainted",
+      "dest_folder": "/FantisFactory/Shared/Materials",
+      "parent": "/FantisFactory/Materials/M_FF_Brass",
+      "scalars": {
+        "PaintChannel": 0.0,
+        "PaintTintStrength": 0.0,
+        "PaintFinishInfluence": 0.0
+      }
+    },
+    {
       "name": "MI_FF_FantasyDoor_01",
       "dest_folder": "/FantisFactory/Shop/Materials",
       "texture_folder": "/FantisFactory/Shop/Materials/Textures",
@@ -24804,10 +24824,36 @@
       "lod_group": "SmallProp",
       "lightmap_res": 64,
       "materials": {
-        "M_FF_WroughtIron": "/FantisFactory/Materials/M_FF_WroughtIron",
-        "M_FF_Brass": "/FantisFactory/Materials/M_FF_Brass",
+        "M_FF_WroughtIron": "/FantisFactory/Shared/Materials/MI_FF_LanternIron_Unpainted",
+        "M_FF_Brass": "/FantisFactory/Shared/Materials/MI_FF_LanternBrass_Unpainted",
         "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass",
         "MI_FF_IndicatorFlame": "/FantisFactory/Shared/Materials/MI_FF_IndicatorFlame"
+      }
+    },
+    {
+      "name": "SM_FF_SloopArmillaryOuter",
+      "dest_folder": "/FantisFactory/Shared/Meshes",
+      "fbx": "assets/exports/shared/meshes/SM_FF_SloopArmillaryOuter.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_LanternBrass_Unpainted": "/FantisFactory/Shared/Materials/MI_FF_LanternBrass_Unpainted",
+        "MI_FF_LanternIron_Unpainted": "/FantisFactory/Shared/Materials/MI_FF_LanternIron_Unpainted",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow"
+      }
+    },
+    {
+      "name": "SM_FF_SloopArmillaryInner",
+      "dest_folder": "/FantisFactory/Shared/Meshes",
+      "fbx": "assets/exports/shared/meshes/SM_FF_SloopArmillaryInner.fbx",
+      "scale": 1.0,
+      "lod_group": "SmallProp",
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_LanternBrass_Unpainted": "/FantisFactory/Shared/Materials/MI_FF_LanternBrass_Unpainted",
+        "MI_FF_LanternIron_Unpainted": "/FantisFactory/Shared/Materials/MI_FF_LanternIron_Unpainted",
+        "MI_FF_AstralVioletGlow": "/FantisFactory/Materials/MI_FF_AstralVioletGlow"
       }
     },
     {

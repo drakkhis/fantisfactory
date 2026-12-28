@@ -877,4 +877,139 @@ struct FFantisFinaleVisualState
 	return bPhotosensitiveMode ? 0 : OriginalPattern;
 }
 
+struct IndicatorLinearRgb
+{
+	float R = 0.0f;
+	float G = 0.0f;
+	float B = 0.0f;
+};
+
+enum class ESloopCoreStatus : uint8_t
+{
+	NotRunningRed = 0,
+	NonOptimalYellow = 1,
+	RunningOptimalGreen = 2,
+	OverclockedWhite = 3,
+};
+
+[[nodiscard]] constexpr bool IsFactorySomerslooped(
+	float CurrentProductionBoost,
+	float PendingProductionBoost,
+	bool bIsAlienOverclocked) noexcept
+{
+	return bIsAlienOverclocked
+		|| CurrentProductionBoost > 1.001f
+		|| PendingProductionBoost > 1.001f;
+}
+
+[[nodiscard]] inline float ComputeFactoryAnimSpeedScale(
+	float CurrentPotential,
+	float CurrentProductionBoost,
+	bool bPhotosensitiveMode) noexcept
+{
+	const float ClampedPot = std::clamp(CurrentPotential, 0.01f, 2.50f);
+	const float PotScale = std::pow(ClampedPot, 0.55f);
+	const float BoostExtra = std::clamp(CurrentProductionBoost - 1.0f, 0.0f, 1.5f);
+	const float BoostScale = 1.0f + 0.70f * BoostExtra;
+	const float Raw = std::clamp(PotScale * BoostScale, 0.35f, 2.55f);
+	return bPhotosensitiveMode ? std::min(Raw, 1.25f) : Raw;
+}
+
+[[nodiscard]] constexpr ESloopCoreStatus ClassifySloopCoreStatus(
+	bool bHasPower,
+	bool bIsPaused,
+	bool bIsProducing,
+	bool bIsStandby,
+	bool bIsErrorOrNone,
+	bool bIsOverclocked,
+	float CurrentPotential,
+	bool bProductivityMonitorEnabled,
+	float Productivity) noexcept
+{
+	if (!bHasPower || bIsPaused || bIsErrorOrNone)
+	{
+		return ESloopCoreStatus::NotRunningRed;
+	}
+	if (bIsStandby || !bIsProducing)
+	{
+		return ESloopCoreStatus::NonOptimalYellow;
+	}
+	if (bProductivityMonitorEnabled && Productivity > 0.001f && Productivity < 0.95f)
+	{
+		return ESloopCoreStatus::NonOptimalYellow;
+	}
+	if (bIsOverclocked || CurrentPotential > 1.001f)
+	{
+		return ESloopCoreStatus::OverclockedWhite;
+	}
+	return ESloopCoreStatus::RunningOptimalGreen;
+}
+
+[[nodiscard]] constexpr IndicatorLinearRgb ResolveSloopCoreStatusRgb(ESloopCoreStatus Status) noexcept
+{
+	switch (Status)
+	{
+	case ESloopCoreStatus::NotRunningRed:
+		return IndicatorLinearRgb{ 1.00f, 0.05f, 0.02f };
+	case ESloopCoreStatus::NonOptimalYellow:
+		return IndicatorLinearRgb{ 1.00f, 0.85f, 0.04f };
+	case ESloopCoreStatus::OverclockedWhite:
+		return IndicatorLinearRgb{ 0.95f, 0.98f, 1.00f };
+	case ESloopCoreStatus::RunningOptimalGreen:
+	default:
+		return IndicatorLinearRgb{ 0.05f, 1.00f, 0.16f };
+	}
+}
+
+[[nodiscard]] constexpr IndicatorLinearRgb ResolveSomersloopIndicatorColor(
+	IndicatorLinearRgb Original,
+	bool bIsSlooped,
+	bool bWithPowerShard,
+	ESloopCoreStatus LiveStatus = ESloopCoreStatus::RunningOptimalGreen) noexcept
+{
+	if (bIsSlooped && LiveStatus == ESloopCoreStatus::NonOptimalYellow)
+	{
+		return ResolveSloopCoreStatusRgb(ESloopCoreStatus::NonOptimalYellow);
+	}
+	if (bWithPowerShard)
+	{
+		return ResolveSloopCoreStatusRgb(ESloopCoreStatus::OverclockedWhite);
+	}
+	return Original;
+}
+
+[[nodiscard]] constexpr float ComputeSloopArmillaryEmissive(
+	bool bIsProducing,
+	float ProductionBoost,
+	bool bPhotosensitiveMode) noexcept
+{
+	const float Raw = bIsProducing
+		? (16.0f + 5.0f * std::clamp(ProductionBoost - 1.0f, 0.0f, 1.5f))
+		: 7.5f;
+	return ComputePhotosensitiveEmissive(Raw, 3.5f, bPhotosensitiveMode);
+}
+
+[[nodiscard]] constexpr float ComputeSloopCoreEmissive(
+	ESloopCoreStatus Status,
+	bool bPhotosensitiveMode) noexcept
+{
+	float Raw = 18.0f;
+	switch (Status)
+	{
+	case ESloopCoreStatus::OverclockedWhite:
+		Raw = 22.0f;
+		break;
+	case ESloopCoreStatus::RunningOptimalGreen:
+		Raw = 18.0f;
+		break;
+	case ESloopCoreStatus::NonOptimalYellow:
+		Raw = 15.0f;
+		break;
+	case ESloopCoreStatus::NotRunningRed:
+		Raw = 13.0f;
+		break;
+	}
+	return ComputePhotosensitiveEmissive(Raw, 4.0f, bPhotosensitiveMode);
+}
+
 } // namespace FantisFactoryCore

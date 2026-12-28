@@ -1,5 +1,29 @@
 # FantisFactory Changelog
 
+## [0.9.18] - 2026-12-28 (Beta)
+
+### ⚡ TL;DR (Plain English)
+- **Spinning Arcane Armillary Sphere on Somerslooped machines:** Slotting a Somersloop into any production machine now wraps its Indicator Lantern (Flame Cage) in a counter-rotating brass & violet-rune Armillary Sphere with swirling purple arcane particles in the middle so slooped machines are impossible to miss (even when idle).
+- **Fixed red metal Flame Cages & clearer Status Flames:** The metal lantern cage and post now always stay dark wrought iron & brass—only the 3D flame inside changes color (**Green** = running optimal, **White** = Overclocked with Power Shards, **Yellow** = standby or running below 95% efficiency, **Red** = no power / paused / error).
+- **Restored Somersloop sparks & faster moving parts:** Restored vanilla Somersloop energy effects across all 10 boostable machines and scaled animated machine gears, wheels, and presses to spin faster with Overclocking and Somersloops *(capped smoothly in Photosensitive Mode)*.
+- **Distinct Sky Dragon roars (`FantisFactoryMedia v1.2.8`):** Replaced the Sky Dragon roar sound effects with deep, unmistakable dragon growls so they no longer sound like the Power Cut alarm.
+
+### 📜 Full Details
+#### Somersloop Arcane Armillary Sphere, Center Niagara VFX, Unpainted Lantern Cage Fix & New Sky Dragon Roars
+- **Somersloop Arcane Armillary Sphere (`SM_FF_SloopArmillaryOuter`, `SM_FF_SloopArmillaryInner`):**
+  - Modeled and imported a `~2.04 m` outer-diameter hollow-center brass, wrought-iron, and glowing amethyst Armillary Sphere (`3,552` combined tris, zero Z-fighting, strictly `0` new base shaders — preserves `5` `ShaderMapHash`es) attached directly to each slooped machine's Gothic Flame Cage (`UFGProductionIndicatorInstanceComponent` at UE local `(0, -28, 250)` cm, with graceful fallback on machines without an indicator component).
+  - Outer shell rotates purely around local Z so its hollow south brass polar collar (`r_inner = 0.11 m`) orbits cleanly around the wrought-iron lamp post; inner crossed gimbal rings counter-rotate with gentle `±8°` precession clear of the roof, finial, and post, accelerating smoothly with production boost & clock speed and staying visible at idle so players can easily spot slooped machines.
+- **Swirling Center Arcane Particle Effects & Restored Vanilla `AOP_*` Sockets (`FantisVisualPatcher`):**
+  - Attached built-in vanilla Somersloop Niagara VFX directly inside the center of the Armillary Sphere around the Flame Cage (`NS_AO_FlameSparse` constant violet aura while slooped + `NS_AO_Sparks` lively arcane motes while producing, automatically suppressed in Photosensitive Mode and distance-culled beyond `180 m`).
+  - Added runtime `CopyAndFitAlienOverclockingSockets()` to copy and proportionally fit vanilla `AOP_*` sockets onto all 10 production-boostable FantisFactory machine meshes (`Smelter`, `Constructor`, `Assembler`, `Foundry`, `Manufacturer`, `Refinery`, `Blender`, `Particle Accelerator`, `Converter`, `Quantum Encoder`) before mesh replacement, restoring native Somersloop energy effects.
+  - Wired live boost/overclock updates via `SUBSCRIBE_UOBJECT_METHOD_AFTER` hooks on `AFGBuildableFactory` (`SetPendingProductionBoost`, `SetCurrentProductionBoost`, `OnRep_PendingProductionBoost`, `OnRep_CurrentProductionBoost`, `OnRep_IsAlienOverclocked`) plus game-thread mid-cycle removal cleanup and `AccessTransformers.ini` friendship.
+- **Global Lantern Metal Cage Fix & Pure Status Flame (`MI_FF_LanternIron_Unpainted`, `MI_FF_LanternBrass_Unpainted`, `FantisFactoryProgressionCore`):**
+  - Resolved a global Customizer bug where `SM_FF_IndicatorLantern`'s `M_FF_WroughtIron` / `M_FF_Brass` slots (`PaintChannel = 2.0`) read `UFGProductionIndicatorInstanceComponent`'s `PerInstanceCustomData[3]` (`Flame.B`) as `SecondaryColor.R`, turning the metal cage bright red whenever a machine was Overclocked or Slooped. Assigned two zero-shader unpainted Material Instances (`PaintChannel = 0.0`, `PaintTintStrength = 0.0`, `PaintFinishInfluence = 0.0`) to `SM_FF_IndicatorLantern` and the Armillary Sphere.
+  - Standardized the 3D lantern flame inside the cage strictly to machine status colors: **Green** (running optimal), **White** (Overclocked with Power Shards), **Yellow** (standby / not producing / `< 95%` efficiency when productivity monitoring is active), and **Red** (no power / paused / error).
+  - Scaled all factory animated parts in `TickVisualAnimations` smoothly via accumulated `AnimPhase` using `ComputeFactoryAnimSpeedScale()` (with full pure-C++20 unit test coverage in `test_progression_core.cpp`).
+- **Sky Dragon Roar SFX Overhaul (`FantisFactoryMedia v1.2.8`):**
+  - Replaced `SW_FF_Dragon_Roar_01` and `SW_FF_Dragon_Roar_02` with deeper, distinct dragon growl audio (`ANIMAL_Dragon_Growl_03` / `ANIMAL_Dragon_Growl_04`, `0` shaders) so ambient Sky Dragon roars are immediately distinguishable from the electrical Power Cut alarm.
+
 ## [0.9.17] - 2026-12-27 (Beta)
 
 ### ⚡ TL;DR (Plain English)

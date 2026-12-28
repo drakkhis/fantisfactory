@@ -120,6 +120,8 @@ public:
 	static void UninstallRuntimeHooks();
 	static void ApplyAllVisualOverrides();
 	static bool ReadReservoirIndicatorData(const class AFGBuildablePipeReservoir* Reservoir, float& OutContentPct, float& OutFlowPct);
+	static bool ReadFactorySloopStatusFlags(const AFGBuildableFactory* Factory, bool& OutIsAlienOverclocked, bool& OutIsOverclocked, bool& OutProductivityMonitorEnabled);
+	static void SyncFactorySomersloopVisuals(class AFGBuildableFactory* Factory);
 	static void PatchProjectAssemblyVisuals(AFGProjectAssembly* ProjectAssembly);
 	static void RefreshSkyRunicCircles(class UWorld* World, const UFGGamePhase* CurrentPhase);
 	static void TriggerSkyRuneImpactSurge(class UWorld* World, float DurationSec);
@@ -231,6 +233,7 @@ private:
 	static void OnFactoryProductionEffectsStarted(AFGBuildableFactory* Factory, bool bDidStartProducing);
 	static void ApplyPhotosensitiveFlashingToIndicator(UFGProductionIndicatorInstanceComponent* IndComp);
 	static void SyncAllProductionIndicatorFlashing();
+	static void SyncAllFactorySomersloopVisuals();
 	static void ApplyPhotosensitiveToAmmoType(UFGAmmoType* Ammo);
 	static void SyncAllWeaponMuzzleFlashes();
 };

@@ -632,6 +632,69 @@ int main()
 		static_assert(ResolveIndicatorFlashingPattern(2, true) == 0);
 	}
 
+	// Somersloop visual helpers (armillary status core, lantern crystal, gear speed scaling)
+	{
+		static_assert(!IsFactorySomerslooped(1.0f, 1.0f, false));
+		static_assert(IsFactorySomerslooped(1.25f, 1.0f, false));
+		static_assert(IsFactorySomerslooped(1.0f, 1.50f, false));
+		static_assert(IsFactorySomerslooped(1.0f, 1.0f, true));
+
+		// Gear/moving part speed curve
+		assert(std::fabs(ComputeFactoryAnimSpeedScale(1.0f, 1.0f, false) - 1.0f) < 1e-4f);
+		assert(ComputeFactoryAnimSpeedScale(2.5f, 1.0f, false) > 1.60f && ComputeFactoryAnimSpeedScale(2.5f, 1.0f, false) < 1.72f);
+		assert(std::fabs(ComputeFactoryAnimSpeedScale(1.0f, 2.0f, false) - 1.70f) < 1e-4f);
+		assert(std::fabs(ComputeFactoryAnimSpeedScale(2.5f, 2.0f, false) - 2.55f) < 1e-4f);
+		assert(std::fabs(ComputeFactoryAnimSpeedScale(2.5f, 2.0f, true) - 1.25f) < 1e-4f);
+		assert(ComputeFactoryAnimSpeedScale(0.0f, 0.5f, false) >= 0.35f);
+
+		// Lantern flame status colors (Green optimal / Yellow non-optimal / Red not running / White overclocked — never purple!)
+		constexpr IndicatorLinearRgb GreenOrig{ 0.0f, 1.0f, 0.0f };
+		constexpr IndicatorLinearRgb BlueOrig{ 0.15f, 0.255f, 0.75f };
+		constexpr IndicatorLinearRgb UnsloopedGreen = ResolveSomersloopIndicatorColor(GreenOrig, false, false);
+		static_assert(UnsloopedGreen.G == 1.0f && UnsloopedGreen.R == 0.0f);
+		constexpr IndicatorLinearRgb UnsloopedOverclockWhite = ResolveSomersloopIndicatorColor(BlueOrig, false, true);
+		static_assert(UnsloopedOverclockWhite.R >= 0.95f && UnsloopedOverclockWhite.G >= 0.95f && UnsloopedOverclockWhite.B == 1.0f);
+		constexpr IndicatorLinearRgb SloopedOptimalGreen = ResolveSomersloopIndicatorColor(GreenOrig, true, false, ESloopCoreStatus::RunningOptimalGreen);
+		static_assert(SloopedOptimalGreen.G == 1.0f && SloopedOptimalGreen.R == 0.0f && SloopedOptimalGreen.B == 0.0f);
+		constexpr IndicatorLinearRgb SloopedOverclockWhite = ResolveSomersloopIndicatorColor(BlueOrig, true, true, ESloopCoreStatus::OverclockedWhite);
+		static_assert(SloopedOverclockWhite.R >= 0.95f && SloopedOverclockWhite.G >= 0.95f && SloopedOverclockWhite.B == 1.0f);
+		constexpr IndicatorLinearRgb SloopedNonOptimalYellow = ResolveSomersloopIndicatorColor(GreenOrig, true, false, ESloopCoreStatus::NonOptimalYellow);
+		static_assert(SloopedNonOptimalYellow.R == 1.0f && SloopedNonOptimalYellow.G >= 0.80f && SloopedNonOptimalYellow.B < 0.1f);
+		constexpr IndicatorLinearRgb SloopedShardNonOptimalYellow = ResolveSomersloopIndicatorColor(BlueOrig, true, true, ESloopCoreStatus::NonOptimalYellow);
+		static_assert(SloopedShardNonOptimalYellow.R == 1.0f && SloopedShardNonOptimalYellow.G >= 0.80f && SloopedShardNonOptimalYellow.B < 0.1f);
+
+		// Armillary flame status classification (Red / Yellow / Green / White)
+		static_assert(ClassifySloopCoreStatus(false, false, false, false, false, false, 1.0f, false, 0.0f) == ESloopCoreStatus::NotRunningRed);
+		static_assert(ClassifySloopCoreStatus(true, true, false, true, false, false, 1.0f, false, 0.0f) == ESloopCoreStatus::NotRunningRed);
+		static_assert(ClassifySloopCoreStatus(true, false, false, false, true, false, 1.0f, false, 0.0f) == ESloopCoreStatus::NotRunningRed);
+		static_assert(ClassifySloopCoreStatus(true, false, false, true, false, false, 1.0f, false, 0.0f) == ESloopCoreStatus::NonOptimalYellow);
+		static_assert(ClassifySloopCoreStatus(true, false, true, false, false, false, 1.0f, true, 0.72f) == ESloopCoreStatus::NonOptimalYellow);
+		static_assert(ClassifySloopCoreStatus(true, false, true, false, false, true, 2.0f, true, 0.60f) == ESloopCoreStatus::NonOptimalYellow);
+		static_assert(ClassifySloopCoreStatus(true, false, true, false, false, false, 1.0f, false, 0.0f) == ESloopCoreStatus::RunningOptimalGreen);
+		static_assert(ClassifySloopCoreStatus(true, false, true, false, false, false, 1.0f, true, 0.98f) == ESloopCoreStatus::RunningOptimalGreen);
+		static_assert(ClassifySloopCoreStatus(true, false, true, false, false, true, 2.0f, true, 0.99f) == ESloopCoreStatus::OverclockedWhite);
+		static_assert(ClassifySloopCoreStatus(true, false, true, false, false, false, 1.5f, false, 0.0f) == ESloopCoreStatus::OverclockedWhite);
+
+		constexpr IndicatorLinearRgb RedRgb = ResolveSloopCoreStatusRgb(ESloopCoreStatus::NotRunningRed);
+		constexpr IndicatorLinearRgb YellowRgb = ResolveSloopCoreStatusRgb(ESloopCoreStatus::NonOptimalYellow);
+		constexpr IndicatorLinearRgb GreenRgb = ResolveSloopCoreStatusRgb(ESloopCoreStatus::RunningOptimalGreen);
+		constexpr IndicatorLinearRgb WhiteRgb = ResolveSloopCoreStatusRgb(ESloopCoreStatus::OverclockedWhite);
+		static_assert(RedRgb.R == 1.0f && RedRgb.G < 0.1f && RedRgb.B < 0.1f);
+		static_assert(YellowRgb.R == 1.0f && YellowRgb.G > 0.8f && YellowRgb.B < 0.1f);
+		static_assert(GreenRgb.R < 0.1f && GreenRgb.G == 1.0f && GreenRgb.B < 0.25f);
+		static_assert(WhiteRgb.R >= 0.95f && WhiteRgb.G >= 0.95f && WhiteRgb.B == 1.0f);
+
+		// Emissive caps (normal & photosensitive)
+		static_assert(ComputeSloopArmillaryEmissive(false, 2.0f, false) == 7.5f);
+		static_assert(ComputeSloopArmillaryEmissive(true, 2.0f, false) == 21.0f);
+		static_assert(ComputeSloopArmillaryEmissive(true, 2.0f, true) == 3.5f);
+		static_assert(ComputeSloopCoreEmissive(ESloopCoreStatus::OverclockedWhite, false) == 22.0f);
+		static_assert(ComputeSloopCoreEmissive(ESloopCoreStatus::RunningOptimalGreen, false) == 18.0f);
+		static_assert(ComputeSloopCoreEmissive(ESloopCoreStatus::NonOptimalYellow, false) == 15.0f);
+		static_assert(ComputeSloopCoreEmissive(ESloopCoreStatus::NotRunningRed, false) == 13.0f);
+		static_assert(ComputeSloopCoreEmissive(ESloopCoreStatus::OverclockedWhite, true) == 4.0f);
+	}
+
 	std::cout << "FantisFactory progression & narrative core tests passed (10 tiers, 50 pipeline steps).\n";
 	return 0;
 }
