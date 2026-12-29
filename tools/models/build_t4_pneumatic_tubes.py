@@ -8,16 +8,16 @@ Procedural Blender 5.3.0 generator for Tier 4 Aether-Vane Pneumatic Tubes & Stac
   3. SM_FF_PneumaticTubePole_01..04 + SM_FF_PneumaticTube_SupportHead (Build_PipeHyperSupport_C)
   4. SM_FF_PneumaticTubePole_Stackable (Build_HyperPoleStackable_C)
   5. SM_FF_CopperPipePole_Stackable    (Build_PipeSupportStackable_C)
-  6. SM_FF_PneumaticTube_Junction      (Build_HyperTubeJunction_C, 3-way 120-deg arms)
-  7. SM_FF_PneumaticTube_Branch        (Build_HypertubeTJunction_C, 0 / 180 / 270 deg arms)
+  6. SM_FF_PneumaticTube_Junction      (Build_HyperTubeJunction_C, Yaw=+90, 3-way 120-deg arms)
+  7. SM_FF_PneumaticTube_Branch        (Build_HypertubeTJunction_C, Yaw=0, 0 / 180 / 240 deg 120-deg Y-branch arms)
 
 Strict Invariants:
-  - Static meshes use shared M_FF_* and MI_FF_*Glow materials ONLY (never spline mats).
-  - All tubular bores remain open and unobstructed.
+  - Static meshes use shared M_FF_*, MI_FF_*Glow, and single-walled M_FF_ClearCisternGlass ONLY (never spline mats, zero new shaders).
+  - All tubular bores remain open and unobstructed with clear glass windows for NS_JunctionOutputSelection arrows.
   - All poly counts <= 5,000 tris.
 
 Run:
-  /usr/bin/blender --background --python-exit-code 1 --python tools/models/build_t4_pneumatic_tubes.py
+  /usr/bin/blender --background --python-exit-code 1 --python tools/models/build_t4_pneumatic_tubes.py [-- --only-junctions]
 """
 
 from __future__ import annotations
@@ -60,8 +60,19 @@ def _p(
     bevel: float = 0.0,
     smooth: bool = True,
     sharp_angle_deg: float = 40.0,
+    recalc_normals: bool = True,
 ) -> bpy.types.Object:
-    return mp.create_part(name, bm, mat, col, bevel_width=bevel, bevel_segments=1, smooth=smooth, sharp_angle_deg=sharp_angle_deg)
+    return mp.create_part(
+        name,
+        bm,
+        mat,
+        col,
+        bevel_width=bevel,
+        bevel_segments=1,
+        smooth=smooth,
+        sharp_angle_deg=sharp_angle_deg,
+        recalc_normals=recalc_normals,
+    )
 
 
 def _ensure_pneumatic_spline_preview_materials() -> tuple[bpy.types.Material, bpy.types.Material]:
@@ -425,15 +436,45 @@ def _add_rotated_tube_arm(
     ang_deg: float,
     mats: dict[str, bpy.types.Material],
     col: bpy.types.Collection,
+    entry_collar: bool = False,
 ) -> None:
-    """Hollow open cylindrical pneumatic branch arm centered at Z=0 extending from R=0.88 to R=2.56 along ang_deg."""
+    """Hollow clear-glass pneumatic branch arm centered at Z=0 extending from R=0.88 to R=2.60 along ang_deg."""
     copper = mats["M_FF_Copper"]
     brass = mats["M_FF_Brass"]
     gold = mats["M_FF_SunGold"]
+    glass = mats["M_FF_ClearCisternGlass"]
+    cyan = mats["MI_FF_ArcaneCyanGlow"]
     rot_m = Matrix.Rotation(math.radians(ang_deg), 4, "Z")
 
+    # Single-walled crystal-glass sleeve (recalc_normals=False so outward normals are preserved for M_FF_ClearCisternGlass)
+    bm_glass = mp.bm_open_cylinder((1.68, 0.0, 0.0), radius=0.745, depth=1.56, segments=20, axis="X")
+    bmesh.ops.transform(bm_glass, matrix=rot_m, verts=bm_glass.verts)
+    parts.append(
+        _p(
+            f"{tag}_GlassBarrel",
+            bm_glass,
+            glass,
+            col,
+            bevel=0.0,
+            smooth=True,
+            sharp_angle_deg=45.0,
+            recalc_normals=False,
+        )
+    )
+
+    # 4 slim diagonal longitudinal copper spine ribs at 45/135/225/315 deg (leaving top/bottom/sides wide open!)
+    for ra_deg in (45.0, 135.0, 225.0, 315.0):
+        ra = math.radians(ra_deg)
+        bm_rib = mp.bm_box(
+            (1.68, 0.768 * math.cos(ra), 0.768 * math.sin(ra)),
+            (1.54, 0.055, 0.055),
+            (ra_deg, 0.0, 0.0),
+        )
+        bmesh.ops.transform(bm_rib, matrix=rot_m, verts=bm_rib.verts)
+        parts.append(_p(f"{tag}_Rib_{int(ra_deg)}", bm_rib, copper, col, bevel=0.008, smooth=False))
+
     for sub, r_mid, length, r_out, r_in, mat in (
-        ("Barrel", 1.68, 1.56, 0.80, 0.72, copper),
+        ("InnerCollar", 0.96, 0.14, 0.84, 0.72, brass),
         ("Flange", 2.49, 0.18, 0.90, 0.72, brass),
         ("Lip", 2.57, 0.06, 0.86, 0.72, gold),
     ):
@@ -441,30 +482,52 @@ def _add_rotated_tube_arm(
         bmesh.ops.transform(bm, matrix=rot_m, verts=bm.verts)
         parts.append(_p(f"{tag}_{sub}", bm, mat, col, 0.0, sharp_angle_deg=45.0))
 
+    if entry_collar:
+        bm_ec = mp.bm_tube_ring((2.24, 0.0, 0.0), 0.88, 0.76, 0.12, 20, "X")
+        bmesh.ops.transform(bm_ec, matrix=rot_m, verts=bm_ec.verts)
+        parts.append(_p(f"{tag}_EntryCollar", bm_ec, gold, col, 0.0, sharp_angle_deg=45.0))
+        for side_idx, sy in enumerate((-0.89, +0.89)):
+            bm_pip = mp.bm_box((2.24, sy, 0.0), (0.08, 0.08, 0.08))
+            bmesh.ops.transform(bm_pip, matrix=rot_m, verts=bm_pip.verts)
+            parts.append(_p(f"{tag}_EntryPip_{side_idx}", bm_pip, cyan, col, 0.006, smooth=False))
+
 
 def _make_junction_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
-    """3-way 120-deg Y-Junction matching SM_HyperTubeJunction_01 (arms at 0, 120, 240 deg, open interior)."""
+    """3-way 120-deg Y-Junction matching SM_HyperTubeJunction_01 (Yaw=+90, Blender arms at 0, 120, 240 deg, clear glass view)."""
     basalt = mats["M_FF_DarkBasalt"]
     iron = mats["M_FF_WroughtIron"]
     brass = mats["M_FF_Brass"]
     gold = mats["M_FF_SunGold"]
     cyan = mats["MI_FF_ArcaneCyanGlow"]
+    glass = mats["M_FF_ClearCisternGlass"]
     parts: list[bpy.types.Object] = []
 
-    # Open Floor & Ceiling Switch Caps (leaving |Z| < 0.74m completely clear between the 3 open bores!)
-    parts.append(_p("J3_FloorPlinth", mp.bm_cylinder((0.0, 0.0, -0.92), 1.32, 0.30, 12, "Z"), basalt, col, 0.02))
-    parts.append(_p("J3_RoofDeck", mp.bm_cylinder((0.0, 0.0, +0.86), 1.32, 0.24, 12, "Z"), iron, col, 0.02))
-    parts.append(_p("J3_RoofCupola", mp.bm_cylinder((0.0, 0.0, +1.01), 0.76, 0.12, 12, "Z", radius2=0.52), brass, col, 0.01))
-    parts.append(_p("J3_BeaconGem", mp.bm_cylinder((0.0, 0.0, +1.04), 0.22, 0.10, 8, "Z"), cyan, col))
+    # Open Floor Plinth & Open Ring Roof Crown with clear crystal-glass skylight (leaving |Z| < 0.74m completely clear!)
+    parts.append(_p("J3_FloorPlinth", mp.bm_cylinder((0.0, 0.0, -0.92), 1.32, 0.26, 12, "Z"), basalt, col, 0.02))
+    parts.append(_p("J3_CrownRing", mp.bm_tube_ring((0.0, 0.0, +0.86), 1.32, 0.86, 0.20, 12, "Z"), iron, col, 0.015))
+    parts.append(_p("J3_SkylightBezel", mp.bm_tube_ring((0.0, 0.0, +0.96), 0.94, 0.80, 0.08, 12, "Z"), gold, col, 0.008))
+    parts.append(
+        _p(
+            "J3_SkylightGlass",
+            mp.bm_planar_disc((0.0, 0.0, +0.92), 0.84, segments=16, rings=2, axis="Z"),
+            glass,
+            col,
+            bevel=0.0,
+            smooth=True,
+            recalc_normals=False,
+        )
+    )
 
-    # 3 Perimeter Structural Pilasters strictly BETWEEN arms at 60, 180, 300 deg (outside bore radii!)
+    # 3 Perimeter Structural Pilasters + Arcane Cyan Crown Jewels strictly BETWEEN arms at 60, 180, 300 deg
     for idx, pd in enumerate((60.0, 180.0, 300.0)):
         th = math.radians(pd)
         px, py = 1.12 * math.cos(th), 1.12 * math.sin(th)
         parts.append(_p(f"J3_Pilaster_{idx}", mp.bm_box((px, py, 0.0), (0.34, 0.42, 1.72), (0.0, 0.0, pd)), iron, col, 0.015))
         parts.append(_p(f"J3_PilBand_{idx}", mp.bm_box((px, py, 0.0), (0.38, 0.46, 0.20), (0.0, 0.0, pd)), gold, col, 0.01))
+        jx, jy = 1.10 * math.cos(th), 1.10 * math.sin(th)
+        parts.append(_p(f"J3_CrownGem_{idx}", mp.bm_cylinder((jx, jy, +1.01), 0.11, 0.08, 8, "Z"), cyan, col))
 
-    # Open Barrel Crown Shroud connecting upper/lower rings around bores (outer ring R=0.92..1.16, Z=-0.76..+0.76)
+    # Upper & lower frame rings around bores
     parts.append(_p("J3_RingTop", mp.bm_tube_ring((0.0, 0.0, +0.76), 1.24, 0.88, 0.14, 20, "Z"), gold, col))
     parts.append(_p("J3_RingBot", mp.bm_tube_ring((0.0, 0.0, -0.76), 1.24, 0.88, 0.14, 20, "Z"), brass, col))
 
@@ -474,30 +537,48 @@ def _make_junction_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Col
 
 
 def _make_branch_parts(mats: dict[str, bpy.types.Material], col: bpy.types.Collection) -> list[bpy.types.Object]:
-    """T-Branch matching SM_HyperJunction_02 mounted w/ Yaw=+90 deg (arms along Blender 90, 270, 0 deg)."""
+    """One-way 120-deg Y-Branch matching SM_HyperJunction_02 mounted at Yaw=0 deg (Blender arms at 0, 180, 240 deg)."""
     basalt = mats["M_FF_DarkBasalt"]
     iron = mats["M_FF_WroughtIron"]
     brass = mats["M_FF_Brass"]
     gold = mats["M_FF_SunGold"]
     cyan = mats["MI_FF_ArcaneCyanGlow"]
+    glass = mats["M_FF_ClearCisternGlass"]
     parts: list[bpy.types.Object] = []
 
-    parts.append(_p("JB_FloorPlinth", mp.bm_cylinder((0.0, 0.0, -0.92), 1.28, 0.30, 12, "Z"), basalt, col, 0.02))
-    parts.append(_p("JB_RoofDeck", mp.bm_cylinder((0.0, 0.0, +0.86), 1.28, 0.24, 12, "Z"), iron, col, 0.02))
-    parts.append(_p("JB_DivVane", mp.bm_box((+0.10, 0.0, +1.01), (0.24, 0.96, 0.14)), gold, col, 0.01))
-    parts.append(_p("JB_BeaconGem", mp.bm_cylinder((0.0, 0.0, +1.04), 0.20, 0.10, 8, "Z"), cyan, col))
+    # Open Floor Plinth & Open Ring Roof Crown with clear crystal-glass skylight (centered at (0, -0.05))
+    parts.append(_p("JB_FloorPlinth", mp.bm_cylinder((0.0, -0.05, -0.92), 1.18, 0.26, 12, "Z"), basalt, col, 0.02))
+    parts.append(_p("JB_CrownRing", mp.bm_tube_ring((0.0, -0.05, +0.86), 1.20, 0.82, 0.20, 12, "Z"), iron, col, 0.015))
+    parts.append(_p("JB_SkylightBezel", mp.bm_tube_ring((0.0, -0.05, +0.96), 0.90, 0.76, 0.08, 12, "Z"), gold, col, 0.008))
+    parts.append(
+        _p(
+            "JB_SkylightGlass",
+            mp.bm_planar_disc((0.0, -0.05, +0.92), 0.80, segments=16, rings=2, axis="Z"),
+            glass,
+            col,
+            bevel=0.0,
+            smooth=True,
+            recalc_normals=False,
+        )
+    )
 
-    # Solid curved rear bastion backing -X wall (at X = -0.92, safely outside Y and +X bores!)
-    parts.append(_p("JB_BackWall", mp.bm_box((-0.92, 0.0, 0.0), (0.24, 1.76, 1.72)), iron, col, 0.015))
-    parts.append(_p("JB_BackTrim", mp.bm_box((-1.01, 0.0, 0.0), (0.10, 1.54, 0.26)), brass, col, 0.01))
-    for sy in (-0.90, +0.90):
-        parts.append(_p(f"JB_CornerPil_{sy:.1f}", mp.bm_box((+0.82, sy, 0.0), (0.30, 0.30, 1.72)), iron, col, 0.015))
+    # Diegetic one-way Y-fork directional chevron emblem on the +X entry outer rim (proud at Z=+1.02, clear of skylight)
+    parts.append(_p("JB_EntryRimPip", mp.bm_cylinder((+0.98, -0.05, +1.01), 0.10, 0.08, 8, "Z"), cyan, col))
+    parts.append(_p("JB_DirChev_N", mp.bm_box((+0.92, +0.16, +1.02), (0.30, 0.07, 0.06), (0.0, 0.0, +25.0)), gold, col, 0.006))
+    parts.append(_p("JB_DirChev_S", mp.bm_box((+0.92, -0.26, +1.02), (0.30, 0.07, 0.06), (0.0, 0.0, -25.0)), gold, col, 0.006))
 
-    parts.append(_p("JB_RingTop", mp.bm_tube_ring((0.0, 0.0, +0.76), 1.20, 0.88, 0.14, 20, "Z"), gold, col))
-    parts.append(_p("JB_RingBot", mp.bm_tube_ring((0.0, 0.0, -0.76), 1.20, 0.88, 0.14, 20, "Z"), brass, col))
+    # Perimeter structural pilasters strictly outside all three bores (Y_max <= +1.04m matching vanilla +1.052m!)
+    parts.append(_p("JB_NorthBastion", mp.bm_box((0.0, +0.90, 0.0), (1.40, 0.24, 1.72)), iron, col, 0.015))
+    parts.append(_p("JB_NorthTrim", mp.bm_box((0.0, +1.00, 0.0), (1.10, 0.08, 0.24)), brass, col, 0.01))
+    parts.append(_p("JB_ObtusePil", mp.bm_box((+0.58, -1.00, 0.0), (0.28, 0.34, 1.72), (0.0, 0.0, 300.0)), iron, col, 0.015))
+    parts.append(_p("JB_ObtuseBand", mp.bm_box((+0.58, -1.00, 0.0), (0.32, 0.38, 0.20), (0.0, 0.0, 300.0)), gold, col, 0.01))
 
-    for idx, ang in enumerate((90.0, 270.0, 0.0)):
-        _add_rotated_tube_arm(parts, f"JB_Arm_{idx}", ang, mats, col)
+    parts.append(_p("JB_RingTop", mp.bm_tube_ring((0.0, -0.05, +0.76), 1.14, 0.84, 0.14, 20, "Z"), gold, col))
+    parts.append(_p("JB_RingBot", mp.bm_tube_ring((0.0, -0.05, -0.76), 1.14, 0.84, 0.14, 20, "Z"), brass, col))
+
+    _add_rotated_tube_arm(parts, "JB_Arm_0", 0.0, mats, col, entry_collar=True)
+    _add_rotated_tube_arm(parts, "JB_Arm_1", 180.0, mats, col)
+    _add_rotated_tube_arm(parts, "JB_Arm_2", 240.0, mats, col)
     return parts
 
 
@@ -515,6 +596,7 @@ def _export_static(
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     col = toolkit._get_or_create_collection("Export_Model")
     mats = mp.ensure_t4_materials()
+    mats.update(mp.ensure_cistern_fluid_materials())
     parts = builder(mats, col)
     i256 = (ICON_DIR / f"{icon_name}_256.png") if icon_name else None
     i512 = (ICON_DIR / f"{icon_name}_512.png") if icon_name else None
@@ -574,67 +656,69 @@ def _render_composite_tube_support() -> None:
 
 
 def main() -> int:
-    build_pneumatic_tube_spline()
+    only_junctions = "--only-junctions" in sys.argv
+    if not only_junctions:
+        build_pneumatic_tube_spline()
 
-    _export_static(
-        "SM_FF_PneumaticTube_Intake",
-        _make_intake_parts,
-        [("UCX_SM_FF_PneumaticTube_Intake_01", (0.0, 0.0, 1.15), (1.45, 2.15, 2.35))],
-        Vector((4.2, -4.4, 3.0)),
-        Vector((0.0, 0.0, 1.15)),
-        sockets=[("VFX_Socket_01", (-0.732, 0.0, 1.056))],
-        icon_name="T_Icon_PneumaticTubeIntake",
-        qa_name="SM_FF_PneumaticTube_Intake",
-    )
-
-    for pole_name, h_m in (
-        ("SM_FF_PneumaticTubePole_01", 0.74),
-        ("SM_FF_PneumaticTubePole_02", 1.72),
-        ("SM_FF_PneumaticTubePole_03", 2.73),
-        ("SM_FF_PneumaticTubePole_04", 3.71),
-    ):
         _export_static(
-            pole_name,
-            lambda m, c, hh=h_m: _make_tube_pole_parts(hh, m, c),
-            [(f"UCX_{pole_name}_01", (0.0, 0.0, h_m * 0.5), (0.64, 0.64, h_m))],
-            Vector((4.0, -4.0, h_m + 1.2)),
-            Vector((0.0, 0.0, h_m * 0.5)),
+            "SM_FF_PneumaticTube_Intake",
+            _make_intake_parts,
+            [("UCX_SM_FF_PneumaticTube_Intake_01", (0.0, 0.0, 1.15), (1.45, 2.15, 2.35))],
+            Vector((4.2, -4.4, 3.0)),
+            Vector((0.0, 0.0, 1.15)),
+            sockets=[("VFX_Socket_01", (-0.732, 0.0, 1.056))],
+            icon_name="T_Icon_PneumaticTubeIntake",
+            qa_name="SM_FF_PneumaticTube_Intake",
         )
-    _export_static(
-        "SM_FF_PneumaticTube_SupportHead",
-        _make_tube_support_head_parts,
-        [("UCX_SM_FF_PneumaticTube_SupportHead_01", (0.0, 0.0, 1.00), (0.72, 1.98, 2.00))],
-        Vector((3.2, -3.2, 2.2)),
-        Vector((0.0, 0.0, 1.00)),
-    )
-    _render_composite_tube_support()
 
-    _export_static(
-        "SM_FF_PneumaticTubePole_Stackable",
-        lambda m, c: _make_stackable_frame_parts(m, c, half_x=0.58, top_z=4.82, is_tube=True),
-        [
-            ("UCX_SM_FF_PneumaticTubePole_Stackable_Left", (0.0, -1.04, 2.41), (1.04, 0.34, 4.82)),
-            ("UCX_SM_FF_PneumaticTubePole_Stackable_Right", (0.0, +1.04, 2.41), (1.04, 0.34, 4.82)),
-            ("UCX_SM_FF_PneumaticTubePole_Stackable_Top", (0.0, 0.0, 4.66), (0.86, 2.12, 0.32)),
-        ],
-        Vector((5.8, -6.2, 4.4)),
-        Vector((0.0, 0.0, 2.35)),
-        icon_name="T_Icon_PneumaticTubeStackable",
-        qa_name="SM_FF_PneumaticTubePole_Stackable",
-    )
-    _export_static(
-        "SM_FF_CopperPipePole_Stackable",
-        lambda m, c: _make_stackable_frame_parts(m, c, half_x=0.45, top_z=4.75, is_tube=False),
-        [
-            ("UCX_SM_FF_CopperPipePole_Stackable_Left", (0.0, -1.04, 2.375), (0.82, 0.34, 4.75)),
-            ("UCX_SM_FF_CopperPipePole_Stackable_Right", (0.0, +1.04, 2.375), (0.82, 0.34, 4.75)),
-            ("UCX_SM_FF_CopperPipePole_Stackable_Top", (0.0, 0.0, 4.59), (0.72, 2.12, 0.32)),
-        ],
-        Vector((5.8, -6.2, 4.4)),
-        Vector((0.0, 0.0, 2.30)),
-        icon_name="T_Icon_CopperPipeStackable",
-        qa_name="SM_FF_CopperPipePole_Stackable",
-    )
+        for pole_name, h_m in (
+            ("SM_FF_PneumaticTubePole_01", 0.74),
+            ("SM_FF_PneumaticTubePole_02", 1.72),
+            ("SM_FF_PneumaticTubePole_03", 2.73),
+            ("SM_FF_PneumaticTubePole_04", 3.71),
+        ):
+            _export_static(
+                pole_name,
+                lambda m, c, hh=h_m: _make_tube_pole_parts(hh, m, c),
+                [(f"UCX_{pole_name}_01", (0.0, 0.0, h_m * 0.5), (0.64, 0.64, h_m))],
+                Vector((4.0, -4.0, h_m + 1.2)),
+                Vector((0.0, 0.0, h_m * 0.5)),
+            )
+        _export_static(
+            "SM_FF_PneumaticTube_SupportHead",
+            _make_tube_support_head_parts,
+            [("UCX_SM_FF_PneumaticTube_SupportHead_01", (0.0, 0.0, 1.00), (0.72, 1.98, 2.00))],
+            Vector((3.2, -3.2, 2.2)),
+            Vector((0.0, 0.0, 1.00)),
+        )
+        _render_composite_tube_support()
+
+        _export_static(
+            "SM_FF_PneumaticTubePole_Stackable",
+            lambda m, c: _make_stackable_frame_parts(m, c, half_x=0.58, top_z=4.82, is_tube=True),
+            [
+                ("UCX_SM_FF_PneumaticTubePole_Stackable_Left", (0.0, -1.04, 2.41), (1.04, 0.34, 4.82)),
+                ("UCX_SM_FF_PneumaticTubePole_Stackable_Right", (0.0, +1.04, 2.41), (1.04, 0.34, 4.82)),
+                ("UCX_SM_FF_PneumaticTubePole_Stackable_Top", (0.0, 0.0, 4.66), (0.86, 2.12, 0.32)),
+            ],
+            Vector((5.8, -6.2, 4.4)),
+            Vector((0.0, 0.0, 2.35)),
+            icon_name="T_Icon_PneumaticTubeStackable",
+            qa_name="SM_FF_PneumaticTubePole_Stackable",
+        )
+        _export_static(
+            "SM_FF_CopperPipePole_Stackable",
+            lambda m, c: _make_stackable_frame_parts(m, c, half_x=0.45, top_z=4.75, is_tube=False),
+            [
+                ("UCX_SM_FF_CopperPipePole_Stackable_Left", (0.0, -1.04, 2.375), (0.82, 0.34, 4.75)),
+                ("UCX_SM_FF_CopperPipePole_Stackable_Right", (0.0, +1.04, 2.375), (0.82, 0.34, 4.75)),
+                ("UCX_SM_FF_CopperPipePole_Stackable_Top", (0.0, 0.0, 4.59), (0.72, 2.12, 0.32)),
+            ],
+            Vector((5.8, -6.2, 4.4)),
+            Vector((0.0, 0.0, 2.30)),
+            icon_name="T_Icon_CopperPipeStackable",
+            qa_name="SM_FF_CopperPipePole_Stackable",
+        )
     _export_static(
         "SM_FF_PneumaticTube_Junction",
         _make_junction_parts,
@@ -648,11 +732,11 @@ def main() -> int:
         "SM_FF_PneumaticTube_Branch",
         _make_branch_parts,
         [
-            ("UCX_SM_FF_PneumaticTube_Branch_Run", (0.0, 0.0, 0.0), (1.90, 5.10, 2.05)),
-            ("UCX_SM_FF_PneumaticTube_Branch_Side", (+1.65, 0.0, 0.0), (1.80, 1.90, 2.05)),
+            ("UCX_SM_FF_PneumaticTube_Branch_Trunk", (0.0, 0.0, 0.0), (5.20, 1.90, 2.05)),
+            ("UCX_SM_FF_PneumaticTube_Branch_Spur", (-1.10, -1.65, 0.0), (2.10, 2.10, 2.05)),
         ],
-        Vector((6.4, -6.8, 5.0)),
-        Vector((+0.5, 0.0, 0.0)),
+        Vector((5.2, -6.6, 5.2)),
+        Vector((-0.25, -0.45, 0.0)),
         icon_name="T_Icon_PneumaticTubeBranch",
         qa_name="SM_FF_PneumaticTube_Branch",
     )

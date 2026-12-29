@@ -5344,11 +5344,11 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		  TEXT("Build_PipeSupportStackable") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperJunction/Build_HyperTubeJunction.Build_HyperTubeJunction_C"),
 		  TEXT("Pneumatic 3-Way Junction"),
-		  TEXT("Symmetrical three-way cast-brass pneumatic diverter routing transit tubes at 120-degree branches."),
+		  TEXT("Symmetrical three-way crystal-glass and brass pneumatic junction routing transit tubes in all directions. Press [E] while approaching to cycle travel direction."),
 		  TEXT("Build_HyperTubeJunction") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperTJunction/Build_HypertubeTJunction.Build_HypertubeTJunction_C"),
 		  TEXT("Pneumatic Branch Manifold"),
-		  TEXT("Orthogonal brass-and-basalt T-manifold splitting a lateral transit spur off an existing Pneumatic Tube trunk."),
+		  TEXT("One-way 120-degree crystal-glass and brass pneumatic branch splitting a spur off an existing tube. Press [E] to choose a branch when entering from the single-trunk side; entering from either split end merges back onto the trunk."),
 		  TEXT("Build_HypertubeTJunction") },
 		// Tier 5 (The Alchemical Era) + Tier 5 MAM Companion Buildables
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/OilPump/Build_OilPump.Build_OilPump_C"),

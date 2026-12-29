@@ -15868,7 +15868,8 @@
         "M_FF_Brass": "M_FF_Brass",
         "MI_FF_ArcaneCyanGlow": "MI_FF_ArcaneCyanGlow",
         "M_FF_SunGold": "M_FF_SunGold",
-        "M_FF_Copper": "M_FF_Copper"
+        "M_FF_Copper": "M_FF_Copper",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass"
       }
     },
     {
@@ -15884,7 +15885,8 @@
         "M_FF_SunGold": "M_FF_SunGold",
         "MI_FF_ArcaneCyanGlow": "MI_FF_ArcaneCyanGlow",
         "M_FF_Brass": "M_FF_Brass",
-        "M_FF_Copper": "M_FF_Copper"
+        "M_FF_Copper": "M_FF_Copper",
+        "M_FF_ClearCisternGlass": "/FantisFactory/Materials/M_FF_ClearCisternGlass"
       }
     },
     {

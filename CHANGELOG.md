@@ -1,5 +1,25 @@
 # FantisFactory Changelog
 
+## [0.9.19] - 2026-12-29 (Beta)
+
+### ⚡ TL;DR (Plain English)
+- **Fixed the Hypertube Branch (Pneumatic Branch Manifold):** Rebuilt it to match the game's true 120° Y-branch shape and direction so all 3 tube ports line up cleanly—with a Sun-Gold & cyan entry collar and top rim arrow clearly marking the single-trunk side where you can split paths.
+- **See-through crystal-glass Hypertube Junctions:** Replaced the solid metal covers on both the **Pneumatic 3-Way Junction** and **Pneumatic Branch Manifold** with clear crystal-glass sleeves and open top skylights so you can see the glowing blue direction arrows inside as you approach and press **`[E]`** to cycle travel direction.
+- **Clearer Build Menu tooltips & refreshed icons (`FantisFactoryIcons v1.2.8`):** Updated both descriptions to explain pressing **`[E]`** *(plus the one-way single-trunk branching rule on Branches)* and refreshed their Standard, High-Contrast, and Monochrome icons.
+
+### 📜 Full Details
+#### Crystal-Glass Hypertube Junctions, True 120° Y-Branch Alignment & Build Menu Clarity
+- **Pneumatic Branch Manifold (`SM_FF_PneumaticTube_Branch`, `Build_HypertubeTJunction_C`):**
+  - Rebuilt from the legacy misaligned 90° T-shape to match the cooked `Build_HypertubeTJunction` `ColoredInstancedMesh` transform (`Yaw = 0°`, arms at Blender `0° / 180° / 240°` aligned dead-center to `Connection0` `(+229.8, 0, 0)`, `Connection1` `(-252.0, 0, 0)`, and `Connection2` `(-116.1, +201.1, 0)`), with matching `Yaw = 0°` trunk & spur `UCX` collision boxes (`3,904` tris, `0` new shaders).
+  - Added a diegetic double Sun-Gold collar with glowing cyan pips on the `+X` entry arm (`Connection0`) and a proud top-rim Y-fork chevron emblem so players can immediately identify the one-way branching entry side.
+- **Crystal-Glass Viewing Windows (`SM_FF_PneumaticTube_Junction` & `SM_FF_PneumaticTube_Branch`):**
+  - Replaced opaque copper tube barrels and solid iron roof decks across both junctions (`3,712` / `3,904` tris) with single-walled `M_FF_ClearCisternGlass` sleeves, 4 slim diagonal copper spine ribs, and open-ring crystal-glass skylights so vanilla `NS_JunctionOutputSelection` glowing blue active-path chevrons remain clearly visible from both inside approaching tubes and outside.
+- **C++ Tooltips & Defensive Hardening (`FantisProgressionContent`, `FantisVisualPatcher`, `FantisUIThemeCore`):**
+  - Updated Build Menu descriptions for both `Build_HyperTubeJunction_C` and `Build_HypertubeTJunction_C` with accurate crystal-glass & 120° Y-branch wording, `[E]` direction-cycling hints, and the Branch's one-way single-trunk rule.
+  - Set `O.bOwnClassBlueprintOnly = true` on both `Stage4_PneumaticTubeJunction` and `Stage4_PneumaticTubeBranch` overrides to isolate parent/child Blueprint hierarchy walks, and added `Widget_HyperTubePathSelector` to `IsCompactHudOrHintWidgetClass(...)`.
+- **Build Menu Icons (`FantisFactoryIcons v1.2.8`):**
+  - Regenerated and parity-audited Standard (`256`/`512`), High-Contrast (`T_Icon_HC_*`), and Monochrome (`T_Icon_Mono_*`) icons for both `PneumaticTubeJunction` and `PneumaticTubeBranch` (`0` audit violations, `0` shaders).
+
 ## [0.9.18] - 2026-12-28 (Beta)
 
 ### ⚡ TL;DR (Plain English)

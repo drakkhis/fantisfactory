@@ -285,7 +285,8 @@ enum class EFFUIWidgetRole : uint8_t
 		|| ContainsCaseInsensitive(ClassName, "Widget_ShortcutRadialMenu")
 		|| ContainsCaseInsensitive(ClassName, "Widget_HotbarRadialMenu")
 		|| ContainsCaseInsensitive(ClassName, "BPW_ExperimentalLabel")
-		|| ContainsCaseInsensitive(ClassName, "BPW_Monochrome_Switch");
+		|| ContainsCaseInsensitive(ClassName, "BPW_Monochrome_Switch")
+		|| ContainsCaseInsensitive(ClassName, "Widget_HyperTubePathSelector");
 }
 
 /**

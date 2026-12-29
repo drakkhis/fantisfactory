@@ -11223,14 +11223,18 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 		O.bVerifyLadderOverlap = true;
 		Items.Add(MoveTemp(O));
 	}
-	Items.Add(MakeTier3Override(
-		TEXT("Stage4_PneumaticTubeJunction"),
-		TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperJunction/Build_HyperTubeJunction.Build_HyperTubeJunction_C"),
-		TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperJunction/Desc_HyperTubeJunction.Desc_HyperTubeJunction_C"),
-		TEXT("SM_HyperTubeJunction_01"),
-		TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTube_Junction.SM_FF_PneumaticTube_Junction"),
-		TEXT("/FantisFactoryIcons/Tier04/Icons/T_Icon_PneumaticTubeJunction_256.T_Icon_PneumaticTubeJunction_256"),
-		TEXT("/FantisFactoryIcons/Tier04/Icons/T_Icon_PneumaticTubeJunction_512.T_Icon_PneumaticTubeJunction_512")));
+	{
+		FFantisVisualOverride O = MakeTier3Override(
+			TEXT("Stage4_PneumaticTubeJunction"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperJunction/Build_HyperTubeJunction.Build_HyperTubeJunction_C"),
+			TEXT("/Game/FactoryGame/Buildable/Factory/PipeHyperJunction/Desc_HyperTubeJunction.Desc_HyperTubeJunction_C"),
+			TEXT("SM_HyperTubeJunction_01"),
+			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTube_Junction.SM_FF_PneumaticTube_Junction"),
+			TEXT("/FantisFactoryIcons/Tier04/Icons/T_Icon_PneumaticTubeJunction_256.T_Icon_PneumaticTubeJunction_256"),
+			TEXT("/FantisFactoryIcons/Tier04/Icons/T_Icon_PneumaticTubeJunction_512.T_Icon_PneumaticTubeJunction_512"));
+		O.bOwnClassBlueprintOnly = true;
+		Items.Add(MoveTemp(O));
+	}
 	{
 		FFantisVisualOverride O = MakeTier3Override(
 			TEXT("Stage4_PneumaticTubeBranch"),
@@ -11240,6 +11244,7 @@ const TArray<FFantisVisualOverride>& FFantisVisualPatcher::GetOverrides()
 			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTube_Branch.SM_FF_PneumaticTube_Branch"),
 			TEXT("/FantisFactoryIcons/Tier04/Icons/T_Icon_PneumaticTubeBranch_256.T_Icon_PneumaticTubeBranch_256"),
 			TEXT("/FantisFactoryIcons/Tier04/Icons/T_Icon_PneumaticTubeBranch_512.T_Icon_PneumaticTubeBranch_512"));
+		O.bOwnClassBlueprintOnly = true;
 		O.SecondaryMeshReplacements.Add(
 			TEXT("SM_HyperTubeJunction_01"),
 			TEXT("/FantisFactory/Tier04/Meshes/SM_FF_PneumaticTube_Branch.SM_FF_PneumaticTube_Branch"));
