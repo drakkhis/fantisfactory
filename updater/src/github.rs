@@ -1,6 +1,8 @@
 use crate::config::TargetPlatform;
+use semver::Version;
 use serde::Deserialize;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::io::Read;
 use std::time::Duration;
 use ureq::tls::{TlsConfig, TlsProvider};
 
@@ -89,6 +91,7 @@ pub struct ReleaseAssetInfo {
     pub download_url: String,
     pub size_bytes: u64,
     pub release_tag: String,
+    pub sha256: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -126,6 +129,8 @@ pub struct GhAsset {
     pub name: String,
     pub size: u64,
     pub browser_download_url: String,
+    #[serde(default)]
+    pub digest: Option<String>,
 }
 
 pub fn build_http_agent() -> ureq::Agent {
@@ -142,26 +147,109 @@ pub fn build_http_agent() -> ureq::Agent {
             env!("CARGO_PKG_VERSION")
         ))
         .timeout_connect(Some(Duration::from_secs(20)))
+        .timeout_recv_response(Some(Duration::from_secs(30)))
+        .timeout_per_read(Some(Duration::from_secs(20)))
         .timeout_recv_body(None)
         .build();
     ureq::Agent::new_with_config(config)
 }
 
-/// Parses `{plugin_folder}-{semver}.smod` while ensuring `FantisFactory` never
-/// accidentally matches `FantisFactoryMedia-1.2.7.smod`.
-pub fn parse_plugin_asset_version(asset_name: &str, plugin_folder: &str) -> Option<String> {
+/// Normalizes a SHA-256 digest string (accepting optional `sha256:` prefix) into lowercase 64-char hex.
+pub fn parse_sha256_digest(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    let hex = if trimmed.len() >= 7 && trimmed[..7].eq_ignore_ascii_case("sha256:") {
+        &trimmed[7..]
+    } else {
+        trimmed
+    };
+    if hex.len() == 64 && hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        Some(hex.to_ascii_lowercase())
+    } else {
+        None
+    }
+}
+
+/// Parses standard `sha256sum` output (`<64-hex>  <filename>` or `<64-hex> *<filename>`)
+/// into a map of lowercased basename -> lowercase 64-char hex digest.
+pub fn parse_sha256sums(text: &str) -> HashMap<String, String> {
+    let mut out = HashMap::new();
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') {
+            continue;
+        }
+        let mut parts = trimmed.splitn(2, char::is_whitespace);
+        let Some(hash_raw) = parts.next() else {
+            continue;
+        };
+        let Some(rest) = parts.next() else {
+            continue;
+        };
+        let Some(digest) = parse_sha256_digest(hash_raw) else {
+            continue;
+        };
+        let raw_name = rest.trim().trim_start_matches('*');
+        let basename = raw_name.rsplit(['/', '\\']).next().unwrap_or(raw_name);
+        if !basename.is_empty() {
+            out.insert(basename.to_ascii_lowercase(), digest);
+        }
+    }
+    out
+}
+
+/// Backfills missing `sha256` digests on resolved plan assets from a release's `SHA256SUMS.txt`.
+pub fn apply_sha256sums_to_plan(plan: &mut ReleasePlan, release_tag: &str, sums_text: &str) {
+    let sums = parse_sha256sums(sums_text);
+    if sums.is_empty() {
+        return;
+    }
+    for asset in plan.assets.values_mut() {
+        if asset.sha256.is_none() && asset.release_tag == release_tag {
+            if let Some(digest) = sums.get(&asset.asset_name.to_ascii_lowercase()) {
+                asset.sha256 = Some(digest.clone());
+            }
+        }
+    }
+}
+
+fn fetch_release_sha256sums(agent: &ureq::Agent, release: &GhRelease) -> Option<String> {
+    const MAX_SUMS_BYTES: u64 = 256 * 1024;
+    let sums_asset = release.assets.iter().find(|a| {
+        let lower = a.name.to_ascii_lowercase();
+        lower == "sha256sums.txt"
+            || lower.ends_with("sha256sums.txt")
+            || lower == "sha256sums"
+    })?;
+    let resp = agent.get(&sums_asset.browser_download_url).call().ok()?;
+    let mut buf = Vec::new();
+    resp.into_body()
+        .into_reader()
+        .take(MAX_SUMS_BYTES)
+        .read_to_end(&mut buf)
+        .ok()?;
+    String::from_utf8(buf).ok()
+}
+
+/// Parses `{plugin_folder}-{semver}.smod` using strict SemVer validation while
+/// ensuring `FantisFactory` never matches `FantisFactoryMedia-1.2.7.smod`.
+/// Rejects prerelease tags (including `-dev`) unless `include_prereleases` is true.
+pub fn parse_plugin_asset_version(
+    asset_name: &str,
+    plugin_folder: &str,
+    include_prereleases: bool,
+) -> Option<String> {
     let prefix = format!("{plugin_folder}-");
     let lower = asset_name.to_ascii_lowercase();
     let prefix_lower = prefix.to_ascii_lowercase();
     if !lower.starts_with(&prefix_lower) || !lower.ends_with(".smod") {
         return None;
     }
-    let ver = &asset_name[prefix.len()..asset_name.len() - ".smod".len()];
-    let first = ver.chars().next()?;
-    if !first.is_ascii_digit() {
+    let ver_str = &asset_name[prefix.len()..asset_name.len() - ".smod".len()];
+    let parsed = Version::parse(ver_str).ok()?;
+    if !include_prereleases && !parsed.pre.is_empty() {
         return None;
     }
-    Some(ver.to_string())
+    Some(parsed.to_string())
 }
 
 fn strip_leading_v(tag: &str) -> String {
@@ -172,10 +260,19 @@ fn strip_leading_v(tag: &str) -> String {
         .to_string()
 }
 
+/// Validates that a GitHub release URL strictly uses `https://github.com/`
+/// with no whitespace or control characters.
+pub fn is_safe_github_release_url(url: &str) -> bool {
+    let trimmed = url.trim();
+    trimmed.starts_with("https://github.com/")
+        && !trimmed.chars().any(|c| c.is_control() || c.is_whitespace())
+}
+
 fn find_asset_in_release(
     release: &GhRelease,
     plugin: PluginId,
     target: TargetPlatform,
+    include_prereleases: bool,
 ) -> Option<ReleaseAssetInfo> {
     let folder = plugin.folder_name();
 
@@ -187,26 +284,43 @@ fn find_asset_in_release(
             .iter()
             .find(|a| a.name.eq_ignore_ascii_case(&server_zip_name))
         {
-            // Try to infer exact plugin version from companion `.smod` on the same release first, else release tag
-            let version = release
+            // Infer exact plugin version from a companion `.smod` on the same release first.
+            // Only the primary FantisFactory plugin may fall back to the release tag; companion
+            // packs have independent SemVers and must never inherit the main release tag.
+            let pack_version = release
                 .assets
                 .iter()
-                .find_map(|a| parse_plugin_asset_version(&a.name, folder))
-                .unwrap_or_else(|| strip_leading_v(&release.tag_name));
-            return Some(ReleaseAssetInfo {
-                plugin,
-                version,
-                asset_name: asset.name.clone(),
-                download_url: asset.browser_download_url.clone(),
-                size_bytes: asset.size,
-                release_tag: release.tag_name.clone(),
-            });
+                .find_map(|a| parse_plugin_asset_version(&a.name, folder, include_prereleases))
+                .or_else(|| {
+                    if plugin == PluginId::FantisFactory {
+                        let tag_ver = strip_leading_v(&release.tag_name);
+                        let parsed = Version::parse(&tag_ver).ok()?;
+                        if !include_prereleases && !parsed.pre.is_empty() {
+                            return None;
+                        }
+                        Some(parsed.to_string())
+                    } else {
+                        None
+                    }
+                });
+
+            if let Some(version) = pack_version {
+                return Some(ReleaseAssetInfo {
+                    plugin,
+                    version,
+                    asset_name: asset.name.clone(),
+                    download_url: asset.browser_download_url.clone(),
+                    size_bytes: asset.size,
+                    release_tag: release.tag_name.clone(),
+                    sha256: asset.digest.as_deref().and_then(parse_sha256_digest),
+                });
+            }
         }
     }
 
     // Standard multi-target `.smod`
     for asset in &release.assets {
-        if let Some(ver) = parse_plugin_asset_version(&asset.name, folder) {
+        if let Some(ver) = parse_plugin_asset_version(&asset.name, folder, include_prereleases) {
             return Some(ReleaseAssetInfo {
                 plugin,
                 version: ver,
@@ -214,6 +328,7 @@ fn find_asset_in_release(
                 download_url: asset.browser_download_url.clone(),
                 size_bytes: asset.size,
                 release_tag: release.tag_name.clone(),
+                sha256: asset.digest.as_deref().and_then(parse_sha256_digest),
             });
         }
     }
@@ -256,7 +371,7 @@ pub fn resolve_release_plan_from_releases(
         // Look on the primary release first, then fall back to earlier releases
         // in case a future release omits unchanged companion packs.
         for rel in &eligible {
-            if let Some(found) = find_asset_in_release(rel, plugin, target) {
+            if let Some(found) = find_asset_in_release(rel, plugin, target, include_prereleases) {
                 assets.insert(plugin, found);
                 break;
             }
@@ -285,6 +400,7 @@ pub fn resolve_release_plan_from_releases(
                     download_url: asset.browser_download_url.clone(),
                     size_bytes: asset.size,
                     release_tag: sml_rel.tag_name.clone(),
+                    sha256: asset.digest.as_deref().and_then(parse_sha256_digest),
                 },
             );
         }
@@ -297,10 +413,16 @@ pub fn resolve_release_plan_from_releases(
         .unwrap_or(&primary.tag_name)
         .to_string();
 
+    let release_url = if is_safe_github_release_url(&primary.html_url) {
+        primary.html_url.trim().to_string()
+    } else {
+        String::new()
+    };
+
     Ok(ReleasePlan {
         latest_tag: primary.tag_name.clone(),
         release_name,
-        release_url: primary.html_url.clone(),
+        release_url,
         published_at: primary.published_at.clone().unwrap_or_default(),
         release_notes: primary.body.clone().unwrap_or_default(),
         assets,
@@ -313,7 +435,7 @@ pub fn fetch_release_plan(
     include_prereleases: bool,
 ) -> Result<ReleasePlan, String> {
     let agent = build_http_agent();
-    let ff_url = format!("https://api.github.com/repos/{FANTIS_REPO}/releases?per_page=15");
+    let ff_url = format!("https://api.github.com/repos/{FANTIS_REPO}/releases?per_page=50");
     let releases: Vec<GhRelease> = agent
         .get(&ff_url)
         .header("Accept", "application/vnd.github+json")
@@ -336,13 +458,36 @@ pub fn fetch_release_plan(
         Err(e) => (None, Some(format!("Could not query SML latest release: {e}"))),
     };
 
-    resolve_release_plan_from_releases(
+    let mut plan = resolve_release_plan_from_releases(
         &releases,
         sml_release.as_ref(),
         sml_error,
         target,
         include_prereleases,
-    )
+    )?;
+
+    // Backfill any missing per-asset SHA-256 digests from a release's SHA256SUMS.txt asset if present.
+    let missing_tags: HashSet<String> = plan
+        .assets
+        .values()
+        .filter(|a| a.sha256.is_none())
+        .map(|a| a.release_tag.clone())
+        .collect();
+    if !missing_tags.is_empty() {
+        for tag in missing_tags {
+            let matching_rel = releases
+                .iter()
+                .find(|r| r.tag_name == tag)
+                .or_else(|| sml_release.as_ref().filter(|r| r.tag_name == tag));
+            if let Some(rel) = matching_rel {
+                if let Some(sums_text) = fetch_release_sha256sums(&agent, rel) {
+                    apply_sha256sums_to_plan(&mut plan, &tag, &sums_text);
+                }
+            }
+        }
+    }
+
+    Ok(plan)
 }
 
 #[cfg(test)]
@@ -364,6 +509,7 @@ mod tests {
                     name: name.to_string(),
                     size,
                     browser_download_url: format!("https://example.invalid/{name}"),
+                    digest: None,
                 })
                 .collect(),
         }
@@ -372,24 +518,41 @@ mod tests {
     #[test]
     fn parses_plugin_smod_versions_without_prefix_collisions() {
         assert_eq!(
-            parse_plugin_asset_version("FantisFactory-0.9.13.smod", "FantisFactory"),
+            parse_plugin_asset_version("FantisFactory-0.9.13.smod", "FantisFactory", false),
             Some("0.9.13".to_string())
         );
         assert_eq!(
-            parse_plugin_asset_version("FantisFactoryMedia-1.2.7.smod", "FantisFactory"),
+            parse_plugin_asset_version("FantisFactoryMedia-1.2.7.smod", "FantisFactory", false),
             None
         );
         assert_eq!(
-            parse_plugin_asset_version("FantisFactory-LinuxServer.zip", "FantisFactory"),
+            parse_plugin_asset_version("FantisFactory-LinuxServer.zip", "FantisFactory", false),
             None
         );
         assert_eq!(
-            parse_plugin_asset_version("FantisFactoryMedia-1.2.7.smod", "FantisFactoryMedia"),
+            parse_plugin_asset_version("FantisFactoryMedia-1.2.7.smod", "FantisFactoryMedia", false),
             Some("1.2.7".to_string())
         );
         assert_eq!(
-            parse_plugin_asset_version("FantisFactoryFauna-1.0.2.smod", "FantisFactoryFauna"),
+            parse_plugin_asset_version("FantisFactoryFauna-1.0.2.smod", "FantisFactoryFauna", false),
             Some("1.0.2".to_string())
+        );
+        // Strict semver & prerelease/-dev filtering
+        assert_eq!(
+            parse_plugin_asset_version("FantisFactory-0.9.20-dev.smod", "FantisFactory", false),
+            None
+        );
+        assert_eq!(
+            parse_plugin_asset_version("FantisFactory-0.9.20-dev.smod", "FantisFactory", true),
+            Some("0.9.20-dev".to_string())
+        );
+        assert_eq!(
+            parse_plugin_asset_version("FantisFactory-1/../../evil.smod", "FantisFactory", true),
+            None
+        );
+        assert_eq!(
+            parse_plugin_asset_version("FantisFactory-0.9.smod", "FantisFactory", true),
+            None
         );
     }
 
@@ -517,5 +680,121 @@ mod tests {
         assert_eq!(plan.latest_tag, "v0.9.13");
         assert_eq!(plan.assets[&PluginId::FantisFactory].version, "0.9.13");
         assert_eq!(plan.assets[&PluginId::FantisFactoryMedia].version, "1.2.7");
+    }
+
+    #[test]
+    fn validates_and_sanitizes_github_release_urls() {
+        assert!(is_safe_github_release_url(
+            "https://github.com/drakkhis/fantisfactory/releases/tag/v0.9.20"
+        ));
+        assert!(!is_safe_github_release_url("file:///C:/Windows/calc.exe"));
+        assert!(!is_safe_github_release_url("ms-msdt:/id"));
+        assert!(!is_safe_github_release_url("http://github.com/drakkhis/fantisfactory"));
+        assert!(!is_safe_github_release_url("https://evil.example/releases"));
+        assert!(!is_safe_github_release_url("https://github.com/a b"));
+        assert!(!is_safe_github_release_url("https://github.com/a\nc"));
+
+        let mut bad_rel = sample_release(
+            "v0.9.20",
+            vec![("FantisFactory-0.9.20.smod", 868_000_000)],
+        );
+        bad_rel.html_url = "file:///C:/Windows/System32/calc.exe".to_string();
+
+        let plan = resolve_release_plan_from_releases(
+            &[bad_rel],
+            None,
+            None,
+            TargetPlatform::WindowsClient,
+            false,
+        )
+        .unwrap();
+        assert!(plan.release_url.is_empty());
+    }
+
+    #[test]
+    fn companion_server_zip_does_not_inherit_main_release_tag() {
+        // v0.9.20 has an orphan FantisFactoryFauna-LinuxServer.zip without a Fauna .smod;
+        // it must NOT receive version "0.9.20", instead falling back to v0.9.19 where 1.0.2 lives.
+        let r_new = sample_release(
+            "v0.9.20",
+            vec![
+                ("FantisFactory-LinuxServer.zip", 3_600_000),
+                ("FantisFactoryFauna-LinuxServer.zip", 784_000),
+            ],
+        );
+        let r_old = sample_release(
+            "v0.9.19",
+            vec![
+                ("FantisFactory-0.9.19.smod", 830_000_000),
+                ("FantisFactoryFauna-1.0.2.smod", 66_000_000),
+                ("FantisFactoryFauna-LinuxServer.zip", 784_000),
+            ],
+        );
+
+        let plan = resolve_release_plan_from_releases(
+            &[r_new, r_old],
+            None,
+            None,
+            TargetPlatform::LinuxServer,
+            false,
+        )
+        .unwrap();
+
+        // Primary FantisFactory server zip still infers 0.9.20 from main tag
+        assert_eq!(plan.assets[&PluginId::FantisFactory].version, "0.9.20");
+        assert_eq!(plan.assets[&PluginId::FantisFactory].release_tag, "v0.9.20");
+        // Companion Fauna resolves to its true 1.0.2 version from v0.9.19
+        assert_eq!(plan.assets[&PluginId::FantisFactoryFauna].version, "1.0.2");
+        assert_eq!(plan.assets[&PluginId::FantisFactoryFauna].release_tag, "v0.9.19");
+        assert_eq!(
+            plan.assets[&PluginId::FantisFactoryFauna].asset_name,
+            "FantisFactoryFauna-LinuxServer.zip"
+        );
+    }
+
+    #[test]
+    fn parses_asset_digests_and_backfills_sha256sums() {
+        let valid_hex = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        assert_eq!(
+            parse_sha256_digest(&format!("sha256:{}", valid_hex.to_uppercase())),
+            Some(valid_hex.to_string())
+        );
+        assert_eq!(parse_sha256_digest(valid_hex), Some(valid_hex.to_string()));
+        assert_eq!(parse_sha256_digest("sha256:deadbeef"), None);
+        assert_eq!(parse_sha256_digest("md5:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"), None);
+
+        let mut rel = sample_release(
+            "v0.9.20",
+            vec![
+                ("FantisFactory-0.9.20.smod", 832_000_000),
+                ("FantisFactoryFauna-1.0.2.smod", 66_000_000),
+            ],
+        );
+        rel.assets[0].digest = Some(format!("sha256:{valid_hex}"));
+
+        let mut plan = resolve_release_plan_from_releases(
+            &[rel],
+            None,
+            None,
+            TargetPlatform::WindowsClient,
+            false,
+        )
+        .unwrap();
+
+        assert_eq!(
+            plan.assets[&PluginId::FantisFactory].sha256.as_deref(),
+            Some(valid_hex)
+        );
+        assert_eq!(plan.assets[&PluginId::FantisFactoryFauna].sha256, None);
+
+        let fauna_hex = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+        let sums = format!(
+            "# release checksums\n{fauna_hex}  *dist/FantisFactoryFauna-1.0.2.smod\n"
+        );
+        apply_sha256sums_to_plan(&mut plan, "v0.9.20", &sums);
+        assert_eq!(
+            plan.assets[&PluginId::FantisFactoryFauna].sha256.as_deref(),
+            Some(fauna_hex)
+        );
     }
 }

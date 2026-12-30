@@ -1,7 +1,7 @@
 use crate::config::TargetPlatform;
 use crate::github::{build_http_agent, PluginId, ReleaseAssetInfo, MIN_SML_VERSION};
 use semver::Version;
-use std::fs::{self, File};
+use std::fs::{self, File, OpenOptions, TryLockError};
 use std::io::{self, BufWriter, Read, Write};
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -116,41 +116,149 @@ pub fn needs_update(
     }
 }
 
-pub fn download_file<F>(
-    agent: &ureq::Agent,
-    url: &str,
+const MAX_UNCOMPRESSED_BYTES: u64 = 4 * 1024 * 1024 * 1024; // 4 GiB zip-bomb ceiling
+
+/// Minimal, dependency-free FIPS 180-4 SHA-256 streaming hasher.
+struct Sha256 {
+    state: [u32; 8],
+    total_bytes: u64,
+    buf: [u8; 64],
+    buf_len: usize,
+}
+
+impl Sha256 {
+    const K: [u32; 64] = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+    ];
+
+    fn new() -> Self {
+        Self {
+            state: [
+                0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+                0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+            ],
+            total_bytes: 0,
+            buf: [0u8; 64],
+            buf_len: 0,
+        }
+    }
+
+    fn compress(&mut self, block: &[u8; 64]) {
+        let mut w = [0u32; 64];
+        let (words, _) = block.as_chunks::<4>();
+        for (slot, chunk) in w[..16].iter_mut().zip(words) {
+            *slot = u32::from_be_bytes(*chunk);
+        }
+        for i in 16..64 {
+            let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
+            let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
+            w[i] = w[i - 16]
+                .wrapping_add(s0)
+                .wrapping_add(w[i - 7])
+                .wrapping_add(s1);
+        }
+
+        let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut h] = self.state;
+        for (&k, &wi) in Self::K.iter().zip(w.iter()) {
+            let s1 = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
+            let ch = (e & f) ^ ((!e) & g);
+            let temp1 = h
+                .wrapping_add(s1)
+                .wrapping_add(ch)
+                .wrapping_add(k)
+                .wrapping_add(wi);
+            let s0 = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
+            let maj = (a & b) ^ (a & c) ^ (b & c);
+            let temp2 = s0.wrapping_add(maj);
+
+            h = g;
+            g = f;
+            f = e;
+            e = d.wrapping_add(temp1);
+            d = c;
+            c = b;
+            b = a;
+            a = temp1.wrapping_add(temp2);
+        }
+
+        let delta = [a, b, c, d, e, f, g, h];
+        for (st, add) in self.state.iter_mut().zip(delta) {
+            *st = st.wrapping_add(add);
+        }
+    }
+
+    fn update(&mut self, mut data: &[u8]) {
+        self.total_bytes = self.total_bytes.wrapping_add(data.len() as u64);
+        if self.buf_len > 0 {
+            let take = (64 - self.buf_len).min(data.len());
+            self.buf[self.buf_len..self.buf_len + take].copy_from_slice(&data[..take]);
+            self.buf_len += take;
+            data = &data[take..];
+            if self.buf_len == 64 {
+                let block = self.buf;
+                self.compress(&block);
+                self.buf_len = 0;
+            }
+        }
+        let (blocks, rem) = data.as_chunks::<64>();
+        for block in blocks {
+            self.compress(block);
+        }
+        if !rem.is_empty() {
+            self.buf[..rem.len()].copy_from_slice(rem);
+            self.buf_len = rem.len();
+        }
+    }
+
+    fn finalize_hex(mut self) -> String {
+        let bit_len = self.total_bytes.wrapping_mul(8);
+        self.buf[self.buf_len] = 0x80;
+        self.buf_len += 1;
+        if self.buf_len > 56 {
+            self.buf[self.buf_len..64].fill(0);
+            let block = self.buf;
+            self.compress(&block);
+            self.buf_len = 0;
+        }
+        self.buf[self.buf_len..56].fill(0);
+        self.buf[56..64].copy_from_slice(&bit_len.to_be_bytes());
+        let block = self.buf;
+        self.compress(&block);
+
+        let mut hex = String::with_capacity(64);
+        for word in self.state {
+            use std::fmt::Write as _;
+            let _ = write!(&mut hex, "{word:08x}");
+        }
+        hex
+    }
+}
+
+fn stream_reader_to_file<R, F>(
+    mut reader: R,
     dest_path: &Path,
-    expected_size: u64,
+    content_len: u64,
+    expected_sha256: Option<&str>,
     cancel: &AtomicBool,
     mut on_progress: F,
 ) -> Result<u64, String>
 where
+    R: Read,
     F: FnMut(u64, u64, f64),
 {
-    if cancel.load(Ordering::Relaxed) {
-        return Err("Cancelled".to_string());
-    }
-
-    let resp = agent
-        .get(url)
-        .call()
-        .map_err(|e| format!("HTTP request failed: {e}"))?;
-
-    let content_len = resp
-        .headers()
-        .get("content-length")
-        .and_then(|v| v.to_str().ok())
-        .and_then(|s| s.parse::<u64>().ok())
-        .filter(|&n| n > 0)
-        .unwrap_or(expected_size);
-
     let part_path = dest_path.with_extension("part");
     let file = File::create(&part_path)
         .map_err(|e| format!("Failed to create temp download file {}: {e}", part_path.display()))?;
     let mut writer = BufWriter::with_capacity(256 * 1024, file);
+    let mut hasher = expected_sha256.map(|_| Sha256::new());
 
-    // IMPORTANT (ureq v3): Always stream via into_reader() — read_to_vec() caps at 10 MiB.
-    let mut reader = resp.into_body().into_reader();
     let mut buf = vec![0u8; 64 * 1024];
     let mut downloaded: u64 = 0;
     let start = Instant::now();
@@ -165,10 +273,20 @@ where
             return Err("Cancelled".to_string());
         }
 
-        let n = reader.read(&mut buf).map_err(|e| {
-            let _ = fs::remove_file(&part_path);
-            format!("Network read error after {}: {e}", format_bytes(downloaded))
-        })?;
+        let n = match reader.read(&mut buf) {
+            Ok(n) => n,
+            Err(e) => {
+                drop(writer);
+                let _ = fs::remove_file(&part_path);
+                if cancel.load(Ordering::Relaxed) {
+                    return Err("Cancelled".to_string());
+                }
+                return Err(format!(
+                    "Network read error after {}: {e}",
+                    format_bytes(downloaded)
+                ));
+            }
+        };
         if n == 0 {
             break;
         }
@@ -176,6 +294,9 @@ where
             let _ = fs::remove_file(&part_path);
             format!("Disk write error: {e}")
         })?;
+        if let Some(h) = &mut hasher {
+            h.update(&buf[..n]);
+        }
         downloaded += n as u64;
 
         let now = Instant::now();
@@ -196,6 +317,26 @@ where
         return Err("Downloaded file was empty (0 bytes).".to_string());
     }
 
+    if content_len > 0 && downloaded != content_len {
+        let _ = fs::remove_file(&part_path);
+        return Err(format!(
+            "Incomplete download: expected {} ({content_len} bytes), got {} ({downloaded} bytes).",
+            format_bytes(content_len),
+            format_bytes(downloaded)
+        ));
+    }
+
+    if let (Some(expected), Some(h)) = (expected_sha256, hasher) {
+        let actual = h.finalize_hex();
+        if !actual.eq_ignore_ascii_case(expected) {
+            let _ = fs::remove_file(&part_path);
+            return Err(format!(
+                "SHA-256 checksum mismatch for {}: expected {expected}, got {actual}",
+                dest_path.display()
+            ));
+        }
+    }
+
     fs::rename(&part_path, dest_path)
         .map_err(|e| format!("Failed to finalize temp download {}: {e}", dest_path.display()))?;
 
@@ -204,11 +345,80 @@ where
     Ok(downloaded)
 }
 
+pub fn download_file<F>(
+    agent: &ureq::Agent,
+    url: &str,
+    dest_path: &Path,
+    expected_size: u64,
+    expected_sha256: Option<&str>,
+    cancel: &AtomicBool,
+    on_progress: F,
+) -> Result<u64, String>
+where
+    F: FnMut(u64, u64, f64),
+{
+    if cancel.load(Ordering::Relaxed) {
+        return Err("Cancelled".to_string());
+    }
+
+    let resp = agent
+        .get(url)
+        .call()
+        .map_err(|e| format!("HTTP request failed: {e}"))?;
+
+    let has_content_encoding = resp.headers().get("content-encoding").is_some();
+    let content_len = if has_content_encoding {
+        expected_size
+    } else {
+        resp.headers()
+            .get("content-length")
+            .and_then(|v| v.to_str().ok())
+            .and_then(|s| s.parse::<u64>().ok())
+            .filter(|&n| n > 0)
+            .unwrap_or(expected_size)
+    };
+
+    // IMPORTANT (ureq v3): Always stream via into_reader() — read_to_vec() caps at 10 MiB.
+    stream_reader_to_file(
+        resp.into_body().into_reader(),
+        dest_path,
+        content_len,
+        expected_sha256,
+        cancel,
+        on_progress,
+    )
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum StripMode {
     TargetPrefix,
     PluginFolderPrefix,
     None,
+}
+
+fn strip_ascii_prefix_ignore_case<'a>(s: &'a str, prefix: &str) -> Option<&'a str> {
+    if s.len() >= prefix.len()
+        && s.is_char_boundary(prefix.len())
+        && s[..prefix.len()].eq_ignore_ascii_case(prefix)
+    {
+        Some(&s[prefix.len()..])
+    } else {
+        None
+    }
+}
+
+fn safe_archive_filename(raw_name: &str) -> Result<String, String> {
+    let normalized = raw_name.replace('\\', "/");
+    let path = Path::new(&normalized);
+    if path.components().count() != 1 {
+        return Err(format!("Blocked unsafe archive filename: {raw_name}"));
+    }
+    let file_name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .filter(|n| !n.is_empty() && *n != "." && *n != "..")
+        .ok_or_else(|| format!("Blocked unsafe archive filename: {raw_name}"))?;
+    Ok(file_name.to_string())
 }
 
 fn sanitize_relative_path(raw: &str) -> Result<PathBuf, String> {
@@ -226,13 +436,36 @@ fn sanitize_relative_path(raw: &str) -> Result<PathBuf, String> {
 }
 
 /// Extracts either a multi-target `.smod` (stripping `Windows/` / `WindowsServer/` / `LinuxServer/`)
-/// or a single-target `.zip` into `staging_dir`, defending against Zip Slip and verifying
-/// `<plugin_folder>.uplugin` lands directly at `staging_dir/<plugin_folder>.uplugin`.
+/// or a single-target `.zip` into `staging_dir`, defending against Zip Slip, Zip Bombs, and
+/// verifying `<plugin_folder>.uplugin` lands directly at `staging_dir/<plugin_folder>.uplugin`.
 pub fn extract_plugin_archive<F>(
     archive_path: &Path,
     target: TargetPlatform,
     plugin_folder: &str,
     staging_dir: &Path,
+    cancel: &AtomicBool,
+    on_progress: F,
+) -> Result<(), String>
+where
+    F: FnMut(usize, usize),
+{
+    extract_plugin_archive_with_limit(
+        archive_path,
+        target,
+        plugin_folder,
+        staging_dir,
+        MAX_UNCOMPRESSED_BYTES,
+        cancel,
+        on_progress,
+    )
+}
+
+fn extract_plugin_archive_with_limit<F>(
+    archive_path: &Path,
+    target: TargetPlatform,
+    plugin_folder: &str,
+    staging_dir: &Path,
+    max_uncompressed_bytes: u64,
     cancel: &AtomicBool,
     mut on_progress: F,
 ) -> Result<(), String>
@@ -263,7 +496,7 @@ where
             return Err(format!("Blocked unsafe archive entry (Zip Slip): {}", entry.name()));
         }
         sanitize_relative_path(&norm)?;
-        if norm.starts_with(&target_prefix) {
+        if strip_ascii_prefix_ignore_case(&norm, &target_prefix).is_some() {
             has_target_prefix = true;
         }
         if norm.eq_ignore_ascii_case(&expected_nested_uplugin) {
@@ -294,8 +527,8 @@ where
             .map_err(|e| format!("Failed reading archive index {i}: {e}"))?;
         let norm = entry.name().replace('\\', "/");
         let matches = match strip_mode {
-            StripMode::TargetPrefix => norm.starts_with(&target_prefix),
-            StripMode::PluginFolderPrefix => norm.starts_with(&plugin_prefix),
+            StripMode::TargetPrefix => strip_ascii_prefix_ignore_case(&norm, &target_prefix).is_some(),
+            StripMode::PluginFolderPrefix => strip_ascii_prefix_ignore_case(&norm, &plugin_prefix).is_some(),
             StripMode::None => true,
         };
         if matches {
@@ -312,18 +545,19 @@ where
     }
 
     let selected_total = selected_indices.len();
+    let mut total_extracted: u64 = 0;
     for (idx, zip_idx) in selected_indices.into_iter().enumerate() {
         if cancel.load(Ordering::Relaxed) {
             return Err("Cancelled".to_string());
         }
 
-        let mut entry = archive
+        let entry = archive
             .by_index(zip_idx)
             .map_err(|e| format!("Failed reading archive entry #{zip_idx}: {e}"))?;
         let norm = entry.name().replace('\\', "/");
         let stripped = match strip_mode {
-            StripMode::TargetPrefix => norm.strip_prefix(&target_prefix).unwrap_or(&norm),
-            StripMode::PluginFolderPrefix => norm.strip_prefix(&plugin_prefix).unwrap_or(&norm),
+            StripMode::TargetPrefix => strip_ascii_prefix_ignore_case(&norm, &target_prefix).unwrap_or(&norm),
+            StripMode::PluginFolderPrefix => strip_ascii_prefix_ignore_case(&norm, &plugin_prefix).unwrap_or(&norm),
             StripMode::None => norm.as_str(),
         };
 
@@ -345,8 +579,20 @@ where
             let out_file = File::create(&out_path)
                 .map_err(|e| format!("Failed creating file {}: {e}", out_path.display()))?;
             let mut writer = BufWriter::with_capacity(256 * 1024, out_file);
-            io::copy(&mut entry, &mut writer)
+            let remaining = max_uncompressed_bytes.saturating_sub(total_extracted);
+            let mut limited = entry.take(remaining.saturating_add(1));
+            let copied = io::copy(&mut limited, &mut writer)
                 .map_err(|e| format!("Failed extracting {}: {e}", rel.display()))?;
+            total_extracted = total_extracted.saturating_add(copied);
+            if total_extracted > max_uncompressed_bytes {
+                drop(writer);
+                let _ = fs::remove_dir_all(staging_dir);
+                return Err(format!(
+                    "Archive {} exceeded maximum uncompressed size limit ({}).",
+                    archive_path.display(),
+                    format_bytes(max_uncompressed_bytes)
+                ));
+            }
             writer
                 .flush()
                 .map_err(|e| format!("Failed flushing {}: {e}", rel.display()))?;
@@ -364,6 +610,50 @@ where
     }
 
     Ok(())
+}
+
+pub struct UpdateLock {
+    _file: File,
+}
+
+/// Acquires an exclusive OS lock on `<mods_dir>/.ff_updater.lock` so concurrent
+/// updater instances cannot race on `.ff_updater_tmp` or live plugin swaps.
+pub fn acquire_update_lock(mods_dir: &Path) -> Result<UpdateLock, String> {
+    let lock_path = mods_dir.join(".ff_updater.lock");
+    let file = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(&lock_path)
+        .map_err(|e| format!("Failed to open update lockfile {}: {e}", lock_path.display()))?;
+
+    match file.try_lock() {
+        Ok(()) => Ok(UpdateLock { _file: file }),
+        Err(TryLockError::WouldBlock) => Err(format!(
+            "Another FantisFactory Updater instance is already modifying {} (lock held on {}).",
+            mods_dir.display(),
+            lock_path.display()
+        )),
+        Err(TryLockError::Error(e)) => Err(format!(
+            "Failed to acquire exclusive lock on {}: {e}",
+            lock_path.display()
+        )),
+    }
+}
+
+fn rollback_backup_dir(live_dir: &Path, backup_dir: &Path, move_err: &io::Error) -> String {
+    match fs::rename(backup_dir, live_dir) {
+        Ok(()) => format!(
+            "Failed to move new {} into place (rolled back previous install): {move_err}",
+            live_dir.display()
+        ),
+        Err(rollback_err) => format!(
+            "Failed to move new {} into place ({move_err}), AND rollback failed ({rollback_err}). Previous install backup was preserved at: {}",
+            live_dir.display(),
+            backup_dir.display()
+        ),
+    }
 }
 
 /// Atomically replaces `mods_dir/<plugin_folder>` with `staging_dir`, keeping a
@@ -384,11 +674,16 @@ pub fn swap_plugin_dir(
     let live_dir = mods_dir.join(plugin_folder);
     let backup_dir = tmp_root.join(format!("{plugin_folder}_backup"));
 
-    if backup_dir.exists() {
-        let _ = fs::remove_dir_all(&backup_dir);
+    let had_existing = live_dir.exists();
+    if had_existing && backup_dir.exists() {
+        fs::remove_dir_all(&backup_dir).map_err(|e| {
+            format!(
+                "Could not clear stale backup directory {}: {e}",
+                backup_dir.display()
+            )
+        })?;
     }
 
-    let had_existing = live_dir.exists();
     if had_existing {
         fs::rename(&live_dir, &backup_dir).map_err(|e| {
             format!(
@@ -399,12 +694,11 @@ pub fn swap_plugin_dir(
     }
 
     if let Err(err) = fs::rename(staging_dir, &live_dir) {
-        // Attempt rollback so user's existing installation stays intact
         if had_existing && backup_dir.exists() {
-            let _ = fs::rename(&backup_dir, &live_dir);
+            return Err(rollback_backup_dir(&live_dir, &backup_dir, &err));
         }
         return Err(format!(
-            "Failed to move new {} into place (rolled back previous install): {err}",
+            "Failed to move new {} into place: {err}",
             live_dir.display()
         ));
     }
@@ -416,11 +710,58 @@ pub fn swap_plugin_dir(
     Ok(())
 }
 
-struct TmpGuard(PathBuf);
+struct TmpGuard {
+    path: PathBuf,
+    keep_on_drop: bool,
+}
+
+impl TmpGuard {
+    fn new(path: PathBuf) -> Self {
+        Self {
+            path,
+            keep_on_drop: false,
+        }
+    }
+
+    fn disarm(&mut self) {
+        self.keep_on_drop = true;
+    }
+}
+
 impl Drop for TmpGuard {
     fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
+        if !self.keep_on_drop {
+            let _ = fs::remove_dir_all(&self.path);
+        }
     }
+}
+
+fn prepare_tmp_root(mods_dir: &Path, tmp_root: &Path) -> Result<(), String> {
+    if tmp_root.exists() {
+        if let Ok(entries) = fs::read_dir(tmp_root) {
+            for entry in entries.flatten() {
+                let p = entry.path();
+                let name = entry.file_name();
+                let name_str = name.to_string_lossy();
+                if let Some(plugin_folder) = name_str.strip_suffix("_backup") {
+                    if !mods_dir.join(plugin_folder).exists() {
+                        continue;
+                    }
+                }
+                if p.is_dir() {
+                    let _ = fs::remove_dir_all(&p);
+                } else {
+                    let _ = fs::remove_file(&p);
+                }
+            }
+        }
+    }
+    fs::create_dir_all(tmp_root).map_err(|e| {
+        format!(
+            "Failed to create temporary staging folder {}: {e}",
+            tmp_root.display()
+        )
+    })
 }
 
 pub fn run_update_batch(
@@ -444,18 +785,21 @@ pub fn run_update_batch(
         return;
     }
 
+    // Hold exclusive lock for the full lifetime of the batch (dropped AFTER TmpGuard).
+    let _lock = match acquire_update_lock(mods_dir) {
+        Ok(lock) => lock,
+        Err(e) => {
+            send(InstallProgress::Failed(e));
+            return;
+        }
+    };
+
     let tmp_root = mods_dir.join(".ff_updater_tmp");
-    if tmp_root.exists() {
-        let _ = fs::remove_dir_all(&tmp_root);
-    }
-    if let Err(e) = fs::create_dir_all(&tmp_root) {
-        send(InstallProgress::Failed(format!(
-            "Failed to create temporary staging folder {}: {e}",
-            tmp_root.display()
-        )));
+    if let Err(e) = prepare_tmp_root(mods_dir, &tmp_root) {
+        send(InstallProgress::Failed(e));
         return;
     }
-    let _cleanup = TmpGuard(tmp_root.clone());
+    let mut cleanup = TmpGuard::new(tmp_root.clone());
 
     let agent = build_http_agent();
     let total = packs.len();
@@ -482,12 +826,20 @@ pub fn run_update_batch(
             format_bytes(pack.size_bytes)
         )));
 
-        let archive_path = tmp_root.join(&pack.asset_name);
+        let safe_name = match safe_archive_filename(&pack.asset_name) {
+            Ok(name) => name,
+            Err(e) => {
+                send(InstallProgress::Failed(e));
+                return;
+            }
+        };
+        let archive_path = tmp_root.join(&safe_name);
         let dl_res = download_file(
             &agent,
             &pack.download_url,
             &archive_path,
             pack.size_bytes,
+            pack.sha256.as_deref(),
             cancel,
             |downloaded_bytes, total_bytes, speed_bps| {
                 send(InstallProgress::Downloading {
@@ -560,6 +912,10 @@ pub fn run_update_batch(
         }
 
         if let Err(e) = swap_plugin_dir(mods_dir, &tmp_root, folder, &staging_dir) {
+            let backup_dir = tmp_root.join(format!("{folder}_backup"));
+            if backup_dir.exists() {
+                cleanup.disarm();
+            }
             send(InstallProgress::Failed(e));
             return;
         }
@@ -774,6 +1130,214 @@ mod tests {
     }
 
     #[test]
+    fn update_lock_blocks_concurrent_runs_and_releases_on_drop() {
+        let tmp = make_temp_dir("lock");
+        let lock1 = acquire_update_lock(&tmp).expect("first lock should succeed");
+        let err = acquire_update_lock(&tmp)
+            .err()
+            .expect("second concurrent lock must fail");
+        assert!(
+            err.contains("already modifying") && err.contains(".ff_updater.lock"),
+            "unexpected contention error: {err}"
+        );
+
+        drop(lock1);
+        let lock2 = acquire_update_lock(&tmp).expect("lock after drop should succeed");
+        drop(lock2);
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn rollback_failure_reports_preserved_backup_and_disarms_tmp_guard() {
+        let tmp = make_temp_dir("rollback_fail");
+        let tmp_root = tmp.join(".ff_updater_tmp");
+        let backup_dir = tmp_root.join("FantisFactory_backup");
+        fs::create_dir_all(&backup_dir).unwrap();
+        fs::write(backup_dir.join("FantisFactory.uplugin"), r#"{"SemVersion":"0.9.19"}"#).unwrap();
+
+        // Missing parent directory guarantees fs::rename(backup_dir, bad_live_dir) fails deterministically
+        let bad_live_dir = tmp.join("missing_parent").join("FantisFactory");
+        let sim_err = io::Error::new(io::ErrorKind::PermissionDenied, "simulated lock");
+        let msg = rollback_backup_dir(&bad_live_dir, &backup_dir, &sim_err);
+        assert!(
+            !msg.contains("rolled back previous install"),
+            "must not falsely claim rollback succeeded: {msg}"
+        );
+        assert!(
+            msg.contains("rollback failed") && msg.contains(&backup_dir.display().to_string()),
+            "must surface preserved backup path: {msg}"
+        );
+        assert!(backup_dir.is_dir());
+
+        // Disarmed TmpGuard preserves backup_dir on drop
+        {
+            let mut guard = TmpGuard::new(tmp_root.clone());
+            guard.disarm();
+        }
+        assert!(backup_dir.join("FantisFactory.uplugin").is_file());
+
+        // Armed TmpGuard removes tmp_root on drop
+        {
+            let _guard = TmpGuard::new(tmp_root.clone());
+        }
+        assert!(!tmp_root.exists());
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn sha256_matches_nist_vectors() {
+        let h_empty = Sha256::new().finalize_hex();
+        assert_eq!(
+            h_empty,
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        );
+
+        let mut h_abc = Sha256::new();
+        h_abc.update(b"abc");
+        assert_eq!(
+            h_abc.finalize_hex(),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+
+        // 56-byte input exercises 2-block padding boundary
+        let mut h_two = Sha256::new();
+        h_two.update(b"abcdbcdecdefdefgefghfghighijhijk");
+        h_two.update(b"ijkljklmklmnlmnomnopnopq");
+        assert_eq!(
+            h_two.finalize_hex(),
+            "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+        );
+    }
+
+    #[test]
+    fn stream_reader_verifies_content_length_and_sha256() {
+        let tmp = make_temp_dir("stream_verify");
+        let cancel = AtomicBool::new(false);
+        let payload = b"abc";
+        let good_sha = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+
+        // Matching length & SHA-256 succeeds
+        let ok_path = tmp.join("ok.smod");
+        let n = stream_reader_to_file(
+            &payload[..],
+            &ok_path,
+            3,
+            Some(good_sha),
+            &cancel,
+            |_, _, _| {},
+        )
+        .expect("matching length and checksum should succeed");
+        assert_eq!(n, 3);
+        assert_eq!(fs::read(&ok_path).unwrap(), payload);
+
+        // Truncated stream (content_len > downloaded) fails and cleans .part
+        let trunc_path = tmp.join("trunc.smod");
+        let err = stream_reader_to_file(
+            &payload[..],
+            &trunc_path,
+            10,
+            Some(good_sha),
+            &cancel,
+            |_, _, _| {},
+        )
+        .unwrap_err();
+        assert!(err.contains("Incomplete download"), "unexpected error: {err}");
+        assert!(!trunc_path.exists());
+        assert!(!trunc_path.with_extension("part").exists());
+
+        // Mismatched SHA-256 fails and cleans .part
+        let bad_sha = "0000000000000000000000000000000000000000000000000000000000000000";
+        let corrupt_path = tmp.join("corrupt.smod");
+        let err = stream_reader_to_file(
+            &payload[..],
+            &corrupt_path,
+            3,
+            Some(bad_sha),
+            &cancel,
+            |_, _, _| {},
+        )
+        .unwrap_err();
+        assert!(err.contains("SHA-256 checksum mismatch"), "unexpected error: {err}");
+        assert!(!corrupt_path.exists());
+        assert!(!corrupt_path.with_extension("part").exists());
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn extracts_case_insensitive_plugin_folder_prefix() {
+        let tmp = make_temp_dir("case_prefix");
+        let zip_path = tmp.join("SML-Windows.zip");
+        write_test_zip(
+            &zip_path,
+            &[
+                ("sml/SML.uplugin", br#"{"SemVersion":"3.12.1"}"#),
+                ("Sml/Binaries/Win64/sml.dll", b"sml_bin"),
+            ],
+        );
+
+        let stage = tmp.join("stage");
+        let cancel = AtomicBool::new(false);
+        extract_plugin_archive(
+            &zip_path,
+            TargetPlatform::WindowsClient,
+            "SML",
+            &stage,
+            &cancel,
+            |_, _| {},
+        )
+        .expect("case-insensitive plugin folder prefix must extract cleanly");
+
+        assert!(stage.join("SML.uplugin").is_file());
+        assert_eq!(fs::read(stage.join("Binaries/Win64/sml.dll")).unwrap(), b"sml_bin");
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn rejects_zip_bomb_exceeding_uncompressed_limit() {
+        let tmp = make_temp_dir("zip_bomb");
+        let zip_path = tmp.join("bomb.smod");
+        let big_zeros = vec![0u8; 4096];
+        write_test_zip(
+            &zip_path,
+            &[
+                ("Windows/FantisFactory.uplugin", br#"{"SemVersion":"0.9.20"}"#),
+                ("Windows/Content/bomb.bin", &big_zeros),
+            ],
+        );
+
+        let stage = tmp.join("stage_bomb");
+        let cancel = AtomicBool::new(false);
+        let err = extract_plugin_archive_with_limit(
+            &zip_path,
+            TargetPlatform::WindowsClient,
+            "FantisFactory",
+            &stage,
+            1024,
+            &cancel,
+            |_, _| {},
+        )
+        .unwrap_err();
+        assert!(err.contains("maximum uncompressed size limit"), "unexpected error: {err}");
+        assert!(!stage.exists());
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn safe_archive_filename_rejects_traversal_and_accepts_plain_names() {
+        assert_eq!(
+            safe_archive_filename("FantisFactory-0.9.20.smod").unwrap(),
+            "FantisFactory-0.9.20.smod"
+        );
+        assert!(safe_archive_filename("../evil.smod").is_err());
+        assert!(safe_archive_filename("FantisFactory-1/../../evil.smod").is_err());
+        assert!(safe_archive_filename(r"sub\evil.smod").is_err());
+        assert!(safe_archive_filename("").is_err());
+        assert!(safe_archive_filename("..").is_err());
+    }
+
+    #[test]
     fn extracts_real_packaged_fauna_smod_if_present() {
         let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .parent()
@@ -797,10 +1361,7 @@ mod tests {
         .unwrap();
         assert!(stage.join("FantisFactoryFauna.uplugin").is_file());
         assert!(stage.join("Content/Paks/Windows").is_dir());
-        assert_eq!(
-            read_installed_version(&tmp, "stage").is_none(),
-            true
-        );
+        assert!(read_installed_version(&tmp, "stage").is_none());
         let _ = fs::remove_dir_all(&tmp);
     }
 }

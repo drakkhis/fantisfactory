@@ -3,14 +3,17 @@ use crate::detect::{
     detect_installations, detect_running_satisfactory, detect_smm_lockfile, normalize_mods_dir,
     DetectedInstall,
 };
-use crate::github::{fetch_release_plan, PluginId, ReleaseAssetInfo, ReleasePlan, FANTIS_REPO};
+use crate::github::{
+    fetch_release_plan, is_safe_github_release_url, PluginId, ReleaseAssetInfo, ReleasePlan,
+    FANTIS_REPO,
+};
 use crate::installer::{
     format_bytes, needs_update, read_installed_version, run_update_batch, InstallProgress,
     PackSyncState,
 };
 use eframe::egui::{self, Color32, CornerRadius, RichText, Stroke, TextureHandle, Vec2};
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver};
@@ -853,7 +856,7 @@ impl UpdaterApp {
                 let enabled = self.is_pack_enabled(plugin);
                 let live = self.pack_live_status.get(&plugin).cloned();
 
-                let row_bg = if row_idx % 2 == 0 {
+                let row_bg = if row_idx.is_multiple_of(2) {
                     Color32::from_rgb(0x20, 0x1D, 0x29)
                 } else {
                     Color32::from_rgb(0x18, 0x16, 0x20)
@@ -1301,12 +1304,12 @@ impl UpdaterApp {
                     )
                     .clicked()
                 {
-                    open_external(&dir.to_string_lossy());
+                    open_directory(&dir);
                 }
             }
 
             if let Some(plan) = &self.release_plan {
-                if !plan.release_url.is_empty() {
+                if is_safe_github_release_url(&plan.release_url) {
                     let resp = ui.add(
                         egui::Button::new("Release Notes").min_size(Vec2::new(0.0, 34.0)),
                     );
@@ -1317,7 +1320,7 @@ impl UpdaterApp {
                         resp
                     };
                     if resp.clicked() {
-                        open_external(&plan.release_url);
+                        open_external_url(&plan.release_url);
                     }
                 }
             }
@@ -1452,19 +1455,72 @@ fn load_logo_texture(ctx: &egui::Context) -> (Option<TextureHandle>, f32) {
     (Some(tex), w as f32 / (h.max(1) as f32))
 }
 
-fn open_external(target: &str) {
+fn open_directory(dir: &Path) {
+    if !dir.is_dir() {
+        return;
+    }
     #[cfg(windows)]
     {
-        let _ = Command::new("cmd")
-            .args(["/C", "start", "", target])
-            .spawn();
+        let _ = Command::new("explorer.exe").arg(dir).spawn();
     }
     #[cfg(target_os = "macos")]
     {
-        let _ = Command::new("open").arg(target).spawn();
+        let _ = Command::new("open").arg(dir).spawn();
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
-        let _ = Command::new("xdg-open").arg(target).spawn();
+        let _ = Command::new("xdg-open").arg(dir).spawn();
+    }
+}
+
+fn open_external_url(url: &str) {
+    if !is_safe_github_release_url(url) {
+        return;
+    }
+    #[cfg(windows)]
+    {
+        open_url_windows_shell_execute(url);
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = Command::new("open").arg(url).spawn();
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        let _ = Command::new("xdg-open").arg(url).spawn();
+    }
+}
+
+#[cfg(windows)]
+fn open_url_windows_shell_execute(url: &str) {
+    use std::ffi::OsStr;
+    use std::os::windows::ffi::OsStrExt;
+    use std::ptr::{null, null_mut};
+
+    #[link(name = "shell32")]
+    extern "system" {
+        fn ShellExecuteW(
+            hwnd: *mut std::ffi::c_void,
+            lp_operation: *const u16,
+            lp_file: *const u16,
+            lp_parameters: *const u16,
+            lp_directory: *const u16,
+            n_show_cmd: i32,
+        ) -> isize;
+    }
+
+    const SW_SHOWNORMAL: i32 = 1;
+    let op: Vec<u16> = OsStr::new("open").encode_wide().chain(Some(0)).collect();
+    let file: Vec<u16> = OsStr::new(url).encode_wide().chain(Some(0)).collect();
+    // SAFETY: `op` and `file` are valid NUL-terminated UTF-16 buffers alive across the call.
+    unsafe {
+        ShellExecuteW(
+            null_mut(),
+            op.as_ptr(),
+            file.as_ptr(),
+            null(),
+            null(),
+            SW_SHOWNORMAL,
+        );
     }
 }

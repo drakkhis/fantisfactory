@@ -102,7 +102,7 @@ fn run_cli_check(args: &[String]) -> i32 {
     match fetch_release_plan(target, prereleases) {
         Ok(plan) => {
             println!("Latest GitHub release: {} ({})", plan.latest_tag, plan.release_name);
-            println!("{:<22} {:<14} {:<14} {:<12} {}", "Pack", "Installed", "Latest", "Size", "Status");
+            println!("{:<22} {:<14} {:<14} {:<12} Status", "Pack", "Installed", "Latest", "Size");
             println!("{}", "-".repeat(76));
             for plugin in PluginId::ALL {
                 if !plugin.applicable_to(target) {
@@ -129,12 +129,11 @@ fn run_cli_check(args: &[String]) -> i32 {
                     );
                 } else {
                     println!(
-                        "{:<22} {:<14} {:<14} {:<12} {}",
+                        "{:<22} {:<14} {:<14} {:<12} Unavailable",
                         plugin.folder_name(),
                         inst_str,
                         "—",
-                        "—",
-                        "Unavailable"
+                        "—"
                     );
                 }
             }

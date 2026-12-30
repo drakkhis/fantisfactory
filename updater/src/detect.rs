@@ -2,7 +2,7 @@ use crate::config::TargetPlatform;
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
-use sysinfo::{ProcessesToUpdate, System};
+use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DetectedInstall {
@@ -307,22 +307,76 @@ pub fn detect_smm_lockfile(mods_dir: &Path) -> bool {
     false
 }
 
+// All needles are <= 15 bytes so they match Linux `/proc/<pid>/stat` (comm)
+// truncation (`TASK_COMM_LEN - 1 == 15`) as well as full Windows/Unix filenames.
+const SATISFACTORY_PROCESS_NEEDLES: [&str; 5] = [
+    "factorygamestea",
+    "factorygameegs",
+    "factorygame-win",
+    "factoryserver-w",
+    "factoryserver-l",
+];
+
+fn match_satisfactory_process(
+    name: &str,
+    exe_name: Option<&str>,
+    cmd_args: &[String],
+) -> Option<String> {
+    if let Some(exe) = exe_name {
+        let exe_lower = exe.to_ascii_lowercase();
+        if SATISFACTORY_PROCESS_NEEDLES
+            .iter()
+            .any(|needle| exe_lower.contains(needle))
+        {
+            return Some(exe.to_string());
+        }
+    }
+
+    let name_lower = name.to_ascii_lowercase();
+    if SATISFACTORY_PROCESS_NEEDLES
+        .iter()
+        .any(|needle| name_lower.contains(needle))
+    {
+        return Some(exe_name.unwrap_or(name).to_string());
+    }
+
+    for arg in cmd_args {
+        let basename = arg.rsplit(['/', '\\']).next().unwrap_or("");
+        let base_lower = basename.to_ascii_lowercase();
+        if SATISFACTORY_PROCESS_NEEDLES
+            .iter()
+            .any(|needle| base_lower.starts_with(needle))
+        {
+            return Some(basename.to_string());
+        }
+    }
+
+    None
+}
+
 /// Returns the name of a currently running Satisfactory client/server process, if any.
 pub fn detect_running_satisfactory() -> Option<String> {
     let mut sys = System::new();
-    sys.refresh_processes(ProcessesToUpdate::All, true);
-    let needles = [
-        "factorygamesteam",
-        "factorygameegs",
-        "factorygame-win64",
-        "factoryserver-win64",
-        "factoryserver-linux",
-    ];
+    sys.refresh_processes_specifics(
+        ProcessesToUpdate::All,
+        true,
+        ProcessRefreshKind::nothing()
+            .with_exe(UpdateKind::OnlyIfNotSet)
+            .with_cmd(UpdateKind::OnlyIfNotSet),
+    );
     for proc_ in sys.processes().values() {
         let name = proc_.name().to_string_lossy();
-        let lower = name.to_ascii_lowercase();
-        if needles.iter().any(|needle| lower.contains(needle)) {
-            return Some(name.into_owned());
+        let exe_name = proc_
+            .exe()
+            .and_then(|p| p.file_name())
+            .map(|n| n.to_string_lossy());
+        let cmd_args: Vec<String> = proc_
+            .cmd()
+            .iter()
+            .map(|a| a.to_string_lossy().into_owned())
+            .collect();
+        if let Some(matched) = match_satisfactory_process(&name, exe_name.as_deref(), &cmd_args) {
+            return Some(matched);
         }
     }
     None
@@ -374,5 +428,50 @@ mod tests {
         assert_eq!(normalize_mods_dir(&mods), mods);
 
         let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn matches_linux_truncated_comm_exe_and_proton_cmd_args() {
+        for needle in SATISFACTORY_PROCESS_NEEDLES {
+            assert!(
+                needle.len() <= 15,
+                "needle '{needle}' exceeds 15-byte Linux comm limit"
+            );
+        }
+
+        // Linux 15-byte truncated /proc/<pid>/stat comm names
+        assert!(match_satisfactory_process("FactoryGameStea", None, &[]).is_some());
+        assert!(match_satisfactory_process("FactoryServer-L", None, &[]).is_some());
+        assert!(match_satisfactory_process("FactoryGame-Win", None, &[]).is_some());
+        assert!(match_satisfactory_process("FactoryServer-W", None, &[]).is_some());
+        assert!(match_satisfactory_process("FactoryGameEGS", None, &[]).is_some());
+
+        // Full exe name matched even when comm is a generic wrapper
+        assert_eq!(
+            match_satisfactory_process(
+                "wine64-preloader",
+                Some("FactoryGameSteam-Win64-Shipping.exe"),
+                &[]
+            )
+            .as_deref(),
+            Some("FactoryGameSteam-Win64-Shipping.exe")
+        );
+
+        // Proton/Wine cmdline fallback
+        let cmd = vec![
+            "/usr/bin/wine64".to_string(),
+            r"Z:\mnt\Games\Satisfactory\FactoryGame\Binaries\Win64\FactoryGameSteam-Win64-Shipping.exe"
+                .to_string(),
+        ];
+        assert_eq!(
+            match_satisfactory_process("wine64-preloader", Some("wine64-preloader"), &cmd)
+                .as_deref(),
+            Some("FactoryGameSteam-Win64-Shipping.exe")
+        );
+
+        // Non-game processes must not match
+        assert!(match_satisfactory_process("fantisfactory-updater", None, &[]).is_none());
+        assert!(match_satisfactory_process("FactoryEditor", Some("FactoryEditor"), &[]).is_none());
+        assert!(match_satisfactory_process("firefox", Some("firefox"), &["/tmp/logs/foo.txt".to_string()]).is_none());
     }
 }
