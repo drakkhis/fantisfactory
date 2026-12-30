@@ -51,6 +51,7 @@ bool GHooksInstalled = false;
 FDelegateHandle GServerExecutePaintHandle;
 FDelegateHandle GBuildableBeginPlayHandle;
 FDelegateHandle GLWAddFromDataHandle;
+FDelegateHandle GLWAddFromBuildableHandle;
 FDelegateHandle GLWAddFromRepHandle;
 FDelegateHandle GLWRemoveByIdxHandle;
 FDelegateHandle GLWInvalidateIdxHandle;
@@ -59,6 +60,10 @@ FDelegateHandle GLWFindOrSpawnTempHandle;
 FDelegateHandle GTickStateBeforeHandle;
 FDelegateHandle GTickStateAfterHandle;
 FDelegateHandle GEndStateAfterHandle;
+#if !UE_SERVER
+FDelegateHandle GBuildableBuildEffectFinishedHandle;
+FDelegateHandle GBuildableLegacyBuildEffectFinishedHandle;
+#endif
 
 #if !UE_SERVER
 TWeakObjectPtr<UMaterialInterface> GCachedMasterPBRMat;
@@ -76,6 +81,7 @@ TSet<TWeakObjectPtr<UClass>> GLoggedLWMismatchClasses;
 
 // Maps runtime-created finish skin classes for fast lookup
 TArray<TSubclassOf<UFFMaterialFinishSkinDesc>> GAllFinishSkinClasses;
+TMap<TSubclassOf<UFFMaterialFinishSkinDesc>, TSubclassOf<UFGRecipe>> GSkinToRecipeClass;
 TMap<TSubclassOf<AFGBuildable>, uint8> GBuildableChannelMasks;
 TSet<TSubclassOf<AFGBuildable>> GMonolithicArchClasses;
 
@@ -693,7 +699,40 @@ static uint8 DetectChannelsFromLiveActor(const AFGBuildable* Actor)
 
 static UFFMaterialFinishComponent* FindFinishComponent(AFGBuildable* Buildable)
 {
-	return IsValid(Buildable) ? Buildable->FindComponentByClass<UFFMaterialFinishComponent>() : nullptr;
+	if (!IsValid(Buildable))
+	{
+		return nullptr;
+	}
+	if (UFFMaterialFinishComponent* Comp = Buildable->FindComponentByClass<UFFMaterialFinishComponent>())
+	{
+		return Comp;
+	}
+	return FindObjectFast<UFFMaterialFinishComponent>(Buildable, TEXT("FF_MaterialFinishComp"));
+}
+
+static void EnsureFinishComponentAttached(AFGBuildable* OwnerBuildable, UFFMaterialFinishComponent* Comp)
+{
+	if (!IsValid(OwnerBuildable) || !IsValid(Comp))
+	{
+		return;
+	}
+	Comp->SetIsReplicated(true);
+	if (!OwnerBuildable->GetInstanceComponents().Contains(Comp))
+	{
+		OwnerBuildable->AddInstanceComponent(Comp);
+	}
+	UWorld* World = OwnerBuildable->GetWorld();
+	if (!Comp->IsRegistered() && IsValid(World) && World->bIsWorldInitialized
+		&& (OwnerBuildable->HasActorBegunPlay()
+			|| (IsValid(OwnerBuildable->GetRootComponent()) && OwnerBuildable->GetRootComponent()->IsRegistered())))
+	{
+		Comp->RegisterComponent();
+	}
+	if (OwnerBuildable->HasAuthority())
+	{
+		OwnerBuildable->FlushNetDormancy();
+		OwnerBuildable->ForceNetUpdate();
+	}
 }
 
 static UFFMaterialFinishComponent* FindOrCreateFinishComponent(AFGBuildable* Buildable)
@@ -1051,9 +1090,35 @@ void UFFMaterialFinishComponent::BeginPlay()
 	{
 		if (AFGBuildable* OwnerBuildable = Cast<AFGBuildable>(GetOwner()))
 		{
-			FFantisMaterialFinishRuntime::ApplyActorFinishes(
-				OwnerBuildable, FFantisMaterialFinishQuad::Unpack(PackedFinishes));
+			UWorld* World = OwnerBuildable->GetWorld();
+			if (IsValid(World) && World->IsGameWorld())
+			{
+				FFantisMaterialFinishRuntime::ApplyActorFinishes(
+					OwnerBuildable, FFantisMaterialFinishQuad::Unpack(PackedFinishes));
+			}
 		}
+	}
+#endif
+}
+
+void UFFMaterialFinishComponent::PostLoadGame_Implementation(int32 /*SaveVersion*/, int32 /*GameVersion*/)
+{
+	AFGBuildable* OwnerBuildable = Cast<AFGBuildable>(GetOuter());
+	if (!IsValid(OwnerBuildable))
+	{
+		return;
+	}
+	UWorld* World = OwnerBuildable->GetWorld();
+	if (!IsValid(World) || !World->IsGameWorld())
+	{
+		return;
+	}
+	EnsureFinishComponentAttached(OwnerBuildable, this);
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer() && PackedFinishes != 0u && OwnerBuildable->HasActorBegunPlay())
+	{
+		FFantisMaterialFinishRuntime::ApplyActorFinishes(
+			OwnerBuildable, FFantisMaterialFinishQuad::Unpack(PackedFinishes));
 	}
 #endif
 }
@@ -1156,19 +1221,23 @@ void AFFMaterialFinishSubsystem::BeginPlay()
 	Super::BeginPlay();
 	LightweightEntries.OwnerSubsystem = this;
 	RebuildLookup();
-#if !UE_SERVER
-	if (!IsRunningDedicatedServer() && LightweightEntries.Items.Num() > 0)
+	if (!IsRunningCommandlet() && LightweightEntries.Items.Num() > 0)
 	{
 		if (UWorld* W = GetWorld())
 		{
 			FTimerHandle TmpHandle;
 			W->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this]()
 			{
-				ApplyAllSavedLightweightFinishes();
+				ReconcileSavedLightweightIndices();
+#if !UE_SERVER
+				if (!IsRunningDedicatedServer())
+				{
+					ApplyAllSavedLightweightFinishes();
+				}
+#endif
 			}));
 		}
 	}
-#endif
 }
 
 void AFFMaterialFinishSubsystem::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -1181,23 +1250,28 @@ void AFFMaterialFinishSubsystem::PostLoadGame_Implementation(int32 /*SaveVersion
 {
 	LightweightEntries.OwnerSubsystem = this;
 	RebuildLookup();
+	ReconcileSavedLightweightIndices();
 	if (HasAuthority())
 	{
 		LightweightEntries.MarkArrayDirty();
 	}
-#if !UE_SERVER
-	if (!IsRunningDedicatedServer() && LightweightEntries.Items.Num() > 0)
+	if (!IsRunningCommandlet() && LightweightEntries.Items.Num() > 0)
 	{
 		if (UWorld* W = GetWorld())
 		{
 			FTimerHandle TmpHandle;
 			W->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this]()
 			{
-				ApplyAllSavedLightweightFinishes();
+				ReconcileSavedLightweightIndices();
+#if !UE_SERVER
+				if (!IsRunningDedicatedServer())
+				{
+					ApplyAllSavedLightweightFinishes();
+				}
+#endif
 			}));
 		}
 	}
-#endif
 }
 
 uint64 AFFMaterialFinishSubsystem::MakeKey(const TSubclassOf<AFGBuildable> BuildableClass, const int32 RuntimeIndex)
@@ -1243,7 +1317,22 @@ uint32 AFFMaterialFinishSubsystem::SetLightweightFinishChannel(
 	const bool bMonolithicArch = FFantisMaterialFinishRuntime::IsMonolithicArchBuildableClass(BuildableClass.Get());
 	Quad = ApplyFinishToQuad(Quad, Channel, FinishId, bResetAll, bMonolithicArch);
 
-	const uint32 NewPacked = Quad.Pack();
+	return SetLightweightFinishPacked(BuildableClass, RuntimeIndex, Location, Quad.Pack());
+}
+
+uint32 AFFMaterialFinishSubsystem::SetLightweightFinishPacked(
+	const TSubclassOf<AFGBuildable> BuildableClass,
+	const int32 RuntimeIndex,
+	const FVector& Location,
+	const uint32 NewPacked)
+{
+	if (!IsValid(BuildableClass) || RuntimeIndex == INDEX_NONE)
+	{
+		return 0u;
+	}
+
+	const uint64 Key = MakeKey(BuildableClass, RuntimeIndex);
+	int32* ExistingIdx = KeyToArrayIndex.Find(Key);
 
 	if (NewPacked == 0u)
 	{
@@ -1272,7 +1361,8 @@ uint32 AFFMaterialFinishSubsystem::SetLightweightFinishChannel(
 	{
 		if (AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(GetWorld()))
 		{
-			FFantisMaterialFinishRuntime::ApplyLightweightFinishes(LWSub, BuildableClass, RuntimeIndex, Quad);
+			FFantisMaterialFinishRuntime::ApplyLightweightFinishes(
+				LWSub, BuildableClass, RuntimeIndex, FFantisMaterialFinishQuad::Unpack(NewPacked));
 		}
 	}
 #endif
@@ -1348,6 +1438,128 @@ void AFFMaterialFinishSubsystem::HandleReplicatedLightweightChange(
 #endif
 }
 
+int32 AFFMaterialFinishSubsystem::ReconcileSavedLightweightIndices()
+{
+	if (LightweightEntries.Items.Num() == 0)
+	{
+		return 0;
+	}
+	AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(GetWorld());
+	if (!IsValid(LWSub))
+	{
+		return 0;
+	}
+
+	const auto& AllInstances = LWSub->GetAllLightweightBuildableInstances();
+	TMap<UClass*, TSet<int32>> ClaimedByClass;
+	TArray<bool> bExactMatched;
+	bExactMatched.Init(false, LightweightEntries.Items.Num());
+
+	// Pass 1: claim all entries whose saved RuntimeIndex already matches Location within exact tolerance.
+	for (int32 i = 0; i < LightweightEntries.Items.Num(); ++i)
+	{
+		const FFFLightweightFinishEntry& Entry = LightweightEntries.Items[i];
+		if (!IsValid(Entry.BuildableClass) || Entry.PackedFinishes == 0u)
+		{
+			continue;
+		}
+		const TArray<FRuntimeBuildableInstanceData>* Arr = AllInstances.Find(Entry.BuildableClass);
+		if (!Arr || !Arr->IsValidIndex(Entry.RuntimeIndex) || !(*Arr)[Entry.RuntimeIndex].IsValid())
+		{
+			continue;
+		}
+		const FVector InstLoc = (*Arr)[Entry.RuntimeIndex].Transform.GetLocation();
+		const FVector SavedLoc(Entry.Location);
+		if (IsLightweightLocationWithinTolerance(
+			SavedLoc.X, SavedLoc.Y, SavedLoc.Z,
+			InstLoc.X, InstLoc.Y, InstLoc.Z,
+			kLightweightMatchTolCm))
+		{
+			TSet<int32>& Claimed = ClaimedByClass.FindOrAdd(Entry.BuildableClass.Get());
+			if (!Claimed.Contains(Entry.RuntimeIndex))
+			{
+				Claimed.Add(Entry.RuntimeIndex);
+				bExactMatched[i] = true;
+			}
+		}
+	}
+
+	// Pass 2: re-index mismatched entries by transform proximity among unclaimed valid instances.
+	int32 ReindexedCount = 0;
+	for (int32 i = 0; i < LightweightEntries.Items.Num(); ++i)
+	{
+		if (bExactMatched[i])
+		{
+			continue;
+		}
+		FFFLightweightFinishEntry& Entry = LightweightEntries.Items[i];
+		if (!IsValid(Entry.BuildableClass) || Entry.PackedFinishes == 0u)
+		{
+			continue;
+		}
+		const TArray<FRuntimeBuildableInstanceData>* Arr = AllInstances.Find(Entry.BuildableClass);
+		if (!Arr || Arr->Num() == 0)
+		{
+			continue;
+		}
+		const FVector SavedLoc(Entry.Location);
+		TSet<int32>& Claimed = ClaimedByClass.FindOrAdd(Entry.BuildableClass.Get());
+		auto GetCandidate = [Arr](const int32 Idx, double& OutX, double& OutY, double& OutZ) -> bool
+		{
+			if (!Arr->IsValidIndex(Idx) || !(*Arr)[Idx].IsValid())
+			{
+				return false;
+			}
+			const FVector Loc = (*Arr)[Idx].Transform.GetLocation();
+			OutX = Loc.X;
+			OutY = Loc.Y;
+			OutZ = Loc.Z;
+			return true;
+		};
+		auto IsClaimed = [&Claimed](const int32 Idx) -> bool
+		{
+			return Claimed.Contains(Idx);
+		};
+
+		const int32 ResolvedIdx = ResolveLightweightIndexByProximity(
+			Entry.RuntimeIndex,
+			SavedLoc.X, SavedLoc.Y, SavedLoc.Z,
+			Arr->Num(),
+			GetCandidate,
+			IsClaimed,
+			kLightweightMatchTolCm,
+			kLightweightReindexTolCm);
+
+		if (ResolvedIdx != INDEX_NONE)
+		{
+			Claimed.Add(ResolvedIdx);
+			if (ResolvedIdx != Entry.RuntimeIndex)
+			{
+				Entry.RuntimeIndex = ResolvedIdx;
+				++ReindexedCount;
+				if (HasAuthority())
+				{
+					LightweightEntries.MarkItemDirty(Entry);
+				}
+			}
+		}
+	}
+
+	if (ReindexedCount > 0)
+	{
+		RebuildLookup();
+		UE_LOG(LogFantisFactory, Log,
+			TEXT("AFFMaterialFinishSubsystem: Re-indexed %d shifted saved lightweight finish entr(ies) by transform proximity."),
+			ReindexedCount);
+		if (HasAuthority())
+		{
+			ForceNetUpdate();
+		}
+	}
+
+	return ReindexedCount;
+}
+
 void AFFMaterialFinishSubsystem::ApplyAllSavedLightweightFinishes()
 {
 #if !UE_SERVER
@@ -1360,6 +1572,7 @@ void AFFMaterialFinishSubsystem::ApplyAllSavedLightweightFinishes()
 	{
 		return;
 	}
+	ReconcileSavedLightweightIndices();
 	int32 AppliedCount = 0;
 	for (const FFFLightweightFinishEntry& Entry : LightweightEntries.Items)
 	{
@@ -1371,6 +1584,15 @@ void AFFMaterialFinishSubsystem::ApplyAllSavedLightweightFinishes()
 		{
 			if (Data->IsValid())
 			{
+				const FVector InstLoc = Data->Transform.GetLocation();
+				const FVector SavedLoc(Entry.Location);
+				if (!IsLightweightLocationWithinTolerance(
+					SavedLoc.X, SavedLoc.Y, SavedLoc.Z,
+					InstLoc.X, InstLoc.Y, InstLoc.Z,
+					kLightweightReindexTolCm))
+				{
+					continue;
+				}
 				FFantisMaterialFinishRuntime::ApplyLightweightFinishes(
 					LWSub,
 					Entry.BuildableClass,
@@ -1576,6 +1798,15 @@ void FFantisMaterialFinishRuntime::ConfigureDescriptorsAndSchematics()
 				if (R)
 				{
 					UnlockObj->mRecipes.AddUnique(R);
+					if (R->IsChildOf(UFGCustomizationRecipe::StaticClass()))
+					{
+						TSubclassOf<UFGFactoryCustomizationDescriptor> DescCls =
+							UFGCustomizationRecipe::GetCustomizationDescriptor(TSubclassOf<UFGCustomizationRecipe>(R.Get()));
+						if (DescCls && DescCls->IsChildOf(UFFMaterialFinishSkinDesc::StaticClass()))
+						{
+							GSkinToRecipeClass.Add(TSubclassOf<UFFMaterialFinishSkinDesc>(DescCls.Get()), R);
+						}
+					}
 				}
 			}
 			SchemCDO->mUnlocks.Reset();
@@ -1607,6 +1838,8 @@ void FFantisMaterialFinishRuntime::ConfigureDescriptorsAndSchematics()
 #endif
 		FFantisFactoryModule::KeepAssetAlive(SchemCDO);
 	};
+
+	GSkinToRecipeClass.Reset();
 
 	WireFinishSchematic(
 		GetMutableDefault<USchematic_FF_CustomizerFinishes_Starter>(), false, 0, TEXT("Timber1"),
@@ -2224,12 +2457,40 @@ FFantisMaterialFinishQuad FFantisMaterialFinishRuntime::GetCurrentQuadForActor(A
 	return FFantisMaterialFinishQuad{};
 }
 
+#if !UE_SERVER
+static bool IsInstanceHandleBigOffsetHidden(const FInstanceOwnerHandlePtr& Handle)
+{
+	if (!Handle.IsValid() || !Handle->IsInstanced())
+	{
+		return false;
+	}
+	const ULightweightHierarchicalInstancedStaticMeshComponent* Hism = Handle->GetInstanceComponent();
+	if (!IsValid(Hism))
+	{
+		return false;
+	}
+	FTransform RawLocal;
+	if (!Hism->GetInstanceTransform(static_cast<int32>(Handle->GetHandleID()), RawLocal, false))
+	{
+		return false;
+	}
+	const FTransform RawWorld = RawLocal * Hism->GetComponentTransform();
+	const FTransform UnhiddenWorld = Handle->GetWorldTransform();
+	return FVector::Dist(UnhiddenWorld.GetLocation(), RawWorld.GetLocation()) > 100000.0;
+}
+#endif
+
 void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 	AFGBuildable* Buildable,
 	const FFantisMaterialFinishQuad& Quad)
 {
 #if !UE_SERVER
 	if (IsRunningDedicatedServer() || !IsValid(Buildable))
+	{
+		return;
+	}
+	UWorld* World = Buildable->GetWorld();
+	if (!IsValid(World) || !World->IsGameWorld())
 	{
 		return;
 	}
@@ -2385,13 +2646,14 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 					}
 					ModEntry.NumCustomDataFloats = FMath::Max(ModEntry.NumCustomDataFloats, static_cast<int32>(BUILDABLE_CUSTOM_DATA_NUM));
 
+					const bool bWasHidden = IsInstanceHandleBigOffsetHidden(OldHandle);
 					if (OldHandle.IsValid())
 					{
 						InstMgr->RemoveInstance(OldHandle);
 					}
 
 					FInstanceOwnerHandlePtr NewHandle;
-					InstMgr->SetInstanced(Buildable, ActorXf, ModEntry, NewHandle, false);
+					InstMgr->SetInstanced(Buildable, ActorXf, ModEntry, NewHandle, bWasHidden);
 					if (NewHandle.IsValid())
 					{
 						NewHandle->Metadata = SavedMetadata;
@@ -2695,6 +2957,41 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 				return;
 			}
 
+			if (!Target->HasAuthority())
+			{
+				UE_LOG(LogFantisFactory, Warning,
+					TEXT("FantisMaterialFinishes: Rejected non-authority Server_ExecutePaint for '%s' on '%s'."),
+					*CustomizationData.SkinDesc->GetName(),
+					*Target->GetClass()->GetName());
+				Scope.Cancel();
+				return;
+			}
+
+			UWorld* World = Target->GetWorld();
+			const bool bIsResetFinish = SkinCDO->bIsResetAll || (SkinCDO->FinishId == 0);
+			if (!bIsResetFinish)
+			{
+				if (GSkinToRecipeClass.Num() == 0)
+				{
+					ConfigureDescriptorsAndSchematics();
+				}
+				const TSubclassOf<UFFMaterialFinishSkinDesc> SkinKey(CustomizationData.SkinDesc.Get());
+				const TSubclassOf<UFGRecipe>* RecipeClsPtr = GSkinToRecipeClass.Find(SkinKey);
+				AFGRecipeManager* RecipeMgr = AFGRecipeManager::Get(World);
+				const bool bRecipeAvailable = RecipeClsPtr && (*RecipeClsPtr) && IsValid(RecipeMgr)
+					&& (RecipeMgr->IsRecipeAvailable(*RecipeClsPtr)
+						|| RecipeMgr->IsCustomizationRecipeAvailable(TSubclassOf<UFGCustomizationRecipe>(RecipeClsPtr->Get())));
+				if (!bRecipeAvailable)
+				{
+					UE_LOG(LogFantisFactory, Warning,
+						TEXT("FantisMaterialFinishes: Rejected locked/unavailable finish '%s' on '%s'."),
+						*CustomizationData.SkinDesc->GetName(),
+						*Target->GetClass()->GetName());
+					Scope.Cancel();
+					return;
+				}
+			}
+
 			const uint8 Mask = SyncSkinClassForLiveActor(Target);
 			if (!IsFinishValidForMask(Mask, SkinCDO->GetChannelEnum(), SkinCDO->bIsResetAll))
 			{
@@ -2704,7 +3001,6 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 
 			ClearHoverPreviewForActor(Target);
 
-			UWorld* World = Target->GetWorld();
 			AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(World);
 			const int32 RuntimeIdx = SafeGetLightweightRuntimeIndex(LWSub, Target);
 			uint32 AppliedPacked = 0u;
@@ -2773,7 +3069,16 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 			{
 				return;
 			}
+			UWorld* World = Self->GetWorld();
+			if (!IsValid(World) || !World->IsGameWorld())
+			{
+				return;
+			}
 			SyncSkinClassForLiveActor(Self);
+			if (UFFMaterialFinishComponent* Comp = FindFinishComponent(Self))
+			{
+				EnsureFinishComponentAttached(Self, Comp);
+			}
 			if (IsRunningDedicatedServer())
 			{
 				return;
@@ -2784,6 +3089,51 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 				ApplyActorFinishes(Self, Quad);
 			}
 		});
+
+#if !UE_SERVER
+	// 2a. Re-apply finishes after Blueprint/normal build effects finish restoring real meshes/instances
+	GBuildableBuildEffectFinishedHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildable,
+		OnBuildEffectFinished,
+		[](AFGBuildable* Self)
+		{
+			if (IsRunningDedicatedServer() || !IsValid(Self))
+			{
+				return;
+			}
+			UWorld* World = Self->GetWorld();
+			if (!IsValid(World) || !World->IsGameWorld())
+			{
+				return;
+			}
+			const FFantisMaterialFinishQuad Quad = GetCurrentQuadForActor(Self);
+			if (!Quad.IsDefault())
+			{
+				ApplyActorFinishes(Self, Quad);
+			}
+		});
+
+	GBuildableLegacyBuildEffectFinishedHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildable,
+		OnLegacyBuildEffectFinished,
+		[](AFGBuildable* Self)
+		{
+			if (IsRunningDedicatedServer() || !IsValid(Self))
+			{
+				return;
+			}
+			UWorld* World = Self->GetWorld();
+			if (!IsValid(World) || !World->IsGameWorld())
+			{
+				return;
+			}
+			const FFantisMaterialFinishQuad Quad = GetCurrentQuadForActor(Self);
+			if (!Quad.IsDefault())
+			{
+				ApplyActorFinishes(Self, Quad);
+			}
+		});
+#endif
 
 	// 2b. Sync mFactorySkinClass on aimed buildable before/after Paint TickState and drive hover preview
 	GTickStateBeforeHandle = SUBSCRIBE_UOBJECT_METHOD(
@@ -2850,6 +3200,34 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 		[](const int32& OutIndex, AFGLightweightBuildableSubsystem* Self, TSubclassOf<AFGBuildable> BuildableClass, FRuntimeBuildableInstanceData& /*Data*/, bool /*bFromSave*/, int32 /*SaveIdx*/, uint16 /*ConstructId*/, AActor* /*Instigator*/, int32 /*BpIdx*/)
 		{
 			OnLightweightAddedFromData(Self, BuildableClass, OutIndex);
+		});
+
+	GLWAddFromBuildableHandle = SUBSCRIBE_METHOD(
+		AFGLightweightBuildableSubsystem::AddFromBuildable,
+		[](auto& Scope, AFGLightweightBuildableSubsystem* Self, AFGBuildable* Buildable, AActor* Instigator, AFGBlueprintProxy* BlueprintProxy)
+		{
+			UClass* BuildClass = nullptr;
+			FVector Location = FVector::ZeroVector;
+			uint32 PendingPacked = 0u;
+			if (IsValid(Self) && Self->HasAuthority() && IsValid(Buildable))
+			{
+				const uint32 RawPacked = GetCurrentQuadForActor(Buildable).Pack();
+				if (RawPacked != 0u)
+				{
+					BuildClass = Buildable->GetClass();
+					Location = Buildable->GetActorLocation();
+					PendingPacked = RawPacked;
+				}
+			}
+
+			const int32 OutIndex = Scope(Self, Buildable, Instigator, BlueprintProxy);
+			if (PendingPacked != 0u && OutIndex != INDEX_NONE && IsValid(Self) && IsValid(BuildClass))
+			{
+				if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(Self->GetWorld()))
+				{
+					Sub->SetLightweightFinishPacked(BuildClass, OutIndex, Location, PendingPacked);
+				}
+			}
 		});
 
 	GLWAddFromRepHandle = SUBSCRIBE_METHOD_AFTER(
@@ -2922,10 +3300,15 @@ void FFantisMaterialFinishRuntime::UninstallRuntimeHooks()
 	}
 	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStatePaint, Server_ExecutePaint_Implementation, GServerExecutePaintHandle);
 	UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildable, BeginPlay, GBuildableBeginPlayHandle);
+#if !UE_SERVER
+	UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildable, OnBuildEffectFinished, GBuildableBuildEffectFinishedHandle);
+	UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildable, OnLegacyBuildEffectFinished, GBuildableLegacyBuildEffectFinishedHandle);
+#endif
 	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStatePaint, TickState_Implementation, GTickStateBeforeHandle);
 	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStatePaint, TickState_Implementation, GTickStateAfterHandle);
 	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStatePaint, EndState_Implementation, GEndStateAfterHandle);
 	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::AddFromBuildableInstanceData, GLWAddFromDataHandle);
+	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::AddFromBuildable, GLWAddFromBuildableHandle);
 	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::AddFromReplicatedData, GLWAddFromRepHandle);
 	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::FindOrSpawnBuildableForRuntimeData, GLWFindOrSpawnTempHandle);
 #if !UE_SERVER

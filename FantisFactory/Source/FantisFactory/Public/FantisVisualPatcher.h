@@ -230,6 +230,7 @@ private:
 	static int32 PatchLightweightInstances(AFGBuildable* BuildableCDO, const FFantisResolvedOverride& Resolved);
 	static void RegisterNudgeTightMeshBoxes(UClass* BuildableClass, AFGBuildable* BuildableCDO, const FFantisVisualOverride& Override, const FFantisResolvedOverride& Resolved);
 	static bool ShouldDowngradeNudgeClearanceToSoft(const AFGHologram* Hologram, const FFGClearanceData& ClearanceData, const FFGClearanceData& OtherClearanceData, AActor* OtherActor, EClearanceOverlapResult BaseResult);
+	static void DowngradeNudgeClearanceDisqualifiersAfterCheck(AFGHologram* Hologram);
 	static int32 PatchDecoratorFogPlanes(AFGBuildable* BuildableCDO, const FFantisResolvedOverride& Resolved);
 	static void RelocateVatVfxNotifies(UStaticMeshComponent* SMC, const FFantisResolvedOverride& Resolved);
 	static bool PatchDescriptorIcons(const FFantisVisualOverride& Override);

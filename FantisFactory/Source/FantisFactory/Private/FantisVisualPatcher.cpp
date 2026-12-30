@@ -8,6 +8,8 @@
 #include "UI/FantisIconPatcher.h"
 
 #include "FGClearanceData.h"
+#include "FGClearanceInterface.h"
+#include "FGConstructDisqualifier.h"
 #include "Hologram/FGBlueprintHologram.h"
 #include "Hologram/FGBuildableHologram.h"
 #include "Hologram/FGHologram.h"
@@ -468,7 +470,11 @@ void HideDropPodDecals(AActor* DropPod)
 FDelegateHandle GBuildableBeginPlayHandle;
 FDelegateHandle GBuildableAfterBeginPlayHandle;
 FDelegateHandle GCreateAttachmentPointsHandle;
+#if !PLATFORM_LINUX
 FDelegateHandle GTestClearanceOverlapHandle;
+#else
+FDelegateHandle GCheckClearanceAfterHandle;
+#endif
 FDelegateHandle GGamePhaseBeginPlayHandle;
 FDelegateHandle GGamePhaseUpdateHandle;
 FDelegateHandle GGamePhaseCompletedHandle;
@@ -12883,6 +12889,7 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 				FantisWalkwaySnap::PatchAttachmentPointsForClass(Self->GetClass(), OutPoints, Owner);
 			}
 		});
+#if !PLATFORM_LINUX
 	GTestClearanceOverlapHandle = SUBSCRIBE_METHOD(
 		AFGHologram::TestClearanceOverlap,
 		[](auto& Scope, const AFGHologram* Self, const FFGClearanceData& ClearanceData, const FFGClearanceData& OtherClearanceData, AActor* OtherActor)
@@ -12893,6 +12900,18 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 				Scope.Override(EClearanceOverlapResult::COR_Soft);
 			}
 		});
+#else
+	// On Linux Dedicated Server, AFGHologram::TestClearanceOverlap begins with `cmpb + je rel8` (+4),
+	// which triggers an upstream SML libfunchook rel8-to-rel32 trampoline overwrite SIGSEGV.
+	// Hook virtual void AFGHologram::CheckClearance (safe push/sub prologue, void ABI) instead.
+	GCheckClearanceAfterHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGHologram,
+		CheckClearance,
+		[](AFGHologram* Self)
+		{
+			DowngradeNudgeClearanceDisqualifiersAfterCheck(Self);
+		});
+#endif
 	GGamePhaseBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 		AFGGamePhaseManager,
 		BeginPlay,
@@ -13775,11 +13794,19 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_METHOD(AFGBuildable::CreateAttachmentPointsFromComponents, GCreateAttachmentPointsHandle);
 			GCreateAttachmentPointsHandle.Reset();
 		}
+#if !PLATFORM_LINUX
 		if (GTestClearanceOverlapHandle.IsValid())
 		{
 			UNSUBSCRIBE_METHOD(AFGHologram::TestClearanceOverlap, GTestClearanceOverlapHandle);
 			GTestClearanceOverlapHandle.Reset();
 		}
+#else
+		if (GCheckClearanceAfterHandle.IsValid())
+		{
+			UNSUBSCRIBE_UOBJECT_METHOD(AFGHologram, CheckClearance, GCheckClearanceAfterHandle);
+			GCheckClearanceAfterHandle.Reset();
+		}
+#endif
 		if (GGamePhaseBeginPlayHandle.IsValid())
 		{
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGGamePhaseManager, BeginPlay, GGamePhaseBeginPlayHandle);
@@ -21115,6 +21142,114 @@ bool FFantisVisualPatcher::ShouldDowngradeNudgeClearanceToSoft(
 	Input.InsetToleranceCm = 2.0;
 
 	return FantisNudgeClearance::ShouldDowngradeClearanceToSoft(Input, SelfWorldBoxes, OtherWorldBoxes);
+}
+
+void FFantisVisualPatcher::DowngradeNudgeClearanceDisqualifiersAfterCheck(AFGHologram* Hologram)
+{
+	if (!IsValid(Hologram) || Hologram->IsA<AFGBlueprintHologram>())
+	{
+		return;
+	}
+
+	if (!Hologram->mConstructDisqualifiers.Contains(UFGCDEncroachingClearance::StaticClass()))
+	{
+		return;
+	}
+
+	const AFGBuildableHologram* BuildableHolo = Cast<AFGBuildableHologram>(Hologram);
+	if (!IsValid(BuildableHolo) || BuildableHolo->IsInZoopBuildMode())
+	{
+		return;
+	}
+
+	const bool bIsLockedOrNudged = Hologram->IsHologramLocked()
+		|| !Hologram->GetHologramNudgeOffset().IsNearlyZero(0.1);
+	if (!bIsLockedOrNudged)
+	{
+		return;
+	}
+
+	TArray<const FFGClearanceData*> SelfClearances;
+	Hologram->GetClearanceData(SelfClearances);
+	if (SelfClearances.Num() == 0)
+	{
+		return;
+	}
+
+	TArray<AActor*> ActorsToDowngrade;
+	for (const TPair<TObjectPtr<AActor>, EClearanceOverlapResult>& Pair : Hologram->mCachedClearanceOverlapResults)
+	{
+		if (Pair.Value != EClearanceOverlapResult::COR_Block)
+		{
+			continue;
+		}
+
+		AActor* OtherActor = Pair.Key.Get();
+		if (!IsValid(OtherActor))
+		{
+			return;
+		}
+
+		const TSubclassOf<UFGConstructDisqualifier> Disq =
+			Hologram->GetConstructDisqualifierFromClearanceOverlap(Pair.Value, OtherActor);
+		if (Disq != UFGCDEncroachingClearance::StaticClass())
+		{
+			continue;
+		}
+
+		if (!OtherActor->IsA<AFGBuildable>()
+			|| OtherActor->IsA<AFGBuildableBlueprintDesigner>()
+			|| !OtherActor->GetClass()->ImplementsInterface(UFGClearanceInterface::StaticClass()))
+		{
+			return;
+		}
+
+		TArray<FFGClearanceData> OtherClearances;
+		IFGClearanceInterface::Execute_GetClearanceData(OtherActor, OtherClearances);
+		if (OtherClearances.Num() == 0)
+		{
+			return;
+		}
+
+		bool bTestedAnyPair = false;
+		for (const FFGClearanceData* SelfBox : SelfClearances)
+		{
+			if (!SelfBox || !SelfBox->IsValid())
+			{
+				continue;
+			}
+			for (const FFGClearanceData& OtherBox : OtherClearances)
+			{
+				if (!OtherBox.IsValid())
+				{
+					continue;
+				}
+				bTestedAnyPair = true;
+				if (!ShouldDowngradeNudgeClearanceToSoft(
+						Hologram, *SelfBox, OtherBox, OtherActor, EClearanceOverlapResult::COR_Block))
+				{
+					return;
+				}
+			}
+		}
+
+		if (!bTestedAnyPair)
+		{
+			return;
+		}
+
+		ActorsToDowngrade.Add(OtherActor);
+	}
+
+	if (ActorsToDowngrade.Num() > 0)
+	{
+		for (AActor* Actor : ActorsToDowngrade)
+		{
+			Hologram->mCachedClearanceOverlapResults.Add(Actor, EClearanceOverlapResult::COR_Soft);
+		}
+		Hologram->mConstructDisqualifiers.Remove(UFGCDEncroachingClearance::StaticClass());
+		Hologram->AddConstructDisqualifier(UFGCDEncroachingSoftClearance::StaticClass());
+	}
 }
 
 int32 FFantisVisualPatcher::PatchDecoratorFogPlanes(AFGBuildable* BuildableCDO, const FFantisResolvedOverride& /*Resolved*/)

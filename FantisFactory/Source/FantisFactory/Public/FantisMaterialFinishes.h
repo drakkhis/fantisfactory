@@ -293,7 +293,7 @@ public:
 // ============================================================================
 
 UCLASS(ClassGroup = (FantisFactory))
-class FANTISFACTORY_API UFFMaterialFinishComponent : public UActorComponent
+class FANTISFACTORY_API UFFMaterialFinishComponent : public UActorComponent, public IFGSaveInterface
 {
 	GENERATED_BODY()
 
@@ -302,6 +302,15 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void BeginPlay() override;
+
+	// IFGSaveInterface (persists full-actor finishes in both world .sav and Blueprint .sbp archives)
+	virtual void PreSaveGame_Implementation(int32 SaveVersion, int32 GameVersion) override {}
+	virtual void PostSaveGame_Implementation(int32 SaveVersion, int32 GameVersion) override {}
+	virtual void PreLoadGame_Implementation(int32 SaveVersion, int32 GameVersion) override {}
+	virtual void PostLoadGame_Implementation(int32 SaveVersion, int32 GameVersion) override;
+	virtual void GatherDependencies_Implementation(TArray<UObject*>& OutDependentObjects) override {}
+	virtual bool NeedTransform_Implementation() override { return false; }
+	virtual bool ShouldSave_Implementation() const override { return PackedFinishes != 0u; }
 
 	UPROPERTY(SaveGame, ReplicatedUsing = OnRep_PackedFinishes)
 	uint32 PackedFinishes = 0;
@@ -392,11 +401,18 @@ public:
 		uint8 FinishId,
 		bool bResetAll);
 
+	uint32 SetLightweightFinishPacked(
+		TSubclassOf<AFGBuildable> BuildableClass,
+		int32 RuntimeIndex,
+		const FVector& Location,
+		uint32 NewPacked);
+
 	void RemoveLightweightEntry(TSubclassOf<AFGBuildable> BuildableClass, int32 RuntimeIndex);
 
 	uint32 GetLightweightPackedFinishes(TSubclassOf<AFGBuildable> BuildableClass, int32 RuntimeIndex) const;
 
 	void HandleReplicatedLightweightChange(const FFFLightweightFinishEntry& Entry, bool bRemoved);
+	int32 ReconcileSavedLightweightIndices();
 	void ApplyAllSavedLightweightFinishes();
 
 private:

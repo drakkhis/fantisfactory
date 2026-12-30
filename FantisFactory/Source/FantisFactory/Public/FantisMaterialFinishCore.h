@@ -497,4 +497,69 @@ constexpr bool IsFinishValidForMask(
 	return (ChannelMask & ChannelToBit(FinishChannel)) != 0;
 }
 
+constexpr double kLightweightMatchTolCm = 5.0;
+constexpr double kLightweightReindexTolCm = 25.0;
+
+constexpr double LightweightDistSquared(
+	const double AX, const double AY, const double AZ,
+	const double BX, const double BY, const double BZ) noexcept
+{
+	const double DX = AX - BX;
+	const double DY = AY - BY;
+	const double DZ = AZ - BZ;
+	return DX * DX + DY * DY + DZ * DZ;
+}
+
+constexpr bool IsLightweightLocationWithinTolerance(
+	const double AX, const double AY, const double AZ,
+	const double BX, const double BY, const double BZ,
+	const double ToleranceCm = kLightweightMatchTolCm) noexcept
+{
+	return LightweightDistSquared(AX, AY, AZ, BX, BY, BZ) <= (ToleranceCm * ToleranceCm);
+}
+
+template<typename GetCandidateFn, typename IsClaimedFn>
+inline int32_t ResolveLightweightIndexByProximity(
+	const int32_t SavedRuntimeIndex,
+	const double SavedX, const double SavedY, const double SavedZ,
+	const int32_t NumCandidates,
+	GetCandidateFn&& GetCandidate,
+	IsClaimedFn&& IsClaimed,
+	const double ExactMatchTolCm = kLightweightMatchTolCm,
+	const double ReindexTolCm = kLightweightReindexTolCm)
+{
+	if (SavedRuntimeIndex >= 0 && SavedRuntimeIndex < NumCandidates && !IsClaimed(SavedRuntimeIndex))
+	{
+		double CX = 0.0, CY = 0.0, CZ = 0.0;
+		if (GetCandidate(SavedRuntimeIndex, CX, CY, CZ)
+			&& IsLightweightLocationWithinTolerance(SavedX, SavedY, SavedZ, CX, CY, CZ, ExactMatchTolCm))
+		{
+			return SavedRuntimeIndex;
+		}
+	}
+
+	const double MaxDistSq = ReindexTolCm * ReindexTolCm;
+	double BestDistSq = MaxDistSq;
+	int32_t BestIndex = -1;
+	for (int32_t Idx = 0; Idx < NumCandidates; ++Idx)
+	{
+		if (IsClaimed(Idx))
+		{
+			continue;
+		}
+		double CX = 0.0, CY = 0.0, CZ = 0.0;
+		if (!GetCandidate(Idx, CX, CY, CZ))
+		{
+			continue;
+		}
+		const double DSq = LightweightDistSquared(SavedX, SavedY, SavedZ, CX, CY, CZ);
+		if (DSq <= BestDistSq)
+		{
+			BestDistSq = DSq;
+			BestIndex = Idx;
+		}
+	}
+	return BestIndex;
+}
+
 } // namespace FantisMaterialFinishCore

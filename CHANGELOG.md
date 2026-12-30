@@ -4,9 +4,9 @@
 
 ### ⚡ TL;DR (Plain English)
 - **Swap Wood, Stone & Metal finishes on machines AND architecture!** Open the **Customizer** (`[X]`) → **Finishes & Glamours** to independently restyle **Wood**, **Stone**, **Primary Metal**, and **Accent Trim** on machines, frames, beams, catwalks, walkways, pillars, railings, fences, roofs, doors, windows, poles, and logistics.
-- **Paint Foundations, Walls & Metal Roofs freely:** Any plain foundation, ramp, quarter-pipe, wall, ramp wall, or metal roof can switch directly to any **Wood**, **Stone**, or **Primary Metal** finish while keeping your paint swatches, floor patterns, and aligned textures.
+- **Paint Foundations, Walls & Metal Roofs freely — and save them in Blueprints!** Any plain foundation, ramp, quarter-pipe, wall, ramp wall, or metal roof can switch directly to any **Wood**, **Stone**, or **Primary Metal** finish while keeping your paint swatches, floor patterns, and aligned textures—and applied finishes now save inside **Blueprints** and persist cleanly across reloads and Dedicated Servers.
 - **32 finishes & 6 new Guild Shop packs (`FantisFactoryIcons v1.3.0`):** Free starter finishes and per-channel / full reset tools unlock automatically with the Customizer, with **16 brand-new 2K textures** *(Golden Pine, Silver Maple, Rich Redwood, Pale Birch, Smoked Ebony, Weathered Driftwood, Warm Sandstone, Red Granite, Blue-Grey Slate, Mossy Ancient Stone, Obsidian Ashlar, Forged Bronze, Aged Pewter, Blued Tempered Steel, Blackened Damascus, Orichalcum Rose Gold)* unlockable across 6 AWESOME Shop packs.
-- **Snugger Nudging & Walkway Snap fix:** Nudging locked (`[H]`) buildings now checks tight mesh collision so machines and architecture can sit snugly without phantom clearance blocks, and machine holograms no longer falsely catwalk-snap to each other.
+- **Snugger Nudging, Walkway Snap & Linux Dedicated Server stability:** Nudging locked (`[H]`) buildings now checks tight mesh collision so machines and architecture can sit snugly without phantom clearance blocks, machine holograms no longer falsely catwalk-snap to each other, and Linux Dedicated Server clearance hooking is hardened against startup crashes.
 
 ### 📜 Full Details
 #### 4-Channel Customizer Material Finishes (Machines, Logistics & Full Lightweight Architecture)
@@ -15,20 +15,25 @@
   - Added 1 free starter schematic (`USchematic_FF_CustomizerFinishes_Starter`, auto-granted once the Customizer is unlocked) and 6 AWESOME Shop packs (**Timber I/II**, **Stonework I/II**, **Metals I/II**) under `USC_RSS_FF_MaterialFinishes`.
   - Parameterized master shader `MM_FF_CustomizerPBR` reuses the shared 5-sampler world-space anti-tiling & Customizer tint/pattern graph (`0` new base shaders — strictly **5** unique `ShaderMapHash`es across all 4 cooked Windows shader formats).
   - Preserves protected surfaces (`M_FF_PortVoid`, glows/emissives, clear cistern glass/liquid/gas, belts, pipes, rails, leather, canvas, straw, cloth, unpainted indicator lantern cages).
-- **Full Machine & Lightweight Architecture Support (`ApplyActorFinishes`, `ApplyLightweightFinishes`, `AFFMaterialFinishSubsystem`):**
+- **Full Machine, Lightweight Architecture & Blueprint Persistence (`ApplyActorFinishes`, `ApplyLightweightFinishes`, `AFFMaterialFinishSubsystem`, `UFFMaterialFinishComponent`):**
   - Automatically classifies and syncs `mFactorySkinClass` across all buildable CDOs, full Blueprint hierarchies, custom C++ buildables, loaded-save actors, and pooled lightweight temporary buildables (client & Dedicated Server).
   - Fixed lightweight instance re-instancing to preserve `FInstanceOwnershipHandle::Owner` (`TempBuildable` while hovered), `FLightweightBuildableInstanceHandleMetadata`, `CustomPrimitiveData`, and `TempBuildable->mInstanceHandles`, enabling live hover preview, painting, swatch/pattern preservation, SaveGame persistence, and FastArray Dedicated Server replication across foundations, walls, ramps, quarter-pipes, beams, frames, catwalks, walkways, pillars, roofs, stairs, fences, railings, and barriers.
+  - Added Blueprint save/load persistence (`UFFMaterialFinishComponent` implementing `IFGSaveInterface`, lightweight `AFGLightweightBuildableSubsystem::AddFromBuildable` transfer, `OnBuildEffectFinished` / `OnLegacyBuildEffectFinished` finish re-application, `World->IsGameWorld()` guards to skip `FactoryBlueprintWorld` preview actors, and full-actor `IsBigOffsetHidden` preservation during build effects), plus server-authority and `AFGRecipeManager::IsRecipeAvailable` validation on `Server_ExecutePaint` and location-proximity reconciliation for saved lightweight finishes on load.
   - Enabled monolithic cross-family Wood / Stone / Primary Metal swaps (`ChannelMask_MonolithicArch`) on single-surface foundations, walls, ramp walls, and Patina Copper roofs (`M_FF_PatinaCopperRoof` moved to `PrimaryMetal`), while preserving independent 4-channel control on multi-material buildings and machines.
   - Added pure-C++20 core unit test suite (`FantisFactory/Tests/test_material_finish_core.cpp`).
 - **Companion Pack (`FantisFactoryIcons v1.3.0`):**
   - Added 16 new seamless `2048×2048` PBR texture sets (BaseColor, DirectX Normal, packed ORM) and 47 Cycles-rendered medallion & shop pack icons (`0` shaders).
 
-#### Tight Nudge Clearance & Walkway Snap Hardening
+#### Tight Nudge Clearance, Walkway Snap & Release Hardening
 - **Tight Mesh Nudge Clearance (`FantisNudgeClearanceCore`, `FantisVisualPatcher`):**
-  - Registered tight mesh collision boxes (`GNudgeTightMeshBoxesByClass`) and hooked `AFGHologram::TestClearanceOverlap` to downgrade false bounding-box hard blocks (`COR_Block`) to soft clearance (`COR_Soft`) when a hologram is locked (`[H]`) or nudged (never bypassing `CT_BlockEverything`).
+  - Registered tight mesh collision boxes (`GNudgeTightMeshBoxesByClass`) and downgraded false bounding-box hard blocks (`COR_Block`) to soft clearance (`COR_Soft`) when a hologram is locked (`[H]`) or nudged (never bypassing `CT_BlockEverything`).
+  - Hardened Linux Dedicated Server clearance hooking by using `AFGHologram::CheckClearance` post-hook on `#if PLATFORM_LINUX` (avoiding short-jump prologue trampoline corruption on `TestClearanceOverlap`), keeping `TestClearanceOverlap` hooking on Windows.
   - Added pure-C++20 unit test suite (`FantisFactory/Tests/test_nudge_clearance_core.cpp`).
 - **Walkway Snap Hologram Isolation (`FantisWalkwaySnapPoints.inl`):**
   - Matched vanilla `EAPU_BuildableOnly` semantics so `APT_Walkway_C` snap points are only exposed on placed `AFGBuildable` actors (not on holograms), preventing non-walkway machine holograms from catwalk-snapping to each other.
+- **Manifest & Packaging Guards (`FantisFactoryFauna`, `tools/package_release.sh`, `tools/package_asset_packs.sh`):**
+  - Aligned `FantisFactoryFauna.uplugin` `RemoteVersionRange` to `^1.0.2` and `FantisFactory.uplugin` `IsBetaVersion: true`.
+  - Added `--force-overwrite` protection against silent `.smod`/server-zip desync and an automated cooked client `ShaderMapHash == 5` verification gate in `tools/package_release.sh`.
 
 ## [0.9.19] - 2026-12-29 (Beta)
 

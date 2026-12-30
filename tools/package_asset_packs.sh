@@ -45,6 +45,13 @@ package_content_pack() {
   local uplugin="${plugin_dir}/${dlc_name}.uplugin"
   local semver
   semver="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["SemVersion"])' "${uplugin}")"
+  local smod_path="${DIST_DIR}/${dlc_name}-${semver}.smod"
+  if [[ -f "${smod_path}" && "${FORCE_OVERWRITE}" != "1" ]]; then
+    echo "ERROR: Release archive ${smod_path} already exists." >&2
+    echo "       Refusing to package ${dlc_name} and overwrite dist/${dlc_name}*.zip without --force-overwrite (prevents client .smod / server .zip desync)." >&2
+    echo "       Bump SemVersion in ${uplugin} or re-run with --force-overwrite." >&2
+    exit 1
+  fi
 
   echo "========================================================"
   echo "=== Packaging ${dlc_name} v${semver} (Windows, WindowsServer, LinuxServer) ==="
@@ -112,13 +119,7 @@ print(f"Staged {len(files)} Movies/* file(s) via Python zipfile.")
 PY
   fi
 
-  local smod_path="${DIST_DIR}/${dlc_name}-${semver}.smod"
   if [[ -f "${DIST_DIR}/${dlc_name}.zip" ]]; then
-    if [[ -f "${smod_path}" && "${FORCE_OVERWRITE}" != "1" ]]; then
-      smod_path="${DIST_DIR}/${dlc_name}-${semver}-dev.smod"
-      echo "NOTE: Preserving existing release archive ${DIST_DIR}/${dlc_name}-${semver}.smod (pass --force-overwrite or bump SemVersion to replace)."
-      echo "      Staging development archive to ${smod_path}."
-    fi
     cp -v "${DIST_DIR}/${dlc_name}.zip" "${smod_path}"
   fi
 

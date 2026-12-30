@@ -1,6 +1,6 @@
 {
 	"FileVersion": 3,
-	"Version": 0,
+	"Version": 1,
 	"VersionName": "0.9.20",
 	"SemVersion": "0.9.20",
 	"GameVersion": ">=520140",
@@ -13,7 +13,7 @@
 	"MarketplaceURL": "",
 	"SupportURL": "https://github.com/drakkhis/FantisFactory/issues",
 	"CanContainContent": true,
-	"IsBetaVersion": false,
+	"IsBetaVersion": true,
 	"IsExperimentalVersion": false,
 	"Installed": false,
 	"Modules": [

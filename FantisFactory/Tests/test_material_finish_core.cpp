@@ -200,6 +200,49 @@ int main()
 	assert(MonoQ.IsDefault());
 	assert(ResolveActiveFinishForSlot(MonoQ, EFantisMaterialChannel::Stone, true, EffCh) == 0 && EffCh == EFantisMaterialChannel::Stone);
 
+	// 8. Lightweight saved-index proximity reconciliation
+	struct TestLWInstance
+	{
+		double X, Y, Z;
+		bool bValid;
+	};
+	const std::array<TestLWInstance, 4> Candidates = {{
+		{ 0.0, 0.0, 0.0, true },
+		{ 1600.0, 0.0, 0.0, true },
+		{ 2400.0, 0.0, 0.0, false },
+		{ 1605.0, 0.0, 0.0, true },
+	}};
+	auto GetCand = [&](const int32_t Idx, double& OutX, double& OutY, double& OutZ) -> bool
+	{
+		if (Idx < 0 || static_cast<size_t>(Idx) >= Candidates.size() || !Candidates[Idx].bValid)
+		{
+			return false;
+		}
+		OutX = Candidates[Idx].X;
+		OutY = Candidates[Idx].Y;
+		OutZ = Candidates[Idx].Z;
+		return true;
+	};
+	std::set<int32_t> Claimed;
+	auto IsClaimed = [&](const int32_t Idx) -> bool { return Claimed.count(Idx) > 0; };
+
+	// Exact match at saved index preserved
+	assert(IsLightweightLocationWithinTolerance(0.0, 0.0, 0.0, 3.0, 4.0, 0.0, kLightweightMatchTolCm));
+	assert(!IsLightweightLocationWithinTolerance(0.0, 0.0, 0.0, 6.0, 0.0, 0.0, kLightweightMatchTolCm));
+	assert(ResolveLightweightIndexByProximity(0, 0.0, 0.0, 0.0, 4, GetCand, IsClaimed) == 0);
+
+	// Shifted index after tombstone compaction: saved idx 2 (now invalid) moved to idx 1
+	assert(ResolveLightweightIndexByProximity(2, 1600.2, 0.0, 0.0, 4, GetCand, IsClaimed) == 1);
+
+	// Claimed index is skipped in favor of next valid unclaimed match within tolerance
+	Claimed.insert(1);
+	assert(ResolveLightweightIndexByProximity(1, 1600.2, 0.0, 0.0, 4, GetCand, IsClaimed) == 3);
+	Claimed.insert(3);
+	assert(ResolveLightweightIndexByProximity(1, 1600.2, 0.0, 0.0, 4, GetCand, IsClaimed) == -1);
+
+	// Unmatched / dismantled instance far from all candidates returns -1
+	assert(ResolveLightweightIndexByProximity(0, 800.0, 0.0, 0.0, 4, GetCand, IsClaimed) == -1);
+
 	std::cout << "[PASS] test_material_finish_core: all assertions passed (32 finishes: 16 existing + 16 new, 4 channels).\n";
 	return 0;
 }
