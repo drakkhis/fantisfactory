@@ -96,6 +96,13 @@ def validate_manifest(manifest_path: Path) -> int:
             elif not (REPO_ROOT / tex_spec["file"]).exists():
                 errors.append(f"Missing MI texture for {mi.get('name')}.{param_name}: {REPO_ROOT / tex_spec['file']}")
 
+    for tex in data.get("textures", []):
+        for key in ("name", "dest_folder", "file"):
+            if key not in tex:
+                errors.append(f"Texture entry missing '{key}': {tex}")
+        if "file" in tex and not (REPO_ROOT / tex["file"]).exists():
+            errors.append(f"Missing texture file: {REPO_ROOT / tex['file']}")
+
     for icon in data.get("icons", []):
         for key in ("name", "dest_folder", "file"):
             if key not in icon:
@@ -196,6 +203,7 @@ def validate_manifest(manifest_path: Path) -> int:
         f"{len(data.get('materials', []))} materials, "
         f"{len(data.get('derived_materials', []))} derived materials, "
         f"{len(data.get('material_instances', []))} material instances, "
+        f"{len(data.get('textures', []))} textures, "
         f"{len(data.get('icons', []))} icons, "
         f"{len(data.get('meshes', []))} meshes, "
         f"{len(data.get('skeletal_meshes', []))} skeletal meshes, "
@@ -751,21 +759,37 @@ def run_ue_import(manifest_path: Path) -> None:
             _connect_expr(add_u_out, "", uv_xform, "A")
             _connect_expr(add_v_out, "", uv_xform, "B")
 
-            bc_node = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -720, -340)
+            param_tex = bool(mat_spec.get("parameterize_textures", False))
+            tex_expr_cls = (
+                unreal.MaterialExpressionTextureSampleParameter2D
+                if param_tex
+                else unreal.MaterialExpressionTextureSample
+            )
+
+            bc_node = mel.create_material_expression(mat, tex_expr_cls, -720, -340)
             bc_node.set_editor_property("texture", bc_tex)
             bc_node.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
+            if param_tex:
+                bc_node.set_editor_property("parameter_name", "BaseColorTex")
+                bc_node.set_editor_property("group", "BasePBR")
             _connect_expr(uv_xform, "", bc_node, "UVs")
 
-            nx_node = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -720, -20)
+            nx_node = mel.create_material_expression(mat, tex_expr_cls, -720, -20)
             nx_node.set_editor_property("texture", nx_tex)
             nx_node.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
             nx_node.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
+            if param_tex:
+                nx_node.set_editor_property("parameter_name", "NormalTex")
+                nx_node.set_editor_property("group", "BasePBR")
             _connect_expr(uv_xform, "", nx_node, "UVs")
 
-            orm_node = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -720, 300)
+            orm_node = mel.create_material_expression(mat, tex_expr_cls, -720, 300)
             orm_node.set_editor_property("texture", orm_tex)
             orm_node.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
             orm_node.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
+            if param_tex:
+                orm_node.set_editor_property("parameter_name", "ORMTex")
+                orm_node.set_editor_property("group", "BasePBR")
             _connect_expr(uv_xform, "", orm_node, "UVs")
 
             # 3D-safe world-space diagonal UV projection for multi-scale seamless macro variation
@@ -1492,6 +1516,18 @@ def run_ue_import(manifest_path: Path) -> None:
             )
         materials_by_name[mi_name] = mic
         unreal.log(f"[FantisFactory] Built UE MaterialInstance: {mic.get_path_name()}")
+
+    standalone_textures = data.get("textures", [])
+    total_textures = len(standalone_textures)
+    for idx, tex_spec in enumerate(standalone_textures, start=1):
+        import_texture(
+            REPO_ROOT / tex_spec["file"],
+            tex_spec["dest_folder"],
+            tex_spec["name"],
+            tex_spec.get("kind", "srgb"),
+        )
+        if idx % 24 == 0 or idx == total_textures:
+            unreal.log(f"[FantisFactory] Imported {idx}/{total_textures} standalone textures")
 
     icons = data.get("icons", [])
     total_icons = len(icons)

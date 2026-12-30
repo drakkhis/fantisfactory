@@ -1,0 +1,2938 @@
+#include "FantisMaterialFinishes.h"
+
+#include "AbstractInstanceManager.h"
+#include "Buildables/FGBuildable.h"
+#include "Components/MeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "CoreGlobals.h"
+#include "Engine/SCS_Node.h"
+#include "Engine/SimpleConstructionScript.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "Equipment/FGBuildGunPaint.h"
+#include "FGBuildableSubsystem.h"
+#include "FGColorInterface.h"
+#include "FGLightweightBuildableSubsystem.h"
+#include "FGRecipeManager.h"
+#include "FGSchematicManager.h"
+#include "FGUnlockSubsystem.h"
+#include "FGColoredInstanceMeshProxy.h"
+#include "FantisFactoryModule.h"
+#include "InstanceData.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "Net/UnrealNetwork.h"
+#include "Patching/NativeHookManager.h"
+#include "Subsystem/SubsystemActorManager.h"
+#include "TimerManager.h"
+#include "Unlocks/FGUnlockRecipe.h"
+#include "UObject/UObjectIterator.h"
+#include "Engine/BlueprintGeneratedClass.h"
+#include "Engine/InheritableComponentHandler.h"
+
+using namespace FantisMaterialFinishCore;
+
+namespace
+{
+// ============================================================================
+// Constants & Caches
+// ============================================================================
+
+static const TCHAR* kCustomizerMasterMatPath = TEXT("/FantisFactory/Materials/MM_FF_CustomizerPBR.MM_FF_CustomizerPBR");
+static const TCHAR* kCCSkinCategoryPath = TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CC_Skin.CC_Skin_C");
+static const TCHAR* kBuildGunClassPath = TEXT("/Game/FactoryGame/Equipment/BuildGun/BP_BuildGun.BP_BuildGun_C");
+static const TCHAR* kCouponDescPath = TEXT("/Game/FactoryGame/Resource/Parts/ResourceSinkCoupon/Desc_ResourceSinkCoupon.Desc_ResourceSinkCoupon_C");
+static const TCHAR* kShopCustomizerCatPath = TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Customizer.SC_RSS_Customizer_C");
+static const TCHAR* kUnlockRecipeBPPath = TEXT("/Game/FactoryGame/Unlocks/BP_UnlockRecipe.BP_UnlockRecipe_C");
+
+bool GHooksInstalled = false;
+FDelegateHandle GServerExecutePaintHandle;
+FDelegateHandle GBuildableBeginPlayHandle;
+FDelegateHandle GLWAddFromDataHandle;
+FDelegateHandle GLWAddFromRepHandle;
+FDelegateHandle GLWRemoveByIdxHandle;
+FDelegateHandle GLWInvalidateIdxHandle;
+FDelegateHandle GLWCopyTempCustHandle;
+FDelegateHandle GLWFindOrSpawnTempHandle;
+FDelegateHandle GTickStateBeforeHandle;
+FDelegateHandle GTickStateAfterHandle;
+FDelegateHandle GEndStateAfterHandle;
+
+#if !UE_SERVER
+TWeakObjectPtr<UMaterialInterface> GCachedMasterPBRMat;
+// Key: (Channel<<56) | (FinishId<<48) | (bFoundation<<40) | (bUsePrimaryPaint<<36) | (RampMode<<32)
+TMap<uint64, TWeakObjectPtr<UMaterialInterface>> GCachedFinishMaterials;
+TSet<FString> GLoggedMissingPackTextures;
+TWeakObjectPtr<AFGBuildable> GActiveHoverPreviewActor;
+TWeakObjectPtr<UClass> GActiveHoverPreviewSkin;
+TWeakObjectPtr<UClass> GActiveHoverPreviewLWClass;
+int32 GActiveHoverPreviewLWIndex = INDEX_NONE;
+TWeakObjectPtr<UWorld> GActiveHoverPreviewWorld;
+TSet<uint64> GLoggedHoverRejects;
+TSet<TWeakObjectPtr<UClass>> GLoggedLWMismatchClasses;
+#endif
+
+// Maps runtime-created finish skin classes for fast lookup
+TArray<TSubclassOf<UFFMaterialFinishSkinDesc>> GAllFinishSkinClasses;
+TMap<TSubclassOf<AFGBuildable>, uint8> GBuildableChannelMasks;
+TSet<TSubclassOf<AFGBuildable>> GMonolithicArchClasses;
+
+static UClass* LoadClassAndKeep(const TCHAR* Path)
+{
+	if (!Path || !*Path)
+	{
+		return nullptr;
+	}
+	UClass* Cls = LoadClass<UObject>(nullptr, Path);
+	if (IsValid(Cls))
+	{
+		FFantisFactoryModule::KeepAssetAlive(Cls);
+	}
+	return Cls;
+}
+
+#if !UE_SERVER
+static UTexture2D* LoadIconAndKeep(const FString& AssetPath)
+{
+	if (IsRunningDedicatedServer() || AssetPath.IsEmpty())
+	{
+		return nullptr;
+	}
+	UTexture2D* Tex = LoadObject<UTexture2D>(nullptr, *AssetPath);
+	if (IsValid(Tex))
+	{
+		FFantisFactoryModule::KeepAssetAlive(Tex);
+	}
+	return Tex;
+}
+#endif
+
+static TSubclassOf<UFFSkinActorDataBase> GetBitmaskSkinDataClass(const uint8 Mask)
+{
+	switch (Mask & 0x0Fu)
+	{
+	case 1: return UFFSkinActorData_Mask01::StaticClass();
+	case 2: return UFFSkinActorData_Mask02::StaticClass();
+	case 3: return UFFSkinActorData_Mask03::StaticClass();
+	case 4: return UFFSkinActorData_Mask04::StaticClass();
+	case 5: return UFFSkinActorData_Mask05::StaticClass();
+	case 6: return UFFSkinActorData_Mask06::StaticClass();
+	case 7: return UFFSkinActorData_Mask07::StaticClass();
+	case 8: return UFFSkinActorData_Mask08::StaticClass();
+	case 9: return UFFSkinActorData_Mask09::StaticClass();
+	case 10: return UFFSkinActorData_Mask10::StaticClass();
+	case 11: return UFFSkinActorData_Mask11::StaticClass();
+	case 12: return UFFSkinActorData_Mask12::StaticClass();
+	case 13: return UFFSkinActorData_Mask13::StaticClass();
+	case 14: return UFFSkinActorData_Mask14::StaticClass();
+	case 15: return UFFSkinActorData_Mask15::StaticClass();
+	default: return nullptr;
+	}
+}
+
+static bool IsGeneratedFinishMID(const UMaterialInterface* Mat)
+{
+	if (!IsValid(Mat))
+	{
+		return false;
+	}
+	return Mat->GetName().StartsWith(TEXT("MID_FF_Cust_"), ESearchCase::IgnoreCase);
+}
+
+static EFantisMaterialChannel ClassifyMaterialInterface(const UMaterialInterface* Mat)
+{
+	if (!IsValid(Mat) || IsGeneratedFinishMID(Mat))
+	{
+		return EFantisMaterialChannel::None;
+	}
+	const FString NameStr = Mat->GetName();
+	FTCHARToUTF8 Utf8(*NameStr);
+	return ClassifyBaseMaterialName(std::string_view(Utf8.Get(), static_cast<size_t>(Utf8.Length())));
+}
+
+static bool IsFoundationMat(const UMaterialInterface* Mat)
+{
+	if (!IsValid(Mat))
+	{
+		return false;
+	}
+	const FString NameStr = Mat->GetName();
+	FTCHARToUTF8 Utf8(*NameStr);
+	return IsFoundationMaterialName(std::string_view(Utf8.Get(), static_cast<size_t>(Utf8.Length())));
+}
+
+static bool IsMonolithicArchMat(const UMaterialInterface* Mat)
+{
+	if (!IsValid(Mat))
+	{
+		return false;
+	}
+	const FString NameStr = Mat->GetName();
+	FTCHARToUTF8 Utf8(*NameStr);
+	return IsMonolithicArchMaterialName(std::string_view(Utf8.Get(), static_cast<size_t>(Utf8.Length())));
+}
+
+static uint8 DetectRampMode(const UMaterialInterface* Mat)
+{
+	if (!IsValid(Mat))
+	{
+		return 0;
+	}
+	const FString NameStr = Mat->GetName();
+	FTCHARToUTF8 Utf8(*NameStr);
+	if (!IsRampWallMaterialName(std::string_view(Utf8.Get(), static_cast<size_t>(Utf8.Length()))))
+	{
+		return 0;
+	}
+	if (NameStr.Contains(TEXT("Ramp1m"))) return 1;
+	if (NameStr.Contains(TEXT("Ramp2m"))) return 2;
+	if (NameStr.Contains(TEXT("Ramp4m"))) return 4;
+	if (NameStr.Contains(TEXT("Ramp8m"))) return 8;
+	return 0;
+}
+
+static UMaterialInterface* ResolveOriginalSlotMaterial(
+	const AFGBuildable* Buildable,
+	const UMeshComponent* MeshComp,
+	const int32 SlotIdx)
+{
+	if (!IsValid(MeshComp) || SlotIdx < 0)
+	{
+		return nullptr;
+	}
+
+	const UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(MeshComp);
+	const UStaticMesh* SM = SMC ? SMC->GetStaticMesh() : nullptr;
+
+	// 1. Check CDO lightweight instance data override for this StaticMesh (covers Foundations, Walls, ShopTierSkins)
+	if (IsValid(Buildable) && IsValid(SM))
+	{
+		if (const AFGBuildable* CDO = Cast<AFGBuildable>(Buildable->GetClass()->GetDefaultObject(false)))
+		{
+			if (const UAbstractInstanceDataObject* DataObj = CDO->GetLightweightInstanceData())
+			{
+				const TArray<FInstanceData> Instances = DataObj->GetInstanceData();
+				for (const FInstanceData& Entry : Instances)
+				{
+					if (Entry.StaticMesh == SM && Entry.OverridenMaterials.IsValidIndex(SlotIdx) && IsValid(Entry.OverridenMaterials[SlotIdx]))
+					{
+						return Entry.OverridenMaterials[SlotIdx].Get();
+					}
+				}
+			}
+
+			// 2. Check CDO SCS / subobject component template with same FName
+			const FName CompName = MeshComp->GetFName();
+			if (const UBlueprintGeneratedClass* BPGC = Cast<UBlueprintGeneratedClass>(Buildable->GetClass()))
+			{
+				if (BPGC->SimpleConstructionScript)
+				{
+					for (USCS_Node* Node : BPGC->SimpleConstructionScript->GetAllNodes())
+					{
+						if (IsValid(Node) && Node->GetVariableName() == CompName)
+						{
+							if (const UStaticMeshComponent* TmplSMC = Cast<UStaticMeshComponent>(Node->ComponentTemplate))
+							{
+								if (UMaterialInterface* TmplMat = TmplSMC->GetMaterial(SlotIdx); IsValid(TmplMat) && !IsGeneratedFinishMID(TmplMat))
+								{
+									return TmplMat;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	// 3. Fall back to StaticMesh's default slot material (authoritative for all SM_FF_* meshes)
+	if (IsValid(SM))
+	{
+		const TArray<FStaticMaterial>& StaticMats = SM->GetStaticMaterials();
+		if (StaticMats.IsValidIndex(SlotIdx) && IsValid(StaticMats[SlotIdx].MaterialInterface))
+		{
+			return StaticMats[SlotIdx].MaterialInterface.Get();
+		}
+	}
+
+	return nullptr;
+}
+
+#if !UE_SERVER
+static UMaterialInterface* ResolveFinishMaterialOnClient(
+	const EFantisMaterialChannel Channel,
+	const uint8 FinishId,
+	const UMaterialInterface* OriginalSlotMat)
+{
+	if (IsRunningDedicatedServer() || FinishId == 0)
+	{
+		return nullptr;
+	}
+
+	const FFantisFinishMetadata* Meta = FindFinishMetadata(Channel, FinishId);
+	if (!Meta)
+	{
+		return nullptr;
+	}
+
+	const bool bFoundation = IsFoundationMat(OriginalSlotMat);
+	const bool bMonolithicSlot = IsMonolithicArchMat(OriginalSlotMat);
+	const bool bUsePrimaryPaintChannel =
+		(Channel == EFantisMaterialChannel::Wood
+			|| Channel == EFantisMaterialChannel::Stone
+			|| bMonolithicSlot);
+	const uint8 RampMode = DetectRampMode(OriginalSlotMat);
+	const bool bNeedsVariantMID =
+		!Meta->bIsExistingMaterial
+		|| bFoundation
+		|| (RampMode != 0)
+		|| (bMonolithicSlot && (Channel == EFantisMaterialChannel::PrimaryMetal || Channel == EFantisMaterialChannel::AccentMetal));
+
+	// Fast path: 16 existing cooked M_FF_* materials on standard non-foundation/non-ramp meshes -> 0 extra MIDs!
+	if (!bNeedsVariantMID && Meta->bIsExistingMaterial && Meta->ExistingMaterialPath && *Meta->ExistingMaterialPath)
+	{
+		const uint64 CacheKey = (static_cast<uint64>(Channel) << 56) | (static_cast<uint64>(FinishId) << 48);
+		if (const TWeakObjectPtr<UMaterialInterface>* Found = GCachedFinishMaterials.Find(CacheKey); Found && Found->IsValid())
+		{
+			return Found->Get();
+		}
+		UMaterialInterface* ExistingMat = LoadObject<UMaterialInterface>(nullptr, UTF8_TO_TCHAR(Meta->ExistingMaterialPath));
+		if (IsValid(ExistingMat))
+		{
+			FFantisFactoryModule::KeepAssetAlive(ExistingMat);
+			GCachedFinishMaterials.Add(CacheKey, ExistingMat);
+		}
+		return ExistingMat;
+	}
+
+	const uint64 CacheKey =
+		(static_cast<uint64>(Channel) << 56)
+		| (static_cast<uint64>(FinishId) << 48)
+		| (static_cast<uint64>(bFoundation ? 1u : 0u) << 40)
+		| (static_cast<uint64>(bUsePrimaryPaintChannel ? 1u : 0u) << 36)
+		| (static_cast<uint64>(RampMode) << 32);
+
+	if (const TWeakObjectPtr<UMaterialInterface>* Found = GCachedFinishMaterials.Find(CacheKey); Found && Found->IsValid())
+	{
+		return Found->Get();
+	}
+
+	// Ensure master parameterized PBR material is loaded (shared 5-ShaderMapHash opaque graph)
+	UMaterialInterface* MasterMat = GCachedMasterPBRMat.Get();
+	if (!IsValid(MasterMat))
+	{
+		MasterMat = LoadObject<UMaterialInterface>(nullptr, kCustomizerMasterMatPath);
+		if (IsValid(MasterMat))
+		{
+			FFantisFactoryModule::KeepAssetAlive(MasterMat);
+			GCachedMasterPBRMat = MasterMat;
+		}
+	}
+	if (!IsValid(MasterMat))
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("FantisMaterialFinishes: Master material '%s' not found."), kCustomizerMasterMatPath);
+		return nullptr;
+	}
+
+	// Resolve source textures: either from existing M_FF_* (when making a foundation/ramp variant) or from FantisFactoryIcons pack
+	UTexture2D* BaseColorTex = nullptr;
+	UTexture2D* NormalTex = nullptr;
+	UTexture2D* ORMTex = nullptr;
+
+	if (Meta->bIsExistingMaterial)
+	{
+		UMaterialInterface* SrcMat = LoadObject<UMaterialInterface>(nullptr, UTF8_TO_TCHAR(Meta->ExistingMaterialPath));
+		if (IsValid(SrcMat))
+		{
+			// If existing material is parameterized (or has textures under /FantisFactory/Materials/Textures/<Name>/)
+			UTexture* OutTex = nullptr;
+			if (SrcMat->GetTextureParameterValue(FName("BaseColorTex"), OutTex)) BaseColorTex = Cast<UTexture2D>(OutTex);
+			if (SrcMat->GetTextureParameterValue(FName("NormalTex"), OutTex)) NormalTex = Cast<UTexture2D>(OutTex);
+			if (SrcMat->GetTextureParameterValue(FName("ORMTex"), OutTex)) ORMTex = Cast<UTexture2D>(OutTex);
+
+			if (!BaseColorTex || !NormalTex || !ORMTex)
+			{
+				const FString BareName = SrcMat->GetName(); // e.g. M_FF_WarmOak
+				FString SubDir = BareName;
+				SubDir.RemoveFromStart(TEXT("M_FF_"));
+				const FString BasePath = FString::Printf(TEXT("/FantisFactory/Materials/Textures/%s/T_%s"), *SubDir, *BareName);
+				if (!BaseColorTex) BaseColorTex = LoadObject<UTexture2D>(nullptr, *(BasePath + TEXT("_BaseColor.T_") + BareName + TEXT("_BaseColor")));
+				if (!NormalTex) NormalTex = LoadObject<UTexture2D>(nullptr, *(BasePath + TEXT("_NormalDX.T_") + BareName + TEXT("_NormalDX")));
+				if (!ORMTex) ORMTex = LoadObject<UTexture2D>(nullptr, *(BasePath + TEXT("_ORM.T_") + BareName + TEXT("_ORM")));
+			}
+			// If still missing texture lookup, safely fall back to the existing material directly
+			if (!BaseColorTex || !NormalTex || !ORMTex)
+			{
+				FFantisFactoryModule::KeepAssetAlive(SrcMat);
+				GCachedFinishMaterials.Add(CacheKey, SrcMat);
+				return SrcMat;
+			}
+		}
+	}
+	else
+	{
+		const FString Slug(UTF8_TO_TCHAR(Meta->Slug));
+		const FString Folder = FString::Printf(TEXT("/FantisFactoryIcons/Materials/Textures/%s"), *Slug);
+		const FString Stem = FString::Printf(TEXT("T_FF_Cust_%s"), *Slug);
+		BaseColorTex = LoadObject<UTexture2D>(nullptr, *FString::Printf(TEXT("%s/%s_BaseColor.%s_BaseColor"), *Folder, *Stem, *Stem));
+		NormalTex = LoadObject<UTexture2D>(nullptr, *FString::Printf(TEXT("%s/%s_NormalDX.%s_NormalDX"), *Folder, *Stem, *Stem));
+		ORMTex = LoadObject<UTexture2D>(nullptr, *FString::Printf(TEXT("%s/%s_ORM.%s_ORM"), *Folder, *Stem, *Stem));
+		if (!IsValid(BaseColorTex) || !IsValid(NormalTex) || !IsValid(ORMTex))
+		{
+			if (!GLoggedMissingPackTextures.Contains(Slug))
+			{
+				GLoggedMissingPackTextures.Add(Slug);
+				UE_LOG(LogFantisFactory, Warning,
+					TEXT("FantisMaterialFinishes: Missing companion textures for '%s' in FantisFactoryIcons (%s). Ensure FantisFactoryIcons is up to date."),
+					*Slug, *Folder);
+			}
+			return nullptr;
+		}
+		FFantisFactoryModule::KeepAssetAlive(BaseColorTex);
+		FFantisFactoryModule::KeepAssetAlive(NormalTex);
+		FFantisFactoryModule::KeepAssetAlive(ORMTex);
+	}
+
+	const FName MidName(*FString::Printf(TEXT("MID_FF_Cust_%s_C%u_F%u_P%u_R%u"),
+		UTF8_TO_TCHAR(Meta->Slug),
+		static_cast<uint32>(Channel),
+		bFoundation ? 1u : 0u,
+		bUsePrimaryPaintChannel ? 1u : 0u,
+		static_cast<uint32>(RampMode)));
+
+	UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(MasterMat, GetTransientPackage(), MidName);
+	if (!IsValid(MID))
+	{
+		return nullptr;
+	}
+
+	MID->SetTextureParameterValue(FName("BaseColorTex"), BaseColorTex);
+	MID->SetTextureParameterValue(FName("NormalTex"), NormalTex);
+	MID->SetTextureParameterValue(FName("ORMTex"), ORMTex);
+
+	const float PaintCh = bUsePrimaryPaintChannel ? 1.0f : 2.0f;
+	MID->SetScalarParameterValue(FName("PaintChannel"), PaintCh);
+	MID->SetScalarParameterValue(FName("PaintTintStrength"), Meta->PaintTintStrength);
+	MID->SetScalarParameterValue(FName("PaintNeutralLuma"), Meta->PaintNeutralLuma);
+	MID->SetScalarParameterValue(FName("PaintFinishInfluence"), Meta->PaintFinishInfluence);
+	MID->SetScalarParameterValue(FName("RoughnessMin"), Meta->RoughnessMin);
+	MID->SetScalarParameterValue(FName("RoughnessMax"), Meta->RoughnessMax);
+	MID->SetScalarParameterValue(FName("MacroColorStrength"), Meta->MacroColorStrength);
+	MID->SetScalarParameterValue(FName("EnablePatterns"), bFoundation ? 1.0f : 0.0f);
+
+	// Copy UV transform parameters from source material (preserves ramp wall UV shear & any custom arch UV scale)
+	if (IsValid(OriginalSlotMat))
+	{
+		for (const FName ParamName : { FName("UV_UU"), FName("UV_UV"), FName("UV_VU"), FName("UV_VV") })
+		{
+			float Val = 0.0f;
+			if (OriginalSlotMat->GetScalarParameterValue(ParamName, Val))
+			{
+				MID->SetScalarParameterValue(ParamName, Val);
+			}
+		}
+	}
+
+	FFantisFactoryModule::KeepAssetAlive(MID);
+	GCachedFinishMaterials.Add(CacheKey, MID);
+	return MID;
+}
+#endif // !UE_SERVER
+
+static bool IsVfxSocketMesh(const UStaticMesh* SM)
+{
+	return IsValid(SM) && SM->GetName().EndsWith(TEXT("_VfxSockets"), ESearchCase::IgnoreCase);
+}
+
+static uint8 DetectChannelsForBuildableClass(UClass* BuildClass)
+{
+	if (!IsValid(BuildClass))
+	{
+		return ChannelMask_None;
+	}
+	if (const uint8* Cached = GBuildableChannelMasks.Find(BuildClass); Cached && *Cached != ChannelMask_None)
+	{
+		return *Cached;
+	}
+	const AFGBuildable* CDO = Cast<AFGBuildable>(BuildClass->GetDefaultObject(false));
+	if (!IsValid(CDO))
+	{
+		return ChannelMask_None;
+	}
+
+	uint8 Mask = ChannelMask_None;
+	bool bSawMonolithic = false;
+	bool bSawNonMonolithic = false;
+	auto ScanMaterial = [&Mask, &bSawMonolithic, &bSawNonMonolithic](const UMaterialInterface* Mat)
+	{
+		const EFantisMaterialChannel Ch = ClassifyMaterialInterface(Mat);
+		if (Ch != EFantisMaterialChannel::None)
+		{
+			Mask |= ChannelToBit(Ch);
+			if (IsMonolithicArchMat(Mat))
+			{
+				bSawMonolithic = true;
+			}
+			else
+			{
+				bSawNonMonolithic = true;
+			}
+		}
+	};
+	auto ScanMesh = [&ScanMaterial](const UStaticMesh* SM)
+	{
+		if (!IsValid(SM) || IsVfxSocketMesh(SM)) return;
+		for (const FStaticMaterial& Slot : SM->GetStaticMaterials())
+		{
+			ScanMaterial(Slot.MaterialInterface.Get());
+		}
+	};
+	auto ScanSMC = [&ScanMesh, &ScanMaterial](const UStaticMeshComponent* SMC)
+	{
+		if (!IsValid(SMC)) return;
+		if (SMC->bHiddenInGame && !SMC->IsA<UFGColoredInstanceMeshProxy>()) return;
+		const UStaticMesh* SM = SMC->GetStaticMesh();
+		if (IsVfxSocketMesh(SM)) return;
+		ScanMesh(SM);
+		const int32 NumMats = SMC->GetNumMaterials();
+		for (int32 i = 0; i < NumMats; ++i)
+		{
+			ScanMaterial(SMC->GetMaterial(i));
+		}
+	};
+
+	// 1. Lightweight instance data
+	if (const UAbstractInstanceDataObject* DataObj = CDO->GetLightweightInstanceData())
+	{
+		for (const FInstanceData& Entry : DataObj->GetInstanceData())
+		{
+			if (!IsValid(Entry.StaticMesh) || IsVfxSocketMesh(Entry.StaticMesh))
+			{
+				continue;
+			}
+			const TArray<FStaticMaterial>& StaticMats = Entry.StaticMesh->GetStaticMaterials();
+			const int32 NumSlots = FMath::Max(StaticMats.Num(), Entry.OverridenMaterials.Num());
+			for (int32 i = 0; i < NumSlots; ++i)
+			{
+				const UMaterialInterface* Effective =
+					(Entry.OverridenMaterials.IsValidIndex(i) && IsValid(Entry.OverridenMaterials[i]))
+						? Entry.OverridenMaterials[i].Get()
+						: (StaticMats.IsValidIndex(i) ? StaticMats[i].MaterialInterface.Get() : nullptr);
+				ScanMaterial(Effective);
+			}
+		}
+	}
+
+	// 2. CDO subobjects
+	TArray<UObject*> Subobjects;
+	GetObjectsWithOuter(CDO, Subobjects, true);
+	for (UObject* Sub : Subobjects)
+	{
+		if (const UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(Sub))
+		{
+			ScanSMC(SMC);
+		}
+	}
+
+	// 3. Full Blueprint hierarchy SCS (both actual overridden templates and base templates) & ICH templates
+	UBlueprintGeneratedClass* MostDerivedBPGC = Cast<UBlueprintGeneratedClass>(BuildClass);
+	UBlueprintGeneratedClass::ForEachGeneratedClassInHierarchy(
+		BuildClass,
+		[MostDerivedBPGC, &ScanSMC](const UBlueprintGeneratedClass* HierarchyBPGC) -> bool
+		{
+			if (!IsValid(HierarchyBPGC))
+			{
+				return true;
+			}
+			if (HierarchyBPGC->SimpleConstructionScript)
+			{
+				for (USCS_Node* Node : HierarchyBPGC->SimpleConstructionScript->GetAllNodes())
+				{
+					if (!IsValid(Node))
+					{
+						continue;
+					}
+					if (IsValid(MostDerivedBPGC))
+					{
+						if (const UStaticMeshComponent* ActualSMC = Cast<UStaticMeshComponent>(Node->GetActualComponentTemplate(MostDerivedBPGC)))
+						{
+							ScanSMC(ActualSMC);
+						}
+					}
+					if (const UStaticMeshComponent* BaseSMC = Cast<UStaticMeshComponent>(Node->ComponentTemplate))
+					{
+						ScanSMC(BaseSMC);
+					}
+				}
+			}
+			if (UInheritableComponentHandler* ICH = const_cast<UBlueprintGeneratedClass*>(HierarchyBPGC)->GetInheritableComponentHandler(false))
+			{
+				for (auto It = ICH->CreateRecordIterator(); It; ++It)
+				{
+					if (const UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(It->ComponentTemplate))
+					{
+						ScanSMC(SMC);
+					}
+				}
+			}
+			return true;
+		});
+
+	if (bSawMonolithic && !bSawNonMonolithic && Mask != ChannelMask_None)
+	{
+		GMonolithicArchClasses.Add(BuildClass);
+		Mask |= ChannelMask_MonolithicArch;
+	}
+
+	if (Mask != ChannelMask_None)
+	{
+		GBuildableChannelMasks.Add(BuildClass, Mask);
+	}
+	return Mask;
+}
+
+static uint8 DetectChannelsFromLiveActor(const AFGBuildable* Actor)
+{
+	if (!IsValid(Actor))
+	{
+		return ChannelMask_None;
+	}
+
+	uint8 Mask = ChannelMask_None;
+	bool bSawMonolithic = false;
+	bool bSawNonMonolithic = false;
+	auto ScanMaterial = [&Mask, &bSawMonolithic, &bSawNonMonolithic](const UMaterialInterface* Mat)
+	{
+		const EFantisMaterialChannel Ch = ClassifyMaterialInterface(Mat);
+		if (Ch != EFantisMaterialChannel::None)
+		{
+			Mask |= ChannelToBit(Ch);
+			if (IsMonolithicArchMat(Mat))
+			{
+				bSawMonolithic = true;
+			}
+			else
+			{
+				bSawNonMonolithic = true;
+			}
+		}
+	};
+
+	if (const UAbstractInstanceDataObject* DataObj = Actor->GetLightweightInstanceData())
+	{
+		for (const FInstanceData& Entry : DataObj->GetInstanceData())
+		{
+			if (!IsValid(Entry.StaticMesh) || IsVfxSocketMesh(Entry.StaticMesh))
+			{
+				continue;
+			}
+			const TArray<FStaticMaterial>& StaticMats = Entry.StaticMesh->GetStaticMaterials();
+			const int32 NumSlots = FMath::Max(StaticMats.Num(), Entry.OverridenMaterials.Num());
+			for (int32 i = 0; i < NumSlots; ++i)
+			{
+				const UMaterialInterface* Effective =
+					(Entry.OverridenMaterials.IsValidIndex(i) && IsValid(Entry.OverridenMaterials[i]))
+						? Entry.OverridenMaterials[i].Get()
+						: (StaticMats.IsValidIndex(i) ? StaticMats[i].MaterialInterface.Get() : nullptr);
+				ScanMaterial(Effective);
+			}
+		}
+	}
+
+	TInlineComponentArray<UMeshComponent*> MeshComps(const_cast<AFGBuildable*>(Actor));
+	Actor->GetComponents<UMeshComponent>(MeshComps);
+	for (const UMeshComponent* Comp : MeshComps)
+	{
+		if (!IsValid(Comp))
+		{
+			continue;
+		}
+		if (!Comp->IsA<UFGColoredInstanceMeshProxy>() && (Comp->bHiddenInGame || !Comp->IsVisible()))
+		{
+			continue;
+		}
+		if (const UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(Comp))
+		{
+			const UStaticMesh* SM = SMC->GetStaticMesh();
+			if (IsVfxSocketMesh(SM))
+			{
+				continue;
+			}
+			if (IsValid(SM))
+			{
+				for (const FStaticMaterial& Slot : SM->GetStaticMaterials())
+				{
+					ScanMaterial(Slot.MaterialInterface.Get());
+				}
+			}
+		}
+		const int32 NumMats = Comp->GetNumMaterials();
+		for (int32 SlotIdx = 0; SlotIdx < NumMats; ++SlotIdx)
+		{
+			if (const UMaterialInterface* OrigMat = ResolveOriginalSlotMaterial(Actor, Comp, SlotIdx))
+			{
+				ScanMaterial(OrigMat);
+			}
+			ScanMaterial(Comp->GetMaterial(SlotIdx));
+		}
+	}
+
+	if (bSawMonolithic && !bSawNonMonolithic && Mask != ChannelMask_None)
+	{
+		if (UClass* ActorCls = Actor->GetClass(); IsValid(ActorCls))
+		{
+			GMonolithicArchClasses.Add(ActorCls);
+		}
+		Mask |= ChannelMask_MonolithicArch;
+	}
+
+	return Mask;
+}
+
+static UFFMaterialFinishComponent* FindFinishComponent(AFGBuildable* Buildable)
+{
+	return IsValid(Buildable) ? Buildable->FindComponentByClass<UFFMaterialFinishComponent>() : nullptr;
+}
+
+static UFFMaterialFinishComponent* FindOrCreateFinishComponent(AFGBuildable* Buildable)
+{
+	if (!IsValid(Buildable))
+	{
+		return nullptr;
+	}
+	if (UFFMaterialFinishComponent* Existing = Buildable->FindComponentByClass<UFFMaterialFinishComponent>())
+	{
+		return Existing;
+	}
+	if (Buildable->HasAuthority())
+	{
+		Buildable->FlushNetDormancy();
+	}
+	UFFMaterialFinishComponent* Comp = NewObject<UFFMaterialFinishComponent>(Buildable, TEXT("FF_MaterialFinishComp"));
+	if (!IsValid(Comp))
+	{
+		return nullptr;
+	}
+	Comp->SetIsReplicated(true);
+	Buildable->AddInstanceComponent(Comp);
+	Comp->RegisterComponent();
+	return Comp;
+}
+
+} // namespace
+
+// ============================================================================
+// 1. SubCategory Constructors
+// ============================================================================
+
+UCSC_FF_Finishes_Wood::UCSC_FF_Finishes_Wood()
+{
+	mDisplayName = NSLOCTEXT("FantisFactory", "CSC_Finishes_Wood", "Timber Finishes");
+	mMenuPriority = 10.0f;
+}
+
+UCSC_FF_Finishes_Stone::UCSC_FF_Finishes_Stone()
+{
+	mDisplayName = NSLOCTEXT("FantisFactory", "CSC_Finishes_Stone", "Stonework Finishes");
+	mMenuPriority = 20.0f;
+}
+
+UCSC_FF_Finishes_PrimaryMetal::UCSC_FF_Finishes_PrimaryMetal()
+{
+	mDisplayName = NSLOCTEXT("FantisFactory", "CSC_Finishes_PrimaryMetal", "Primary Metal Finishes");
+	mMenuPriority = 30.0f;
+}
+
+UCSC_FF_Finishes_AccentMetal::UCSC_FF_Finishes_AccentMetal()
+{
+	mDisplayName = NSLOCTEXT("FantisFactory", "CSC_Finishes_AccentMetal", "Accent Trim Finishes");
+	mMenuPriority = 40.0f;
+}
+
+USC_RSS_FF_MaterialFinishes::USC_RSS_FF_MaterialFinishes()
+{
+	mDisplayName = NSLOCTEXT("FantisFactory", "SC_RSS_MaterialFinishes", "Building Finishes");
+	mMenuPriority = 15.0f;
+}
+
+UFFMaterialFinishSkinDesc::UFFMaterialFinishSkinDesc()
+{
+}
+
+// ============================================================================
+// 2. Concrete Skin Descriptors & Recipes (48 pairs)
+// ============================================================================
+
+#define DEFINE_FF_FINISH_PAIR(SkinClass, RecipeClass, UniqueId, ChannelEnum, FinId, ResetAllFlag, SubCatClass, MenuPrio, IconSlugLit, NameKey, NameLit, DescKey, DescLit) \
+	SkinClass::SkinClass() \
+	{ \
+		ID = UniqueId; \
+		FinishChannel = static_cast<uint8>(ChannelEnum); \
+		FinishId = FinId; \
+		bIsResetAll = ResetAllFlag; \
+		IconSlug = TEXT(IconSlugLit); \
+		mUseDisplayNameAndDescription = true; \
+		mDisplayName = NSLOCTEXT("FantisFactory", NameKey, NameLit); \
+		mDescription = NSLOCTEXT("FantisFactory", DescKey, DescLit); \
+		mMenuPriority = MenuPrio; \
+		mSubCategories.AddUnique(SubCatClass::StaticClass()); \
+	} \
+	RecipeClass::RecipeClass() \
+	{ \
+		mCustomizationDesc = SkinClass::StaticClass(); \
+		mDisplayName = NSLOCTEXT("FantisFactory", NameKey, NameLit); \
+		mDisplayNameOverride = true; \
+		mManufactoringDuration = 0.0f; \
+		mManualManufacturingMultiplier = 1.0f; \
+		mManufacturingMenuPriority = MenuPrio; \
+		mProducedIn.Add(TSoftClassPtr<UObject>(FSoftObjectPath(kBuildGunClassPath))); \
+	}
+
+// Global Reset (appears at top of Timber Finishes so it's immediately visible on tab open)
+DEFINE_FF_FINISH_PAIR(USkin_FF_Finish_ResetAll, URecipe_FF_Finish_ResetAll, 41000, EFantisMaterialChannel::None, 0, true, UCSC_FF_Finishes_Wood, 0.0f,
+	"ResetAll", "Finish_ResetAll_Name", "Reset All Finishes", "Finish_ResetAll_Desc",
+	"Restores all Wood, Stone, Primary Metal, and Accent Trim surfaces on a building back to its original tier materials.")
+
+// Wood Finishes (Reset + 9)
+DEFINE_FF_FINISH_PAIR(USkin_FF_Wood_Reset, URecipe_FF_Wood_Reset, 41001, EFantisMaterialChannel::Wood, 0, false, UCSC_FF_Finishes_Wood, 1.0f,
+	"ResetWood", "Finish_Wood_Reset_Name", "Reset Wood", "Finish_Wood_Reset_Desc",
+	"Restores only the Wood surfaces of a building back to its default timber, keeping Stone and Metal finishes intact.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Wood_WarmOak, URecipe_FF_Wood_WarmOak, 41002, EFantisMaterialChannel::Wood, 1, false, UCSC_FF_Finishes_Wood, 2.0f,
+	"Wood_WarmOak", "Finish_Wood_WarmOak_Name", "Warm Oak", "Finish_Wood_WarmOak_Desc",
+	"Replaces only the Wood surfaces on a building with seasoned medieval Warm Oak.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Wood_TimberPlanks, URecipe_FF_Wood_TimberPlanks, 41003, EFantisMaterialChannel::Wood, 2, false, UCSC_FF_Finishes_Wood, 3.0f,
+	"Wood_TimberPlanks", "Finish_Wood_TimberPlanks_Name", "Timber Planks", "Finish_Wood_TimberPlanks_Desc",
+	"Replaces only the Wood surfaces on a building with rustic sawn Timber Planks.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Wood_GoldenPine, URecipe_FF_Wood_GoldenPine, 41004, EFantisMaterialChannel::Wood, 4, false, UCSC_FF_Finishes_Wood, 4.0f,
+	"Wood_GoldenPine", "Finish_Wood_GoldenPine_Name", "Golden Pine", "Finish_Wood_GoldenPine_Desc",
+	"Replaces only the Wood surfaces on a building with bright honey-blonde knotty Golden Pine.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Wood_SilverMaple, URecipe_FF_Wood_SilverMaple, 41005, EFantisMaterialChannel::Wood, 5, false, UCSC_FF_Finishes_Wood, 5.0f,
+	"Wood_SilverMaple", "Finish_Wood_SilverMaple_Name", "Silver Maple", "Finish_Wood_SilverMaple_Desc",
+	"Replaces only the Wood surfaces on a building with smooth cream-amber Silver Maple.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Wood_Redwood, URecipe_FF_Wood_Redwood, 41006, EFantisMaterialChannel::Wood, 6, false, UCSC_FF_Finishes_Wood, 6.0f,
+	"Wood_Redwood", "Finish_Wood_Redwood_Name", "Rich Redwood", "Finish_Wood_Redwood_Desc",
+	"Replaces only the Wood surfaces on a building with deep russet-red Western Redwood heartwood.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Wood_Mahogany, URecipe_FF_Wood_Mahogany, 41007, EFantisMaterialChannel::Wood, 3, false, UCSC_FF_Finishes_Wood, 7.0f,
+	"Wood_Mahogany", "Finish_Wood_Mahogany_Name", "Deep Mahogany", "Finish_Wood_Mahogany_Desc",
+	"Replaces only the Wood surfaces on a building with rich dark polished Guildmaster Mahogany.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Wood_PaleBirch, URecipe_FF_Wood_PaleBirch, 41008, EFantisMaterialChannel::Wood, 7, false, UCSC_FF_Finishes_Wood, 8.0f,
+	"Wood_PaleBirch", "Finish_Wood_PaleBirch_Name", "Pale Birch", "Finish_Wood_PaleBirch_Desc",
+	"Replaces only the Wood surfaces on a building with bright Nordic ivory-cream Pale Birch.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Wood_SmokedEbony, URecipe_FF_Wood_SmokedEbony, 41009, EFantisMaterialChannel::Wood, 8, false, UCSC_FF_Finishes_Wood, 9.0f,
+	"Wood_SmokedEbony", "Finish_Wood_SmokedEbony_Name", "Smoked Ebony", "Finish_Wood_SmokedEbony_Desc",
+	"Replaces only the Wood surfaces on a building with charred dark-espresso Smoked Ebony timber.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Wood_Driftwood, URecipe_FF_Wood_Driftwood, 41010, EFantisMaterialChannel::Wood, 9, false, UCSC_FF_Finishes_Wood, 10.0f,
+	"Wood_Driftwood", "Finish_Wood_Driftwood_Name", "Weathered Driftwood", "Finish_Wood_Driftwood_Desc",
+	"Replaces only the Wood surfaces on a building with sun-bleached silver-grey Weathered Driftwood.")
+
+// Stone Finishes (Reset + 12)
+DEFINE_FF_FINISH_PAIR(USkin_FF_Stone_Reset, URecipe_FF_Stone_Reset, 41011, EFantisMaterialChannel::Stone, 0, false, UCSC_FF_Finishes_Stone, 1.0f,
+	"ResetStone", "Finish_Stone_Reset_Name", "Reset Stone", "Finish_Stone_Reset_Desc",
+	"Restores only the Stone surfaces of a building back to its default masonry, keeping Wood and Metal finishes intact.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Stone_DressedLimestone, URecipe_FF_Stone_DressedLimestone, 41012, EFantisMaterialChannel::Stone, 1, false, UCSC_FF_Finishes_Stone, 2.0f,
+	"Stone_DressedLimestone", "Finish_Stone_DressedLimestone_Name", "Dressed Limestone", "Finish_Stone_DressedLimestone_Desc",
+	"Replaces only the Stone surfaces on a building with chiseled guild Dressed Limestone.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Stone_DarkBasalt, URecipe_FF_Stone_DarkBasalt, 41013, EFantisMaterialChannel::Stone, 2, false, UCSC_FF_Finishes_Stone, 3.0f,
+	"Stone_DarkBasalt", "Finish_Stone_DarkBasalt_Name", "Dark Basalt", "Finish_Stone_DarkBasalt_Desc",
+	"Replaces only the Stone surfaces on a building with heavy volcanic Dark Basalt.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Stone_RoughFieldstone, URecipe_FF_Stone_RoughFieldstone, 41014, EFantisMaterialChannel::Stone, 3, false, UCSC_FF_Finishes_Stone, 4.0f,
+	"Stone_RoughFieldstone", "Finish_Stone_RoughFieldstone_Name", "Rough Fieldstone", "Finish_Stone_RoughFieldstone_Desc",
+	"Replaces only the Stone surfaces on a building with rustic mortared Rough Fieldstone.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Stone_CastleBrick, URecipe_FF_Stone_CastleBrick, 41015, EFantisMaterialChannel::Stone, 4, false, UCSC_FF_Finishes_Stone, 5.0f,
+	"Stone_CastleBrick", "Finish_Stone_CastleBrick_Name", "Castle Brick", "Finish_Stone_CastleBrick_Desc",
+	"Replaces only the Stone surfaces on a building with weathered fortress Castle Brick.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Stone_Cobblestone, URecipe_FF_Stone_Cobblestone, 41016, EFantisMaterialChannel::Stone, 5, false, UCSC_FF_Finishes_Stone, 6.0f,
+	"Stone_Cobblestone", "Finish_Stone_Cobblestone_Name", "River Cobblestone", "Finish_Stone_Cobblestone_Desc",
+	"Replaces only the Stone surfaces on a building with fitted courtyard River Cobblestone.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Stone_SlateShingles, URecipe_FF_Stone_SlateShingles, 41017, EFantisMaterialChannel::Stone, 6, false, UCSC_FF_Finishes_Stone, 7.0f,
+	"Stone_SlateShingles", "Finish_Stone_SlateShingles_Name", "Slate Shingles", "Finish_Stone_SlateShingles_Desc",
+	"Replaces only the Stone surfaces on a building with overlapping dark Slate Shingles.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Stone_BurnishedMarble, URecipe_FF_Stone_BurnishedMarble, 41018, EFantisMaterialChannel::Stone, 7, false, UCSC_FF_Finishes_Stone, 8.0f,
+	"Stone_BurnishedMarble", "Finish_Stone_BurnishedMarble_Name", "Burnished Marble", "Finish_Stone_BurnishedMarble_Desc",
+	"Replaces only the Stone surfaces on a building with pale veined Burnished Marble.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Stone_Sandstone, URecipe_FF_Stone_Sandstone, 41019, EFantisMaterialChannel::Stone, 8, false, UCSC_FF_Finishes_Stone, 9.0f,
+	"Stone_Sandstone", "Finish_Stone_Sandstone_Name", "Warm Sandstone", "Finish_Stone_Sandstone_Desc",
+	"Replaces only the Stone surfaces on a building with golden desert-ochre Warm Sandstone ashlar.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Stone_RedGranite, URecipe_FF_Stone_RedGranite, 41020, EFantisMaterialChannel::Stone, 9, false, UCSC_FF_Finishes_Stone, 10.0f,
+	"Stone_RedGranite", "Finish_Stone_RedGranite_Name", "Red Granite", "Finish_Stone_RedGranite_Desc",
+	"Replaces only the Stone surfaces on a building with speckled rose-terracotta dwarven Red Granite.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Stone_BlueSlate, URecipe_FF_Stone_BlueSlate, 41021, EFantisMaterialChannel::Stone, 10, false, UCSC_FF_Finishes_Stone, 11.0f,
+	"Stone_BlueSlate", "Finish_Stone_BlueSlate_Name", "Blue-Grey Slate", "Finish_Stone_BlueSlate_Desc",
+	"Replaces only the Stone surfaces on a building with crisp cleft Blue-Grey Slate masonry.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Stone_MossyStone, URecipe_FF_Stone_MossyStone, 41022, EFantisMaterialChannel::Stone, 11, false, UCSC_FF_Finishes_Stone, 12.0f,
+	"Stone_MossyStone", "Finish_Stone_MossyStone_Name", "Mossy Ancient Stone", "Finish_Stone_MossyStone_Desc",
+	"Replaces only the Stone surfaces on a building with aged castle stonework lined with earthy moss.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_Stone_ObsidianAshlar, URecipe_FF_Stone_ObsidianAshlar, 41023, EFantisMaterialChannel::Stone, 12, false, UCSC_FF_Finishes_Stone, 13.0f,
+	"Stone_ObsidianAshlar", "Finish_Stone_ObsidianAshlar_Name", "Obsidian Ashlar", "Finish_Stone_ObsidianAshlar_Desc",
+	"Replaces only the Stone surfaces on a building with precision-cut volcanic satin-black Obsidian Ashlar.")
+
+// Primary Metal Finishes (Reset + 11)
+DEFINE_FF_FINISH_PAIR(USkin_FF_PrimaryMetal_Reset, URecipe_FF_PrimaryMetal_Reset, 41024, EFantisMaterialChannel::PrimaryMetal, 0, false, UCSC_FF_Finishes_PrimaryMetal, 1.0f,
+	"ResetPrimaryMetal", "Finish_PMetal_Reset_Name", "Reset Primary Metal", "Finish_PMetal_Reset_Desc",
+	"Restores only the structural Primary Metal (iron/steel) surfaces back to default, keeping Accent Trim, Wood, and Stone intact.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_PrimaryMetal_WroughtIron, URecipe_FF_PrimaryMetal_WroughtIron, 41025, EFantisMaterialChannel::PrimaryMetal, 1, false, UCSC_FF_Finishes_PrimaryMetal, 2.0f,
+	"Metal_WroughtIron", "Finish_PMetal_WroughtIron_Name", "Wrought Iron (Frame)", "Finish_PMetal_WroughtIron_Desc",
+	"Replaces structural Primary Metal surfaces on a building with forged dark charcoal Wrought Iron.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_PrimaryMetal_AntiqueBrass, URecipe_FF_PrimaryMetal_AntiqueBrass, 41026, EFantisMaterialChannel::PrimaryMetal, 2, false, UCSC_FF_Finishes_PrimaryMetal, 3.0f,
+	"Metal_AntiqueBrass", "Finish_PMetal_AntiqueBrass_Name", "Antique Brass (Frame)", "Finish_PMetal_AntiqueBrass_Desc",
+	"Replaces structural Primary Metal surfaces on a building with warm brushed Antique Brass.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_PrimaryMetal_HammeredCopper, URecipe_FF_PrimaryMetal_HammeredCopper, 41027, EFantisMaterialChannel::PrimaryMetal, 3, false, UCSC_FF_Finishes_PrimaryMetal, 4.0f,
+	"Metal_HammeredCopper", "Finish_PMetal_HammeredCopper_Name", "Hammered Copper (Frame)", "Finish_PMetal_HammeredCopper_Desc",
+	"Replaces structural Primary Metal surfaces on a building with warm burnished Hammered Copper.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_PrimaryMetal_ForgedBronze, URecipe_FF_PrimaryMetal_ForgedBronze, 41028, EFantisMaterialChannel::PrimaryMetal, 7, false, UCSC_FF_Finishes_PrimaryMetal, 5.0f,
+	"Metal_ForgedBronze", "Finish_PMetal_ForgedBronze_Name", "Forged Bronze (Frame)", "Finish_PMetal_ForgedBronze_Desc",
+	"Replaces structural Primary Metal surfaces on a building with antique chestnut Forged Bronze.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_PrimaryMetal_AgedPewter, URecipe_FF_PrimaryMetal_AgedPewter, 41029, EFantisMaterialChannel::PrimaryMetal, 8, false, UCSC_FF_Finishes_PrimaryMetal, 6.0f,
+	"Metal_AgedPewter", "Finish_PMetal_AgedPewter_Name", "Aged Pewter (Frame)", "Finish_PMetal_AgedPewter_Desc",
+	"Replaces structural Primary Metal surfaces on a building with soft satin silver-grey Aged Pewter.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_PrimaryMetal_VerdigrisPatina, URecipe_FF_PrimaryMetal_VerdigrisPatina, 41030, EFantisMaterialChannel::PrimaryMetal, 4, false, UCSC_FF_Finishes_PrimaryMetal, 7.0f,
+	"Metal_VerdigrisPatina", "Finish_PMetal_VerdigrisPatina_Name", "Verdigris Patina (Frame)", "Finish_PMetal_VerdigrisPatina_Desc",
+	"Replaces structural Primary Metal surfaces on a building with oxidized sea-green Verdigris Patina Copper.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_PrimaryMetal_MithrilSteel, URecipe_FF_PrimaryMetal_MithrilSteel, 41031, EFantisMaterialChannel::PrimaryMetal, 5, false, UCSC_FF_Finishes_PrimaryMetal, 8.0f,
+	"Metal_MithrilSteel", "Finish_PMetal_MithrilSteel_Name", "Mithril Steel (Frame)", "Finish_PMetal_MithrilSteel_Desc",
+	"Replaces structural Primary Metal surfaces on a building with gleaming silvery-blue Mithril Steel.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_PrimaryMetal_BluedSteel, URecipe_FF_PrimaryMetal_BluedSteel, 41032, EFantisMaterialChannel::PrimaryMetal, 9, false, UCSC_FF_Finishes_PrimaryMetal, 9.0f,
+	"Metal_BluedSteel", "Finish_PMetal_BluedSteel_Name", "Blued Tempered Steel (Frame)", "Finish_PMetal_BluedSteel_Desc",
+	"Replaces structural Primary Metal surfaces on a building with heat-blued indigo armor steel.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_PrimaryMetal_Damascus, URecipe_FF_PrimaryMetal_Damascus, 41033, EFantisMaterialChannel::PrimaryMetal, 10, false, UCSC_FF_Finishes_PrimaryMetal, 10.0f,
+	"Metal_Damascus", "Finish_PMetal_Damascus_Name", "Blackened Damascus (Frame)", "Finish_PMetal_Damascus_Desc",
+	"Replaces structural Primary Metal surfaces on a building with wavy folded Blackened Damascus steel.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_PrimaryMetal_Orichalcum, URecipe_FF_PrimaryMetal_Orichalcum, 41034, EFantisMaterialChannel::PrimaryMetal, 11, false, UCSC_FF_Finishes_PrimaryMetal, 11.0f,
+	"Metal_Orichalcum", "Finish_PMetal_Orichalcum_Name", "Orichalcum Rose Gold (Frame)", "Finish_PMetal_Orichalcum_Desc",
+	"Replaces structural Primary Metal surfaces on a building with luminous rose-gold Orichalcum alloy.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_PrimaryMetal_SunGold, URecipe_FF_PrimaryMetal_SunGold, 41035, EFantisMaterialChannel::PrimaryMetal, 6, false, UCSC_FF_Finishes_PrimaryMetal, 12.0f,
+	"Metal_SunGold", "Finish_PMetal_SunGold_Name", "Burnished Sun-Gold (Frame)", "Finish_PMetal_SunGold_Desc",
+	"Replaces structural Primary Metal surfaces on a building with radiant Burnished Sun-Gold.")
+
+// Accent Trim Metal Finishes (Reset + 11)
+DEFINE_FF_FINISH_PAIR(USkin_FF_AccentMetal_Reset, URecipe_FF_AccentMetal_Reset, 41036, EFantisMaterialChannel::AccentMetal, 0, false, UCSC_FF_Finishes_AccentMetal, 1.0f,
+	"ResetAccentMetal", "Finish_AMetal_Reset_Name", "Reset Accent Trim", "Finish_AMetal_Reset_Desc",
+	"Restores only the Accent Trim (brass/copper/gold) surfaces back to default, keeping Primary Metal, Wood, and Stone intact.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_AccentMetal_AntiqueBrass, URecipe_FF_AccentMetal_AntiqueBrass, 41037, EFantisMaterialChannel::AccentMetal, 2, false, UCSC_FF_Finishes_AccentMetal, 2.0f,
+	"Metal_AntiqueBrass", "Finish_AMetal_AntiqueBrass_Name", "Antique Brass (Trim)", "Finish_AMetal_AntiqueBrass_Desc",
+	"Replaces Accent Trim metal surfaces on a building with warm brushed Antique Brass.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_AccentMetal_WroughtIron, URecipe_FF_AccentMetal_WroughtIron, 41038, EFantisMaterialChannel::AccentMetal, 1, false, UCSC_FF_Finishes_AccentMetal, 3.0f,
+	"Metal_WroughtIron", "Finish_AMetal_WroughtIron_Name", "Wrought Iron (Trim)", "Finish_AMetal_WroughtIron_Desc",
+	"Replaces Accent Trim metal surfaces on a building with dark forged Wrought Iron.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_AccentMetal_HammeredCopper, URecipe_FF_AccentMetal_HammeredCopper, 41039, EFantisMaterialChannel::AccentMetal, 3, false, UCSC_FF_Finishes_AccentMetal, 4.0f,
+	"Metal_HammeredCopper", "Finish_AMetal_HammeredCopper_Name", "Hammered Copper (Trim)", "Finish_AMetal_HammeredCopper_Desc",
+	"Replaces Accent Trim metal surfaces on a building with warm burnished Hammered Copper.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_AccentMetal_ForgedBronze, URecipe_FF_AccentMetal_ForgedBronze, 41040, EFantisMaterialChannel::AccentMetal, 7, false, UCSC_FF_Finishes_AccentMetal, 5.0f,
+	"Metal_ForgedBronze", "Finish_AMetal_ForgedBronze_Name", "Forged Bronze (Trim)", "Finish_AMetal_ForgedBronze_Desc",
+	"Replaces Accent Trim metal surfaces on a building with antique chestnut Forged Bronze.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_AccentMetal_AgedPewter, URecipe_FF_AccentMetal_AgedPewter, 41041, EFantisMaterialChannel::AccentMetal, 8, false, UCSC_FF_Finishes_AccentMetal, 6.0f,
+	"Metal_AgedPewter", "Finish_AMetal_AgedPewter_Name", "Aged Pewter (Trim)", "Finish_AMetal_AgedPewter_Desc",
+	"Replaces Accent Trim metal surfaces on a building with soft satin silver-grey Aged Pewter.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_AccentMetal_VerdigrisPatina, URecipe_FF_AccentMetal_VerdigrisPatina, 41042, EFantisMaterialChannel::AccentMetal, 4, false, UCSC_FF_Finishes_AccentMetal, 7.0f,
+	"Metal_VerdigrisPatina", "Finish_AMetal_VerdigrisPatina_Name", "Verdigris Patina (Trim)", "Finish_AMetal_VerdigrisPatina_Desc",
+	"Replaces Accent Trim metal surfaces on a building with oxidized sea-green Verdigris Patina Copper.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_AccentMetal_MithrilSteel, URecipe_FF_AccentMetal_MithrilSteel, 41043, EFantisMaterialChannel::AccentMetal, 5, false, UCSC_FF_Finishes_AccentMetal, 8.0f,
+	"Metal_MithrilSteel", "Finish_AMetal_MithrilSteel_Name", "Mithril Steel (Trim)", "Finish_AMetal_MithrilSteel_Desc",
+	"Replaces Accent Trim metal surfaces on a building with gleaming silvery-blue Mithril Steel.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_AccentMetal_BluedSteel, URecipe_FF_AccentMetal_BluedSteel, 41044, EFantisMaterialChannel::AccentMetal, 9, false, UCSC_FF_Finishes_AccentMetal, 9.0f,
+	"Metal_BluedSteel", "Finish_AMetal_BluedSteel_Name", "Blued Tempered Steel (Trim)", "Finish_AMetal_BluedSteel_Desc",
+	"Replaces Accent Trim metal surfaces on a building with heat-blued indigo armor steel.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_AccentMetal_Damascus, URecipe_FF_AccentMetal_Damascus, 41045, EFantisMaterialChannel::AccentMetal, 10, false, UCSC_FF_Finishes_AccentMetal, 10.0f,
+	"Metal_Damascus", "Finish_AMetal_Damascus_Name", "Blackened Damascus (Trim)", "Finish_AMetal_Damascus_Desc",
+	"Replaces Accent Trim metal surfaces on a building with wavy folded Blackened Damascus steel.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_AccentMetal_Orichalcum, URecipe_FF_AccentMetal_Orichalcum, 41046, EFantisMaterialChannel::AccentMetal, 11, false, UCSC_FF_Finishes_AccentMetal, 11.0f,
+	"Metal_Orichalcum", "Finish_AMetal_Orichalcum_Name", "Orichalcum Rose Gold (Trim)", "Finish_AMetal_Orichalcum_Desc",
+	"Replaces Accent Trim metal surfaces on a building with luminous rose-gold Orichalcum alloy.")
+DEFINE_FF_FINISH_PAIR(USkin_FF_AccentMetal_SunGold, URecipe_FF_AccentMetal_SunGold, 41047, EFantisMaterialChannel::AccentMetal, 6, false, UCSC_FF_Finishes_AccentMetal, 12.0f,
+	"Metal_SunGold", "Finish_AMetal_SunGold_Name", "Burnished Sun-Gold (Trim)", "Finish_AMetal_SunGold_Desc",
+	"Replaces Accent Trim metal surfaces on a building with radiant Burnished Sun-Gold.")
+
+#undef DEFINE_FF_FINISH_PAIR
+
+// ============================================================================
+// 3. Schematics Constructors (1 Free Starter + 6 Guild Shop Packs)
+// ============================================================================
+
+USchematic_FF_CustomizerFinishes_Starter::USchematic_FF_CustomizerFinishes_Starter()
+{
+	mType = ESchematicType::EST_Custom;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Schem_Finishes_Starter_Name", "Artisan Surface Finishes — Guild Starter");
+	mDescription = NSLOCTEXT("FantisFactory", "Schem_Finishes_Starter_Desc",
+		"Unlocks independent Wood, Stone, Primary Metal, and Accent Trim finish resets plus core guild starter finishes in the Customizer.");
+	mTechTier = 0;
+	mMenuPriority = 90.0f;
+	mTimeToComplete = 0.0f;
+}
+
+USchematic_FF_Shop_Finishes_Timber1::USchematic_FF_Shop_Finishes_Timber1()
+{
+	mType = ESchematicType::EST_ResourceSink;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Shop_Finishes_Timber1_Name", "Joiner's Timber Finishes I");
+	mDescription = NSLOCTEXT("FantisFactory", "Shop_Finishes_Timber1_Desc",
+		"Unlocks Timber Planks, Golden Pine, and Silver Maple Customizer finishes to restyle only the wood surfaces on any building.");
+	mTechTier = 0;
+	mMenuPriority = 31.0f;
+	mTimeToComplete = 0.0f;
+}
+
+USchematic_FF_Shop_Finishes_Timber2::USchematic_FF_Shop_Finishes_Timber2()
+{
+	mType = ESchematicType::EST_ResourceSink;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Shop_Finishes_Timber2_Name", "Exotic Heartwood Finishes II");
+	mDescription = NSLOCTEXT("FantisFactory", "Shop_Finishes_Timber2_Desc",
+		"Unlocks Rich Redwood, Deep Mahogany, Pale Birch, Smoked Ebony, and Weathered Driftwood wood finishes in the Customizer.");
+	mTechTier = 0;
+	mMenuPriority = 32.0f;
+	mTimeToComplete = 0.0f;
+}
+
+USchematic_FF_Shop_Finishes_Stone1::USchematic_FF_Shop_Finishes_Stone1()
+{
+	mType = ESchematicType::EST_ResourceSink;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Shop_Finishes_Stone1_Name", "Quarry Masonry Finishes I");
+	mDescription = NSLOCTEXT("FantisFactory", "Shop_Finishes_Stone1_Desc",
+		"Unlocks Dark Basalt, Rough Fieldstone, Castle Brick, River Cobblestone, and Slate Shingles stonework finishes in the Customizer.");
+	mTechTier = 0;
+	mMenuPriority = 33.0f;
+	mTimeToComplete = 0.0f;
+}
+
+USchematic_FF_Shop_Finishes_Stone2::USchematic_FF_Shop_Finishes_Stone2()
+{
+	mType = ESchematicType::EST_ResourceSink;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Shop_Finishes_Stone2_Name", "Master Mason's Stonework II");
+	mDescription = NSLOCTEXT("FantisFactory", "Shop_Finishes_Stone2_Desc",
+		"Unlocks Burnished Marble, Warm Sandstone, Red Granite, Blue-Grey Slate, Mossy Ancient Stone, and Obsidian Ashlar stone finishes.");
+	mTechTier = 0;
+	mMenuPriority = 34.0f;
+	mTimeToComplete = 0.0f;
+}
+
+USchematic_FF_Shop_Finishes_Metal1::USchematic_FF_Shop_Finishes_Metal1()
+{
+	mType = ESchematicType::EST_ResourceSink;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Shop_Finishes_Metal1_Name", "Guild Smithy Metals I");
+	mDescription = NSLOCTEXT("FantisFactory", "Shop_Finishes_Metal1_Desc",
+		"Unlocks Wrought Iron, Antique Brass, Hammered Copper, Forged Bronze, and Aged Pewter for both Primary Metal frames and Accent Trim.");
+	mTechTier = 0;
+	mMenuPriority = 35.0f;
+	mTimeToComplete = 0.0f;
+}
+
+USchematic_FF_Shop_Finishes_Metal2::USchematic_FF_Shop_Finishes_Metal2()
+{
+	mType = ESchematicType::EST_ResourceSink;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Shop_Finishes_Metal2_Name", "Arcane Foundry Metals II");
+	mDescription = NSLOCTEXT("FantisFactory", "Shop_Finishes_Metal2_Desc",
+		"Unlocks Verdigris Patina, Mithril Steel, Blued Tempered Steel, Blackened Damascus, Orichalcum Rose Gold, and Burnished Sun-Gold for both Primary Metal and Accent Trim.");
+	mTechTier = 0;
+	mMenuPriority = 36.0f;
+	mTimeToComplete = 0.0f;
+}
+
+// ============================================================================
+// 4. UFFMaterialFinishComponent (Full Actors + Blueprints)
+// ============================================================================
+
+UFFMaterialFinishComponent::UFFMaterialFinishComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false;
+	SetIsReplicatedByDefault(true);
+}
+
+void UFFMaterialFinishComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(UFFMaterialFinishComponent, PackedFinishes);
+}
+
+void UFFMaterialFinishComponent::BeginPlay()
+{
+	Super::BeginPlay();
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer() && PackedFinishes != 0u)
+	{
+		if (AFGBuildable* OwnerBuildable = Cast<AFGBuildable>(GetOwner()))
+		{
+			FFantisMaterialFinishRuntime::ApplyActorFinishes(
+				OwnerBuildable, FFantisMaterialFinishQuad::Unpack(PackedFinishes));
+		}
+	}
+#endif
+}
+
+void UFFMaterialFinishComponent::OnRep_PackedFinishes()
+{
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		if (AFGBuildable* OwnerBuildable = Cast<AFGBuildable>(GetOwner()))
+		{
+			FFantisMaterialFinishRuntime::ApplyActorFinishes(
+				OwnerBuildable, FFantisMaterialFinishQuad::Unpack(PackedFinishes));
+		}
+	}
+#endif
+}
+
+void UFFMaterialFinishComponent::SetPackedFinishes(const uint32 NewPacked)
+{
+	if (PackedFinishes == NewPacked)
+	{
+		return;
+	}
+	PackedFinishes = NewPacked;
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		if (AFGBuildable* OwnerBuildable = Cast<AFGBuildable>(GetOwner()))
+		{
+			FFantisMaterialFinishRuntime::ApplyActorFinishes(
+				OwnerBuildable, FFantisMaterialFinishQuad::Unpack(PackedFinishes));
+		}
+	}
+#endif
+	if (AActor* Owner = GetOwner(); IsValid(Owner) && Owner->HasAuthority())
+	{
+		Owner->FlushNetDormancy();
+		Owner->ForceNetUpdate();
+	}
+}
+
+// ============================================================================
+// 5. AFFMaterialFinishSubsystem (Lightweight Buildables SaveGame + Replication)
+// ============================================================================
+
+void FFFLightweightFinishEntry::PostReplicatedAdd(const FFFLightweightFinishArray& InArraySerializer)
+{
+	if (AFFMaterialFinishSubsystem* Sub = InArraySerializer.OwnerSubsystem.Get())
+	{
+		Sub->HandleReplicatedLightweightChange(*this, false);
+	}
+}
+
+void FFFLightweightFinishEntry::PostReplicatedChange(const FFFLightweightFinishArray& InArraySerializer)
+{
+	if (AFFMaterialFinishSubsystem* Sub = InArraySerializer.OwnerSubsystem.Get())
+	{
+		Sub->HandleReplicatedLightweightChange(*this, false);
+	}
+}
+
+void FFFLightweightFinishEntry::PreReplicatedRemove(const FFFLightweightFinishArray& InArraySerializer)
+{
+	if (AFFMaterialFinishSubsystem* Sub = InArraySerializer.OwnerSubsystem.Get())
+	{
+		Sub->HandleReplicatedLightweightChange(*this, true);
+	}
+}
+
+AFFMaterialFinishSubsystem::AFFMaterialFinishSubsystem()
+{
+	ReplicationPolicy = ESubsystemReplicationPolicy::SpawnOnServer_Replicate;
+	bReplicates = true;
+	bAlwaysRelevant = true;
+	LightweightEntries.OwnerSubsystem = this;
+}
+
+AFFMaterialFinishSubsystem* AFFMaterialFinishSubsystem::Get(UWorld* World)
+{
+	if (!IsValid(World))
+	{
+		return nullptr;
+	}
+	if (USubsystemActorManager* Mgr = World->GetSubsystem<USubsystemActorManager>())
+	{
+		return Cast<AFFMaterialFinishSubsystem>(Mgr->K2_GetSubsystemActor(AFFMaterialFinishSubsystem::StaticClass()));
+	}
+	return nullptr;
+}
+
+void AFFMaterialFinishSubsystem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AFFMaterialFinishSubsystem, LightweightEntries);
+}
+
+void AFFMaterialFinishSubsystem::BeginPlay()
+{
+	Super::BeginPlay();
+	LightweightEntries.OwnerSubsystem = this;
+	RebuildLookup();
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer() && LightweightEntries.Items.Num() > 0)
+	{
+		if (UWorld* W = GetWorld())
+		{
+			FTimerHandle TmpHandle;
+			W->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this]()
+			{
+				ApplyAllSavedLightweightFinishes();
+			}));
+		}
+	}
+#endif
+}
+
+void AFFMaterialFinishSubsystem::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	KeyToArrayIndex.Reset();
+	Super::EndPlay(EndPlayReason);
+}
+
+void AFFMaterialFinishSubsystem::PostLoadGame_Implementation(int32 /*SaveVersion*/, int32 /*GameVersion*/)
+{
+	LightweightEntries.OwnerSubsystem = this;
+	RebuildLookup();
+	if (HasAuthority())
+	{
+		LightweightEntries.MarkArrayDirty();
+	}
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer() && LightweightEntries.Items.Num() > 0)
+	{
+		if (UWorld* W = GetWorld())
+		{
+			FTimerHandle TmpHandle;
+			W->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this]()
+			{
+				ApplyAllSavedLightweightFinishes();
+			}));
+		}
+	}
+#endif
+}
+
+uint64 AFFMaterialFinishSubsystem::MakeKey(const TSubclassOf<AFGBuildable> BuildableClass, const int32 RuntimeIndex)
+{
+	const uint32 ClassHash = GetTypeHash(BuildableClass.Get());
+	return (static_cast<uint64>(ClassHash) << 32) | static_cast<uint32>(RuntimeIndex);
+}
+
+void AFFMaterialFinishSubsystem::RebuildLookup()
+{
+	KeyToArrayIndex.Reset();
+	for (int32 i = 0; i < LightweightEntries.Items.Num(); ++i)
+	{
+		const FFFLightweightFinishEntry& E = LightweightEntries.Items[i];
+		if (IsValid(E.BuildableClass) && E.RuntimeIndex != INDEX_NONE)
+		{
+			KeyToArrayIndex.Add(MakeKey(E.BuildableClass, E.RuntimeIndex), i);
+		}
+	}
+}
+
+uint32 AFFMaterialFinishSubsystem::SetLightweightFinishChannel(
+	const TSubclassOf<AFGBuildable> BuildableClass,
+	const int32 RuntimeIndex,
+	const FVector& Location,
+	const EFantisMaterialChannel Channel,
+	const uint8 FinishId,
+	const bool bResetAll)
+{
+	if (!IsValid(BuildableClass) || RuntimeIndex == INDEX_NONE)
+	{
+		return 0u;
+	}
+
+	const uint64 Key = MakeKey(BuildableClass, RuntimeIndex);
+	int32* ExistingIdx = KeyToArrayIndex.Find(Key);
+	FFantisMaterialFinishQuad Quad;
+	if (ExistingIdx && LightweightEntries.Items.IsValidIndex(*ExistingIdx))
+	{
+		Quad = FFantisMaterialFinishQuad::Unpack(LightweightEntries.Items[*ExistingIdx].PackedFinishes);
+	}
+
+	const bool bMonolithicArch = FFantisMaterialFinishRuntime::IsMonolithicArchBuildableClass(BuildableClass.Get());
+	Quad = ApplyFinishToQuad(Quad, Channel, FinishId, bResetAll, bMonolithicArch);
+
+	const uint32 NewPacked = Quad.Pack();
+
+	if (NewPacked == 0u)
+	{
+		RemoveLightweightEntry(BuildableClass, RuntimeIndex);
+	}
+	else if (ExistingIdx && LightweightEntries.Items.IsValidIndex(*ExistingIdx))
+	{
+		FFFLightweightFinishEntry& Item = LightweightEntries.Items[*ExistingIdx];
+		Item.PackedFinishes = NewPacked;
+		Item.Location = Location;
+		LightweightEntries.MarkItemDirty(Item);
+	}
+	else
+	{
+		FFFLightweightFinishEntry& Added = LightweightEntries.Items.AddDefaulted_GetRef();
+		Added.BuildableClass = BuildableClass;
+		Added.RuntimeIndex = RuntimeIndex;
+		Added.Location = Location;
+		Added.PackedFinishes = NewPacked;
+		KeyToArrayIndex.Add(Key, LightweightEntries.Items.Num() - 1);
+		LightweightEntries.MarkItemDirty(Added);
+	}
+
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		if (AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(GetWorld()))
+		{
+			FFantisMaterialFinishRuntime::ApplyLightweightFinishes(LWSub, BuildableClass, RuntimeIndex, Quad);
+		}
+	}
+#endif
+	if (HasAuthority())
+	{
+		ForceNetUpdate();
+	}
+	return NewPacked;
+}
+
+void AFFMaterialFinishSubsystem::RemoveLightweightEntry(
+	const TSubclassOf<AFGBuildable> BuildableClass,
+	const int32 RuntimeIndex)
+{
+	if (!IsValid(BuildableClass) || RuntimeIndex == INDEX_NONE)
+	{
+		return;
+	}
+	const uint64 Key = MakeKey(BuildableClass, RuntimeIndex);
+	int32* FoundIdx = KeyToArrayIndex.Find(Key);
+	if (!FoundIdx || !LightweightEntries.Items.IsValidIndex(*FoundIdx))
+	{
+		return;
+	}
+	const int32 Idx = *FoundIdx;
+	LightweightEntries.Items.RemoveAtSwap(Idx);
+	LightweightEntries.MarkArrayDirty();
+	RebuildLookup();
+
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		if (AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(GetWorld()))
+		{
+			FFantisMaterialFinishRuntime::ApplyLightweightFinishes(LWSub, BuildableClass, RuntimeIndex, FFantisMaterialFinishQuad{});
+		}
+	}
+#endif
+}
+
+uint32 AFFMaterialFinishSubsystem::GetLightweightPackedFinishes(
+	const TSubclassOf<AFGBuildable> BuildableClass,
+	const int32 RuntimeIndex) const
+{
+	if (!IsValid(BuildableClass) || RuntimeIndex == INDEX_NONE)
+	{
+		return 0u;
+	}
+	const uint64 Key = MakeKey(BuildableClass, RuntimeIndex);
+	if (const int32* Idx = KeyToArrayIndex.Find(Key); Idx && LightweightEntries.Items.IsValidIndex(*Idx))
+	{
+		return LightweightEntries.Items[*Idx].PackedFinishes;
+	}
+	return 0u;
+}
+
+void AFFMaterialFinishSubsystem::HandleReplicatedLightweightChange(
+	const FFFLightweightFinishEntry& Entry,
+	const bool bRemoved)
+{
+	RebuildLookup();
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer() && IsValid(Entry.BuildableClass) && Entry.RuntimeIndex != INDEX_NONE)
+	{
+		if (AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(GetWorld()))
+		{
+			const FFantisMaterialFinishQuad Quad = bRemoved
+				? FFantisMaterialFinishQuad{}
+				: FFantisMaterialFinishQuad::Unpack(Entry.PackedFinishes);
+			FFantisMaterialFinishRuntime::ApplyLightweightFinishes(LWSub, Entry.BuildableClass, Entry.RuntimeIndex, Quad);
+		}
+	}
+#endif
+}
+
+void AFFMaterialFinishSubsystem::ApplyAllSavedLightweightFinishes()
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer())
+	{
+		return;
+	}
+	AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(GetWorld());
+	if (!IsValid(LWSub))
+	{
+		return;
+	}
+	int32 AppliedCount = 0;
+	for (const FFFLightweightFinishEntry& Entry : LightweightEntries.Items)
+	{
+		if (!IsValid(Entry.BuildableClass) || Entry.RuntimeIndex == INDEX_NONE || Entry.PackedFinishes == 0u)
+		{
+			continue;
+		}
+		if (FRuntimeBuildableInstanceData* Data = FFantisMaterialFinishRuntime::SafeGetRuntimeData(LWSub, Entry.BuildableClass, Entry.RuntimeIndex))
+		{
+			if (Data->IsValid())
+			{
+				FFantisMaterialFinishRuntime::ApplyLightweightFinishes(
+					LWSub,
+					Entry.BuildableClass,
+					Entry.RuntimeIndex,
+					FFantisMaterialFinishQuad::Unpack(Entry.PackedFinishes));
+				++AppliedCount;
+			}
+		}
+	}
+	if (AppliedCount > 0)
+	{
+		UE_LOG(LogFantisFactory, Log, TEXT("AFFMaterialFinishSubsystem: Re-applied %d saved lightweight material finishes."), AppliedCount);
+	}
+#endif
+}
+
+// ============================================================================
+// 6. FFantisMaterialFinishRuntime — Descriptors, Schematics & Bitmasks
+// ============================================================================
+
+void FFantisMaterialFinishRuntime::ConfigureDescriptorsAndSchematics()
+{
+	UClass* CCSkinCls = LoadClassAndKeep(kCCSkinCategoryPath);
+
+	// Collect all 48 SkinDesc classes via static list
+	GAllFinishSkinClasses = {
+		USkin_FF_Finish_ResetAll::StaticClass(),
+		USkin_FF_Wood_Reset::StaticClass(),
+		USkin_FF_Wood_WarmOak::StaticClass(),
+		USkin_FF_Wood_TimberPlanks::StaticClass(),
+		USkin_FF_Wood_Mahogany::StaticClass(),
+		USkin_FF_Wood_GoldenPine::StaticClass(),
+		USkin_FF_Wood_SilverMaple::StaticClass(),
+		USkin_FF_Wood_Redwood::StaticClass(),
+		USkin_FF_Wood_PaleBirch::StaticClass(),
+		USkin_FF_Wood_SmokedEbony::StaticClass(),
+		USkin_FF_Wood_Driftwood::StaticClass(),
+		USkin_FF_Stone_Reset::StaticClass(),
+		USkin_FF_Stone_DressedLimestone::StaticClass(),
+		USkin_FF_Stone_DarkBasalt::StaticClass(),
+		USkin_FF_Stone_RoughFieldstone::StaticClass(),
+		USkin_FF_Stone_CastleBrick::StaticClass(),
+		USkin_FF_Stone_Cobblestone::StaticClass(),
+		USkin_FF_Stone_SlateShingles::StaticClass(),
+		USkin_FF_Stone_BurnishedMarble::StaticClass(),
+		USkin_FF_Stone_Sandstone::StaticClass(),
+		USkin_FF_Stone_RedGranite::StaticClass(),
+		USkin_FF_Stone_BlueSlate::StaticClass(),
+		USkin_FF_Stone_MossyStone::StaticClass(),
+		USkin_FF_Stone_ObsidianAshlar::StaticClass(),
+		USkin_FF_PrimaryMetal_Reset::StaticClass(),
+		USkin_FF_PrimaryMetal_WroughtIron::StaticClass(),
+		USkin_FF_PrimaryMetal_AntiqueBrass::StaticClass(),
+		USkin_FF_PrimaryMetal_HammeredCopper::StaticClass(),
+		USkin_FF_PrimaryMetal_VerdigrisPatina::StaticClass(),
+		USkin_FF_PrimaryMetal_MithrilSteel::StaticClass(),
+		USkin_FF_PrimaryMetal_SunGold::StaticClass(),
+		USkin_FF_PrimaryMetal_ForgedBronze::StaticClass(),
+		USkin_FF_PrimaryMetal_AgedPewter::StaticClass(),
+		USkin_FF_PrimaryMetal_BluedSteel::StaticClass(),
+		USkin_FF_PrimaryMetal_Damascus::StaticClass(),
+		USkin_FF_PrimaryMetal_Orichalcum::StaticClass(),
+		USkin_FF_AccentMetal_Reset::StaticClass(),
+		USkin_FF_AccentMetal_WroughtIron::StaticClass(),
+		USkin_FF_AccentMetal_AntiqueBrass::StaticClass(),
+		USkin_FF_AccentMetal_HammeredCopper::StaticClass(),
+		USkin_FF_AccentMetal_VerdigrisPatina::StaticClass(),
+		USkin_FF_AccentMetal_MithrilSteel::StaticClass(),
+		USkin_FF_AccentMetal_SunGold::StaticClass(),
+		USkin_FF_AccentMetal_ForgedBronze::StaticClass(),
+		USkin_FF_AccentMetal_AgedPewter::StaticClass(),
+		USkin_FF_AccentMetal_BluedSteel::StaticClass(),
+		USkin_FF_AccentMetal_Damascus::StaticClass(),
+		USkin_FF_AccentMetal_Orichalcum::StaticClass(),
+	};
+
+	// Configure every SkinDesc CDO (category = CC_Skin, icons from FantisFactoryIcons)
+	for (TSubclassOf<UFFMaterialFinishSkinDesc> SkinCls : GAllFinishSkinClasses)
+	{
+		UFFMaterialFinishSkinDesc* CDO = SkinCls ? Cast<UFFMaterialFinishSkinDesc>(SkinCls->GetDefaultObject()) : nullptr;
+		if (!IsValid(CDO)) continue;
+		if (IsValid(CCSkinCls))
+		{
+			CDO->mCategory = CCSkinCls;
+		}
+#if !UE_SERVER
+		if (!IsRunningDedicatedServer() && !CDO->IconSlug.IsEmpty())
+		{
+			const FString SmallPath = FString::Printf(
+				TEXT("/FantisFactoryIcons/Shop/Icons/Finishes/T_Icon_CustFinish_%s_256.T_Icon_CustFinish_%s_256"),
+				*CDO->IconSlug, *CDO->IconSlug);
+			const FString BigPath = FString::Printf(
+				TEXT("/FantisFactoryIcons/Shop/Icons/Finishes/T_Icon_CustFinish_%s_512.T_Icon_CustFinish_%s_512"),
+				*CDO->IconSlug, *CDO->IconSlug);
+			if (UTexture2D* SmallTex = LoadIconAndKeep(SmallPath))
+			{
+				CDO->mSmallIcon = SmallTex;
+			}
+			if (UTexture2D* BigTex = LoadIconAndKeep(BigPath))
+			{
+				CDO->mPersistentBigIcon = BigTex;
+				CDO->mIcon = BigTex;
+			}
+		}
+#endif
+		FFantisFactoryModule::KeepAssetAlive(CDO);
+	}
+
+	// Subcategory icons
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		auto SetCatIcon = [](UFGCategory* CatCDO, const TCHAR* IconSlug)
+		{
+			if (!IsValid(CatCDO)) return;
+			const FString Path = FString::Printf(
+				TEXT("/FantisFactoryIcons/Shop/Icons/Finishes/T_Icon_CSC_Finishes_%s_256.T_Icon_CSC_Finishes_%s_256"),
+				IconSlug, IconSlug);
+			if (UTexture2D* Tex = LoadIconAndKeep(Path))
+			{
+				CatCDO->mCategoryIcon.SetResourceObject(Tex);
+				CatCDO->mCategoryIcon.ImageSize = FVector2D(64.0, 64.0);
+			}
+			FFantisFactoryModule::KeepAssetAlive(CatCDO);
+		};
+		SetCatIcon(GetMutableDefault<UCSC_FF_Finishes_Wood>(), TEXT("Wood"));
+		SetCatIcon(GetMutableDefault<UCSC_FF_Finishes_Stone>(), TEXT("Stone"));
+		SetCatIcon(GetMutableDefault<UCSC_FF_Finishes_PrimaryMetal>(), TEXT("PrimaryMetal"));
+		SetCatIcon(GetMutableDefault<UCSC_FF_Finishes_AccentMetal>(), TEXT("AccentMetal"));
+		SetCatIcon(GetMutableDefault<USC_RSS_FF_MaterialFinishes>(), TEXT("Wood"));
+	}
+#endif
+
+	// Populate the 15 bitmask UFFSkinActorData classes so native Build Gun hover checks match channel masks
+	for (uint8 Mask = 1; Mask <= 15; ++Mask)
+	{
+		TSubclassOf<UFFSkinActorDataBase> DataCls = GetBitmaskSkinDataClass(Mask);
+		UFFSkinActorDataBase* DataCDO = DataCls ? Cast<UFFSkinActorDataBase>(DataCls->GetDefaultObject()) : nullptr;
+		if (!IsValid(DataCDO)) continue;
+
+		DataCDO->mSkinToComponentGroupData.Reset();
+		for (TSubclassOf<UFFMaterialFinishSkinDesc> SkinCls : GAllFinishSkinClasses)
+		{
+			const UFFMaterialFinishSkinDesc* SkinCDO = SkinCls ? Cast<UFFMaterialFinishSkinDesc>(SkinCls->GetDefaultObject()) : nullptr;
+			if (!IsValid(SkinCDO)) continue;
+			if (IsFinishValidForMask(Mask, SkinCDO->GetChannelEnum(), SkinCDO->bIsResetAll))
+			{
+				DataCDO->mSkinToComponentGroupData.Add(SkinCls, FFactorySkinComponentGroup{});
+			}
+		}
+		FFantisFactoryModule::KeepAssetAlive(DataCDO);
+	}
+
+	// Configure the 7 Schematics (1 free starter + 6 AWESOME Shop packs)
+	UClass* UnlockRecipeCls = LoadClassAndKeep(kUnlockRecipeBPPath);
+	if (!IsValid(UnlockRecipeCls))
+	{
+		UnlockRecipeCls = UFGUnlockRecipe::StaticClass();
+	}
+	TSubclassOf<UFGItemDescriptor> CouponCls = LoadClassAndKeep(kCouponDescPath);
+	UClass* CustomizerShopCat = LoadClassAndKeep(kShopCustomizerCatPath);
+
+	auto WireFinishSchematic = [&](
+		UFGSchematic* SchemCDO,
+		const bool bIsShopPack,
+		const int32 CouponCost,
+		const TCHAR* IconSlug,
+		std::initializer_list<TSubclassOf<UFGRecipe>> Recipes)
+	{
+		if (!IsValid(SchemCDO)) return;
+		SchemCDO->mType = bIsShopPack ? ESchematicType::EST_ResourceSink : ESchematicType::EST_Custom;
+		SchemCDO->mTechTier = 0;
+		SchemCDO->mCost.Empty();
+		if (bIsShopPack && CouponCls)
+		{
+			SchemCDO->mCost.Add(FItemAmount(CouponCls, CouponCost));
+		}
+		if (bIsShopPack)
+		{
+			if (IsValid(CustomizerShopCat))
+			{
+				SchemCDO->mSchematicCategory = CustomizerShopCat;
+			}
+			SchemCDO->mSubCategories.Reset();
+			SchemCDO->mSubCategories.AddUnique(USC_RSS_FF_MaterialFinishes::StaticClass());
+		}
+
+		UFGUnlockRecipe* UnlockObj = nullptr;
+		if (SchemCDO->mUnlocks.Num() == 1 && IsValid(SchemCDO->mUnlocks[0]) && SchemCDO->mUnlocks[0]->IsA(UnlockRecipeCls))
+		{
+			UnlockObj = Cast<UFGUnlockRecipe>(SchemCDO->mUnlocks[0]);
+		}
+		else
+		{
+			UnlockObj = NewObject<UFGUnlockRecipe>(SchemCDO, UnlockRecipeCls);
+		}
+		if (IsValid(UnlockObj))
+		{
+			FFantisFactoryModule::KeepAssetAlive(UnlockObj);
+			UnlockObj->mRecipes.Reset();
+			for (const TSubclassOf<UFGRecipe>& R : Recipes)
+			{
+				if (R)
+				{
+					UnlockObj->mRecipes.AddUnique(R);
+				}
+			}
+			SchemCDO->mUnlocks.Reset();
+			SchemCDO->mUnlocks.Add(UnlockObj);
+		}
+
+#if WITH_EDITORONLY_DATA
+		SchemCDO->mIncludeInBuilds = EIncludeInBuilds::IIB_PublicBuilds;
+#endif
+#if !UE_SERVER
+		if (!IsRunningDedicatedServer() && IconSlug && *IconSlug)
+		{
+			const FString BigPath = FString::Printf(
+				TEXT("/FantisFactoryIcons/Shop/Icons/Finishes/T_Icon_Shop_Finishes_%s_512.T_Icon_Shop_Finishes_%s_512"),
+				IconSlug, IconSlug);
+			const FString SmallPath = FString::Printf(
+				TEXT("/FantisFactoryIcons/Shop/Icons/Finishes/T_Icon_Shop_Finishes_%s_256.T_Icon_Shop_Finishes_%s_256"),
+				IconSlug, IconSlug);
+			if (UTexture2D* BigTex = LoadIconAndKeep(BigPath))
+			{
+				SchemCDO->mSchematicIcon.SetResourceObject(BigTex);
+				SchemCDO->mSchematicIcon.ImageSize = FVector2D(256.0, 256.0);
+			}
+			if (UTexture2D* SmallTex = LoadIconAndKeep(SmallPath))
+			{
+				SchemCDO->mSmallSchematicIcon = SmallTex;
+			}
+		}
+#endif
+		FFantisFactoryModule::KeepAssetAlive(SchemCDO);
+	};
+
+	WireFinishSchematic(
+		GetMutableDefault<USchematic_FF_CustomizerFinishes_Starter>(), false, 0, TEXT("Timber1"),
+		{
+			URecipe_FF_Finish_ResetAll::StaticClass(),
+			URecipe_FF_Wood_Reset::StaticClass(),
+			URecipe_FF_Stone_Reset::StaticClass(),
+			URecipe_FF_PrimaryMetal_Reset::StaticClass(),
+			URecipe_FF_AccentMetal_Reset::StaticClass(),
+			URecipe_FF_Wood_WarmOak::StaticClass(),
+			URecipe_FF_Stone_DressedLimestone::StaticClass(),
+			URecipe_FF_PrimaryMetal_WroughtIron::StaticClass(),
+			URecipe_FF_AccentMetal_AntiqueBrass::StaticClass(),
+		});
+
+	WireFinishSchematic(
+		GetMutableDefault<USchematic_FF_Shop_Finishes_Timber1>(), true, 2, TEXT("Timber1"),
+		{
+			URecipe_FF_Wood_TimberPlanks::StaticClass(),
+			URecipe_FF_Wood_GoldenPine::StaticClass(),
+			URecipe_FF_Wood_SilverMaple::StaticClass(),
+		});
+
+	WireFinishSchematic(
+		GetMutableDefault<USchematic_FF_Shop_Finishes_Timber2>(), true, 4, TEXT("Timber2"),
+		{
+			URecipe_FF_Wood_Redwood::StaticClass(),
+			URecipe_FF_Wood_Mahogany::StaticClass(),
+			URecipe_FF_Wood_PaleBirch::StaticClass(),
+			URecipe_FF_Wood_SmokedEbony::StaticClass(),
+			URecipe_FF_Wood_Driftwood::StaticClass(),
+		});
+
+	WireFinishSchematic(
+		GetMutableDefault<USchematic_FF_Shop_Finishes_Stone1>(), true, 2, TEXT("Stone1"),
+		{
+			URecipe_FF_Stone_DarkBasalt::StaticClass(),
+			URecipe_FF_Stone_RoughFieldstone::StaticClass(),
+			URecipe_FF_Stone_CastleBrick::StaticClass(),
+			URecipe_FF_Stone_Cobblestone::StaticClass(),
+			URecipe_FF_Stone_SlateShingles::StaticClass(),
+		});
+
+	WireFinishSchematic(
+		GetMutableDefault<USchematic_FF_Shop_Finishes_Stone2>(), true, 4, TEXT("Stone2"),
+		{
+			URecipe_FF_Stone_BurnishedMarble::StaticClass(),
+			URecipe_FF_Stone_Sandstone::StaticClass(),
+			URecipe_FF_Stone_RedGranite::StaticClass(),
+			URecipe_FF_Stone_BlueSlate::StaticClass(),
+			URecipe_FF_Stone_MossyStone::StaticClass(),
+			URecipe_FF_Stone_ObsidianAshlar::StaticClass(),
+		});
+
+	WireFinishSchematic(
+		GetMutableDefault<USchematic_FF_Shop_Finishes_Metal1>(), true, 3, TEXT("Metal1"),
+		{
+			URecipe_FF_AccentMetal_WroughtIron::StaticClass(),
+			URecipe_FF_PrimaryMetal_AntiqueBrass::StaticClass(),
+			URecipe_FF_PrimaryMetal_HammeredCopper::StaticClass(),
+			URecipe_FF_AccentMetal_HammeredCopper::StaticClass(),
+			URecipe_FF_PrimaryMetal_ForgedBronze::StaticClass(),
+			URecipe_FF_AccentMetal_ForgedBronze::StaticClass(),
+			URecipe_FF_PrimaryMetal_AgedPewter::StaticClass(),
+			URecipe_FF_AccentMetal_AgedPewter::StaticClass(),
+		});
+
+	WireFinishSchematic(
+		GetMutableDefault<USchematic_FF_Shop_Finishes_Metal2>(), true, 5, TEXT("Metal2"),
+		{
+			URecipe_FF_PrimaryMetal_VerdigrisPatina::StaticClass(),
+			URecipe_FF_AccentMetal_VerdigrisPatina::StaticClass(),
+			URecipe_FF_PrimaryMetal_MithrilSteel::StaticClass(),
+			URecipe_FF_AccentMetal_MithrilSteel::StaticClass(),
+			URecipe_FF_PrimaryMetal_BluedSteel::StaticClass(),
+			URecipe_FF_AccentMetal_BluedSteel::StaticClass(),
+			URecipe_FF_PrimaryMetal_Damascus::StaticClass(),
+			URecipe_FF_AccentMetal_Damascus::StaticClass(),
+			URecipe_FF_PrimaryMetal_Orichalcum::StaticClass(),
+			URecipe_FF_AccentMetal_Orichalcum::StaticClass(),
+			URecipe_FF_PrimaryMetal_SunGold::StaticClass(),
+			URecipe_FF_AccentMetal_SunGold::StaticClass(),
+		});
+
+	UE_LOG(LogFantisFactory, Log,
+		TEXT("FantisMaterialFinishes: Configured %d finish descriptors/recipes, 15 bitmask SkinActorData classes, and 7 schematics."),
+		GAllFinishSkinClasses.Num());
+}
+
+bool FFantisMaterialFinishRuntime::AssignSkinDataForMask(UClass* Cls, AFGBuildable* CDO, const uint8 Mask)
+{
+	if (!IsValid(Cls) || !IsValid(CDO) || Mask == ChannelMask_None)
+	{
+		return false;
+	}
+
+	if (!CDO->mFactorySkinClass)
+	{
+		CDO->mFactorySkinClass = GetBitmaskSkinDataClass(Mask);
+		return CDO->mFactorySkinClass != nullptr;
+	}
+
+	if (CDO->mFactorySkinClass->IsChildOf(UFFSkinActorDataBase::StaticClass()))
+	{
+		TSubclassOf<UFFSkinActorDataBase> Desired = GetBitmaskSkinDataClass(Mask);
+		if (Desired && CDO->mFactorySkinClass != Desired)
+		{
+			CDO->mFactorySkinClass = Desired;
+			return true;
+		}
+		return false;
+	}
+
+	if (UFGFactorySkinActorData* ExistingSkinData = Cast<UFGFactorySkinActorData>(CDO->mFactorySkinClass->GetDefaultObject()))
+	{
+		bool bAddedAny = false;
+		for (TSubclassOf<UFFMaterialFinishSkinDesc> SkinCls : GAllFinishSkinClasses)
+		{
+			const UFFMaterialFinishSkinDesc* SkinCDO = SkinCls ? Cast<UFFMaterialFinishSkinDesc>(SkinCls->GetDefaultObject()) : nullptr;
+			if (IsValid(SkinCDO) && IsFinishValidForMask(Mask, SkinCDO->GetChannelEnum(), SkinCDO->bIsResetAll))
+			{
+				if (!ExistingSkinData->mSkinToComponentGroupData.Contains(SkinCls))
+				{
+					ExistingSkinData->mSkinToComponentGroupData.FindOrAdd(SkinCls);
+					bAddedAny = true;
+				}
+			}
+		}
+		FFantisFactoryModule::KeepAssetAlive(ExistingSkinData);
+		return bAddedAny;
+	}
+	return false;
+}
+
+bool FFantisMaterialFinishRuntime::EnsureSkinActorDataAssignedForClass(UClass* Cls)
+{
+	if (!IsValid(Cls) || !Cls->IsChildOf(AFGBuildable::StaticClass()) || Cls->HasAnyClassFlags(CLASS_Abstract))
+	{
+		return false;
+	}
+	if (Cls->GetName().StartsWith(TEXT("SKEL_")) || Cls->GetName().StartsWith(TEXT("REINST_")))
+	{
+		return false;
+	}
+	AFGBuildable* CDO = Cast<AFGBuildable>(Cls->GetDefaultObject(false));
+	if (!IsValid(CDO))
+	{
+		return false;
+	}
+	if (const uint8* Cached = GBuildableChannelMasks.Find(Cls); Cached && *Cached != ChannelMask_None && CDO->mFactorySkinClass != nullptr)
+	{
+		return false;
+	}
+
+	const uint8 Mask = DetectChannelsForBuildableClass(Cls);
+	if (Mask == ChannelMask_None)
+	{
+		return false;
+	}
+
+	return AssignSkinDataForMask(Cls, CDO, Mask);
+}
+
+uint8 FFantisMaterialFinishRuntime::SyncSkinClassForLiveActor(AFGBuildable* Actor)
+{
+	if (!IsValid(Actor))
+	{
+		return ChannelMask_None;
+	}
+	UClass* Cls = Actor->GetClass();
+	if (!IsValid(Cls) || Cls->HasAnyClassFlags(CLASS_Abstract))
+	{
+		return ChannelMask_None;
+	}
+	AFGBuildable* CDO = Cast<AFGBuildable>(Cls->GetDefaultObject(false));
+	if (!IsValid(CDO))
+	{
+		return ChannelMask_None;
+	}
+
+	const uint8 ClassMask = DetectChannelsForBuildableClass(Cls);
+	const uint8 LiveMask = DetectChannelsFromLiveActor(Actor);
+	const uint8 CombinedMask = ClassMask | LiveMask;
+
+	if (CombinedMask != ChannelMask_None)
+	{
+		if (CombinedMask != ClassMask || !CDO->mFactorySkinClass)
+		{
+			GBuildableChannelMasks.Add(Cls, CombinedMask);
+			AssignSkinDataForMask(Cls, CDO, CombinedMask);
+		}
+		else if (!CDO->mFactorySkinClass->IsChildOf(UFFSkinActorDataBase::StaticClass()))
+		{
+			AssignSkinDataForMask(Cls, CDO, CombinedMask);
+		}
+
+		if (CDO->mFactorySkinClass && Actor->mFactorySkinClass != CDO->mFactorySkinClass)
+		{
+			Actor->mFactorySkinClass = CDO->mFactorySkinClass;
+		}
+	}
+
+	return CombinedMask;
+}
+
+void FFantisMaterialFinishRuntime::SyncSkinClassesForWorld(UWorld* World)
+{
+	if (!IsValid(World))
+	{
+		return;
+	}
+
+	AssignSkinActorDataBitmasksToAllBuildables();
+
+	int32 TotalScanned = 0;
+	int32 SyncedCount = 0;
+	for (TActorIterator<AFGBuildable> It(World); It; ++It)
+	{
+		AFGBuildable* Buildable = *It;
+		if (!IsValid(Buildable))
+		{
+			continue;
+		}
+		++TotalScanned;
+		const TSubclassOf<UFGFactorySkinActorData> PrevSkinClass = Buildable->mFactorySkinClass;
+		const uint8 Mask = SyncSkinClassForLiveActor(Buildable);
+		if (Mask != ChannelMask_None && Buildable->mFactorySkinClass != nullptr && Buildable->mFactorySkinClass != PrevSkinClass)
+		{
+			++SyncedCount;
+		}
+	}
+
+	UE_LOG(LogFantisFactory, Log,
+		TEXT("FantisMaterialFinishes: Synced mFactorySkinClass on %d live buildables in world (%d total scanned)."),
+		SyncedCount, TotalScanned);
+}
+
+bool FFantisMaterialFinishRuntime::IsMonolithicArchBuildableClass(UClass* Cls)
+{
+	if (!IsValid(Cls) || !Cls->IsChildOf(AFGBuildable::StaticClass()))
+	{
+		return false;
+	}
+	if (!GBuildableChannelMasks.Contains(Cls))
+	{
+		DetectChannelsForBuildableClass(Cls);
+	}
+	return GMonolithicArchClasses.Contains(Cls);
+}
+
+void FFantisMaterialFinishRuntime::AssignSkinActorDataBitmasksToAllBuildables()
+{
+	if (GAllFinishSkinClasses.Num() == 0)
+	{
+		ConfigureDescriptorsAndSchematics();
+	}
+
+	GBuildableChannelMasks.Reset();
+	GMonolithicArchClasses.Reset();
+	int32 ClassifiedCount = 0;
+
+	for (TObjectIterator<UClass> It; It; ++It)
+	{
+		if (EnsureSkinActorDataAssignedForClass(*It))
+		{
+			++ClassifiedCount;
+		}
+	}
+
+	UE_LOG(LogFantisFactory, Log,
+		TEXT("FantisMaterialFinishes: Classified buildables (configured=%d)."),
+		ClassifiedCount);
+}
+
+void FFantisMaterialFinishRuntime::EnsureStarterFinishesGranted(UWorld* World)
+{
+	if (!IsValid(World))
+	{
+		return;
+	}
+	AFGSchematicManager* SchemMgr = AFGSchematicManager::Get(World);
+	AFGRecipeManager* RecipeMgr = AFGRecipeManager::Get(World);
+	AFGUnlockSubsystem* UnlockSub = AFGUnlockSubsystem::Get(World);
+	if (!IsValid(SchemMgr) || !IsValid(RecipeMgr) || !SchemMgr->HasAuthority())
+	{
+		return;
+	}
+
+	const bool bCustomizerUnlocked = IsValid(UnlockSub) && UnlockSub->GetIsCustomizerUnlocked();
+	if (bCustomizerUnlocked)
+	{
+		TSubclassOf<UFGSchematic> StarterCls = USchematic_FF_CustomizerFinishes_Starter::StaticClass();
+		if (!SchemMgr->IsSchematicPurchased(StarterCls))
+		{
+			SchemMgr->GiveAccessToSchematic(StarterCls, nullptr);
+		}
+	}
+
+	// Reconcile recipes for any already-purchased finish schematics on loaded saves
+	const TSubclassOf<UFGSchematic> AllSchems[] = {
+		USchematic_FF_CustomizerFinishes_Starter::StaticClass(),
+		USchematic_FF_Shop_Finishes_Timber1::StaticClass(),
+		USchematic_FF_Shop_Finishes_Timber2::StaticClass(),
+		USchematic_FF_Shop_Finishes_Stone1::StaticClass(),
+		USchematic_FF_Shop_Finishes_Stone2::StaticClass(),
+		USchematic_FF_Shop_Finishes_Metal1::StaticClass(),
+		USchematic_FF_Shop_Finishes_Metal2::StaticClass(),
+	};
+	for (TSubclassOf<UFGSchematic> SCls : AllSchems)
+	{
+		if (!SCls || !SchemMgr->IsSchematicPurchased(SCls))
+		{
+			continue;
+		}
+		const UFGSchematic* CDO = Cast<UFGSchematic>(SCls->GetDefaultObject(false));
+		if (!IsValid(CDO)) continue;
+		for (UFGUnlock* Unlock : CDO->mUnlocks)
+		{
+			if (const UFGUnlockRecipe* UR = Cast<UFGUnlockRecipe>(Unlock))
+			{
+				for (const TSubclassOf<UFGRecipe>& R : UR->GetRecipesToUnlock())
+				{
+					if (R && !RecipeMgr->IsRecipeAvailable(R))
+					{
+						RecipeMgr->AddAvailableRecipe(R);
+					}
+				}
+			}
+		}
+	}
+}
+
+void FFantisMaterialFinishRuntime::ClearTransientCaches()
+{
+#if !UE_SERVER
+	GCachedMasterPBRMat.Reset();
+	GCachedFinishMaterials.Reset();
+	GLoggedMissingPackTextures.Reset();
+	GActiveHoverPreviewActor.Reset();
+	GActiveHoverPreviewSkin.Reset();
+	GActiveHoverPreviewLWClass.Reset();
+	GActiveHoverPreviewLWIndex = INDEX_NONE;
+	GActiveHoverPreviewWorld.Reset();
+	GLoggedHoverRejects.Reset();
+	GLoggedLWMismatchClasses.Reset();
+#endif
+}
+
+void FFantisMaterialFinishRuntime::RestoreActiveHoverPreview()
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer())
+	{
+		return;
+	}
+	AFGBuildable* PrevActor = GActiveHoverPreviewActor.Get();
+	UClass* PrevLWClass = GActiveHoverPreviewLWClass.Get();
+	const int32 PrevLWIndex = GActiveHoverPreviewLWIndex;
+	UWorld* PrevWorld = GActiveHoverPreviewWorld.Get();
+
+	GActiveHoverPreviewActor.Reset();
+	GActiveHoverPreviewSkin.Reset();
+	GActiveHoverPreviewLWClass.Reset();
+	GActiveHoverPreviewLWIndex = INDEX_NONE;
+	GActiveHoverPreviewWorld.Reset();
+
+	if (IsValid(PrevLWClass) && PrevLWIndex != INDEX_NONE && IsValid(PrevWorld))
+	{
+		AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(PrevWorld);
+		AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(PrevWorld);
+		const uint32 SavedPacked = IsValid(Sub) ? Sub->GetLightweightPackedFinishes(PrevLWClass, PrevLWIndex) : 0u;
+		if (IsValid(LWSub))
+		{
+			ApplyLightweightFinishes(LWSub, PrevLWClass, PrevLWIndex, FFantisMaterialFinishQuad::Unpack(SavedPacked));
+		}
+		return;
+	}
+
+	if (!IsValid(PrevActor))
+	{
+		return;
+	}
+
+	const FFantisMaterialFinishQuad RestoredQuad = GetCurrentQuadForActor(PrevActor);
+	ApplyActorFinishes(PrevActor, RestoredQuad);
+#endif
+}
+
+void FFantisMaterialFinishRuntime::ClearHoverPreviewForActor(AFGBuildable* Target)
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || !IsValid(Target))
+	{
+		return;
+	}
+	bool bMatches = (GActiveHoverPreviewActor.Get() == Target);
+	if (!bMatches && Target->GetIsLightweightTemporary() && GActiveHoverPreviewLWIndex != INDEX_NONE)
+	{
+		AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(Target->GetWorld());
+		const int32 TargetIdx = SafeGetLightweightRuntimeIndex(LWSub, Target);
+		if (TargetIdx != INDEX_NONE && TargetIdx == GActiveHoverPreviewLWIndex && GActiveHoverPreviewLWClass.Get() == Target->GetClass())
+		{
+			bMatches = true;
+		}
+	}
+	if (bMatches)
+	{
+		GActiveHoverPreviewActor.Reset();
+		GActiveHoverPreviewSkin.Reset();
+		GActiveHoverPreviewLWClass.Reset();
+		GActiveHoverPreviewLWIndex = INDEX_NONE;
+		GActiveHoverPreviewWorld.Reset();
+	}
+#else
+	(void)Target;
+#endif
+}
+
+void FFantisMaterialFinishRuntime::UpdateHoverPreviewFromTick(UFGBuildGunStatePaint* PaintState, AFGBuildable* Aimed)
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || !IsValid(PaintState))
+	{
+		return;
+	}
+	if (!IsValid(Aimed)
+		|| !PaintState->mHitCanApplySkin
+		|| !PaintState->mActiveSkinDesc
+		|| !PaintState->mActiveSkinDesc->IsChildOf(UFFMaterialFinishSkinDesc::StaticClass()))
+	{
+		RestoreActiveHoverPreview();
+		return;
+	}
+
+	UWorld* World = Aimed->GetWorld();
+	AFGLightweightBuildableSubsystem* LWSub = Aimed->GetIsLightweightTemporary() ? AFGLightweightBuildableSubsystem::Get(World) : nullptr;
+	const int32 AimedLWIdx = Aimed->GetIsLightweightTemporary() ? SafeGetLightweightRuntimeIndex(LWSub, Aimed) : INDEX_NONE;
+
+	const bool bSameTarget = (AimedLWIdx != INDEX_NONE)
+		? (GActiveHoverPreviewLWClass.Get() == Aimed->GetClass() && GActiveHoverPreviewLWIndex == AimedLWIdx)
+		: (GActiveHoverPreviewActor.Get() == Aimed && GActiveHoverPreviewLWIndex == INDEX_NONE);
+
+	if (bSameTarget && GActiveHoverPreviewSkin.Get() == PaintState->mActiveSkinDesc.Get())
+	{
+		return;
+	}
+
+	const UFFMaterialFinishSkinDesc* SkinCDO = Cast<UFFMaterialFinishSkinDesc>(PaintState->mActiveSkinDesc->GetDefaultObject());
+	if (!IsValid(SkinCDO))
+	{
+		return;
+	}
+
+	const FFantisMaterialFinishQuad CurrentQuad = GetCurrentQuadForActor(Aimed);
+	const bool bMonolithicArch = IsMonolithicArchBuildableClass(Aimed->GetClass());
+	const FFantisMaterialFinishQuad PreviewQuad = ApplyFinishToQuad(
+		CurrentQuad,
+		SkinCDO->GetChannelEnum(),
+		SkinCDO->FinishId,
+		SkinCDO->bIsResetAll,
+		bMonolithicArch);
+
+	// If this target already has the exact finish being hovered, clear any OTHER active preview without re-instancing this actor!
+	if (PreviewQuad == CurrentQuad)
+	{
+		if (!bSameTarget)
+		{
+			RestoreActiveHoverPreview();
+		}
+		return;
+	}
+
+	if (GActiveHoverPreviewActor.IsValid() || GActiveHoverPreviewLWIndex != INDEX_NONE)
+	{
+		RestoreActiveHoverPreview();
+	}
+
+	if (AimedLWIdx != INDEX_NONE && IsValid(LWSub))
+	{
+		ApplyLightweightFinishes(LWSub, Aimed->GetClass(), AimedLWIdx, PreviewQuad);
+		GActiveHoverPreviewLWClass = Aimed->GetClass();
+		GActiveHoverPreviewLWIndex = AimedLWIdx;
+		GActiveHoverPreviewWorld = World;
+	}
+	else
+	{
+		ApplyActorFinishes(Aimed, PreviewQuad);
+		GActiveHoverPreviewLWClass.Reset();
+		GActiveHoverPreviewLWIndex = INDEX_NONE;
+		GActiveHoverPreviewWorld.Reset();
+	}
+
+	GActiveHoverPreviewActor = Aimed;
+	GActiveHoverPreviewSkin = PaintState->mActiveSkinDesc.Get();
+#else
+	(void)PaintState;
+	(void)Aimed;
+#endif
+}
+
+void FFantisMaterialFinishRuntime::LogHoverRejectionOnce(UFGBuildGunStatePaint* PaintState, AFGBuildable* Aimed, const uint8 Mask)
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || !IsValid(PaintState) || !IsValid(Aimed) || !PaintState->mActiveSkinDesc)
+	{
+		return;
+	}
+	UClass* BuildCls = Aimed->GetClass();
+	UClass* SkinCls = PaintState->mActiveSkinDesc.Get();
+	const uint64 Key = (static_cast<uint64>(BuildCls->GetUniqueID()) << 32) | static_cast<uint64>(SkinCls->GetUniqueID());
+	if (GLoggedHoverRejects.Contains(Key))
+	{
+		return;
+	}
+	GLoggedHoverRejects.Add(Key);
+
+	const AFGBuildable* CDO = Cast<AFGBuildable>(BuildCls->GetDefaultObject(false));
+	const UFFMaterialFinishSkinDesc* SkinCDO = Cast<UFFMaterialFinishSkinDesc>(SkinCls->GetDefaultObject());
+	bool bMapHasSkin = false;
+	if (Aimed->mFactorySkinClass)
+	{
+		if (const UFGFactorySkinActorData* SkinData = Cast<UFGFactorySkinActorData>(Aimed->mFactorySkinClass->GetDefaultObject()))
+		{
+			bMapHasSkin = SkinData->mSkinToComponentGroupData.Contains(PaintState->mActiveSkinDesc);
+		}
+	}
+
+	UE_LOG(LogFantisFactory, Warning,
+		TEXT("FantisMaterialFinishes: Hover rejected on '%s' with skin '%s' (ID=%d, Mask=0x%X, ActorSkinClass=%s, CDOSkinClass=%s, MapHasSkin=%d, Filter=%s, LW=%d)."),
+		*BuildCls->GetName(),
+		*SkinCls->GetName(),
+		SkinCDO ? SkinCDO->ID : -1,
+		static_cast<uint32>(Mask),
+		Aimed->mFactorySkinClass ? *Aimed->mFactorySkinClass->GetName() : TEXT("null"),
+		(CDO && CDO->mFactorySkinClass) ? *CDO->mFactorySkinClass->GetName() : TEXT("null"),
+		bMapHasSkin ? 1 : 0,
+		PaintState->mCurrentCustomizeClassFilter ? *PaintState->mCurrentCustomizeClassFilter->GetName() : TEXT("none"),
+		Aimed->GetIsLightweightTemporary() ? 1 : 0);
+#else
+	(void)PaintState;
+	(void)Aimed;
+	(void)Mask;
+#endif
+}
+
+// ============================================================================
+// 7. Visual Application (Full Actors + Lightweight Buildables)
+// ============================================================================
+
+int32 FFantisMaterialFinishRuntime::SafeGetLightweightRuntimeIndex(
+	AFGLightweightBuildableSubsystem* LWSub,
+	AFGBuildable* Buildable)
+{
+	if (!IsValid(Buildable) || !Buildable->GetIsLightweightTemporary())
+	{
+		return INDEX_NONE;
+	}
+	const int32 DirectIdx = Buildable->GetRuntimeDataIndex();
+	if (DirectIdx != INDEX_NONE)
+	{
+		return DirectIdx;
+	}
+	if (IsValid(LWSub) && LWSub->GetAllLightweightBuildableInstances().Contains(Buildable->GetClass()))
+	{
+		return LWSub->GetRuntimeDataIndexForBuildable(Buildable);
+	}
+	return INDEX_NONE;
+}
+
+FRuntimeBuildableInstanceData* FFantisMaterialFinishRuntime::SafeGetRuntimeData(
+	AFGLightweightBuildableSubsystem* LWSub,
+	const TSubclassOf<AFGBuildable> BuildableClass,
+	const int32 RuntimeIndex)
+{
+	if (!IsValid(LWSub) || !IsValid(BuildableClass) || RuntimeIndex < 0)
+	{
+		return nullptr;
+	}
+	if (TArray<FRuntimeBuildableInstanceData>* Arr = LWSub->mBuildableClassToInstanceArray.Find(BuildableClass))
+	{
+		if (Arr->IsValidIndex(RuntimeIndex))
+		{
+			return &(*Arr)[RuntimeIndex];
+		}
+	}
+	return nullptr;
+}
+
+FFantisMaterialFinishQuad FFantisMaterialFinishRuntime::GetCurrentQuadForActor(AFGBuildable* Buildable)
+{
+	if (!IsValid(Buildable))
+	{
+		return FFantisMaterialFinishQuad{};
+	}
+	if (const UFFMaterialFinishComponent* Comp = FindFinishComponent(Buildable))
+	{
+		return FFantisMaterialFinishQuad::Unpack(Comp->PackedFinishes);
+	}
+	if (Buildable->GetIsLightweightTemporary())
+	{
+		if (UWorld* W = Buildable->GetWorld())
+		{
+			AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(W);
+			const int32 RuntimeIdx = SafeGetLightweightRuntimeIndex(LWSub, Buildable);
+			if (RuntimeIdx != INDEX_NONE)
+			{
+				if (const AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(W))
+				{
+					return FFantisMaterialFinishQuad::Unpack(
+						Sub->GetLightweightPackedFinishes(Buildable->GetClass(), RuntimeIdx));
+				}
+			}
+		}
+	}
+	return FFantisMaterialFinishQuad{};
+}
+
+void FFantisMaterialFinishRuntime::ApplyActorFinishes(
+	AFGBuildable* Buildable,
+	const FFantisMaterialFinishQuad& Quad)
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || !IsValid(Buildable))
+	{
+		return;
+	}
+
+	const bool bMonolithicArch = IsMonolithicArchBuildableClass(Buildable->GetClass());
+
+	TInlineComponentArray<UMeshComponent*> MeshComps(Buildable);
+	Buildable->GetComponents<UMeshComponent>(MeshComps);
+
+	for (UMeshComponent* Comp : MeshComps)
+	{
+		if (!IsValid(Comp))
+		{
+			continue;
+		}
+		const UFGColoredInstanceMeshProxy* ProxyCheck = Cast<UFGColoredInstanceMeshProxy>(Comp);
+		const bool bIsInstancedProxy = ProxyCheck && ProxyCheck->mInstanceHandle.IsInstanced();
+		if (!bIsInstancedProxy && (Comp->bHiddenInGame || !Comp->IsVisible()))
+		{
+			continue;
+		}
+		if (const UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(Comp))
+		{
+			if (IsVfxSocketMesh(SMC->GetStaticMesh()))
+			{
+				continue;
+			}
+		}
+		const int32 NumSlots = Comp->GetNumMaterials();
+		if (NumSlots <= 0)
+		{
+			continue;
+		}
+
+		bool bAnySlotChanged = false;
+		for (int32 SlotIdx = 0; SlotIdx < NumSlots; ++SlotIdx)
+		{
+			UMaterialInterface* OrigMat = ResolveOriginalSlotMaterial(Buildable, Comp, SlotIdx);
+			const EFantisMaterialChannel SlotChannel = ClassifyMaterialInterface(OrigMat);
+			if (SlotChannel == EFantisMaterialChannel::None)
+			{
+				continue;
+			}
+
+			EFantisMaterialChannel EffectiveChannel = SlotChannel;
+			const uint8 DesiredId = ResolveActiveFinishForSlot(Quad, SlotChannel, bMonolithicArch, EffectiveChannel);
+			UMaterialInterface* TargetMat = (DesiredId == 0)
+				? OrigMat
+				: ResolveFinishMaterialOnClient(EffectiveChannel, DesiredId, OrigMat);
+
+			if (!IsValid(TargetMat))
+			{
+				TargetMat = OrigMat;
+			}
+
+			if (IsValid(TargetMat) && Comp->GetMaterial(SlotIdx) != TargetMat)
+			{
+				Comp->SetMaterial(SlotIdx, TargetMat);
+				bAnySlotChanged = true;
+			}
+		}
+
+		if (bAnySlotChanged)
+		{
+			if (UFGColoredInstanceMeshProxy* Proxy = Cast<UFGColoredInstanceMeshProxy>(Comp))
+			{
+				if (Proxy->IsRegistered() && Proxy->GetWorld() && Proxy->mInstanceHandle.IsInstanced())
+				{
+					Proxy->SetInstanced(false);
+					Proxy->SetInstanced(true);
+					Proxy->SetCustomizationData(Buildable->GetCustomizationData_Native());
+				}
+			}
+		}
+	}
+
+	if (!Buildable->GetIsLightweightTemporary() && Buildable->mInstanceHandles.Num() > 0)
+	{
+		AAbstractInstanceManager* InstMgr = AAbstractInstanceManager::GetInstanceManager(Buildable->GetWorld());
+		if (IsValid(InstMgr))
+		{
+			TArray<FInstanceData> BaseInstances = Buildable->GetActorLightweightInstanceData_Implementation();
+			if (BaseInstances.Num() == 0)
+			{
+				if (const UAbstractInstanceDataObject* DataObj = Buildable->GetLightweightInstanceData())
+				{
+					BaseInstances = DataObj->GetInstanceData();
+				}
+			}
+			if (BaseInstances.Num() == Buildable->mInstanceHandles.Num())
+			{
+				const TArray<float>& CustFloats = Buildable->GetCustomizationData_Native().Data;
+				const FTransform ActorXf = Buildable->GetActorTransform();
+				for (int32 i = 0; i < BaseInstances.Num(); ++i)
+				{
+					FInstanceData ModEntry = BaseInstances[i];
+					if (!IsValid(ModEntry.StaticMesh))
+					{
+						continue;
+					}
+					const TArray<FStaticMaterial>& StaticMats = ModEntry.StaticMesh->GetStaticMaterials();
+					const int32 NumSlots = FMath::Max(StaticMats.Num(), ModEntry.OverridenMaterials.Num());
+					if (NumSlots <= 0)
+					{
+						continue;
+					}
+
+					TArray<TObjectPtr<UMaterialInterface>> FinalMats;
+					FinalMats.SetNum(NumSlots);
+					bool bHasClassifiable = false;
+					bool bAnyOverride = false;
+
+					for (int32 SlotIdx = 0; SlotIdx < NumSlots; ++SlotIdx)
+					{
+						UMaterialInterface* OrigMat =
+							(ModEntry.OverridenMaterials.IsValidIndex(SlotIdx) && IsValid(ModEntry.OverridenMaterials[SlotIdx]))
+								? ModEntry.OverridenMaterials[SlotIdx].Get()
+								: (StaticMats.IsValidIndex(SlotIdx) ? StaticMats[SlotIdx].MaterialInterface.Get() : nullptr);
+
+						const EFantisMaterialChannel SlotChannel = ClassifyMaterialInterface(OrigMat);
+						UMaterialInterface* TargetMat = OrigMat;
+						if (SlotChannel != EFantisMaterialChannel::None)
+						{
+							bHasClassifiable = true;
+							EFantisMaterialChannel EffectiveChannel = SlotChannel;
+							const uint8 DesiredId = ResolveActiveFinishForSlot(Quad, SlotChannel, bMonolithicArch, EffectiveChannel);
+							if (DesiredId != 0)
+							{
+								if (UMaterialInterface* FinMat = ResolveFinishMaterialOnClient(EffectiveChannel, DesiredId, OrigMat))
+								{
+									TargetMat = FinMat;
+									bAnyOverride = true;
+								}
+							}
+						}
+						FinalMats[SlotIdx] = TargetMat;
+					}
+
+					if (!bHasClassifiable)
+					{
+						continue;
+					}
+
+					FInstanceOwnerHandlePtr& OldHandle = Buildable->mInstanceHandles[i];
+					TSharedPtr<FInstanceHandleMetadata> SavedMetadata = OldHandle.IsValid() ? OldHandle->Metadata : nullptr;
+					TArray<float> SavedCustomData = (CustFloats.Num() > 0)
+						? CustFloats
+						: (OldHandle.IsValid() ? OldHandle->GetCustomData() : TArray<float>{});
+
+					if (bAnyOverride)
+					{
+						ModEntry.OverridenMaterials = MoveTemp(FinalMats);
+					}
+					ModEntry.NumCustomDataFloats = FMath::Max(ModEntry.NumCustomDataFloats, static_cast<int32>(BUILDABLE_CUSTOM_DATA_NUM));
+
+					if (OldHandle.IsValid())
+					{
+						InstMgr->RemoveInstance(OldHandle);
+					}
+
+					FInstanceOwnerHandlePtr NewHandle;
+					InstMgr->SetInstanced(Buildable, ActorXf, ModEntry, NewHandle, false);
+					if (NewHandle.IsValid())
+					{
+						NewHandle->Metadata = SavedMetadata;
+						if (SavedCustomData.Num() > 0)
+						{
+							AAbstractInstanceManager::SetCustomPrimitiveDataOnHandle(NewHandle, SavedCustomData, true);
+						}
+					}
+					Buildable->mInstanceHandles[i] = NewHandle;
+				}
+			}
+		}
+	}
+#else
+	(void)Buildable;
+	(void)Quad;
+#endif
+}
+
+void FFantisMaterialFinishRuntime::ApplyLightweightFinishes(
+	AFGLightweightBuildableSubsystem* LWSub,
+	const TSubclassOf<AFGBuildable> BuildableClass,
+	const int32 RuntimeIndex,
+	const FFantisMaterialFinishQuad& Quad)
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || !IsValid(LWSub) || !IsValid(BuildableClass) || RuntimeIndex == INDEX_NONE)
+	{
+		return;
+	}
+
+	// Find active temporary buildable once (so we update any UMeshComponents AND preserve Handle->Owner + TempBuildable->mInstanceHandles!)
+	AFGBuildable* TempBuildable = LWSub->FindTemporaryByBuildableClassAndIndex(BuildableClass, RuntimeIndex);
+	if (IsValid(TempBuildable))
+	{
+		ApplyActorFinishes(TempBuildable, Quad);
+	}
+
+	FRuntimeBuildableInstanceData* RuntimeData = SafeGetRuntimeData(LWSub, BuildableClass, RuntimeIndex);
+	if (!RuntimeData || !RuntimeData->IsValid())
+	{
+		return;
+	}
+
+	AAbstractInstanceManager* InstMgr = AAbstractInstanceManager::GetInstanceManager(LWSub->GetWorld());
+	const AFGBuildable* CDO = Cast<AFGBuildable>(BuildableClass->GetDefaultObject(false));
+	if (!IsValid(InstMgr) || !IsValid(CDO))
+	{
+		return;
+	}
+
+	TArray<FInstanceData> BaseInstances;
+	CDO->CreateLightweightBuildableInstanceData(RuntimeData->TypeSpecificData, BaseInstances);
+	if (BaseInstances.Num() == 0)
+	{
+		if (const UAbstractInstanceDataObject* DataObj = CDO->GetLightweightInstanceData())
+		{
+			BaseInstances = DataObj->GetInstanceData();
+		}
+	}
+	if (BaseInstances.Num() != RuntimeData->Handles.Num())
+	{
+		if (!GLoggedLWMismatchClasses.Contains(BuildableClass.Get()))
+		{
+			GLoggedLWMismatchClasses.Add(BuildableClass.Get());
+			UE_LOG(LogFantisFactory, Warning,
+				TEXT("FantisMaterialFinishes: Lightweight instance count mismatch on '%s' (BaseInstances=%d, Handles=%d, Idx=%d)."),
+				*BuildableClass->GetName(),
+				BaseInstances.Num(),
+				RuntimeData->Handles.Num(),
+				RuntimeIndex);
+		}
+		return;
+	}
+
+	const bool bMonolithicArch = IsMonolithicArchBuildableClass(BuildableClass.Get());
+	const TArray<float>& CustFloats = RuntimeData->CustomizationData.Data;
+
+	for (int32 i = 0; i < BaseInstances.Num(); ++i)
+	{
+		FInstanceData ModEntry = BaseInstances[i];
+		if (!IsValid(ModEntry.StaticMesh))
+		{
+			continue;
+		}
+		const TArray<FStaticMaterial>& StaticMats = ModEntry.StaticMesh->GetStaticMaterials();
+		const int32 NumSlots = FMath::Max(StaticMats.Num(), ModEntry.OverridenMaterials.Num());
+		if (NumSlots <= 0)
+		{
+			continue;
+		}
+
+		TArray<TObjectPtr<UMaterialInterface>> FinalMats;
+		FinalMats.SetNum(NumSlots);
+		bool bHasClassifiable = false;
+		bool bAnyOverride = false;
+
+		for (int32 SlotIdx = 0; SlotIdx < NumSlots; ++SlotIdx)
+		{
+			UMaterialInterface* OrigMat =
+				(ModEntry.OverridenMaterials.IsValidIndex(SlotIdx) && IsValid(ModEntry.OverridenMaterials[SlotIdx]))
+					? ModEntry.OverridenMaterials[SlotIdx].Get()
+					: (StaticMats.IsValidIndex(SlotIdx) ? StaticMats[SlotIdx].MaterialInterface.Get() : nullptr);
+
+			const EFantisMaterialChannel SlotChannel = ClassifyMaterialInterface(OrigMat);
+			UMaterialInterface* TargetMat = OrigMat;
+			if (SlotChannel != EFantisMaterialChannel::None)
+			{
+				bHasClassifiable = true;
+				EFantisMaterialChannel EffectiveChannel = SlotChannel;
+				const uint8 DesiredId = ResolveActiveFinishForSlot(Quad, SlotChannel, bMonolithicArch, EffectiveChannel);
+				if (DesiredId != 0)
+				{
+					if (UMaterialInterface* FinMat = ResolveFinishMaterialOnClient(EffectiveChannel, DesiredId, OrigMat))
+					{
+						TargetMat = FinMat;
+						bAnyOverride = true;
+					}
+				}
+			}
+			FinalMats[SlotIdx] = TargetMat;
+		}
+
+		if (!bHasClassifiable)
+		{
+			continue;
+		}
+
+		// CRITICAL: Preserve Handle->Owner (TempBuildable while hovered, else OldOwner / LWSub),
+		// FLightweightBuildableInstanceHandleMetadata, CustomPrimitiveData, AND sync TempBuildable->mInstanceHandles[i]!
+		FInstanceOwnerHandlePtr& OldHandle = RuntimeData->Handles[i];
+		AActor* OldOwner = OldHandle.IsValid() ? OldHandle->GetOwner() : nullptr;
+		AActor* TargetOwner = IsValid(TempBuildable)
+			? static_cast<AActor*>(TempBuildable)
+			: (IsValid(OldOwner) ? OldOwner : static_cast<AActor*>(LWSub));
+
+		TSharedPtr<FInstanceHandleMetadata> SavedMetadata = OldHandle.IsValid() ? OldHandle->Metadata : nullptr;
+		if (!SavedMetadata.IsValid())
+		{
+			TSharedPtr<FLightweightBuildableInstanceHandleMetadata> FreshMeta = MakeShared<FLightweightBuildableInstanceHandleMetadata>();
+			FreshMeta->BuildableClass = BuildableClass;
+			FreshMeta->BuildableID = RuntimeIndex;
+			SavedMetadata = FreshMeta;
+		}
+
+		TArray<float> SavedCustomData = (CustFloats.Num() > 0)
+			? CustFloats
+			: (OldHandle.IsValid() ? OldHandle->GetCustomData() : TArray<float>{});
+
+		if (bAnyOverride)
+		{
+			ModEntry.OverridenMaterials = MoveTemp(FinalMats);
+		}
+		ModEntry.NumCustomDataFloats = FMath::Max(ModEntry.NumCustomDataFloats, static_cast<int32>(BUILDABLE_CUSTOM_DATA_NUM));
+
+		if (OldHandle.IsValid())
+		{
+			InstMgr->RemoveInstance(OldHandle);
+		}
+
+		FInstanceOwnerHandlePtr NewHandle;
+		InstMgr->SetInstanced(TargetOwner, RuntimeData->Transform, ModEntry, NewHandle, false);
+		if (NewHandle.IsValid())
+		{
+			NewHandle->SetOwner(TargetOwner);
+			NewHandle->Metadata = SavedMetadata;
+			if (SavedCustomData.Num() > 0)
+			{
+				AAbstractInstanceManager::SetCustomPrimitiveDataOnHandle(NewHandle, SavedCustomData, true);
+			}
+		}
+		RuntimeData->Handles[i] = NewHandle;
+		if (IsValid(TempBuildable) && TempBuildable->mInstanceHandles.IsValidIndex(i))
+		{
+			TempBuildable->mInstanceHandles[i] = NewHandle;
+		}
+	}
+#else
+	(void)LWSub;
+	(void)BuildableClass;
+	(void)RuntimeIndex;
+	(void)Quad;
+#endif
+}
+
+void FFantisMaterialFinishRuntime::OnLightweightAddedFromData(
+	AFGLightweightBuildableSubsystem* LWSub,
+	const TSubclassOf<AFGBuildable> BuildableClass,
+	const int32 OutIndex)
+{
+	EnsureSkinActorDataAssignedForClass(BuildableClass);
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || !IsValid(LWSub) || OutIndex == INDEX_NONE)
+	{
+		return;
+	}
+	if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(LWSub->GetWorld()))
+	{
+		const uint32 Packed = Sub->GetLightweightPackedFinishes(BuildableClass, OutIndex);
+		if (Packed != 0u)
+		{
+			ApplyLightweightFinishes(LWSub, BuildableClass, OutIndex, FFantisMaterialFinishQuad::Unpack(Packed));
+		}
+	}
+#else
+	(void)LWSub;
+	(void)OutIndex;
+#endif
+}
+
+void FFantisMaterialFinishRuntime::OnLightweightAddedFromRep(
+	AFGLightweightBuildableSubsystem* LWSub,
+	const TSubclassOf<AFGBuildable> BuildableClass,
+	const int32 RuntimeIndex)
+{
+	EnsureSkinActorDataAssignedForClass(BuildableClass);
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || !IsValid(LWSub) || RuntimeIndex == INDEX_NONE)
+	{
+		return;
+	}
+	if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(LWSub->GetWorld()))
+	{
+		const uint32 Packed = Sub->GetLightweightPackedFinishes(BuildableClass, RuntimeIndex);
+		if (Packed != 0u)
+		{
+			ApplyLightweightFinishes(LWSub, BuildableClass, RuntimeIndex, FFantisMaterialFinishQuad::Unpack(Packed));
+		}
+	}
+#else
+	(void)LWSub;
+	(void)RuntimeIndex;
+#endif
+}
+
+void FFantisMaterialFinishRuntime::OnLightweightFindOrSpawnTemp(
+	AFGLightweightBuildableSubsystem* LWSub,
+	const TSubclassOf<AFGBuildable> BuildableClass,
+	AFGBuildable* TempBuildable,
+	const int32 RuntimeIndex)
+{
+	if (!IsValid(LWSub) || !IsValid(TempBuildable))
+	{
+		return;
+	}
+	SyncSkinClassForLiveActor(TempBuildable);
+#if !UE_SERVER
+	if (IsRunningDedicatedServer())
+	{
+		return;
+	}
+	if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(LWSub->GetWorld()))
+	{
+		const uint32 Packed = Sub->GetLightweightPackedFinishes(BuildableClass, RuntimeIndex);
+		if (Packed != 0u)
+		{
+			ApplyActorFinishes(TempBuildable, FFantisMaterialFinishQuad::Unpack(Packed));
+		}
+	}
+#else
+	(void)BuildableClass;
+	(void)RuntimeIndex;
+#endif
+}
+
+// ============================================================================
+// 8. Runtime Hooks (Win64 ABI Safe — Primary-Base Methods Only)
+// ============================================================================
+
+void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
+{
+	if (GHooksInstalled)
+	{
+		return;
+	}
+	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet())
+	{
+		return;
+	}
+
+	// 1. Intercept Build Gun Paint execution when applying one of our 4-channel SkinDescs
+	GServerExecutePaintHandle = SUBSCRIBE_UOBJECT_METHOD(
+		UFGBuildGunStatePaint,
+		Server_ExecutePaint_Implementation,
+		[](auto& Scope, UFGBuildGunStatePaint* Self, uint8 /*Mode*/, FFactoryCustomizationData CustomizationData, AActor* HitActor)
+		{
+			if (!IsValid(Self) || !IsValid(HitActor) || !CustomizationData.SkinDesc)
+			{
+				return;
+			}
+			if (!CustomizationData.SkinDesc->IsChildOf(UFFMaterialFinishSkinDesc::StaticClass()))
+			{
+				return;
+			}
+			const UFFMaterialFinishSkinDesc* SkinCDO = Cast<UFFMaterialFinishSkinDesc>(CustomizationData.SkinDesc->GetDefaultObject());
+			AFGBuildable* Target = Cast<AFGBuildable>(HitActor);
+			if (!IsValid(SkinCDO) || !IsValid(Target))
+			{
+				Scope.Cancel();
+				return;
+			}
+
+			const uint8 Mask = SyncSkinClassForLiveActor(Target);
+			if (!IsFinishValidForMask(Mask, SkinCDO->GetChannelEnum(), SkinCDO->bIsResetAll))
+			{
+				Scope.Cancel();
+				return;
+			}
+
+			ClearHoverPreviewForActor(Target);
+
+			UWorld* World = Target->GetWorld();
+			AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(World);
+			const int32 RuntimeIdx = SafeGetLightweightRuntimeIndex(LWSub, Target);
+			uint32 AppliedPacked = 0u;
+
+			if (RuntimeIdx != INDEX_NONE)
+			{
+				if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(World))
+				{
+					AppliedPacked = Sub->SetLightweightFinishChannel(
+						Target->GetClass(),
+						RuntimeIdx,
+						Target->GetActorLocation(),
+						SkinCDO->GetChannelEnum(),
+						SkinCDO->FinishId,
+						SkinCDO->bIsResetAll);
+				}
+			}
+			else
+			{
+				const bool bMonolithicArch = IsMonolithicArchBuildableClass(Target->GetClass());
+				FFantisMaterialFinishQuad Quad = ApplyFinishToQuad(
+					GetCurrentQuadForActor(Target),
+					SkinCDO->GetChannelEnum(),
+					SkinCDO->FinishId,
+					SkinCDO->bIsResetAll,
+					bMonolithicArch);
+
+				const uint32 NewPacked = Quad.Pack();
+				AppliedPacked = NewPacked;
+				if (NewPacked == 0u)
+				{
+					if (UFFMaterialFinishComponent* Comp = FindFinishComponent(Target))
+					{
+						Comp->SetPackedFinishes(0u);
+					}
+					else
+					{
+						ApplyActorFinishes(Target, Quad);
+					}
+				}
+				else if (UFFMaterialFinishComponent* Comp = FindOrCreateFinishComponent(Target))
+				{
+					Comp->SetPackedFinishes(NewPacked);
+				}
+			}
+
+			UE_LOG(LogFantisFactory, Log,
+				TEXT("FantisMaterialFinishes: Applied '%s' to '%s' (Mask=0x%X, Packed=0x%08X, LW=%d)."),
+				*CustomizationData.SkinDesc->GetName(),
+				*Target->GetClass()->GetName(),
+				static_cast<uint32>(Mask),
+				AppliedPacked,
+				(RuntimeIdx != INDEX_NONE) ? 1 : 0);
+
+			// Cancel vanilla Server_ExecutePaint so vanilla does not overwrite FICSMAS SkinDesc or clobber other channels!
+			Scope.Cancel();
+		});
+
+	// 2. Re-apply finishes & lazily sync mFactorySkinClass on AFGBuildable::BeginPlay
+	GBuildableBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildable,
+		BeginPlay,
+		[](AFGBuildable* Self)
+		{
+			if (!IsValid(Self))
+			{
+				return;
+			}
+			SyncSkinClassForLiveActor(Self);
+			if (IsRunningDedicatedServer())
+			{
+				return;
+			}
+			const FFantisMaterialFinishQuad Quad = GetCurrentQuadForActor(Self);
+			if (!Quad.IsDefault())
+			{
+				ApplyActorFinishes(Self, Quad);
+			}
+		});
+
+	// 2b. Sync mFactorySkinClass on aimed buildable before/after Paint TickState and drive hover preview
+	GTickStateBeforeHandle = SUBSCRIBE_UOBJECT_METHOD(
+		UFGBuildGunStatePaint,
+		TickState_Implementation,
+		[](auto& /*Scope*/, UFGBuildGunStatePaint* Self, float /*DeltaTime*/)
+		{
+			if (!IsValid(Self) || !Self->mActiveSkinDesc || !Self->mActiveSkinDesc->IsChildOf(UFFMaterialFinishSkinDesc::StaticClass()))
+			{
+				return;
+			}
+			if (AFGBuildable* Aimed = Cast<AFGBuildable>(Self->mCurrentlyAimedAtActor))
+			{
+				SyncSkinClassForLiveActor(Aimed);
+			}
+			if (AFGBuildable* Target = Cast<AFGBuildable>(Self->mCurrentCustomizationTarget))
+			{
+				if (Target != Self->mCurrentlyAimedAtActor)
+				{
+					SyncSkinClassForLiveActor(Target);
+				}
+			}
+		});
+
+	GTickStateAfterHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		UFGBuildGunStatePaint,
+		TickState_Implementation,
+		[](UFGBuildGunStatePaint* Self, float /*DeltaTime*/)
+		{
+			if (!IsValid(Self))
+			{
+				return;
+			}
+			if (!Self->mActiveSkinDesc || !Self->mActiveSkinDesc->IsChildOf(UFFMaterialFinishSkinDesc::StaticClass()))
+			{
+				RestoreActiveHoverPreview();
+				return;
+			}
+			AFGBuildable* Aimed = Cast<AFGBuildable>(Self->mCurrentlyAimedAtActor);
+			const bool bHadSkinClassBefore = (IsValid(Aimed) && Aimed->mFactorySkinClass != nullptr);
+			uint8 Mask = ChannelMask_None;
+			if (IsValid(Aimed))
+			{
+				Mask = SyncSkinClassForLiveActor(Aimed);
+				if (!Self->mHitCanApplySkin && (bHadSkinClassBefore || Aimed->mFactorySkinClass == nullptr))
+				{
+					LogHoverRejectionOnce(Self, Aimed, Mask);
+				}
+			}
+			UpdateHoverPreviewFromTick(Self, Aimed);
+		});
+
+	GEndStateAfterHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		UFGBuildGunStatePaint,
+		EndState_Implementation,
+		[](UFGBuildGunStatePaint* /*Self*/)
+		{
+			RestoreActiveHoverPreview();
+		});
+
+	// 3. Lightweight buildables lifecycle (client & server sync; client-only visual apply inside helpers)
+	GLWAddFromDataHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGLightweightBuildableSubsystem::AddFromBuildableInstanceData,
+		[](const int32& OutIndex, AFGLightweightBuildableSubsystem* Self, TSubclassOf<AFGBuildable> BuildableClass, FRuntimeBuildableInstanceData& /*Data*/, bool /*bFromSave*/, int32 /*SaveIdx*/, uint16 /*ConstructId*/, AActor* /*Instigator*/, int32 /*BpIdx*/)
+		{
+			OnLightweightAddedFromData(Self, BuildableClass, OutIndex);
+		});
+
+	GLWAddFromRepHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGLightweightBuildableSubsystem::AddFromReplicatedData,
+		[](AFGLightweightBuildableSubsystem* Self, TSubclassOf<AFGBuildable> BuildableClass, TSubclassOf<UFGRecipe> /*Recipe*/, const FLightweightBuildableReplicationItem& RepItem, int32 /*MaxSize*/, AActor* /*Instigator*/, int32 /*BpIdx*/)
+		{
+			OnLightweightAddedFromRep(Self, BuildableClass, RepItem.Index);
+		});
+
+	GLWFindOrSpawnTempHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGLightweightBuildableSubsystem::FindOrSpawnBuildableForRuntimeData,
+		[](FInstanceToTemporaryBuildable* const& OutTemp, AFGLightweightBuildableSubsystem* Self, TSubclassOf<AFGBuildable> BuildableClass, FRuntimeBuildableInstanceData* /*Data*/, int32 RuntimeIndex, bool& /*OutDidSpawn*/)
+		{
+			if (OutTemp && IsValid(OutTemp->Buildable))
+			{
+				OnLightweightFindOrSpawnTemp(Self, BuildableClass, OutTemp->Buildable, RuntimeIndex);
+			}
+		});
+
+#if !UE_SERVER
+	GLWCopyTempCustHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGLightweightBuildableSubsystem::CopyCustomizationDataFromTemporaryToInstance,
+		[](AFGLightweightBuildableSubsystem* Self, AFGBuildable* TempBuildable)
+		{
+			if (IsRunningDedicatedServer() || !IsValid(Self) || !IsValid(TempBuildable)) return;
+			const int32 Idx = SafeGetLightweightRuntimeIndex(Self, TempBuildable);
+			if (Idx == INDEX_NONE) return;
+			if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(Self->GetWorld()))
+			{
+				const uint32 Packed = Sub->GetLightweightPackedFinishes(TempBuildable->GetClass(), Idx);
+				if (Packed != 0u)
+				{
+					ApplyLightweightFinishes(Self, TempBuildable->GetClass(), Idx, FFantisMaterialFinishQuad::Unpack(Packed));
+				}
+			}
+		});
+#endif // !UE_SERVER
+
+	GLWRemoveByIdxHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGLightweightBuildableSubsystem::RemoveByInstanceIndex,
+		[](AFGLightweightBuildableSubsystem* Self, TSubclassOf<AFGBuildable> BuildableClass, int32 InstanceIndex)
+		{
+			if (!IsValid(Self) || !Self->HasAuthority()) return;
+			if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(Self->GetWorld()))
+			{
+				Sub->RemoveLightweightEntry(BuildableClass, InstanceIndex);
+			}
+		});
+
+	GLWInvalidateIdxHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGLightweightBuildableSubsystem::InvalidateRuntimeInstanceDataForIndex,
+		[](AFGLightweightBuildableSubsystem* Self, TSubclassOf<AFGBuildable> BuildableClass, int32 Index)
+		{
+			if (!IsValid(Self) || !Self->HasAuthority()) return;
+			if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(Self->GetWorld()))
+			{
+				Sub->RemoveLightweightEntry(BuildableClass, Index);
+			}
+		});
+
+	GHooksInstalled = true;
+	UE_LOG(LogFantisFactory, Log, TEXT("FantisMaterialFinishes: Installed runtime Customizer finish hooks."));
+}
+
+void FFantisMaterialFinishRuntime::UninstallRuntimeHooks()
+{
+	if (!GHooksInstalled)
+	{
+		return;
+	}
+	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStatePaint, Server_ExecutePaint_Implementation, GServerExecutePaintHandle);
+	UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildable, BeginPlay, GBuildableBeginPlayHandle);
+	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStatePaint, TickState_Implementation, GTickStateBeforeHandle);
+	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStatePaint, TickState_Implementation, GTickStateAfterHandle);
+	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStatePaint, EndState_Implementation, GEndStateAfterHandle);
+	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::AddFromBuildableInstanceData, GLWAddFromDataHandle);
+	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::AddFromReplicatedData, GLWAddFromRepHandle);
+	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::FindOrSpawnBuildableForRuntimeData, GLWFindOrSpawnTempHandle);
+#if !UE_SERVER
+	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::CopyCustomizationDataFromTemporaryToInstance, GLWCopyTempCustHandle);
+#endif
+	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::RemoveByInstanceIndex, GLWRemoveByIdxHandle);
+	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::InvalidateRuntimeInstanceDataForIndex, GLWInvalidateIdxHandle);
+	ClearTransientCaches();
+	GHooksInstalled = false;
+}

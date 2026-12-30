@@ -5,6 +5,7 @@
 #include "FantisAudioPatcher.h"
 #include "FFModConfiguration.h"
 #include "FantisFactoryModule.h"
+#include "FantisMaterialFinishes.h"
 #include "FantisNarrativePatcher.h"
 #include "FantisProgressionContent.h"
 #include "FantisVisualPatcher.h"
@@ -46,6 +47,14 @@ UFantisFactoryGameWorldModule::UFantisFactoryGameWorldModule()
 	mSchematics.AddUnique(USchematic_FF_Shop_AlchemistSanctumPack::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Shop_MedievalAutomaton::StaticClass());
 	mSchematics.AddUnique(USchematic_FF_Shop_FortressDrawbridges::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_CustomizerFinishes_Starter::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_Finishes_Timber1::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_Finishes_Timber2::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_Finishes_Stone1::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_Finishes_Stone2::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_Finishes_Metal1::StaticClass());
+	mSchematics.AddUnique(USchematic_FF_Shop_Finishes_Metal2::StaticClass());
+	ModSubsystems.AddUnique(AFFMaterialFinishSubsystem::StaticClass());
 }
 
 void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase)
@@ -55,6 +64,7 @@ void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase
 		FFantisVisualPatcher::ApplyAllVisualOverrides();
 		FFantisAudioPatcher::ApplyAllAudioOverrides();
 		FFantisProgressionPatcher::ApplyAllProgressionOverrides();
+		FFantisMaterialFinishRuntime::AssignSkinActorDataBitmasksToAllBuildables();
 		FFantisNarrativePatcher::ApplyAllNarrativeOverrides();
 	}
 	else if (Phase == ELifecyclePhase::INITIALIZATION)
@@ -74,6 +84,8 @@ void UFantisFactoryGameWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase
 		FFantisUIThemePatcher::ApplyAllUIThemeOverrides();
 		FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(GetWorld());
 		FFantisProgressionPatcher::SyncAwesomeShopSchematicsInWorld(GetWorld());
+		FFantisMaterialFinishRuntime::EnsureStarterFinishesGranted(GetWorld());
+		FFantisMaterialFinishRuntime::SyncSkinClassesForWorld(GetWorld());
 		FFantisVisualPatcher::SweepWorldCrashSitesAndPickups(GetWorld());
 
 		if (AFGSchematicManager* SchemMgr = AFGSchematicManager::Get(GetWorld()))
@@ -91,6 +103,7 @@ void UFantisFactoryGameWorldModule::OnWorldSchematicPurchased(TSubclassOf<UFGSch
 {
 	(void)PurchasedSchematic;
 	FFantisProgressionPatcher::SyncCompactedCoalBoilerRecipes(GetWorld());
+	FFantisMaterialFinishRuntime::EnsureStarterFinishesGranted(GetWorld());
 }
 
 UFantisFactoryGameInstanceModule::UFantisFactoryGameInstanceModule()
@@ -126,6 +139,7 @@ void UFantisFactoryGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Ph
 		FFantisVisualPatcher::ApplyAllVisualOverrides();
 		FFantisAudioPatcher::ApplyAllAudioOverrides();
 		FFantisProgressionPatcher::ApplyAllProgressionOverrides();
+		FFantisMaterialFinishRuntime::AssignSkinActorDataBitmasksToAllBuildables();
 		FFantisNarrativePatcher::ApplyAllNarrativeOverrides();
 		FFantisUIThemePatcher::ApplyAllUIThemeOverrides();
 	}

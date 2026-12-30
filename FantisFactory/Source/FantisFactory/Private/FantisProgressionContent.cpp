@@ -11591,7 +11591,7 @@ void FFantisProgressionPatcher::ApplyCustomizerPhase4Overrides()
 		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CC_Swatch.CC_Swatch_C"), TEXT("Pigments"), TEXT("CC_Swatch") },
 		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CC_Material.CC_Material_C"), TEXT("Materials"), TEXT("CC_Material") },
 		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CC_Pattern.CC_Pattern_C"), TEXT("Stencils"), TEXT("CC_Pattern") },
-		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CC_Skin.CC_Skin_C"), TEXT("Glamours"), TEXT("CC_Skin") },
+		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CC_Skin.CC_Skin_C"), TEXT("Finishes & Glamours"), TEXT("CC_Skin") },
 		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Swatch_Default.CSC_Swatch_Default_C"), TEXT("Guild Defaults"), TEXT("CSC_Swatch_Default") },
 		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Swatch_Regular.CSC_Swatch_Regular_C"), TEXT("Heraldic Swatches"), TEXT("CSC_Swatch_Regular") },
 		{ TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/CSC_Swatch_Custom.CSC_Swatch_Custom_C"), TEXT("Artisan's Custom"), TEXT("CSC_Swatch_Custom") },

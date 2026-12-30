@@ -165,17 +165,16 @@ Reskin, rename, re-icon, and rebalance all **14 architectural `MaterialDesc_*` s
 
 ---
 
-## 7. Phase 5 — Machine & Vehicle Material Skins (`UFGFactoryCustomizationDescriptor_Skin`)
+## 7. Phase 5 — 4-Channel Material Finishes (`UFGFactoryCustomizationDescriptor_Skin`, **Implemented**)
 
-Use Satisfactory's native Skin system (`UFGFactoryCustomizationDescriptor_Skin`, `UFGFactorySkinActorData`, `AFGBuildable::mFactorySkinClass`, `AFGVehicle::mFactorySkinClass`, `CC_Skin` tab) so players can unlock and apply **true material swaps** onto machines, storage chests, logistics, and vehicles (not just tinting):
+Implemented a full **4-channel independent surface material finish system** inside Satisfactory's native Customizer (`CC_Skin` → *"Finishes & Glamours"*) and Guild Shop (`SC_RSS_Customizer` → *"Artisan's Palette"* → *"Building Finishes"*):
 
-- **Candidate Guild & Arcane Skin Themes (Reusing Existing Shared-ShaderMap `M_FF_*` Materials = 0 Extra `ShaderMapHash`es, 0 New Meshes):**
-  - *Royal Oak & Sun-Gold* (`M_FF_WarmOak` + `M_FF_SunGold`)
-  - *Dwarven Basalt & Brass* (`M_FF_DarkBasalt` + `M_FF_Brass`)
-  - *Runed Mithril & Aether* (`M_FF_MithrilSteel` + `M_FF_PatinaCopper`)
-  - *Mahogany Guildmaster* (`M_FF_Mahogany` + `M_FF_Brass`)
-  - *Frosttide Solstice Glamour* (tie into existing FICSMAS `SkinDesc_Ficsmas_Default` / `SkinDesc_Ficsmas_Premium` lore in `FantisNarrativeManifestGenerated.inl`)
-- Register `UFGFactorySkinActorData` mappings per machine/vehicle class (mapped cleanly by slot index using existing `M_FF_*` materials) and unlock via AWESOME Shop schematics or tier milestones.
+- **4 Independent Channels (`FFantisMaterialFinishQuad`, packed into `uint32`):**
+  1. **Timber Finishes (`Wood`):** 9 woods (Warm Oak, Timber Planks, Deep Mahogany + 6 new `2048×2048` Comfy Tatami PBR sets: Golden Pine, Silver Maple, Rich Redwood, Pale Birch, Smoked Ebony, Weathered Driftwood) + *Reset Wood*.
+  2. **Stonework Finishes (`Stone`):** 12 stones (Dressed Limestone, Dark Basalt, Rough Fieldstone, Castle Brick, River Cobblestone, Slate Shingles, Burnished Marble + 5 new `2048×2048` sets: Warm Sandstone, Red Granite, Blue-Grey Slate, Mossy Ancient Stone, Obsidian Ashlar) + *Reset Stone*.
+  3. **Primary Metal Finishes (`PrimaryMetal` — structural iron/steel frames) & Accent Trim Finishes (`AccentMetal` — brass/copper/gold fittings):** 11 shared metals (Wrought Iron, Antique Brass, Hammered Copper, Verdigris Patina, Mithril Steel, Burnished Sun-Gold + 5 new `2048×2048` sets: Forged Bronze, Aged Pewter, Blued Tempered Steel, Blackened Damascus, Orichalcum Rose Gold) + per-channel Reset + *Reset All Finishes*.
+- **Zero-Bloat Companion Pack & 5-`ShaderMapHash` Architecture:** All 16 new `2048×2048` PBR texture triplets (`48` `UTexture2D`s) and `94` Cycles medallion/pack icons live in **`FantisFactoryIcons` v1.3.0** (`0` shaders, `TargetDenyList: ["Server"]`). `FantisFactory` hosts one parameterized master material (`MM_FF_CustomizerPBR`) and caches per-finish `UMaterialInstanceDynamic`s on clients (`#if !UE_SERVER`), preserving `FantisFactory.smod` size and strictly 5 cooked `ShaderMapHash`es.
+- **Guild Shop Progression & Persistence:** 1 auto-granted starter/reset bundle + 6 themed AWESOME Shop packs (*Joiner's Timber Finishes I*, *Exotic Heartwood Finishes II*, *Quarry Masonry Finishes I*, *Master Mason's Stonework II*, *Guild Smithy Metals I*, *Arcane Foundry Metals II*). Persisted & replicated via `UFFMaterialFinishComponent` (actors + Blueprint Designer) and `AFFMaterialFinishSubsystem` (lightweight buildables via `FFastArraySerializer`), with 15 bitmask `UFGFactorySkinActorData` classes for native per-channel Build Gun aim validation.
 
 ---
 

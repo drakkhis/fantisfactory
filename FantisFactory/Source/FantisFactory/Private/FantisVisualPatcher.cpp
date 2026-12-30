@@ -2,8 +2,16 @@
 
 #include "FantisFactoryModule.h"
 #include "FantisFactoryProgressionCore.h"
+#include "FantisMaterialFinishes.h"
+#include "FantisNudgeClearanceCore.h"
 #include "FantisProgressionContent.h"
 #include "UI/FantisIconPatcher.h"
+
+#include "FGClearanceData.h"
+#include "Hologram/FGBlueprintHologram.h"
+#include "Hologram/FGBuildableHologram.h"
+#include "Hologram/FGHologram.h"
+#include "PhysicsEngine/BodySetup.h"
 
 #include "Buildables/FGBuildable.h"
 #include "Buildables/FGBuildableBlueprintDesigner.h"
@@ -145,7 +153,6 @@
 #include "Components/PostProcessComponent.h"
 #include "FGItemPickup.h"
 #include "FGItemPickup_Spawnable.h"
-#include "Hologram/FGHologram.h"
 #include "InputCoreTypes.h"
 #include "FGManta.h"
 #include "Creature/Enemy/FGFlyingBabyCrab.h"
@@ -260,6 +267,13 @@ void ConfigureColorProxy(UStaticMeshComponent* SMC, bool bBlockColoring)
 
 TSet<FName> GAppliedOverrideIds;
 TMap<TWeakObjectPtr<UClass>, FFantisResolvedOverride> GRuntimeOverridesByClass;
+
+struct FNudgeLocalBox
+{
+	FTransform BoxToActor = FTransform::Identity;
+	FVector HalfExtent = FVector::ZeroVector;
+};
+TMap<TWeakObjectPtr<UClass>, TArray<FNudgeLocalBox>> GNudgeTightMeshBoxesByClass;
 
 const FFantisResolvedOverride* FindResolvedPoleOverride(UClass* BuildClass)
 {
@@ -454,6 +468,7 @@ void HideDropPodDecals(AActor* DropPod)
 FDelegateHandle GBuildableBeginPlayHandle;
 FDelegateHandle GBuildableAfterBeginPlayHandle;
 FDelegateHandle GCreateAttachmentPointsHandle;
+FDelegateHandle GTestClearanceOverlapHandle;
 FDelegateHandle GGamePhaseBeginPlayHandle;
 FDelegateHandle GGamePhaseUpdateHandle;
 FDelegateHandle GGamePhaseCompletedHandle;
@@ -12868,6 +12883,16 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 				FantisWalkwaySnap::PatchAttachmentPointsForClass(Self->GetClass(), OutPoints, Owner);
 			}
 		});
+	GTestClearanceOverlapHandle = SUBSCRIBE_METHOD(
+		AFGHologram::TestClearanceOverlap,
+		[](auto& Scope, const AFGHologram* Self, const FFGClearanceData& ClearanceData, const FFGClearanceData& OtherClearanceData, AActor* OtherActor)
+		{
+			const EClearanceOverlapResult BaseResult = Scope(Self, ClearanceData, OtherClearanceData, OtherActor);
+			if (ShouldDowngradeNudgeClearanceToSoft(Self, ClearanceData, OtherClearanceData, OtherActor, BaseResult))
+			{
+				Scope.Override(EClearanceOverlapResult::COR_Soft);
+			}
+		});
 	GGamePhaseBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
 		AFGGamePhaseManager,
 		BeginPlay,
@@ -13750,6 +13775,11 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 			UNSUBSCRIBE_METHOD(AFGBuildable::CreateAttachmentPointsFromComponents, GCreateAttachmentPointsHandle);
 			GCreateAttachmentPointsHandle.Reset();
 		}
+		if (GTestClearanceOverlapHandle.IsValid())
+		{
+			UNSUBSCRIBE_METHOD(AFGHologram::TestClearanceOverlap, GTestClearanceOverlapHandle);
+			GTestClearanceOverlapHandle.Reset();
+		}
 		if (GGamePhaseBeginPlayHandle.IsValid())
 		{
 			UNSUBSCRIBE_UOBJECT_METHOD(AFGGamePhaseManager, BeginPlay, GGamePhaseBeginPlayHandle);
@@ -14354,6 +14384,7 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedDragonHatchSkelMesh.Reset();
 	GCachedDragonHatchAnim.Reset();
 	ClearWyvernHatcherState(nullptr);
+	FFantisMaterialFinishRuntime::ClearTransientCaches();
 	GCachedSpireP2AstrolabeMesh.Reset();
 	GCachedSpireP3ButtressesMesh.Reset();
 	GCachedSpireP3AstrolabeOuterMesh.Reset();
@@ -19621,6 +19652,8 @@ void FFantisVisualPatcher::ApplyAllVisualOverrides()
 	}
 
 	RefreshAllPoleVariationOverrides();
+	FFantisMaterialFinishRuntime::ConfigureDescriptorsAndSchematics();
+	FFantisMaterialFinishRuntime::AssignSkinActorDataBitmasksToAllBuildables();
 }
 
 int32 SuppressTradingPostSciFiProps(UObject* TargetObj);
@@ -20052,6 +20085,7 @@ bool FFantisVisualPatcher::ApplySingleOverride(const FFantisVisualOverride& Over
 		}
 
 		GRuntimeOverridesByClass.Add(BuildableClass, Resolved);
+		RegisterNudgeTightMeshBoxes(BuildableClass, BuildableCDO, Override, Resolved);
 	}
 
 	bool bPatchedIcons = false;
@@ -20719,6 +20753,368 @@ int32 FFantisVisualPatcher::PatchLightweightInstances(AFGBuildable* BuildableCDO
 	}
 
 	return PatchedCount;
+}
+
+void FFantisVisualPatcher::RegisterNudgeTightMeshBoxes(
+	UClass* BuildableClass,
+	AFGBuildable* BuildableCDO,
+	const FFantisVisualOverride& Override,
+	const FFantisResolvedOverride& Resolved)
+{
+	if (!IsValid(BuildableClass) || !IsValid(BuildableCDO))
+	{
+		return;
+	}
+
+	if (Override.bPatchConveyorBeltSplineMesh
+		|| Override.bPatchPipelineSplineMesh
+		|| Override.bPatchRailroadTrackSplineMesh
+		|| Override.bPatchConveyorLiftMeshes
+		|| Override.ReplacementPoleVariationMeshPaths.Num() > 0
+		|| Override.bPatchTradingPostStages
+		|| Override.Id == FName(TEXT("Stage2_Ladder")))
+	{
+		return;
+	}
+
+	if (BuildableCDO->IsA<AFGBuildablePole>()
+		|| BuildableCDO->IsA<AFGBuildablePassthroughBase>()
+		|| BuildableCDO->IsA<AFGBuildableRailroadSignal>()
+		|| BuildableCDO->IsA<AFGBuildableBlueprintDesigner>()
+		|| BuildableCDO->IsA<AFGBuildableTradingPost>())
+	{
+		return;
+	}
+
+	bool bHasHardClearance = false;
+	for (const FFGClearanceData& Entry : BuildableCDO->mClearanceData)
+	{
+		if (Entry.IsValid() && Entry.Type == EClearanceType::CT_Default)
+		{
+			bHasHardClearance = true;
+			break;
+		}
+	}
+	if (!bHasHardClearance)
+	{
+		return;
+	}
+
+	auto IsTargetReplacementMesh = [&](const UStaticMesh* Mesh) -> bool
+	{
+		if (!IsValid(Mesh))
+		{
+			return false;
+		}
+		if (Resolved.ReplacementMesh.IsValid() && Mesh == Resolved.ReplacementMesh.Get())
+		{
+			return true;
+		}
+		for (const TPair<FString, TWeakObjectPtr<UStaticMesh>>& SecPair : Resolved.SecondaryMeshReplacements)
+		{
+			if (SecPair.Value.IsValid() && Mesh == SecPair.Value.Get())
+			{
+				return true;
+			}
+		}
+		return false;
+	};
+
+	auto AppendMeshCollisionBoxes = [](UStaticMesh* Mesh, const FTransform& MeshToActor, TArray<FNudgeLocalBox>& OutBoxes)
+	{
+		if (!IsValid(Mesh))
+		{
+			return;
+		}
+
+		const int32 StartCount = OutBoxes.Num();
+		if (UBodySetup* BodySetup = Mesh->GetBodySetup())
+		{
+			for (const FKConvexElem& Convex : BodySetup->AggGeom.ConvexElems)
+			{
+				FBox ElemBox = Convex.ElemBox;
+				if (!ElemBox.IsValid && Convex.VertexData.Num() > 0)
+				{
+					ElemBox = FBox(Convex.VertexData);
+				}
+				if (ElemBox.IsValid)
+				{
+					const FVector Half = ElemBox.GetExtent();
+					if (Half.X > 1.0 && Half.Y > 1.0 && Half.Z > 1.0)
+					{
+						const FTransform LocalCenterTM(FQuat::Identity, ElemBox.GetCenter(), FVector::OneVector);
+						const FTransform BoxToActor = LocalCenterTM * Convex.GetTransform() * MeshToActor;
+						OutBoxes.Add({ BoxToActor, Half });
+					}
+				}
+			}
+
+			for (const FKBoxElem& BoxElem : BodySetup->AggGeom.BoxElems)
+			{
+				const FVector Half(
+					FMath::Abs(static_cast<double>(BoxElem.X)) * 0.5,
+					FMath::Abs(static_cast<double>(BoxElem.Y)) * 0.5,
+					FMath::Abs(static_cast<double>(BoxElem.Z)) * 0.5);
+				if (Half.X > 1.0 && Half.Y > 1.0 && Half.Z > 1.0)
+				{
+					const FTransform BoxToActor = BoxElem.GetTransform() * MeshToActor;
+					OutBoxes.Add({ BoxToActor, Half });
+				}
+			}
+		}
+
+		if (OutBoxes.Num() == StartCount)
+		{
+			const FBox Bounds = Mesh->GetBoundingBox();
+			if (Bounds.IsValid)
+			{
+				const FVector Half = Bounds.GetExtent();
+				if (Half.X > 1.0 && Half.Y > 1.0 && Half.Z > 1.0)
+				{
+					const FTransform LocalCenterTM(FQuat::Identity, Bounds.GetCenter(), FVector::OneVector);
+					const FTransform BoxToActor = LocalCenterTM * MeshToActor;
+					OutBoxes.Add({ BoxToActor, Half });
+				}
+			}
+		}
+	};
+
+	TArray<FNudgeLocalBox> CollectedBoxes;
+
+	// Source 1: AbstractInstanceData entries (primary source for Satisfactory 1.0+/1.2 factory machines)
+	if (UAbstractInstanceDataObject* DataObj = BuildableCDO->GetLightweightInstanceData())
+	{
+		if (FArrayProperty* InstancesProp = FindFProperty<FArrayProperty>(UAbstractInstanceDataObject::StaticClass(), TEXT("Instances")))
+		{
+			if (const TArray<FInstanceData>* InstancesPtr = InstancesProp->ContainerPtrToValuePtr<TArray<FInstanceData>>(DataObj))
+			{
+				for (const FInstanceData& Entry : *InstancesPtr)
+				{
+					if (IsTargetReplacementMesh(Entry.StaticMesh))
+					{
+						AppendMeshCollisionBoxes(Entry.StaticMesh, Entry.RelativeTransform, CollectedBoxes);
+					}
+				}
+			}
+		}
+	}
+
+	// Source 2: Fallback scan of Blueprint SCS/CDO StaticMeshComponent templates
+	if (CollectedBoxes.Num() == 0)
+	{
+		UBlueprintGeneratedClass* MostDerivedBPGC = Cast<UBlueprintGeneratedClass>(BuildableClass);
+		TMap<FName, const USCS_Node*> ScsNodesByVarName;
+		UBlueprintGeneratedClass::ForEachGeneratedClassInHierarchy(BuildableClass, [&](const UBlueprintGeneratedClass* ConstBPGC) -> bool
+		{
+			if (IsValid(ConstBPGC) && ConstBPGC->SimpleConstructionScript)
+			{
+				for (const USCS_Node* Node : ConstBPGC->SimpleConstructionScript->GetAllNodes())
+				{
+					if (IsValid(Node))
+					{
+						const FName VarName = Node->GetVariableName();
+						if (VarName != NAME_None && !ScsNodesByVarName.Contains(VarName))
+						{
+							ScsNodesByVarName.Add(VarName, Node);
+						}
+					}
+				}
+			}
+			return true;
+		});
+
+		TSet<const UObject*> VisitedTemplates;
+		for (const TPair<FName, const USCS_Node*>& Pair : ScsNodesByVarName)
+		{
+			const USCS_Node* Node = Pair.Value;
+			if (!IsValid(Node))
+			{
+				continue;
+			}
+			UActorComponent* ActualTemplate = MostDerivedBPGC
+				? const_cast<USCS_Node*>(Node)->GetActualComponentTemplate(MostDerivedBPGC)
+				: Node->ComponentTemplate.Get();
+			UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(ActualTemplate ? ActualTemplate : Node->ComponentTemplate.Get());
+			if (!IsValid(SMC) || VisitedTemplates.Contains(SMC) || !IsTargetReplacementMesh(SMC->GetStaticMesh()))
+			{
+				continue;
+			}
+			VisitedTemplates.Add(SMC);
+
+			FTransform MeshToActor = SMC->GetRelativeTransform();
+			FName ParentName = Node->ParentComponentOrVariableName;
+			for (int32 Depth = 0; Depth < 16 && ParentName != NAME_None; ++Depth)
+			{
+				const USCS_Node* const* ParentNodePtr = ScsNodesByVarName.Find(ParentName);
+				if (!ParentNodePtr || !IsValid(*ParentNodePtr))
+				{
+					break;
+				}
+				const USCS_Node* ParentNode = *ParentNodePtr;
+				UActorComponent* ParentComp = MostDerivedBPGC
+					? const_cast<USCS_Node*>(ParentNode)->GetActualComponentTemplate(MostDerivedBPGC)
+					: ParentNode->ComponentTemplate.Get();
+				if (const USceneComponent* ParentScene = Cast<USceneComponent>(ParentComp ? ParentComp : ParentNode->ComponentTemplate.Get()))
+				{
+					MeshToActor = MeshToActor * ParentScene->GetRelativeTransform();
+				}
+				ParentName = ParentNode->ParentComponentOrVariableName;
+			}
+
+			AppendMeshCollisionBoxes(SMC->GetStaticMesh(), MeshToActor, CollectedBoxes);
+		}
+
+		if (CollectedBoxes.Num() == 0)
+		{
+			TArray<UObject*> Subobjects;
+			GetObjectsWithOuter(BuildableCDO, Subobjects, true);
+			USceneComponent* RootComp = BuildableCDO->GetRootComponent();
+			for (UObject* Sub : Subobjects)
+			{
+				UStaticMeshComponent* SMC = Cast<UStaticMeshComponent>(Sub);
+				if (!IsValid(SMC) || VisitedTemplates.Contains(SMC) || !IsTargetReplacementMesh(SMC->GetStaticMesh()))
+				{
+					continue;
+				}
+				VisitedTemplates.Add(SMC);
+
+				FTransform MeshToActor = SMC->GetRelativeTransform();
+				USceneComponent* Parent = SMC->GetAttachParent();
+				for (int32 Depth = 0; Depth < 16 && IsValid(Parent) && Parent != RootComp; ++Depth)
+				{
+					MeshToActor = MeshToActor * Parent->GetRelativeTransform();
+					Parent = Parent->GetAttachParent();
+				}
+				AppendMeshCollisionBoxes(SMC->GetStaticMesh(), MeshToActor, CollectedBoxes);
+			}
+		}
+	}
+
+	if (CollectedBoxes.Num() > 0)
+	{
+		const int32 BoxCount = CollectedBoxes.Num();
+		GNudgeTightMeshBoxesByClass.Add(BuildableClass, MoveTemp(CollectedBoxes));
+		UE_LOG(LogFantisFactory, Verbose,
+			TEXT("FFantisVisualPatcher[%s]: Registered %d tight mesh OBB(s) for lock-aware nudge clearance."),
+			*Override.Id.ToString(), BoxCount);
+	}
+}
+
+bool FFantisVisualPatcher::ShouldDowngradeNudgeClearanceToSoft(
+	const AFGHologram* Hologram,
+	const FFGClearanceData& ClearanceData,
+	const FFGClearanceData& OtherClearanceData,
+	AActor* OtherActor,
+	const EClearanceOverlapResult BaseResult)
+{
+	if (BaseResult != EClearanceOverlapResult::COR_Block || !IsValid(Hologram) || !IsValid(OtherActor))
+	{
+		return false;
+	}
+
+	if (Hologram->IsA<AFGBlueprintHologram>())
+	{
+		return false;
+	}
+
+	const AFGBuildableHologram* BuildableHolo = Cast<AFGBuildableHologram>(Hologram);
+	if (!IsValid(BuildableHolo) || BuildableHolo->IsInZoopBuildMode())
+	{
+		return false;
+	}
+
+	const bool bIsLockedOrNudged = Hologram->IsHologramLocked()
+		|| !Hologram->GetHologramNudgeOffset().IsNearlyZero(0.1);
+	if (!bIsLockedOrNudged)
+	{
+		return false;
+	}
+
+	if (!OtherActor->IsA<AFGBuildable>() || OtherActor->IsA<AFGBuildableBlueprintDesigner>())
+	{
+		return false;
+	}
+
+	const bool bInvolvesBlockEverything = (ClearanceData.Type == EClearanceType::CT_BlockEverything)
+		|| (OtherClearanceData.Type == EClearanceType::CT_BlockEverything);
+	if (bInvolvesBlockEverything)
+	{
+		return false;
+	}
+
+	UClass* SelfBuildClass = Hologram->GetBuildClass().Get();
+	const TArray<FNudgeLocalBox>* SelfTight = SelfBuildClass ? GNudgeTightMeshBoxesByClass.Find(SelfBuildClass) : nullptr;
+	const TArray<FNudgeLocalBox>* OtherTight = GNudgeTightMeshBoxesByClass.Find(OtherActor->GetClass());
+	if (!SelfTight && !OtherTight)
+	{
+		return false;
+	}
+
+	auto ToWorldObb = [](const FTransform& BoxToWorld, const FVector& LocalHalf) -> FantisNudgeClearance::FOrientedBox3D
+	{
+		const FVector Center = BoxToWorld.GetLocation();
+		const FQuat Rot = BoxToWorld.GetRotation().GetNormalized();
+		const FVector ScaleAbs = BoxToWorld.GetScale3D().GetAbs();
+		const FVector Half = LocalHalf * ScaleAbs;
+		const FVector Ax = Rot.GetAxisX().GetSafeNormal();
+		const FVector Ay = Rot.GetAxisY().GetSafeNormal();
+		const FVector Az = Rot.GetAxisZ().GetSafeNormal();
+		return FantisNudgeClearance::FOrientedBox3D{
+			{ Center.X, Center.Y, Center.Z },
+			{
+				{ Ax.X, Ax.Y, Ax.Z },
+				{ Ay.X, Ay.Y, Ay.Z },
+				{ Az.X, Az.Y, Az.Z }
+			},
+			{ Half.X, Half.Y, Half.Z }
+		};
+	};
+
+	std::vector<FantisNudgeClearance::FOrientedBox3D> SelfWorldBoxes;
+	const FTransform SelfActorTM = Hologram->GetActorTransform();
+	if (SelfTight && SelfTight->Num() > 0)
+	{
+		SelfWorldBoxes.reserve(static_cast<size_t>(SelfTight->Num()));
+		for (const FNudgeLocalBox& LocalBox : *SelfTight)
+		{
+			SelfWorldBoxes.push_back(ToWorldObb(LocalBox.BoxToActor * SelfActorTM, LocalBox.HalfExtent));
+		}
+	}
+	else if (ClearanceData.IsValid())
+	{
+		const FTransform CenterTM(FQuat::Identity, ClearanceData.ClearanceBox.GetCenter(), FVector::OneVector);
+		SelfWorldBoxes.push_back(ToWorldObb(
+			CenterTM * ClearanceData.RelativeTransform * SelfActorTM,
+			ClearanceData.ClearanceBox.GetExtent()));
+	}
+
+	std::vector<FantisNudgeClearance::FOrientedBox3D> OtherWorldBoxes;
+	const FTransform OtherActorTM = OtherActor->GetActorTransform();
+	if (OtherTight && OtherTight->Num() > 0)
+	{
+		OtherWorldBoxes.reserve(static_cast<size_t>(OtherTight->Num()));
+		for (const FNudgeLocalBox& LocalBox : *OtherTight)
+		{
+			OtherWorldBoxes.push_back(ToWorldObb(LocalBox.BoxToActor * OtherActorTM, LocalBox.HalfExtent));
+		}
+	}
+	else if (OtherClearanceData.IsValid())
+	{
+		const FTransform CenterTM(FQuat::Identity, OtherClearanceData.ClearanceBox.GetCenter(), FVector::OneVector);
+		OtherWorldBoxes.push_back(ToWorldObb(
+			CenterTM * OtherClearanceData.RelativeTransform * OtherActorTM,
+			OtherClearanceData.ClearanceBox.GetExtent()));
+	}
+
+	FantisNudgeClearance::FNudgeClearanceDecisionInput Input;
+	Input.bIsHologramLockedOrNudged = bIsLockedOrNudged;
+	Input.bIsBlockedByHardClearance = true;
+	Input.bInvolvesBlockEverything = bInvolvesBlockEverything;
+	Input.bOtherIsBlueprintDesigner = false;
+	Input.bHasAnyTightMeshHulls = (SelfTight != nullptr || OtherTight != nullptr);
+	Input.InsetToleranceCm = 2.0;
+
+	return FantisNudgeClearance::ShouldDowngradeClearanceToSoft(Input, SelfWorldBoxes, OtherWorldBoxes);
 }
 
 int32 FFantisVisualPatcher::PatchDecoratorFogPlanes(AFGBuildable* BuildableCDO, const FFantisResolvedOverride& /*Resolved*/)

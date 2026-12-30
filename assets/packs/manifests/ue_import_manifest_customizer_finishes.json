@@ -1,0 +1,901 @@
+{
+  "shared_macro_texture": "assets/textures/custom/shared/T_FF_MacroVariation_Linear.png",
+  "save_dirs": [
+    "/FantisFactory/Materials",
+    "/FantisFactoryIcons/Materials/Textures",
+    "/FantisFactoryIcons/Shop/Icons/Finishes"
+  ],
+  "materials": [
+    {
+      "name": "MM_FF_CustomizerPBR",
+      "dest_folder": "/FantisFactory/Materials",
+      "texture_folder": "/FantisFactory/Materials/Textures/CustomizerPBR",
+      "parameterize_textures": true,
+      "base_color": "assets/textures/ue_ready/brown_planks_03/T_brown_planks_03_BaseColor.png",
+      "normal_dx": "assets/textures/ue_ready/brown_planks_03/T_brown_planks_03_NormalDX.png",
+      "orm": "assets/textures/ue_ready/brown_planks_03/T_brown_planks_03_ORM.png",
+      "anti_tiling": {
+        "MacroScaleA": 0.00095,
+        "MacroScaleB": 0.0024,
+        "MacroColorStrength": 0.1,
+        "MacroRoughnessStrength": 0.12,
+        "RoughnessMin": 0.42,
+        "RoughnessMax": 0.92,
+        "DistanceBlendStart": 2500.0,
+        "DistanceBlendRange": 5500.0,
+        "FarRoughness": 0.78,
+        "DistanceRoughnessBlend": 0.35,
+        "DistanceNormalFade": 0.25
+      },
+      "customization": {
+        "PaintChannel": 1.0,
+        "PaintTintStrength": 0.72,
+        "PaintNeutralLuma": 0.35,
+        "PaintFinishInfluence": 0.65,
+        "EnablePatterns": 0.0,
+        "DefaultStencilColor": [
+          0.86,
+          0.81,
+          0.7
+        ]
+      }
+    }
+  ],
+  "textures": [
+    {
+      "name": "T_FF_Cust_Wood_GoldenPine_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_GoldenPine",
+      "file": "assets/textures/customizer_finishes/Wood_GoldenPine/T_FF_Cust_Wood_GoldenPine_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Wood_GoldenPine_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_GoldenPine",
+      "file": "assets/textures/customizer_finishes/Wood_GoldenPine/T_FF_Cust_Wood_GoldenPine_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Wood_GoldenPine_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_GoldenPine",
+      "file": "assets/textures/customizer_finishes/Wood_GoldenPine/T_FF_Cust_Wood_GoldenPine_ORM.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_Cust_Wood_SilverMaple_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_SilverMaple",
+      "file": "assets/textures/customizer_finishes/Wood_SilverMaple/T_FF_Cust_Wood_SilverMaple_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Wood_SilverMaple_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_SilverMaple",
+      "file": "assets/textures/customizer_finishes/Wood_SilverMaple/T_FF_Cust_Wood_SilverMaple_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Wood_SilverMaple_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_SilverMaple",
+      "file": "assets/textures/customizer_finishes/Wood_SilverMaple/T_FF_Cust_Wood_SilverMaple_ORM.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_Cust_Wood_Redwood_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_Redwood",
+      "file": "assets/textures/customizer_finishes/Wood_Redwood/T_FF_Cust_Wood_Redwood_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Wood_Redwood_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_Redwood",
+      "file": "assets/textures/customizer_finishes/Wood_Redwood/T_FF_Cust_Wood_Redwood_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Wood_Redwood_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_Redwood",
+      "file": "assets/textures/customizer_finishes/Wood_Redwood/T_FF_Cust_Wood_Redwood_ORM.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_Cust_Wood_PaleBirch_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_PaleBirch",
+      "file": "assets/textures/customizer_finishes/Wood_PaleBirch/T_FF_Cust_Wood_PaleBirch_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Wood_PaleBirch_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_PaleBirch",
+      "file": "assets/textures/customizer_finishes/Wood_PaleBirch/T_FF_Cust_Wood_PaleBirch_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Wood_PaleBirch_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_PaleBirch",
+      "file": "assets/textures/customizer_finishes/Wood_PaleBirch/T_FF_Cust_Wood_PaleBirch_ORM.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_Cust_Wood_SmokedEbony_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_SmokedEbony",
+      "file": "assets/textures/customizer_finishes/Wood_SmokedEbony/T_FF_Cust_Wood_SmokedEbony_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Wood_SmokedEbony_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_SmokedEbony",
+      "file": "assets/textures/customizer_finishes/Wood_SmokedEbony/T_FF_Cust_Wood_SmokedEbony_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Wood_SmokedEbony_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_SmokedEbony",
+      "file": "assets/textures/customizer_finishes/Wood_SmokedEbony/T_FF_Cust_Wood_SmokedEbony_ORM.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_Cust_Wood_Driftwood_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_Driftwood",
+      "file": "assets/textures/customizer_finishes/Wood_Driftwood/T_FF_Cust_Wood_Driftwood_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Wood_Driftwood_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_Driftwood",
+      "file": "assets/textures/customizer_finishes/Wood_Driftwood/T_FF_Cust_Wood_Driftwood_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Wood_Driftwood_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Wood_Driftwood",
+      "file": "assets/textures/customizer_finishes/Wood_Driftwood/T_FF_Cust_Wood_Driftwood_ORM.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_Cust_Stone_Sandstone_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Stone_Sandstone",
+      "file": "assets/textures/customizer_finishes/Stone_Sandstone/T_FF_Cust_Stone_Sandstone_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Stone_Sandstone_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Stone_Sandstone",
+      "file": "assets/textures/customizer_finishes/Stone_Sandstone/T_FF_Cust_Stone_Sandstone_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Stone_Sandstone_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Stone_Sandstone",
+      "file": "assets/textures/customizer_finishes/Stone_Sandstone/T_FF_Cust_Stone_Sandstone_ORM.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_Cust_Stone_RedGranite_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Stone_RedGranite",
+      "file": "assets/textures/customizer_finishes/Stone_RedGranite/T_FF_Cust_Stone_RedGranite_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Stone_RedGranite_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Stone_RedGranite",
+      "file": "assets/textures/customizer_finishes/Stone_RedGranite/T_FF_Cust_Stone_RedGranite_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Stone_RedGranite_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Stone_RedGranite",
+      "file": "assets/textures/customizer_finishes/Stone_RedGranite/T_FF_Cust_Stone_RedGranite_ORM.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_Cust_Stone_BlueSlate_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Stone_BlueSlate",
+      "file": "assets/textures/customizer_finishes/Stone_BlueSlate/T_FF_Cust_Stone_BlueSlate_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Stone_BlueSlate_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Stone_BlueSlate",
+      "file": "assets/textures/customizer_finishes/Stone_BlueSlate/T_FF_Cust_Stone_BlueSlate_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Stone_BlueSlate_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Stone_BlueSlate",
+      "file": "assets/textures/customizer_finishes/Stone_BlueSlate/T_FF_Cust_Stone_BlueSlate_ORM.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_Cust_Stone_MossyStone_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Stone_MossyStone",
+      "file": "assets/textures/customizer_finishes/Stone_MossyStone/T_FF_Cust_Stone_MossyStone_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Stone_MossyStone_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Stone_MossyStone",
+      "file": "assets/textures/customizer_finishes/Stone_MossyStone/T_FF_Cust_Stone_MossyStone_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Stone_MossyStone_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Stone_MossyStone",
+      "file": "assets/textures/customizer_finishes/Stone_MossyStone/T_FF_Cust_Stone_MossyStone_ORM.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_Cust_Stone_ObsidianAshlar_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Stone_ObsidianAshlar",
+      "file": "assets/textures/customizer_finishes/Stone_ObsidianAshlar/T_FF_Cust_Stone_ObsidianAshlar_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Stone_ObsidianAshlar_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Stone_ObsidianAshlar",
+      "file": "assets/textures/customizer_finishes/Stone_ObsidianAshlar/T_FF_Cust_Stone_ObsidianAshlar_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Stone_ObsidianAshlar_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Stone_ObsidianAshlar",
+      "file": "assets/textures/customizer_finishes/Stone_ObsidianAshlar/T_FF_Cust_Stone_ObsidianAshlar_ORM.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_Cust_Metal_ForgedBronze_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Metal_ForgedBronze",
+      "file": "assets/textures/customizer_finishes/Metal_ForgedBronze/T_FF_Cust_Metal_ForgedBronze_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Metal_ForgedBronze_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Metal_ForgedBronze",
+      "file": "assets/textures/customizer_finishes/Metal_ForgedBronze/T_FF_Cust_Metal_ForgedBronze_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Metal_ForgedBronze_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Metal_ForgedBronze",
+      "file": "assets/textures/customizer_finishes/Metal_ForgedBronze/T_FF_Cust_Metal_ForgedBronze_ORM.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_Cust_Metal_AgedPewter_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Metal_AgedPewter",
+      "file": "assets/textures/customizer_finishes/Metal_AgedPewter/T_FF_Cust_Metal_AgedPewter_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Metal_AgedPewter_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Metal_AgedPewter",
+      "file": "assets/textures/customizer_finishes/Metal_AgedPewter/T_FF_Cust_Metal_AgedPewter_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Metal_AgedPewter_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Metal_AgedPewter",
+      "file": "assets/textures/customizer_finishes/Metal_AgedPewter/T_FF_Cust_Metal_AgedPewter_ORM.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_Cust_Metal_BluedSteel_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Metal_BluedSteel",
+      "file": "assets/textures/customizer_finishes/Metal_BluedSteel/T_FF_Cust_Metal_BluedSteel_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Metal_BluedSteel_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Metal_BluedSteel",
+      "file": "assets/textures/customizer_finishes/Metal_BluedSteel/T_FF_Cust_Metal_BluedSteel_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Metal_BluedSteel_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Metal_BluedSteel",
+      "file": "assets/textures/customizer_finishes/Metal_BluedSteel/T_FF_Cust_Metal_BluedSteel_ORM.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_Cust_Metal_Damascus_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Metal_Damascus",
+      "file": "assets/textures/customizer_finishes/Metal_Damascus/T_FF_Cust_Metal_Damascus_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Metal_Damascus_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Metal_Damascus",
+      "file": "assets/textures/customizer_finishes/Metal_Damascus/T_FF_Cust_Metal_Damascus_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Metal_Damascus_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Metal_Damascus",
+      "file": "assets/textures/customizer_finishes/Metal_Damascus/T_FF_Cust_Metal_Damascus_ORM.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_Cust_Metal_Orichalcum_BaseColor",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Metal_Orichalcum",
+      "file": "assets/textures/customizer_finishes/Metal_Orichalcum/T_FF_Cust_Metal_Orichalcum_BaseColor.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_Cust_Metal_Orichalcum_NormalDX",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Metal_Orichalcum",
+      "file": "assets/textures/customizer_finishes/Metal_Orichalcum/T_FF_Cust_Metal_Orichalcum_NormalDX.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_Cust_Metal_Orichalcum_ORM",
+      "dest_folder": "/FantisFactoryIcons/Materials/Textures/Metal_Orichalcum",
+      "file": "assets/textures/customizer_finishes/Metal_Orichalcum/T_FF_Cust_Metal_Orichalcum_ORM.png",
+      "kind": "orm"
+    }
+  ],
+  "icons": [
+    {
+      "name": "T_Icon_CustFinish_Wood_WarmOak_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_WarmOak_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_WarmOak_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_WarmOak_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_TimberPlanks_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_TimberPlanks_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_TimberPlanks_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_TimberPlanks_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_Mahogany_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_Mahogany_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_Mahogany_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_Mahogany_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_GoldenPine_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_GoldenPine_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_GoldenPine_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_GoldenPine_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_SilverMaple_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_SilverMaple_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_SilverMaple_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_SilverMaple_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_Redwood_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_Redwood_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_Redwood_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_Redwood_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_PaleBirch_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_PaleBirch_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_PaleBirch_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_PaleBirch_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_SmokedEbony_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_SmokedEbony_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_SmokedEbony_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_SmokedEbony_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_Driftwood_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_Driftwood_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Wood_Driftwood_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Wood_Driftwood_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_DressedLimestone_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_DressedLimestone_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_DressedLimestone_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_DressedLimestone_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_DarkBasalt_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_DarkBasalt_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_DarkBasalt_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_DarkBasalt_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_RoughFieldstone_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_RoughFieldstone_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_RoughFieldstone_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_RoughFieldstone_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_CastleBrick_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_CastleBrick_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_CastleBrick_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_CastleBrick_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_Cobblestone_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_Cobblestone_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_Cobblestone_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_Cobblestone_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_SlateShingles_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_SlateShingles_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_SlateShingles_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_SlateShingles_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_BurnishedMarble_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_BurnishedMarble_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_BurnishedMarble_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_BurnishedMarble_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_Sandstone_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_Sandstone_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_Sandstone_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_Sandstone_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_RedGranite_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_RedGranite_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_RedGranite_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_RedGranite_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_BlueSlate_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_BlueSlate_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_BlueSlate_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_BlueSlate_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_MossyStone_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_MossyStone_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_MossyStone_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_MossyStone_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_ObsidianAshlar_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_ObsidianAshlar_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Stone_ObsidianAshlar_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Stone_ObsidianAshlar_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_WroughtIron_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_WroughtIron_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_WroughtIron_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_WroughtIron_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_AntiqueBrass_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_AntiqueBrass_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_AntiqueBrass_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_AntiqueBrass_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_HammeredCopper_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_HammeredCopper_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_HammeredCopper_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_HammeredCopper_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_VerdigrisPatina_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_VerdigrisPatina_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_VerdigrisPatina_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_VerdigrisPatina_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_MithrilSteel_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_MithrilSteel_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_MithrilSteel_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_MithrilSteel_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_SunGold_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_SunGold_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_SunGold_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_SunGold_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_ForgedBronze_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_ForgedBronze_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_ForgedBronze_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_ForgedBronze_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_AgedPewter_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_AgedPewter_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_AgedPewter_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_AgedPewter_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_BluedSteel_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_BluedSteel_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_BluedSteel_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_BluedSteel_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_Damascus_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_Damascus_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_Damascus_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_Damascus_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_Orichalcum_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_Orichalcum_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_Metal_Orichalcum_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_Metal_Orichalcum_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_ResetAll_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_ResetAll_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_ResetAll_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_ResetAll_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_ResetWood_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_ResetWood_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_ResetWood_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_ResetWood_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_ResetStone_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_ResetStone_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_ResetStone_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_ResetStone_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_ResetPrimaryMetal_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_ResetPrimaryMetal_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_ResetPrimaryMetal_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_ResetPrimaryMetal_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_ResetAccentMetal_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_ResetAccentMetal_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CustFinish_ResetAccentMetal_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CustFinish_ResetAccentMetal_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Shop_Finishes_Timber1_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_Shop_Finishes_Timber1_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Shop_Finishes_Timber1_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_Shop_Finishes_Timber1_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Shop_Finishes_Timber2_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_Shop_Finishes_Timber2_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Shop_Finishes_Timber2_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_Shop_Finishes_Timber2_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Shop_Finishes_Stone1_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_Shop_Finishes_Stone1_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Shop_Finishes_Stone1_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_Shop_Finishes_Stone1_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Shop_Finishes_Stone2_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_Shop_Finishes_Stone2_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Shop_Finishes_Stone2_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_Shop_Finishes_Stone2_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Shop_Finishes_Metal1_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_Shop_Finishes_Metal1_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Shop_Finishes_Metal1_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_Shop_Finishes_Metal1_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Shop_Finishes_Metal2_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_Shop_Finishes_Metal2_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_Shop_Finishes_Metal2_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_Shop_Finishes_Metal2_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CSC_Finishes_Wood_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CSC_Finishes_Wood_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CSC_Finishes_Wood_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CSC_Finishes_Wood_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CSC_Finishes_Stone_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CSC_Finishes_Stone_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CSC_Finishes_Stone_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CSC_Finishes_Stone_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CSC_Finishes_PrimaryMetal_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CSC_Finishes_PrimaryMetal_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CSC_Finishes_PrimaryMetal_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CSC_Finishes_PrimaryMetal_512.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CSC_Finishes_AccentMetal_256",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CSC_Finishes_AccentMetal_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_CSC_Finishes_AccentMetal_512",
+      "dest_folder": "/FantisFactoryIcons/Shop/Icons/Finishes",
+      "file": "assets/exports/shop/icons/finishes/T_Icon_CSC_Finishes_AccentMetal_512.png",
+      "kind": "icon"
+    }
+  ],
+  "meshes": []
+}

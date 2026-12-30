@@ -732,22 +732,30 @@ namespace FantisWalkwaySnap
 		{
 			if (const TArray<FSnapSpec>* CustomSnaps = GWalkwaySnapsByClass.Find(BuildableClass))
 			{
+				const bool bOwnerIsHologram = IsValid(Owner) && Owner->IsA<AFGHologram>();
+				const bool bOwnerIsBuildable = IsValid(Owner) && Owner->IsA<AFGBuildable>();
+
 				// Strip only existing APT_Walkway_C entries so all APT_Sign* and other snap types remain untouched.
+				// Stripping on holograms too prevents non-walkway machine holograms from catwalk-snapping to each other.
 				Points.RemoveAll([WalkwayType](const FFGAttachmentPoint& Pt)
 				{
 					return Pt.Type == WalkwayType;
 				});
 
-				for (const FSnapSpec& Spec : *CustomSnaps)
+				// Match vanilla EAPU_BuildableOnly semantics: only placed AFGBuildable instances expose APT_Walkway_C.
+				if (bOwnerIsBuildable && !bOwnerIsHologram)
 				{
-					FFGAttachmentPoint NewPt;
-					NewPt.RelativeTransform = FTransform(
-						FRotator(0.0f, Spec.Yaw, 0.0f),
-						FVector(Spec.X, Spec.Y, Spec.Z),
-						FVector::OneVector);
-					NewPt.Type = WalkwayType;
-					NewPt.Owner = Owner;
-					Points.Add(MoveTemp(NewPt));
+					for (const FSnapSpec& Spec : *CustomSnaps)
+					{
+						FFGAttachmentPoint NewPt;
+						NewPt.RelativeTransform = FTransform(
+							FRotator(0.0f, Spec.Yaw, 0.0f),
+							FVector(Spec.X, Spec.Y, Spec.Z),
+							FVector::OneVector);
+						NewPt.Type = WalkwayType;
+						NewPt.Owner = Owner;
+						Points.Add(MoveTemp(NewPt));
+					}
 				}
 			}
 		}

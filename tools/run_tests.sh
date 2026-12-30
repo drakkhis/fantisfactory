@@ -50,6 +50,18 @@ g++ -std=c++20 -Wall -Wextra -Werror \
   -o "${BUILD_DIR}/test_sign_autofill_core"
 "${BUILD_DIR}/test_sign_autofill_core"
 
+g++ -std=c++20 -Wall -Wextra -Werror \
+  -I "${PLUGIN_DIR}/Source/FantisFactory/Public" \
+  "${PLUGIN_DIR}/Tests/test_nudge_clearance_core.cpp" \
+  -o "${BUILD_DIR}/test_nudge_clearance_core"
+"${BUILD_DIR}/test_nudge_clearance_core"
+
+g++ -std=c++20 -Wall -Wextra -Werror \
+  -I "${PLUGIN_DIR}/Source/FantisFactory/Public" \
+  "${PLUGIN_DIR}/Tests/test_material_finish_core.cpp" \
+  -o "${BUILD_DIR}/test_material_finish_core"
+"${BUILD_DIR}/test_material_finish_core"
+
 echo "=== [2/3] Checking Python tooling syntax ==="
 "${PYTHON_BIN}" -m py_compile \
   "${REPO_ROOT}/tools/inspect_vanilla.py" \

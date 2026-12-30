@@ -1,0 +1,205 @@
+#include "FantisMaterialFinishCore.h"
+
+#include <cassert>
+#include <iostream>
+#include <set>
+#include <string>
+
+using namespace FantisMaterialFinishCore;
+
+int main()
+{
+	// 1. Quad pack / unpack and 4-channel independence
+	FFantisMaterialFinishQuad Q;
+	assert(Q.IsDefault());
+	assert(Q.Pack() == 0u);
+
+	Q.SetChannel(EFantisMaterialChannel::Wood, 6);          // Rich Redwood
+	Q.SetChannel(EFantisMaterialChannel::Stone, 7);         // Burnished Marble
+	Q.SetChannel(EFantisMaterialChannel::PrimaryMetal, 10); // Blackened Damascus
+	Q.SetChannel(EFantisMaterialChannel::AccentMetal, 6);   // Burnished Sun-Gold
+	assert(!Q.IsDefault());
+	const uint32_t Packed = Q.Pack();
+	const FFantisMaterialFinishQuad Unpacked = FFantisMaterialFinishQuad::Unpack(Packed);
+	assert(Unpacked == Q);
+	assert(Unpacked.GetChannel(EFantisMaterialChannel::Wood) == 6);
+	assert(Unpacked.GetChannel(EFantisMaterialChannel::Stone) == 7);
+	assert(Unpacked.GetChannel(EFantisMaterialChannel::PrimaryMetal) == 10);
+	assert(Unpacked.GetChannel(EFantisMaterialChannel::AccentMetal) == 6);
+
+	// Resetting a single channel must preserve the other 3
+	Q.SetChannel(EFantisMaterialChannel::Stone, 0);
+	assert(Q.WoodId == 6 && Q.StoneId == 0 && Q.PrimaryMetalId == 10 && Q.AccentMetalId == 6);
+	assert(!Q.IsDefault());
+
+	// ResetAll clears all 4
+	Q.ResetAll();
+	assert(Q.IsDefault());
+	assert(Q.Pack() == 0u);
+
+	// 2. Material slot classification across full paths and bare names
+	assert(ClassifyBaseMaterialName("M_FF_WarmOak") == EFantisMaterialChannel::Wood);
+	assert(ClassifyBaseMaterialName("/FantisFactory/Materials/M_FF_Mahogany.M_FF_Mahogany") == EFantisMaterialChannel::Wood);
+	assert(ClassifyBaseMaterialName("M_FF_TimberPlanks") == EFantisMaterialChannel::Wood);
+	assert(ClassifyBaseMaterialName("M_FF_TimberFoundation") == EFantisMaterialChannel::Wood);
+	assert(ClassifyBaseMaterialName("M_FF_TimberWall") == EFantisMaterialChannel::Wood);
+	assert(ClassifyBaseMaterialName("MI_FF_TimberWall_Ramp4m") == EFantisMaterialChannel::Wood);
+
+	assert(ClassifyBaseMaterialName("M_FF_DressedStone") == EFantisMaterialChannel::Stone);
+	assert(ClassifyBaseMaterialName("M_FF_DarkBasalt") == EFantisMaterialChannel::Stone);
+	assert(ClassifyBaseMaterialName("M_FF_RoughStone") == EFantisMaterialChannel::Stone);
+	assert(ClassifyBaseMaterialName("M_FF_CastleBrick") == EFantisMaterialChannel::Stone);
+	assert(ClassifyBaseMaterialName("M_FF_StoneCobble") == EFantisMaterialChannel::Stone);
+	assert(ClassifyBaseMaterialName("M_FF_PolishedMarble") == EFantisMaterialChannel::Stone);
+	assert(ClassifyBaseMaterialName("M_FF_SlateShingles") == EFantisMaterialChannel::Stone);
+	assert(ClassifyBaseMaterialName("M_FF_LimePlaster") == EFantisMaterialChannel::Stone);
+	assert(ClassifyBaseMaterialName("M_FF_DressedStoneFoundation") == EFantisMaterialChannel::Stone);
+	assert(ClassifyBaseMaterialName("M_FF_CobbleFoundation") == EFantisMaterialChannel::Stone);
+	assert(ClassifyBaseMaterialName("M_FF_DressedStoneWall") == EFantisMaterialChannel::Stone);
+	assert(ClassifyBaseMaterialName("MI_FF_DressedStoneWall_Ramp2m") == EFantisMaterialChannel::Stone);
+
+	assert(ClassifyBaseMaterialName("M_FF_WroughtIron") == EFantisMaterialChannel::PrimaryMetal);
+	assert(ClassifyBaseMaterialName("M_FF_MithrilSteel") == EFantisMaterialChannel::PrimaryMetal);
+	assert(ClassifyBaseMaterialName("M_FF_RivetedIronDeck") == EFantisMaterialChannel::PrimaryMetal);
+	assert(ClassifyBaseMaterialName("M_FF_IronBastionWall") == EFantisMaterialChannel::PrimaryMetal);
+	assert(ClassifyBaseMaterialName("M_FF_PatinaCopperRoof") == EFantisMaterialChannel::PrimaryMetal);
+
+	assert(ClassifyBaseMaterialName("M_FF_Brass") == EFantisMaterialChannel::AccentMetal);
+	assert(ClassifyBaseMaterialName("M_FF_Copper") == EFantisMaterialChannel::AccentMetal);
+	assert(ClassifyBaseMaterialName("M_FF_PatinaCopper") == EFantisMaterialChannel::AccentMetal);
+	assert(ClassifyBaseMaterialName("M_FF_SunGold") == EFantisMaterialChannel::AccentMetal);
+
+	// 3. Strictly protected materials must classify to None
+	const char* Protected[] = {
+		"M_FF_PortVoid",
+		"M_FF_EmberGlow",
+		"MI_FF_ArcaneCyanGlow",
+		"MI_FF_AstralVioletGlow",
+		"M_FF_ClearCisternGlass",
+		"M_FF_CisternLiquid",
+		"M_FF_CisternGas",
+		"MI_GlassBuilding",
+		"MI_FF_PneumaticTube_Glass",
+		"MI_FF_LanternBrass_Unpainted",
+		"MI_FF_LanternIron_Unpainted",
+		"MI_FF_IndicatorFlame",
+		"M_FF_Leather",
+		"M_FF_SailCanvas",
+		"M_FF_ThatchedStraw",
+		"M_FF_Cloth_CrimsonVelvet",
+		"M_FF_Brimstone",
+		"M_FF_QuartzCrystal",
+		"M_FF_HubLantern",
+		"MI_FF_WoodRollerBelt_Mk1",
+		"MI_FF_CopperPipe_Mk1",
+		"MI_FF_RunedRailTrack",
+		"M_FF_AutomatonTorsoHead",
+		"",
+	};
+	for (const char* P : Protected)
+	{
+		assert(ClassifyBaseMaterialName(P) == EFantisMaterialChannel::None);
+	}
+
+	// 4. Foundation & Ramp Wall detectors
+	assert(IsFoundationMaterialName("M_FF_TimberFoundation"));
+	assert(IsFoundationMaterialName("M_FF_DressedStoneFoundation"));
+	assert(IsFoundationMaterialName("M_FF_CobbleFoundation"));
+	assert(IsFoundationMaterialName("M_FF_RivetedIronDeck"));
+	assert(IsFoundationMaterialName("M_FF_PolishedMarble"));
+	assert(!IsFoundationMaterialName("M_FF_WarmOak"));
+	assert(IsRampWallMaterialName("MI_FF_TimberWall_Ramp8m"));
+	assert(IsRampWallMaterialName("MI_FF_DressedStoneWall_Ramp1m"));
+	assert(!IsRampWallMaterialName("M_FF_DressedStoneWall"));
+
+	// 5. Catalog integrity: 32 unique entries, 16 existing + 16 new
+	int ExistingCount = 0;
+	int NewCount = 0;
+	std::set<std::string> Slugs;
+	for (const FFantisFinishMetadata& Meta : kFinishCatalog)
+	{
+		assert(Slugs.insert(Meta.Slug).second);
+		assert(Meta.FinishId >= 1 && Meta.FinishId <= GetMaxFinishIdForChannel(Meta.Channel));
+		if (Meta.bIsExistingMaterial)
+		{
+			++ExistingCount;
+			assert(std::string_view(Meta.ExistingMaterialPath).starts_with("/FantisFactory/Materials/"));
+		}
+		else
+		{
+			++NewCount;
+			assert(std::string_view(Meta.ExistingMaterialPath).empty());
+		}
+	}
+	assert(ExistingCount == 16);
+	assert(NewCount == 16);
+	assert(FindFinishMetadata(EFantisMaterialChannel::Wood, 6) != nullptr);
+	assert(std::string_view(FindFinishMetadata(EFantisMaterialChannel::Wood, 6)->DisplayName) == "Rich Redwood");
+	// Metal lookup works for both PrimaryMetal and AccentMetal
+	assert(FindFinishMetadata(EFantisMaterialChannel::PrimaryMetal, 10) == FindFinishMetadata(EFantisMaterialChannel::AccentMetal, 10));
+	assert(FindFinishMetadata(EFantisMaterialChannel::Wood, 0) == nullptr);
+	assert(FindFinishMetadata(EFantisMaterialChannel::Wood, 99) == nullptr);
+
+	// 6. Bitmask validation (1..15)
+	assert(!IsFinishValidForMask(ChannelMask_None, EFantisMaterialChannel::Wood, false));
+	assert(!IsFinishValidForMask(ChannelMask_None, EFantisMaterialChannel::None, true));
+	assert(IsFinishValidForMask(ChannelMask_Wood | ChannelMask_PrimaryMetal, EFantisMaterialChannel::Wood, false));
+	assert(!IsFinishValidForMask(ChannelMask_Wood | ChannelMask_PrimaryMetal, EFantisMaterialChannel::Stone, false));
+	assert(IsFinishValidForMask(ChannelMask_Stone, EFantisMaterialChannel::None, true));
+	assert(ChannelMask_MonolithicArch == 0x07);
+	assert(IsFinishValidForMask(ChannelMask_MonolithicArch, EFantisMaterialChannel::Wood, false));
+	assert(IsFinishValidForMask(ChannelMask_MonolithicArch, EFantisMaterialChannel::Stone, false));
+	assert(IsFinishValidForMask(ChannelMask_MonolithicArch, EFantisMaterialChannel::PrimaryMetal, false));
+	assert(!IsFinishValidForMask(ChannelMask_MonolithicArch, EFantisMaterialChannel::AccentMetal, false));
+
+	// 7. Monolithic architecture detector & cross-family ApplyFinishToQuad / ResolveActiveFinishForSlot
+	assert(IsMonolithicArchMaterialName("M_FF_TimberFoundation"));
+	assert(IsMonolithicArchMaterialName("M_FF_DressedStoneFoundation"));
+	assert(IsMonolithicArchMaterialName("M_FF_CobbleFoundation"));
+	assert(IsMonolithicArchMaterialName("M_FF_RivetedIronDeck"));
+	assert(IsMonolithicArchMaterialName("M_FF_PolishedMarble"));
+	assert(IsMonolithicArchMaterialName("M_FF_TimberWall"));
+	assert(IsMonolithicArchMaterialName("MI_FF_TimberWall_Ramp4m"));
+	assert(IsMonolithicArchMaterialName("M_FF_DressedStoneWall"));
+	assert(IsMonolithicArchMaterialName("MI_FF_DressedStoneWall_Ramp8m"));
+	assert(IsMonolithicArchMaterialName("M_FF_IronBastionWall"));
+	assert(IsMonolithicArchMaterialName("M_FF_PatinaCopperRoof"));
+	assert(!IsMonolithicArchMaterialName("M_FF_WarmOak"));
+	assert(!IsMonolithicArchMaterialName("M_FF_WroughtIron"));
+	assert(!IsMonolithicArchMaterialName("M_FF_Brass"));
+	assert(!IsMonolithicArchMaterialName("M_FF_DressedStone"));
+	assert(!IsMonolithicArchMaterialName("M_FF_PortVoid"));
+
+	// Multi-material building keeps channels independent
+	FFantisMaterialFinishQuad MultiQ{};
+	MultiQ = ApplyFinishToQuad(MultiQ, EFantisMaterialChannel::Wood, 8, false, false);
+	MultiQ = ApplyFinishToQuad(MultiQ, EFantisMaterialChannel::Stone, 12, false, false);
+	MultiQ = ApplyFinishToQuad(MultiQ, EFantisMaterialChannel::PrimaryMetal, 5, false, false);
+	assert(MultiQ.WoodId == 8 && MultiQ.StoneId == 12 && MultiQ.PrimaryMetalId == 5 && MultiQ.AccentMetalId == 0);
+	EFantisMaterialChannel EffCh = EFantisMaterialChannel::None;
+	assert(ResolveActiveFinishForSlot(MultiQ, EFantisMaterialChannel::Stone, false, EffCh) == 12 && EffCh == EFantisMaterialChannel::Stone);
+	MultiQ = ApplyFinishToQuad(MultiQ, EFantisMaterialChannel::Stone, 0, false, false);
+	assert(MultiQ.WoodId == 8 && MultiQ.StoneId == 0 && MultiQ.PrimaryMetalId == 5);
+
+	// Monolithic foundation/wall/roof replaces cleanly across Wood/Stone/PrimaryMetal and resets on any Reset
+	FFantisMaterialFinishQuad MonoQ{};
+	MonoQ = ApplyFinishToQuad(MonoQ, EFantisMaterialChannel::Wood, 6, false, true);
+	assert(MonoQ.WoodId == 6 && MonoQ.StoneId == 0 && MonoQ.PrimaryMetalId == 0);
+	assert(ResolveActiveFinishForSlot(MonoQ, EFantisMaterialChannel::Stone, true, EffCh) == 6 && EffCh == EFantisMaterialChannel::Wood);
+
+	MonoQ = ApplyFinishToQuad(MonoQ, EFantisMaterialChannel::Stone, 12, false, true);
+	assert(MonoQ.WoodId == 0 && MonoQ.StoneId == 12 && MonoQ.PrimaryMetalId == 0);
+	assert(ResolveActiveFinishForSlot(MonoQ, EFantisMaterialChannel::Wood, true, EffCh) == 12 && EffCh == EFantisMaterialChannel::Stone);
+
+	MonoQ = ApplyFinishToQuad(MonoQ, EFantisMaterialChannel::PrimaryMetal, 5, false, true);
+	assert(MonoQ.WoodId == 0 && MonoQ.StoneId == 0 && MonoQ.PrimaryMetalId == 5);
+	assert(ResolveActiveFinishForSlot(MonoQ, EFantisMaterialChannel::Stone, true, EffCh) == 5 && EffCh == EFantisMaterialChannel::PrimaryMetal);
+
+	// Any channel Reset clears monolithic surface back to native material
+	MonoQ = ApplyFinishToQuad(MonoQ, EFantisMaterialChannel::Wood, 0, false, true);
+	assert(MonoQ.IsDefault());
+	assert(ResolveActiveFinishForSlot(MonoQ, EFantisMaterialChannel::Stone, true, EffCh) == 0 && EffCh == EFantisMaterialChannel::Stone);
+
+	std::cout << "[PASS] test_material_finish_core: all assertions passed (32 finishes: 16 existing + 16 new, 4 channels).\n";
+	return 0;
+}

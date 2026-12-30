@@ -6,6 +6,7 @@
 #include "Buildables/FFBuildableShopPacks.h"
 #include "Equipment/FFWoodcuttersAxe.h"
 #include "FantisAudioPatcher.h"
+#include "FantisMaterialFinishes.h"
 #include "FantisNarrativePatcher.h"
 #include "FantisProgressionContent.h"
 #include "FantisVisualPatcher.h"
@@ -65,6 +66,7 @@ void FFantisFactoryModule::StartupModule()
 		FFantisShopPacksRuntime::InstallRuntimeHooks();
 		AFFWoodcuttersAxe::InstallRuntimeHooks();
 		FFantisVisualPatcher::InstallRuntimeHooks();
+		FFantisMaterialFinishRuntime::InstallRuntimeHooks();
 		FFantisAudioPatcher::InstallRuntimeHooks();
 		FFantisNarrativePatcher::InstallRuntimeHooks();
 		FFantisIconPatcher::InstallRuntimeHooks();
@@ -100,6 +102,7 @@ void FFantisFactoryModule::ShutdownModule()
 	FFantisIconPatcher::UninstallRuntimeHooks();
 	FFantisNarrativePatcher::UninstallRuntimeHooks();
 	FFantisAudioPatcher::UninstallRuntimeHooks();
+	FFantisMaterialFinishRuntime::UninstallRuntimeHooks();
 	FFantisVisualPatcher::UninstallRuntimeHooks();
 	AFFWoodcuttersAxe::UninstallRuntimeHooks();
 	FFantisShopPacksRuntime::UninstallRuntimeHooks();

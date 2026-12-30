@@ -4,6 +4,7 @@
 #include "Containers/ArrayView.h"
 #include "Templates/Function.h"
 
+class AActor;
 class AFGBoomBoxPlayer;
 class AFGBuildGun;
 class AFGBuildable;
@@ -23,6 +24,7 @@ class AFGElevatorCabin;
 class AFGEquipmentStunSpear;
 class AFGFlyingBabyCrab;
 class AFGGamePhaseManager;
+class AFGHologram;
 class AFGItemPickup_Spawnable;
 class AFGManta;
 class AFGObjectScanner;
@@ -49,6 +51,8 @@ class UStaticMesh;
 class UStaticMeshComponent;
 class UWorld;
 struct FFantisResolvedOverride;
+struct FFGClearanceData;
+enum class EClearanceOverlapResult : uint8;
 
 /**
  * Data-driven visual override descriptor mapping a vanilla Satisfactory buildable
@@ -224,6 +228,8 @@ private:
 	static void OnTradingPostHologramBeginPlay(class AFGTradingPostHologram* Hologram);
 	static int32 PatchBlueprintHierarchy(UClass* BuildableClass, const FFantisResolvedOverride& Resolved);
 	static int32 PatchLightweightInstances(AFGBuildable* BuildableCDO, const FFantisResolvedOverride& Resolved);
+	static void RegisterNudgeTightMeshBoxes(UClass* BuildableClass, AFGBuildable* BuildableCDO, const FFantisVisualOverride& Override, const FFantisResolvedOverride& Resolved);
+	static bool ShouldDowngradeNudgeClearanceToSoft(const AFGHologram* Hologram, const FFGClearanceData& ClearanceData, const FFGClearanceData& OtherClearanceData, AActor* OtherActor, EClearanceOverlapResult BaseResult);
 	static int32 PatchDecoratorFogPlanes(AFGBuildable* BuildableCDO, const FFantisResolvedOverride& Resolved);
 	static void RelocateVatVfxNotifies(UStaticMeshComponent* SMC, const FFantisResolvedOverride& Resolved);
 	static bool PatchDescriptorIcons(const FFantisVisualOverride& Override);
