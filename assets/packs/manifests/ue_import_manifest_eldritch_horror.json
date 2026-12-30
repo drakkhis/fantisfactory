@@ -1,0 +1,81 @@
+{
+  "material_instances": [
+    {
+      "name": "MI_FF_EldritchHorror",
+      "dest_folder": "/FantisFactoryFauna/Creatures/EldritchHorror",
+      "texture_folder": "/FantisFactoryFauna/Creatures/EldritchHorror/Textures",
+      "parent": "/Game/FactoryGame/MasterMaterials/MM_Creature",
+      "textures": {
+        "TX_BaseColour": {
+          "file": "assets/exports/eldritch_horror/textures/T_FF_EldritchHorror_BaseColor.png",
+          "kind": "srgb"
+        },
+        "TX_Normal": {
+          "file": "assets/exports/eldritch_horror/textures/T_FF_EldritchHorror_NormalDX.png",
+          "kind": "normal"
+        },
+        "TX_AOMasks": {
+          "file": "assets/exports/eldritch_horror/textures/T_FF_EldritchHorror_AOMasks.png",
+          "kind": "orm"
+        },
+        "TX_Relf": {
+          "file": "assets/exports/eldritch_horror/textures/T_FF_EldritchHorror_Refl.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "EmissiveIntensity": 4.5,
+        "GlowIntensity": 4.5,
+        "PassiveGlowAmount": 1.0
+      }
+    }
+  ],
+  "meshes": [],
+  "skeletal_meshes": [
+    {
+      "name": "SK_FF_EldritchHorror",
+      "dest_folder": "/FantisFactoryFauna/Creatures/EldritchHorror",
+      "fbx": "assets/exports/eldritch_horror/SK_FF_EldritchHorror.fbx",
+      "import_animations": false,
+      "create_physics_asset": false,
+      "scale": 1.0,
+      "import_rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "materials": {
+        "MI_FF_EldritchHorror": "MI_FF_EldritchHorror"
+      }
+    }
+  ],
+  "anim_sequences": [
+    {
+      "name": "A_FF_Eldritch_Emerge",
+      "dest_folder": "/FantisFactoryFauna/Creatures/EldritchHorror/Animations",
+      "fbx": "assets/exports/eldritch_horror/A_FF_Eldritch_Emerge.fbx",
+      "skeleton": "/FantisFactoryFauna/Creatures/EldritchHorror/SK_FF_EldritchHorror_Skeleton"
+    },
+    {
+      "name": "A_FF_Eldritch_Proclaim",
+      "dest_folder": "/FantisFactoryFauna/Creatures/EldritchHorror/Animations",
+      "fbx": "assets/exports/eldritch_horror/A_FF_Eldritch_Proclaim.fbx",
+      "skeleton": "/FantisFactoryFauna/Creatures/EldritchHorror/SK_FF_EldritchHorror_Skeleton"
+    },
+    {
+      "name": "A_FF_Eldritch_Depart",
+      "dest_folder": "/FantisFactoryFauna/Creatures/EldritchHorror/Animations",
+      "fbx": "assets/exports/eldritch_horror/A_FF_Eldritch_Depart.fbx",
+      "skeleton": "/FantisFactoryFauna/Creatures/EldritchHorror/SK_FF_EldritchHorror_Skeleton"
+    },
+    {
+      "name": "A_FF_Eldritch_PatrolGlide",
+      "dest_folder": "/FantisFactoryFauna/Creatures/EldritchHorror/Animations",
+      "fbx": "assets/exports/eldritch_horror/A_FF_Eldritch_PatrolGlide.fbx",
+      "skeleton": "/FantisFactoryFauna/Creatures/EldritchHorror/SK_FF_EldritchHorror_Skeleton"
+    }
+  ],
+  "save_dirs": [
+    "/FantisFactoryFauna/Creatures/EldritchHorror"
+  ]
+}

@@ -1,5 +1,28 @@
 # FantisFactory Changelog
 
+## [0.9.21] - 2026-12-30 (Beta)
+
+### ⚡ TL;DR (Plain English)
+- **A Lovecraftian sky titan breaks through after the final Spire launch!** Completing Phase 5 (Space Elevator) now turns the sky, portal, and lightning deep blood crimson as a colossal **1.2 km Star-Eater Mantle** crawls out of a sky rift, descends directly over the Spire of Ascension wrapped in crackling crimson plasma wisps and sparks, and flies off into the distance.
+- **Brand-new voiced finale (`FantisFactoryMedia v1.2.9`):** Master Aldric's victory speech is now interrupted by a haunting, layered **Eldritch Choir** voice with custom emergence, presence, departure, and distant-call sky sound effects—plus matching speaker subtitles.
+- **Permanent post-game sky patrol (toggleable):** After the finale finishes, the Star-Eater glides high beyond the map border as a living post-game landmark *(toggle anytime in **Mod Config → Enable Post-Game Eldritch Patrol**; fully Photosensitive Mode safe)*.
+- **Replay anytime:** Watch or re-test the full emergence finale in-game anytime with the console command `ff.TestEldritch`.
+
+### 📜 Full Details
+#### Post-Launch Eldritch Emergence Finale, Blood-Crimson Sky & Sky-Scale Somersloop VFX
+- **Star-Eater Mantle Hero Asset (`FantisFactoryFauna v1.0.3`):**
+  - Added rigged hero skeletal mesh `SK_FF_EldritchHorror` (`119,921` tris, `81` bones on `FF_Eldritch_Armature` with exact 1:1 animation scale across RefPose and all 4 sequences, 4× 4K `MM_Creature` PBR maps, `0` shaders, `RemoteVersionRange: ^1.0.3`).
+  - Authored 4 custom AnimSequences (`A_FF_Eldritch_Emerge`, `A_FF_Eldritch_Proclaim`, `A_FF_Eldritch_Depart`, `A_FF_Eldritch_PatrolGlide`) with procedural generation/export pipelines (`tools/models/eldritch_horror_mesh.py`, `tools/models/eldritch_textures.py`).
+- **Choreography, Blood-Crimson Sky & Bone-Anchored Somersloop VFX (`FantisFactory v0.9.21`):**
+  - Added pure-C++20 epilogue timeline (`RiftTearAlpha`, `DescentProgress`, `SpireLoomStartSec = 55.0f`, `DepartEndSec = 91.0f`) and deterministic out-of-bounds horizon patrol (`EvaluateEldritchHorizonPatrol`) in `FantisFactoryProgressionCore.h` with unit test coverage in `FantisFactory/Tests/test_progression_core.cpp`.
+  - Built a layered lower-sky distortion rift (`2.15 km` above Spire crown), 3-surge labored emergence crawl, constant `1,200 m` (`Scale = 120.0f`, zero-shrink) Spire descent down to `480 m`, sweeping Cubic Bezier flyoff, and persistent horizon patrol controlled by Mod Option `EnablePostGameEldritchPatrol` (default `true`) plus console commands `ff.TestEldritch`, `ff.TestEldritchPatrol`, and `ff.StopEldritch`.
+  - Tuned `SK_FF_EldritchHorror` emissive veins to crisp arterial blood crimson (`EmissiveColor = (0.88, 0.012, 0.025)`, `EmissiveIntensity = 1.85–2.95`, `GlowIntensity = 1.0`) with zero ACES white bloom blowout.
+  - Built a distance-immune, bone-anchored sky-scale Somersloop particle system (`0` new shaders — strictly **5** unique `ShaderMapHash`es across all 4 cooked Windows shader formats): 24 pooled camera-facing volumetric crimson plasma wisps (`SM_FF_CisternGasLayer` + `M_FF_CisternGas`), 44 pooled rising spiraling spark motes (`SM_FF_Spell_SparkMote` + `M_FF_EmberGlow`), and 8 crackling wing/body lightning tendrils (`SM_FF_MonolithLightningArc`), all cleanly gated in Photosensitive Mode.
+  - Corrupted sky runes (`State.RingGlowMIDs`, `VortexGasMID`), overhead portal layers, lower distortion rift, per-arc lightning MIDs (`RiftArcMIDs[0..5]`), and `SkyMoodPPComp` to pure deep blood crimson (`G = 0, B = 0` linear tints below ACES desaturation knee) with zero pink/lavender/cyan leak.
+- **Voiced Finale, Sky SFX & Narrative Switching (`FantisFactoryMedia v1.2.9`, `FantisNarrativePatcher`):**
+  - Synthesized and mastered 17-segment `VO_MSG_PA_Outro` (`132.56s`, 9 Master Aldric lines + 5 layered Eldritch Voice lines + 3 dramatic pauses) plus 4 mastered `48 kHz` sky creature SFX (`SW_FF_Eldritch_{Emerge,PresenceLoop,Depart,DistantCall}`, `0` shaders).
+  - Upgraded `FantisNarrativePatcher` for multi-sender `Sender_ADA_C` / `Sender_Aliens_C` speaker switching while preserving the active speaker portrait across pauses, added `customTimeline` validation in `tools/audio/validate_narrative_scripts.py`, and aligned `tools/env.sh` default SatisSwap profile path (`FanyisFactory Testing`).
+
 ## [0.9.20] - 2026-12-30 (Beta)
 
 ### ⚡ TL;DR (Plain English)

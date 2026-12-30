@@ -96,13 +96,15 @@ def validate_scripts(script_paths: list[Path], catalog_path: Path = CATALOG_PATH
 
             subs = msg.get("subtitles", [])
             v_subs = vanilla.get("subtitles", [])
-            if len(subs) != len(v_subs):
+            custom_timeline = bool(msg.get("customTimeline", False)) and audio_mode == "custom_full"
+            if not custom_timeline and len(subs) != len(v_subs):
                 errors.append(f"{spath} [{asset}]: subtitle count {len(subs)} != vanilla {len(v_subs)}")
                 continue
 
             has_master = False
             has_alien = False
-            for idx, (seg, vseg) in enumerate(zip(subs, v_subs)):
+            for idx, seg in enumerate(subs):
+                vseg = v_subs[idx] if idx < len(v_subs) else {}
                 if seg.get("index") != idx:
                     errors.append(f"{spath} [{asset}] seg {idx}: index mismatch {seg.get('index')}")
                 sender = seg.get("sender")
@@ -113,15 +115,26 @@ def validate_scripts(script_paths: list[Path], catalog_path: Path = CATALOG_PATH
 
                 if sender == "alien":
                     has_alien = True
-                    if text != vseg.get("subtitle", ""):
+                    if custom_timeline:
+                        if not isinstance(text, str) or not text.strip():
+                            errors.append(f"{spath} [{asset}] seg {idx}: custom alien subtitle cannot be empty")
+                        if m := BANNED_REGEX.search(text):
+                            errors.append(f"{spath} [{asset}] seg {idx}: banned sci-fi term '{m.group(0)}' in '{text}'")
+                        if m := TAG_REGEX.search(text):
+                            errors.append(f"{spath} [{asset}] seg {idx}: bracketed tag '{m.group(0)}' disallowed for qwen-clone")
+                    elif text != vseg.get("subtitle", ""):
                         errors.append(f"{spath} [{asset}] seg {idx}: alien text must match vanilla verbatim")
                 elif sender == "pause":
-                    v_raw = vseg.get("subtitle", "")
-                    if v_raw.strip() == "":
-                        if text.strip() != "":
-                            errors.append(f"{spath} [{asset}] seg {idx}: pause text '{text}' must be blank/whitespace for blank vanilla slot")
-                    elif text != v_raw or text != "SIGNALS END OF SUBTITLE. DO NOT REMOVE.":
-                        errors.append(f"{spath} [{asset}] seg {idx}: pause text '{text}' does not match vanilla '{v_raw}'")
+                    if custom_timeline:
+                        if not isinstance(text, str) or text.strip() != "":
+                            errors.append(f"{spath} [{asset}] seg {idx}: custom pause text '{text}' must be blank/whitespace")
+                    else:
+                        v_raw = vseg.get("subtitle", "")
+                        if v_raw.strip() == "":
+                            if text.strip() != "":
+                                errors.append(f"{spath} [{asset}] seg {idx}: pause text '{text}' must be blank/whitespace for blank vanilla slot")
+                        elif text != v_raw or text != "SIGNALS END OF SUBTITLE. DO NOT REMOVE.":
+                            errors.append(f"{spath} [{asset}] seg {idx}: pause text '{text}' does not match vanilla '{v_raw}'")
                 else:
                     has_master = True
                     if not isinstance(text, str) or not text.strip():

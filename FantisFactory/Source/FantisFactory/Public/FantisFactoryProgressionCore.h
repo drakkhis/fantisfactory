@@ -778,6 +778,202 @@ struct FFantisFinaleVisualState
 	return bIsGameCompleted || ForcedStageOverride >= 5;
 }
 
+/**
+ * Exact VO-synchronized cue anchors for the post-launch Eldritch Emergence epilogue
+ * (derived from assets/audio/ada_vo/eldritch_outro_timings.json).
+ */
+struct FFantisEldritchEpilogueTimings
+{
+	float CorruptStartSec = 11.73f;
+	float EmergeStartSec = 15.97f;
+	float ProclaimStartSec = 30.96f;
+	float SpireLoomStartSec = 55.00f;
+	float DepartStartSec = 70.98f;
+	float DepartEndSec = 91.00f;
+};
+
+enum class EFFEldritchEpiloguePhase : uint8_t
+{
+	Hidden = 0,
+	PortalCorrupting = 1,
+	Emerging = 2,
+	Proclaiming = 3,
+	Departing = 4,
+	PatrolHandoff = 5,
+};
+
+struct FFantisEldritchEpilogueState
+{
+	EFFEldritchEpiloguePhase Phase = EFFEldritchEpiloguePhase::Hidden;
+	float PortalCrimsonAlpha = 0.0f;
+	float RiftTearAlpha = 0.0f;
+	float SkyMoodAlpha = 0.0f;
+	float EmergeProgress = 0.0f;
+	float DescentProgress = 0.0f;
+	float DepartProgress = 0.0f;
+	float EmissiveBoost = 1.0f;
+	bool bCreatureVisible = false;
+	bool bComplete = false;
+};
+
+[[nodiscard]] constexpr FFantisEldritchEpilogueState EvaluateEldritchEpilogueTimeline(
+	float ElapsedSec,
+	const FFantisEldritchEpilogueTimings& Timings = {}) noexcept
+{
+	const float T = (ElapsedSec < 0.0f) ? 0.0f : ElapsedSec;
+	FFantisEldritchEpilogueState State{};
+	State.bComplete = (T >= Timings.DepartEndSec);
+
+	if (T < Timings.CorruptStartSec)
+	{
+		State.Phase = EFFEldritchEpiloguePhase::Hidden;
+		return State;
+	}
+
+	if (T < Timings.EmergeStartSec)
+	{
+		State.Phase = EFFEldritchEpiloguePhase::PortalCorrupting;
+		const float Span = (Timings.EmergeStartSec > Timings.CorruptStartSec + 0.1f)
+			? (Timings.EmergeStartSec - Timings.CorruptStartSec)
+			: 4.0f;
+		const float U = SmoothStep01((T - Timings.CorruptStartSec) / Span);
+		State.PortalCrimsonAlpha = U;
+		State.RiftTearAlpha = SmoothStep01(U);
+		State.SkyMoodAlpha = 0.35f * U;
+		State.EmissiveBoost = LerpFloat(1.0f, 1.35f, U);
+		return State;
+	}
+
+	State.bCreatureVisible = true;
+
+	if (T < Timings.ProclaimStartSec)
+	{
+		State.Phase = EFFEldritchEpiloguePhase::Emerging;
+		const float Span = (Timings.ProclaimStartSec > Timings.EmergeStartSec + 0.1f)
+			? (Timings.ProclaimStartSec - Timings.EmergeStartSec)
+			: 14.0f;
+		const float U = SmoothStep01((T - Timings.EmergeStartSec) / Span);
+		State.EmergeProgress = U;
+		State.DescentProgress = 0.0f;
+		State.PortalCrimsonAlpha = 1.0f;
+		State.RiftTearAlpha = 1.0f;
+		State.SkyMoodAlpha = LerpFloat(0.35f, 0.85f, U);
+		State.EmissiveBoost = LerpFloat(1.35f, 2.0f, U);
+		return State;
+	}
+
+	State.EmergeProgress = 1.0f;
+
+	if (T < Timings.DepartStartSec)
+	{
+		State.Phase = EFFEldritchEpiloguePhase::Proclaiming;
+		const float Span = (Timings.DepartStartSec > Timings.ProclaimStartSec + 0.1f)
+			? (Timings.DepartStartSec - Timings.ProclaimStartSec)
+			: 35.0f;
+		const float U = Clamp01((T - Timings.ProclaimStartSec) / Span);
+		const float DescentSpan = (Timings.SpireLoomStartSec > Timings.ProclaimStartSec + 1.0f)
+			? (Timings.SpireLoomStartSec - Timings.ProclaimStartSec)
+			: 24.0f;
+		State.DescentProgress = SmoothStep01(Clamp01((T - Timings.ProclaimStartSec) / DescentSpan));
+		constexpr float kRiftSealStartSec = 46.0f;
+		if (T <= kRiftSealStartSec)
+		{
+			State.RiftTearAlpha = 1.0f;
+		}
+		else
+		{
+			const float SealSpan = (Timings.DepartStartSec > kRiftSealStartSec + 1.0f)
+				? (Timings.DepartStartSec - kRiftSealStartSec)
+				: 20.0f;
+			State.RiftTearAlpha = 1.0f - SmoothStep01(Clamp01((T - kRiftSealStartSec) / SealSpan));
+		}
+		State.PortalCrimsonAlpha = 1.0f;
+		State.SkyMoodAlpha = LerpFloat(0.85f, 1.0f, SmoothStep01(U * 2.0f));
+		State.EmissiveBoost = LerpFloat(2.0f, 2.35f, SmoothStep01(U));
+		return State;
+	}
+
+	State.DescentProgress = 1.0f;
+
+	if (T < Timings.DepartEndSec)
+	{
+		State.Phase = EFFEldritchEpiloguePhase::Departing;
+		const float Span = (Timings.DepartEndSec > Timings.DepartStartSec + 0.1f)
+			? (Timings.DepartEndSec - Timings.DepartStartSec)
+			: 20.0f;
+		const float U = SmoothStep01((T - Timings.DepartStartSec) / Span);
+		State.DepartProgress = U;
+		State.RiftTearAlpha = 0.0f;
+		State.PortalCrimsonAlpha = LerpFloat(1.0f, 0.12f, U);
+		State.SkyMoodAlpha = 1.0f - U;
+		State.EmissiveBoost = LerpFloat(2.35f, 1.0f, U);
+		return State;
+	}
+
+	State.Phase = EFFEldritchEpiloguePhase::PatrolHandoff;
+	State.DepartProgress = 1.0f;
+	State.RiftTearAlpha = 0.0f;
+	State.PortalCrimsonAlpha = 0.12f;
+	State.SkyMoodAlpha = 0.0f;
+	State.EmissiveBoost = 1.0f;
+	return State;
+}
+
+/**
+ * Deterministic out-of-bounds horizon patrol pose for the Star-Eater Mantle in completed worlds.
+ * Orbits strictly beyond Satisfactory's playable kill-border (~6.6-7.6 km radius from map center)
+ * at 1.47-2.23 km altitude with zero network replication needed across multiplayer clients.
+ */
+struct FFantisEldritchPatrolPose
+{
+	double X = 0.0;
+	double Y = 0.0;
+	double Z = 185000.0;
+	float YawDeg = 0.0f;
+	float PitchDeg = 0.0f;
+	float RollDeg = 0.0f;
+};
+
+[[nodiscard]] inline FFantisEldritchPatrolPose EvaluateEldritchHorizonPatrol(double WorldTimeSec) noexcept
+{
+	constexpr double kPi = 3.14159265358979323846;
+	constexpr double kOrbitPeriodSec = 480.0;
+	constexpr double kOmega = (2.0 * kPi) / kOrbitPeriodSec;
+	constexpr double kCenterX = 50000.0;
+	constexpr double kCenterY = 0.0;
+	constexpr double kRx = 720000.0;
+	constexpr double kRy = 660000.0;
+	constexpr double kBaseZ = 185000.0;
+	constexpr double kAmpZ = 38000.0;
+
+	const double SafeTime = (WorldTimeSec >= 0.0) ? WorldTimeSec : 0.0;
+	const double Theta = kOmega * SafeTime;
+	const double CosT = std::cos(Theta);
+	const double SinT = std::sin(Theta);
+	const double Sin3T = std::sin(3.0 * Theta);
+	const double Cos3T = std::cos(3.0 * Theta);
+
+	const double RMod = 1.0 + 0.06 * Sin3T;
+	const double dRMod = 0.18 * Cos3T;
+
+	FFantisEldritchPatrolPose Pose{};
+	Pose.X = kCenterX + kRx * RMod * CosT;
+	Pose.Y = kCenterY + kRy * RMod * SinT;
+	Pose.Z = kBaseZ + kAmpZ * std::sin(2.0 * Theta);
+
+	const double dX = kRx * (dRMod * CosT - RMod * SinT);
+	const double dY = kRy * (dRMod * SinT + RMod * CosT);
+	const double dZ = kAmpZ * 2.0 * std::cos(2.0 * Theta);
+
+	const double HorizSpeed = std::hypot(dX, dY);
+	const double RadToDeg = 180.0 / kPi;
+	Pose.YawDeg = static_cast<float>(std::atan2(dY, dX) * RadToDeg);
+	const double RawPitchDeg = (HorizSpeed > 1.0) ? (std::atan2(dZ, HorizSpeed) * RadToDeg) : 0.0;
+	Pose.PitchDeg = static_cast<float>(std::clamp(RawPitchDeg, -12.0, 12.0));
+	Pose.RollDeg = static_cast<float>(12.0 + 4.0 * Cos3T);
+	return Pose;
+}
+
 /// Returns true when resolved customization differs from untouched vanilla stock defaults
 /// (or uses any non-default Paint Finish), preserving handcrafted visuals on unpainted buildables.
 [[nodiscard]] constexpr bool IsFantisPaintActive(

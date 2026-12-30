@@ -1,0 +1,35 @@
+{
+  "sound_waves": [
+    {
+      "name": "VO_MSG_PA_Outro",
+      "dest_folder": "/FantisFactoryMedia/Audio/VO",
+      "wav": "assets/audio/ada_vo/wav_final/VO_MSG_PA_Outro.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Eldritch_Emerge",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Eldritch_Emerge.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Eldritch_PresenceLoop",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Eldritch_PresenceLoop.wav",
+      "looping": true
+    },
+    {
+      "name": "SW_FF_Eldritch_Depart",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Eldritch_Depart.wav",
+      "looping": false
+    },
+    {
+      "name": "SW_FF_Eldritch_DistantCall",
+      "dest_folder": "/FantisFactoryMedia/Audio/SFX/Creatures",
+      "wav": "assets/audio/sfx_mastered/Creatures/SW_FF_Eldritch_DistantCall.wav",
+      "looping": false
+    }
+  ],
+  "save_dirs": []
+}

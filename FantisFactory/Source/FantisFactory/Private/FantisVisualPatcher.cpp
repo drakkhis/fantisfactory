@@ -1256,6 +1256,15 @@ TWeakObjectPtr<UMaterialInterface> GCachedAstralVioletGlowMat;
 TWeakObjectPtr<UMaterialInterface> GCachedEmeraldRuneGlowMat;
 TWeakObjectPtr<UMaterialInterface> GCachedRubyBerryGlowMat;
 int32 GForcedSkyRuneStageOverride = -1;
+bool GPostGameEldritchPatrolEnabled = true;
+TWeakObjectPtr<USkeletalMesh> GCachedEldritchHorrorMesh;
+TWeakObjectPtr<UMaterialInterface> GCachedEldritchHorrorMat;
+TWeakObjectPtr<UAnimSequence> GCachedEldritchEmergeAnim;
+TWeakObjectPtr<UAnimSequence> GCachedEldritchProclaimAnim;
+TWeakObjectPtr<UAnimSequence> GCachedEldritchDepartAnim;
+TWeakObjectPtr<UAnimSequence> GCachedEldritchPatrolAnim;
+TWeakObjectPtr<UStaticMesh> GCachedEldritchGasDiscMesh;
+TWeakObjectPtr<UStaticMesh> GCachedEldritchSparkMoteMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSteamCoachBodyMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSteamCoachWheelMesh;
 TWeakObjectPtr<UStaticMesh> GCachedSteamCoachProxyMesh;
@@ -3065,10 +3074,86 @@ struct FFantisPhase5FinaleState
 	TWeakObjectPtr<UAudioComponent> FinaleAudioComp;
 };
 
+struct FFantisEldritchSloopPuff
+{
+	bool bActive = false;
+	float Age = 0.0f;
+	float Lifetime = 2.2f;
+	float StartScale = 22.0f;
+	float EndScale = 58.0f;
+	float RollDeg = 0.0f;
+	float RollRate = 30.0f;
+	FVector WorldPos = FVector::ZeroVector;
+	FVector WorldVel = FVector::ZeroVector;
+	TWeakObjectPtr<UStaticMeshComponent> Comp;
+	TWeakObjectPtr<UMaterialInstanceDynamic> MID;
+};
+
+struct FFantisEldritchSloopSpark
+{
+	bool bActive = false;
+	float Age = 0.0f;
+	float Lifetime = 1.8f;
+	float BaseScale = 75.0f;
+	float SwirlPhase = 0.0f;
+	float SwirlSpeed = 3.2f;
+	FVector WorldPos = FVector::ZeroVector;
+	FVector WorldVel = FVector::ZeroVector;
+	TWeakObjectPtr<UStaticMeshComponent> Comp;
+};
+
+struct FFantisEldritchSkyState
+{
+	bool bEpilogueActive = false;
+	bool bIsTestRun = false;
+	bool bForcedPatrol = false;
+	bool bEmergeSfxPlayed = false;
+	bool bDepartSfxPlayed = false;
+	bool bDepartGlideSwitched = false;
+	bool bPatrolAnimStarted = false;
+	float ElapsedSec = 0.0f;
+	float PortalCrimsonAlpha = 0.0f;
+	float EmergeYawDeg = -135.0f;
+	float SloopPuffSpawnAccum = 0.0f;
+	float SloopSparkSpawnAccum = 0.0f;
+	double NextDistantCallWorldSec = 0.0;
+	FVector SpireAnchorLoc = FVector::ZeroVector;
+	FVector DepartStartLoc = FVector::ZeroVector;
+	FRotator DepartStartRot = FRotator::ZeroRotator;
+	FantisFactoryCore::EFFEldritchEpiloguePhase LastAnimPhase = FantisFactoryCore::EFFEldritchEpiloguePhase::Hidden;
+	TWeakObjectPtr<UWorld> World;
+	TWeakObjectPtr<AActor> HostActor;
+	TWeakObjectPtr<USkeletalMeshComponent> HorrorMeshComp;
+	TWeakObjectPtr<UMaterialInstanceDynamic> HorrorMID;
+	TWeakObjectPtr<UStaticMeshComponent> VoidMistComps[3];
+	TWeakObjectPtr<UMaterialInstanceDynamic> VoidMistMIDs[3];
+	TWeakObjectPtr<UStaticMeshComponent> RiftVortexComps[2];
+	TWeakObjectPtr<UMaterialInstanceDynamic> RiftVortexMIDs[2];
+	TWeakObjectPtr<UStaticMeshComponent> RiftGlassComps[2];
+	TWeakObjectPtr<UMaterialInstanceDynamic> RiftGlassMIDs[2];
+	TWeakObjectPtr<UStaticMeshComponent> RiftWaveComps[2];
+	TWeakObjectPtr<UMaterialInstanceDynamic> RiftWaveMIDs[2];
+	TWeakObjectPtr<UStaticMeshComponent> RiftConduitSheathComp;
+	TWeakObjectPtr<UMaterialInstanceDynamic> RiftConduitSheathMID;
+	TWeakObjectPtr<UStaticMeshComponent> RiftConduitHelixComp;
+	TWeakObjectPtr<UMaterialInstanceDynamic> RiftConduitHelixMID;
+	TWeakObjectPtr<UStaticMeshComponent> RiftArcComps[6];
+	TWeakObjectPtr<UMaterialInstanceDynamic> RiftArcMIDs[6];
+	TArray<FFantisEldritchSloopPuff> SloopPuffs;
+	TArray<FFantisEldritchSloopSpark> SloopSparks;
+	TWeakObjectPtr<UMaterialInstanceDynamic> SloopSparkBrightMID;
+	TWeakObjectPtr<UMaterialInstanceDynamic> SloopSparkDeepMID;
+	TWeakObjectPtr<UStaticMeshComponent> BodyArcComps[8];
+	TWeakObjectPtr<UMaterialInstanceDynamic> BodyArcMIDs[8];
+	TWeakObjectPtr<UAudioComponent> PresenceAudioComp;
+	TWeakObjectPtr<UPostProcessComponent> SkyMoodPPComp;
+};
+
 TArray<FFantisSkyRuneState> GActiveSkyRunes;
 TArray<FFantisBifrostSequence> GBifrostSequences;
 TMap<TWeakObjectPtr<AFGBuildableSpaceElevator>, bool> GTrackedSpireBuildEffects;
 FFantisPhase5FinaleState GActiveFinale;
+FFantisEldritchSkyState GEldritchSky;
 FDelegateHandle GVisualWorldCleanupHandle;
 float GSkyDiscoveryAccumSec = 0.0f;
 bool GHasLastSyncedSkyPhase = false;
@@ -3210,7 +3295,8 @@ void HideVanillaProjectAssemblyMeshes(AFGProjectAssembly* PA)
 		}
 		const FString PrimName = Prim->GetName();
 		if (PrimName.StartsWith(TEXT("FF_SkyRune_"), ESearchCase::IgnoreCase)
-			|| PrimName.StartsWith(TEXT("FF_SkyPortal_"), ESearchCase::IgnoreCase))
+			|| PrimName.StartsWith(TEXT("FF_SkyPortal_"), ESearchCase::IgnoreCase)
+			|| PrimName.StartsWith(TEXT("FF_Eldritch_"), ESearchCase::IgnoreCase))
 		{
 			continue;
 		}
@@ -3231,7 +3317,8 @@ bool MatchesVanillaLaunchVfxName(const FString& Candidate)
 		|| Candidate.StartsWith(TEXT("FF_SkyRune_"), ESearchCase::IgnoreCase)
 		|| Candidate.StartsWith(TEXT("FF_SkyPortal_"), ESearchCase::IgnoreCase)
 		|| Candidate.StartsWith(TEXT("FF_Bifrost_"), ESearchCase::IgnoreCase)
-		|| Candidate.StartsWith(TEXT("FF_Spire"), ESearchCase::IgnoreCase))
+		|| Candidate.StartsWith(TEXT("FF_Spire"), ESearchCase::IgnoreCase)
+		|| Candidate.StartsWith(TEXT("FF_Eldritch_"), ESearchCase::IgnoreCase))
 	{
 		return false;
 	}
@@ -3513,6 +3600,1470 @@ ULevelSequencePlayer* FindActiveProjectAssemblyLaunchPlayer(
 	return nullptr;
 }
 
+bool EnsureEldritchHorrorAssetsLoaded()
+{
+	if (!GCachedEldritchHorrorMesh.IsValid())
+	{
+		if (USkeletalMesh* Mesh = LoadObject<USkeletalMesh>(
+			nullptr, TEXT("/FantisFactoryFauna/Creatures/EldritchHorror/SK_FF_EldritchHorror.SK_FF_EldritchHorror")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Mesh);
+			GCachedEldritchHorrorMesh = Mesh;
+		}
+	}
+	if (!GCachedEldritchHorrorMat.IsValid())
+	{
+		if (UMaterialInterface* Mat = LoadObject<UMaterialInterface>(
+			nullptr, TEXT("/FantisFactoryFauna/Creatures/EldritchHorror/MI_FF_EldritchHorror.MI_FF_EldritchHorror")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(Mat);
+			GCachedEldritchHorrorMat = Mat;
+		}
+	}
+	auto LoadKeepAnim = [](const TCHAR* Path, TWeakObjectPtr<UAnimSequence>& OutSlot)
+	{
+		if (!OutSlot.IsValid())
+		{
+			if (UAnimSequence* Anim = LoadObject<UAnimSequence>(nullptr, Path))
+			{
+				FFantisFactoryModule::KeepAssetAlive(Anim);
+				OutSlot = Anim;
+			}
+		}
+	};
+	LoadKeepAnim(TEXT("/FantisFactoryFauna/Creatures/EldritchHorror/Animations/A_FF_Eldritch_Emerge.A_FF_Eldritch_Emerge"), GCachedEldritchEmergeAnim);
+	LoadKeepAnim(TEXT("/FantisFactoryFauna/Creatures/EldritchHorror/Animations/A_FF_Eldritch_Proclaim.A_FF_Eldritch_Proclaim"), GCachedEldritchProclaimAnim);
+	LoadKeepAnim(TEXT("/FantisFactoryFauna/Creatures/EldritchHorror/Animations/A_FF_Eldritch_Depart.A_FF_Eldritch_Depart"), GCachedEldritchDepartAnim);
+	LoadKeepAnim(TEXT("/FantisFactoryFauna/Creatures/EldritchHorror/Animations/A_FF_Eldritch_PatrolGlide.A_FF_Eldritch_PatrolGlide"), GCachedEldritchPatrolAnim);
+	if (!GCachedEldritchGasDiscMesh.IsValid())
+	{
+		if (UStaticMesh* DiscMesh = LoadObject<UStaticMesh>(
+			nullptr,
+			TEXT("/FantisFactory/Tier05/Meshes/SM_FF_CisternGasLayer.SM_FF_CisternGasLayer")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(DiscMesh);
+			GCachedEldritchGasDiscMesh = DiscMesh;
+		}
+	}
+	if (!GCachedEldritchSparkMoteMesh.IsValid())
+	{
+		if (UStaticMesh* SparkMesh = LoadObject<UStaticMesh>(
+			nullptr,
+			TEXT("/FantisFactory/MAM/VFX/SM_FF_Spell_SparkMote.SM_FF_Spell_SparkMote")))
+		{
+			FFantisFactoryModule::KeepAssetAlive(SparkMesh);
+			GCachedEldritchSparkMoteMesh = SparkMesh;
+		}
+	}
+	return GCachedEldritchHorrorMesh.IsValid();
+}
+
+void HideAllEldritchSloopVfx()
+{
+	GEldritchSky.SloopPuffSpawnAccum = 0.0f;
+	GEldritchSky.SloopSparkSpawnAccum = 0.0f;
+	for (FFantisEldritchSloopPuff& Puff : GEldritchSky.SloopPuffs)
+	{
+		Puff.bActive = false;
+		SetSkyRuneCompVisibility(Puff.Comp.Get(), false);
+	}
+	for (FFantisEldritchSloopSpark& Spark : GEldritchSky.SloopSparks)
+	{
+		Spark.bActive = false;
+		SetSkyRuneCompVisibility(Spark.Comp.Get(), false);
+	}
+	for (int32 i = 0; i < 8; ++i)
+	{
+		SetSkyRuneCompVisibility(GEldritchSky.BodyArcComps[i].Get(), false);
+	}
+}
+
+void HideAllEldritchRiftComps()
+{
+	for (int32 i = 0; i < 2; ++i)
+	{
+		SetSkyRuneCompVisibility(GEldritchSky.RiftVortexComps[i].Get(), false);
+		SetSkyRuneCompVisibility(GEldritchSky.RiftGlassComps[i].Get(), false);
+		SetSkyRuneCompVisibility(GEldritchSky.RiftWaveComps[i].Get(), false);
+	}
+	SetSkyRuneCompVisibility(GEldritchSky.RiftConduitSheathComp.Get(), false);
+	SetSkyRuneCompVisibility(GEldritchSky.RiftConduitHelixComp.Get(), false);
+	for (int32 i = 0; i < 6; ++i)
+	{
+		SetSkyRuneCompVisibility(GEldritchSky.RiftArcComps[i].Get(), false);
+	}
+}
+
+void DestroyEldritchSkyVisuals(bool bClearForcedPatrol)
+{
+	if (UAudioComponent* Audio = GEldritchSky.PresenceAudioComp.Get())
+	{
+		if (IsValid(Audio) && !Audio->IsBeingDestroyed())
+		{
+			Audio->Stop();
+		}
+	}
+	GEldritchSky.PresenceAudioComp.Reset();
+
+	if (UPostProcessComponent* PP = GEldritchSky.SkyMoodPPComp.Get())
+	{
+		if (IsValid(PP) && !PP->IsBeingDestroyed())
+		{
+			PP->bEnabled = false;
+			PP->BlendWeight = 0.0f;
+			PP->DestroyComponent();
+		}
+	}
+	GEldritchSky.SkyMoodPPComp.Reset();
+
+	if (AActor* Host = GEldritchSky.HostActor.Get())
+	{
+		if (IsValid(Host) && !Host->IsActorBeingDestroyed())
+		{
+			Host->Destroy();
+		}
+	}
+	GEldritchSky.HostActor.Reset();
+	GEldritchSky.HorrorMeshComp.Reset();
+	GEldritchSky.HorrorMID.Reset();
+	GEldritchSky.SloopPuffSpawnAccum = 0.0f;
+	GEldritchSky.SloopSparkSpawnAccum = 0.0f;
+	GEldritchSky.SloopPuffs.Reset();
+	GEldritchSky.SloopSparks.Reset();
+	GEldritchSky.SloopSparkBrightMID.Reset();
+	GEldritchSky.SloopSparkDeepMID.Reset();
+	for (int32 i = 0; i < 8; ++i)
+	{
+		GEldritchSky.BodyArcComps[i].Reset();
+		GEldritchSky.BodyArcMIDs[i].Reset();
+	}
+	for (int32 i = 0; i < 3; ++i)
+	{
+		GEldritchSky.VoidMistComps[i].Reset();
+		GEldritchSky.VoidMistMIDs[i].Reset();
+	}
+	for (int32 i = 0; i < 2; ++i)
+	{
+		GEldritchSky.RiftVortexComps[i].Reset();
+		GEldritchSky.RiftVortexMIDs[i].Reset();
+		GEldritchSky.RiftGlassComps[i].Reset();
+		GEldritchSky.RiftGlassMIDs[i].Reset();
+		GEldritchSky.RiftWaveComps[i].Reset();
+		GEldritchSky.RiftWaveMIDs[i].Reset();
+	}
+	GEldritchSky.RiftConduitSheathComp.Reset();
+	GEldritchSky.RiftConduitSheathMID.Reset();
+	GEldritchSky.RiftConduitHelixComp.Reset();
+	GEldritchSky.RiftConduitHelixMID.Reset();
+	for (int32 i = 0; i < 6; ++i)
+	{
+		GEldritchSky.RiftArcComps[i].Reset();
+		GEldritchSky.RiftArcMIDs[i].Reset();
+	}
+	GEldritchSky.bDepartGlideSwitched = false;
+	GEldritchSky.bPatrolAnimStarted = false;
+	GEldritchSky.LastAnimPhase = FantisFactoryCore::EFFEldritchEpiloguePhase::Hidden;
+	if (bClearForcedPatrol)
+	{
+		GEldritchSky.bForcedPatrol = false;
+	}
+}
+
+void TickEldritchSloopParticles(UWorld* World, USkeletalMeshComponent* Skel, float Dt, float TimeSec, bool bIsPatrol)
+{
+	if (!IsValid(World) || !IsValid(Skel))
+	{
+		return;
+	}
+
+	const FVector SkelLoc = Skel->GetComponentLocation();
+	FVector CamLoc = SkelLoc + FVector(0.0, 0.0, -50000.0);
+	if (APlayerController* PC = World->GetFirstPlayerController())
+	{
+		if (IsValid(PC->PlayerCameraManager))
+		{
+			CamLoc = PC->PlayerCameraManager->GetCameraLocation();
+		}
+		else if (APawn* Pawn = PC->GetPawn())
+		{
+			CamLoc = Pawn->GetActorLocation();
+		}
+	}
+
+	static const FName kSloopSpawnBones[] = {
+		FName(TEXT("chest")),
+		FName(TEXT("head")),
+		FName(TEXT("crown_tip")),
+		FName(TEXT("spine_02")),
+		FName(TEXT("pelvis")),
+		FName(TEXT("wing_02_L")),
+		FName(TEXT("wing_04_L")),
+		FName(TEXT("wing_06_L")),
+		FName(TEXT("wing_02_R")),
+		FName(TEXT("wing_04_R")),
+		FName(TEXT("wing_06_R")),
+		FName(TEXT("arm_lower_L")),
+		FName(TEXT("arm_lower_R")),
+	};
+	constexpr int32 kNumSpawnBones = UE_ARRAY_COUNT(kSloopSpawnBones);
+
+	auto ResolveBoneWorldLoc = [&](FName BoneName) -> FVector
+	{
+		if (Skel->GetBoneIndex(BoneName) != INDEX_NONE)
+		{
+			return Skel->GetBoneLocation(BoneName, EBoneSpaces::WorldSpace);
+		}
+		return SkelLoc;
+	};
+
+	// Layer A: Pooled camera-facing volumetric Somersloop flame/plasma wisps (M_FF_CisternGas)
+	if (GEldritchSky.SloopPuffs.Num() > 0)
+	{
+		const float PuffRate = bIsPatrol ? 4.5f : 11.0f;
+		GEldritchSky.SloopPuffSpawnAccum += Dt * PuffRate;
+		while (GEldritchSky.SloopPuffSpawnAccum >= 1.0f)
+		{
+			GEldritchSky.SloopPuffSpawnAccum -= 1.0f;
+			FFantisEldritchSloopPuff* FreePuff = nullptr;
+			for (FFantisEldritchSloopPuff& Candidate : GEldritchSky.SloopPuffs)
+			{
+				if (!Candidate.bActive)
+				{
+					FreePuff = &Candidate;
+					break;
+				}
+			}
+			if (!FreePuff)
+			{
+				break;
+			}
+			const FName BoneName = kSloopSpawnBones[FMath::RandHelper(kNumSpawnBones)];
+			const FVector Anchor = ResolveBoneWorldLoc(BoneName);
+			FreePuff->bActive = true;
+			FreePuff->Age = 0.0f;
+			FreePuff->Lifetime = FMath::FRandRange(1.8f, 2.7f);
+			FreePuff->StartScale = FMath::FRandRange(20.0f, 30.0f);
+			FreePuff->EndScale = FMath::FRandRange(48.0f, 74.0f);
+			FreePuff->RollDeg = FMath::FRandRange(0.0f, 360.0f);
+			FreePuff->RollRate = FMath::FRandRange(-42.0f, 42.0f);
+			FreePuff->WorldPos = Anchor + FVector(
+				FMath::FRandRange(-2500.0, 2500.0),
+				FMath::FRandRange(-2500.0, 2500.0),
+				FMath::FRandRange(-1500.0, 1500.0));
+			FreePuff->WorldVel = FVector(
+				FMath::FRandRange(-1800.0, 1800.0),
+				FMath::FRandRange(-1800.0, 1800.0),
+				FMath::FRandRange(3500.0, 6800.0));
+		}
+
+		for (FFantisEldritchSloopPuff& Puff : GEldritchSky.SloopPuffs)
+		{
+			if (!Puff.bActive)
+			{
+				continue;
+			}
+			Puff.Age += Dt;
+			if (Puff.Age >= Puff.Lifetime)
+			{
+				Puff.bActive = false;
+				SetSkyRuneCompVisibility(Puff.Comp.Get(), false);
+				continue;
+			}
+			Puff.WorldPos += Puff.WorldVel * Dt;
+			Puff.RollDeg += Puff.RollRate * Dt;
+			const float u = FMath::Clamp(Puff.Age / Puff.Lifetime, 0.0f, 1.0f);
+			const float CurScale = FMath::Lerp(Puff.StartScale, Puff.EndScale, FMath::Pow(u, 0.78f));
+
+			FLinearColor PuffCol;
+			float PuffDensity = 0.0f;
+			float PuffEmissive = 0.0f;
+			if (u < 0.25f)
+			{
+				const float a = u / 0.25f;
+				PuffCol = FMath::Lerp(FLinearColor(0.85f, 0.004f, 0.010f, 1.0f), FLinearColor(0.52f, 0.002f, 0.016f, 1.0f), a);
+				PuffDensity = FMath::Lerp(0.25f, 0.85f, a);
+				PuffEmissive = FantisFactoryCore::ComputePhotosensitiveEmissive(2.4f, 1.2f, GPhotosensitiveModeEnabled);
+			}
+			else if (u < 0.72f)
+			{
+				const float a = (u - 0.25f) / 0.47f;
+				PuffCol = FMath::Lerp(FLinearColor(0.52f, 0.002f, 0.016f, 1.0f), FLinearColor(0.22f, 0.001f, 0.012f, 1.0f), a);
+				PuffDensity = FMath::Lerp(0.85f, 0.55f, a);
+				PuffEmissive = FantisFactoryCore::ComputePhotosensitiveEmissive(FMath::Lerp(2.4f, 1.2f, a), 1.0f, GPhotosensitiveModeEnabled);
+			}
+			else
+			{
+				const float a = (u - 0.72f) / 0.28f;
+				PuffCol = FLinearColor(0.14f, 0.001f, 0.008f, 1.0f);
+				PuffDensity = FMath::Lerp(0.55f, 0.0f, a * a);
+				PuffEmissive = FantisFactoryCore::ComputePhotosensitiveEmissive(FMath::Lerp(1.2f, 0.0f, a), 0.8f, GPhotosensitiveModeEnabled);
+			}
+
+			if (UStaticMeshComponent* Comp = Puff.Comp.Get())
+			{
+				SetSkyRuneCompVisibility(Comp, true);
+				FVector ToCam = (CamLoc - Puff.WorldPos).GetSafeNormal();
+				if (ToCam.IsNearlyZero())
+				{
+					ToCam = FVector::DownVector;
+				}
+				const FQuat BillQuat = FRotationMatrix::MakeFromZ(ToCam).ToQuat()
+					* FQuat(FVector::UpVector, FMath::DegreesToRadians(Puff.RollDeg));
+				Comp->SetWorldLocationAndRotation(Puff.WorldPos, BillQuat.Rotator());
+				Comp->SetWorldScale3D(FVector(CurScale, CurScale, CurScale));
+			}
+			if (UMaterialInstanceDynamic* MID = Puff.MID.Get())
+			{
+				MID->SetVectorParameterValue(FName(TEXT("GasColor")), PuffCol);
+				MID->SetScalarParameterValue(FName(TEXT("GasDensity")), PuffDensity);
+				MID->SetScalarParameterValue(FName(TEXT("GasEmissive")), PuffEmissive);
+			}
+		}
+	}
+
+	// Layer B: Pooled rising / spiraling glowing Somersloop spark motes (hidden in Photosensitive Mode)
+	if (GEldritchSky.SloopSparks.Num() > 0)
+	{
+		if (GPhotosensitiveModeEnabled)
+		{
+			GEldritchSky.SloopSparkSpawnAccum = 0.0f;
+			for (FFantisEldritchSloopSpark& Spark : GEldritchSky.SloopSparks)
+			{
+				if (Spark.bActive)
+				{
+					Spark.bActive = false;
+					SetSkyRuneCompVisibility(Spark.Comp.Get(), false);
+				}
+			}
+		}
+		else
+		{
+			const float SparkRate = bIsPatrol ? 10.0f : 22.0f;
+			GEldritchSky.SloopSparkSpawnAccum += Dt * SparkRate;
+			while (GEldritchSky.SloopSparkSpawnAccum >= 1.0f)
+			{
+				GEldritchSky.SloopSparkSpawnAccum -= 1.0f;
+				FFantisEldritchSloopSpark* FreeSpark = nullptr;
+				for (FFantisEldritchSloopSpark& Candidate : GEldritchSky.SloopSparks)
+				{
+					if (!Candidate.bActive)
+					{
+						FreeSpark = &Candidate;
+						break;
+					}
+				}
+				if (!FreeSpark)
+				{
+					break;
+				}
+				const FName BoneName = kSloopSpawnBones[FMath::RandHelper(kNumSpawnBones)];
+				const FVector Anchor = ResolveBoneWorldLoc(BoneName);
+				FreeSpark->bActive = true;
+				FreeSpark->Age = 0.0f;
+				FreeSpark->Lifetime = FMath::FRandRange(1.3f, 2.2f);
+				FreeSpark->BaseScale = FMath::FRandRange(55.0f, 115.0f);
+				FreeSpark->SwirlPhase = FMath::FRandRange(0.0f, 2.0f * PI);
+				FreeSpark->SwirlSpeed = FMath::FRandRange(2.5f, 4.5f);
+				FreeSpark->WorldPos = Anchor + FVector(
+					FMath::FRandRange(-2000.0, 2000.0),
+					FMath::FRandRange(-2000.0, 2000.0),
+					FMath::FRandRange(-2000.0, 2000.0));
+				FreeSpark->WorldVel = FVector(
+					FMath::FRandRange(-2800.0, 2800.0),
+					FMath::FRandRange(-2800.0, 2800.0),
+					FMath::FRandRange(5500.0, 11500.0));
+			}
+
+			for (FFantisEldritchSloopSpark& Spark : GEldritchSky.SloopSparks)
+			{
+				if (!Spark.bActive)
+				{
+					continue;
+				}
+				Spark.Age += Dt;
+				if (Spark.Age >= Spark.Lifetime)
+				{
+					Spark.bActive = false;
+					SetSkyRuneCompVisibility(Spark.Comp.Get(), false);
+					continue;
+				}
+				const float SwirlAngle = Spark.SwirlPhase + Spark.Age * Spark.SwirlSpeed;
+				const FVector SwirlVel(FMath::Cos(SwirlAngle) * 2800.0, FMath::Sin(SwirlAngle) * 2800.0, 0.0);
+				const FVector StepVel = Spark.WorldVel + SwirlVel;
+				Spark.WorldPos += StepVel * Dt;
+
+				const float u = FMath::Clamp(Spark.Age / Spark.Lifetime, 0.0f, 1.0f);
+				const float Env = FMath::Sin(u * PI);
+				if (UStaticMeshComponent* Comp = Spark.Comp.Get())
+				{
+					SetSkyRuneCompVisibility(Comp, true);
+					const FVector VelDir = StepVel.GetSafeNormal();
+					const FRotator StreakRot = FRotationMatrix::MakeFromZ(VelDir.IsNearlyZero() ? FVector::UpVector : VelDir).Rotator();
+					Comp->SetWorldLocationAndRotation(Spark.WorldPos, StreakRot);
+					Comp->SetWorldScale3D(FVector(
+						Spark.BaseScale * Env,
+						Spark.BaseScale * Env,
+						Spark.BaseScale * 3.2f * Env));
+				}
+			}
+		}
+	}
+
+	// Layer C: 8 crackling Somersloop body-surface lightning tendrils bridging live wings, crown & arms (hidden in Photosensitive Mode)
+	static const TPair<FName, FName> kBodyArcPairs[8] = {
+		{ FName(TEXT("chest")), FName(TEXT("wing_03_L")) },
+		{ FName(TEXT("wing_03_L")), FName(TEXT("wing_06_L")) },
+		{ FName(TEXT("chest")), FName(TEXT("wing_03_R")) },
+		{ FName(TEXT("wing_03_R")), FName(TEXT("wing_06_R")) },
+		{ FName(TEXT("chest")), FName(TEXT("crown_tip")) },
+		{ FName(TEXT("head")), FName(TEXT("arm_lower_L")) },
+		{ FName(TEXT("head")), FName(TEXT("arm_lower_R")) },
+		{ FName(TEXT("spine_02")), FName(TEXT("pelvis")) },
+	};
+	for (int32 i = 0; i < 8; ++i)
+	{
+		UStaticMeshComponent* Arc = GEldritchSky.BodyArcComps[i].Get();
+		if (!IsValid(Arc))
+		{
+			continue;
+		}
+		if (GPhotosensitiveModeEnabled)
+		{
+			SetSkyRuneCompVisibility(Arc, false);
+			continue;
+		}
+		const float Pulse = FMath::Sin(TimeSec * (7.5f + i * 2.3f) + i * 1.9f);
+		const bool bArcVis = (Pulse > -0.10f);
+		SetSkyRuneCompVisibility(Arc, bArcVis);
+		if (bArcVis)
+		{
+			const FVector PosA = ResolveBoneWorldLoc(kBodyArcPairs[i].Key);
+			const FVector PosB = ResolveBoneWorldLoc(kBodyArcPairs[i].Value);
+			const FVector Delta = PosB - PosA;
+			const double Dist = Delta.Size();
+			const FVector Dir = (Dist > 10.0) ? (Delta / Dist) : FVector::UpVector;
+			const float JitterRoll = FMath::Fmod(TimeSec * 90.0f + i * 47.0f, 360.0f);
+			const FQuat ArcQuat = FRotationMatrix::MakeFromZ(Dir).ToQuat()
+				* FQuat(FVector::UpVector, FMath::DegreesToRadians(JitterRoll));
+			const float ArcLen = FMath::Clamp(static_cast<float>(Dist / 38.0), 110.0f, 260.0f);
+			const float ArcWidth = ArcLen * 0.72f;
+			Arc->SetWorldLocationAndRotation(0.5 * (PosA + PosB), ArcQuat.Rotator());
+			Arc->SetWorldScale3D(FVector(ArcWidth, ArcWidth, ArcLen));
+		}
+	}
+}
+
+bool EnsureEldritchHostSpawned(UWorld* World)
+{
+	if (!IsValid(World) || !World->IsGameWorld() || World->bIsTearingDown)
+	{
+		return false;
+	}
+	if (GEldritchSky.HostActor.IsValid() && GEldritchSky.HorrorMeshComp.IsValid() && GEldritchSky.HostActor->GetWorld() == World)
+	{
+		return true;
+	}
+	DestroyEldritchSkyVisuals(false);
+	if (!EnsureEldritchHorrorAssetsLoaded())
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("FFantisVisualPatcher: SK_FF_EldritchHorror failed to load from FantisFactoryFauna."));
+		return false;
+	}
+
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.ObjectFlags = RF_Transient;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AActor* Host = World->SpawnActor<AActor>(AActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
+	if (!IsValid(Host))
+	{
+		return false;
+	}
+	Host->SetReplicates(false);
+	Host->SetActorEnableCollision(false);
+
+	USceneComponent* Root = NewObject<USceneComponent>(Host, TEXT("FF_Eldritch_Root"), RF_Transient);
+	Host->SetRootComponent(Root);
+	Root->RegisterComponent();
+
+	USkeletalMeshComponent* Skel = NewObject<USkeletalMeshComponent>(Host, TEXT("FF_Eldritch_Mesh"), RF_Transient);
+	Skel->SetSkeletalMesh(GCachedEldritchHorrorMesh.Get());
+	Skel->bNeverDistanceCull = true;
+	Skel->SetBoundsScale(10.0f);
+	Skel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Skel->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+	Skel->SetGenerateOverlapEvents(false);
+	Skel->SetCastShadow(false);
+	Skel->bCastStaticShadow = false;
+	Skel->bAffectDistanceFieldLighting = false;
+	Skel->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	Skel->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+	if (UMaterialInterface* BaseMat = GCachedEldritchHorrorMat.Get())
+	{
+		UMaterialInstanceDynamic* MID = Skel->CreateAndSetMaterialInstanceDynamicFromMaterial(0, BaseMat);
+		if (IsValid(MID))
+		{
+			// Controlled deep blood-crimson veins without ACES white-bloom blowout
+			MID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), FLinearColor(0.88f, 0.012f, 0.025f, 1.0f));
+			MID->SetScalarParameterValue(FName(TEXT("EmissiveIntensity")), 2.1f);
+			MID->SetScalarParameterValue(FName(TEXT("GlowIntensity")), 1.0f);
+			MID->SetScalarParameterValue(FName(TEXT("PassiveGlowAmount")), 0.75f);
+		}
+		GEldritchSky.HorrorMID = MID;
+	}
+	Skel->SetupAttachment(Root);
+	Skel->RegisterComponent();
+
+	auto ApplyAllSlotsMID = [](UStaticMeshComponent* Comp, UMaterialInterface* BaseMat) -> UMaterialInstanceDynamic*
+	{
+		if (!IsValid(Comp) || !IsValid(BaseMat))
+		{
+			return nullptr;
+		}
+		UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(BaseMat, Comp);
+		if (!IsValid(MID))
+		{
+			return nullptr;
+		}
+		const int32 NumSlots = FMath::Max(1, Comp->GetNumMaterials());
+		for (int32 SlotIdx = 0; SlotIdx < NumSlots; ++SlotIdx)
+		{
+			Comp->SetMaterial(SlotIdx, MID);
+		}
+		return MID;
+	};
+
+	// Layer A: 24 pooled sky-scale volumetric Somersloop flame/plasma wisps (SM_FF_CisternGasLayer + M_FF_CisternGas)
+	if (GCachedEldritchGasDiscMesh.IsValid() && GCachedCisternGasMat.IsValid())
+	{
+		constexpr int32 kEldritchPuffPoolSize = 24;
+		GEldritchSky.SloopPuffs.Reserve(kEldritchPuffPoolSize);
+		for (int32 i = 0; i < kEldritchPuffPoolSize; ++i)
+		{
+			FFantisEldritchSloopPuff Puff;
+			const FName PuffName(*FString::Printf(TEXT("FF_Eldritch_SloopPuff_%02d"), i));
+			if (UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(Host, PuffName, RF_Transient))
+			{
+				Comp->SetStaticMesh(GCachedEldritchGasDiscMesh.Get());
+				Comp->SetMobility(EComponentMobility::Movable);
+				Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Comp->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+				Comp->SetGenerateOverlapEvents(false);
+				Comp->SetCastShadow(false);
+				Comp->bCastStaticShadow = false;
+				Comp->bReceivesDecals = false;
+				Comp->bAffectDistanceFieldLighting = false;
+				Comp->bNeverDistanceCull = true;
+				Comp->SetBoundsScale(100.0f);
+				Comp->SetUsingAbsoluteLocation(true);
+				Comp->SetUsingAbsoluteRotation(true);
+				Comp->SetUsingAbsoluteScale(true);
+				Comp->SetVisibility(false, false);
+				Comp->SetHiddenInGame(true, false);
+				if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(GCachedCisternGasMat.Get(), Comp))
+				{
+					MID->SetScalarParameterValue(FName(TEXT("LayerOffset")), FMath::FRandRange(0.0f, 14.0f));
+					MID->SetScalarParameterValue(FName(TEXT("GasSpeed")), FMath::FRandRange(1.8f, 2.8f));
+					MID->SetScalarParameterValue(FName(TEXT("GasDensity")), 0.0f);
+					MID->SetScalarParameterValue(FName(TEXT("GasEmissive")), 0.0f);
+					Comp->SetMaterial(0, MID);
+					Puff.MID = MID;
+				}
+				Comp->SetupAttachment(Root);
+				Comp->RegisterComponent();
+				Puff.Comp = Comp;
+			}
+			GEldritchSky.SloopPuffs.Add(MoveTemp(Puff));
+		}
+	}
+
+	// Layer B: 44 pooled rising/spiraling glowing Somersloop spark motes (SM_FF_Spell_SparkMote + M_FF_EmberGlow)
+	UMaterialInterface* BaseEmberMat = GCachedRubyBerryGlowMat.IsValid()
+		? GCachedRubyBerryGlowMat.Get()
+		: (GCachedStarlightGlowMat.IsValid() ? GCachedStarlightGlowMat.Get() : GCachedAstralVioletGlowMat.Get());
+	if (GCachedEldritchSparkMoteMesh.IsValid() && IsValid(BaseEmberMat))
+	{
+		UMaterialInstanceDynamic* BrightMID = UMaterialInstanceDynamic::Create(BaseEmberMat, Host);
+		if (IsValid(BrightMID))
+		{
+			BrightMID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), FLinearColor(1.00f, 0.03f, 0.01f, 1.0f));
+			BrightMID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), 4.2f);
+			GEldritchSky.SloopSparkBrightMID = BrightMID;
+		}
+		UMaterialInstanceDynamic* DeepMID = UMaterialInstanceDynamic::Create(BaseEmberMat, Host);
+		if (IsValid(DeepMID))
+		{
+			DeepMID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), FLinearColor(0.68f, 0.002f, 0.025f, 1.0f));
+			DeepMID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), 3.0f);
+			GEldritchSky.SloopSparkDeepMID = DeepMID;
+		}
+		constexpr int32 kEldritchSparkPoolSize = 44;
+		GEldritchSky.SloopSparks.Reserve(kEldritchSparkPoolSize);
+		for (int32 i = 0; i < kEldritchSparkPoolSize; ++i)
+		{
+			FFantisEldritchSloopSpark Spark;
+			const FName SparkName(*FString::Printf(TEXT("FF_Eldritch_SloopSpark_%02d"), i));
+			if (UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(Host, SparkName, RF_Transient))
+			{
+				Comp->SetStaticMesh(GCachedEldritchSparkMoteMesh.Get());
+				Comp->SetMobility(EComponentMobility::Movable);
+				Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Comp->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+				Comp->SetGenerateOverlapEvents(false);
+				Comp->SetCastShadow(false);
+				Comp->bCastStaticShadow = false;
+				Comp->bReceivesDecals = false;
+				Comp->bAffectDistanceFieldLighting = false;
+				Comp->bNeverDistanceCull = true;
+				Comp->SetBoundsScale(100.0f);
+				Comp->SetUsingAbsoluteLocation(true);
+				Comp->SetUsingAbsoluteRotation(true);
+				Comp->SetUsingAbsoluteScale(true);
+				Comp->SetVisibility(false, false);
+				Comp->SetHiddenInGame(true, false);
+				UMaterialInstanceDynamic* UseMID = (i % 2 == 0) ? BrightMID : DeepMID;
+				if (IsValid(UseMID))
+				{
+					Comp->SetMaterial(0, UseMID);
+				}
+				Comp->SetupAttachment(Root);
+				Comp->RegisterComponent();
+				Spark.Comp = Comp;
+			}
+			GEldritchSky.SloopSparks.Add(MoveTemp(Spark));
+		}
+	}
+
+	// Layer C: 8 crackling Somersloop body-surface lightning tendrils (SM_FF_MonolithLightningArc)
+	if (GCachedMonolithLightningArcMesh.IsValid() && IsValid(BaseEmberMat))
+	{
+		for (int32 i = 0; i < 8; ++i)
+		{
+			if (UStaticMeshComponent* ArcComp = SpawnFarVfxMeshComp(Host, Root, TEXT("FF_Eldritch_BodyArc"), GCachedMonolithLightningArcMesh.Get(), 20, false))
+			{
+				ArcComp->SetUsingAbsoluteLocation(true);
+				ArcComp->SetUsingAbsoluteRotation(true);
+				ArcComp->SetUsingAbsoluteScale(true);
+				UMaterialInstanceDynamic* ArcMID = ApplyAllSlotsMID(ArcComp, BaseEmberMat);
+				if (IsValid(ArcMID))
+				{
+					const FLinearColor ArcCol = (i % 2 == 0)
+						? FLinearColor(0.95f, 0.005f, 0.005f, 1.0f)
+						: FLinearColor(0.62f, 0.002f, 0.018f, 1.0f);
+					ArcMID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), ArcCol);
+					ArcMID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), (i % 2 == 0) ? 3.0f : 2.4f);
+				}
+				GEldritchSky.BodyArcComps[i] = ArcComp;
+				GEldritchSky.BodyArcMIDs[i] = ArcMID;
+			}
+		}
+	}
+
+	// Attach 3 subtle dark blood-crimson trailing wisps strictly behind/dorsal to the tail & outer wingtips
+	UStaticMesh* MistMesh = GCachedSkyRuneStage4VortexMesh.IsValid()
+		? GCachedSkyRuneStage4VortexMesh.Get()
+		: GCachedBifrostShockwaveMesh.Get();
+	if (IsValid(MistMesh) && GCachedCisternGasMat.IsValid())
+	{
+		static const FVector MistOffsets[3] = {
+			FVector(-360.0, 0.0, 45.0),
+			FVector(-260.0, 380.0, 35.0),
+			FVector(-260.0, -380.0, 35.0),
+		};
+		for (int32 i = 0; i < 3; ++i)
+		{
+			if (UStaticMeshComponent* MistComp = SpawnFarVfxMeshComp(Host, Skel, TEXT("FF_Eldritch_VoidMist"), MistMesh, 5, false))
+			{
+				MistComp->SetRelativeLocation(MistOffsets[i]);
+				MistComp->SetRelativeScale3D(FVector(0.28f, 0.28f, 0.22f));
+				UMaterialInstanceDynamic* MistMID = MistComp->CreateAndSetMaterialInstanceDynamicFromMaterial(0, GCachedCisternGasMat.Get());
+				if (IsValid(MistMID))
+				{
+					MistMID->SetVectorParameterValue(FName(TEXT("GasColor")), FLinearColor(0.28f, 0.0f, 0.0f, 1.0f));
+					MistMID->SetScalarParameterValue(FName(TEXT("GasDensity")), 0.16f);
+					MistMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), 0.35f);
+					MistMID->SetScalarParameterValue(FName(TEXT("GasEmissive")), 1.05f);
+				}
+				GEldritchSky.VoidMistComps[i] = MistComp;
+				GEldritchSky.VoidMistMIDs[i] = MistMID;
+			}
+		}
+	}
+
+	// Layered Lower-Sky Deep Blood-Crimson Distortion Rift (pure R, G=0, B=0 below ACES desaturation knee)
+	if (GCachedSkyRuneStage4VortexMesh.IsValid() && GCachedCisternGasMat.IsValid())
+	{
+		static const FLinearColor VortexColors[2] = {
+			FLinearColor(0.48f, 0.0f, 0.0f, 1.0f),
+			FLinearColor(0.22f, 0.0f, 0.0f, 1.0f),
+		};
+		for (int32 i = 0; i < 2; ++i)
+		{
+			if (UStaticMeshComponent* VortexComp = SpawnFarVfxMeshComp(Host, Root, TEXT("FF_Eldritch_RiftVortex"), GCachedSkyRuneStage4VortexMesh.Get(), 8 + i, false))
+			{
+				UMaterialInstanceDynamic* VortexMID = ApplyAllSlotsMID(VortexComp, GCachedCisternGasMat.Get());
+				if (IsValid(VortexMID))
+				{
+					VortexMID->SetVectorParameterValue(FName(TEXT("GasColor")), VortexColors[i]);
+					VortexMID->SetScalarParameterValue(FName(TEXT("GasDensity")), 0.90f);
+					VortexMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), (i == 0) ? 1.65f : 1.25f);
+					VortexMID->SetScalarParameterValue(FName(TEXT("GasEmissive")), 1.55f);
+				}
+				GEldritchSky.RiftVortexComps[i] = VortexComp;
+				GEldritchSky.RiftVortexMIDs[i] = VortexMID;
+			}
+		}
+	}
+
+	UStaticMesh* RiftGlassMesh = GCachedSkyPortalEventHorizonMesh.IsValid()
+		? GCachedSkyPortalEventHorizonMesh.Get()
+		: GCachedBifrostShockwaveMesh.Get();
+	if (IsValid(RiftGlassMesh) && GCachedClearCisternGlassMat.IsValid())
+	{
+		static const FLinearColor GlassColors[2] = {
+			FLinearColor(0.72f, 0.0f, 0.0f, 1.0f),
+			FLinearColor(0.42f, 0.0f, 0.0f, 1.0f),
+		};
+		for (int32 i = 0; i < 2; ++i)
+		{
+			if (UStaticMeshComponent* GlassComp = SpawnFarVfxMeshComp(Host, Root, TEXT("FF_Eldritch_RiftGlass"), RiftGlassMesh, 12 + i, false))
+			{
+				UMaterialInstanceDynamic* GlassMID = ApplyAllSlotsMID(GlassComp, GCachedClearCisternGlassMat.Get());
+				if (IsValid(GlassMID))
+				{
+					GlassMID->SetVectorParameterValue(FName(TEXT("GlassColor")), GlassColors[i]);
+					GlassMID->SetScalarParameterValue(FName(TEXT("EdgeGlow")), 2.1f);
+					GlassMID->SetScalarParameterValue(FName(TEXT("EdgeOpacity")), 0.85f);
+					GlassMID->SetScalarParameterValue(FName(TEXT("CenterOpacity")), 0.22f);
+				}
+				GEldritchSky.RiftGlassComps[i] = GlassComp;
+				GEldritchSky.RiftGlassMIDs[i] = GlassMID;
+			}
+		}
+	}
+
+	if (GCachedBifrostShockwaveMesh.IsValid() && GCachedClearCisternGlassMat.IsValid())
+	{
+		for (int32 i = 0; i < 2; ++i)
+		{
+			if (UStaticMeshComponent* WaveComp = SpawnFarVfxMeshComp(Host, Root, TEXT("FF_Eldritch_RiftWave"), GCachedBifrostShockwaveMesh.Get(), 14 + i, false))
+			{
+				UMaterialInstanceDynamic* WaveMID = ApplyAllSlotsMID(WaveComp, GCachedClearCisternGlassMat.Get());
+				if (IsValid(WaveMID))
+				{
+					WaveMID->SetVectorParameterValue(FName(TEXT("GlassColor")), (i == 0) ? FLinearColor(0.80f, 0.0f, 0.0f, 1.0f) : FLinearColor(0.46f, 0.0f, 0.0f, 1.0f));
+					WaveMID->SetScalarParameterValue(FName(TEXT("EdgeGlow")), 2.0f);
+					WaveMID->SetScalarParameterValue(FName(TEXT("EdgeOpacity")), 0.72f);
+					WaveMID->SetScalarParameterValue(FName(TEXT("CenterOpacity")), 0.06f);
+				}
+				GEldritchSky.RiftWaveComps[i] = WaveComp;
+				GEldritchSky.RiftWaveMIDs[i] = WaveMID;
+			}
+		}
+	}
+
+	if (GCachedBifrostSheathMesh.IsValid() && GCachedClearCisternGlassMat.IsValid())
+	{
+		if (UStaticMeshComponent* SheathComp = SpawnFarVfxMeshComp(Host, Root, TEXT("FF_Eldritch_RiftSheath"), GCachedBifrostSheathMesh.Get(), 6, false))
+		{
+			UMaterialInstanceDynamic* SheathMID = ApplyAllSlotsMID(SheathComp, GCachedClearCisternGlassMat.Get());
+			if (IsValid(SheathMID))
+			{
+				SheathMID->SetVectorParameterValue(FName(TEXT("GlassColor")), FLinearColor(0.58f, 0.0f, 0.0f, 1.0f));
+				SheathMID->SetScalarParameterValue(FName(TEXT("EdgeGlow")), 1.7f);
+				SheathMID->SetScalarParameterValue(FName(TEXT("EdgeOpacity")), 0.44f);
+				SheathMID->SetScalarParameterValue(FName(TEXT("CenterOpacity")), 0.08f);
+			}
+			GEldritchSky.RiftConduitSheathComp = SheathComp;
+			GEldritchSky.RiftConduitSheathMID = SheathMID;
+		}
+	}
+
+	if (GCachedBifrostHelixAMesh.IsValid() && IsValid(BaseEmberMat))
+	{
+		if (UStaticMeshComponent* HelixComp = SpawnFarVfxMeshComp(Host, Root, TEXT("FF_Eldritch_RiftHelix"), GCachedBifrostHelixAMesh.Get(), 7, false))
+		{
+			UMaterialInstanceDynamic* HelixMID = ApplyAllSlotsMID(HelixComp, BaseEmberMat);
+			if (IsValid(HelixMID))
+			{
+				HelixMID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), FLinearColor(0.74f, 0.0f, 0.0f, 1.0f));
+				HelixMID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), 1.8f);
+			}
+			GEldritchSky.RiftConduitHelixComp = HelixComp;
+			GEldritchSky.RiftConduitHelixMID = HelixMID;
+		}
+	}
+
+	// Attach 6 deep blood-crimson rift lightning arcs around the lower distortion rim (hidden in Photosensitive Mode)
+	if (GCachedMonolithLightningArcMesh.IsValid() && IsValid(BaseEmberMat))
+	{
+		for (int32 i = 0; i < 6; ++i)
+		{
+			if (UStaticMeshComponent* ArcComp = SpawnFarVfxMeshComp(Host, Root, TEXT("FF_Eldritch_RiftArc"), GCachedMonolithLightningArcMesh.Get(), 22, false))
+			{
+				UMaterialInstanceDynamic* ArcMID = ApplyAllSlotsMID(ArcComp, BaseEmberMat);
+				if (IsValid(ArcMID))
+				{
+					const FLinearColor ArcBloodCol = (i % 2 == 0)
+						? FLinearColor(0.92f, 0.0f, 0.0f, 1.0f)
+						: FLinearColor(0.58f, 0.0f, 0.0f, 1.0f);
+					ArcMID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), ArcBloodCol);
+					ArcMID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), (i % 2 == 0) ? 2.4f : 1.8f);
+				}
+				GEldritchSky.RiftArcComps[i] = ArcComp;
+				GEldritchSky.RiftArcMIDs[i] = ArcMID;
+			}
+		}
+	}
+
+	// Temporary deep blood-crimson sky-mood post-process (crushes blue/green sky scatter into ominous blood red; 0 in Photosensitive Mode)
+	UPostProcessComponent* PPComp = NewObject<UPostProcessComponent>(Host, TEXT("FF_Eldritch_SkyMoodPP"), RF_Transient);
+	PPComp->bUnbound = true;
+	PPComp->Priority = 15.0f;
+	PPComp->BlendWeight = 0.0f;
+	PPComp->bEnabled = false;
+	PPComp->Settings.bOverride_ColorSaturation = true;
+	PPComp->Settings.ColorSaturation = FVector4(1.30f, 0.72f, 0.56f, 1.0f);
+	PPComp->Settings.bOverride_SceneColorTint = true;
+	PPComp->Settings.SceneColorTint = FLinearColor(1.22f, 0.24f, 0.14f, 1.0f);
+	PPComp->Settings.bOverride_ColorGain = true;
+	PPComp->Settings.ColorGain = FVector4(1.08f, 0.56f, 0.44f, 1.0f);
+	PPComp->Settings.bOverride_VignetteIntensity = true;
+	PPComp->Settings.VignetteIntensity = 0.68f;
+	PPComp->SetupAttachment(Root);
+	PPComp->RegisterComponent();
+
+	GEldritchSky.World = World;
+	GEldritchSky.HostActor = Host;
+	GEldritchSky.HorrorMeshComp = Skel;
+	GEldritchSky.SkyMoodPPComp = PPComp;
+	return true;
+}
+
+FVector ResolveOverheadPortalWorldLoc(UWorld* World)
+{
+	if (IsValid(World))
+	{
+		for (TActorIterator<AFGProjectAssembly> It(World); It; ++It)
+		{
+			if (IsValid(*It))
+			{
+				return (*It)->GetActorLocation() + FVector(0.0, 0.0, 105000.0);
+			}
+		}
+	}
+	return FVector(50000.0, 0.0, 2450000.0);
+}
+
+FVector ResolveSpireAnchorWorldLoc(UWorld* World, bool bIsTestRun, float& OutFacingYawDeg)
+{
+	FVector PlayerLoc(50000.0, 0.0, 0.0);
+	FVector PlayerFwd2D(1.0, 0.0, 0.0);
+	bool bHasPlayer = false;
+	if (IsValid(World))
+	{
+		if (APlayerController* PC = World->GetFirstPlayerController())
+		{
+			if (APawn* Pawn = PC->GetPawn())
+			{
+				PlayerLoc = Pawn->GetActorLocation();
+				const FRotator CtrlRot = PC->GetControlRotation();
+				FVector Fwd = FRotator(0.0f, CtrlRot.Yaw, 0.0f).Vector().GetSafeNormal2D();
+				if (!Fwd.IsNearlyZero())
+				{
+					PlayerFwd2D = Fwd;
+				}
+				bHasPlayer = true;
+			}
+		}
+
+		AFGBuildableSpaceElevator* NearestElev = nullptr;
+		double BestDistSq = TNumericLimits<double>::Max();
+		for (TActorIterator<AFGBuildableSpaceElevator> It(World); It; ++It)
+		{
+			if (IsValid(*It) && !(*It)->IsActorBeingDestroyed())
+			{
+				const double DistSq = FVector::DistSquared2D(PlayerLoc, (*It)->GetActorLocation());
+				if (DistSq < BestDistSq)
+				{
+					BestDistSq = DistSq;
+					NearestElev = *It;
+				}
+			}
+		}
+
+		const double kMaxTestSpireDistCm = 250000.0; // 2.5 km for console tests; real launches always use the player's Spire
+		if (IsValid(NearestElev) && (!bIsTestRun || !bHasPlayer || BestDistSq <= (kMaxTestSpireDistCm * kMaxTestSpireDistCm)))
+		{
+			const FVector SpireCrown = NearestElev->GetActorLocation()
+				+ FVector(0.0, 0.0, static_cast<double>(FantisFactoryCore::ComputeSpireCrownHeightCm(5)));
+			if (bHasPlayer)
+			{
+				const FVector ToPlayer = PlayerLoc - SpireCrown;
+				if (ToPlayer.Size2D() > 100.0)
+				{
+					OutFacingYawDeg = static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(ToPlayer.Y, ToPlayer.X)));
+				}
+			}
+			return SpireCrown;
+		}
+	}
+
+	// Fallback when no Spire is built or nearby during ff.TestEldritch: anchor 600 m ahead of the player
+	const FVector Anchor = PlayerLoc + PlayerFwd2D * 60000.0 + FVector(0.0, 0.0, 15600.0);
+	const FVector BackToPlayer = -PlayerFwd2D;
+	OutFacingYawDeg = static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(BackToPlayer.Y, BackToPlayer.X)));
+	return Anchor;
+}
+
+void TickEldritchSky(float Dt)
+{
+	UWorld* ActiveWorld = GEldritchSky.World.Get();
+	if (!IsValid(ActiveWorld) || !ActiveWorld->IsGameWorld() || ActiveWorld->bIsTearingDown)
+	{
+		// Discover live game world for persistent post-completion horizon patrol
+		ActiveWorld = nullptr;
+		if (GEngine)
+		{
+			for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+			{
+				if (IsValid(Ctx.World()) && Ctx.World()->IsGameWorld() && !Ctx.World()->bIsTearingDown)
+				{
+					ActiveWorld = Ctx.World();
+					break;
+				}
+			}
+		}
+		if (!ActiveWorld)
+		{
+			if (GEldritchSky.HostActor.IsValid() || GEldritchSky.bEpilogueActive)
+			{
+				DestroyEldritchSkyVisuals(false);
+				GEldritchSky.bEpilogueActive = false;
+			}
+			GEldritchSky.PortalCrimsonAlpha = 0.0f;
+			return;
+		}
+	}
+
+	constexpr float kEldritchTrueScale = 120.0f; // Constant 1,200 m wingspan across Emerge -> Spire Descent -> Bezier Flyoff -> Horizon Patrol
+	const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(ActiveWorld);
+	const bool bCompleted = GPM ? GPM->GetGameIsCompleted() : false;
+
+	// Case 1: Active Post-Launch Eldritch Emergence Epilogue
+	if (GEldritchSky.bEpilogueActive)
+	{
+		GEldritchSky.ElapsedSec += Dt;
+		const FantisFactoryCore::FFantisEldritchEpilogueState Ep =
+			FantisFactoryCore::EvaluateEldritchEpilogueTimeline(GEldritchSky.ElapsedSec);
+		GEldritchSky.PortalCrimsonAlpha = Ep.PortalCrimsonAlpha;
+
+		if (Ep.bCreatureVisible || Ep.Phase == FantisFactoryCore::EFFEldritchEpiloguePhase::PortalCorrupting)
+		{
+			if (!EnsureEldritchHostSpawned(ActiveWorld))
+			{
+				GEldritchSky.bEpilogueActive = false;
+				return;
+			}
+		}
+
+		if (GEldritchSky.SpireAnchorLoc.IsNearlyZero())
+		{
+			GEldritchSky.SpireAnchorLoc = ResolveSpireAnchorWorldLoc(ActiveWorld, GEldritchSky.bIsTestRun, GEldritchSky.EmergeYawDeg);
+		}
+		const FVector SpireCrown = GEldritchSky.SpireAnchorLoc;
+		const FVector RiftLoc = SpireCrown + FVector(0.0, 0.0, 215000.0);       // 2.15 km directly above Spire crown
+		const FVector SpireLoomLoc = SpireCrown + FVector(0.0, 0.0, 48000.0);   // 480 m directly above Spire crown (zero tower clip, fills sky)
+		const FVector PortalTopLoc = ResolveOverheadPortalWorldLoc(ActiveWorld);
+		const double WorldTimeSec = ActiveWorld->GetTimeSeconds();
+		const float T = GEldritchSky.ElapsedSec;
+
+		// Update deep blood-crimson sky-mood post-process (zero in Photosensitive Mode)
+		if (UPostProcessComponent* PP = GEldritchSky.SkyMoodPPComp.Get())
+		{
+			const float PPWeight = GPhotosensitiveModeEnabled
+				? 0.0f
+				: FMath::Clamp(FMath::Max(Ep.SkyMoodAlpha, Ep.PortalCrimsonAlpha * 0.65f) * 0.82f, 0.0f, 0.85f);
+			PP->BlendWeight = PPWeight;
+			PP->bEnabled = (PPWeight > 0.005f);
+		}
+
+		// Update layered Lower-Sky Deep Blood-Crimson Distortion Rift directly above the Spire
+		const float RiftAlpha = FMath::Clamp(Ep.RiftTearAlpha, 0.0f, 1.0f);
+		const bool bShowRift = (RiftAlpha > 0.005f);
+		if (!bShowRift)
+		{
+			HideAllEldritchRiftComps();
+		}
+		else
+		{
+			const float RiftBreath = GPhotosensitiveModeEnabled ? 1.0f : (0.92f + 0.08f * FMath::Sin(T * 2.4f));
+			for (int32 i = 0; i < 2; ++i)
+			{
+				if (UStaticMeshComponent* Vortex = GEldritchSky.RiftVortexComps[i].Get())
+				{
+					SetSkyRuneCompVisibility(Vortex, true);
+					const float SpinYaw = FMath::Fmod(T * ((i == 0) ? 42.0f : -31.0f) + i * 75.0f, 360.0f);
+					const float WobbleP = GPhotosensitiveModeEnabled ? 0.0f : (6.5f * FMath::Sin(T * 0.9f + i * 1.6f));
+					const float WobbleR = GPhotosensitiveModeEnabled ? 0.0f : (6.5f * FMath::Cos(T * 0.8f + i * 2.1f));
+					const float ScaleXY = FMath::Lerp(20.0f, (i == 0) ? 480.0f : 380.0f, RiftAlpha) * RiftBreath;
+					const float ScaleZ = FMath::Lerp(15.0f, (i == 0) ? 190.0f : 150.0f, RiftAlpha);
+					Vortex->SetWorldLocationAndRotation(
+						RiftLoc + FVector(0.0, 0.0, (i == 0) ? 0.0 : -12000.0),
+						FRotator(WobbleP, SpinYaw, WobbleR));
+					Vortex->SetWorldScale3D(FVector(ScaleXY, ScaleXY, ScaleZ));
+					if (UMaterialInstanceDynamic* VMID = GEldritchSky.RiftVortexMIDs[i].Get())
+					{
+						VMID->SetScalarParameterValue(FName(TEXT("GasDensity")), 0.90f * RiftAlpha);
+						VMID->SetScalarParameterValue(
+							FName(TEXT("GasEmissive")),
+							FantisFactoryCore::ComputePhotosensitiveEmissive(1.55f * RiftAlpha * RiftBreath, 1.2f, GPhotosensitiveModeEnabled));
+					}
+				}
+			}
+
+			for (int32 i = 0; i < 2; ++i)
+			{
+				if (UStaticMeshComponent* Glass = GEldritchSky.RiftGlassComps[i].Get())
+				{
+					SetSkyRuneCompVisibility(Glass, true);
+					const float SpinYaw = FMath::Fmod(T * ((i == 0) ? -55.0f : 38.0f) + i * 45.0f, 360.0f);
+					const float ScaleXY = FMath::Lerp(4.0f, (i == 0) ? 390.0f : 320.0f, RiftAlpha);
+					Glass->SetWorldLocationAndRotation(
+						RiftLoc + FVector(0.0, 0.0, (i == 0) ? -18000.0 : 12000.0),
+						FRotator(0.0f, SpinYaw, 0.0f));
+					Glass->SetWorldScale3D(FVector(ScaleXY, ScaleXY, ScaleXY * 0.6f));
+					if (UMaterialInstanceDynamic* GMID = GEldritchSky.RiftGlassMIDs[i].Get())
+					{
+						GMID->SetScalarParameterValue(
+							FName(TEXT("EdgeGlow")),
+							FantisFactoryCore::ComputePhotosensitiveEmissive(2.1f * RiftAlpha * RiftBreath, 1.4f, GPhotosensitiveModeEnabled));
+						GMID->SetScalarParameterValue(FName(TEXT("EdgeOpacity")), 0.85f * RiftAlpha);
+						GMID->SetScalarParameterValue(FName(TEXT("CenterOpacity")), 0.22f * RiftAlpha);
+					}
+				}
+			}
+
+			// Repeating expanding spacetime distortion ripples around the tear (hidden in Photosensitive Mode)
+			for (int32 i = 0; i < 2; ++i)
+			{
+				if (UStaticMeshComponent* Wave = GEldritchSky.RiftWaveComps[i].Get())
+				{
+					const bool bWaveVis = !GPhotosensitiveModeEnabled && (RiftAlpha > 0.15f);
+					SetSkyRuneCompVisibility(Wave, bWaveVis);
+					if (bWaveVis)
+					{
+						const float WaveU = FMath::Fmod(T / 3.4f + i * 0.5f, 1.0f);
+						const float WaveScaleXY = FMath::Lerp(55.0f, 185.0f, WaveU) * RiftAlpha;
+						const float Fade = FMath::Square(1.0f - WaveU) * RiftAlpha;
+						Wave->SetWorldLocationAndRotation(
+							RiftLoc + FVector(0.0, 0.0, -14000.0 - WaveU * 18000.0),
+							FRotator(0.0f, FMath::Fmod(T * (i == 0 ? 18.0f : -24.0f), 360.0f), 0.0f));
+						Wave->SetWorldScale3D(FVector(WaveScaleXY, WaveScaleXY, 24.0f * RiftAlpha));
+						if (UMaterialInstanceDynamic* WMID = GEldritchSky.RiftWaveMIDs[i].Get())
+						{
+							WMID->SetScalarParameterValue(FName(TEXT("EdgeGlow")), 2.0f * Fade);
+							WMID->SetScalarParameterValue(FName(TEXT("EdgeOpacity")), 0.78f * Fade);
+							WMID->SetScalarParameterValue(FName(TEXT("CenterOpacity")), 0.05f * Fade);
+						}
+					}
+				}
+			}
+
+			// Bleeding vertical reality tether linking the 2.15 km Rift Tear straight up into the 24.5 km Celestial Sky Portal
+			const FVector TetherStart = RiftLoc + FVector(0.0, 0.0, 8000.0);
+			const FVector TetherDelta = PortalTopLoc - TetherStart;
+			const double TetherDist = FMath::Max(100000.0, TetherDelta.Size());
+			const FQuat TetherQuat = FQuat::FindBetweenNormals(FVector::UpVector, TetherDelta.GetSafeNormal());
+			if (UStaticMeshComponent* Sheath = GEldritchSky.RiftConduitSheathComp.Get())
+			{
+				SetSkyRuneCompVisibility(Sheath, true);
+				const FQuat SpinQ(FVector::UpVector, FMath::DegreesToRadians(T * 12.0f));
+				Sheath->SetWorldLocationAndRotation(TetherStart, (TetherQuat * SpinQ).Rotator());
+				Sheath->SetWorldScale3D(FVector(42.0f * RiftAlpha, 42.0f * RiftAlpha, static_cast<float>(TetherDist / 10000.0)));
+				if (UMaterialInstanceDynamic* SMID = GEldritchSky.RiftConduitSheathMID.Get())
+				{
+					SMID->SetScalarParameterValue(
+						FName(TEXT("EdgeGlow")),
+						FantisFactoryCore::ComputePhotosensitiveEmissive(1.7f * RiftAlpha, 1.2f, GPhotosensitiveModeEnabled));
+					SMID->SetScalarParameterValue(FName(TEXT("EdgeOpacity")), 0.44f * RiftAlpha);
+				}
+			}
+			if (UStaticMeshComponent* Helix = GEldritchSky.RiftConduitHelixComp.Get())
+			{
+				const bool bHelixVis = !GPhotosensitiveModeEnabled && (RiftAlpha > 0.1f);
+				SetSkyRuneCompVisibility(Helix, bHelixVis);
+				if (bHelixVis)
+				{
+					const FQuat SpinQ(FVector::UpVector, FMath::DegreesToRadians(T * 24.0f));
+					Helix->SetWorldLocationAndRotation(TetherStart, (TetherQuat * SpinQ).Rotator());
+					Helix->SetWorldScale3D(FVector(48.0f * RiftAlpha, 48.0f * RiftAlpha, static_cast<float>(TetherDist / 40000.0)));
+				}
+			}
+
+			// 6 crackling deep blood-crimson rift lightning arcs around the 680 m radius rim of the lower distortion tear
+			const bool bShowRiftArcs = !GPhotosensitiveModeEnabled && (RiftAlpha > 0.08f);
+			for (int32 i = 0; i < 6; ++i)
+			{
+				if (UStaticMeshComponent* Arc = GEldritchSky.RiftArcComps[i].Get())
+				{
+					const float Pulse = FMath::Sin(T * (5.2f + i * 1.7f) + i * 1.3f);
+					const bool bArcVis = bShowRiftArcs && (Pulse > 0.05f);
+					SetSkyRuneCompVisibility(Arc, bArcVis);
+					if (bArcVis)
+					{
+						const float Ang = FMath::DegreesToRadians(i * 60.0f + T * 26.0f);
+						const double RimRadius = 68000.0 * static_cast<double>(RiftAlpha);
+						const FVector ArcOffset(FMath::Cos(Ang) * RimRadius, FMath::Sin(Ang) * RimRadius, -12000.0);
+						Arc->SetWorldLocationAndRotation(
+							RiftLoc + ArcOffset,
+							FRotator(38.0f * FMath::Sin(T * 3.2f + i), FMath::RadiansToDegrees(Ang), 30.0f * i));
+						Arc->SetWorldScale3D(FVector(680.0f * RiftAlpha, 680.0f * RiftAlpha, 920.0f * RiftAlpha));
+					}
+				}
+			}
+		}
+
+		if (USkeletalMeshComponent* Skel = GEldritchSky.HorrorMeshComp.Get())
+		{
+			Skel->SetVisibility(Ep.bCreatureVisible, false);
+			Skel->SetHiddenInGame(!Ep.bCreatureVisible, false);
+
+			for (int32 i = 0; i < 3; ++i)
+			{
+				if (UStaticMeshComponent* Mist = GEldritchSky.VoidMistComps[i].Get())
+				{
+					SetSkyRuneCompVisibility(Mist, Ep.bCreatureVisible);
+				}
+			}
+			if (!Ep.bCreatureVisible)
+			{
+				HideAllEldritchSloopVfx();
+			}
+
+			if (Ep.bCreatureVisible)
+			{
+				// Trigger one-shot SFX & skeletal animations cleanly on phase entry
+				if (Ep.Phase != GEldritchSky.LastAnimPhase)
+				{
+					GEldritchSky.LastAnimPhase = Ep.Phase;
+					if (Ep.Phase == FantisFactoryCore::EFFEldritchEpiloguePhase::Emerging)
+					{
+						if (GCachedEldritchEmergeAnim.IsValid())
+						{
+							Skel->PlayAnimation(GCachedEldritchEmergeAnim.Get(), false);
+							Skel->SetPlayRate(0.54f);
+						}
+						if (!GEldritchSky.bEmergeSfxPlayed)
+						{
+							GEldritchSky.bEmergeSfxPlayed = true;
+							FFantisAudioPatcher::PlayOneShot2D(
+								ActiveWorld,
+								TEXT("/FantisFactoryMedia/Audio/SFX/Creatures/SW_FF_Eldritch_Emerge.SW_FF_Eldritch_Emerge"),
+								EFantisAudioBus::Creatures,
+								0.95f,
+								1.0f);
+						}
+					}
+					else if (Ep.Phase == FantisFactoryCore::EFFEldritchEpiloguePhase::Proclaiming)
+					{
+						if (GCachedEldritchProclaimAnim.IsValid())
+						{
+							Skel->PlayAnimation(GCachedEldritchProclaimAnim.Get(), true);
+							Skel->SetPlayRate(0.85f);
+						}
+						if (!GEldritchSky.PresenceAudioComp.IsValid())
+						{
+							if (USoundWave* DroneWave = LoadObject<USoundWave>(
+								nullptr,
+								TEXT("/FantisFactoryMedia/Audio/SFX/Creatures/SW_FF_Eldritch_PresenceLoop.SW_FF_Eldritch_PresenceLoop")))
+							{
+								FFantisFactoryModule::KeepAssetAlive(DroneWave);
+								const float DroneVol = FFantisAudioPatcher::ComputeEffectiveVolumeForBus(EFantisAudioBus::Ambience, 0.34f);
+								if (UAudioComponent* DroneComp = UGameplayStatics::SpawnSound2D(ActiveWorld, DroneWave, DroneVol, 1.0f, 0.0f, nullptr, false, false))
+								{
+									DroneComp->bIsUISound = true;
+									GEldritchSky.PresenceAudioComp = DroneComp;
+									FFantisAudioPatcher::RegisterManagedAudioComponent(DroneComp, EFantisAudioBus::Ambience, 0.34f);
+								}
+							}
+						}
+					}
+					else if (Ep.Phase == FantisFactoryCore::EFFEldritchEpiloguePhase::Departing)
+					{
+						if (UAudioComponent* Drone = GEldritchSky.PresenceAudioComp.Get())
+						{
+							if (IsValid(Drone) && !Drone->IsBeingDestroyed())
+							{
+								Drone->FadeOut(2.2f, 0.0f);
+							}
+						}
+						GEldritchSky.PresenceAudioComp.Reset();
+						GEldritchSky.bDepartGlideSwitched = false;
+						if (GEldritchSky.DepartStartLoc.IsNearlyZero())
+						{
+							GEldritchSky.DepartStartLoc = SpireLoomLoc;
+							GEldritchSky.DepartStartRot = FRotator(-18.0f, GEldritchSky.EmergeYawDeg, 0.0f);
+						}
+						if (GCachedEldritchDepartAnim.IsValid())
+						{
+							Skel->PlayAnimation(GCachedEldritchDepartAnim.Get(), false);
+							Skel->SetPlayRate(0.85f);
+						}
+						if (!GEldritchSky.bDepartSfxPlayed)
+						{
+							GEldritchSky.bDepartSfxPlayed = true;
+							FFantisAudioPatcher::PlayOneShot2D(
+								ActiveWorld,
+								TEXT("/FantisFactoryMedia/Audio/SFX/Creatures/SW_FF_Eldritch_Depart.SW_FF_Eldritch_Depart"),
+								EFantisAudioBus::Creatures,
+								0.95f,
+								1.0f);
+						}
+					}
+				}
+
+				// Compute creature world transform across Slow Crawl -> Spire Descent -> Spire Loom -> Zero-Shrink Bezier Flyoff
+				FVector CreatureLoc = RiftLoc;
+				FRotator CreatureRot(0.0f, GEldritchSky.EmergeYawDeg, 0.0f);
+				float CreatureScale = kEldritchTrueScale;
+
+				if (Ep.Phase == FantisFactoryCore::EFFEldritchEpiloguePhase::Emerging)
+				{
+					// 3-surge labored climb downward through the swirling distortion membrane
+					const float U = Ep.EmergeProgress;
+					const float CrawlU = FMath::Clamp(U + 0.032f * FMath::Sin(U * 3.0f * PI), 0.0f, 1.0f);
+					const double ZOff = FMath::Lerp(42000.0, -35000.0, CrawlU);
+					const double HaulSway = 4500.0 * FMath::Sin(U * 3.0f * PI);
+					CreatureLoc = RiftLoc + FVector(HaulSway * 0.4, HaulSway * 0.6, ZOff);
+					CreatureRot = FRotator(
+						FMath::Lerp(-68.0f, -36.0f, CrawlU),
+						GEldritchSky.EmergeYawDeg + 6.0f * FMath::Sin(U * 2.0f * PI),
+						8.0f * FMath::Sin(U * 3.0f * PI));
+					// Ease scale only while completely hidden above/inside the opaque dark-crimson vortex core (U < 0.14)
+					const float CoreReveal = FMath::SmoothStep(0.0f, 0.14f, U);
+					CreatureScale = kEldritchTrueScale * FMath::Lerp(0.15f, 1.0f, CoreReveal);
+				}
+				else if (Ep.Phase == FantisFactoryCore::EFFEldritchEpiloguePhase::Proclaiming)
+				{
+					// Colossal constant-scale descent from Rift down to loom directly over the Spire of Ascension
+					const FVector DescentStart = RiftLoc + FVector(0.0, 0.0, -35000.0);
+					const FVector BaseLoc = FMath::Lerp(DescentStart, SpireLoomLoc, Ep.DescentProgress);
+					const double SwayX = 4500.0 * FMath::Sin(T * 0.28f);
+					const double SwayY = 4000.0 * FMath::Cos(T * 0.23f);
+					const double SwayZ = 2800.0 * FMath::Sin(T * 0.42f);
+					CreatureLoc = BaseLoc + FVector(SwayX, SwayY, SwayZ);
+					const float BasePitch = FMath::Lerp(-36.0f, -18.0f, Ep.DescentProgress);
+					CreatureRot = FRotator(
+						BasePitch + 3.5f * FMath::Sin(T * 0.34f),
+						GEldritchSky.EmergeYawDeg + 12.0f * FMath::Sin(T * 0.16f),
+						6.0f * FMath::Cos(T * 0.22f));
+					CreatureScale = kEldritchTrueScale;
+					GEldritchSky.DepartStartLoc = CreatureLoc;
+					GEldritchSky.DepartStartRot = CreatureRot;
+				}
+				else
+				{
+					// Switch cleanly from the 6s takeoff wingbeat into continuous PatrolGlide so it never freezes mid-flight
+					if (Ep.DepartProgress >= 0.35f && !GEldritchSky.bDepartGlideSwitched && GCachedEldritchPatrolAnim.IsValid())
+					{
+						GEldritchSky.bDepartGlideSwitched = true;
+						Skel->PlayAnimation(GCachedEldritchPatrolAnim.Get(), true);
+						Skel->SetPlayRate(0.90f);
+					}
+
+					// Sweeping Cubic Bezier climb from Spire Loom directly onto out-of-bounds Horizon Patrol at CONSTANT 1.2 km scale
+					const FantisFactoryCore::FFantisEldritchPatrolPose PatrolTarget =
+						FantisFactoryCore::EvaluateEldritchHorizonPatrol(WorldTimeSec);
+					const FVector P0 = GEldritchSky.DepartStartLoc;
+					const FVector P3(PatrolTarget.X, PatrolTarget.Y, PatrolTarget.Z);
+					FVector FwdTakeoff = GEldritchSky.DepartStartRot.Vector().GetSafeNormal2D();
+					if (FwdTakeoff.IsNearlyZero())
+					{
+						FwdTakeoff = (P3 - P0).GetSafeNormal2D();
+					}
+					const FVector PatrolTangent = FRotator(PatrolTarget.PitchDeg, PatrolTarget.YawDeg, 0.0f).Vector().GetSafeNormal();
+					const FVector P1 = P0 + FwdTakeoff * 95000.0 + FVector(0.0, 0.0, 42000.0);
+					const FVector P2 = P3 - PatrolTangent * 220000.0 + FVector(0.0, 0.0, 35000.0);
+
+					const double U = static_cast<double>(Ep.DepartProgress);
+					const double InvU = 1.0 - U;
+					CreatureLoc =
+						(InvU * InvU * InvU) * P0 +
+						(3.0 * InvU * InvU * U) * P1 +
+						(3.0 * InvU * U * U) * P2 +
+						(U * U * U) * P3;
+
+					const FVector Deriv =
+						(3.0 * InvU * InvU) * (P1 - P0) +
+						(6.0 * InvU * U) * (P2 - P1) +
+						(3.0 * U * U) * (P3 - P2);
+					const FVector Accel =
+						(6.0 * InvU) * (P2 - 2.0 * P1 + P0) +
+						(6.0 * U) * (P3 - 2.0 * P2 + P1);
+
+					FRotator TangentRot = Deriv.IsNearlyZero() ? (P3 - P0).Rotation() : Deriv.Rotation();
+					TangentRot.Pitch = FMath::Clamp(TangentRot.Pitch, -24.0f, 28.0f);
+					const FVector FwdDir = Deriv.GetSafeNormal();
+					const FVector RightDir = FVector::CrossProduct(FVector::UpVector, FwdDir).GetSafeNormal();
+					const float BankRoll = FMath::Clamp(
+						static_cast<float>(FVector::DotProduct(Accel.GetSafeNormal(), RightDir)) * 32.0f * FMath::Sin(Ep.DepartProgress * PI),
+						-26.0f,
+						26.0f);
+					TangentRot.Roll = BankRoll;
+
+					const FRotator EndRot(PatrolTarget.PitchDeg, PatrolTarget.YawDeg, PatrolTarget.RollDeg);
+					const FQuat QStartToFlight = FQuat::Slerp(
+						GEldritchSky.DepartStartRot.Quaternion(),
+						TangentRot.Quaternion(),
+						FMath::SmoothStep(0.0f, 0.28f, Ep.DepartProgress));
+					const FQuat QFinal = FQuat::Slerp(
+						QStartToFlight,
+						EndRot.Quaternion(),
+						FMath::SmoothStep(0.72f, 1.0f, Ep.DepartProgress));
+					CreatureRot = QFinal.Rotator();
+					CreatureScale = kEldritchTrueScale; // Strictly zero shrinking!
+				}
+
+				Skel->SetWorldLocationAndRotation(CreatureLoc, CreatureRot);
+				Skel->SetWorldScale3D(FVector(CreatureScale));
+				TickEldritchSloopParticles(ActiveWorld, Skel, Dt, T, false);
+
+				if (UMaterialInstanceDynamic* MID = GEldritchSky.HorrorMID.Get())
+				{
+					const float PulseWave = GPhotosensitiveModeEnabled
+						? 1.0f
+						: (0.88f + 0.12f * FMath::Sin(T * 2.6f));
+					const float BoostAlpha = FMath::Clamp((Ep.EmissiveBoost - 1.0f) / 1.35f, 0.0f, 1.0f);
+					const float EmissiveVal = GPhotosensitiveModeEnabled
+						? 1.8f
+						: (FMath::Lerp(1.85f, 2.95f, BoostAlpha) * PulseWave);
+					MID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), FLinearColor(0.88f, 0.012f, 0.025f, 1.0f));
+					MID->SetScalarParameterValue(FName(TEXT("EmissiveIntensity")), EmissiveVal);
+					MID->SetScalarParameterValue(FName(TEXT("GlowIntensity")), 1.0f);
+					MID->SetScalarParameterValue(FName(TEXT("PassiveGlowAmount")), 0.75f);
+				}
+			}
+		}
+
+		if (Ep.bComplete)
+		{
+			GEldritchSky.bEpilogueActive = false;
+			HideAllEldritchRiftComps();
+			if (!GPostGameEldritchPatrolEnabled && !GEldritchSky.bForcedPatrol)
+			{
+				DestroyEldritchSkyVisuals(false);
+			}
+			else if (USkeletalMeshComponent* Skel = GEldritchSky.HorrorMeshComp.Get())
+			{
+				if (!GEldritchSky.bDepartGlideSwitched && GCachedEldritchPatrolAnim.IsValid())
+				{
+					Skel->PlayAnimation(GCachedEldritchPatrolAnim.Get(), true);
+					Skel->SetPlayRate(0.85f);
+				}
+				GEldritchSky.bPatrolAnimStarted = true;
+			}
+		}
+		return;
+	}
+
+	// Case 2: Persistent Out-of-Bounds Horizon Patrol (completed saves or ff.TestEldritch patrol)
+	const bool bShouldPatrol = (GPostGameEldritchPatrolEnabled && bCompleted) || GEldritchSky.bForcedPatrol;
+	if (!bShouldPatrol)
+	{
+		GEldritchSky.PortalCrimsonAlpha = 0.0f;
+		if (GEldritchSky.HostActor.IsValid())
+		{
+			DestroyEldritchSkyVisuals(false);
+		}
+		return;
+	}
+
+	// Faint eerie lingering violet/crimson heartbeat in the permanent Golden-Prismatic portal
+	GEldritchSky.PortalCrimsonAlpha = GPhotosensitiveModeEnabled
+		? 0.08f
+		: (0.08f + 0.05f * FMath::Sin(static_cast<float>(ActiveWorld->GetTimeSeconds()) * 0.65f));
+
+	if (!EnsureEldritchHostSpawned(ActiveWorld))
+	{
+		return;
+	}
+
+	if (UPostProcessComponent* PP = GEldritchSky.SkyMoodPPComp.Get())
+	{
+		PP->bEnabled = false;
+		PP->BlendWeight = 0.0f;
+	}
+	HideAllEldritchRiftComps();
+
+	if (USkeletalMeshComponent* Skel = GEldritchSky.HorrorMeshComp.Get())
+	{
+		if (!Skel->IsVisible())
+		{
+			Skel->SetVisibility(true, false);
+			Skel->SetHiddenInGame(false, false);
+		}
+		if (!GEldritchSky.bPatrolAnimStarted && GCachedEldritchPatrolAnim.IsValid())
+		{
+			Skel->PlayAnimation(GCachedEldritchPatrolAnim.Get(), true);
+			Skel->SetPlayRate(0.85f);
+			GEldritchSky.bPatrolAnimStarted = true;
+		}
+
+		for (int32 i = 0; i < 3; ++i)
+		{
+			SetSkyRuneCompVisibility(GEldritchSky.VoidMistComps[i].Get(), true);
+		}
+
+		const double WorldTimeSec = ActiveWorld->GetTimeSeconds();
+		const FantisFactoryCore::FFantisEldritchPatrolPose Pose =
+			FantisFactoryCore::EvaluateEldritchHorizonPatrol(WorldTimeSec);
+		const FVector PatrolLoc(Pose.X, Pose.Y, Pose.Z);
+		Skel->SetWorldLocationAndRotation(PatrolLoc, FRotator(Pose.PitchDeg, Pose.YawDeg, Pose.RollDeg));
+		Skel->SetWorldScale3D(FVector(kEldritchTrueScale)); // Seamless constant 1,200 m wingspan beyond the playable border
+		TickEldritchSloopParticles(ActiveWorld, Skel, Dt, static_cast<float>(WorldTimeSec), true);
+
+		if (UMaterialInstanceDynamic* MID = GEldritchSky.HorrorMID.Get())
+		{
+			const float PatrolEmissive = GPhotosensitiveModeEnabled ? 1.6f : 2.1f;
+			MID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), FLinearColor(0.88f, 0.012f, 0.025f, 1.0f));
+			MID->SetScalarParameterValue(FName(TEXT("EmissiveIntensity")), PatrolEmissive);
+			MID->SetScalarParameterValue(FName(TEXT("GlowIntensity")), 1.0f);
+			MID->SetScalarParameterValue(FName(TEXT("PassiveGlowAmount")), 0.75f);
+		}
+
+		// Subtle rare distant abyssal echo when patrolling near the player's side of the horizon
+		if (WorldTimeSec >= GEldritchSky.NextDistantCallWorldSec)
+		{
+			GEldritchSky.NextDistantCallWorldSec = WorldTimeSec + 110.0;
+			if (APlayerController* PC = ActiveWorld->GetFirstPlayerController())
+			{
+				if (APawn* Pawn = PC->GetPawn())
+				{
+					const FVector PawnLoc = Pawn->GetActorLocation();
+					const double HorizDist = FVector::Dist2D(PawnLoc, PatrolLoc);
+					if (HorizDist <= 900000.0)
+					{
+						const FVector DirToHorror = (PatrolLoc - PawnLoc).GetSafeNormal();
+						const FVector DirectionalEmitLoc = PawnLoc + DirToHorror * 4500.0;
+						const float DistVol = FMath::GetMappedRangeValueClamped(
+							FVector2D(450000.0, 900000.0),
+							FVector2D(0.38f, 0.14f),
+							static_cast<float>(HorizDist));
+						FFantisAudioPatcher::PlayOneShotAtLocation(
+							ActiveWorld,
+							TEXT("/FantisFactoryMedia/Audio/SFX/Creatures/SW_FF_Eldritch_DistantCall.SW_FF_Eldritch_DistantCall"),
+							DirectionalEmitLoc,
+							EFantisAudioBus::Creatures,
+							EFantisAttenuationPreset::DistantBell,
+							DistVol,
+							1.0f);
+					}
+				}
+			}
+		}
+	}
+}
+
 void TickSkyRuneAnimations(float Dt)
 {
 	GSkyDiscoveryAccumSec += Dt;
@@ -3630,10 +5181,23 @@ void TickSkyRuneAnimations(float Dt)
 
 			if (FinaleVisual.bComplete)
 			{
+				const bool bChainTestEldritch = GActiveFinale.bIsTestRun;
+				UWorld* ChainWorld = FinaleWorld;
 				FFantisVisualPatcher::StopPhase5GrandFinale();
+				if (bChainTestEldritch && IsValid(ChainWorld) && ChainWorld->IsGameWorld())
+				{
+					GForcedSkyRuneStageOverride = 5;
+					const AFGGamePhaseManager* ChainGPM = AFGGamePhaseManager::Get(ChainWorld);
+					const UFGGamePhase* CurPhase = ChainGPM ? ChainGPM->GetCurrentGamePhase() : nullptr;
+					FFantisVisualPatcher::RefreshSkyRunicCircles(ChainWorld, CurPhase);
+					FFantisVisualPatcher::StartEldritchEpilogue(ChainWorld, 0.0f, true);
+					FFantisNarrativePatcher::PlayEldritchOutroMessage(ChainWorld);
+				}
 			}
 		}
 	}
+
+	TickEldritchSky(Dt);
 
 	static constexpr float SpinRates[7] = { 4.5f, -3.2f, 2.4f, -1.8f, 6.0f, -8.0f, 1.4f };
 	static constexpr float BaseZOffsets[8] = {
@@ -3774,7 +5338,9 @@ void TickSkyRuneAnimations(float Dt)
 			? FMath::Max(State.Stage, FinaleVisual.ActiveSkyStage)
 			: State.Stage;
 		const bool bPortalActive = FantisFactoryCore::ShouldShowPermanentSkyPortal(bCompleted, GForcedSkyRuneStageOverride)
-			|| (bInFinaleForWorld && FinaleVisual.PortalOpenAlpha > 0.001f);
+			|| (bInFinaleForWorld && FinaleVisual.PortalOpenAlpha > 0.001f)
+			|| GEldritchSky.bEpilogueActive
+			|| GEldritchSky.bForcedPatrol;
 
 		static constexpr uint8 kSlotMinStages[7] = { 0, 1, 2, 3, 4, 4, 5 };
 		for (int32 SlotIdx = 0; SlotIdx < 7; ++SlotIdx)
@@ -3826,19 +5392,27 @@ void TickSkyRuneAnimations(float Dt)
 		const FLinearColor PrismaticCol = GPhotosensitiveModeEnabled
 			? FLinearColor(0.68f, 0.80f, 0.96f, 1.0f)
 			: EvalThorPrismaticColor(State.AnimTimeSec * 1.45f);
+		const float CrimsonBlend = FMath::Clamp(GEldritchSky.PortalCrimsonAlpha, 0.0f, 1.0f);
+		const FLinearColor DeepBloodCol(0.65f, 0.0f, 0.0f, 1.0f);
+		const FLinearColor DarkClotCol(0.24f, 0.0f, 0.0f, 1.0f);
+		const FLinearColor ArterialBloodCol(0.85f, 0.0f, 0.0f, 1.0f);
+
 		if (UMaterialInstanceDynamic* VortexMID = State.VortexGasMID.Get())
 		{
 			const FLinearColor CalmVortexCol(0.32f, 0.68f, 1.00f, 1.0f);
 			const float MixAlpha = GPhotosensitiveModeEnabled
 				? 0.0f
 				: (bInFinaleForWorld ? FMath::Max(SurgeEnvelope, 0.45f) : SurgeEnvelope);
-			const FLinearColor CurVortexCol = FLinearColor::LerpUsingHSV(CalmVortexCol, PrismaticCol, MixAlpha);
+			const FLinearColor NormalVortexCol = FLinearColor::LerpUsingHSV(CalmVortexCol, PrismaticCol, MixAlpha);
+			const FLinearColor CurVortexCol = FMath::Lerp(NormalVortexCol, DeepBloodCol, CrimsonBlend);
+			const float BaseVortexEmissive = FMath::Lerp(1.8f, 14.0f, MixAlpha);
+			const float CurVortexEmissive = FMath::Lerp(BaseVortexEmissive, 1.35f, CrimsonBlend);
 			VortexMID->SetVectorParameterValue(FName(TEXT("GasColor")), CurVortexCol);
-			VortexMID->SetScalarParameterValue(FName(TEXT("GasDensity")), FMath::Lerp(0.42f, 0.72f, MixAlpha));
-			VortexMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), GPhotosensitiveModeEnabled ? 0.12f : FMath::Lerp(0.20f, 1.15f, MixAlpha));
+			VortexMID->SetScalarParameterValue(FName(TEXT("GasDensity")), FMath::Lerp(FMath::Lerp(0.42f, 0.72f, MixAlpha), 0.85f, CrimsonBlend));
+			VortexMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), GPhotosensitiveModeEnabled ? 0.12f : FMath::Lerp(0.20f, 1.15f, FMath::Max(MixAlpha, CrimsonBlend * 0.65f)));
 			VortexMID->SetScalarParameterValue(
 				FName(TEXT("GasEmissive")),
-				FantisFactoryCore::ComputePhotosensitiveEmissive(FMath::Lerp(1.8f, 14.0f, MixAlpha), 1.8f, GPhotosensitiveModeEnabled));
+				FantisFactoryCore::ComputePhotosensitiveEmissive(CurVortexEmissive, 1.35f, GPhotosensitiveModeEnabled));
 		}
 
 		for (const FFantisGlowMidEntry& Entry : State.RingGlowMIDs)
@@ -3848,7 +5422,24 @@ void TickSkyRuneAnimations(float Dt)
 				: (bInFinaleForWorld
 					? FMath::Max(1.0f + 4.5f * SurgeEnvelope, 1.25f + 2.8f * FinaleVisual.SupernovaBurstAlpha)
 					: (1.0f + 4.5f * SurgeEnvelope));
-			ApplyGlowEntryScale(Entry, GlowBoost, PrismaticCol, GPhotosensitiveModeEnabled ? 0.0f : (0.55f * SurgeEnvelope));
+			if (CrimsonBlend > 0.005f)
+			{
+				if (UMaterialInstanceDynamic* MID = Entry.MID.Get())
+				{
+					const float BaseTintBlend = GPhotosensitiveModeEnabled ? 0.0f : (0.55f * SurgeEnvelope);
+					const FLinearColor NormalCol = (BaseTintBlend > 0.001f)
+						? FLinearColor::LerpUsingHSV(Entry.BaseColor, PrismaticCol, FMath::Clamp(BaseTintBlend, 0.0f, 1.0f))
+						: Entry.BaseColor;
+					const FLinearColor BloodRingCol = FMath::Lerp(NormalCol, DeepBloodCol, CrimsonBlend);
+					const float TargetEmissive = FMath::Lerp(Entry.BaseEmissive * GlowBoost, 1.15f, CrimsonBlend);
+					MID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), BloodRingCol);
+					MID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), TargetEmissive);
+				}
+			}
+			else
+			{
+				ApplyGlowEntryScale(Entry, GlowBoost, PrismaticCol, GPhotosensitiveModeEnabled ? 0.0f : (0.55f * SurgeEnvelope));
+			}
 		}
 
 		if (UStaticMeshComponent* ImpactComp = State.StageComps[7].Get())
@@ -3877,7 +5468,7 @@ void TickSkyRuneAnimations(float Dt)
 			}
 		}
 
-		// Golden-Prismatic Astral Portal overhead (permanent once open / Stage 5 complete)
+		// Golden-Prismatic Astral Portal overhead (permanent once open / Stage 5 complete; corrupts to pure deep blood crimson during Eldritch emergence)
 		SetSkyRuneCompVisibility(State.PortalArchComp.Get(), bPortalActive);
 		SetSkyRuneCompVisibility(State.PortalHorizonComp.Get(), bPortalActive);
 		SetSkyRuneCompVisibility(State.PortalStarburstComp.Get(), bPortalActive && !GPhotosensitiveModeEnabled);
@@ -3892,9 +5483,14 @@ void TickSkyRuneAnimations(float Dt)
 				? 1.0f
 				: (0.90f + 0.10f * FMath::Sin(State.AnimTimeSec * 0.85f));
 			const FLinearColor GoldPortalCol(1.00f, 0.82f, 0.28f, 1.0f);
-			const FLinearColor ShimmerCol = GPhotosensitiveModeEnabled
+			const FLinearColor NormalShimmerCol = GPhotosensitiveModeEnabled
 				? GoldPortalCol
 				: FLinearColor::LerpUsingHSV(GoldPortalCol, PrismaticCol, 0.35f + 0.40f * BurstAlpha);
+			const float BloodPulse = GPhotosensitiveModeEnabled
+				? 0.5f
+				: (0.45f + 0.35f * FMath::Sin(State.AnimTimeSec * 0.90f));
+			const FLinearColor BloodPortalCol = FMath::Lerp(DarkClotCol, ArterialBloodCol, BloodPulse);
+			const FLinearColor ShimmerCol = FMath::Lerp(NormalShimmerCol, BloodPortalCol, CrimsonBlend);
 
 			if (UStaticMeshComponent* Arch = State.PortalArchComp.Get())
 			{
@@ -3911,19 +5507,23 @@ void TickSkyRuneAnimations(float Dt)
 				Horizon->SetRelativeScale3D(FVector(PortalBaseXY, PortalBaseXY, 6350.0f));
 				if (UMaterialInstanceDynamic* HorizonGasMID = State.PortalHorizonGasMID.Get())
 				{
+					const float NormalGasEmissive = (5.5f * Breath + 18.0f * BurstAlpha) * PortalAlpha;
+					const float TargetGasEmissive = FMath::Lerp(NormalGasEmissive, 1.45f * Breath * PortalAlpha, CrimsonBlend);
 					HorizonGasMID->SetVectorParameterValue(FName(TEXT("GasColor")), ShimmerCol);
-					HorizonGasMID->SetScalarParameterValue(FName(TEXT("GasDensity")), 0.62f * PortalAlpha);
+					HorizonGasMID->SetScalarParameterValue(FName(TEXT("GasDensity")), FMath::Lerp(0.62f, 0.85f, CrimsonBlend) * PortalAlpha);
 					HorizonGasMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), GPhotosensitiveModeEnabled ? 0.15f : FMath::Lerp(0.32f, 1.45f, BurstAlpha));
 					HorizonGasMID->SetScalarParameterValue(
 						FName(TEXT("GasEmissive")),
-						FantisFactoryCore::ComputePhotosensitiveEmissive((5.5f * Breath + 18.0f * BurstAlpha) * PortalAlpha, 3.0f, GPhotosensitiveModeEnabled));
+						FantisFactoryCore::ComputePhotosensitiveEmissive(TargetGasEmissive, 1.45f, GPhotosensitiveModeEnabled));
 				}
 				if (UMaterialInstanceDynamic* HorizonGlassMID = State.PortalHorizonGlassMID.Get())
 				{
+					const float NormalEdgeGlow = (6.0f + 16.0f * BurstAlpha) * PortalAlpha;
+					const float TargetEdgeGlow = FMath::Lerp(NormalEdgeGlow, 1.85f * PortalAlpha, CrimsonBlend);
 					HorizonGlassMID->SetVectorParameterValue(FName(TEXT("GlassColor")), ShimmerCol);
 					HorizonGlassMID->SetScalarParameterValue(
 						FName(TEXT("EdgeGlow")),
-						FantisFactoryCore::ComputePhotosensitiveEmissive((6.0f + 16.0f * BurstAlpha) * PortalAlpha, 3.0f, GPhotosensitiveModeEnabled));
+						FantisFactoryCore::ComputePhotosensitiveEmissive(TargetEdgeGlow, 1.6f, GPhotosensitiveModeEnabled));
 					HorizonGlassMID->SetScalarParameterValue(FName(TEXT("EdgeOpacity")), 0.68f * PortalAlpha);
 					HorizonGlassMID->SetScalarParameterValue(FName(TEXT("CenterOpacity")), 0.18f * PortalAlpha);
 				}
@@ -3939,10 +5539,12 @@ void TickSkyRuneAnimations(float Dt)
 					Starburst->SetRelativeScale3D(FVector(BurstXY, BurstXY, 6350.0f));
 					if (UMaterialInstanceDynamic* SBGasMID = State.PortalStarburstGasMID.Get())
 					{
+						const float NormalSBEmissive = (4.5f + 18.0f * BurstAlpha) * PortalAlpha;
+						const float TargetSBEmissive = FMath::Lerp(NormalSBEmissive, 1.25f * PortalAlpha, CrimsonBlend);
 						SBGasMID->SetVectorParameterValue(FName(TEXT("GasColor")), ShimmerCol);
 						SBGasMID->SetScalarParameterValue(FName(TEXT("GasDensity")), (0.36f + 0.45f * BurstAlpha) * PortalAlpha);
 						SBGasMID->SetScalarParameterValue(FName(TEXT("GasSpeed")), FMath::Lerp(0.25f, 1.35f, BurstAlpha));
-						SBGasMID->SetScalarParameterValue(FName(TEXT("GasEmissive")), (4.5f + 18.0f * BurstAlpha) * PortalAlpha);
+						SBGasMID->SetScalarParameterValue(FName(TEXT("GasEmissive")), TargetSBEmissive);
 					}
 				}
 			}
@@ -3951,7 +5553,24 @@ void TickSkyRuneAnimations(float Dt)
 				: ((2.6f * Breath + 8.5f * BurstAlpha) * PortalAlpha);
 			for (const FFantisGlowMidEntry& Entry : State.PortalGlowMIDs)
 			{
-				ApplyGlowEntryScale(Entry, PortalGlowScale, ShimmerCol, GPhotosensitiveModeEnabled ? 0.0f : (0.42f + 0.38f * BurstAlpha));
+				if (CrimsonBlend > 0.005f)
+				{
+					if (UMaterialInstanceDynamic* MID = Entry.MID.Get())
+					{
+						const float BaseTintBlend = GPhotosensitiveModeEnabled ? 0.0f : (0.42f + 0.38f * BurstAlpha);
+						const FLinearColor NormalCol = (BaseTintBlend > 0.001f)
+							? FLinearColor::LerpUsingHSV(Entry.BaseColor, NormalShimmerCol, FMath::Clamp(BaseTintBlend, 0.0f, 1.0f))
+							: Entry.BaseColor;
+						const FLinearColor BloodGlowCol = FMath::Lerp(NormalCol, BloodPortalCol, CrimsonBlend);
+						const float TargetStrength = FMath::Lerp(Entry.BaseEmissive * PortalGlowScale, 1.35f * Breath * PortalAlpha, CrimsonBlend);
+						MID->SetVectorParameterValue(FName(TEXT("EmissiveColor")), BloodGlowCol);
+						MID->SetScalarParameterValue(FName(TEXT("EmissiveStrength")), TargetStrength);
+					}
+				}
+				else
+				{
+					ApplyGlowEntryScale(Entry, PortalGlowScale, ShimmerCol, GPhotosensitiveModeEnabled ? 0.0f : (0.42f + 0.38f * BurstAlpha));
+				}
 			}
 		}
 	}
@@ -12856,6 +14475,64 @@ static void HandleTestFinaleCommand(const TArray<FString>& Args, UWorld* World)
 
 	FFantisVisualPatcher::StartPhase5GrandFinale(World, 0.0f, true);
 }
+
+static IConsoleObject* GTestEldritchCmd = nullptr;
+
+static void HandleTestEldritchCommand(const TArray<FString>& Args, UWorld* World)
+{
+	if (!IsValid(World) || !World->IsGameWorld() || IsRunningDedicatedServer())
+	{
+		return;
+	}
+
+	if (Args.Num() > 0)
+	{
+		if (Args[0].Equals(TEXT("stop"), ESearchCase::IgnoreCase))
+		{
+			FFantisVisualPatcher::StopEldritchEpilogue();
+			FFantisNarrativePatcher::StopEldritchOutroMessage(World);
+			DestroyEldritchSkyVisuals(true);
+			GForcedSkyRuneStageOverride = -1;
+			const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(World);
+			const UFGGamePhase* CurPhase = GPM ? GPM->GetCurrentGamePhase() : nullptr;
+			FFantisVisualPatcher::RefreshSkyRunicCircles(World, CurPhase);
+			return;
+		}
+		if (Args[0].Equals(TEXT("patrol"), ESearchCase::IgnoreCase))
+		{
+			FFantisVisualPatcher::StopEldritchEpilogue();
+			GEldritchSky.bForcedPatrol = true;
+			GEldritchSky.World = World;
+			GForcedSkyRuneStageOverride = 5;
+			const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(World);
+			const UFGGamePhase* CurPhase = GPM ? GPM->GetCurrentGamePhase() : nullptr;
+			FFantisVisualPatcher::RefreshSkyRunicCircles(World, CurPhase);
+			EnsureVisualAnimTickerStarted();
+			if (GEngine)
+			{
+				GEngine->AddOnScreenDebugMessage(-1, 6.0f, FColor::Magenta, TEXT("ff.TestEldritch: Spawned Star-Eater Mantle on out-of-bounds horizon patrol."));
+			}
+			return;
+		}
+		if (Args[0].IsNumeric())
+		{
+			const float StartSec = FMath::Clamp(FCString::Atof(*Args[0]), 0.0f, 95.0f);
+			GForcedSkyRuneStageOverride = 5;
+			const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(World);
+			const UFGGamePhase* CurPhase = GPM ? GPM->GetCurrentGamePhase() : nullptr;
+			FFantisVisualPatcher::RefreshSkyRunicCircles(World, CurPhase);
+			FFantisVisualPatcher::StartEldritchEpilogue(World, StartSec, true);
+			return;
+		}
+	}
+
+	GForcedSkyRuneStageOverride = 5;
+	const AFGGamePhaseManager* GPM = AFGGamePhaseManager::Get(World);
+	const UFGGamePhase* CurPhase = GPM ? GPM->GetCurrentGamePhase() : nullptr;
+	FFantisVisualPatcher::RefreshSkyRunicCircles(World, CurPhase);
+	FFantisVisualPatcher::StartEldritchEpilogue(World, 0.0f, true);
+	FFantisNarrativePatcher::PlayEldritchOutroMessage(World);
+}
 #endif
 
 void FFantisVisualPatcher::InstallRuntimeHooks()
@@ -13660,6 +15337,11 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			TEXT("Trigger the Phase 5 Grand Finale (0..125s + Golden-Prismatic Astral Portal). Optional arg: seconds (0..124.5), 'portal', or 'stop'."),
 			FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&HandleTestFinaleCommand),
 			ECVF_Default);
+		GTestEldritchCmd = IConsoleManager::Get().RegisterConsoleCommand(
+			TEXT("ff.TestEldritch"),
+			TEXT("Trigger the post-launch Eldritch Horror portal emergence & horizon patrol. Optional arg: seconds, 'patrol', or 'stop'."),
+			FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&HandleTestEldritchCommand),
+			ECVF_Default);
 		GTestDragonFireCmd = IConsoleManager::Get().RegisterConsoleCommand(
 			TEXT("ff.DragonFireBreath"),
 			TEXT("Trigger the nearest Sky Dragon to roar and unleash fire breath. Pass 'aldric' to also trigger a Master Aldric reaction."),
@@ -13685,6 +15367,11 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 				if (GActiveFinale.World.Get() == CleanupWorld || CleanupWorld == nullptr)
 				{
 					FFantisVisualPatcher::StopPhase5GrandFinale();
+				}
+				if (GEldritchSky.World.Get() == CleanupWorld || CleanupWorld == nullptr)
+				{
+					FFantisVisualPatcher::StopEldritchEpilogue();
+					DestroyEldritchSkyVisuals(true);
 				}
 				for (int32 i = GTrackedPlayerCharacters.Num() - 1; i >= 0; --i)
 				{
@@ -14260,6 +15947,13 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 		IConsoleManager::Get().UnregisterConsoleObject(GTestFinaleCmd);
 		GTestFinaleCmd = nullptr;
 	}
+	if (GTestEldritchCmd)
+	{
+		IConsoleManager::Get().UnregisterConsoleObject(GTestEldritchCmd);
+		GTestEldritchCmd = nullptr;
+	}
+	FFantisVisualPatcher::StopEldritchEpilogue();
+	DestroyEldritchSkyVisuals(true);
 	if (GTestDragonFireCmd)
 	{
 		IConsoleManager::Get().UnregisterConsoleObject(GTestDragonFireCmd);
@@ -14289,6 +15983,8 @@ void FFantisVisualPatcher::UninstallRuntimeHooks()
 	GCachedSloopArmillaryGlowMat.Reset();
 	GCachedSloopCenterFlameVfx.Reset();
 	GCachedSloopCenterSparksVfx.Reset();
+	GCachedEldritchGasDiscMesh.Reset();
+	GCachedEldritchSparkMoteMesh.Reset();
 	ClearTemporalLeechField(nullptr);
 	ClearWindmillRangeSpheres(nullptr);
 	FFantisVisualPatcher::StopPhase5GrandFinale();
@@ -24656,6 +26352,102 @@ void FFantisVisualPatcher::StartPhase5GrandFinale(UWorld* World, float StartAtSe
 		GEngine->AddOnScreenDebugMessage(-1, 6.0f, FColor::Cyan, LogMsg);
 	}
 }
+
+void FFantisVisualPatcher::StartEldritchEpilogue(UWorld* World, float StartAtSec, bool bIsTestRun)
+{
+	if (!IsValid(World) || !World->IsGameWorld() || IsRunningDedicatedServer() || !IsInGameThread())
+	{
+		return;
+	}
+	// Prevent double-restart when ff.TestEldritch triggers MSG_PA_Outro right after StartEldritchEpilogue(0)
+	if (GEldritchSky.bEpilogueActive && GEldritchSky.World.Get() == World && !bIsTestRun && GEldritchSky.ElapsedSec < 2.0f)
+	{
+		return;
+	}
+
+	ApplySpirePhaseVisualCaches();
+	EnsureVisualAnimTickerStarted();
+
+	const float ClampedStart = FMath::Clamp(StartAtSec, 0.0f, 95.0f);
+	GEldritchSky.bEpilogueActive = true;
+	GEldritchSky.bIsTestRun = bIsTestRun;
+	if (bIsTestRun)
+	{
+		GEldritchSky.bForcedPatrol = true;
+	}
+	GEldritchSky.ElapsedSec = ClampedStart;
+	GEldritchSky.bEmergeSfxPlayed = (ClampedStart >= 18.0f);
+	GEldritchSky.bDepartSfxPlayed = (ClampedStart >= 73.0f);
+	GEldritchSky.bDepartGlideSwitched = (ClampedStart >= 78.0f);
+	GEldritchSky.bPatrolAnimStarted = false;
+	GEldritchSky.LastAnimPhase = FantisFactoryCore::EFFEldritchEpiloguePhase::Hidden;
+	GEldritchSky.World = World;
+	GEldritchSky.NextDistantCallWorldSec = World->GetTimeSeconds() + 90.0;
+
+	GEldritchSky.EmergeYawDeg = -135.0f;
+	GEldritchSky.SpireAnchorLoc = ResolveSpireAnchorWorldLoc(World, bIsTestRun, GEldritchSky.EmergeYawDeg);
+	GEldritchSky.DepartStartLoc = GEldritchSky.SpireAnchorLoc + FVector(0.0, 0.0, 48000.0);
+	GEldritchSky.DepartStartRot = FRotator(-18.0f, GEldritchSky.EmergeYawDeg, 0.0f);
+
+	EnsureEldritchHorrorAssetsLoaded();
+
+	const FString LogMsg = FString::Printf(
+		TEXT("FFantisVisualPatcher: Started Post-Launch Eldritch Emergence (StartAt=%.2fs, TestRun=%s, Yaw=%.1f, SpireAnchor=(%.0f,%.0f,%.0f))."),
+		ClampedStart,
+		bIsTestRun ? TEXT("true") : TEXT("false"),
+		GEldritchSky.EmergeYawDeg,
+		GEldritchSky.SpireAnchorLoc.X,
+		GEldritchSky.SpireAnchorLoc.Y,
+		GEldritchSky.SpireAnchorLoc.Z);
+	UE_LOG(LogFantisFactory, Log, TEXT("%s"), *LogMsg);
+	if (bIsTestRun && GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 6.0f, FColor::Magenta, LogMsg);
+	}
+}
+
+void FFantisVisualPatcher::StopEldritchEpilogue()
+{
+	GEldritchSky.bEpilogueActive = false;
+	GEldritchSky.bIsTestRun = false;
+	GEldritchSky.bDepartGlideSwitched = false;
+	GEldritchSky.PortalCrimsonAlpha = 0.0f;
+	if (UAudioComponent* Drone = GEldritchSky.PresenceAudioComp.Get())
+	{
+		if (IsValid(Drone) && !Drone->IsBeingDestroyed())
+		{
+			Drone->Stop();
+		}
+	}
+	GEldritchSky.PresenceAudioComp.Reset();
+	if (UPostProcessComponent* PP = GEldritchSky.SkyMoodPPComp.Get())
+	{
+		if (IsValid(PP) && !PP->IsBeingDestroyed())
+		{
+			PP->bEnabled = false;
+			PP->BlendWeight = 0.0f;
+		}
+	}
+	HideAllEldritchRiftComps();
+	if (!GEldritchSky.bForcedPatrol)
+	{
+		HideAllEldritchSloopVfx();
+	}
+}
+
+void FFantisVisualPatcher::SetPostGameEldritchPatrolEnabled(bool bEnable)
+{
+	GPostGameEldritchPatrolEnabled = bEnable;
+	if (!bEnable && !GEldritchSky.bEpilogueActive)
+	{
+		DestroyEldritchSkyVisuals(false);
+	}
+}
+
+bool FFantisVisualPatcher::IsPostGameEldritchPatrolEnabled()
+{
+	return GPostGameEldritchPatrolEnabled;
+}
 #endif
 
 bool FFantisVisualPatcher::ApplyFactoryLegsSettingsOverride()
@@ -31534,6 +33326,10 @@ void FFantisVisualPatcher::TriggerSpireBifrostSequence(AFGBuildableSpaceElevator
 void FFantisVisualPatcher::OnSpaceElevatorBuildFinished(AFGBuildableSpaceElevator*) {}
 void FFantisVisualPatcher::StartPhase5GrandFinale(UWorld*, float, bool) {}
 void FFantisVisualPatcher::StopPhase5GrandFinale() {}
+void FFantisVisualPatcher::StartEldritchEpilogue(UWorld*, float, bool) {}
+void FFantisVisualPatcher::StopEldritchEpilogue() {}
+void FFantisVisualPatcher::SetPostGameEldritchPatrolEnabled(bool) {}
+bool FFantisVisualPatcher::IsPostGameEldritchPatrolEnabled() { return false; }
 void FFantisVisualPatcher::PatchBuildGunVisuals(AFGBuildGun*, bool) {}
 void FFantisVisualPatcher::PatchWardingRodVisuals(AFGEquipmentStunSpear*, bool) {}
 void FFantisVisualPatcher::PatchObjectScannerVisuals(AFGObjectScanner*, bool) {}

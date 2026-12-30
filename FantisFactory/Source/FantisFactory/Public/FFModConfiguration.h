@@ -34,6 +34,7 @@ public:
 	static constexpr const TCHAR* kPioneerOutfitStyleKey = TEXT("PioneerOutfitStyle");
 	static constexpr const TCHAR* kShowOutfitCloakKey = TEXT("ShowOutfitCloak");
 	static constexpr const TCHAR* kEnableCustomMainMenuVideoKey = TEXT("EnableCustomMainMenuVideo");
+	static constexpr const TCHAR* kEnablePostGameEldritchPatrolKey = TEXT("EnablePostGameEldritchPatrol");
 
 	/** Ensures the CDO RootSection and all configuration properties are constructed idempotently. */
 	static void EnsureInitialized();

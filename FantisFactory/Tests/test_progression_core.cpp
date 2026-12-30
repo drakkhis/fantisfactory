@@ -552,6 +552,34 @@ int main()
 		static_assert(!ShouldShowPermanentSkyPortal(false, 4));
 		static_assert(ShouldShowPermanentSkyPortal(false, 5));
 		static_assert(ShouldShowPermanentSkyPortal(true, -1));
+
+		// Post-launch Eldritch Emergence epilogue timeline checks (Rift Tear -> Slow Crawl -> Spire Descent -> Bezier Flyoff)
+		constexpr FFantisEldritchEpilogueState E0 = EvaluateEldritchEpilogueTimeline(0.0f);
+		constexpr FFantisEldritchEpilogueState E13 = EvaluateEldritchEpilogueTimeline(13.5f);
+		constexpr FFantisEldritchEpilogueState E22 = EvaluateEldritchEpilogueTimeline(22.0f);
+		constexpr FFantisEldritchEpilogueState E45 = EvaluateEldritchEpilogueTimeline(45.0f);
+		constexpr FFantisEldritchEpilogueState E60 = EvaluateEldritchEpilogueTimeline(60.0f);
+		constexpr FFantisEldritchEpilogueState E80 = EvaluateEldritchEpilogueTimeline(80.0f);
+		constexpr FFantisEldritchEpilogueState E95 = EvaluateEldritchEpilogueTimeline(95.0f);
+
+		static_assert(E0.Phase == EFFEldritchEpiloguePhase::Hidden && !E0.bCreatureVisible && E0.PortalCrimsonAlpha == 0.0f && E0.RiftTearAlpha == 0.0f);
+		static_assert(E13.Phase == EFFEldritchEpiloguePhase::PortalCorrupting && !E13.bCreatureVisible && E13.PortalCrimsonAlpha > 0.0f && E13.RiftTearAlpha > 0.0f && E13.RiftTearAlpha < 1.0f);
+		static_assert(E22.Phase == EFFEldritchEpiloguePhase::Emerging && E22.bCreatureVisible && E22.EmergeProgress > 0.0f && E22.EmergeProgress < 1.0f && E22.RiftTearAlpha == 1.0f && E22.DescentProgress == 0.0f);
+		static_assert(E45.Phase == EFFEldritchEpiloguePhase::Proclaiming && E45.bCreatureVisible && E45.EmergeProgress == 1.0f && E45.DescentProgress > 0.0f && E45.DescentProgress < 1.0f && E45.RiftTearAlpha == 1.0f);
+		static_assert(E60.Phase == EFFEldritchEpiloguePhase::Proclaiming && E60.bCreatureVisible && E60.DescentProgress == 1.0f && E60.RiftTearAlpha > 0.0f && E60.RiftTearAlpha < 1.0f && E60.SkyMoodAlpha > 0.85f);
+		static_assert(E80.Phase == EFFEldritchEpiloguePhase::Departing && E80.bCreatureVisible && E80.DescentProgress == 1.0f && E80.DepartProgress > 0.0f && E80.DepartProgress < 1.0f && E80.RiftTearAlpha == 0.0f);
+		static_assert(E95.Phase == EFFEldritchEpiloguePhase::PatrolHandoff && E95.bComplete && E95.DepartProgress == 1.0f && E95.RiftTearAlpha == 0.0f && E95.SkyMoodAlpha == 0.0f);
+
+		// Deterministic out-of-bounds horizon patrol stays strictly outside playable border across full 480s orbit
+		for (int t = 0; t <= 480; t += 10)
+		{
+			const FFantisEldritchPatrolPose P = EvaluateEldritchHorizonPatrol(static_cast<double>(t));
+			const double DistFromCenter = std::hypot(P.X - 50000.0, P.Y);
+			assert(DistFromCenter >= 610000.0 && DistFromCenter <= 780000.0);
+			assert(P.Z >= 145000.0 && P.Z <= 225000.0);
+			assert(std::isfinite(P.YawDeg) && std::isfinite(P.PitchDeg) && std::isfinite(P.RollDeg));
+			assert(P.PitchDeg >= -12.01f && P.PitchDeg <= 12.01f);
+		}
 	}
 
 	// Customizer unpainted default sentinel & paint finish detection checks

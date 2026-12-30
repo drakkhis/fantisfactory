@@ -43,6 +43,7 @@
 #include "UI/Message/FGAudioMessage.h"
 #include "UI/Message/FGMessageSender.h"
 #include "UI/FantisSpireSlideWidgets.h"
+#include "FantisVisualPatcher.h"
 #include "UObject/UObjectGlobals.h"
 #include "UObject/UnrealType.h"
 
@@ -460,15 +461,45 @@ void PatchSingleMessageAsset(UFGMessage* Message, const FFantisNarrativeOverride
 	}
 
 	const bool bIsSpirePres = UFFPresentationSlideWidget::IsSpirePresentationMessage(Spec.AssetName);
+	UClass* DefaultAdaSender = LoadClass<UFGMessageSender>(
+		nullptr,
+		TEXT("/Game/FactoryGame/Interface/UI/Message/Sender/Sender_ADA.Sender_ADA_C"));
+	UClass* AlienSender = LoadClass<UFGMessageSender>(
+		nullptr,
+		TEXT("/Game/FactoryGame/Interface/UI/Message/Sender/Sender_Aliens.Sender_Aliens_C"));
+
+	auto ResolveSubtitleSender = [DefaultAdaSender, AlienSender](const FFantisSubtitleOverrideSpec& SubSpec) -> TSubclassOf<UFGMessageSender>
+	{
+		if (SubSpec.SenderKind && FCString::Stricmp(SubSpec.SenderKind, TEXT("alien")) == 0)
+		{
+			return AlienSender;
+		}
+		if (SubSpec.SenderKind && FCString::Stricmp(SubSpec.SenderKind, TEXT("master")) == 0)
+		{
+			return DefaultAdaSender;
+		}
+		return nullptr;
+	};
 
 	if (Message->mSubtitles.Num() == Spec.NumSubtitles)
 	{
+		TSubclassOf<UFGMessageSender> LastSender = DefaultAdaSender;
 		for (int32 i = 0; i < Spec.NumSubtitles; ++i)
 		{
 			const FFantisSubtitleOverrideSpec& SubSpec = Spec.Subtitles[i];
 			Message->mSubtitles[i].Subtitle = FText::FromString(SubSpec.Text ? SubSpec.Text : TEXT(""));
 			Message->mSubtitles[i].TimeStamp = SubSpec.TimeStamp;
 			Message->mSubtitles[i].SubtitleIndex = SubSpec.Index;
+			TSubclassOf<UFGMessageSender> SenderCls = ResolveSubtitleSender(SubSpec);
+			if (SenderCls)
+			{
+				LastSender = SenderCls;
+				Message->mSubtitles[i].SenderClass = SenderCls;
+			}
+			else if (LastSender)
+			{
+				Message->mSubtitles[i].SenderClass = LastSender;
+			}
 			if (bIsSpirePres)
 			{
 				int32 SlideId = -1;
@@ -493,26 +524,20 @@ void PatchSingleMessageAsset(UFGMessage* Message, const FFantisNarrativeOverride
 			Message->mSubtitles.Num(),
 			Spec.NumSubtitles);
 
-		UClass* DefaultAdaSender = LoadClass<UFGMessageSender>(
-			nullptr,
-			TEXT("/Game/FactoryGame/Interface/UI/Message/Sender/Sender_ADA.Sender_ADA_C"));
-		UClass* AlienSender = LoadClass<UFGMessageSender>(
-			nullptr,
-			TEXT("/Game/FactoryGame/Interface/UI/Message/Sender/Sender_Aliens.Sender_Aliens_C"));
-
 		TArray<FMessageSubtitle> Rebuilt;
 		Rebuilt.Reserve(Spec.NumSubtitles);
+		TSubclassOf<UFGMessageSender> LastSender = DefaultAdaSender;
 		for (int32 i = 0; i < Spec.NumSubtitles; ++i)
 		{
 			const FFantisSubtitleOverrideSpec& SubSpec = Spec.Subtitles[i];
-			TSubclassOf<UFGMessageSender> SenderCls = nullptr;
-			if (SubSpec.SenderKind && FCString::Stricmp(SubSpec.SenderKind, TEXT("alien")) == 0)
+			TSubclassOf<UFGMessageSender> SenderCls = ResolveSubtitleSender(SubSpec);
+			if (SenderCls)
 			{
-				SenderCls = AlienSender;
+				LastSender = SenderCls;
 			}
-			else if (SubSpec.SenderKind && FCString::Stricmp(SubSpec.SenderKind, TEXT("master")) == 0)
+			else
 			{
-				SenderCls = DefaultAdaSender;
+				SenderCls = LastSender;
 			}
 			TSubclassOf<UFGPresentationSlideWidget> SlideCls = nullptr;
 			if (bIsSpirePres)
@@ -1430,6 +1455,15 @@ void FFantisNarrativePatcher::InstallRuntimeHooks()
 			}
 
 			GActivePlaybacks.Add(TWeakObjectPtr<UFGAudioMessage>(Self), Entry);
+
+			// Automatically launch the post-launch Eldritch Horror portal emergence synchronized to live MSG_PA_Outro
+			if (Spec->AssetName && FCString::Stricmp(Spec->AssetName, TEXT("MSG_PA_Outro")) == 0)
+			{
+				if (UWorld* MsgWorld = Self->GetWorld())
+				{
+					FFantisVisualPatcher::StartEldritchEpilogue(MsgWorld, 0.0f, /*bIsTestRun=*/false);
+				}
+			}
 		});
 
 	GAudioMsgPlayNextAfterHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
@@ -1873,6 +1907,84 @@ bool FFantisNarrativePatcher::IsOutroVoiceActive()
 	return GActiveOutroVoice.AudioComponent.IsValid() && GActiveOutroVoice.AudioComponent->IsPlaying();
 #else
 	return false;
+#endif
+}
+
+bool FFantisNarrativePatcher::PlayEldritchOutroMessage(UWorld* World)
+{
+#if !UE_SERVER
+	if (!IsRuntimeGameContext() || !IsValid(World) || !World->IsGameWorld() || !IsInGameThread())
+	{
+		return false;
+	}
+
+	AFGPlayerController* PC = Cast<AFGPlayerController>(World->GetFirstPlayerController());
+	UFGGameUI* GameUI = PC ? PC->GetGameUI() : nullptr;
+	if (!IsValid(GameUI) && PC)
+	{
+		if (AFGHUD* HUD = PC->GetHUD<AFGHUD>())
+		{
+			GameUI = HUD->GetGameUI();
+		}
+	}
+	if (!IsValid(GameUI))
+	{
+		return false;
+	}
+
+	if (UFGAudioMessage* ActiveMsg = GameUI->GetActiveAudioMessage())
+	{
+		ActiveMsg->CancelPlayback();
+	}
+
+	EnsureSpecsIndexed();
+	PatchSenderAssets();
+
+	UFGMessage* Msg = LoadObject<UFGMessage>(
+		nullptr, TEXT("/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Outro.MSG_PA_Outro"));
+	if (!IsValid(Msg))
+	{
+		UE_LOG(LogFantisFactory, Warning, TEXT("[Narrative] PlayEldritchOutroMessage: Failed to load MSG_PA_Outro."));
+		return false;
+	}
+	if (const FFantisNarrativeOverrideSpec* Spec = FindSpecForMessage(Msg))
+	{
+		PatchSingleMessageAsset(Msg, *Spec);
+	}
+	GameUI->PlayAudioMessage(Msg);
+	UE_LOG(LogFantisFactory, Log, TEXT("[Narrative] Triggered MSG_PA_Outro via UFGGameUI::PlayAudioMessage."));
+	return true;
+#else
+	(void)World;
+	return false;
+#endif
+}
+
+void FFantisNarrativePatcher::StopEldritchOutroMessage(UWorld* World)
+{
+#if !UE_SERVER
+	if (!IsValid(World) || !IsInGameThread())
+	{
+		return;
+	}
+	AFGPlayerController* PC = Cast<AFGPlayerController>(World->GetFirstPlayerController());
+	UFGGameUI* GameUI = PC ? PC->GetGameUI() : nullptr;
+	if (!IsValid(GameUI) && PC)
+	{
+		if (AFGHUD* HUD = PC->GetHUD<AFGHUD>())
+		{
+			GameUI = HUD->GetGameUI();
+		}
+	}
+	if (IsValid(GameUI))
+	{
+		if (UFGAudioMessage* ActiveMsg = GameUI->GetActiveAudioMessage())
+		{
+			ActiveMsg->CancelPlayback();
+		}
+	}
+#else
+	(void)World;
 #endif
 }
 

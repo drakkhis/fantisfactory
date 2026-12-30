@@ -11,7 +11,7 @@
 
 namespace
 {
-constexpr int32 FFExpectedConfigPropertyCount = 8;
+constexpr int32 FFExpectedConfigPropertyCount = 9;
 
 UClass* ResolveConfigPropertyClass(const TCHAR* BlueprintClassPath, UClass* NativeFallback)
 {
@@ -236,4 +236,15 @@ void UFFModConfiguration::EnsureInitialized()
 			"FantisFactory",
 			"Tip_EnableCustomMainMenuVideo",
 			"When enabled (default), replaces the vanilla Main Menu 3D backdrop with FantisFactory's looped fantasy citadel video backdrop (from FantisFactoryMedia/Movies/MainMenuFrames). Automatically unloads when entering a save; can be toggled live."));
+
+	MakeBoolProperty(
+		CDO->RootSection,
+		BoolClass,
+		kEnablePostGameEldritchPatrolKey,
+		true,
+		NSLOCTEXT("FantisFactory", "Prop_EnablePostGameEldritchPatrol", "Post-Game Eldritch Horizon Patrol"),
+		NSLOCTEXT(
+			"FantisFactory",
+			"Tip_EnablePostGameEldritchPatrol",
+			"When enabled (default), after completing Phase 5 and witnessing the Eldritch Emergence, the Star-Eater Mantle continues patrolling slowly across the distant horizon outside the playable border. Purely client-side with zero collision or shadow cost; can be toggled live."));
 }

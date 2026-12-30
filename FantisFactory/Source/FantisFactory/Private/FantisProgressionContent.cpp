@@ -12822,6 +12822,15 @@ void FFantisProgressionPatcher::SyncTooltipConfigFromManager(const UConfigManage
 		}
 	}
 	FFantisVisualPatcher::SetPhotosensitiveModeEnabled(bPhotosensitiveMode);
+	bool bEnableEldritchPatrol = true;
+	if (const TObjectPtr<UConfigProperty>* FoundEldritch = RootSection->SectionProperties.Find(UFFModConfiguration::kEnablePostGameEldritchPatrolKey))
+	{
+		if (const UConfigPropertyBool* BoolProp = Cast<UConfigPropertyBool>(FoundEldritch->Get()))
+		{
+			bEnableEldritchPatrol = BoolProp->Value;
+		}
+	}
+	FFantisVisualPatcher::SetPostGameEldritchPatrolEnabled(bEnableEldritchPatrol);
 	int32 OutfitStyleIndex = static_cast<int32>(EFFPioneerOutfitStyle::ArcaneArchmage);
 	if (const TObjectPtr<UConfigProperty>* FoundOutfit = RootSection->SectionProperties.Find(UFFModConfiguration::kPioneerOutfitStyleKey))
 	{

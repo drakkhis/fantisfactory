@@ -132,6 +132,10 @@ public:
 	static void TriggerSpireBifrostSequence(AFGBuildableSpaceElevator* Elevator, float DurationSec, bool bPhaseTurnIn, float StartDelaySec = 0.0f);
 	static void StartPhase5GrandFinale(class UWorld* World, float StartAtSec = 0.0f, bool bIsTestRun = false);
 	static void StopPhase5GrandFinale();
+	static void StartEldritchEpilogue(class UWorld* World, float StartAtSec = 0.0f, bool bIsTestRun = false);
+	static void StopEldritchEpilogue();
+	static void SetPostGameEldritchPatrolEnabled(bool bEnable);
+	static bool IsPostGameEldritchPatrolEnabled();
 	static void OnSpaceElevatorBuildFinished(AFGBuildableSpaceElevator* Elevator);
 	static void SyncSingleBoomBoxPlayer(AFGBoomBoxPlayer* BoomBoxPlayer);
 	static void SyncSingleNobeliskWeapon(class AFGWeapon* Weapon);

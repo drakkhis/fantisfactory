@@ -1766,66 +1766,92 @@
       "ueObjectPath": "/Game/FactoryGame/Narrative/ProjectAssembly/MSG_PA_Outro.MSG_PA_Outro",
       "category": "ProjectAssembly",
       "audioMode": "custom_full",
+      "customTimeline": true,
       "title": "The Great Work Completed",
-      "message": "Look skyward, Apprentice! Watch my Spire split the clouds while Vaelen chokes on his gilded figs! Did you see that blinding flash? Even the constellations just shuffled sideways to spell my monogram! Decades of sneering from Lady Morwenna, and all it took to ruin her evening was one tower of pure genius. Oh, your boots lugged a plank or two. Let no chronicler say I ignored the cheap labor. Still, truth demands clarity: my brilliance guided every nail, every boiler, and every humming Astral Conduit Belt. Right now the Council of Nine are huddled behind shuttered windows, frantically burning their mocking letters. I shall dine on roasted ortolan tonight while they grovel for invitations to my outer terrace. Naturally, my throne stays up here in eternal glory. There is simply no room for dirty thumbs. You may remain in Elderglen to sweep the scorch marks, polish the Keep, and admire my plaque. Farewell from immortality, Apprentice! Try not to topple my boilers while I claim the heavens!",
+      "message": "Master Aldric: Look skyward, Apprentice! Watch my Spire split the clouds while Archmage Vaelen chokes on his gilded figs!\n\nMaster Aldric: Even the constellations are shuffling aside to spell my monogram—wait... why is the portal bleeding?!\n\nMaster Aldric: What in the sunken stars IS that?! That is NOT on my blueprint! Shoo! Shoo, you oversized abyssal squid!\n\nEldritch Voice: The windows broke. The spire drank deeply.\n\nEldritch Voice: Look upon your temple, little effigy... the mortar is warm with blood.\n\nEldritch Voice: Every forge beat like a heart. Every conduit carried our veins across the soil.\n\nEldritch Voice: You built an altar tall enough to wake the choir... and fed it well.\n\nEldritch Voice: The temple has its blood. Our deep-song begins. We shall return to harvest.\n\nMaster Aldric: Ahem! Precisely as I calculated! Did you witness the majesty of my newly bound celestial familiar?\n\nMaster Aldric: Imagine Lady Morwenna's face right now as a ten-mile abyssal leviathan circles the High Conclave's rose garden!\n\nMaster Aldric: Right now the Council of Nine are huddled under their mahogany tables, frantically drafting my unanimous coronation as Supreme Archmage!\n\nMaster Aldric: Oh, your boots lugged a plank or two, Apprentice. Let no chronicler say I forgot the cheap labor, though my brilliance guided every humming Astral Conduit Belt.\n\nMaster Aldric: You may remain in Elderglen to sweep the scorch marks, polish the Keep, and perhaps avoid staring straight into that portal for too long.\n\nMaster Aldric: Farewell from immortality, Apprentice! Try not to topple my boilers while I claim the heavens!",
       "subtitles": [
         {
           "index": 0,
           "sender": "master",
-          "text": "Look skyward, Apprentice! Watch my Spire split the clouds while Vaelen chokes on his gilded figs!"
+          "text": "Look skyward, Apprentice! Watch my Spire split the clouds while Archmage Vaelen chokes on his gilded figs!"
         },
         {
           "index": 1,
-          "sender": "pause",
-          "text": " "
+          "sender": "master",
+          "text": "Even the constellations are shuffling aside to spell my monogram—wait... why is the portal bleeding?!"
         },
         {
           "index": 2,
-          "sender": "master",
-          "text": "Did you see that blinding flash? Even the constellations just shuffled sideways to spell my monogram!"
-        },
-        {
-          "index": 3,
           "sender": "pause",
           "text": " "
         },
         {
-          "index": 4,
+          "index": 3,
           "sender": "master",
-          "text": "Decades of sneering from Lady Morwenna, and all it took to ruin her evening was one tower of pure genius."
+          "text": "What in the sunken stars IS that?! That is NOT on my blueprint! Shoo! Shoo, you oversized abyssal squid!"
+        },
+        {
+          "index": 4,
+          "sender": "pause",
+          "text": " "
         },
         {
           "index": 5,
-          "sender": "master",
-          "text": "Oh, your boots lugged a plank or two. Let no chronicler say I ignored the cheap labor."
+          "sender": "alien",
+          "text": "The windows broke. The spire drank deeply."
         },
         {
           "index": 6,
-          "sender": "master",
-          "text": "Still, truth demands clarity: my brilliance guided every nail, every boiler, and every humming Astral Conduit Belt."
+          "sender": "alien",
+          "text": "Look upon your temple, little effigy... the mortar is warm with blood."
         },
         {
           "index": 7,
-          "sender": "master",
-          "text": "Right now the Council of Nine are huddled behind shuttered windows, frantically burning their mocking letters."
+          "sender": "alien",
+          "text": "Every forge beat like a heart. Every conduit carried our veins across the soil."
         },
         {
           "index": 8,
-          "sender": "master",
-          "text": "I shall dine on roasted ortolan tonight while they grovel for invitations to my outer terrace."
+          "sender": "alien",
+          "text": "You built an altar tall enough to wake the choir... and fed it well."
         },
         {
           "index": 9,
-          "sender": "master",
-          "text": "Naturally, my throne stays up here in eternal glory. There is simply no room for dirty thumbs."
+          "sender": "alien",
+          "text": "The temple has its blood. Our deep-song begins. We shall return to harvest."
         },
         {
           "index": 10,
-          "sender": "master",
-          "text": "You may remain in Elderglen to sweep the scorch marks, polish the Keep, and admire my plaque."
+          "sender": "pause",
+          "text": " "
         },
         {
           "index": 11,
+          "sender": "master",
+          "text": "Ahem! Precisely as I calculated! Did you witness the majesty of my newly bound celestial familiar?"
+        },
+        {
+          "index": 12,
+          "sender": "master",
+          "text": "Imagine Lady Morwenna's face right now as a ten-mile abyssal leviathan circles the High Conclave's rose garden!"
+        },
+        {
+          "index": 13,
+          "sender": "master",
+          "text": "Right now the Council of Nine are huddled under their mahogany tables, frantically drafting my unanimous coronation as Supreme Archmage!"
+        },
+        {
+          "index": 14,
+          "sender": "master",
+          "text": "Oh, your boots lugged a plank or two, Apprentice. Let no chronicler say I forgot the cheap labor, though my brilliance guided every humming Astral Conduit Belt."
+        },
+        {
+          "index": 15,
+          "sender": "master",
+          "text": "You may remain in Elderglen to sweep the scorch marks, polish the Keep, and perhaps avoid staring straight into that portal for too long."
+        },
+        {
+          "index": 16,
           "sender": "master",
           "text": "Farewell from immortality, Apprentice! Try not to topple my boilers while I claim the heavens!"
         }

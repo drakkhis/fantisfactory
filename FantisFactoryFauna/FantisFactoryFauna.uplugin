@@ -1,8 +1,8 @@
 {
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "1.0.2",
-	"SemVersion": "1.0.2",
+	"VersionName": "1.0.3",
+	"SemVersion": "1.0.3",
 	"GameVersion": ">=520140",
 	"FriendlyName": "FantisFactory — Fantasy Fauna Pack",
 	"Description": "Companion creature skeletal meshes, animations, physics hitboxes, and biome materials (Sky Dragons, Valley Cyclops, Wingless Drakes, 3-Headed Hydras, and future fantasy fauna) automatically required by FantisFactory.",
@@ -17,7 +17,7 @@
 	"IsExperimentalVersion": false,
 	"Installed": false,
 	"RequiredOnRemote": true,
-	"RemoteVersionRange": "^1.0.2",
+	"RemoteVersionRange": "^1.0.3",
 	"Plugins": [
 		{
 			"Name": "SML",

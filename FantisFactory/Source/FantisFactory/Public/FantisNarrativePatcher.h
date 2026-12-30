@@ -41,6 +41,8 @@ public:
 	static bool StartOutroVoice(class UWorld* World, float StartOffsetSec = 0.0f);
 	static void StopOutroVoice();
 	static bool IsOutroVoiceActive();
+	static bool PlayEldritchOutroMessage(class UWorld* World);
+	static void StopEldritchOutroMessage(class UWorld* World);
 
 	static void GetAllNarrativeClips(TArray<FFantisNarrativeClipInfo>& OutClips);
 	static bool PlayNarrativeClipByAssetName(class UWorld* World, const FString& AssetName);

@@ -1,0 +1,147 @@
+{
+  "corruptStartSec": 11.732,
+  "emergeStartSec": 15.967,
+  "proclaimStartSec": 30.964,
+  "departStartSec": 70.979,
+  "aldricVictorySec": 78.979,
+  "departEndSec": 84.979,
+  "totalDurationSec": 132.5555,
+  "subtitles": [
+    {
+      "index": 0,
+      "sender": "master",
+      "text": "Look skyward, Apprentice! Watch my Spire split the clouds while Archmage Vaelen chokes on his gilded figs!",
+      "timeStamp": 0.0,
+      "audioOffsetSec": 0.0,
+      "durationSec": 7.6957
+    },
+    {
+      "index": 1,
+      "sender": "master",
+      "text": "Even the constellations are shuffling aside to spell my monogram\u2014wait... why is the portal bleeding?!",
+      "timeStamp": 8.1457,
+      "audioOffsetSec": 8.1457,
+      "durationSec": 7.471
+    },
+    {
+      "index": 2,
+      "sender": "pause",
+      "text": " ",
+      "timeStamp": 15.9667,
+      "audioOffsetSec": 15.9667,
+      "durationSec": 4.0
+    },
+    {
+      "index": 3,
+      "sender": "master",
+      "text": "What in the sunken stars IS that?! That is NOT on my blueprint! Shoo! Shoo, you oversized abyssal squid!",
+      "timeStamp": 19.9667,
+      "audioOffsetSec": 19.9667,
+      "durationSec": 8.1969
+    },
+    {
+      "index": 4,
+      "sender": "pause",
+      "text": " ",
+      "timeStamp": 28.4636,
+      "audioOffsetSec": 28.4636,
+      "durationSec": 2.5
+    },
+    {
+      "index": 5,
+      "sender": "alien",
+      "text": "The windows broke. The spire drank deeply.",
+      "timeStamp": 30.9636,
+      "audioOffsetSec": 30.9636,
+      "durationSec": 4.576
+    },
+    {
+      "index": 6,
+      "sender": "alien",
+      "text": "Look upon your temple, little effigy... the mortar is warm with blood.",
+      "timeStamp": 36.2396,
+      "audioOffsetSec": 36.2396,
+      "durationSec": 7.1373
+    },
+    {
+      "index": 7,
+      "sender": "alien",
+      "text": "Every forge beat like a heart. Every conduit carried our veins across the soil.",
+      "timeStamp": 44.0769,
+      "audioOffsetSec": 44.0769,
+      "durationSec": 10.0193
+    },
+    {
+      "index": 8,
+      "sender": "alien",
+      "text": "You built an altar tall enough to wake the choir... and fed it well.",
+      "timeStamp": 54.7962,
+      "audioOffsetSec": 54.7962,
+      "durationSec": 5.29
+    },
+    {
+      "index": 9,
+      "sender": "alien",
+      "text": "The temple has its blood. Our deep-song begins. We shall return to harvest.",
+      "timeStamp": 60.8362,
+      "audioOffsetSec": 60.8362,
+      "durationSec": 9.5424
+    },
+    {
+      "index": 10,
+      "sender": "pause",
+      "text": " ",
+      "timeStamp": 70.9786,
+      "audioOffsetSec": 70.9786,
+      "durationSec": 8.0
+    },
+    {
+      "index": 11,
+      "sender": "master",
+      "text": "Ahem! Precisely as I calculated! Did you witness the majesty of my newly bound celestial familiar?",
+      "timeStamp": 78.9786,
+      "audioOffsetSec": 78.9786,
+      "durationSec": 7.6694
+    },
+    {
+      "index": 12,
+      "sender": "master",
+      "text": "Imagine Lady Morwenna's face right now as a ten-mile abyssal leviathan circles the High Conclave's rose garden!",
+      "timeStamp": 87.098,
+      "audioOffsetSec": 87.098,
+      "durationSec": 8.3124
+    },
+    {
+      "index": 13,
+      "sender": "master",
+      "text": "Right now the Council of Nine are huddled under their mahogany tables, frantically drafting my unanimous coronation as Supreme Archmage!",
+      "timeStamp": 95.8605,
+      "audioOffsetSec": 95.8605,
+      "durationSec": 8.3201
+    },
+    {
+      "index": 14,
+      "sender": "master",
+      "text": "Oh, your boots lugged a plank or two, Apprentice. Let no chronicler say I forgot the cheap labor, though my brilliance guided every humming Astral Conduit Belt.",
+      "timeStamp": 104.6306,
+      "audioOffsetSec": 104.6306,
+      "durationSec": 11.3803
+    },
+    {
+      "index": 15,
+      "sender": "master",
+      "text": "You may remain in Elderglen to sweep the scorch marks, polish the Keep, and perhaps avoid staring straight into that portal for too long.",
+      "timeStamp": 116.4609,
+      "audioOffsetSec": 116.4609,
+      "durationSec": 8.4839
+    },
+    {
+      "index": 16,
+      "sender": "master",
+      "text": "Farewell from immortality, Apprentice! Try not to topple my boilers while I claim the heavens!",
+      "timeStamp": 125.3947,
+      "audioOffsetSec": 125.3947,
+      "durationSec": 6.8107
+    }
+  ]
+}

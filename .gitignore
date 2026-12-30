@@ -72,6 +72,8 @@ assets/packs/keep_dirigible_d3d/
 assets/packs/*_img2mesh/
 assets/packs/*_d3d/
 assets/concepts/
+assets/exports/eldritch_horror/raw/
+assets/exports/eldritch_horror/textures/
 
 # Regenerable / Intermediate UE Import Exports (already imported into FantisFactory*/Content/)
 # Keeps assets/exports/tier00/ui/ tracked
@@ -96,6 +98,7 @@ assets/audio/ada_vo/wav_final/
 assets/audio/ada_vo/segments_*/
 assets/audio/ada_vo/auditions_*/
 assets/audio/ada_vo/smoke_*/
+assets/audio/ada_vo/eldritch_outro_work/
 
 # Downloaded CC0/CC-BY audio sources & mastered WAVs (reproducible via tools/audio/)
 assets/audio/sfx_raw/
