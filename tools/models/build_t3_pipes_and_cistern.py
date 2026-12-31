@@ -85,9 +85,8 @@ def _part(
     )
 
 
-def _ensure_copper_pipe_preview_material() -> bpy.types.Material:
-    """Build Blender preview material MI_FF_CopperPipe_Mk1 from T_FF_CopperPipe_{BC,N,MREO}.png."""
-    name = "MI_FF_CopperPipe_Mk1"
+def _ensure_copper_pipe_preview_material(name: str = "MI_FF_CopperPipe_Mk1") -> bpy.types.Material:
+    """Build Blender preview material for SM_FF_CopperPipe_Mk1 from T_FF_CopperPipe_{BC,N,MREO}.png."""
     existing = bpy.data.materials.get(name)
     if existing is not None:
         return existing
@@ -171,9 +170,9 @@ def _build_copper_pipe_bmesh(lod_level: int = 0) -> bmesh.types.BMesh:
             (0.00, 0.75, 0.018),
             (0.02, 0.79, 0.028),
             (0.09, 0.79, 0.090),
-            (0.25, 0.75, 0.250),
+            (0.12, 0.75, 0.120),
             (0.50, 0.75, 0.500),
-            (0.75, 0.75, 0.750),
+            (0.88, 0.75, 0.880),
             (0.91, 0.79, 0.910),
             (0.98, 0.79, 0.972),
             (1.00, 0.75, 0.982),
@@ -182,9 +181,9 @@ def _build_copper_pipe_bmesh(lod_level: int = 0) -> bmesh.types.BMesh:
     else:
         profile = [
             (0.00, 0.75, 0.018),
-            (0.25, 0.75, 0.250),
+            (0.12, 0.75, 0.120),
             (0.50, 0.75, 0.500),
-            (0.75, 0.75, 0.750),
+            (0.88, 0.75, 0.880),
             (1.00, 0.75, 0.982),
         ]
         n_rad = 8
@@ -199,8 +198,11 @@ def _build_copper_pipe_bmesh(lod_level: int = 0) -> bmesh.types.BMesh:
         rings.append(ring)
 
     for ix in range(len(profile) - 1):
+        x0 = profile[ix][0]
+        x1 = profile[ix + 1][0]
         u0 = profile[ix][2]
         u1 = profile[ix + 1][2]
+        is_banding = (x1 <= 0.12 + 1e-4) or (x0 >= 0.88 - 1e-4)
         r0 = rings[ix]
         r1 = rings[ix + 1]
         for k in range(n_rad):
@@ -209,6 +211,7 @@ def _build_copper_pipe_bmesh(lod_level: int = 0) -> bmesh.types.BMesh:
             v1 = (k + 1) / float(n_rad)
             f = bm.faces.new((r0[k], r1[k], r1[kn], r0[kn]))
             f.smooth = True
+            f.material_index = 1 if is_banding else 0
             f[tag_layer] = 1
             for loop, uv in zip(f.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1))):
                 loop[uv_layer].uv = uv
@@ -255,7 +258,8 @@ def build_copper_pipe() -> None:
     """Export SM_FF_CopperPipe_Mk1 (spline segment mesh X=[0,1], R=0.75) with LOD0..LOD2."""
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     export_col = toolkit._get_or_create_collection("Export_Model")
-    pipe_mat = _ensure_copper_pipe_preview_material()
+    pipe_mat = _ensure_copper_pipe_preview_material("MI_FF_CopperPipe_Mk1")
+    banding_mat = _ensure_copper_pipe_preview_material("MI_FF_CopperPipe_Mk1_Banding")
 
     lod_root = bpy.data.objects.new("LOD_SM_FF_CopperPipe_Mk1", None)
     lod_root.empty_display_type = "PLAIN_AXES"
@@ -272,6 +276,7 @@ def build_copper_pipe() -> None:
             0.0,
             sharp_angle_deg=55.0,
         )
+        pipe_obj.data.materials.append(banding_mat)
         bpy.context.view_layer.objects.active = pipe_obj
         bpy.ops.object.select_all(action="DESELECT")
         pipe_obj.select_set(True)
@@ -936,9 +941,13 @@ def build_pipe_sight_ring() -> None:
 def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description="Build Tier 3 pipe logistics, fittings, and cistern meshes.")
+    parser.add_argument("--only-pipe", action="store_true", help="Only rebuild SM_FF_CopperPipe_Mk1.")
     parser.add_argument("--only-pipe-and-pump", action="store_true", help="Only rebuild SM_FF_CopperPipe_Mk1 and SM_FF_ClockworkPump.")
     parser.add_argument("--only-pipe-sight", action="store_true", help="Only rebuild SM_FF_PipeSight* meshes.")
     args, _ = parser.parse_known_args(argv)
+    if args.only_pipe:
+        build_copper_pipe()
+        return 0
     if args.only_pipe_and_pump:
         build_copper_pipe()
         build_clockwork_pump()

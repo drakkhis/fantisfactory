@@ -259,32 +259,49 @@ int main()
 
 	FFantisMaterialFinishQuad PipeQ{};
 	EFantisMaterialChannel PipeCh = EFantisMaterialChannel::None;
-	assert(ResolveActiveSplinePipeFinish(PipeQ, PipeCh) == 0 && PipeCh == EFantisMaterialChannel::None);
+	assert(ResolveActiveSplinePipeBarrelFinish(PipeQ, PipeCh) == 0 && PipeCh == EFantisMaterialChannel::None);
+	assert(ResolveActiveSplinePipeBandingFinish(PipeQ) == 0);
 
+	// PrimaryMetal sets barrel while preserving AccentMetal banding independently
 	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::PrimaryMetal, 10, false);
 	assert(PipeQ.PrimaryMetalId == 10 && PipeQ.WoodId == 0 && PipeQ.StoneId == 0 && PipeQ.AccentMetalId == 0);
-	assert(ResolveActiveSplinePipeFinish(PipeQ, PipeCh) == 10 && PipeCh == EFantisMaterialChannel::PrimaryMetal);
+	assert(ResolveActiveSplinePipeBarrelFinish(PipeQ, PipeCh) == 10 && PipeCh == EFantisMaterialChannel::PrimaryMetal);
+	assert(ResolveActiveSplinePipeBandingFinish(PipeQ) == 0);
 
-	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::AccentMetal, 2, false);
-	assert(PipeQ.AccentMetalId == 2 && PipeQ.PrimaryMetalId == 0 && PipeQ.WoodId == 0 && PipeQ.StoneId == 0);
-	assert(ResolveActiveSplinePipeFinish(PipeQ, PipeCh) == 2 && PipeCh == EFantisMaterialChannel::AccentMetal);
+	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::AccentMetal, 6, false);
+	assert(PipeQ.PrimaryMetalId == 10 && PipeQ.AccentMetalId == 6 && PipeQ.WoodId == 0 && PipeQ.StoneId == 0);
+	assert(ResolveActiveSplinePipeBarrelFinish(PipeQ, PipeCh) == 10 && PipeCh == EFantisMaterialChannel::PrimaryMetal);
+	assert(ResolveActiveSplinePipeBandingFinish(PipeQ) == 6);
 
+	// Switching barrel to Wood or Stone replaces barrel only and preserves AccentMetal banding
 	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::Wood, 6, false);
-	assert(PipeQ.WoodId == 6 && PipeQ.AccentMetalId == 0 && PipeQ.PrimaryMetalId == 0 && PipeQ.StoneId == 0);
-	assert(ResolveActiveSplinePipeFinish(PipeQ, PipeCh) == 6 && PipeCh == EFantisMaterialChannel::Wood);
+	assert(PipeQ.WoodId == 6 && PipeQ.PrimaryMetalId == 0 && PipeQ.StoneId == 0 && PipeQ.AccentMetalId == 6);
+	assert(ResolveActiveSplinePipeBarrelFinish(PipeQ, PipeCh) == 6 && PipeCh == EFantisMaterialChannel::Wood);
+	assert(ResolveActiveSplinePipeBandingFinish(PipeQ) == 6);
 
 	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::Stone, 12, false);
-	assert(PipeQ.StoneId == 12 && PipeQ.WoodId == 0 && PipeQ.PrimaryMetalId == 0 && PipeQ.AccentMetalId == 0);
-	assert(ResolveActiveSplinePipeFinish(PipeQ, PipeCh) == 12 && PipeCh == EFantisMaterialChannel::Stone);
+	assert(PipeQ.StoneId == 12 && PipeQ.WoodId == 0 && PipeQ.PrimaryMetalId == 0 && PipeQ.AccentMetalId == 6);
+	assert(ResolveActiveSplinePipeBarrelFinish(PipeQ, PipeCh) == 12 && PipeCh == EFantisMaterialChannel::Stone);
+	assert(ResolveActiveSplinePipeBandingFinish(PipeQ) == 6);
 
-	// Any channel reset restores native pipe material
+	// Resetting AccentMetal clears banding ONLY while keeping barrel intact
+	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::AccentMetal, 0, false);
+	assert(PipeQ.StoneId == 12 && PipeQ.AccentMetalId == 0);
+	assert(ResolveActiveSplinePipeBarrelFinish(PipeQ, PipeCh) == 12 && PipeCh == EFantisMaterialChannel::Stone);
+	assert(ResolveActiveSplinePipeBandingFinish(PipeQ) == 0);
+
+	// Re-add banding, then reset barrel (via Wood/Stone/PrimaryMetal reset) -> keeps banding intact!
+	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::AccentMetal, 2, false);
 	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::PrimaryMetal, 0, false);
-	assert(PipeQ.IsDefault());
-	assert(ResolveActiveSplinePipeFinish(PipeQ, PipeCh) == 0 && PipeCh == EFantisMaterialChannel::None);
+	assert(PipeQ.WoodId == 0 && PipeQ.StoneId == 0 && PipeQ.PrimaryMetalId == 0 && PipeQ.AccentMetalId == 2);
+	assert(ResolveActiveSplinePipeBarrelFinish(PipeQ, PipeCh) == 0 && PipeCh == EFantisMaterialChannel::None);
+	assert(ResolveActiveSplinePipeBandingFinish(PipeQ) == 2);
 
+	// Reset All clears both barrel and banding
 	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::PrimaryMetal, 6, false);
 	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::None, 0, true);
 	assert(PipeQ.IsDefault());
+	assert(ResolveActiveSplinePipeBarrelFinish(PipeQ, PipeCh) == 0 && ResolveActiveSplinePipeBandingFinish(PipeQ) == 0);
 
 	std::cout << "[PASS] test_material_finish_core: all assertions passed (32 finishes: 16 existing + 16 new, 4 channels + spline pipes).\n";
 	return 0;

@@ -13872,7 +13872,8 @@
       ],
       "lightmap_res": 64,
       "materials": {
-        "MI_FF_CopperPipe_Mk1": "MI_FF_CopperPipe_Mk1"
+        "MI_FF_CopperPipe_Mk1": "/FantisFactory/Tier03/Materials/MI_FF_CopperPipe_Mk1",
+        "MI_FF_CopperPipe_Mk1_Banding": "/FantisFactory/Tier03/Materials/MI_FF_CopperPipe_Mk1"
       }
     },
     {
@@ -19748,7 +19749,8 @@
       ],
       "lightmap_res": 64,
       "materials": {
-        "MI_FF_MithrilPipe_Mk2": "/FantisFactory/Tier06/Materials/MI_FF_MithrilPipe_Mk2"
+        "MI_FF_MithrilPipe_Mk2": "/FantisFactory/Tier06/Materials/MI_FF_MithrilPipe_Mk2",
+        "MI_FF_MithrilPipe_Mk2_Banding": "/FantisFactory/Tier06/Materials/MI_FF_MithrilPipe_Mk2"
       }
     },
     {

@@ -95,8 +95,7 @@ def _check_budget(name: str, parts: list[bpy.types.Object], limit: int) -> None:
         raise RuntimeError(f"{name} pre-export tri count {tris} exceeds budget {limit}!")
 
 
-def _ensure_mithril_pipe_preview_material() -> bpy.types.Material:
-    name = "MI_FF_MithrilPipe_Mk2"
+def _ensure_mithril_pipe_preview_material(name: str = "MI_FF_MithrilPipe_Mk2") -> bpy.types.Material:
     existing = bpy.data.materials.get(name)
     if existing is not None:
         return existing
@@ -182,9 +181,11 @@ def _build_mithril_pipe_bmesh(lod_level: int = 0) -> bmesh.types.BMesh:
             (0.00, 0.75, 0.018),
             (0.02, 0.80, 0.028),
             (0.09, 0.80, 0.090),
+            (0.12, 0.75, 0.120),
             (0.42, 0.75, 0.420),
             (0.50, 0.785, 0.500),
             (0.58, 0.75, 0.580),
+            (0.88, 0.75, 0.880),
             (0.91, 0.80, 0.910),
             (0.98, 0.80, 0.972),
             (1.00, 0.75, 0.982),
@@ -193,9 +194,10 @@ def _build_mithril_pipe_bmesh(lod_level: int = 0) -> bmesh.types.BMesh:
     else:
         profile = [
             (0.00, 0.75, 0.018),
-            (0.25, 0.75, 0.250),
-            (0.50, 0.77, 0.500),
-            (0.75, 0.75, 0.750),
+            (0.12, 0.75, 0.120),
+            (0.42, 0.75, 0.420),
+            (0.58, 0.75, 0.580),
+            (0.88, 0.75, 0.880),
             (1.00, 0.75, 0.982),
         ]
         n_rad = 8
@@ -210,8 +212,15 @@ def _build_mithril_pipe_bmesh(lod_level: int = 0) -> bmesh.types.BMesh:
         rings.append(ring)
 
     for ix in range(len(profile) - 1):
+        x0 = profile[ix][0]
+        x1 = profile[ix + 1][0]
         u0 = profile[ix][2]
         u1 = profile[ix + 1][2]
+        is_banding = (
+            (x1 <= 0.12 + 1e-4)
+            or (x0 >= 0.88 - 1e-4)
+            or (x0 >= 0.42 - 1e-4 and x1 <= 0.58 + 1e-4)
+        )
         r0 = rings[ix]
         r1 = rings[ix + 1]
         for k in range(n_rad):
@@ -220,6 +229,7 @@ def _build_mithril_pipe_bmesh(lod_level: int = 0) -> bmesh.types.BMesh:
             v1 = (k + 1) / float(n_rad)
             f = bm.faces.new((r0[k], r1[k], r1[kn], r0[kn]))
             f.smooth = True
+            f.material_index = 1 if is_banding else 0
             f[tag_layer] = 1
             for loop, uv in zip(f.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1))):
                 loop[uv_layer].uv = uv
@@ -265,7 +275,8 @@ def _build_mithril_pipe_bmesh(lod_level: int = 0) -> bmesh.types.BMesh:
 def build_mithril_pipe_mk2() -> None:
     bpy.ops.wm.open_mainfile(filepath=str(toolkit.TEMPLATE_PATH))
     export_col = toolkit._get_or_create_collection("Export_Model")
-    pipe_mat = _ensure_mithril_pipe_preview_material()
+    pipe_mat = _ensure_mithril_pipe_preview_material("MI_FF_MithrilPipe_Mk2")
+    banding_mat = _ensure_mithril_pipe_preview_material("MI_FF_MithrilPipe_Mk2_Banding")
 
     lod_root = bpy.data.objects.new("LOD_SM_FF_MithrilPipe_Mk2", None)
     lod_root.empty_display_type = "PLAIN_AXES"
@@ -282,6 +293,7 @@ def build_mithril_pipe_mk2() -> None:
             bevel=0.0,
             sharp_deg=55.0,
         )
+        pipe_obj.data.materials.append(banding_mat)
         bpy.context.view_layer.objects.active = pipe_obj
         bpy.ops.object.select_all(action="DESELECT")
         pipe_obj.select_set(True)

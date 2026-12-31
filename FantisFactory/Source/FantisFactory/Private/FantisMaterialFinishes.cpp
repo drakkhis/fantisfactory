@@ -3,6 +3,8 @@
 #include "AbstractInstanceManager.h"
 #include "Buildables/FGBuildable.h"
 #include "Buildables/FGBuildablePipeBase.h"
+#include "Buildables/FGBuildablePipeline.h"
+#include "FGBuildablePipelineFlowIndicator.h"
 #include "Components/MeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "CoreGlobals.h"
@@ -584,7 +586,97 @@ static UMaterialInterface* ResolvePipeFinishMaterialOnClient(
 	GCachedPipeFinishMaterials.Add(CacheKey, MID);
 	return MID;
 }
+
+static bool BuildPipeSlotMaterials(
+	const AFGBuildablePipeBase* Pipe,
+	const FFantisMaterialFinishQuad& Quad,
+	TArray<TObjectPtr<UMaterialInterface>>& OutMats)
+{
+	OutMats.Reset();
+	if (!IsValid(Pipe))
+	{
+		return false;
+	}
+	UMaterialInterface* BasePipeMat = GetPipeBaseSplineMaterial(Pipe);
+	if (!IsValid(BasePipeMat))
+	{
+		return false;
+	}
+
+	UMaterialInterface* BarrelMat = BasePipeMat;
+	EFantisMaterialChannel BarrelCh = EFantisMaterialChannel::None;
+	const uint8 BarrelId = ResolveActiveSplinePipeBarrelFinish(Quad, BarrelCh);
+	if (BarrelId != 0)
+	{
+		if (UMaterialInterface* PipeMID = ResolvePipeFinishMaterialOnClient(BarrelCh, BarrelId, BasePipeMat))
+		{
+			BarrelMat = PipeMID;
+		}
+	}
+
+	UMaterialInterface* BandingMat = BasePipeMat;
+	const uint8 BandingId = ResolveActiveSplinePipeBandingFinish(Quad);
+	if (BandingId != 0)
+	{
+		if (UMaterialInterface* BandMID = ResolvePipeFinishMaterialOnClient(EFantisMaterialChannel::AccentMetal, BandingId, BasePipeMat))
+		{
+			BandingMat = BandMID;
+		}
+	}
+
+	UStaticMesh* PipeMesh = Pipe->GetSplineMesh();
+	if (!IsValid(PipeMesh))
+	{
+		if (const AFGBuildablePipeBase* PipeCDO = Cast<AFGBuildablePipeBase>(Pipe->GetClass()->GetDefaultObject(false)))
+		{
+			PipeMesh = PipeCDO->GetSplineMesh();
+		}
+	}
+
+	if (IsValid(PipeMesh) && PipeMesh->GetStaticMaterials().Num() >= 2)
+	{
+		OutMats.Add(BarrelMat);
+		OutMats.Add(BandingMat);
+	}
+	else
+	{
+		OutMats.Add((BarrelMat != BasePipeMat) ? BarrelMat : BandingMat);
+	}
+	return true;
+}
 #endif // !UE_SERVER
+
+static void ScheduleFlowIndicatorFinishSync(AFGBuildablePipeline* Pipeline)
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || !IsValid(Pipeline))
+	{
+		return;
+	}
+	UWorld* World = Pipeline->GetWorld();
+	if (!IsValid(World) || !World->IsGameWorld())
+	{
+		return;
+	}
+	TWeakObjectPtr<AFGBuildablePipeline> WeakPipe(Pipeline);
+	FTimerHandle TmpHandle;
+	World->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateLambda([WeakPipe]()
+	{
+		AFGBuildablePipeline* LivePipe = WeakPipe.Get();
+		if (!IsValid(LivePipe))
+		{
+			return;
+		}
+		if (AFGBuildablePipelineFlowIndicator* FlowInd = LivePipe->GetFlowIndicator(); IsValid(FlowInd))
+		{
+			const FFantisMaterialFinishQuad LiveQuad = FFantisMaterialFinishRuntime::GetCurrentQuadForActor(LivePipe);
+			FFantisMaterialFinishRuntime::ApplyActorFinishes(FlowInd, LiveQuad);
+		}
+	}));
+#else
+	(void)Pipeline;
+#endif
+}
 
 static bool IsVfxSocketMesh(const UStaticMesh* SM)
 {
@@ -2290,24 +2382,20 @@ void FFantisMaterialFinishRuntime::ApplyPipeFinishOverrideToInstances(
 		Quad = GetCurrentQuadForActor(const_cast<AFGBuildablePipeBase*>(Pipe));
 	}
 
-	EFantisMaterialChannel EffCh = EFantisMaterialChannel::None;
-	const uint8 DesiredId = ResolveActiveSplinePipeFinish(Quad, EffCh);
-	if (DesiredId == 0)
+	if (Quad.IsDefault())
 	{
 		return;
 	}
 
-	UMaterialInterface* BasePipeMat = GetPipeBaseSplineMaterial(Pipe);
-	UMaterialInterface* PipeMID = ResolvePipeFinishMaterialOnClient(EffCh, DesiredId, BasePipeMat);
-	if (!IsValid(PipeMID))
+	TArray<TObjectPtr<UMaterialInterface>> SlotMats;
+	if (!BuildPipeSlotMaterials(Pipe, Quad, SlotMats) || SlotMats.Num() == 0)
 	{
 		return;
 	}
 
 	for (FInstanceData& Inst : Instances)
 	{
-		Inst.OverridenMaterials.Reset();
-		Inst.OverridenMaterials.Add(PipeMID);
+		Inst.OverridenMaterials = SlotMats;
 	}
 #else
 	(void)Pipe;
@@ -2735,87 +2823,80 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 	{
 		if (IsSplinePipeBuildableClass(Pipe->GetClass()))
 		{
-			UMaterialInterface* BasePipeMat = GetPipeBaseSplineMaterial(Pipe);
-			if (!IsValid(BasePipeMat))
+			TArray<TObjectPtr<UMaterialInterface>> SlotMats;
+			if (!BuildPipeSlotMaterials(Pipe, Quad, SlotMats) || SlotMats.Num() == 0)
 			{
 				return;
-			}
-			UMaterialInterface* TargetMat = BasePipeMat;
-			EFantisMaterialChannel EffCh = EFantisMaterialChannel::None;
-			const uint8 DesiredId = ResolveActiveSplinePipeFinish(Quad, EffCh);
-			if (DesiredId != 0)
-			{
-				if (UMaterialInterface* PipeMID = ResolvePipeFinishMaterialOnClient(EffCh, DesiredId, BasePipeMat))
-				{
-					TargetMat = PipeMID;
-				}
 			}
 
 			AAbstractInstanceManager* InstMgr = AAbstractInstanceManager::GetInstanceManager(World);
-			if (!IsValid(InstMgr))
+			if (IsValid(InstMgr))
 			{
-				return;
-			}
-
-			TArray<FInstanceData> PipeInstances = Pipe->SetupAbstractInstances(Pipe->GetCustomizationData_Native());
-			if (PipeInstances.Num() == 0)
-			{
-				return;
-			}
-
-			TArray<FInstanceOwnerHandlePtr>* HandlesPtr = nullptr;
-			if (Pipe->mInstanceHandles.Num() == PipeInstances.Num())
-			{
-				HandlesPtr = &Pipe->mInstanceHandles;
-			}
-			else if (Pipe->mDynamicInstanceHandles.Num() == PipeInstances.Num())
-			{
-				HandlesPtr = &Pipe->mDynamicInstanceHandles;
-			}
-			else
-			{
-				if ((Pipe->mInstanceHandles.Num() > 0 || Pipe->mDynamicInstanceHandles.Num() > 0)
-					&& !GLoggedPipeMismatchClasses.Contains(Pipe->GetClass()))
+				TArray<FInstanceData> PipeInstances = Pipe->SetupAbstractInstances(Pipe->GetCustomizationData_Native());
+				if (PipeInstances.Num() > 0)
 				{
-					GLoggedPipeMismatchClasses.Add(Pipe->GetClass());
-					UE_LOG(LogFantisFactory, Warning,
-						TEXT("FantisMaterialFinishes: Pipe handle count mismatch on '%s' (PipeInstances=%d, StaticHandles=%d, DynamicHandles=%d)."),
-						*Pipe->GetClass()->GetName(),
-						PipeInstances.Num(),
-						Pipe->mInstanceHandles.Num(),
-						Pipe->mDynamicInstanceHandles.Num());
-				}
-				return;
-			}
-
-			const FTransform ActorXf = Pipe->GetActorTransform();
-			for (int32 i = 0; i < PipeInstances.Num(); ++i)
-			{
-				FInstanceData ModEntry = PipeInstances[i];
-				ModEntry.OverridenMaterials.Reset();
-				ModEntry.OverridenMaterials.Add(TargetMat);
-				ModEntry.NumCustomDataFloats = FMath::Max(ModEntry.NumCustomDataFloats, ModEntry.DefaultPerInstanceCustomData.Num());
-
-				FInstanceOwnerHandlePtr& OldHandle = (*HandlesPtr)[i];
-				TSharedPtr<FInstanceHandleMetadata> SavedMetadata = OldHandle.IsValid() ? OldHandle->Metadata : nullptr;
-				const bool bWasHidden = IsInstanceHandleBigOffsetHidden(OldHandle);
-
-				if (OldHandle.IsValid())
-				{
-					InstMgr->RemoveInstance(OldHandle);
-				}
-
-				FInstanceOwnerHandlePtr NewHandle;
-				InstMgr->SetInstanced(Pipe, ActorXf, ModEntry, NewHandle, bWasHidden);
-				if (NewHandle.IsValid())
-				{
-					NewHandle->Metadata = SavedMetadata;
-					if (ModEntry.DefaultPerInstanceCustomData.Num() > 0)
+					TArray<FInstanceOwnerHandlePtr>* HandlesPtr = nullptr;
+					if (Pipe->mInstanceHandles.Num() == PipeInstances.Num())
 					{
-						AAbstractInstanceManager::SetCustomPrimitiveDataOnHandle(NewHandle, ModEntry.DefaultPerInstanceCustomData, true);
+						HandlesPtr = &Pipe->mInstanceHandles;
+					}
+					else if (Pipe->mDynamicInstanceHandles.Num() == PipeInstances.Num())
+					{
+						HandlesPtr = &Pipe->mDynamicInstanceHandles;
+					}
+					else if ((Pipe->mInstanceHandles.Num() > 0 || Pipe->mDynamicInstanceHandles.Num() > 0)
+						&& !GLoggedPipeMismatchClasses.Contains(Pipe->GetClass()))
+					{
+						GLoggedPipeMismatchClasses.Add(Pipe->GetClass());
+						UE_LOG(LogFantisFactory, Warning,
+							TEXT("FantisMaterialFinishes: Pipe handle count mismatch on '%s' (PipeInstances=%d, StaticHandles=%d, DynamicHandles=%d)."),
+							*Pipe->GetClass()->GetName(),
+							PipeInstances.Num(),
+							Pipe->mInstanceHandles.Num(),
+							Pipe->mDynamicInstanceHandles.Num());
+					}
+
+					if (HandlesPtr)
+					{
+						const FTransform ActorXf = Pipe->GetActorTransform();
+						for (int32 i = 0; i < PipeInstances.Num(); ++i)
+						{
+							FInstanceData ModEntry = PipeInstances[i];
+							ModEntry.OverridenMaterials = SlotMats;
+							ModEntry.NumCustomDataFloats = FMath::Max(ModEntry.NumCustomDataFloats, ModEntry.DefaultPerInstanceCustomData.Num());
+
+							FInstanceOwnerHandlePtr& OldHandle = (*HandlesPtr)[i];
+							TSharedPtr<FInstanceHandleMetadata> SavedMetadata = OldHandle.IsValid() ? OldHandle->Metadata : nullptr;
+							const bool bWasHidden = IsInstanceHandleBigOffsetHidden(OldHandle);
+
+							if (OldHandle.IsValid())
+							{
+								InstMgr->RemoveInstance(OldHandle);
+							}
+
+							FInstanceOwnerHandlePtr NewHandle;
+							InstMgr->SetInstanced(Pipe, ActorXf, ModEntry, NewHandle, bWasHidden);
+							if (NewHandle.IsValid())
+							{
+								NewHandle->Metadata = SavedMetadata;
+								if (ModEntry.DefaultPerInstanceCustomData.Num() > 0)
+								{
+									AAbstractInstanceManager::SetCustomPrimitiveDataOnHandle(NewHandle, ModEntry.DefaultPerInstanceCustomData, true);
+								}
+							}
+							(*HandlesPtr)[i] = NewHandle;
+						}
 					}
 				}
-				(*HandlesPtr)[i] = NewHandle;
+			}
+
+			// Split Cage forwarding: PrimaryMetal -> FlowIndicator iron cage bars/outer collars; AccentMetal -> bezels/dial/pulse rings
+			if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(Pipe))
+			{
+				if (AFGBuildablePipelineFlowIndicator* FlowInd = Pipeline->GetFlowIndicator(); IsValid(FlowInd))
+				{
+					ApplyActorFinishes(FlowInd, Quad);
+				}
 			}
 			return;
 		}
@@ -3420,6 +3501,10 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 			if (!Quad.IsDefault())
 			{
 				ApplyActorFinishes(Self, Quad);
+				if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(Self))
+				{
+					ScheduleFlowIndicatorFinishSync(Pipeline);
+				}
 			}
 		});
 
@@ -3443,6 +3528,10 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 			if (!Quad.IsDefault())
 			{
 				ApplyActorFinishes(Self, Quad);
+				if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(Self))
+				{
+					ScheduleFlowIndicatorFinishSync(Pipeline);
+				}
 			}
 		});
 
@@ -3464,6 +3553,10 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 			if (!Quad.IsDefault())
 			{
 				ApplyActorFinishes(Self, Quad);
+				if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(Self))
+				{
+					ScheduleFlowIndicatorFinishSync(Pipeline);
+				}
 			}
 		});
 #endif

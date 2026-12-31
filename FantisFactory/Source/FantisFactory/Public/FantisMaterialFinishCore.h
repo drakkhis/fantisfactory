@@ -300,15 +300,33 @@ constexpr FFantisMaterialFinishQuad ApplySplinePipeFinishToQuad(
 	const uint8_t FinishId,
 	const bool bResetAll) noexcept
 {
-	Current.ResetAll();
-	if (!bResetAll && FinishId != 0 && Channel != EFantisMaterialChannel::None)
+	if (bResetAll)
 	{
-		Current.SetChannel(Channel, FinishId);
+		Current.ResetAll();
+		return Current;
+	}
+	if (Channel == EFantisMaterialChannel::AccentMetal)
+	{
+		Current.AccentMetalId = FinishId;
+		return Current;
+	}
+	if (Channel == EFantisMaterialChannel::Wood
+		|| Channel == EFantisMaterialChannel::Stone
+		|| Channel == EFantisMaterialChannel::PrimaryMetal)
+	{
+		// Barrel is monolithic across Wood/Stone/PrimaryMetal; preserve AccentMetal banding!
+		Current.WoodId = 0;
+		Current.StoneId = 0;
+		Current.PrimaryMetalId = 0;
+		if (FinishId != 0)
+		{
+			Current.SetChannel(Channel, FinishId);
+		}
 	}
 	return Current;
 }
 
-constexpr uint8_t ResolveActiveSplinePipeFinish(
+constexpr uint8_t ResolveActiveSplinePipeBarrelFinish(
 	const FFantisMaterialFinishQuad& Quad,
 	EFantisMaterialChannel& OutEffectiveChannel) noexcept
 {
@@ -327,13 +345,14 @@ constexpr uint8_t ResolveActiveSplinePipeFinish(
 		OutEffectiveChannel = EFantisMaterialChannel::PrimaryMetal;
 		return Quad.PrimaryMetalId;
 	}
-	if (Quad.AccentMetalId != 0)
-	{
-		OutEffectiveChannel = EFantisMaterialChannel::AccentMetal;
-		return Quad.AccentMetalId;
-	}
 	OutEffectiveChannel = EFantisMaterialChannel::None;
 	return 0;
+}
+
+constexpr uint8_t ResolveActiveSplinePipeBandingFinish(
+	const FFantisMaterialFinishQuad& Quad) noexcept
+{
+	return Quad.AccentMetalId;
 }
 
 constexpr FFantisMaterialFinishQuad ApplyFinishToQuad(

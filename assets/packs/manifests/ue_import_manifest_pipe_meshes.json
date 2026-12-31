@@ -1,0 +1,40 @@
+{
+  "meshes": [
+    {
+      "name": "SM_FF_CopperPipe_Mk1",
+      "dest_folder": "/FantisFactory/Tier03/Meshes",
+      "fbx": "assets/exports/tier03/meshes/SM_FF_CopperPipe_Mk1.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "import_lods": true,
+      "lod_screen_sizes": [
+        1.0,
+        0.12,
+        0.045
+      ],
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_CopperPipe_Mk1": "/FantisFactory/Tier03/Materials/MI_FF_CopperPipe_Mk1",
+        "MI_FF_CopperPipe_Mk1_Banding": "/FantisFactory/Tier03/Materials/MI_FF_CopperPipe_Mk1"
+      }
+    },
+    {
+      "name": "SM_FF_MithrilPipe_Mk2",
+      "dest_folder": "/FantisFactory/Tier06/Meshes",
+      "fbx": "assets/exports/tier06/meshes/SM_FF_MithrilPipe_Mk2.fbx",
+      "scale": 1.0,
+      "lod_group": "None",
+      "import_lods": true,
+      "lod_screen_sizes": [
+        1.0,
+        0.12,
+        0.045
+      ],
+      "lightmap_res": 64,
+      "materials": {
+        "MI_FF_MithrilPipe_Mk2": "/FantisFactory/Tier06/Materials/MI_FF_MithrilPipe_Mk2",
+        "MI_FF_MithrilPipe_Mk2_Banding": "/FantisFactory/Tier06/Materials/MI_FF_MithrilPipe_Mk2"
+      }
+    }
+  ]
+}
