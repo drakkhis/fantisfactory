@@ -1008,16 +1008,20 @@ struct FFantisEldritchPatrolPose
 	};
 
 	// Untouched vanilla default swatches (BP_BuildableSubsystem.mColorSlots_Data):
-	// 1. Slot 0 / Slot 17 / Slot 27 (FICSIT Factory / Pipeline / Project Assembly)
+	// 1. Slot 0 / Slot 27 (FICSIT Factory / Project Assembly)
 	// 2. Slot 16 (FICSIT Foundation — modern)
 	// 3. Slot 16 (FICSIT Foundation — legacy secondary)
-	// 4. Slot 17 (Pipeline — legacy magenta secondary)
-	// 5. Slot 18 (Concrete Structure)
-	// 6. Uninitialized / FResolvedFactoryCustomizationData ctor defaults
+	// 4. Slot 16 (FICSIT Foundation — Satisfactory 1.2 dark-grey/dark-grey)
+	// 5. Slot 17 (Pipeline — Satisfactory 1.2 orange/orange)
+	// 6. Slot 17 (Pipeline — legacy magenta secondary)
+	// 7. Slot 18 (Concrete Structure)
+	// 8. Uninitialized / FResolvedFactoryCustomizationData ctor defaults
 	const bool bMatchesStockDefault =
 		MatchesPair(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f)
 		|| MatchesPair(0.109804f, 0.109804f, 0.109804f, 0.952941f, 0.301961f, 0.066667f)
 		|| MatchesPair(0.109804f, 0.109804f, 0.109804f, 0.188235f, 0.188235f, 0.188235f)
+		|| MatchesPair(0.109804f, 0.109804f, 0.109804f, 0.109804f, 0.109804f, 0.109804f)
+		|| MatchesPair(0.952941f, 0.301961f, 0.066667f, 0.952941f, 0.301961f, 0.066667f)
 		|| MatchesPair(0.952941f, 0.301961f, 0.066667f, 1.0f, 0.0f, 0.929412f)
 		|| MatchesPair(1.0f, 1.0f, 1.0f, 0.952941f, 0.301961f, 0.066667f)
 		|| MatchesPair(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f)

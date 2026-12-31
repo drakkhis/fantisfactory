@@ -1048,7 +1048,10 @@ float ComputePaintActiveFromArray(const TArray<float>& Data)
 		: 0.0f;
 }
 
-void NeutralizeUnpaintedSplineInstances(const FFactoryCustomizationData& CustomizationData, TArray<FInstanceData>& Instances)
+void NeutralizeUnpaintedSplineInstances(
+	const FFactoryCustomizationData& CustomizationData,
+	TArray<FInstanceData>& Instances,
+	const bool bIsPipe = false)
 {
 	for (FInstanceData& Inst : Instances)
 	{
@@ -1063,7 +1066,9 @@ void NeutralizeUnpaintedSplineInstances(const FFactoryCustomizationData& Customi
 			Inst.DefaultPerInstanceCustomData[3] = 1.0f;
 			Inst.DefaultPerInstanceCustomData[4] = 1.0f;
 			Inst.DefaultPerInstanceCustomData[5] = 1.0f;
-			Inst.DefaultPerInstanceCustomData[9] = 0.0f;
+			Inst.DefaultPerInstanceCustomData[9] = bIsPipe
+				? FantisMaterialFinishCore::kSplinePipeStockDefaultMetallic
+				: 0.0f;
 			Inst.DefaultPerInstanceCustomData[10] = 1.0f;
 		}
 	}
@@ -14772,7 +14777,7 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			[](auto& Scope, const AFGBuildableConveyorBelt* Self, const FFactoryCustomizationData& CustomizationData)
 			{
 				TArray<FInstanceData> Instances = Scope(Self, CustomizationData);
-				NeutralizeUnpaintedSplineInstances(CustomizationData, Instances);
+				NeutralizeUnpaintedSplineInstances(CustomizationData, Instances, false);
 				Scope.Override(Instances);
 			});
 		GPipeSetupAbstractInstancesHandle = SUBSCRIBE_UOBJECT_METHOD(
@@ -14781,7 +14786,7 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			[](auto& Scope, const AFGBuildablePipeBase* Self, const FFactoryCustomizationData& CustomizationData)
 			{
 				TArray<FInstanceData> Instances = Scope(Self, CustomizationData);
-				NeutralizeUnpaintedSplineInstances(CustomizationData, Instances);
+				NeutralizeUnpaintedSplineInstances(CustomizationData, Instances, true);
 				FFantisMaterialFinishRuntime::ApplyPipeFinishOverrideToInstances(Self, Instances);
 				Scope.Override(Instances);
 			});
@@ -26911,8 +26916,7 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 		if (AFGBuildablePipeBase* Pipe = Cast<AFGBuildablePipeBase>(Buildable))
 		{
 			Pipe->mMesh = Resolved->ReplacementMesh.Get();
-#if !UE_SERVER
-			if (!IsRunningDedicatedServer() && IsValid(Pipe->mMesh))
+			if (IsValid(Pipe->mMesh))
 			{
 				if (UMaterialInterface* SplineMat = Pipe->mMesh->GetMaterial(0))
 				{
@@ -26920,7 +26924,6 @@ void FFantisVisualPatcher::OnBuildableBeginPlay(AFGBuildable* Buildable)
 					Pipe->mSplineMeshMaterial = SplineMat;
 				}
 			}
-#endif
 		}
 	}
 
@@ -33274,6 +33277,15 @@ void FFantisVisualPatcher::AttachFluidVisualsIfApplicable(AFGBuildable* Buildabl
 			}
 		}
 		EnsureVisualAnimTickerStarted();
+
+		// Re-apply active material finishes so newly spawned FF_PipeSight_Ring_0..2 pulse rings
+		// immediately match the cage/pipeline finish on load or late streaming.
+		const FantisMaterialFinishCore::FFantisMaterialFinishQuad FlowQuad =
+			FFantisMaterialFinishRuntime::GetCurrentQuadForActor(FlowInd);
+		if (!FlowQuad.IsDefault())
+		{
+			FFantisMaterialFinishRuntime::ApplyActorFinishes(FlowInd, FlowQuad);
+		}
 	}
 }
 #else

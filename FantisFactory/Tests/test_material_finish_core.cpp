@@ -385,6 +385,64 @@ int main()
 		assert(ResolveLightweightRuntimeIndexExact(-1, true, BareZero, 0.0, 0.0, 0.0, 4, GetLWCand) == -1);
 	}
 
+	// Spline pipe candidate selection, raw PBR SecondaryBias, and net update frequency lifting
+	{
+		static_assert(kSplinePipeRawPbrSecondaryBias < 0.0f);
+		static_assert(kSplinePipeStockDefaultMetallic > 0.8f && kSplinePipeStockDefaultMetallic <= 1.0f);
+		static_assert(ShouldLiftNetUpdateFrequency(0.0f));
+		static_assert(ShouldLiftNetUpdateFrequency(1.0f));
+		static_assert(!ShouldLiftNetUpdateFrequency(2.0f));
+		static_assert(!ShouldLiftNetUpdateFrequency(100.0f));
+
+		// Dedicated server fallback: vanilla MI_Pipe_01 in slot 0, MI_FF_CopperPipe_Mk1 in slot 1
+		constexpr std::array<std::string_view, 4> ServerPipeCandidates{
+			"MI_Pipe_01",
+			"MI_FF_CopperPipe_Mk1",
+			"MI_Pipe_01",
+			"MI_FF_CopperPipe_Mk1"
+		};
+		static_assert(SelectPreferredSplinePipeMaterialIndex(ServerPipeCandidates) == 1);
+
+		// Mk2 pipe in slot 3 over earlier vanilla candidates
+		constexpr std::array<std::string_view, 4> Mk2PipeCandidates{
+			"MI_Pipe_02",
+			"",
+			"MI_Pipe_02",
+			"/FantisFactory/Tier06/Materials/MI_FF_MithrilPipe_Mk2.MI_FF_MithrilPipe_Mk2"
+		};
+		static_assert(SelectPreferredSplinePipeMaterialIndex(Mk2PipeCandidates) == 3);
+
+		// No Fantis spline mats -> fallback to first non-empty
+		constexpr std::array<std::string_view, 4> VanillaOnlyCandidates{
+			"",
+			"MI_Pipe_01",
+			"MI_Pipe_02",
+			""
+		};
+		static_assert(SelectPreferredSplinePipeMaterialIndex(VanillaOnlyCandidates) == 1);
+
+		// All empty -> -1
+		constexpr std::array<std::string_view, 4> EmptyCandidates{ "", "", "", "" };
+		static_assert(SelectPreferredSplinePipeMaterialIndex(EmptyCandidates) == -1);
+	}
+
+	// Full-actor finish resolution precedence (Dedicated Server client vs authority/SP)
+	{
+		static_assert(kActorFinishMatchTolCm > 0.0 && kActorFinishMatchTolCm <= 10.0);
+		// Dedicated Server client with valid subsystem: SubsystemPacked always wins, including Reset (0u) over stale ComponentPacked
+		static_assert(ResolveAuthoritativeActorFinishPacked(false, true, 0x05090000u, 0x00000000u) == 0x05090000u);
+		static_assert(ResolveAuthoritativeActorFinishPacked(false, true, 0x00000000u, 0x05090000u) == 0x00000000u);
+		static_assert(ResolveAuthoritativeActorFinishPacked(false, true, 0x02030405u, 0x01010101u) == 0x02030405u);
+		// Client before subsystem is available: falls back to ComponentPacked
+		static_assert(ResolveAuthoritativeActorFinishPacked(false, false, 0x00000000u, 0x05090000u) == 0x05090000u);
+		static_assert(ResolveAuthoritativeActorFinishPacked(false, false, 0x01020304u, 0x00000000u) == 0x01020304u);
+		// Authority / Single-Player: ComponentPacked preferred when non-zero, otherwise falls back to SubsystemPacked
+		static_assert(ResolveAuthoritativeActorFinishPacked(true, true, 0x01020304u, 0x05090000u) == 0x05090000u);
+		static_assert(ResolveAuthoritativeActorFinishPacked(true, true, 0x01020304u, 0x00000000u) == 0x01020304u);
+		static_assert(ResolveAuthoritativeActorFinishPacked(true, false, 0x00000000u, 0x05090000u) == 0x05090000u);
+		static_assert(ResolveAuthoritativeActorFinishPacked(true, true, 0x00000000u, 0x00000000u) == 0x00000000u);
+	}
+
 	std::cout << "[PASS] test_material_finish_core: all assertions passed (32 finishes: 16 existing + 16 new, 4 channels + spline pipes).\n";
 	return 0;
 }

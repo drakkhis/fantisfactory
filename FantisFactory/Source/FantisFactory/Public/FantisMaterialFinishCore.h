@@ -727,4 +727,58 @@ inline int32_t ResolveLightweightRuntimeIndexExact(
 	return -1;
 }
 
+inline constexpr float kSplinePipeRawPbrSecondaryBias = -1.0f;
+inline constexpr float kSplinePipeStockDefaultMetallic = 0.88f;
+inline constexpr float kMinReplicatedActorNetUpdateFreq = 2.0f;
+inline constexpr float kLiftedReplicatedActorNetUpdateFreq = 10.0f;
+
+template<size_t N>
+[[nodiscard]] constexpr int32_t SelectPreferredSplinePipeMaterialIndex(
+	const std::array<std::string_view, N>& Candidates) noexcept
+{
+	int32_t FirstNonEmpty = -1;
+	for (size_t i = 0; i < N; ++i)
+	{
+		if (Candidates[i].empty())
+		{
+			continue;
+		}
+		if (FirstNonEmpty < 0)
+		{
+			FirstNonEmpty = static_cast<int32_t>(i);
+		}
+		if (IsSplinePipeMaterialName(Candidates[i]))
+		{
+			return static_cast<int32_t>(i);
+		}
+	}
+	return FirstNonEmpty;
+}
+
+[[nodiscard]] constexpr bool ShouldLiftNetUpdateFrequency(const float CurrentFreq) noexcept
+{
+	return CurrentFreq < kMinReplicatedActorNetUpdateFreq;
+}
+
+inline constexpr double kActorFinishMatchTolCm = 5.0;
+
+[[nodiscard]] constexpr uint32_t ResolveAuthoritativeActorFinishPacked(
+	const bool bHasAuthority,
+	const bool bHasSubsystem,
+	const uint32_t SubsystemPacked,
+	const uint32_t ComponentPacked) noexcept
+{
+	if (!bHasAuthority && bHasSubsystem)
+	{
+		// Dedicated Server client: AFFMaterialFinishSubsystem::ActorEntries is authoritative
+		// (even when 0u after Reset, overriding any stale replicated UFFMaterialFinishComponent).
+		return SubsystemPacked;
+	}
+	if (ComponentPacked != 0u)
+	{
+		return ComponentPacked;
+	}
+	return SubsystemPacked;
+}
+
 } // namespace FantisMaterialFinishCore

@@ -1,5 +1,23 @@
 # FantisFactory Changelog
 
+## [0.9.23] - 2026-12-31 (Beta)
+
+### ⚡ TL;DR (Plain English)
+- **Pipe Junctions, Flow Indicators & Pipes now customize cleanly everywhere (including Dedicated Servers):** Restyling **Mk.1 Copper / Mk.2 Mithril Pipes**, **Pipeline Flow Indicators** (Split Cage), and **Brass Pipe Junctions** (Cross & T) in the Customizer (`[X]`) now sticks reliably after clicking—both in Single-Player and on Dedicated Servers.
+- **No more bright orange pipe fittings:** Fixed an issue where unpainted **Pipe Junctions**, **Valves**, **Pumps**, **Cisterns**, and **Pipe Supports** were tinted solid FICSIT orange instead of showing their natural iron, brass, and copper finishes (and snapped back to orange when customized).
+- **Two-tone Pipe Junctions (`FantisFactoryIcons v1.3.2`):** Rebalanced Cross & T Pipe Junctions into structural **Wrought Iron** bodies (`Primary Metal`) with **Antique Brass** flanges & trim (`Accent Trim`) and refreshed their Build Menu icons.
+
+### 📜 Full Details
+#### Dedicated Server Full-Actor Finish Replication & Flow Indicator Mirroring (`FantisMaterialFinishes`, `FantisMaterialFinishCore`, `FantisVisualPatcher`)
+- Added replicated-only `FFFActorFinishArray ActorEntries` (`FFastArraySerializer` with authoritative `bStockVanillaPaint` flag) to `AFFMaterialFinishSubsystem` so `DORM_Initial` / `NetUpdateFrequency=0` buildables (Pipe Junctions, Pipe Supports, Flow Indicators) replicate custom finishes reliably without altering `.sav`/`.sbp` persistence on `UFFMaterialFinishComponent`.
+- Guarded `FlushNetDormancy()`/`ForceNetUpdate()` with `IsActorInitialized()`, mirrored spline pipeline finishes onto paired `AFGBuildablePipelineFlowIndicator` actors (including dynamically spawned `FF_PipeSight_Ring_0..2` pulse rings), hooked primary-base `AFGBuildable::OnRep_CustomizationData` and `AFGBuildable::EndPlay`, and fixed Dedicated Server spline pipe material selection (`GetPipeBaseSplineMaterial`, `SecondaryBias = -1.0f`, `Data[9] = 0.88f` stock metallic).
+
+#### Satisfactory 1.2 Slot 16 & Slot 17 Stock Swatch Detection (`FantisFactoryProgressionCore`, `tools/ue_import_pipeline.py`, 86 opaque `UMaterial`s)
+- Added Satisfactory 1.2's `(0.952941, 0.301961, 0.066667)` / `(0.952941, 0.301961, 0.066667)` (`SwatchDesc_Slot17` Pipeline Swatch) and `(0.109804, 0.109804, 0.109804)` / `(0.109804, 0.109804, 0.109804)` (`SwatchDesc_Slot16` Foundation Swatch) pairs to `IsFantisPaintActive` and all 86 opaque `M_FF_*` / `MM_FF_CustomizerPBR` shaders (keeping strictly **5** cooked `ShaderMapHash`es across all 4 shader formats).
+
+#### Pipe Junction Split-Channel Materials & Icons (`SM_FF_BrassJunction_Cross`, `SM_FF_BrassJunction_T`, `FantisFactoryIcons v1.3.2`)
+- Rebalanced structural manifold bodies to `M_FF_WroughtIron` (`PrimaryMetal`) and outer flanges/collars/finials to `M_FF_Brass` (`AccentMetal`), with refreshed `256px`/`512px` icons (`0` shaders) and expanded pure-C++20 tests in `test_material_finish_core.cpp` and `test_progression_core.cpp`.
+
 ## [0.9.22] - 2026-12-31 (Beta)
 
 ### ⚡ TL;DR (Plain English)

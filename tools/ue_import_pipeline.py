@@ -226,7 +226,14 @@ def run_ue_import(manifest_path: Path) -> None:
         ["/FantisFactory", "/FantisFactoryIcons", "/FantisFactoryMedia"], True
     )
 
+    reuse_existing_textures = bool(data.get("reuse_existing_textures", False))
+
     def import_texture(src_file: Path, dest_folder: str, asset_name: str, kind: str) -> Any:
+        asset_path = f"{dest_folder}/{asset_name}"
+        if reuse_existing_textures:
+            existing_tex = unreal.EditorAssetLibrary.load_asset(asset_path)
+            if isinstance(existing_tex, unreal.Texture2D):
+                return existing_tex
         task = unreal.AssetImportTask()
         task.filename = str(src_file)
         task.destination_path = dest_folder
@@ -237,7 +244,6 @@ def run_ue_import(manifest_path: Path) -> None:
         task.save = False
 
         unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
-        asset_path = f"{dest_folder}/{asset_name}"
         imported = task.get_objects()
         tex = imported[0] if imported else unreal.EditorAssetLibrary.load_asset(asset_path)
         if not isinstance(tex, unreal.Texture2D):
@@ -972,9 +978,11 @@ def run_ue_import(manifest_path: Path) -> None:
             # Pure in-shader stock-default detection from indices 0..5, 9, 10 (no index-19 overwrite
             # -> zero collision with AFGBuildableRailroadTrack::mSplineInstanceStartDataIndex = 15).
             stock_pairs = (
-                ((0.952941, 0.301961, 0.066667), (0.113725, 0.133333, 0.262745)),  # Slot 0 / 17 / 27
+                ((0.952941, 0.301961, 0.066667), (0.113725, 0.133333, 0.262745)),  # Slot 0 / 27
                 ((0.109804, 0.109804, 0.109804), (0.952941, 0.301961, 0.066667)),  # Slot 16 Foundation
                 ((0.109804, 0.109804, 0.109804), (0.188235, 0.188235, 0.188235)),  # Slot 16 legacy
+                ((0.109804, 0.109804, 0.109804), (0.109804, 0.109804, 0.109804)),  # Slot 16 Foundation (Satisfactory 1.2)
+                ((0.952941, 0.301961, 0.066667), (0.952941, 0.301961, 0.066667)),  # Slot 17 Pipeline (Satisfactory 1.2)
                 ((0.952941, 0.301961, 0.066667), (1.0, 0.0, 0.929412)),            # Slot 17 legacy
                 ((1.0, 1.0, 1.0), (0.952941, 0.301961, 0.066667)),                 # Slot 18 Concrete
                 ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0)),                                # Uninit / shader default

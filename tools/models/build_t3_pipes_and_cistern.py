@@ -471,15 +471,14 @@ def _add_fitting_flange(
     mats: dict[str, bpy.types.Material],
     col: bpy.types.Collection,
 ) -> None:
-    copper = mats["M_FF_Copper"]
     brass = mats["M_FF_Brass"]
     iron = mats["M_FF_WroughtIron"]
     ex, ey, ez = end_pos
     dx = sign if axis == "X" else 0.0
     dy = sign if axis == "Y" else 0.0
-    parts.append(_part(f"{tag}_Neck", mp.bm_cylinder((ex - dx * 0.48, ey - dy * 0.48, ez), 0.68, 0.60, 20, axis), copper, col, 0.0, sharp_angle_deg=45.0))
+    parts.append(_part(f"{tag}_Neck", mp.bm_cylinder((ex - dx * 0.48, ey - dy * 0.48, ez), 0.68, 0.60, 20, axis), iron, col, 0.0, sharp_angle_deg=45.0))
     parts.append(_part(f"{tag}_Flange", mp.bm_tube_ring((ex - dx * 0.11, ey - dy * 0.11, ez), 0.88, 0.64, 0.22, 20, axis), brass, col, 0.0, sharp_angle_deg=45.0))
-    parts.append(_part(f"{tag}_Ring", mp.bm_tube_ring((ex - dx * 0.28, ey - dy * 0.28, ez), 0.76, 0.67, 0.12, 16, axis), iron, col, 0.0))
+    parts.append(_part(f"{tag}_Ring", mp.bm_tube_ring((ex - dx * 0.28, ey - dy * 0.28, ez), 0.76, 0.67, 0.12, 16, axis), brass, col, 0.0))
     mp.add_pipe_port_void_disc(
         parts, f"{tag}_Void", (ex - dx * 0.13, ey - dy * 0.13, ez),
         radius=0.66, normal_axis=axis, col=col, thickness=0.04, segments=20, mat_void=mats["M_FF_PortVoid"],
@@ -495,14 +494,14 @@ def build_brass_junctions() -> None:
         col = toolkit._get_or_create_collection("Export_Model")
         mats = mp.ensure_t2_materials()
         brass = mats["M_FF_Brass"]
-        copper = mats["M_FF_Copper"]
         iron = mats["M_FF_WroughtIron"]
         parts: list[bpy.types.Object] = []
 
-        # Central manifold chest (max radius 0.83 < 0.85 behind recessed port voids!)
-        parts.append(_part("Jnc_Core", mp.bm_cylinder((0.0, 0.0, 0.0), 0.78, 1.48, 16, "Z"), brass, col, 0.0, sharp_angle_deg=45.0))
-        parts.append(_part("Jnc_MidBelt", mp.bm_tube_ring((0.0, 0.0, 0.0), 0.83, 0.74, 0.24, 16, "Z"), iron, col, 0.0))
-        parts.append(_part("Jnc_TopDome", mp.bm_cylinder((0.0, 0.0, 0.84), 0.72, 0.24, 16, "Z", radius2=0.40), copper, col, 0.0))
+        # Central manifold chest (max radius 0.83 < 0.85 behind recessed port voids!):
+        # PrimaryMetal (WroughtIron) structural manifold body + AccentMetal (Brass) outer trim collars/band/finial.
+        parts.append(_part("Jnc_Core", mp.bm_cylinder((0.0, 0.0, 0.0), 0.78, 1.48, 16, "Z"), iron, col, 0.0, sharp_angle_deg=45.0))
+        parts.append(_part("Jnc_MidBelt", mp.bm_tube_ring((0.0, 0.0, 0.0), 0.83, 0.74, 0.24, 16, "Z"), brass, col, 0.0))
+        parts.append(_part("Jnc_TopDome", mp.bm_cylinder((0.0, 0.0, 0.84), 0.72, 0.24, 16, "Z", radius2=0.40), iron, col, 0.0))
         parts.append(_part("Jnc_TopCap", mp.bm_cylinder((0.0, 0.0, 1.02), 0.24, 0.18, 12, "Z"), brass, col, 0.008))
 
         _add_fitting_flange(parts, "Jnc_NegX", (-1.00, 0.0, 0.0), "X", -1.0, mats, col)
@@ -944,6 +943,7 @@ def main() -> int:
     parser.add_argument("--only-pipe", action="store_true", help="Only rebuild SM_FF_CopperPipe_Mk1.")
     parser.add_argument("--only-pipe-and-pump", action="store_true", help="Only rebuild SM_FF_CopperPipe_Mk1 and SM_FF_ClockworkPump.")
     parser.add_argument("--only-pipe-sight", action="store_true", help="Only rebuild SM_FF_PipeSight* meshes.")
+    parser.add_argument("--only-junctions", action="store_true", help="Only rebuild SM_FF_BrassJunction_Cross and SM_FF_BrassJunction_T.")
     args, _ = parser.parse_known_args(argv)
     if args.only_pipe:
         build_copper_pipe()
@@ -954,6 +954,9 @@ def main() -> int:
         return 0
     if args.only_pipe_sight:
         build_pipe_sight_ring()
+        return 0
+    if args.only_junctions:
+        build_brass_junctions()
         return 0
     build_copper_pipe()
     build_copper_pipe_supports()

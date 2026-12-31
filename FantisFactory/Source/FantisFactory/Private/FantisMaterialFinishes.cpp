@@ -4,7 +4,9 @@
 #include "Buildables/FGBuildable.h"
 #include "Buildables/FGBuildablePipeBase.h"
 #include "Buildables/FGBuildablePipeline.h"
+#include "Buildables/FGBuildablePole.h"
 #include "FGBuildablePipelineFlowIndicator.h"
+#include "FGBuildablePolePipe.h"
 #include "Components/MeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "CoreGlobals.h"
@@ -55,7 +57,9 @@ static const TCHAR* kDefaultPaintFinishPath = TEXT("/Game/FactoryGame/Buildable/
 
 bool GHooksInstalled = false;
 FDelegateHandle GServerExecutePaintHandle;
+FDelegateHandle GServerExecutePaintAfterHandle;
 FDelegateHandle GBuildableBeginPlayHandle;
+FDelegateHandle GBuildableEndPlayHandle;
 FDelegateHandle GLWAddFromDataHandle;
 FDelegateHandle GLWAddFromBuildableHandle;
 FDelegateHandle GLWAddFromRepHandle;
@@ -70,6 +74,7 @@ FDelegateHandle GEndStateAfterHandle;
 #if !UE_SERVER
 FDelegateHandle GBuildableBuildEffectFinishedHandle;
 FDelegateHandle GBuildableLegacyBuildEffectFinishedHandle;
+FDelegateHandle GBuildableOnRepCustDataHandle;
 FDelegateHandle GSpawnPreviewActorHandle;
 #endif
 
@@ -212,15 +217,17 @@ static UMaterialInterface* GetPipeBaseSplineMaterial(const AFGBuildablePipeBase*
 	{
 		return nullptr;
 	}
+
+	UMaterialInterface* Candidates[4] = { nullptr, nullptr, nullptr, nullptr };
 	if (IsValid(Pipe->mSplineMeshMaterial) && !IsGeneratedPipeFinishMID(Pipe->mSplineMeshMaterial))
 	{
-		return Pipe->mSplineMeshMaterial.Get();
+		Candidates[0] = Pipe->mSplineMeshMaterial.Get();
 	}
 	if (UStaticMesh* PipeMesh = Pipe->GetSplineMesh(); IsValid(PipeMesh))
 	{
 		if (UMaterialInterface* MeshMat = PipeMesh->GetMaterial(0); IsValid(MeshMat) && !IsGeneratedPipeFinishMID(MeshMat))
 		{
-			return MeshMat;
+			Candidates[1] = MeshMat;
 		}
 	}
 	if (const AFGBuildablePipeBase* PipeCDO = Cast<AFGBuildablePipeBase>(Pipe->GetClass()->GetDefaultObject(false)))
@@ -229,18 +236,35 @@ static UMaterialInterface* GetPipeBaseSplineMaterial(const AFGBuildablePipeBase*
 		{
 			if (IsValid(PipeCDO->mSplineMeshMaterial) && !IsGeneratedPipeFinishMID(PipeCDO->mSplineMeshMaterial))
 			{
-				return PipeCDO->mSplineMeshMaterial.Get();
+				Candidates[2] = PipeCDO->mSplineMeshMaterial.Get();
 			}
 			if (UStaticMesh* CdoMesh = PipeCDO->GetSplineMesh(); IsValid(CdoMesh))
 			{
 				if (UMaterialInterface* MeshMat = CdoMesh->GetMaterial(0); IsValid(MeshMat) && !IsGeneratedPipeFinishMID(MeshMat))
 				{
-					return MeshMat;
+					Candidates[3] = MeshMat;
 				}
 			}
 		}
 	}
-	return nullptr;
+
+	UMaterialInterface* FirstValid = nullptr;
+	for (UMaterialInterface* Cand : Candidates)
+	{
+		if (!IsValid(Cand))
+		{
+			continue;
+		}
+		if (!FirstValid)
+		{
+			FirstValid = Cand;
+		}
+		if (IsSplinePipeMaterialInterface(Cand))
+		{
+			return Cand;
+		}
+	}
+	return FirstValid;
 }
 
 static EFantisMaterialChannel ClassifyMaterialInterface(const UMaterialInterface* Mat)
@@ -610,7 +634,38 @@ static UMaterialInterface* ResolvePipeFinishMaterialOnClient(
 	MID->SetScalarParameterValue(FName("MeshLength"), 10000.0f);
 	MID->SetScalarParameterValue(FName("TextureTiling"), 10000.0f);
 	MID->SetScalarParameterValue(FName("MaskOffset"), 0.0f);
+	// Bypass MMU_Pipeline's SecondaryBias (0.5) paint-mask gate so Albedo.A >= 0 always uses raw Albedo.RGB,
+	// raw MREO.R Metallic, and unclamped MREO.G Roughness across both Barrel (Slot 0) and Banding (Slot 1).
+	MID->SetScalarParameterValue(FName("SecondaryBias"), kSplinePipeRawPbrSecondaryBias);
 
+	FFantisFactoryModule::KeepAssetAlive(MID);
+	GCachedPipeFinishMaterials.Add(CacheKey, MID);
+	return MID;
+}
+
+static UMaterialInterface* ResolveStockRawPipeMaterialOnClient(UMaterialInterface* BasePipeMat)
+{
+	if (IsRunningDedicatedServer() || !IsValid(BasePipeMat))
+	{
+		return BasePipeMat;
+	}
+
+	const bool bIsMk2 = BasePipeMat->GetName().Contains(TEXT("MithrilPipe"), ESearchCase::IgnoreCase);
+	// Disjoint from finish entries (which always have FinishId != 0).
+	const uint64 CacheKey = (static_cast<uint64>(bIsMk2 ? 1u : 0u) << 60);
+	if (const TWeakObjectPtr<UMaterialInterface>* Found = GCachedPipeFinishMaterials.Find(CacheKey); Found && Found->IsValid())
+	{
+		return Found->Get();
+	}
+
+	const FName MidName(bIsMk2 ? TEXT("MID_FF_PipeFin_StockRaw_Mk2") : TEXT("MID_FF_PipeFin_StockRaw_Mk1"));
+	UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(BasePipeMat, GetTransientPackage(), MidName);
+	if (!IsValid(MID))
+	{
+		return BasePipeMat;
+	}
+
+	MID->SetScalarParameterValue(FName("SecondaryBias"), kSplinePipeRawPbrSecondaryBias);
 	FFantisFactoryModule::KeepAssetAlive(MID);
 	GCachedPipeFinishMaterials.Add(CacheKey, MID);
 	return MID;
@@ -632,7 +687,11 @@ static bool BuildPipeSlotMaterials(
 		return false;
 	}
 
-	UMaterialInterface* BarrelMat = BasePipeMat;
+	UMaterialInterface* StockSlotMat = Quad.IsDefault()
+		? BasePipeMat
+		: ResolveStockRawPipeMaterialOnClient(BasePipeMat);
+
+	UMaterialInterface* BarrelMat = StockSlotMat;
 	EFantisMaterialChannel BarrelCh = EFantisMaterialChannel::None;
 	const uint8 BarrelId = ResolveActiveSplinePipeBarrelFinish(Quad, BarrelCh);
 	if (BarrelId != 0)
@@ -643,7 +702,7 @@ static bool BuildPipeSlotMaterials(
 		}
 	}
 
-	UMaterialInterface* BandingMat = BasePipeMat;
+	UMaterialInterface* BandingMat = StockSlotMat;
 	const uint8 BandingId = ResolveActiveSplinePipeBandingFinish(Quad);
 	if (BandingId != 0)
 	{
@@ -669,7 +728,7 @@ static bool BuildPipeSlotMaterials(
 	}
 	else
 	{
-		OutMats.Add((BarrelMat != BasePipeMat) ? BarrelMat : BandingMat);
+		OutMats.Add((BarrelMat != StockSlotMat) ? BarrelMat : BandingMat);
 	}
 	return true;
 }
@@ -780,25 +839,43 @@ static uint8 DetectChannelsForBuildableClass(UClass* BuildClass)
 		}
 	};
 
+	auto ScanInstanceEntry = [&ScanMaterial](const FInstanceData& Entry)
+	{
+		if (!IsValid(Entry.StaticMesh) || IsVfxSocketMesh(Entry.StaticMesh))
+		{
+			return;
+		}
+		const TArray<FStaticMaterial>& StaticMats = Entry.StaticMesh->GetStaticMaterials();
+		const int32 NumSlots = FMath::Max(StaticMats.Num(), Entry.OverridenMaterials.Num());
+		for (int32 i = 0; i < NumSlots; ++i)
+		{
+			const UMaterialInterface* Effective =
+				(Entry.OverridenMaterials.IsValidIndex(i) && IsValid(Entry.OverridenMaterials[i]))
+					? Entry.OverridenMaterials[i].Get()
+					: (StaticMats.IsValidIndex(i) ? StaticMats[i].MaterialInterface.Get() : nullptr);
+			ScanMaterial(Effective);
+		}
+	};
+
 	// 1. Lightweight instance data
 	if (const UAbstractInstanceDataObject* DataObj = CDO->GetLightweightInstanceData())
 	{
 		for (const FInstanceData& Entry : DataObj->GetInstanceData())
 		{
-			if (!IsValid(Entry.StaticMesh) || IsVfxSocketMesh(Entry.StaticMesh))
-			{
-				continue;
-			}
-			const TArray<FStaticMaterial>& StaticMats = Entry.StaticMesh->GetStaticMaterials();
-			const int32 NumSlots = FMath::Max(StaticMats.Num(), Entry.OverridenMaterials.Num());
-			for (int32 i = 0; i < NumSlots; ++i)
-			{
-				const UMaterialInterface* Effective =
-					(Entry.OverridenMaterials.IsValidIndex(i) && IsValid(Entry.OverridenMaterials[i]))
-						? Entry.OverridenMaterials[i].Get()
-						: (StaticMats.IsValidIndex(i) ? StaticMats[i].MaterialInterface.Get() : nullptr);
-				ScanMaterial(Effective);
-			}
+			ScanInstanceEntry(Entry);
+		}
+	}
+
+	// 1b. Variable-height poles (Conveyor Poles, Pipeline Supports) store meshes in mPoleVariations + mSupportMeshInstanceData
+	if (const AFGBuildablePole* PoleCDO = Cast<AFGBuildablePole>(CDO))
+	{
+		for (const FPoleVariation& Var : PoleCDO->GetPoleVariations())
+		{
+			ScanMesh(Var.StaticMesh.Get());
+		}
+		if (const AFGBuildablePolePipe* PipePoleCDO = Cast<AFGBuildablePolePipe>(PoleCDO))
+		{
+			ScanInstanceEntry(PipePoleCDO->mSupportMeshInstanceData);
 		}
 	}
 
@@ -910,24 +987,58 @@ static uint8 DetectChannelsFromLiveActor(const AFGBuildable* Actor)
 		}
 	};
 
+	auto ScanMesh = [&ScanMaterial](const UStaticMesh* SM)
+	{
+		if (!IsValid(SM) || IsVfxSocketMesh(SM)) return;
+		for (const FStaticMaterial& Slot : SM->GetStaticMaterials())
+		{
+			ScanMaterial(Slot.MaterialInterface.Get());
+		}
+	};
+	auto ScanInstanceEntry = [&ScanMaterial](const FInstanceData& Entry)
+	{
+		if (!IsValid(Entry.StaticMesh) || IsVfxSocketMesh(Entry.StaticMesh))
+		{
+			return;
+		}
+		const TArray<FStaticMaterial>& StaticMats = Entry.StaticMesh->GetStaticMaterials();
+		const int32 NumSlots = FMath::Max(StaticMats.Num(), Entry.OverridenMaterials.Num());
+		for (int32 i = 0; i < NumSlots; ++i)
+		{
+			const UMaterialInterface* Effective =
+				(Entry.OverridenMaterials.IsValidIndex(i) && IsValid(Entry.OverridenMaterials[i]))
+					? Entry.OverridenMaterials[i].Get()
+					: (StaticMats.IsValidIndex(i) ? StaticMats[i].MaterialInterface.Get() : nullptr);
+			ScanMaterial(Effective);
+		}
+	};
+
 	if (const UAbstractInstanceDataObject* DataObj = Actor->GetLightweightInstanceData())
 	{
 		for (const FInstanceData& Entry : DataObj->GetInstanceData())
 		{
-			if (!IsValid(Entry.StaticMesh) || IsVfxSocketMesh(Entry.StaticMesh))
-			{
-				continue;
-			}
-			const TArray<FStaticMaterial>& StaticMats = Entry.StaticMesh->GetStaticMaterials();
-			const int32 NumSlots = FMath::Max(StaticMats.Num(), Entry.OverridenMaterials.Num());
-			for (int32 i = 0; i < NumSlots; ++i)
-			{
-				const UMaterialInterface* Effective =
-					(Entry.OverridenMaterials.IsValidIndex(i) && IsValid(Entry.OverridenMaterials[i]))
-						? Entry.OverridenMaterials[i].Get()
-						: (StaticMats.IsValidIndex(i) ? StaticMats[i].MaterialInterface.Get() : nullptr);
-				ScanMaterial(Effective);
-			}
+			ScanInstanceEntry(Entry);
+		}
+	}
+
+	if (const AFGBuildablePole* Pole = Cast<AFGBuildablePole>(Actor))
+	{
+		for (const FPoleVariation& Var : Pole->GetPoleVariations())
+		{
+			ScanMesh(Var.StaticMesh.Get());
+		}
+		if (const AFGBuildablePolePipe* PipePole = Cast<AFGBuildablePolePipe>(Pole))
+		{
+			ScanInstanceEntry(PipePole->mSupportMeshInstanceData);
+		}
+	}
+
+	if (Actor->DoesContainLightweightInstances_Native())
+	{
+		const TArray<FInstanceData> ActorInstances = Actor->GetActorLightweightInstanceData_Implementation();
+		for (const FInstanceData& Entry : ActorInstances)
+		{
+			ScanInstanceEntry(Entry);
 		}
 	}
 
@@ -1000,11 +1111,22 @@ static void EnsureFinishComponentAttached(AFGBuildable* OwnerBuildable, UFFMater
 	{
 		return;
 	}
-	Comp->SetIsReplicated(true);
+	// Restore Owner->OwnedComponents membership first: loaded EComponentCreationMethod::Instance
+	// components skip OwnerPrivate->AddOwnedComponent(this) in UActorComponent::PostInitProperties().
+	if (Comp->GetOwner() == OwnerBuildable && !OwnerBuildable->OwnsComponent(Comp))
+	{
+		OwnerBuildable->AddOwnedComponent(Comp);
+	}
 	if (!OwnerBuildable->GetInstanceComponents().Contains(Comp))
 	{
 		OwnerBuildable->AddInstanceComponent(Comp);
 	}
+	// SetIsReplicated(true) is a no-op if bReplicates is already true from CDO/load;
+	// always call UpdateReplicatedComponent so Owner->ReplicatedComponents / ReplicatedComponentsInfo
+	// and ReadyForReplication() are guaranteed populated on both server and client.
+	Comp->SetIsReplicated(true);
+	OwnerBuildable->UpdateReplicatedComponent(Comp);
+
 	UWorld* World = OwnerBuildable->GetWorld();
 	if (!Comp->IsRegistered() && IsValid(World) && World->bIsWorldInitialized
 		&& (OwnerBuildable->HasActorBegunPlay()
@@ -1012,8 +1134,14 @@ static void EnsureFinishComponentAttached(AFGBuildable* OwnerBuildable, UFFMater
 	{
 		Comp->RegisterComponent();
 	}
-	if (OwnerBuildable->HasAuthority())
+	if (OwnerBuildable->HasAuthority() && OwnerBuildable->IsActorInitialized())
 	{
+		// Pipeline Junctions & Pipe Supports default to NetUpdateFrequency=0.0 and DORM_Initial;
+		// only touch dormancy/update frequency after initialization so ReplicationGraph never drops them.
+		if (ShouldLiftNetUpdateFrequency(OwnerBuildable->GetNetUpdateFrequency()))
+		{
+			OwnerBuildable->SetNetUpdateFrequency(kLiftedReplicatedActorNetUpdateFreq);
+		}
 		OwnerBuildable->FlushNetDormancy();
 		OwnerBuildable->ForceNetUpdate();
 	}
@@ -1025,11 +1153,12 @@ static UFFMaterialFinishComponent* FindOrCreateFinishComponent(AFGBuildable* Bui
 	{
 		return nullptr;
 	}
-	if (UFFMaterialFinishComponent* Existing = Buildable->FindComponentByClass<UFFMaterialFinishComponent>())
+	if (UFFMaterialFinishComponent* Existing = FindFinishComponent(Buildable))
 	{
+		EnsureFinishComponentAttached(Buildable, Existing);
 		return Existing;
 	}
-	if (Buildable->HasAuthority())
+	if (Buildable->HasAuthority() && Buildable->IsActorInitialized())
 	{
 		Buildable->FlushNetDormancy();
 	}
@@ -1038,9 +1167,7 @@ static UFFMaterialFinishComponent* FindOrCreateFinishComponent(AFGBuildable* Bui
 	{
 		return nullptr;
 	}
-	Comp->SetIsReplicated(true);
-	Buildable->AddInstanceComponent(Comp);
-	Comp->RegisterComponent();
+	EnsureFinishComponentAttached(Buildable, Comp);
 	return Comp;
 }
 
@@ -1369,20 +1496,47 @@ void UFFMaterialFinishComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProp
 void UFFMaterialFinishComponent::BeginPlay()
 {
 	Super::BeginPlay();
-#if !UE_SERVER
-	if (!IsRunningDedicatedServer() && PackedFinishes != 0u)
+	AFGBuildable* OwnerBuildable = Cast<AFGBuildable>(GetOwner());
+	if (!IsValid(OwnerBuildable))
 	{
-		if (AFGBuildable* OwnerBuildable = Cast<AFGBuildable>(GetOwner()))
+		OwnerBuildable = Cast<AFGBuildable>(GetOuter());
+	}
+	if (IsValid(OwnerBuildable))
+	{
+		EnsureFinishComponentAttached(OwnerBuildable, this);
+		if (OwnerBuildable->HasAuthority() && PackedFinishes != 0u)
+		{
+			if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(OwnerBuildable->GetWorld()))
+			{
+				Sub->SetActorFinishPacked(OwnerBuildable, PackedFinishes);
+				if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(OwnerBuildable))
+				{
+					if (AFGBuildablePipelineFlowIndicator* FlowInd = Pipeline->GetFlowIndicator(); IsValid(FlowInd))
+					{
+						Sub->SetActorFinishPacked(FlowInd, PackedFinishes);
+					}
+				}
+			}
+		}
+#if !UE_SERVER
+		if (!IsRunningDedicatedServer())
 		{
 			UWorld* World = OwnerBuildable->GetWorld();
 			if (IsValid(World) && World->IsGameWorld())
 			{
-				FFantisMaterialFinishRuntime::ApplyActorFinishes(
-					OwnerBuildable, FFantisMaterialFinishQuad::Unpack(PackedFinishes));
+				const FFantisMaterialFinishQuad ActiveQuad = FFantisMaterialFinishRuntime::GetCurrentQuadForActor(OwnerBuildable);
+				if (!ActiveQuad.IsDefault())
+				{
+					FFantisMaterialFinishRuntime::ApplyActorFinishes(OwnerBuildable, ActiveQuad);
+					if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(OwnerBuildable))
+					{
+						ScheduleFlowIndicatorFinishSync(Pipeline);
+					}
+				}
 			}
 		}
-	}
 #endif
+	}
 }
 
 void UFFMaterialFinishComponent::PostLoadGame_Implementation(int32 /*SaveVersion*/, int32 /*GameVersion*/)
@@ -1401,8 +1555,15 @@ void UFFMaterialFinishComponent::PostLoadGame_Implementation(int32 /*SaveVersion
 #if !UE_SERVER
 	if (!IsRunningDedicatedServer() && PackedFinishes != 0u && OwnerBuildable->HasActorBegunPlay())
 	{
-		FFantisMaterialFinishRuntime::ApplyActorFinishes(
-			OwnerBuildable, FFantisMaterialFinishQuad::Unpack(PackedFinishes));
+		const FFantisMaterialFinishQuad ActiveQuad = FFantisMaterialFinishRuntime::GetCurrentQuadForActor(OwnerBuildable);
+		if (!ActiveQuad.IsDefault())
+		{
+			FFantisMaterialFinishRuntime::ApplyActorFinishes(OwnerBuildable, ActiveQuad);
+			if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(OwnerBuildable))
+			{
+				ScheduleFlowIndicatorFinishSync(Pipeline);
+			}
+		}
 	}
 #endif
 }
@@ -1415,8 +1576,12 @@ void UFFMaterialFinishComponent::OnRep_PackedFinishes()
 		if (AFGBuildable* OwnerBuildable = Cast<AFGBuildable>(GetOwner()))
 		{
 			FFantisMaterialFinishRuntime::ClearHoverPreviewForActor(OwnerBuildable);
-			FFantisMaterialFinishRuntime::ApplyActorFinishes(
-				OwnerBuildable, FFantisMaterialFinishQuad::Unpack(PackedFinishes));
+			const FFantisMaterialFinishQuad ActiveQuad = FFantisMaterialFinishRuntime::GetCurrentQuadForActor(OwnerBuildable);
+			FFantisMaterialFinishRuntime::ApplyActorFinishes(OwnerBuildable, ActiveQuad);
+			if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(OwnerBuildable))
+			{
+				ScheduleFlowIndicatorFinishSync(Pipeline);
+			}
 		}
 	}
 #endif
@@ -1424,25 +1589,53 @@ void UFFMaterialFinishComponent::OnRep_PackedFinishes()
 
 void UFFMaterialFinishComponent::SetPackedFinishes(const uint32 NewPacked)
 {
-	if (PackedFinishes == NewPacked)
+	AFGBuildable* OwnerBuildable = Cast<AFGBuildable>(GetOwner());
+	if (!IsValid(OwnerBuildable))
 	{
-		return;
+		OwnerBuildable = Cast<AFGBuildable>(GetOuter());
 	}
+	const bool bChanged = (PackedFinishes != NewPacked);
 	PackedFinishes = NewPacked;
-#if !UE_SERVER
-	if (!IsRunningDedicatedServer())
+	if (IsValid(OwnerBuildable))
 	{
-		if (AFGBuildable* OwnerBuildable = Cast<AFGBuildable>(GetOwner()))
+		EnsureFinishComponentAttached(OwnerBuildable, this);
+		if (OwnerBuildable->HasAuthority())
+		{
+			if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(OwnerBuildable->GetWorld()))
+			{
+				Sub->SetActorFinishPacked(OwnerBuildable, NewPacked);
+				if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(OwnerBuildable))
+				{
+					if (AFGBuildablePipelineFlowIndicator* FlowInd = Pipeline->GetFlowIndicator(); IsValid(FlowInd))
+					{
+						Sub->SetActorFinishPacked(FlowInd, NewPacked);
+					}
+				}
+			}
+		}
+		if (!bChanged)
+		{
+			return;
+		}
+#if !UE_SERVER
+		if (!IsRunningDedicatedServer())
 		{
 			FFantisMaterialFinishRuntime::ApplyActorFinishes(
 				OwnerBuildable, FFantisMaterialFinishQuad::Unpack(PackedFinishes));
+			if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(OwnerBuildable))
+			{
+				ScheduleFlowIndicatorFinishSync(Pipeline);
+			}
 		}
-	}
 #endif
-	if (AActor* Owner = GetOwner(); IsValid(Owner) && Owner->HasAuthority())
+	}
+	else if (bChanged)
 	{
-		Owner->FlushNetDormancy();
-		Owner->ForceNetUpdate();
+		if (AActor* Owner = GetOwner(); IsValid(Owner) && Owner->HasAuthority() && Owner->IsActorInitialized())
+		{
+			Owner->FlushNetDormancy();
+			Owner->ForceNetUpdate();
+		}
 	}
 }
 
@@ -1474,12 +1667,37 @@ void FFFLightweightFinishEntry::PreReplicatedRemove(const FFFLightweightFinishAr
 	}
 }
 
+void FFFActorFinishEntry::PostReplicatedAdd(const FFFActorFinishArray& InArraySerializer)
+{
+	if (AFFMaterialFinishSubsystem* Sub = InArraySerializer.OwnerSubsystem.Get())
+	{
+		Sub->HandleReplicatedActorChange(*this, false);
+	}
+}
+
+void FFFActorFinishEntry::PostReplicatedChange(const FFFActorFinishArray& InArraySerializer)
+{
+	if (AFFMaterialFinishSubsystem* Sub = InArraySerializer.OwnerSubsystem.Get())
+	{
+		Sub->HandleReplicatedActorChange(*this, false);
+	}
+}
+
+void FFFActorFinishEntry::PreReplicatedRemove(const FFFActorFinishArray& InArraySerializer)
+{
+	if (AFFMaterialFinishSubsystem* Sub = InArraySerializer.OwnerSubsystem.Get())
+	{
+		Sub->HandleReplicatedActorChange(*this, true);
+	}
+}
+
 AFFMaterialFinishSubsystem::AFFMaterialFinishSubsystem()
 {
 	ReplicationPolicy = ESubsystemReplicationPolicy::SpawnOnServer_Replicate;
 	bReplicates = true;
 	bAlwaysRelevant = true;
 	LightweightEntries.OwnerSubsystem = this;
+	ActorEntries.OwnerSubsystem = this;
 }
 
 AFFMaterialFinishSubsystem* AFFMaterialFinishSubsystem::Get(UWorld* World)
@@ -1499,25 +1717,41 @@ void AFFMaterialFinishSubsystem::GetLifetimeReplicatedProps(TArray<FLifetimeProp
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AFFMaterialFinishSubsystem, LightweightEntries);
+	DOREPLIFETIME(AFFMaterialFinishSubsystem, ActorEntries);
 }
 
 void AFFMaterialFinishSubsystem::BeginPlay()
 {
 	Super::BeginPlay();
 	LightweightEntries.OwnerSubsystem = this;
+	ActorEntries.OwnerSubsystem = this;
 	RebuildLookup();
-	if (!IsRunningCommandlet() && LightweightEntries.Items.Num() > 0)
+	RebuildActorLookup();
+	if (!IsRunningCommandlet())
 	{
 		if (UWorld* W = GetWorld())
 		{
 			FTimerHandle TmpHandle;
 			W->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this]()
 			{
-				ReconcileSavedLightweightIndices();
-#if !UE_SERVER
-				if (!IsRunningDedicatedServer())
+				if (LightweightEntries.Items.Num() > 0)
 				{
-					ApplyAllSavedLightweightFinishes();
+					ReconcileSavedLightweightIndices();
+#if !UE_SERVER
+					if (!IsRunningDedicatedServer())
+					{
+						ApplyAllSavedLightweightFinishes();
+					}
+#endif
+				}
+				if (HasAuthority())
+				{
+					SyncAllSavedActorFinishesOnServer();
+				}
+#if !UE_SERVER
+				else if (!IsRunningDedicatedServer())
+				{
+					ApplyAllReplicatedActorFinishesOnClient();
 				}
 #endif
 			}));
@@ -1528,32 +1762,43 @@ void AFFMaterialFinishSubsystem::BeginPlay()
 void AFFMaterialFinishSubsystem::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	KeyToArrayIndex.Reset();
+	ActorPtrToArrayIndex.Reset();
+	ActorClassToEntryIndices.Reset();
 	Super::EndPlay(EndPlayReason);
 }
 
 void AFFMaterialFinishSubsystem::PostLoadGame_Implementation(int32 /*SaveVersion*/, int32 /*GameVersion*/)
 {
 	LightweightEntries.OwnerSubsystem = this;
+	ActorEntries.OwnerSubsystem = this;
 	RebuildLookup();
+	RebuildActorLookup();
 	ReconcileSavedLightweightIndices();
 	if (HasAuthority())
 	{
 		LightweightEntries.MarkArrayDirty();
 	}
-	if (!IsRunningCommandlet() && LightweightEntries.Items.Num() > 0)
+	if (!IsRunningCommandlet())
 	{
 		if (UWorld* W = GetWorld())
 		{
 			FTimerHandle TmpHandle;
 			W->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this]()
 			{
-				ReconcileSavedLightweightIndices();
-#if !UE_SERVER
-				if (!IsRunningDedicatedServer())
+				if (LightweightEntries.Items.Num() > 0)
 				{
-					ApplyAllSavedLightweightFinishes();
-				}
+					ReconcileSavedLightweightIndices();
+#if !UE_SERVER
+					if (!IsRunningDedicatedServer())
+					{
+						ApplyAllSavedLightweightFinishes();
+					}
 #endif
+				}
+				if (HasAuthority())
+				{
+					SyncAllSavedActorFinishesOnServer();
+				}
 			}));
 		}
 	}
@@ -1795,10 +2040,83 @@ void AFFMaterialFinishSubsystem::HandleReplicatedLightweightChange(
 	if (!IsRunningDedicatedServer() && IsValid(Entry.BuildableClass) && Entry.RuntimeIndex != INDEX_NONE)
 	{
 		FFantisMaterialFinishRuntime::ClearHoverPreviewForLightweight(Entry.BuildableClass.Get(), Entry.RuntimeIndex);
-		if (AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(GetWorld()))
+		UWorld* W = GetWorld();
+		AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(W);
+		FRuntimeBuildableInstanceData* RD = IsValid(LWSub)
+			? FFantisMaterialFinishRuntime::SafeGetRuntimeData(LWSub, Entry.BuildableClass, Entry.RuntimeIndex)
+			: nullptr;
+		if (RD && RD->IsValid() && RD->Handles.Num() > 0)
 		{
 			FFantisMaterialFinishRuntime::ApplyLightweightFinishes(
 				LWSub, Entry.BuildableClass, Entry.RuntimeIndex, FFantisMaterialFinishQuad::Unpack(Entry.PackedFinishes));
+		}
+		else if (IsValid(W))
+		{
+			// Dedicated Server client join: LightweightEntries can replicate before LWSub finishes spawning
+			// HISM handles for streamed chunks. Schedule bounded retries at 0.25s and 1.25s.
+			const TSubclassOf<AFGBuildable> Cls = Entry.BuildableClass;
+			const int32 Idx = Entry.RuntimeIndex;
+			auto TryApplyLater = [this, Cls, Idx](const float FollowupDelay)
+			{
+				UWorld* CurWorld = GetWorld();
+				if (!IsValid(CurWorld) || !IsValid(Cls) || Idx == INDEX_NONE)
+				{
+					return;
+				}
+				const uint32 CurrentPacked = GetLightweightPackedFinishes(Cls, Idx);
+				if (CurrentPacked == 0u)
+				{
+					return;
+				}
+				AFGLightweightBuildableSubsystem* CurLWSub = AFGLightweightBuildableSubsystem::Get(CurWorld);
+				FRuntimeBuildableInstanceData* CurRD = IsValid(CurLWSub)
+					? FFantisMaterialFinishRuntime::SafeGetRuntimeData(CurLWSub, Cls, Idx)
+					: nullptr;
+				if (CurRD && CurRD->IsValid() && CurRD->Handles.Num() > 0)
+				{
+					FFantisMaterialFinishRuntime::ApplyLightweightFinishes(
+						CurLWSub, Cls, Idx, FFantisMaterialFinishQuad::Unpack(CurrentPacked));
+				}
+				else if (FollowupDelay > 0.0f)
+				{
+					FTimerHandle SecondHandle;
+					CurWorld->GetTimerManager().SetTimer(
+						SecondHandle,
+						FTimerDelegate::CreateWeakLambda(this, [this, Cls, Idx]()
+						{
+							UWorld* W2 = GetWorld();
+							if (!IsValid(W2) || !IsValid(Cls) || Idx == INDEX_NONE)
+							{
+								return;
+							}
+							const uint32 Packed2 = GetLightweightPackedFinishes(Cls, Idx);
+							if (Packed2 == 0u)
+							{
+								return;
+							}
+							if (AFGLightweightBuildableSubsystem* LW2 = AFGLightweightBuildableSubsystem::Get(W2))
+							{
+								if (FRuntimeBuildableInstanceData* RD2 = FFantisMaterialFinishRuntime::SafeGetRuntimeData(LW2, Cls, Idx);
+									RD2 && RD2->IsValid() && RD2->Handles.Num() > 0)
+								{
+									FFantisMaterialFinishRuntime::ApplyLightweightFinishes(
+										LW2, Cls, Idx, FFantisMaterialFinishQuad::Unpack(Packed2));
+								}
+							}
+						}),
+						FollowupDelay,
+						false);
+				}
+			};
+			FTimerHandle FirstHandle;
+			W->GetTimerManager().SetTimer(
+				FirstHandle,
+				FTimerDelegate::CreateWeakLambda(this, [TryApplyLater]()
+				{
+					TryApplyLater(1.0f);
+				}),
+				0.25f,
+				false);
 		}
 	}
 #endif
@@ -1971,6 +2289,558 @@ void AFFMaterialFinishSubsystem::ApplyAllSavedLightweightFinishes()
 	if (AppliedCount > 0)
 	{
 		UE_LOG(LogFantisFactory, Log, TEXT("AFFMaterialFinishSubsystem: Re-applied %d saved lightweight material finishes."), AppliedCount);
+	}
+#endif
+}
+
+void AFFMaterialFinishSubsystem::RebuildActorLookup()
+{
+	RebuildActorLookupExcluding(nullptr);
+}
+
+void AFFMaterialFinishSubsystem::RebuildActorLookupExcluding(const FFFActorFinishEntry* ExcludedEntry)
+{
+	ActorPtrToArrayIndex.Reset();
+	ActorClassToEntryIndices.Reset();
+	for (int32 i = 0; i < ActorEntries.Items.Num(); ++i)
+	{
+		const FFFActorFinishEntry& E = ActorEntries.Items[i];
+		if (&E == ExcludedEntry)
+		{
+			continue;
+		}
+		if (IsValid(E.Actor))
+		{
+			ActorPtrToArrayIndex.Add(TWeakObjectPtr<const AFGBuildable>(E.Actor.Get()), i);
+		}
+		if (IsValid(E.BuildableClass))
+		{
+			ActorClassToEntryIndices.FindOrAdd(E.BuildableClass.Get()).Add(i);
+		}
+	}
+}
+
+AFGBuildable* AFFMaterialFinishSubsystem::FindLiveActorForEntry(const FFFActorFinishEntry& Entry) const
+{
+	if (IsValid(Entry.Actor) && !Entry.Actor->GetIsLightweightTemporary())
+	{
+		return Entry.Actor.Get();
+	}
+	UWorld* World = GetWorld();
+	if (!IsValid(World) || !IsValid(Entry.BuildableClass))
+	{
+		return nullptr;
+	}
+	const FVector TargetLoc(Entry.Location);
+	const double MaxDistSq = kActorFinishMatchTolCm * kActorFinishMatchTolCm;
+	double BestDistSq = MaxDistSq;
+	AFGBuildable* BestActor = nullptr;
+	for (TActorIterator<AFGBuildable> It(World, Entry.BuildableClass); It; ++It)
+	{
+		AFGBuildable* Cand = *It;
+		if (!IsValid(Cand) || Cand->GetIsLightweightTemporary() || Cand->GetClass() != Entry.BuildableClass)
+		{
+			continue;
+		}
+		const FVector CandLoc = Cand->GetActorLocation();
+		const double DistSq = LightweightDistSquared(
+			TargetLoc.X, TargetLoc.Y, TargetLoc.Z,
+			CandLoc.X, CandLoc.Y, CandLoc.Z);
+		if (DistSq <= BestDistSq)
+		{
+			BestDistSq = DistSq;
+			BestActor = Cand;
+		}
+	}
+	return BestActor;
+}
+
+void AFFMaterialFinishSubsystem::SetActorFinishPacked(AFGBuildable* Buildable, const uint32 NewPacked)
+{
+	if (!IsValid(Buildable) || Buildable->GetIsLightweightTemporary())
+	{
+		return;
+	}
+	if (NewPacked == 0u)
+	{
+		RemoveActorFinish(Buildable);
+		return;
+	}
+
+	const TWeakObjectPtr<const AFGBuildable> WeakKey(Buildable);
+	int32 FoundIdx = INDEX_NONE;
+	if (const int32* PtrIdx = ActorPtrToArrayIndex.Find(WeakKey); PtrIdx && ActorEntries.Items.IsValidIndex(*PtrIdx))
+	{
+		FoundIdx = *PtrIdx;
+	}
+	else if (const TArray<int32>* Bucket = ActorClassToEntryIndices.Find(Buildable->GetClass()))
+	{
+		const FVector Loc = Buildable->GetActorLocation();
+		for (const int32 Idx : *Bucket)
+		{
+			if (!ActorEntries.Items.IsValidIndex(Idx))
+			{
+				continue;
+			}
+			const FFFActorFinishEntry& E = ActorEntries.Items[Idx];
+			const FVector EntryLoc(E.Location);
+			if (IsLightweightLocationWithinTolerance(
+				Loc.X, Loc.Y, Loc.Z,
+				EntryLoc.X, EntryLoc.Y, EntryLoc.Z,
+				kActorFinishMatchTolCm))
+			{
+				FoundIdx = Idx;
+				break;
+			}
+		}
+	}
+
+	const uint8 bStockVanilla =
+		!FFantisMaterialFinishRuntime::HasActiveVanillaPaintOrFinish(Buildable, Buildable->GetCustomizationData_Native())
+			? 1
+			: 0;
+
+	if (FoundIdx != INDEX_NONE)
+	{
+		FFFActorFinishEntry& Item = ActorEntries.Items[FoundIdx];
+		const FVector Loc = Buildable->GetActorLocation();
+		const bool bDirty = (Item.Actor.Get() != Buildable)
+			|| (Item.BuildableClass != Buildable->GetClass())
+			|| (Item.PackedFinishes != NewPacked)
+			|| (Item.bStockVanillaPaint != bStockVanilla)
+			|| !IsLightweightLocationWithinTolerance(Loc.X, Loc.Y, Loc.Z, Item.Location.X, Item.Location.Y, Item.Location.Z, 0.5);
+		Item.Actor = Buildable;
+		Item.BuildableClass = Buildable->GetClass();
+		Item.Location = Loc;
+		Item.PackedFinishes = NewPacked;
+		Item.bStockVanillaPaint = bStockVanilla;
+		ActorPtrToArrayIndex.Add(WeakKey, FoundIdx);
+		if (bDirty)
+		{
+			ActorEntries.MarkItemDirty(Item);
+			if (HasAuthority())
+			{
+				FlushNetDormancy();
+				ForceNetUpdate();
+			}
+		}
+	}
+	else
+	{
+		FFFActorFinishEntry& Added = ActorEntries.Items.AddDefaulted_GetRef();
+		Added.Actor = Buildable;
+		Added.BuildableClass = Buildable->GetClass();
+		Added.Location = Buildable->GetActorLocation();
+		Added.PackedFinishes = NewPacked;
+		Added.bStockVanillaPaint = bStockVanilla;
+		const int32 NewIdx = ActorEntries.Items.Num() - 1;
+		ActorPtrToArrayIndex.Add(WeakKey, NewIdx);
+		ActorClassToEntryIndices.FindOrAdd(Buildable->GetClass()).Add(NewIdx);
+		ActorEntries.MarkItemDirty(Added);
+		if (HasAuthority())
+		{
+			FlushNetDormancy();
+			ForceNetUpdate();
+		}
+	}
+}
+
+void AFFMaterialFinishSubsystem::RefreshActorVanillaPaintFlag(AFGBuildable* Buildable)
+{
+	if (!HasAuthority() || !IsValid(Buildable) || Buildable->GetIsLightweightTemporary())
+	{
+		return;
+	}
+	const TWeakObjectPtr<const AFGBuildable> WeakKey(Buildable);
+	int32 FoundIdx = INDEX_NONE;
+	if (const int32* PtrIdx = ActorPtrToArrayIndex.Find(WeakKey); PtrIdx && ActorEntries.Items.IsValidIndex(*PtrIdx))
+	{
+		FoundIdx = *PtrIdx;
+	}
+	else if (const TArray<int32>* Bucket = ActorClassToEntryIndices.Find(Buildable->GetClass()))
+	{
+		const FVector Loc = Buildable->GetActorLocation();
+		for (const int32 Idx : *Bucket)
+		{
+			if (!ActorEntries.Items.IsValidIndex(Idx))
+			{
+				continue;
+			}
+			const FFFActorFinishEntry& E = ActorEntries.Items[Idx];
+			const FVector EntryLoc(E.Location);
+			if (IsLightweightLocationWithinTolerance(
+				Loc.X, Loc.Y, Loc.Z,
+				EntryLoc.X, EntryLoc.Y, EntryLoc.Z,
+				kActorFinishMatchTolCm))
+			{
+				FoundIdx = Idx;
+				break;
+			}
+		}
+	}
+	if (FoundIdx == INDEX_NONE)
+	{
+		return;
+	}
+	FFFActorFinishEntry& Item = ActorEntries.Items[FoundIdx];
+	const uint8 bStockVanilla =
+		!FFantisMaterialFinishRuntime::HasActiveVanillaPaintOrFinish(Buildable, Buildable->GetCustomizationData_Native())
+			? 1
+			: 0;
+	if (Item.bStockVanillaPaint != bStockVanilla)
+	{
+		Item.bStockVanillaPaint = bStockVanilla;
+		ActorEntries.MarkItemDirty(Item);
+		FlushNetDormancy();
+		ForceNetUpdate();
+	}
+}
+
+void AFFMaterialFinishSubsystem::RemoveActorFinish(AFGBuildable* Buildable)
+{
+	if (!IsValid(Buildable))
+	{
+		return;
+	}
+	const TWeakObjectPtr<const AFGBuildable> WeakKey(Buildable);
+	int32 FoundIdx = INDEX_NONE;
+	if (const int32* PtrIdx = ActorPtrToArrayIndex.Find(WeakKey); PtrIdx && ActorEntries.Items.IsValidIndex(*PtrIdx))
+	{
+		FoundIdx = *PtrIdx;
+	}
+	else if (const TArray<int32>* Bucket = ActorClassToEntryIndices.Find(Buildable->GetClass()))
+	{
+		const FVector Loc = Buildable->GetActorLocation();
+		for (const int32 Idx : *Bucket)
+		{
+			if (!ActorEntries.Items.IsValidIndex(Idx))
+			{
+				continue;
+			}
+			const FFFActorFinishEntry& E = ActorEntries.Items[Idx];
+			const FVector EntryLoc(E.Location);
+			if (IsLightweightLocationWithinTolerance(
+				Loc.X, Loc.Y, Loc.Z,
+				EntryLoc.X, EntryLoc.Y, EntryLoc.Z,
+				kActorFinishMatchTolCm))
+			{
+				FoundIdx = Idx;
+				break;
+			}
+		}
+	}
+
+	if (FoundIdx == INDEX_NONE)
+	{
+		return;
+	}
+	ActorEntries.Items.RemoveAtSwap(FoundIdx);
+	ActorEntries.MarkArrayDirty();
+	RebuildActorLookup();
+	if (HasAuthority())
+	{
+		FlushNetDormancy();
+		ForceNetUpdate();
+	}
+}
+
+uint32 AFFMaterialFinishSubsystem::GetActorPackedFinishes(const AFGBuildable* Buildable) const
+{
+	if (!IsValid(Buildable) || Buildable->GetIsLightweightTemporary())
+	{
+		return 0u;
+	}
+	const TWeakObjectPtr<const AFGBuildable> WeakKey(Buildable);
+	if (const int32* PtrIdx = ActorPtrToArrayIndex.Find(WeakKey); PtrIdx && ActorEntries.Items.IsValidIndex(*PtrIdx))
+	{
+		return ActorEntries.Items[*PtrIdx].PackedFinishes;
+	}
+	if (const TArray<int32>* Bucket = ActorClassToEntryIndices.Find(Buildable->GetClass()))
+	{
+		const FVector Loc = Buildable->GetActorLocation();
+		for (const int32 Idx : *Bucket)
+		{
+			if (!ActorEntries.Items.IsValidIndex(Idx))
+			{
+				continue;
+			}
+			const FFFActorFinishEntry& E = ActorEntries.Items[Idx];
+			const FVector EntryLoc(E.Location);
+			if (IsLightweightLocationWithinTolerance(
+				Loc.X, Loc.Y, Loc.Z,
+				EntryLoc.X, EntryLoc.Y, EntryLoc.Z,
+				kActorFinishMatchTolCm))
+			{
+				return E.PackedFinishes;
+			}
+		}
+	}
+	return 0u;
+}
+
+bool AFFMaterialFinishSubsystem::ShouldNeutralizeActorVanillaPaint(const AFGBuildable* Buildable) const
+{
+	if (!IsValid(Buildable) || Buildable->GetIsLightweightTemporary())
+	{
+		return false;
+	}
+	const TWeakObjectPtr<const AFGBuildable> WeakKey(Buildable);
+	if (const int32* PtrIdx = ActorPtrToArrayIndex.Find(WeakKey); PtrIdx && ActorEntries.Items.IsValidIndex(*PtrIdx))
+	{
+		const FFFActorFinishEntry& E = ActorEntries.Items[*PtrIdx];
+		return E.PackedFinishes != 0u && E.bStockVanillaPaint != 0;
+	}
+	if (const TArray<int32>* Bucket = ActorClassToEntryIndices.Find(Buildable->GetClass()))
+	{
+		const FVector Loc = Buildable->GetActorLocation();
+		for (const int32 Idx : *Bucket)
+		{
+			if (!ActorEntries.Items.IsValidIndex(Idx))
+			{
+				continue;
+			}
+			const FFFActorFinishEntry& E = ActorEntries.Items[Idx];
+			const FVector EntryLoc(E.Location);
+			if (IsLightweightLocationWithinTolerance(
+				Loc.X, Loc.Y, Loc.Z,
+				EntryLoc.X, EntryLoc.Y, EntryLoc.Z,
+				kActorFinishMatchTolCm))
+			{
+				return E.PackedFinishes != 0u && E.bStockVanillaPaint != 0;
+			}
+		}
+	}
+	return false;
+}
+
+void AFFMaterialFinishSubsystem::HandleReplicatedActorChange(
+	const FFFActorFinishEntry& Entry,
+	const bool bRemoved)
+{
+	if (bRemoved)
+	{
+		RebuildActorLookupExcluding(&Entry);
+		if (UWorld* W = GetWorld())
+		{
+			TWeakObjectPtr<AFGBuildable> WeakActor(Entry.Actor.Get());
+			const TSubclassOf<AFGBuildable> Cls = Entry.BuildableClass;
+			const FVector Loc(Entry.Location);
+			FTimerHandle TmpHandle;
+			W->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this, WeakActor, Cls, Loc]()
+			{
+				RebuildActorLookup();
+#if !UE_SERVER
+				if (IsRunningDedicatedServer())
+				{
+					return;
+				}
+				AFGBuildable* LiveActor = WeakActor.Get();
+				if (!IsValid(LiveActor) && IsValid(Cls))
+				{
+					FFFActorFinishEntry LookupEntry;
+					LookupEntry.BuildableClass = Cls;
+					LookupEntry.Location = Loc;
+					LiveActor = FindLiveActorForEntry(LookupEntry);
+				}
+				if (IsValid(LiveActor))
+				{
+					FFantisMaterialFinishRuntime::ClearHoverPreviewForActor(LiveActor);
+					if (GetActorPackedFinishes(LiveActor) == 0u)
+					{
+						FFantisMaterialFinishRuntime::ApplyActorFinishes(
+							LiveActor, FFantisMaterialFinishQuad{}, /*bNeutralizePreviewPaint=*/false, /*bForceRefreshCustomData=*/true);
+						if (AFGBuildablePipeline* Pipe = Cast<AFGBuildablePipeline>(LiveActor))
+						{
+							ScheduleFlowIndicatorFinishSync(Pipe);
+						}
+					}
+				}
+#else
+				(void)WeakActor;
+				(void)Cls;
+				(void)Loc;
+#endif
+			}));
+		}
+		return;
+	}
+
+	RebuildActorLookup();
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer() && Entry.PackedFinishes != 0u)
+	{
+		if (AFGBuildable* LiveActor = FindLiveActorForEntry(Entry); IsValid(LiveActor))
+		{
+			FFantisMaterialFinishRuntime::ClearHoverPreviewForActor(LiveActor);
+			FFantisMaterialFinishRuntime::ApplyActorFinishes(
+				LiveActor, FFantisMaterialFinishQuad::Unpack(Entry.PackedFinishes));
+			if (AFGBuildablePipeline* Pipe = Cast<AFGBuildablePipeline>(LiveActor))
+			{
+				ScheduleFlowIndicatorFinishSync(Pipe);
+			}
+			UE_LOG(LogFantisFactory, Log,
+				TEXT("FantisMaterialFinishes[ClientRep]: Applied Packed=0x%08X to '%s'."),
+				Entry.PackedFinishes,
+				*LiveActor->GetClass()->GetName());
+		}
+		else if (UWorld* W = GetWorld(); IsValid(W))
+		{
+			// Dedicated Server client join: ActorEntries can replicate before distant/dormant buildable actors
+			// finish streaming in. Schedule bounded retries at 0.25s and 1.25s.
+			TWeakObjectPtr<AFGBuildable> WeakActor(Entry.Actor.Get());
+			const TSubclassOf<AFGBuildable> Cls = Entry.BuildableClass;
+			const FVector Loc(Entry.Location);
+			auto TryApplyActorLater = [this, WeakActor, Cls, Loc](const float FollowupDelay)
+			{
+				UWorld* CurWorld = GetWorld();
+				if (!IsValid(CurWorld))
+				{
+					return;
+				}
+				AFGBuildable* LiveActor = WeakActor.Get();
+				if (!IsValid(LiveActor) && IsValid(Cls))
+				{
+					FFFActorFinishEntry LookupEntry;
+					LookupEntry.BuildableClass = Cls;
+					LookupEntry.Location = Loc;
+					LiveActor = FindLiveActorForEntry(LookupEntry);
+				}
+				if (IsValid(LiveActor))
+				{
+					const uint32 CurrentPacked = GetActorPackedFinishes(LiveActor);
+					if (CurrentPacked != 0u)
+					{
+						FFantisMaterialFinishRuntime::ClearHoverPreviewForActor(LiveActor);
+						FFantisMaterialFinishRuntime::ApplyActorFinishes(
+							LiveActor, FFantisMaterialFinishQuad::Unpack(CurrentPacked));
+						if (AFGBuildablePipeline* Pipe = Cast<AFGBuildablePipeline>(LiveActor))
+						{
+							ScheduleFlowIndicatorFinishSync(Pipe);
+						}
+						UE_LOG(LogFantisFactory, Log,
+							TEXT("FantisMaterialFinishes[ClientRep]: Applied Packed=0x%08X to '%s'."),
+							CurrentPacked,
+							*LiveActor->GetClass()->GetName());
+					}
+				}
+				else if (FollowupDelay > 0.0f)
+				{
+					FTimerHandle SecondHandle;
+					CurWorld->GetTimerManager().SetTimer(
+						SecondHandle,
+						FTimerDelegate::CreateWeakLambda(this, [this, WeakActor, Cls, Loc]()
+						{
+							AFGBuildable* LiveActor2 = WeakActor.Get();
+							if (!IsValid(LiveActor2) && IsValid(Cls))
+							{
+								FFFActorFinishEntry LookupEntry;
+								LookupEntry.BuildableClass = Cls;
+								LookupEntry.Location = Loc;
+								LiveActor2 = FindLiveActorForEntry(LookupEntry);
+							}
+							if (IsValid(LiveActor2))
+							{
+								const uint32 Packed2 = GetActorPackedFinishes(LiveActor2);
+								if (Packed2 != 0u)
+								{
+									FFantisMaterialFinishRuntime::ClearHoverPreviewForActor(LiveActor2);
+									FFantisMaterialFinishRuntime::ApplyActorFinishes(
+										LiveActor2, FFantisMaterialFinishQuad::Unpack(Packed2));
+									if (AFGBuildablePipeline* Pipe = Cast<AFGBuildablePipeline>(LiveActor2))
+									{
+										ScheduleFlowIndicatorFinishSync(Pipe);
+									}
+									UE_LOG(LogFantisFactory, Log,
+										TEXT("FantisMaterialFinishes[ClientRep]: Applied Packed=0x%08X to '%s'."),
+										Packed2,
+										*LiveActor2->GetClass()->GetName());
+								}
+							}
+						}),
+						FollowupDelay,
+						false);
+				}
+			};
+			FTimerHandle FirstHandle;
+			W->GetTimerManager().SetTimer(
+				FirstHandle,
+				FTimerDelegate::CreateWeakLambda(this, [TryApplyActorLater]()
+				{
+					TryApplyActorLater(1.0f);
+				}),
+				0.25f,
+				false);
+		}
+	}
+#endif
+}
+
+void AFFMaterialFinishSubsystem::SyncAllSavedActorFinishesOnServer()
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	UWorld* W = GetWorld();
+	if (!IsValid(W) || !W->IsGameWorld())
+	{
+		return;
+	}
+	for (TActorIterator<AFGBuildable> It(W); It; ++It)
+	{
+		AFGBuildable* Buildable = *It;
+		if (!IsValid(Buildable) || Buildable->GetIsLightweightTemporary())
+		{
+			continue;
+		}
+		if (UFFMaterialFinishComponent* Comp = FindFinishComponent(Buildable); IsValid(Comp) && Comp->PackedFinishes != 0u)
+		{
+			SetActorFinishPacked(Buildable, Comp->PackedFinishes);
+			if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(Buildable))
+			{
+				if (AFGBuildablePipelineFlowIndicator* FlowInd = Pipeline->GetFlowIndicator(); IsValid(FlowInd))
+				{
+					SetActorFinishPacked(FlowInd, Comp->PackedFinishes);
+				}
+			}
+		}
+	}
+	UE_LOG(LogFantisFactory, Log,
+		TEXT("AFFMaterialFinishSubsystem: Synced %d full-actor finishes to replicated ActorEntries."),
+		ActorEntries.Items.Num());
+}
+
+void AFFMaterialFinishSubsystem::ApplyAllReplicatedActorFinishesOnClient()
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer())
+	{
+		return;
+	}
+	RebuildActorLookup();
+	int32 AppliedCount = 0;
+	for (const FFFActorFinishEntry& Entry : ActorEntries.Items)
+	{
+		if (Entry.PackedFinishes == 0u)
+		{
+			continue;
+		}
+		if (AFGBuildable* LiveActor = FindLiveActorForEntry(Entry); IsValid(LiveActor))
+		{
+			FFantisMaterialFinishRuntime::ApplyActorFinishes(
+				LiveActor, FFantisMaterialFinishQuad::Unpack(Entry.PackedFinishes));
+			if (AFGBuildablePipeline* Pipe = Cast<AFGBuildablePipeline>(LiveActor))
+			{
+				ScheduleFlowIndicatorFinishSync(Pipe);
+			}
+			++AppliedCount;
+		}
+	}
+	if (AppliedCount > 0)
+	{
+		UE_LOG(LogFantisFactory, Log,
+			TEXT("AFFMaterialFinishSubsystem: Applied %d replicated full-actor finishes on client."),
+			AppliedCount);
 	}
 #endif
 }
@@ -2706,23 +3576,64 @@ void FFantisMaterialFinishRuntime::ResetVanillaColorAndFinishToStock(
 		}
 	}
 
-	if (!HasActiveVanillaPaintOrFinish(Target, CurData))
+	if (HasActiveVanillaPaintOrFinish(Target, CurData))
 	{
-		return;
+		// Preserve PatternDesc, PatternRotation, MaterialDesc, and SkinDesc while clearing SwatchDesc + Metallic PaintFinish
+		FFactoryCustomizationData ResetData = CurData;
+		ResetData.SwatchDesc = ResolveStockDefaultSwatchForBuildable(Target);
+		ResetData.OverrideColorData = FFactoryCustomizationColorSlot{};
+		ResetData.ColorSlot = INDEX_NONE;
+		ResetData.Data.Reset();
+		ResetData.NeedsSkinUpdate = false;
+
+		if (Target->IsActorInitialized())
+		{
+			if (ShouldLiftNetUpdateFrequency(Target->GetNetUpdateFrequency()))
+			{
+				Target->SetNetUpdateFrequency(kLiftedReplicatedActorNetUpdateFreq);
+			}
+			Target->FlushNetDormancy();
+		}
+		Target->SetCustomizationData_Native(ResetData, /*skipCombine=*/true);
+		if (Target->IsActorInitialized())
+		{
+			Target->ForceNetUpdate();
+		}
+		if (RuntimeIdx != INDEX_NONE && IsValid(LWSub) && Target->GetIsLightweightTemporary())
+		{
+			LWSub->CopyCustomizationDataFromTemporaryToInstance(Target);
+		}
 	}
 
-	// Preserve PatternDesc, PatternRotation, MaterialDesc, and SkinDesc while clearing SwatchDesc + Metallic PaintFinish
-	FFactoryCustomizationData ResetData = CurData;
-	ResetData.SwatchDesc = ResolveStockDefaultSwatchForBuildable(Target);
-	ResetData.OverrideColorData = FFactoryCustomizationColorSlot{};
-	ResetData.ColorSlot = INDEX_NONE;
-	ResetData.Data.Reset();
-	ResetData.NeedsSkinUpdate = false;
-
-	Target->SetCustomizationData_Native(ResetData, /*skipCombine=*/true);
-	if (RuntimeIdx != INDEX_NONE && IsValid(LWSub) && Target->GetIsLightweightTemporary())
+	// Also clear vanilla paint/metallic finish on a spline pipeline's paired FlowIndicator cage.
+	if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(Target))
 	{
-		LWSub->CopyCustomizationDataFromTemporaryToInstance(Target);
+		if (AFGBuildablePipelineFlowIndicator* FlowInd = Pipeline->GetFlowIndicator(); IsValid(FlowInd))
+		{
+			const FFactoryCustomizationData FlowCurData = FlowInd->GetCustomizationData_Native();
+			if (HasActiveVanillaPaintOrFinish(FlowInd, FlowCurData))
+			{
+				FFactoryCustomizationData FlowResetData = FlowCurData;
+				FlowResetData.SwatchDesc = ResolveStockDefaultSwatchForBuildable(FlowInd);
+				FlowResetData.OverrideColorData = FFactoryCustomizationColorSlot{};
+				FlowResetData.ColorSlot = INDEX_NONE;
+				FlowResetData.Data.Reset();
+				FlowResetData.NeedsSkinUpdate = false;
+				if (FlowInd->IsActorInitialized())
+				{
+					if (ShouldLiftNetUpdateFrequency(FlowInd->GetNetUpdateFrequency()))
+					{
+						FlowInd->SetNetUpdateFrequency(kLiftedReplicatedActorNetUpdateFreq);
+					}
+					FlowInd->FlushNetDormancy();
+				}
+				FlowInd->SetCustomizationData_Native(FlowResetData, /*skipCombine=*/true);
+				if (FlowInd->IsActorInitialized())
+				{
+					FlowInd->ForceNetUpdate();
+				}
+			}
+		}
 	}
 }
 
@@ -2898,7 +3809,15 @@ void FFantisMaterialFinishRuntime::UpdateHoverPreviewFromTick(UFGBuildGunStatePa
 			CurCustData = RD->CustomizationData;
 		}
 	}
-	const bool bWantNeutralize = !bIsResetHover && HasActiveVanillaPaintOrFinish(Aimed, CurCustData);
+	bool bServerAlreadyStock = false;
+	if (!Aimed->HasAuthority() && AimedLWIdx == INDEX_NONE)
+	{
+		if (const AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(World))
+		{
+			bServerAlreadyStock = Sub->ShouldNeutralizeActorVanillaPaint(Aimed);
+		}
+	}
+	const bool bWantNeutralize = !bIsResetHover && !bServerAlreadyStock && HasActiveVanillaPaintOrFinish(Aimed, CurCustData);
 
 	// If this target already has the exact finish being hovered and no active vanilla paint to clear,
 	// clear any OTHER active preview without re-instancing this actor!
@@ -3100,10 +4019,6 @@ FFantisMaterialFinishQuad FFantisMaterialFinishRuntime::GetCurrentQuadForActor(A
 	{
 		return FFantisMaterialFinishQuad{};
 	}
-	if (const UFFMaterialFinishComponent* Comp = FindFinishComponent(Buildable))
-	{
-		return FFantisMaterialFinishQuad::Unpack(Comp->PackedFinishes);
-	}
 	if (Buildable->GetIsLightweightTemporary())
 	{
 		if (UWorld* W = Buildable->GetWorld())
@@ -3119,8 +4034,27 @@ FFantisMaterialFinishQuad FFantisMaterialFinishRuntime::GetCurrentQuadForActor(A
 				}
 			}
 		}
+		return FFantisMaterialFinishQuad{};
 	}
-	return FFantisMaterialFinishQuad{};
+
+	const UFFMaterialFinishComponent* Comp = FindFinishComponent(Buildable);
+	const uint32 CompPacked = IsValid(Comp) ? Comp->PackedFinishes : 0u;
+	uint32 SubPacked = 0u;
+	bool bHasSub = false;
+	if (UWorld* W = Buildable->GetWorld())
+	{
+		if (const AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(W))
+		{
+			bHasSub = true;
+			SubPacked = Sub->GetActorPackedFinishes(Buildable);
+		}
+	}
+	return FFantisMaterialFinishQuad::Unpack(
+		ResolveAuthoritativeActorFinishPacked(
+			Buildable->HasAuthority(),
+			bHasSub,
+			SubPacked,
+			CompPacked));
 }
 
 #if !UE_SERVER
@@ -3162,6 +4096,16 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 	{
 		return;
 	}
+
+	bool bNeutralizeFromServerAuth = false;
+	if (!bNeutralizePreviewPaint && !Buildable->HasAuthority() && !Quad.IsDefault())
+	{
+		if (const AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(World))
+		{
+			bNeutralizeFromServerAuth = Sub->ShouldNeutralizeActorVanillaPaint(Buildable);
+		}
+	}
+	const bool bEffectiveNeutralizeAll = bNeutralizePreviewPaint || bNeutralizeFromServerAuth;
 
 	// Dedicated spline pipeline path: preserves MF_SplineDeform & DefaultPerInstanceCustomData[20..31+]
 	if (AFGBuildablePipeBase* Pipe = Cast<AFGBuildablePipeBase>(Buildable))
@@ -3208,7 +4152,7 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 						{
 							FInstanceData ModEntry = PipeInstances[i];
 							ModEntry.OverridenMaterials = SlotMats;
-							if (bNeutralizePreviewPaint && ModEntry.DefaultPerInstanceCustomData.Num() >= 11)
+							if (bEffectiveNeutralizeAll && ModEntry.DefaultPerInstanceCustomData.Num() >= 11)
 							{
 								ModEntry.DefaultPerInstanceCustomData[0] = 1.0f;
 								ModEntry.DefaultPerInstanceCustomData[1] = 1.0f;
@@ -3216,7 +4160,7 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 								ModEntry.DefaultPerInstanceCustomData[3] = 1.0f;
 								ModEntry.DefaultPerInstanceCustomData[4] = 1.0f;
 								ModEntry.DefaultPerInstanceCustomData[5] = 1.0f;
-								ModEntry.DefaultPerInstanceCustomData[9] = 0.0f;
+								ModEntry.DefaultPerInstanceCustomData[9] = kSplinePipeStockDefaultMetallic;
 								ModEntry.DefaultPerInstanceCustomData[10] = 1.0f;
 							}
 							ModEntry.NumCustomDataFloats = FMath::Max(ModEntry.NumCustomDataFloats, ModEntry.DefaultPerInstanceCustomData.Num());
@@ -3259,6 +4203,7 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 	}
 
 	const bool bMonolithicArch = IsMonolithicArchBuildableClass(Buildable->GetClass());
+	const bool bIsFlowIndicator = Buildable->IsA<AFGBuildablePipelineFlowIndicator>();
 
 	TInlineComponentArray<UMeshComponent*> MeshComps(Buildable);
 	Buildable->GetComponents<UMeshComponent>(MeshComps);
@@ -3316,7 +4261,11 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 			}
 		}
 
-		if (bAnySlotChanged || bNeutralizePreviewPaint || bForceRefreshCustomData)
+		const bool bNeutralizeFlowInd = bIsFlowIndicator && !Quad.IsDefault() && !bIsInstancedProxy;
+		const bool bEffectiveNeutralize = bEffectiveNeutralizeAll || bNeutralizeFlowInd;
+		const bool bEffectiveRestore = bForceRefreshCustomData || (bIsFlowIndicator && Quad.IsDefault() && !bIsInstancedProxy && bAnySlotChanged);
+
+		if (bAnySlotChanged || bEffectiveNeutralize || bEffectiveRestore)
 		{
 			if (UFGColoredInstanceMeshProxy* Proxy = Cast<UFGColoredInstanceMeshProxy>(Comp))
 			{
@@ -3327,7 +4276,7 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 						Proxy->SetInstanced(false);
 						Proxy->SetInstanced(true);
 					}
-					if (bNeutralizePreviewPaint && Proxy->mInstanceManager != nullptr)
+					if (bEffectiveNeutralizeAll && Proxy->mInstanceManager != nullptr)
 					{
 						const TArray<float> NeutralData = MakeNeutralCustomDataArray(Buildable->GetCustomizationData_Native().Data);
 						Proxy->mInstanceManager->SetColorForInstanceFromDataArray(NeutralData, Proxy->mInstanceHandle, true);
@@ -3337,7 +4286,7 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 						Proxy->SetCustomizationData(Buildable->GetCustomizationData_Native());
 					}
 				}
-				else if (bNeutralizePreviewPaint)
+				else if (bEffectiveNeutralize)
 				{
 					for (const int32 Idx : { 0, 1, 2, 3, 4, 5, 9 })
 					{
@@ -3345,7 +4294,7 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 					}
 					Comp->SetCustomPrimitiveDataFloat(10, 1.0f);
 				}
-				else if (bForceRefreshCustomData)
+				else if (bEffectiveRestore)
 				{
 					const TArray<float>& OrigData = Buildable->GetCustomizationData_Native().Data;
 					for (const int32 Idx : { 0, 1, 2, 3, 4, 5, 9, 10 })
@@ -3357,7 +4306,7 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 					}
 				}
 			}
-			else if (bNeutralizePreviewPaint)
+			else if (bEffectiveNeutralize)
 			{
 				for (const int32 Idx : { 0, 1, 2, 3, 4, 5, 9 })
 				{
@@ -3365,7 +4314,7 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 				}
 				Comp->SetCustomPrimitiveDataFloat(10, 1.0f);
 			}
-			else if (bForceRefreshCustomData)
+			else if (bEffectiveRestore)
 			{
 				const TArray<float>& OrigData = Buildable->GetCustomizationData_Native().Data;
 				for (const int32 Idx : { 0, 1, 2, 3, 4, 5, 9, 10 })
@@ -3451,7 +4400,7 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 					TArray<float> SavedCustomData = (CustFloats.Num() > 0)
 						? CustFloats
 						: (OldHandle.IsValid() ? OldHandle->GetCustomData() : TArray<float>{});
-					if (bNeutralizePreviewPaint)
+					if (bEffectiveNeutralizeAll)
 					{
 						SavedCustomData = MakeNeutralCustomDataArray(SavedCustomData);
 					}
@@ -3894,6 +4843,40 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 				{
 					Comp->SetPackedFinishes(NewPacked);
 				}
+
+				AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(World);
+				if (IsValid(Sub))
+				{
+					Sub->SetActorFinishPacked(Target, NewPacked);
+				}
+
+				// Mirror spline pipeline finishes onto its paired FlowIndicator cage (both SaveGame component & replicated ActorEntries)
+				if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(Target))
+				{
+					if (AFGBuildablePipelineFlowIndicator* FlowInd = Pipeline->GetFlowIndicator(); IsValid(FlowInd))
+					{
+						ClearHoverPreviewForActor(FlowInd);
+						if (NewPacked == 0u)
+						{
+							if (UFFMaterialFinishComponent* FlowComp = FindFinishComponent(FlowInd))
+							{
+								FlowComp->SetPackedFinishes(0u);
+							}
+							else
+							{
+								ApplyActorFinishes(FlowInd, Quad);
+							}
+						}
+						else if (UFFMaterialFinishComponent* FlowComp = FindOrCreateFinishComponent(FlowInd))
+						{
+							FlowComp->SetPackedFinishes(NewPacked);
+						}
+						if (IsValid(Sub))
+						{
+							Sub->SetActorFinishPacked(FlowInd, NewPacked);
+						}
+					}
+				}
 			}
 
 			UE_LOG(LogFantisFactory, Log,
@@ -3906,6 +4889,38 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 
 			// Cancel vanilla Server_ExecutePaint so vanilla does not overwrite FICSMAS SkinDesc or clobber other channels!
 			Scope.Cancel();
+		});
+
+	// 1b. Keep replicated ActorEntries bStockVanillaPaint in sync when a player later applies
+	// a vanilla swatch or metallic paint finish on top of a building that carries a FantisFactory finish.
+	GServerExecutePaintAfterHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		UFGBuildGunStatePaint,
+		Server_ExecutePaint_Implementation,
+		[](UFGBuildGunStatePaint* /*Self*/, uint8 /*Mode*/, FFactoryCustomizationData CustomizationData, AActor* HitActor)
+		{
+			if (CustomizationData.SkinDesc && CustomizationData.SkinDesc->IsChildOf(UFFMaterialFinishSkinDesc::StaticClass()))
+			{
+				return;
+			}
+			AFGBuildable* Target = Cast<AFGBuildable>(HitActor);
+			if (!IsValid(Target) || !Target->HasAuthority() || Target->GetIsLightweightTemporary())
+			{
+				return;
+			}
+			if (UWorld* World = Target->GetWorld(); IsValid(World) && World->IsGameWorld())
+			{
+				if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(World))
+				{
+					Sub->RefreshActorVanillaPaintFlag(Target);
+					if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(Target))
+					{
+						if (AFGBuildablePipelineFlowIndicator* FlowInd = Pipeline->GetFlowIndicator(); IsValid(FlowInd))
+						{
+							Sub->RefreshActorVanillaPaintFlag(FlowInd);
+						}
+					}
+				}
+			}
 		});
 
 	// 2. Re-apply finishes & lazily sync mFactorySkinClass on AFGBuildable::BeginPlay
@@ -3927,6 +4942,20 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 			if (UFFMaterialFinishComponent* Comp = FindFinishComponent(Self))
 			{
 				EnsureFinishComponentAttached(Self, Comp);
+				if (Self->HasAuthority() && Comp->PackedFinishes != 0u)
+				{
+					if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(World))
+					{
+						Sub->SetActorFinishPacked(Self, Comp->PackedFinishes);
+						if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(Self))
+						{
+							if (AFGBuildablePipelineFlowIndicator* FlowInd = Pipeline->GetFlowIndicator(); IsValid(FlowInd))
+							{
+								Sub->SetActorFinishPacked(FlowInd, Comp->PackedFinishes);
+							}
+						}
+					}
+				}
 			}
 			if (IsRunningDedicatedServer())
 			{
@@ -3939,6 +4968,29 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 				if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(Self))
 				{
 					ScheduleFlowIndicatorFinishSync(Pipeline);
+				}
+			}
+		});
+
+	// 2-bis. Evict destroyed full actors from AFFMaterialFinishSubsystem::ActorEntries on authority
+	GBuildableEndPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildable,
+		EndPlay,
+		[](AFGBuildable* Self, const EEndPlayReason::Type EndPlayReason)
+		{
+			if (!IsValid(Self) || EndPlayReason != EEndPlayReason::Destroyed || !Self->HasAuthority())
+			{
+				return;
+			}
+			if (Self->GetIsLightweightTemporary())
+			{
+				return;
+			}
+			if (UWorld* World = Self->GetWorld(); IsValid(World) && World->IsGameWorld())
+			{
+				if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(World))
+				{
+					Sub->RemoveActorFinish(Self);
 				}
 			}
 		});
@@ -3976,6 +5028,32 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 		[](AFGBuildable* Self)
 		{
 			if (IsRunningDedicatedServer() || !IsValid(Self))
+			{
+				return;
+			}
+			UWorld* World = Self->GetWorld();
+			if (!IsValid(World) || !World->IsGameWorld())
+			{
+				return;
+			}
+			const FFantisMaterialFinishQuad Quad = GetCurrentQuadForActor(Self);
+			if (!Quad.IsDefault())
+			{
+				ApplyActorFinishes(Self, Quad);
+				if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(Self))
+				{
+					ScheduleFlowIndicatorFinishSync(Pipeline);
+				}
+			}
+		});
+
+	// 2a-ter. Re-apply active material finishes after vanilla OnRep_CustomizationData overwrites
+	// materials/custom primitive data (e.g. Pipeline->SetCustomizationData_Native forwarding onto FlowIndicator).
+	GBuildableOnRepCustDataHandle = SUBSCRIBE_METHOD_AFTER(
+		AFGBuildable::OnRep_CustomizationData,
+		[](AFGBuildable* Self)
+		{
+			if (IsRunningDedicatedServer() || !IsValid(Self) || Self->GetIsLightweightTemporary())
 			{
 				return;
 			}
@@ -4208,10 +5286,13 @@ void FFantisMaterialFinishRuntime::UninstallRuntimeHooks()
 		return;
 	}
 	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStatePaint, Server_ExecutePaint_Implementation, GServerExecutePaintHandle);
+	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStatePaint, Server_ExecutePaint_Implementation, GServerExecutePaintAfterHandle);
 	UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildable, BeginPlay, GBuildableBeginPlayHandle);
+	UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildable, EndPlay, GBuildableEndPlayHandle);
 #if !UE_SERVER
 	UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildable, OnBuildEffectFinished, GBuildableBuildEffectFinishedHandle);
 	UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildable, OnLegacyBuildEffectFinished, GBuildableLegacyBuildEffectFinishedHandle);
+	UNSUBSCRIBE_METHOD(AFGBuildable::OnRep_CustomizationData, GBuildableOnRepCustDataHandle);
 	UNSUBSCRIBE_METHOD(UFGBuildGunStatePaint::SpawnPreviewActor, GSpawnPreviewActorHandle);
 #endif
 	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStatePaint, TickState_Implementation, GTickStateBeforeHandle);

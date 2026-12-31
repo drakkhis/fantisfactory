@@ -13954,7 +13954,6 @@
       "lightmap_res": 64,
       "materials": {
         "M_FF_Brass": "M_FF_Brass",
-        "M_FF_Copper": "M_FF_Copper",
         "M_FF_WroughtIron": "M_FF_WroughtIron",
         "M_FF_PortVoid": "M_FF_PortVoid"
       }
@@ -13968,7 +13967,6 @@
       "lightmap_res": 64,
       "materials": {
         "M_FF_Brass": "M_FF_Brass",
-        "M_FF_Copper": "M_FF_Copper",
         "M_FF_WroughtIron": "M_FF_WroughtIron",
         "M_FF_PortVoid": "M_FF_PortVoid"
       }

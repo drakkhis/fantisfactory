@@ -584,10 +584,12 @@ int main()
 
 	// Customizer unpainted default sentinel & paint finish detection checks
 	{
-		// 1. All 7 untouched default pairs with Default finish (R=1.0, M=0.0) -> PaintActive=false
+		// 1. All 9 untouched default pairs with Default finish (R=1.0, M=0.0) -> PaintActive=false
 		static_assert(!IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f, 1.0f, 0.0f));
 		static_assert(!IsFantisPaintActive(0.109804f, 0.109804f, 0.109804f, 0.952941f, 0.301961f, 0.066667f, 1.0f, 0.0f));
 		static_assert(!IsFantisPaintActive(0.109804f, 0.109804f, 0.109804f, 0.188235f, 0.188235f, 0.188235f, 1.0f, 0.0f));
+		static_assert(!IsFantisPaintActive(0.109804f, 0.109804f, 0.109804f, 0.109804f, 0.109804f, 0.109804f, 1.0f, 0.0f));
+		static_assert(!IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.952941f, 0.301961f, 0.066667f, 1.0f, 0.0f));
 		static_assert(!IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 1.0f, 0.0f, 0.929412f, 1.0f, 0.0f));
 		static_assert(!IsFantisPaintActive(1.0f, 1.0f, 1.0f, 0.952941f, 0.301961f, 0.066667f, 1.0f, 0.0f));
 		static_assert(!IsFantisPaintActive(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f));
@@ -599,7 +601,7 @@ int main()
 		static_assert(IsFantisPaintActive(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f)); // Custom pure white
 		static_assert(IsFantisPaintActive(0.80f, 0.10f, 0.10f, 0.113725f, 0.133333f, 0.262745f, 1.0f, 0.0f)); // Edited Slot 0
 
-		// 3. Slot 0 colors combined with ANY non-default Paint Finish -> PaintActive=true
+		// 3. Stock colors combined with ANY non-default Paint Finish -> PaintActive=true
 		static_assert(IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f, 4.0f, 0.0f)); // Matte
 		static_assert(IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f, 0.4f, 0.0f)); // Shiny
 		static_assert(IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f, 0.5f, 1.0f)); // Copper
@@ -607,6 +609,7 @@ int main()
 		static_assert(IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f, 0.2f, 1.0f)); // Chrome
 		static_assert(IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f, 0.35f, 1.0f)); // CarbonSteel
 		static_assert(IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.113725f, 0.133333f, 0.262745f, 0.55f, 1.0f)); // Unpainted
+		static_assert(IsFantisPaintActive(0.952941f, 0.301961f, 0.066667f, 0.952941f, 0.301961f, 0.066667f, 0.55f, 1.0f)); // Slot 17 + Unpainted
 
 		// 4. All 15 curated Phase 4 heraldic swatches trigger PaintActive=true (no false-negative collisions)
 		static_assert(IsFantisPaintActive(0.42f, 0.035f, 0.045f, 0.76f, 0.50f, 0.09f, 1.0f, 0.0f));   // 1: Royal Crimson & Sun-Gold

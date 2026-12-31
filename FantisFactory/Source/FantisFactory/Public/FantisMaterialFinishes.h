@@ -375,6 +375,60 @@ struct TStructOpsTypeTraits<FFFLightweightFinishArray> : public TStructOpsTypeTr
 	};
 };
 
+// Replicated-only (NON-SaveGame) FastArray for full AFGBuildable actors (including DORM_Initial
+// / NetUpdateFrequency=0 buildables like Pipeline Junctions and Flow Indicators). Persistence
+// stays on UFFMaterialFinishComponent for full .sav and .sbp compatibility.
+USTRUCT()
+struct FFFActorFinishEntry : public FFastArraySerializerItem
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TObjectPtr<AFGBuildable> Actor = nullptr;
+
+	UPROPERTY()
+	TSubclassOf<AFGBuildable> BuildableClass;
+
+	UPROPERTY()
+	FVector_NetQuantize100 Location = FVector::ZeroVector;
+
+	UPROPERTY()
+	uint32 PackedFinishes = 0;
+
+	UPROPERTY()
+	uint8 bStockVanillaPaint = 0;
+
+	void PostReplicatedAdd(const struct FFFActorFinishArray& InArraySerializer);
+	void PostReplicatedChange(const struct FFFActorFinishArray& InArraySerializer);
+	void PreReplicatedRemove(const struct FFFActorFinishArray& InArraySerializer);
+};
+
+USTRUCT()
+struct FFFActorFinishArray : public FFastArraySerializer
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<FFFActorFinishEntry> Items;
+
+	UPROPERTY(NotReplicated)
+	TWeakObjectPtr<AFFMaterialFinishSubsystem> OwnerSubsystem;
+
+	bool NetDeltaSerialize(FNetDeltaSerializeInfo& DeltaParams)
+	{
+		return FastArrayDeltaSerialize<FFFActorFinishEntry, FFFActorFinishArray>(Items, DeltaParams, *this);
+	}
+};
+
+template<>
+struct TStructOpsTypeTraits<FFFActorFinishArray> : public TStructOpsTypeTraitsBase2<FFFActorFinishArray>
+{
+	enum
+	{
+		WithNetDeltaSerializer = true,
+	};
+};
+
 UCLASS()
 class FANTISFACTORY_API AFFMaterialFinishSubsystem : public AModSubsystem, public IFGSaveInterface
 {
@@ -418,16 +472,38 @@ public:
 	int32 ReconcileSavedLightweightIndices();
 	void ApplyAllSavedLightweightFinishes();
 
+	// Authority mutations & replication for full AFGBuildable actors
+	void SetActorFinishPacked(AFGBuildable* Buildable, uint32 NewPacked);
+	void RemoveActorFinish(AFGBuildable* Buildable);
+	void RefreshActorVanillaPaintFlag(AFGBuildable* Buildable);
+	uint32 GetActorPackedFinishes(const AFGBuildable* Buildable) const;
+	bool ShouldNeutralizeActorVanillaPaint(const AFGBuildable* Buildable) const;
+	void HandleReplicatedActorChange(const FFFActorFinishEntry& Entry, bool bRemoved);
+	void SyncAllSavedActorFinishesOnServer();
+	void ApplyAllReplicatedActorFinishesOnClient();
+
 private:
 	static uint64 MakeKey(TSubclassOf<AFGBuildable> BuildableClass, int32 RuntimeIndex);
 	void RebuildLookup();
 	void RebuildLookupExcluding(const FFFLightweightFinishEntry* ExcludedEntry);
 
+	void RebuildActorLookup();
+	void RebuildActorLookupExcluding(const FFFActorFinishEntry* ExcludedEntry);
+	AFGBuildable* FindLiveActorForEntry(const FFFActorFinishEntry& Entry) const;
+
 	UPROPERTY(SaveGame, Replicated)
 	FFFLightweightFinishArray LightweightEntries;
 
+	// Replicated-only (NON-SaveGame) full-actor finishes mirrored from UFFMaterialFinishComponent
+	UPROPERTY(Replicated)
+	FFFActorFinishArray ActorEntries;
+
 	// Transient fast lookup: MakeKey(Class, RuntimeIndex) -> index in LightweightEntries.Items
 	TMap<uint64, int32> KeyToArrayIndex;
+
+	// Transient fast lookups for full-actor finishes
+	TMap<TWeakObjectPtr<const AFGBuildable>, int32> ActorPtrToArrayIndex;
+	TMap<UClass*, TArray<int32>> ActorClassToEntryIndices;
 };
 
 // ============================================================================
@@ -504,10 +580,12 @@ public:
 		TSubclassOf<AFGBuildable> BuildableClass,
 		int32 RuntimeIndex);
 
+	/** Returns true when customization data carries a non-stock vanilla swatch, custom color, or non-default paint finish. */
+	static bool HasActiveVanillaPaintOrFinish(const AFGBuildable* Buildable, const FFactoryCustomizationData& CustData);
+
 private:
 	static bool AssignSkinDataForMask(UClass* Cls, AFGBuildable* CDO, uint8 Mask);
 	static TSubclassOf<UFGFactoryCustomizationDescriptor_Swatch> ResolveStockDefaultSwatchForBuildable(const AFGBuildable* Buildable);
-	static bool HasActiveVanillaPaintOrFinish(const AFGBuildable* Buildable, const FFactoryCustomizationData& CustData);
 	static void ResetVanillaColorAndFinishToStock(AFGBuildable* Target, AFGLightweightBuildableSubsystem* LWSub, int32 RuntimeIdx);
 	static void DestroyLeftoverPreviewActor(UFGBuildGunStatePaint* PaintState);
 	static void UpdateHoverPreviewFromTick(UFGBuildGunStatePaint* PaintState, AFGBuildable* Aimed);
