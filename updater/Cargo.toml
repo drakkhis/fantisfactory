@@ -1,6 +1,6 @@
 [package]
 name = "fantisfactory-updater"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2021"
 description = "Single-file GUI updater for FantisFactory (Satisfactory mod overhaul)"
 authors = ["Drakkhis"]

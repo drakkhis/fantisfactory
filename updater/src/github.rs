@@ -94,6 +94,17 @@ pub struct ReleaseAssetInfo {
     pub sha256: Option<String>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UpdaterReleaseInfo {
+    pub version: String,
+    pub tag_name: String,
+    pub release_url: String,
+    pub asset_name: String,
+    pub download_url: String,
+    pub size_bytes: u64,
+    pub sha256: Option<String>,
+}
+
 #[derive(Debug, Clone)]
 pub struct ReleasePlan {
     pub latest_tag: String,
@@ -102,6 +113,7 @@ pub struct ReleasePlan {
     pub published_at: String,
     pub release_notes: String,
     pub assets: HashMap<PluginId, ReleaseAssetInfo>,
+    pub updater_release: Option<UpdaterReleaseInfo>,
     pub sml_error: Option<String>,
 }
 
@@ -210,6 +222,112 @@ pub fn apply_sha256sums_to_plan(plan: &mut ReleasePlan, release_tag: &str, sums_
             }
         }
     }
+}
+
+/// Backfills missing `sha256` on an `UpdaterReleaseInfo` from a release's `SHA256SUMS.txt`.
+pub fn apply_sha256sums_to_updater_release(
+    info: &mut UpdaterReleaseInfo,
+    release_tag: &str,
+    sums_text: &str,
+) {
+    if info.sha256.is_some() || info.tag_name != release_tag {
+        return;
+    }
+    let sums = parse_sha256sums(sums_text);
+    if let Some(digest) = sums.get(&info.asset_name.to_ascii_lowercase()) {
+        info.sha256 = Some(digest.clone());
+    }
+}
+
+/// Returns the expected GitHub release binary asset name for the host OS/architecture.
+pub fn host_updater_asset_name() -> Option<&'static str> {
+    #[cfg(all(windows, target_arch = "x86_64"))]
+    {
+        Some("FantisFactoryUpdater.exe")
+    }
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    {
+        Some("FantisFactoryUpdater-linux-x86_64")
+    }
+    #[cfg(not(any(
+        all(windows, target_arch = "x86_64"),
+        all(target_os = "linux", target_arch = "x86_64")
+    )))]
+    {
+        None
+    }
+}
+
+/// Parses an `updater-v<semver>` (or `updater-<semver>`) release tag into a strict `Version`.
+/// Rejects prerelease tags unless `include_prereleases` is true.
+pub fn parse_updater_tag_version(tag: &str, include_prereleases: bool) -> Option<Version> {
+    let trimmed = tag.trim();
+    if trimmed.len() <= "updater-".len()
+        || !trimmed[.."updater-".len()].eq_ignore_ascii_case("updater-")
+    {
+        return None;
+    }
+    let rest = &trimmed["updater-".len()..];
+    let ver_str = strip_leading_v(rest);
+    let parsed = Version::parse(&ver_str).ok()?;
+    if !include_prereleases && !parsed.pre.is_empty() {
+        return None;
+    }
+    Some(parsed)
+}
+
+/// Strict SemVer comparison returning `true` only when `latest_version > current_version`.
+pub fn is_updater_newer(current_version: &str, latest_version: &str) -> bool {
+    match (Version::parse(current_version.trim()), Version::parse(latest_version.trim())) {
+        (Ok(cur), Ok(lat)) => lat > cur,
+        _ => false,
+    }
+}
+
+/// Selects the highest-SemVer `updater-v*` release containing `host_asset_name` with a safe
+/// `https://github.com/` download URL.
+pub fn resolve_latest_updater_release(
+    releases: &[GhRelease],
+    host_asset_name: &str,
+    include_prereleases: bool,
+) -> Option<UpdaterReleaseInfo> {
+    let mut best: Option<(Version, UpdaterReleaseInfo)> = None;
+    for rel in releases {
+        if rel.draft || (!include_prereleases && rel.prerelease) {
+            continue;
+        }
+        let Some(ver) = parse_updater_tag_version(&rel.tag_name, include_prereleases) else {
+            continue;
+        };
+        let Some(asset) = rel.assets.iter().find(|a| {
+            a.name.eq_ignore_ascii_case(host_asset_name)
+                && is_safe_github_release_url(&a.browser_download_url)
+        }) else {
+            continue;
+        };
+        let release_url = if is_safe_github_release_url(&rel.html_url) {
+            rel.html_url.trim().to_string()
+        } else {
+            String::new()
+        };
+        let info = UpdaterReleaseInfo {
+            version: ver.to_string(),
+            tag_name: rel.tag_name.clone(),
+            release_url,
+            asset_name: asset.name.clone(),
+            download_url: asset.browser_download_url.trim().to_string(),
+            size_bytes: asset.size,
+            sha256: asset.digest.as_deref().and_then(parse_sha256_digest),
+        };
+        let is_better = match &best {
+            Some((best_ver, _)) => ver > *best_ver,
+            None => true,
+        };
+        if is_better {
+            best = Some((ver, info));
+        }
+    }
+    best.map(|(_, info)| info)
 }
 
 fn fetch_release_sha256sums(agent: &ureq::Agent, release: &GhRelease) -> Option<String> {
@@ -419,6 +537,9 @@ pub fn resolve_release_plan_from_releases(
         String::new()
     };
 
+    let updater_release = host_updater_asset_name()
+        .and_then(|name| resolve_latest_updater_release(releases, name, include_prereleases));
+
     Ok(ReleasePlan {
         latest_tag: primary.tag_name.clone(),
         release_name,
@@ -426,6 +547,7 @@ pub fn resolve_release_plan_from_releases(
         published_at: primary.published_at.clone().unwrap_or_default(),
         release_notes: primary.body.clone().unwrap_or_default(),
         assets,
+        updater_release,
         sml_error,
     })
 }
@@ -487,7 +609,49 @@ pub fn fetch_release_plan(
         }
     }
 
+    if let Some(updater) = plan.updater_release.as_mut() {
+        if updater.sha256.is_none() {
+            if let Some(rel) = releases.iter().find(|r| r.tag_name == updater.tag_name) {
+                if let Some(sums_text) = fetch_release_sha256sums(&agent, rel) {
+                    apply_sha256sums_to_updater_release(updater, &rel.tag_name, &sums_text);
+                }
+            }
+        }
+    }
+
     Ok(plan)
+}
+
+/// Fetches the latest `updater-v*` release for the current host OS/architecture without
+/// querying SML releases (used by `--self-update`).
+pub fn fetch_latest_updater_release(
+    include_prereleases: bool,
+) -> Result<Option<UpdaterReleaseInfo>, String> {
+    let Some(host_asset) = host_updater_asset_name() else {
+        return Ok(None);
+    };
+    let agent = build_http_agent();
+    let ff_url = format!("https://api.github.com/repos/{FANTIS_REPO}/releases?per_page=50");
+    let releases: Vec<GhRelease> = agent
+        .get(&ff_url)
+        .header("Accept", "application/vnd.github+json")
+        .call()
+        .map_err(|e| format!("Failed to query GitHub releases for {FANTIS_REPO}: {e}"))?
+        .into_body()
+        .read_json()
+        .map_err(|e| format!("Failed to parse GitHub releases JSON: {e}"))?;
+
+    let mut found = resolve_latest_updater_release(&releases, host_asset, include_prereleases);
+    if let Some(updater) = found.as_mut() {
+        if updater.sha256.is_none() {
+            if let Some(rel) = releases.iter().find(|r| r.tag_name == updater.tag_name) {
+                if let Some(sums_text) = fetch_release_sha256sums(&agent, rel) {
+                    apply_sha256sums_to_updater_release(updater, &rel.tag_name, &sums_text);
+                }
+            }
+        }
+    }
+    Ok(found)
 }
 
 #[cfg(test)]
@@ -796,5 +960,101 @@ mod tests {
             plan.assets[&PluginId::FantisFactoryFauna].sha256.as_deref(),
             Some(fauna_hex)
         );
+    }
+
+    #[test]
+    fn parses_updater_tag_versions_and_filters_prereleases() {
+        assert_eq!(
+            parse_updater_tag_version("updater-v0.2.0", false),
+            Some(Version::new(0, 2, 0))
+        );
+        assert_eq!(
+            parse_updater_tag_version("UPDATER-0.1.1", false),
+            Some(Version::new(0, 1, 1))
+        );
+        assert_eq!(parse_updater_tag_version("updater-v0.3.0-rc.1", false), None);
+        assert_eq!(
+            parse_updater_tag_version("updater-v0.3.0-rc.1", true),
+            Some(Version::parse("0.3.0-rc.1").unwrap())
+        );
+        assert_eq!(parse_updater_tag_version("v0.9.20", true), None);
+        assert_eq!(parse_updater_tag_version("updater-notsemver", true), None);
+    }
+
+    #[test]
+    fn is_updater_newer_compares_semver_safely() {
+        assert!(is_updater_newer("0.1.1", "0.2.0"));
+        assert!(is_updater_newer("0.2.0", "0.10.0"));
+        assert!(!is_updater_newer("0.2.0", "0.2.0"));
+        assert!(!is_updater_newer("0.2.0", "0.1.9"));
+        assert!(!is_updater_newer("0.2.0", "invalid"));
+        assert!(!is_updater_newer("invalid", "0.2.0"));
+    }
+
+    #[test]
+    fn resolves_highest_updater_release_and_backfills_sha256sums() {
+        let make_updater = |tag: &str, url_prefix: &str, digest: Option<&str>| GhRelease {
+            tag_name: tag.to_string(),
+            name: Some(format!("FantisFactory Updater {tag}")),
+            html_url: format!("https://github.com/{FANTIS_REPO}/releases/tag/{tag}"),
+            published_at: Some("2026-12-30T10:00:00Z".to_string()),
+            body: Some("Updater notes".to_string()),
+            draft: false,
+            prerelease: false,
+            assets: vec![
+                GhAsset {
+                    name: "FantisFactoryUpdater.exe".to_string(),
+                    size: 4_600_000,
+                    browser_download_url: format!(
+                        "{url_prefix}/{tag}/FantisFactoryUpdater.exe"
+                    ),
+                    digest: digest.map(|s| s.to_string()),
+                },
+                GhAsset {
+                    name: "FantisFactoryUpdater-linux-x86_64".to_string(),
+                    size: 8_400_000,
+                    browser_download_url: format!(
+                        "{url_prefix}/{tag}/FantisFactoryUpdater-linux-x86_64"
+                    ),
+                    digest: None,
+                },
+            ],
+        };
+
+        let dl_base = format!("https://github.com/{FANTIS_REPO}/releases/download");
+        let r_old = make_updater("updater-v0.1.1", &dl_base, None);
+        let r_new = make_updater("updater-v0.2.0", &dl_base, None);
+        let r_evil = make_updater("updater-v9.9.9", "https://evil.example/dl", None);
+        let mut r_pre = make_updater("updater-v0.3.0-beta.1", &dl_base, None);
+        r_pre.prerelease = true;
+
+        // Out-of-order list: 0.2.0 must win over 0.1.1; 9.9.9 rejected due to non-GitHub URL;
+        // 0.3.0-beta.1 skipped when include_prereleases == false.
+        let releases = vec![r_old, r_evil, r_pre, r_new];
+
+        let mut resolved = resolve_latest_updater_release(
+            &releases,
+            "FantisFactoryUpdater-linux-x86_64",
+            false,
+        )
+        .unwrap();
+        assert_eq!(resolved.version, "0.2.0");
+        assert_eq!(resolved.tag_name, "updater-v0.2.0");
+        assert_eq!(resolved.sha256, None);
+
+        let hex = "a014050d0c95390b9b1bf9a3538fb6cd1a4fd2edc828d948a092ac7eebc67109";
+        let sums = format!("{hex}  FantisFactoryUpdater-linux-x86_64\n");
+        apply_sha256sums_to_updater_release(&mut resolved, "updater-v0.2.0", &sums);
+        assert_eq!(resolved.sha256.as_deref(), Some(hex));
+
+        // When prereleases are enabled, 0.3.0-beta.1 wins.
+        let pre_resolved = resolve_latest_updater_release(
+            &releases,
+            "FantisFactoryUpdater.exe",
+            true,
+        )
+        .unwrap();
+        assert_eq!(pre_resolved.version, "0.3.0-beta.1");
+        assert_eq!(pre_resolved.asset_name, "FantisFactoryUpdater.exe");
     }
 }

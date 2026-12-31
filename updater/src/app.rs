@@ -4,13 +4,14 @@ use crate::detect::{
     DetectedInstall,
 };
 use crate::github::{
-    fetch_release_plan, is_safe_github_release_url, PluginId, ReleaseAssetInfo, ReleasePlan,
-    FANTIS_REPO,
+    fetch_release_plan, is_safe_github_release_url, is_updater_newer, PluginId, ReleaseAssetInfo,
+    ReleasePlan, UpdaterReleaseInfo, FANTIS_REPO,
 };
 use crate::installer::{
     format_bytes, needs_update, read_installed_version, run_update_batch, InstallProgress,
     PackSyncState,
 };
+use crate::self_update::{relaunch_updated_binary, run_self_update_async, SelfUpdateProgress};
 use eframe::egui::{self, Color32, CornerRadius, RichText, Stroke, TextureHandle, Vec2};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -69,6 +70,12 @@ pub struct UpdaterApp {
     active_state: Option<ActiveDownloadState>,
     pack_live_status: HashMap<PluginId, String>,
 
+    self_updating: bool,
+    self_update_cancel: Arc<AtomicBool>,
+    self_update_rx: Option<Receiver<SelfUpdateProgress>>,
+    self_update_status: Option<String>,
+    self_update_fraction: f32,
+
     status_banner: Option<(Color32, String)>,
     logs: Vec<String>,
     log_open: bool,
@@ -114,6 +121,11 @@ impl UpdaterApp {
             progress_rx: None,
             active_state: None,
             pack_live_status: HashMap::new(),
+            self_updating: false,
+            self_update_cancel: Arc::new(AtomicBool::new(false)),
+            self_update_rx: None,
+            self_update_status: None,
+            self_update_fraction: 0.0,
             status_banner: None,
             logs: Vec::new(),
             log_open: false,
@@ -160,8 +172,12 @@ impl UpdaterApp {
         }
     }
 
+    fn is_busy(&self) -> bool {
+        self.updating || self.self_updating
+    }
+
     fn start_check_updates(&mut self, ctx: &egui::Context) {
-        if self.checking || self.updating {
+        if self.checking || self.is_busy() {
             return;
         }
         self.checking = true;
@@ -184,7 +200,7 @@ impl UpdaterApp {
     }
 
     fn start_browse_folder(&mut self, ctx: &egui::Context) {
-        if self.browse_rx.is_some() || self.updating {
+        if self.browse_rx.is_some() || self.is_busy() {
             return;
         }
         let start_dir = self.resolved_mods_dir().filter(|p| p.exists());
@@ -240,7 +256,7 @@ impl UpdaterApp {
     }
 
     fn start_install_packs(&mut self, ctx: &egui::Context, packs: Vec<ReleaseAssetInfo>) {
-        if self.updating || self.checking || packs.is_empty() {
+        if self.is_busy() || self.checking || packs.is_empty() {
             return;
         }
         self.running_process = detect_running_satisfactory();
@@ -291,7 +307,34 @@ impl UpdaterApp {
         });
     }
 
-    fn poll_background_channels(&mut self) {
+    fn start_self_update(&mut self, ctx: &egui::Context, info: UpdaterReleaseInfo) {
+        if self.is_busy() || self.checking {
+            return;
+        }
+        self.self_updating = true;
+        self.status_banner = None;
+        self.self_update_fraction = 0.0;
+        self.self_update_status = Some(format!("Preparing updater v{}...", info.version));
+        self.self_update_cancel = Arc::new(AtomicBool::new(false));
+        self.push_log(format!(
+            "Starting updater self-update to {} ({})...",
+            info.tag_name,
+            format_bytes(info.size_bytes)
+        ));
+
+        let cancel = Arc::clone(&self.self_update_cancel);
+        let (tx, rx) = mpsc::channel();
+        self.self_update_rx = Some(rx);
+        let ctx_clone = ctx.clone();
+
+        thread::spawn(move || {
+            run_self_update_async(info, cancel, tx, move || {
+                ctx_clone.request_repaint();
+            });
+        });
+    }
+
+    fn poll_background_channels(&mut self, ctx: &egui::Context) {
         if let Some(rx) = &self.check_rx {
             if let Ok(res) = rx.try_recv() {
                 self.checking = false;
@@ -303,6 +346,14 @@ impl UpdaterApp {
                             plan.latest_tag,
                             plan.assets.len()
                         ));
+                        if let Some(u) = &plan.updater_release {
+                            if is_updater_newer(env!("CARGO_PKG_VERSION"), &u.version) {
+                                self.push_log(format!(
+                                    "Newer updater available: v{} ({}).",
+                                    u.version, u.tag_name
+                                ));
+                            }
+                        }
                         if let Some(err) = &plan.sml_error {
                             self.push_log(format!("Warning (SML check): {err}"));
                         }
@@ -435,12 +486,106 @@ impl UpdaterApp {
             self.progress_rx = None;
             self.active_state = None;
         }
+
+        let mut self_update_finished = false;
+        let mut self_events = Vec::new();
+        if let Some(rx) = &self.self_update_rx {
+            while let Ok(ev) = rx.try_recv() {
+                self_events.push(ev);
+            }
+        }
+        for ev in self_events {
+            match ev {
+                SelfUpdateProgress::Downloading {
+                    downloaded_bytes,
+                    total_bytes,
+                    speed_bps,
+                } => {
+                    self.self_update_fraction = if total_bytes > 0 {
+                        (downloaded_bytes as f32 / total_bytes as f32).clamp(0.0, 1.0) * 0.90
+                    } else {
+                        0.0
+                    };
+                    self.self_update_status = Some(if total_bytes > 0 && speed_bps > 1.0 {
+                        format!(
+                            "Downloading updater... {} / {}  •  {:.1} MB/s",
+                            format_bytes(downloaded_bytes),
+                            format_bytes(total_bytes),
+                            speed_bps / (1024.0 * 1024.0)
+                        )
+                    } else if total_bytes > 0 {
+                        format!(
+                            "Downloading updater... {} / {}",
+                            format_bytes(downloaded_bytes),
+                            format_bytes(total_bytes)
+                        )
+                    } else {
+                        format!("Downloading updater... {}", format_bytes(downloaded_bytes))
+                    });
+                }
+                SelfUpdateProgress::Verifying => {
+                    self.self_update_fraction = 0.94;
+                    self.self_update_status =
+                        Some("Verifying SHA-256 checksum & executable header...".to_string());
+                }
+                SelfUpdateProgress::Replacing => {
+                    self.self_update_fraction = 0.98;
+                    self.self_update_status =
+                        Some("Replacing updater binary and restarting...".to_string());
+                }
+                SelfUpdateProgress::Done {
+                    new_version,
+                    exe_path,
+                } => {
+                    self_update_finished = true;
+                    self.push_log(format!(
+                        "Updater replaced with v{new_version} at {}. Relaunching...",
+                        exe_path.display()
+                    ));
+                    match relaunch_updated_binary(&exe_path) {
+                        Ok(()) => {
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                        }
+                        Err(e) => {
+                            self.log_open = true;
+                            self.push_log(format!("Relaunch warning: {e}"));
+                            self.status_banner = Some((
+                                STATUS_GREEN,
+                                format!(
+                                    "Updated to v{new_version}, but could not restart automatically ({e}). Please reopen the updater."
+                                ),
+                            ));
+                        }
+                    }
+                }
+                SelfUpdateProgress::Cancelled => {
+                    self_update_finished = true;
+                    self.push_log("Updater self-update cancelled.".to_string());
+                    self.status_banner = Some((
+                        STATUS_AMBER,
+                        "Updater self-update cancelled — current binary untouched.".to_string(),
+                    ));
+                }
+                SelfUpdateProgress::Failed(err) => {
+                    self_update_finished = true;
+                    self.log_open = true;
+                    self.push_log(format!("Self-update ERROR: {err}"));
+                    self.status_banner = Some((STATUS_RED, err));
+                }
+            }
+        }
+        if self_update_finished {
+            self.self_updating = false;
+            self.self_update_rx = None;
+            self.self_update_status = None;
+            self.self_update_fraction = 0.0;
+        }
     }
 }
 
 impl eframe::App for UpdaterApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        self.poll_background_channels();
+        self.poll_background_channels(ctx);
 
         // Pinned bottom panel so Update/Install buttons, progress bar, and Activity Log
         // are always visible regardless of window size.
@@ -466,6 +611,9 @@ impl eframe::App for UpdaterApp {
                         // Header banner
                         self.render_header(ui);
                         ui.add_space(10.0);
+
+                        // Self-update banner (shown only when a newer updater release is available or active)
+                        self.render_self_update_banner(ui, ctx);
 
                         // Target & Mods Folder card
                         self.render_target_card(ui, ctx);
@@ -523,9 +671,12 @@ impl UpdaterApp {
 
             ui.add_space(4.0);
             ui.label(
-                RichText::new(format!("GitHub Release Updater  •  {FANTIS_REPO}"))
-                    .size(12.0)
-                    .color(TEXT_MUTED),
+                RichText::new(format!(
+                    "FantisFactory Updater v{}  •  {FANTIS_REPO}",
+                    env!("CARGO_PKG_VERSION")
+                ))
+                .size(12.0)
+                .color(TEXT_MUTED),
             );
             if let Some(plan) = &self.release_plan {
                 ui.add_space(4.0);
@@ -555,12 +706,128 @@ impl UpdaterApp {
         });
     }
 
+    fn render_self_update_banner(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        let current_ver = env!("CARGO_PKG_VERSION");
+        let newer_info = self
+            .release_plan
+            .as_ref()
+            .and_then(|p| p.updater_release.as_ref())
+            .filter(|u| is_updater_newer(current_ver, &u.version))
+            .cloned();
+
+        if !self.self_updating && newer_info.is_none() {
+            return;
+        }
+
+        let mut trigger_update: Option<UpdaterReleaseInfo> = None;
+
+        egui::Frame::new()
+            .fill(Color32::from_rgb(0x16, 0x29, 0x33))
+            .stroke(Stroke::new(1.0_f32, MANA_CYAN))
+            .corner_radius(CornerRadius::same(8))
+            .inner_margin(egui::Margin::symmetric(12, 8))
+            .show(ui, |ui| {
+                if self.self_updating {
+                    let status = self
+                        .self_update_status
+                        .clone()
+                        .unwrap_or_else(|| "Updating FantisFactory Updater...".to_string());
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new(&status).strong().color(MANA_CYAN));
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            let cancel_btn = egui::Button::new(
+                                RichText::new("Cancel").size(12.0).strong().color(STATUS_RED),
+                            )
+                            .stroke(Stroke::new(1.0_f32, STATUS_RED));
+                            if ui.add(cancel_btn).clicked() {
+                                self.self_update_cancel.store(true, Ordering::Relaxed);
+                                self.push_log("Cancelling updater self-update...".to_string());
+                            }
+                        });
+                    });
+                    ui.add_space(6.0);
+                    ui.add(
+                        egui::ProgressBar::new(self.self_update_fraction.clamp(0.0, 1.0))
+                            .fill(MANA_CYAN)
+                            .corner_radius(CornerRadius::same(4))
+                            .show_percentage(),
+                    );
+                } else if let Some(info) = newer_info {
+                    ui.horizontal(|ui| {
+                        ui.label(
+                            RichText::new(format!(
+                                "Updater v{} available (current: v{}, {})",
+                                info.version,
+                                current_ver,
+                                format_bytes(info.size_bytes)
+                            ))
+                            .strong()
+                            .color(MANA_CYAN),
+                        );
+
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if is_safe_github_release_url(&info.release_url)
+                                && ui
+                                    .add(egui::Button::new(RichText::new("Notes").size(12.0)))
+                                    .clicked()
+                            {
+                                open_external_url(&info.release_url);
+                            }
+
+                            let can_self_update =
+                                !self.is_busy() && !self.checking && info.sha256.is_some();
+                            let disabled_tip = if info.sha256.is_none() {
+                                "SHA-256 checksum unavailable for this release — download manually via Notes."
+                            } else if self.updating {
+                                "Wait for the active mod update to finish first."
+                            } else {
+                                "Checking GitHub releases..."
+                            };
+                            let btn = egui::Button::new(
+                                RichText::new("Update & Restart")
+                                    .size(12.0)
+                                    .strong()
+                                    .color(if can_self_update {
+                                        Color32::from_rgb(0x0B, 0x13, 0x18)
+                                    } else {
+                                        TEXT_MUTED
+                                    }),
+                            )
+                            .fill(if can_self_update { MANA_CYAN } else { BG_INPUT })
+                            .stroke(Stroke::new(
+                                1.0_f32,
+                                if can_self_update {
+                                    Color32::from_rgb(0x7A, 0xE4, 0xFF)
+                                } else {
+                                    BORDER_BRASS_DIM
+                                },
+                            ))
+                            .corner_radius(CornerRadius::same(6));
+                            if ui
+                                .add_enabled(can_self_update, btn)
+                                .on_disabled_hover_text(disabled_tip)
+                                .clicked()
+                            {
+                                trigger_update = Some(info);
+                            }
+                        });
+                    });
+                }
+            });
+        ui.add_space(8.0);
+
+        if let Some(info) = trigger_update {
+            self.start_self_update(ctx, info);
+        }
+    }
+
     fn render_target_card(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        let busy = self.is_busy();
         card_frame().show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("Target:").strong().color(TEXT_PARCHMENT));
                 let mut changed_target = false;
-                ui.add_enabled_ui(!self.updating && !self.checking, |ui| {
+                ui.add_enabled_ui(!busy && !self.checking, |ui| {
                     for plat in TargetPlatform::ALL {
                         let selected = self.config.target == plat;
                         let btn = egui::Button::new(
@@ -593,7 +860,7 @@ impl UpdaterApp {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("Mods Folder:").strong().color(TEXT_PARCHMENT));
                 let resp = ui.add_enabled(
-                    !self.updating,
+                    !busy,
                     egui::TextEdit::singleline(&mut self.mods_dir_input)
                         .desired_width((ui.available_width() - 180.0).max(160.0))
                         .hint_text("Path to Satisfactory/FactoryGame/Mods"),
@@ -608,14 +875,14 @@ impl UpdaterApp {
                 }
 
                 if ui
-                    .add_enabled(!self.updating, egui::Button::new("Browse..."))
+                    .add_enabled(!busy, egui::Button::new("Browse..."))
                     .clicked()
                 {
                     self.start_browse_folder(ctx);
                 }
 
                 if ui
-                    .add_enabled(!self.updating, egui::Button::new("Auto-Detect"))
+                    .add_enabled(!busy, egui::Button::new("Auto-Detect"))
                     .clicked()
                 {
                     self.detected = detect_installations(self.config.target);
@@ -668,7 +935,7 @@ impl UpdaterApp {
                         ))
                         .corner_radius(CornerRadius::same(10));
                         if ui
-                            .add_enabled(!self.updating, chip)
+                            .add_enabled(!busy, chip)
                             .on_hover_text(item.path.to_string_lossy().as_ref())
                             .clicked()
                         {
@@ -741,7 +1008,7 @@ impl UpdaterApp {
                 );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let mut pre_changed = false;
-                    ui.add_enabled_ui(!self.updating && !self.checking, |ui| {
+                    ui.add_enabled_ui(!self.is_busy() && !self.checking, |ui| {
                         if ui
                             .checkbox(&mut self.config.include_prereleases, "Pre-releases")
                             .changed()
@@ -824,13 +1091,15 @@ impl UpdaterApp {
             ui.add_space(4.0);
 
             let can_run_actions = !self.checking
-                && !self.updating
+                && !self.is_busy()
                 && self.resolved_mods_dir().is_some()
                 && self.running_process.is_none();
             let disabled_reason = if self.running_process.is_some() {
                 "Close Satisfactory before updating"
             } else if self.resolved_mods_dir().is_none() {
                 "Select a Mods folder first"
+            } else if self.self_updating {
+                "Updater self-update in progress"
             } else if self.updating {
                 "Update already in progress"
             } else {
@@ -884,6 +1153,7 @@ impl UpdaterApp {
                                             egui::Checkbox::without_text(&mut locked),
                                         );
                                     } else {
+                                        let busy = self.is_busy();
                                         let opt = match plugin {
                                             PluginId::FantisFactoryMedia => {
                                                 &mut self.config.install_media
@@ -895,7 +1165,7 @@ impl UpdaterApp {
                                         };
                                         if ui
                                             .add_enabled(
-                                                !self.updating,
+                                                !busy,
                                                 egui::Checkbox::without_text(opt),
                                             )
                                             .changed()
@@ -1256,6 +1526,7 @@ impl UpdaterApp {
         };
 
         let can_install = !self.checking
+            && !self.is_busy()
             && !selected.is_empty()
             && self.resolved_mods_dir().is_some()
             && self.running_process.is_none();
@@ -1287,7 +1558,7 @@ impl UpdaterApp {
 
             if ui
                 .add_enabled(
-                    !self.checking,
+                    !self.checking && !self.is_busy(),
                     egui::Button::new("Check for Updates").min_size(Vec2::new(0.0, 34.0)),
                 )
                 .clicked()
