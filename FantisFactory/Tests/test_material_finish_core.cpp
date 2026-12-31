@@ -321,6 +321,70 @@ int main()
 	assert(!IsStockDefaultSwatchSlotId(-1));
 	assert(!IsStockDefaultSwatchSlotId(28));
 
+	// 13. Exact lightweight runtime index disambiguation across HISM buckets
+	{
+		int H0 = 0, H2 = 0, H3 = 0, HCopy = 0, HUninstanced = 0, HBare = 0;
+		int HismDefault = 0, HismMahogany = 0, HismOther = 0, CollComp = 0;
+
+		struct FLWCand
+		{
+			bool bValid;
+			FLightweightHandleIdentity Handle;
+			double X, Y, Z;
+		};
+		const std::array<FLWCand, 4> RuntimeArr = {{
+			{ true,  { &H0, &HismDefault,  &CollComp, 0u, 10u, true }, 0.0,    0.0, 0.0 },
+			{ false, {},                                               800.0,  0.0, 0.0 },
+			{ true,  { &H2, &HismMahogany, &CollComp, 0u, 42u, true }, 1600.0, 0.0, 0.0 },
+			{ true,  { &H3, nullptr,       &CollComp, 0u, 77u, true }, 3200.0, 0.0, 0.0 },
+		}};
+		auto GetLWCand = [&](const int32_t Idx, FLightweightHandleIdentity& OutHandle, double& OutX, double& OutY, double& OutZ) -> bool
+		{
+			if (!RuntimeArr[static_cast<size_t>(Idx)].bValid)
+			{
+				return false;
+			}
+			OutHandle = RuntimeArr[static_cast<size_t>(Idx)].Handle;
+			OutX = RuntimeArr[static_cast<size_t>(Idx)].X;
+			OutY = RuntimeArr[static_cast<size_t>(Idx)].Y;
+			OutZ = RuntimeArr[static_cast<size_t>(Idx)].Z;
+			return true;
+		};
+
+		// 1. Direct O(1) match for painted foundation resolves to 2 (NOT 0)
+		assert(ResolveLightweightRuntimeIndexExact(2, true, RuntimeArr[2].Handle, 1600.0, 0.0, 0.0, 4, GetLWCand) == 2);
+
+		// 2. Linear fallback skips Idx 0 despite identical HandleId == 0 and resolves to 2
+		assert(ResolveLightweightRuntimeIndexExact(-1, true, RuntimeArr[2].Handle, 1600.0, 0.0, 0.0, 4, GetLWCand) == 2);
+
+		// 3. Same-HISM copied handle disambiguates by InstanceComponent
+		const FLightweightHandleIdentity CopyMahogany{ &HCopy, &HismMahogany, &CollComp, 0u, 42u, true };
+		const FLightweightHandleIdentity CopyDefault{ &HCopy, &HismDefault, &CollComp, 0u, 10u, true };
+		const FLightweightHandleIdentity CopyOther{ &HCopy, &HismOther, &CollComp, 0u, 99u, true };
+		assert(ResolveLightweightRuntimeIndexExact(-1, true, CopyMahogany, 1600.0, 0.0, 0.0, 4, GetLWCand) == 2);
+		assert(ResolveLightweightRuntimeIndexExact(-1, true, CopyDefault, 0.0, 0.0, 0.0, 4, GetLWCand) == 0);
+		assert(ResolveLightweightRuntimeIndexExact(-1, true, CopyOther, 1600.0, 0.0, 0.0, 4, GetLWCand) == -1);
+
+		// 4. Headless server handle (InstanceComponent == nullptr) disambiguates by CollisionComponent + CollisionHandleId
+		const FLightweightHandleIdentity ServerCopy{ &HCopy, nullptr, &CollComp, 0u, 77u, true };
+		assert(ResolveLightweightRuntimeIndexExact(-1, true, ServerCopy, 3200.0, 0.0, 0.0, 4, GetLWCand) == 3);
+
+		// 5. Uninstanced/stale handle with valid DirectRuntimeIndex uses location tolerance fallback
+		const FLightweightHandleIdentity StaleHandle{ &HUninstanced, nullptr, nullptr, 0xFFFFFFFFu, 0xFFFFFFFFu, false };
+		assert(ResolveLightweightRuntimeIndexExact(2, true, StaleHandle, 1600.5, 0.0, 0.0, 4, GetLWCand) == 2);
+		assert(ResolveLightweightRuntimeIndexExact(2, true, StaleHandle, 9999.0, 0.0, 0.0, 4, GetLWCand) == -1);
+
+		// 6. Tombstone/dismantled slot returns -1
+		assert(ResolveLightweightRuntimeIndexExact(1, true, StaleHandle, 800.0, 0.0, 0.0, 4, GetLWCand) == -1);
+
+		// 7. Bare HandleId with null components and distinct pointer never matches
+		const FLightweightHandleIdentity BareZero{ &HBare, nullptr, nullptr, 0u, 0u, true };
+		assert(!DoLightweightHandlesMatch(RuntimeArr[0].Handle, BareZero));
+		assert(!DoLightweightHandlesMatch(RuntimeArr[2].Handle, BareZero));
+		assert(!DoLightweightHandlesMatch(RuntimeArr[3].Handle, BareZero));
+		assert(ResolveLightweightRuntimeIndexExact(-1, true, BareZero, 0.0, 0.0, 0.0, 4, GetLWCand) == -1);
+	}
+
 	std::cout << "[PASS] test_material_finish_core: all assertions passed (32 finishes: 16 existing + 16 new, 4 channels + spline pipes).\n";
 	return 0;
 }

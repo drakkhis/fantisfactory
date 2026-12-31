@@ -63,6 +63,7 @@ FDelegateHandle GLWRemoveByIdxHandle;
 FDelegateHandle GLWInvalidateIdxHandle;
 FDelegateHandle GLWCopyTempCustHandle;
 FDelegateHandle GLWFindOrSpawnTempHandle;
+FDelegateHandle GLWGetRuntimeIdxHandle;
 FDelegateHandle GTickStateBeforeHandle;
 FDelegateHandle GTickStateAfterHandle;
 FDelegateHandle GEndStateAfterHandle;
@@ -2990,6 +2991,74 @@ void FFantisMaterialFinishRuntime::LogHoverRejectionOnce(UFGBuildGunStatePaint* 
 // 7. Visual Application (Full Actors + Lightweight Buildables)
 // ============================================================================
 
+int32 FFantisMaterialFinishRuntime::ResolveLightweightRuntimeDataIndex(
+	AFGLightweightBuildableSubsystem* LWSub,
+	AFGBuildable* Buildable)
+{
+	if (!IsValid(LWSub) || !IsValid(Buildable))
+	{
+		return INDEX_NONE;
+	}
+	const TArray<FRuntimeBuildableInstanceData>* Arr =
+		LWSub->mBuildableClassToInstanceArray.Find(Buildable->GetClass());
+	if (!Arr || Arr->Num() == 0)
+	{
+		return INDEX_NONE;
+	}
+
+	auto MakeHandleIdentity = [](const FInstanceOwnershipHandle* Handle) -> FLightweightHandleIdentity
+	{
+		FLightweightHandleIdentity Out;
+		if (Handle)
+		{
+			Out.HandlePtr = Handle;
+			Out.InstanceComponent = Handle->GetInstanceComponent();
+			Out.CollisionComponent = Handle->GetCollisionInstanceComponent();
+			Out.HandleId = Handle->GetHandleID();
+			Out.CollisionHandleId = Handle->GetCollisionHandleId();
+			Out.bIsInstanced = Handle->IsInstanced();
+		}
+		return Out;
+	};
+
+	const FInstanceOwnershipHandle* TargetHandlePtr =
+		(Buildable->mInstanceHandles.Num() > 0 && Buildable->mInstanceHandles[0].IsValid())
+			? Buildable->mInstanceHandles[0].Get()
+			: nullptr;
+	const FLightweightHandleIdentity TargetIdentity = MakeHandleIdentity(TargetHandlePtr);
+	const FVector ActorLoc = Buildable->GetActorLocation();
+
+	const int32_t Resolved = ResolveLightweightRuntimeIndexExact(
+		Buildable->GetRuntimeDataIndex(),
+		Buildable->GetIsLightweightTemporary(),
+		TargetIdentity,
+		ActorLoc.X, ActorLoc.Y, ActorLoc.Z,
+		Arr->Num(),
+		[Arr, &MakeHandleIdentity](
+			const int32_t Idx,
+			FLightweightHandleIdentity& OutHandle,
+			double& OutX, double& OutY, double& OutZ) -> bool
+		{
+			const FRuntimeBuildableInstanceData& RD = (*Arr)[Idx];
+			if (!RD.IsValid())
+			{
+				return false;
+			}
+			const FInstanceOwnershipHandle* CandPtr =
+				(RD.Handles.Num() > 0 && RD.Handles[0].IsValid())
+					? RD.Handles[0].Get()
+					: nullptr;
+			OutHandle = MakeHandleIdentity(CandPtr);
+			const FVector Loc = RD.Transform.GetLocation();
+			OutX = Loc.X;
+			OutY = Loc.Y;
+			OutZ = Loc.Z;
+			return true;
+		});
+
+	return (Resolved >= 0) ? static_cast<int32>(Resolved) : INDEX_NONE;
+}
+
 int32 FFantisMaterialFinishRuntime::SafeGetLightweightRuntimeIndex(
 	AFGLightweightBuildableSubsystem* LWSub,
 	AFGBuildable* Buildable)
@@ -3003,11 +3072,7 @@ int32 FFantisMaterialFinishRuntime::SafeGetLightweightRuntimeIndex(
 	{
 		return DirectIdx;
 	}
-	if (IsValid(LWSub) && LWSub->GetAllLightweightBuildableInstances().Contains(Buildable->GetClass()))
-	{
-		return LWSub->GetRuntimeDataIndexForBuildable(Buildable);
-	}
-	return INDEX_NONE;
+	return ResolveLightweightRuntimeDataIndex(LWSub, Buildable);
 }
 
 FRuntimeBuildableInstanceData* FFantisMaterialFinishRuntime::SafeGetRuntimeData(
@@ -4062,6 +4127,13 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 			}
 		});
 
+	GLWGetRuntimeIdxHandle = SUBSCRIBE_METHOD(
+		AFGLightweightBuildableSubsystem::GetRuntimeDataIndexForBuildable,
+		[](auto& Scope, AFGLightweightBuildableSubsystem* Self, AFGBuildable* Buildable)
+		{
+			Scope.Override(ResolveLightweightRuntimeDataIndex(Self, Buildable));
+		});
+
 #if !UE_SERVER
 	GLWCopyTempCustHandle = SUBSCRIBE_METHOD_AFTER(
 		AFGLightweightBuildableSubsystem::CopyCustomizationDataFromTemporaryToInstance,
@@ -4149,6 +4221,7 @@ void FFantisMaterialFinishRuntime::UninstallRuntimeHooks()
 	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::AddFromBuildable, GLWAddFromBuildableHandle);
 	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::AddFromReplicatedData, GLWAddFromRepHandle);
 	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::FindOrSpawnBuildableForRuntimeData, GLWFindOrSpawnTempHandle);
+	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::GetRuntimeDataIndexForBuildable, GLWGetRuntimeIdxHandle);
 #if !UE_SERVER
 	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::CopyCustomizationDataFromTemporaryToInstance, GLWCopyTempCustHandle);
 #endif

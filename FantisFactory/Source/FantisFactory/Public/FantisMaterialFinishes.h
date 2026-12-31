@@ -495,6 +495,9 @@ public:
 	/** Safe O(1) lightweight runtime index lookup that never calls TMap::FindChecked on non-lightweight buildables. */
 	static int32 SafeGetLightweightRuntimeIndex(AFGLightweightBuildableSubsystem* LWSub, AFGBuildable* Buildable);
 
+	/** Cross-HISM-safe exact replacement for AFGLightweightBuildableSubsystem::GetRuntimeDataIndexForBuildable. */
+	static int32 ResolveLightweightRuntimeDataIndex(AFGLightweightBuildableSubsystem* LWSub, AFGBuildable* Buildable);
+
 	/** Safe lightweight runtime data lookup using mBuildableClassToInstanceArray.Find() + IsValidIndex() (never asserts). */
 	static FRuntimeBuildableInstanceData* SafeGetRuntimeData(
 		AFGLightweightBuildableSubsystem* LWSub,

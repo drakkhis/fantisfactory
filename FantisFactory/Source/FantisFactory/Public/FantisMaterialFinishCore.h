@@ -639,4 +639,92 @@ inline int32_t ResolveLightweightIndexByProximity(
 	return BestIndex;
 }
 
+struct FLightweightHandleIdentity
+{
+	const void* HandlePtr = nullptr;
+	const void* InstanceComponent = nullptr;
+	const void* CollisionComponent = nullptr;
+	uint32_t HandleId = 0xFFFFFFFFu;
+	uint32_t CollisionHandleId = 0xFFFFFFFFu;
+	bool bIsInstanced = false;
+};
+
+[[nodiscard]] constexpr bool DoLightweightHandlesMatch(
+	const FLightweightHandleIdentity& A,
+	const FLightweightHandleIdentity& B) noexcept
+{
+	if (A.HandlePtr != nullptr && A.HandlePtr == B.HandlePtr)
+	{
+		return true;
+	}
+	if (!A.bIsInstanced || !B.bIsInstanced || A.HandleId != B.HandleId)
+	{
+		return false;
+	}
+	if (A.InstanceComponent != nullptr || B.InstanceComponent != nullptr)
+	{
+		return A.InstanceComponent == B.InstanceComponent;
+	}
+	if (A.CollisionComponent != nullptr || B.CollisionComponent != nullptr)
+	{
+		return A.CollisionComponent == B.CollisionComponent
+			&& A.CollisionHandleId == B.CollisionHandleId;
+	}
+	return false;
+}
+
+template<typename GetCandidateFn>
+inline int32_t ResolveLightweightRuntimeIndexExact(
+	const int32_t DirectRuntimeIndex,
+	const bool bIsLightweightTemporary,
+	const FLightweightHandleIdentity& TargetHandle,
+	const double ActorX, const double ActorY, const double ActorZ,
+	const int32_t NumCandidates,
+	GetCandidateFn&& GetCandidate,
+	const double LocationFallbackTolCm = kLightweightMatchTolCm)
+{
+	if (DirectRuntimeIndex >= 0 && DirectRuntimeIndex < NumCandidates)
+	{
+		FLightweightHandleIdentity CandHandle{};
+		double CX = 0.0, CY = 0.0, CZ = 0.0;
+		if (GetCandidate(DirectRuntimeIndex, CandHandle, CX, CY, CZ))
+		{
+			if (DoLightweightHandlesMatch(CandHandle, TargetHandle))
+			{
+				return DirectRuntimeIndex;
+			}
+			if (bIsLightweightTemporary
+				&& (TargetHandle.HandlePtr == nullptr || !TargetHandle.bIsInstanced)
+				&& IsLightweightLocationWithinTolerance(ActorX, ActorY, ActorZ, CX, CY, CZ, LocationFallbackTolCm))
+			{
+				return DirectRuntimeIndex;
+			}
+		}
+	}
+
+	if (TargetHandle.HandlePtr == nullptr)
+	{
+		return -1;
+	}
+
+	for (int32_t Idx = 0; Idx < NumCandidates; ++Idx)
+	{
+		if (Idx == DirectRuntimeIndex)
+		{
+			continue;
+		}
+		FLightweightHandleIdentity CandHandle{};
+		double CX = 0.0, CY = 0.0, CZ = 0.0;
+		if (!GetCandidate(Idx, CandHandle, CX, CY, CZ))
+		{
+			continue;
+		}
+		if (DoLightweightHandlesMatch(CandHandle, TargetHandle))
+		{
+			return Idx;
+		}
+	}
+	return -1;
+}
+
 } // namespace FantisMaterialFinishCore
