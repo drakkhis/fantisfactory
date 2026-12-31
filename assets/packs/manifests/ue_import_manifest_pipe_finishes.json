@@ -1,0 +1,611 @@
+{
+  "save_dirs": [
+    "/FantisFactory/Tier06/Materials",
+    "/FantisFactoryIcons/Materials/PipeFinishes"
+  ],
+  "material_instances": [
+    {
+      "name": "MI_FF_MithrilPipe_Mk2",
+      "dest_folder": "/FantisFactory/Tier06/Materials",
+      "texture_folder": "/FantisFactory/Tier06/Materials/Textures",
+      "parent": "/Game/FactoryGame/Buildable/Factory/Pipeline/Material/MI_PipelineBase",
+      "textures": {
+        "Albedo": {
+          "file": "assets/textures/custom/mithril_pipe_mk2/T_FF_MithrilPipeMk2_BC.png",
+          "kind": "srgb"
+        },
+        "Normal": {
+          "file": "assets/textures/custom/mithril_pipe_mk2/T_FF_MithrilPipeMk2_N.png",
+          "kind": "normal"
+        },
+        "Roghness": {
+          "file": "assets/textures/custom/mithril_pipe_mk2/T_FF_MithrilPipeMk2_MREO.png",
+          "kind": "orm"
+        }
+      },
+      "scalars": {
+        "MeshLength": 10000.0,
+        "TextureTiling": 10000.0,
+        "MaskOffset": 0.0
+      }
+    }
+  ],
+  "textures": [
+    {
+      "name": "T_FF_PipeFin_Wood_WarmOak_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_WarmOak",
+      "file": "assets/textures/pipe_finishes/Wood_WarmOak/T_FF_PipeFin_Wood_WarmOak_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_WarmOak_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_WarmOak",
+      "file": "assets/textures/pipe_finishes/Wood_WarmOak/T_FF_PipeFin_Wood_WarmOak_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_WarmOak_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_WarmOak",
+      "file": "assets/textures/pipe_finishes/Wood_WarmOak/T_FF_PipeFin_Wood_WarmOak_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_TimberPlanks_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_TimberPlanks",
+      "file": "assets/textures/pipe_finishes/Wood_TimberPlanks/T_FF_PipeFin_Wood_TimberPlanks_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_TimberPlanks_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_TimberPlanks",
+      "file": "assets/textures/pipe_finishes/Wood_TimberPlanks/T_FF_PipeFin_Wood_TimberPlanks_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_TimberPlanks_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_TimberPlanks",
+      "file": "assets/textures/pipe_finishes/Wood_TimberPlanks/T_FF_PipeFin_Wood_TimberPlanks_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_Mahogany_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_Mahogany",
+      "file": "assets/textures/pipe_finishes/Wood_Mahogany/T_FF_PipeFin_Wood_Mahogany_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_Mahogany_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_Mahogany",
+      "file": "assets/textures/pipe_finishes/Wood_Mahogany/T_FF_PipeFin_Wood_Mahogany_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_Mahogany_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_Mahogany",
+      "file": "assets/textures/pipe_finishes/Wood_Mahogany/T_FF_PipeFin_Wood_Mahogany_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_GoldenPine_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_GoldenPine",
+      "file": "assets/textures/pipe_finishes/Wood_GoldenPine/T_FF_PipeFin_Wood_GoldenPine_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_GoldenPine_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_GoldenPine",
+      "file": "assets/textures/pipe_finishes/Wood_GoldenPine/T_FF_PipeFin_Wood_GoldenPine_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_GoldenPine_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_GoldenPine",
+      "file": "assets/textures/pipe_finishes/Wood_GoldenPine/T_FF_PipeFin_Wood_GoldenPine_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_SilverMaple_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_SilverMaple",
+      "file": "assets/textures/pipe_finishes/Wood_SilverMaple/T_FF_PipeFin_Wood_SilverMaple_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_SilverMaple_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_SilverMaple",
+      "file": "assets/textures/pipe_finishes/Wood_SilverMaple/T_FF_PipeFin_Wood_SilverMaple_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_SilverMaple_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_SilverMaple",
+      "file": "assets/textures/pipe_finishes/Wood_SilverMaple/T_FF_PipeFin_Wood_SilverMaple_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_Redwood_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_Redwood",
+      "file": "assets/textures/pipe_finishes/Wood_Redwood/T_FF_PipeFin_Wood_Redwood_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_Redwood_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_Redwood",
+      "file": "assets/textures/pipe_finishes/Wood_Redwood/T_FF_PipeFin_Wood_Redwood_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_Redwood_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_Redwood",
+      "file": "assets/textures/pipe_finishes/Wood_Redwood/T_FF_PipeFin_Wood_Redwood_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_PaleBirch_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_PaleBirch",
+      "file": "assets/textures/pipe_finishes/Wood_PaleBirch/T_FF_PipeFin_Wood_PaleBirch_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_PaleBirch_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_PaleBirch",
+      "file": "assets/textures/pipe_finishes/Wood_PaleBirch/T_FF_PipeFin_Wood_PaleBirch_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_PaleBirch_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_PaleBirch",
+      "file": "assets/textures/pipe_finishes/Wood_PaleBirch/T_FF_PipeFin_Wood_PaleBirch_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_SmokedEbony_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_SmokedEbony",
+      "file": "assets/textures/pipe_finishes/Wood_SmokedEbony/T_FF_PipeFin_Wood_SmokedEbony_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_SmokedEbony_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_SmokedEbony",
+      "file": "assets/textures/pipe_finishes/Wood_SmokedEbony/T_FF_PipeFin_Wood_SmokedEbony_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_SmokedEbony_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_SmokedEbony",
+      "file": "assets/textures/pipe_finishes/Wood_SmokedEbony/T_FF_PipeFin_Wood_SmokedEbony_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_Driftwood_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_Driftwood",
+      "file": "assets/textures/pipe_finishes/Wood_Driftwood/T_FF_PipeFin_Wood_Driftwood_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_Driftwood_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_Driftwood",
+      "file": "assets/textures/pipe_finishes/Wood_Driftwood/T_FF_PipeFin_Wood_Driftwood_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Wood_Driftwood_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Wood_Driftwood",
+      "file": "assets/textures/pipe_finishes/Wood_Driftwood/T_FF_PipeFin_Wood_Driftwood_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_DressedLimestone_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_DressedLimestone",
+      "file": "assets/textures/pipe_finishes/Stone_DressedLimestone/T_FF_PipeFin_Stone_DressedLimestone_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_DressedLimestone_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_DressedLimestone",
+      "file": "assets/textures/pipe_finishes/Stone_DressedLimestone/T_FF_PipeFin_Stone_DressedLimestone_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_DressedLimestone_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_DressedLimestone",
+      "file": "assets/textures/pipe_finishes/Stone_DressedLimestone/T_FF_PipeFin_Stone_DressedLimestone_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_DarkBasalt_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_DarkBasalt",
+      "file": "assets/textures/pipe_finishes/Stone_DarkBasalt/T_FF_PipeFin_Stone_DarkBasalt_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_DarkBasalt_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_DarkBasalt",
+      "file": "assets/textures/pipe_finishes/Stone_DarkBasalt/T_FF_PipeFin_Stone_DarkBasalt_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_DarkBasalt_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_DarkBasalt",
+      "file": "assets/textures/pipe_finishes/Stone_DarkBasalt/T_FF_PipeFin_Stone_DarkBasalt_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_RoughFieldstone_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_RoughFieldstone",
+      "file": "assets/textures/pipe_finishes/Stone_RoughFieldstone/T_FF_PipeFin_Stone_RoughFieldstone_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_RoughFieldstone_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_RoughFieldstone",
+      "file": "assets/textures/pipe_finishes/Stone_RoughFieldstone/T_FF_PipeFin_Stone_RoughFieldstone_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_RoughFieldstone_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_RoughFieldstone",
+      "file": "assets/textures/pipe_finishes/Stone_RoughFieldstone/T_FF_PipeFin_Stone_RoughFieldstone_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_CastleBrick_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_CastleBrick",
+      "file": "assets/textures/pipe_finishes/Stone_CastleBrick/T_FF_PipeFin_Stone_CastleBrick_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_CastleBrick_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_CastleBrick",
+      "file": "assets/textures/pipe_finishes/Stone_CastleBrick/T_FF_PipeFin_Stone_CastleBrick_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_CastleBrick_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_CastleBrick",
+      "file": "assets/textures/pipe_finishes/Stone_CastleBrick/T_FF_PipeFin_Stone_CastleBrick_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_Cobblestone_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_Cobblestone",
+      "file": "assets/textures/pipe_finishes/Stone_Cobblestone/T_FF_PipeFin_Stone_Cobblestone_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_Cobblestone_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_Cobblestone",
+      "file": "assets/textures/pipe_finishes/Stone_Cobblestone/T_FF_PipeFin_Stone_Cobblestone_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_Cobblestone_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_Cobblestone",
+      "file": "assets/textures/pipe_finishes/Stone_Cobblestone/T_FF_PipeFin_Stone_Cobblestone_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_SlateShingles_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_SlateShingles",
+      "file": "assets/textures/pipe_finishes/Stone_SlateShingles/T_FF_PipeFin_Stone_SlateShingles_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_SlateShingles_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_SlateShingles",
+      "file": "assets/textures/pipe_finishes/Stone_SlateShingles/T_FF_PipeFin_Stone_SlateShingles_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_SlateShingles_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_SlateShingles",
+      "file": "assets/textures/pipe_finishes/Stone_SlateShingles/T_FF_PipeFin_Stone_SlateShingles_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_BurnishedMarble_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_BurnishedMarble",
+      "file": "assets/textures/pipe_finishes/Stone_BurnishedMarble/T_FF_PipeFin_Stone_BurnishedMarble_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_BurnishedMarble_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_BurnishedMarble",
+      "file": "assets/textures/pipe_finishes/Stone_BurnishedMarble/T_FF_PipeFin_Stone_BurnishedMarble_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_BurnishedMarble_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_BurnishedMarble",
+      "file": "assets/textures/pipe_finishes/Stone_BurnishedMarble/T_FF_PipeFin_Stone_BurnishedMarble_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_Sandstone_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_Sandstone",
+      "file": "assets/textures/pipe_finishes/Stone_Sandstone/T_FF_PipeFin_Stone_Sandstone_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_Sandstone_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_Sandstone",
+      "file": "assets/textures/pipe_finishes/Stone_Sandstone/T_FF_PipeFin_Stone_Sandstone_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_Sandstone_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_Sandstone",
+      "file": "assets/textures/pipe_finishes/Stone_Sandstone/T_FF_PipeFin_Stone_Sandstone_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_RedGranite_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_RedGranite",
+      "file": "assets/textures/pipe_finishes/Stone_RedGranite/T_FF_PipeFin_Stone_RedGranite_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_RedGranite_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_RedGranite",
+      "file": "assets/textures/pipe_finishes/Stone_RedGranite/T_FF_PipeFin_Stone_RedGranite_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_RedGranite_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_RedGranite",
+      "file": "assets/textures/pipe_finishes/Stone_RedGranite/T_FF_PipeFin_Stone_RedGranite_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_BlueSlate_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_BlueSlate",
+      "file": "assets/textures/pipe_finishes/Stone_BlueSlate/T_FF_PipeFin_Stone_BlueSlate_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_BlueSlate_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_BlueSlate",
+      "file": "assets/textures/pipe_finishes/Stone_BlueSlate/T_FF_PipeFin_Stone_BlueSlate_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_BlueSlate_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_BlueSlate",
+      "file": "assets/textures/pipe_finishes/Stone_BlueSlate/T_FF_PipeFin_Stone_BlueSlate_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_MossyStone_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_MossyStone",
+      "file": "assets/textures/pipe_finishes/Stone_MossyStone/T_FF_PipeFin_Stone_MossyStone_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_MossyStone_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_MossyStone",
+      "file": "assets/textures/pipe_finishes/Stone_MossyStone/T_FF_PipeFin_Stone_MossyStone_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_MossyStone_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_MossyStone",
+      "file": "assets/textures/pipe_finishes/Stone_MossyStone/T_FF_PipeFin_Stone_MossyStone_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_ObsidianAshlar_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_ObsidianAshlar",
+      "file": "assets/textures/pipe_finishes/Stone_ObsidianAshlar/T_FF_PipeFin_Stone_ObsidianAshlar_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_ObsidianAshlar_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_ObsidianAshlar",
+      "file": "assets/textures/pipe_finishes/Stone_ObsidianAshlar/T_FF_PipeFin_Stone_ObsidianAshlar_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Stone_ObsidianAshlar_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Stone_ObsidianAshlar",
+      "file": "assets/textures/pipe_finishes/Stone_ObsidianAshlar/T_FF_PipeFin_Stone_ObsidianAshlar_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_WroughtIron_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_WroughtIron",
+      "file": "assets/textures/pipe_finishes/Metal_WroughtIron/T_FF_PipeFin_Metal_WroughtIron_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_WroughtIron_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_WroughtIron",
+      "file": "assets/textures/pipe_finishes/Metal_WroughtIron/T_FF_PipeFin_Metal_WroughtIron_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_WroughtIron_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_WroughtIron",
+      "file": "assets/textures/pipe_finishes/Metal_WroughtIron/T_FF_PipeFin_Metal_WroughtIron_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_AntiqueBrass_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_AntiqueBrass",
+      "file": "assets/textures/pipe_finishes/Metal_AntiqueBrass/T_FF_PipeFin_Metal_AntiqueBrass_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_AntiqueBrass_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_AntiqueBrass",
+      "file": "assets/textures/pipe_finishes/Metal_AntiqueBrass/T_FF_PipeFin_Metal_AntiqueBrass_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_AntiqueBrass_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_AntiqueBrass",
+      "file": "assets/textures/pipe_finishes/Metal_AntiqueBrass/T_FF_PipeFin_Metal_AntiqueBrass_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_HammeredCopper_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_HammeredCopper",
+      "file": "assets/textures/pipe_finishes/Metal_HammeredCopper/T_FF_PipeFin_Metal_HammeredCopper_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_HammeredCopper_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_HammeredCopper",
+      "file": "assets/textures/pipe_finishes/Metal_HammeredCopper/T_FF_PipeFin_Metal_HammeredCopper_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_HammeredCopper_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_HammeredCopper",
+      "file": "assets/textures/pipe_finishes/Metal_HammeredCopper/T_FF_PipeFin_Metal_HammeredCopper_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_VerdigrisPatina_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_VerdigrisPatina",
+      "file": "assets/textures/pipe_finishes/Metal_VerdigrisPatina/T_FF_PipeFin_Metal_VerdigrisPatina_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_VerdigrisPatina_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_VerdigrisPatina",
+      "file": "assets/textures/pipe_finishes/Metal_VerdigrisPatina/T_FF_PipeFin_Metal_VerdigrisPatina_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_VerdigrisPatina_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_VerdigrisPatina",
+      "file": "assets/textures/pipe_finishes/Metal_VerdigrisPatina/T_FF_PipeFin_Metal_VerdigrisPatina_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_MithrilSteel_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_MithrilSteel",
+      "file": "assets/textures/pipe_finishes/Metal_MithrilSteel/T_FF_PipeFin_Metal_MithrilSteel_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_MithrilSteel_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_MithrilSteel",
+      "file": "assets/textures/pipe_finishes/Metal_MithrilSteel/T_FF_PipeFin_Metal_MithrilSteel_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_MithrilSteel_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_MithrilSteel",
+      "file": "assets/textures/pipe_finishes/Metal_MithrilSteel/T_FF_PipeFin_Metal_MithrilSteel_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_SunGold_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_SunGold",
+      "file": "assets/textures/pipe_finishes/Metal_SunGold/T_FF_PipeFin_Metal_SunGold_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_SunGold_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_SunGold",
+      "file": "assets/textures/pipe_finishes/Metal_SunGold/T_FF_PipeFin_Metal_SunGold_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_SunGold_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_SunGold",
+      "file": "assets/textures/pipe_finishes/Metal_SunGold/T_FF_PipeFin_Metal_SunGold_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_ForgedBronze_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_ForgedBronze",
+      "file": "assets/textures/pipe_finishes/Metal_ForgedBronze/T_FF_PipeFin_Metal_ForgedBronze_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_ForgedBronze_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_ForgedBronze",
+      "file": "assets/textures/pipe_finishes/Metal_ForgedBronze/T_FF_PipeFin_Metal_ForgedBronze_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_ForgedBronze_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_ForgedBronze",
+      "file": "assets/textures/pipe_finishes/Metal_ForgedBronze/T_FF_PipeFin_Metal_ForgedBronze_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_AgedPewter_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_AgedPewter",
+      "file": "assets/textures/pipe_finishes/Metal_AgedPewter/T_FF_PipeFin_Metal_AgedPewter_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_AgedPewter_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_AgedPewter",
+      "file": "assets/textures/pipe_finishes/Metal_AgedPewter/T_FF_PipeFin_Metal_AgedPewter_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_AgedPewter_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_AgedPewter",
+      "file": "assets/textures/pipe_finishes/Metal_AgedPewter/T_FF_PipeFin_Metal_AgedPewter_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_BluedSteel_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_BluedSteel",
+      "file": "assets/textures/pipe_finishes/Metal_BluedSteel/T_FF_PipeFin_Metal_BluedSteel_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_BluedSteel_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_BluedSteel",
+      "file": "assets/textures/pipe_finishes/Metal_BluedSteel/T_FF_PipeFin_Metal_BluedSteel_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_BluedSteel_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_BluedSteel",
+      "file": "assets/textures/pipe_finishes/Metal_BluedSteel/T_FF_PipeFin_Metal_BluedSteel_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_Damascus_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_Damascus",
+      "file": "assets/textures/pipe_finishes/Metal_Damascus/T_FF_PipeFin_Metal_Damascus_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_Damascus_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_Damascus",
+      "file": "assets/textures/pipe_finishes/Metal_Damascus/T_FF_PipeFin_Metal_Damascus_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_Damascus_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_Damascus",
+      "file": "assets/textures/pipe_finishes/Metal_Damascus/T_FF_PipeFin_Metal_Damascus_MREO.png",
+      "kind": "orm"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_Orichalcum_BC",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_Orichalcum",
+      "file": "assets/textures/pipe_finishes/Metal_Orichalcum/T_FF_PipeFin_Metal_Orichalcum_BC.png",
+      "kind": "srgb"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_Orichalcum_N",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_Orichalcum",
+      "file": "assets/textures/pipe_finishes/Metal_Orichalcum/T_FF_PipeFin_Metal_Orichalcum_N.png",
+      "kind": "normal"
+    },
+    {
+      "name": "T_FF_PipeFin_Metal_Orichalcum_MREO",
+      "dest_folder": "/FantisFactoryIcons/Materials/PipeFinishes/Metal_Orichalcum",
+      "file": "assets/textures/pipe_finishes/Metal_Orichalcum/T_FF_PipeFin_Metal_Orichalcum_MREO.png",
+      "kind": "orm"
+    }
+  ]
+}

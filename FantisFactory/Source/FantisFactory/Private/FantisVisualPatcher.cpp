@@ -14782,6 +14782,7 @@ void FFantisVisualPatcher::InstallRuntimeHooks()
 			{
 				TArray<FInstanceData> Instances = Scope(Self, CustomizationData);
 				NeutralizeUnpaintedSplineInstances(CustomizationData, Instances);
+				FFantisMaterialFinishRuntime::ApplyPipeFinishOverrideToInstances(Self, Instances);
 				Scope.Override(Instances);
 			});
 		// Significance transitions are handled via TryStart*/TryStop* + AFGBuildable::BeginPlay (ThisAdjustment == 0);

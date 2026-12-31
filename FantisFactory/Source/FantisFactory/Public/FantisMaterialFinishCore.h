@@ -24,6 +24,7 @@ enum EFantisChannelMask : uint8_t
 	ChannelMask_PrimaryMetal = 1u << 2,
 	ChannelMask_AccentMetal = 1u << 3,
 	ChannelMask_MonolithicArch = ChannelMask_Wood | ChannelMask_Stone | ChannelMask_PrimaryMetal,
+	ChannelMask_SplinePipe = ChannelMask_Wood | ChannelMask_Stone | ChannelMask_PrimaryMetal | ChannelMask_AccentMetal,
 	ChannelMask_All = 0x0F,
 };
 
@@ -284,6 +285,55 @@ constexpr bool IsMonolithicArchMaterialName(const std::string_view RawName) noex
 		|| StartsWith(Name, "MI_FF_DressedStoneWall_Ramp")
 		|| Name == "M_FF_IronBastionWall"
 		|| Name == "M_FF_PatinaCopperRoof";
+}
+
+constexpr bool IsSplinePipeMaterialName(const std::string_view RawName) noexcept
+{
+	const std::string_view Name = ExtractBareMaterialName(RawName);
+	return Name == "MI_FF_CopperPipe_Mk1"
+		|| Name == "MI_FF_MithrilPipe_Mk2";
+}
+
+constexpr FFantisMaterialFinishQuad ApplySplinePipeFinishToQuad(
+	FFantisMaterialFinishQuad Current,
+	const EFantisMaterialChannel Channel,
+	const uint8_t FinishId,
+	const bool bResetAll) noexcept
+{
+	Current.ResetAll();
+	if (!bResetAll && FinishId != 0 && Channel != EFantisMaterialChannel::None)
+	{
+		Current.SetChannel(Channel, FinishId);
+	}
+	return Current;
+}
+
+constexpr uint8_t ResolveActiveSplinePipeFinish(
+	const FFantisMaterialFinishQuad& Quad,
+	EFantisMaterialChannel& OutEffectiveChannel) noexcept
+{
+	if (Quad.WoodId != 0)
+	{
+		OutEffectiveChannel = EFantisMaterialChannel::Wood;
+		return Quad.WoodId;
+	}
+	if (Quad.StoneId != 0)
+	{
+		OutEffectiveChannel = EFantisMaterialChannel::Stone;
+		return Quad.StoneId;
+	}
+	if (Quad.PrimaryMetalId != 0)
+	{
+		OutEffectiveChannel = EFantisMaterialChannel::PrimaryMetal;
+		return Quad.PrimaryMetalId;
+	}
+	if (Quad.AccentMetalId != 0)
+	{
+		OutEffectiveChannel = EFantisMaterialChannel::AccentMetal;
+		return Quad.AccentMetalId;
+	}
+	OutEffectiveChannel = EFantisMaterialChannel::None;
+	return 0;
 }
 
 constexpr FFantisMaterialFinishQuad ApplyFinishToQuad(

@@ -15,11 +15,13 @@
 #include "FantisMaterialFinishes.generated.h"
 
 class AFGBuildable;
+class AFGBuildablePipeBase;
 class AFGLightweightBuildableSubsystem;
 class AFFMaterialFinishSubsystem;
 class UFGBuildGunStatePaint;
 class UMaterialInterface;
 class UMeshComponent;
+struct FInstanceData;
 struct FRuntimeBuildableInstanceData;
 
 // ============================================================================
@@ -447,6 +449,12 @@ public:
 
 	/** Returns true when all classifiable surfaces on this buildable class are monolithic arch surfaces (foundations/walls/metal roofs). */
 	static bool IsMonolithicArchBuildableClass(UClass* Cls);
+
+	/** Returns true when this buildable class is a spline pipeline supported by spline-safe MI_PipelineBase finishes. */
+	static bool IsSplinePipeBuildableClass(UClass* Cls);
+
+	/** Inject active spline-safe pipe finish MID into SetupAbstractInstances output (client-only, 0 extra shaders). */
+	static void ApplyPipeFinishOverrideToInstances(const AFGBuildablePipeBase* Pipe, TArray<FInstanceData>& Instances);
 
 	/** Classify a live AFGBuildable instance (union of CDO + live meshes), update its CDO if needed, and sync Actor->mFactorySkinClass. */
 	static uint8 SyncSkinClassForLiveActor(AFGBuildable* Actor);

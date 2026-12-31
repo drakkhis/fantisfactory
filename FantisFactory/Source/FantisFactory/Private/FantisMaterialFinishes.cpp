@@ -2,6 +2,7 @@
 
 #include "AbstractInstanceManager.h"
 #include "Buildables/FGBuildable.h"
+#include "Buildables/FGBuildablePipeBase.h"
 #include "Components/MeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "CoreGlobals.h"
@@ -69,14 +70,20 @@ FDelegateHandle GBuildableLegacyBuildEffectFinishedHandle;
 TWeakObjectPtr<UMaterialInterface> GCachedMasterPBRMat;
 // Key: (Channel<<56) | (FinishId<<48) | (bFoundation<<40) | (bUsePrimaryPaint<<36) | (RampMode<<32)
 TMap<uint64, TWeakObjectPtr<UMaterialInterface>> GCachedFinishMaterials;
+// Key: (bIsMk2<<60) | (LookupChannel<<56) | (FinishId<<48)
+TMap<uint64, TWeakObjectPtr<UMaterialInterface>> GCachedPipeFinishMaterials;
 TSet<FString> GLoggedMissingPackTextures;
+TSet<FString> GLoggedMissingPipePackTextures;
 TWeakObjectPtr<AFGBuildable> GActiveHoverPreviewActor;
 TWeakObjectPtr<UClass> GActiveHoverPreviewSkin;
+FFantisMaterialFinishQuad GActiveHoverPreviewQuad{};
+bool GActiveHoverPreviewHasQuad = false;
 TWeakObjectPtr<UClass> GActiveHoverPreviewLWClass;
 int32 GActiveHoverPreviewLWIndex = INDEX_NONE;
 TWeakObjectPtr<UWorld> GActiveHoverPreviewWorld;
 TSet<uint64> GLoggedHoverRejects;
 TSet<TWeakObjectPtr<UClass>> GLoggedLWMismatchClasses;
+TSet<TWeakObjectPtr<UClass>> GLoggedPipeMismatchClasses;
 #endif
 
 // Maps runtime-created finish skin classes for fast lookup
@@ -84,6 +91,7 @@ TArray<TSubclassOf<UFFMaterialFinishSkinDesc>> GAllFinishSkinClasses;
 TMap<TSubclassOf<UFFMaterialFinishSkinDesc>, TSubclassOf<UFGRecipe>> GSkinToRecipeClass;
 TMap<TSubclassOf<AFGBuildable>, uint8> GBuildableChannelMasks;
 TSet<TSubclassOf<AFGBuildable>> GMonolithicArchClasses;
+TSet<TSubclassOf<AFGBuildable>> GSplinePipeClasses;
 
 static UClass* LoadClassAndKeep(const TCHAR* Path)
 {
@@ -145,6 +153,63 @@ static bool IsGeneratedFinishMID(const UMaterialInterface* Mat)
 		return false;
 	}
 	return Mat->GetName().StartsWith(TEXT("MID_FF_Cust_"), ESearchCase::IgnoreCase);
+}
+
+static bool IsGeneratedPipeFinishMID(const UMaterialInterface* Mat)
+{
+	if (!IsValid(Mat))
+	{
+		return false;
+	}
+	return Mat->GetName().StartsWith(TEXT("MID_FF_PipeFin_"), ESearchCase::IgnoreCase);
+}
+
+static bool IsSplinePipeMaterialInterface(const UMaterialInterface* Mat)
+{
+	if (!IsValid(Mat) || IsGeneratedPipeFinishMID(Mat) || IsGeneratedFinishMID(Mat))
+	{
+		return false;
+	}
+	const FString NameStr = Mat->GetName();
+	FTCHARToUTF8 Utf8(*NameStr);
+	return IsSplinePipeMaterialName(std::string_view(Utf8.Get(), static_cast<size_t>(Utf8.Length())));
+}
+
+static UMaterialInterface* GetPipeBaseSplineMaterial(const AFGBuildablePipeBase* Pipe)
+{
+	if (!IsValid(Pipe))
+	{
+		return nullptr;
+	}
+	if (IsValid(Pipe->mSplineMeshMaterial) && !IsGeneratedPipeFinishMID(Pipe->mSplineMeshMaterial))
+	{
+		return Pipe->mSplineMeshMaterial.Get();
+	}
+	if (UStaticMesh* PipeMesh = Pipe->GetSplineMesh(); IsValid(PipeMesh))
+	{
+		if (UMaterialInterface* MeshMat = PipeMesh->GetMaterial(0); IsValid(MeshMat) && !IsGeneratedPipeFinishMID(MeshMat))
+		{
+			return MeshMat;
+		}
+	}
+	if (const AFGBuildablePipeBase* PipeCDO = Cast<AFGBuildablePipeBase>(Pipe->GetClass()->GetDefaultObject(false)))
+	{
+		if (PipeCDO != Pipe)
+		{
+			if (IsValid(PipeCDO->mSplineMeshMaterial) && !IsGeneratedPipeFinishMID(PipeCDO->mSplineMeshMaterial))
+			{
+				return PipeCDO->mSplineMeshMaterial.Get();
+			}
+			if (UStaticMesh* CdoMesh = PipeCDO->GetSplineMesh(); IsValid(CdoMesh))
+			{
+				if (UMaterialInterface* MeshMat = CdoMesh->GetMaterial(0); IsValid(MeshMat) && !IsGeneratedPipeFinishMID(MeshMat))
+				{
+					return MeshMat;
+				}
+			}
+		}
+	}
+	return nullptr;
 }
 
 static EFantisMaterialChannel ClassifyMaterialInterface(const UMaterialInterface* Mat)
@@ -445,6 +510,80 @@ static UMaterialInterface* ResolveFinishMaterialOnClient(
 	GCachedFinishMaterials.Add(CacheKey, MID);
 	return MID;
 }
+
+static UMaterialInterface* ResolvePipeFinishMaterialOnClient(
+	const EFantisMaterialChannel Channel,
+	const uint8 FinishId,
+	UMaterialInterface* BasePipeMat)
+{
+	if (IsRunningDedicatedServer() || FinishId == 0 || !IsValid(BasePipeMat))
+	{
+		return nullptr;
+	}
+
+	const FFantisFinishMetadata* Meta = FindFinishMetadata(Channel, FinishId);
+	if (!Meta)
+	{
+		return nullptr;
+	}
+
+	const EFantisMaterialChannel LookupCh =
+		(Channel == EFantisMaterialChannel::AccentMetal)
+			? EFantisMaterialChannel::PrimaryMetal
+			: Channel;
+	const bool bIsMk2 = BasePipeMat->GetName().Contains(TEXT("MithrilPipe"), ESearchCase::IgnoreCase);
+	const uint64 CacheKey =
+		(static_cast<uint64>(bIsMk2 ? 1u : 0u) << 60)
+		| (static_cast<uint64>(LookupCh) << 56)
+		| (static_cast<uint64>(FinishId) << 48);
+
+	if (const TWeakObjectPtr<UMaterialInterface>* Found = GCachedPipeFinishMaterials.Find(CacheKey); Found && Found->IsValid())
+	{
+		return Found->Get();
+	}
+
+	const FString Slug(UTF8_TO_TCHAR(Meta->Slug));
+	const FString Folder = FString::Printf(TEXT("/FantisFactoryIcons/Materials/PipeFinishes/%s"), *Slug);
+	const FString Stem = FString::Printf(TEXT("T_FF_PipeFin_%s"), *Slug);
+	UTexture2D* BCTex = LoadObject<UTexture2D>(nullptr, *FString::Printf(TEXT("%s/%s_BC.%s_BC"), *Folder, *Stem, *Stem));
+	UTexture2D* NTex = LoadObject<UTexture2D>(nullptr, *FString::Printf(TEXT("%s/%s_N.%s_N"), *Folder, *Stem, *Stem));
+	UTexture2D* MREOTex = LoadObject<UTexture2D>(nullptr, *FString::Printf(TEXT("%s/%s_MREO.%s_MREO"), *Folder, *Stem, *Stem));
+
+	if (!IsValid(BCTex) || !IsValid(NTex) || !IsValid(MREOTex))
+	{
+		if (!GLoggedMissingPipePackTextures.Contains(Slug))
+		{
+			GLoggedMissingPipePackTextures.Add(Slug);
+			UE_LOG(LogFantisFactory, Warning,
+				TEXT("FantisMaterialFinishes: Missing pipe finish textures for '%s' in FantisFactoryIcons (%s). Ensure FantisFactoryIcons is up to date."),
+				*Slug, *Folder);
+		}
+		return nullptr;
+	}
+
+	FFantisFactoryModule::KeepAssetAlive(BCTex);
+	FFantisFactoryModule::KeepAssetAlive(NTex);
+	FFantisFactoryModule::KeepAssetAlive(MREOTex);
+
+	const FName MidName(*FString::Printf(TEXT("MID_FF_PipeFin_%s_Mk%d"), *Slug, bIsMk2 ? 2 : 1));
+	UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(BasePipeMat, GetTransientPackage(), MidName);
+	if (!IsValid(MID))
+	{
+		return nullptr;
+	}
+
+	MID->SetTextureParameterValue(FName("Albedo"), BCTex);
+	MID->SetTextureParameterValue(FName("Normal"), NTex);
+	// Vanilla MMU_Pipeline intentionally spells the MREO parameter "Roghness" (without 'u').
+	MID->SetTextureParameterValue(FName("Roghness"), MREOTex);
+	MID->SetScalarParameterValue(FName("MeshLength"), 10000.0f);
+	MID->SetScalarParameterValue(FName("TextureTiling"), 10000.0f);
+	MID->SetScalarParameterValue(FName("MaskOffset"), 0.0f);
+
+	FFantisFactoryModule::KeepAssetAlive(MID);
+	GCachedPipeFinishMaterials.Add(CacheKey, MID);
+	return MID;
+}
 #endif // !UE_SERVER
 
 static bool IsVfxSocketMesh(const UStaticMesh* SM)
@@ -466,6 +605,17 @@ static uint8 DetectChannelsForBuildableClass(UClass* BuildClass)
 	if (!IsValid(CDO))
 	{
 		return ChannelMask_None;
+	}
+
+	// Spline pipelines (Mk.1 Copper Pipe / Mk.2 Mithril Pipe) use MI_PipelineBase spline deformation
+	if (const AFGBuildablePipeBase* PipeCDO = Cast<AFGBuildablePipeBase>(CDO))
+	{
+		if (IsSplinePipeMaterialInterface(GetPipeBaseSplineMaterial(PipeCDO)))
+		{
+			GSplinePipeClasses.Add(BuildClass);
+			GBuildableChannelMasks.Add(BuildClass, ChannelMask_SplinePipe);
+			return ChannelMask_SplinePipe;
+		}
 	}
 
 	uint8 Mask = ChannelMask_None;
@@ -604,6 +754,19 @@ static uint8 DetectChannelsFromLiveActor(const AFGBuildable* Actor)
 	if (!IsValid(Actor))
 	{
 		return ChannelMask_None;
+	}
+
+	if (const AFGBuildablePipeBase* Pipe = Cast<AFGBuildablePipeBase>(Actor))
+	{
+		if (IsSplinePipeMaterialInterface(GetPipeBaseSplineMaterial(Pipe)))
+		{
+			if (UClass* PipeCls = Pipe->GetClass(); IsValid(PipeCls))
+			{
+				GSplinePipeClasses.Add(PipeCls);
+				GBuildableChannelMasks.Add(PipeCls, ChannelMask_SplinePipe);
+			}
+			return ChannelMask_SplinePipe;
+		}
 	}
 
 	uint8 Mask = ChannelMask_None;
@@ -2090,6 +2253,68 @@ bool FFantisMaterialFinishRuntime::IsMonolithicArchBuildableClass(UClass* Cls)
 	return GMonolithicArchClasses.Contains(Cls);
 }
 
+bool FFantisMaterialFinishRuntime::IsSplinePipeBuildableClass(UClass* Cls)
+{
+	if (!IsValid(Cls) || !Cls->IsChildOf(AFGBuildablePipeBase::StaticClass()))
+	{
+		return false;
+	}
+	if (!GBuildableChannelMasks.Contains(Cls))
+	{
+		DetectChannelsForBuildableClass(Cls);
+	}
+	return GSplinePipeClasses.Contains(Cls);
+}
+
+void FFantisMaterialFinishRuntime::ApplyPipeFinishOverrideToInstances(
+	const AFGBuildablePipeBase* Pipe,
+	TArray<FInstanceData>& Instances)
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || !IsValid(Pipe) || Instances.Num() == 0)
+	{
+		return;
+	}
+	if (!IsSplinePipeBuildableClass(Pipe->GetClass()))
+	{
+		return;
+	}
+
+	FFantisMaterialFinishQuad Quad{};
+	if (GActiveHoverPreviewHasQuad && GActiveHoverPreviewActor.Get() == Pipe)
+	{
+		Quad = GActiveHoverPreviewQuad;
+	}
+	else
+	{
+		Quad = GetCurrentQuadForActor(const_cast<AFGBuildablePipeBase*>(Pipe));
+	}
+
+	EFantisMaterialChannel EffCh = EFantisMaterialChannel::None;
+	const uint8 DesiredId = ResolveActiveSplinePipeFinish(Quad, EffCh);
+	if (DesiredId == 0)
+	{
+		return;
+	}
+
+	UMaterialInterface* BasePipeMat = GetPipeBaseSplineMaterial(Pipe);
+	UMaterialInterface* PipeMID = ResolvePipeFinishMaterialOnClient(EffCh, DesiredId, BasePipeMat);
+	if (!IsValid(PipeMID))
+	{
+		return;
+	}
+
+	for (FInstanceData& Inst : Instances)
+	{
+		Inst.OverridenMaterials.Reset();
+		Inst.OverridenMaterials.Add(PipeMID);
+	}
+#else
+	(void)Pipe;
+	(void)Instances;
+#endif
+}
+
 void FFantisMaterialFinishRuntime::AssignSkinActorDataBitmasksToAllBuildables()
 {
 	if (GAllFinishSkinClasses.Num() == 0)
@@ -2099,6 +2324,7 @@ void FFantisMaterialFinishRuntime::AssignSkinActorDataBitmasksToAllBuildables()
 
 	GBuildableChannelMasks.Reset();
 	GMonolithicArchClasses.Reset();
+	GSplinePipeClasses.Reset();
 	int32 ClassifiedCount = 0;
 
 	for (TObjectIterator<UClass> It; It; ++It)
@@ -2177,14 +2403,19 @@ void FFantisMaterialFinishRuntime::ClearTransientCaches()
 #if !UE_SERVER
 	GCachedMasterPBRMat.Reset();
 	GCachedFinishMaterials.Reset();
+	GCachedPipeFinishMaterials.Reset();
 	GLoggedMissingPackTextures.Reset();
+	GLoggedMissingPipePackTextures.Reset();
 	GActiveHoverPreviewActor.Reset();
 	GActiveHoverPreviewSkin.Reset();
+	GActiveHoverPreviewQuad.ResetAll();
+	GActiveHoverPreviewHasQuad = false;
 	GActiveHoverPreviewLWClass.Reset();
 	GActiveHoverPreviewLWIndex = INDEX_NONE;
 	GActiveHoverPreviewWorld.Reset();
 	GLoggedHoverRejects.Reset();
 	GLoggedLWMismatchClasses.Reset();
+	GLoggedPipeMismatchClasses.Reset();
 #endif
 }
 
@@ -2202,6 +2433,8 @@ void FFantisMaterialFinishRuntime::RestoreActiveHoverPreview()
 
 	GActiveHoverPreviewActor.Reset();
 	GActiveHoverPreviewSkin.Reset();
+	GActiveHoverPreviewQuad.ResetAll();
+	GActiveHoverPreviewHasQuad = false;
 	GActiveHoverPreviewLWClass.Reset();
 	GActiveHoverPreviewLWIndex = INDEX_NONE;
 	GActiveHoverPreviewWorld.Reset();
@@ -2249,6 +2482,8 @@ void FFantisMaterialFinishRuntime::ClearHoverPreviewForActor(AFGBuildable* Targe
 	{
 		GActiveHoverPreviewActor.Reset();
 		GActiveHoverPreviewSkin.Reset();
+		GActiveHoverPreviewQuad.ResetAll();
+		GActiveHoverPreviewHasQuad = false;
 		GActiveHoverPreviewLWClass.Reset();
 		GActiveHoverPreviewLWIndex = INDEX_NONE;
 		GActiveHoverPreviewWorld.Reset();
@@ -2294,13 +2529,11 @@ void FFantisMaterialFinishRuntime::UpdateHoverPreviewFromTick(UFGBuildGunStatePa
 	}
 
 	const FFantisMaterialFinishQuad CurrentQuad = GetCurrentQuadForActor(Aimed);
-	const bool bMonolithicArch = IsMonolithicArchBuildableClass(Aimed->GetClass());
-	const FFantisMaterialFinishQuad PreviewQuad = ApplyFinishToQuad(
-		CurrentQuad,
-		SkinCDO->GetChannelEnum(),
-		SkinCDO->FinishId,
-		SkinCDO->bIsResetAll,
-		bMonolithicArch);
+	const bool bSplinePipe = IsSplinePipeBuildableClass(Aimed->GetClass());
+	const bool bMonolithicArch = !bSplinePipe && IsMonolithicArchBuildableClass(Aimed->GetClass());
+	const FFantisMaterialFinishQuad PreviewQuad = bSplinePipe
+		? ApplySplinePipeFinishToQuad(CurrentQuad, SkinCDO->GetChannelEnum(), SkinCDO->FinishId, SkinCDO->bIsResetAll)
+		: ApplyFinishToQuad(CurrentQuad, SkinCDO->GetChannelEnum(), SkinCDO->FinishId, SkinCDO->bIsResetAll, bMonolithicArch);
 
 	// If this target already has the exact finish being hovered, clear any OTHER active preview without re-instancing this actor!
 	if (PreviewQuad == CurrentQuad)
@@ -2317,6 +2550,11 @@ void FFantisMaterialFinishRuntime::UpdateHoverPreviewFromTick(UFGBuildGunStatePa
 		RestoreActiveHoverPreview();
 	}
 
+	GActiveHoverPreviewActor = Aimed;
+	GActiveHoverPreviewSkin = PaintState->mActiveSkinDesc.Get();
+	GActiveHoverPreviewQuad = PreviewQuad;
+	GActiveHoverPreviewHasQuad = true;
+
 	if (AimedLWIdx != INDEX_NONE && IsValid(LWSub))
 	{
 		ApplyLightweightFinishes(LWSub, Aimed->GetClass(), AimedLWIdx, PreviewQuad);
@@ -2331,9 +2569,6 @@ void FFantisMaterialFinishRuntime::UpdateHoverPreviewFromTick(UFGBuildGunStatePa
 		GActiveHoverPreviewLWIndex = INDEX_NONE;
 		GActiveHoverPreviewWorld.Reset();
 	}
-
-	GActiveHoverPreviewActor = Aimed;
-	GActiveHoverPreviewSkin = PaintState->mActiveSkinDesc.Get();
 #else
 	(void)PaintState;
 	(void)Aimed;
@@ -2493,6 +2728,97 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 	if (!IsValid(World) || !World->IsGameWorld())
 	{
 		return;
+	}
+
+	// Dedicated spline pipeline path: preserves MF_SplineDeform & DefaultPerInstanceCustomData[20..31+]
+	if (AFGBuildablePipeBase* Pipe = Cast<AFGBuildablePipeBase>(Buildable))
+	{
+		if (IsSplinePipeBuildableClass(Pipe->GetClass()))
+		{
+			UMaterialInterface* BasePipeMat = GetPipeBaseSplineMaterial(Pipe);
+			if (!IsValid(BasePipeMat))
+			{
+				return;
+			}
+			UMaterialInterface* TargetMat = BasePipeMat;
+			EFantisMaterialChannel EffCh = EFantisMaterialChannel::None;
+			const uint8 DesiredId = ResolveActiveSplinePipeFinish(Quad, EffCh);
+			if (DesiredId != 0)
+			{
+				if (UMaterialInterface* PipeMID = ResolvePipeFinishMaterialOnClient(EffCh, DesiredId, BasePipeMat))
+				{
+					TargetMat = PipeMID;
+				}
+			}
+
+			AAbstractInstanceManager* InstMgr = AAbstractInstanceManager::GetInstanceManager(World);
+			if (!IsValid(InstMgr))
+			{
+				return;
+			}
+
+			TArray<FInstanceData> PipeInstances = Pipe->SetupAbstractInstances(Pipe->GetCustomizationData_Native());
+			if (PipeInstances.Num() == 0)
+			{
+				return;
+			}
+
+			TArray<FInstanceOwnerHandlePtr>* HandlesPtr = nullptr;
+			if (Pipe->mInstanceHandles.Num() == PipeInstances.Num())
+			{
+				HandlesPtr = &Pipe->mInstanceHandles;
+			}
+			else if (Pipe->mDynamicInstanceHandles.Num() == PipeInstances.Num())
+			{
+				HandlesPtr = &Pipe->mDynamicInstanceHandles;
+			}
+			else
+			{
+				if ((Pipe->mInstanceHandles.Num() > 0 || Pipe->mDynamicInstanceHandles.Num() > 0)
+					&& !GLoggedPipeMismatchClasses.Contains(Pipe->GetClass()))
+				{
+					GLoggedPipeMismatchClasses.Add(Pipe->GetClass());
+					UE_LOG(LogFantisFactory, Warning,
+						TEXT("FantisMaterialFinishes: Pipe handle count mismatch on '%s' (PipeInstances=%d, StaticHandles=%d, DynamicHandles=%d)."),
+						*Pipe->GetClass()->GetName(),
+						PipeInstances.Num(),
+						Pipe->mInstanceHandles.Num(),
+						Pipe->mDynamicInstanceHandles.Num());
+				}
+				return;
+			}
+
+			const FTransform ActorXf = Pipe->GetActorTransform();
+			for (int32 i = 0; i < PipeInstances.Num(); ++i)
+			{
+				FInstanceData ModEntry = PipeInstances[i];
+				ModEntry.OverridenMaterials.Reset();
+				ModEntry.OverridenMaterials.Add(TargetMat);
+				ModEntry.NumCustomDataFloats = FMath::Max(ModEntry.NumCustomDataFloats, ModEntry.DefaultPerInstanceCustomData.Num());
+
+				FInstanceOwnerHandlePtr& OldHandle = (*HandlesPtr)[i];
+				TSharedPtr<FInstanceHandleMetadata> SavedMetadata = OldHandle.IsValid() ? OldHandle->Metadata : nullptr;
+				const bool bWasHidden = IsInstanceHandleBigOffsetHidden(OldHandle);
+
+				if (OldHandle.IsValid())
+				{
+					InstMgr->RemoveInstance(OldHandle);
+				}
+
+				FInstanceOwnerHandlePtr NewHandle;
+				InstMgr->SetInstanced(Pipe, ActorXf, ModEntry, NewHandle, bWasHidden);
+				if (NewHandle.IsValid())
+				{
+					NewHandle->Metadata = SavedMetadata;
+					if (ModEntry.DefaultPerInstanceCustomData.Num() > 0)
+					{
+						AAbstractInstanceManager::SetCustomPrimitiveDataOnHandle(NewHandle, ModEntry.DefaultPerInstanceCustomData, true);
+					}
+				}
+				(*HandlesPtr)[i] = NewHandle;
+			}
+			return;
+		}
 	}
 
 	const bool bMonolithicArch = IsMonolithicArchBuildableClass(Buildable->GetClass());
@@ -3020,13 +3346,20 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 			}
 			else
 			{
-				const bool bMonolithicArch = IsMonolithicArchBuildableClass(Target->GetClass());
-				FFantisMaterialFinishQuad Quad = ApplyFinishToQuad(
-					GetCurrentQuadForActor(Target),
-					SkinCDO->GetChannelEnum(),
-					SkinCDO->FinishId,
-					SkinCDO->bIsResetAll,
-					bMonolithicArch);
+				const bool bSplinePipe = IsSplinePipeBuildableClass(Target->GetClass());
+				const bool bMonolithicArch = !bSplinePipe && IsMonolithicArchBuildableClass(Target->GetClass());
+				FFantisMaterialFinishQuad Quad = bSplinePipe
+					? ApplySplinePipeFinishToQuad(
+						GetCurrentQuadForActor(Target),
+						SkinCDO->GetChannelEnum(),
+						SkinCDO->FinishId,
+						SkinCDO->bIsResetAll)
+					: ApplyFinishToQuad(
+						GetCurrentQuadForActor(Target),
+						SkinCDO->GetChannelEnum(),
+						SkinCDO->FinishId,
+						SkinCDO->bIsResetAll,
+						bMonolithicArch);
 
 				const uint32 NewPacked = Quad.Pack();
 				AppliedPacked = NewPacked;

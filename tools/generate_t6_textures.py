@@ -278,9 +278,19 @@ def generate_mithril_pipe_mk2() -> None:
         rivet_rgb=(0.74, 0.82, 0.94), rivet_metal=0.95, rivet_rough=0.22,
     )
 
-    # CRITICAL: Lock Alpha=255 everywhere so FICSIT/Copper Pipework orange-tan swatch NEVER tints Mithril into balsa wood!
-    _save_atlas(PIPE_OUT, "T_FF_MithrilPipeMk2", bc_rgb, ndx, metal, rough, emissive, ao, bc_alpha=None)
-    print(f"[OK] Generated {psize}x{psize} Forged Mithril Pipe Mk.2 PBR atlas (Alpha=255 locked) -> {PIPE_OUT}")
+    # Selective MMU_Pipeline paint masks (unpainted pipes stay silver-mithril via NeutralizeUnpaintedSplineInstances):
+    #   bore void caps & glowing cyan runes -> 255/255 (unpaintable),
+    #   dark steel end flanges & central collar -> 0/255 (Secondary swatch / Metallic Finish),
+    #   forged mithril barrel -> 96/255 (Primary swatch / Metallic Finish).
+    collar_paint_mask = (flange_mask | center_band) & (~void_mask) & (~rune_glyph)
+    bc_alpha = np.where(void_mask | rune_glyph, 1.0, np.where(collar_paint_mask, 0.0, 96.0 / 255.0)).astype(np.float32)
+    assert float(bc_alpha[:, :5].min()) == 1.0 and float(bc_alpha[:, -5:].min()) == 1.0, "Bore void caps must stay Alpha=255"
+    assert float(bc_alpha[rune_glyph].min()) == 1.0, "Glowing rune glyphs must stay Alpha=255"
+    assert float(bc_alpha[collar_paint_mask].mean()) < 0.01, "End/center steel collars must stay Alpha=0"
+    barrel_mask = (~void_mask) & (~rune_glyph) & (~collar_paint_mask)
+    assert abs(float(bc_alpha[barrel_mask].mean()) - (96.0 / 255.0)) < 0.01, "Mithril barrel must stay Alpha=96/255"
+    _save_atlas(PIPE_OUT, "T_FF_MithrilPipeMk2", bc_rgb, ndx, metal, rough, emissive, ao, bc_alpha=bc_alpha)
+    print(f"[OK] Generated {psize}x{psize} Forged Mithril Pipe Mk.2 PBR atlas (selective MMU_Pipeline paint mask) -> {PIPE_OUT}")
 
 
 def generate_runed_rail_track() -> None:

@@ -243,6 +243,49 @@ int main()
 	// Unmatched / dismantled instance far from all candidates returns -1
 	assert(ResolveLightweightIndexByProximity(0, 800.0, 0.0, 0.0, 4, GetCand, IsClaimed) == -1);
 
-	std::cout << "[PASS] test_material_finish_core: all assertions passed (32 finishes: 16 existing + 16 new, 4 channels).\n";
+	// 9. Spline pipe detector & single-surface 4-channel swap/reset logic
+	assert(IsSplinePipeMaterialName("MI_FF_CopperPipe_Mk1"));
+	assert(IsSplinePipeMaterialName("/FantisFactory/Tier03/Materials/MI_FF_CopperPipe_Mk1.MI_FF_CopperPipe_Mk1"));
+	assert(IsSplinePipeMaterialName("MI_FF_MithrilPipe_Mk2"));
+	assert(IsSplinePipeMaterialName("/FantisFactory/Tier06/Materials/MI_FF_MithrilPipe_Mk2.MI_FF_MithrilPipe_Mk2"));
+	assert(!IsSplinePipeMaterialName("MI_FF_PneumaticTube_Glass"));
+	assert(!IsSplinePipeMaterialName("MI_FF_PneumaticTube_Ribs"));
+	assert(!IsSplinePipeMaterialName("M_FF_Copper"));
+	assert(!IsSplinePipeMaterialName(""));
+	// Non-spline classifier must continue rejecting spline pipe materials so static-mesh MM_FF_CustomizerPBR is never applied
+	assert(ClassifyBaseMaterialName("MI_FF_CopperPipe_Mk1") == EFantisMaterialChannel::None);
+	assert(ClassifyBaseMaterialName("MI_FF_MithrilPipe_Mk2") == EFantisMaterialChannel::None);
+	assert(ChannelMask_SplinePipe == ChannelMask_All);
+
+	FFantisMaterialFinishQuad PipeQ{};
+	EFantisMaterialChannel PipeCh = EFantisMaterialChannel::None;
+	assert(ResolveActiveSplinePipeFinish(PipeQ, PipeCh) == 0 && PipeCh == EFantisMaterialChannel::None);
+
+	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::PrimaryMetal, 10, false);
+	assert(PipeQ.PrimaryMetalId == 10 && PipeQ.WoodId == 0 && PipeQ.StoneId == 0 && PipeQ.AccentMetalId == 0);
+	assert(ResolveActiveSplinePipeFinish(PipeQ, PipeCh) == 10 && PipeCh == EFantisMaterialChannel::PrimaryMetal);
+
+	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::AccentMetal, 2, false);
+	assert(PipeQ.AccentMetalId == 2 && PipeQ.PrimaryMetalId == 0 && PipeQ.WoodId == 0 && PipeQ.StoneId == 0);
+	assert(ResolveActiveSplinePipeFinish(PipeQ, PipeCh) == 2 && PipeCh == EFantisMaterialChannel::AccentMetal);
+
+	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::Wood, 6, false);
+	assert(PipeQ.WoodId == 6 && PipeQ.AccentMetalId == 0 && PipeQ.PrimaryMetalId == 0 && PipeQ.StoneId == 0);
+	assert(ResolveActiveSplinePipeFinish(PipeQ, PipeCh) == 6 && PipeCh == EFantisMaterialChannel::Wood);
+
+	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::Stone, 12, false);
+	assert(PipeQ.StoneId == 12 && PipeQ.WoodId == 0 && PipeQ.PrimaryMetalId == 0 && PipeQ.AccentMetalId == 0);
+	assert(ResolveActiveSplinePipeFinish(PipeQ, PipeCh) == 12 && PipeCh == EFantisMaterialChannel::Stone);
+
+	// Any channel reset restores native pipe material
+	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::PrimaryMetal, 0, false);
+	assert(PipeQ.IsDefault());
+	assert(ResolveActiveSplinePipeFinish(PipeQ, PipeCh) == 0 && PipeCh == EFantisMaterialChannel::None);
+
+	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::PrimaryMetal, 6, false);
+	PipeQ = ApplySplinePipeFinishToQuad(PipeQ, EFantisMaterialChannel::None, 0, true);
+	assert(PipeQ.IsDefault());
+
+	std::cout << "[PASS] test_material_finish_core: all assertions passed (32 finishes: 16 existing + 16 new, 4 channels + spline pipes).\n";
 	return 0;
 }
