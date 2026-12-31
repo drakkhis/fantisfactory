@@ -303,6 +303,24 @@ int main()
 	assert(PipeQ.IsDefault());
 	assert(ResolveActiveSplinePipeBarrelFinish(PipeQ, PipeCh) == 0 && ResolveActiveSplinePipeBandingFinish(PipeQ) == 0);
 
+	// 12. Stock default swatch slot ID classification (for auto-clearing vanilla swatches & metallic finishes)
+	assert(IsStockDefaultSwatchSlotId(0));
+	assert(IsStockDefaultSwatchSlotId(16));
+	assert(IsStockDefaultSwatchSlotId(17));
+	assert(IsStockDefaultSwatchSlotId(18));
+	assert(IsStockDefaultSwatchSlotId(27));
+	for (int32_t Slot = 1; Slot <= 15; ++Slot)
+	{
+		assert(!IsStockDefaultSwatchSlotId(Slot));
+	}
+	for (int32_t PFSlot = 19; PFSlot <= 23; ++PFSlot)
+	{
+		assert(!IsStockDefaultSwatchSlotId(PFSlot));
+	}
+	assert(!IsStockDefaultSwatchSlotId(255));
+	assert(!IsStockDefaultSwatchSlotId(-1));
+	assert(!IsStockDefaultSwatchSlotId(28));
+
 	std::cout << "[PASS] test_material_finish_core: all assertions passed (32 finishes: 16 existing + 16 new, 4 channels + spline pipes).\n";
 	return 0;
 }

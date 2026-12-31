@@ -23,6 +23,7 @@
 #include "FGUnlockSubsystem.h"
 #include "FGColoredInstanceMeshProxy.h"
 #include "FantisFactoryModule.h"
+#include "FantisFactoryProgressionCore.h"
 #include "InstanceData.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -49,6 +50,8 @@ static const TCHAR* kBuildGunClassPath = TEXT("/Game/FactoryGame/Equipment/Build
 static const TCHAR* kCouponDescPath = TEXT("/Game/FactoryGame/Resource/Parts/ResourceSinkCoupon/Desc_ResourceSinkCoupon.Desc_ResourceSinkCoupon_C");
 static const TCHAR* kShopCustomizerCatPath = TEXT("/Game/FactoryGame/Schematics/ResourceSinkShopCategories/SC_RSS_Customizer.SC_RSS_Customizer_C");
 static const TCHAR* kUnlockRecipeBPPath = TEXT("/Game/FactoryGame/Unlocks/BP_UnlockRecipe.BP_UnlockRecipe_C");
+static const TCHAR* kStockDefaultSwatchPath = TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot0.SwatchDesc_Slot0_C");
+static const TCHAR* kDefaultPaintFinishPath = TEXT("/Game/FactoryGame/Buildable/-Shared/Customization/PaintFinishes/PaintFinishDesc_Default.PaintFinishDesc_Default_C");
 
 bool GHooksInstalled = false;
 FDelegateHandle GServerExecutePaintHandle;
@@ -66,7 +69,11 @@ FDelegateHandle GEndStateAfterHandle;
 #if !UE_SERVER
 FDelegateHandle GBuildableBuildEffectFinishedHandle;
 FDelegateHandle GBuildableLegacyBuildEffectFinishedHandle;
+FDelegateHandle GSpawnPreviewActorHandle;
 #endif
+
+TWeakObjectPtr<UClass> GCachedStockSlot0SwatchClass;
+TWeakObjectPtr<UClass> GCachedDefaultPaintFinishClass;
 
 #if !UE_SERVER
 TWeakObjectPtr<UMaterialInterface> GCachedMasterPBRMat;
@@ -80,12 +87,33 @@ TWeakObjectPtr<AFGBuildable> GActiveHoverPreviewActor;
 TWeakObjectPtr<UClass> GActiveHoverPreviewSkin;
 FFantisMaterialFinishQuad GActiveHoverPreviewQuad{};
 bool GActiveHoverPreviewHasQuad = false;
+bool GActiveHoverPreviewNeutralizedPaint = false;
 TWeakObjectPtr<UClass> GActiveHoverPreviewLWClass;
 int32 GActiveHoverPreviewLWIndex = INDEX_NONE;
 TWeakObjectPtr<UWorld> GActiveHoverPreviewWorld;
 TSet<uint64> GLoggedHoverRejects;
 TSet<TWeakObjectPtr<UClass>> GLoggedLWMismatchClasses;
 TSet<TWeakObjectPtr<UClass>> GLoggedPipeMismatchClasses;
+
+static TArray<float> MakeNeutralCustomDataArray(const TArray<float>& InData)
+{
+	TArray<float> Out = InData;
+	if (Out.Num() < BUILDABLE_CUSTOM_DATA_NUM)
+	{
+		Out.SetNumZeroed(BUILDABLE_CUSTOM_DATA_NUM);
+	}
+	// Stock pair #6 ((0,0,0), (0,0,0), Metal=0, Rough=1) -> M_FF_MasterPBR evaluates paint_active = 0.0
+	// while preserving HasPower [6], PatternID [7], MaterialID/PatternRot [8], and ExtraData [11..19].
+	Out[0] = 0.0f;
+	Out[1] = 0.0f;
+	Out[2] = 0.0f;
+	Out[3] = 0.0f;
+	Out[4] = 0.0f;
+	Out[5] = 0.0f;
+	Out[9] = 0.0f;
+	Out[10] = 1.0f;
+	return Out;
+}
 #endif
 
 // Maps runtime-created finish skin classes for fast lookup
@@ -1385,6 +1413,7 @@ void UFFMaterialFinishComponent::OnRep_PackedFinishes()
 	{
 		if (AFGBuildable* OwnerBuildable = Cast<AFGBuildable>(GetOwner()))
 		{
+			FFantisMaterialFinishRuntime::ClearHoverPreviewForActor(OwnerBuildable);
 			FFantisMaterialFinishRuntime::ApplyActorFinishes(
 				OwnerBuildable, FFantisMaterialFinishQuad::Unpack(PackedFinishes));
 		}
@@ -1537,10 +1566,19 @@ uint64 AFFMaterialFinishSubsystem::MakeKey(const TSubclassOf<AFGBuildable> Build
 
 void AFFMaterialFinishSubsystem::RebuildLookup()
 {
+	RebuildLookupExcluding(nullptr);
+}
+
+void AFFMaterialFinishSubsystem::RebuildLookupExcluding(const FFFLightweightFinishEntry* ExcludedEntry)
+{
 	KeyToArrayIndex.Reset();
 	for (int32 i = 0; i < LightweightEntries.Items.Num(); ++i)
 	{
 		const FFFLightweightFinishEntry& E = LightweightEntries.Items[i];
+		if (&E == ExcludedEntry)
+		{
+			continue;
+		}
 		if (IsValid(E.BuildableClass) && E.RuntimeIndex != INDEX_NONE)
 		{
 			KeyToArrayIndex.Add(MakeKey(E.BuildableClass, E.RuntimeIndex), i);
@@ -1652,10 +1690,30 @@ void AFFMaterialFinishSubsystem::RemoveLightweightEntry(
 	{
 		if (AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(GetWorld()))
 		{
-			FFantisMaterialFinishRuntime::ApplyLightweightFinishes(LWSub, BuildableClass, RuntimeIndex, FFantisMaterialFinishQuad{});
+			if (FRuntimeBuildableInstanceData* RD = FFantisMaterialFinishRuntime::SafeGetRuntimeData(LWSub, BuildableClass, RuntimeIndex);
+				RD && RD->IsValid())
+			{
+				FFantisMaterialFinishRuntime::ApplyLightweightFinishes(LWSub, BuildableClass, RuntimeIndex, FFantisMaterialFinishQuad{});
+			}
 		}
 	}
 #endif
+	if (HasAuthority())
+	{
+		FlushNetDormancy();
+		ForceNetUpdate();
+	}
+}
+
+void AFFMaterialFinishSubsystem::EvictLocalLookupForRemovedIndex(
+	const TSubclassOf<AFGBuildable> BuildableClass,
+	const int32 RuntimeIndex)
+{
+	if (!IsValid(BuildableClass) || RuntimeIndex == INDEX_NONE)
+	{
+		return;
+	}
+	KeyToArrayIndex.Remove(MakeKey(BuildableClass, RuntimeIndex));
 }
 
 uint32 AFFMaterialFinishSubsystem::GetLightweightPackedFinishes(
@@ -1669,7 +1727,11 @@ uint32 AFFMaterialFinishSubsystem::GetLightweightPackedFinishes(
 	const uint64 Key = MakeKey(BuildableClass, RuntimeIndex);
 	if (const int32* Idx = KeyToArrayIndex.Find(Key); Idx && LightweightEntries.Items.IsValidIndex(*Idx))
 	{
-		return LightweightEntries.Items[*Idx].PackedFinishes;
+		const FFFLightweightFinishEntry& E = LightweightEntries.Items[*Idx];
+		if (E.BuildableClass == BuildableClass && E.RuntimeIndex == RuntimeIndex)
+		{
+			return E.PackedFinishes;
+		}
 	}
 	return 0u;
 }
@@ -1678,16 +1740,64 @@ void AFFMaterialFinishSubsystem::HandleReplicatedLightweightChange(
 	const FFFLightweightFinishEntry& Entry,
 	const bool bRemoved)
 {
+	if (bRemoved)
+	{
+		// PreReplicatedRemove runs BEFORE FastArrayDeltaSerialize removes Entry from LightweightEntries.Items.
+		// Exclude &Entry immediately so stale lookups never read it, then rebuild exact post-RemoveAtSwap indices
+		// and only revert visuals next tick if the lightweight buildable still exists (i.e. Reset, not Dismantle!).
+		RebuildLookupExcluding(&Entry);
+		if (UWorld* W = GetWorld())
+		{
+			const TSubclassOf<AFGBuildable> Cls = Entry.BuildableClass;
+			const int32 Idx = Entry.RuntimeIndex;
+			const FVector Loc(Entry.Location);
+			FTimerHandle TmpHandle;
+			W->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this, Cls, Idx, Loc]()
+			{
+				RebuildLookup();
+#if !UE_SERVER
+				if (!IsRunningDedicatedServer() && IsValid(Cls) && Idx != INDEX_NONE)
+				{
+					FFantisMaterialFinishRuntime::ClearHoverPreviewForLightweight(Cls.Get(), Idx);
+					if (GetLightweightPackedFinishes(Cls, Idx) != 0u)
+					{
+						return;
+					}
+					if (AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(GetWorld()))
+					{
+						if (FRuntimeBuildableInstanceData* RD = FFantisMaterialFinishRuntime::SafeGetRuntimeData(LWSub, Cls, Idx);
+							RD && RD->IsValid() && RD->Handles.Num() > 0)
+						{
+							const FVector InstLoc = RD->Transform.GetLocation();
+							if (IsLightweightLocationWithinTolerance(
+								Loc.X, Loc.Y, Loc.Z,
+								InstLoc.X, InstLoc.Y, InstLoc.Z,
+								kLightweightMatchTolCm))
+							{
+								FFantisMaterialFinishRuntime::ApplyLightweightFinishes(LWSub, Cls, Idx, FFantisMaterialFinishQuad{});
+							}
+						}
+					}
+				}
+#else
+				(void)Cls;
+				(void)Idx;
+				(void)Loc;
+#endif
+			}));
+		}
+		return;
+	}
+
 	RebuildLookup();
 #if !UE_SERVER
 	if (!IsRunningDedicatedServer() && IsValid(Entry.BuildableClass) && Entry.RuntimeIndex != INDEX_NONE)
 	{
+		FFantisMaterialFinishRuntime::ClearHoverPreviewForLightweight(Entry.BuildableClass.Get(), Entry.RuntimeIndex);
 		if (AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(GetWorld()))
 		{
-			const FFantisMaterialFinishQuad Quad = bRemoved
-				? FFantisMaterialFinishQuad{}
-				: FFantisMaterialFinishQuad::Unpack(Entry.PackedFinishes);
-			FFantisMaterialFinishRuntime::ApplyLightweightFinishes(LWSub, Entry.BuildableClass, Entry.RuntimeIndex, Quad);
+			FFantisMaterialFinishRuntime::ApplyLightweightFinishes(
+				LWSub, Entry.BuildableClass, Entry.RuntimeIndex, FFantisMaterialFinishQuad::Unpack(Entry.PackedFinishes));
 		}
 	}
 #endif
@@ -2498,12 +2608,140 @@ void FFantisMaterialFinishRuntime::ClearTransientCaches()
 	GActiveHoverPreviewSkin.Reset();
 	GActiveHoverPreviewQuad.ResetAll();
 	GActiveHoverPreviewHasQuad = false;
+	GActiveHoverPreviewNeutralizedPaint = false;
 	GActiveHoverPreviewLWClass.Reset();
 	GActiveHoverPreviewLWIndex = INDEX_NONE;
 	GActiveHoverPreviewWorld.Reset();
 	GLoggedHoverRejects.Reset();
 	GLoggedLWMismatchClasses.Reset();
 	GLoggedPipeMismatchClasses.Reset();
+#endif
+}
+
+TSubclassOf<UFGFactoryCustomizationDescriptor_Swatch> FFantisMaterialFinishRuntime::ResolveStockDefaultSwatchForBuildable(
+	const AFGBuildable* Buildable)
+{
+	if (IsValid(Buildable))
+	{
+		const TSubclassOf<UFGFactoryCustomizationDescriptor_Swatch> Override = Buildable->mDefaultSwatchCustomizationOverride;
+		if (Override && !Override->IsChildOf(UFGFactoryCustomizationDescriptor_PaintFinish::StaticClass()))
+		{
+			if (const UFGFactoryCustomizationDescriptor* CDO = Cast<UFGFactoryCustomizationDescriptor>(Override->GetDefaultObject(false));
+				IsValid(CDO) && IsStockDefaultSwatchSlotId(CDO->ID))
+			{
+				return Override;
+			}
+		}
+	}
+
+	if (!GCachedStockSlot0SwatchClass.IsValid())
+	{
+		GCachedStockSlot0SwatchClass = LoadClassAndKeep(kStockDefaultSwatchPath);
+	}
+	return TSubclassOf<UFGFactoryCustomizationDescriptor_Swatch>(GCachedStockSlot0SwatchClass.Get());
+}
+
+bool FFantisMaterialFinishRuntime::HasActiveVanillaPaintOrFinish(
+	const AFGBuildable* /*Buildable*/,
+	const FFactoryCustomizationData& CustData)
+{
+	if (!GCachedDefaultPaintFinishClass.IsValid())
+	{
+		GCachedDefaultPaintFinishClass = LoadClassAndKeep(kDefaultPaintFinishPath);
+	}
+	UClass* DefaultPFCls = GCachedDefaultPaintFinishClass.Get();
+
+	if (CustData.OverrideColorData.PaintFinish && CustData.OverrideColorData.PaintFinish.Get() != DefaultPFCls)
+	{
+		return true;
+	}
+	if (CustData.SwatchDesc)
+	{
+		if (CustData.SwatchDesc->IsChildOf(UFGFactoryCustomizationDescriptor_PaintFinish::StaticClass()))
+		{
+			if (CustData.SwatchDesc.Get() != DefaultPFCls)
+			{
+				return true;
+			}
+		}
+		else if (const UFGFactoryCustomizationDescriptor* SwCDO = Cast<UFGFactoryCustomizationDescriptor>(CustData.SwatchDesc->GetDefaultObject(false));
+			IsValid(SwCDO) && !IsStockDefaultSwatchSlotId(SwCDO->ID))
+		{
+			return true;
+		}
+	}
+	if (CustData.Data.Num() >= 11
+		&& FantisFactoryCore::IsFantisPaintActive(
+			CustData.Data[0],
+			CustData.Data[1],
+			CustData.Data[2],
+			CustData.Data[3],
+			CustData.Data[4],
+			CustData.Data[5],
+			CustData.Data[10],
+			CustData.Data[9]))
+	{
+		return true;
+	}
+	return false;
+}
+
+void FFantisMaterialFinishRuntime::ResetVanillaColorAndFinishToStock(
+	AFGBuildable* Target,
+	AFGLightweightBuildableSubsystem* LWSub,
+	const int32 RuntimeIdx)
+{
+	if (!IsValid(Target) || !Target->HasAuthority())
+	{
+		return;
+	}
+
+	FFactoryCustomizationData CurData = Target->GetCustomizationData_Native();
+	if (RuntimeIdx != INDEX_NONE && IsValid(LWSub))
+	{
+		if (FRuntimeBuildableInstanceData* RD = SafeGetRuntimeData(LWSub, Target->GetClass(), RuntimeIdx); RD && RD->IsValid())
+		{
+			CurData = RD->CustomizationData;
+		}
+	}
+
+	if (!HasActiveVanillaPaintOrFinish(Target, CurData))
+	{
+		return;
+	}
+
+	// Preserve PatternDesc, PatternRotation, MaterialDesc, and SkinDesc while clearing SwatchDesc + Metallic PaintFinish
+	FFactoryCustomizationData ResetData = CurData;
+	ResetData.SwatchDesc = ResolveStockDefaultSwatchForBuildable(Target);
+	ResetData.OverrideColorData = FFactoryCustomizationColorSlot{};
+	ResetData.ColorSlot = INDEX_NONE;
+	ResetData.Data.Reset();
+	ResetData.NeedsSkinUpdate = false;
+
+	Target->SetCustomizationData_Native(ResetData, /*skipCombine=*/true);
+	if (RuntimeIdx != INDEX_NONE && IsValid(LWSub) && Target->GetIsLightweightTemporary())
+	{
+		LWSub->CopyCustomizationDataFromTemporaryToInstance(Target);
+	}
+}
+
+void FFantisMaterialFinishRuntime::DestroyLeftoverPreviewActor(UFGBuildGunStatePaint* PaintState)
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || !IsValid(PaintState))
+	{
+		return;
+	}
+	if (PaintState->mActiveSkinDesc
+		&& PaintState->mActiveSkinDesc->IsChildOf(UFFMaterialFinishSkinDesc::StaticClass())
+		&& !PaintState->mActiveMaterialDesc
+		&& IsValid(PaintState->mPreviewActor))
+	{
+		PaintState->mPreviewActor->Destroy();
+		PaintState->mPreviewActor = nullptr;
+	}
+#else
+	(void)PaintState;
 #endif
 }
 
@@ -2518,11 +2756,13 @@ void FFantisMaterialFinishRuntime::RestoreActiveHoverPreview()
 	UClass* PrevLWClass = GActiveHoverPreviewLWClass.Get();
 	const int32 PrevLWIndex = GActiveHoverPreviewLWIndex;
 	UWorld* PrevWorld = GActiveHoverPreviewWorld.Get();
+	const bool bWasNeutralized = GActiveHoverPreviewNeutralizedPaint;
 
 	GActiveHoverPreviewActor.Reset();
 	GActiveHoverPreviewSkin.Reset();
 	GActiveHoverPreviewQuad.ResetAll();
 	GActiveHoverPreviewHasQuad = false;
+	GActiveHoverPreviewNeutralizedPaint = false;
 	GActiveHoverPreviewLWClass.Reset();
 	GActiveHoverPreviewLWIndex = INDEX_NONE;
 	GActiveHoverPreviewWorld.Reset();
@@ -2534,7 +2774,7 @@ void FFantisMaterialFinishRuntime::RestoreActiveHoverPreview()
 		const uint32 SavedPacked = IsValid(Sub) ? Sub->GetLightweightPackedFinishes(PrevLWClass, PrevLWIndex) : 0u;
 		if (IsValid(LWSub))
 		{
-			ApplyLightweightFinishes(LWSub, PrevLWClass, PrevLWIndex, FFantisMaterialFinishQuad::Unpack(SavedPacked));
+			ApplyLightweightFinishes(LWSub, PrevLWClass, PrevLWIndex, FFantisMaterialFinishQuad::Unpack(SavedPacked), /*bNeutralizePreviewPaint=*/false);
 		}
 		return;
 	}
@@ -2545,7 +2785,7 @@ void FFantisMaterialFinishRuntime::RestoreActiveHoverPreview()
 	}
 
 	const FFantisMaterialFinishQuad RestoredQuad = GetCurrentQuadForActor(PrevActor);
-	ApplyActorFinishes(PrevActor, RestoredQuad);
+	ApplyActorFinishes(PrevActor, RestoredQuad, /*bNeutralizePreviewPaint=*/false, /*bForceRefreshCustomData=*/bWasNeutralized);
 #endif
 }
 
@@ -2572,12 +2812,37 @@ void FFantisMaterialFinishRuntime::ClearHoverPreviewForActor(AFGBuildable* Targe
 		GActiveHoverPreviewSkin.Reset();
 		GActiveHoverPreviewQuad.ResetAll();
 		GActiveHoverPreviewHasQuad = false;
+		GActiveHoverPreviewNeutralizedPaint = false;
 		GActiveHoverPreviewLWClass.Reset();
 		GActiveHoverPreviewLWIndex = INDEX_NONE;
 		GActiveHoverPreviewWorld.Reset();
 	}
 #else
 	(void)Target;
+#endif
+}
+
+void FFantisMaterialFinishRuntime::ClearHoverPreviewForLightweight(UClass* BuildableClass, const int32 RuntimeIndex)
+{
+#if !UE_SERVER
+	if (IsRunningDedicatedServer() || !IsValid(BuildableClass) || RuntimeIndex == INDEX_NONE)
+	{
+		return;
+	}
+	if (GActiveHoverPreviewLWIndex == RuntimeIndex && GActiveHoverPreviewLWClass.Get() == BuildableClass)
+	{
+		GActiveHoverPreviewActor.Reset();
+		GActiveHoverPreviewSkin.Reset();
+		GActiveHoverPreviewQuad.ResetAll();
+		GActiveHoverPreviewHasQuad = false;
+		GActiveHoverPreviewNeutralizedPaint = false;
+		GActiveHoverPreviewLWClass.Reset();
+		GActiveHoverPreviewLWIndex = INDEX_NONE;
+		GActiveHoverPreviewWorld.Reset();
+	}
+#else
+	(void)BuildableClass;
+	(void)RuntimeIndex;
 #endif
 }
 
@@ -2623,8 +2888,20 @@ void FFantisMaterialFinishRuntime::UpdateHoverPreviewFromTick(UFGBuildGunStatePa
 		? ApplySplinePipeFinishToQuad(CurrentQuad, SkinCDO->GetChannelEnum(), SkinCDO->FinishId, SkinCDO->bIsResetAll)
 		: ApplyFinishToQuad(CurrentQuad, SkinCDO->GetChannelEnum(), SkinCDO->FinishId, SkinCDO->bIsResetAll, bMonolithicArch);
 
-	// If this target already has the exact finish being hovered, clear any OTHER active preview without re-instancing this actor!
-	if (PreviewQuad == CurrentQuad)
+	const bool bIsResetHover = SkinCDO->bIsResetAll || (SkinCDO->FinishId == 0);
+	FFactoryCustomizationData CurCustData = Aimed->GetCustomizationData_Native();
+	if (AimedLWIdx != INDEX_NONE && IsValid(LWSub))
+	{
+		if (const FRuntimeBuildableInstanceData* RD = SafeGetRuntimeData(LWSub, Aimed->GetClass(), AimedLWIdx); RD && RD->IsValid())
+		{
+			CurCustData = RD->CustomizationData;
+		}
+	}
+	const bool bWantNeutralize = !bIsResetHover && HasActiveVanillaPaintOrFinish(Aimed, CurCustData);
+
+	// If this target already has the exact finish being hovered and no active vanilla paint to clear,
+	// clear any OTHER active preview without re-instancing this actor!
+	if (PreviewQuad == CurrentQuad && !bWantNeutralize)
 	{
 		if (!bSameTarget)
 		{
@@ -2642,17 +2919,18 @@ void FFantisMaterialFinishRuntime::UpdateHoverPreviewFromTick(UFGBuildGunStatePa
 	GActiveHoverPreviewSkin = PaintState->mActiveSkinDesc.Get();
 	GActiveHoverPreviewQuad = PreviewQuad;
 	GActiveHoverPreviewHasQuad = true;
+	GActiveHoverPreviewNeutralizedPaint = bWantNeutralize;
 
 	if (AimedLWIdx != INDEX_NONE && IsValid(LWSub))
 	{
-		ApplyLightweightFinishes(LWSub, Aimed->GetClass(), AimedLWIdx, PreviewQuad);
+		ApplyLightweightFinishes(LWSub, Aimed->GetClass(), AimedLWIdx, PreviewQuad, bWantNeutralize);
 		GActiveHoverPreviewLWClass = Aimed->GetClass();
 		GActiveHoverPreviewLWIndex = AimedLWIdx;
 		GActiveHoverPreviewWorld = World;
 	}
 	else
 	{
-		ApplyActorFinishes(Aimed, PreviewQuad);
+		ApplyActorFinishes(Aimed, PreviewQuad, bWantNeutralize, /*bForceRefreshCustomData=*/bWantNeutralize);
 		GActiveHoverPreviewLWClass.Reset();
 		GActiveHoverPreviewLWIndex = INDEX_NONE;
 		GActiveHoverPreviewWorld.Reset();
@@ -2805,7 +3083,9 @@ static bool IsInstanceHandleBigOffsetHidden(const FInstanceOwnerHandlePtr& Handl
 
 void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 	AFGBuildable* Buildable,
-	const FFantisMaterialFinishQuad& Quad)
+	const FFantisMaterialFinishQuad& Quad,
+	const bool bNeutralizePreviewPaint,
+	const bool bForceRefreshCustomData)
 {
 #if !UE_SERVER
 	if (IsRunningDedicatedServer() || !IsValid(Buildable))
@@ -2863,6 +3143,17 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 						{
 							FInstanceData ModEntry = PipeInstances[i];
 							ModEntry.OverridenMaterials = SlotMats;
+							if (bNeutralizePreviewPaint && ModEntry.DefaultPerInstanceCustomData.Num() >= 11)
+							{
+								ModEntry.DefaultPerInstanceCustomData[0] = 1.0f;
+								ModEntry.DefaultPerInstanceCustomData[1] = 1.0f;
+								ModEntry.DefaultPerInstanceCustomData[2] = 1.0f;
+								ModEntry.DefaultPerInstanceCustomData[3] = 1.0f;
+								ModEntry.DefaultPerInstanceCustomData[4] = 1.0f;
+								ModEntry.DefaultPerInstanceCustomData[5] = 1.0f;
+								ModEntry.DefaultPerInstanceCustomData[9] = 0.0f;
+								ModEntry.DefaultPerInstanceCustomData[10] = 1.0f;
+							}
 							ModEntry.NumCustomDataFloats = FMath::Max(ModEntry.NumCustomDataFloats, ModEntry.DefaultPerInstanceCustomData.Num());
 
 							FInstanceOwnerHandlePtr& OldHandle = (*HandlesPtr)[i];
@@ -2895,7 +3186,7 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 			{
 				if (AFGBuildablePipelineFlowIndicator* FlowInd = Pipeline->GetFlowIndicator(); IsValid(FlowInd))
 				{
-					ApplyActorFinishes(FlowInd, Quad);
+					ApplyActorFinishes(FlowInd, Quad, bNeutralizePreviewPaint, bForceRefreshCustomData);
 				}
 			}
 			return;
@@ -2960,15 +3251,64 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 			}
 		}
 
-		if (bAnySlotChanged)
+		if (bAnySlotChanged || bNeutralizePreviewPaint || bForceRefreshCustomData)
 		{
 			if (UFGColoredInstanceMeshProxy* Proxy = Cast<UFGColoredInstanceMeshProxy>(Comp))
 			{
 				if (Proxy->IsRegistered() && Proxy->GetWorld() && Proxy->mInstanceHandle.IsInstanced())
 				{
-					Proxy->SetInstanced(false);
-					Proxy->SetInstanced(true);
-					Proxy->SetCustomizationData(Buildable->GetCustomizationData_Native());
+					if (bAnySlotChanged)
+					{
+						Proxy->SetInstanced(false);
+						Proxy->SetInstanced(true);
+					}
+					if (bNeutralizePreviewPaint && Proxy->mInstanceManager != nullptr)
+					{
+						const TArray<float> NeutralData = MakeNeutralCustomDataArray(Buildable->GetCustomizationData_Native().Data);
+						Proxy->mInstanceManager->SetColorForInstanceFromDataArray(NeutralData, Proxy->mInstanceHandle, true);
+					}
+					else
+					{
+						Proxy->SetCustomizationData(Buildable->GetCustomizationData_Native());
+					}
+				}
+				else if (bNeutralizePreviewPaint)
+				{
+					for (const int32 Idx : { 0, 1, 2, 3, 4, 5, 9 })
+					{
+						Comp->SetCustomPrimitiveDataFloat(Idx, 0.0f);
+					}
+					Comp->SetCustomPrimitiveDataFloat(10, 1.0f);
+				}
+				else if (bForceRefreshCustomData)
+				{
+					const TArray<float>& OrigData = Buildable->GetCustomizationData_Native().Data;
+					for (const int32 Idx : { 0, 1, 2, 3, 4, 5, 9, 10 })
+					{
+						if (OrigData.IsValidIndex(Idx))
+						{
+							Comp->SetCustomPrimitiveDataFloat(Idx, OrigData[Idx]);
+						}
+					}
+				}
+			}
+			else if (bNeutralizePreviewPaint)
+			{
+				for (const int32 Idx : { 0, 1, 2, 3, 4, 5, 9 })
+				{
+					Comp->SetCustomPrimitiveDataFloat(Idx, 0.0f);
+				}
+				Comp->SetCustomPrimitiveDataFloat(10, 1.0f);
+			}
+			else if (bForceRefreshCustomData)
+			{
+				const TArray<float>& OrigData = Buildable->GetCustomizationData_Native().Data;
+				for (const int32 Idx : { 0, 1, 2, 3, 4, 5, 9, 10 })
+				{
+					if (OrigData.IsValidIndex(Idx))
+					{
+						Comp->SetCustomPrimitiveDataFloat(Idx, OrigData[Idx]);
+					}
 				}
 			}
 		}
@@ -3046,6 +3386,10 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 					TArray<float> SavedCustomData = (CustFloats.Num() > 0)
 						? CustFloats
 						: (OldHandle.IsValid() ? OldHandle->GetCustomData() : TArray<float>{});
+					if (bNeutralizePreviewPaint)
+					{
+						SavedCustomData = MakeNeutralCustomDataArray(SavedCustomData);
+					}
 
 					if (bAnyOverride)
 					{
@@ -3077,6 +3421,8 @@ void FFantisMaterialFinishRuntime::ApplyActorFinishes(
 #else
 	(void)Buildable;
 	(void)Quad;
+	(void)bNeutralizePreviewPaint;
+	(void)bForceRefreshCustomData;
 #endif
 }
 
@@ -3084,7 +3430,8 @@ void FFantisMaterialFinishRuntime::ApplyLightweightFinishes(
 	AFGLightweightBuildableSubsystem* LWSub,
 	const TSubclassOf<AFGBuildable> BuildableClass,
 	const int32 RuntimeIndex,
-	const FFantisMaterialFinishQuad& Quad)
+	const FFantisMaterialFinishQuad& Quad,
+	const bool bNeutralizePreviewPaint)
 {
 #if !UE_SERVER
 	if (IsRunningDedicatedServer() || !IsValid(LWSub) || !IsValid(BuildableClass) || RuntimeIndex == INDEX_NONE)
@@ -3092,12 +3439,9 @@ void FFantisMaterialFinishRuntime::ApplyLightweightFinishes(
 		return;
 	}
 
-	// Find active temporary buildable once (so we update any UMeshComponents AND preserve Handle->Owner + TempBuildable->mInstanceHandles!)
+	// Lightweight temporaries are pooled interaction shells whose visuals come strictly from RuntimeData->Handles.
+	// Never call ApplyActorFinishes(TempBuildable, ...) here (avoids pool pollution and orphaned HISM instances).
 	AFGBuildable* TempBuildable = LWSub->FindTemporaryByBuildableClassAndIndex(BuildableClass, RuntimeIndex);
-	if (IsValid(TempBuildable))
-	{
-		ApplyActorFinishes(TempBuildable, Quad);
-	}
 
 	FRuntimeBuildableInstanceData* RuntimeData = SafeGetRuntimeData(LWSub, BuildableClass, RuntimeIndex);
 	if (!RuntimeData || !RuntimeData->IsValid())
@@ -3138,9 +3482,20 @@ void FFantisMaterialFinishRuntime::ApplyLightweightFinishes(
 
 	const bool bMonolithicArch = IsMonolithicArchBuildableClass(BuildableClass.Get());
 	const TArray<float>& CustFloats = RuntimeData->CustomizationData.Data;
+	// Strictly match Satisfactory's handle-ownership invariant: TempBuildable while an active temporary exists,
+	// otherwise LWSub (NEVER fall back to OldOwner, which could be a stale pooled TempBuildable!).
+	AActor* TargetOwner = IsValid(TempBuildable)
+		? static_cast<AActor*>(TempBuildable)
+		: static_cast<AActor*>(LWSub);
 
 	for (int32 i = 0; i < BaseInstances.Num(); ++i)
 	{
+		FInstanceOwnerHandlePtr& OldHandle = RuntimeData->Handles[i];
+		if (!OldHandle.IsValid() || !OldHandle->IsInstanced())
+		{
+			continue;
+		}
+
 		FInstanceData ModEntry = BaseInstances[i];
 		if (!IsValid(ModEntry.StaticMesh))
 		{
@@ -3189,15 +3544,7 @@ void FFantisMaterialFinishRuntime::ApplyLightweightFinishes(
 			continue;
 		}
 
-		// CRITICAL: Preserve Handle->Owner (TempBuildable while hovered, else OldOwner / LWSub),
-		// FLightweightBuildableInstanceHandleMetadata, CustomPrimitiveData, AND sync TempBuildable->mInstanceHandles[i]!
-		FInstanceOwnerHandlePtr& OldHandle = RuntimeData->Handles[i];
-		AActor* OldOwner = OldHandle.IsValid() ? OldHandle->GetOwner() : nullptr;
-		AActor* TargetOwner = IsValid(TempBuildable)
-			? static_cast<AActor*>(TempBuildable)
-			: (IsValid(OldOwner) ? OldOwner : static_cast<AActor*>(LWSub));
-
-		TSharedPtr<FInstanceHandleMetadata> SavedMetadata = OldHandle.IsValid() ? OldHandle->Metadata : nullptr;
+		TSharedPtr<FInstanceHandleMetadata> SavedMetadata = OldHandle->Metadata;
 		if (!SavedMetadata.IsValid())
 		{
 			TSharedPtr<FLightweightBuildableInstanceHandleMetadata> FreshMeta = MakeShared<FLightweightBuildableInstanceHandleMetadata>();
@@ -3206,9 +3553,44 @@ void FFantisMaterialFinishRuntime::ApplyLightweightFinishes(
 			SavedMetadata = FreshMeta;
 		}
 
-		TArray<float> SavedCustomData = (CustFloats.Num() > 0)
+		TArray<float> DesiredCustomData = (CustFloats.Num() > 0)
 			? CustFloats
-			: (OldHandle.IsValid() ? OldHandle->GetCustomData() : TArray<float>{});
+			: OldHandle->GetCustomData();
+		if (bNeutralizePreviewPaint)
+		{
+			DesiredCustomData = MakeNeutralCustomDataArray(DesiredCustomData);
+		}
+
+		// Fast no-op path: skip destructive RemoveInstance + SetInstanced when mesh, owner, and all slot materials already match.
+		if (const ULightweightHierarchicalInstancedStaticMeshComponent* OldHism = OldHandle->GetInstanceComponent();
+			IsValid(OldHism) && OldHism->GetStaticMesh() == ModEntry.StaticMesh && OldHandle->GetOwner() == TargetOwner)
+		{
+			bool bAllSlotsMatch = true;
+			for (int32 SlotIdx = 0; SlotIdx < NumSlots; ++SlotIdx)
+			{
+				if (OldHism->GetMaterial(SlotIdx) != FinalMats[SlotIdx].Get())
+				{
+					bAllSlotsMatch = false;
+					break;
+				}
+			}
+			if (bAllSlotsMatch)
+			{
+				if (!OldHandle->Metadata.IsValid())
+				{
+					OldHandle->Metadata = SavedMetadata;
+				}
+				if (DesiredCustomData.Num() > 0)
+				{
+					AAbstractInstanceManager::SetCustomPrimitiveDataOnHandle(OldHandle, DesiredCustomData, true);
+				}
+				if (IsValid(TempBuildable) && TempBuildable->mInstanceHandles.IsValidIndex(i) && TempBuildable->mInstanceHandles[i] != OldHandle)
+				{
+					TempBuildable->mInstanceHandles[i] = OldHandle;
+				}
+				continue;
+			}
+		}
 
 		if (bAnyOverride)
 		{
@@ -3216,20 +3598,18 @@ void FFantisMaterialFinishRuntime::ApplyLightweightFinishes(
 		}
 		ModEntry.NumCustomDataFloats = FMath::Max(ModEntry.NumCustomDataFloats, static_cast<int32>(BUILDABLE_CUSTOM_DATA_NUM));
 
-		if (OldHandle.IsValid())
-		{
-			InstMgr->RemoveInstance(OldHandle);
-		}
+		const bool bWasHidden = IsInstanceHandleBigOffsetHidden(OldHandle);
+		InstMgr->RemoveInstance(OldHandle);
 
 		FInstanceOwnerHandlePtr NewHandle;
-		InstMgr->SetInstanced(TargetOwner, RuntimeData->Transform, ModEntry, NewHandle, false);
+		InstMgr->SetInstanced(TargetOwner, RuntimeData->Transform, ModEntry, NewHandle, bWasHidden);
 		if (NewHandle.IsValid())
 		{
 			NewHandle->SetOwner(TargetOwner);
 			NewHandle->Metadata = SavedMetadata;
-			if (SavedCustomData.Num() > 0)
+			if (DesiredCustomData.Num() > 0)
 			{
-				AAbstractInstanceManager::SetCustomPrimitiveDataOnHandle(NewHandle, SavedCustomData, true);
+				AAbstractInstanceManager::SetCustomPrimitiveDataOnHandle(NewHandle, DesiredCustomData, true);
 			}
 		}
 		RuntimeData->Handles[i] = NewHandle;
@@ -3243,6 +3623,7 @@ void FFantisMaterialFinishRuntime::ApplyLightweightFinishes(
 	(void)BuildableClass;
 	(void)RuntimeIndex;
 	(void)Quad;
+	(void)bNeutralizePreviewPaint;
 #endif
 }
 
@@ -3307,23 +3688,8 @@ void FFantisMaterialFinishRuntime::OnLightweightFindOrSpawnTemp(
 		return;
 	}
 	SyncSkinClassForLiveActor(TempBuildable);
-#if !UE_SERVER
-	if (IsRunningDedicatedServer())
-	{
-		return;
-	}
-	if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(LWSub->GetWorld()))
-	{
-		const uint32 Packed = Sub->GetLightweightPackedFinishes(BuildableClass, RuntimeIndex);
-		if (Packed != 0u)
-		{
-			ApplyActorFinishes(TempBuildable, FFantisMaterialFinishQuad::Unpack(Packed));
-		}
-	}
-#else
 	(void)BuildableClass;
 	(void)RuntimeIndex;
-#endif
 }
 
 // ============================================================================
@@ -3410,6 +3776,10 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 
 			AFGLightweightBuildableSubsystem* LWSub = AFGLightweightBuildableSubsystem::Get(World);
 			const int32 RuntimeIdx = SafeGetLightweightRuntimeIndex(LWSub, Target);
+			if (!bIsResetFinish)
+			{
+				ResetVanillaColorAndFinishToStock(Target, LWSub, RuntimeIdx);
+			}
 			uint32 AppliedPacked = 0u;
 
 			if (RuntimeIdx != INDEX_NONE)
@@ -3559,6 +3929,24 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 				}
 			}
 		});
+
+	// 2a-bis. Suppress vanilla mPreviewActor for our 4-channel SkinDescs so vanilla doesn't spawn an
+	// orange/white CDO duplicate actor directly over our live finish hover preview.
+	GSpawnPreviewActorHandle = SUBSCRIBE_METHOD(
+		UFGBuildGunStatePaint::SpawnPreviewActor,
+		[](auto& Scope, UFGBuildGunStatePaint* Self, AFGBuildable* /*AimedAtBuildable*/, TSubclassOf<UFGRecipe> /*Recipe*/, TSubclassOf<UFGFactoryCustomizationDescriptor_Material>& /*TargetMaterialDesc*/)
+		{
+			if (IsRunningDedicatedServer() || !IsValid(Self))
+			{
+				return;
+			}
+			if (Self->mActiveSkinDesc
+				&& Self->mActiveSkinDesc->IsChildOf(UFFMaterialFinishSkinDesc::StaticClass())
+				&& !Self->mActiveMaterialDesc)
+			{
+				Scope.Cancel();
+			}
+		});
 #endif
 
 	// 2b. Sync mFactorySkinClass on aimed buildable before/after Paint TickState and drive hover preview
@@ -3598,6 +3986,7 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 				RestoreActiveHoverPreview();
 				return;
 			}
+			DestroyLeftoverPreviewActor(Self);
 			AFGBuildable* Aimed = Cast<AFGBuildable>(Self->mCurrentlyAimedAtActor);
 			const bool bHadSkinClassBefore = (IsValid(Aimed) && Aimed->mFactorySkinClass != nullptr);
 			uint8 Mask = ChannelMask_None;
@@ -3696,10 +4085,21 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 		AFGLightweightBuildableSubsystem::RemoveByInstanceIndex,
 		[](AFGLightweightBuildableSubsystem* Self, TSubclassOf<AFGBuildable> BuildableClass, int32 InstanceIndex)
 		{
-			if (!IsValid(Self) || !Self->HasAuthority()) return;
-			if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(Self->GetWorld()))
+			if (!IsValid(Self)) return;
+			if (Self->HasAuthority())
 			{
-				Sub->RemoveLightweightEntry(BuildableClass, InstanceIndex);
+				if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(Self->GetWorld()))
+				{
+					Sub->RemoveLightweightEntry(BuildableClass, InstanceIndex);
+				}
+			}
+			else
+			{
+				ClearHoverPreviewForLightweight(BuildableClass.Get(), InstanceIndex);
+				if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(Self->GetWorld()))
+				{
+					Sub->EvictLocalLookupForRemovedIndex(BuildableClass, InstanceIndex);
+				}
 			}
 		});
 
@@ -3707,10 +4107,21 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 		AFGLightweightBuildableSubsystem::InvalidateRuntimeInstanceDataForIndex,
 		[](AFGLightweightBuildableSubsystem* Self, TSubclassOf<AFGBuildable> BuildableClass, int32 Index)
 		{
-			if (!IsValid(Self) || !Self->HasAuthority()) return;
-			if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(Self->GetWorld()))
+			if (!IsValid(Self)) return;
+			if (Self->HasAuthority())
 			{
-				Sub->RemoveLightweightEntry(BuildableClass, Index);
+				if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(Self->GetWorld()))
+				{
+					Sub->RemoveLightweightEntry(BuildableClass, Index);
+				}
+			}
+			else
+			{
+				ClearHoverPreviewForLightweight(BuildableClass.Get(), Index);
+				if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(Self->GetWorld()))
+				{
+					Sub->EvictLocalLookupForRemovedIndex(BuildableClass, Index);
+				}
 			}
 		});
 
@@ -3729,6 +4140,7 @@ void FFantisMaterialFinishRuntime::UninstallRuntimeHooks()
 #if !UE_SERVER
 	UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildable, OnBuildEffectFinished, GBuildableBuildEffectFinishedHandle);
 	UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildable, OnLegacyBuildEffectFinished, GBuildableLegacyBuildEffectFinishedHandle);
+	UNSUBSCRIBE_METHOD(UFGBuildGunStatePaint::SpawnPreviewActor, GSpawnPreviewActorHandle);
 #endif
 	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStatePaint, TickState_Implementation, GTickStateBeforeHandle);
 	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStatePaint, TickState_Implementation, GTickStateAfterHandle);

@@ -410,6 +410,7 @@ public:
 		uint32 NewPacked);
 
 	void RemoveLightweightEntry(TSubclassOf<AFGBuildable> BuildableClass, int32 RuntimeIndex);
+	void EvictLocalLookupForRemovedIndex(TSubclassOf<AFGBuildable> BuildableClass, int32 RuntimeIndex);
 
 	uint32 GetLightweightPackedFinishes(TSubclassOf<AFGBuildable> BuildableClass, int32 RuntimeIndex) const;
 
@@ -420,6 +421,7 @@ public:
 private:
 	static uint64 MakeKey(TSubclassOf<AFGBuildable> BuildableClass, int32 RuntimeIndex);
 	void RebuildLookup();
+	void RebuildLookupExcluding(const FFFLightweightFinishEntry* ExcludedEntry);
 
 	UPROPERTY(SaveGame, Replicated)
 	FFFLightweightFinishArray LightweightEntries;
@@ -469,14 +471,23 @@ public:
 	static void ClearTransientCaches();
 
 	/** Apply a 4-channel finish quad onto a full AFGBuildable (or temporary lightweight actor). */
-	static void ApplyActorFinishes(AFGBuildable* Buildable, const FantisMaterialFinishCore::FFantisMaterialFinishQuad& Quad);
+	static void ApplyActorFinishes(
+		AFGBuildable* Buildable,
+		const FantisMaterialFinishCore::FFantisMaterialFinishQuad& Quad,
+		bool bNeutralizePreviewPaint = false,
+		bool bForceRefreshCustomData = false);
 
 	/** Apply a 4-channel finish quad onto a lightweight buildable's AAbstractInstanceManager handles. */
 	static void ApplyLightweightFinishes(
 		AFGLightweightBuildableSubsystem* LWSub,
 		TSubclassOf<AFGBuildable> BuildableClass,
 		int32 RuntimeIndex,
-		const FantisMaterialFinishCore::FFantisMaterialFinishQuad& Quad);
+		const FantisMaterialFinishCore::FFantisMaterialFinishQuad& Quad,
+		bool bNeutralizePreviewPaint = false);
+
+	/** Clear active hover preview state when an actor or lightweight instance receives authoritative updates or removal. */
+	static void ClearHoverPreviewForActor(AFGBuildable* Target);
+	static void ClearHoverPreviewForLightweight(UClass* BuildableClass, int32 RuntimeIndex);
 
 	/** Read current active quad for an actor (component or lightweight subsystem). */
 	static FantisMaterialFinishCore::FFantisMaterialFinishQuad GetCurrentQuadForActor(AFGBuildable* Buildable);
@@ -492,9 +503,12 @@ public:
 
 private:
 	static bool AssignSkinDataForMask(UClass* Cls, AFGBuildable* CDO, uint8 Mask);
+	static TSubclassOf<UFGFactoryCustomizationDescriptor_Swatch> ResolveStockDefaultSwatchForBuildable(const AFGBuildable* Buildable);
+	static bool HasActiveVanillaPaintOrFinish(const AFGBuildable* Buildable, const FFactoryCustomizationData& CustData);
+	static void ResetVanillaColorAndFinishToStock(AFGBuildable* Target, AFGLightweightBuildableSubsystem* LWSub, int32 RuntimeIdx);
+	static void DestroyLeftoverPreviewActor(UFGBuildGunStatePaint* PaintState);
 	static void UpdateHoverPreviewFromTick(UFGBuildGunStatePaint* PaintState, AFGBuildable* Aimed);
 	static void RestoreActiveHoverPreview();
-	static void ClearHoverPreviewForActor(AFGBuildable* Target);
 	static void LogHoverRejectionOnce(UFGBuildGunStatePaint* PaintState, AFGBuildable* Aimed, uint8 Mask);
 	static void OnLightweightAddedFromData(AFGLightweightBuildableSubsystem* LWSub, TSubclassOf<AFGBuildable> BuildableClass, int32 OutIndex);
 	static void OnLightweightAddedFromRep(AFGLightweightBuildableSubsystem* LWSub, TSubclassOf<AFGBuildable> BuildableClass, int32 RuntimeIndex);

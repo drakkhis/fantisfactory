@@ -566,6 +566,14 @@ constexpr bool IsFinishValidForMask(
 	return (ChannelMask & ChannelToBit(FinishChannel)) != 0;
 }
 
+/// Returns true only for untouched vanilla stock default swatch slot IDs:
+///   0 (Factory), 16 (Foundation), 17 (Pipeline), 18 (Concrete), 27 (Project Assembly).
+/// Returns false for player swatches (1..15), Metallic Paint Finishes (19..23), Custom (255), or unknown IDs.
+[[nodiscard]] constexpr bool IsStockDefaultSwatchSlotId(const int32_t SlotId) noexcept
+{
+	return SlotId == 0 || SlotId == 16 || SlotId == 17 || SlotId == 18 || SlotId == 27;
+}
+
 constexpr double kLightweightMatchTolCm = 5.0;
 constexpr double kLightweightReindexTolCm = 25.0;
 
