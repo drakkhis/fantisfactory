@@ -55,6 +55,7 @@ namespace Palette
 	inline constexpr uint32_t kConsoleReadoutHex = 0xF2DC9Eu; // Launch Console Log / Value Readout
 	inline constexpr uint32_t kSwitchBronzeHex   = 0x947047u; // Launch Console Brass Switch Plate
 	inline constexpr uint32_t kLaunchGlowHex     = 0xFFC740u; // Launch Console Warm Amber Glow
+	inline constexpr uint32_t kSpireCapsuleUmberHex = 0x8C6B4Au; // Aged Umber/Bronze Tint for Spire Capsule Chassis
 } // namespace Palette
 
 // Shared Theme Tokens (Borders, Surfaces, 9-Slice Margins, Accents, Typography Hierarchy)
@@ -104,8 +105,13 @@ namespace Tokens
 	inline constexpr float kGlowingButtonGlowAlpha = 0.16f;
 	inline constexpr float kShadeTintAlpha = 0.16f;
 	inline constexpr float kSilhouetteTintAlpha = 0.55f;
-	inline constexpr float kContentBackingAlpha = 0.95f;
-	inline constexpr float kAltContentBackingAlpha = 0.92f;
+	inline constexpr float kContentBackingAlpha = 1.0f;
+	inline constexpr float kAltContentBackingAlpha = 1.0f;
+	inline constexpr float kLightBackingLuminanceThreshold = 0.35f;
+	inline constexpr float kSubordinateRichGreyAlpha = 0.60f;
+	inline constexpr float kSpireLeverTrackAlpha = 0.88f;
+	inline constexpr float kSpireLeverRailAlpha = 0.55f;
+	inline constexpr float kSpireLeverStopAlpha = 0.85f;
 
 	// Typography hierarchy (Linear RGBA)
 	[[nodiscard]] inline FLinearRGBA TextTitleGold(const float Alpha = 1.0f) noexcept       { return HexToLinearRGBA(Palette::kBurnishedGoldHex, Alpha); }
@@ -129,12 +135,43 @@ namespace Tokens
 	[[nodiscard]] inline FLinearRGBA LaunchAmberGlow(const float Alpha) noexcept            { return HexToLinearRGBA(Palette::kLaunchGlowHex, Alpha); }
 	[[nodiscard]] inline FLinearRGBA SlimPromptBacking(const float Alpha = 0.84f) noexcept  { return HexToLinearRGBA(Palette::kSmokedWalnutHex, Alpha); }
 	[[nodiscard]] inline FLinearRGBA SlimKeycapBrass(const float Alpha = 0.96f) noexcept    { return HexToLinearRGBA(Palette::kWarmBronzeSelHex, Alpha); }
+	[[nodiscard]] inline FLinearRGBA SpireCapsuleUmber(const float Alpha = 1.0f) noexcept   { return HexToLinearRGBA(Palette::kSpireCapsuleUmberHex, Alpha); }
+	[[nodiscard]] inline FLinearRGBA SpireLeverTrackCavity(const float Alpha = kSpireLeverTrackAlpha) noexcept { return HexToLinearRGBA(Palette::kDarkShadowHex, Alpha); }
 
 	// Text shadow hierarchy
 	inline constexpr FShadowSpec kShadowSubtle{1.0f, 1.0f, {0.0f, 0.0f, 0.0f, 0.88f}};
 	inline constexpr FShadowSpec kShadowHeading{1.5f, 1.5f, {0.0f, 0.0f, 0.0f, 0.92f}};
 	inline constexpr FShadowSpec kShadowHero{2.0f, 2.0f, {0.0f, 0.0f, 0.0f, 0.95f}};
 } // namespace Tokens
+
+namespace SpireLeverPlaque
+{
+	struct FRect
+	{
+		float Left = 0.0f;
+		float Top = 0.0f;
+		float Width = 0.0f;
+		float Height = 0.0f;
+	};
+
+	// Verified CanvasPanel_30 geometry inside BPW_SpaceElevator_C:
+	//   mBG: [606..1170] x [0..717.75]
+	//   BPW_SpaceEleavtorPhaseScreen: [632.19..1144.19] x [19..271]
+	//   mLever: [634..875] x [288.8..715.0] (center X=754.5, Y=501.9)
+	//   mLeverSlider: [678..833] x [361..652] (center X=755.5, Y=506.5)
+	//   mLeverScreen: [875..926.76] x [387..618.96]
+	inline constexpr FRect kPlaque     { 634.0f, 296.0f, 238.0f, 408.0f }; // [634..872] x [296..704]
+	inline constexpr FRect kTrack      { 738.0f, 352.0f,  32.0f, 304.0f }; // [738..770] x [352..656]
+	inline constexpr FRect kRailLeft   { 736.0f, 352.0f,   2.0f, 304.0f }; // [736..738] x [352..656]
+	inline constexpr FRect kRailRight  { 770.0f, 352.0f,   2.0f, 304.0f }; // [770..772] x [352..656]
+	inline constexpr FRect kStopTop    { 718.0f, 346.0f,  72.0f,   6.0f }; // [718..790] x [346..352]
+	inline constexpr FRect kStopBottom { 718.0f, 656.0f,  72.0f,   6.0f }; // [718..790] x [656..662]
+
+	inline constexpr int32_t kBackdropZOrder = -4;
+	inline constexpr int32_t kConsoleBgZOrder = -3;
+	inline constexpr int32_t kPlaqueZOrder = -2;
+	inline constexpr int32_t kTrackDetailZOrder = -1;
+} // namespace SpireLeverPlaque
 
 enum class EFFUIWidgetRole : uint8_t
 {
@@ -348,12 +385,31 @@ enum class EFFUIWidgetRole : uint8_t
 }
 
 /**
+ * Returns true ONLY for Widget_InputBox_C (located under /Interface/UI/Menu/) when reused
+ * inside an eligible in-game FactoryGame screen (e.g. BPW_VehiclePathManager::mSearch).
+ * Callers MUST still verify every enclosing ancestor (Depth >= 1) is an eligible in-game
+ * FactoryGame widget so Main/Pause/Options/SessionSettings menus remain 100% untouched.
+ */
+[[nodiscard]] inline bool IsInGameEmbeddedInputBox(
+	std::string_view PackagePath,
+	std::string_view ClassName) noexcept
+{
+	return IsVanillaFactoryGamePackage(PackagePath)
+		&& ContainsCaseInsensitive(ClassName, "Widget_InputBox");
+}
+
+/**
  * Returns true ONLY for verified static panel/chassis UI materials that carry no animation
  * or gameplay readout and can be safely replaced with 9-slice Steampunk wood brushes
  * (while snapshotting the original UMaterialInterface* for lossless OFF restore).
- * All dynamic/functional shaders (MM_UI_InventorySlot, Radial_Circle_Material,
- * MM_UI_CompassLine, Material_UI_MapFog, MM_UI_OverclockingSlider, MM_UI_FilledGraph,
- * MM_UI_FluidOrb, MM_UI_AOClock_*, MM_UI_MAMResearching, etc.) return false.
+ * Includes MM_UI_Manufacturer_BG_{Smelter,Hadron,QuantumEncoder}: verified MD_UI /
+ * BLEND_Translucent static chassis textures carrying only an IsProducing scalar (no time,
+ * panner, or readout nodes; UImage::GetDynamicMaterial() returns nullptr cleanly on a
+ * UTexture2D brush, matching Constructor/Assembler/Refinery/Blender).
+ * All dynamic/functional shaders (MM_UI_InventorySlot, MM_UI_CostSlotProgressBar,
+ * MM_UI_AOClock_SlotBG, MM_UI_AOClock_Cable, MM_UI_OverclockingSlider, MI_UI_FluxPowerBar,
+ * Radial_Circle_Material, MM_UI_CompassLine, Material_UI_MapFog, MM_UI_FilledGraph,
+ * MM_UI_FluidOrb, MM_UI_MAMResearching, etc.) return false.
  */
 [[nodiscard]] inline bool IsReplaceableStaticChassisMaterial(std::string_view ResourceName) noexcept
 {
@@ -361,14 +417,18 @@ enum class EFFUIWidgetRole : uint8_t
 	{
 		return false;
 	}
-	static constexpr std::array<std::string_view, 16> kStaticChassisMaterials = {
+	static constexpr std::array<std::string_view, 20> kStaticChassisMaterials = {
 		"MM_UI_CraftBench_CraftPanel",
 		"MM_UI_PlayerStorageBG",
 		"MI_UI_ManufacturerBG",
+		"MM_UI_Manufacturer_BG_Smelter",
+		"MM_UI_Manufacturer_BG_Hadron",
+		"MM_UI_Manufacturer_BG_QuantumEncoder",
 		"MI_UI_GeneratorBG",
 		"MI_UI_HUBBG",
 		"MI_UI_SinkBG",
 		"MI_UI_BGDronePort",
+		"MI_UI_TruckStBG",
 		"MI_UI_TruckStFluidBG",
 		"MI_UI_BGFreightCarFluid",
 		"MI_UI_BGPipeInspector",
@@ -416,11 +476,18 @@ enum class EFFUIWidgetRole : uint8_t
 	{
 		return true;
 	}
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_DockingStation")
+		&& ContainsCaseInsensitive(WidgetName, "mStationBG"))
+	{
+		return true;
+	}
 	if (ContainsCaseInsensitive(ResourceName, "TXUI_VehicleStorageBG")
 		|| ContainsCaseInsensitive(ResourceName, "TXUI_VehicleFluidStorageBG")
 		|| ContainsCaseInsensitive(ResourceName, "TXUI_ManualManufacturing_WorkshopBG")
 		|| ContainsCaseInsensitive(ResourceName, "TXUI_ManualManufacturing_CraftbenchBG")
-		|| ContainsCaseInsensitive(ResourceName, "TXUI_Manufacturer_BG_"))
+		|| ContainsCaseInsensitive(ResourceName, "TXUI_Manufacturer_BG_")
+		|| ContainsCaseInsensitive(ResourceName, "MI_UI_TruckStBG")
+		|| ContainsCaseInsensitive(ResourceName, "MI_UI_TruckStFluidBG"))
 	{
 		return true;
 	}
@@ -616,9 +683,71 @@ enum class EFFUIWidgetRole : uint8_t
 		return true;
 	}
 	if ((ContainsCaseInsensitive(OuterClassName, "Widget_Manufacturing")
-			&& EqualsIgnoreCase(WidgetName, "mFrameBG"))
+			&& !ContainsCaseInsensitive(OuterClassName, "Widget_ManufacturingButton")
+			&& (EqualsIgnoreCase(WidgetName, "mFrameBG")
+				|| EqualsIgnoreCase(WidgetName, "Image_0")
+				|| EqualsIgnoreCase(WidgetName, "Image_1")))
 		|| (ContainsCaseInsensitive(OuterClassName, "Widget_Map")
-			&& EqualsIgnoreCase(WidgetName, "Background")))
+			&& EqualsIgnoreCase(WidgetName, "Background"))
+		|| ((ContainsCaseInsensitive(OuterClassName, "BPW_ProductionDisplayModule_Input_Generator")
+				|| ContainsCaseInsensitive(OuterClassName, "BPW_ProductionDisplay_Generator"))
+			&& EqualsIgnoreCase(WidgetName, "mBackground")))
+	{
+		return true;
+	}
+	return false;
+}
+
+/**
+ * Returns true for full-container / floating-card backings whose Brush.ImageSize defaults
+ * to (32, 32) at NativeConstruct inside Overlay/SizeBox slots (so CachedGeometry is (0, 0)
+ * until Slate arranges the widget or its tab becomes active) and should defer to the
+ * one-shot post-layout retry instead of being permanently rejected by the small-card guard.
+ */
+[[nodiscard]] inline bool IsPostLayoutRetryContainerWidget(
+	std::string_view WidgetName,
+	std::string_view OuterClassName) noexcept
+{
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_Map")
+		&& EqualsIgnoreCase(WidgetName, "Background"))
+	{
+		return true;
+	}
+	if (ContainsCaseInsensitive(OuterClassName, "BPW_VehiclePathInfo")
+		&& EqualsIgnoreCase(WidgetName, "Border_0"))
+	{
+		return true;
+	}
+	if ((ContainsCaseInsensitive(OuterClassName, "BPW_ProductionDisplayModule_Input_Generator")
+			|| ContainsCaseInsensitive(OuterClassName, "BPW_ProductionDisplay_Generator"))
+		&& EqualsIgnoreCase(WidgetName, "mBackground"))
+	{
+		return true;
+	}
+	return false;
+}
+
+/**
+ * Returns true ONLY for explicit compact window-chrome bars and slot/switch housings
+ * whose intentional vanilla dimensions (<112x56) should bypass the generic large-card
+ * size guard without opening the guard to HUD prompts or badges.
+ */
+[[nodiscard]] inline bool IsExplicitSmallChromeOrSlotBackingWidget(
+	std::string_view WidgetName,
+	std::string_view OuterClassName) noexcept
+{
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_Window_DarkMode")
+		&& EqualsIgnoreCase(WidgetName, "mBottomBar"))
+	{
+		return true;
+	}
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_PlayerInventoryAddon")
+		&& EqualsIgnoreCase(WidgetName, "mTrashBG"))
+	{
+		return true;
+	}
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_StandbyButton")
+		&& EqualsIgnoreCase(WidgetName, "StandbyButtonBorder"))
 	{
 		return true;
 	}
@@ -628,7 +757,8 @@ enum class EFFUIWidgetRole : uint8_t
 /**
  * Universal size/role guard: blocks large brass-framed card/panel brushes on small
  * prompt/hint/keybind/badge/HUD widgets while allowing full menu window frames,
- * verified static chassis materials, and full-container backings.
+ * verified static chassis materials, explicit compact chrome/slot housings, and
+ * full-container backings.
  */
 [[nodiscard]] inline bool ShouldBlockLargeCardBrushForLayout(
 	EFFUIWidgetRole Role,
@@ -649,6 +779,10 @@ enum class EFFUIWidgetRole : uint8_t
 		|| ContainsCaseInsensitive(OuterClassName, "Widget_Hotbar"))
 	{
 		return true;
+	}
+	if (IsExplicitSmallChromeOrSlotBackingWidget(WidgetName, OuterClassName))
+	{
+		return false;
 	}
 	if (bIsReplaceableStaticChassis || bFillsFixedParentContainer)
 	{
@@ -730,8 +864,19 @@ enum class EFFUIWidgetRole : uint8_t
 	return false;
 }
 
-[[nodiscard]] inline FLinearRGBA EnforceLegibleTextColorOnWood(
-	const float R, const float G, const float B, const float A, const bool bIsLockedHint) noexcept
+/**
+ * Evaluates text color legibility against the ACTUAL linear backing luminance
+ * (light parchment/un-themed white screen vs. dark wood) rather than blindly assuming
+ * dark wood. When bPreserveWarmAccents is true (URichTextBlock style rows & semantic
+ * counters), warm amber/orange tags stay warm, arcane purple tags lift along their hue,
+ * and dark neutral grey rows map to MutedParchment on dark wood.
+ */
+[[nodiscard]] inline FLinearRGBA EnforceLegibleTextColorForBacking(
+	const float R, const float G, const float B, const float A,
+	const float BackingLuminance,
+	const bool bIsLockedHint,
+	const bool bPreserveWarmAccents = false,
+	const float SubordinateGreyAlpha = 1.0f) noexcept
 {
 	// Strict zero-opacity guard: NEVER reveal intentionally hidden/faded-out text.
 	if (A <= Tokens::kZeroOpacityThreshold)
@@ -740,6 +885,33 @@ enum class EFFUIWidgetRole : uint8_t
 	}
 
 	const float Luma = 0.2126f * R + 0.7152f * G + 0.0722f * B;
+	const float MaxC = (R > G) ? ((R > B) ? R : B) : ((G > B) ? G : B);
+	const float MinC = (R < G) ? ((R < B) ? R : B) : ((G < B) ? G : B);
+	const float Chroma = MaxC - MinC;
+
+	// Light backing (parchment inset or un-themed white TXUI_Screen / ProductionDisplay_White)
+	if (BackingLuminance >= Tokens::kLightBackingLuminanceThreshold)
+	{
+		if (bIsLockedHint)
+		{
+			if (Luma > 0.38f)
+			{
+				return HexToLinearRGBA(0x4A3828u, (A < 0.85f) ? 0.88f : A);
+			}
+			return FLinearRGBA{R, G, B, A};
+		}
+		if (Chroma >= 0.09f && Luma <= 0.42f)
+		{
+			return FLinearRGBA{R, G, B, A};
+		}
+		if (Luma > 0.32f || Chroma < 0.09f)
+		{
+			return Tokens::TextBodyOnParchment(A);
+		}
+		return FLinearRGBA{R, G, B, A};
+	}
+
+	// Dark backing (Mahogany / SidebarWalnut / AgedOak)
 	if (bIsLockedHint)
 	{
 		if (Luma < 0.42f || A < 0.80f)
@@ -748,6 +920,32 @@ enum class EFFUIWidgetRole : uint8_t
 		}
 		return FLinearRGBA{R, G, B, (A < 0.85f) ? 0.90f : A};
 	}
+
+	if (bPreserveWarmAccents)
+	{
+		// Preserve warm amber/orange rate numbers (e.g. FontStyle_PerMinuteText::OrangeSmall #E59344)
+		if (R > 0.55f && G > 0.14f && G < 0.55f && B < 0.18f && (R - B) > 0.40f)
+		{
+			return FLinearRGBA{R, G, B, (A < 0.92f) ? 0.92f : A};
+		}
+		// Lift dark arcane violet/purple (e.g. Somersloop #9F6D9F) proportionally along its hue
+		if (R > 0.25f && B > 0.25f && G < R * 0.70f && G < B * 0.70f && Luma < 0.40f)
+		{
+			const float SafeLuma = (Luma > 0.05f) ? Luma : 0.05f;
+			const float Scale = 0.42f / SafeLuma;
+			const float OutR = (R * Scale > 1.0f) ? 1.0f : (R * Scale);
+			const float OutG = (G * Scale > 1.0f) ? 1.0f : (G * Scale);
+			const float OutB = (B * Scale > 1.0f) ? 1.0f : (B * Scale);
+			return FLinearRGBA{OutR, OutG, OutB, (A < 0.95f) ? 0.95f : A};
+		}
+		// Keep dark neutral secondary/inactive labels (e.g. GreySmall "per minute" or
+		// inactive Spire stepper Grey* rows) subordinate yet legible.
+		if (Chroma < 0.09f && Luma < 0.35f)
+		{
+			return Tokens::TextMutedOnWood(SubordinateGreyAlpha);
+		}
+	}
+
 	// Active/standard text on dark wood: lift dark text, low-opacity text, neutral greys/whites,
 	// and harsh FICSIT orange (#FA9549) to Ivory Gold; preserve chromatic high-luma semantic colors.
 	if (Luma < 0.35f || (A < 0.75f && A > Tokens::kZeroOpacityThreshold) || IsNeutralGreyOrHarshOrangeOrWhite(R, G, B, A))
@@ -755,6 +953,22 @@ enum class EFFUIWidgetRole : uint8_t
 		return Tokens::TextBodyOnWood();
 	}
 	return FLinearRGBA{R, G, B, (A > Tokens::kZeroOpacityThreshold && A < 0.90f) ? 0.90f : A};
+}
+
+[[nodiscard]] inline FLinearRGBA EnforceLegibleTextColorOnWood(
+	const float R, const float G, const float B, const float A, const bool bIsLockedHint) noexcept
+{
+	return EnforceLegibleTextColorForBacking(R, G, B, A, 0.04f, bIsLockedHint, false);
+}
+
+[[nodiscard]] inline bool IsSpireStepperRichTextWidget(
+	std::string_view WidgetName,
+	std::string_view OuterClassName) noexcept
+{
+	return ContainsCaseInsensitive(OuterClassName, "SpaceElevator")
+		&& (EqualsIgnoreCase(WidgetName, "mLoadText")
+			|| EqualsIgnoreCase(WidgetName, "mSealText")
+			|| EqualsIgnoreCase(WidgetName, "mSendText"));
 }
 
 [[nodiscard]] inline std::string_view TrimAsciiWhitespace(std::string_view Input) noexcept
@@ -1027,6 +1241,7 @@ enum class EFFUIWidgetRole : uint8_t
 		|| ContainsCaseInsensitive(WidgetName, "SplitLine")
 		|| ContainsCaseInsensitive(WidgetName, "HorizontalLine")
 		|| EqualsIgnoreCase(WidgetName, "div")
+		|| EqualsIgnoreCase(WidgetName, "mDiv")
 		|| (WidgetName.size() > 4 && EqualsIgnoreCase(WidgetName.substr(0, 4), "div_"))
 		|| ContainsCaseInsensitive(WidgetName, "mNameDiv");
 }
@@ -1069,6 +1284,15 @@ enum class EFFUIWidgetRole : uint8_t
 		return EFFUIWidgetRole::Preserve;
 	}
 
+	// Widget_AutoScrollingContainer wraps tab titles (Widget_SlidingTabs_Button) and
+	// shop card titles (BPW_ResourceSinkShop_Item) inside an invisible UButton
+	// (BackgroundColor.A == 0). Preserve it untouched so it never gets turned into an
+	// opaque BrushBtnNormal box that crowds icons or clips wrapped text.
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_AutoScrollingContainer"))
+	{
+		return EFFUIWidgetRole::Preserve;
+	}
+
 	if (IsDividerWidgetName(WidgetName))
 	{
 		return EFFUIWidgetRole::DividerBrass;
@@ -1086,6 +1310,51 @@ enum class EFFUIWidgetRole : uint8_t
 		{
 			return EFFUIWidgetRole::PanelSidebarWalnut;
 		}
+	}
+
+	// Manufacturer INPUT/OUTPUT recipe panels (TXUI_Screen): theme as recessed walnut/brass
+	// inset panels so they match the mahogany chassis and contrast cleanly behind light text.
+	if ((EqualsIgnoreCase(WidgetName, "Image_0") || EqualsIgnoreCase(WidgetName, "Image_1"))
+		&& ContainsCaseInsensitive(OuterClassName, "Widget_Manufacturing")
+		&& !ContainsCaseInsensitive(OuterClassName, "Widget_ManufacturingButton"))
+	{
+		return EFFUIWidgetRole::PanelSidebarWalnut;
+	}
+
+	// Window chrome bars: bottom bar matches mahogany frame; header bar uses rivet-free
+	// dark walnut (TabInactive) so no brass rivet sits behind Tab 0 ("Select Recipe").
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_Window_DarkMode"))
+	{
+		if (EqualsIgnoreCase(WidgetName, "mBottomBar"))
+		{
+			return EFFUIWidgetRole::PanelMahogany;
+		}
+		if (EqualsIgnoreCase(WidgetName, "mHeaderBG"))
+		{
+			return EFFUIWidgetRole::TabInactive;
+		}
+	}
+
+	// Guild Shop 100px header backdrop: use dark walnut/brass PanelSidebarWalnut instead of
+	// HeaderBrassPlaque so no mid-height side rivet or thick 25% border collides with the
+	// FANTIS GUILD crest (Left=20, Top=20) and sub-label (Left=20, Top=52).
+	if (ContainsCaseInsensitive(OuterClassName, "BPW_ResourceSinkShop")
+		&& !ContainsCaseInsensitive(OuterClassName, "ResourceSinkShop_Item")
+		&& EqualsIgnoreCase(WidgetName, "mHeaderBG"))
+	{
+		return EFFUIWidgetRole::PanelSidebarWalnut;
+	}
+
+	// Explicit dark walnut/brass slot and switch housings (keeps TrashIcon & switch art intact).
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_PlayerInventoryAddon")
+		&& EqualsIgnoreCase(WidgetName, "mTrashBG"))
+	{
+		return EFFUIWidgetRole::PanelSidebarWalnut;
+	}
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_StandbyButton")
+		&& EqualsIgnoreCase(WidgetName, "StandbyButtonBorder"))
+	{
+		return EFFUIWidgetRole::PanelSidebarWalnut;
 	}
 
 	if (!IsExplicitChromeImage(WidgetName, ResourceName))
@@ -1161,6 +1430,13 @@ enum class EFFUIWidgetRole : uint8_t
 		return EFFUIWidgetRole::KeepCourierCrest;
 	}
 
+	if (ContainsCaseInsensitive(OuterClassName, "PowerCircuitGraph")
+		&& (EqualsIgnoreCase(WidgetName, "mGraphFrame")
+			|| EqualsIgnoreCase(WidgetName, "mWhiteBG")))
+	{
+		return EFFUIWidgetRole::Preserve;
+	}
+
 	if (ContainsCaseInsensitive(OuterClassName, "PowerCircuit")
 		|| ContainsCaseInsensitive(OuterClassName, "PowerStorage")
 		|| ContainsCaseInsensitive(OuterClassName, "PowerPole")
@@ -1183,6 +1459,7 @@ enum class EFFUIWidgetRole : uint8_t
 
 	if (ContainsCaseInsensitive(OuterClassName, "Subcategory")
 		|| ContainsCaseInsensitive(OuterClassName, "SubCategory")
+		|| ContainsCaseInsensitive(OuterClassName, "BPW_TrainMenuLabel")
 		|| ContainsCaseInsensitive(WidgetName, "SubHeader"))
 	{
 		return EFFUIWidgetRole::SubHeaderBrassBar;
@@ -1232,8 +1509,27 @@ enum class EFFUIWidgetRole : uint8_t
 		return EFFUIWidgetRole::PanelSidebarWalnut;
 	}
 
+	if (ContainsCaseInsensitive(OuterClassName, "BPW_VehiclePathInfo")
+		&& EqualsIgnoreCase(WidgetName, "Border_0"))
+	{
+		return EFFUIWidgetRole::PanelSidebarWalnut;
+	}
+
 	if (ContainsCaseInsensitive(OuterClassName, "Widget_Manufacturing")
 		&& EqualsIgnoreCase(WidgetName, "mFrameBG"))
+	{
+		return EFFUIWidgetRole::PanelSidebarWalnut;
+	}
+
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_Fusebox")
+		&& EqualsIgnoreCase(WidgetName, "SwitchBackground"))
+	{
+		return EFFUIWidgetRole::PanelSidebarWalnut;
+	}
+
+	if ((ContainsCaseInsensitive(OuterClassName, "BPW_ProductionDisplayModule_Input_Generator")
+			|| ContainsCaseInsensitive(OuterClassName, "BPW_ProductionDisplay_Generator"))
+		&& EqualsIgnoreCase(WidgetName, "mBackground"))
 	{
 		return EFFUIWidgetRole::PanelSidebarWalnut;
 	}
@@ -1250,6 +1546,15 @@ enum class EFFUIWidgetRole : uint8_t
 	std::string_view ResourceName) noexcept
 {
 	if (ShouldPreserveOriginalImage(WidgetName, ResourceName, OuterClassName))
+	{
+		return EFFUIWidgetRole::Preserve;
+	}
+
+	// Widget_AutoScrollingContainer wraps tab titles (Widget_SlidingTabs_Button) and
+	// shop card titles (BPW_ResourceSinkShop_Item) inside an invisible UButton
+	// (BackgroundColor.A == 0). Preserve it untouched so it never gets turned into an
+	// opaque BrushBtnNormal box that crowds icons or clips wrapped text.
+	if (ContainsCaseInsensitive(OuterClassName, "Widget_AutoScrollingContainer"))
 	{
 		return EFFUIWidgetRole::Preserve;
 	}
@@ -1332,7 +1637,8 @@ enum class EFFUIWidgetRole : uint8_t
 	}
 
 	if (ContainsCaseInsensitive(WidgetName, "ProgressBar")
-		|| ContainsCaseInsensitive(OuterClassName, "ProgressBar"))
+		|| ContainsCaseInsensitive(OuterClassName, "ProgressBar")
+		|| EqualsIgnoreCase(WidgetName, "mProgress"))
 	{
 		return IsSteamOrThermalContext(WidgetName, OuterClassName)
 			? EFFUIWidgetRole::ProgressEmber
@@ -1361,6 +1667,7 @@ enum class EFFUIWidgetRole : uint8_t
 
 	if (ContainsCaseInsensitive(OuterClassName, "Subcategory")
 		|| ContainsCaseInsensitive(OuterClassName, "SubCategory")
+		|| ContainsCaseInsensitive(OuterClassName, "BPW_TrainMenuLabel")
 		|| ContainsCaseInsensitive(WidgetName, "SubHeader"))
 	{
 		return EFFUIWidgetRole::SubHeaderBrassBar;
@@ -1420,6 +1727,12 @@ enum class EFFUIWidgetRole : uint8_t
 
 	if (ContainsCaseInsensitive(OuterClassName, "Widget_Map")
 		&& EqualsIgnoreCase(WidgetName, "Background"))
+	{
+		return EFFUIWidgetRole::PanelSidebarWalnut;
+	}
+
+	if (ContainsCaseInsensitive(OuterClassName, "BPW_VehiclePathInfo")
+		&& EqualsIgnoreCase(WidgetName, "Border_0"))
 	{
 		return EFFUIWidgetRole::PanelSidebarWalnut;
 	}

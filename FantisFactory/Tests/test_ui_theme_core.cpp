@@ -103,6 +103,27 @@ void TestContrastAndHeaders()
 	const FLinearRGBA FromAether = EnforceLegibleTextColorOnWood(Aether.R, Aether.G, Aether.B, 1.0f, false);
 	assert(std::fabs(FromAether.B - Aether.B) < 1e-4f && FromAether.R < 0.1f);
 
+	// Backing-luminance-aware contrast: light screen/parchment keeps dark ink, dark wood lifts & preserves accents
+	const FLinearRGBA Sepia = HexToLinearRGBA(Palette::kSepiaInkHex, 1.0f);
+	const FLinearRGBA Muted = HexToLinearRGBA(Palette::kMutedParchmentHex, 1.0f);
+	const FLinearRGBA GreyOnLight = EnforceLegibleTextColorForBacking(0.095f, 0.095f, 0.095f, 1.0f, 0.85f, false, false);
+	assert(std::fabs(GreyOnLight.R - Sepia.R) < 1e-4f && std::fabs(GreyOnLight.G - Sepia.G) < 1e-4f);
+	const FLinearRGBA WhiteOnLight = EnforceLegibleTextColorForBacking(1.0f, 1.0f, 1.0f, 1.0f, 0.85f, false, false);
+	assert(std::fabs(WhiteOnLight.R - Sepia.R) < 1e-4f && std::fabs(WhiteOnLight.B - Sepia.B) < 1e-4f);
+	const FLinearRGBA AmberOnLight = EnforceLegibleTextColorForBacking(0.783538f, 0.291771f, 0.057805f, 1.0f, 0.85f, false, true);
+	assert(std::fabs(AmberOnLight.R - 0.783538f) < 1e-4f && std::fabs(AmberOnLight.G - 0.291771f) < 1e-4f);
+	const FLinearRGBA AmberOnDark = EnforceLegibleTextColorForBacking(0.783538f, 0.291771f, 0.057805f, 1.0f, 0.04f, false, true);
+	assert(std::fabs(AmberOnDark.R - 0.783538f) < 1e-4f && std::fabs(AmberOnDark.B - 0.057805f) < 1e-4f);
+	const FLinearRGBA GreyRichOnDark = EnforceLegibleTextColorForBacking(0.132868f, 0.132868f, 0.135633f, 1.0f, 0.04f, false, true);
+	assert(std::fabs(GreyRichOnDark.R - Muted.R) < 1e-4f && std::fabs(GreyRichOnDark.G - Muted.G) < 1e-4f);
+	const FLinearRGBA PurpleRichOnDark = EnforceLegibleTextColorForBacking(0.346704f, 0.152926f, 0.346704f, 1.0f, 0.04f, false, true);
+	const float PurpleLuma = 0.2126f * PurpleRichOnDark.R + 0.7152f * PurpleRichOnDark.G + 0.0722f * PurpleRichOnDark.B;
+	assert(PurpleRichOnDark.R > PurpleRichOnDark.G && PurpleRichOnDark.B > PurpleRichOnDark.G && PurpleLuma >= 0.38f);
+	const FLinearRGBA WhiteRichOnDark = EnforceLegibleTextColorForBacking(1.0f, 1.0f, 1.0f, 1.0f, 0.04f, false, true);
+	assert(std::fabs(WhiteRichOnDark.R - Ivory.R) < 1e-4f && std::fabs(WhiteRichOnDark.G - Ivory.G) < 1e-4f);
+	const FLinearRGBA HiddenOnLight = EnforceLegibleTextColorForBacking(1.0f, 1.0f, 1.0f, 0.03f, 0.85f, false, true);
+	assert(std::fabs(HiddenOnLight.A - 0.03f) < 1e-6f);
+
 	// Header normalization prevents truncation and removes FICSIT labels
 	assert(NormalizeFantasyHeaderText("PROJECT ASSEMBLY") == "THE GREAT WORK");
 	assert(NormalizeFantasyHeaderText("Project Assembly") == "The Great Work");
@@ -436,12 +457,15 @@ void TestExclusionsAndGuards()
 	assert(Tokens::kShadowHeading.OffsetX >= Tokens::kShadowSubtle.OffsetX);
 	assert(Tokens::kLightBarTintAlpha > 0.0f && Tokens::kLightBarTintAlpha <= 0.25f);
 	assert(Tokens::kGlowingButtonGlowAlpha > 0.0f && Tokens::kGlowingButtonGlowAlpha <= 0.25f);
-	assert(Tokens::kContentBackingAlpha >= 0.85f && Tokens::kAltContentBackingAlpha >= 0.85f);
+	assert(Tokens::kContentBackingAlpha == 1.0f && Tokens::kAltContentBackingAlpha == 1.0f);
 
 	// Menu-wide static chassis material allowlist vs. animated/functional shader preservation
 	assert(IsReplaceableStaticChassisMaterial("MM_UI_CraftBench_CraftPanel"));
 	assert(IsReplaceableStaticChassisMaterial("MM_UI_PlayerStorageBG"));
 	assert(IsReplaceableStaticChassisMaterial("MI_UI_ManufacturerBG"));
+	assert(IsReplaceableStaticChassisMaterial("MM_UI_Manufacturer_BG_Smelter"));
+	assert(IsReplaceableStaticChassisMaterial("MM_UI_Manufacturer_BG_Hadron"));
+	assert(IsReplaceableStaticChassisMaterial("MM_UI_Manufacturer_BG_QuantumEncoder"));
 	assert(IsReplaceableStaticChassisMaterial("MI_UI_GeneratorBG"));
 	assert(IsReplaceableStaticChassisMaterial("MI_UI_HUBBG"));
 	assert(IsReplaceableStaticChassisMaterial("MI_UI_SinkBG"));
@@ -455,6 +479,9 @@ void TestExclusionsAndGuards()
 	assert(!IsReplaceableStaticChassisMaterial("MM_UI_BGGrayscale_NineSlice"));
 	assert(!IsReplaceableStaticChassisMaterial("MI_UI_ManufacturerBG_Dynamic"));
 	assert(!IsReplaceableStaticChassisMaterial("MM_UI_InventorySlot"));
+	assert(!IsReplaceableStaticChassisMaterial("MM_UI_CostSlotProgressBar"));
+	assert(!IsReplaceableStaticChassisMaterial("MM_UI_AOClock_SlotBG"));
+	assert(!IsReplaceableStaticChassisMaterial("MI_UI_FluxPowerBar"));
 	assert(!IsReplaceableStaticChassisMaterial("Radial_Circle_Material"));
 	assert(!IsReplaceableStaticChassisMaterial("MM_UI_CompassLine"));
 	assert(!IsReplaceableStaticChassisMaterial("Material_UI_MapFog"));
@@ -568,6 +595,193 @@ void TestExclusionsAndGuards()
 	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelAgedOak, 0.0, 0.0, false, false, "Image_0", "Widget_Window_AlternateContentBackground_DarkMode_C"));
 	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelSidebarWalnut, 32.0, 32.0, true, false, "mFrameBG", "Widget_Manufacturing_C"));
 	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::BannerWarningParchment, 16.0, 16.0, false, false, "mWarningBG", "Widget_SmallManufacturingScreen_C"));
+
+	// Manufacturer INPUT/OUTPUT recipe panels, window bottom/header bars, trash slot, and standby housing
+	assert(ClassifyImageRole("Image_0", "Widget_Manufacturing_C", "TXUI_Screen") == EFFUIWidgetRole::PanelSidebarWalnut);
+	assert(ClassifyImageRole("Image_1", "Widget_Manufacturing_C", "TXUI_Screen") == EFFUIWidgetRole::PanelSidebarWalnut);
+	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelSidebarWalnut, 64.0, 64.0, false, false, "Image_0", "Widget_Manufacturing_C"));
+	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelSidebarWalnut, 64.0, 64.0, false, false, "Image_1", "Widget_Manufacturing_C"));
+	assert(ClassifyImageRole("mBottomBar", "Widget_Window_DarkMode_C", "") == EFFUIWidgetRole::PanelMahogany);
+	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelMahogany, 32.0, 15.0, false, false, "mBottomBar", "Widget_Window_DarkMode_C"));
+	assert(ClassifyImageRole("mHeaderBG", "Widget_Window_DarkMode_C", "") == EFFUIWidgetRole::TabInactive);
+	assert(ClassifyImageRole("mTrashBG", "Widget_PlayerInventoryAddon_C", "") == EFFUIWidgetRole::PanelSidebarWalnut);
+	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelSidebarWalnut, 32.0, 32.0, false, false, "mTrashBG", "Widget_PlayerInventoryAddon_C"));
+	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelSidebarWalnut, 64.0, 64.0, false, false, "mTrashBG", "Widget_PlayerInventoryAddon_C"));
+	assert(ClassifyImageRole("StandbyButtonBorder", "Widget_StandbyButton_C", "ButtonBorder") == EFFUIWidgetRole::PanelSidebarWalnut);
+	assert(!ShouldBlockLargeCardBrushForLayout(EFFUIWidgetRole::PanelSidebarWalnut, 70.0, 50.0, false, false, "StandbyButtonBorder", "Widget_StandbyButton_C"));
+	assert(ClassifyImageRole("TrashIcon", "Widget_PlayerInventoryAddon_C", "Equipment_Trash_Slot") == EFFUIWidgetRole::Preserve);
+	assert(ClassifyImageRole("mIconObject", "BPW_BlackButton_C", "TXUI_Icon_Copy") == EFFUIWidgetRole::Preserve);
+
+	// AutoScrollingContainer invisible UButton must stay preserved; Guild Shop header uses rivet-free walnut
+	assert(ClassifyWidgetRole("mButton", "Widget_AutoScrollingContainer_C", "") == EFFUIWidgetRole::Preserve);
+	assert(ClassifyImageRole("mHeaderBG", "BPW_ResourceSinkShop_C", "") == EFFUIWidgetRole::PanelSidebarWalnut);
+
+	// Coach Depot (Widget_DockingStation_C), Vehicle Storage, and Vehicle Path rules
+	assert(IsReplaceableStaticChassisMaterial("MI_UI_TruckStBG"));
+	assert(IsReplaceableStaticChassisMaterial("MI_UI_TruckStFluidBG"));
+	assert(!IsReplaceableStaticChassisMaterial("Material_UI_MapFog"));
+	assert(!IsReplaceableStaticChassisMaterial("MM_UI_CompassLine"));
+	assert(!IsReplaceableStaticChassisMaterial("MI_UI_BlinkingWarning"));
+	assert(!IsReplaceableStaticChassisMaterial("MM_UI_InventorySlot"));
+
+	assert(IsDynamicChassisSwapImage("mStationBG", "Widget_DockingStation_C", "MI_UI_TruckStBG"));
+	assert(IsDynamicChassisSwapImage("mStationBG", "Widget_DockingStation_C", "MI_UI_TruckStFluidBG"));
+	assert(ClassifyImageRole("mStationBG", "Widget_DockingStation_C", "MI_UI_TruckStBG") == EFFUIWidgetRole::PanelMahogany);
+	assert(ClassifyImageRole("mIcon", "BPW_TruckStatus_C", "") == EFFUIWidgetRole::Preserve);
+
+	// Vehicle Path dividers, train/vehicle menu labels, floating path info card, and map backdrop retry
+	assert(IsDividerWidgetName("mDiv"));
+	assert(!IsDividerWidgetName("Individual"));
+	assert(ClassifyImageRole("mDiv", "BPW_VehiclePathManager_C", "") == EFFUIWidgetRole::DividerBrass);
+	assert(ClassifyWidgetRole("mButton", "BPW_TrainMenuLabel_C", "") == EFFUIWidgetRole::SubHeaderBrassBar);
+	assert(ClassifyWidgetRole("mTextObject", "BPW_TrainMenuLabel_C", "") == EFFUIWidgetRole::SubHeaderBrassBar);
+	assert(ClassifyWidgetRole("Border_0", "BPW_VehiclePathInfo_C", "") == EFFUIWidgetRole::PanelSidebarWalnut);
+	assert(IsPostLayoutRetryContainerWidget("Background", "Widget_Map_C"));
+	assert(IsPostLayoutRetryContainerWidget("Border_0", "BPW_VehiclePathInfo_C"));
+	assert(!IsPostLayoutRetryContainerWidget("Background", "Widget_AutoButtonHint_C"));
+	assert(!IsPostLayoutRetryContainerWidget("Border_0", "Widget_Hint_C"));
+	assert(ClassifyImageRole("mMapCanvas", "BPW_MapAreaPainter_C", "") == EFFUIWidgetRole::Preserve);
+	assert(IsCompactHudOrHintWidgetClass("Widget_AutoButtonHint_C"));
+
+	// Embedded Widget_InputBox_C (e.g. BPW_VehiclePathManager::mSearch) stays excluded globally
+	// under /Interface/UI/Menu/ so Main/Pause/Options stay vanilla, while allowed strictly when
+	// embedded inside an eligible in-game FactoryGame screen.
+	assert(IsExcludedFromSteampunkTheme("/Game/FactoryGame/Interface/UI/Menu/Widget_InputBox", "Widget_InputBox_C"));
+	assert(IsInGameEmbeddedInputBox("/Game/FactoryGame/Interface/UI/Menu/Widget_InputBox", "Widget_InputBox_C"));
+	assert(!IsInGameEmbeddedInputBox("/FantisFactory/UI/Widget_InputBox", "Widget_InputBox_C"));
+	assert(!IsInGameEmbeddedInputBox("/Game/FactoryGame/Interface/UI/Menu/BP_MainMenuWidget", "BP_MainMenuWidget_C"));
+
+	// Dark-backing contrast for BPW_TruckStatus (#3F3F3F) & BPW_OnOffSwitch (#101010) while preserving warm amber (#E59344)
+	{
+		const FLinearRGBA TruckCharcoal = HexToLinearRGBA(0x3F3F3Fu, 1.0f);
+		const FLinearRGBA LiftedStatus = EnforceLegibleTextColorForBacking(
+			TruckCharcoal.R, TruckCharcoal.G, TruckCharcoal.B, TruckCharcoal.A, 0.04f, false, true);
+		const float LiftedStatusLuma = 0.2126f * LiftedStatus.R + 0.7152f * LiftedStatus.G + 0.0722f * LiftedStatus.B;
+		assert(LiftedStatusLuma > 0.35f);
+
+		const FLinearRGBA SwitchOffDark = HexToLinearRGBA(0x101010u, 1.0f);
+		const FLinearRGBA LiftedSwitchOff = EnforceLegibleTextColorForBacking(
+			SwitchOffDark.R, SwitchOffDark.G, SwitchOffDark.B, SwitchOffDark.A, 0.04f, false, false);
+		const float LiftedSwitchOffLuma = 0.2126f * LiftedSwitchOff.R + 0.7152f * LiftedSwitchOff.G + 0.0722f * LiftedSwitchOff.B;
+		assert(LiftedSwitchOffLuma > 0.50f);
+
+		const FLinearRGBA WarmAmber = HexToLinearRGBA(0xE59344u, 1.0f);
+		const FLinearRGBA PreservedAmber = EnforceLegibleTextColorForBacking(
+			WarmAmber.R, WarmAmber.G, WarmAmber.B, WarmAmber.A, 0.04f, false, true);
+		assert(std::fabs(PreservedAmber.R - WarmAmber.R) < 1e-4f);
+		assert(std::fabs(PreservedAmber.G - WarmAmber.G) < 1e-4f);
+		assert(std::fabs(PreservedAmber.B - WarmAmber.B) < 1e-4f);
+	}
+
+	// Spire of Ascension capsule umber tint, subordinate stepper Grey* alpha, and preserved shaders
+	{
+		const FLinearRGBA CapsuleUmber = Tokens::SpireCapsuleUmber();
+		const FLinearRGBA IvoryBody = Tokens::TextBodyOnWood();
+		assert(CapsuleUmber.R > CapsuleUmber.G && CapsuleUmber.G > CapsuleUmber.B);
+		assert(CapsuleUmber.R < IvoryBody.R && CapsuleUmber.G < IvoryBody.G && CapsuleUmber.B < IvoryBody.B);
+		assert(std::fabs(CapsuleUmber.A - 1.0f) < 1e-6f);
+
+		assert(Tokens::kSubordinateRichGreyAlpha >= 0.55f && Tokens::kSubordinateRichGreyAlpha <= 0.65f);
+
+		assert(IsSpireStepperRichTextWidget("mLoadText", "BPW_SpaceElevator_C"));
+		assert(IsSpireStepperRichTextWidget("mSealText", "BPW_SpaceElevator_C"));
+		assert(IsSpireStepperRichTextWidget("mSendText", "BPW_SpaceElevator_C"));
+		assert(!IsSpireStepperRichTextWidget("mPerMinText", "Widget_ManufacturingIOSlot_C"));
+		assert(!IsSpireStepperRichTextWidget("mName", "BPW_SpaceElevatorSlot_C"));
+		assert(!IsSpireStepperRichTextWidget("mLoadText", "Widget_Manufacturing_C"));
+
+		const FLinearRGBA MutedRef = HexToLinearRGBA(Palette::kMutedParchmentHex, Tokens::kSubordinateRichGreyAlpha);
+		const FLinearRGBA SubGrey = EnforceLegibleTextColorForBacking(
+			0.132868f, 0.132868f, 0.135633f, 1.0f, 0.04f, false, true, Tokens::kSubordinateRichGreyAlpha);
+		assert(std::fabs(SubGrey.R - MutedRef.R) < 1e-4f);
+		assert(std::fabs(SubGrey.G - MutedRef.G) < 1e-4f);
+		assert(std::fabs(SubGrey.B - MutedRef.B) < 1e-4f);
+		assert(std::fabs(SubGrey.A - Tokens::kSubordinateRichGreyAlpha) < 1e-4f);
+
+		const FLinearRGBA DefaultGrey = EnforceLegibleTextColorForBacking(
+			0.132868f, 0.132868f, 0.135633f, 1.0f, 0.04f, false, true);
+		assert(std::fabs(DefaultGrey.A - 1.0f) < 1e-4f);
+
+		const FLinearRGBA ActiveAmber = HexToLinearRGBA(0xE59344u, 1.0f);
+		const FLinearRGBA StepperAmber = EnforceLegibleTextColorForBacking(
+			ActiveAmber.R, ActiveAmber.G, ActiveAmber.B, ActiveAmber.A,
+			0.04f, false, true, Tokens::kSubordinateRichGreyAlpha);
+		assert(std::fabs(StepperAmber.R - ActiveAmber.R) < 1e-4f && std::fabs(StepperAmber.A - 1.0f) < 1e-4f);
+
+		const FLinearRGBA StepperWhite = EnforceLegibleTextColorForBacking(
+			1.0f, 1.0f, 1.0f, 1.0f, 0.04f, false, true, Tokens::kSubordinateRichGreyAlpha);
+		assert(std::fabs(StepperWhite.R - IvoryBody.R) < 1e-4f && std::fabs(StepperWhite.A - 1.0f) < 1e-4f);
+
+		assert(IsReplaceableStaticChassisMaterial("MI_UI_SpaceElevatorBG"));
+		assert(!IsReplaceableStaticChassisMaterial("MM_UI_SpaceElevatorCapsule"));
+		assert(!IsReplaceableStaticChassisMaterial("MM_UI_SpaceElevatorLever"));
+		assert(!IsReplaceableStaticChassisMaterial("MM_UI_SpaceElevatorLever_Screen"));
+		assert(!IsReplaceableStaticChassisMaterial("MM_UI_SpaceElevatorPhaseScreen"));
+		assert(!IsReplaceableStaticChassisMaterial("MM_UI_SpaceElevator_FinPartIcon"));
+		assert(!IsReplaceableStaticChassisMaterial("MM_UI_InventorySlot"));
+
+		// Spire mounted dispatch lever backing plaque geometry, ZOrder stacking, and recessed track cavity
+		const FLinearRGBA TrackCavity = Tokens::SpireLeverTrackCavity();
+		assert(TrackCavity.R < 0.02f && TrackCavity.G < 0.02f && TrackCavity.B < 0.02f);
+		assert(std::fabs(TrackCavity.A - Tokens::kSpireLeverTrackAlpha) < 1e-6f);
+
+		using namespace SpireLeverPlaque;
+		static_assert(kBackdropZOrder < kConsoleBgZOrder);
+		static_assert(kConsoleBgZOrder < kPlaqueZOrder);
+		static_assert(kPlaqueZOrder < kTrackDetailZOrder);
+		static_assert(kTrackDetailZOrder < 0);
+
+		// Plaque stays inside mBG ([606..1170] x [0..717.75]), below PhaseScreen (Y<=271), left of mLeverScreen (X>=875)
+		assert(kPlaque.Left >= 606.0f && (kPlaque.Left + kPlaque.Width) <= 1170.0f);
+		assert(kPlaque.Top > 271.0f && (kPlaque.Top + kPlaque.Height) <= 717.75f);
+		assert((kPlaque.Left + kPlaque.Width) < 875.0f);
+
+		auto IsInsidePlaque = [](const FRect& Inner) -> bool
+		{
+			return Inner.Left > kPlaque.Left
+				&& (Inner.Left + Inner.Width) < (kPlaque.Left + kPlaque.Width)
+				&& Inner.Top > kPlaque.Top
+				&& (Inner.Top + Inner.Height) < (kPlaque.Top + kPlaque.Height);
+		};
+		assert(IsInsidePlaque(kTrack));
+		assert(IsInsidePlaque(kRailLeft));
+		assert(IsInsidePlaque(kRailRight));
+		assert(IsInsidePlaque(kStopTop));
+		assert(IsInsidePlaque(kStopBottom));
+
+		// Recessed track encloses mLeverSlider travel [361..652], flanked by guide rails & capped by brass end-stops
+		assert(kTrack.Top <= 361.0f && (kTrack.Top + kTrack.Height) >= 652.0f);
+		assert(std::fabs((kRailLeft.Left + kRailLeft.Width) - kTrack.Left) < 1e-4f);
+		assert(std::fabs(kRailRight.Left - (kTrack.Left + kTrack.Width)) < 1e-4f);
+		assert(std::fabs((kStopTop.Top + kStopTop.Height) - kTrack.Top) < 1e-4f);
+		assert(std::fabs(kStopBottom.Top - (kTrack.Top + kTrack.Height)) < 1e-4f);
+	}
+
+	// Hearth Burner (Widget_Generator_C) thermal mProgress, post-layout display cards, Fusebox, and PowerCircuitGraph
+	{
+		assert(ClassifyWidgetRole("mProgress", "BPW_ProductionDisplay_Generator_C", "") == EFFUIWidgetRole::ProgressEmber);
+		assert(ClassifyWidgetRole("mProgress", "Widget_Generator_C", "") == EFFUIWidgetRole::ProgressEmber);
+		assert(ClassifyWidgetRole("mProgress", "Widget_Smelter_C", "") == EFFUIWidgetRole::ProgressEmber);
+		assert(ClassifyWidgetRole("mProgress", "BPW_ProductionDisplay_Manufacturer_C", "") == EFFUIWidgetRole::ProgressAether);
+
+		assert(ClassifyImageRole("Background", "Widget_Fusebox_C", "Fusebox_BG") == EFFUIWidgetRole::PanelMahogany);
+		assert(ClassifyImageRole("SwitchBackground", "Widget_Fusebox_C", "Fusebox_SwitchBackground") == EFFUIWidgetRole::PanelSidebarWalnut);
+		assert(ClassifyImageRole("OffLight", "Widget_Fusebox_C", "Fusebox_OffLight") == EFFUIWidgetRole::Preserve);
+		assert(ClassifyImageRole("OnLight", "Widget_Fusebox_C", "Fusebox_OnLight") == EFFUIWidgetRole::Preserve);
+		assert(ClassifyImageRole("ResetFuseIcon", "Widget_Fusebox_C", "Fusebox_IconReset") == EFFUIWidgetRole::Preserve);
+		assert(!IsReplaceableStaticChassisMaterial("MM_UI_FuseLever"));
+
+		assert(IsFullContainerBackingWidget("mBackground", "BPW_ProductionDisplayModule_Input_Generator_C"));
+		assert(IsFullContainerBackingWidget("mBackground", "BPW_ProductionDisplay_Generator_C"));
+		assert(IsPostLayoutRetryContainerWidget("mBackground", "BPW_ProductionDisplayModule_Input_Generator_C"));
+		assert(IsPostLayoutRetryContainerWidget("mBackground", "BPW_ProductionDisplay_Generator_C"));
+		assert(ClassifyImageRole("mBackground", "BPW_ProductionDisplayModule_Input_Generator_C", "TXUI_ProductionDisplay_White") == EFFUIWidgetRole::PanelSidebarWalnut);
+		assert(ClassifyImageRole("mBackground", "BPW_ProductionDisplay_Generator_C", "TXUI_ProductionDisplay_Black") == EFFUIWidgetRole::PanelSidebarWalnut);
+
+		assert(ClassifyImageRole("mGraphFrame", "Widget_PowerCircuitGraph_C", "TXUI_Screen_Frame") == EFFUIWidgetRole::Preserve);
+		assert(ClassifyImageRole("mWhiteBG", "Widget_PowerCircuitGraph_C", "") == EFFUIWidgetRole::Preserve);
+		assert(ClassifyImageRole("mPowerNoticeBG", "BPW_PowerStorage_C", "") == EFFUIWidgetRole::GridAetherNotice);
+	}
 }
 } // namespace
 

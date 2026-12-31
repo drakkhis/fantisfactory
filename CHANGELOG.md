@@ -1,5 +1,37 @@
 # FantisFactory Changelog
 
+## [0.9.22] - 2026-12-31 (Beta)
+
+### ⚡ TL;DR (Plain English)
+- **Customize your Pipes (`FantisFactoryIcons v1.3.1`):** Restyle **Mk.1 Copper** and **Mk.2 Mithril Pipes** in the Customizer (`[X]`) with separate **Barrel** and **Banding** finishes (automatically matched on Pipeline Flow Indicators), plus smoother dismantling on painted builds and Dedicated Servers.
+- **Complete Fantasy UI & Menu Polish:** Finished our dark mahogany, walnut & brass visual pass across **Machines & Guild Shop** (dark recessed Input/Output panels, legible text, clean tab headers, themed Copy/Paste/Standby/Sort/Trash bar), **Coach Depots & Vehicles** (fixed white status box, framed fuel & vehicle controls, matching Take All / Store All buttons, walnut Vehicle Path search), **Spire of Ascension** (clean circular milestone badges, restored phase previews, brass lever mounting plate & clear Load/Seal/Send hierarchy), and **Hearth Burners / Fuse Boxes** (warm ember power bar, recessed walnut & brass fuse lever, crisp power graph).
+- **Self-Updating FantisFactory Updater (`updater-v0.2.0`):** One click inside the updater (or `--self-update` via CLI) safely downloads, SHA-256-verifies, swaps, and relaunches the updater automatically.
+
+### 📜 Full Details
+#### Pipe Customizer Finishes & Lightweight Dismantle Hardening (`FantisFactoryIcons v1.3.1`)
+- **Spline Pipe Finishes (`SM_FF_CopperPipe_Mk1`, `SM_FF_MithrilPipe_Mk2`, `FantisMaterialFinishes`):**
+  - Split spline pipe materials into independent **Barrel** vs. **Banding** slots, added the Mk.2 Mithril paint mask, and forwarded Split Cage finishes automatically to attached Pipeline Flow Indicators.
+  - Added 96 dedicated `T_FF_PipeFin_*` textures in `FantisFactoryIcons v1.3.1` (`0` shaders) and updated `FantisFactory.uplugin` to depend on `FantisFactoryIcons ^1.3.1`.
+- **Customizer & Dedicated Server Stability:**
+  - Auto-cleared conflicting vanilla finishes when applying FantisFactory finishes, suppressed broken hover preview actors, and hardened Dedicated Server / cross-HISM lightweight dismantle and snap index collision handling.
+
+#### Full Fantasy Slate/UMG UI Theme & Contrast Overhaul (`FantisUIThemeCore`, `FantisUIThemePatcher`)
+- **Manufacturers & Guild Shop (`Widget_Manufacturing_C`, `Widget_SlidingTabs_Button_C`, `Widget_Window_DarkMode_C`):**
+  - Themed `InputOverlay`/`OutputOverlay` (`Widget_ManufacturingIOSlot_C`) with dark recessed walnut panels, added backing-aware text contrast (`mRecipeAmount`, `URichTextBlock`), raised content backing alpha to `1.0` to eliminate right-side HUD bleed-through, and guarded `RenderOpacity` lifting on hidden/sliding tabs.
+  - Themed `mBottomBar`, `BPW_CopyPasteButtons_C`, `Widget_StandbyButton_C`, and `Widget_PlayerInventoryAddon_C::mTrashBG`; fixed sliding-tab icon/label overlap and top-left counter clipping; polished Guild Shop title/sub-label layout.
+- **Vehicles (`Widget_DockingStation_C`, `Widget_VehicleTrunk_C`, `BPW_VehiclePathManager_C`, `Widget_Map_C`):**
+  - Registered `Widget_DockingStation_C::mStationBG` (`MI_UI_TruckStBG` / `MI_UI_TruckStFluidBG`) for mahogany chassis theming and fluid-station swap restoration (`GActiveChassisBgImages`), guarded unbound `BPW_TruckStatus_C::mIcon` to eliminate the solid white box, styled `BPW_OnOffSwitch_C`, and added inner walnut/brass borders framing `VEHICLE STATION DATA`, fuel slots, and vehicle settings.
+  - Scoped gold ritual button styling strictly to the Phase 5 Ascension Console while routing general `TAKE ALL`/`STORE ALL` buttons to cohesive mahogany/brass styles; added `mDiv` divider handling, `BPW_TrainMenuLabel_C` sub-header bars, walnut `mSearch` input styling, and post-layout map/info backing.
+- **Spire of Ascension (`BPW_SpaceElevator_C`, `BPW_SpaceEleavtorPhaseScreen_C`, `BPW_SpaceElevatorSlot_C`):**
+  - Kept `mCompletedCheckmarkBG` as a circular `AccentBronzeBadge` behind `mCompletedCheckmark`, styled milestone titles (`mName`) in `TextTitleGold()`, harmonized `mCapsule` to aged umber, restored `T_UI_FF_Spire_Phase0..4` phase screen previews with lossless toggle-OFF, toned `mLeverScreen` and subordinate inactive `LOAD`/`SEAL`/`SEND` steps, and injected a recessed 6-layer brass-mounted dispatch backing plaque with track rails and end-stops behind `mLever`.
+- **Hearth Burner, Fuse Box & Power Circuit Graph (`Widget_Generator_C`, `Widget_Fusebox_C`, `Widget_PowerCircuitGraph_C`):**
+  - Routed generator thermal `mProgress` bars to `BrushTubeFillEmber`, gave `Widget_Fusebox_C::SwitchBackground` a recessed walnut well and brass-tinted `mLever` (`MM_UI_FuseLever`) with animation-safe `OffLight`/`OnLight` `Brush.TintColor` pulsing and guarded alpha-0 `HandleSlider`, added post-layout `mBackground` coverage on generator display modules, and protected `Widget_PowerCircuitGraph_C` (`mGraphFrame` brass bezel + `mWhiteBG` vellum card).
+- **Preserved Invariants & Tests:**
+  - Preserved all native animations, `MM_UI_InventorySlot` / `MM_UI_CostSlotProgressBar` / `MM_UI_AOClock_SlotBG` / `MM_UI_OverclockingSlider` / `Material_UI_MapFog` / `MM_UI_FuseLever` MIDs, `Widget_AutoButtonHint_*`, strictly **5** cooked `ShaderMapHash`es across all 4 shader formats, and lossless toggle-OFF snapshot/restore, backed by expanded pure-C++20 tests in `FantisFactory/Tests/test_ui_theme_core.cpp`.
+
+#### FantisFactory Updater `v0.2.0` (`updater-v0.2.0`)
+- Added built-in in-app GUI and `--self-update` CLI self-updater checking `updater-v*` releases with SHA-256 + PE/ELF magic verification, exclusive lockfile, atomic `.old` backup swap with rollback on failure, and startup cleanup (`31/31` Cargo unit tests).
+
 ## [0.9.21] - 2026-12-30 (Beta)
 
 ### ⚡ TL;DR (Plain English)

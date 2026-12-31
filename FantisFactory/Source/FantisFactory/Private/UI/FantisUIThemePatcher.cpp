@@ -25,20 +25,26 @@
 #include "FantisFactoryProgressionCore.h"
 #include "Components/Border.h"
 #include "Components/Button.h"
+#include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/CheckBox.h"
 #include "Components/EditableText.h"
 #include "Components/EditableTextBox.h"
+#include "Components/HorizontalBoxSlot.h"
 #include "Components/Image.h"
+#include "Components/Overlay.h"
+#include "Components/OverlaySlot.h"
 #include "Components/PanelWidget.h"
 #include "Components/ProgressBar.h"
 #include "Components/RetainerBox.h"
 #include "Components/RichTextBlock.h"
+#include "Components/ScaleBox.h"
 #include "Components/ScrollBox.h"
 #include "Components/SizeBox.h"
 #include "Components/Slider.h"
 #include "Components/TextBlock.h"
 #include "Containers/Ticker.h"
+#include "Engine/DataTable.h"
 #include "Engine/Texture2D.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Framework/Application/SlateApplication.h"
@@ -225,7 +231,8 @@ struct FFFOriginalWidgetSnapshot
 		ProgressBar,
 		Slider,
 		TextBlock,
-		RichTextBlock
+		RichTextBlock,
+		Panel
 	};
 
 	EKind Kind = EKind::Image;
@@ -236,6 +243,11 @@ struct FFFOriginalWidgetSnapshot
 	float RenderOpacity = 1.0f;
 	FWidgetTransform RenderTransform;
 	FVector2D RenderTransformPivot = FVector2D(0.5f, 0.5f);
+	EWidgetClipping OrigClipping = EWidgetClipping::Inherit;
+	ESlateVisibility OrigVisibility = ESlateVisibility::Visible;
+	FMargin OrigSlotPadding = FMargin(0.0f);
+	FMargin OrigCanvasOffsets = FMargin(0.0f);
+	int32 OrigCanvasZOrder = 0;
 	FButtonStyle ButtonStyle;
 	FLinearColor ButtonBackgroundColor = FLinearColor::White;
 	bool bModifiedButtonBgColor = false;
@@ -246,12 +258,24 @@ struct FFFOriginalWidgetSnapshot
 	FProgressBarStyle ProgressBarStyle;
 	FSliderStyle SliderStyle;
 	FTextBlockStyle RichTextStyle;
+	TObjectPtr<UDataTable> OrigTextStyleSet = nullptr;
 	FSlateColor SlateColor = FSlateColor(FLinearColor::White);
+	FSlateFontInfo OrigFont;
+	float OrigWrapTextAt = 0.0f;
 	ETextOverflowPolicy OverflowPolicy = ETextOverflowPolicy::Clip;
 	bool bHadRichStyleOverride = false;
+	bool bModifiedTextStyleSet = false;
 	bool bModifiedPadding = false;
 	bool bModifiedRenderOpacity = false;
 	bool bModifiedRenderTransform = false;
+	bool bModifiedClipping = false;
+	bool bModifiedVisibility = false;
+	bool bModifiedImageBrushOrColor = true;
+	bool bModifiedSlotPadding = false;
+	bool bModifiedCanvasOffsets = false;
+	bool bModifiedCanvasZOrder = false;
+	bool bModifiedFont = false;
+	bool bModifiedWrapTextAt = false;
 };
 
 struct FFFUIThemeBrushes
@@ -373,6 +397,16 @@ FFFUIThemeBrushes GThemeBrushes;
 TSet<TWeakObjectPtr<UUserWidget>> GThemedWidgetInstances;
 TArray<TWeakObjectPtr<UUserWidget>> GActiveSpireWidgets;
 TArray<TWeakObjectPtr<UUserWidget>> GActiveSlidingTabButtons;
+TArray<TWeakObjectPtr<UUserWidget>> GActiveTruckStatusWidgets;
+struct FFFInjectedFrameEntry
+{
+	TWeakObjectPtr<UCanvasPanel> Canvas;
+	FName FrameKey;
+	TWeakObjectPtr<UImage> Image;
+};
+TArray<FFFInjectedFrameEntry> GInjectedFrameEntries;
+TArray<TWeakObjectPtr<UFGGameUI>> GActiveGameUIs;
+TMap<TWeakObjectPtr<UWidget>, ESlateVisibility> GHiddenBehindInteractWidgets;
 TMap<TWeakObjectPtr<UImage>, const FSlateBrush*> GActiveChassisBgImages;
 TArray<TWeakObjectPtr<UUserWidget>> GActiveLaunchWidgets;
 TArray<TWeakObjectPtr<UUserWidget>> GActiveAlwaysOnHudWidgets;
@@ -560,10 +594,11 @@ bool IsEligibleForSteampunkTheme(const UUserWidget* Inst)
 				const FString PkgName = IsValid(OuterPkg) ? OuterPkg->GetName() : FString();
 				const FTCHARToUTF8 PkgUtf8(*PkgName);
 				const UUserWidget* ParentUserW = GetEnclosingUserWidget(Cur);
+				const std::string_view PkgView(PkgUtf8.Get(), PkgUtf8.Length());
+				const std::string_view ClsView(ClsUtf8.Get(), ClsUtf8.Length());
 				if (IsValid(ParentUserW)
-					&& FantisFactoryUI::IsInGameEmbeddedOptionsCheckbox(
-						std::string_view(PkgUtf8.Get(), PkgUtf8.Length()),
-						std::string_view(ClsUtf8.Get(), ClsUtf8.Length())))
+					&& (FantisFactoryUI::IsInGameEmbeddedOptionsCheckbox(PkgView, ClsView)
+						|| FantisFactoryUI::IsInGameEmbeddedInputBox(PkgView, ClsView)))
 				{
 					Cur = ParentUserW;
 					continue;
@@ -601,6 +636,7 @@ class FFFUIThemeSnapshotStore final : public FGCObject
 public:
 	FFFUIThemeSnapshotStore()
 		: SlateBrushStruct(FSlateBrush::StaticStruct())
+		, SlateFontInfoStruct(FSlateFontInfo::StaticStruct())
 		, ButtonStyleStruct(FButtonStyle::StaticStruct())
 		, EditableTextBoxStyleStruct(FEditableTextBoxStyle::StaticStruct())
 		, EditableTextStyleStruct(FEditableTextStyle::StaticStruct())
@@ -655,9 +691,27 @@ public:
 				{
 					Collector.AddPropertyReferencesWithStructARO(TextBlockStyleStruct, &Snap.RichTextStyle);
 				}
+				if (Snap.bModifiedTextStyleSet && Snap.OrigTextStyleSet)
+				{
+					Collector.AddReferencedObject(Snap.OrigTextStyleSet);
+				}
 				break;
 			case FFFOriginalWidgetSnapshot::EKind::TextBlock:
+				if (Snap.bModifiedFont)
+				{
+					Collector.AddPropertyReferencesWithStructARO(SlateFontInfoStruct, &Snap.OrigFont);
+				}
 				break;
+			case FFFOriginalWidgetSnapshot::EKind::Panel:
+				break;
+			}
+		}
+
+		for (TPair<TPair<TWeakObjectPtr<const UDataTable>, uint8>, TObjectPtr<UDataTable>>& Pair : ThemedRichStyleTables)
+		{
+			if (Pair.Value)
+			{
+				Collector.AddReferencedObject(Pair.Value);
 			}
 		}
 	}
@@ -668,9 +722,12 @@ public:
 	}
 
 	TMap<TWeakObjectPtr<UWidget>, TSharedRef<FFFOriginalWidgetSnapshot>> Snapshots;
+	TMap<TPair<TWeakObjectPtr<const UDataTable>, uint8>, TObjectPtr<UDataTable>> ThemedRichStyleTables;
+	TSet<const UDataTable*> OwnedThemedRichStyleTableSet;
 
 private:
 	const UScriptStruct* SlateBrushStruct = nullptr;
+	const UScriptStruct* SlateFontInfoStruct = nullptr;
 	const UScriptStruct* ButtonStyleStruct = nullptr;
 	const UScriptStruct* EditableTextBoxStyleStruct = nullptr;
 	const UScriptStruct* EditableTextStyleStruct = nullptr;
@@ -745,12 +802,31 @@ void OnWorldCleanup(UWorld* World, bool /*bSessionEnded*/, bool /*bCleanupResour
 	PruneThemedWidgetInstances(World);
 	PruneWeakArray(GActiveSpireWidgets, World);
 	PruneWeakArray(GActiveSlidingTabButtons, World);
+	PruneWeakArray(GActiveTruckStatusWidgets, World);
+	PruneWeakArray(GActiveGameUIs, World);
+	for (auto It = GHiddenBehindInteractWidgets.CreateIterator(); It; ++It)
+	{
+		UWidget* W = It.Key().Get();
+		if (!IsValid(W) || (World != nullptr && W->GetWorld() == World))
+		{
+			It.RemoveCurrent();
+		}
+	}
 	for (auto It = GActiveChassisBgImages.CreateIterator(); It; ++It)
 	{
 		UImage* Img = It.Key().Get();
 		if (!IsValid(Img) || (World != nullptr && Img->GetWorld() == World))
 		{
 			It.RemoveCurrent();
+		}
+	}
+	for (int32 i = GInjectedFrameEntries.Num() - 1; i >= 0; --i)
+	{
+		UImage* Img = GInjectedFrameEntries[i].Image.Get();
+		UCanvasPanel* Canvas = GInjectedFrameEntries[i].Canvas.Get();
+		if (!IsValid(Img) || !IsValid(Canvas) || (World != nullptr && (Img->GetWorld() == World || Canvas->GetWorld() == World)))
+		{
+			GInjectedFrameEntries.RemoveAtSwap(i);
 		}
 	}
 	PruneWeakArray(GActiveLaunchWidgets, World);
@@ -792,15 +868,51 @@ void OnPostGarbageCollect()
 				It.RemoveCurrent();
 			}
 		}
+		bool bPrunedRichTables = false;
+		for (auto It = GSnapshotStore->ThemedRichStyleTables.CreateIterator(); It; ++It)
+		{
+			if (!It.Key().Key.IsValid() || !IsValid(It.Value()))
+			{
+				It.RemoveCurrent();
+				bPrunedRichTables = true;
+			}
+		}
+		if (bPrunedRichTables)
+		{
+			GSnapshotStore->OwnedThemedRichStyleTableSet.Reset();
+			for (const auto& Pair : GSnapshotStore->ThemedRichStyleTables)
+			{
+				if (IsValid(Pair.Value))
+				{
+					GSnapshotStore->OwnedThemedRichStyleTableSet.Add(Pair.Value.Get());
+				}
+			}
+		}
 	}
 	PruneThemedWidgetInstances();
 	PruneWeakArray(GActiveSpireWidgets);
 	PruneWeakArray(GActiveSlidingTabButtons);
+	PruneWeakArray(GActiveTruckStatusWidgets);
+	PruneWeakArray(GActiveGameUIs);
+	for (auto It = GHiddenBehindInteractWidgets.CreateIterator(); It; ++It)
+	{
+		if (!It.Key().IsValid())
+		{
+			It.RemoveCurrent();
+		}
+	}
 	for (auto It = GActiveChassisBgImages.CreateIterator(); It; ++It)
 	{
 		if (!It.Key().IsValid())
 		{
 			It.RemoveCurrent();
+		}
+	}
+	for (int32 i = GInjectedFrameEntries.Num() - 1; i >= 0; --i)
+	{
+		if (!GInjectedFrameEntries[i].Image.IsValid() || !GInjectedFrameEntries[i].Canvas.IsValid())
+		{
+			GInjectedFrameEntries.RemoveAtSwap(i);
 		}
 	}
 	PruneWeakArray(GActiveLaunchWidgets);
@@ -870,6 +982,21 @@ FFFOriginalWidgetSnapshot* SnapshotOriginalIfNeeded(UWidget* Widget, const bool 
 	Snap->RenderOpacity = Widget->GetRenderOpacity();
 	Snap->RenderTransform = Widget->GetRenderTransform();
 	Snap->RenderTransformPivot = Widget->GetRenderTransformPivot();
+	Snap->OrigClipping = Widget->GetClipping();
+	Snap->OrigVisibility = Widget->GetVisibility();
+	if (const UHorizontalBoxSlot* HSlot = Cast<UHorizontalBoxSlot>(Widget->Slot))
+	{
+		Snap->OrigSlotPadding = HSlot->GetPadding();
+	}
+	else if (const UOverlaySlot* OSlot = Cast<UOverlaySlot>(Widget->Slot))
+	{
+		Snap->OrigSlotPadding = OSlot->GetPadding();
+	}
+	if (const UCanvasPanelSlot* CSlot = Cast<UCanvasPanelSlot>(Widget->Slot))
+	{
+		Snap->OrigCanvasOffsets = CSlot->GetOffsets();
+		Snap->OrigCanvasZOrder = CSlot->GetZOrder();
+	}
 
 	if (UImage* Img = Cast<UImage>(Widget))
 	{
@@ -925,11 +1052,14 @@ FFFOriginalWidgetSnapshot* SnapshotOriginalIfNeeded(UWidget* Widget, const bool 
 	{
 		Snap->Kind = FFFOriginalWidgetSnapshot::EKind::TextBlock;
 		Snap->SlateColor = Txt->GetColorAndOpacity();
+		Snap->OrigFont = Txt->GetFont();
+		Snap->OrigWrapTextAt = Txt->GetWrapTextAt();
 		Snap->OverflowPolicy = Txt->GetTextOverflowPolicy();
 	}
 	else if (URichTextBlock* RichTxt = Cast<URichTextBlock>(Widget))
 	{
 		Snap->Kind = FFFOriginalWidgetSnapshot::EKind::RichTextBlock;
+		Snap->OrigTextStyleSet = RichTxt->GetTextStyleSet();
 		static const FBoolProperty* OverrideProp = FindFProperty<FBoolProperty>(
 			URichTextBlock::StaticClass(), TEXT("bOverrideDefaultStyle"));
 		static const FStructProperty* StyleProp = FindFProperty<FStructProperty>(
@@ -942,6 +1072,10 @@ FFFOriginalWidgetSnapshot* SnapshotOriginalIfNeeded(UWidget* Widget, const bool 
 				StyleProp->CopyCompleteValue(&Snap->RichTextStyle, StyleProp->ContainerPtrToValuePtr<void>(RichTxt));
 			}
 		}
+	}
+	else if (Widget->IsA<UPanelWidget>() || Widget->IsA<UUserWidget>())
+	{
+		Snap->Kind = FFFOriginalWidgetSnapshot::EKind::Panel;
 	}
 	else
 	{
@@ -961,6 +1095,85 @@ void CancelDeferredThemeSync()
 	}
 }
 
+void RestoreHiddenBehindInteractWidgets()
+{
+	if (!IsInGameThread())
+	{
+		return;
+	}
+	for (auto It = GHiddenBehindInteractWidgets.CreateIterator(); It; ++It)
+	{
+		if (UWidget* W = It.Key().Get(); IsValid(W))
+		{
+			W->SetVisibility(It.Value());
+		}
+	}
+	GHiddenBehindInteractWidgets.Empty();
+}
+
+void RemoveAllInjectedFrames()
+{
+	if (!IsInGameThread())
+	{
+		return;
+	}
+	for (const FFFInjectedFrameEntry& Entry : GInjectedFrameEntries)
+	{
+		if (UImage* FrameImg = Entry.Image.Get(); IsValid(FrameImg))
+		{
+			FrameImg->RemoveFromParent();
+		}
+	}
+	GInjectedFrameEntries.Empty();
+}
+
+void SyncInteractBackdropOcclusion()
+{
+	if (!IsInGameThread() || IsEngineExitRequested())
+	{
+		return;
+	}
+	if (!GSteampunkUIEnabled)
+	{
+		RestoreHiddenBehindInteractWidgets();
+		return;
+	}
+
+	bool bAnyInteractOpen = false;
+	for (int32 i = GActiveGameUIs.Num() - 1; i >= 0; --i)
+	{
+		UFGGameUI* GameUI = GActiveGameUIs[i].Get();
+		if (!IsValid(GameUI))
+		{
+			GActiveGameUIs.RemoveAtSwap(i);
+			continue;
+		}
+		if (GameUI->HasActiveInteractWidget())
+		{
+			bAnyInteractOpen = true;
+			if (IsValid(GameUI->WidgetTree))
+			{
+				// mInWorldIndicatorManager renders world-projected distance counters at paint index 1
+				// directly behind InteractPanel; collapse it while a modal interact window is open.
+				if (UWidget* WorldIndicators = GameUI->WidgetTree->FindWidget(TEXT("mInWorldIndicatorManager")))
+				{
+					const ESlateVisibility Vis = WorldIndicators->GetVisibility();
+					if (Vis != ESlateVisibility::Collapsed && Vis != ESlateVisibility::Hidden)
+					{
+						GHiddenBehindInteractWidgets.FindOrAdd(WorldIndicators) = Vis;
+						WorldIndicators->SetVisibility(ESlateVisibility::Collapsed);
+					}
+				}
+			}
+		}
+	}
+
+	if (!bAnyInteractOpen && GHiddenBehindInteractWidgets.Num() > 0)
+	{
+		RestoreHiddenBehindInteractWidgets();
+	}
+}
+
 void RestoreAllOriginalUI()
 {
 	if (!IsInGameThread())
@@ -968,6 +1181,8 @@ void RestoreAllOriginalUI()
 		return;
 	}
 	CancelDeferredThemeSync();
+	RestoreHiddenBehindInteractWidgets();
+	RemoveAllInjectedFrames();
 
 	int32 RestoredCount = 0;
 	if (GSnapshotStore)
@@ -989,14 +1204,50 @@ void RestoreAllOriginalUI()
 				Widget->SetRenderTransform(Snap.RenderTransform);
 				Widget->SetRenderTransformPivot(Snap.RenderTransformPivot);
 			}
+			if (Snap.bModifiedClipping)
+			{
+				Widget->SetClipping(Snap.OrigClipping);
+			}
+			if (Snap.bModifiedVisibility)
+			{
+				Widget->SetVisibility(Snap.OrigVisibility);
+			}
+			if (Snap.bModifiedSlotPadding)
+			{
+				if (UHorizontalBoxSlot* HSlot = Cast<UHorizontalBoxSlot>(Widget->Slot))
+				{
+					HSlot->SetPadding(Snap.OrigSlotPadding);
+				}
+				else if (UOverlaySlot* OSlot = Cast<UOverlaySlot>(Widget->Slot))
+				{
+					OSlot->SetPadding(Snap.OrigSlotPadding);
+				}
+			}
+			if (Snap.bModifiedCanvasOffsets)
+			{
+				if (UCanvasPanelSlot* CSlot = Cast<UCanvasPanelSlot>(Widget->Slot))
+				{
+					CSlot->SetOffsets(Snap.OrigCanvasOffsets);
+				}
+			}
+			if (Snap.bModifiedCanvasZOrder)
+			{
+				if (UCanvasPanelSlot* CSlot = Cast<UCanvasPanelSlot>(Widget->Slot))
+				{
+					CSlot->SetZOrder(Snap.OrigCanvasZOrder);
+				}
+			}
 
 			switch (Snap.Kind)
 			{
 			case FFFOriginalWidgetSnapshot::EKind::Image:
 				if (UImage* Img = Cast<UImage>(Widget))
 				{
-					Img->SetBrush(Snap.Brush);
-					Img->SetColorAndOpacity(Snap.ColorAndOpacity);
+					if (Snap.bModifiedImageBrushOrColor)
+					{
+						Img->SetBrush(Snap.Brush);
+						Img->SetColorAndOpacity(Snap.ColorAndOpacity);
+					}
 					++RestoredCount;
 				}
 				break;
@@ -1073,6 +1324,14 @@ void RestoreAllOriginalUI()
 					// Do not restore cached Snap.Text on theme toggle-off so pooled UFGGameUI widgets
 					// are never overwritten with stale text from an earlier recycled instance.
 					Txt->SetColorAndOpacity(Snap.SlateColor);
+					if (Snap.bModifiedFont)
+					{
+						Txt->SetFont(Snap.OrigFont);
+					}
+					if (Snap.bModifiedWrapTextAt)
+					{
+						Txt->SetWrapTextAt(Snap.OrigWrapTextAt);
+					}
 					Txt->SetTextOverflowPolicy(Snap.OverflowPolicy);
 					++RestoredCount;
 				}
@@ -1080,6 +1339,10 @@ void RestoreAllOriginalUI()
 			case FFFOriginalWidgetSnapshot::EKind::RichTextBlock:
 				if (URichTextBlock* RichTxt = Cast<URichTextBlock>(Widget))
 				{
+					if (Snap.bModifiedTextStyleSet)
+					{
+						RichTxt->SetTextStyleSet(Snap.OrigTextStyleSet);
+					}
 					if (Snap.bHadRichStyleOverride)
 					{
 						RichTxt->SetDefaultTextStyle(Snap.RichTextStyle);
@@ -1091,15 +1354,21 @@ void RestoreAllOriginalUI()
 					++RestoredCount;
 				}
 				break;
+			case FFFOriginalWidgetSnapshot::EKind::Panel:
+				++RestoredCount;
+				break;
 			}
 		}
 
 		GSnapshotStore->Snapshots.Empty();
+		GSnapshotStore->ThemedRichStyleTables.Empty();
+		GSnapshotStore->OwnedThemedRichStyleTableSet.Empty();
 	}
 
 	GThemedWidgetInstances.Empty();
 	GActiveSpireWidgets.Empty();
 	GActiveSlidingTabButtons.Empty();
+	GActiveTruckStatusWidgets.Empty();
 	GActiveChassisBgImages.Empty();
 	GPendingPooledWidgets.Empty();
 	GPendingPostLayoutWidgets.Empty();
@@ -1336,6 +1605,98 @@ int32 ResolveActiveSpirePhaseIndex(const UWidgetTree* Tree)
 	return 0;
 }
 
+void LowerCanvasBackingZOrder(UWidget* BackingWidget, const int32 TargetZOrder);
+void EnsureCanvasInsetFrame(
+	UCanvasPanel* Canvas,
+	const FName FrameKey,
+	const FAnchors& Anchors,
+	const FVector2D& Alignment,
+	const FMargin& Offsets,
+	const FSlateBrush& SourceBrush,
+	const bool bVisible,
+	const int32 TargetZOrder = -1,
+	const FLinearColor& TintColor = FLinearColor::White);
+
+void EnsureSpireLeverBackingPlaque(UImage* LeverImg)
+{
+	if (!GSteampunkUIEnabled || !IsValid(LeverImg) || !EnsureThemeBrushesLoaded())
+	{
+		return;
+	}
+	UCanvasPanel* Canvas = Cast<UCanvasPanel>(LeverImg->GetParent());
+	if (!IsValid(Canvas))
+	{
+		return;
+	}
+
+	using namespace FantisFactoryUI::Tokens;
+	using namespace FantisFactoryUI::SpireLeverPlaque;
+
+	// Lower mBackdrop (-4) and mBG (-3) so the mounted walnut plaque (-2) and recessed
+	// track/rail/end-stop details (-1) paint strictly behind ZOrder=0 mLever & controls.
+	const int32 ChildCount = Canvas->GetChildrenCount();
+	for (int32 i = 0; i < ChildCount; ++i)
+	{
+		if (UWidget* Sibling = Canvas->GetChildAt(i))
+		{
+			const FString SibName = Sibling->GetName();
+			if (SibName.Equals(TEXT("mBackdrop"), ESearchCase::IgnoreCase))
+			{
+				LowerCanvasBackingZOrder(Sibling, kBackdropZOrder);
+			}
+			else if (SibName.Equals(TEXT("mBG"), ESearchCase::IgnoreCase))
+			{
+				LowerCanvasBackingZOrder(Sibling, kConsoleBgZOrder);
+			}
+		}
+	}
+
+	const ESlateVisibility LeverVis = LeverImg->GetVisibility();
+	const bool bLeverVisible = (LeverVis != ESlateVisibility::Collapsed && LeverVis != ESlateVisibility::Hidden);
+	const FAnchors TopLeftAnchors(0.0f, 0.0f, 0.0f, 0.0f);
+	const FVector2D TopLeftAlign(0.0f, 0.0f);
+	auto ToOffsets = [](const FRect& R) -> FMargin
+	{
+		return FMargin(R.Left, R.Top, R.Width, R.Height);
+	};
+
+	FSlateBrush SolidBoxBrush;
+	SolidBoxBrush.SetResourceObject(nullptr);
+	SolidBoxBrush.DrawAs = ESlateBrushDrawType::Box;
+	SolidBoxBrush.Margin = FMargin(0.0f);
+	SolidBoxBrush.Tiling = ESlateBrushTileType::NoTile;
+	SolidBoxBrush.TintColor = FSlateColor(FLinearColor::White);
+
+	const FLinearColor TrackCol = ToLinear(SpireLeverTrackCavity());
+	const FLinearColor RailCol = ToLinear(AccentBrass(kSpireLeverRailAlpha));
+	const FLinearColor StopCol = ToLinear(AccentBrass(kSpireLeverStopAlpha));
+
+	EnsureCanvasInsetFrame(
+		Canvas, FName(TEXT("FF_SpireLever_Plaque")),
+		TopLeftAnchors, TopLeftAlign, ToOffsets(kPlaque),
+		GThemeBrushes.BrushSidebarWalnut, bLeverVisible, kPlaqueZOrder, FLinearColor::White);
+	EnsureCanvasInsetFrame(
+		Canvas, FName(TEXT("FF_SpireLever_Track")),
+		TopLeftAnchors, TopLeftAlign, ToOffsets(kTrack),
+		SolidBoxBrush, bLeverVisible, kTrackDetailZOrder, TrackCol);
+	EnsureCanvasInsetFrame(
+		Canvas, FName(TEXT("FF_SpireLever_RailLeft")),
+		TopLeftAnchors, TopLeftAlign, ToOffsets(kRailLeft),
+		SolidBoxBrush, bLeverVisible, kTrackDetailZOrder, RailCol);
+	EnsureCanvasInsetFrame(
+		Canvas, FName(TEXT("FF_SpireLever_RailRight")),
+		TopLeftAnchors, TopLeftAlign, ToOffsets(kRailRight),
+		SolidBoxBrush, bLeverVisible, kTrackDetailZOrder, RailCol);
+	EnsureCanvasInsetFrame(
+		Canvas, FName(TEXT("FF_SpireLever_StopTop")),
+		TopLeftAnchors, TopLeftAlign, ToOffsets(kStopTop),
+		SolidBoxBrush, bLeverVisible, kTrackDetailZOrder, StopCol);
+	EnsureCanvasInsetFrame(
+		Canvas, FName(TEXT("FF_SpireLever_StopBottom")),
+		TopLeftAnchors, TopLeftAlign, ToOffsets(kStopBottom),
+		SolidBoxBrush, bLeverVisible, kTrackDetailZOrder, StopCol);
+}
+
 bool PatchSpireWidget(UWidget* Widget, const FString& OuterClassName, const int32 SpirePhaseIdx, const bool bIsArchetype)
 {
 	if (!IsValid(Widget))
@@ -1370,15 +1731,20 @@ bool PatchSpireWidget(UWidget* Widget, const FString& OuterClassName, const int3
 		}
 		if (WidgetName.Equals(TEXT("mPhasePreview"), ESearchCase::IgnoreCase) && GThemeBrushes.SpirePhase[SpirePhaseIdx].IsValid())
 		{
-			if (!IsMaterialBrush(CurBrush))
+			UTexture2D* TargetTex = GThemeBrushes.SpirePhase[SpirePhaseIdx].Get();
+			FSlateBrush TargetBrush;
+			TargetBrush.SetResourceObject(TargetTex);
+			TargetBrush.DrawAs = ESlateBrushDrawType::Image;
+			TargetBrush.Tiling = ESlateBrushTileType::NoTile;
+			TargetBrush.TintColor = FSlateColor(FLinearColor::White);
+			TargetBrush.ImageSize = (CurBrush.ImageSize.X > 1.0 && CurBrush.ImageSize.Y > 1.0)
+				? CurBrush.ImageSize
+				: FVector2D(240.0, 240.0);
+			if (!(CurBrush == TargetBrush) || !ColorsNearlyEqual(Img->GetColorAndOpacity(), FLinearColor::White))
 			{
-				UTexture2D* TargetTex = GThemeBrushes.SpirePhase[SpirePhaseIdx].Get();
-				if (CurBrush.GetResourceObject() != TargetTex || !ColorsNearlyEqual(Img->GetColorAndOpacity(), FLinearColor::White))
-				{
-					SnapshotOriginalIfNeeded(Widget, bIsArchetype);
-					Img->SetBrushFromTexture(TargetTex, false);
-					Img->SetColorAndOpacity(FLinearColor::White);
-				}
+				SnapshotOriginalIfNeeded(Widget, bIsArchetype);
+				Img->SetBrush(TargetBrush);
+				Img->SetColorAndOpacity(FLinearColor::White);
 			}
 			return true;
 		}
@@ -1404,14 +1770,21 @@ bool PatchSpireWidget(UWidget* Widget, const FString& OuterClassName, const int3
 			const FLinearColor TargetCol = ToLinear(AccentGold());
 			if (!ColorsNearlyEqual(Img->GetColorAndOpacity(), TargetCol))
 			{
-				SnapshotOriginalIfNeeded(Widget, bIsArchetype);
+				if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Widget, bIsArchetype))
+				{
+					Snap->bModifiedImageBrushOrColor = true;
+				}
 				Img->SetColorAndOpacity(TargetCol);
+			}
+			if (!bIsArchetype)
+			{
+				EnsureSpireLeverBackingPlaque(Img);
 			}
 			return true;
 		}
 		if (WidgetName.Equals(TEXT("mCapsule"), ESearchCase::IgnoreCase))
 		{
-			const FLinearColor TargetCol = ToLinear(TextBodyOnWood());
+			const FLinearColor TargetCol = ToLinear(SpireCapsuleUmber());
 			if (!ColorsNearlyEqual(Img->GetColorAndOpacity(), TargetCol))
 			{
 				SnapshotOriginalIfNeeded(Widget, bIsArchetype);
@@ -1421,7 +1794,7 @@ bool PatchSpireWidget(UWidget* Widget, const FString& OuterClassName, const int3
 		}
 		if (WidgetName.Equals(TEXT("mLeverScreen"), ESearchCase::IgnoreCase))
 		{
-			const FLinearColor TargetCol = ToLinear(AccentEmber());
+			const FLinearColor TargetCol = ToLinear(TextBodyOnWood());
 			if (!ColorsNearlyEqual(Img->GetColorAndOpacity(), TargetCol))
 			{
 				SnapshotOriginalIfNeeded(Widget, bIsArchetype);
@@ -1439,8 +1812,17 @@ bool PatchSpireWidget(UWidget* Widget, const FString& OuterClassName, const int3
 			}
 			return true;
 		}
-		if (WidgetName.Equals(TEXT("mCompletedCheckmarkBG"), ESearchCase::IgnoreCase)
-			|| WidgetName.Equals(TEXT("BackgroundImage"), ESearchCase::IgnoreCase))
+		if (WidgetName.Equals(TEXT("mCompletedCheckmarkBG"), ESearchCase::IgnoreCase))
+		{
+			const FLinearColor TargetCol = ToLinear(AccentBronzeBadge());
+			if (!ColorsNearlyEqual(Img->GetColorAndOpacity(), TargetCol))
+			{
+				SnapshotOriginalIfNeeded(Widget, bIsArchetype);
+				Img->SetColorAndOpacity(TargetCol);
+			}
+			return true;
+		}
+		if (WidgetName.Equals(TEXT("BackgroundImage"), ESearchCase::IgnoreCase))
 		{
 			if (!IsMaterialBrush(CurBrush))
 			{
@@ -1486,10 +1868,11 @@ bool PatchSpireWidget(UWidget* Widget, const FString& OuterClassName, const int3
 
 		const bool bIsHeader = WidgetName.Equals(TEXT("mProjectAssText"), ESearchCase::IgnoreCase)
 			|| WidgetName.Equals(TEXT("mTitleText"), ESearchCase::IgnoreCase);
-		const bool bIsPhaseTitle = bIsHeader
+		const bool bIsGoldTitle = bIsHeader
 			|| WidgetName.Equals(TEXT("mPhaseName"), ESearchCase::IgnoreCase)
-			|| WidgetName.Equals(TEXT("mPhaseText"), ESearchCase::IgnoreCase);
-		const FLinearColor TargetCol = ToLinear(bIsPhaseTitle ? TextTitleGold() : TextBodyOnWood());
+			|| WidgetName.Equals(TEXT("mPhaseText"), ESearchCase::IgnoreCase)
+			|| WidgetName.Equals(TEXT("mName"), ESearchCase::IgnoreCase);
+		const FLinearColor TargetCol = ToLinear(bIsGoldTitle ? TextTitleGold() : TextBodyOnWood());
 		const bool bNeedColor = !SlateColorMatchesLinear(CurSlateCol, TargetCol);
 		const bool bNeedOverflow = bIsHeader && Txt->GetTextOverflowPolicy() != ETextOverflowPolicy::Ellipsis;
 		if (bNeedColor || bNeedOverflow)
@@ -2751,7 +3134,10 @@ void ApplyRoleBrushToImage(
 	}
 	if (!(CurBrush == NewBrush) || !ColorsNearlyEqual(Img->GetColorAndOpacity(), TargetColor))
 	{
-		SnapshotOriginalIfNeeded(Img, false);
+		if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Img, false))
+		{
+			Snap->bModifiedImageBrushOrColor = true;
+		}
 		Img->SetBrush(NewBrush);
 		Img->SetColorAndOpacity(TargetColor);
 	}
@@ -2847,72 +3233,215 @@ void SyncSlidingTabButtonStyle(UUserWidget* TabBtn)
 	const FSlateBrush& TargetPressed = GThemeBrushes.BrushTabActive;
 	const FLinearColor TargetTextCol = ToLinear(bIsActive ? TextConsoleBright() : TextBodyOnWood());
 
+	UButton* TabButton = nullptr;
+	UTextBlock* TitleTxt = nullptr;
+	USizeBox* IconContainer = nullptr;
+	UImage* IconImg = nullptr;
+	UPanelWidget* ContentBox = nullptr;
+	USizeBox* TitleSizeBox = nullptr;
+
 	TabBtn->WidgetTree->ForEachWidget([&](UWidget* Child)
 	{
 		if (!IsValid(Child) || Child->GetTypedOuter<UUserWidget>() != TabBtn)
 		{
 			return;
 		}
+		const FString ChildName = Child->GetName();
 		if (UButton* Btn = Cast<UButton>(Child))
 		{
-			if (Child->GetName().Equals(TEXT("mButton"), ESearchCase::IgnoreCase))
+			if (ChildName.Equals(TEXT("mButton"), ESearchCase::IgnoreCase))
 			{
-				FButtonStyle Style = Btn->GetStyle();
-				if (IsTransparentOrInvisibleBrush(Style.Normal)
-					|| IsMaterialBrush(Style.Normal)
-					|| IsMaterialBrush(Style.Hovered)
-					|| IsMaterialBrush(Style.Pressed)
-					|| IsMaterialBrush(Style.Disabled))
-				{
-					return;
-				}
-				const FSlateBrush NewNormal = MakeSizePreservingBrush(TargetNormal, Style.Normal);
-				const FSlateBrush NewHovered = MakeSizePreservingBrush(TargetHovered, Style.Hovered);
-				const FSlateBrush NewPressed = MakeSizePreservingBrush(TargetPressed, Style.Pressed);
-				const FSlateBrush NewDisabled = MakeSizePreservingBrush(GThemeBrushes.BrushSidebarWalnut, Style.Disabled);
-				const bool bNeedStyle = !(Style.Normal == NewNormal)
-					|| !(Style.Hovered == NewHovered)
-					|| !(Style.Pressed == NewPressed)
-					|| !(Style.Disabled == NewDisabled);
-				const bool bNeedBg = !ColorsNearlyEqual(Btn->GetBackgroundColor(), FLinearColor::White);
-				if (bNeedStyle || bNeedBg)
-				{
-					FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Btn, false);
-					if (bNeedStyle)
-					{
-						Style.SetNormal(NewNormal);
-						Style.SetHovered(NewHovered);
-						Style.SetPressed(NewPressed);
-						Style.SetDisabled(NewDisabled);
-						Btn->SetStyle(Style);
-					}
-					if (bNeedBg)
-					{
-						if (Snap)
-						{
-							Snap->bModifiedButtonBgColor = true;
-						}
-						Btn->SetBackgroundColor(FLinearColor::White);
-					}
-				}
+				TabButton = Btn;
 			}
 		}
 		else if (UTextBlock* Txt = Cast<UTextBlock>(Child))
 		{
-			if (Child->GetName().Equals(TEXT("mTitleObject"), ESearchCase::IgnoreCase))
+			if (ChildName.Equals(TEXT("mTitleObject"), ESearchCase::IgnoreCase))
 			{
-				const FSlateColor CurSlateCol = Txt->GetColorAndOpacity();
-				if (Txt->GetRenderOpacity() > kZeroOpacityThreshold
-					&& CurSlateCol.IsColorSpecified()
-					&& CurSlateCol.GetSpecifiedColor().A > kZeroOpacityThreshold
-					&& !SlateColorMatchesLinear(CurSlateCol, TargetTextCol))
-				{
-					SnapshotOriginalIfNeeded(Txt, false);
-					Txt->SetColorAndOpacity(FSlateColor(TargetTextCol));
-				}
+				TitleTxt = Txt;
+			}
+		}
+		else if (USizeBox* SB = Cast<USizeBox>(Child))
+		{
+			if (ChildName.Equals(TEXT("mIconContainer"), ESearchCase::IgnoreCase))
+			{
+				IconContainer = SB;
+			}
+			else if (ChildName.Equals(TEXT("SizeBox_0"), ESearchCase::IgnoreCase))
+			{
+				TitleSizeBox = SB;
+			}
+		}
+		else if (UImage* Img = Cast<UImage>(Child))
+		{
+			if (ChildName.Equals(TEXT("mIconObject"), ESearchCase::IgnoreCase))
+			{
+				IconImg = Img;
+			}
+		}
+		else if (UPanelWidget* Panel = Cast<UPanelWidget>(Child))
+		{
+			if (ChildName.Equals(TEXT("mContent"), ESearchCase::IgnoreCase))
+			{
+				ContentBox = Panel;
 			}
 		}
 	});
+
+	if (IsValid(TabButton))
+	{
+		FButtonStyle Style = TabButton->GetStyle();
+		if (!IsTransparentOrInvisibleBrush(Style.Normal)
+			&& !IsMaterialBrush(Style.Normal)
+			&& !IsMaterialBrush(Style.Hovered)
+			&& !IsMaterialBrush(Style.Pressed)
+			&& !IsMaterialBrush(Style.Disabled))
+		{
+			const FMargin TabRimMargin(0.05f, 0.16f, 0.05f, 0.16f);
+			FSlateBrush NewNormal = MakeSizePreservingBrush(TargetNormal, Style.Normal);
+			FSlateBrush NewHovered = MakeSizePreservingBrush(TargetHovered, Style.Hovered);
+			FSlateBrush NewPressed = MakeSizePreservingBrush(TargetPressed, Style.Pressed);
+			FSlateBrush NewDisabled = MakeSizePreservingBrush(GThemeBrushes.BrushSidebarWalnut, Style.Disabled);
+			NewNormal.Margin = TabRimMargin;
+			NewHovered.Margin = TabRimMargin;
+			NewPressed.Margin = TabRimMargin;
+			NewDisabled.Margin = TabRimMargin;
+			const bool bNeedStyle = !(Style.Normal == NewNormal)
+				|| !(Style.Hovered == NewHovered)
+				|| !(Style.Pressed == NewPressed)
+				|| !(Style.Disabled == NewDisabled);
+			const bool bNeedBg = !ColorsNearlyEqual(TabButton->GetBackgroundColor(), FLinearColor::White);
+			if (bNeedStyle || bNeedBg)
+			{
+				FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(TabButton, false);
+				if (bNeedStyle)
+				{
+					Style.SetNormal(NewNormal);
+					Style.SetHovered(NewHovered);
+					Style.SetPressed(NewPressed);
+					Style.SetDisabled(NewDisabled);
+					TabButton->SetStyle(Style);
+				}
+				if (bNeedBg)
+				{
+					if (Snap)
+					{
+						Snap->bModifiedButtonBgColor = true;
+					}
+					TabButton->SetBackgroundColor(FLinearColor::White);
+				}
+			}
+		}
+	}
+
+	// Determine whether a real tab icon is bound (exclude collapsed/hidden/null/0_White placeholder).
+	bool bHasBoundIcon = false;
+	if (IsValid(IconImg))
+	{
+		const ESlateVisibility IconVis = IconImg->GetVisibility();
+		const FSlateBrush& IconBrush = IconImg->GetBrush();
+		const UObject* IconRes = IconBrush.GetResourceObject();
+		bHasBoundIcon = (IconVis != ESlateVisibility::Collapsed && IconVis != ESlateVisibility::Hidden)
+			&& IconBrush.DrawAs != ESlateBrushDrawType::NoDrawType
+			&& IsValid(IconRes)
+			&& !IconRes->GetName().Equals(TEXT("0_White"), ESearchCase::IgnoreCase)
+			&& IconImg->GetColorAndOpacity().A > kZeroOpacityThreshold;
+	}
+
+	// Collapse unused icon slot so labels never sit beside empty/placeholder boxes;
+	// clip bound icons to 20x20 bounds with clean spacing so icons never overlap the label.
+	if (IsValid(IconContainer))
+	{
+		if (!bHasBoundIcon)
+		{
+			if (IconContainer->GetVisibility() != ESlateVisibility::Collapsed)
+			{
+				if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(IconContainer, false))
+				{
+					Snap->bModifiedVisibility = true;
+				}
+				IconContainer->SetVisibility(ESlateVisibility::Collapsed);
+			}
+		}
+		else
+		{
+			if (IconContainer->GetClipping() != EWidgetClipping::ClipToBounds)
+			{
+				if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(IconContainer, false))
+				{
+					Snap->bModifiedClipping = true;
+				}
+				IconContainer->SetClipping(EWidgetClipping::ClipToBounds);
+			}
+			if (UHorizontalBoxSlot* IconSlot = Cast<UHorizontalBoxSlot>(IconContainer->Slot))
+			{
+				const FMargin TargetIconPad(0.0f, 0.0f, 12.0f, 0.0f);
+				if (IconSlot->GetPadding() != TargetIconPad)
+				{
+					if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(IconContainer, false))
+					{
+						Snap->bModifiedSlotPadding = true;
+					}
+					IconSlot->SetPadding(TargetIconPad);
+				}
+			}
+		}
+	}
+
+	// Inset tab content comfortably inside the brass tab frame (Left=16, Right=16).
+	if (IsValid(ContentBox))
+	{
+		if (UOverlaySlot* ContentSlot = Cast<UOverlaySlot>(ContentBox->Slot))
+		{
+			const FMargin TargetContentPad(16.0f, 0.0f, 16.0f, 0.0f);
+			if (ContentSlot->GetPadding() != TargetContentPad)
+			{
+				if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(ContentBox, false))
+				{
+					Snap->bModifiedSlotPadding = true;
+				}
+				ContentSlot->SetPadding(TargetContentPad);
+			}
+		}
+	}
+
+	// Give the tab title container explicit left/right breathing room & safe bounds clipping.
+	if (IsValid(TitleSizeBox))
+	{
+		if (TitleSizeBox->GetClipping() != EWidgetClipping::ClipToBounds)
+		{
+			if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(TitleSizeBox, false))
+			{
+				Snap->bModifiedClipping = true;
+			}
+			TitleSizeBox->SetClipping(EWidgetClipping::ClipToBounds);
+		}
+		if (UHorizontalBoxSlot* TitleSlot = Cast<UHorizontalBoxSlot>(TitleSizeBox->Slot))
+		{
+			const FMargin TargetTitlePad(bHasBoundIcon ? 4.0f : 2.0f, 0.0f, 4.0f, 0.0f);
+			if (TitleSlot->GetPadding() != TargetTitlePad)
+			{
+				if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(TitleSizeBox, false))
+				{
+					Snap->bModifiedSlotPadding = true;
+				}
+				TitleSlot->SetPadding(TargetTitlePad);
+			}
+		}
+	}
+
+	if (IsValid(TitleTxt))
+	{
+		const FSlateColor CurSlateCol = TitleTxt->GetColorAndOpacity();
+		if (TitleTxt->GetRenderOpacity() > kZeroOpacityThreshold
+			&& CurSlateCol.IsColorSpecified()
+			&& CurSlateCol.GetSpecifiedColor().A > kZeroOpacityThreshold
+			&& !SlateColorMatchesLinear(CurSlateCol, TargetTextCol))
+		{
+			SnapshotOriginalIfNeeded(TitleTxt, false);
+			TitleTxt->SetColorAndOpacity(FSlateColor(TargetTextCol));
+		}
+	}
 }
 
 void ThemeLabelSubWidget(UUserWidget* LabelWidget)
@@ -2985,13 +3514,9 @@ void ThemeGlowingFactoryButtonSubWidget(UUserWidget* BtnWidget)
 		return;
 	}
 	using namespace FantisFactoryUI::Tokens;
-	const FSlateBrush& NormalBrush = GThemeBrushes.LaunchRitualBtnNormal.IsValid()
-		? GThemeBrushes.BrushLaunchRitualBtnNormal
-		: GThemeBrushes.BrushBtnNormal;
-	const FSlateBrush& GlowBrush = GThemeBrushes.LaunchRitualBtnGlow.IsValid()
-		? GThemeBrushes.BrushLaunchRitualBtnGlow
-		: GThemeBrushes.BrushBtnHover;
-
+	// Scope BrushLaunchRitualBtnNormal/Glow strictly to Phase 5 Ascension Console
+	// (PatchLaunchBigButtonSubWidget); general in-game GlowingFactoryButton instances
+	// (e.g. VehicleTrunk TAKE ALL / STORE ALL) use standard aged-oak/mahogany brass buttons.
 	BtnWidget->WidgetTree->ForEachWidget([&](UWidget* Child)
 	{
 		if (!IsValid(Child) || Child->GetTypedOuter<UUserWidget>() != BtnWidget)
@@ -3005,21 +3530,39 @@ void ThemeGlowingFactoryButtonSubWidget(UUserWidget* BtnWidget)
 				return;
 			}
 			const FString ChildName = Child->GetName();
-			if (ChildName.Equals(TEXT("Idle"), ESearchCase::IgnoreCase)
-				|| ChildName.Equals(TEXT("Disabled"), ESearchCase::IgnoreCase))
+			if (ChildName.Equals(TEXT("Idle"), ESearchCase::IgnoreCase))
 			{
-				ApplyRoleBrushToImage(Img, NormalBrush, FLinearColor::White);
+				ApplyRoleBrushToImage(Img, GThemeBrushes.BrushBtnNormal, FLinearColor::White);
 			}
-			else if (ChildName.Equals(TEXT("Hovered"), ESearchCase::IgnoreCase)
-				|| ChildName.Equals(TEXT("Clicked"), ESearchCase::IgnoreCase))
+			else if (ChildName.Equals(TEXT("Disabled"), ESearchCase::IgnoreCase))
 			{
-				ApplyRoleBrushToImage(Img, GlowBrush, FLinearColor::White);
+				ApplyRoleBrushToImage(Img, GThemeBrushes.BrushSidebarWalnut, FLinearColor::White);
 			}
-			else if (ChildName.Equals(TEXT("IdleGlow"), ESearchCase::IgnoreCase)
-				|| ChildName.Equals(TEXT("HoveredGlow"), ESearchCase::IgnoreCase)
+			else if (ChildName.Equals(TEXT("Hovered"), ESearchCase::IgnoreCase))
+			{
+				ApplyRoleBrushToImage(Img, GThemeBrushes.BrushBtnHover, FLinearColor::White);
+			}
+			else if (ChildName.Equals(TEXT("Clicked"), ESearchCase::IgnoreCase))
+			{
+				ApplyRoleBrushToImage(Img, GThemeBrushes.BrushBtnPressed, FLinearColor::White);
+			}
+			else if (ChildName.Equals(TEXT("IdleGlow"), ESearchCase::IgnoreCase))
+			{
+				// Suppress resting yellow square_gradient glare over the wood button face.
+				const FLinearColor TransparentCol(0.0f, 0.0f, 0.0f, 0.0f);
+				FSlateBrush B = Img->GetBrush();
+				if (!SlateColorMatchesLinear(B.TintColor, TransparentCol) || !ColorsNearlyEqual(Img->GetColorAndOpacity(), FLinearColor::White))
+				{
+					SnapshotOriginalIfNeeded(Img, false);
+					B.TintColor = FSlateColor(TransparentCol);
+					Img->SetBrush(B);
+					Img->SetColorAndOpacity(FLinearColor::White);
+				}
+			}
+			else if (ChildName.Equals(TEXT("HoveredGlow"), ESearchCase::IgnoreCase)
 				|| ChildName.Equals(TEXT("ClickedGlow"), ESearchCase::IgnoreCase))
 			{
-				const FLinearColor TargetCol = ToLinear(LaunchAmberGlow(kGlowingButtonGlowAlpha));
+				const FLinearColor TargetCol = ToLinear(AccentBrass(0.08f));
 				FSlateBrush B = Img->GetBrush();
 				if (!SlateColorMatchesLinear(B.TintColor, TargetCol) || !ColorsNearlyEqual(Img->GetColorAndOpacity(), FLinearColor::White))
 				{
@@ -3031,7 +3574,8 @@ void ThemeGlowingFactoryButtonSubWidget(UUserWidget* BtnWidget)
 			}
 			else if (ChildName.Equals(TEXT("ButtonIcon"), ESearchCase::IgnoreCase))
 			{
-				const FLinearColor TargetCol = ToLinear(TextTitleGold());
+				// Crisp warm ivory/parchment iconography on mahogany wood instead of gold-on-gold.
+				const FLinearColor TargetCol = ToLinear(TextBodyOnWood());
 				FSlateBrush B = Img->GetBrush();
 				if (!SlateColorMatchesLinear(B.TintColor, TargetCol) || !ColorsNearlyEqual(Img->GetColorAndOpacity(), FLinearColor::White))
 				{
@@ -3108,6 +3652,21 @@ void ThemeInputBoxSubWidget(UUserWidget* InputWidget)
 					}
 				}
 			}
+			else if (ChildName.Equals(TEXT("InputText"), ESearchCase::IgnoreCase))
+			{
+				const FSlateColor CurSlateCol = Txt->GetColorAndOpacity();
+				if (Txt->GetRenderOpacity() > kZeroOpacityThreshold
+					&& CurSlateCol.IsColorSpecified()
+					&& CurSlateCol.GetSpecifiedColor().A > kZeroOpacityThreshold)
+				{
+					const FLinearColor TargetCol = ToLinear(TextBodyOnWood());
+					if (!SlateColorMatchesLinear(CurSlateCol, TargetCol))
+					{
+						SnapshotOriginalIfNeeded(Txt, false);
+						Txt->SetColorAndOpacity(FSlateColor(TargetCol));
+					}
+				}
+			}
 		}
 	});
 }
@@ -3149,6 +3708,945 @@ void ThemeInGameOptionsCheckboxSubWidget(UUserWidget* CheckWidget)
 	});
 }
 
+void ThemeBlackButtonSubWidget(UUserWidget* BlackBtn)
+{
+	if (!GSteampunkUIEnabled || !IsValid(BlackBtn) || !IsValid(BlackBtn->WidgetTree) || !EnsureThemeBrushesLoaded())
+	{
+		return;
+	}
+	using namespace FantisFactoryUI::Tokens;
+	BlackBtn->WidgetTree->ForEachWidget([&](UWidget* Child)
+	{
+		if (!IsValid(Child) || Child->GetTypedOuter<UUserWidget>() != BlackBtn)
+		{
+			return;
+		}
+		const FString ChildName = Child->GetName();
+		if (UImage* Img = Cast<UImage>(Child))
+		{
+			if (IsImageEffectivelyHidden(Img) || IsMaterialBrush(Img->GetBrush()))
+			{
+				return;
+			}
+			// Preserve mIconObject untouched; style mButtonImg while preserving ColorAndOpacity
+			// so Blueprint hover/press modulation stays functional.
+			if (ChildName.Equals(TEXT("mButtonImg"), ESearchCase::IgnoreCase))
+			{
+				ApplyRoleBrushToImage(Img, GThemeBrushes.BrushBtnNormal, Img->GetColorAndOpacity());
+			}
+			else if (ChildName.Equals(TEXT("mFocusBorder"), ESearchCase::IgnoreCase))
+			{
+				const FLinearColor TargetCol = ToLinear(AccentGold(kBezelTintAlpha));
+				if (!ColorsNearlyEqual(Img->GetColorAndOpacity(), TargetCol))
+				{
+					SnapshotOriginalIfNeeded(Img, false);
+					Img->SetColorAndOpacity(TargetCol);
+				}
+			}
+		}
+		else if (UTextBlock* Txt = Cast<UTextBlock>(Child))
+		{
+			if (ChildName.Equals(TEXT("mTextObject"), ESearchCase::IgnoreCase))
+			{
+				const FSlateColor CurSlateCol = Txt->GetColorAndOpacity();
+				if (Txt->GetRenderOpacity() > kZeroOpacityThreshold
+					&& CurSlateCol.IsColorSpecified()
+					&& CurSlateCol.GetSpecifiedColor().A > kZeroOpacityThreshold)
+				{
+					const FLinearColor TargetCol = ToLinear(TextBodyOnWood());
+					if (!SlateColorMatchesLinear(CurSlateCol, TargetCol))
+					{
+						SnapshotOriginalIfNeeded(Txt, false);
+						Txt->SetColorAndOpacity(FSlateColor(TargetCol));
+					}
+				}
+			}
+		}
+	});
+}
+
+void ThemeStandbyButtonSubWidget(UUserWidget* StandbyBtn)
+{
+	if (!GSteampunkUIEnabled || !IsValid(StandbyBtn) || !IsValid(StandbyBtn->WidgetTree) || !EnsureThemeBrushesLoaded())
+	{
+		return;
+	}
+	using namespace FantisFactoryUI::Tokens;
+	StandbyBtn->WidgetTree->ForEachWidget([&](UWidget* Child)
+	{
+		if (!IsValid(Child))
+		{
+			return;
+		}
+		if (UUserWidget* NestedUW = Cast<UUserWidget>(Child))
+		{
+			if (Child->GetName().Equals(TEXT("mBPWLabel"), ESearchCase::IgnoreCase)
+				&& IsEligibleForSteampunkTheme(NestedUW))
+			{
+				GThemedWidgetInstances.Add(NestedUW);
+				ThemeLabelSubWidget(NestedUW);
+			}
+			return;
+		}
+		if (Child->GetTypedOuter<UUserWidget>() != StandbyBtn)
+		{
+			return;
+		}
+		const FString ChildName = Child->GetName();
+		if (UImage* Img = Cast<UImage>(Child))
+		{
+			if (IsImageEffectivelyHidden(Img) || IsMaterialBrush(Img->GetBrush()))
+			{
+				return;
+			}
+			// Theme dark walnut/brass housing & bronze switch recess; leave mButtonImage,
+			// ButtonDropshadow, and glow/glow2/glow3 strictly untouched.
+			if (ChildName.Equals(TEXT("StandbyButtonBorder"), ESearchCase::IgnoreCase))
+			{
+				ApplyRoleBrushToImage(Img, GThemeBrushes.BrushSidebarWalnut, FLinearColor::White);
+			}
+			else if (ChildName.Equals(TEXT("ButtonPanel"), ESearchCase::IgnoreCase))
+			{
+				const FLinearColor BronzeCol = ToLinear(SwitchPanelBronze());
+				if (!ColorsNearlyEqual(Img->GetColorAndOpacity(), BronzeCol))
+				{
+					SnapshotOriginalIfNeeded(Img, false);
+					Img->SetColorAndOpacity(BronzeCol);
+				}
+			}
+		}
+		else if (UButton* Btn = Cast<UButton>(Child))
+		{
+			if (ChildName.Equals(TEXT("mStandbyButton"), ESearchCase::IgnoreCase))
+			{
+				FButtonStyle Style = Btn->GetStyle();
+				if (IsTransparentOrInvisibleBrush(Style.Normal)
+					&& !IsMaterialBrush(Style.Hovered)
+					&& !IsMaterialBrush(Style.Pressed))
+				{
+					FSlateBrush TransparentBrush;
+					TransparentBrush.DrawAs = ESlateBrushDrawType::NoDrawType;
+					TransparentBrush.ImageSize = Style.Normal.ImageSize;
+					const FSlateBrush& HoverSizeRef = (Style.Hovered.DrawAs != ESlateBrushDrawType::NoDrawType)
+						? Style.Hovered
+						: Style.Normal;
+					FSlateBrush HoverHighlight = MakeSizePreservingBrush(GThemeBrushes.BrushSelectionBrassGlow, HoverSizeRef);
+					HoverHighlight.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, kOverlayHoverAlpha));
+					if (!(Style.Normal == TransparentBrush) || !(Style.Hovered == HoverHighlight) || !(Style.Pressed == HoverHighlight))
+					{
+						SnapshotOriginalIfNeeded(Btn, false);
+						Style.SetNormal(TransparentBrush);
+						Style.SetHovered(HoverHighlight);
+						Style.SetPressed(HoverHighlight);
+						Style.SetDisabled(TransparentBrush);
+						Btn->SetStyle(Style);
+					}
+				}
+			}
+		}
+	});
+}
+
+bool HasHiddenCollapsedOrFadingAncestor(const UWidget* Widget)
+{
+	if (!IsValid(Widget))
+	{
+		return true;
+	}
+	const UWidget* Cur = Widget;
+	for (int32 Depth = 0; Depth < 16 && IsValid(Cur); ++Depth)
+	{
+		const ESlateVisibility Vis = Cur->GetVisibility();
+		if (Vis == ESlateVisibility::Hidden || Vis == ESlateVisibility::Collapsed)
+		{
+			return true;
+		}
+		if (Depth > 0 && Cur->GetRenderOpacity() < 0.98f)
+		{
+			return true;
+		}
+		if (const UUserWidget* CurUW = Cast<UUserWidget>(Cur))
+		{
+			if (const UClass* Cls = CurUW->GetClass())
+			{
+				const FString ClsName = Cls->GetName();
+				if (ClsName.Contains(TEXT("Widget_ShoppingList"), ESearchCase::IgnoreCase)
+					|| ClsName.Contains(TEXT("BPW_GamePhaseInfo"), ESearchCase::IgnoreCase))
+				{
+					return true;
+				}
+			}
+		}
+		if (const UPanelWidget* Parent = Cur->GetParent())
+		{
+			Cur = Parent;
+		}
+		else
+		{
+			const UUserWidget* EnclosingUW = Cur->GetTypedOuter<UUserWidget>();
+			if (IsValid(EnclosingUW) && EnclosingUW != Cur)
+			{
+				Cur = EnclosingUW;
+			}
+			else
+			{
+				break;
+			}
+		}
+	}
+	return false;
+}
+
+bool EstimateBrushLinearLuminance(
+	const FSlateBrush& Brush,
+	const FLinearColor& ColorAndOpacity,
+	float& OutLuma)
+{
+	if (Brush.DrawAs == ESlateBrushDrawType::NoDrawType)
+	{
+		return false;
+	}
+	const FLinearColor Tint = Brush.TintColor.IsColorSpecified()
+		? Brush.TintColor.GetSpecifiedColor()
+		: FLinearColor::White;
+	const FLinearColor Effective(
+		ColorAndOpacity.R * Tint.R,
+		ColorAndOpacity.G * Tint.G,
+		ColorAndOpacity.B * Tint.B,
+		ColorAndOpacity.A * Tint.A);
+	if (Effective.A < 0.35f)
+	{
+		return false;
+	}
+	const float TintLuma = FMath::Clamp(
+		0.2126f * Effective.R + 0.7152f * Effective.G + 0.0722f * Effective.B,
+		0.0f,
+		1.0f);
+
+	const UObject* ResObj = Brush.GetResourceObject();
+	if (!IsValid(ResObj))
+	{
+		OutLuma = TintLuma;
+		return true;
+	}
+
+	const FString ResName = ResObj->GetName();
+	float BaseLuma = -1.0f;
+	if (ResName.Contains(TEXT("T_UI_FF_Panel_Parchment"), ESearchCase::IgnoreCase)
+		|| ResName.Contains(TEXT("T_UI_FF_Banner_WarningParchment"), ESearchCase::IgnoreCase))
+	{
+		BaseLuma = 0.68f;
+	}
+	else if (ResName.Equals(TEXT("TXUI_Screen"), ESearchCase::IgnoreCase)
+		|| ResName.Contains(TEXT("TXUI_ProductionDisplay_White"), ESearchCase::IgnoreCase)
+		|| ResName.Equals(TEXT("01_White"), ESearchCase::IgnoreCase)
+		|| ResName.Contains(TEXT("WhiteSquare"), ESearchCase::IgnoreCase)
+		|| ResName.Contains(TEXT("Rectangle_Background_Square"), ESearchCase::IgnoreCase))
+	{
+		BaseLuma = 0.85f;
+	}
+	else if (ResName.Contains(TEXT("T_UI_FF_Tab_Active"), ESearchCase::IgnoreCase)
+		|| ResName.Contains(TEXT("T_UI_FF_Selection_BrassGlow"), ESearchCase::IgnoreCase))
+	{
+		BaseLuma = 0.16f;
+	}
+	else if (ResName.Contains(TEXT("T_UI_FF_"), ESearchCase::IgnoreCase))
+	{
+		BaseLuma = 0.04f;
+	}
+	else if (ResName.Contains(TEXT("TXUI_DarkButton"), ESearchCase::IgnoreCase)
+		|| ResName.Contains(TEXT("TXUI_Manufacturer_BG"), ESearchCase::IgnoreCase)
+		|| ResName.StartsWith(TEXT("MI_UI_"), ESearchCase::IgnoreCase)
+		|| ResName.StartsWith(TEXT("MM_UI_"), ESearchCase::IgnoreCase))
+	{
+		BaseLuma = 0.06f;
+	}
+
+	if (BaseLuma < 0.0f)
+	{
+		return false;
+	}
+	OutLuma = FMath::Clamp(BaseLuma * TintLuma, 0.0f, 1.0f);
+	return true;
+}
+
+float EstimateWidgetBackingLuminance(const UWidget* Widget)
+{
+	if (!IsValid(Widget))
+	{
+		return 0.04f;
+	}
+	using namespace FantisFactoryUI::Tokens;
+	const UWidget* Cur = Widget;
+	for (int32 Depth = 0; Depth < 16 && IsValid(Cur); ++Depth)
+	{
+		const UPanelWidget* Parent = Cur->GetParent();
+		if (!IsValid(Parent))
+		{
+			const UUserWidget* EnclosingUW = Cur->GetTypedOuter<UUserWidget>();
+			if (IsValid(EnclosingUW) && EnclosingUW != Cur)
+			{
+				Cur = EnclosingUW;
+				continue;
+			}
+			break;
+		}
+
+		if (const UBorder* Border = Cast<UBorder>(Parent))
+		{
+			const ESlateVisibility Vis = Border->GetVisibility();
+			if (Vis != ESlateVisibility::Hidden && Vis != ESlateVisibility::Collapsed
+				&& Border->GetRenderOpacity() > kZeroOpacityThreshold)
+			{
+				float Luma = 0.04f;
+				if (EstimateBrushLinearLuminance(Border->Background, Border->GetBrushColor(), Luma))
+				{
+					return Luma;
+				}
+			}
+		}
+		else if (Parent->IsA<UOverlay>() || Parent->IsA<UCanvasPanel>())
+		{
+			const int32 CurIdx = Parent->GetChildIndex(Cur);
+			for (int32 i = CurIdx - 1; i >= 0; --i)
+			{
+				const UWidget* Sib = Parent->GetChildAt(i);
+				if (!IsValid(Sib))
+				{
+					continue;
+				}
+				const ESlateVisibility SibVis = Sib->GetVisibility();
+				if (SibVis == ESlateVisibility::Hidden || SibVis == ESlateVisibility::Collapsed
+					|| Sib->GetRenderOpacity() <= kZeroOpacityThreshold)
+				{
+					continue;
+				}
+				if (const UImage* SibImg = Cast<UImage>(Sib))
+				{
+					const FString SibName = SibImg->GetName();
+					const FTCHARToUTF8 SibNameUtf8(*SibName);
+					if (FantisFactoryUI::IsDividerWidgetName(std::string_view(SibNameUtf8.Get(), SibNameUtf8.Length()))
+						|| SibName.Equals(TEXT("mSizeSetter"), ESearchCase::IgnoreCase))
+					{
+						continue;
+					}
+					const FSlateBrush& SibBrush = SibImg->GetBrush();
+					if (SibBrush.ImageSize.X > 0.0 && SibBrush.ImageSize.X <= 4.0
+						&& SibBrush.ImageSize.Y > 0.0 && SibBrush.ImageSize.Y <= 4.0)
+					{
+						continue;
+					}
+					float Luma = 0.04f;
+					if (EstimateBrushLinearLuminance(SibBrush, SibImg->GetColorAndOpacity(), Luma))
+					{
+						return Luma;
+					}
+				}
+				else if (const UBorder* SibBorder = Cast<UBorder>(Sib))
+				{
+					float Luma = 0.04f;
+					if (EstimateBrushLinearLuminance(SibBorder->Background, SibBorder->GetBrushColor(), Luma))
+					{
+						return Luma;
+					}
+				}
+				else if (const UUserWidget* SibUW = Cast<UUserWidget>(Sib))
+				{
+					const FString SibCls = SibUW->GetClass() ? SibUW->GetClass()->GetName() : FString();
+					if (SibCls.Contains(TEXT("ContentBackground"), ESearchCase::IgnoreCase) && IsValid(SibUW->WidgetTree))
+					{
+						if (const UImage* BgImg = Cast<UImage>(SibUW->WidgetTree->FindWidget(TEXT("Image_0"))))
+						{
+							const ESlateVisibility BgVis = BgImg->GetVisibility();
+							if (BgVis != ESlateVisibility::Hidden && BgVis != ESlateVisibility::Collapsed)
+							{
+								float Luma = 0.04f;
+								if (EstimateBrushLinearLuminance(BgImg->GetBrush(), BgImg->GetColorAndOpacity(), Luma))
+								{
+									return Luma;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		Cur = Parent;
+	}
+	return 0.04f;
+}
+
+void SyncTruckStatusSubWidget(UUserWidget* StatusWidget)
+{
+	if (!GSteampunkUIEnabled || !IsValid(StatusWidget) || !IsValid(StatusWidget->WidgetTree))
+	{
+		return;
+	}
+	using namespace FantisFactoryUI::Tokens;
+	StatusWidget->WidgetTree->ForEachWidget([&](UWidget* Child)
+	{
+		if (!IsValid(Child) || Child->GetTypedOuter<UUserWidget>() != StatusWidget)
+		{
+			return;
+		}
+		const FString ChildName = Child->GetName();
+		if (UImage* Img = Cast<UImage>(Child))
+		{
+			if (!ChildName.Equals(TEXT("mIcon"), ESearchCase::IgnoreCase))
+			{
+				return;
+			}
+			// Guard unbound 100x100 mIcon (ResourceObject == nullptr / 0_White / 01_White) via
+			// ESlateVisibility::Collapsed instead of RenderOpacity so AnimPulse_INST stays intact
+			// and live warning textures immediately re-appear when bound by Blueprint.
+			const UObject* ResObj = Img->GetBrush().GetResourceObject();
+			const bool bHasBoundTexture = IsValid(ResObj)
+				&& !ResObj->GetName().Equals(TEXT("0_White"), ESearchCase::IgnoreCase)
+				&& !ResObj->GetName().Equals(TEXT("01_White"), ESearchCase::IgnoreCase);
+			if (!bHasBoundTexture)
+			{
+				if (Img->GetVisibility() != ESlateVisibility::Collapsed)
+				{
+					const bool bHadExistingSnap = GSnapshotStore && GSnapshotStore->Snapshots.Contains(Img);
+					if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Img, false))
+					{
+						if (!bHadExistingSnap)
+						{
+							Snap->bModifiedImageBrushOrColor = false;
+						}
+						Snap->bModifiedVisibility = true;
+					}
+					Img->SetVisibility(ESlateVisibility::Collapsed);
+				}
+			}
+			else if (GSnapshotStore && Img->GetVisibility() == ESlateVisibility::Collapsed)
+			{
+				if (const TSharedRef<FFFOriginalWidgetSnapshot>* ExistingSnap = GSnapshotStore->Snapshots.Find(Img))
+				{
+					if ((*ExistingSnap)->bModifiedVisibility)
+					{
+						Img->SetVisibility((*ExistingSnap)->OrigVisibility);
+					}
+				}
+			}
+		}
+		else if (UTextBlock* Txt = Cast<UTextBlock>(Child))
+		{
+			if (Txt->GetRenderOpacity() <= kZeroOpacityThreshold || HasHiddenCollapsedOrFadingAncestor(Txt))
+			{
+				return;
+			}
+			const FSlateColor CurSlateCol = Txt->GetColorAndOpacity();
+			if (!CurSlateCol.IsColorSpecified())
+			{
+				return;
+			}
+			const FLinearColor CurColor = CurSlateCol.GetSpecifiedColor();
+			if (CurColor.A <= kZeroOpacityThreshold)
+			{
+				return;
+			}
+			const float BackingLuma = EstimateWidgetBackingLuminance(Txt);
+			const FantisFactoryUI::FLinearRGBA SafeCol = FantisFactoryUI::EnforceLegibleTextColorForBacking(
+				CurColor.R, CurColor.G, CurColor.B, CurColor.A,
+				BackingLuma,
+				!Txt->GetIsEnabled(),
+				/*bPreserveWarmAccents=*/true);
+			const FLinearColor TargetCol = ToLinear(SafeCol);
+			if (!ColorsNearlyEqual(CurColor, TargetCol))
+			{
+				SnapshotOriginalIfNeeded(Txt, false);
+				Txt->SetColorAndOpacity(FSlateColor(TargetCol));
+			}
+		}
+	});
+}
+
+void ThemeOnOffSwitchSubWidget(UUserWidget* SwitchWidget)
+{
+	if (!GSteampunkUIEnabled || !IsValid(SwitchWidget) || !IsValid(SwitchWidget->WidgetTree) || !EnsureThemeBrushesLoaded())
+	{
+		return;
+	}
+	using namespace FantisFactoryUI::Tokens;
+	SwitchWidget->WidgetTree->ForEachWidget([&](UWidget* Child)
+	{
+		if (!IsValid(Child) || Child->GetTypedOuter<UUserWidget>() != SwitchWidget)
+		{
+			return;
+		}
+		const FString ChildName = Child->GetName();
+		if (UCheckBox* Check = Cast<UCheckBox>(Child))
+		{
+			// Preserve TXUI_OnOffSwitch_Off / On rounded pill track textures & CheckBox_192 toggle state;
+			// tint tracks to forged dark bronze/iron (Unchecked) and burnished gold (Checked).
+			FCheckBoxStyle Style = Check->GetWidgetStyle();
+			if (IsMaterialBrush(Style.UncheckedImage)
+				|| IsMaterialBrush(Style.UncheckedHoveredImage)
+				|| IsMaterialBrush(Style.UncheckedPressedImage)
+				|| IsMaterialBrush(Style.CheckedImage)
+				|| IsMaterialBrush(Style.CheckedHoveredImage)
+				|| IsMaterialBrush(Style.CheckedPressedImage))
+			{
+				return;
+			}
+			const FLinearColor UncheckedTint = ToLinear(SwitchPanelBronze());
+			const FLinearColor UncheckedHoverTint = ToLinear(AccentBrass());
+			const FLinearColor CheckedTint = ToLinear(AccentGold());
+			const FLinearColor CheckedHoverTint = ToLinear(TextConsoleBright());
+			if (!SlateColorMatchesLinear(Style.UncheckedImage.TintColor, UncheckedTint)
+				|| !SlateColorMatchesLinear(Style.UncheckedHoveredImage.TintColor, UncheckedHoverTint)
+				|| !SlateColorMatchesLinear(Style.UncheckedPressedImage.TintColor, UncheckedHoverTint)
+				|| !SlateColorMatchesLinear(Style.CheckedImage.TintColor, CheckedTint)
+				|| !SlateColorMatchesLinear(Style.CheckedHoveredImage.TintColor, CheckedHoverTint)
+				|| !SlateColorMatchesLinear(Style.CheckedPressedImage.TintColor, CheckedHoverTint))
+			{
+				SnapshotOriginalIfNeeded(Check, false);
+				Style.UncheckedImage.TintColor = FSlateColor(UncheckedTint);
+				Style.UncheckedHoveredImage.TintColor = FSlateColor(UncheckedHoverTint);
+				Style.UncheckedPressedImage.TintColor = FSlateColor(UncheckedHoverTint);
+				Style.CheckedImage.TintColor = FSlateColor(CheckedTint);
+				Style.CheckedHoveredImage.TintColor = FSlateColor(CheckedHoverTint);
+				Style.CheckedPressedImage.TintColor = FSlateColor(CheckedHoverTint);
+				Check->SetWidgetStyle(Style);
+			}
+		}
+		else if (UImage* Img = Cast<UImage>(Child))
+		{
+			if (!ChildName.Equals(TEXT("mSwitch"), ESearchCase::IgnoreCase)
+				|| IsImageEffectivelyHidden(Img)
+				|| IsMaterialBrush(Img->GetBrush()))
+			{
+				return;
+			}
+			// Keep TXUI_OnOffSwitch_Switch knob texture and leave ColorAndOpacity untouched so
+			// AnimSwitchOn and OnHoverChanged continue animating cleanly.
+			const FLinearColor BrassKnobTint = ToLinear(AccentGold());
+			FSlateBrush B = Img->GetBrush();
+			if (!SlateColorMatchesLinear(B.TintColor, BrassKnobTint))
+			{
+				SnapshotOriginalIfNeeded(Img, false);
+				B.TintColor = FSlateColor(BrassKnobTint);
+				Img->SetBrush(B);
+			}
+		}
+		else if (UTextBlock* Txt = Cast<UTextBlock>(Child))
+		{
+			if (Txt->GetRenderOpacity() <= kZeroOpacityThreshold)
+			{
+				return;
+			}
+			const FSlateColor CurSlateCol = Txt->GetColorAndOpacity();
+			if (!CurSlateCol.IsColorSpecified())
+			{
+				return;
+			}
+			const FLinearColor CurColor = CurSlateCol.GetSpecifiedColor();
+			if (CurColor.A <= kZeroOpacityThreshold)
+			{
+				return;
+			}
+			if (ChildName.Equals(TEXT("mOffTextObject"), ESearchCase::IgnoreCase))
+			{
+				const FLinearColor TargetCol = ToLinear(TextBodyOnWood(CurColor.A));
+				if (!ColorsNearlyEqual(CurColor, TargetCol))
+				{
+					SnapshotOriginalIfNeeded(Txt, false);
+					Txt->SetColorAndOpacity(FSlateColor(TargetCol));
+				}
+			}
+			else if (ChildName.Equals(TEXT("mOnTextObject"), ESearchCase::IgnoreCase))
+			{
+				const float BackingLuma = EstimateWidgetBackingLuminance(Txt);
+				const FantisFactoryUI::FLinearRGBA SafeCol = FantisFactoryUI::EnforceLegibleTextColorForBacking(
+					CurColor.R, CurColor.G, CurColor.B, CurColor.A,
+					BackingLuma,
+					false,
+					/*bPreserveWarmAccents=*/true);
+				const FLinearColor TargetCol = ToLinear(SafeCol);
+				if (!ColorsNearlyEqual(CurColor, TargetCol))
+				{
+					SnapshotOriginalIfNeeded(Txt, false);
+					Txt->SetColorAndOpacity(FSlateColor(TargetCol));
+				}
+			}
+		}
+	});
+}
+
+void LowerCanvasBackingZOrder(UWidget* BackingWidget, const int32 TargetZOrder)
+{
+	if (!IsValid(BackingWidget))
+	{
+		return;
+	}
+	if (UCanvasPanelSlot* CSlot = Cast<UCanvasPanelSlot>(BackingWidget->Slot))
+	{
+		if (CSlot->GetZOrder() != TargetZOrder)
+		{
+			const bool bHadExistingSnap = GSnapshotStore && GSnapshotStore->Snapshots.Contains(BackingWidget);
+			if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(BackingWidget, false))
+			{
+				if (!bHadExistingSnap && BackingWidget->IsA<UImage>())
+				{
+					Snap->bModifiedImageBrushOrColor = false;
+				}
+				Snap->bModifiedCanvasZOrder = true;
+			}
+			CSlot->SetZOrder(TargetZOrder);
+		}
+	}
+}
+
+void EnsureCanvasInsetFrame(
+	UCanvasPanel* Canvas,
+	const FName FrameKey,
+	const FAnchors& Anchors,
+	const FVector2D& Alignment,
+	const FMargin& Offsets,
+	const FSlateBrush& SourceBrush,
+	const bool bVisible,
+	const int32 TargetZOrder,
+	const FLinearColor& TintColor)
+{
+	if (!IsValid(Canvas) || FrameKey.IsNone())
+	{
+		return;
+	}
+
+	UImage* FrameImg = nullptr;
+	for (int32 i = GInjectedFrameEntries.Num() - 1; i >= 0; --i)
+	{
+		FFFInjectedFrameEntry& Entry = GInjectedFrameEntries[i];
+		if (!Entry.Canvas.IsValid() || !Entry.Image.IsValid())
+		{
+			GInjectedFrameEntries.RemoveAtSwap(i);
+			continue;
+		}
+		if (Entry.Canvas.Get() == Canvas && Entry.FrameKey == FrameKey)
+		{
+			if (Entry.Image->GetParent() == Canvas)
+			{
+				FrameImg = Entry.Image.Get();
+				break;
+			}
+			GInjectedFrameEntries.RemoveAtSwap(i);
+		}
+	}
+
+	if (!IsValid(FrameImg))
+	{
+		FrameImg = NewObject<UImage>(Canvas, NAME_None, RF_Transient);
+		if (!IsValid(FrameImg))
+		{
+			return;
+		}
+		if (Canvas->AddChildToCanvas(FrameImg) == nullptr)
+		{
+			return;
+		}
+		GInjectedFrameEntries.Add(FFFInjectedFrameEntry{ Canvas, FrameKey, FrameImg });
+	}
+
+	FSlateBrush FrameBrush = SourceBrush;
+	FrameBrush.TintColor = FSlateColor(FLinearColor::White);
+	FrameBrush.Tiling = ESlateBrushTileType::NoTile;
+	if (!(FrameImg->GetBrush() == FrameBrush))
+	{
+		FrameImg->SetBrush(FrameBrush);
+	}
+	if (!ColorsNearlyEqual(FrameImg->GetColorAndOpacity(), TintColor))
+	{
+		FrameImg->SetColorAndOpacity(TintColor);
+	}
+	const ESlateVisibility TargetVis = bVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed;
+	if (FrameImg->GetVisibility() != TargetVis)
+	{
+		FrameImg->SetVisibility(TargetVis);
+	}
+
+	if (UCanvasPanelSlot* FrameSlot = Cast<UCanvasPanelSlot>(FrameImg->Slot))
+	{
+		if (FrameSlot->GetAutoSize())
+		{
+			FrameSlot->SetAutoSize(false);
+		}
+		if (!(FrameSlot->GetAnchors() == Anchors))
+		{
+			FrameSlot->SetAnchors(Anchors);
+		}
+		if (!FrameSlot->GetAlignment().Equals(Alignment, 1e-3f))
+		{
+			FrameSlot->SetAlignment(Alignment);
+		}
+		if (!(FrameSlot->GetOffsets() == Offsets))
+		{
+			FrameSlot->SetOffsets(Offsets);
+		}
+		if (FrameSlot->GetZOrder() != TargetZOrder)
+		{
+			FrameSlot->SetZOrder(TargetZOrder);
+		}
+	}
+}
+
+void EnsureDockingStationInsetFrames(UUserWidget* DockingWidget)
+{
+	if (!GSteampunkUIEnabled || !IsValid(DockingWidget) || !IsValid(DockingWidget->WidgetTree) || !EnsureThemeBrushesLoaded())
+	{
+		return;
+	}
+	UCanvasPanel* Canvas = Cast<UCanvasPanel>(DockingWidget->WidgetTree->FindWidget(TEXT("CanvasPanel_68")));
+	if (!IsValid(Canvas))
+	{
+		return;
+	}
+
+	// Lower mStationBG to ZOrder=-2 so ZOrder=-1 inset walnut/brass frames paint strictly
+	// above the mahogany chassis and strictly below all vanilla ZOrder=0+ text/controls.
+	LowerCanvasBackingZOrder(DockingWidget->WidgetTree->FindWidget(TEXT("mStationBG")), -2);
+
+	const FAnchors TopLeftAnchors(0.0f, 0.0f, 0.0f, 0.0f);
+	const FVector2D TopLeftAlign(0.0f, 0.0f);
+	const FSlateBrush& InsetBrush = GThemeBrushes.BrushSidebarWalnut;
+
+	// 1. VEHICLE STATION DATA block (VerticalBox_2 + FuelStatsHBox + BPW_TruckStatus)
+	EnsureCanvasInsetFrame(
+		Canvas,
+		FName(TEXT("FF_InsetFrame_StationData")),
+		TopLeftAnchors,
+		TopLeftAlign,
+		FMargin(24.0f, 116.0f, 304.0f, 338.0f),
+		InsetBrush,
+		true);
+
+	// 2. Fuel slot housing (symmetrically frames mFuelSlot above mFuelLabel)
+	EnsureCanvasInsetFrame(
+		Canvas,
+		FName(TEXT("FF_InsetFrame_FuelSlot")),
+		TopLeftAnchors,
+		TopLeftAlign,
+		FMargin(13.0f, 616.0f, 92.0f, 96.0f),
+		InsetBrush,
+		true);
+
+	// 3. REPLACE DIFFERING FUEL section (anchored identically to VerticalBox_0)
+	if (UWidget* V0 = DockingWidget->WidgetTree->FindWidget(TEXT("VerticalBox_0")))
+	{
+		if (const UCanvasPanelSlot* V0Slot = Cast<UCanvasPanelSlot>(V0->Slot))
+		{
+			const ESlateVisibility V0Vis = V0->GetVisibility();
+			const bool bV0Visible = (V0Vis != ESlateVisibility::Collapsed && V0Vis != ESlateVisibility::Hidden);
+			const FVector2D V0Pos = V0Slot->GetPosition();
+			EnsureCanvasInsetFrame(
+				Canvas,
+				FName(TEXT("FF_InsetFrame_ReplaceFuel")),
+				V0Slot->GetAnchors(),
+				V0Slot->GetAlignment(),
+				FMargin(V0Pos.X, V0Pos.Y + 14.0f, 226.0f, 110.0f),
+				InsetBrush,
+				bV0Visible);
+		}
+	}
+
+	// 4. VEHICLE SETTINGS section (VerticalBox_1: header + divider + Load/Unload switch)
+	bool bV1Visible = true;
+	if (const UWidget* V1 = DockingWidget->WidgetTree->FindWidget(TEXT("VerticalBox_1")))
+	{
+		const ESlateVisibility V1Vis = V1->GetVisibility();
+		bV1Visible = (V1Vis != ESlateVisibility::Collapsed && V1Vis != ESlateVisibility::Hidden);
+	}
+	EnsureCanvasInsetFrame(
+		Canvas,
+		FName(TEXT("FF_InsetFrame_VehicleSettings")),
+		TopLeftAnchors,
+		TopLeftAlign,
+		FMargin(432.0f, 668.0f, 288.0f, 104.0f),
+		InsetBrush,
+		bV1Visible);
+}
+
+void EnsureVehicleTrunkInsetFrames(UUserWidget* TrunkWidget)
+{
+	if (!GSteampunkUIEnabled || !IsValid(TrunkWidget) || !IsValid(TrunkWidget->WidgetTree) || !EnsureThemeBrushesLoaded())
+	{
+		return;
+	}
+	UCanvasPanel* Canvas = Cast<UCanvasPanel>(TrunkWidget->WidgetTree->FindWidget(TEXT("CanvasPanel_69")));
+	if (!IsValid(Canvas))
+	{
+		return;
+	}
+
+	// Lower ContentBackground (-3) and BG (-2) so ZOrder=-1 inset frames sit cleanly behind
+	// mFuelSlot and mInventoryContainer without touching MM_UI_InventorySlot MIDs.
+	LowerCanvasBackingZOrder(TrunkWidget->WidgetTree->FindWidget(TEXT("Widget_Window_ContentBackground_DarkMode_1")), -3);
+	LowerCanvasBackingZOrder(TrunkWidget->WidgetTree->FindWidget(TEXT("BG")), -2);
+
+	const FAnchors TopLeftAnchors(0.0f, 0.0f, 0.0f, 0.0f);
+	const FVector2D TopLeftAlign(0.0f, 0.0f);
+	const FSlateBrush& InsetBrush = GThemeBrushes.BrushSidebarWalnut;
+
+	// 1. Fuel slot frame (above FuelLabel, aligned with TAKE ALL / STORE ALL buttons)
+	EnsureCanvasInsetFrame(
+		Canvas,
+		FName(TEXT("FF_InsetFrame_TrunkFuel")),
+		TopLeftAnchors,
+		TopLeftAlign,
+		FMargin(564.0f, 356.0f, 104.0f, 104.0f),
+		InsetBrush,
+		true);
+
+	// 2. Subtle recessed border around mInventoryContainer (hidden on fluid tanker vehicles)
+	bool bInvVisible = false;
+	if (const UWidget* InvContainer = TrunkWidget->WidgetTree->FindWidget(TEXT("mInventoryContainer")))
+	{
+		const ESlateVisibility InvVis = InvContainer->GetVisibility();
+		bInvVisible = (InvVis != ESlateVisibility::Collapsed && InvVis != ESlateVisibility::Hidden);
+	}
+	EnsureCanvasInsetFrame(
+		Canvas,
+		FName(TEXT("FF_InsetFrame_TrunkStorage")),
+		TopLeftAnchors,
+		TopLeftAlign,
+		FMargin(78.0f, 156.0f, 400.0f, 442.0f),
+		InsetBrush,
+		bInvVisible);
+}
+
+UDataTable* GetOrCreateThemedRichStyleTable(
+	const UDataTable* OrigTable,
+	const float BackingLuma,
+	const bool bSubordinateGrey = false)
+{
+	if (!IsValid(OrigTable) || !IsInGameThread())
+	{
+		return nullptr;
+	}
+	const UScriptStruct* RowStruct = OrigTable->GetRowStruct();
+	if (!RowStruct || !RowStruct->IsChildOf(FRichTextStyleRow::StaticStruct()))
+	{
+		return nullptr;
+	}
+	FFFUIThemeSnapshotStore* Store = EnsureSnapshotStore();
+	if (!Store)
+	{
+		return nullptr;
+	}
+
+	const bool bLightBacking = (BackingLuma >= FantisFactoryUI::Tokens::kLightBackingLuminanceThreshold);
+	const uint8 ModeFlags = static_cast<uint8>((bLightBacking ? 1u : 0u) | (bSubordinateGrey ? 2u : 0u));
+	const TPair<TWeakObjectPtr<const UDataTable>, uint8> CacheKey(OrigTable, ModeFlags);
+	if (TObjectPtr<UDataTable>* Existing = Store->ThemedRichStyleTables.Find(CacheKey))
+	{
+		if (IsValid(Existing->Get()))
+		{
+			return Existing->Get();
+		}
+	}
+
+	UDataTable* Cloned = NewObject<UDataTable>(GetTransientPackage(), NAME_None, RF_Transient);
+	if (!IsValid(Cloned))
+	{
+		return nullptr;
+	}
+	Cloned->RowStruct = const_cast<UScriptStruct*>(RowStruct);
+	const float SubordinateAlpha = bSubordinateGrey
+		? FantisFactoryUI::Tokens::kSubordinateRichGreyAlpha
+		: 1.0f;
+
+	for (const TPair<FName, uint8*>& RowPair : OrigTable->GetRowMap())
+	{
+		if (RowPair.Value == nullptr)
+		{
+			continue;
+		}
+		FRichTextStyleRow RowCopy = *reinterpret_cast<const FRichTextStyleRow*>(RowPair.Value);
+		if (RowCopy.TextStyle.ColorAndOpacity.IsColorSpecified())
+		{
+			const FLinearColor CurCol = RowCopy.TextStyle.ColorAndOpacity.GetSpecifiedColor();
+			if (CurCol.A > FantisFactoryUI::Tokens::kZeroOpacityThreshold)
+			{
+				const FantisFactoryUI::FLinearRGBA SafeCol = FantisFactoryUI::EnforceLegibleTextColorForBacking(
+					CurCol.R, CurCol.G, CurCol.B, CurCol.A,
+					BackingLuma,
+					/*bIsLockedHint=*/false,
+					/*bPreserveWarmAccents=*/true,
+					SubordinateAlpha);
+				RowCopy.TextStyle.ColorAndOpacity = FSlateColor(ToLinear(SafeCol));
+			}
+		}
+		Cloned->AddRow(RowPair.Key, RowCopy);
+	}
+
+	Store->ThemedRichStyleTables.Add(CacheKey, Cloned);
+	Store->OwnedThemedRichStyleTableSet.Add(Cloned);
+	return Cloned;
+}
+
+void FitShopCardTitleIfNeeded(UTextBlock* Txt)
+{
+	if (!GSteampunkUIEnabled || !IsValid(Txt) || !IsInGameThread())
+	{
+		return;
+	}
+	if (!Txt->GetName().Equals(TEXT("mShopItemName"), ESearchCase::IgnoreCase))
+	{
+		return;
+	}
+	const UUserWidget* OwnerUW = Txt->GetTypedOuter<UUserWidget>();
+	if (!IsValid(OwnerUW) || !OwnerUW->GetClass())
+	{
+		return;
+	}
+	if (!OwnerUW->GetClass()->GetName().Contains(TEXT("ResourceSinkShop_Item"), ESearchCase::IgnoreCase))
+	{
+		return;
+	}
+
+	const int32 TextLen = Txt->GetText().ToString().Len();
+	if (TextLen > 22)
+	{
+		FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Txt, false);
+		if (!FMath::IsNearlyEqual(Txt->GetWrapTextAt(), 148.0f, 0.5f))
+		{
+			if (Snap)
+			{
+				Snap->bModifiedWrapTextAt = true;
+			}
+			Txt->SetWrapTextAt(148.0f);
+		}
+		FSlateFontInfo CurFont = Txt->GetFont();
+		if (CurFont.Size > 8.75f)
+		{
+			if (Snap)
+			{
+				Snap->bModifiedFont = true;
+			}
+			CurFont.Size = 8.5f;
+			Txt->SetFont(CurFont);
+		}
+	}
+	else if (GSnapshotStore)
+	{
+		// Restore original font/wrap if a pooled shop card is recycled for a shorter title.
+		if (TSharedRef<FFFOriginalWidgetSnapshot>* FoundSnap = GSnapshotStore->Snapshots.Find(Txt))
+		{
+			FFFOriginalWidgetSnapshot& Snap = (*FoundSnap).Get();
+			if (Snap.bModifiedFont)
+			{
+				Txt->SetFont(Snap.OrigFont);
+				Snap.bModifiedFont = false;
+			}
+			if (Snap.bModifiedWrapTextAt)
+			{
+				Txt->SetWrapTextAt(Snap.OrigWrapTextAt);
+				Snap.bModifiedWrapTextAt = false;
+			}
+		}
+	}
+}
+
 void ThemeWidgetTreeInternal(
 	UWidgetTree* Tree,
 	const FString& OuterClassName,
@@ -3173,6 +4671,7 @@ void ThemeWidgetTreeInternal(
 
 	using namespace FantisFactoryUI::Tokens;
 	const int32 SpirePhaseIdx = ResolveActiveSpirePhaseIndex(Tree);
+	bool bDarkenedLightBackingInTree = false;
 
 	Tree->ForEachWidget([&](UWidget* Widget)
 	{
@@ -3235,7 +4734,36 @@ void ThemeWidgetTreeInternal(
 				ThemePlayerInteractionPromptSubWidget(NestedUserWidget);
 				return;
 			}
+			if (NestedClass.Contains(TEXT("BPW_BlackButton"), ESearchCase::IgnoreCase))
+			{
+				ThemeBlackButtonSubWidget(NestedUserWidget);
+				return;
+			}
+			if (NestedClass.Contains(TEXT("Widget_StandbyButton"), ESearchCase::IgnoreCase))
+			{
+				ThemeStandbyButtonSubWidget(NestedUserWidget);
+				return;
+			}
+			if (NestedClass.Contains(TEXT("BPW_TruckStatus"), ESearchCase::IgnoreCase))
+			{
+				GActiveTruckStatusWidgets.AddUnique(NestedUserWidget);
+				SyncTruckStatusSubWidget(NestedUserWidget);
+				return;
+			}
+			if (NestedClass.Contains(TEXT("BPW_OnOffSwitch"), ESearchCase::IgnoreCase))
+			{
+				ThemeOnOffSwitchSubWidget(NestedUserWidget);
+				return;
+			}
 			ThemeWidgetTreeInternal(NestedUserWidget->WidgetTree, NestedClass, VisitedTrees, bAllowRefresh);
+			if (NestedClass.Contains(TEXT("Widget_DockingStation"), ESearchCase::IgnoreCase))
+			{
+				EnsureDockingStationInsetFrames(NestedUserWidget);
+			}
+			else if (NestedClass.Contains(TEXT("Widget_VehicleTrunk"), ESearchCase::IgnoreCase))
+			{
+				EnsureVehicleTrunkInsetFrames(NestedUserWidget);
+			}
 			return;
 		}
 
@@ -3269,13 +4797,51 @@ void ThemeWidgetTreeInternal(
 		const FTCHARToUTF8 OuterUtf8(*EffectiveOuterClass);
 		const std::string_view OuterView(OuterUtf8.Get(), OuterUtf8.Length());
 
+		if (UCanvasPanel* Canvas = Cast<UCanvasPanel>(Widget))
+		{
+			const bool bClipHeaderOrTabs =
+				(EffectiveOuterClass.Contains(TEXT("Widget_TabsContainer"), ESearchCase::IgnoreCase)
+					&& WidgetName.Equals(TEXT("mContainer"), ESearchCase::IgnoreCase))
+				|| (EffectiveOuterClass.Contains(TEXT("Widget_Window_DarkMode"), ESearchCase::IgnoreCase)
+					&& (WidgetName.Equals(TEXT("CanvasPanel_1"), ESearchCase::IgnoreCase)
+						|| WidgetName.Equals(TEXT("CanvasPanel_0"), ESearchCase::IgnoreCase)));
+			if (bClipHeaderOrTabs && Canvas->GetClipping() != EWidgetClipping::ClipToBounds)
+			{
+				if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Canvas, false))
+				{
+					Snap->bModifiedClipping = true;
+				}
+				Canvas->SetClipping(EWidgetClipping::ClipToBounds);
+			}
+			return;
+		}
 		if (UImage* Img = Cast<UImage>(Widget))
 		{
 			const FSlateBrush& CurBrush = Img->GetBrush();
 			// Strict zero-opacity & dynamic/shader material guard BEFORE any early-return tinting
 			// so hidden overlays (mLights, LED, mScreenOverlay, Silhouette) are never revealed and
 			// animated/functional UI materials/MIDs are never tinted or overwritten.
-			if (IsImageEffectivelyHidden(Img) || IsPreservedMaterialBrush(CurBrush))
+			if (IsImageEffectivelyHidden(Img))
+			{
+				return;
+			}
+			// Fuse Box lever (MM_UI_FuseLever): preserve MID & PullFuseBox scalar animations,
+			// applying only a snapshotted burnished brass ColorAndOpacity tint.
+			if (EffectiveOuterClass.Contains(TEXT("Widget_Fusebox"), ESearchCase::IgnoreCase)
+				&& WidgetName.Equals(TEXT("mLever"), ESearchCase::IgnoreCase))
+			{
+				const FLinearColor TargetCol = ToLinear(AccentGold());
+				if (!ColorsNearlyEqual(Img->GetColorAndOpacity(), TargetCol))
+				{
+					if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Widget, false))
+					{
+						Snap->bModifiedImageBrushOrColor = true;
+					}
+					Img->SetColorAndOpacity(TargetCol);
+				}
+				return;
+			}
+			if (IsPreservedMaterialBrush(CurBrush))
 			{
 				return;
 			}
@@ -3283,6 +4849,93 @@ void ThemeWidgetTreeInternal(
 			const FString ResName = IsValid(ResObj) ? ResObj->GetName() : FString();
 			const FTCHARToUTF8 ResUtf8(*ResName);
 			const std::string_view ResView(ResUtf8.Get(), ResUtf8.Length());
+
+			// Fuse Box animation-safe warm tinting:
+			// - OffLight is driven by IdleAnim::MovieSceneColorTrack_0 on ColorAndOpacity, so tint ONLY Brush.TintColor!
+			// - OnLight uses Brush.TintColor for symmetry and lossless toggle-OFF restore.
+			// - ResetFuseIcon is animated only on RenderOpacity by IdleAnim, so gold ColorAndOpacity is safe.
+			// - Fusebox_Cable (Image_0) gets a subtle aged umber/bronze tint.
+			if (EffectiveOuterClass.Contains(TEXT("Widget_Fusebox"), ESearchCase::IgnoreCase))
+			{
+				if (WidgetName.Equals(TEXT("OffLight"), ESearchCase::IgnoreCase)
+					|| WidgetName.Equals(TEXT("OnLight"), ESearchCase::IgnoreCase))
+				{
+					const FLinearColor TargetTint = ToLinear(
+						WidgetName.Equals(TEXT("OffLight"), ESearchCase::IgnoreCase)
+							? AccentGold()
+							: TextBodyOnWood());
+					if (!SlateColorMatchesLinear(CurBrush.TintColor, TargetTint))
+					{
+						if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Widget, false))
+						{
+							Snap->bModifiedImageBrushOrColor = true;
+						}
+						FSlateBrush B = CurBrush;
+						B.TintColor = FSlateColor(TargetTint);
+						Img->SetBrush(B);
+					}
+					return;
+				}
+				if (WidgetName.Equals(TEXT("ResetFuseIcon"), ESearchCase::IgnoreCase))
+				{
+					const FLinearColor TargetCol = ToLinear(TextTitleGold());
+					if (!ColorsNearlyEqual(Img->GetColorAndOpacity(), TargetCol))
+					{
+						if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Widget, false))
+						{
+							Snap->bModifiedImageBrushOrColor = true;
+						}
+						Img->SetColorAndOpacity(TargetCol);
+					}
+					return;
+				}
+				if (ResName.Contains(TEXT("Fusebox_Cable"), ESearchCase::IgnoreCase))
+				{
+					const FLinearColor TargetCol = ToLinear(SpireCapsuleUmber());
+					if (!ColorsNearlyEqual(Img->GetColorAndOpacity(), TargetCol))
+					{
+						if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Widget, false))
+						{
+							Snap->bModifiedImageBrushOrColor = true;
+						}
+						Img->SetColorAndOpacity(TargetCol);
+					}
+					return;
+				}
+			}
+
+			// Power Circuit Graph: preserve TXUI_Screen_Frame geometry (warmed brass bezel) and
+			// warm mWhiteBG to light vellum parchment (luma 0.68 >= 0.35) so dark axes, labels,
+			// and power curves stay legible and never get overwritten by GridAetherNotice.
+			if (EffectiveOuterClass.Contains(TEXT("PowerCircuitGraph"), ESearchCase::IgnoreCase))
+			{
+				if (WidgetName.Equals(TEXT("mGraphFrame"), ESearchCase::IgnoreCase))
+				{
+					const FLinearColor TargetCol = ToLinear(AccentBrass(kBezelTintAlpha));
+					if (!ColorsNearlyEqual(Img->GetColorAndOpacity(), TargetCol))
+					{
+						if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Widget, false))
+						{
+							Snap->bModifiedImageBrushOrColor = true;
+						}
+						Img->SetColorAndOpacity(TargetCol);
+					}
+					return;
+				}
+				if (WidgetName.Equals(TEXT("mWhiteBG"), ESearchCase::IgnoreCase))
+				{
+					const FLinearColor TargetCol = ToLinear(FantisFactoryUI::Palette::kVellumCreamHex, 1.0f);
+					if (!ColorsNearlyEqual(Img->GetColorAndOpacity(), TargetCol))
+					{
+						if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Widget, false))
+						{
+							Snap->bModifiedImageBrushOrColor = true;
+						}
+						Img->SetColorAndOpacity(TargetCol);
+					}
+					return;
+				}
+			}
 
 			// Soften blown-out header light bars (Crafting Bench, Dimensional Depot, MAM Hard Drive Scanner)
 			// to a subtle warm candlelit sheen instead of harsh white/orange glare.
@@ -3434,7 +5087,9 @@ void ThemeWidgetTreeInternal(
 			}
 			if (Role == FantisFactoryUI::EFFUIWidgetRole::DividerBrass)
 			{
-				const FLinearColor TargetCol = ToLinear(AccentBrass(kDividerAlpha));
+				const bool bIsWindowTabsDivider = EffectiveOuterClass.Contains(TEXT("Widget_Window_DarkMode"), ESearchCase::IgnoreCase)
+					&& WidgetName.Equals(TEXT("mTabsDivider"), ESearchCase::IgnoreCase);
+				const FLinearColor TargetCol = ToLinear(AccentBrass(bIsWindowTabsDivider ? 1.0f : kDividerAlpha));
 				FSlateBrush B = CurBrush;
 				if (!SlateColorMatchesLinear(B.TintColor, TargetCol) || !ColorsNearlyEqual(Img->GetColorAndOpacity(), FLinearColor::White))
 				{
@@ -3445,12 +5100,46 @@ void ThemeWidgetTreeInternal(
 				}
 				return;
 			}
+			// Seal Widget_Window_DarkMode::mHeaderBG with a 100% opaque, sharp-cornered smoked-walnut
+			// fill (no rounded transparent corner cutouts) so nothing behind CanvasPanel_1 at (0, 0)
+			// can ever peek through behind Tab 0.
+			if (EffectiveOuterClass.Contains(TEXT("Widget_Window_DarkMode"), ESearchCase::IgnoreCase)
+				&& WidgetName.Equals(TEXT("mHeaderBG"), ESearchCase::IgnoreCase))
+			{
+				FSlateBrush SolidHeaderBrush;
+				SolidHeaderBrush.SetResourceObject(nullptr);
+				SolidHeaderBrush.DrawAs = ESlateBrushDrawType::Box;
+				SolidHeaderBrush.Margin = FMargin(0.0f);
+				SolidHeaderBrush.Tiling = ESlateBrushTileType::NoTile;
+				SolidHeaderBrush.ImageSize = CurBrush.ImageSize;
+				SolidHeaderBrush.TintColor = FSlateColor(ToLinear(FantisFactoryUI::Palette::kSmokedWalnutHex, 1.0f));
+				if (!(CurBrush == SolidHeaderBrush) || !ColorsNearlyEqual(Img->GetColorAndOpacity(), FLinearColor::White))
+				{
+					SnapshotOriginalIfNeeded(Widget, false);
+					Img->SetBrush(SolidHeaderBrush);
+					Img->SetColorAndOpacity(FLinearColor::White);
+				}
+				return;
+			}
 			if (const FSlateBrush* Brush = SelectBrushForRole(Role))
 			{
 				const bool bIsStaticChassis = IsValid(ResObj)
 					&& ResObj->IsA<UMaterialInterface>()
 					&& FantisFactoryUI::IsReplaceableStaticChassisMaterial(ResView);
 				const FFFWidgetLayoutBoundsHint BoundsHint = ComputeWidgetLayoutBoundsHint(Img, CurBrush.ImageSize);
+				if (!BoundsHint.bHasVerifiedLayoutBounds
+					&& !bIsStaticChassis
+					&& !BoundsHint.bFillsFixedParentContainer
+					&& FantisFactoryUI::IsPostLayoutRetryContainerWidget(NameView, OuterView))
+				{
+					const ESlateVisibility Vis = Widget->GetVisibility();
+					if (Vis != ESlateVisibility::Collapsed && Vis != ESlateVisibility::Hidden
+						&& IsValid(RealOwner) && !GPostLayoutRetriedWidgets.Contains(RealOwner))
+					{
+						GPendingPostLayoutWidgets.AddUnique(RealOwner);
+					}
+					return;
+				}
 				if (FantisFactoryUI::ShouldBlockLargeCardBrushForLayout(
 					Role,
 					BoundsHint.EffectiveW,
@@ -3466,6 +5155,7 @@ void ThemeWidgetTreeInternal(
 					&& !bIsStaticChassis
 					&& !BoundsHint.bFillsFixedParentContainer
 					&& !FantisFactoryUI::IsFullContainerBackingWidget(NameView, OuterView)
+					&& !FantisFactoryUI::IsExplicitSmallChromeOrSlotBackingWidget(NameView, OuterView)
 					&& FantisFactoryUI::IsLargeCardPanelRole(Role))
 				{
 					if (Widget->IsVisible() && IsValid(RealOwner) && !GPostLayoutRetriedWidgets.Contains(RealOwner))
@@ -3474,6 +5164,8 @@ void ThemeWidgetTreeInternal(
 					}
 					return;
 				}
+				const bool bWasLightScreenBacking = ResName.Equals(TEXT("TXUI_Screen"), ESearchCase::IgnoreCase)
+					|| ResName.Contains(TEXT("TXUI_ProductionDisplay_White"), ESearchCase::IgnoreCase);
 				FLinearColor TargetTint = FLinearColor::White;
 				if (EffectiveOuterClass.Contains(TEXT("AlternateContentBackground"), ESearchCase::IgnoreCase))
 				{
@@ -3483,7 +5175,21 @@ void ThemeWidgetTreeInternal(
 				{
 					TargetTint.A = kContentBackingAlpha;
 				}
-				ApplyRoleBrushToImage(Img, *Brush, TargetTint);
+				if (EffectiveOuterClass.Contains(TEXT("Widget_Window_DarkMode"), ESearchCase::IgnoreCase)
+					&& WidgetName.Equals(TEXT("mBottomBar"), ESearchCase::IgnoreCase))
+				{
+					FSlateBrush BottomBarBrush = *Brush;
+					BottomBarBrush.Margin = FMargin(0.08f, 0.04f, 0.08f, 0.04f);
+					ApplyRoleBrushToImage(Img, BottomBarBrush, TargetTint);
+				}
+				else
+				{
+					ApplyRoleBrushToImage(Img, *Brush, TargetTint);
+				}
+				if (bWasLightScreenBacking)
+				{
+					bDarkenedLightBackingInTree = true;
+				}
 				if (FantisFactoryUI::IsDynamicChassisSwapImage(NameView, OuterView, ResView))
 				{
 					GActiveChassisBgImages.Add(Img, Brush);
@@ -3604,6 +5310,18 @@ void ThemeWidgetTreeInternal(
 			}
 			if (const FSlateBrush* Brush = SelectBrushForRole(Role))
 			{
+				if (!BorderBoundsHint.bHasVerifiedLayoutBounds
+					&& !BorderBoundsHint.bFillsFixedParentContainer
+					&& FantisFactoryUI::IsPostLayoutRetryContainerWidget(NameView, OuterView))
+				{
+					const ESlateVisibility Vis = Widget->GetVisibility();
+					if (Vis != ESlateVisibility::Collapsed && Vis != ESlateVisibility::Hidden
+						&& IsValid(RealOwner) && !GPostLayoutRetriedWidgets.Contains(RealOwner))
+					{
+						GPendingPostLayoutWidgets.AddUnique(RealOwner);
+					}
+					return;
+				}
 				if (FantisFactoryUI::ShouldBlockLargeCardBrushForLayout(
 					Role,
 					BorderBoundsHint.EffectiveW,
@@ -3671,7 +5389,12 @@ void ThemeWidgetTreeInternal(
 				return;
 			}
 			// CRITICAL: Preserve transparent overlay hitbox buttons (Shop cards, Shop tabs, HUB tier/milestone hitboxes)
+			// and buttons made invisible via BackgroundColor.A == 0 (e.g. Widget_AutoScrollingContainer::mButton)
 			// so child icons, item names, prices, and category labels are NEVER occluded!
+			if (Btn->GetBackgroundColor().A < kZeroOpacityThreshold)
+			{
+				return;
+			}
 			const bool bIsTransparentNormal = IsTransparentOrInvisibleBrush(Style.Normal);
 			if (bIsTransparentNormal || FantisFactoryUI::IsOverlayHitboxButtonName(NameView, OuterView))
 			{
@@ -3695,7 +5418,8 @@ void ThemeWidgetTreeInternal(
 				return;
 			}
 			const bool bIsCategoryHeader = EffectiveOuterClass.Contains(TEXT("CraftBench_Category"), ESearchCase::IgnoreCase)
-				|| EffectiveOuterClass.Contains(TEXT("SubCategoryButton"), ESearchCase::IgnoreCase);
+				|| EffectiveOuterClass.Contains(TEXT("SubCategoryButton"), ESearchCase::IgnoreCase)
+				|| EffectiveOuterClass.Contains(TEXT("BPW_TrainMenuLabel"), ESearchCase::IgnoreCase);
 			const bool bIsTab = WidgetName.Contains(TEXT("Tab"), ESearchCase::IgnoreCase)
 				|| EffectiveOuterClass.Contains(TEXT("SlidingTabs"), ESearchCase::IgnoreCase);
 			const FSlateBrush& TargetNormal = bIsCategoryHeader
@@ -3856,9 +5580,26 @@ void ThemeWidgetTreeInternal(
 			{
 				return;
 			}
+			bool bIsThermalBar = (Role == FantisFactoryUI::EFFUIWidgetRole::ProgressEmber)
+				|| FantisFactoryUI::IsSteamOrThermalContext(NameView, OuterView);
+			if (!bIsThermalBar && IsValid(RealOwner))
+			{
+				const UUserWidget* Ancestor = GetEnclosingUserWidget(RealOwner);
+				for (int32 Hop = 0; Hop < 3 && IsValid(Ancestor) && !bIsThermalBar; ++Hop)
+				{
+					if (const UClass* AncCls = Ancestor->GetClass())
+					{
+						const FString AncName = AncCls->GetName();
+						const FTCHARToUTF8 AncUtf8(*AncName);
+						bIsThermalBar = FantisFactoryUI::IsSteamOrThermalContext(
+							NameView, std::string_view(AncUtf8.Get(), AncUtf8.Length()));
+					}
+					Ancestor = GetEnclosingUserWidget(Ancestor);
+				}
+			}
 			const FSlateBrush& TargetFill = (Role == FantisFactoryUI::EFFUIWidgetRole::ProgressHealthElixir)
 				? GThemeBrushes.BrushTubeFillCrimson
-				: ((Role == FantisFactoryUI::EFFUIWidgetRole::ProgressEmber)
+				: (bIsThermalBar
 					? GThemeBrushes.BrushTubeFillEmber
 					: GThemeBrushes.BrushTubeFillAether);
 
@@ -3905,6 +5646,10 @@ void ThemeWidgetTreeInternal(
 		}
 		else if (USlider* Slider = Cast<USlider>(Widget))
 		{
+			if (Slider->GetRenderOpacity() <= kZeroOpacityThreshold)
+			{
+				return;
+			}
 			FSliderStyle Style = Slider->GetWidgetStyle();
 			if (IsMaterialBrush(Style.NormalBarImage)
 				|| IsMaterialBrush(Style.HoveredBarImage)
@@ -3915,8 +5660,10 @@ void ThemeWidgetTreeInternal(
 			{
 				return;
 			}
-			const bool bHasBar = !IsTransparentOrInvisibleBrush(Style.NormalBarImage);
-			const bool bHasThumb = !IsTransparentOrInvisibleBrush(Style.NormalThumbImage);
+			const bool bHasBar = !IsTransparentOrInvisibleBrush(Style.NormalBarImage)
+				&& Slider->GetSliderBarColor().A > kZeroOpacityThreshold;
+			const bool bHasThumb = !IsTransparentOrInvisibleBrush(Style.NormalThumbImage)
+				&& Slider->GetSliderHandleColor().A > kZeroOpacityThreshold;
 			// Preserve invisible overlay hitbox sliders (both bar and thumb transparent).
 			if (!bHasBar && !bHasThumb)
 			{
@@ -3967,6 +5714,44 @@ void ThemeWidgetTreeInternal(
 				return;
 			}
 
+			// Guild Shop sub-label under the FANTIS GUILD crest: keep clean clip (no ellipsis),
+			// gold contrast, and +4px vertical breathing room below the 20..52 crest banner.
+			if (EffectiveOuterClass.Contains(TEXT("ResourceSinkShop"), ESearchCase::IgnoreCase)
+				&& (WidgetName.Equals(TEXT("mAwesomeShopText"), ESearchCase::IgnoreCase)
+					|| WidgetName.Equals(TEXT("mAwesomeShopText_2"), ESearchCase::IgnoreCase)))
+			{
+				const FLinearColor TargetCol = ToLinear(TextSubHeaderGold(CurColor.A));
+				if (!ColorsNearlyEqual(CurColor, TargetCol))
+				{
+					SnapshotOriginalIfNeeded(Widget, false);
+					Txt->SetColorAndOpacity(FSlateColor(TargetCol));
+				}
+				UWidget* SlottedWidget = WidgetName.Equals(TEXT("mAwesomeShopText"), ESearchCase::IgnoreCase)
+					? static_cast<UWidget*>(Txt->GetParent())
+					: static_cast<UWidget*>(Txt);
+				if (IsValid(SlottedWidget))
+				{
+					if (UCanvasPanelSlot* CSlot = Cast<UCanvasPanelSlot>(SlottedWidget->Slot))
+					{
+						FMargin Offs = CSlot->GetOffsets();
+						if (Offs.Top < 55.5f && Offs.Top >= 50.0f)
+						{
+							if (FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(SlottedWidget, false))
+							{
+								Snap->bModifiedCanvasOffsets = true;
+							}
+							Offs.Top = 56.0f;
+							CSlot->SetOffsets(Offs);
+						}
+					}
+				}
+				return;
+			}
+
+			// Guild Shop card title ("CLOCKWORK AUTOMATON & WAYSTATION", etc.): prevent 3-line bottom clip
+			// without changing card layout proportions.
+			FitShopCardTitleIfNeeded(Txt);
+
 			const auto Role = FantisFactoryUI::ClassifyWidgetRole(NameView, OuterView, "");
 			if (Role == FantisFactoryUI::EFFUIWidgetRole::ParchmentInset
 				|| Role == FantisFactoryUI::EFFUIWidgetRole::BannerWarningParchment)
@@ -4002,17 +5787,28 @@ void ThemeWidgetTreeInternal(
 			}
 			else
 			{
-				const bool bIsDimmedVisible = (CurOpacity > kZeroOpacityThreshold && CurOpacity < 0.85f);
-				const bool bIsLockedHint = WidgetName.Contains(TEXT("Locked"), ESearchCase::IgnoreCase)
+				const bool bHiddenOrFading = HasHiddenCollapsedOrFadingAncestor(Txt);
+				const bool bIsExplicitLockedOrDisabled = WidgetName.Contains(TEXT("Locked"), ESearchCase::IgnoreCase)
 					|| WidgetName.Contains(TEXT("Disabled"), ESearchCase::IgnoreCase)
 					|| WidgetName.Contains(TEXT("Hint"), ESearchCase::IgnoreCase)
-					|| bIsDimmedVisible
 					|| !Txt->GetIsEnabled();
-				const FantisFactoryUI::FLinearRGBA SafeCol = FantisFactoryUI::EnforceLegibleTextColorOnWood(
-					CurColor.R, CurColor.G, CurColor.B, CurColor.A, bIsLockedHint);
+				const float BackingLuma = EstimateWidgetBackingLuminance(Txt);
+				const bool bPreserveAccent = EffectiveOuterClass.Contains(TEXT("AlienOverclocking"), ESearchCase::IgnoreCase)
+					&& WidgetName.Equals(TEXT("mMultiplierText"), ESearchCase::IgnoreCase);
+				const FantisFactoryUI::FLinearRGBA SafeCol = FantisFactoryUI::EnforceLegibleTextColorForBacking(
+					CurColor.R, CurColor.G, CurColor.B, CurColor.A,
+					BackingLuma,
+					bIsExplicitLockedOrDisabled,
+					bPreserveAccent);
 				const FLinearColor TargetCol = ToLinear(SafeCol);
 				const bool bNeedCol = !ColorsNearlyEqual(CurColor, TargetCol);
-				const bool bNeedOpacityLift = bIsDimmedVisible && !FMath::IsNearlyEqual(CurOpacity, kDimmedTextLiftOpacity, 1e-2f);
+				// Only lift dimmed RenderOpacity on explicitly visible locked/disabled/hint labels
+				// (never resurrect hidden/collapsed/sliding-tab or mid-fade animation text).
+				const bool bNeedOpacityLift = !bHiddenOrFading
+					&& bIsExplicitLockedOrDisabled
+					&& CurOpacity > kZeroOpacityThreshold
+					&& CurOpacity < 0.85f
+					&& !FMath::IsNearlyEqual(CurOpacity, kDimmedTextLiftOpacity, 1e-2f);
 				if (bNeedCol || bNeedOpacityLift)
 				{
 					FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(Widget, false);
@@ -4031,7 +5827,94 @@ void ThemeWidgetTreeInternal(
 				}
 			}
 		}
+		else if (URichTextBlock* RichTxt = Cast<URichTextBlock>(Widget))
+		{
+			if (RichTxt->GetRenderOpacity() <= kZeroOpacityThreshold
+				|| HasHiddenCollapsedOrFadingAncestor(RichTxt))
+			{
+				return;
+			}
+
+			const float BackingLuma = EstimateWidgetBackingLuminance(RichTxt);
+			const bool bSubordinateGrey = FantisFactoryUI::IsSpireStepperRichTextWidget(NameView, OuterView);
+			const float SubordinateAlpha = bSubordinateGrey ? kSubordinateRichGreyAlpha : 1.0f;
+			const UDataTable* CurTable = RichTxt->GetTextStyleSet();
+			const UDataTable* OrigTable = CurTable;
+			if (GSnapshotStore)
+			{
+				if (const TSharedRef<FFFOriginalWidgetSnapshot>* ExistingSnap = GSnapshotStore->Snapshots.Find(RichTxt))
+				{
+					if ((*ExistingSnap)->bModifiedTextStyleSet)
+					{
+						OrigTable = (*ExistingSnap)->OrigTextStyleSet.Get();
+					}
+				}
+				if (OrigTable != nullptr && GSnapshotStore->OwnedThemedRichStyleTableSet.Contains(OrigTable))
+				{
+					OrigTable = nullptr;
+				}
+			}
+
+			if (IsValid(OrigTable))
+			{
+				if (UDataTable* ThemedTable = GetOrCreateThemedRichStyleTable(OrigTable, BackingLuma, bSubordinateGrey))
+				{
+					if (RichTxt->GetTextStyleSet() != ThemedTable)
+					{
+						FFFOriginalWidgetSnapshot* Snap = SnapshotOriginalIfNeeded(RichTxt, false);
+						if (Snap && !Snap->bModifiedTextStyleSet)
+						{
+							Snap->OrigTextStyleSet = const_cast<UDataTable*>(OrigTable);
+							Snap->bModifiedTextStyleSet = true;
+						}
+						RichTxt->SetTextStyleSet(ThemedTable);
+					}
+				}
+			}
+
+			const FTextBlockStyle& DefStyle = RichTxt->GetCurrentDefaultTextStyle();
+			if (DefStyle.ColorAndOpacity.IsColorSpecified())
+			{
+				const FLinearColor CurCol = DefStyle.ColorAndOpacity.GetSpecifiedColor();
+				if (CurCol.A > kZeroOpacityThreshold)
+				{
+					const FantisFactoryUI::FLinearRGBA SafeCol = FantisFactoryUI::EnforceLegibleTextColorForBacking(
+						CurCol.R, CurCol.G, CurCol.B, CurCol.A,
+						BackingLuma,
+						!RichTxt->GetIsEnabled(),
+						/*bPreserveWarmAccents=*/true,
+						SubordinateAlpha);
+					const FLinearColor TargetCol = ToLinear(SafeCol);
+					if (!ColorsNearlyEqual(CurCol, TargetCol))
+					{
+						SnapshotOriginalIfNeeded(RichTxt, false);
+						RichTxt->SetDefaultColorAndOpacity(FSlateColor(TargetCol));
+					}
+				}
+			}
+		}
 	});
+
+	if (bDarkenedLightBackingInTree)
+	{
+		Tree->ForEachWidget([&](UWidget* Widget)
+		{
+			if (UUserWidget* NestedUW = Cast<UUserWidget>(Widget))
+			{
+				if (!IsValid(NestedUW->WidgetTree) || !IsEligibleForSteampunkTheme(NestedUW))
+				{
+					return;
+				}
+				const FString NestedClass = NestedUW->GetClass() ? NestedUW->GetClass()->GetName() : FString();
+				if (NestedClass.Contains(TEXT("ManufacturingIOSlot"), ESearchCase::IgnoreCase)
+					|| NestedClass.Contains(TEXT("ProductionDisplayModule"), ESearchCase::IgnoreCase))
+				{
+					TSet<UWidgetTree*> RefreshVisited;
+					ThemeWidgetTreeInternal(NestedUW->WidgetTree, NestedClass, RefreshVisited, /*bAllowRefresh=*/true);
+				}
+			}
+		});
+	}
 }
 
 void ThemeWidgetTree(UWidgetTree* Tree, const FString& OuterClassName, const bool bAllowRefresh = false)
@@ -4111,7 +5994,36 @@ bool ThemeWidgetInstanceIfEligible(
 		ThemePlayerInteractionPromptSubWidget(Inst);
 		return true;
 	}
+	if (ClassName.Contains(TEXT("BPW_BlackButton"), ESearchCase::IgnoreCase))
+	{
+		ThemeBlackButtonSubWidget(Inst);
+		return true;
+	}
+	if (ClassName.Contains(TEXT("Widget_StandbyButton"), ESearchCase::IgnoreCase))
+	{
+		ThemeStandbyButtonSubWidget(Inst);
+		return true;
+	}
+	if (ClassName.Contains(TEXT("BPW_TruckStatus"), ESearchCase::IgnoreCase))
+	{
+		GActiveTruckStatusWidgets.AddUnique(Inst);
+		SyncTruckStatusSubWidget(Inst);
+		return true;
+	}
+	if (ClassName.Contains(TEXT("BPW_OnOffSwitch"), ESearchCase::IgnoreCase))
+	{
+		ThemeOnOffSwitchSubWidget(Inst);
+		return true;
+	}
 	ThemeWidgetTree(Inst->WidgetTree, ClassName, bAllowRefresh);
+	if (ClassName.Contains(TEXT("Widget_DockingStation"), ESearchCase::IgnoreCase))
+	{
+		EnsureDockingStationInsetFrames(Inst);
+	}
+	else if (ClassName.Contains(TEXT("Widget_VehicleTrunk"), ESearchCase::IgnoreCase))
+	{
+		EnsureVehicleTrunkInsetFrames(Inst);
+	}
 	return true;
 }
 
@@ -4386,6 +6298,10 @@ bool OnUIAnimTick(float DeltaTime)
 			{
 				ThemeWidgetInstanceIfEligible(Inst, /*bAllowRefresh=*/false, /*bRequireParentOrViewport=*/false);
 			}
+			if (UFGGameUI* LiveGameUI = Cast<UFGGameUI>(Inst))
+			{
+				GActiveGameUIs.AddUnique(LiveGameUI);
+			}
 		}
 	}
 
@@ -4457,6 +6373,7 @@ bool OnUIAnimTick(float DeltaTime)
 	if (TabSyncAccum >= 0.066f)
 	{
 		TabSyncAccum = 0.0f;
+		SyncInteractBackdropOcclusion();
 		for (int32 i = GActiveSlidingTabButtons.Num() - 1; i >= 0; --i)
 		{
 			if (UUserWidget* TabBtn = GActiveSlidingTabButtons[i].Get())
@@ -4469,6 +6386,21 @@ bool OnUIAnimTick(float DeltaTime)
 			else
 			{
 				GActiveSlidingTabButtons.RemoveAtSwap(i);
+			}
+		}
+
+		for (int32 i = GActiveTruckStatusWidgets.Num() - 1; i >= 0; --i)
+		{
+			if (UUserWidget* StatusW = GActiveTruckStatusWidgets[i].Get())
+			{
+				if (IsLiveMountedWidget(StatusW))
+				{
+					SyncTruckStatusSubWidget(StatusW);
+				}
+			}
+			else
+			{
+				GActiveTruckStatusWidgets.RemoveAtSwap(i);
 			}
 		}
 
@@ -4604,9 +6536,14 @@ void FFantisUIThemePatcher::InstallRuntimeHooks()
 			NativeConstruct,
 			[](UFGGameUI* Self)
 			{
+				if (IsValid(Self))
+				{
+					GActiveGameUIs.AddUnique(Self);
+				}
 				if (GSteampunkUIEnabled && IsValid(Self))
 				{
 					ThemeWidgetInstanceIfEligible(Self, /*bAllowRefresh=*/false, /*bRequireParentOrViewport=*/false);
+					SyncInteractBackdropOcclusion();
 				}
 			});
 	}
@@ -4682,6 +6619,7 @@ void FFantisUIThemePatcher::InstallRuntimeHooks()
 					// ManualManufacturing::bg, Manufacturing::mManufacturingBG) stay cleanly 9-sliced
 					// without overwriting original vanilla snapshots in GSnapshotStore.
 					ThemeWidgetInstanceIfEligible(Self, /*bAllowRefresh=*/true, /*bRequireParentOrViewport=*/false);
+					SyncInteractBackdropOcclusion();
 				}
 			});
 	}
@@ -4698,6 +6636,11 @@ void FFantisUIThemePatcher::InstallRuntimeHooks()
 				{
 					Scope(Self, Rewritten);
 				}
+				else
+				{
+					Scope(Self, InText);
+				}
+				FitShopCardTitleIfNeeded(Self);
 			});
 	}
 
@@ -4823,9 +6766,14 @@ void FFantisUIThemePatcher::UninstallRuntimeHooks()
 		FCoreUObjectDelegates::GetPostGarbageCollect().Remove(GPostGCHandle);
 		GPostGCHandle.Reset();
 	}
+	RestoreHiddenBehindInteractWidgets();
+	RemoveAllInjectedFrames();
 	GThemedWidgetInstances.Empty();
 	GActiveSpireWidgets.Empty();
 	GActiveSlidingTabButtons.Empty();
+	GActiveTruckStatusWidgets.Empty();
+	GActiveGameUIs.Empty();
+	GHiddenBehindInteractWidgets.Empty();
 	GActiveChassisBgImages.Empty();
 	GActiveLaunchWidgets.Empty();
 	GActiveAlwaysOnHudWidgets.Empty();
@@ -4861,6 +6809,25 @@ void FFantisUIThemePatcher::ApplyAllUIThemeOverrides()
 	// from polluting SML Mod Options, Main/Pause Menus, HudItemTooltips, or third-party mods,
 	// and ensures every live/pooled snapshot captures true vanilla styles for lossless OFF restoration.
 	int32 PatchedLive = 0;
+	// Pass 1: theme top-level / interact screens first so parent container backings
+	// (e.g. Widget_Manufacturing::Image_0/Image_1) update before nested slot text evaluates
+	// EstimateWidgetBackingLuminance.
+	for (TObjectIterator<UUserWidget> It; It; ++It)
+	{
+		UUserWidget* Inst = *It;
+		if (!IsValid(Inst))
+		{
+			continue;
+		}
+		if (Inst->GetParent() == nullptr || Inst->IsA<UFGInteractWidget>())
+		{
+			if (ThemeWidgetInstanceIfEligible(Inst, /*bAllowRefresh=*/false, /*bRequireParentOrViewport=*/false))
+			{
+				++PatchedLive;
+			}
+		}
+	}
+	// Pass 2: catch any remaining live nested widgets not yet visited.
 	for (TObjectIterator<UUserWidget> It; It; ++It)
 	{
 		UUserWidget* Inst = *It;
