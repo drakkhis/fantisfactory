@@ -1046,9 +1046,9 @@ def build_runed_deep_bore_mk3_bit() -> None:
 # 7. SM_FF_RunicResonanceMonolith (Build_HadronCollider_C) + _Ring
 # ---------------------------------------------------------------------------
 
-def build_runic_resonance_monolith() -> None:
+def build_runic_resonance_monolith(skip_icons: bool = False) -> None:
     """
-    Gothic Arcane Observatory Basilica & Smooth 24-Segment Runic Collider Loop (Build_HadronCollider_C):
+    Gothic Arcane Observatory Basilica & Smooth 27-Segment Runic Collider Loop (Build_HadronCollider_C):
       Proxy (1000, -200, 0) yaw=180deg -> ALL ports parented to proxy (mesh-local directly):
         - Input0=(-6,-9,1) -Y   - Input1=(-2,-9,1) -Y   - PipeIn=(+2,-9.9,1.75) -Y
         - Output0=(-4,+13.1,1) +Y   - Power=(-8.330, -6.749, 6.166)
@@ -1094,16 +1094,33 @@ def build_runic_resonance_monolith() -> None:
     parts.append(_p("RRM_HallPlinth", mp.bm_frustum(0.0, 2.05, 7.15, 10.45, 6.75, 10.05, cx=-1.30, cy=2.00), basalt, col, 0.03))
     parts.append(_p("RRM_HallBody", mp.bm_box((-1.30, 2.00, 4.95), (12.80, 19.60, 5.80)), stone, col, 0.025))
     parts.append(_p("RRM_HallCoping", mp.bm_box((-1.30, 2.00, 7.98), (13.40, 20.20, 0.48)), basalt, col, 0.02))
-    # True Gabled Pitched Patinated-Copper Nave Roof + Ridge Cresting (Z=8.1..11.2m, flush with gable bargeboards!)
+    # True Gabled Pitched Patinated-Copper Nave Roof + Slope-Matched Standing-Seam Ribs & Bargeboards
     parts.append(_p("RRM_NaveRoof", mp.bm_frustum(8.15, 11.15, 6.45, 9.85, 0.35, 9.65, cx=-1.30, cy=2.00), patina, col, 0.025))
-    mp.add_gable_roof_details(parts, "RRM_NaveGable", (-1.30, 2.00), 8.20, 11.20, 12.90, 19.70, "Y", mahog, iron, col, n_rafters=6, beam_t=0.24)
-    parts.append(_p("RRM_RidgeGold", mp.bm_box((-1.30, 2.00, 11.30), (0.36, 19.90, 0.34)), gold, col, 0.015))
+    parts.append(_p("RRM_NaveRidge", mp.bm_box((-1.30, 2.00, 11.16), (0.72, 19.46, 0.22)), mahog, col, 0.012))
+    parts.append(_p("RRM_RidgeGold", mp.bm_box((-1.30, 2.00, 11.34), (0.36, 19.60, 0.32)), gold, col, 0.015))
+    for ey in (-7.65, 11.65):
+        parts.append(_p(f"RRM_PeakClamp_{ey:.2f}", mp.bm_box((-1.30, ey, 11.24), (0.48, 0.36, 0.42)), iron, col, 0.01))
+    roof_len = math.hypot(6.10, 3.00)
+    roof_nx = 3.00 / roof_len
+    roof_nz = 6.10 / roof_len
+    for s_idx, s in enumerate((-1.0, 1.0)):
+        for ry in (-7.40, -1.20, 5.20, 11.40):
+            p_eave = (-1.30 + s * (6.45 + 0.05 * roof_nx), ry, 8.15 + 0.05 * roof_nz)
+            p_ridge = (-1.30 + s * (0.35 + 0.05 * roof_nx), ry, 11.15 + 0.05 * roof_nz)
+            parts.append(_p(f"RRM_RoofRib_{s_idx}_{ry:.2f}", mp.bm_beam(p_eave, p_ridge, 0.15, 0.14), iron, col, 0.0))
+        for b_tag, y_eave, y_ridge in (("S", -7.82, -7.64), ("N", 11.82, 11.64)):
+            p_eave = (-1.30 + s * (6.45 + 0.06 * roof_nx), y_eave, 8.15 + 0.06 * roof_nz)
+            p_ridge = (-1.30 + s * (0.35 + 0.06 * roof_nx), y_ridge, 11.15 + 0.06 * roof_nz)
+            parts.append(_p(f"RRM_Barge_{s_idx}_{b_tag}", mp.bm_beam(p_eave, p_ridge, 0.24, 0.24), mahog, col, 0.01))
 
-    # Recessed Gothic Arched Lancet Windows + Stepped Buttress Pilasters & Roof Battlement Merlons
+    # Recessed Gothic Arched Lancet Windows + Stepped Buttress Pilasters & Twin East Collider Bulkhead Portals
     pil_bm = bmesh.new()
     arch_rrm_bm = bmesh.new()
-    for wx, fa, ox in ((-7.75, "-X", -0.05), (5.15, "+X", 0.05)):
-        for wy in (-4.40, 2.00, 8.40):
+    for wx, fa, ox, win_ys in (
+        (-7.75, "-X", -0.05, (-4.30, 2.00, 8.30)),
+        (5.15, "+X", 0.05, (2.00,)),
+    ):
+        for wy in win_ys:
             mp._append_bm(arch_rrm_bm, mp.bm_arched_alcove_frame((wx + ox, wy, 5.15), 2.20, 3.60, 0.40, 0.34, fa, 4))
             parts.append(_p(f"RRM_WinGlow_{wx:.1f}_{wy:.1f}", mp.bm_box((wx - ox * 0.4, wy, 5.05), (0.14, 1.75, 2.80)), violet, col, 0.0, smooth=False))
             mp._append_bm(pil_bm, mp.bm_box((wx + ox * 1.4, wy, 5.05), (0.12, 0.16, 3.00)))
@@ -1114,6 +1131,20 @@ def build_runic_resonance_monolith() -> None:
     bmesh.ops.recalc_face_normals(pil_bm, faces=pil_bm.faces)
     parts.append(_p("RRM_LancetArches", arch_rrm_bm, stone, col, 0.0))
     parts.append(_p("RRM_ButtressPilasters", pil_bm, basalt, col, 0.0))
+
+    # Twin Mirror-Symmetric Gothic Stone-and-Brass Collider Bulkhead Portals on East Wall (Y = +8.30 & -4.30, Z = 5.05)
+    for tag, py in (("N", 8.30), ("S", -4.30)):
+        pz = 5.05
+        parts.append(_p(f"RRM_Portal{tag}_Boss", mp.bm_box((5.25, py, pz), (0.58, 3.76, 4.90)), stone, col, 0.02))
+        parts.append(_p(f"RRM_Portal{tag}_Lintel", mp.bm_box((5.42, py, 7.38), (0.64, 4.02, 0.36)), basalt, col, 0.015))
+        parts.append(_p(f"RRM_Portal{tag}_Corbel", mp.bm_frustum(2.05, 3.85, 0.56, 1.35, 0.50, 1.05, cx=5.42, cy=py), basalt, col, 0.015))
+        parts.append(_p(f"RRM_Portal{tag}_Arch", mp.bm_arched_alcove_frame((5.54, py, 5.08), 2.75, 3.65, 0.42, 0.34, "+X", 6), stone, col, 0.0))
+        mp.add_pipe_port_void_disc(parts, f"RRM_Portal{tag}_Void", (5.50, py, pz), 1.46, "X", col, thickness=0.08, segments=16, mat_void=void)
+        parts.append(_p(f"RRM_Portal{tag}_IronCollar", mp.bm_tube_ring((5.64, py, pz), 1.72, 1.18, 0.30, 16, "X"), iron, col, 0.0))
+        parts.append(_p(f"RRM_Portal{tag}_GoldFlange", mp.bm_tube_ring((5.84, py, pz), 1.58, 1.15, 0.28, 16, "X"), gold, col, 0.0))
+        parts.append(_p(f"RRM_Portal{tag}_TopHood", mp.bm_box((5.68, py, pz + 1.24), (0.68, 0.88, 0.78)), iron, col, 0.012))
+        parts.append(_p(f"RRM_Portal{tag}_TopBezel", mp.bm_tube_ring((5.98, py, pz + 1.24), 0.42, 0.25, 0.16, 12, "X"), brass, col, 0.0))
+        parts.append(_p(f"RRM_Portal{tag}_BotSocket", mp.bm_box((5.68, py, pz - 1.24), (0.62, 0.68, 0.54)), brass, col, 0.01))
 
     # 2. Tiered Gothic Observatory Belfry Tower over (-1.30, +2.00) (outer R<=3.7m at Z=24.5m -> clears MonolithRing R=4.90m!)
     # Monumental Cathedral Crossing Plinth sunk deep through the pitched gable roof down to Z=7.60m (zero roof gap!)
@@ -1138,36 +1169,44 @@ def build_runic_resonance_monolith() -> None:
         parts.append(_p(f"RRM_RibButtress_{k}", mp.bm_beam((bx, by, 7.80), (bx, by, 11.95), 0.92, 0.92), basalt, col, 0.015))
         parts.append(_p(f"RRM_Rib_{k}", mp.bm_beam((-1.30 + 4.75 * math.cos(th), 2.00 + 4.75 * math.sin(th), 11.65), (-1.30 + 3.35 * math.cos(th), 2.00 + 3.35 * math.sin(th), 23.20), 0.56, 0.56), gold, col, 0.015))
 
-    # 3. All 4 Verified Basilica Logistics Bays
+    # 3. All 4 Verified Basilica Logistics Bays + Solid Backing Vestibules
+    parts.append(_p("RRM_BeltInVestibule", mp.bm_box((-4.00, -8.15, 1.25), (6.50, 1.10, 2.50)), stone, col, 0.015))
     t5_mach._add_belt_port_bay(parts, "RRM_BeltIn0", (-6.00, -9.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=False)
     t5_mach._add_belt_port_bay(parts, "RRM_BeltIn1", (-2.00, -9.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=False)
     parts.append(_p("RRM_PipePier", mp.bm_box((2.00, -8.80, 1.25), (1.75, 1.95, 2.50)), stone, col, 0.015))
     t5_mach._add_pipe_port_collar(parts, "RRM_PipeIn", (2.00, -9.90, 1.75), -1.0, copper, brass, iron, void, col, neck_len=0.72, is_output=False)
+    parts.append(_p("RRM_BeltOutVestibule", mp.bm_box((-4.00, 12.15, 1.25), (2.76, 1.15, 2.50)), stone, col, 0.015))
     t5_mach._add_belt_port_bay(parts, "RRM_BeltOut0", (-4.00, 13.10, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=True)
 
-    # 4. Smooth 24-Segment Elliptical Runic Ley-Collider Loop & Tangent-Aligned Induction Yokes
+    # 4. Aligned 12-Point Perpendicular Runic Ley-Collider Loop & 8 Exterior Induction Yokes
     ctrl_loop = [
-        (3.20, 8.80, 5.20),
-        (10.50, 10.30, 6.45),
-        (18.60, 9.70, 8.25),
-        (24.30, 6.20, 9.45),
-        (23.80, 0.10, 8.80),
-        (18.00, -3.60, 7.20),
-        (10.60, -1.60, 6.00),
-        (3.20, -1.20, 5.20),
+        ( 4.50,  8.30, 5.05),  # 0: North Portal bulkhead interior anchor
+        ( 8.80,  8.38, 5.30),  # 1: Exterior Yoke 1 (NW straight)
+        (14.80,  9.85, 7.05),  # 2: Exterior Yoke 2 (N-mid, beside foot_05)
+        (21.20,  9.65, 8.60),  # 3: Exterior Yoke 3 (NE bend)
+        (24.60,  5.55, 9.45),  # 4: Exterior Yoke 4 (East apex N, over foot_07)
+        (24.10, -0.35, 8.90),  # 5: Exterior Yoke 5 (East apex S)
+        (19.20, -4.35, 7.25),  # 6: Exterior Yoke 6 (SE bend, between foot_10 & foot_11)
+        (13.60, -4.75, 5.95),  # 7: Exterior Yoke 7 (S-mid)
+        ( 8.80, -4.33, 5.30),  # 8: Exterior Yoke 8 (SW straight)
+        ( 4.50, -4.30, 5.05),  # 9: South Portal bulkhead interior anchor
+        ( 0.80, -4.30, 5.05),  # 10: Basilica interior south bus (C++ VFX continuity)
+        ( 0.80,  8.30, 5.05),  # 11: Basilica interior north bus (C++ VFX continuity)
     ]
-    smooth_loop = _catmull_rom_closed(ctrl_loop, samples_per_seg=3)
-    parts.append(_p("RRM_AcceleratorTrack", mp.bm_curved_pipe(smooth_loop, 1.12, segs=12, collar_indices=[0, 3, 6, 9, 12, 15, 18, 21]), copper, col, 0.0))
-    core_pts = [(lx, ly, lz + 1.24) for (lx, ly, lz) in smooth_loop]
+    smooth_closed = _catmull_rom_closed(ctrl_loop, samples_per_seg=3)
+    ext_loop = smooth_closed[:28]  # ctrl_loop[0] (X=4.50) -> ctrl_loop[9] (X=4.50), 27 exterior segments
+    ext_yoke_indices = [3, 6, 9, 12, 15, 18, 21, 24]
+    parts.append(_p("RRM_AcceleratorTrack", mp.bm_curved_pipe(ext_loop, 1.12, segs=12, collar_indices=ext_yoke_indices), copper, col, 0.0))
+    core_pts = [(lx, ly, lz + 1.24) for (lx, ly, lz) in ext_loop]
     parts.append(_p("RRM_AcceleratorCore", mp.bm_curved_pipe(core_pts, 0.24, segs=10, collar_indices=[]), cyan, col, 0.0))
-    rail_pts_in = [(lx, ly, lz - 1.24) for (lx, ly, lz) in smooth_loop]
+    rail_pts_in = [(lx, ly, lz - 1.24) for (lx, ly, lz) in ext_loop]
     parts.append(_p("RRM_AcceleratorRailLow", mp.bm_curved_pipe(rail_pts_in, 0.22, segs=8, collar_indices=[]), brass, col, 0.0))
 
     yoke_bm = bmesh.new()
-    for idx in range(0, len(smooth_loop) - 1, 3):
-        lx, ly, lz = smooth_loop[idx]
-        p_prev = Vector(smooth_loop[(idx - 1) % (len(smooth_loop) - 1)])
-        p_next = Vector(smooth_loop[(idx + 1) % (len(smooth_loop) - 1)])
+    for idx in ext_yoke_indices:
+        lx, ly, lz = ext_loop[idx]
+        p_prev = Vector(ext_loop[idx - 1])
+        p_next = Vector(ext_loop[idx + 1])
         t_vec = (p_next - p_prev).normalized()
         rot_m = Matrix.Translation(Vector((lx, ly, lz))) @ t_vec.to_track_quat("Z", "Y").to_matrix().to_4x4()
         c_bm = mp.bm_tube_ring((0.0, 0.0, 0.0), 1.85, 1.15, 0.62, 12, "Z")
@@ -1176,13 +1215,32 @@ def build_runic_resonance_monolith() -> None:
     bmesh.ops.recalc_face_normals(yoke_bm, faces=yoke_bm.faces)
     parts.append(_p("RRM_InductionYokes", yoke_bm, gold, col, 0.0))
 
-    # 5. Masonry Pier Foundations & Support Arches anchored over ALL 13 Foot Sockets (foot_01..foot_13)
+    # 5. Masonry Pier Foundations, Cradle Saddles & Courtyard Resonance Pylon anchored over ALL 13 Foot Sockets
+    exterior_tube_pts = ext_loop[3:-3]
     for idx, (fx, fy, _fz) in enumerate(foot_coords, start=1):
         parts.append(_p(f"RRM_FootPad_{idx:02d}", mp.bm_frustum(0.0, 1.35, 1.25, 1.25, 0.90, 0.90, cx=fx, cy=fy), stone, col, 0.02))
         parts.append(_p(f"RRM_FootCollar_{idx:02d}", mp.bm_box((fx, fy, 1.42), (1.75, 1.75, 0.28)), basalt, col, 0.015))
-        if fx > 4.0:
-            near = min(smooth_loop[:-1], key=lambda pt: (pt[0] - fx) ** 2 + (pt[1] - fy) ** 2)
-            parts.append(_p(f"RRM_PierCol_{idx:02d}", mp.bm_beam((fx, fy, 1.20), (near[0], near[1], near[2] - 0.85), 0.74, 0.74), basalt, col, 0.015))
+        if idx == 4:
+            # NE Basilica Hall corner bastion tying foot_04 flush into the plinth/pilaster corner (no wall-piercing leg)
+            parts.append(_p("RRM_CornerBastion_04", mp.bm_box((5.25, 11.05, 1.05), (1.35, 1.45, 2.10)), basalt, col, 0.015))
+        elif idx == 9:
+            # Central Courtyard Arcane Resonance Pylon bracing BOTH North & South collider arms symmetrically
+            parts.append(_p("RRM_CourtyardPylon", mp.bm_cylinder((fx, fy, 3.025), 0.85, 3.25, 8, "Z", radius2=0.58), basalt, col, 0.015))
+            parts.append(_p("RRM_CourtyardBezel", mp.bm_tube_ring((fx, fy, 4.72), 0.72, 0.42, 0.22, 12, "Z"), brass, col, 0.0))
+            parts.append(_p("RRM_CourtyardCrystal", mp.bm_octa_crystal((fx, fy, 5.25), 0.42, 1.05), cyan, col, 0.0, smooth=False))
+            near_n = min((pt for pt in exterior_tube_pts if pt[1] > 2.0), key=lambda pt: (pt[0] - fx) ** 2 + (pt[1] - fy) ** 2)
+            near_s = min((pt for pt in exterior_tube_pts if pt[1] < 2.0), key=lambda pt: (pt[0] - fx) ** 2 + (pt[1] - fy) ** 2)
+            for arm_tag, near in (("N", near_n), ("S", near_s)):
+                parts.append(_p(f"RRM_CourtyardBrace_{arm_tag}", mp.bm_beam((fx, fy, 3.60), (near[0], near[1], near[2] - 1.15), 0.56, 0.56), iron, col, 0.0))
+                parts.append(_p(f"RRM_CourtyardSaddle_{arm_tag}", mp.bm_box((near[0], near[1], near[2] - 1.15), (0.95, 0.95, 0.42)), iron, col, 0.0))
+                parts.append(_p(f"RRM_CourtyardSaddleTrim_{arm_tag}", mp.bm_box((near[0], near[1], near[2] - 1.00), (1.10, 1.10, 0.16)), brass, col, 0.0))
+        elif idx in (5, 6, 7, 8, 10, 11, 12):
+            near = min(exterior_tube_pts, key=lambda pt: (pt[0] - fx) ** 2 + (pt[1] - fy) ** 2)
+            shoulder_z = min(2.60, near[2] - 2.20)
+            parts.append(_p(f"RRM_PierShoulder_{idx:02d}", mp.bm_frustum(1.40, shoulder_z, 0.72, 0.72, 0.58, 0.58, cx=fx, cy=fy), basalt, col, 0.015))
+            parts.append(_p(f"RRM_PierCol_{idx:02d}", mp.bm_beam((fx, fy, shoulder_z - 0.15), (near[0], near[1], near[2] - 1.18), 0.68, 0.68), basalt, col, 0.01))
+            parts.append(_p(f"RRM_PierSaddle_{idx:02d}", mp.bm_box((near[0], near[1], near[2] - 1.18), (0.95, 0.95, 0.44)), iron, col, 0.0))
+            parts.append(_p(f"RRM_PierSaddleTrim_{idx:02d}", mp.bm_box((near[0], near[1], near[2] - 1.02), (1.10, 1.10, 0.16)), brass, col, 0.0))
 
     # 6. Power Pier (-8.330, -6.749, 6.166)
     parts.append(_p("RRM_PowerPier", mp.bm_frustum(0.0, 2.85, 0.95, 0.95, 0.65, 0.65, cx=-8.330, cy=-6.749), stone, col, 0.02))
@@ -1191,9 +1249,9 @@ def build_runic_resonance_monolith() -> None:
     sockets = [(f"foot_{i:02d}", coord) for i, coord in enumerate(foot_coords, start=1)]
     ucx_boxes = [
         ("UCX_SM_FF_RunicResonanceMonolith_01", (-1.3, 2.0, 4.2), (13.6, 21.2, 8.4)),
-        ("UCX_SM_FF_RunicResonanceMonolith_02", (15.5, 3.5, 5.0), (19.0, 18.0, 10.0)),
+        ("UCX_SM_FF_RunicResonanceMonolith_02", (15.8, 2.8, 5.4), (20.4, 17.6, 10.8)),
     ]
-    _check_budget("SM_FF_RunicResonanceMonolith", parts, limit=12000)
+    _check_budget("SM_FF_RunicResonanceMonolith", parts, limit=16000)
     mp.finalize_and_export_hero(
         mesh_name="SM_FF_RunicResonanceMonolith",
         parts=parts,
@@ -1205,8 +1263,8 @@ def build_runic_resonance_monolith() -> None:
         lights=MACHINE_LIGHTS,
         blend_out=BLEND_MACH_DIR / "SM_FF_RunicResonanceMonolith.blend",
         fbx_out=EXPORT_DIR / "SM_FF_RunicResonanceMonolith.fbx",
-        icon_256=ICON_DIR / "T_Icon_RunicResonanceMonolith_256.png",
-        icon_512=ICON_DIR / "T_Icon_RunicResonanceMonolith_512.png",
+        icon_256=None if skip_icons else (ICON_DIR / "T_Icon_RunicResonanceMonolith_256.png"),
+        icon_512=None if skip_icons else (ICON_DIR / "T_Icon_RunicResonanceMonolith_512.png"),
         cam_lens=38.0,
         texels_per_meter=0.22,
         sockets=sockets,
@@ -1352,6 +1410,9 @@ def main() -> int:
     if "--only-reactor" in argv:
         build_mana_core_reactor(skip_icons=skip_icons)
         return 0
+    if "--only-monolith" in argv:
+        build_runic_resonance_monolith(skip_icons=skip_icons)
+        return 0
     if "--only-monolith-vfx" in argv:
         build_monolith_lightning_arc()
         return 0
@@ -1370,7 +1431,7 @@ def main() -> int:
     build_ley_well_tap()
     build_runed_deep_bore_mk3(skip_icons=skip_icons)
     build_runed_deep_bore_mk3_bit()
-    build_runic_resonance_monolith()
+    build_runic_resonance_monolith(skip_icons=skip_icons)
     build_runic_resonance_monolith_ring()
     build_monolith_lightning_arc()
     return 0

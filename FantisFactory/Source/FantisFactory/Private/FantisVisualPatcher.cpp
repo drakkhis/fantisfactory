@@ -7297,18 +7297,23 @@ void TickSpellVfx(const float Dt)
 
 namespace
 {
-	// Exact 8 gilded induction yoke centers converted from Blender (bx, by, bz)
+	// Exact 12 Catmull-Rom control points (1..8 = visible exterior gilded yokes) converted from Blender (bx, by, bz)
 	// into Build_HadronCollider_C Actor space: ax = 1000 - 100*bx, ay = -200 + 100*by, az = 100*bz + 132
 	// (+132 cm sits right above the glowing cyan RRM_AcceleratorCore channel at +124 cm).
-	static const FVector kMonolithLoopCtrlPts[8] = {
-		FVector(  680.0,  680.0,  652.0), // Yoke 0 (north entry)
-		FVector(  -50.0,  830.0,  777.0), // Yoke 1 (north-east curve)
-		FVector( -860.0,  770.0,  957.0), // Yoke 2 (far north-east climb)
-		FVector(-1430.0,  420.0, 1077.0), // Yoke 3 (eastern apex)
-		FVector(-1380.0, -190.0, 1012.0), // Yoke 4 (far south-east apex)
-		FVector( -800.0, -560.0,  852.0), // Yoke 5 (south-east return)
-		FVector(  -60.0, -360.0,  732.0), // Yoke 6 (south bend)
-		FVector(  680.0, -320.0,  652.0), // Yoke 7 (south exit)
+	static constexpr int32 kMonolithLoopCtrlCount = 12;
+	static const FVector kMonolithLoopCtrlPts[kMonolithLoopCtrlCount] = {
+		FVector(  550.0,   630.0,  637.0), // 0: North Portal bulkhead interior anchor
+		FVector(  120.0,   638.0,  662.0), // 1: Exterior Yoke 1 (NW straight)
+		FVector( -480.0,   785.0,  837.0), // 2: Exterior Yoke 2 (N-mid)
+		FVector(-1120.0,   765.0,  992.0), // 3: Exterior Yoke 3 (NE bend)
+		FVector(-1460.0,   355.0, 1077.0), // 4: Exterior Yoke 4 (East apex N)
+		FVector(-1410.0,  -235.0, 1022.0), // 5: Exterior Yoke 5 (East apex S)
+		FVector( -920.0,  -635.0,  857.0), // 6: Exterior Yoke 6 (SE bend)
+		FVector( -360.0,  -675.0,  727.0), // 7: Exterior Yoke 7 (S-mid)
+		FVector(  120.0,  -633.0,  662.0), // 8: Exterior Yoke 8 (SW straight)
+		FVector(  550.0,  -630.0,  637.0), // 9: South Portal bulkhead interior anchor
+		FVector(  920.0,  -630.0,  637.0), // 10: Basilica interior south bus
+		FVector(  920.0,   630.0,  637.0), // 11: Basilica interior north bus
 	};
 
 	static const FVector kMonolithLanternLoc(1130.0, 0.0, 2010.0);
@@ -7333,16 +7338,16 @@ namespace
 	void SampleMonolithAcceleratorLoop(const float LoopPhase01, FVector& OutPos, FVector& OutTangent)
 	{
 		const float Wrapped = FMath::Fmod(FMath::Fmod(LoopPhase01, 1.0f) + 1.0f, 1.0f);
-		const float Scaled = Wrapped * 8.0f;
-		const int32 Seg = FMath::Clamp(FMath::FloorToInt(Scaled), 0, 7);
+		const float Scaled = Wrapped * static_cast<float>(kMonolithLoopCtrlCount);
+		const int32 Seg = FMath::Clamp(FMath::FloorToInt(Scaled), 0, kMonolithLoopCtrlCount - 1);
 		const float T = Scaled - static_cast<float>(Seg);
 		const float T2 = T * T;
 		const float T3 = T2 * T;
 
-		const FVector& P0 = kMonolithLoopCtrlPts[(Seg + 7) & 7];
+		const FVector& P0 = kMonolithLoopCtrlPts[(Seg + kMonolithLoopCtrlCount - 1) % kMonolithLoopCtrlCount];
 		const FVector& P1 = kMonolithLoopCtrlPts[Seg];
-		const FVector& P2 = kMonolithLoopCtrlPts[(Seg + 1) & 7];
-		const FVector& P3 = kMonolithLoopCtrlPts[(Seg + 2) & 7];
+		const FVector& P2 = kMonolithLoopCtrlPts[(Seg + 1) % kMonolithLoopCtrlCount];
+		const FVector& P3 = kMonolithLoopCtrlPts[(Seg + 2) % kMonolithLoopCtrlCount];
 
 		OutPos = 0.5 * (
 			(2.0 * P1)
@@ -7769,8 +7774,13 @@ void TickMonolithElectricShows(const float Dt)
 				RingComp->SetVisibility(false, false);
 				return;
 			}
-			const float YokeFloat = CometPhase * 8.0f;
-			const int32 NearestYoke = FMath::RoundToInt(YokeFloat) & 7;
+			const float YokeFloat = CometPhase * static_cast<float>(kMonolithLoopCtrlCount);
+			const int32 NearestYoke = FMath::RoundToInt(YokeFloat) % kMonolithLoopCtrlCount;
+			if (NearestYoke < 1 || NearestYoke > 8)
+			{
+				RingComp->SetVisibility(false, false);
+				return;
+			}
 			const float DistToYoke = FMath::Abs(YokeFloat - FMath::RoundToFloat(YokeFloat)); // 0..0.5
 			const float Pulse = FMath::Clamp(1.0f - DistToYoke / 0.34f, 0.0f, 1.0f);
 			if (Pulse <= 0.02f && ClimaxFrac <= 0.05f)
@@ -7779,7 +7789,7 @@ void TickMonolithElectricShows(const float Dt)
 				return;
 			}
 			FVector YokePos, YokeTan;
-			SampleMonolithAcceleratorLoop(static_cast<float>(NearestYoke) / 8.0f, YokePos, YokeTan);
+			SampleMonolithAcceleratorLoop(static_cast<float>(NearestYoke) / static_cast<float>(kMonolithLoopCtrlCount), YokePos, YokeTan);
 			// Center ring around tube axis (132 cm below top energy strip)
 			const FVector TubeCenter = YokePos - FVector(0.0, 0.0, 132.0);
 			FRotator RingRot = FRotationMatrix::MakeFromZ(YokeTan).Rotator();
@@ -7858,8 +7868,8 @@ void TickMonolithElectricShows(const float Dt)
 				continue;
 			}
 
-			FVector StartPt = kMonolithLoopCtrlPts[0];
-			FVector EndPt = kMonolithLoopCtrlPts[1];
+			FVector StartPt = kMonolithLoopCtrlPts[1];
+			FVector EndPt = kMonolithLoopCtrlPts[2];
 			float ThickMult = FMath::Lerp(0.75f, 1.45f, Charge) + 0.65f * ClimaxFrac;
 			const float HaloAngleRad = MonolithRng01(State.RngState) * 2.0f * PI;
 			const FVector HaloRimPt = kMonolithHaloLoc + FVector(
@@ -7869,25 +7879,26 @@ void TickMonolithElectricShows(const float Dt)
 
 			if (k == 0)
 			{
-				// Yoke-to-yoke arc chasing around CometA
-				const int32 BaseYoke = FMath::FloorToInt(State.PhaseA * 8.0f) & 7;
+				// Yoke-to-yoke arc chasing around CometA along exterior yokes 1..8
+				const int32 RawYoke = FMath::FloorToInt(State.PhaseA * static_cast<float>(kMonolithLoopCtrlCount)) % kMonolithLoopCtrlCount;
+				const int32 BaseYoke = (RawYoke >= 1 && RawYoke <= 7) ? RawYoke : (1 + static_cast<int32>(MonolithNextRng(State.RngState) % 7u));
 				const int32 Span = (Charge > 0.65f && MonolithRng01(State.RngState) > 0.45f) ? 2 : 1;
 				StartPt = kMonolithLoopCtrlPts[BaseYoke];
-				EndPt = kMonolithLoopCtrlPts[(BaseYoke + Span) & 7];
+				EndPt = kMonolithLoopCtrlPts[FMath::Min(BaseYoke + Span, 8)];
 			}
 			else if (k == 1)
 			{
-				// Dramatic cross-loop plasma bridge across the open center of the accelerator torus
-				const int32 YokeA = 1 + static_cast<int32>(MonolithNextRng(State.RngState) % 3u); // 1, 2, or 3
-				const int32 YokeB = (YokeA + 3 + static_cast<int32>(MonolithNextRng(State.RngState) % 2u)) & 7; // 4..7
+				// Dramatic cross-loop plasma bridge across the open center of the accelerator torus (exterior yokes 2..4 <-> 5..7)
+				const int32 YokeA = 2 + static_cast<int32>(MonolithNextRng(State.RngState) % 3u); // 2, 3, or 4 (North-East)
+				const int32 YokeB = 5 + static_cast<int32>(MonolithNextRng(State.RngState) % 3u); // 5, 6, or 7 (South-East)
 				StartPt = kMonolithLoopCtrlPts[YokeA];
 				EndPt = kMonolithLoopCtrlPts[YokeB];
 				ThickMult *= 1.10f;
 			}
 			else if (k == 2)
 			{
-				// High-voltage conduit strike jumping from the elevated track up to the Observatory Lantern / Halo
-				const int32 TrackYoke = 2 + static_cast<int32>(MonolithNextRng(State.RngState) % 3u); // 2, 3, or 4 (apex)
+				// High-voltage conduit strike jumping from the elevated apex track (exterior yokes 3..5) up to Observatory Lantern / Halo
+				const int32 TrackYoke = 3 + static_cast<int32>(MonolithNextRng(State.RngState) % 3u); // 3, 4, or 5 (East apex)
 				StartPt = kMonolithLoopCtrlPts[TrackYoke];
 				EndPt = (MonolithRng01(State.RngState) > 0.45f) ? kMonolithLanternLoc : HaloRimPt;
 				ThickMult *= 1.15f;
@@ -7909,9 +7920,9 @@ void TickMonolithElectricShows(const float Dt)
 			}
 			else
 			{
-				// Overdrive 5th bolt: Apex Crystal / Halo blasting straight down to the far apex of the ring or CometA
+				// Overdrive 5th bolt: Apex Crystal blasting straight down to the far East apex or exterior CometA
 				StartPt = kMonolithApexCrystalLoc;
-				EndPt = (MonolithRng01(State.RngState) > 0.5f) ? PosA : kMonolithLoopCtrlPts[3];
+				EndPt = (State.PhaseA < 0.75f && MonolithRng01(State.RngState) > 0.5f) ? PosA : kMonolithLoopCtrlPts[4];
 				ThickMult *= 1.25f;
 			}
 
