@@ -4778,14 +4778,14 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		// Tier 9 Ascendant Arcana Fluids, Components, End-Game Fuel & Spire Phase 5 Payloads
 		{ TEXT("/Game/FactoryGame/Resource/Parts/DarkEnergy/Desc_DarkEnergy.Desc_DarkEnergy_C"),
 		  TEXT("Void Essence"), TEXT("Void Essence"),
-		  TEXT("Dense abyssal amethyst-crimson essence distilled from sundered singularities inside Resonance Monoliths and Singularity Forges."),
+		  TEXT("Dense abyssal amethyst-crimson essence released as a byproduct of Arcane Singularity Forges, or directly transmuted from Awakened Astral Matter on the Celestial Transmutation Altar."),
 		  nullptr,
 		  TEXT("/FantisFactoryIcons/Tier09/Icons/T_Icon_VoidEssence_256.T_Icon_VoidEssence_256"),
 		  TEXT("/FantisFactoryIcons/Tier09/Icons/T_Icon_VoidEssence_512.T_Icon_VoidEssence_512"),
 		  TEXT("Desc_DarkEnergy") },
 		{ TEXT("/Game/FactoryGame/Resource/Parts/QuantumEnergy/Desc_QuantumEnergy.Desc_QuantumEnergy_C"),
 		  TEXT("Starlight Condensate"), TEXT("Starlight"),
-		  TEXT("Luminous aurora-gold celestial gas precipitated inside the Arcane Singularity Forge from high-order resonant reagents."),
+		  TEXT("Luminous aurora-gold celestial gas distilled on the Celestial Transmutation Altar from pure arcane power — required as a fluid catalyst for all recipes in the Arcane Singularity Forge."),
 		  nullptr,
 		  TEXT("/FantisFactoryIcons/Tier09/Icons/T_Icon_StarlightCondensate_256.T_Icon_StarlightCondensate_256"),
 		  TEXT("/FantisFactoryIcons/Tier09/Icons/T_Icon_StarlightCondensate_512.T_Icon_StarlightCondensate_512"),
@@ -6124,11 +6124,11 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		// Tier 9 Ascendant Arcana Buildings, Gates & Conduits
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/Converter/Build_Converter.Build_Converter_C"),
 		  TEXT("Celestial Transmutation Altar"),
-		  TEXT("Sanctified white-marble cathedral altar crowned with a hovering Sun-Gold astrolabe that transmutes raw ores, Awakened Astral Matter, and Arcane Diamonds."),
+		  TEXT("Sanctified white-marble cathedral altar crowned with a hovering Sun-Gold astrolabe that transmutes raw ores, Awakened Astral Matter, and Arcane Diamonds, and distills Starlight Condensate and Void Essence."),
 		  TEXT("Build_Converter") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/QuantumEncoder/Build_QuantumEncoder.Build_QuantumEncoder_C"),
 		  TEXT("Arcane Singularity Forge"),
-		  TEXT("Eight-ribbed celestial observatory cradling a captured cosmic nebula inside spinning armillary rings to weave Starlight Condensate, Void Spheres, and Grand Grimoires."),
+		  TEXT("Eight-ribbed celestial observatory cradling a captured cosmic nebula inside spinning armillary rings, channeling Starlight Condensate to weave Reality Anchors, Chrono-Arcane Matrices, and Grand Grimoire Nexuses (emitting Void Essence as a byproduct)."),
 		  TEXT("Build_QuantumEncoder") },
 		{ TEXT("/Game/FactoryGame/Buildable/Factory/Portal/Build_Portal.Build_Portal_C"),
 		  TEXT("Main Astral Gate"),
@@ -7328,7 +7328,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{}, -1.0f, TEXT("Schematic_9-1-1"));
 	ApplyMilestone(kSchematic9_2Path,
 		TEXT("Singularity Weaving"),
-		TEXT("Unlocks the Arcane Singularity Forge, Starlight Condensate, Void Essence, Crystallized Void Spheres, Reality Anchors, Chrono-Arcane Matrices, Grand Grimoire Nexus, and Steam-Tempered Philosopher's Stones."),
+		TEXT("Unlocks the Arcane Singularity Forge, Starlight Condensate & Void Essence distillation (on the Celestial Transmutation Altar), Crystallized Void Spheres, Reality Anchors, Chrono-Arcane Matrices, Grand Grimoire Nexus, and Steam-Tempered Philosopher's Stones."),
 		{}, -1.0f, TEXT("Schematic_9-2"));
 	AppendRecipeUnlockToSchematic(
 		kSchematic9_2Path,
@@ -8974,6 +8974,60 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 					PurchasedDep->mRequireAllSchematicsToBePurchased = true;
 					bPromotedQuartzCogitatorToTier4 = true;
 				}
+			}
+		}
+	}
+
+	// Align Alternate: Steamed Copper Sheet dependencies with Distillation Alembic (Tier 5 Schematic_5-1 + Tier 3 Schematic_3-1)
+	if (UClass* SteamedCopperSchemClass = LoadGenericClass(
+		TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_SteamedCopperSheet.Schematic_Alternate_SteamedCopperSheet_C"),
+		UFGSchematic::StaticClass(),
+		TEXT("Schematic_Alternate_SteamedCopperSheet_DepFix")))
+	{
+		if (UFGSchematic* SteamedCopperCDO = Cast<UFGSchematic>(SteamedCopperSchemClass->GetDefaultObject()))
+		{
+			FFantisFactoryModule::KeepAssetAlive(SteamedCopperCDO);
+			SteamedCopperCDO->mTechTier = 5;
+
+			UClass* Schem5_1Class = LoadGenericClass(kSchematic5_1Path, UFGSchematic::StaticClass(), TEXT("Schematic_5-1_SteamedCopperDep"));
+			UClass* Schem3_1Class = LoadGenericClass(kSchematic3_1Path, UFGSchematic::StaticClass(), TEXT("Schematic_3-1_SteamedCopperDep"));
+
+			UFGSchematicPurchasedDependency* PurchasedDep = nullptr;
+			for (const TObjectPtr<UFGAvailabilityDependency>& DepObj : SteamedCopperCDO->mSchematicDependencies)
+			{
+				if (UFGSchematicPurchasedDependency* ExistingDep = Cast<UFGSchematicPurchasedDependency>(DepObj.Get()))
+				{
+					PurchasedDep = ExistingDep;
+					break;
+				}
+			}
+			if (!IsValid(PurchasedDep))
+			{
+				UClass* DepBPClass = LoadGenericClass(
+					TEXT("/Game/FactoryGame/AvailabilityDependencies/BP_SchematicPurchasedDependency.BP_SchematicPurchasedDependency_C"),
+					UFGSchematicPurchasedDependency::StaticClass(),
+					TEXT("BP_SchematicPurchasedDependency_SteamedCopper"));
+				UClass* DepSpawnClass = IsValid(DepBPClass) ? DepBPClass : UFGSchematicPurchasedDependency::StaticClass();
+				PurchasedDep = NewObject<UFGSchematicPurchasedDependency>(SteamedCopperCDO, DepSpawnClass);
+				if (IsValid(PurchasedDep))
+				{
+					SteamedCopperCDO->mSchematicDependencies.Reset();
+					SteamedCopperCDO->mSchematicDependencies.Add(PurchasedDep);
+				}
+			}
+			if (IsValid(PurchasedDep))
+			{
+				FFantisFactoryModule::KeepAssetAlive(PurchasedDep);
+				PurchasedDep->mSchematics.Reset();
+				if (Schem5_1Class)
+				{
+					PurchasedDep->mSchematics.Add(TSubclassOf<UFGSchematic>(Schem5_1Class));
+				}
+				if (Schem3_1Class)
+				{
+					PurchasedDep->mSchematics.Add(TSubclassOf<UFGSchematic>(Schem3_1Class));
+				}
+				PurchasedDep->mRequireAllSchematicsToBePurchased = true;
 			}
 		}
 	}

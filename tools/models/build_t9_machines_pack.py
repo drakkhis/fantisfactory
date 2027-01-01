@@ -557,8 +557,8 @@ def build_arcane_singularity_forge(skip_icons: bool = False) -> None:
     parts: list[bpy.types.Object] = []
 
     # 1. Stepped Cathedral Plinth & Flying Nave Platform (staggered heights >= 6cm off Z=0 -> 0 Z-fighting)
-    parts.append(_p("SF_NorthPlinth", mp.bm_frustum(0.06, 1.50, 8.20, 5.85, 7.80, 5.55, cx=0.0, cy=14.60), basalt, col, 0.03))
-    parts.append(_p("SF_NorthDeck", mp.bm_box((0.0, 14.60, 2.38), (15.10, 11.70, 1.60)), stone, col, 0.025))
+    parts.append(_p("SF_NorthPlinth", mp.bm_frustum(0.06, 1.50, 8.20, 5.65, 7.80, 5.35, cx=0.0, cy=14.40), basalt, col, 0.03))
+    parts.append(_p("SF_NorthDeck", mp.bm_box((0.0, 14.40, 2.38), (15.10, 11.30, 1.60)), stone, col, 0.025))
     parts.append(_p("SF_SouthPlinth", mp.bm_frustum(0.06, 1.50, 8.00, 6.20, 7.60, 5.80, cx=0.0, cy=-13.80), basalt, col, 0.03))
     parts.append(_p("SF_SouthDeck", mp.bm_box((0.0, -13.80, 2.38), (14.70, 11.30, 1.60)), stone, col, 0.025))
     parts.append(_p("SF_CenterBridge", mp.bm_box((0.0, 0.40, 1.65), (18.40, 17.60, 3.24)), basalt, col, 0.03))
@@ -576,30 +576,39 @@ def build_arcane_singularity_forge(skip_icons: bool = False) -> None:
         (-4.334, 23.416, 0.80), (4.334, 23.416, 0.80),
     ]
     foot_bm = bmesh.new()
-    for fx, fy, _fz in foot_coords:
-        mp._append_bm(foot_bm, mp.bm_frustum(0.0, 1.05, 0.92, 0.92, 0.68, 0.68, cx=fx, cy=fy))
+    for idx, (fx, fy, _fz) in enumerate(foot_coords, start=1):
+        if idx in (15, 16):
+            mp._append_bm(foot_bm, mp.bm_frustum(0.0, 0.82, 0.46, 0.46, 0.34, 0.34, cx=fx, cy=fy))
+        else:
+            mp._append_bm(foot_bm, mp.bm_frustum(0.0, 1.05, 0.92, 0.92, 0.68, 0.68, cx=fx, cy=fy))
     bmesh.ops.recalc_face_normals(foot_bm, faces=foot_bm.faces)
     parts.append(_p("SF_FootPads", foot_bm, stone, col, 0.0))
 
     # 2. All 6 Verified Logistics Bays (North +Y Inputs, South -Y Outputs) — Obsidian & Mithril Portal Hood
-    parts.append(_p("SF_NorthGateExt", mp.bm_box((0.0, 22.10, 1.60), (8.10, 3.80, 3.10)), basalt, col, 0.025))
-    parts.append(_p("SF_NorthVaultLow", mp.bm_frustum(3.10, 4.14, 4.10, 1.95, 2.75, 1.80, cx=0.0, cy=22.10), mithril, col, 0.02))
-    parts.append(_p("SF_NorthVaultCap", mp.bm_frustum(4.08, 5.10, 2.55, 1.65, 0.55, 1.40, cx=0.0, cy=22.10), gold, col, 0.015))
-    parts.append(_p("SF_SouthGateExt", mp.bm_box((0.0, -19.95, 1.48), (8.00, 2.60, 2.84)), basalt, col, 0.025))
+    parts.append(_p("SF_NorthGateExt", mp.bm_box((0.0, 21.96, 1.60), (7.90, 4.00, 3.10)), basalt, col, 0.025))
+    parts.append(_p("SF_NorthVaultLow", mp.bm_frustum(3.10, 4.14, 4.00, 2.00, 2.70, 1.80, cx=0.0, cy=21.96), mithril, col, 0.02))
+    parts.append(_p("SF_NorthVaultCap", mp.bm_frustum(4.08, 5.10, 2.50, 1.65, 0.55, 1.40, cx=0.0, cy=21.96), gold, col, 0.015))
+    parts.append(_p("SF_In3Pier", mp.bm_box((-6.00, 20.16, 1.40), (2.76, 0.48, 2.70)), basalt, col, 0.02))
+    parts.append(_p("SF_In3Cap", mp.bm_box((-6.00, 20.22, 2.86), (2.88, 0.56, 0.16)), gold, col, 0.015))
+    parts.append(_p("SF_SouthGateExt", mp.bm_box((0.0, -19.48, 1.48), (8.00, 1.76, 2.84)), basalt, col, 0.025))
+    parts.append(_p("SF_SouthVaultLow", mp.bm_frustum(2.94, 3.68, 4.05, 0.90, 2.85, 0.78, cx=0.0, cy=-19.48), mithril, col, 0.02))
+    parts.append(_p("SF_SouthVaultCap", mp.bm_frustum(3.70, 4.30, 2.70, 0.72, 0.70, 0.56, cx=0.0, cy=-19.48), gold, col, 0.015))
     _add_belt_port_bay_y(parts, "SF_BeltIn1", (2.00, 24.60, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=False)
     _add_belt_port_bay_y(parts, "SF_BeltIn2", (-2.00, 24.60, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=False)
-    _add_belt_port_bay_y(parts, "SF_BeltIn3", (-6.00, 21.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.46, is_output=False)
-    _add_pipe_port_collar_y(parts, "SF_PipeIn1", (6.00, 20.90, 1.75), +1.0, copper, brass, iron, void, col, neck_len=0.72, is_output=False)
+    _add_belt_port_bay_y(parts, "SF_BeltIn3", (-6.00, 21.00, 1.00), +1.0, stone, iron, brass, void, col, void_depth=0.56, is_output=False)
+    _add_pipe_port_collar_y(parts, "SF_PipeIn1", (6.00, 20.90, 1.75), +1.0, copper, brass, iron, void, col, neck_len=0.96, is_output=False)
+    parts.append(_p("SF_PipeIn1_WallRing", mp.bm_tube_ring((6.00, 20.11, 1.75), 0.62, 0.37, 0.12, 14, "Y"), gold, col, 0.0))
 
     _add_belt_port_bay_y(parts, "SF_BeltOut0", (-2.00, -21.00, 1.00), -1.0, stone, iron, brass, void, col, void_depth=0.58, is_output=True)
-    _add_pipe_port_collar_y(parts, "SF_PipeOut1", (2.00, -21.60, 1.75), -1.0, copper, brass, iron, void, col, neck_len=0.72, is_output=True)
+    _add_pipe_port_collar_y(parts, "SF_PipeOut1", (2.00, -21.60, 1.75), -1.0, copper, brass, iron, void, col, neck_len=1.32, is_output=True)
+    parts.append(_p("SF_PipeOut1_WallRing", mp.bm_tube_ring((2.00, -20.42, 1.75), 0.62, 0.37, 0.12, 14, "Y"), gold, col, 0.0))
 
-    pin_pts = mp.sample_cubic_bezier((6.00, 20.15, 1.75), (6.00, 18.20, 2.40), (5.60, 13.50, 4.20), (4.80, 8.80, 4.80), steps=5)
+    pin_pts = mp.sample_cubic_bezier((6.00, 19.95, 1.75), (6.00, 18.20, 2.40), (5.60, 13.50, 4.20), (4.80, 8.80, 4.80), steps=5)
     parts.append(_p("SF_PipeInManifold", mp.bm_curved_pipe(pin_pts, 0.36, segs=10, collar_indices=[0, 5]), copper, col, 0.0))
-    pout_pts = mp.sample_cubic_bezier((4.80, -8.20, 4.60), (3.80, -13.50, 3.40), (2.20, -18.50, 1.95), (2.00, -20.85, 1.75), steps=5)
+    pout_pts = mp.sample_cubic_bezier((4.80, -8.20, 4.60), (3.80, -13.50, 3.40), (2.20, -18.50, 1.95), (2.00, -20.25, 1.75), steps=5)
     parts.append(_p("SF_PipeOutManifold", mp.bm_curved_pipe(pout_pts, 0.36, segs=10, collar_indices=[0, 5]), copper, col, 0.0))
-    _add_clean_handwheel_valve(parts, "SF_ValveIn", (6.72, 19.35, 1.75), "+X", 0.34, brass, iron, col)
-    _add_clean_handwheel_valve(parts, "SF_ValveOut", (2.72, -20.10, 1.75), "+X", 0.34, brass, iron, col)
+    _add_clean_handwheel_valve(parts, "SF_ValveIn", (6.54, 20.42, 1.75), "+X", 0.32, brass, iron, col)
+    _add_clean_handwheel_valve(parts, "SF_ValveOut", (2.54, -20.90, 1.75), "+X", 0.34, brass, iron, col)
 
     # 3. Twin Vaulted Gothic Obsidian & Mithril Cathedral Choirs (NO plain copper barn roofs!)
     for tag, cy, sign in (("North", 13.80, 1.0), ("South", -13.40, -1.0)):
@@ -652,7 +661,7 @@ def build_arcane_singularity_forge(skip_icons: bool = False) -> None:
 
     # 5. Verified Power (+8.5754,+20.2969,4.7923), Indicator (-6.2484,+17.1800,4.8617), Ladder (+8.6988,+19.0162,2.1411)
     parts.append(_p("SF_PowerPier", mp.bm_frustum(0.04, 2.60, 0.82, 0.82, 0.58, 0.58, cx=8.5754, cy=20.2969), stone, col, 0.02))
-    _add_gilded_power_spire(parts, "SF_Power", (8.5754, 20.2969, 4.7923), 2.55, (6.40, 17.80, 3.80), mithril, gold, star, col)
+    _add_gilded_power_spire(parts, "SF_Power", (8.5754, 20.2969, 4.7923), 2.55, (6.80, 18.60, 2.85), mithril, gold, star, col)
     parts.append(_p("SF_IndPier", mp.bm_frustum(0.04, 4.75, 0.55, 0.55, 0.36, 0.36, cx=-6.2484, cy=17.1800), stone, col, 0.015))
     parts.append(_p("SF_IndPad", mp.bm_cylinder((-6.2484, 17.1800, 4.79), 0.32, 0.16, 10, "Z"), gold, col, 0.0))
     parts.append(_p("SF_IndBrace", mp.bm_beam((-6.2484, 17.1800, 4.72), (-5.40, 16.00, 3.80), 0.22, 0.22), iron, col, 0.01))
@@ -661,7 +670,7 @@ def build_arcane_singularity_forge(skip_icons: bool = False) -> None:
     sockets = [(f"foot_{i:02d}", coord) for i, coord in enumerate(foot_coords, start=1)]
     ucx_boxes = [
         ("UCX_SM_FF_ArcaneSingularityForge_01", (0.0, 0.4, 1.91), (19.2, 18.4, 3.82)),
-        ("UCX_SM_FF_ArcaneSingularityForge_NorthDeck", (0.0, 14.6, 1.59), (15.1, 11.7, 3.18)),
+        ("UCX_SM_FF_ArcaneSingularityForge_NorthDeck", (0.0, 14.4, 1.59), (15.1, 11.3, 3.18)),
         ("UCX_SM_FF_ArcaneSingularityForge_SouthDeck", (0.0, -13.8, 1.59), (14.7, 11.3, 3.18)),
         ("UCX_SM_FF_ArcaneSingularityForge_02", (0.0, 13.8, 7.6), (13.6, 11.4, 7.4)),
         ("UCX_SM_FF_ArcaneSingularityForge_03", (0.0, -13.4, 7.6), (13.6, 11.4, 7.4)),
@@ -1022,7 +1031,12 @@ def main() -> int:
     only_portals = "--only-portals" in argv
     only_fixes = "--only-fixes" in argv
     only_altar_forge = "--only-altar-forge" in argv
+    only_singularity_forge = "--only-singularity-forge" in argv
     skip_icons = "--skip-icons" in argv
+
+    if only_singularity_forge:
+        build_arcane_singularity_forge(skip_icons=skip_icons)
+        return 0
 
     if only_altar_forge:
         build_celestial_altar(skip_icons=skip_icons)

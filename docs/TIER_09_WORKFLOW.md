@@ -7,7 +7,7 @@
 
 ### Step 9.1 — Resources
 - [x] **Void Essence (`Desc_DarkEnergy_C`):** Dark crimson-violet abyssal vapor harvested from Singularity Forges and Celestial Transmutation Altars.
-- [x] **Starlight Condensate (`Desc_QuantumEnergy_C`):** Radiant aqua-gold celestial light gas distilled inside the Arcane Singularity Forge.
+- [x] **Starlight Condensate (`Desc_QuantumEnergy_C`):** Radiant aqua-gold celestial light gas distilled on the Celestial Transmutation Altar (`Build_Converter_C`) and channeled inside the Arcane Singularity Forge (`Build_QuantumEncoder_C`).
 
 ### Step 9.2 — Items (16 Tier 9 Parts & Fluids, Zero Fuel Loops)
 - [x] **Arcane Diamonds (`Desc_Diamond_C`):** Prismatic faceted gems condensed under intense thermal pressure (`SM_FF_ArcaneDiamond`).
