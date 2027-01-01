@@ -285,47 +285,176 @@ inline constexpr float kTier6MithrilPipeMk2FlowM3PerMin = 600.0f;
 inline constexpr float kTier6ArcanePumpMk2HeadLiftMeters = 50.0f;
 inline constexpr float kTier6ArcanePumpMk2PowerMW = 8.0f;
 inline constexpr float kTier6SuperheatedSteamEnergyMJPerLiter = 0.25f; // 250 MJ/m^3 (hybrid T6/T7 working steam)
-inline constexpr float kTier6MithrilTurbineOutputMW = 600.0f;          // 144 m^3/min Superheated Steam
-inline constexpr float kTier6BoilerMk2CoalCycleSeconds = 4.0f;
-inline constexpr int32_t kTier6BoilerMk2CoalInput = 7;                 // 105/min * 300 MJ = 31,500 MJ/min (+14.3% / 8/7x)
-inline constexpr int32_t kTier6BoilerMk2CoalWaterLiters = 24000;       // 360 m^3/min
-inline constexpr int32_t kTier6BoilerMk2CoalSteamLiters = 9600;        // 144 m^3/min (36,000 MJ/min = 600 MW)
-inline constexpr float kTier6BoilerMk2CinderCycleSeconds = 4.8f;
-inline constexpr int32_t kTier6BoilerMk2CinderInput = 14;              // 175/min * 180 MJ = 31,500 MJ/min
-inline constexpr int32_t kTier6BoilerMk2CinderWaterLiters = 28800;     // 360 m^3/min
-inline constexpr int32_t kTier6BoilerMk2CinderSteamLiters = 11520;     // 144 m^3/min
-inline constexpr float kTier6BoilerMk2CompactedCycleSeconds = 6.0f;
-inline constexpr int32_t kTier6BoilerMk2CompactedInput = 5;            // 50/min * 630 MJ = 31,500 MJ/min
-inline constexpr int32_t kTier6BoilerMk2CompactedWaterLiters = 36000;  // 360 m^3/min
-inline constexpr int32_t kTier6BoilerMk2CompactedSteamLiters = 14400;  // 144 m^3/min
+inline constexpr float kTier6MithrilTurbineOutputMW = 400.0f;          // 96 m^3/min Superheated Steam (240 at 250%)
+inline constexpr float kTier6BoilerMk2CoalCycleSeconds = 6.0f;
+inline constexpr int32_t kTier6BoilerMk2CoalInput = 7;                 // 70/min * 300 MJ = 21,000 MJ/min (+14.3% / 8/7x)
+inline constexpr int32_t kTier6BoilerMk2CoalWaterLiters = 24000;       // 240 m^3/min (600 at 250%)
+inline constexpr int32_t kTier6BoilerMk2CoalSteamLiters = 9600;        // 96 m^3/min (24,000 MJ/min = 400 MW; 480 at 250%+sloop)
+inline constexpr float kTier6BoilerMk2CinderCycleSeconds = 7.2f;
+inline constexpr int32_t kTier6BoilerMk2CinderInput = 14;              // 116.67/min * 180 MJ = 21,000 MJ/min
+inline constexpr int32_t kTier6BoilerMk2CinderWaterLiters = 28800;     // 240 m^3/min
+inline constexpr int32_t kTier6BoilerMk2CinderSteamLiters = 11520;     // 96 m^3/min
+inline constexpr float kTier6BoilerMk2CompactedCycleSeconds = 9.0f;
+inline constexpr int32_t kTier6BoilerMk2CompactedInput = 5;            // 33.33/min * 630 MJ = 21,000 MJ/min
+inline constexpr int32_t kTier6BoilerMk2CompactedWaterLiters = 36000;  // 240 m^3/min
+inline constexpr int32_t kTier6BoilerMk2CompactedSteamLiters = 14400;  // 96 m^3/min
 inline constexpr int32_t kPhase3SpirePart3Goal = 2500; // Astral Astrolabe
 inline constexpr int32_t kPhase3SpirePart4Goal = 500;  // Clockwork Drive Engine
 inline constexpr int32_t kPhase3SpirePart5Goal = 100;  // Celestial Gyroscope
 
 // Tier 7 & 8 High Arcane, Arcane Steam Power, Mana Reactor & Phase 4 Spire specs
 inline constexpr int32_t kTier7BeltMk5Speed = 780;
-inline constexpr float kTier7AstralDynamoOutputMW = 1250.0f;           // 300 m^3/min Superheated Steam
+inline constexpr float kTier7AstralDynamoOutputMW = 500.0f;            // 120 m^3/min Superheated Steam (300 at 250%)
 inline constexpr float kTier7BoilerMk3CoalCycleSeconds = 3.0f;
-inline constexpr int32_t kTier7BoilerMk3CoalInput = 10;                // 200/min * 300 MJ = 60,000 MJ/min (+25.0% / 5/4x)
-inline constexpr int32_t kTier7BoilerMk3CoalWaterLiters = 30000;       // 600 m^3/min
-inline constexpr int32_t kTier7BoilerMk3CoalSteamLiters = 15000;       // 300 m^3/min (75,000 MJ/min = 1,250 MW)
+inline constexpr int32_t kTier7BoilerMk3CoalInput = 4;                 // 80/min * 300 MJ = 24,000 MJ/min (+25.0% / 5/4x)
+inline constexpr int32_t kTier7BoilerMk3CoalWaterLiters = 12000;       // 240 m^3/min (600 at 250%)
+inline constexpr int32_t kTier7BoilerMk3CoalSteamLiters = 6000;        // 120 m^3/min (30,000 MJ/min = 500 MW; 600 at 250%+sloop)
 inline constexpr float kTier7BoilerMk3CinderCycleSeconds = 1.8f;
-inline constexpr int32_t kTier7BoilerMk3CinderInput = 10;              // 333.33/min * 180 MJ = 60,000 MJ/min
-inline constexpr int32_t kTier7BoilerMk3CinderWaterLiters = 18000;     // 600 m^3/min
-inline constexpr int32_t kTier7BoilerMk3CinderSteamLiters = 9000;      // 300 m^3/min
+inline constexpr int32_t kTier7BoilerMk3CinderInput = 4;               // 133.33/min * 180 MJ = 24,000 MJ/min
+inline constexpr int32_t kTier7BoilerMk3CinderWaterLiters = 7200;      // 240 m^3/min
+inline constexpr int32_t kTier7BoilerMk3CinderSteamLiters = 3600;      // 120 m^3/min
 inline constexpr float kTier7BoilerMk3CompactedCycleSeconds = 3.15f;
-inline constexpr int32_t kTier7BoilerMk3CompactedInput = 5;            // 95.238/min * 630 MJ = 60,000 MJ/min
-inline constexpr int32_t kTier7BoilerMk3CompactedWaterLiters = 31500;  // 600 m^3/min
-inline constexpr int32_t kTier7BoilerMk3CompactedSteamLiters = 15750;  // 300 m^3/min
-inline constexpr float kTier7BoilerMk3LeyCellCycleSeconds = 6.0f;
-inline constexpr int32_t kTier7BoilerMk3LeyCellInput = 1;              // 10/min * 6,000 MJ = 60,000 MJ/min
-inline constexpr int32_t kTier7BoilerMk3LeyCellWaterLiters = 48000;    // 480 m^3/min (-20% closed-loop water)
-inline constexpr int32_t kTier7BoilerMk3LeyCellSteamLiters = 30000;    // 300 m^3/min
+inline constexpr int32_t kTier7BoilerMk3CompactedInput = 2;            // 38.095/min * 630 MJ = 24,000 MJ/min
+inline constexpr int32_t kTier7BoilerMk3CompactedWaterLiters = 12600;  // 240 m^3/min
+inline constexpr int32_t kTier7BoilerMk3CompactedSteamLiters = 6300;   // 120 m^3/min
+inline constexpr float kTier7BoilerMk3LeyCellCycleSeconds = 15.0f;
+inline constexpr int32_t kTier7BoilerMk3LeyCellInput = 1;              // 4/min * 6,000 MJ = 24,000 MJ/min
+inline constexpr int32_t kTier7BoilerMk3LeyCellWaterLiters = 48000;    // 192 m^3/min (-20% closed-loop water)
+inline constexpr int32_t kTier7BoilerMk3LeyCellSteamLiters = 30000;    // 120 m^3/min (600 at 250%+sloop)
 inline constexpr float kTier8ReactorOutputMW = 2500.0f;
 inline constexpr int32_t kPhase4SpirePart6Goal = 500;  // Aether-Flux Core (Part 6)
 inline constexpr int32_t kPhase4SpirePart7Goal = 4000; // Astral Chronometer Core (Part 7)
 inline constexpr int32_t kPhase4SpirePart8Goal = 1000; // Starfire Propulsion Engine (Part 8)
 inline constexpr int32_t kPhase4SpirePart9Goal = 1000; // Condensed Star-Core (Part 9)
+
+// Steam Expansion (Save-Safe, Additive: Tiers 4–7)
+inline constexpr float   kCondensateEnergyMJPerLiter          = 0.0f;
+
+// Tier 4 Steam Superheater (0 MW dead-start, exact 1.00x fuel conservation: 150 HP + 3,000 MJ/min -> 72 SH = 300 MW)
+inline constexpr float   kSuperheaterPowerMW                  = 0.0f;
+inline constexpr float   kSuperheaterCoalCycleSeconds         = 6.0f;
+inline constexpr int32_t kSuperheaterCoalInput                = 1;     // 10/min * 300 MJ = 3,000 MJ/min
+inline constexpr int32_t kSuperheaterCoalHPSteamLiters        = 15000; // 150 m^3/min
+inline constexpr int32_t kSuperheaterCoalSHSteamLiters        = 7200;  // 72 m^3/min
+inline constexpr float   kSuperheaterCinderCycleSeconds       = 3.6f;
+inline constexpr int32_t kSuperheaterCinderInput              = 1;     // 16.6667/min * 180 MJ = 3,000 MJ/min
+inline constexpr int32_t kSuperheaterCinderHPSteamLiters      = 9000;  // 150 m^3/min
+inline constexpr int32_t kSuperheaterCinderSHSteamLiters      = 4320;  // 72 m^3/min
+inline constexpr float   kSuperheaterCompactedCycleSeconds    = 12.6f;
+inline constexpr int32_t kSuperheaterCompactedInput           = 1;     // 4.7619/min * 630 MJ = 3,000 MJ/min
+inline constexpr int32_t kSuperheaterCompactedHPSteamLiters   = 31500; // 150 m^3/min
+inline constexpr int32_t kSuperheaterCompactedSHSteamLiters   = 15120; // 72 m^3/min
+
+// Tier 4 Desuperheater Valve (0 MW, 1:2.5 pressure step-down: 48 SH -> 120 HP; 600 HP at 250% OC + 200% Sloop)
+inline constexpr float   kDesuperheaterPowerMW                = 0.0f;
+inline constexpr float   kDesuperheaterCycleSeconds           = 5.0f;
+inline constexpr int32_t kDesuperheaterSHSteamLiters          = 4000;  // 48 m^3/min (120 at 250%)
+inline constexpr int32_t kDesuperheaterHPSteamLiters          = 10000; // 120 m^3/min (300 at 250%, 600 at 250%+sloop)
+
+// Tier 5 Aether-Fired Boiler (0 MW dead-start, Water-only: 180 Water + 250 MW liquid fuel -> 69 SH = 287.5 MW, +15%)
+inline constexpr float   kAetherBoilerPowerMW                 = 0.0f;
+inline constexpr float   kAetherBoilerSpiritsCycleSeconds     = 6.0f;
+inline constexpr int32_t kAetherBoilerSpiritsWaterLiters      = 18000; // 180 m^3/min
+inline constexpr int32_t kAetherBoilerSpiritsFuelLiters       = 2000;  // 20 m^3/min
+inline constexpr int32_t kAetherBoilerSpiritsSHSteamLiters    = 6900;  // 69 m^3/min
+inline constexpr float   kAetherBoilerVerdantCycleSeconds     = 6.0f;
+inline constexpr int32_t kAetherBoilerVerdantWaterLiters      = 18000; // 180 m^3/min
+inline constexpr int32_t kAetherBoilerVerdantFuelLiters       = 2000;  // 20 m^3/min
+inline constexpr int32_t kAetherBoilerVerdantSHSteamLiters    = 6900;  // 69 m^3/min
+inline constexpr float   kAetherBoilerTurbofuelCycleSeconds   = 8.0f;
+inline constexpr int32_t kAetherBoilerTurbofuelWaterLiters    = 24000; // 180 m^3/min
+inline constexpr int32_t kAetherBoilerTurbofuelFuelLiters     = 1000;  // 7.5 m^3/min
+inline constexpr int32_t kAetherBoilerTurbofuelSHSteamLiters  = 9200;  // 69 m^3/min
+
+// Tier 6/7 Condensing Steam Turbines & Condensing Cooling Tower (single-port <= 600 m^3/min at 250% OC + Sloop)
+inline constexpr float   kCondensingMithrilCondensateM3PerMin = 192.0f; // 80% of 240 m^3/min Mithril Boiler water (480 at 250%)
+inline constexpr float   kCondensingMithrilLitersPerMWs       = 8.0f;   // 192,000 L/min / 24,000 MWs/min
+inline constexpr float   kCondensingAstralCondensateM3PerMin  = 192.0f; // 80% of 240 m^3/min Arcane Boiler solid water; 100% of 192 Ley-Cell water (480 at 250%)
+inline constexpr float   kCondensingAstralLitersPerMWs        = 6.4f;   // 192,000 L/min / 30,000 MWs/min
+inline constexpr float   kCoolingTowerPowerMW                 = 4.0f;   // 0.4x scale (same 1/30 MW per m^3/min)
+inline constexpr float   kCoolingTowerCycleSeconds            = 5.0f;
+inline constexpr int32_t kCoolingTowerCondensateLiters        = 10000;  // 120 m^3/min (300 at 250%)
+inline constexpr int32_t kCoolingTowerWaterLiters             = 10000;  // 120 m^3/min (300 at 250%, 600 at 250%+sloop)
+
+inline constexpr int32_t kSteamBalanceVersionSinglePort600    = 2;
+
+[[nodiscard]] constexpr float ComputeMaxManufacturerInputM3PerMin(float BaseM3PerMin) noexcept
+{
+	return BaseM3PerMin * 2.5f;
+}
+
+[[nodiscard]] constexpr float ComputeMaxManufacturerSloopedOutputM3PerMin(float BaseM3PerMin) noexcept
+{
+	return BaseM3PerMin * 5.0f;
+}
+
+[[nodiscard]] constexpr float ComputeMaxGeneratorFlowM3PerMin(float BaseM3PerMin) noexcept
+{
+	return BaseM3PerMin * 2.5f;
+}
+
+[[nodiscard]] constexpr bool ShouldEmitSteamRebalanceMigrationWarning(
+	int32_t SavedSteamBalanceVersion,
+	int32_t AffectedBuildingCount) noexcept
+{
+	return SavedSteamBalanceVersion < kSteamBalanceVersionSinglePort600 && AffectedBuildingCount > 0;
+}
+
+inline constexpr float ComputeCondensateFillRatio(int32_t StoredLiters, int32_t CapacityLiters) noexcept
+{
+	if (CapacityLiters <= 0 || StoredLiters <= 0)
+	{
+		return 0.0f;
+	}
+	const float Ratio = static_cast<float>(StoredLiters) / static_cast<float>(CapacityLiters);
+	return Ratio > 1.0f ? 1.0f : Ratio;
+}
+
+inline constexpr bool IsCondensateBufferStalled(int32_t StoredLiters, int32_t StallThresholdLiters) noexcept
+{
+	return StallThresholdLiters > 0 && StoredLiters >= StallThresholdLiters;
+}
+
+inline constexpr float ComputeCondensateTargetFlowM3PerMin(float TargetMW, float LitersPerMWs) noexcept
+{
+	if (TargetMW <= 0.0f || LitersPerMWs <= 0.0f)
+	{
+		return 0.0f;
+	}
+	return TargetMW * LitersPerMWs * (60.0f / 1000.0f);
+}
+
+inline constexpr float ComputeCondensateThresholdRatio(int32_t StallThresholdLiters, int32_t CapacityLiters) noexcept
+{
+	return ComputeCondensateFillRatio(StallThresholdLiters, CapacityLiters);
+}
+
+enum class ECoolingTowerPowerStatus : uint8_t
+{
+	NoPowerError = 0,
+	StandbyPaused = 1,
+	PoweredCooling = 2,
+};
+
+[[nodiscard]] constexpr ECoolingTowerPowerStatus ClassifyCoolingTowerPowerStatus(
+	bool bIsPowered,
+	bool bIsProductionPaused) noexcept
+{
+	if (!bIsPowered)
+	{
+		return ECoolingTowerPowerStatus::NoPowerError;
+	}
+	return bIsProductionPaused
+		? ECoolingTowerPowerStatus::StandbyPaused
+		: ECoolingTowerPowerStatus::PoweredCooling;
+}
+
+[[nodiscard]] constexpr bool ShouldShowCoolingTowerNoPowerBanner(
+	bool bIsCoolingTower,
+	bool bIsPowered) noexcept
+{
+	return bIsCoolingTower && !bIsPowered;
+}
 
 // Steam Crafting & Hard Drive Alternate Balance specs (Tiers 5–8)
 // S1: Steam-Forged Boiler Plate (T5 Alembic, 6s: 5 Brass + 3,000 L HP Steam -> 5 Boiler Plate = 50/min; 3/boiler)

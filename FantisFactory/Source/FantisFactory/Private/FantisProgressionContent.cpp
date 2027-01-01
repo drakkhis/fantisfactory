@@ -12,6 +12,7 @@
 #include "Buildables/FFBuildableRailDrawbridge.h"
 #include "Buildables/FFBuildableShopPacks.h"
 #include "Buildables/FFBuildableSteamBoiler.h"
+#include "Buildables/FFBuildableSteamExpansion.h"
 #include "Buildables/FFBuildableSteamTurbine.h"
 #include "Buildables/FFBuildableWindmill.h"
 #include "Buildables/FGBuildable.h"
@@ -129,6 +130,10 @@ void AppendCostEntry(TArray<FItemAmount>& OutList, const TCHAR* DescPath, const 
 	else if (FCString::Strcmp(DescPath, TEXT("FF_SuperheatedSteam")) == 0)
 	{
 		ItemClass = UDesc_FF_SuperheatedSteam::StaticClass();
+	}
+	else if (FCString::Strcmp(DescPath, TEXT("FF_Condensate")) == 0)
+	{
+		ItemClass = UDesc_FF_Condensate::StaticClass();
 	}
 	else if (FCString::Strcmp(DescPath, TEXT("FF_BrassIngot")) == 0)
 	{
@@ -805,7 +810,7 @@ UDesc_FF_SuperheatedSteam::UDesc_FF_SuperheatedSteam()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Desc_SuperheatedSteam_Desc",
-		"High-enthalpy superheated arcane working steam pressurized inside Mithril and Aether-Core Boilers (0.25 MJ/L = 250 MJ/m3). Powers 600 MW Mithril Compound Turbines, 1,250 MW Astral Steam Dynamos, and Tier 6-7 superheated alembic synthesis with zero byproducts.");
+		"High-enthalpy superheated arcane working steam pressurized inside Mithril and Aether-Core Boilers (0.25 MJ/L = 250 MJ/m3). Powers 400 MW Mithril Compound Turbines, 500 MW Astral Steam Dynamos, and Tier 6-7 superheated alembic synthesis with zero byproducts.");
 	mForm = EResourceForm::RF_GAS;
 	mStackSize = EStackSize::SS_FLUID;
 	mCachedStackSize = 50000;
@@ -815,6 +820,25 @@ UDesc_FF_SuperheatedSteam::UDesc_FF_SuperheatedSteam()
 	mFluidColor = FColor(255, 240, 198, 255);
 	mGasColor = FColor(255, 240, 198, 255);
 	mMenuPriority = 6.0f;
+}
+
+UDesc_FF_Condensate::UDesc_FF_Condensate()
+{
+	mDisplayName = NSLOCTEXT("FantisFactory", "Desc_Condensate_Name", "Warm Condensate");
+	mAbbreviatedDisplayName = NSLOCTEXT("FantisFactory", "Desc_Condensate_Abbr", "Condensate");
+	mDescription = NSLOCTEXT(
+		"FantisFactory",
+		"Desc_Condensate_Desc",
+		"Warm liquid steam exhaust returned from Condensing Steam Turbines (0 MJ/L). Pipe into a Condensing Cooling Tower to reclaim Pure Spring Water for closed-loop boilers.");
+	mForm = EResourceForm::RF_LIQUID;
+	mStackSize = EStackSize::SS_FLUID;
+	mCachedStackSize = 50000;
+	mCanBeDiscarded = true;
+	mRememberPickUp = false;
+	mEnergyValue = FantisFactoryCore::kCondensateEnergyMJPerLiter;
+	mFluidColor = FColor(168, 214, 226, 255);
+	mGasColor = FColor(168, 214, 226, 255);
+	mMenuPriority = 6.1f;
 }
 
 UDesc_FF_BrassIngot::UDesc_FF_BrassIngot()
@@ -931,6 +955,66 @@ UDesc_FF_AstralSteamDynamo::UDesc_FF_AstralSteamDynamo()
 	mMenuPriority = 3.8f;
 }
 
+UDesc_FF_SteamSuperheater::UDesc_FF_SteamSuperheater()
+{
+	mBuildableClass = AFFBuildableSteamSuperheater::StaticClass();
+	mUseDisplayNameAndDescription = false;
+	mStackSize = EStackSize::SS_MEDIUM;
+	mCachedStackSize = 100;
+	mCanBeDiscarded = true;
+	mMenuPriority = 2.2f;
+}
+
+UDesc_FF_Desuperheater::UDesc_FF_Desuperheater()
+{
+	mBuildableClass = AFFBuildableDesuperheater::StaticClass();
+	mUseDisplayNameAndDescription = false;
+	mStackSize = EStackSize::SS_MEDIUM;
+	mCachedStackSize = 100;
+	mCanBeDiscarded = true;
+	mMenuPriority = 2.3f;
+}
+
+UDesc_FF_AetherBoiler::UDesc_FF_AetherBoiler()
+{
+	mBuildableClass = AFFBuildableAetherBoiler::StaticClass();
+	mUseDisplayNameAndDescription = false;
+	mStackSize = EStackSize::SS_MEDIUM;
+	mCachedStackSize = 100;
+	mCanBeDiscarded = true;
+	mMenuPriority = 2.9f;
+}
+
+UDesc_FF_CondensingMithrilTurbine::UDesc_FF_CondensingMithrilTurbine()
+{
+	mBuildableClass = AFFBuildableCondensingMithrilTurbine::StaticClass();
+	mUseDisplayNameAndDescription = false;
+	mStackSize = EStackSize::SS_MEDIUM;
+	mCachedStackSize = 100;
+	mCanBeDiscarded = true;
+	mMenuPriority = 3.4f;
+}
+
+UDesc_FF_CondensingAstralDynamo::UDesc_FF_CondensingAstralDynamo()
+{
+	mBuildableClass = AFFBuildableCondensingAstralDynamo::StaticClass();
+	mUseDisplayNameAndDescription = false;
+	mStackSize = EStackSize::SS_MEDIUM;
+	mCachedStackSize = 100;
+	mCanBeDiscarded = true;
+	mMenuPriority = 3.9f;
+}
+
+UDesc_FF_CoolingTower::UDesc_FF_CoolingTower()
+{
+	mBuildableClass = AFFBuildableCoolingTower::StaticClass();
+	mUseDisplayNameAndDescription = false;
+	mStackSize = EStackSize::SS_MEDIUM;
+	mCachedStackSize = 100;
+	mCanBeDiscarded = true;
+	mMenuPriority = 3.2f;
+}
+
 UDesc_FF_AutomatonWaystation::UDesc_FF_AutomatonWaystation()
 {
 	mBuildableClass = AFFBuildableAutomatonWaystation::StaticClass();
@@ -1011,6 +1095,54 @@ URecipe_FF_AstralSteamDynamo::URecipe_FF_AstralSteamDynamo()
 	mManufactoringDuration = 1.0f;
 	mManualManufacturingMultiplier = 1.0f;
 	mManufacturingMenuPriority = 3.8f;
+}
+
+URecipe_FF_SteamSuperheater::URecipe_FF_SteamSuperheater()
+{
+	mDisplayNameOverride = false;
+	mManufactoringDuration = 1.0f;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 2.2f;
+}
+
+URecipe_FF_Desuperheater::URecipe_FF_Desuperheater()
+{
+	mDisplayNameOverride = false;
+	mManufactoringDuration = 1.0f;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 2.3f;
+}
+
+URecipe_FF_AetherBoiler::URecipe_FF_AetherBoiler()
+{
+	mDisplayNameOverride = false;
+	mManufactoringDuration = 1.0f;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 2.9f;
+}
+
+URecipe_FF_CondensingMithrilTurbine::URecipe_FF_CondensingMithrilTurbine()
+{
+	mDisplayNameOverride = false;
+	mManufactoringDuration = 1.0f;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 3.4f;
+}
+
+URecipe_FF_CondensingAstralDynamo::URecipe_FF_CondensingAstralDynamo()
+{
+	mDisplayNameOverride = false;
+	mManufactoringDuration = 1.0f;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 3.9f;
+}
+
+URecipe_FF_CoolingTower::URecipe_FF_CoolingTower()
+{
+	mDisplayNameOverride = false;
+	mManufactoringDuration = 1.0f;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 3.2f;
 }
 
 URecipe_FF_Steam_Coal::URecipe_FF_Steam_Coal()
@@ -1119,6 +1251,78 @@ URecipe_FF_SuperSteamMk3_LeyCell::URecipe_FF_SuperSteamMk3_LeyCell()
 	mManufactoringDuration = FantisFactoryCore::kTier7BoilerMk3LeyCellCycleSeconds;
 	mManualManufacturingMultiplier = 1.0f;
 	mManufacturingMenuPriority = 7.25f;
+}
+
+URecipe_FF_Superheat_Coal::URecipe_FF_Superheat_Coal()
+{
+	mDisplayNameOverride = true;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Recipe_SuperheatCoal_Name", "Superheated Steam (Coal Reheat)");
+	mManufactoringDuration = FantisFactoryCore::kSuperheaterCoalCycleSeconds;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 4.10f;
+}
+
+URecipe_FF_Superheat_Cinder::URecipe_FF_Superheat_Cinder()
+{
+	mDisplayNameOverride = true;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Recipe_SuperheatCinder_Name", "Superheated Steam (Cinder Reheat)");
+	mManufactoringDuration = FantisFactoryCore::kSuperheaterCinderCycleSeconds;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 4.15f;
+}
+
+URecipe_FF_Superheat_CompactedCoal::URecipe_FF_Superheat_CompactedCoal()
+{
+	mDisplayNameOverride = true;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Recipe_SuperheatCompactedCoal_Name", "Superheated Steam (Compacted Coal Reheat)");
+	mManufactoringDuration = FantisFactoryCore::kSuperheaterCompactedCycleSeconds;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 4.20f;
+}
+
+URecipe_FF_Desuperheat_Steam::URecipe_FF_Desuperheat_Steam()
+{
+	mDisplayNameOverride = true;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Recipe_DesuperheatSteam_Name", "High-Pressure Steam (Desuperheat)");
+	mManufactoringDuration = FantisFactoryCore::kDesuperheaterCycleSeconds;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 4.30f;
+}
+
+URecipe_FF_AetherBoiler_Spirits::URecipe_FF_AetherBoiler_Spirits()
+{
+	mDisplayNameOverride = true;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Recipe_AetherBoilerSpirits_Name", "Superheated Steam (Aether Spirits)");
+	mManufactoringDuration = FantisFactoryCore::kAetherBoilerSpiritsCycleSeconds;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 5.10f;
+}
+
+URecipe_FF_AetherBoiler_Verdant::URecipe_FF_AetherBoiler_Verdant()
+{
+	mDisplayNameOverride = true;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Recipe_AetherBoilerVerdant_Name", "Superheated Steam (Verdant Spirits)");
+	mManufactoringDuration = FantisFactoryCore::kAetherBoilerVerdantCycleSeconds;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 5.15f;
+}
+
+URecipe_FF_AetherBoiler_Turbofuel::URecipe_FF_AetherBoiler_Turbofuel()
+{
+	mDisplayNameOverride = true;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Recipe_AetherBoilerTurbofuel_Name", "Superheated Steam (Turbofuel Spirits)");
+	mManufactoringDuration = FantisFactoryCore::kAetherBoilerTurbofuelCycleSeconds;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 5.20f;
+}
+
+URecipe_FF_Cool_Condensate::URecipe_FF_Cool_Condensate()
+{
+	mDisplayNameOverride = true;
+	mDisplayName = NSLOCTEXT("FantisFactory", "Recipe_CoolCondensate_Name", "Pure Spring Water (Condensate Cooling)");
+	mManufactoringDuration = FantisFactoryCore::kCoolingTowerCycleSeconds;
+	mManualManufacturingMultiplier = 1.0f;
+	mManufacturingMenuPriority = 6.30f;
 }
 
 URecipe_FF_BrassIngot::URecipe_FF_BrassIngot()
@@ -2268,6 +2472,12 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 	AFFBuildableSteamTurbine::ConfigureCDOVisuals();
 	AFFBuildableMithrilSteamTurbine::ConfigureMithrilCDOVisuals();
 	AFFBuildableAstralSteamDynamo::ConfigureAstralCDOVisuals();
+	AFFBuildableSteamSuperheater::ConfigureCDOVisuals();
+	AFFBuildableDesuperheater::ConfigureCDOVisuals();
+	AFFBuildableAetherBoiler::ConfigureCDOVisuals();
+	AFFBuildableCoolingTower::ConfigureCDOVisuals();
+	AFFBuildableCondensingMithrilTurbine::ConfigureCondensingMithrilCDOVisuals();
+	AFFBuildableCondensingAstralDynamo::ConfigureCondensingAstralCDOVisuals();
 	AFFBuildableAutomatonWaystation::ConfigureCDOVisuals();
 
 	UClass* BCPowerClass = LoadAndKeepClass(
@@ -2350,6 +2560,14 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		TEXT("/FantisFactoryIcons/Tier06/Icons/T_Icon_SuperheatedSteam_256.T_Icon_SuperheatedSteam_256"),
 		TEXT("/FantisFactoryIcons/Tier06/Icons/T_Icon_SuperheatedSteam_512.T_Icon_SuperheatedSteam_512"),
 		TEXT("Desc_FF_SuperheatedSteam"));
+
+	ConfigureItemCDO(
+		GetMutableDefault<UDesc_FF_Condensate>(),
+		CopyCategoryOrFallback(kDescWaterPath, TEXT("Desc_Water")),
+		nullptr,
+		TEXT("/FantisFactoryIcons/Tier06/Icons/T_Icon_WarmCondensate_256.T_Icon_WarmCondensate_256"),
+		TEXT("/FantisFactoryIcons/Tier06/Icons/T_Icon_WarmCondensate_512.T_Icon_WarmCondensate_512"),
+		TEXT("Desc_FF_Condensate"));
 
 	ConfigureItemCDO(
 		GetMutableDefault<UDesc_FF_BrassIngot>(),
@@ -2440,6 +2658,54 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 			TEXT("/FantisFactoryIcons/Tier07/Icons/T_Icon_AstralSteamDynamo_512.T_Icon_AstralSteamDynamo_512"),
 			3.8f,
 			{ { TEXT("/Game/FactoryGame/Resource/Parts/AluminumCasing/Desc_AluminumCasing.Desc_AluminumCasing_C"), TEXT("Desc_AluminumCasing"), 24 }, { TEXT("/Game/FactoryGame/Resource/Parts/ModularFrameLightweight/Desc_ModularFrameLightweight.Desc_ModularFrameLightweight_C"), TEXT("Desc_ModularFrameLightweight"), 12 }, { TEXT("/Game/FactoryGame/Resource/Parts/ComputerSuper/Desc_ComputerSuper.Desc_ComputerSuper_C"), TEXT("Desc_ComputerSuper"), 6 }, { kDescMotorPath, TEXT("Desc_Motor"), 16 }, { kDescHighSpeedWirePath, TEXT("Desc_HighSpeedWire"), 80 } },
+		},
+		{
+			GetMutableDefault<UDesc_FF_SteamSuperheater>(),
+			GetMutableDefault<URecipe_FF_SteamSuperheater>(),
+			TEXT("/FantisFactoryIcons/Tier04/Icons/T_Icon_SteamSuperheater_256.T_Icon_SteamSuperheater_256"),
+			TEXT("/FantisFactoryIcons/Tier04/Icons/T_Icon_SteamSuperheater_512.T_Icon_SteamSuperheater_512"),
+			2.2f,
+			{ { kDescBoilerPlatePath, TEXT("FF_BoilerPlate"), 16 }, { kDescSteelPlateReinforcedPath, TEXT("Desc_SteelPlateReinforced"), 12 }, { kDescSteelPipePath, TEXT("Desc_SteelPipe"), 24 }, { kDescCopperSheetPath, TEXT("Desc_CopperSheet"), 20 }, { kDescModularFramePath, TEXT("Desc_ModularFrame"), 8 } },
+		},
+		{
+			GetMutableDefault<UDesc_FF_Desuperheater>(),
+			GetMutableDefault<URecipe_FF_Desuperheater>(),
+			TEXT("/FantisFactoryIcons/Tier04/Icons/T_Icon_Desuperheater_256.T_Icon_Desuperheater_256"),
+			TEXT("/FantisFactoryIcons/Tier04/Icons/T_Icon_Desuperheater_512.T_Icon_Desuperheater_512"),
+			2.3f,
+			{ { kDescBoilerPlatePath, TEXT("FF_BoilerPlate"), 6 }, { kDescSteelPipePath, TEXT("Desc_SteelPipe"), 10 }, { kDescCopperSheetPath, TEXT("Desc_CopperSheet"), 12 }, { kDescRotorPath, TEXT("Desc_Rotor"), 4 } },
+		},
+		{
+			GetMutableDefault<UDesc_FF_AetherBoiler>(),
+			GetMutableDefault<URecipe_FF_AetherBoiler>(),
+			TEXT("/FantisFactoryIcons/Tier05/Icons/T_Icon_AetherBoiler_256.T_Icon_AetherBoiler_256"),
+			TEXT("/FantisFactoryIcons/Tier05/Icons/T_Icon_AetherBoiler_512.T_Icon_AetherBoiler_512"),
+			2.9f,
+			{ { kDescBoilerPlatePath, TEXT("FF_BoilerPlate"), 16 }, { kDescSteelPlateReinforcedPath, TEXT("Desc_SteelPlateReinforced"), 12 }, { kDescRubberPath, TEXT("Desc_Rubber"), 20 }, { kDescPlasticPath, TEXT("Desc_Plastic"), 20 }, { kDescSteelPipePath, TEXT("Desc_SteelPipe"), 24 } },
+		},
+		{
+			GetMutableDefault<UDesc_FF_CoolingTower>(),
+			GetMutableDefault<URecipe_FF_CoolingTower>(),
+			TEXT("/FantisFactoryIcons/Tier06/Icons/T_Icon_CoolingTower_256.T_Icon_CoolingTower_256"),
+			TEXT("/FantisFactoryIcons/Tier06/Icons/T_Icon_CoolingTower_512.T_Icon_CoolingTower_512"),
+			3.2f,
+			{ { kDescCementPath, TEXT("Desc_Cement"), 20 }, { kDescPlasticPath, TEXT("Desc_Plastic"), 16 }, { kDescRubberPath, TEXT("Desc_Rubber"), 16 }, { kDescCopperSheetPath, TEXT("Desc_CopperSheet"), 24 }, { kDescMotorPath, TEXT("Desc_Motor"), 8 } },
+		},
+		{
+			GetMutableDefault<UDesc_FF_CondensingMithrilTurbine>(),
+			GetMutableDefault<URecipe_FF_CondensingMithrilTurbine>(),
+			TEXT("/FantisFactoryIcons/Tier06/Icons/T_Icon_CondensingMithrilTurbine_256.T_Icon_CondensingMithrilTurbine_256"),
+			TEXT("/FantisFactoryIcons/Tier06/Icons/T_Icon_CondensingMithrilTurbine_512.T_Icon_CondensingMithrilTurbine_512"),
+			3.4f,
+			{ { kDescModularFrameHeavyPath, TEXT("Desc_ModularFrameHeavy"), 10 }, { kDescMotorPath, TEXT("Desc_Motor"), 16 }, { kDescComputerPath, TEXT("Desc_Computer"), 8 }, { kDescSteelPipePath, TEXT("Desc_SteelPipe"), 36 }, { kDescCopperSheetPath, TEXT("Desc_CopperSheet"), 24 }, { kDescHighSpeedWirePath, TEXT("Desc_HighSpeedWire"), 60 } },
+		},
+		{
+			GetMutableDefault<UDesc_FF_CondensingAstralDynamo>(),
+			GetMutableDefault<URecipe_FF_CondensingAstralDynamo>(),
+			TEXT("/FantisFactoryIcons/Tier07/Icons/T_Icon_CondensingAstralDynamo_256.T_Icon_CondensingAstralDynamo_256"),
+			TEXT("/FantisFactoryIcons/Tier07/Icons/T_Icon_CondensingAstralDynamo_512.T_Icon_CondensingAstralDynamo_512"),
+			3.9f,
+			{ { TEXT("/Game/FactoryGame/Resource/Parts/AluminumCasing/Desc_AluminumCasing.Desc_AluminumCasing_C"), TEXT("Desc_AluminumCasing"), 30 }, { TEXT("/Game/FactoryGame/Resource/Parts/ModularFrameLightweight/Desc_ModularFrameLightweight.Desc_ModularFrameLightweight_C"), TEXT("Desc_ModularFrameLightweight"), 14 }, { TEXT("/Game/FactoryGame/Resource/Parts/ComputerSuper/Desc_ComputerSuper.Desc_ComputerSuper_C"), TEXT("Desc_ComputerSuper"), 6 }, { kDescMotorPath, TEXT("Desc_Motor"), 16 }, { kDescCopperSheetPath, TEXT("Desc_CopperSheet"), 32 }, { kDescHighSpeedWirePath, TEXT("Desc_HighSpeedWire"), 80 } },
 		},
 	};
 	for (const FPowerBuildingSpec& Spec : kPowerBuildings)
@@ -2603,6 +2869,93 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 			SSpec.RecipeCDO->mProducedIn.Reset();
 			SSpec.RecipeCDO->mProducedIn.Add(TSoftClassPtr<UObject>(SSpec.MachineClass));
 		}
+	}
+
+	// Steam Expansion production recipes (Superheater, Desuperheater, Aether-Fired Boiler, Cooling Tower)
+	struct FSuperheaterRecipeSpec
+	{
+		UFGRecipe* RecipeCDO;
+		const TCHAR* FuelPath;
+		const TCHAR* FuelLabel;
+		int32 FuelAmount;
+		int32 HPSteamLiters;
+		int32 SHSteamLiters;
+	};
+	const FSuperheaterRecipeSpec kSuperheaterRecipes[] = {
+		{ GetMutableDefault<URecipe_FF_Superheat_Coal>(), kDescCoalPath, TEXT("Desc_Coal"),
+		  FantisFactoryCore::kSuperheaterCoalInput, FantisFactoryCore::kSuperheaterCoalHPSteamLiters, FantisFactoryCore::kSuperheaterCoalSHSteamLiters },
+		{ GetMutableDefault<URecipe_FF_Superheat_Cinder>(), TEXT("/Game/FactoryGame/Resource/Parts/PetroleumCoke/Desc_PetroleumCoke.Desc_PetroleumCoke_C"), TEXT("Desc_PetroleumCoke"),
+		  FantisFactoryCore::kSuperheaterCinderInput, FantisFactoryCore::kSuperheaterCinderHPSteamLiters, FantisFactoryCore::kSuperheaterCinderSHSteamLiters },
+		{ GetMutableDefault<URecipe_FF_Superheat_CompactedCoal>(), TEXT("/Game/FactoryGame/Resource/Parts/CompactedCoal/Desc_CompactedCoal.Desc_CompactedCoal_C"), TEXT("Desc_CompactedCoal"),
+		  FantisFactoryCore::kSuperheaterCompactedInput, FantisFactoryCore::kSuperheaterCompactedHPSteamLiters, FantisFactoryCore::kSuperheaterCompactedSHSteamLiters },
+	};
+	for (const FSuperheaterRecipeSpec& SHSpec : kSuperheaterRecipes)
+	{
+		if (IsValid(SHSpec.RecipeCDO))
+		{
+			SHSpec.RecipeCDO->mIngredients.Reset();
+			AppendCostEntry(SHSpec.RecipeCDO->mIngredients, SHSpec.FuelPath, SHSpec.FuelLabel, SHSpec.FuelAmount);
+			SHSpec.RecipeCDO->mIngredients.Emplace(UDesc_FF_Steam::StaticClass(), SHSpec.HPSteamLiters);
+			SHSpec.RecipeCDO->mProduct.Reset();
+			SHSpec.RecipeCDO->mProduct.Emplace(UDesc_FF_SuperheatedSteam::StaticClass(), SHSpec.SHSteamLiters);
+			SHSpec.RecipeCDO->mProducedIn.Reset();
+			SHSpec.RecipeCDO->mProducedIn.Add(TSoftClassPtr<UObject>(AFFBuildableSteamSuperheater::StaticClass()));
+		}
+	}
+
+	if (UFGRecipe* DesuperheatCDO = GetMutableDefault<URecipe_FF_Desuperheat_Steam>())
+	{
+		DesuperheatCDO->mIngredients.Reset();
+		DesuperheatCDO->mIngredients.Emplace(UDesc_FF_SuperheatedSteam::StaticClass(), FantisFactoryCore::kDesuperheaterSHSteamLiters);
+		DesuperheatCDO->mProduct.Reset();
+		DesuperheatCDO->mProduct.Emplace(UDesc_FF_Steam::StaticClass(), FantisFactoryCore::kDesuperheaterHPSteamLiters);
+		DesuperheatCDO->mProducedIn.Reset();
+		DesuperheatCDO->mProducedIn.Add(TSoftClassPtr<UObject>(AFFBuildableDesuperheater::StaticClass()));
+	}
+
+	struct FAetherBoilerRecipeSpec
+	{
+		UFGRecipe* RecipeCDO;
+		const TCHAR* FuelPath;
+		const TCHAR* FuelLabel;
+		int32 WaterLiters;
+		int32 FuelLiters;
+		int32 SHSteamLiters;
+	};
+	const FAetherBoilerRecipeSpec kAetherBoilerRecipes[] = {
+		{ GetMutableDefault<URecipe_FF_AetherBoiler_Spirits>(),
+		  TEXT("/Game/FactoryGame/Resource/Parts/Fuel/Desc_LiquidFuel.Desc_LiquidFuel_C"), TEXT("Desc_LiquidFuel"),
+		  FantisFactoryCore::kAetherBoilerSpiritsWaterLiters, FantisFactoryCore::kAetherBoilerSpiritsFuelLiters, FantisFactoryCore::kAetherBoilerSpiritsSHSteamLiters },
+		{ GetMutableDefault<URecipe_FF_AetherBoiler_Verdant>(),
+		  TEXT("/Game/FactoryGame/Resource/Parts/BioFuel/Desc_LiquidBiofuel.Desc_LiquidBiofuel_C"), TEXT("Desc_LiquidBiofuel"),
+		  FantisFactoryCore::kAetherBoilerVerdantWaterLiters, FantisFactoryCore::kAetherBoilerVerdantFuelLiters, FantisFactoryCore::kAetherBoilerVerdantSHSteamLiters },
+		{ GetMutableDefault<URecipe_FF_AetherBoiler_Turbofuel>(),
+		  TEXT("/Game/FactoryGame/Resource/Parts/Turbofuel/Desc_LiquidTurboFuel.Desc_LiquidTurboFuel_C"), TEXT("Desc_LiquidTurboFuel"),
+		  FantisFactoryCore::kAetherBoilerTurbofuelWaterLiters, FantisFactoryCore::kAetherBoilerTurbofuelFuelLiters, FantisFactoryCore::kAetherBoilerTurbofuelSHSteamLiters },
+	};
+	for (const FAetherBoilerRecipeSpec& ABSpec : kAetherBoilerRecipes)
+	{
+		if (IsValid(ABSpec.RecipeCDO))
+		{
+			ABSpec.RecipeCDO->mIngredients.Reset();
+			// Always Water as Ingredient 0 and liquid fuel as Ingredient 1 to match WaterInput0 / FuelInput0 port order.
+			AppendCostEntry(ABSpec.RecipeCDO->mIngredients, kDescWaterPath, TEXT("Desc_Water"), ABSpec.WaterLiters);
+			AppendCostEntry(ABSpec.RecipeCDO->mIngredients, ABSpec.FuelPath, ABSpec.FuelLabel, ABSpec.FuelLiters);
+			ABSpec.RecipeCDO->mProduct.Reset();
+			ABSpec.RecipeCDO->mProduct.Emplace(UDesc_FF_SuperheatedSteam::StaticClass(), ABSpec.SHSteamLiters);
+			ABSpec.RecipeCDO->mProducedIn.Reset();
+			ABSpec.RecipeCDO->mProducedIn.Add(TSoftClassPtr<UObject>(AFFBuildableAetherBoiler::StaticClass()));
+		}
+	}
+
+	if (UFGRecipe* CoolCondensateCDO = GetMutableDefault<URecipe_FF_Cool_Condensate>())
+	{
+		CoolCondensateCDO->mIngredients.Reset();
+		CoolCondensateCDO->mIngredients.Emplace(UDesc_FF_Condensate::StaticClass(), FantisFactoryCore::kCoolingTowerCondensateLiters);
+		CoolCondensateCDO->mProduct.Reset();
+		AppendCostEntry(CoolCondensateCDO->mProduct, kDescWaterPath, TEXT("Desc_Water"), FantisFactoryCore::kCoolingTowerWaterLiters);
+		CoolCondensateCDO->mProducedIn.Reset();
+		CoolCondensateCDO->mProducedIn.Add(TSoftClassPtr<UObject>(AFFBuildableCoolingTower::StaticClass()));
 	}
 
 	// Allow Hearth Burners to burn Kiln Charcoal / Anthracite Coal alongside wood/brush/kindling
@@ -7021,9 +7374,21 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		240.0f, TEXT("Schematic_4-1"));
 	ApplyMilestone(kSchematic4_3Path,
 		TEXT("Aether Grid & High-Tension Towers"),
-		TEXT("Unlocks Aether Capacitor power banks, High-Tension Power Towers, and cantilevered Watch-Platforms for kingdom-wide conduits."),
+		TEXT("Unlocks Aether Capacitor power banks, High-Tension Power Towers, cantilevered Watch-Platforms, the 0 MW Steam Superheater, and the Desuperheater Valve for high-density steam trunk distribution."),
 		{ { kDescSteelPlateReinforcedPath, TEXT("Desc_SteelPlateReinforced"), 50 }, { kDescSteelBeamPath, TEXT("Desc_SteelPlate"), 100 }, { kDescModularFramePath, TEXT("Desc_ModularFrame"), 200 }, { kDescWirePath, TEXT("Desc_Wire"), 2000 } },
 		240.0f, TEXT("Schematic_4-3"));
+	for (UClass* RecipeCls : {
+		URecipe_FF_SteamSuperheater::StaticClass(),
+		URecipe_FF_Desuperheater::StaticClass(),
+		URecipe_FF_Superheat_Coal::StaticClass(),
+		URecipe_FF_Desuperheat_Steam::StaticClass() })
+	{
+		AppendRecipeUnlockToSchematic(
+			kSchematic4_3Path,
+			UnlockRecipeBPClass,
+			TSubclassOf<UFGRecipe>(RecipeCls),
+			TEXT("Schematic_4-3_UnlockSteamBridge"));
+	}
 	ApplyMilestone(kSchematic4_4Path,
 		TEXT("Aether-Vane Pneumatic Tubes"),
 		TEXT("Unlocks crystal-and-brass Aether-Vane Pneumatic Tubes, Intake Bells, Yoke Supports, Stackable Gantries, 3-Way Junctions, and Branch Manifolds."),
@@ -7147,8 +7512,18 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{}, -1.0f, TEXT("Schematic_5-4-1"));
 	ApplyMilestone(kSchematic5_5Path,
 		TEXT("Aether Combustion Power"),
-		TEXT("Unlocks the 250 MW Aether Combustion Engine, Grand Glass Cistern reservoir, and fallback Sun-Gold Ore attunement."),
+		TEXT("Unlocks the 250 MW Aether Combustion Engine, the liquid-fired Aether-Fired Boiler (287.5 MW thermal Superheated Steam), Grand Glass Cistern reservoir, and fallback Sun-Gold Ore attunement."),
 		{}, -1.0f, TEXT("Schematic_5-5"));
+	for (UClass* RecipeCls : {
+		URecipe_FF_AetherBoiler::StaticClass(),
+		URecipe_FF_AetherBoiler_Spirits::StaticClass() })
+	{
+		AppendRecipeUnlockToSchematic(
+			kSchematic5_5Path,
+			UnlockRecipeBPClass,
+			TSubclassOf<UFGRecipe>(RecipeCls),
+			TEXT("Schematic_5-5_UnlockAetherBoiler"));
+	}
 	ApplyMilestone(kSchematic5_5_1Path,
 		TEXT("Aether Combustion Power (Sun-Gold)"),
 		TEXT("Ensures Sun-Gold Ingot and Sun-Gold Wire refinement are available alongside Aether Combustion Power."),
@@ -7191,12 +7566,15 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		TEXT("Schematic_6-3_UnlockRailDrawbridge"));
 	ApplyMilestone(kSchematic6_5Path,
 		TEXT("High-Pressure Mithril Conduits"),
-		TEXT("Unlocks 600 m3/min Mithril-Banded Pipes Mk.2, 50 m head Arcane Pressure Pumps Mk.2, the Mithril Watertube Boiler Mk.2, Superheated Extruded Brass Tubing, and the 600 MW Mithril Compound Turbine burning Superheated Steam."),
+		TEXT("Unlocks 600 m3/min Mithril-Banded Pipes Mk.2, 50 m head Arcane Pressure Pumps Mk.2, the Mithril Watertube Boiler Mk.2, Superheated Extruded Brass Tubing, the 400 MW Mithril Compound Turbine, the closed-loop Condensing Mithril Turbine, and the Condensing Cooling Tower."),
 		{ { kDescModularFrameHeavyPath, TEXT("Desc_ModularFrameHeavy"), 50 }, { kDescPlasticPath, TEXT("Desc_Plastic"), 1000 }, { kDescRubberPath, TEXT("Desc_Rubber"), 1000 } },
 		300.0f, TEXT("Schematic_6-5"));
 	for (UClass* RecipeCls : {
 		URecipe_FF_MithrilBoiler::StaticClass(),
 		URecipe_FF_MithrilSteamTurbine::StaticClass(),
+		URecipe_FF_CondensingMithrilTurbine::StaticClass(),
+		URecipe_FF_CoolingTower::StaticClass(),
+		URecipe_FF_Cool_Condensate::StaticClass(),
 		URecipe_FF_SuperSteamMk2_Coal::StaticClass(),
 		URecipe_FF_SuperSteamMk2_Cinder::StaticClass(),
 		URecipe_FF_SuperSteam_BrassTubing::StaticClass() })
@@ -7256,11 +7634,12 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{}, -1.0f, TEXT("Schematic_8-3"));
 	ApplyMilestone(kSchematic7_5Path,
 		TEXT("High Arcane Matrices"),
-		TEXT("Unlocks Archmage Grimoires, Astral Resonators, Aether Ley-Cells, the Runic Aether-Core Boiler Mk.3, Superheated Vitriol Synthesis, the 1,250 MW Astral Steam Dynamo, and the Astral Chronometer Core toward Phase 4 of the Spire of Ascension."),
+		TEXT("Unlocks Archmage Grimoires, Astral Resonators, Aether Ley-Cells, the Runic Aether-Core Boiler Mk.3, Superheated Vitriol Synthesis, the 500 MW Astral Steam Dynamo, the closed-loop Condensing Astral Dynamo, and the Astral Chronometer Core toward Phase 4 of the Spire of Ascension."),
 		{}, -1.0f, TEXT("Schematic_7-5"));
 	for (UClass* RecipeCls : {
 		URecipe_FF_ArcaneBoiler::StaticClass(),
 		URecipe_FF_AstralSteamDynamo::StaticClass(),
+		URecipe_FF_CondensingAstralDynamo::StaticClass(),
 		URecipe_FF_SuperSteamMk3_Coal::StaticClass(),
 		URecipe_FF_SuperSteamMk3_Cinder::StaticClass(),
 		URecipe_FF_SuperSteamMk3_LeyCell::StaticClass(),
@@ -12328,6 +12707,17 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 		}
 	}
 
+	const TSubclassOf<UFGRecipe> Schem4_3Recipes[] = {
+		URecipe_FF_SteamSuperheater::StaticClass(),
+		URecipe_FF_Desuperheater::StaticClass(),
+		URecipe_FF_Superheat_Coal::StaticClass(),
+		URecipe_FF_Desuperheat_Steam::StaticClass(),
+	};
+	EnsureRecipesForPurchasedSchematic(
+		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_4-3.Schematic_4-3_C"),
+		Schem4_3Recipes,
+		TEXT("Schematic_4-3"));
+
 	const TSubclassOf<UFGRecipe> Schem5_1Recipes[] = {
 		URecipe_FF_Steam_Cinder::StaticClass(),
 		URecipe_FF_Steam_BoilerPlate::StaticClass(),
@@ -12345,6 +12735,15 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 		Schem5_2Recipes,
 		TEXT("Schematic_5-2"));
 
+	const TSubclassOf<UFGRecipe> Schem5_5Recipes[] = {
+		URecipe_FF_AetherBoiler::StaticClass(),
+		URecipe_FF_AetherBoiler_Spirits::StaticClass(),
+	};
+	EnsureRecipesForPurchasedSchematic(
+		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_5-5.Schematic_5-5_C"),
+		Schem5_5Recipes,
+		TEXT("Schematic_5-5"));
+
 	const TSubclassOf<UFGRecipe> Schem6_3Recipes[] = {
 		URecipe_FF_RailDrawbridge::StaticClass(),
 	};
@@ -12356,6 +12755,9 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 	const TSubclassOf<UFGRecipe> Schem6_5Recipes[] = {
 		URecipe_FF_MithrilBoiler::StaticClass(),
 		URecipe_FF_MithrilSteamTurbine::StaticClass(),
+		URecipe_FF_CondensingMithrilTurbine::StaticClass(),
+		URecipe_FF_CoolingTower::StaticClass(),
+		URecipe_FF_Cool_Condensate::StaticClass(),
 		URecipe_FF_SuperSteamMk2_Coal::StaticClass(),
 		URecipe_FF_SuperSteamMk2_Cinder::StaticClass(),
 		URecipe_FF_SuperSteam_BrassTubing::StaticClass(),
@@ -12368,6 +12770,7 @@ void FFantisProgressionPatcher::ReconcileLoadedSaveRecipes(UWorld* World)
 	const TSubclassOf<UFGRecipe> Schem7_5Recipes[] = {
 		URecipe_FF_ArcaneBoiler::StaticClass(),
 		URecipe_FF_AstralSteamDynamo::StaticClass(),
+		URecipe_FF_CondensingAstralDynamo::StaticClass(),
 		URecipe_FF_SuperSteamMk3_Coal::StaticClass(),
 		URecipe_FF_SuperSteamMk3_Cinder::StaticClass(),
 		URecipe_FF_SuperSteamMk3_LeyCell::StaticClass(),
@@ -12685,32 +13088,109 @@ void FFantisProgressionPatcher::SyncCompactedCoalBoilerRecipes(UWorld* World)
 		|| (EnrichedCoalRecipe && RecipeManager->IsRecipeAvailable(EnrichedCoalRecipe));
 
 	// Never revoke recipes already granted on existing saves; only grant when both prerequisites are met.
-	if (!bHasCompactedCoal)
-	{
-		return;
-	}
+	const bool bHasSchem4_3 = IsPurchasedByPath(
+		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_4-3.Schematic_4-3_C"),
+		TEXT("SyncSteamExpansion_Schem4_3"));
 
-	if (IsPurchasedByPath(
-		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_6-5.Schematic_6-5_C"),
-		TEXT("SyncCompactedCoal_Schem6_5")))
+	if (bHasCompactedCoal)
 	{
-		if (!RecipeManager->IsRecipeAvailable(URecipe_FF_SuperSteamMk2_CompactedCoal::StaticClass()))
+		if (bHasSchem4_3 && !RecipeManager->IsRecipeAvailable(URecipe_FF_Superheat_CompactedCoal::StaticClass()))
 		{
-			RecipeManager->AddAvailableRecipe(URecipe_FF_SuperSteamMk2_CompactedCoal::StaticClass());
+			RecipeManager->AddAvailableRecipe(URecipe_FF_Superheat_CompactedCoal::StaticClass());
 			UE_LOG(LogFantisFactory, Log,
-				TEXT("FFantisProgressionPatcher: Granted URecipe_FF_SuperSteamMk2_CompactedCoal (Compacted Coal + Schematic_6-5 unlocked)."));
+				TEXT("FFantisProgressionPatcher: Granted URecipe_FF_Superheat_CompactedCoal (Compacted Coal + Schematic_4-3 unlocked)."));
+		}
+
+		if (IsPurchasedByPath(
+			TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_6-5.Schematic_6-5_C"),
+			TEXT("SyncCompactedCoal_Schem6_5")))
+		{
+			if (!RecipeManager->IsRecipeAvailable(URecipe_FF_SuperSteamMk2_CompactedCoal::StaticClass()))
+			{
+				RecipeManager->AddAvailableRecipe(URecipe_FF_SuperSteamMk2_CompactedCoal::StaticClass());
+				UE_LOG(LogFantisFactory, Log,
+					TEXT("FFantisProgressionPatcher: Granted URecipe_FF_SuperSteamMk2_CompactedCoal (Compacted Coal + Schematic_6-5 unlocked)."));
+			}
+		}
+
+		if (IsPurchasedByPath(
+			TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_7-5.Schematic_7-5_C"),
+			TEXT("SyncCompactedCoal_Schem7_5")))
+		{
+			if (!RecipeManager->IsRecipeAvailable(URecipe_FF_SuperSteamMk3_CompactedCoal::StaticClass()))
+			{
+				RecipeManager->AddAvailableRecipe(URecipe_FF_SuperSteamMk3_CompactedCoal::StaticClass());
+				UE_LOG(LogFantisFactory, Log,
+					TEXT("FFantisProgressionPatcher: Granted URecipe_FF_SuperSteamMk3_CompactedCoal (Compacted Coal + Schematic_7-5 unlocked)."));
+			}
 		}
 	}
 
-	if (IsPurchasedByPath(
-		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_7-5.Schematic_7-5_C"),
-		TEXT("SyncCompactedCoal_Schem7_5")))
+	// Gate Steam Superheater Alchemical Cinder recipe on Schematic_4-3 + Schematic_5-1 (Distillation Alembic).
+	if (bHasSchem4_3 && IsPurchasedByPath(
+		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_5-1.Schematic_5-1_C"),
+		TEXT("SyncSteamExpansion_Schem5_1")))
 	{
-		if (!RecipeManager->IsRecipeAvailable(URecipe_FF_SuperSteamMk3_CompactedCoal::StaticClass()))
+		if (!RecipeManager->IsRecipeAvailable(URecipe_FF_Superheat_Cinder::StaticClass()))
 		{
-			RecipeManager->AddAvailableRecipe(URecipe_FF_SuperSteamMk3_CompactedCoal::StaticClass());
+			RecipeManager->AddAvailableRecipe(URecipe_FF_Superheat_Cinder::StaticClass());
 			UE_LOG(LogFantisFactory, Log,
-				TEXT("FFantisProgressionPatcher: Granted URecipe_FF_SuperSteamMk3_CompactedCoal (Compacted Coal + Schematic_7-5 unlocked)."));
+				TEXT("FFantisProgressionPatcher: Granted URecipe_FF_Superheat_Cinder (Schematic_4-3 + Schematic_5-1 unlocked)."));
+		}
+	}
+
+	// Gate Aether-Fired Boiler Verdant Spirits (Schematic_5-4) and Turbofuel Spirits (Turbofuel research/alts) on Schematic_5-5.
+	if (IsPurchasedByPath(
+		TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_5-5.Schematic_5-5_C"),
+		TEXT("SyncSteamExpansion_Schem5_5")))
+	{
+		const TSubclassOf<UFGRecipe> LiquidBiofuelRecipe = LoadRecipeClass(
+			TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_LiquidBiofuel.Recipe_LiquidBiofuel_C"),
+			TEXT("SyncSteamExpansion_VerdantRecipe"));
+		const bool bHasVerdantSpirits =
+			IsPurchasedByPath(
+				TEXT("/Game/FactoryGame/Schematics/Progression/Schematic_5-4.Schematic_5-4_C"),
+				TEXT("SyncSteamExpansion_Schem5_4"))
+			|| (LiquidBiofuelRecipe && RecipeManager->IsRecipeAvailable(LiquidBiofuelRecipe));
+
+		if (bHasVerdantSpirits && !RecipeManager->IsRecipeAvailable(URecipe_FF_AetherBoiler_Verdant::StaticClass()))
+		{
+			RecipeManager->AddAvailableRecipe(URecipe_FF_AetherBoiler_Verdant::StaticClass());
+			UE_LOG(LogFantisFactory, Log,
+				TEXT("FFantisProgressionPatcher: Granted URecipe_FF_AetherBoiler_Verdant (Schematic_5-5 + Schematic_5-4 unlocked)."));
+		}
+
+		const TSubclassOf<UFGRecipe> TurbofuelRecipe = LoadRecipeClass(
+			TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/Parts/Recipe_Alternate_Turbofuel.Recipe_Alternate_Turbofuel_C"),
+			TEXT("SyncSteamExpansion_TurbofuelRecipe"));
+		const TSubclassOf<UFGRecipe> TurboHeavyRecipe = LoadRecipeClass(
+			TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update3/Recipe_Alternate_TurboHeavyFuel.Recipe_Alternate_TurboHeavyFuel_C"),
+			TEXT("SyncSteamExpansion_TurboHeavyRecipe"));
+		const TSubclassOf<UFGRecipe> TurboBlendRecipe = LoadRecipeClass(
+			TEXT("/Game/FactoryGame/Recipes/AlternateRecipes/New_Update4/Recipe_Alternate_TurboBlendFuel.Recipe_Alternate_TurboBlendFuel_C"),
+			TEXT("SyncSteamExpansion_TurboBlendRecipe"));
+		const bool bHasTurbofuel =
+			IsPurchasedByPath(
+				TEXT("/Game/FactoryGame/Schematics/Research/Sulfur_RS/Research_Sulfur_TurboFuel.Research_Sulfur_TurboFuel_C"),
+				TEXT("SyncSteamExpansion_TurboMAM"))
+			|| IsPurchasedByPath(
+				TEXT("/Game/FactoryGame/Schematics/Alternate/Parts/Schematic_Alternate_TurboFuel.Schematic_Alternate_TurboFuel_C"),
+				TEXT("SyncSteamExpansion_TurboAlt"))
+			|| IsPurchasedByPath(
+				TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update3/Schematic_Alternate_TurboHeavyFuel.Schematic_Alternate_TurboHeavyFuel_C"),
+				TEXT("SyncSteamExpansion_TurboHeavyAlt"))
+			|| IsPurchasedByPath(
+				TEXT("/Game/FactoryGame/Schematics/Alternate/New_Update4/Schematic_Alternate_TurboBlendFuel.Schematic_Alternate_TurboBlendFuel_C"),
+				TEXT("SyncSteamExpansion_TurboBlendAlt"))
+			|| (TurbofuelRecipe && RecipeManager->IsRecipeAvailable(TurbofuelRecipe))
+			|| (TurboHeavyRecipe && RecipeManager->IsRecipeAvailable(TurboHeavyRecipe))
+			|| (TurboBlendRecipe && RecipeManager->IsRecipeAvailable(TurboBlendRecipe));
+
+		if (bHasTurbofuel && !RecipeManager->IsRecipeAvailable(URecipe_FF_AetherBoiler_Turbofuel::StaticClass()))
+		{
+			RecipeManager->AddAvailableRecipe(URecipe_FF_AetherBoiler_Turbofuel::StaticClass());
+			UE_LOG(LogFantisFactory, Log,
+				TEXT("FFantisProgressionPatcher: Granted URecipe_FF_AetherBoiler_Turbofuel (Schematic_5-5 + Turbofuel unlocked)."));
 		}
 	}
 }

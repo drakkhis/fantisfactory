@@ -117,6 +117,8 @@ echo "=== [2/3] Checking Python tooling syntax ==="
   "${REPO_ROOT}/tools/models/build_t6_items_pack.py" \
   "${REPO_ROOT}/tools/models/build_t6_pipes_and_spire.py" \
   "${REPO_ROOT}/tools/models/build_t6_t7_steam_power.py" \
+  "${REPO_ROOT}/tools/models/build_steam_expansion_pack.py" \
+  "${REPO_ROOT}/tools/models/build_steam_expansion_heroes.py" \
   "${REPO_ROOT}/tools/models/build_t6_railways_pack.py" \
   "${REPO_ROOT}/tools/models/build_t6_train_pack.py" \
   "${REPO_ROOT}/tools/models/build_t6_stations_pack.py" \
@@ -144,6 +146,8 @@ echo "=== [2/3] Checking Python tooling syntax ==="
   "${REPO_ROOT}/tools/models/build_shop_drawbridges.py" \
   "${REPO_ROOT}/tools/models/build_t6_rail_drawbridge.py" \
   "${REPO_ROOT}/tools/models/build_t0_hub_lantern_post_d3d.py" \
+  "${REPO_ROOT}/tools/models/regenerate_tatami_materials.py" \
+  "${REPO_ROOT}/.agents/skills/fantisfactory-machine-from-concept/scripts/audit_single_machine.py" \
   "${REPO_ROOT}/tools/generate_buildables_registry.py" \
   "${REPO_ROOT}/tools/organize_reference_models.py" \
   "${REPO_ROOT}/tools/audio/generate_narrative_inventory.py" \
@@ -170,6 +174,39 @@ if [ -d "${REPO_ROOT}/assets/video/spire_slides/ue_layers" ]; then
   "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --manifest "${REPO_ROOT}/assets/packs/manifests/ue_import_manifest_spire_slides.json" --validate-only >/dev/null
 fi
 "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --manifest "${REPO_ROOT}/assets/packs/manifests/ue_import_manifest_ui_theme.json" --validate-only >/dev/null
+FEATURE_MANIFESTS=(
+  "ue_import_manifest_customizer_finishes.json"
+  "ue_import_manifest_pipe_finishes.json"
+  "ue_import_manifest_pipe_meshes.json"
+  "ue_import_manifest_drawbridges.json"
+  "ue_import_manifest_rail_drawbridge.json"
+  "ue_import_manifest_hub_crystal_ui.json"
+  "ue_import_manifest_hub_stages.json"
+  "ue_import_manifest_pioneer_colab.json"
+  "ue_import_manifest_pioneer_1p_outfits.json"
+  "ue_import_manifest_pioneer_helmets_mi.json"
+  "ue_import_manifest_pioneer_outfits_mi.json"
+  "ue_import_manifest_pioneer_meshes_only.json"
+  "ue_import_manifest_pioneer_phase1.json"
+  "ue_import_manifest_pioneer_phase2.json"
+  "ue_import_manifest_pioneer_phase3.json"
+  "ue_import_manifest_pioneer_phase4_5.json"
+  "ue_import_manifest_dragon.json"
+  "ue_import_manifest_cyclops.json"
+  "ue_import_manifest_drakes.json"
+  "ue_import_manifest_wyverns.json"
+  "ue_import_manifest_wyvern_media_icons.json"
+  "ue_import_manifest_eldritch_horror.json"
+  "ue_import_manifest_eldritch_media.json"
+  "ue_import_manifest_sfx_v2_and_drake_vo.json"
+  "ue_import_manifest_steam_expansion.json"
+)
+for manifest_name in "${FEATURE_MANIFESTS[@]}"; do
+  "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" \
+    --manifest "${REPO_ROOT}/assets/packs/manifests/${manifest_name}" \
+    --validate-only >/dev/null
+done
+echo "Validated ${#FEATURE_MANIFESTS[@]} feature manifests."
 if [ -f "${REPO_ROOT}/assets/packs/manifests/ue_import_manifest_high_contrast_icons.json" ] && [ -d "${REPO_ROOT}/assets/exports/ui_icons_hc" ] && [ -d "${REPO_ROOT}/assets/exports/ui_icons_mono" ]; then
   "${PYTHON_BIN}" "${REPO_ROOT}/tools/ue_import_pipeline.py" --manifest "${REPO_ROOT}/assets/packs/manifests/ue_import_manifest_high_contrast_icons.json" --validate-only >/dev/null
   "${PYTHON_BIN}" "${REPO_ROOT}/tools/generate_high_contrast_icons.py" --audit >/dev/null

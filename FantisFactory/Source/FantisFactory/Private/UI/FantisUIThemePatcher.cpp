@@ -4792,6 +4792,11 @@ void ThemeWidgetTreeInternal(
 		}
 
 		const FString WidgetName = Widget->GetName();
+		if (WidgetName.StartsWith(TEXT("FF_Condensate"), ESearchCase::IgnoreCase)
+			|| WidgetName.StartsWith(TEXT("FF_CoolingTower"), ESearchCase::IgnoreCase))
+		{
+			return;
+		}
 		const FTCHARToUTF8 NameUtf8(*WidgetName);
 		const std::string_view NameView(NameUtf8.Get(), NameUtf8.Length());
 		const FTCHARToUTF8 OuterUtf8(*EffectiveOuterClass);

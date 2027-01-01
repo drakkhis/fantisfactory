@@ -507,7 +507,15 @@ public:
 	void SyncAllSavedActorFinishesOnServer();
 	void ApplyAllReplicatedActorFinishesOnClient();
 
+	// Steam Rebalance (v0.9.25 single-port <= 600 m3/min) migration warning
+	void EvaluateSteamRebalanceMigrationOnServer();
+	void ShowLocalSteamRebalanceWarning();
+	void DismissLocalSteamRebalanceWarning();
+
 private:
+	UFUNCTION()
+	void OnRep_SteamRebalanceWarning();
+
 	static uint64 MakeKey(TSubclassOf<AFGBuildable> BuildableClass, int32 RuntimeIndex);
 	void RebuildLookup();
 	void RebuildLookupExcluding(const FFFLightweightFinishEntry* ExcludedEntry);
@@ -522,6 +530,22 @@ private:
 	// Replicated-only (NON-SaveGame) full-actor finishes mirrored from UFFMaterialFinishComponent
 	UPROPERTY(Replicated)
 	FFFActorFinishArray ActorEntries;
+
+	// Save-persisted steam rebalance version (0 on pre-rebalance saves -> triggers one-time in-game notice if old steam buildings exist)
+	UPROPERTY(SaveGame)
+	int32 mSteamBalanceVersion = 0;
+
+	// Replicated migration notice shown on clients when loading an older save with rebalanced steam buildings
+	UPROPERTY(ReplicatedUsing = OnRep_SteamRebalanceWarning)
+	FString mSteamRebalanceWarningText;
+
+	bool bLocalSteamWarningShown = false;
+	int32 mSteamWarningRetryCount = 0;
+	FTimerHandle mSteamWarningRetryTimer;
+	FTimerHandle mSteamWarningAutoHideTimer;
+#if !UE_SERVER
+	TSharedPtr<class SWidget> mSteamWarningOverlayWidget;
+#endif
 
 	// Transient fast lookup: MakeKey(Class, RuntimeIndex) -> index in LightweightEntries.Items
 	TMap<uint64, int32> KeyToArrayIndex;

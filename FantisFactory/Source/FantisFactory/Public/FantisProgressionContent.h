@@ -150,6 +150,16 @@ public:
 	UDesc_FF_SuperheatedSteam();
 };
 
+/** Tier 6/7 warm liquid steam exhaust returned from Condensing Steam Turbines (0 MJ/L; cooled back to Pure Spring Water in a Condensing Cooling Tower). */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_Condensate : public UFGItemDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_Condensate();
+};
+
 /** Tier 3 copper-coal alloy ingot forged in the Brass Foundry. */
 UCLASS()
 class FANTISFACTORY_API UDesc_FF_BrassIngot : public UFGItemDescriptor
@@ -250,6 +260,66 @@ public:
 	UDesc_FF_AstralSteamDynamo();
 };
 
+/** Building descriptor placing AFFBuildableSteamSuperheater (Tier 4). */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_SteamSuperheater : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_SteamSuperheater();
+};
+
+/** Building descriptor placing AFFBuildableDesuperheater (Tier 4). */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_Desuperheater : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_Desuperheater();
+};
+
+/** Building descriptor placing AFFBuildableAetherBoiler (Tier 5). */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_AetherBoiler : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_AetherBoiler();
+};
+
+/** Building descriptor placing AFFBuildableCondensingMithrilTurbine (Tier 6). */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_CondensingMithrilTurbine : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_CondensingMithrilTurbine();
+};
+
+/** Building descriptor placing AFFBuildableCondensingAstralDynamo (Tier 7). */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_CondensingAstralDynamo : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_CondensingAstralDynamo();
+};
+
+/** Building descriptor placing AFFBuildableCoolingTower (Tier 6). */
+UCLASS()
+class FANTISFACTORY_API UDesc_FF_CoolingTower : public UFGBuildingDescriptor
+{
+	GENERATED_BODY()
+
+public:
+	UDesc_FF_CoolingTower();
+};
+
 /** Building descriptor placing AFFBuildableAutomatonWaystation (4m x 4m Automaton-only mini courier depot). */
 UCLASS()
 class FANTISFACTORY_API UDesc_FF_AutomatonWaystation : public UFGBuildingDescriptor
@@ -320,7 +390,7 @@ public:
 	URecipe_FF_MithrilBoiler();
 };
 
-/** BuildGun recipe placing Tier 6 Mithril Compound Turbine (600 MW). */
+/** BuildGun recipe placing Tier 6 Mithril Compound Turbine (400 MW). */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_MithrilSteamTurbine : public UFGRecipe
 {
@@ -340,7 +410,7 @@ public:
 	URecipe_FF_ArcaneBoiler();
 };
 
-/** BuildGun recipe placing Tier 7 Astral Steam Dynamo (1,250 MW). */
+/** BuildGun recipe placing Tier 7 Astral Steam Dynamo (500 MW). */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_AstralSteamDynamo : public UFGRecipe
 {
@@ -348,6 +418,66 @@ class FANTISFACTORY_API URecipe_FF_AstralSteamDynamo : public UFGRecipe
 
 public:
 	URecipe_FF_AstralSteamDynamo();
+};
+
+/** BuildGun recipe placing Tier 4 Steam Superheater. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_SteamSuperheater : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_SteamSuperheater();
+};
+
+/** BuildGun recipe placing Tier 4 Desuperheater Valve. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Desuperheater : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Desuperheater();
+};
+
+/** BuildGun recipe placing Tier 5 Aether-Fired Boiler. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_AetherBoiler : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_AetherBoiler();
+};
+
+/** BuildGun recipe placing Tier 6 Condensing Mithril Turbine (400 MW + 192 m3/min Condensate). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_CondensingMithrilTurbine : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_CondensingMithrilTurbine();
+};
+
+/** BuildGun recipe placing Tier 7 Condensing Astral Dynamo (500 MW + 192 m3/min Condensate). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_CondensingAstralDynamo : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_CondensingAstralDynamo();
+};
+
+/** BuildGun recipe placing Tier 6 Condensing Cooling Tower (4 MW, 120 m3/min Condensate -> Water). */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_CoolingTower : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_CoolingTower();
 };
 
 /** Firetube Steam Boiler recipe: Anthracite Coal/Charcoal + Pure Spring Water -> High-Pressure Steam. */
@@ -400,7 +530,7 @@ public:
 	URecipe_FF_Steam_CompactedCoal();
 };
 
-/** Mithril Watertube Boiler Mk.2 recipe: Anthracite Coal + Water -> Superheated Steam (144 m3/min). */
+/** Mithril Watertube Boiler Mk.2 recipe: Anthracite Coal + Water -> Superheated Steam (96 m3/min). */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_SuperSteamMk2_Coal : public UFGRecipe
 {
@@ -410,7 +540,7 @@ public:
 	URecipe_FF_SuperSteamMk2_Coal();
 };
 
-/** Mithril Watertube Boiler Mk.2 recipe: Alchemical Cinder + Water -> Superheated Steam (144 m3/min). */
+/** Mithril Watertube Boiler Mk.2 recipe: Alchemical Cinder + Water -> Superheated Steam (96 m3/min). */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_SuperSteamMk2_Cinder : public UFGRecipe
 {
@@ -420,7 +550,7 @@ public:
 	URecipe_FF_SuperSteamMk2_Cinder();
 };
 
-/** Mithril Watertube Boiler Mk.2 recipe: Compacted Coal + Water -> Superheated Steam (144 m3/min). */
+/** Mithril Watertube Boiler Mk.2 recipe: Compacted Coal + Water -> Superheated Steam (96 m3/min). */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_SuperSteamMk2_CompactedCoal : public UFGRecipe
 {
@@ -430,7 +560,7 @@ public:
 	URecipe_FF_SuperSteamMk2_CompactedCoal();
 };
 
-/** Runic Aether-Core Boiler Mk.3 recipe: Anthracite Coal + Water -> Superheated Steam (300 m3/min). */
+/** Runic Aether-Core Boiler Mk.3 recipe: Anthracite Coal + Water -> Superheated Steam (120 m3/min). */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_SuperSteamMk3_Coal : public UFGRecipe
 {
@@ -440,7 +570,7 @@ public:
 	URecipe_FF_SuperSteamMk3_Coal();
 };
 
-/** Runic Aether-Core Boiler Mk.3 recipe: Alchemical Cinder + Water -> Superheated Steam (300 m3/min). */
+/** Runic Aether-Core Boiler Mk.3 recipe: Alchemical Cinder + Water -> Superheated Steam (120 m3/min). */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_SuperSteamMk3_Cinder : public UFGRecipe
 {
@@ -450,7 +580,7 @@ public:
 	URecipe_FF_SuperSteamMk3_Cinder();
 };
 
-/** Runic Aether-Core Boiler Mk.3 recipe: Compacted Coal + Water -> Superheated Steam (300 m3/min). */
+/** Runic Aether-Core Boiler Mk.3 recipe: Compacted Coal + Water -> Superheated Steam (120 m3/min). */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_SuperSteamMk3_CompactedCoal : public UFGRecipe
 {
@@ -460,7 +590,7 @@ public:
 	URecipe_FF_SuperSteamMk3_CompactedCoal();
 };
 
-/** Runic Aether-Core Boiler Mk.3 recipe: Aether Ley-Cell + Water -> Superheated Steam (300 m3/min, -20% water). */
+/** Runic Aether-Core Boiler Mk.3 recipe: Aether Ley-Cell + Water -> Superheated Steam (120 m3/min, -20% water). */
 UCLASS()
 class FANTISFACTORY_API URecipe_FF_SuperSteamMk3_LeyCell : public UFGRecipe
 {
@@ -468,6 +598,86 @@ class FANTISFACTORY_API URecipe_FF_SuperSteamMk3_LeyCell : public UFGRecipe
 
 public:
 	URecipe_FF_SuperSteamMk3_LeyCell();
+};
+
+/** Steam Superheater recipe: 150 m3/min HP Steam + 10/min Coal -> 72 m3/min Superheated Steam. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Superheat_Coal : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Superheat_Coal();
+};
+
+/** Steam Superheater recipe: 150 m3/min HP Steam + 16.67/min Alchemical Cinder -> 72 m3/min Superheated Steam. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Superheat_Cinder : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Superheat_Cinder();
+};
+
+/** Steam Superheater recipe: 150 m3/min HP Steam + 4.76/min Compacted Coal -> 72 m3/min Superheated Steam. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Superheat_CompactedCoal : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Superheat_CompactedCoal();
+};
+
+/** Desuperheater Valve recipe: 48 m3/min Superheated Steam -> 120 m3/min High-Pressure Steam. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Desuperheat_Steam : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Desuperheat_Steam();
+};
+
+/** Aether-Fired Boiler recipe: 180 m3/min Water + 20 m3/min Distilled Aether Spirits -> 69 m3/min Superheated Steam. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_AetherBoiler_Spirits : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_AetherBoiler_Spirits();
+};
+
+/** Aether-Fired Boiler recipe: 180 m3/min Water + 20 m3/min Verdant Spirits -> 69 m3/min Superheated Steam. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_AetherBoiler_Verdant : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_AetherBoiler_Verdant();
+};
+
+/** Aether-Fired Boiler recipe: 180 m3/min Water + 7.5 m3/min Turbofuel Spirits -> 69 m3/min Superheated Steam. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_AetherBoiler_Turbofuel : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_AetherBoiler_Turbofuel();
+};
+
+/** Condensing Cooling Tower recipe: 120 m3/min Warm Condensate -> 120 m3/min Pure Spring Water. */
+UCLASS()
+class FANTISFACTORY_API URecipe_FF_Cool_Condensate : public UFGRecipe
+{
+	GENERATED_BODY()
+
+public:
+	URecipe_FF_Cool_Condensate();
 };
 
 /** Brass Foundry recipe alloying Copper Ore + Anthracite Coal -> Brass Ingots. */

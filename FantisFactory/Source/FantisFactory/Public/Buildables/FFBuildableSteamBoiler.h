@@ -63,8 +63,9 @@ private:
 
 /**
  * Tier 6 Self-Fired Mithril Watertube Boiler Mk.2 (AFFBuildableMithrilBoiler).
- * Superheats 360 m^3/min Pure Spring Water into 144 m^3/min Superheated Steam (0.25 MJ/L = 600 MW)
+ * Superheats 240 m^3/min Pure Spring Water into 96 m^3/min Superheated Steam (0.25 MJ/L = 400 MW)
  * with +14.3% (8/7x) thermal recovery, 0 MW external power draw, and zero byproducts.
+ * Single-port <= 600 m^3/min compliant at 250% overclock + 200% Somersloop.
  */
 UCLASS()
 class FANTISFACTORY_API AFFBuildableMithrilBoiler : public AFFBuildableSteamBoiler
@@ -79,10 +80,10 @@ public:
 
 /**
  * Tier 7 Self-Fired Runic Aether-Core Boiler Mk.3 (AFFBuildableArcaneBoiler).
- * Concentrates solid fuels or Aether Ley-Cells with Pure Spring Water to generate 300 m^3/min
- * Superheated Steam (0.25 MJ/L = 1,250 MW) with +25.0% (5/4x) thermal recovery and 0 MW dead-start draw.
- * Exposes twin water feed ports (WaterInput0 + WaterInput1, up to 1,200 m^3/min combined intake)
- * so overclocking above 100% is not bottlenecked by a single Mk.2 pipe ceiling.
+ * Concentrates solid fuels or Aether Ley-Cells with Pure Spring Water (240 m^3/min solid /
+ * 192 m^3/min Ley-Cell) to generate 120 m^3/min Superheated Steam (0.25 MJ/L = 500 MW)
+ * with +25.0% (5/4x) thermal recovery and 0 MW dead-start draw.
+ * Single-port <= 600 m^3/min compliant at 250% overclock + 200% Somersloop (600 Water in / 600 Steam out).
  */
 UCLASS()
 class FANTISFACTORY_API AFFBuildableArcaneBoiler : public AFFBuildableSteamBoiler
@@ -92,16 +93,5 @@ class FANTISFACTORY_API AFFBuildableArcaneBoiler : public AFFBuildableSteamBoile
 public:
 	AFFBuildableArcaneBoiler();
 
-	virtual void BeginPlay() override;
-
 	static void ConfigureArcaneCDOVisuals();
-
-protected:
-	virtual bool AssignInputAccessIndices(TSubclassOf<UFGRecipe> recipe) override;
-
-	UPROPERTY(VisibleDefaultsOnly, Category = "FantisFactory|SteamPower")
-	TObjectPtr<UFGPipeConnectionFactory> mWaterInput2;
-
-private:
-	void SyncDualWaterInputAccessIndices();
 };

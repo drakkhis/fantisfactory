@@ -127,6 +127,48 @@ NATIVE_DESCRIPTORS: list[tuple[str, str, str, str]] = [
         "/FantisFactoryIcons/Tier07/Icons/T_Icon_AstralSteamDynamo_512.T_Icon_AstralSteamDynamo_512",
     ),
     (
+        "/Script/FantisFactory.Desc_FF_Condensate",
+        "ESIT_Part",
+        "Warm Condensate",
+        "/FantisFactoryIcons/Tier06/Icons/T_Icon_WarmCondensate_512.T_Icon_WarmCondensate_512",
+    ),
+    (
+        "/Script/FantisFactory.Desc_FF_SteamSuperheater",
+        "ESIT_Building",
+        "Steam Superheater",
+        "/FantisFactoryIcons/Tier04/Icons/T_Icon_SteamSuperheater_512.T_Icon_SteamSuperheater_512",
+    ),
+    (
+        "/Script/FantisFactory.Desc_FF_Desuperheater",
+        "ESIT_Building",
+        "Desuperheater Valve",
+        "/FantisFactoryIcons/Tier04/Icons/T_Icon_Desuperheater_512.T_Icon_Desuperheater_512",
+    ),
+    (
+        "/Script/FantisFactory.Desc_FF_AetherBoiler",
+        "ESIT_Building",
+        "Aether-Fired Boiler",
+        "/FantisFactoryIcons/Tier05/Icons/T_Icon_AetherBoiler_512.T_Icon_AetherBoiler_512",
+    ),
+    (
+        "/Script/FantisFactory.Desc_FF_CoolingTower",
+        "ESIT_Building",
+        "Condensing Cooling Tower",
+        "/FantisFactoryIcons/Tier06/Icons/T_Icon_CoolingTower_512.T_Icon_CoolingTower_512",
+    ),
+    (
+        "/Script/FantisFactory.Desc_FF_CondensingMithrilTurbine",
+        "ESIT_Building",
+        "Condensing Mithril Turbine",
+        "/FantisFactoryIcons/Tier06/Icons/T_Icon_CondensingMithrilTurbine_512.T_Icon_CondensingMithrilTurbine_512",
+    ),
+    (
+        "/Script/FantisFactory.Desc_FF_CondensingAstralDynamo",
+        "ESIT_Building",
+        "Condensing Astral Dynamo",
+        "/FantisFactoryIcons/Tier07/Icons/T_Icon_CondensingAstralDynamo_512.T_Icon_CondensingAstralDynamo_512",
+    ),
+    (
         "/Script/FantisFactory.Desc_FF_WallTorch",
         "ESIT_Building",
         "Wrought-Iron Wall Torch",

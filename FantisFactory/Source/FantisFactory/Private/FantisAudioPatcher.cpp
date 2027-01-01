@@ -222,7 +222,9 @@ bool IsCustomSteamBoilerActor(const AActor* Actor)
 	const FString ClsName = Actor->GetClass()->GetName();
 	return ClsName.Contains(TEXT("FFBuildableSteamBoiler"))
 		|| ClsName.Contains(TEXT("FFBuildableMithrilBoiler"))
-		|| ClsName.Contains(TEXT("FFBuildableArcaneBoiler"));
+		|| ClsName.Contains(TEXT("FFBuildableArcaneBoiler"))
+		|| ClsName.Contains(TEXT("FFBuildableSteamSuperheater"))
+		|| ClsName.Contains(TEXT("FFBuildableAetherBoiler"));
 }
 
 bool IsGuildShapingMillActor(const AActor* Actor)

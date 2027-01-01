@@ -4,6 +4,24 @@
   "material_instances": [],
   "icons": [
     {
+      "name": "T_Icon_HC_AetherBoiler_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_AetherBoiler_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_AetherBoiler_512",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_AetherBoiler_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_AetherBoiler_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_AetherBoiler_256.png",
+      "kind": "icon"
+    },
+    {
       "name": "T_Icon_HC_AetherCapacitor_256",
       "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_AetherCapacitor_256.png",
@@ -2974,6 +2992,42 @@
       "kind": "icon"
     },
     {
+      "name": "T_Icon_HC_CondensingAstralDynamo_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_CondensingAstralDynamo_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_CondensingAstralDynamo_512",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_CondensingAstralDynamo_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_CondensingAstralDynamo_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_CondensingAstralDynamo_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_CondensingMithrilTurbine_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_CondensingMithrilTurbine_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_CondensingMithrilTurbine_512",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_CondensingMithrilTurbine_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_CondensingMithrilTurbine_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_CondensingMithrilTurbine_256.png",
+      "kind": "icon"
+    },
+    {
       "name": "T_Icon_HC_ConductiveCopperDust_256",
       "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_ConductiveCopperDust_256.png",
@@ -3298,6 +3352,24 @@
       "kind": "icon"
     },
     {
+      "name": "T_Icon_HC_CoolingTower_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_CoolingTower_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_CoolingTower_512",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_CoolingTower_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_CoolingTower_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_CoolingTower_256.png",
+      "kind": "icon"
+    },
+    {
       "name": "T_Icon_HC_CopperHeatVane_256",
       "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_CopperHeatVane_256.png",
@@ -3565,6 +3637,24 @@
       "name": "T_Icon_Mono_DeepCoreDrill_256",
       "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
       "file": "assets/exports/ui_icons_mono/T_Icon_Mono_DeepCoreDrill_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Desuperheater_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Desuperheater_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_Desuperheater_512",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_Desuperheater_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_Desuperheater_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_Desuperheater_256.png",
       "kind": "icon"
     },
     {
@@ -9976,6 +10066,24 @@
       "kind": "icon"
     },
     {
+      "name": "T_Icon_HC_SteamSuperheater_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_SteamSuperheater_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_SteamSuperheater_512",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_SteamSuperheater_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_SteamSuperheater_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_SteamSuperheater_256.png",
+      "kind": "icon"
+    },
+    {
       "name": "T_Icon_HC_SteamTimberSaw_256",
       "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
       "file": "assets/exports/ui_icons_hc/T_Icon_HC_SteamTimberSaw_256.png",
@@ -13681,6 +13789,24 @@
       "name": "T_Icon_Mono_WardingRod_256",
       "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
       "file": "assets/exports/ui_icons_mono/T_Icon_Mono_WardingRod_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_WarmCondensate_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_WarmCondensate_256.png",
+      "kind": "icon"
+    },
+    {
+      "name": "T_Icon_HC_WarmCondensate_512",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsHC",
+      "file": "assets/exports/ui_icons_hc/T_Icon_HC_WarmCondensate_512.png",
+      "kind": "icon_compressed"
+    },
+    {
+      "name": "T_Icon_Mono_WarmCondensate_256",
+      "dest_folder": "/FantisFactoryIcons/UI/IconsMono",
+      "file": "assets/exports/ui_icons_mono/T_Icon_Mono_WarmCondensate_256.png",
       "kind": "icon"
     },
     {

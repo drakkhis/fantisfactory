@@ -70,8 +70,8 @@ private:
 
 /**
  * Tier 6 Mithril Compound Turbine (AFFBuildableMithrilSteamTurbine).
- * Consumes 144 m^3/min of Superheated Steam (0.25 MJ/L) to produce 600 MW continuously
- * with zero byproducts (4 turbines fit on one 600 m^3/min Mithril Pipe Mk.2 trunk = 2,400 MW).
+ * Consumes 96 m^3/min of Superheated Steam (0.25 MJ/L) to produce 400 MW continuously
+ * with zero byproducts (pairs 1:1 with Mithril Boiler Mk.2; 240 m^3/min at 250% clock).
  */
 UCLASS()
 class FANTISFACTORY_API AFFBuildableMithrilSteamTurbine : public AFFBuildableSteamTurbine
@@ -86,9 +86,9 @@ public:
 
 /**
  * Tier 7 Astral Steam Dynamo (AFFBuildableAstralSteamDynamo).
- * Consumes 300 m^3/min of Superheated Steam (0.25 MJ/L) to produce 1,250 MW cleanly
+ * Consumes 120 m^3/min of Superheated Steam (0.25 MJ/L) to produce 500 MW cleanly
  * with a levitating vertical-axis spinning runic rotor and zero byproducts
- * (2 dynamos saturate one 600 m^3/min Mithril Pipe Mk.2 trunk = 2,500 MW).
+ * (pairs 1:1 with Arcane Boiler Mk.3; 300 m^3/min at 250% clock).
  */
 UCLASS()
 class FANTISFACTORY_API AFFBuildableAstralSteamDynamo : public AFFBuildableSteamTurbine

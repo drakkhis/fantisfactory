@@ -29,6 +29,22 @@
 #include "FGColoredInstanceMeshProxy.h"
 #include "FantisFactoryModule.h"
 #include "FantisFactoryProgressionCore.h"
+#include "Buildables/FFBuildableSteamBoiler.h"
+#include "Buildables/FFBuildableSteamExpansion.h"
+#include "Buildables/FFBuildableSteamTurbine.h"
+#if !UE_SERVER
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "FGChatManager.h"
+#include "GameFramework/GameStateBase.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
+#include "Widgets/Text/STextBlock.h"
+#endif
 #include "Hologram/FGBlueprintHologram.h"
 #include "Hologram/FGBuildableHologram.h"
 #include "InstanceData.h"
@@ -1873,6 +1889,7 @@ void AFFMaterialFinishSubsystem::GetLifetimeReplicatedProps(TArray<FLifetimeProp
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AFFMaterialFinishSubsystem, LightweightEntries);
 	DOREPLIFETIME(AFFMaterialFinishSubsystem, ActorEntries);
+	DOREPLIFETIME(AFFMaterialFinishSubsystem, mSteamRebalanceWarningText);
 }
 
 void AFFMaterialFinishSubsystem::BeginPlay()
@@ -1910,16 +1927,362 @@ void AFFMaterialFinishSubsystem::BeginPlay()
 				}
 #endif
 			}));
+
+			constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
+			if (!bIsEditorBuild && !GIsEditor)
+			{
+				FTimerHandle SteamCheckHandle;
+				W->GetTimerManager().SetTimer(
+					SteamCheckHandle,
+					FTimerDelegate::CreateWeakLambda(this, [this]()
+					{
+						if (HasAuthority())
+						{
+							EvaluateSteamRebalanceMigrationOnServer();
+						}
+#if !UE_SERVER
+						else if (!IsRunningDedicatedServer() && !mSteamRebalanceWarningText.IsEmpty())
+						{
+							ShowLocalSteamRebalanceWarning();
+						}
+#endif
+					}),
+					2.0f,
+					false);
+			}
 		}
 	}
 }
 
 void AFFMaterialFinishSubsystem::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	if (UWorld* W = GetWorld())
+	{
+		W->GetTimerManager().ClearTimer(mSteamWarningAutoHideTimer);
+		W->GetTimerManager().ClearTimer(mSteamWarningRetryTimer);
+	}
+	DismissLocalSteamRebalanceWarning();
 	KeyToArrayIndex.Reset();
 	ActorPtrToArrayIndex.Reset();
 	ActorClassToEntryIndices.Reset();
 	Super::EndPlay(EndPlayReason);
+}
+
+void AFFMaterialFinishSubsystem::OnRep_SteamRebalanceWarning()
+{
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer() && !mSteamRebalanceWarningText.IsEmpty())
+	{
+		ShowLocalSteamRebalanceWarning();
+	}
+#endif
+}
+
+void AFFMaterialFinishSubsystem::EvaluateSteamRebalanceMigrationOnServer()
+{
+	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
+	if (!HasAuthority() || bIsEditorBuild || GIsEditor || IsRunningCommandlet())
+	{
+		return;
+	}
+
+	const int32 PriorVersion = mSteamBalanceVersion;
+	if (PriorVersion >= FantisFactoryCore::kSteamBalanceVersionSinglePort600)
+	{
+		return;
+	}
+
+	UWorld* W = GetWorld();
+	if (!IsValid(W))
+	{
+		return;
+	}
+
+	int32 MithrilBoilers = 0;
+	int32 ArcaneBoilers = 0;
+	int32 MithrilTurbines = 0;
+	int32 AstralDynamos = 0;
+	int32 CoolingTowers = 0;
+	int32 Desuperheaters = 0;
+	int32 DualPortRemovedCount = 0;
+
+	for (TActorIterator<AFGBuildable> It(W); It; ++It)
+	{
+		AFGBuildable* B = *It;
+		if (!IsValid(B))
+		{
+			continue;
+		}
+		if (B->IsA<AFFBuildableArcaneBoiler>())
+		{
+			++ArcaneBoilers;
+			++DualPortRemovedCount;
+		}
+		else if (B->IsA<AFFBuildableMithrilBoiler>())
+		{
+			++MithrilBoilers;
+		}
+		else if (B->IsA<AFFBuildableCondensingAstralDynamo>())
+		{
+			++AstralDynamos;
+			++DualPortRemovedCount;
+		}
+		else if (B->IsA<AFFBuildableAstralSteamDynamo>())
+		{
+			++AstralDynamos;
+		}
+		else if (B->IsA<AFFBuildableCondensingMithrilTurbine>() || B->IsA<AFFBuildableMithrilSteamTurbine>())
+		{
+			++MithrilTurbines;
+		}
+		else if (B->IsA<AFFBuildableCoolingTower>())
+		{
+			++CoolingTowers;
+		}
+		else if (B->IsA<AFFBuildableDesuperheater>())
+		{
+			++Desuperheaters;
+		}
+	}
+
+	const int32 TotalAffected =
+		MithrilBoilers + ArcaneBoilers + MithrilTurbines + AstralDynamos + CoolingTowers + Desuperheaters;
+
+	// Mark migrated in memory so once the player saves the world, future loads won't repeat the warning.
+	// Reloading an unsaved legacy save still deserializes mSteamBalanceVersion == 0 and warns again.
+	mSteamBalanceVersion = FantisFactoryCore::kSteamBalanceVersionSinglePort600;
+
+	if (!FantisFactoryCore::ShouldEmitSteamRebalanceMigrationWarning(PriorVersion, TotalAffected))
+	{
+		return;
+	}
+
+	TArray<FString> Parts;
+	if (MithrilBoilers > 0) Parts.Add(FString::Printf(TEXT("%d Mithril Boiler(s)"), MithrilBoilers));
+	if (ArcaneBoilers > 0) Parts.Add(FString::Printf(TEXT("%d Arcane Boiler(s)"), ArcaneBoilers));
+	if (MithrilTurbines > 0) Parts.Add(FString::Printf(TEXT("%d Mithril Turbine(s)"), MithrilTurbines));
+	if (AstralDynamos > 0) Parts.Add(FString::Printf(TEXT("%d Astral Dynamo(s)"), AstralDynamos));
+	if (CoolingTowers > 0) Parts.Add(FString::Printf(TEXT("%d Cooling Tower(s)"), CoolingTowers));
+	if (Desuperheaters > 0) Parts.Add(FString::Printf(TEXT("%d Desuperheater(s)"), Desuperheaters));
+
+	FString Summary = FString::Printf(
+		TEXT("Detected %d pre-rebalance steam building(s) in this save: %s.\n\n")
+		TEXT("Apologies for the disruption! All Tier 4-7 steam buildings were rebalanced to strictly 1 pipe port per resource so every pipe stays <= 600 m3/min even at 250%% overclock + 200%% Somersloop:\n")
+		TEXT("  - Mithril Boiler Mk.2 & Mithril Turbines (Open/Condensing): 400 MW (240 Water -> 96 SH Steam, 192 Condensate)\n")
+		TEXT("  - Arcane Boiler Mk.3 & Astral Dynamos (Open/Condensing): 500 MW (240 Water -> 120 SH Steam, 192 Condensate)\n")
+		TEXT("  - Condensing Cooling Tower: 120 -> 120 m3/min (4 MW)  |  Desuperheater Valve: 48 -> 120 m3/min\n"),
+		TotalAffected,
+		*FString::Join(Parts, TEXT(", ")));
+
+	if (DualPortRemovedCount > 0)
+	{
+		Summary += TEXT("\nNote: Secondary WaterInput1 (Arcane Boiler) and SteamInput1 (Condensing Astral Dynamo) were removed; dismantle any disconnected secondary pipe stubs and reconnect Condensing Astral Dynamo's centered SteamInput0.\n");
+	}
+	Summary += TEXT("\nAction: Add boilers/turbines to restore previous MW capacity, then save your world to clear this notice permanently.");
+
+	mSteamRebalanceWarningText = Summary;
+	UE_LOG(LogFantisFactory, Warning, TEXT("FantisFactory Steam Rebalance Migration Notice:\n%s"), *mSteamRebalanceWarningText);
+
+	if (GetNetMode() != NM_Standalone)
+	{
+		FlushNetDormancy();
+		ForceNetUpdate();
+	}
+
+#if !UE_SERVER
+	if (!IsRunningDedicatedServer())
+	{
+		ShowLocalSteamRebalanceWarning();
+	}
+#endif
+}
+
+void AFFMaterialFinishSubsystem::ShowLocalSteamRebalanceWarning()
+{
+#if !UE_SERVER
+	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
+	if (bIsEditorBuild || GIsEditor || IsRunningCommandlet() || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	if (bLocalSteamWarningShown || mSteamRebalanceWarningText.IsEmpty())
+	{
+		return;
+	}
+	UWorld* W = GetWorld();
+	if (!IsValid(W))
+	{
+		return;
+	}
+
+	AFGChatManager* Chat = AFGChatManager::Get(W);
+	const bool bViewportReady = (GEngine != nullptr && GEngine->GameViewport != nullptr);
+	constexpr int32 kMaxRetries = 20; // 20 x 1.0s grace window during initial client join
+
+	if ((!IsValid(Chat) || !bViewportReady) && mSteamWarningRetryCount < kMaxRetries)
+	{
+		if (!W->GetTimerManager().IsTimerActive(mSteamWarningRetryTimer))
+		{
+			++mSteamWarningRetryCount;
+			W->GetTimerManager().SetTimer(
+				mSteamWarningRetryTimer,
+				FTimerDelegate::CreateWeakLambda(this, [this]()
+				{
+					ShowLocalSteamRebalanceWarning();
+				}),
+				1.0f,
+				false);
+		}
+		return;
+	}
+
+	if (!IsValid(Chat) && !bViewportReady)
+	{
+		return;
+	}
+
+	W->GetTimerManager().ClearTimer(mSteamWarningRetryTimer);
+	bLocalSteamWarningShown = true;
+
+	// 1. Post concise persistent notice in the in-game chat log
+	if (IsValid(Chat))
+	{
+		FChatMessageStruct Msg;
+		Msg.MessageType = EFGChatMessageType::CMT_SystemMessage;
+		Msg.MessageSender = FText::FromString(TEXT("FantisFactory Steam Rebalance"));
+		Msg.MessageSenderColor = FLinearColor(0.96f, 0.74f, 0.24f, 1.0f);
+		Msg.MessageText = FText::FromString(mSteamRebalanceWarningText);
+		const AGameStateBase* GS = W->GetGameState();
+		Msg.ServerTimeStamp = GS ? GS->GetServerWorldTimeSeconds() : W->GetTimeSeconds();
+		Msg.bIsLocalPlayerMessage = true;
+		Chat->AddChatMessageToReceived(Msg);
+	}
+
+	// 2. Mount a non-blocking, dismissible top-center Slate warning card
+	if (bViewportReady)
+	{
+		DismissLocalSteamRebalanceWarning();
+
+		TWeakObjectPtr<AFFMaterialFinishSubsystem> WeakThis(this);
+		const FSlateBrush* WhiteBrush = FCoreStyle::Get().GetBrush(TEXT("GenericWhiteBox"));
+
+		TSharedRef<SWidget> Overlay =
+			SNew(SOverlay)
+			.Visibility(EVisibility::SelfHitTestInvisible)
+			+ SOverlay::Slot()
+			.HAlign(HAlign_Center)
+			.VAlign(VAlign_Top)
+			.Padding(FMargin(24.0f, 72.0f, 24.0f, 0.0f))
+			[
+				SNew(SBox)
+				.MaxDesiredWidth(760.0f)
+				[
+					SNew(SBorder)
+					.BorderImage(WhiteBrush)
+					.BorderBackgroundColor(FLinearColor(0.86f, 0.62f, 0.16f, 0.96f))
+					.Padding(FMargin(2.0f))
+					[
+						SNew(SBorder)
+						.BorderImage(WhiteBrush)
+						.BorderBackgroundColor(FLinearColor(0.10f, 0.06f, 0.04f, 0.94f))
+						.Padding(FMargin(18.0f, 14.0f))
+						[
+							SNew(SVerticalBox)
+							+ SVerticalBox::Slot()
+							.AutoHeight()
+							.Padding(FMargin(0.0f, 0.0f, 0.0f, 8.0f))
+							[
+								SNew(SHorizontalBox)
+								+ SHorizontalBox::Slot()
+								.FillWidth(1.0f)
+								.VAlign(VAlign_Center)
+								[
+									SNew(STextBlock)
+									.Text(NSLOCTEXT(
+										"FantisFactory",
+										"SteamRebalanceNoticeTitle",
+										"FANTISFACTORY STEAM REBALANCE \u2014 OLD STEAM PLANT DETECTED"))
+									.Font(FCoreStyle::GetDefaultFontStyle("Bold", 12))
+									.ColorAndOpacity(FSlateColor(FLinearColor(1.0f, 0.80f, 0.30f, 1.0f)))
+								]
+								+ SHorizontalBox::Slot()
+								.AutoWidth()
+								.VAlign(VAlign_Center)
+								.Padding(FMargin(12.0f, 0.0f, 0.0f, 0.0f))
+								[
+									SNew(SButton)
+									.ButtonColorAndOpacity(FLinearColor(0.55f, 0.36f, 0.12f, 1.0f))
+									.ContentPadding(FMargin(10.0f, 3.0f))
+									.OnClicked_Lambda([WeakThis]() -> FReply
+									{
+										if (AFFMaterialFinishSubsystem* Sub = WeakThis.Get())
+										{
+											Sub->DismissLocalSteamRebalanceWarning();
+										}
+										return FReply::Handled();
+									})
+									[
+										SNew(STextBlock)
+										.Text(NSLOCTEXT("FantisFactory", "SteamRebalanceNoticeDismiss", "Dismiss"))
+										.Font(FCoreStyle::GetDefaultFontStyle("Bold", 9))
+										.ColorAndOpacity(FSlateColor(FLinearColor(0.98f, 0.94f, 0.84f, 1.0f)))
+									]
+								]
+							]
+							+ SVerticalBox::Slot()
+							.AutoHeight()
+							[
+								SNew(STextBlock)
+								.Text(FText::FromString(mSteamRebalanceWarningText))
+								.Font(FCoreStyle::GetDefaultFontStyle("Regular", 10))
+								.ColorAndOpacity(FSlateColor(FLinearColor(0.95f, 0.91f, 0.82f, 1.0f)))
+								.AutoWrapText(true)
+								.WrapTextAt(716.0f)
+							]
+							+ SVerticalBox::Slot()
+							.AutoHeight()
+							.Padding(FMargin(0.0f, 8.0f, 0.0f, 0.0f))
+							[
+								SNew(STextBlock)
+								.Text(NSLOCTEXT(
+									"FantisFactory",
+									"SteamRebalanceNoticeFooter",
+									"(Also posted to in-game Chat [Enter] \u2014 auto-hides in 45s.)"))
+								.Font(FCoreStyle::GetDefaultFontStyle("Italic", 9))
+								.ColorAndOpacity(FSlateColor(FLinearColor(0.76f, 0.68f, 0.54f, 1.0f)))
+							]
+						]
+					]
+				]
+			];
+
+		mSteamWarningOverlayWidget = Overlay;
+		GEngine->GameViewport->AddViewportWidgetContent(Overlay, 50);
+
+		W->GetTimerManager().SetTimer(
+			mSteamWarningAutoHideTimer,
+			FTimerDelegate::CreateWeakLambda(this, [this]()
+			{
+				DismissLocalSteamRebalanceWarning();
+			}),
+			45.0f,
+			false);
+	}
+#endif
+}
+
+void AFFMaterialFinishSubsystem::DismissLocalSteamRebalanceWarning()
+{
+#if !UE_SERVER
+	if (mSteamWarningOverlayWidget.IsValid())
+	{
+		if (GEngine && GEngine->GameViewport)
+		{
+			GEngine->GameViewport->RemoveViewportWidgetContent(mSteamWarningOverlayWidget.ToSharedRef());
+		}
+		mSteamWarningOverlayWidget.Reset();
+	}
+#endif
 }
 
 void AFFMaterialFinishSubsystem::PostLoadGame_Implementation(int32 /*SaveVersion*/, int32 /*GameVersion*/)

@@ -335,7 +335,7 @@ AFFBuildableMithrilSteamTurbine::AFFBuildableMithrilSteamTurbine()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Build_MithrilSteamTurbine_Desc",
-		"Two-stage compound mithril and brass turbine dynamo. Consumes 144 m3/min Superheated Steam (0.25 MJ/L) to generate 600 MW continuously with zero byproducts. Four turbines saturate a single 600 m3/min Mithril Pipe Mk.2 trunk (2,400 MW).");
+		"Two-stage compound mithril and brass turbine dynamo. Consumes 96 m3/min Superheated Steam (0.25 MJ/L) to generate 400 MW continuously with zero byproducts (1:1 with Mithril Boiler Mk.2; 1,000 MW at 250% overclock on a single pipe).");
 
 	mBodyMeshAssetPath = TEXT("/FantisFactory/Tier06/Meshes/SM_FF_MithrilSteamTurbine_Body.SM_FF_MithrilSteamTurbine_Body");
 	mFlywheelMeshAssetPath = TEXT("/FantisFactory/Tier06/Meshes/SM_FF_MithrilSteamTurbine_Flywheel.SM_FF_MithrilSteamTurbine_Flywheel");
@@ -387,7 +387,7 @@ AFFBuildableAstralSteamDynamo::AFFBuildableAstralSteamDynamo()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Build_AstralSteamDynamo_Desc",
-		"High-arcane vertical-rotor steam dynamo harnessing a levitating crystalline armature. Consumes 300 m3/min Superheated Steam (0.25 MJ/L) to generate 1,250 MW cleanly with zero byproducts (two dynamos saturate one 600 m3/min Mithril Pipe Mk.2 trunk = 2,500 MW).");
+		"High-arcane vertical-rotor steam dynamo harnessing a levitating crystalline armature. Consumes 120 m3/min Superheated Steam (0.25 MJ/L) to generate 500 MW cleanly with zero byproducts (1:1 with Arcane Boiler Mk.3; 1,250 MW at 250% overclock on a single pipe).");
 
 	mBodyMeshAssetPath = TEXT("/FantisFactory/Tier07/Meshes/SM_FF_AstralSteamDynamo_Body.SM_FF_AstralSteamDynamo_Body");
 	mFlywheelMeshAssetPath = TEXT("/FantisFactory/Tier07/Meshes/SM_FF_AstralSteamDynamo_Rotor.SM_FF_AstralSteamDynamo_Rotor");
