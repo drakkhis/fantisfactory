@@ -919,7 +919,7 @@ def build_aether_combustion_engine() -> None:
     for sx in (-2.95, 2.95):
         parts.append(_p(f"ACE_FrontPier_{sx:+.1f}", mp.bm_frustum(0.0, 2.25, 0.92, 1.55, 0.78, 1.38, cx=sx, cy=8.28), basalt, col, 0.03))
     parts.append(_p("ACE_PipeBayApron", mp.bm_box((0.0, 7.80, 0.18), (4.10, 1.65, 0.36)), basalt, col, 0.02))
-    parts.append(_p("ACE_EastWestArm", mp.bm_frustum(0.0, 2.25, 10.40, 3.65, 10.00, 3.35), basalt, col, 0.03))
+    parts.append(_p("ACE_EastWestArm", mp.bm_frustum(0.0, 2.25, 9.95, 3.70, 9.75, 3.45), basalt, col, 0.03))
     parts.append(_p("ACE_UpperMasonry", mp.bm_frustum(1.35, 3.95, 7.05, 7.05, 6.60, 6.60), stone, col, 0.03))
     parts.append(_p("ACE_PipeArch", mp.bm_arched_alcove_frame((0.0, 7.12, 1.85), 2.10, 2.15, 0.50, 0.28, facing_axis="+Y", segs=8), stone, col, 0.0))
     # Buttress pilasters at all 8 corner-shoulder anchors
@@ -1029,8 +1029,8 @@ def build_aether_combustion_engine() -> None:
         ("UCX_SM_FF_AetherCombustionEngine_01", (0.0, 0.0, 2.125), (14.6, 14.6, 4.25)),
         ("UCX_SM_FF_AetherCombustionEngine_02", (0.0, 0.0, 15.10), (7.2, 7.2, 21.7)),
         ("UCX_SM_FF_AetherCombustionEngine_03", (0.0, -8.40, 1.12), (7.6, 3.0, 2.24)),
-        ("UCX_SM_FF_AetherCombustionEngine_04", (-8.65, 0.0, 1.12), (3.4, 6.8, 2.24)),
-        ("UCX_SM_FF_AetherCombustionEngine_05", (8.65, 0.0, 1.12), (3.4, 6.8, 2.24)),
+        ("UCX_SM_FF_AetherCombustionEngine_04", (-8.40, 0.0, 1.12), (2.96, 6.8, 2.24)),
+        ("UCX_SM_FF_AetherCombustionEngine_05", (8.40, 0.0, 1.12), (2.96, 6.8, 2.24)),
         ("UCX_SM_FF_AetherCombustionEngine_06", (-2.95, 8.28, 1.12), (1.8, 3.0, 2.24)),
         ("UCX_SM_FF_AetherCombustionEngine_07", (2.95, 8.28, 1.12), (1.8, 3.0, 2.24)),
     ]
@@ -1378,6 +1378,9 @@ def main() -> int:
         return 0
     if "--only-bottler" in argv:
         build_alchemical_bottler()
+        return 0
+    if "--only-aether-engine" in argv:
+        build_aether_combustion_engine()
         return 0
     if "--only-railed" in argv:
         build_ley_line_extractor()

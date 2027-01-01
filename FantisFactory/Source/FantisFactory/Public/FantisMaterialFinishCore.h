@@ -781,4 +781,22 @@ inline constexpr double kActorFinishMatchTolCm = 5.0;
 	return SubsystemPacked;
 }
 
+[[nodiscard]] constexpr uint32_t ResolveSampledConstructFinishPacked(
+	const bool bHasParentHologram,
+	const bool bIsBlueprintHologram,
+	const bool bExactClassMatch,
+	const uint32_t SampledPacked,
+	const uint32_t ExistingBlueprintPacked) noexcept
+{
+	if (ExistingBlueprintPacked != 0u)
+	{
+		return ExistingBlueprintPacked;
+	}
+	if (bHasParentHologram || bIsBlueprintHologram || !bExactClassMatch)
+	{
+		return 0u;
+	}
+	return SampledPacked;
+}
+
 } // namespace FantisMaterialFinishCore

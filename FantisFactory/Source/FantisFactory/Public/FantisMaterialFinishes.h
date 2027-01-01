@@ -16,12 +16,15 @@
 
 class AFGBuildable;
 class AFGBuildablePipeBase;
+class AFGBuildablePipeline;
+class AFGBuildablePipelineFlowIndicator;
 class AFGLightweightBuildableSubsystem;
 class AFFMaterialFinishSubsystem;
 class UFGBuildGunStatePaint;
 class UMaterialInterface;
 class UMeshComponent;
 struct FInstanceData;
+struct FLightweightBuildableInstanceRef;
 struct FRuntimeBuildableInstanceData;
 
 // ============================================================================
@@ -323,6 +326,28 @@ public:
 	void SetPackedFinishes(uint32 NewPacked);
 };
 
+// Ephemeral Build Gun component for replicating middle-click sampled finishes strictly FIFO
+// on the AFGBuildGun actor channel (alongside Server_GotoBuildState / Server_ConstructHologram).
+UCLASS(ClassGroup = (FantisFactory))
+class FANTISFACTORY_API UFFMaterialFinishPlayerComponent : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	UFFMaterialFinishPlayerComponent();
+
+	// Use int32 in UFUNCTION signature for universal UHT safety; bit-preserving cast to/from uint32.
+	UFUNCTION(Server, Reliable)
+	void Server_SetSampledFinish(int32 NewPackedFinishes, TSubclassOf<AFGBuildable> NewSampledClass);
+
+	void SetSampledFinishFromLocalClient(uint32 NewPackedFinishes, TSubclassOf<AFGBuildable> NewSampledClass);
+
+	uint32 SampledPackedFinishes = 0;
+
+	UPROPERTY()
+	TSubclassOf<AFGBuildable> SampledBuildableClass;
+};
+
 // ============================================================================
 // 6. Replicated + SaveGame ModSubsystem for Lightweight Buildables
 // ============================================================================
@@ -582,6 +607,12 @@ public:
 
 	/** Returns true when customization data carries a non-stock vanilla swatch, custom color, or non-default paint finish. */
 	static bool HasActiveVanillaPaintOrFinish(const AFGBuildable* Buildable, const FFactoryCustomizationData& CustData);
+
+	/** Resolve exact lightweight runtime index in O(1) from a sampled FLightweightBuildableInstanceRef. */
+	static int32 ResolveRuntimeIndexFromLightweightRef(const FLightweightBuildableInstanceRef& Ref);
+
+	/** Resolve the owning AFGBuildablePipeline for a flow indicator (mOwningPipeline with GetOwner fallback). */
+	static AFGBuildablePipeline* GetOwningPipelineForFlowIndicator(const AFGBuildablePipelineFlowIndicator* FlowInd);
 
 private:
 	static bool AssignSkinDataForMask(UClass* Cls, AFGBuildable* CDO, uint8 Mask);

@@ -16,8 +16,11 @@
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Equipment/FGBuildGun.h"
+#include "Equipment/FGBuildGunBuild.h"
 #include "Equipment/FGBuildGunPaint.h"
 #include "FGBuildableSubsystem.h"
+#include "FGCharacterPlayer.h"
 #include "FGColorInterface.h"
 #include "FGLightweightBuildableSubsystem.h"
 #include "FGRecipeManager.h"
@@ -26,6 +29,8 @@
 #include "FGColoredInstanceMeshProxy.h"
 #include "FantisFactoryModule.h"
 #include "FantisFactoryProgressionCore.h"
+#include "Hologram/FGBlueprintHologram.h"
+#include "Hologram/FGBuildableHologram.h"
 #include "InstanceData.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -71,12 +76,25 @@ FDelegateHandle GLWGetRuntimeIdxHandle;
 FDelegateHandle GTickStateBeforeHandle;
 FDelegateHandle GTickStateAfterHandle;
 FDelegateHandle GEndStateAfterHandle;
+FDelegateHandle GBuildGunBeginPlayHandle;
+FDelegateHandle GOnActorSampledHandle;
+FDelegateHandle GOnLWSampledHandle;
+FDelegateHandle GBuildSetActiveRecipeHandle;
+FDelegateHandle GBuildEndStateHandle;
+FDelegateHandle GHologramConstructInstanceHandle;
 #if !UE_SERVER
 FDelegateHandle GBuildableBuildEffectFinishedHandle;
 FDelegateHandle GBuildableLegacyBuildEffectFinishedHandle;
 FDelegateHandle GBuildableOnRepCustDataHandle;
 FDelegateHandle GSpawnPreviewActorHandle;
 #endif
+
+struct FPendingSampledConstruct
+{
+	TSubclassOf<AFGBuildable> ExpectedClass;
+	uint32 PackedFinishes = 0;
+};
+TArray<FPendingSampledConstruct> GPendingSampledConstructStack;
 
 TWeakObjectPtr<UClass> GCachedStockSlot0SwatchClass;
 TWeakObjectPtr<UClass> GCachedDefaultPaintFinishClass;
@@ -1171,6 +1189,106 @@ static UFFMaterialFinishComponent* FindOrCreateFinishComponent(AFGBuildable* Bui
 	return Comp;
 }
 
+static UFFMaterialFinishPlayerComponent* FindPlayerFinishComponent(AFGBuildGun* BuildGun)
+{
+	if (!IsValid(BuildGun))
+	{
+		return nullptr;
+	}
+	if (UFFMaterialFinishPlayerComponent* Comp = BuildGun->FindComponentByClass<UFFMaterialFinishPlayerComponent>())
+	{
+		return Comp;
+	}
+	return FindObjectFast<UFFMaterialFinishPlayerComponent>(BuildGun, TEXT("FF_MaterialFinishPlayerComp"));
+}
+
+static void EnsurePlayerFinishComponentAttached(AFGBuildGun* BuildGun, UFFMaterialFinishPlayerComponent* Comp)
+{
+	if (!IsValid(BuildGun) || !IsValid(Comp))
+	{
+		return;
+	}
+	if (Comp->GetOwner() == BuildGun && !BuildGun->OwnsComponent(Comp))
+	{
+		BuildGun->AddOwnedComponent(Comp);
+	}
+	if (!BuildGun->GetInstanceComponents().Contains(Comp))
+	{
+		BuildGun->AddInstanceComponent(Comp);
+	}
+	Comp->SetIsReplicated(true);
+	BuildGun->UpdateReplicatedComponent(Comp);
+
+	UWorld* World = BuildGun->GetWorld();
+	if (!Comp->IsRegistered() && IsValid(World) && World->bIsWorldInitialized)
+	{
+		Comp->RegisterComponent();
+	}
+	if (BuildGun->HasAuthority())
+	{
+		if (BuildGun->IsUsingRegisteredSubObjectList() && !BuildGun->IsReplicatedSubObjectRegistered(Comp))
+		{
+			BuildGun->AddReplicatedSubObject(Comp);
+		}
+		if (BuildGun->IsActorInitialized())
+		{
+			BuildGun->FlushNetDormancy();
+			BuildGun->ForceNetUpdate();
+		}
+	}
+}
+
+static UFFMaterialFinishPlayerComponent* FindOrCreatePlayerFinishComponent(AFGBuildGun* BuildGun)
+{
+	if (!IsValid(BuildGun) || !BuildGun->HasAuthority())
+	{
+		return nullptr;
+	}
+	if (UFFMaterialFinishPlayerComponent* Existing = FindPlayerFinishComponent(BuildGun))
+	{
+		EnsurePlayerFinishComponentAttached(BuildGun, Existing);
+		return Existing;
+	}
+	if (BuildGun->IsActorInitialized())
+	{
+		BuildGun->FlushNetDormancy();
+	}
+	UFFMaterialFinishPlayerComponent* Comp = NewObject<UFFMaterialFinishPlayerComponent>(BuildGun, TEXT("FF_MaterialFinishPlayerComp"));
+	if (!IsValid(Comp))
+	{
+		return nullptr;
+	}
+	EnsurePlayerFinishComponentAttached(BuildGun, Comp);
+	return Comp;
+}
+
+static AFGBuildGun* ResolveBuildGunForHologram(const AFGBuildableHologram* Hologram)
+{
+	if (!IsValid(Hologram))
+	{
+		return nullptr;
+	}
+	if (AFGCharacterPlayer* Builder = Cast<AFGCharacterPlayer>(Hologram->GetConstructionInstigator()))
+	{
+		if (AFGBuildGun* Gun = Builder->GetBuildGun(); IsValid(Gun))
+		{
+			return Gun;
+		}
+	}
+	if (AFGBuildGun* OwnerGun = Cast<AFGBuildGun>(Hologram->GetOwner()); IsValid(OwnerGun))
+	{
+		return OwnerGun;
+	}
+	if (AFGCharacterPlayer* OwnerChar = Cast<AFGCharacterPlayer>(Hologram->GetOwner()))
+	{
+		if (AFGBuildGun* Gun = OwnerChar->GetBuildGun(); IsValid(Gun))
+		{
+			return Gun;
+		}
+	}
+	return nullptr;
+}
+
 } // namespace
 
 // ============================================================================
@@ -1637,6 +1755,43 @@ void UFFMaterialFinishComponent::SetPackedFinishes(const uint32 NewPacked)
 			Owner->ForceNetUpdate();
 		}
 	}
+}
+
+// ============================================================================
+// 4b. UFFMaterialFinishPlayerComponent (Build Gun Middle-Click Sampled Finishes)
+// ============================================================================
+
+UFFMaterialFinishPlayerComponent::UFFMaterialFinishPlayerComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false;
+	SetIsReplicatedByDefault(true);
+}
+
+void UFFMaterialFinishPlayerComponent::SetSampledFinishFromLocalClient(
+	const uint32 NewPackedFinishes,
+	const TSubclassOf<AFGBuildable> NewSampledClass)
+{
+	const TSubclassOf<AFGBuildable> NormalizedClass = (NewPackedFinishes != 0u) ? NewSampledClass : nullptr;
+	if (SampledPackedFinishes == NewPackedFinishes && SampledBuildableClass == NormalizedClass)
+	{
+		return;
+	}
+	SampledPackedFinishes = NewPackedFinishes;
+	SampledBuildableClass = NormalizedClass;
+
+	if (AActor* OwnerActor = GetOwner(); IsValid(OwnerActor) && !OwnerActor->HasAuthority())
+	{
+		Server_SetSampledFinish(static_cast<int32>(NewPackedFinishes), NormalizedClass);
+	}
+}
+
+void UFFMaterialFinishPlayerComponent::Server_SetSampledFinish_Implementation(
+	const int32 NewPackedFinishes,
+	const TSubclassOf<AFGBuildable> NewSampledClass)
+{
+	const uint32 Unpacked = static_cast<uint32>(NewPackedFinishes);
+	SampledPackedFinishes = Unpacked;
+	SampledBuildableClass = (Unpacked != 0u) ? NewSampledClass : nullptr;
 }
 
 // ============================================================================
@@ -3469,6 +3624,7 @@ void FFantisMaterialFinishRuntime::EnsureStarterFinishesGranted(UWorld* World)
 
 void FFantisMaterialFinishRuntime::ClearTransientCaches()
 {
+	GPendingSampledConstructStack.Reset();
 #if !UE_SERVER
 	GCachedMasterPBRMat.Reset();
 	GCachedFinishMaterials.Reset();
@@ -3976,6 +4132,48 @@ int32 FFantisMaterialFinishRuntime::ResolveLightweightRuntimeDataIndex(
 		});
 
 	return (Resolved >= 0) ? static_cast<int32>(Resolved) : INDEX_NONE;
+}
+
+int32 FFantisMaterialFinishRuntime::ResolveRuntimeIndexFromLightweightRef(
+	const FLightweightBuildableInstanceRef& Ref)
+{
+	AFGLightweightBuildableSubsystem* LWSub = Ref.GetOwnerSubsystem();
+	const TSubclassOf<AFGBuildable> Cls = Ref.GetBuildableClass();
+	if (!IsValid(LWSub) || !IsValid(Cls))
+	{
+		return INDEX_NONE;
+	}
+	const FRuntimeBuildableInstanceData* RD = Ref.ResolveBuildableInstanceData();
+	if (!RD)
+	{
+		return INDEX_NONE;
+	}
+	const TArray<FRuntimeBuildableInstanceData>* Arr = LWSub->mBuildableClassToInstanceArray.Find(Cls);
+	if (!Arr || Arr->Num() == 0)
+	{
+		return INDEX_NONE;
+	}
+	const FRuntimeBuildableInstanceData* Base = Arr->GetData();
+	const ptrdiff_t Delta = RD - Base;
+	if (Delta >= 0 && Delta < static_cast<ptrdiff_t>(Arr->Num()))
+	{
+		return static_cast<int32>(Delta);
+	}
+	return INDEX_NONE;
+}
+
+AFGBuildablePipeline* FFantisMaterialFinishRuntime::GetOwningPipelineForFlowIndicator(
+	const AFGBuildablePipelineFlowIndicator* FlowInd)
+{
+	if (!IsValid(FlowInd))
+	{
+		return nullptr;
+	}
+	if (IsValid(FlowInd->mOwningPipeline))
+	{
+		return FlowInd->mOwningPipeline.Get();
+	}
+	return Cast<AFGBuildablePipeline>(FlowInd->GetOwner());
 }
 
 int32 FFantisMaterialFinishRuntime::SafeGetLightweightRuntimeIndex(
@@ -4939,7 +5137,8 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 				return;
 			}
 			SyncSkinClassForLiveActor(Self);
-			if (UFFMaterialFinishComponent* Comp = FindFinishComponent(Self))
+			UFFMaterialFinishComponent* Comp = FindFinishComponent(Self);
+			if (Comp)
 			{
 				EnsureFinishComponentAttached(Self, Comp);
 				if (Self->HasAuthority() && Comp->PackedFinishes != 0u)
@@ -4952,6 +5151,23 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 							if (AFGBuildablePipelineFlowIndicator* FlowInd = Pipeline->GetFlowIndicator(); IsValid(FlowInd))
 							{
 								Sub->SetActorFinishPacked(FlowInd, Comp->PackedFinishes);
+							}
+						}
+					}
+				}
+			}
+			if (Self->HasAuthority() && (!IsValid(Comp) || Comp->PackedFinishes == 0u))
+			{
+				if (AFGBuildablePipelineFlowIndicator* FlowInd = Cast<AFGBuildablePipelineFlowIndicator>(Self))
+				{
+					if (AFGBuildablePipeline* OwningPipe = GetOwningPipelineForFlowIndicator(FlowInd); IsValid(OwningPipe))
+					{
+						if (UFFMaterialFinishComponent* PipeComp = FindFinishComponent(OwningPipe);
+							IsValid(PipeComp) && PipeComp->PackedFinishes != 0u)
+						{
+							if (UFFMaterialFinishComponent* FlowComp = FindOrCreateFinishComponent(FlowInd))
+							{
+								FlowComp->SetPackedFinishes(PipeComp->PackedFinishes);
 							}
 						}
 					}
@@ -5166,15 +5382,27 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 		{
 			UClass* BuildClass = nullptr;
 			FVector Location = FVector::ZeroVector;
+			uint32 RawPacked = 0u;
 			uint32 PendingPacked = 0u;
 			if (IsValid(Self) && Self->HasAuthority() && IsValid(Buildable))
 			{
-				const uint32 RawPacked = GetCurrentQuadForActor(Buildable).Pack();
-				if (RawPacked != 0u)
+				RawPacked = GetCurrentQuadForActor(Buildable).Pack();
+				uint32 ResolvedPacked = RawPacked;
+				if (GPendingSampledConstructStack.Num() > 0)
+				{
+					const FPendingSampledConstruct& Top = GPendingSampledConstructStack.Last();
+					ResolvedPacked = ResolveSampledConstructFinishPacked(
+						/*bHasParentHologram=*/false,
+						/*bIsBlueprintHologram=*/(BlueprintProxy != nullptr),
+						/*bExactClassMatch=*/(Top.ExpectedClass == Buildable->GetClass()),
+						Top.PackedFinishes,
+						RawPacked);
+				}
+				if (ResolvedPacked != 0u)
 				{
 					BuildClass = Buildable->GetClass();
 					Location = Buildable->GetActorLocation();
-					PendingPacked = RawPacked;
+					PendingPacked = ResolvedPacked;
 				}
 			}
 
@@ -5184,6 +5412,14 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 				if (AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(Self->GetWorld()))
 				{
 					Sub->SetLightweightFinishPacked(BuildClass, OutIndex, Location, PendingPacked);
+					if (RawPacked == 0u)
+					{
+						UE_LOG(LogFantisFactory, Log,
+							TEXT("FantisMaterialFinishes[SampleBuild LW]: Applied sampled finish Packed=0x%08X to '%s' Idx=%d."),
+							PendingPacked,
+							*BuildClass->GetName(),
+							OutIndex);
+					}
 				}
 			}
 		});
@@ -5275,6 +5511,240 @@ void FFantisMaterialFinishRuntime::InstallRuntimeHooks()
 			}
 		});
 
+	// 4. Middle-click Sample & Build: replicate sampled finishes on AFGBuildGun channel and apply on ConstructInstance
+	GBuildGunBeginPlayHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		AFGBuildGun,
+		BeginPlay,
+		[](AFGBuildGun* Self)
+		{
+			if (!IsValid(Self) || !Self->HasAuthority())
+			{
+				return;
+			}
+			UWorld* World = Self->GetWorld();
+			if (!IsValid(World) || !World->IsGameWorld())
+			{
+				return;
+			}
+			FindOrCreatePlayerFinishComponent(Self);
+		});
+
+	GOnActorSampledHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		UFGBuildGunStateBuild,
+		OnActorSampled_Implementation,
+		[](UFGBuildGunStateBuild* Self, AActor* Actor)
+		{
+			if (!IsValid(Self))
+			{
+				return;
+			}
+			AFGBuildGun* BuildGun = Self->GetBuildGun();
+			if (!IsValid(BuildGun) || !BuildGun->IsLocalInstigator())
+			{
+				return;
+			}
+			UFFMaterialFinishPlayerComponent* PlayerComp = BuildGun->HasAuthority()
+				? FindOrCreatePlayerFinishComponent(BuildGun)
+				: FindPlayerFinishComponent(BuildGun);
+			if (!IsValid(PlayerComp))
+			{
+				UE_LOG(LogFantisFactory, Warning,
+					TEXT("FantisMaterialFinishes[Sample]: Missing UFFMaterialFinishPlayerComponent on BuildGun during OnActorSampled."));
+				return;
+			}
+
+			uint32 Packed = 0u;
+			TSubclassOf<AFGBuildable> SampledClass;
+			if (AFGBuildable* SampledBuildable = Cast<AFGBuildable>(Actor); IsValid(SampledBuildable))
+			{
+				if (AFGBuildablePipelineFlowIndicator* FlowInd = Cast<AFGBuildablePipelineFlowIndicator>(SampledBuildable))
+				{
+					if (AFGBuildablePipeline* OwningPipe = GetOwningPipelineForFlowIndicator(FlowInd); IsValid(OwningPipe))
+					{
+						SampledClass = OwningPipe->GetClass();
+						Packed = GetCurrentQuadForActor(OwningPipe).Pack();
+					}
+				}
+				if (Packed == 0u)
+				{
+					Packed = GetCurrentQuadForActor(SampledBuildable).Pack();
+					if (!SampledClass)
+					{
+						SampledClass = SampledBuildable->GetClass();
+					}
+				}
+			}
+
+			PlayerComp->SetSampledFinishFromLocalClient(Packed, (Packed != 0u) ? SampledClass : nullptr);
+			if (Packed != 0u && IsValid(SampledClass))
+			{
+				UE_LOG(LogFantisFactory, Log,
+					TEXT("FantisMaterialFinishes[Sample]: Sampled actor '%s' Packed=0x%08X."),
+					*SampledClass->GetName(),
+					Packed);
+			}
+		});
+
+	GOnLWSampledHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		UFGBuildGunStateBuild,
+		OnLightweightBuildableSampled_Implementation,
+		[](UFGBuildGunStateBuild* Self, FLightweightBuildableInstanceRef& BuildableInstance)
+		{
+			if (!IsValid(Self))
+			{
+				return;
+			}
+			AFGBuildGun* BuildGun = Self->GetBuildGun();
+			if (!IsValid(BuildGun) || !BuildGun->IsLocalInstigator())
+			{
+				return;
+			}
+			UFFMaterialFinishPlayerComponent* PlayerComp = BuildGun->HasAuthority()
+				? FindOrCreatePlayerFinishComponent(BuildGun)
+				: FindPlayerFinishComponent(BuildGun);
+			if (!IsValid(PlayerComp))
+			{
+				UE_LOG(LogFantisFactory, Warning,
+					TEXT("FantisMaterialFinishes[Sample]: Missing UFFMaterialFinishPlayerComponent on BuildGun during OnLightweightBuildableSampled."));
+				return;
+			}
+
+			const TSubclassOf<AFGBuildable> Cls = BuildableInstance.GetBuildableClass();
+			const int32 RuntimeIdx = ResolveRuntimeIndexFromLightweightRef(BuildableInstance);
+			uint32 Packed = 0u;
+			if (IsValid(Cls) && RuntimeIdx != INDEX_NONE)
+			{
+				if (const AFFMaterialFinishSubsystem* Sub = AFFMaterialFinishSubsystem::Get(BuildGun->GetWorld()))
+				{
+					Packed = Sub->GetLightweightPackedFinishes(Cls, RuntimeIdx);
+				}
+			}
+
+			PlayerComp->SetSampledFinishFromLocalClient(Packed, (Packed != 0u) ? Cls : nullptr);
+			if (Packed != 0u && IsValid(Cls))
+			{
+				UE_LOG(LogFantisFactory, Log,
+					TEXT("FantisMaterialFinishes[Sample]: Sampled lightweight '%s' Idx=%d Packed=0x%08X."),
+					*Cls->GetName(),
+					RuntimeIdx,
+					Packed);
+			}
+		});
+
+	GBuildSetActiveRecipeHandle = SUBSCRIBE_METHOD_AFTER(
+		UFGBuildGunStateBuild::SetActiveRecipe,
+		[](UFGBuildGunStateBuild* Self, TSubclassOf<UFGRecipe> /*Recipe*/)
+		{
+			AFGBuildGun* BuildGun = IsValid(Self) ? Self->GetBuildGun() : nullptr;
+			if (!IsValid(BuildGun) || !BuildGun->IsLocalInstigator())
+			{
+				return;
+			}
+			if (UFFMaterialFinishPlayerComponent* PlayerComp = FindPlayerFinishComponent(BuildGun))
+			{
+				PlayerComp->SetSampledFinishFromLocalClient(0u, nullptr);
+			}
+		});
+
+	GBuildEndStateHandle = SUBSCRIBE_UOBJECT_METHOD_AFTER(
+		UFGBuildGunStateBuild,
+		EndState_Implementation,
+		[](UFGBuildGunStateBuild* Self)
+		{
+			AFGBuildGun* BuildGun = IsValid(Self) ? Self->GetBuildGun() : nullptr;
+			if (!IsValid(BuildGun) || !BuildGun->IsLocalInstigator())
+			{
+				return;
+			}
+			if (UFFMaterialFinishPlayerComponent* PlayerComp = FindPlayerFinishComponent(BuildGun))
+			{
+				PlayerComp->SetSampledFinishFromLocalClient(0u, nullptr);
+			}
+		});
+
+	GHologramConstructInstanceHandle = SUBSCRIBE_METHOD(
+		AFGBuildableHologram::ConstructInstance,
+		[](auto& Scope, AFGBuildableHologram* Self, const FTransform& LocalInstanceTransform, TArray<AActor*>& OutChildren, FNetConstructionID NetConstructionID, int32 ZoopInstanceCounter)
+		{
+			struct FScopedSampledConstructPop
+			{
+				bool bActive = false;
+				~FScopedSampledConstructPop()
+				{
+					if (bActive && GPendingSampledConstructStack.Num() > 0)
+					{
+						GPendingSampledConstructStack.Pop();
+					}
+				}
+			};
+
+			FScopedSampledConstructPop Popper;
+			uint32 SampledPacked = 0u;
+			TSubclassOf<AFGBuildable> ExpectedSampledClass;
+
+			if (IsValid(Self)
+				&& Self->HasAuthority()
+				&& Self->GetParentHologram() == nullptr
+				&& !Self->IsA<AFGBlueprintHologram>())
+			{
+				if (AFGBuildGun* BuildGun = ResolveBuildGunForHologram(Self))
+				{
+					if (UFFMaterialFinishPlayerComponent* PlayerComp = FindPlayerFinishComponent(BuildGun);
+						IsValid(PlayerComp)
+						&& PlayerComp->SampledPackedFinishes != 0u
+						&& IsValid(PlayerComp->SampledBuildableClass))
+					{
+						SampledPacked = PlayerComp->SampledPackedFinishes;
+						ExpectedSampledClass = PlayerComp->SampledBuildableClass;
+						GPendingSampledConstructStack.Add(FPendingSampledConstruct{ ExpectedSampledClass, SampledPacked });
+						Popper.bActive = true;
+					}
+				}
+			}
+
+			AFGBuildable* Constructed = Scope(Self, LocalInstanceTransform, OutChildren, NetConstructionID, ZoopInstanceCounter);
+
+			if (Popper.bActive && GPendingSampledConstructStack.Num() > 0)
+			{
+				GPendingSampledConstructStack.Pop();
+				Popper.bActive = false;
+			}
+
+			if (SampledPacked != 0u
+				&& IsValid(Constructed)
+				&& !Constructed->IsActorBeingDestroyed()
+				&& !Constructed->GetIsLightweightTemporary())
+			{
+				const uint32 EffectivePacked = ResolveSampledConstructFinishPacked(
+					/*bHasParentHologram=*/false,
+					/*bIsBlueprintHologram=*/false,
+					/*bExactClassMatch=*/(Constructed->GetClass() == ExpectedSampledClass),
+					SampledPacked,
+					/*ExistingBlueprintPacked=*/0u);
+				if (EffectivePacked != 0u && SyncSkinClassForLiveActor(Constructed) != ChannelMask_None)
+				{
+					if (UFFMaterialFinishComponent* Comp = FindOrCreateFinishComponent(Constructed))
+					{
+						Comp->SetPackedFinishes(EffectivePacked);
+					}
+					if (AFGBuildablePipeline* Pipeline = Cast<AFGBuildablePipeline>(Constructed))
+					{
+						if (AFGBuildablePipelineFlowIndicator* FlowInd = Pipeline->GetFlowIndicator(); IsValid(FlowInd))
+						{
+							if (UFFMaterialFinishComponent* FlowComp = FindOrCreateFinishComponent(FlowInd))
+							{
+								FlowComp->SetPackedFinishes(EffectivePacked);
+							}
+						}
+					}
+					UE_LOG(LogFantisFactory, Log,
+						TEXT("FantisMaterialFinishes[SampleBuild]: Applied sampled finish Packed=0x%08X to '%s'."),
+						EffectivePacked,
+						*Constructed->GetClass()->GetName());
+				}
+			}
+		});
+
 	GHooksInstalled = true;
 	UE_LOG(LogFantisFactory, Log, TEXT("FantisMaterialFinishes: Installed runtime Customizer finish hooks."));
 }
@@ -5308,6 +5778,12 @@ void FFantisMaterialFinishRuntime::UninstallRuntimeHooks()
 #endif
 	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::RemoveByInstanceIndex, GLWRemoveByIdxHandle);
 	UNSUBSCRIBE_METHOD(AFGLightweightBuildableSubsystem::InvalidateRuntimeInstanceDataForIndex, GLWInvalidateIdxHandle);
+	UNSUBSCRIBE_UOBJECT_METHOD(AFGBuildGun, BeginPlay, GBuildGunBeginPlayHandle);
+	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStateBuild, OnActorSampled_Implementation, GOnActorSampledHandle);
+	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStateBuild, OnLightweightBuildableSampled_Implementation, GOnLWSampledHandle);
+	UNSUBSCRIBE_METHOD(UFGBuildGunStateBuild::SetActiveRecipe, GBuildSetActiveRecipeHandle);
+	UNSUBSCRIBE_UOBJECT_METHOD(UFGBuildGunStateBuild, EndState_Implementation, GBuildEndStateHandle);
+	UNSUBSCRIBE_METHOD(AFGBuildableHologram::ConstructInstance, GHologramConstructInstanceHandle);
 	ClearTransientCaches();
 	GHooksInstalled = false;
 }

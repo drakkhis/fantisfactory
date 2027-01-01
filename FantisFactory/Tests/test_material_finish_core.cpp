@@ -443,6 +443,24 @@ int main()
 		static_assert(ResolveAuthoritativeActorFinishPacked(true, true, 0x00000000u, 0x00000000u) == 0x00000000u);
 	}
 
+	// Middle-click sampled construct finish resolution
+	{
+		// Exact-class standalone match inherits SampledPacked
+		static_assert(ResolveSampledConstructFinishPacked(false, false, true, 0x060A0000u, 0u) == 0x060A0000u);
+		// Child hologram (e.g. auto-spawned pipe support / conveyor pole) never inherits sampled finish
+		static_assert(ResolveSampledConstructFinishPacked(true, false, true, 0x060A0000u, 0u) == 0u);
+		// Blueprint hologram without existing blueprint finish returns 0u
+		static_assert(ResolveSampledConstructFinishPacked(false, true, true, 0x060A0000u, 0u) == 0u);
+		// Existing Blueprint finish is ALWAYS preserved over sampled finish and hologram flags
+		static_assert(ResolveSampledConstructFinishPacked(false, true, false, 0x060A0000u, 0x01020304u) == 0x01020304u);
+		static_assert(ResolveSampledConstructFinishPacked(true, true, false, 0x060A0000u, 0x01020304u) == 0x01020304u);
+		static_assert(ResolveSampledConstructFinishPacked(false, false, true, 0x060A0000u, 0x01020304u) == 0x01020304u);
+		// Class mismatch returns 0u
+		static_assert(ResolveSampledConstructFinishPacked(false, false, false, 0x060A0000u, 0u) == 0u);
+		// Zero sampled finish returns 0u
+		static_assert(ResolveSampledConstructFinishPacked(false, false, true, 0u, 0u) == 0u);
+	}
+
 	std::cout << "[PASS] test_material_finish_core: all assertions passed (32 finishes: 16 existing + 16 new, 4 channels + spline pipes).\n";
 	return 0;
 }

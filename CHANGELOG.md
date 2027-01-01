@@ -1,5 +1,20 @@
 # FantisFactory Changelog
 
+## [0.9.24] - 2027-01-01 (Beta)
+
+### ⚡ TL;DR (Plain English)
+- **Middle-click eyedropper now copies your custom finishes:** Middle-clicking a customized machine, **Mk.1/Mk.2 Pipe** (or **Pipeline Flow Indicator**), foundation, wall, or roof copies its FantisFactory Customizer wood/stone/metal finishes onto every new piece you place—working cleanly in Single-Player and on Dedicated Servers without overwriting Blueprint finishes.
+- **Aether Combustion Engine (Fuel-Powered Generator) snaps flat with `Ctrl`:** Fixed an issue where holding `Ctrl` to snap two **Aether Combustion Engines** side-by-side lifted the new generator `2.24 m` into the air on tall stone legs; adjacent engines now sit flush at ground level with a crisp `10 cm` seam.
+
+### 📜 Full Details
+#### Middle-Click Sampled Customizer Finishes & Dedicated Server Replication (`FantisMaterialFinishes`, `FantisMaterialFinishCore`, `AccessTransformers.ini`)
+- Added replicated ephemeral `UFFMaterialFinishPlayerComponent` on `AFGBuildGun` (`Server_SetSampledFinish`) so middle-click sampled finishes replicate strictly FIFO on the Build Gun actor channel alongside `Server_GotoBuildState` / `Server_ConstructHologram`.
+- Hooked `UFGBuildGunStateBuild::OnActorSampled_Implementation`, `OnLightweightBuildableSampled_Implementation` (O(1) `ResolveRuntimeIndexFromLightweightRef`), `SetActiveRecipe`, `EndState_Implementation`, and `AFGBuildableHologram::ConstructInstance`, plus `AFGBuildablePipelineFlowIndicator` -> owning `AFGBuildablePipeline` lookup (`GetOwningPipelineForFlowIndicator`) and automatic finish mirroring on spawned flow indicators.
+- Added pure-C++20 `ResolveSampledConstructFinishPacked` and unit tests in `FantisFactory/Tests/test_material_finish_core.cpp` verifying exact-class inheritance, Blueprint finish preservation, and exclusion of auto-spawned child holograms (poles/supports).
+
+#### Aether Combustion Engine (`Build_GeneratorFuel_C`) Side-by-Side Ctrl-Snap Fix (`SM_FF_AetherCombustionEngine`)
+- Tightened `ACE_EastWestArm` in `tools/models/build_t5_machines_pack.py` from `±10.40 m` to `±9.95 m` (`hy0 = 3.70 m`, `hy1 = 3.45 m`) and `UCX_SM_FF_AetherCombustionEngine_04`/`_05` from `±10.35 m` to `±9.88 m`, keeping all 8 `Foot_01..Foot_08` leg sockets seated inside solid basalt while eliminating the `-12.9 cm` overlap that caused adjacent `UFGFactoryLegsComponent::TraceFeetOffsets` sweeps to hit `UCX_04`/`UCX_05` at `Z = +224 cm` (`+31.8 cm` mesh / `+38.5 cm` UCX clearance on `±X`).
+
 ## [0.9.23] - 2026-12-31 (Beta)
 
 ### ⚡ TL;DR (Plain English)
