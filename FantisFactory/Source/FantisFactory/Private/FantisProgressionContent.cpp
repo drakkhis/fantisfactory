@@ -7512,7 +7512,7 @@ void FFantisProgressionPatcher::ApplyAllProgressionOverrides()
 		{}, -1.0f, TEXT("Schematic_5-4-1"));
 	ApplyMilestone(kSchematic5_5Path,
 		TEXT("Aether Combustion Power"),
-		TEXT("Unlocks the 250 MW Aether Combustion Engine, the liquid-fired Aether-Fired Boiler (287.5 MW thermal Superheated Steam), Grand Glass Cistern reservoir, and fallback Sun-Gold Ore attunement."),
+		TEXT("Unlocks the 250 MW Aether Combustion Engine, the liquid-fired Aether-Fired Boiler (300 MW thermal Superheated Steam), Grand Glass Cistern reservoir, and fallback Sun-Gold Ore attunement."),
 		{}, -1.0f, TEXT("Schematic_5-5"));
 	for (UClass* RecipeCls : {
 		URecipe_FF_AetherBoiler::StaticClass(),

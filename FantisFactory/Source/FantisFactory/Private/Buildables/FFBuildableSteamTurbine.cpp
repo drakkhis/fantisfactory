@@ -423,7 +423,7 @@ AFFBuildableAstralSteamDynamo::AFFBuildableAstralSteamDynamo()
 	mClearanceData.Reset();
 	FFGClearanceData Clearance;
 	Clearance.Type = EClearanceType::CT_Default;
-	Clearance.ClearanceBox = FBox(FVector(-810.0f, -830.0f, 0.0f), FVector(810.0f, 830.0f, 2340.0f));
+	Clearance.ClearanceBox = FBox(FVector(-795.0f, -830.0f, 0.0f), FVector(795.0f, 830.0f, 2340.0f));
 	Clearance.RelativeTransform = FTransform::Identity;
 	mClearanceData.Add(MoveTemp(Clearance));
 }

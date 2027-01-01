@@ -351,20 +351,20 @@ inline constexpr float   kDesuperheaterCycleSeconds           = 5.0f;
 inline constexpr int32_t kDesuperheaterSHSteamLiters          = 4000;  // 48 m^3/min (120 at 250%)
 inline constexpr int32_t kDesuperheaterHPSteamLiters          = 10000; // 120 m^3/min (300 at 250%, 600 at 250%+sloop)
 
-// Tier 5 Aether-Fired Boiler (0 MW dead-start, Water-only: 180 Water + 250 MW liquid fuel -> 69 SH = 287.5 MW, +15%)
+// Tier 5 Aether-Fired Boiler (0 MW dead-start, Water-only: 180 Water + 250 MW liquid fuel -> 72 SH = 300 MW, +20%)
 inline constexpr float   kAetherBoilerPowerMW                 = 0.0f;
 inline constexpr float   kAetherBoilerSpiritsCycleSeconds     = 6.0f;
 inline constexpr int32_t kAetherBoilerSpiritsWaterLiters      = 18000; // 180 m^3/min
 inline constexpr int32_t kAetherBoilerSpiritsFuelLiters       = 2000;  // 20 m^3/min
-inline constexpr int32_t kAetherBoilerSpiritsSHSteamLiters    = 6900;  // 69 m^3/min
+inline constexpr int32_t kAetherBoilerSpiritsSHSteamLiters    = 7200;  // 72 m^3/min
 inline constexpr float   kAetherBoilerVerdantCycleSeconds     = 6.0f;
 inline constexpr int32_t kAetherBoilerVerdantWaterLiters      = 18000; // 180 m^3/min
 inline constexpr int32_t kAetherBoilerVerdantFuelLiters       = 2000;  // 20 m^3/min
-inline constexpr int32_t kAetherBoilerVerdantSHSteamLiters    = 6900;  // 69 m^3/min
+inline constexpr int32_t kAetherBoilerVerdantSHSteamLiters    = 7200;  // 72 m^3/min
 inline constexpr float   kAetherBoilerTurbofuelCycleSeconds   = 8.0f;
 inline constexpr int32_t kAetherBoilerTurbofuelWaterLiters    = 24000; // 180 m^3/min
 inline constexpr int32_t kAetherBoilerTurbofuelFuelLiters     = 1000;  // 7.5 m^3/min
-inline constexpr int32_t kAetherBoilerTurbofuelSHSteamLiters  = 9200;  // 69 m^3/min
+inline constexpr int32_t kAetherBoilerTurbofuelSHSteamLiters  = 9600;  // 72 m^3/min
 
 // Tier 6/7 Condensing Steam Turbines & Condensing Cooling Tower (single-port <= 600 m^3/min at 250% OC + Sloop)
 inline constexpr float   kCondensingMithrilCondensateM3PerMin = 192.0f; // 80% of 240 m^3/min Mithril Boiler water (480 at 250%)

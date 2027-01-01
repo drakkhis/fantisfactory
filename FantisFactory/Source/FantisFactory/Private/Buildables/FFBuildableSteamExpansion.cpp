@@ -316,7 +316,7 @@ AFFBuildableAetherBoiler::AFFBuildableAetherBoiler()
 	mDescription = NSLOCTEXT(
 		"FantisFactory",
 		"Build_AetherBoiler_Desc",
-		"Self-fired liquid-fuel boiler converting 180 m3/min Pure Spring Water plus 20 m3/min Distilled Aether Spirits, 20 m3/min Verdant Spirits, or 7.5 m3/min Turbofuel Spirits into 69 m3/min Superheated Steam (287.5 MW thermal, +15% gross over Aether Combustion Engine) with 0 MW dead-start draw.");
+		"Self-fired liquid-fuel boiler converting 180 m3/min Pure Spring Water plus 20 m3/min Distilled Aether Spirits, 20 m3/min Verdant Spirits, or 7.5 m3/min Turbofuel Spirits into 72 m3/min Superheated Steam (300 MW thermal, +20% gross over Aether Combustion Engine) with 0 MW dead-start draw.");
 
 	mBodyMeshAssetPath = TEXT("/FantisFactory/Tier05/Meshes/SM_FF_AetherBoiler.SM_FF_AetherBoiler");
 	mPowerConsumption = FantisFactoryCore::kAetherBoilerPowerMW;
@@ -1069,7 +1069,7 @@ AFFBuildableCondensingAstralDynamo::AFFBuildableCondensingAstralDynamo()
 	mClearanceData.Reset();
 	FFGClearanceData Clearance;
 	Clearance.Type = EClearanceType::CT_Default;
-	Clearance.ClearanceBox = FBox(FVector(-810.0f, -830.0f, 0.0f), FVector(810.0f, 830.0f, 2340.0f));
+	Clearance.ClearanceBox = FBox(FVector(-795.0f, -830.0f, 0.0f), FVector(795.0f, 830.0f, 2340.0f));
 	Clearance.RelativeTransform = FTransform::Identity;
 	mClearanceData.Add(MoveTemp(Clearance));
 }

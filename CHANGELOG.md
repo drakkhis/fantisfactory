@@ -1,5 +1,33 @@
 # FantisFactory Changelog
 
+## [0.9.26] - 2027-01-01 (Beta)
+
+### ⚡ TL;DR (Plain English)
+- **Cleaner Tier 5 Steam Ratios (Free Buff!):** The **Aether-Fired Boiler** now outputs **`72 m³/min`** of Superheated Steam instead of `69 m³/min` (`300 MW` instead of `287.5 MW`) using the exact same fuel and water—giving clean whole-number ratios for **Mithril Turbines** (`4:3`), **Astral Dynamos** (`5:3`), **Steam Superheaters** (`1:1`), and Superheated Steam crafting.
+- **Straighter Endgame Power Rows:** Tier 7 **Astral Steam Dynamos** (Open & Condensing) now snap side-by-side cleanly every **2 foundations (`16 m`)**, lining up straight `1:1` with **Runic Aether-Core Boilers Mk.3**.
+- **Runic Resonance Monolith Polish:** Aligned portal colliders, piers, roof ribs, and electric arc VFX on the Tier 8 **Runic Resonance Monolith (Alien Power Augmenter)**.
+- **100% Save-Safe:** Existing `v0.9.25` worlds keep working with extra steam headroom (`kSteamBalanceVersionSinglePort600` unchanged at `2`), all Tier 3–7 steam ports stay `<= 600 m³/min` at `250%` overclock + Somersloop, and no `Media`/`Icons`/`Fauna` companion pack update is required.
+
+### 📜 Full Details
+#### Tier 5 Aether-Fired Boiler Ratio Pass (`FantisFactoryProgressionCore`, `FFBuildableSteamExpansion`, `FantisProgressionContent`)
+- Snapped **Aether-Fired Boiler** Superheated Steam output from `69` to **`72 m³/min`** (`kAetherBoilerSpiritsSHSteamLiters` `6900 → 7200`, `kAetherBoilerVerdantSHSteamLiters` `6900 → 7200`, `kAetherBoilerTurbofuelSHSteamLiters` `9200 → 9600`) across **Distilled Aether Spirits** (`20 m³/min`), **Verdant Spirits** (`20 m³/min`), and **Turbofuel Spirits** (`7.5 m³/min`) with `180 m³/min` Pure Spring Water unchanged (`300 MW` gross thermal, `+20%` over the `250 MW` Aether Combustion Engine; `270 MW` open-loop net / `289.2 MW` closed-loop net).
+- Locked the Superheated Steam line onto a clean `24 m³/min` grid (`72 / 72 / 96 / 120`): `4` Boilers → `3` Mithril Turbines (`3:4`, `1,200 MW`; `576 m³/min` Warm Condensate on a single Mk.2 pipe), `5` Boilers → `3` Astral Dynamos (`3:5`, `1,500 MW`), `1:1` Steam Superheaters, `2:3` Desuperheater Valves, whole-number Superheated Steam crafting splits, and exact **`80%`** closed-loop water return via **Condensing Mithril Turbines** (`144 / 180 m³/min`, `5` Boilers → `6` Cooling Towers).
+- Updated `AFFBuildableAetherBoiler` & `Schematic_5-5` descriptions, expanded `test_progression_core.cpp` (cleaning up stale pre-`v0.9.25` `144`/`300` divisors on `S2–S5` & `A3–A10`), refreshed `README.md`, and registered the 4 steam-expansion producer classes in `tools/export_fantisfactory_recipes_csv.py`.
+
+#### Tier 7 Astral Dynamo `16 m` Grid Snap & Tier 8 Monolith Alignment (`FFBuildableSteamTurbine`, `FFBuildableSteamExpansion`, `FantisVisualPatcher`)
+- Tightened `ClearanceBox` X on both **Astral Steam Dynamo** and **Condensing Astral Dynamo** from `±810 cm` (`1620 cm`) to **`±795 cm` (`1590 cm`)** so side-by-side placement snaps at `16 m` (`2` foundations exact) with zero `1:1` manifold drift against **Runic Aether-Core Boiler Mk.3** (`±765 cm`).
+- Included commit `99257ad`: aligned **Runic Resonance Monolith** (`SM_FF_RunicResonanceMonolith`) collider portals, piers, roof ribs, and electric arc VFX.
+
+## [0.9.25] - 2027-01-01 (Beta)
+
+### ⚡ TL;DR (Plain English)
+- **6 new Steam Expansion buildings & water recycling (`Icons v1.3.3`):** Added **Steam Superheater** & **Desuperheater Valve** (Tier 4), **Aether-Fired Boiler** (Tier 5), **Condensing Mithril Turbine** & **Condensing Cooling Tower** (Tier 6), and **Condensing Astral Dynamo** (Tier 7) returning **80–100%** of water via **Warm Condensate**, with live Condensate gauges & Cooling Tower `NO POWER` alerts.
+- **Single-port steam rebalance (`<= 600 m³/min`):** Rebalanced Tier 4–7 steam buildings to strictly **1 pipe per fluid** so Mk.2 pipes never bottleneck even at `250%` overclock + Somersloop, rebuilt **Arcane Boiler Mk.3** as single-water-port, and added a one-time migration notice + auto-unlocked Steam Expansion recipes on existing saves.
+- **Tier 9 Arcane Singularity Forge & Hard Drive fixes:** Rebuilt `SM_FF_ArcaneSingularityForge` collars/manifolds/handwheels/collision, clarified **Starlight Condensate** & **Void Essence** lore, and aligned **Alternate: Steamed Copper Sheet** to Tier 5 (`Distillation Alembic`).
+
+### 📜 Full Details
+- Added `FFBuildableSteamExpansion`, `FantisCondensingTurbineUIPatcher`, `mSteamBalanceVersion = 2` migration notice (`FantisMaterialFinishes`), steam boiler audio hooks, 40 new/refreshed icons in `FantisFactoryIcons v1.3.3` (`0` shaders), and verified strictly `5` `ShaderMapHash`es across all 4 cooked Windows shader formats.
+
 ## [0.9.24] - 2027-01-01 (Beta)
 
 ### ⚡ TL;DR (Plain English)

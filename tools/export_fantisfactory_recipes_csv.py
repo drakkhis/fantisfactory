@@ -74,6 +74,10 @@ PRODUCER_VANILLA_LABELS: dict[str, tuple[str, str]] = {
     "AFFBuildableSteamBoiler": ("AFFBuildableSteamBoiler", ""),
     "AFFBuildableMithrilBoiler": ("AFFBuildableMithrilBoiler", ""),
     "AFFBuildableArcaneBoiler": ("AFFBuildableArcaneBoiler", ""),
+    "AFFBuildableSteamSuperheater": ("AFFBuildableSteamSuperheater", ""),
+    "AFFBuildableDesuperheater": ("AFFBuildableDesuperheater", ""),
+    "AFFBuildableAetherBoiler": ("AFFBuildableAetherBoiler", ""),
+    "AFFBuildableCoolingTower": ("AFFBuildableCoolingTower", ""),
 }
 
 # Explicit class aliases where Desc_* / Build_* / BP_* names do not match by a single prefix swap.
