@@ -138,19 +138,19 @@ Always execute in this exact order after generating any new tier or revising ass
    - `/usr/bin/blender --background --python-exit-code 1 --python tools/models/<model_script>.py`
    - Run icon parity check: `.venv/bin/python tools/normalize_icons.py --audit` (if any new square icons fall outside `0.89–0.95` fill or clip an edge, run `/usr/bin/blender --background --python-exit-code 1 --python tools/normalize_icons.py -- --batch-blender --normalize-remaining --audit`).
    - **Visually inspect regenerated `512px` icons, `/tmp/qa_icons_grid.png`, and 3-angle `QA_*.png` strips (`Hero / Rear / Close-Up` on `#2B2E34`) via `read_file`** (confirm poly budgets, SCS parent-space power/port/indicator alignment, unburied pipe/belt ports, zero Z-fighting proud trim, clear `M_FF_ClearCisternGlass`, unobstructed lantern bays, and crown-only vent sockets) before UE import.
-2. **Manifest & UE5 Import (3-Plugin Split):**
-   - Route Static/Skeletal Meshes & Materials to `/FantisFactory/...`, Icons/Slides/UI Theme to `/FantisFactoryIcons/...`, and Audio to `/FantisFactoryMedia/...`.
+2. **Manifest & UE5 Import (4-Plugin Split):**
+   - Route Static/Skeletal Meshes & Materials to `/FantisFactory/...`, Icons/Slides/UI Theme to `/FantisFactoryIcons/...`, Audio to `/FantisFactoryMedia/...`, and Fauna to `/FantisFactoryFauna/...`.
    - `.venv/bin/python tools/ue_import_pipeline.py --validate-only`
    - `source tools/env.sh && FANTIS_UE_MANIFEST=<manifest> "${UE_EDITOR_CMD}" "${UPROJECT}" -DisablePlugins=LaserPointer -unattended -nop4 -nosplash -NullRHI -run=pythonscript -script="${REPO_ROOT}/tools/ue_import_pipeline.py" -- --manifest <manifest>`
-   - Confirm `Content/` across all 3 plugins (`FantisFactory`, `FantisFactoryMedia`, `FantisFactoryIcons`) remains strictly pure (`.uasset`/`.umap` only!).
+   - Confirm `Content/` across all 4 plugins (`FantisFactory`, `FantisFactoryMedia`, `FantisFactoryIcons`, `FantisFactoryFauna`) remains strictly pure (`.uasset`/`.umap` only!).
 3. **C++ Build, Tests & Release Package:**
    - `./tools/run_tests.sh` (pure C++20 progression/audio/UI/icon tests + Python compile + `--validate-only` + `normalize_icons.py --audit --no-qa`)
    - `./tools/build_editor.sh` (verify Linux Editor C++ compile = 0 errors/warnings)
-   - `./tools/package_asset_packs.sh [--media|--icons|--all]` whenever assets in `FantisFactoryMedia` or `FantisFactoryIcons` changed (verifies 0 shaders in companion packs)
+   - `./tools/package_asset_packs.sh [--media|--icons|--fauna|--all]` whenever assets in `FantisFactoryMedia`, `FantisFactoryIcons`, or `FantisFactoryFauna` changed (verifies 0 shaders in companion packs)
    - `./tools/package_release.sh` (Shipping Win64 + Win64Server + LinuxServer)
    - Audit all 4 `FantisFactory/Saved/Cooked/Windows/FactoryGame/Mods/FantisFactory/Content/ShaderAssetInfo-FantisFactory-*.assetinfo.json` (`PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, `SF_VULKAN_SM6`) by counting unique `ShaderMapHash` values -> confirm **strictly 5 `ShaderMapHash`es** per format, `0` shader compile errors, and zero custom belt/masked shaders.
 4. **Local Playtest Deploy & Env Sanity Check:**
-   - `./tools/deploy_local.sh` (deploys `FantisFactory`, `FantisFactoryMedia`, `FantisFactoryIcons`, and `HudItemTooltips` to BOTH SatisSwap `/home/drakkhis/.local/share/SatisSwap/profiles/FanyisFactory Testing/` AND `Game/FactoryGame/Mods/`)
+   - `./tools/deploy_local.sh` (deploys `FantisFactory`, `FantisFactoryMedia`, `FantisFactoryIcons`, `FantisFactoryFauna`, and `HudItemTooltips` to BOTH SatisSwap `/home/drakkhis/.local/share/SatisSwap/profiles/FanyisFactory Testing/` AND `Game/FactoryGame/Mods/`, plus syncs all 4 `LinuxServer` packs to the remote dedicated server)
    - `./tools/check_env.sh` (`ALL CHECKS PASSED.`)
 5. **Git & GitHub Push Policy (Skip Git LFS for Now):**
    - Do **not** run `git lfs push`, `git lfs pull`, or `git lfs fetch` against `origin` (`drakkhis/fantisfactory`) — GitHub LFS uploads are intentionally skipped for now.

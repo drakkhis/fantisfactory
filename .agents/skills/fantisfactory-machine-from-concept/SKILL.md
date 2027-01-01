@@ -142,7 +142,7 @@ Create and run `tools/models/build_<tier>_<machine_slug>.py` using the template 
 
 ## Phase 6 — UE5 Partial Manifest Test Import (Strict 5-`ShaderMapHash` Invariant)
 
-1. Author a single-machine partial manifest `build/manifest_<machine_slug>.json` from the template in [`references/phase-details-and-templates.md`](./references/phase-details-and-templates.md) (`"shared_macro_texture"` set; all `MacroColorStrength` / `MacroRoughnessStrength` / `Distance*` = `0.0` on unique UV atlases; route meshes/materials to `/FantisFactory/...`, icons to `/FantisFactoryIcons/<Tier>/Icons`, and audio to `/FantisFactoryMedia/Audio/...`).
+1. Author a single-machine partial manifest `build/manifest_<machine_slug>.json` from the template in [`references/phase-details-and-templates.md`](./references/phase-details-and-templates.md) (`"shared_macro_texture"` set; all `MacroColorStrength` / `MacroRoughnessStrength` / `Distance*` = `0.0` on unique UV atlases; route meshes/materials to `/FantisFactory/...`, icons to `/FantisFactoryIcons/<Tier>/Icons`, audio to `/FantisFactoryMedia/Audio/...`, and fauna to `/FantisFactoryFauna/Creatures/...`).
 2. Validate & import into UE5 (`UnrealEditor-Cmd` + `-DisablePlugins=LaserPointer` + `FANTIS_UE_MANIFEST=...`):
    ```bash
    .venv/bin/python tools/ue_import_pipeline.py --validate-only --manifest build/manifest_<machine_slug>.json
@@ -152,7 +152,7 @@ Create and run `tools/models/build_<tier>_<machine_slug>.py` using the template 
    ```
 3. Once clean, merge the entries into `assets/packs/manifests/ue_import_manifest.json` and run `.venv/bin/python tools/ue_import_pipeline.py --validate-only`.
 
-**Exit Gate:** Zero errors in UE5 import; mesh/material `.uasset`s exist under `FantisFactory/Content/` and icon `.uasset`s under `FantisFactoryIcons/Content/`; `Content/` across all 3 plugins remains strictly `.uasset`/`.umap` only.
+**Exit Gate:** Zero errors in UE5 import; mesh/material `.uasset`s exist under `FantisFactory/Content/` and icon `.uasset`s under `FantisFactoryIcons/Content/`; `Content/` across all 4 plugins (`FantisFactory`, `FantisFactoryMedia`, `FantisFactoryIcons`, `FantisFactoryFauna`) remains strictly `.uasset`/`.umap` only.
 
 ---
 
@@ -173,8 +173,8 @@ Wire the imported `/FantisFactory/...` mesh & `/FantisFactoryIcons/...` icons (a
    .venv/bin/python .agents/skills/fantisfactory-machine-from-concept/scripts/audit_single_machine.py \
      --mesh <SM_FF_Name> --tier <tierXX> --mat <M_FF_Name> --icon <T_Icon_Base>
    ```
-2. Build & cook Windows/Linux Shipping release (plus updated companion packs if icons/audio were added):
-   `./tools/package_asset_packs.sh --icons` *(or `--all` if audio changed)*
+2. Build & cook Windows/Linux Shipping release (plus updated companion packs if icons/audio/fauna were added):
+   `./tools/package_asset_packs.sh --icons` *(or `--media`, `--fauna`, `--all` if those packs changed)*
    `./tools/package_release.sh`
 3. Re-run audit with **`--check-cooked`** to confirm **strictly 5 unique `ShaderMapHash`es** across `PCD3D_SM5`, `PCD3D_SM6`, `SF_VULKAN_SM5`, and `SF_VULKAN_SM6`:
    ```bash

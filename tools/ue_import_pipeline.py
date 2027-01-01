@@ -223,7 +223,7 @@ def run_ue_import(manifest_path: Path) -> None:
         f"(icons={len(data.get('icons', []))}, icon_library={bool(data.get('icon_library'))})"
     )
     unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(
-        ["/FantisFactory", "/FantisFactoryIcons", "/FantisFactoryMedia"], True
+        ["/FantisFactory", "/FantisFactoryIcons", "/FantisFactoryMedia", "/FantisFactoryFauna"], True
     )
 
     reuse_existing_textures = bool(data.get("reuse_existing_textures", False))

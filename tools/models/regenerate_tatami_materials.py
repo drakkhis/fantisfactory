@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Regenerate FantisFactory's 24 procedural/broken tiling 2D PBR materials using
-the local Comfy Tatami pipeline (`tatami-pbr`, ComfyUI Main v0.49.0+ on port 8189).
+the local Comfy Tatami pipeline (`tatami-pbr`, ComfyUI Main v0.49.0+ on port 8188).
 
 Features:
   - Wave 1 (8 core shared materials, 1024x1024)
@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -45,7 +46,7 @@ STAGING_ROOT = REPO_ROOT / "assets" / "textures" / "tatami_staging"
 BACKUP_ROOT = REPO_ROOT / "assets" / "textures" / "backup_pre_tatami"
 TATAMI_CLI = Path("/home/drakkhis/.local/bin/tatami-pbr")
 TATAMI_BASE_DIR = Path("/mnt/Workspace/AI/tatami-pbr")
-COMFY_URL = "http://127.0.0.1:8189"
+COMFY_URL = os.environ.get("COMFYUI_URL", "http://127.0.0.1:8188")
 
 
 @dataclass(frozen=True)
@@ -1285,6 +1286,7 @@ def build_ue_reimport_manifest(specs: list[MaterialSpec], out_path: Path) -> Pat
 
 
 def main() -> int:
+    global COMFY_URL
     ap = argparse.ArgumentParser(description="Regenerate FantisFactory tiling PBR materials via Comfy Tatami.")
     ap.add_argument("--wave", choices=["1", "2", "3", "all"], help="Wave to process")
     ap.add_argument("--names", nargs="+", help="Specific material names (e.g. M_FF_Brass)")
@@ -1294,7 +1296,10 @@ def main() -> int:
     ap.add_argument("--qa-out", type=Path, help="Custom QA contact sheet output path")
     ap.add_argument("--promote", action="store_true", help="Promote staged calibrated textures into assets/textures/")
     ap.add_argument("--build-ue-manifest", action="store_true", help="Write build/manifest_tatami_materials_reimport.json")
+    ap.add_argument("--comfy-url", default=COMFY_URL, help=f"ComfyUI REST API base URL (default: {COMFY_URL})")
     args = ap.parse_args()
+
+    COMFY_URL = args.comfy_url.rstrip("/")
 
     if args.names:
         specs = [MAT_BY_NAME[n] for n in args.names]

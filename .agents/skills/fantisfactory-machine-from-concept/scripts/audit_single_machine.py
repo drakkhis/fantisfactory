@@ -27,7 +27,7 @@ COOKED_SHADER_INFOS = (
 
 
 def _ue_dest_to_content_dir(repo_root: Path, dest_folder: str) -> Path:
-    for plugin in ("FantisFactoryIcons", "FantisFactoryMedia", "FantisFactory"):
+    for plugin in ("FantisFactoryIcons", "FantisFactoryMedia", "FantisFactoryFauna", "FantisFactory"):
         prefix = f"/{plugin}/"
         if dest_folder.startswith(prefix):
             return repo_root / plugin / "Content" / dest_folder[len(prefix) :]
@@ -63,9 +63,17 @@ def main() -> int:
     print(f"Repo Root : {repo_root}")
     print(f"Manifest  : {manifest_path}")
 
-    # 1. Blender & FBX files
-    blend_path = repo_root / "assets" / "blender" / args.tier / f"{args.mesh}.blend"
-    fbx_path = repo_root / "assets" / "exports" / args.tier / f"{args.mesh}.fbx"
+    # 1. Blender & FBX files (support both flat tier dirs and machines/meshes subdirs)
+    blend_candidates = [
+        repo_root / "assets" / "blender" / args.tier / f"{args.mesh}.blend",
+        repo_root / "assets" / "blender" / args.tier / "machines" / f"{args.mesh}.blend",
+    ]
+    blend_path = next((p for p in blend_candidates if p.exists()), blend_candidates[0])
+    fbx_candidates = [
+        repo_root / "assets" / "exports" / args.tier / f"{args.mesh}.fbx",
+        repo_root / "assets" / "exports" / args.tier / "meshes" / f"{args.mesh}.fbx",
+    ]
+    fbx_path = next((p for p in fbx_candidates if p.exists()), fbx_candidates[0])
     if blend_path.exists():
         report("PASS", f"Blender file exists: {blend_path.relative_to(repo_root)}")
     else:
@@ -161,8 +169,8 @@ def main() -> int:
                 else:
                     report("FAIL", f"Missing imported UE5 icon .uasset: {iuasset.relative_to(repo_root)}")
 
-    # 5. Content purity check across all 3 plugins
-    for plugin in ("FantisFactory", "FantisFactoryMedia", "FantisFactoryIcons"):
+    # 5. Content purity check across all 4 plugins
+    for plugin in ("FantisFactory", "FantisFactoryMedia", "FantisFactoryIcons", "FantisFactoryFauna"):
         content_dir = repo_root / plugin / "Content"
         if not content_dir.exists():
             report("FAIL", f"Missing Content directory: {content_dir}")
