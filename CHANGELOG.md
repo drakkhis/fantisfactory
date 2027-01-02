@@ -1,5 +1,18 @@
 # FantisFactory Changelog
 
+## [0.9.27] - 2027-01-02 (Beta)
+
+### ⚡ TL;DR (Plain English)
+- **Arcane Singularity Forge (Quantum Encoder) Input Belt Snap Fix:** Fixed a missing collision box on the front stone entry housing that prevented conveyor belts from snapping cleanly to the front and central input ports (making items roll to the port and stop without entering).
+- **All 3 Solid Inputs & Output Verified:** All conveyor and pipe port bays now have solid collision matching vanilla coverage—after updating, dismantle and reconnect any affected input belts on existing Forges so they snap cleanly onto the port.
+- **100% Save-Safe:** Core-only hotfix (`Media v1.2.9`, `Icons v1.3.3`, `Fauna v1.0.3`, and `Updater v0.2.0` unchanged).
+
+### 📜 Full Details
+#### Tier 9 Arcane Singularity Forge (`Build_QuantumEncoder_C`) Port-Bay `UCX` Collision Fix (`SM_FF_ArcaneSingularityForge`)
+- Added 4 simple-collision (`UCX`) convex hulls in `tools/models/build_t9_machines_pack.py` (`NorthGateExt`, `In3Bay`, `PipeIn1Bay`, `SouthGateExt`; `6 → 10` hulls total) covering the North/South gate extensions and flank port bays to match vanilla `SM_QuantumEncoder_01` simple-collision coverage.
+- Closed the `4.55 m` gap between `UCX_NorthDeck` and `Input1` / central `Input2` (`4.55 m → 0.00 m`) and brought all 6 conveyor/pipe ports within `0.00–0.10 m` of simple collision so `UFGFactoryConnectionComponent::FindOverlappingConnections` snaps cleanly in-game.
+- Verified live on Satisfactory `1.2.6` across all 4 conveyor ports (`Input1`, central `Input2`, `InPut3`, `Output0`) on **Chrono-Arcane Matrix** with both `Mk.1 Wooden Roller Belt` and `Astral Conduit Belt Mk.6`, with strictly **5** `ShaderMapHash`es across all 4 cooked Windows shader formats.
+
 ## [0.9.26] - 2027-01-01 (Beta)
 
 ### ⚡ TL;DR (Plain English)

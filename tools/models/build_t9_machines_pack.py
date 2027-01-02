@@ -671,7 +671,11 @@ def build_arcane_singularity_forge(skip_icons: bool = False) -> None:
     ucx_boxes = [
         ("UCX_SM_FF_ArcaneSingularityForge_01", (0.0, 0.4, 1.91), (19.2, 18.4, 3.82)),
         ("UCX_SM_FF_ArcaneSingularityForge_NorthDeck", (0.0, 14.4, 1.59), (15.1, 11.3, 3.18)),
+        ("UCX_SM_FF_ArcaneSingularityForge_NorthGateExt", (0.0, 22.35, 1.60), (7.90, 4.70, 3.10)),
+        ("UCX_SM_FF_ArcaneSingularityForge_In3Bay", (-6.00, 20.55, 1.40), (2.76, 1.10, 2.70)),
+        ("UCX_SM_FF_ArcaneSingularityForge_PipeIn1Bay", (6.00, 20.45, 1.75), (1.80, 1.10, 1.80)),
         ("UCX_SM_FF_ArcaneSingularityForge_SouthDeck", (0.0, -13.8, 1.59), (14.7, 11.3, 3.18)),
+        ("UCX_SM_FF_ArcaneSingularityForge_SouthGateExt", (0.0, -20.20, 1.48), (8.00, 2.60, 2.84)),
         ("UCX_SM_FF_ArcaneSingularityForge_02", (0.0, 13.8, 7.6), (13.6, 11.4, 7.4)),
         ("UCX_SM_FF_ArcaneSingularityForge_03", (0.0, -13.4, 7.6), (13.6, 11.4, 7.4)),
         ("UCX_SM_FF_ArcaneSingularityForge_04", (0.0, 0.0, 11.8), (14.4, 14.4, 15.6)),
